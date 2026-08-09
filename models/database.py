@@ -1,3 +1,7 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
 from PyQt5.QtWidgets import QLabel
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 import mysql.connector
@@ -5,51 +9,64 @@ import matplotlib.pyplot as plt
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 
+
+# ----------------------------------------------------------
+# Configuración de base de datos
+# ----------------------------------------------------------
+
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+# Las variables ya exportadas en el sistema tienen prioridad
+# sobre los valores definidos en .env.
+load_dotenv(_PROJECT_ROOT / ".env", override=False)
+
+DB_HOST = os.environ.get(
+    "HYDROBOX_DB_HOST",
+    "127.0.0.1"
+)
+
+DB_PORT = int(
+    os.environ.get(
+        "HYDROBOX_DB_PORT",
+        "3306"
+    )
+)
+
+DB_USER = os.environ.get(
+    "HYDROBOX_DB_USER",
+    "hydro"
+)
+
+DB_PASSWORD = os.environ.get(
+    "HYDROBOX_DB_PASSWORD"
+)
+
+DB_NAME = os.environ.get(
+    "HYDROBOX_DB_NAME",
+    "hydrophonic_sys"
+)
+
 def connect_db():
-    try:
-        print("Intentando conectar a la base de datos...")
-        conn = mysql.connector.connect(
-            host="localhost",
-            user="root",
-            password="admin",
-            database="hydrophonic_sys",
-            port=3306,
+    if not DB_PASSWORD:
+        print(
+            "ERROR en `connect_db()`: "
+            "HYDROBOX_DB_PASSWORD no está configurada."
         )
-        print("✅ Conexión exitosa a la base de datos desde `connect_db()`")
+        return None
+
+    try:
+        conn = mysql.connector.connect(
+            host=DB_HOST,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            database=DB_NAME,
+            port=DB_PORT,
+        )
         return conn
 
     except mysql.connector.Error as err:
         print(f"ERROR en `connect_db()`: {err}")
         return None
-
-
-def get_averages_all():
-    """Obtiene los promedios de todos los registros"""
-    conn = connect_db()
-    if conn is None:
-        return []
-
-    try:
-        cursor = conn.cursor()
-        query = """
-        
-        SELECT 
-            AVG(ph_value) as avg_ph,
-            AVG(ce_value) as avg_ce,
-            AVG(tagua_value) as avg_t_agua,
-            AVG(us_value) as avg_nivel,
-            AVG(tam_value) as avg_t_ambiente,
-            AVG(hum_value) as avg_humedad
-        FROM registro_mediciones
-        """
-        cursor.execute(query)
-        return cursor.fetchone()
-    except Exception as e:
-        print(f"Error al obtener promedios generales: {e}")
-        return []
-    finally:
-        cursor.close()
-        conn.close()
 
 
 def update_hortaliza_seleccion(id_hortaliza):
@@ -474,7 +491,11 @@ def getAll():
     
     try:
         cursor = conn.cursor()
-        query = "SELECT ph_value, ce_value, tagua_value, us_value, tam_value, hum_value, fecha FROM registro_mediciones"
+        query = """
+            SELECT ph_value, ce_value, tagua_value, us_value, tam_value, hum_value, fecha 
+            FROM registro_mediciones
+            ORDER BY fecha DESC
+            """
         cursor.execute(query)
         return cursor.fetchall()
     except Exception as e:
@@ -496,6 +517,7 @@ def getbyMonth():
             SELECT ph_value, ce_value, tagua_value, us_value, tam_value, hum_value, fecha
             FROM registro_mediciones
             WHERE fecha >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH)
+            ORDER BY fecha DESC
         """
         cursor.execute(query)
         return cursor.fetchall()
@@ -518,6 +540,7 @@ def getbyQuarter():
             SELECT ph_value, ce_value, tagua_value, us_value, tam_value, hum_value, fecha
             FROM registro_mediciones
             WHERE fecha >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)
+            ORDER BY fecha DESC
         """
         cursor.execute(query)
         return cursor.fetchall()
@@ -540,6 +563,7 @@ def getbySemester():
             SELECT ph_value, ce_value, tagua_value, us_value, tam_value, hum_value, fecha
             FROM registro_mediciones
             WHERE fecha >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+            ORDER BY fecha DESC
         """
         cursor.execute(query)
         return cursor.fetchall()
@@ -562,6 +586,7 @@ def getbyYear():
             SELECT ph_value, ce_value, tagua_value, us_value, tam_value, hum_value, fecha
             FROM registro_mediciones
             WHERE fecha >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR)
+            ORDER BY fecha DESC
         """
         cursor.execute(query)
         return cursor.fetchall()
@@ -572,33 +597,38 @@ def getbyYear():
         cursor.close()
         conn.close()
 
-def guardar_mediciones_cada_6h(ph, orp, temperatura):
+def guardar_mediciones_cada_6h(ph=None, orp=None, temp_agua=None,
+                               nivel_agua=None, temp_aire=None, humedad_aire=None):
     """
-    Guarda los datos en la tabla `registro_mediciones` si la hora actual es 06:00, 12:00, 18:00 o 00:00.
-    Usa connect_db ya existente.
+    Inserta un registro en `registro_mediciones`.
+    El control horario se realiza EXCLUSIVAMENTE desde hydrobox_thread._guardar_si_corresponde().
+    Columnas: ph_value (pH), ce_value (ORP), tagua_value (Temp. Agua),
+              us_value (Nivel ultrasónico), tam_value (Temp. Aire), hum_value (Humedad), fecha.
     """
     from datetime import datetime
-    hora_actual = datetime.now().strftime("%H:%M")
-    if hora_actual in ["06:00", "12:00", "18:00", "00:00"]:
-        try:
-            conn = connect_db()
-            if not conn:
-                print("❌ No se pudo conectar para guardar datos.")
-                return
+    from models.database import connect_db
 
-            cursor = conn.cursor()
-            now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    try:
+        conn = connect_db()
+        if not conn:
+            print("❌ No se pudo conectar para guardar datos.")
+            return
 
-            query = """
-                INSERT INTO registro_mediciones 
-                (ph_value, ce_value, tagua_value, us_value, tam_value, hum_value, fecha)
-                VALUES (%s, %s, %s, 0.0, 0.0, 0.0, %s)
-            """
-            cursor.execute(query, (ph, orp, temperatura, now))
-            conn.commit()
-            print(f"✅ Datos guardados automáticamente a las {hora_actual}: pH={ph}, ORP={orp}, TempAgua={temperatura}")
-        except Exception as e:
-            print(f"❌ Error al guardar datos en DB:", e)
-        finally:
-            cursor.close()
-            conn.close()
+        cursor = conn.cursor()
+        now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+        query = """
+            INSERT INTO registro_mediciones 
+            (ph_value, ce_value, tagua_value, us_value, tam_value, hum_value, fecha)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+        """
+        cursor.execute(query, (ph, orp, temp_agua, nivel_agua, temp_aire, humedad_aire, now))
+        conn.commit()
+        print(f"✅ Guardado: pH={ph}, ORP={orp}, TAgua={temp_agua}, Nivel={nivel_agua}, TAire={temp_aire}, Hum={humedad_aire} @ {now}")
+    except Exception as e:
+        print("❌ Error al guardar datos en DB:", e)
+    finally:
+        try: cursor.close()
+        except: pass
+        try: conn.close()
+        except: pass

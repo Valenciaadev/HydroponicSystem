@@ -1,0 +1,24 @@
+# HydroponicSystem - NVIDIA Jetson
+#
+# Crear el venv con:
+#
+#   python3 -m venv --system-site-packages .venv
+#
+# Las dependencias pesadas/plataforma deben provenir de
+# Ubuntu / JetPack, NO de pip:
+#
+# - PyQt5
+# - bcrypt
+# - pyserial
+# - python-dateutil
+# - matplotlib
+# - reportlab
+# - OpenCV
+# - NumPy
+# - pytz
+# - Jetson.GPIO / RPi.GPIO
+#
+# pip se utiliza únicamente para las dependencias comunes
+# que no proporciona nuestro entorno del sistema.
+
+-r base.txt

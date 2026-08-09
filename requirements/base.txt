@@ -1,0 +1,5 @@
+# HydroponicSystem
+# Dependencias comunes instaladas mediante pip.
+
+mysql-connector-python==9.3.0
+python-dotenv==1.2.2

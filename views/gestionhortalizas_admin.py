@@ -4,7 +4,9 @@ from PyQt5.QtGui import *
 from models.database import get_hortalizas, update_hortaliza_seleccion, get_sensors_data
 from PyQt5.QtCore import pyqtSignal
 
+
 class GestionHortalizasAppAdmin(QWidget):
+    crop_changed = pyqtSignal(int)
     def __init__(self, ventana_login, embed=None):
         super().__init__(ventana_login)
         self.ventana_login = ventana_login
@@ -13,9 +15,6 @@ class GestionHortalizasAppAdmin(QWidget):
         self.details_frames = {}
         self.dialog = None  # Referencia al diálogo de selección
         self.init_ui()
-
-    class GestionHortalizasAppAdmin(QWidget):
-        hortaliza_cambiada = pyqtSignal()  # ⬅️ NUEVA SEÑAL
 
 
     def init_ui(self):
@@ -92,11 +91,10 @@ class GestionHortalizasAppAdmin(QWidget):
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
                     stop:0 #60D4B8, stop:1 #1E2233);
                 border-radius: 0px;
-                padding: 2px;
-                margin: 0px;
+                padding: 2px; 
             }
         """)
-        
+
         self.select_crop_button = QPushButton("Selecciona tu cultivo")
         self.select_crop_button.setCursor(Qt.PointingHandCursor)
         self.select_crop_button.setStyleSheet("""
@@ -106,9 +104,8 @@ class GestionHortalizasAppAdmin(QWidget):
                 font-weight: bold;
                 font-size: 16px;
                 border: none;
-                border-radius: 0px;
                 padding: 10px 20px;
-                margin: 0px; /* Ensure no margin is applied to the button */
+                border-radius: 0px;
             }
             QPushButton:hover {
                 background-color: #2B2E3F;
@@ -261,12 +258,16 @@ class GestionHortalizasAppAdmin(QWidget):
 
     def finalize_db_update(self, hortaliza_id):
         success = update_hortaliza_seleccion(hortaliza_id)
-        if not success:
+        if success:
+            # Actualiza lista y botón
+            self.load_hortalizas()
+            self.update_button_text()
+            # Notifica a la vista de inicio para refrescar tooltips
+            self.crop_changed.emit(hortaliza_id)
+        else:
             # Revertir cambios si falla la BD
             self.load_hortalizas()
             self.update_button_text()
-        else:
-            self.hortaliza_cambiada.emit()  # ⬅️ EMITIR SEÑAL
 
 
     def update_button_text(self):

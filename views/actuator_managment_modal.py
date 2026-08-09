@@ -3,6 +3,7 @@ from PyQt5.QtGui import *
 from PyQt5.QtCore import *
 from models.database import connect_db
 from controllers.auth_controller import show_message
+from PyQt5.QtCore import QTimer, QDateTime
 
 class TitleBar(QWidget):
     def __init__(self, parent):
@@ -62,6 +63,7 @@ class ActuatorManagmentWidget(QDialog):
 
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 5, 0, 10)
+        self.setStyleSheet("background-color: #1E1B2E;")
 
         self.title_bar = TitleBar(self)
         layout.addWidget(self.title_bar)
@@ -69,7 +71,7 @@ class ActuatorManagmentWidget(QDialog):
         title_label = QLabel("Gestiona la dosis")
         title_label.setAlignment(Qt.AlignCenter)
         title_label.setFont(QFont("Candara", 14))
-        title_label.setStyleSheet("color: white; font-weight: bold;")
+        title_label.setStyleSheet("color: #60D4B8; font-weight: bold;")
         layout.addWidget(title_label)
 
         mode_widget = QWidget()
@@ -113,6 +115,12 @@ class ActuatorManagmentWidget(QDialog):
         self.fecha_input = self.create_date_input("Fecha de aplicaci\u00f3n", enabled=False)
         self.hora_input = self.create_time_input("Hora de aplicaci\u00f3n", enabled=False)
 
+        self.dosis_hint_label = QLabel("")
+        self.dosis_hint_label.setStyleSheet("color: #A0F0E5; font-size: 12px; margin-left: 16px;")
+        self.dosis_hint_label.setWordWrap(True)
+
+        self.dosis_input.layout().addWidget(self.dosis_hint_label)
+
         for widget in (self.dosis_input, self.fecha_input, self.hora_input):
             form_layout.addRow("", widget)
 
@@ -150,6 +158,61 @@ class ActuatorManagmentWidget(QDialog):
         self.set_automated_mode()
 
         self.setLayout(layout)
+        
+        self._last_auto_date = QDate.currentDate()
+        self._auto_refresh_timer = QTimer(self)
+        self._auto_refresh_timer.setInterval(60_000)  # cada minuto
+        self._auto_refresh_timer.timeout.connect(self._refresh_if_new_day)
+        self._auto_refresh_timer.start()
+
+        # Refresca disponibilidad real del Arduino Nano.
+        self._hardware_refresh_timer = QTimer(self)
+        self._hardware_refresh_timer.setInterval(1000)
+        self._hardware_refresh_timer.timeout.connect(
+            self._refresh_hardware_controls
+        )
+        self._hardware_refresh_timer.start()
+        self._refresh_hardware_controls()
+
+    def _hardware_available(self):
+        checker = getattr(
+            self.ventana_login,
+            "hardware_available",
+            None
+        )
+
+        try:
+            return bool(checker and checker())
+        except Exception:
+            return False
+
+    def _refresh_hardware_controls(self):
+        available = self._hardware_available()
+
+        self.supply_button.setEnabled(available)
+        self.supply_button.setCursor(
+            Qt.PointingHandCursor
+            if available
+            else Qt.ForbiddenCursor
+        )
+        self.supply_button.setToolTip(
+            ""
+            if available
+            else "Arduino Nano no disponible. Dosificación bloqueada."
+        )
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        if self.auto_button.isChecked():
+            self.set_automated_mode()
+
+    def _proximo_dia_semana(self, target_dow:int) -> QDate:
+        hoy = QDate.currentDate()
+        dow = hoy.dayOfWeek()  # 1..7
+        delta = (target_dow - dow) % 7
+        if delta == 0:
+            delta = 7
+        return hoy.addDays(delta)
 
     def create_labeled_input(self, label_text, enabled=True):
         container = QWidget()
@@ -370,21 +433,51 @@ class ActuatorManagmentWidget(QDialog):
     def set_manual_mode(self):
         self.auto_button.setChecked(False)
         self.manual_button.setChecked(True)
+
         self.dosis_input.input_field.setReadOnly(False)
         self.fecha_input.input_field.setEnabled(True)
         self.hora_input.input_field.setEnabled(True)
         self.fecha_input.icon_button.setCursor(Qt.PointingHandCursor)
         self.hora_input.icon_button.setCursor(Qt.PointingHandCursor)
+
+        if self.dosis_input.input_field.text().startswith("Programado:"):
+            self.dosis_input.input_field.clear()
+
+        self.fecha_input.input_field.setDate(QDate.currentDate())
+        self.hora_input.input_field.setTime(QTime.currentTime())
+
+        nombre = self._resolver_nombre_actuador()
+        pump = self._pump_index_from_name(nombre)
+        self.dosis_hint_label.setText(self._recommended_ml_text(pump))
+        self.dosis_hint_label.show()
+
         self.update_buttons()
+
+    def _refresh_if_new_day(self):
+        current = QDate.currentDate()
+        if self.auto_button.isChecked() and current != self._last_auto_date:
+            self._last_auto_date = current
+            self.set_automated_mode()
 
     def set_automated_mode(self):
         self.auto_button.setChecked(True)
         self.manual_button.setChecked(False)
+
+        next_monday = self._proximo_dia_semana(1)  # 1 = lunes
+        self.fecha_input.input_field.setDate(next_monday)
+        self.hora_input.input_field.setTime(QTime(10, 0))
+
         self.dosis_input.input_field.setReadOnly(True)
         self.fecha_input.input_field.setEnabled(False)
         self.hora_input.input_field.setEnabled(False)
         self.fecha_input.icon_button.setCursor(Qt.ForbiddenCursor)
         self.hora_input.icon_button.setCursor(Qt.ForbiddenCursor)
+
+        self.dosis_hint_label.setText("")
+        self.dosis_hint_label.hide()
+        self.dosis_input.input_field.setText("Programado: lunes 10:00 (recurrente)")
+
+        self._last_auto_date = QDate.currentDate()
         self.update_buttons()
 
     def update_buttons(self):
@@ -392,15 +485,69 @@ class ActuatorManagmentWidget(QDialog):
             self.button_layout.itemAt(i).widget().setParent(None)
 
         if self.manual_button.isChecked():
+            self.supply_button.setText("Suministrar")
             self.button_layout.addWidget(self.supply_button)
+
         self.button_layout.addWidget(self.close_button)
+        self._refresh_hardware_controls()
 
     def supply_doses(self):
-        print("Suministrar dosis:", {
-            "dosis": self.dosis_input.input_field.text(),
-            "fecha": self.fecha_input.input_field.text(),
-            "hora": self.hora_input.input_field.text()
-        })
+        if not self._hardware_available():
+            show_message(
+                "Hardware no disponible",
+                (
+                    "El Arduino Nano no está conectado o el hardware "
+                    "está deshabilitado. No se enviará ninguna dosis."
+                ),
+                type="error",
+                parent=self
+            )
+            return
+
+        # ✅ Usar el hilo unificado
+        hilo = getattr(self.ventana_login, "hydro_thread", None)
+        if hilo is None or (not hilo.isRunning()):
+            show_message("Dosificador no disponible", "El hilo de dosificación no está corriendo.", type="error", parent=self)
+            return
+
+        # Identificar la bomba
+        nombre = self._resolver_nombre_actuador()
+        pump = self._pump_index_from_name(nombre)
+        if pump == 0:
+            show_message("Actuador desconocido", "No se pudo asociar este actuador a una bomba peristáltica.", type="error", parent=self)
+            return
+
+        # Modo Manual: ejecutar inmediato por ml → ms
+        if self.manual_button.isChecked():
+            dosis_text = self.dosis_input.input_field.text().strip()
+            if not dosis_text:
+                show_message("Dato faltante", "Ingresa la dosis en ml.", type="warning", parent=self)
+                return
+            try:
+                ml = float(dosis_text)
+                if ml <= 0:
+                    raise ValueError("ml <= 0")
+            except Exception:
+                show_message("Valor inválido", "La dosis debe ser un número mayor a 0.", type="error", parent=self)
+                return
+
+            ms_por_ml = self._ms_por_ml(pump)
+            if ms_por_ml <= 0:
+                show_message("Calibración faltante", "No fue posible calcular ms/ml para esta bomba.", type="error", parent=self)
+                return
+
+            ms = int(round(ml * ms_por_ml))
+            hilo.dosificar_bomba(pump, ms)
+            show_message(
+                "Dosis enviada",
+                (
+                    f"Se inició la dosificación de {ml:.2f} ml en la bomba {pump} (~{ms} ms).\n\n"
+                    "Nota: la dosificación AUTOMATIZADA seguirá ejecutándose cada lunes a las 10:00."
+                ),
+                type="success",
+                parent=self
+            )
+            return
 
     def load_actuator_data(self):
         conn = connect_db()
@@ -425,3 +572,55 @@ class ActuatorManagmentWidget(QDialog):
         else:
             print("No se pudo conectar a la base de datos para cargar datos del actuador.")
     
+    def _recommended_ml_text(self, pump:int) -> str:
+        if pump == 1:
+            return "Recomendado para FloraMicro: 8.3 ml."
+        if pump == 2:
+            return "Recomendado para FloraGro: 8.3 ml."
+        if pump == 3:
+            return "Recomendado para FloraBloom: 4.1 ml."
+        return "Selecciona una dosis adecuada según tu calibración."
+
+    def _resolver_nombre_actuador(self) -> str:
+        try:
+            conn = connect_db()
+            if not conn:
+                return ""
+            cur = conn.cursor(dictionary=True)
+            cur.execute("SELECT nombre FROM actuadores WHERE id_actuador=%s", (self.actuator_id,))
+            row = cur.fetchone()
+            cur.close()
+            conn.close()
+            return (row["nombre"] or "") if row else ""
+        except Exception:
+            return ""
+
+    def _pump_index_from_name(self, nombre:str) -> int:
+        n = (nombre or "").lower()
+        if "micro" in n:
+            return 1
+        if "gro" in n:
+            return 2
+        if "bloom" in n:
+            return 3
+        return 0
+
+    def _ms_por_ml(self, pump:int) -> float:
+        """
+        Calcula ms/ml a partir de la calibración del hilo unificado.
+        En HydroBoxMainThread:
+          - t_b1, t_b2, t_b3 están en SEGUNDOS y corresponden a 8.3ml, 8.3ml y 4.1ml.
+        """
+        hilo = getattr(self.ventana_login, "hydro_thread", None)
+        if not hilo:
+            return 0.0
+        if pump == 1:
+            base_ml = 8.3
+            return (float(hilo.t_b1) * 1000.0) / base_ml
+        if pump == 2:
+            base_ml = 8.3
+            return (float(hilo.t_b2) * 1000.0) / base_ml
+        if pump == 3:
+            base_ml = 4.1
+            return (float(hilo.t_b3) * 1000.0) / base_ml
+        return 0.0

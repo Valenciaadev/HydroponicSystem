@@ -169,3 +169,12 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# HydroponicSystem local configuration
+.env.docker
+
+# Local migration / safety backups
+*.bak_pre_*
+
+# Configuración local de editores
+.vscode/

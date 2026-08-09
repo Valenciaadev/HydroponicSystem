@@ -1,12 +1,14 @@
 from PyQt5.QtWidgets import *
 from PyQt5.QtGui import *
 from PyQt5.QtCore import *
+
 from views.seleccion_usuario import TitleBar
 from views.summaryapp_worker import SummaryAppWorker
 from views.actuatorsapp_worker import ActuatorsAppWorker
 from views.sensorsapp_worker import SensorsAppWorker
 from views.historyapp_worker import HistoryAppWorker
 from models.serial_thread import SerialReaderThread
+
 
 class HomeappWorker(QWidget):
     def __init__(self, ventana_login):
@@ -24,8 +26,10 @@ class HomeappWorker(QWidget):
         left_container.setContentsMargins(10, 50, 0, 20)
         left_container.setSpacing(0)
 
+        # Añade espacio antes del logo
         left_container.addSpacerItem(QSpacerItem(20, 30, QSizePolicy.Minimum, QSizePolicy.Fixed))
 
+        # Logo
         logo_label = QLabel()
         logo_pixmap = QPixmap("assets/img/logo.png")
         logo_label.setPixmap(logo_pixmap.scaled(462, 168, Qt.KeepAspectRatio, Qt.SmoothTransformation))
@@ -33,7 +37,8 @@ class HomeappWorker(QWidget):
         logo_label.setStyleSheet("padding: 10px; margin-bottom: 20px;")
         left_container.addWidget(logo_label)
 
-        sidebar_container = QVBoxLayout() 
+        # Sidebar
+        sidebar_container = QVBoxLayout()
         sidebar_container.setContentsMargins(0, 0, 0, 0)
         sidebar_container.setSpacing(0)
 
@@ -134,15 +139,28 @@ class HomeappWorker(QWidget):
         left_container.addLayout(sidebar_container)
         layout_principal.addLayout(left_container)
 
+        # Stacked layout
         self.stacked_layout = QStackedLayout()
 
         if hasattr(self, "inicio_widget") and hasattr(self.inicio_widget, "liberar_camara"):
-            self.inicio_widget.liberar_camara()
+            try:
+                self.inicio_widget.liberar_camara()
+            except Exception:
+                pass
 
-        self.inicio_widget = SummaryAppWorker(self.ventana_login, embed=True)
-        self.actuadores_widget = ActuatorsAppWorker(self.ventana_login, embed=True)
-        self.sensores_widget = SensorsAppWorker(self.ventana_login, embed=True)
-        self.historial_widget = HistoryAppWorker(self.ventana_login, embed=True)
+        def _safe_init(widget_cls, *args, **kwargs):
+            try:
+                return widget_cls(*args, **kwargs)
+            except TypeError as e:
+                if "unexpected keyword argument 'embed'" in str(e):
+                    kwargs.pop('embed', None)
+                    return widget_cls(*args, **kwargs)
+                raise
+
+        self.inicio_widget = _safe_init(SummaryAppWorker, self.ventana_login, embed=True)
+        self.actuadores_widget = _safe_init(ActuatorsAppWorker, self.ventana_login, embed=True)
+        self.sensores_widget = _safe_init(SensorsAppWorker, self.ventana_login, embed=True)
+        self.historial_widget = _safe_init(HistoryAppWorker, self.ventana_login, embed=True)
 
         self.stacked_layout.addWidget(self.inicio_widget)
         self.stacked_layout.addWidget(self.actuadores_widget)
@@ -212,19 +230,18 @@ class HomeappWorker(QWidget):
         cancel_button.setIcon(QIcon("assets/icons/btn-return-white.svg"))
         cancel_button.setIconSize(QSize(24, 24))
         cancel_button.setStyleSheet("""
-        QPushButton {
-            background-color: gray;
-            color: white;
-            border-radius: 5px;
-            padding: 10px;
-            font-size: 14px;
-            font: bold;
-        }
-        QPushButton:hover {
-            background-color: #505050;
-        }
+            QPushButton {
+                background-color: gray;
+                color: white;
+                border-radius: 5px;
+                padding: 10px;
+                font-size: 14px;
+                font: bold;
+            }
+            QPushButton:hover {
+                background-color: #505050;
+            }
         """)
-
         cancel_button.clicked.connect(dialog.reject)
         button_layout.addWidget(cancel_button)
 
@@ -237,23 +254,25 @@ class HomeappWorker(QWidget):
     def confirm_logout(self, dialog):
         dialog.accept()
 
-        if hasattr(self, 'serial_thread'):
-            self.serial_thread.stop()
-            self.serial_thread.quit()
-            self.serial_thread.wait()
-            print("🔌 Hilo serial detenido correctamente al cerrar sesión.")
-
+        # ✅ Liberar cámara del summary antes de salir
         try:
-            import serial
-            arduino = serial.Serial('/dev/ttyACM0', 9600, timeout=1)
-            arduino.write(b'BAOFF\n')
-            arduino.close()
-            print("✅ Bomba de agua apagada al cerrar sesión.")
+            if hasattr(self, "inicio_widget") and hasattr(self.inicio_widget, "liberar_camara"):
+                self.inicio_widget.liberar_camara()
         except Exception as e:
-            print("⚠️ No se pudo apagar la bomba al cerrar sesión:", e)
+            print("⚠️ Error liberando cámara (Worker):", e)
 
-        self.ventana_login.show()
-        self.close()
+        # ✅ Flujo centralizado (main.py)
+        try:
+            if hasattr(self.ventana_login, "switch_to_user_selection"):
+                self.ventana_login.switch_to_user_selection()
+        except Exception as e:
+            print("⚠️ Error regresando a selección de usuario (Worker):", e)
+            # fallback
+            try:
+                self.ventana_login.show()
+            except Exception:
+                pass
+            self.close()
 
     def change_view(self, index):
         self.stacked_layout.setCurrentIndex(index)
@@ -271,3 +290,12 @@ class HomeappWorker(QWidget):
             self.btn_sensors.setChecked(True)
         elif index == 3:
             self.btn_history.setChecked(True)
+
+    def closeEvent(self, event):
+        # ✅ Seguridad extra: libera cámara al cerrar ventana
+        try:
+            if hasattr(self, "inicio_widget") and hasattr(self.inicio_widget, "liberar_camara"):
+                self.inicio_widget.liberar_camara()
+        except Exception:
+            pass
+        super().closeEvent(event)

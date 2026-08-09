@@ -86,7 +86,6 @@ class RegistroWidget(QWidget):
         form_layout.addRow("", self.email)
 
         self.phone = self.create_labeled_input("Teléfono", "Ej. 1234567890")
-        # self.phone.input_field.setValidator(QRegExpValidator(QRegExp("\\d{0,10}")))
         form_layout.addRow("", self.phone)
 
         self.password = self.create_labeled_input("Contraseña")
@@ -119,7 +118,7 @@ class RegistroWidget(QWidget):
         cancel_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
         accept_button = QPushButton("Aceptar")
-        accept_button.setIcon(QIcon("assets/icons/btn-save-white.svg"))
+        # accept_button.setIcon(QIcon("assets/icons/btn-save-white.svg"))
         accept_button.setStyleSheet("""
             QPushButton {
                 background-color: #30EACE;

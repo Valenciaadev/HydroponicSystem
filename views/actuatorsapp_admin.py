@@ -7,16 +7,106 @@ from views.about_actuator_modal import AboutActuatorWidget
 from views.actuator_managment_modal import ActuatorManagmentWidget
 from models.database import connect_db
 
+ACTIVE_LOW_BOMBA = True
+
 class ActuatorsAppAdmin(QWidget):
     def __init__(self, ventana_login, embed=False):
         super().__init__(ventana_login)
         self.ventana_login = ventana_login
+        self._hardware_controls = []
+
         self.conn = connect_db()
         if self.conn:
             self.cursor = self.conn.cursor(dictionary=True)
         else:
             print("No se pudo establecer la conexión a la base de datos.")
         self.init_ui()
+
+        # Revisa periódicamente si el Arduino Nano está realmente disponible.
+        self._hardware_refresh_timer = QTimer(self)
+        self._hardware_refresh_timer.setInterval(1000)
+        self._hardware_refresh_timer.timeout.connect(
+            self._refresh_hardware_controls
+        )
+        self._hardware_refresh_timer.start()
+        self._refresh_hardware_controls()
+
+    def _hardware_available(self):
+        checker = getattr(
+            self.ventana_login,
+            "hardware_available",
+            None
+        )
+
+        try:
+            return bool(checker and checker())
+        except Exception:
+            return False
+
+    def _register_hardware_control(self, widget):
+        self._hardware_controls.append(widget)
+        self._refresh_hardware_controls()
+
+    def _refresh_hardware_controls(self):
+        available = self._hardware_available()
+        valid_controls = []
+
+        for widget in self._hardware_controls:
+            try:
+                widget.setEnabled(available)
+                widget.setCursor(
+                    Qt.PointingHandCursor
+                    if available
+                    else Qt.ForbiddenCursor
+                )
+                widget.setToolTip(
+                    ""
+                    if available
+                    else "Arduino Nano no disponible. Control bloqueado."
+                )
+                valid_controls.append(widget)
+            except RuntimeError:
+                # El widget ya fue destruido por Qt.
+                pass
+
+        self._hardware_controls = valid_controls
+
+    # ===== Helper central para enviar comandos =====
+    def _send(self, s, dispositivo=None):
+        """
+        Envía únicamente mediante HydroBoxMainThread.
+
+        La UI no abre puertos serial directamente. Si el Arduino Nano
+        no está realmente disponible, la operación se cancela.
+        """
+        if not self._hardware_available():
+            print(
+                "🛡️ Comando omitido: Arduino Nano no disponible."
+            )
+            return False
+
+        ht = getattr(
+            self.ventana_login,
+            "hydro_thread",
+            None
+        )
+
+        if ht is None or not ht.isRunning():
+            return False
+
+        try:
+            data = (
+                s.encode("utf-8")
+                if isinstance(s, str)
+                else s
+            )
+            ht.tx_command.emit(data)
+            return True
+        except Exception as e:
+            print(
+                f"❌ Error enviando comando al hilo HydroBox: {e}"
+            )
+            return False
 
     def init_ui(self):
         self.setStyleSheet("""
@@ -176,7 +266,6 @@ class ActuatorsAppAdmin(QWidget):
                 }
             """)
             gestionar_button.clicked.connect(lambda _, sid=actuator_id: self.actuators_managment(sid))
-
             buttons_layout = QHBoxLayout()
             buttons_layout.setSpacing(10)
             buttons_layout.addWidget(gestionar_button)
@@ -222,26 +311,92 @@ class ActuatorsAppAdmin(QWidget):
                         }
                     """)
 
-            actualizar_estilo_toggle(estado_actual == 1)
+            estado_confirmado = (estado_actual == 1)
+            actualizar_estilo_toggle(estado_confirmado)
+
+            # El toggle representa una acción física real.
+            self._register_hardware_control(toggle_button)
 
             def toggle_state():
+                nonlocal estado_confirmado
+
                 nuevo_estado = toggle_button.isChecked()
-                actualizar_estilo_toggle(nuevo_estado)
-                self.update_estado(actuator_id, 1 if nuevo_estado else 0)
-                if nuevo_estado:
-                    if "ventilador" in nombre.lower():
-                        enviar_comando("EN")
-                    elif "lampara" in nombre.lower() or "lámpara" in nombre.lower():
-                        enviar_comando("ON", dispositivo="lampara")
-                    elif "bomba" in nombre.lower():
-                        enviar_comando("BAON", dispositivo="bomba")
-                else:
-                    if "ventilador" in nombre.lower():
-                        enviar_comando("AP")
-                    elif "lampara" in nombre.lower() or "lámpara" in nombre.lower():
-                        enviar_comando("OFF", dispositivo="lampara")
-                    elif "bomba" in nombre.lower():
-                        enviar_comando("BAOFF", dispositivo="bomba")
+
+                # Segunda barrera, incluso si el estado cambió
+                # entre el último refresh y el clic.
+                if not self._hardware_available():
+                    toggle_button.setChecked(estado_confirmado)
+                    actualizar_estilo_toggle(estado_confirmado)
+                    print(
+                        "🛡️ Cambio cancelado: Arduino Nano no disponible."
+                    )
+                    return
+
+                is_vent = "ventilador" in nombre.lower()
+                is_lamp = (
+                    "lampara" in nombre.lower()
+                    or "lámpara" in nombre.lower()
+                )
+                is_bomba = "bomba de agua" in nombre.lower()
+
+                comando = None
+                dispositivo = None
+
+                if is_vent:
+                    comando = "EN" if nuevo_estado else "AP"
+
+                elif is_lamp:
+                    comando = "ON" if nuevo_estado else "OFF"
+                    dispositivo = "lampara"
+
+                elif is_bomba:
+                    if nuevo_estado:
+                        comando = (
+                            "BAOFF"
+                            if ACTIVE_LOW_BOMBA
+                            else "BAON"
+                        )
+                    else:
+                        comando = (
+                            "BAON"
+                            if ACTIVE_LOW_BOMBA
+                            else "BAOFF"
+                        )
+
+                    dispositivo = "bomba"
+
+                if comando is None:
+                    toggle_button.setChecked(estado_confirmado)
+                    actualizar_estilo_toggle(estado_confirmado)
+                    print(
+                        f"⚠️ Actuador sin comando asociado: {nombre}"
+                    )
+                    return
+
+                # Primero se intenta la acción física.
+                enviado = self._send(
+                    comando,
+                    dispositivo=dispositivo
+                )
+
+                if not enviado:
+                    toggle_button.setChecked(estado_confirmado)
+                    actualizar_estilo_toggle(estado_confirmado)
+                    print(
+                        "❌ Cambio cancelado: "
+                        "el comando no pudo enviarse."
+                    )
+                    return
+
+                # Solo después de aceptar el comando actualizamos
+                # interfaz y estado persistido.
+                estado_confirmado = nuevo_estado
+                actualizar_estilo_toggle(estado_confirmado)
+
+                self.update_estado(
+                    actuator_id,
+                    1 if estado_confirmado else 0
+                )
 
             toggle_button.clicked.connect(toggle_state)
 
