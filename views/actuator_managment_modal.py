@@ -165,6 +165,42 @@ class ActuatorManagmentWidget(QDialog):
         self._auto_refresh_timer.timeout.connect(self._refresh_if_new_day)
         self._auto_refresh_timer.start()
 
+        # Refresca disponibilidad real del Arduino Nano.
+        self._hardware_refresh_timer = QTimer(self)
+        self._hardware_refresh_timer.setInterval(1000)
+        self._hardware_refresh_timer.timeout.connect(
+            self._refresh_hardware_controls
+        )
+        self._hardware_refresh_timer.start()
+        self._refresh_hardware_controls()
+
+    def _hardware_available(self):
+        checker = getattr(
+            self.ventana_login,
+            "hardware_available",
+            None
+        )
+
+        try:
+            return bool(checker and checker())
+        except Exception:
+            return False
+
+    def _refresh_hardware_controls(self):
+        available = self._hardware_available()
+
+        self.supply_button.setEnabled(available)
+        self.supply_button.setCursor(
+            Qt.PointingHandCursor
+            if available
+            else Qt.ForbiddenCursor
+        )
+        self.supply_button.setToolTip(
+            ""
+            if available
+            else "Arduino Nano no disponible. Dosificación bloqueada."
+        )
+
     def showEvent(self, e):
         super().showEvent(e)
         if self.auto_button.isChecked():
@@ -453,8 +489,21 @@ class ActuatorManagmentWidget(QDialog):
             self.button_layout.addWidget(self.supply_button)
 
         self.button_layout.addWidget(self.close_button)
+        self._refresh_hardware_controls()
 
     def supply_doses(self):
+        if not self._hardware_available():
+            show_message(
+                "Hardware no disponible",
+                (
+                    "El Arduino Nano no está conectado o el hardware "
+                    "está deshabilitado. No se enviará ninguna dosis."
+                ),
+                type="error",
+                parent=self
+            )
+            return
+
         # ✅ Usar el hilo unificado
         hilo = getattr(self.ventana_login, "hydro_thread", None)
         if hilo is None or (not hilo.isRunning()):

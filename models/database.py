@@ -1,3 +1,7 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
 from PyQt5.QtWidgets import QLabel
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 import mysql.connector
@@ -5,17 +9,59 @@ import matplotlib.pyplot as plt
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 
+
+# ----------------------------------------------------------
+# Configuración de base de datos
+# ----------------------------------------------------------
+
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+# Las variables ya exportadas en el sistema tienen prioridad
+# sobre los valores definidos en .env.
+load_dotenv(_PROJECT_ROOT / ".env", override=False)
+
+DB_HOST = os.environ.get(
+    "HYDROBOX_DB_HOST",
+    "127.0.0.1"
+)
+
+DB_PORT = int(
+    os.environ.get(
+        "HYDROBOX_DB_PORT",
+        "3306"
+    )
+)
+
+DB_USER = os.environ.get(
+    "HYDROBOX_DB_USER",
+    "hydro"
+)
+
+DB_PASSWORD = os.environ.get(
+    "HYDROBOX_DB_PASSWORD"
+)
+
+DB_NAME = os.environ.get(
+    "HYDROBOX_DB_NAME",
+    "hydrophonic_sys"
+)
+
 def connect_db():
-    try:
-        # print("Intentando conectar a la base de datos...")
-        conn = mysql.connector.connect(
-            host="localhost",
-            user="root",
-            password="admin",
-            database="hydrophonic_sys",
-            port=3306,
+    if not DB_PASSWORD:
+        print(
+            "ERROR en `connect_db()`: "
+            "HYDROBOX_DB_PASSWORD no está configurada."
         )
-        # print("✅ Conexión exitosa a la base de datos desde `connect_db()`")
+        return None
+
+    try:
+        conn = mysql.connector.connect(
+            host=DB_HOST,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            database=DB_NAME,
+            port=DB_PORT,
+        )
         return conn
 
     except mysql.connector.Error as err:

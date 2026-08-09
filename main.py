@@ -2,8 +2,21 @@ import sys
 import time
 import atexit
 import signal
+import os
 import serial
-from PyQt5.QtWidgets import QApplication, QDialog, QVBoxLayout, QStackedWidget, QWidget, QHBoxLayout, QPushButton, QLabel
+
+from config.runtime import (
+    HYDROBOX_MODE,
+    DEVELOPMENT_MODE,
+    IS_JETSON,
+    HARDWARE_REQUESTED,
+    HARDWARE_ENABLED,
+)
+
+from PyQt5.QtWidgets import (
+    QApplication, QDialog, QVBoxLayout, QStackedWidget, QWidget,
+    QHBoxLayout, QPushButton, QLabel
+)
 from PyQt5.QtCore import Qt, QPoint, QSize, QTimer, pyqtSignal
 from PyQt5.QtGui import QPalette, QColor, QIcon
 
@@ -21,7 +34,14 @@ from views.homeapp_worker import HomeappWorker
 from views.summaryapp_admin import SummaryAppAdmin
 from views.summaryapp_worker import SummaryAppWorker
 from models.database import connect_db
-from models.hydrobox_thread import HydroBoxMainThread
+
+# La capa física solo se carga cuando realmente está habilitada.
+# En development y en PCs Windows/Linux normales este módulo
+# ni siquiera se importa.
+HydroBoxMainThread = None
+
+if HARDWARE_ENABLED:
+    from models.hydrobox_thread import HydroBoxMainThread
 
 SERIAL_PORT = '/dev/ttyACM0'
 SERIAL_BAUD = 9600
@@ -30,11 +50,13 @@ ACTIVE_LOW_BOMBA = True
 
 _app_closing_flag = False  # evita limpieza duplicada
 
+
 def _bomba_serial_cmd(encender: bool) -> bytes:
     if ACTIVE_LOW_BOMBA:
         return b'BAOFF' if encender else b'BAON'
     else:
         return b'BAON' if encender else b'BAOFF'
+
 
 def _db_get_estado_actuador(nombre_like: str):
     """Devuelve 1, 0 o None si no se pudo leer."""
@@ -52,6 +74,7 @@ def _db_get_estado_actuador(nombre_like: str):
         print("⚠️ _db_get_estado_actuador:", e)
         return None
 
+
 def _db_set_estado_actuador(nombre_like: str, estado: int):
     try:
         conn = connect_db()
@@ -64,6 +87,7 @@ def _db_set_estado_actuador(nombre_like: str, estado: int):
     except Exception as e:
         print("⚠️ _db_set_estado_actuador:", e)
         return False
+
 
 def _db_set_todos_apagados():
     try:
@@ -78,8 +102,13 @@ def _db_set_todos_apagados():
         print("⚠️ _db_set_todos_apagados:", e)
         return False
 
+
 # --- Fallback legado (solo si NO hay hilo): abre/cierra serial de forma segura (sin reset) ---
 def _serial_send_many(commands):
+    if not HARDWARE_ENABLED:
+        print("🛡️ Hardware deshabilitado: envío serial omitido.")
+        return False
+
     try:
         ser = serial.Serial(
             SERIAL_PORT, SERIAL_BAUD, timeout=1,
@@ -107,6 +136,7 @@ def _serial_send_many(commands):
         print("⚠️ _serial_send_many:", e)
         return False
 
+
 # Helper central para TX (prioriza el hilo; si no hay, usa serial directo)
 def send_cmd(cmd):
     # cmd puede ser str o bytes
@@ -122,6 +152,7 @@ def send_cmd(cmd):
         # Fallback: serial directo
         return _serial_send_many([data])
 
+
 def encender_bomba_agua_seguro():
     estado = _db_get_estado_actuador(BOMBA_LIKE)
     if estado == 1:
@@ -134,6 +165,7 @@ def encender_bomba_agua_seguro():
         return True
     print("❌ No se pudo encender la bomba por serial.")
     return False
+
 
 def apagar_bomba_agua_seguro(motivo="salida", sync=False):
     estado = _db_get_estado_actuador(BOMBA_LIKE)
@@ -166,6 +198,7 @@ def apagar_bomba_agua_seguro(motivo="salida", sync=False):
         return True
     print("❌ No se pudo apagar la bomba por serial.")
     return False
+
 
 def apagar_todos_actuadores_seguro(motivo="salida", sync=False):
     cmds = [
@@ -204,6 +237,7 @@ def apagar_todos_actuadores_seguro(motivo="salida", sync=False):
 
     return serial_ok and ok_db
 
+
 # ===== Helper para cablear señales de sensores a CUANTOS widgets existan =====
 def _wire_sensor_consumers(app_obj, homeapp):
     """
@@ -234,6 +268,35 @@ def _wire_sensor_consumers(app_obj, homeapp):
 
     for w in posibles:
         _try_connect(w)
+
+
+def _release_homeapp_cameras(homeapp):
+    """Intenta liberar cámara en cualquier widget que la tenga."""
+    if not homeapp:
+        return
+
+    # targets típicos
+    for attr in ("inicio_widget", "summary_widget"):
+        w = getattr(homeapp, attr, None)
+        if w and hasattr(w, "liberar_camara"):
+            try:
+                w.liberar_camara()
+            except Exception as e:
+                print(f"⚠️ Error liberando cámara ({attr}):", e)
+
+    # fallback: busca cualquier *_widget con liberar_camara
+    try:
+        for name in dir(homeapp):
+            if name.endswith("_widget"):
+                w = getattr(homeapp, name, None)
+                if w and hasattr(w, "liberar_camara"):
+                    try:
+                        w.liberar_camara()
+                    except Exception as e:
+                        print(f"⚠️ Error liberando cámara ({name}):", e)
+    except Exception:
+        pass
+
 
 class TitleBar(QWidget):
     def __init__(self, parent):
@@ -299,8 +362,10 @@ class TitleBar(QWidget):
             self.parent.move(event.globalPos() - self.drag_position)
             event.accept()
 
+
 class LoginRegisterApp(QDialog):
-    hydro_ready = pyqtSignal(object) 
+    hydro_ready = pyqtSignal(object)
+
     def __init__(self):
         super().__init__()
 
@@ -333,6 +398,9 @@ class LoginRegisterApp(QDialog):
 
     def _start_hydro_if_needed(self):
         """Arranca el hilo una sola vez y cablea señales al/los widgets existentes."""
+        if not HARDWARE_ENABLED:
+            print("🛡️ Hardware deshabilitado: HydroBoxMainThread no se iniciará.")
+            return
         if (self.hydro_thread is None) or (not self.hydro_thread.isRunning()):
             self.hydro_thread = HydroBoxMainThread(
                 poolkit_port='/dev/ttyUSB0',     # ESP32 (TEMP_agua/PH/ORP)
@@ -361,10 +429,29 @@ class LoginRegisterApp(QDialog):
         if hasattr(self, 'homeapp_worker'):
             _wire_sensor_consumers(self, self.homeapp_worker)
 
+    def hardware_available(self):
+        """
+        Devuelve True únicamente cuando el hardware real está permitido
+        y el Arduino Nano está conectado mediante HydroBoxMainThread.
+        """
+        if not HARDWARE_ENABLED:
+            return False
+
+        ht = self.hydro_thread
+
+        if ht is None or not ht.isRunning():
+            return False
+
+        ser = getattr(ht, "ser_amb", None)
+
+        return bool(
+            ser is not None
+            and getattr(ser, "is_open", False)
+        )
+
     def mostrar_panel_admin(self):
         if hasattr(self, 'homeapp_admin'):
-            if hasattr(self.homeapp_admin, 'inicio_widget') and hasattr(self.homeapp_admin.inicio_widget, 'liberar_camara'):
-                self.homeapp_admin.inicio_widget.liberar_camara()
+            _release_homeapp_cameras(self.homeapp_admin)
             self.homeapp_admin.close()
             del self.homeapp_admin
 
@@ -378,8 +465,7 @@ class LoginRegisterApp(QDialog):
 
     def mostrar_panel_worker(self):
         if hasattr(self, 'homeapp_worker'):
-            if hasattr(self.homeapp_worker, 'inicio_widget') and hasattr(self.homeapp_worker.inicio_widget, 'liberar_camara'):
-                self.homeapp_worker.inicio_widget.liberar_camara()
+            _release_homeapp_cameras(self.homeapp_worker)
             self.homeapp_worker.close()
             del self.homeapp_worker
 
@@ -404,6 +490,19 @@ class LoginRegisterApp(QDialog):
         self.stack.setCurrentWidget(self.login_widget)
 
     def switch_to_user_selection(self):
+        # ✅ Cerrar cámaras y ventanas abiertas (admin/worker)
+        try:
+            if hasattr(self, "homeapp_admin"):
+                _release_homeapp_cameras(self.homeapp_admin)
+                self.homeapp_admin.close()
+                del self.homeapp_admin
+            if hasattr(self, "homeapp_worker"):
+                _release_homeapp_cameras(self.homeapp_worker)
+                self.homeapp_worker.close()
+                del self.homeapp_worker
+        except Exception as e:
+            print("⚠️ Error cerrando HomeApps/cámara en logout:", e)
+
         try:
             # 🔴 Apaga en modo bloqueante (estamos cambiando de vista)
             apagar_todos_actuadores_seguro(motivo="cerrar_sesion", sync=True)
@@ -418,11 +517,17 @@ class LoginRegisterApp(QDialog):
 
         self.stack.setCurrentWidget(self.user_select_widget)
 
+
 def _encendido_inicial_bomba():
+    if not HARDWARE_ENABLED:
+        print("🛡️ Hardware deshabilitado: encendido inicial de bomba omitido.")
+        return
+
     try:
         encender_bomba_agua_seguro()
     except Exception as e:
         print("❌ Error en encendido inicial de bomba:", e)
+
 
 def _cierre_ordenado(window: LoginRegisterApp, motivo="aboutToQuit/atexit/signal"):
     global _app_closing_flag
@@ -431,6 +536,15 @@ def _cierre_ordenado(window: LoginRegisterApp, motivo="aboutToQuit/atexit/signal
     _app_closing_flag = True
 
     print(f"🔻 Cierre ordenado invocado ({motivo})")
+
+    # ✅ Liberar cámara si hay ventanas abiertas
+    try:
+        if hasattr(window, "homeapp_admin"):
+            _release_homeapp_cameras(window.homeapp_admin)
+        if hasattr(window, "homeapp_worker"):
+            _release_homeapp_cameras(window.homeapp_worker)
+    except Exception as e:
+        print("⚠️ Error liberando cámara en cierre ordenado:", e)
 
     try:
         # 1) Apagar TODO de forma BLOQUEANTE para asegurar OFF aunque el loop muera
@@ -442,6 +556,7 @@ def _cierre_ordenado(window: LoginRegisterApp, motivo="aboutToQuit/atexit/signal
     except Exception as e:
         print("⚠️ Problema durante cierre ordenado:", e)
 
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
 
@@ -451,14 +566,21 @@ if __name__ == "__main__":
     app.setPalette(palette)
 
     window = LoginRegisterApp()
-    window.show()
 
-    # Enciende la bomba 3 s después (evita golpear al sistema durante el arranque gráfico)
-    QTimer.singleShot(3000, _encendido_inicial_bomba)
+    print(f"🧭 HYDROBOX_MODE={HYDROBOX_MODE}")
 
-    # Opcional: arranca el hilo YA para que Temp/Humedad lleguen al Summary aunque
-    # aún no entres a Admin/Worker (si prefieres, comenta esta línea).
-    window._start_hydro_if_needed()
+    if DEVELOPMENT_MODE:
+        print("🧪 Modo development: entrando directamente al panel Admin.")
+        print("🛡️ Hardware forzado a OFF en modo development.")
+        window.mostrar_panel_admin()
+    else:
+        window.show()
+
+        # Enciende la bomba 3 s después (protegido además por HARDWARE_ENABLED)
+        QTimer.singleShot(3000, _encendido_inicial_bomba)
+
+        # Arranca el hilo principal. Si HARDWARE_ENABLED=False, el guard lo bloquea.
+        window._start_hydro_if_needed()
 
     def _on_about_to_quit():
         _cierre_ordenado(window, motivo="aboutToQuit")
@@ -481,4 +603,3 @@ if __name__ == "__main__":
             pass
 
     sys.exit(exit_code)
-

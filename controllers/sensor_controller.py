@@ -1,19 +1,28 @@
 import mysql.connector
+from models.database import connect_db
 
 def insertar_sensor(nombre, bus, address, tasa_flujo, modo_salida):
     try:
-        conn = mysql.connector.connect(
-            host='localhost',
-            user='root',
-            password='',
-            database='hydrophonic_sys'
-        )
+        conn = connect_db()
+
+        if conn is None:
+            return False
+
         cursor = conn.cursor()
 
         query = """
-            INSERT INTO sensores (nombre, bus, address, tasa_flujo, modo_salida, created_at, updated_at)
+            INSERT INTO sensores (
+                nombre,
+                bus,
+                address,
+                tasa_flujo,
+                modo_salida,
+                created_at,
+                updated_at
+            )
             VALUES (%s, %s, %s, %s, %s, NOW(), NOW())
         """
+
         values = (nombre, bus, address, tasa_flujo, modo_salida)
 
         cursor.execute(query, values)

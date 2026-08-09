@@ -1,17 +1,52 @@
 from PyQt5.QtWidgets import *
 from PyQt5.QtCore import *
 from PyQt5.QtGui import *
+
+from config.runtime import CAMERA_ENABLED
+
 from models.database import create_line_graph
 from models.database import create_bar_graph
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from models.database import get_hortalizas, get_sensors_data
-from picamera2 import Picamera2
-from PyQt5.QtCore import QTimer
-import cv2
-from PyQt5.QtGui import QImage, QPixmap
+
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 import matplotlib.pyplot as plt
+
+import cv2
+from PyQt5.QtCore import QTimer
+from PyQt5.QtGui import QImage, QPixmap
+
 import random
 import math
+
+# Picamera2 solo se carga cuando la cámara está habilitada.
+Picamera2 = None
+HAS_PICAM2 = False
+
+if CAMERA_ENABLED:
+    try:
+        from picamera2 import Picamera2
+        HAS_PICAM2 = True
+    except Exception:
+        HAS_PICAM2 = False
+
+
+def gstreamer_pipeline(
+    capture_width=1280, capture_height=720,
+    display_width=640, display_height=480,
+    framerate=30, flip_method=0
+):
+    """
+    Pipeline típico para CSI en Jetson (nvarguscamerasrc).
+    Si no tienes CSI, caerá al intento V4L2 (USB).
+    """
+    return (
+        f"nvarguscamerasrc ! video/x-raw(memory:NVMM), "
+        f"width={capture_width}, height={capture_height}, format=NV12, framerate={framerate}/1 ! "
+        f"nvvidconv flip-method={flip_method} ! "
+        f"video/x-raw, width={display_width}, height={display_height}, format=BGRx ! "
+        f"videoconvert ! video/x-raw, format=BGR ! appsink drop=1"
+    )
+
 
 class SummaryAppAdmin(QWidget):
     def __init__(self, ventana_login, embed=False):
@@ -21,6 +56,11 @@ class SummaryAppAdmin(QWidget):
         self.cards = {}
         self.rangos_ideales = {}
         self.camera = None
+
+        # Cámara
+        self.picam = None              # Puede ser Picamera2() o cv2.VideoCapture()
+        self.camera_backend = None     # "picamera2" | "opencv" | None
+        self.timer = None
 
         # ⬇️ MAPEOS NECESARIOS PARA REPINTAR TARJETAS
         self.title_to_key = {
@@ -61,7 +101,7 @@ class SummaryAppAdmin(QWidget):
         # 1. Tarjetas superiores
         top_cards_layout = QHBoxLayout()
         top_cards_layout.setSpacing(20)
-        
+
         cards_info = [
             (
                 "Nivel pH del agua", "0 pH", "00/0 00:00:00",
@@ -102,7 +142,6 @@ class SummaryAppAdmin(QWidget):
             ),
         ]
 
-
         for title, value, timestamp, tooltip in cards_info:
             card = self.create_card(title, value, timestamp, tooltip)
             top_cards_layout.addWidget(card)
@@ -131,7 +170,7 @@ class SummaryAppAdmin(QWidget):
         graph_layout.addWidget(self.graph_canvas_top)
 
         middle_layout.addWidget(graph_frame)
-        # FIN DE LA GRÁFICA DE BARRAS ////////////////////// 
+        # FIN DE LA GRÁFICA DE BARRAS //////////////////////
 
         # 2.3 RECUADRO PARA LA CÁMARA //////////////////////
         camera_frame = QFrame()
@@ -160,37 +199,134 @@ class SummaryAppAdmin(QWidget):
         bottom_layout.addLayout(self.create_gauge_column(["Humedad Aire", "Temp. Aire", "Nivel Agua"]))
         layout.addLayout(bottom_layout)
 
-        # Inicializar Picamera
-        self.picam = Picamera2()
-        config = self.picam.create_preview_configuration(main={"size": (640, 480)})
-        self.picam.configure(config)
-        self.picam.start()
-
-        self.timer = QTimer()
-        self.timer.timeout.connect(self.update_camera_frame)
-        self.timer.start(30)
+        # --- Inicializar cámara de forma compatible (Jetson/RPi/USB) ---
+        self._init_camera()
 
         QTimer.singleShot(0, self.actualizar_rangos_ideales_desde_db)
 
+    # -------------------------
+    # CÁMARA (COMPATIBLE)
+    # -------------------------
+    def _init_camera(self):
+        """
+        Inicializa cámara:
+        - Picamera2 (si existe)
+        - OpenCV V4L2 (/dev/video0)
+        - OpenCV GStreamer (CSI Jetson)
+        """
+        self.picam = None
+        self.camera_backend = None
+
+        if not CAMERA_ENABLED:
+            self.camera_label.setText("Cámara deshabilitada")
+            print("[CAM] Cámara deshabilitada por configuración.")
+            return
+
+        # 1) Picamera2 (Raspberry)
+        if HAS_PICAM2:
+            try:
+                self.picam = Picamera2()
+                config = self.picam.create_preview_configuration(main={"size": (640, 480)})
+                self.picam.configure(config)
+                self.picam.start()
+                self.camera_backend = "picamera2"
+                self.camera_label.setText("")
+                print("[CAM] Picamera2 iniciado.")
+            except Exception as e:
+                print(f"[CAM] Falló Picamera2, fallback a OpenCV. Error: {e}")
+                self.picam = None
+                self.camera_backend = None
+
+        # 2) OpenCV (Jetson/USB)
+        if self.picam is None:
+            cap = cv2.VideoCapture(0, cv2.CAP_V4L2)  # USB /dev/video0
+            if not cap.isOpened():
+                cap = cv2.VideoCapture(gstreamer_pipeline(), cv2.CAP_GSTREAMER)  # CSI Jetson
+
+            if not cap.isOpened():
+                print("[CAM] No se pudo abrir cámara (USB / CSI). Se desactiva preview.")
+                self.picam = None
+                self.camera_backend = None
+                self.camera_label.setText("Cámara no disponible")
+                return
+            else:
+                self.picam = cap
+                self.camera_backend = "opencv"
+                self.camera_label.setText("")
+                print("[CAM] OpenCV iniciado.")
+
+        # Timer de refresco
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.update_camera_frame)
+        self.timer.start(30)
+
+    def _get_frame_bgr(self):
+        """
+        Devuelve frame en BGR (OpenCV) o None si falla.
+        """
+        if self.camera_backend == "picamera2":
+            try:
+                frame = self.picam.capture_array()  # suele venir RGB
+                frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
+                return frame
+            except Exception as e:
+                print("[CAM] Error capturando con Picamera2:", e)
+                return None
+
+        if self.camera_backend == "opencv":
+            ok, frame = self.picam.read()
+            return frame if ok else None
+
+        return None
+
     def update_camera_frame(self):
-        frame = self.picam.capture_array()
-        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        h, w, ch = frame.shape
+        frame = self._get_frame_bgr()
+        if frame is None:
+            # No spamear texto cada 30ms: solo si no hay pixmap
+            if self.camera_label.pixmap() is None:
+                self.camera_label.setText("Sin señal de cámara")
+            return
+
+        frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        h, w, ch = frame_rgb.shape
         bytes_per_line = ch * w
-        qimg = QImage(frame.data, w, h, bytes_per_line, QImage.Format_RGB888)
-        pixmap = QPixmap.fromImage(qimg).scaled(400, 400, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        qimg = QImage(frame_rgb.data, w, h, bytes_per_line, QImage.Format_RGB888)
+        pixmap = QPixmap.fromImage(qimg).scaled(
+            400, 400, Qt.KeepAspectRatio, Qt.SmoothTransformation
+        )
         self.camera_label.setPixmap(pixmap)
 
     def liberar_camara(self):
-        if hasattr(self, "picam"):
+        if hasattr(self, "timer") and self.timer:
             try:
                 self.timer.stop()
-                self.picam.stop()
-                self.picam.close()
-                print("📷 Cámara liberada correctamente.")
-            except Exception as e:
-                print("⚠️ Error al liberar la cámara:", e)
+            except Exception:
+                pass
 
+        if not hasattr(self, "picam") or self.picam is None:
+            return
+
+        try:
+            if self.camera_backend == "picamera2":
+                # Picamera2
+                if hasattr(self.picam, "stop"):
+                    self.picam.stop()
+                if hasattr(self.picam, "close"):
+                    self.picam.close()
+            elif self.camera_backend == "opencv":
+                # OpenCV
+                self.picam.release()
+
+            print("📷 Cámara liberada correctamente.")
+        except Exception as e:
+            print("⚠️ Error al liberar la cámara:", e)
+        finally:
+            self.picam = None
+            self.camera_backend = None
+
+    # -------------------------
+    # TU CÓDIGO (IGUAL)
+    # -------------------------
     def create_card(self, title, value, timestamp, tooltip_text):
         card = QFrame()
         card.setProperty("role", "card")
@@ -298,7 +434,7 @@ class SummaryAppAdmin(QWidget):
         if not hasattr(self, "card_labels"):
             self.card_labels = {}
         self.card_labels[title] = (value_label, time_label)
-        self.cards[title] = card  # ← NUEVO: guardar tarjeta
+        self.cards[title] = card  # ← guardar tarjeta
 
         main_layout = QVBoxLayout()
         main_layout.setAlignment(Qt.AlignCenter)
@@ -354,7 +490,6 @@ class SummaryAppAdmin(QWidget):
             valor = self.sensor_data.get(key)
             self._apply_card_state(title, valor)
 
-
     def recibir_datos_sensores(self, data):
         self.sensor_data.update(data)  # Mantener unificado el estado
 
@@ -381,7 +516,7 @@ class SummaryAppAdmin(QWidget):
                     value_label.setText("N/A")
                 time_label.setText(hora)
 
-                # ← NUEVO: Pintar estado de esta tarjeta
+                # Pintar estado de esta tarjeta
                 self._apply_card_state(title, valor)
 
         # Gauges
@@ -397,7 +532,6 @@ class SummaryAppAdmin(QWidget):
             self.gauges["Temp. Aire"].set_value(self.sensor_data["temp_aire"])
         if "humedad_aire" in self.sensor_data and "Humedad Aire" in self.gauges:
             self.gauges["Humedad Aire"].set_value(self.sensor_data["humedad_aire"])
-
 
     def _get_selected_crop_from_db(self):
         """
@@ -575,14 +709,13 @@ class SummaryAppAdmin(QWidget):
 
                 # Arco
                 gradient = QConicalGradient(center, -90)  # -90 grados es hacia arriba
-                gradient.setColorAt(0.0, QColor("#FF8800"))   # Naranja (empieza desde la derecha)
-                gradient.setColorAt(1/6, QColor("#FF8800"))   # Verde (parte superior)
-                gradient.setColorAt(2/6, QColor("#00FF00"))   # Naranja (izquierda)
-                gradient.setColorAt(3/6, QColor("#00FF00"))   # Naranja (izquierda)
-                gradient.setColorAt(4/6, QColor("#00FF00"))   # Naranja (izquierda)
-                gradient.setColorAt(5/6, QColor("#FF8800"))   # Naranja (izquierda)
-                gradient.setColorAt(1.0, QColor("#FF8800"))   # Cierra ciclo con naranja
-
+                gradient.setColorAt(0.0, QColor("#FF8800"))
+                gradient.setColorAt(1/6, QColor("#FF8800"))
+                gradient.setColorAt(2/6, QColor("#00FF00"))
+                gradient.setColorAt(3/6, QColor("#00FF00"))
+                gradient.setColorAt(4/6, QColor("#00FF00"))
+                gradient.setColorAt(5/6, QColor("#FF8800"))
+                gradient.setColorAt(1.0, QColor("#FF8800"))
 
                 arc_rect = QRect(
                     int(center.x() - radius), int(center.y() - radius),
@@ -593,7 +726,7 @@ class SummaryAppAdmin(QWidget):
                 painter.drawArc(arc_rect, 225 * 16, -270 * 16)
 
                 # Aguja
-                if getattr(self, "valid", True):  # Solo si el valor es válido
+                if getattr(self, "valid", True):
                     angle = 225 - (self.value - 15) / 20 * 270
                     angle_rad = math.radians(angle)
 
@@ -606,7 +739,12 @@ class SummaryAppAdmin(QWidget):
                 # Valor
                 font.setPointSize(10)
                 painter.setFont(font)
-                painter.drawText(0, int(center.y() + radius / 2), rect.width(), 40, Qt.AlignCenter, f"{self.value:.1f}")
+                painter.drawText(
+                    0, int(center.y() + radius / 2),
+                    rect.width(), 40,
+                    Qt.AlignCenter,
+                    f"{self.value:.1f}"
+                )
 
         gauge = CircularGauge(title)
         self.gauges[title] = gauge  # ⬅️ Guardamos la instancia

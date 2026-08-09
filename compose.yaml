@@ -1,0 +1,33 @@
+services:
+  mariadb:
+    image: mariadb:10.6.23
+    container_name: hydrobox-mariadb-dev
+
+    restart: "no"
+
+    environment:
+      MARIADB_ROOT_PASSWORD: ${HYDROBOX_DOCKER_ROOT_PASSWORD:-hydrobox_dev_root_password}
+      MARIADB_DATABASE: ${HYDROBOX_DOCKER_DB_NAME:-hydrophonic_sys}
+      MARIADB_USER: ${HYDROBOX_DOCKER_DB_USER:-hydro}
+      MARIADB_PASSWORD: ${HYDROBOX_DOCKER_DB_PASSWORD:-hydrobox_dev_password}
+
+    ports:
+      - "127.0.0.1:${HYDROBOX_DOCKER_DB_PORT:-3306}:3306"
+
+    volumes:
+      - hydrobox_mariadb_dev_data:/var/lib/mysql
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mariadb-admin ping -h 127.0.0.1 -uroot -p\"$${MARIADB_ROOT_PASSWORD}\" --silent"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  hydrobox_mariadb_dev_data:

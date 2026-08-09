@@ -1,46 +1,75 @@
 # controllers/actuadores_serial.py
-import serial
+import os
+import glob
 import time
+import serial
 
-# Conexión al Arduino del ventilador (/dev/ttyACM0)
-try:
-    arduino_ventilador = serial.Serial('/dev/ttyACM0', 9600, timeout=1)
-    time.sleep(2)
-    print("✅ Arduino ventilador conectado en /dev/ttyACM0")
-except serial.SerialException as e:
-    print("❌ Error al conectar con Arduino ventilador:", e)
-    arduino_ventilador = None
+# Puedes forzar el puerto manualmente si un día lo ocupas:
+# export HYDROBOX_ARDUINO_PORT=/dev/ttyUSB0
+PREFERRED_PORT = os.environ.get("HYDROBOX_ARDUINO_PORT", "/dev/ttyACM0")
 
-# Conexión al Arduino de la lámpara (/dev/ttyACM1)
-try:
-    arduino_lampara = serial.Serial('/dev/ttyACM0', 9600, timeout=1)
-    time.sleep(2)
-    print("✅ Arduino lámpara conectado en /dev/ttyACM0")
-except serial.SerialException as e:
-    print("❌ Error al conectar con Arduino lámpara:", e)
-    arduino_lampara = None
-
-# Conexión al Arduino de la bomba (/dev/ttyACM0)
-try:
-    arduino_bomba = serial.Serial('/dev/ttyACM0', 9600, timeout=1)
-    time.sleep(2)
-    print("✅ Arduino bomba conectado en /dev/ttyACM0")
-except serial.SerialException as e:
-    print("❌ Error al conectar con Arduino bomba:", e)
-    arduino_bomba = None
-
-def enviar_comando(comando, dispositivo="ventilador"):
-    targets = {
-        "ventilador": arduino_ventilador,
-        "lampara": arduino_lampara,
-        "bomba": arduino_bomba,
-    }
-    target = targets.get(dispositivo)
-    if target and target.is_open:
-        try:
-            target.write(f"{comando}\n".encode())
-            print(f"📤 Comando enviado a {dispositivo.upper()}: {comando}")
-        except Exception as e:
-            print(f"❌ Error al enviar comando a {dispositivo}: {e}")
+_arduino = None
 
 
+def _pick_port(preferred: str = None):
+    """Elige el mejor puerto disponible (estable primero)."""
+    if preferred and os.path.exists(preferred):
+        return preferred
+
+    # Mejor opción: ruta estable (no cambia aunque sea ACM0/USB0)
+    by_id = sorted(glob.glob("/dev/serial/by-id/*"))
+    if by_id:
+        return by_id[0]
+
+    # Fallbacks comunes
+    acm = sorted(glob.glob("/dev/ttyACM*"))
+    if acm:
+        return acm[0]
+
+    usb = sorted(glob.glob("/dev/ttyUSB*"))
+    if usb:
+        return usb[0]
+
+    return None
+
+
+def conectar():
+    """Conecta (lazy) al Arduino Nano."""
+    global _arduino
+    if _arduino and getattr(_arduino, "is_open", False):
+        return _arduino
+
+    port = _pick_port(PREFERRED_PORT)
+    if not port:
+        print("❌ No se encontró Arduino (busqué /dev/serial/by-id, ttyACM*, ttyUSB*).")
+        _arduino = None
+        return None
+
+    try:
+        _arduino = serial.Serial(port, 9600, timeout=1)
+        time.sleep(2)  # Nano listo
+        print(f"✅ Arduino Nano conectado en {port}")
+        return _arduino
+    except Exception as e:
+        print(f"❌ Error al conectar con Arduino Nano en {port}: {e}")
+        _arduino = None
+        return None
+
+
+def enviar_comando(comando: str, dispositivo: str = None):
+    """
+    Mantengo 'dispositivo' por compatibilidad con tu UI, pero es el MISMO Arduino.
+    """
+    ser = conectar()
+    if not ser:
+        return False
+
+    try:
+        cmd = (str(comando).strip() + "\n").encode("utf-8")
+        ser.write(cmd)
+        ser.flush()
+        print(f"📤 Comando enviado{f' ({dispositivo})' if dispositivo else ''}: {comando}")
+        return True
+    except Exception as e:
+        print(f"❌ Error al enviar comando: {e}")
+        return False

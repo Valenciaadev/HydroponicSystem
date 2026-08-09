@@ -741,32 +741,30 @@ class HistoryAppWorker(QWidget):
         self.canvas3.draw()
 
     def populate_table(self, *_unused, force=False):
-        filtro = self.filter_combo.currentText()
-        if (not force) and hasattr(self, 'current_filter') and self.current_filter == filtro:
+        filtro = (self.filter_combo.currentText() or "").strip()
+
+        if (not force) and getattr(self, "current_filter", None) == filtro:
             return
         self.current_filter = filtro
-        
+
+        acciones = {
+            "Todo": getAll,
+            "Mes anterior": getbyMonth,
+            "Último trimestre": getbyQuarter,
+            "Último semestre": getbySemester,
+            "Último año": getbyYear,
+        }
+
         try:
-            match filtro:
-                case "Todo":
-                    self.datos_completos = getAll() or []
-                case "Mes anterior":
-                    self.datos_completos = getbyMonth() or []
-                case "Último trimestre":
-                    self.datos_completos = getbyQuarter() or []
-                case "Último semestre":
-                    self.datos_completos = getbySemester() or []
-                case "Último año":
-                    self.datos_completos = getbyYear() or []
-                case _:
-                    self.datos_completos = []
+            fn = acciones.get(filtro)
+            self.datos_completos = (fn() if fn else []) or []
         except Exception as e:
             print(f"Error al obtener datos: {e}")
             self.datos_completos = []
 
         self.pagina_actual = 0
         self.mostrar_pagina()
-        
+
         # Solo actualizar gráficas si hay datos
         if self.datos_completos:
             self.update_graphs(self.datos_completos)

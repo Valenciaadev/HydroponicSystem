@@ -1,0 +1,15 @@
+# ==========================================================
+# HydroponicSystem - Política de finales de línea
+# ==========================================================
+
+# Bash / Linux / Jetson
+*.sh text eol=lf
+
+# PowerShell / Windows
+*.ps1 text eol=crlf
+
+# Código y configuración compartidos
+*.py text eol=lf
+*.sql text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf

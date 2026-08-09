@@ -1,0 +1,22 @@
+# HydroponicSystem - Windows / Linux Desktop
+#
+# Recomendado:
+# Python 3.10
+#
+# NO incluye:
+# - Jetson.GPIO
+# - RPi.GPIO
+# - picamera2
+# porque son dependencias específicas de hardware/plataforma.
+
+-r base.txt
+
+PyQt5==5.15.6
+bcrypt==3.2.0
+pyserial==3.5
+python-dateutil==2.8.1
+matplotlib==3.5.1
+reportlab==3.6.8
+opencv-python==4.8.0.76
+numpy==1.21.5
+pytz==2022.1

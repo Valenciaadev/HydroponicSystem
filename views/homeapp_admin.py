@@ -1,6 +1,7 @@
 from PyQt5.QtWidgets import *
 from PyQt5.QtGui import *
 from PyQt5.QtCore import *
+
 from views.seleccion_usuario import TitleBar
 from views.summaryapp_admin import SummaryAppAdmin
 from views.actuatorsapp_admin import ActuatorsAppAdmin
@@ -8,6 +9,7 @@ from views.sensorsapp_admin import SensorsAppAdmin
 from views.historyapp_admin import HistoryAppAdmin
 from views.managment_users_admin import ManagmentAppAdmin
 from views.gestionhortalizas_admin import GestionHortalizasAppAdmin
+
 
 class HomeappAdmin(QWidget):
     def __init__(self, ventana_login):
@@ -37,10 +39,10 @@ class HomeappAdmin(QWidget):
         left_container.addWidget(logo_label)
 
         # Sidebar
-        sidebar_container = QVBoxLayout() 
+        sidebar_container = QVBoxLayout()
         sidebar_container.setContentsMargins(0, 0, 0, 0)
         sidebar_container.setSpacing(0)
-        
+
         sidebar = QVBoxLayout()
         sidebar.setContentsMargins(10, 20, 10, 20)
         sidebar.setSpacing(15)
@@ -120,7 +122,7 @@ class HomeappAdmin(QWidget):
         self.btn_hortalizas.setIconSize(QSize(24, 24))
 
         spacer = QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
-        
+
         btn_exit = QPushButton(" Cerrar sesión")
         btn_exit.setStyleSheet(btn_style)
         btn_exit.setIcon(QIcon("assets/icons/log_out-white.svg"))
@@ -150,16 +152,20 @@ class HomeappAdmin(QWidget):
         sidebar_container.addSpacing(50)
         sidebar_container.addWidget(sidebar_widget)
         sidebar_container.addStretch(0)
-        
+
         left_container.addLayout(sidebar_container)
         layout_principal.addLayout(left_container)
 
         # Stacked layout
         self.stacked_layout = QStackedLayout()
 
+        # Si por alguna razón existía un widget previo (re-creación), libera su cámara
         if hasattr(self, "inicio_widget") and hasattr(self.inicio_widget, "liberar_camara"):
-            self.inicio_widget.liberar_camara()
-    
+            try:
+                self.inicio_widget.liberar_camara()
+            except Exception:
+                pass
+
         self.inicio_widget = SummaryAppAdmin(self.ventana_login, embed=True)
         self.actuadores_widget = ActuatorsAppAdmin(self.ventana_login, embed=True)
         self.sensores_widget = SensorsAppAdmin(self.ventana_login, embed=True)
@@ -167,7 +173,11 @@ class HomeappAdmin(QWidget):
         self.gestion_usuarios_widget = ManagmentAppAdmin(self.ventana_login, embed=True)
         self.hortalizas_widget = GestionHortalizasAppAdmin(self.ventana_login, embed=True)
 
-        self.hortalizas_widget.crop_changed.connect(self.inicio_widget.on_crop_changed)
+        # Reaccionar a cambio de cultivo
+        try:
+            self.hortalizas_widget.crop_changed.connect(self.inicio_widget.on_crop_changed)
+        except Exception:
+            pass
 
         self.stacked_layout.addWidget(self.inicio_widget)
         self.stacked_layout.addWidget(self.actuadores_widget)
@@ -183,9 +193,6 @@ class HomeappAdmin(QWidget):
 
         self.setLayout(layout_principal)
 
-        # ❌ Se elimina arranque de SerialReaderThread aquí.
-        # ✅ Conexiones al hilo unificado se hacen al crear la ventana desde main.py.
-
     def log_out(self):
         dialog = QDialog(self)
         dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
@@ -198,23 +205,23 @@ class HomeappAdmin(QWidget):
                 font: bold;
             }
         """)
-        
+
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(10, 5, 10, 15)
-        
+
         title_bar = TitleBar(dialog)
         main_layout.addWidget(title_bar)
-        
+
         content_layout = QVBoxLayout()
-        
+
         label = QLabel("¿Está seguro que desea cerrar sesión?")
         label.setFont(QFont("Candara", 12))
         label.setStyleSheet("color: white; font:bold;")
         label.setAlignment(Qt.AlignCenter)
         content_layout.addWidget(label)
-        
+
         button_layout = QHBoxLayout()
-        
+
         confirm_button = QPushButton(" Aceptar")
         confirm_button.setIcon(QIcon("assets/icons/btn-accept-white.svg"))
         confirm_button.setIconSize(QSize(24, 24))
@@ -230,61 +237,68 @@ class HomeappAdmin(QWidget):
             QPushButton:hover {
                 background-color: #005A9E;
             }
-        """)        
+        """)
         confirm_button.clicked.connect(lambda: self.confirm_logout(dialog))
         button_layout.addWidget(confirm_button)
-        
+
         cancel_button = QPushButton(" Regresar")
         cancel_button.setIcon(QIcon("assets/icons/btn-return-white.svg"))
         cancel_button.setIconSize(QSize(24, 24))
         cancel_button.setStyleSheet("""
-        QPushButton {
-            background-color: gray;
-            color: white;
-            border-radius: 5px;
-            padding: 10px;
-            font-size: 14px;
-            font: bold;
-        }
-        QPushButton:hover {
-            background-color: #505050;
-        }
+            QPushButton {
+                background-color: gray;
+                color: white;
+                border-radius: 5px;
+                padding: 10px;
+                font-size: 14px;
+                font: bold;
+            }
+            QPushButton:hover {
+                background-color: #505050;
+            }
         """)
-        
         cancel_button.clicked.connect(dialog.reject)
         button_layout.addWidget(cancel_button)
-        
+
         content_layout.addLayout(button_layout)
         main_layout.addLayout(content_layout)
-        
+
         dialog.setLayout(main_layout)
         dialog.exec_()
-        
+
     def confirm_logout(self, dialog):
         dialog.accept()
 
-        # 🛑 Detener el hilo unificado SI y solo si no hay otra vista usándolo.
+        # ✅ Liberar cámara del summary antes de salir
         try:
-            if hasattr(self.ventana_login, "hydro_thread") and self.ventana_login.hydro_thread is not None:
-                # Si vienes de Admin a Login, detenlo aquí:
-                self.ventana_login.hydro_thread.detener()
-                self.ventana_login.hydro_thread = None
+            if hasattr(self, "inicio_widget") and hasattr(self.inicio_widget, "liberar_camara"):
+                self.inicio_widget.liberar_camara()
         except Exception as e:
-            print("⚠️ No se pudo detener HydroBoxMainThread al cerrar sesión:", e)
+            print("⚠️ Error liberando cámara (Admin):", e)
 
-        self.ventana_login.show()
-        self.close()
+        # ✅ Flujo centralizado (main.py): apaga actuadores, detiene hilo, cierra ventanas y vuelve al selector
+        try:
+            if hasattr(self.ventana_login, "switch_to_user_selection"):
+                self.ventana_login.switch_to_user_selection()
+        except Exception as e:
+            print("⚠️ Error regresando a selección de usuario (Admin):", e)
+            # fallback
+            try:
+                self.ventana_login.show()
+            except Exception:
+                pass
+            self.close()
 
     def change_view(self, index):
         self.stacked_layout.setCurrentIndex(index)
-        
+
         self.btn_hortalizas.setChecked(False)
         self.btn_home.setChecked(False)
         self.btn_actuators.setChecked(False)
         self.btn_sensors.setChecked(False)
         self.btn_history.setChecked(False)
         self.btn_users.setChecked(False)
-        
+
         if index == 0:
             self.btn_home.setChecked(True)
         elif index == 1:
@@ -297,3 +311,12 @@ class HomeappAdmin(QWidget):
             self.btn_users.setChecked(True)
         elif index == 5:
             self.btn_hortalizas.setChecked(True)
+
+    def closeEvent(self, event):
+        # ✅ Seguridad extra: libera cámara al cerrar ventana
+        try:
+            if hasattr(self, "inicio_widget") and hasattr(self.inicio_widget, "liberar_camara"):
+                self.inicio_widget.liberar_camara()
+        except Exception:
+            pass
+        super().closeEvent(event)
