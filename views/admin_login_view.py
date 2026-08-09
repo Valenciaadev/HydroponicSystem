@@ -1,0 +1,345 @@
+from PyQt5.QtWidgets import (
+    QAction,
+    QDialog,
+    QFormLayout,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+from PyQt5.QtCore import QSize, Qt
+from PyQt5.QtGui import QFont, QIcon
+
+from controllers.auth_controller import login_user
+from controllers.auth_controller import show_message
+from models.database import connect_db
+import mysql.connector
+import bcrypt
+
+from config.security import PASSWORD_MIN_LENGTH
+
+class AdminLoginView(QWidget):
+    def __init__(self, parent_app=None):
+        super().__init__()
+        self.parent_app = parent_app
+        layout = QVBoxLayout()
+        form_layout = QFormLayout()
+
+        # Título
+        title_label = QLabel("Inicia sesión")
+        title_label.setAlignment(Qt.AlignCenter)
+        title_label.setFont(QFont("Candara", 20))
+        title_label.setStyleSheet("color: white; padding-bottom: 20px; font: bold;")
+        layout.addWidget(title_label)
+
+        # Campos de entrada
+        self.email_input = QLineEdit()
+        self.email_input.setPlaceholderText("Ingresa tu correo electrónico")
+        self.email_input.setFont(QFont("Candara", 10))
+        self.email_input.setStyleSheet("font: bold; padding: 10px; border: 2px solid #ccc; border-radius: 5px; color: white;")
+        self.email_input.returnPressed.connect(self.login_action)
+        
+        icon_action = QAction(QIcon("assets/icons/email-white.svg"), "", self)
+        self.email_input.addAction(icon_action, QLineEdit.LeadingPosition)
+        form_layout.addRow("", self.email_input)
+        
+        self.password_input = QLineEdit()
+        self.password_input.setPlaceholderText("Contraseña")
+        self.password_input.setFont(QFont("Candara", 10))
+        self.password_input.setEchoMode(QLineEdit.Password)
+        self.password_input.setStyleSheet("font: bold; padding: 10px; border: 2px solid #ccc; border-radius: 5px; color: white;")
+        self.password_input.returnPressed.connect(self.login_action)
+        
+        password_icon_action = QAction(QIcon("assets/icons/password-white.svg"), "", self)
+        self.password_input.addAction(password_icon_action, QLineEdit.LeadingPosition)
+        form_layout.addRow("", self.password_input)
+        
+        self.forgot_password_label = QLabel("¿Olvidaste tu contraseña?")
+        self.forgot_password_label.setStyleSheet("font-size: 18px; color: #fff;")
+        self.forgot_password_label.setAlignment(Qt.AlignCenter)
+        self.forgot_password_label.setContentsMargins(10,10,10,10)
+        self.forgot_password_label.mousePressEvent = lambda _: self.show_password_recovery_dialog()
+        form_layout.addRow(self.forgot_password_label)
+
+        layout.addLayout(form_layout)
+
+        button_layout = QHBoxLayout()
+        
+        # Botones
+        login_button = QPushButton("Iniciar sesión")
+        login_button.setIcon(QIcon("assets/icons/enter-white.svg"))
+        login_button.setIconSize(QSize(24, 24))
+        login_button.setStyleSheet("""
+            QPushButton {
+                background-color: blue;
+                color: white;
+                border-radius: 5px;
+                padding: 8px;
+                font-size: 14px;
+                font: bold;
+            }
+            QPushButton:hover {
+                background-color: #005A9E;
+            }
+            QPushButton:pressed {
+                background-color: #004080;
+            }
+        """)
+        login_button.clicked.connect(self.login_action)
+        button_layout.addWidget(login_button)
+        
+        
+        back_button = QPushButton("Volver")
+        back_button.setIcon(QIcon("assets/icons/cancel-white.svg"))
+        back_button.setIconSize(QSize(24, 24))
+        back_button.setStyleSheet("""
+            QPushButton {
+                background-color: gray;
+                color: white;
+                border-radius: 5px;
+                padding: 8px;
+                font-size: 14px;
+                font: bold;
+            }
+            QPushButton:hover {
+                background-color: #444;
+            }
+        """)
+        
+        back_button.clicked.connect(self.back_to_selection)
+        button_layout.addWidget(back_button)
+        
+        
+        layout.addLayout(button_layout)
+        self.setLayout(layout)
+
+    def create_gradient_input(self, placeholder_text=""):
+        """Crea un input con el marco degradado como los actuadores"""
+        outer_frame = QFrame()
+        outer_frame.setStyleSheet("""
+            QFrame {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 #60D4B8, stop:1 #1E2233);
+                border-radius: 20px;
+                padding: 2px;
+            }
+        """)
+        outer_frame.setFixedHeight(45)
+
+        inner_frame = QFrame()
+        inner_frame.setStyleSheet("""
+            QFrame {
+                background-color: #2c3e50;
+                border-radius: 18px;
+            }
+        """)
+
+        layout = QHBoxLayout(inner_frame)
+        layout.setContentsMargins(10, 0, 10, 0)
+
+        input_field = QLineEdit()
+        #input_field.setText(placeholder_text)
+        input_field.setPlaceholderText(placeholder_text)
+        input_field.setStyleSheet("""
+            QLineEdit {
+                background: transparent;
+                border: none;
+                color: white;
+                font-size: 14px;
+                padding: 5px;
+            }
+            QLineEdit::placeholder {
+                color: #f1f1f1;  /* Color del texto */
+                font-style: italic;  /* Cursiva */
+            }
+        """)
+        layout.addWidget(input_field)
+
+        outer_layout = QVBoxLayout(outer_frame)
+        outer_layout.setContentsMargins(0, 0, 0, 0)
+        outer_layout.addWidget(inner_frame)
+
+        # Guardamos referencia al input
+        outer_frame.input_field = input_field
+
+        return outer_frame
+
+    def show_password_recovery_dialog(self):
+        # Primer modal - Ingresar correo
+        self.email_dialog = QDialog(self)
+        self.email_dialog.setWindowTitle("Recuperar contraseña")
+        self.email_dialog.setFixedSize(400, 200)
+
+        layout = QVBoxLayout()
+        layout.setSpacing(15)
+        layout.setContentsMargins(10,10,10,10)
+
+        title_label = QLabel("Ingresa tu correo electrónico registrado:")
+        title_label.setAlignment(Qt.AlignCenter)
+        title_label.setStyleSheet("font-size: 16px; padding-bottom: 18px; font-weight: bold;")
+        layout.addWidget(title_label)
+
+        self.recovery_email_input = self.create_gradient_input("Correo Electronico")
+        layout.addWidget(self.recovery_email_input)
+
+        next_button = QPushButton("Siguiente")
+        next_button.setStyleSheet("""
+            QPushButton {
+                background-color: #4CAF50;
+                color: white;
+                border: none;
+                padding: 10px;
+                font-size: 14px;
+                border-radius: 5px;
+            }
+            QPushButton:hover {
+                background-color: #45a049;
+            }
+        """)
+        
+        next_button.clicked.connect(self.verify_email)
+        layout.addWidget(next_button)
+
+        self.email_dialog.setLayout(layout)
+        self.email_dialog.exec_()
+
+    def verify_email(self):
+        email = self.recovery_email_input.input_field.text().strip()
+        
+        # Verificar si el correo existe en la base de datos
+        connection = connect_db()
+        if connection:
+            try:
+                cursor = connection.cursor()
+                query = "SELECT id FROM usuarios WHERE email = %s"
+                cursor.execute(query, (email,))
+                result = cursor.fetchone()
+                
+                if result:
+                    self.user_id = result[0]
+                    self.email_dialog.close()
+                    self.show_new_password_dialog()
+                else:
+                    QMessageBox.warning(self, "Error", "El correo electrónico no está registrado.")
+                
+            except mysql.connector.Error as error:
+                QMessageBox.critical(self, "Error", f"Error al verificar el correo: {error}")
+            finally:
+                try:
+                    cursor.close()
+                except Exception:
+                    pass
+                connection.close()
+        else:
+            QMessageBox.critical(self, "Error", "No se pudo conectar a la base de datos.")
+
+    def show_new_password_dialog(self):
+        # Segundo modal - Nueva contraseña
+        self.password_dialog = QDialog(self)
+        self.password_dialog.setWindowTitle("Nueva contraseña")
+        self.password_dialog.setFixedSize(400, 250)
+
+        layout = QVBoxLayout()
+
+        title_label = QLabel("Ingresa tu nueva contraseña:")
+        title_label.setAlignment(Qt.AlignCenter)
+        title_label.setStyleSheet("font-size: 16px; padding-bottom: 18px; font-weight: bold;")
+        layout.addWidget(title_label)
+
+        self.new_password_input = self.create_gradient_input("Nueva Contraseña")
+        self.new_password_input.input_field.setEchoMode(QLineEdit.Password)
+        layout.addWidget(self.new_password_input)
+
+        self.confirm_password_input = self.create_gradient_input("Confirmar Contraseña")
+        self.confirm_password_input.input_field.setEchoMode(QLineEdit.Password)
+        layout.addWidget(self.confirm_password_input)
+
+        change_button = QPushButton("Cambiar contraseña")
+        change_button.setStyleSheet("""
+            QPushButton {
+                background-color: #4CAF50;
+                color: white;
+                border: none;
+                padding: 10px;
+                font-size: 14px;
+                border-radius: 5px;
+            }
+            QPushButton:hover {
+                background-color: #45a049;
+            }
+        """)
+        
+        change_button.clicked.connect(self.update_password)
+        layout.addWidget(change_button)
+
+        self.password_dialog.setLayout(layout)
+        self.password_dialog.exec_()
+        
+    def update_password(self):
+        new_password = self.new_password_input.input_field.text().strip()
+        confirmed_password = self.confirm_password_input.input_field.text().strip()
+
+        if not new_password or not confirmed_password:
+            QMessageBox.warning(self, "Error", "Ambos campos son obligatorios.")
+            return
+
+        if len(new_password) < PASSWORD_MIN_LENGTH:
+            QMessageBox.warning(self, "Error", 
+                f"La contraseña debe tener al menos {PASSWORD_MIN_LENGTH} caracteres.")
+            return
+
+        if new_password != confirmed_password:
+            QMessageBox.warning(self, "Error", "Las contraseñas no coinciden.")
+            return
+
+        try:
+            salt = bcrypt.gensalt()
+            hashed_password = bcrypt.hashpw(new_password.encode('utf-8'), salt)
+            hashed_password_text = hashed_password.decode('utf-8')
+
+            connection = connect_db()
+            if not connection:
+                raise ConnectionError("No se pudo conectar a la base de datos")
+                
+            try:
+                with connection.cursor() as cursor:
+                    query = "UPDATE usuarios SET password = %s WHERE id = %s"
+                    cursor.execute(query, (hashed_password_text, self.user_id))
+                    connection.commit()
+                    
+                    if cursor.rowcount > 0:
+                        QMessageBox.information(self, "Éxito", "Contraseña cambiada correctamente.")
+                        self.password_dialog.close()
+                    else:
+                        QMessageBox.warning(self, "Error", "No se pudo cambiar la contraseña.")
+            finally:
+                if connection.is_connected():
+                    connection.close()
+                    
+        except mysql.connector.Error as error:
+            QMessageBox.critical(self, "Error", f"Error de base de datos: {error}")
+        except Exception as error:
+            QMessageBox.critical(self, "Error", f"Error inesperado: {str(error)}")
+
+    def login_action(self):
+        email = self.email_input.text()
+        password = self.password_input.text()
+
+        user_data = login_user(email, password, parent=self)
+        
+        if user_data:
+            if user_data["role"] == "administrador":
+                show_message("Inicio de sesión exitoso", f"¡Bienvenid@, {user_data['name']}!", "success", self)
+                self.parent_app.show_admin_panel()
+            else:
+                show_message("Acceso denegado", "Este usuario no tiene acceso a esta sección.", "warning", self)
+        else:
+            show_message("Inicio de sesión fallido", "Correo o contraseña incorrectos.", "warning", self)
+        
+    def back_to_selection(self):
+        if self.parent_app:
+            self.parent_app.switch_to_user_selection()

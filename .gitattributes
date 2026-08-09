@@ -13,3 +13,12 @@
 *.sql text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
+
+# Archivos de configuración del repositorio
+.gitattributes text eol=lf
+.gitignore text eol=lf
+.env.example text eol=lf
+.env.docker.example text eol=lf
+
+# Dependencias
+requirements/*.txt text eol=lf

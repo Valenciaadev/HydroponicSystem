@@ -1,91 +1,58 @@
-from pathlib import Path
 import os
+from pathlib import Path
 
 
 VALID_MODES = {"development", "production"}
+TRUE_VALUES = {"1", "true", "yes", "on"}
+FALSE_VALUES = {"0", "false", "no", "off"}
 
 
-HYDROBOX_MODE = os.environ.get(
-    "HYDROBOX_MODE",
-    "production"
-).strip().lower()
+def _read_boolean_env(name, default=None):
+    """Read a boolean environment variable and reject ambiguous values."""
+    raw_value = os.environ.get(name)
+    if raw_value is None:
+        return default
 
-if HYDROBOX_MODE not in VALID_MODES:
+    value = raw_value.strip().lower()
+    if value in TRUE_VALUES:
+        return True
+    if value in FALSE_VALUES:
+        return False
+
     raise RuntimeError(
-        "HYDROBOX_MODE inválido. "
-        "Usa 'development' o 'production'."
+        f"{name} inválido. Usa 1/0, true/false, yes/no u on/off."
     )
 
 
-DEVELOPMENT_MODE = (
-    HYDROBOX_MODE == "development"
+HYDROBOX_MODE = os.environ.get("HYDROBOX_MODE", "production").strip().lower()
+if HYDROBOX_MODE not in VALID_MODES:
+    raise RuntimeError(
+        "HYDROBOX_MODE inválido. Usa 'development' o 'production'."
+    )
+
+DEVELOPMENT_MODE = HYDROBOX_MODE == "development"
+
+# Detect the real NVIDIA Jetson platform instead of trusting a user variable.
+IS_JETSON = Path("/etc/nv_tegra_release").is_file()
+
+HARDWARE_REQUESTED = _read_boolean_env(
+    "HYDROBOX_HARDWARE_ENABLED",
+    default=False,
 )
 
-
-# Detección real de plataforma NVIDIA Jetson.
-# No depende de variables que un usuario pueda establecer accidentalmente.
-IS_JETSON = Path(
-    "/etc/nv_tegra_release"
-).is_file()
-
-
-HARDWARE_REQUESTED = os.environ.get(
-    "HYDROBOX_HARDWARE_ENABLED",
-    "0"
-).strip().lower() in {
-    "1",
-    "true",
-    "yes",
-    "on",
-}
-
-
-# El hardware físico solamente puede habilitarse cuando:
-#
-# 1. Estamos en production.
-# 2. Se solicitó explícitamente.
-# 3. El sistema realmente es una Jetson.
-#
-# Development SIEMPRE fuerza hardware OFF.
+# Physical hardware is never enabled in development or on a non-Jetson host.
 HARDWARE_ENABLED = (
     not DEVELOPMENT_MODE
     and HARDWARE_REQUESTED
     and IS_JETSON
 )
 
-
-# ----------------------------------------------------------
-# Cámara
-# ----------------------------------------------------------
-#
-# Comportamiento por defecto:
+# Camera defaults:
 # - development: OFF
-# - production en Jetson: ON
-# - production en PC normal: OFF
-#
-# Puede sobreescribirse explícitamente con:
-# HYDROBOX_CAMERA_ENABLED=1
-# HYDROBOX_CAMERA_ENABLED=0
-
-_CAMERA_ENV = os.environ.get("HYDROBOX_CAMERA_ENABLED")
-
-if _CAMERA_ENV is None:
-    CAMERA_ENABLED = (
-        not DEVELOPMENT_MODE
-        and IS_JETSON
-    )
+# - production on Jetson: ON
+# - production on a regular PC: OFF
+_camera_override = _read_boolean_env("HYDROBOX_CAMERA_ENABLED", default=None)
+if _camera_override is None:
+    CAMERA_ENABLED = not DEVELOPMENT_MODE and IS_JETSON
 else:
-    _camera_value = _CAMERA_ENV.strip().lower()
-
-    if _camera_value not in {
-        "1", "true", "yes", "on",
-        "0", "false", "no", "off",
-    }:
-        raise RuntimeError(
-            "HYDROBOX_CAMERA_ENABLED inválido. "
-            "Usa 1/0, true/false, yes/no u on/off."
-        )
-
-    CAMERA_ENABLED = _camera_value in {
-        "1", "true", "yes", "on"
-    }
+    CAMERA_ENABLED = _camera_override

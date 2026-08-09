@@ -1,0 +1,328 @@
+from PyQt5.QtWidgets import (
+    QDialog,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSizePolicy,
+    QSpacerItem,
+    QStackedLayout,
+    QVBoxLayout,
+    QWidget,
+)
+from PyQt5.QtCore import QSize, Qt
+from PyQt5.QtGui import QFont, QIcon, QPixmap
+
+from views.title_bar import TitleBar
+from views.summary_view import SummaryView
+from views.actuator_view import ActuatorView
+from views.sensor_view import SensorView
+from views.history_view import HistoryView
+from views.user_management_view import UserManagementView
+from views.crop_management_view import CropManagementView
+
+
+class HomeView(QWidget):
+    def __init__(self, parent_app, is_admin=False):
+        super().__init__()
+        self.parent_app = parent_app
+        self.is_admin = bool(is_admin)
+        self.setWindowTitle("Panel Principal")
+        self.showFullScreen()
+
+        main_layout = QHBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
+
+        # Contenedor para logo + sidebar
+        left_container = QVBoxLayout()
+        left_container.setContentsMargins(10, 50, 0, 20)
+        left_container.setSpacing(0)
+
+        # Añade espacio antes del logo
+        left_container.addSpacerItem(QSpacerItem(20, 30, QSizePolicy.Minimum, QSizePolicy.Fixed))
+
+        # Logo
+        logo_label = QLabel()
+        logo_pixmap = QPixmap("assets/img/logo.png")
+        logo_label.setPixmap(logo_pixmap.scaled(462, 168, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        logo_label.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        logo_label.setStyleSheet("padding: 10px; margin-bottom: 20px;")
+        left_container.addWidget(logo_label)
+
+        # Sidebar
+        sidebar_container = QVBoxLayout()
+        sidebar_container.setContentsMargins(0, 0, 0, 0)
+        sidebar_container.setSpacing(0)
+
+        sidebar = QVBoxLayout()
+        sidebar.setContentsMargins(10, 20, 10, 20)
+        sidebar.setSpacing(15)
+
+        button_style = """
+            QPushButton {
+                background-color: #2B2642;
+                color: white;
+                border: none;
+                border-radius: 10px;
+                padding: 10px;
+                font-size: 14px;
+                font: bold;
+                text-align: left;
+            }
+            QPushButton:hover {
+                background-color: #1E1B2E;
+            }
+            QPushButton:pressed {
+                background-color: #2471a3;
+            }
+            QPushButton:checked {
+                background-color: #546A7B;
+                border-left: 5px solid #D4F5F5;
+            }
+        """
+
+        views_label = QLabel("Vistas")
+        views_label.setStyleSheet("color: #7FD1B9; font-weight: bold; padding-left: 4px; font-size: 16px;")
+        views_label.setAlignment(Qt.AlignLeft)
+
+        settings_label = QLabel("Configuración")
+        settings_label.setStyleSheet("color: #7FD1B9; font-weight: bold; padding-left: 4px; font-size: 16px;")
+        settings_label.setAlignment(Qt.AlignLeft)
+
+        self.btn_home = QPushButton(" Inicio")
+        self.btn_home.setCheckable(True)
+        self.btn_home.setChecked(True)
+        self.btn_home.setStyleSheet(button_style)
+        self.btn_home.clicked.connect(lambda: self.change_view(0))
+        self.btn_home.setIcon(QIcon("assets/icons/home-white.svg"))
+        self.btn_home.setIconSize(QSize(24, 24))
+
+        self.btn_actuators = QPushButton(" Actuadores")
+        self.btn_actuators.setCheckable(True)
+        self.btn_actuators.setStyleSheet(button_style)
+        self.btn_actuators.clicked.connect(lambda: self.change_view(1))
+        self.btn_actuators.setIcon(QIcon("assets/icons/actuators-white.svg"))
+        self.btn_actuators.setIconSize(QSize(24, 24))
+
+        self.btn_sensors = QPushButton(" Sensores")
+        self.btn_sensors.setCheckable(True)
+        self.btn_sensors.setStyleSheet(button_style)
+        self.btn_sensors.clicked.connect(lambda: self.change_view(2))
+        self.btn_sensors.setIcon(QIcon("assets/icons/sensors-white.svg"))
+        self.btn_sensors.setIconSize(QSize(24, 24))
+
+        self.btn_history = QPushButton(" Historial")
+        self.btn_history.setCheckable(True)
+        self.btn_history.setStyleSheet(button_style)
+        self.btn_history.clicked.connect(lambda: self.change_view(3))
+        self.btn_history.setIcon(QIcon("assets/icons/history-white.svg"))
+        self.btn_history.setIconSize(QSize(24, 24))
+
+        if self.is_admin:
+            self.btn_users = QPushButton(" Gestionar usuarios")
+            self.btn_users.setCheckable(True)
+            self.btn_users.setStyleSheet(button_style)
+            self.btn_users.clicked.connect(lambda: self.change_view(4))
+            self.btn_users.setIcon(QIcon("assets/icons/users-white.svg"))
+            self.btn_users.setIconSize(QSize(24, 24))
+
+            self.crop_button = QPushButton(" Hortalizas")
+            self.crop_button.setCheckable(True)
+            self.crop_button.setStyleSheet(button_style)
+            self.crop_button.clicked.connect(lambda: self.change_view(5))
+            self.crop_button.setIcon(QIcon("assets/icons/crop.svg"))
+            self.crop_button.setIconSize(QSize(24, 24))
+
+        spacer = QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+
+        logout_button = QPushButton(" Cerrar sesión")
+        logout_button.setStyleSheet(button_style)
+        logout_button.setIcon(QIcon("assets/icons/logout-white.svg"))
+        logout_button.setIconSize(QSize(24, 24))
+        logout_button.clicked.connect(self.log_out)
+
+        sidebar_widget = QWidget()
+        sidebar_widget.setLayout(sidebar)
+        sidebar_widget.setFixedWidth(200)
+        sidebar_widget.setStyleSheet("""
+            background-color: #2c3e50;
+            color: white;
+            border-radius: 15px;
+        """)
+
+        sidebar.addWidget(views_label)
+        sidebar.addWidget(self.btn_home)
+        sidebar.addWidget(self.btn_actuators)
+        sidebar.addWidget(self.btn_sensors)
+        sidebar.addWidget(self.btn_history)
+        if self.is_admin:
+            sidebar.addWidget(self.btn_users)
+        sidebar.addItem(spacer)
+        sidebar.addWidget(settings_label)
+        if self.is_admin:
+            sidebar.addWidget(self.crop_button)
+        sidebar.addWidget(logout_button)
+
+        sidebar_container.addSpacing(50)
+        sidebar_container.addWidget(sidebar_widget)
+        sidebar_container.addStretch(0)
+
+        left_container.addLayout(sidebar_container)
+        main_layout.addLayout(left_container)
+
+        # Stacked layout
+        self.stacked_layout = QStackedLayout()
+
+        self.summary_widget = SummaryView(self.parent_app, embed=True)
+        self.actuator_widget = ActuatorView(self.parent_app, embed=True, allow_dose_management=self.is_admin)
+        self.sensor_widget = SensorView(self.parent_app, embed=True)
+        self.history_widget = HistoryView(self.parent_app, embed=True)
+        if self.is_admin:
+            self.user_management_widget = UserManagementView(self.parent_app, embed=True)
+            self.crop_management_widget = CropManagementView(self.parent_app, embed=True)
+            self.crop_management_widget.crop_changed.connect(self.summary_widget.on_crop_changed)
+
+        self.stacked_layout.addWidget(self.summary_widget)
+        self.stacked_layout.addWidget(self.actuator_widget)
+        self.stacked_layout.addWidget(self.sensor_widget)
+        self.stacked_layout.addWidget(self.history_widget)
+        if self.is_admin:
+            self.stacked_layout.addWidget(self.user_management_widget)
+            self.stacked_layout.addWidget(self.crop_management_widget)
+        self.stacked_layout.setCurrentIndex(0)
+
+        content_widget = QWidget()
+        content_widget.setLayout(self.stacked_layout)
+        main_layout.addWidget(content_widget)
+
+        self.setLayout(main_layout)
+
+
+    def log_out(self):
+        dialog = QDialog(self)
+        dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
+        dialog.setFixedSize(450, 150)
+        dialog.setStyleSheet("""
+            QDialog {
+                background-color: #1E1B2E;
+                border: 2px solid black;
+                border-radius: 10px;
+                font: bold;
+            }
+        """)
+
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(10, 5, 10, 15)
+
+        title_bar = TitleBar(dialog)
+        main_layout.addWidget(title_bar)
+
+        content_layout = QVBoxLayout()
+
+        label = QLabel("¿Está seguro que desea cerrar sesión?")
+        label.setFont(QFont("Candara", 12))
+        label.setStyleSheet("color: white; font:bold;")
+        label.setAlignment(Qt.AlignCenter)
+        content_layout.addWidget(label)
+
+        button_layout = QHBoxLayout()
+
+        confirm_button = QPushButton(" Aceptar")
+        confirm_button.setIcon(QIcon("assets/icons/accept-white.svg"))
+        confirm_button.setIconSize(QSize(24, 24))
+        confirm_button.setStyleSheet("""
+            QPushButton {
+                background-color: blue;
+                color: white;
+                border-radius: 5px;
+                padding: 10px;
+                font-size: 14px;
+                font: bold;
+            }
+            QPushButton:hover {
+                background-color: #005A9E;
+            }
+        """)
+        confirm_button.clicked.connect(lambda: self.confirm_logout(dialog))
+        button_layout.addWidget(confirm_button)
+
+        cancel_button = QPushButton(" Regresar")
+        cancel_button.setIcon(QIcon("assets/icons/back-white.svg"))
+        cancel_button.setIconSize(QSize(24, 24))
+        cancel_button.setStyleSheet("""
+            QPushButton {
+                background-color: gray;
+                color: white;
+                border-radius: 5px;
+                padding: 10px;
+                font-size: 14px;
+                font: bold;
+            }
+            QPushButton:hover {
+                background-color: #505050;
+            }
+        """)
+        cancel_button.clicked.connect(dialog.reject)
+        button_layout.addWidget(cancel_button)
+
+        content_layout.addLayout(button_layout)
+        main_layout.addLayout(content_layout)
+
+        dialog.setLayout(main_layout)
+        dialog.exec_()
+
+    def confirm_logout(self, dialog):
+        dialog.accept()
+
+        # ✅ Liberar cámara del summary antes de salir
+        try:
+            if hasattr(self, "summary_widget") and hasattr(self.summary_widget, "release_camera"):
+                self.summary_widget.release_camera()
+        except Exception as e:
+            print("⚠️ Error liberando cámara:", e)
+
+        # ✅ Flujo centralizado (main.py): apaga actuadores, detiene hilo, cierra ventanas y vuelve al selector
+        try:
+            if hasattr(self.parent_app, "switch_to_user_selection"):
+                self.parent_app.switch_to_user_selection()
+        except Exception as e:
+            print("⚠️ Error regresando a selección de usuario:", e)
+            # fallback
+            try:
+                self.parent_app.show()
+            except Exception:
+                pass
+            self.close()
+
+    def change_view(self, index):
+        self.stacked_layout.setCurrentIndex(index)
+
+        if self.is_admin:
+            self.crop_button.setChecked(False)
+            self.btn_users.setChecked(False)
+        self.btn_home.setChecked(False)
+        self.btn_actuators.setChecked(False)
+        self.btn_sensors.setChecked(False)
+        self.btn_history.setChecked(False)
+
+        if index == 0:
+            self.btn_home.setChecked(True)
+        elif index == 1:
+            self.btn_actuators.setChecked(True)
+        elif index == 2:
+            self.btn_sensors.setChecked(True)
+        elif index == 3:
+            self.btn_history.setChecked(True)
+        elif self.is_admin and index == 4:
+            self.btn_users.setChecked(True)
+        elif self.is_admin and index == 5:
+            self.crop_button.setChecked(True)
+
+    def closeEvent(self, event):
+        # ✅ Seguridad extra: libera cámara al cerrar ventana
+        try:
+            if hasattr(self, "summary_widget") and hasattr(self.summary_widget, "release_camera"):
+                self.summary_widget.release_camera()
+        except Exception:
+            pass
+        super().closeEvent(event)

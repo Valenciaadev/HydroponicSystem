@@ -1,0 +1,1224 @@
+from PyQt5.QtWidgets import (
+    QComboBox,
+    QDialog,
+    QFormLayout,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+    QSpacerItem,
+    QVBoxLayout,
+    QWidget,
+)
+from PyQt5.QtCore import QSize, Qt, pyqtSignal
+from PyQt5.QtGui import QFont, QIcon, QPixmap
+
+import bcrypt
+from mysql.connector import Error
+from models.database import connect_db
+from controllers.auth_controller import show_message, is_valid_email
+from views.registration_view import RegistrationView
+from config.security import PASSWORD_MIN_LENGTH
+from views.title_bar import TitleBar
+
+
+class UserManagementView(QWidget):
+    def __init__(self, parent_app, embed=False):
+        super().__init__(parent_app)
+        self.parent_app = parent_app
+        self.offset = None
+        self.selected_user = None
+        self.init_ui()
+
+    def init_ui(self):
+        self.setStyleSheet("""
+            QLabel#Title {
+                font-size: 28px;
+                font-weight: bold;
+                color: white;
+                margin-left: 15px;
+            }
+            QPushButton {
+                padding: 8px 16px;
+                border-radius: 20px;
+                background-color: #7FD1B9;
+                color: black;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background-color: #6fc9a9;
+            }
+        """)
+
+        main_layout = QVBoxLayout(self)
+
+        # --- Frame principal ---
+        container_frame = QFrame()
+        container_frame.setStyleSheet("background-color: #28243C; border-radius: 15px;")
+        container_layout = QVBoxLayout(container_frame)
+        container_layout.setContentsMargins(20, 40, 20, 20)
+
+
+        # Buscar ícono según el nombre
+        icon_path = "assets/icons/users-white.svg"
+
+        # Icono PNG al lado izquierdo del nombre
+        icon_label = QLabel()
+        icon_pixmap = QPixmap(icon_path)
+
+        # Escalar sin recortar
+        icon_label.setPixmap(icon_pixmap.scaledToHeight(28, Qt.SmoothTransformation))
+        icon_label.setContentsMargins(20, 0, 0, 0)
+        icon_label.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Minimum)
+        icon_label.setAlignment(Qt.AlignCenter)
+
+        # --- Título ---
+        title_label = QLabel("Gestor de usuarios")
+        title_label.setObjectName("Title")
+
+        self.add_user_frame = QFrame()
+        self.add_user_frame.setStyleSheet("""
+            QFrame {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 #60D4B8, stop:1 #1E2233);
+                border-radius: 32px;
+                padding: 2px;
+            }
+        """)
+        self.add_user_button = QPushButton("Agregar usuario")
+        self.add_user_button.setCursor(Qt.PointingHandCursor)
+        self.add_user_button.setStyleSheet("""
+            QPushButton {
+                background-color: #1F2232;
+                color: white;
+                font-weight: bold;
+                font-size: 16px;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 30px;
+            }
+            QPushButton:hover {
+                background-color: #2B2E3F;
+            }
+        """)
+        self.add_user_button.clicked.connect(self.open_registration_dialog)
+
+        inner_layout = QVBoxLayout(self.add_user_frame)
+        inner_layout.setContentsMargins(0, 0, 0, 0)
+        inner_layout.addWidget(self.add_user_button)
+
+        top_layout = QHBoxLayout()
+        top_layout.addWidget(icon_label)
+        top_layout.addWidget(title_label, alignment=Qt.AlignVCenter)
+        top_layout.addStretch()
+        top_layout.addWidget(self.add_user_frame)
+
+        # Buscador
+        search_frame = QFrame()
+        search_frame.setFrameShape(QFrame.StyledPanel)
+        search_frame.setObjectName("searchFrame")
+        search_frame.setStyleSheet("""
+            #searchFrame {
+                padding: 15px;
+                border-radius: 10px;
+                background-color: #1E1B2E;
+            }
+        """)
+        search_frame_layout = QHBoxLayout(search_frame)
+        search_frame_layout.setContentsMargins(20, 20, 20, 20)
+        search_frame_layout.setSpacing(20)
+
+        form_layout = QFormLayout()
+        self.input_field = self.create_gradient_input("Ingresa texto")
+        label = QLabel("Buscador de usuarios")
+        label.setStyleSheet("font-size: 15px; min-width: 150px; background: transparent;")
+        form_layout.addRow(label, self.input_field)
+        self.input_field.input_field.textChanged.connect(self.filter_users)
+        search_frame_layout.addLayout(form_layout, stretch=1)
+
+        # Filtro
+        self.role_filter_combo = QComboBox()
+        self.role_filter_combo.addItems(["Todos", "Administradores", "Trabajadores"])
+        self.role_filter_combo.setStyleSheet("""
+            QComboBox {
+                background-color: #1E1B2E;
+                color: white;
+                padding: 8px;
+                border: 2px solid #30EACE;
+                border-radius: 20px;
+                font: bold;
+            }
+            QComboBox QAbstractItemView {
+                background-color: #1E1B2E;
+                color: white;
+                selection-background-color: #30EACE;
+            }
+        """)
+        self.role_filter_combo.currentIndexChanged.connect(self.filter_users)
+        search_frame_layout.addWidget(self.role_filter_combo)
+
+        container_layout.addLayout(top_layout)
+        container_layout.addSpacing(35)
+        container_layout.addWidget(search_frame)
+
+        # Scroll
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setStyleSheet("""
+            QScrollArea {
+                border: none;
+            }
+            QScrollBar:vertical {
+                width: 12px;
+                background: #252535;
+            }
+            QScrollBar::handle:vertical {
+                background: #4a4a5a;
+                min-height: 20px;
+                border-radius: 6px;
+            }
+        """)
+        scroll_content = QWidget()
+        scroll_content.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
+
+        self.scroll_layout = QVBoxLayout(scroll_content)
+        scroll_content.setContentsMargins(0, 0, 0, 0)
+        scroll_area.setContentsMargins(0, 0, 0, 0)
+        self.scroll_layout.setContentsMargins(10, 10, 10, 10)
+        self.scroll_layout.setSpacing(30)
+
+        scroll_area.setWidget(scroll_content)
+        container_layout.addWidget(scroll_area)
+
+        main_layout.addWidget(container_frame)
+        self.all_users = []
+        self.load_data()
+        
+    def open_registration_dialog(self):
+        dialog = RegistrationDialog(self)
+        dialog.exec_()  # Modal bloqueante
+        self.refresh_data()
+
+    def create_gradient_input(self, placeholder_text=""):
+        """Crea un input con el marco degradado como los actuadores"""
+        outer_frame = QFrame()
+        outer_frame.setStyleSheet("""
+            QFrame {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 #60D4B8, stop:1 #1E2233);
+                border-radius: 20px;
+                padding: 2px;
+            }
+        """)
+        outer_frame.setFixedHeight(45)
+
+        inner_frame = QFrame()
+        inner_frame.setStyleSheet("""
+            QFrame {
+                background-color: #2c3e50;
+                border-radius: 18px;
+            }
+        """)
+
+        layout = QHBoxLayout(inner_frame)
+        layout.setContentsMargins(10, 0, 10, 0)
+
+        input_field = QLineEdit()
+        input_field.setPlaceholderText(placeholder_text)
+        input_field.setStyleSheet("""
+            QLineEdit {
+                background: transparent;
+                border: none;
+                color: white;
+                font-size: 14px;
+                padding: 5px;
+            }
+            QLineEdit::placeholder {
+                color: #f1f1f1;  /* Color del texto */
+                font-style: italic;  /* Cursiva */
+            }
+        """)
+        layout.addWidget(input_field)
+
+        outer_layout = QVBoxLayout(outer_frame)
+        outer_layout.setContentsMargins(0, 0, 0, 0)
+        outer_layout.addWidget(inner_frame)
+
+        # Guardamos referencia al input
+        outer_frame.input_field = input_field
+
+        return outer_frame
+
+    def load_data(self):
+        """Load the user list from the database and refresh the view."""
+        connection = None
+        cursor = None
+
+        try:
+            connection = connect_db()
+            if connection is None:
+                raise ConnectionError("No se pudo conectar a la base de datos")
+
+            cursor = connection.cursor(dictionary=True)
+            cursor.execute("SELECT * FROM usuarios")
+            self.all_users = cursor.fetchall()
+
+            if self.all_users:
+                self.show_all_users()
+            else:
+                self.show_no_results_message("No hay usuarios registrados")
+
+        except Exception as error:
+            print(f"❌ Error al cargar usuarios: {error}")
+            QMessageBox.critical(
+                self,
+                "Error",
+                f"No se pudieron cargar los usuarios:\n{error}",
+            )
+            self.all_users = []
+            self.clear_user_list()
+
+        finally:
+            if cursor is not None:
+                cursor.close()
+            if connection and connection.is_connected():
+                connection.close()
+
+    def filter_users(self):
+        """Filtra usuarios por texto de búsqueda y tipo de usuario"""
+        search_text = self.input_field.input_field.text().strip().lower()
+        role_filter_label = self.role_filter_combo.currentText().lower()
+
+        # Mapeo de opciones visibles a valores reales del campo tipo_usuario
+        role_filter_map = {
+            "todos": None,
+            "administradores": "administrador",
+            "trabajadores": "trabajador"
+        }
+        role_filter = role_filter_map.get(role_filter_label)
+
+        self.clear_user_list()
+        filtered_users = []
+
+        for user in self.all_users:
+            role = user.get('tipo_usuario', '').lower()
+
+            # Filtro por tipo de usuario
+            if role_filter and role != role_filter:
+                continue
+
+            # Filtro por nombre
+            first_name = user.get('nombre', '').lower()
+            paternal_last_name = user.get('apellido_paterno', '').lower()
+            maternal_last_name = user.get('apellido_materno', '').lower()
+            full_name = f"{first_name} {paternal_last_name} {maternal_last_name}".strip()
+
+            if not search_text or (
+                search_text in first_name or
+                search_text in paternal_last_name or
+                search_text in maternal_last_name or
+                search_text in full_name
+            ):
+                filtered_users.append(user)
+
+        if filtered_users:
+            for user in filtered_users:
+                self.add_user_to_list(user)
+        else:
+            self.show_no_results_message(search_text or role_filter_label)
+        
+    def clear_user_list(self):
+        """Elimina todos los widgets de la lista de usuarios"""
+        while self.scroll_layout.count():
+            item = self.scroll_layout.takeAt(0)
+            widget = item.widget()
+            if widget:
+                widget.deleteLater()
+
+    def show_all_users(self):
+        """Muestra todos los usuarios en la lista"""
+        self.clear_user_list()
+        for user in self.all_users:
+            self.add_user_to_list(user)
+
+    def add_user_to_list(self, user):
+        """Crea y agrega un widget de usuario a la lista"""
+        # Frame exterior con gradiente
+        outer_frame = QFrame()
+        outer_frame.setObjectName("userFrame")
+        outer_frame.setStyleSheet("""
+            #userFrame {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 #60D4B8, stop:1 #1E2233);
+                border-radius: 35px;
+                padding: 2px;
+            }
+        """)
+        outer_frame.setFixedHeight(75)  # Misma altura que en ActuatorsAppAdmin
+
+        # Frame interior
+        inner_frame = QFrame()
+        inner_frame.setStyleSheet("""
+            background-color: #1f2232;
+            border-radius: 35px;
+        """)
+        inner_frame.setFixedHeight(70)  # Misma altura que en ActuatorsAppAdmin
+        
+        # Layout del frame interior
+        frame_layout = QHBoxLayout(inner_frame)
+        frame_layout.setContentsMargins(20, 10, 20, 10)  # Mismos márgenes que en ActuatorsAppAdmin
+        # Buscar ícono según el nombre
+        icon_path = "assets/img/user.png"
+
+        # Icono PNG al lado izquierdo del nombre
+        icon_label = QLabel()
+        icon_pixmap = QPixmap(icon_path)
+
+        # Escalar sin recortar
+        icon_label.setPixmap(icon_pixmap.scaledToHeight(38, Qt.SmoothTransformation))
+        icon_label.setContentsMargins(0, 0, 0, 0)
+        icon_label.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Minimum)
+        icon_label.setAlignment(Qt.AlignCenter)
+        icon_label.setStyleSheet("margin-right: 5px;")
+        name_label = QLabel(
+            f"{user['nombre']} {user['apellido_paterno']} {user['apellido_materno']}"
+        )
+        name_label.setStyleSheet("font-weight: bold; font-size: 16px; background-color: transparent;")
+        frame_layout.addWidget(icon_label),
+        frame_layout.addWidget(name_label)
+
+        frame_layout.addStretch()
+
+        # Botones de acción (estilo igual que en ActuatorsAppAdmin)
+        btn_layout = QHBoxLayout()
+        btn_layout.setSpacing(10)  # Espaciado entre botones
+
+        # Botón Editar (estilo similar al de "Características")
+        edit_button = QPushButton("Editar")
+        edit_button.setObjectName("editButton")
+        edit_button.setStyleSheet("""
+            #editButton {
+                background-color: #0D2B23;
+                color: white;
+                font-weight: bold;
+                border-radius: 14px;
+                padding: 6px 14px;
+                border: 1px solid #10B981;
+                min-width: 98px;
+            }
+            #editButton:hover {
+                background-color: #218463;
+            }
+        """)
+        edit_button.clicked.connect(lambda: self.open_edit_dialog(user))
+
+        # Botón Eliminar (estilo similar al de "Apagar")
+        if user['tipo_usuario'].lower() == 'trabajador':
+            delete_button = QPushButton("Eliminar")
+            delete_button.setObjectName("deleteButton")
+            delete_button.setStyleSheet("""
+                #deleteButton {
+                    background-color: #3A1212;
+                    color: white;
+                    font-weight: bold;
+                    border-radius: 14px;
+                    padding: 6px 14px;
+                    min-width: 98px;
+                    border: 1px solid #DC2626;
+                }
+                #deleteButton:hover {
+                    background-color: #8B1E1E;
+                }
+            """)
+            delete_button.clicked.connect(lambda: self.open_delete_dialog(user))
+            btn_layout.addWidget(delete_button)
+
+        btn_layout.addWidget(edit_button)
+
+        frame_layout.addLayout(btn_layout)
+
+        # Layout principal del frame exterior
+        outer_layout = QVBoxLayout(outer_frame)
+        outer_layout.setContentsMargins(0, 0, 0, 0)
+        outer_layout.addWidget(inner_frame)
+
+        # Agregar al layout de scroll
+        self.scroll_layout.addWidget(outer_frame)
+
+    def show_no_results_message(self, search_text):
+        """Muestra un mensaje cuando no hay resultados de búsqueda"""
+        frame = QFrame()
+        frame.setStyleSheet("""
+            background-color: #2c3e50;
+            border-radius: 10px;
+        """)
+        
+        layout = QVBoxLayout(frame)
+        layout.setContentsMargins(20, 20, 20, 20)
+        
+        lbl = QLabel(f"No se encontraron usuarios para: '{search_text}'")
+        lbl.setStyleSheet("""
+            color: #FFFFFF;
+            font-size: 16px;
+            qproperty-alignment: AlignCenter;
+        """)
+        
+        layout.addWidget(lbl)
+        self.scroll_layout.addWidget(frame)
+
+    def open_edit_dialog(self, user):
+        self.edit_dialog = EditDialog(user)
+        self.edit_dialog.data_updated.connect(self.refresh_data)
+        self.edit_dialog.show()
+
+    def open_delete_dialog(self, user):
+        self.delete_dialog = DeleteDialog(user)
+        self.delete_dialog.user_deleted.connect(self.refresh_data)
+        self.delete_dialog.show()
+
+    def refresh_data(self):
+        self.load_data()
+
+class RegistrationDialog(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
+        self.setFixedSize(500, 700)
+        self.setStyleSheet("background-color: #1E1B2E;")
+
+        layout = QVBoxLayout()
+        layout.setContentsMargins(10, 5, 10, 10)
+
+        # Barra de título reutilizable
+        self.title_bar = TitleBar(self)
+        layout.addWidget(self.title_bar)
+
+        # Widget de registro
+        self.registration_view = RegistrationView(self.close_dialog)
+        layout.addWidget(self.registration_view)
+
+        self.setLayout(layout)
+
+    def close_dialog(self):
+        self.accept()  # Cierra el modal cuando se completa el registro
+
+class DeleteDialog(QDialog):
+    user_deleted = pyqtSignal()
+    
+    def __init__(self, user):
+        super().__init__()
+        self.user = user
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
+        self.setFixedSize(450, 150)
+        self.setStyleSheet("""
+            QDialog {
+                background-color: #1E1B2E;
+                border: 2px solid black;
+                border-radius: 10px;
+                font: bold;
+            }
+        """)
+        
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(10, 5, 10, 15)
+        
+        # Barra de título personalizada
+        self.title_bar = TitleBar(self)
+        main_layout.addWidget(self.title_bar)
+        
+        content_layout = QVBoxLayout()
+        
+        label = QLabel(f"¿Deseas eliminar al usuario {self.user['nombre']}?")
+        label.setFont(QFont("Candara", 12))
+        label.setStyleSheet("color: white; font:bold;")
+        label.setAlignment(Qt.AlignCenter)
+        content_layout.addWidget(label)
+        
+        button_layout = QHBoxLayout()
+        
+        confirm_button = QPushButton(" Aceptar")
+        confirm_button.setIcon(QIcon("assets/icons/accept-white.svg"))
+        confirm_button.setIconSize(QSize(24, 24))
+        confirm_button.setStyleSheet("""
+            QPushButton {
+                background-color: #F10D32;
+                color: white;
+                border-radius: 5px;
+                padding: 10px;
+                font-size: 14px;
+                font: bold;
+            }
+            QPushButton:hover {
+                background-color: #D20B2C;
+            }
+        """)        
+        confirm_button.clicked.connect(self.accept_deletion)
+        button_layout.addWidget(confirm_button)
+        
+        cancel_button = QPushButton(" Cancelar")
+        cancel_button.setIcon(QIcon("assets/icons/back-white.svg"))
+        cancel_button.setIconSize(QSize(24, 24))
+        cancel_button.setStyleSheet("""
+            QPushButton {
+                background-color: gray;
+                color: white;
+                border-radius: 5px;
+                padding: 10px;
+                font-size: 14px;
+                font: bold;
+            }
+            QPushButton:hover {
+                background-color: #505050;
+            }
+        """)
+        cancel_button.clicked.connect(self.close)
+        button_layout.addWidget(cancel_button)
+        
+        content_layout.addLayout(button_layout)
+        main_layout.addLayout(content_layout)
+        
+        self.setLayout(main_layout)
+
+    def accept_deletion(self):
+        self.confirmation_dialog = DeletionConfirmationDialog(self.user)
+        self.confirmation_dialog.user_deleted.connect(self.close_dialogs)
+        self.confirmation_dialog.show()
+
+    def close_dialogs(self):
+        self.user_deleted.emit()
+        self.close()
+
+class DeletionConfirmationDialog(QDialog):
+    user_deleted = pyqtSignal()
+
+    def __init__(self, user):
+        super().__init__()
+        self.user = user
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
+        self.setFixedSize(450, 150)
+        self.setStyleSheet("""
+            QDialog {
+                background-color: #1E1B2E;
+                border: 2px solid black;
+                border-radius: 10px;
+                font: bold;
+            }
+        """)
+        
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(10, 5, 10, 15)
+        
+        # Barra de título personalizada
+        self.title_bar = TitleBar(self)
+        main_layout.addWidget(self.title_bar)
+        
+        content_layout = QVBoxLayout()
+        
+        label = QLabel(f"¿Está seguro de eliminar a {self.user['nombre']}?")
+        label.setFont(QFont("Candara", 12))
+        label.setStyleSheet("color: white; font:bold;")
+        label.setAlignment(Qt.AlignCenter)
+        content_layout.addWidget(label)
+        
+        button_layout = QHBoxLayout()
+        
+        confirm_button = QPushButton(" Sí, eliminar")
+        confirm_button.setIcon(QIcon("assets/icons/accept-white.svg"))
+        confirm_button.setIconSize(QSize(24, 24))
+        confirm_button.setStyleSheet("""
+            QPushButton {
+                background-color: #F10D32;
+                color: white;
+                border-radius: 5px;
+                padding: 10px;
+                font-size: 14px;
+                font: bold;
+            }
+            QPushButton:hover {
+                background-color: #D20B2C;
+            }
+        """)        
+        confirm_button.clicked.connect(self.delete_user)
+        button_layout.addWidget(confirm_button)
+        
+        cancel_button = QPushButton(" Cancelar")
+        cancel_button.setIcon(QIcon("assets/icons/back-white.svg"))
+        cancel_button.setIconSize(QSize(24, 24))
+        cancel_button.setStyleSheet("""
+            QPushButton {
+                background-color: gray;
+                color: white;
+                border-radius: 5px;
+                padding: 10px;
+                font-size: 14px;
+                font: bold;
+            }
+            QPushButton:hover {
+                background-color: #505050;
+            }
+        """)
+        cancel_button.clicked.connect(self.close)
+        button_layout.addWidget(cancel_button)
+        
+        content_layout.addLayout(button_layout)
+        main_layout.addLayout(content_layout)
+        
+        self.setLayout(main_layout)
+
+    def delete_user(self):
+        """Delete the selected user and notify the parent list."""
+        connection = None
+        cursor = None
+
+        try:
+            connection = connect_db()
+            if connection is None:
+                show_message(
+                    "Error",
+                    "No se pudo conectar a la base de datos.",
+                    "error",
+                    self,
+                )
+                return
+
+            cursor = connection.cursor()
+            cursor.execute(
+                "DELETE FROM usuarios WHERE id = %s",
+                (self.user["id"],),
+            )
+            connection.commit()
+
+            show_message(
+                "Éxito",
+                "Usuario eliminado correctamente",
+                "success",
+                self,
+            )
+            self.user_deleted.emit()
+            self.close()
+
+        except Exception as error:
+            if connection and connection.is_connected():
+                connection.rollback()
+            show_message(
+                "Error",
+                f"No se pudo eliminar el usuario:\n{error}",
+                "error",
+                self,
+            )
+        finally:
+            if cursor is not None:
+                cursor.close()
+            if connection and connection.is_connected():
+                connection.close()
+
+class EditDialog(QDialog):
+    data_updated = pyqtSignal()
+
+    def __init__(self, user):
+        super().__init__()
+        self.user = user
+        self.setWindowFlags(Qt.FramelessWindowHint)
+        self.setFixedSize(400, 600)
+
+        layout = QVBoxLayout()
+        layout.setContentsMargins(0, 5, 0, 10)
+
+        self.title_bar = TitleBar(self)
+        layout.addWidget(self.title_bar)
+
+        title_label = QLabel(f"Editar Usuario: {self.user['nombre']}")
+        title_label.setAlignment(Qt.AlignCenter)
+        title_label.setFont(QFont("Candara", 14))
+        title_label.setStyleSheet("color: white; font-weight: bold;")
+        layout.addWidget(title_label)
+
+        form_layout = QFormLayout()
+        form_layout.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        form_layout.setVerticalSpacing(15)
+
+        # Campos del formulario
+        self.first_name_input = self.create_labeled_input("Nombre", self.user['nombre'])
+        form_layout.addRow("", self.first_name_input)
+
+        self.paternal_last_name_input = self.create_labeled_input("Apellido Paterno", self.user['apellido_paterno'])
+        form_layout.addRow("", self.paternal_last_name_input)
+
+        self.maternal_last_name_input = self.create_labeled_input("Apellido Materno", self.user['apellido_materno'])
+        form_layout.addRow("", self.maternal_last_name_input)
+
+        self.email_input = self.create_labeled_input("Email", self.user['email'])
+        form_layout.addRow("", self.email_input)
+
+        self.password_input = self.create_password_input("Nueva Contraseña", "")
+        form_layout.addRow("", self.password_input)
+
+        form_widget = QWidget()
+        form_widget.setLayout(form_layout)
+        layout.addWidget(form_widget)
+
+        # Botones
+        button_layout = QHBoxLayout()
+        button_layout.setSpacing(10)
+
+        back_button = QPushButton("Cancelar")
+        back_button.setIcon(QIcon("assets/icons/cancel-white.svg"))
+        back_button.setStyleSheet("""
+            QPushButton {
+                background-color: transparent;
+                color: white;
+                border: 2px solid #444;
+                border-radius: 30px;
+                padding: 6px 20px;
+                font-size: 14px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background-color: #444;
+            }
+        """)
+        back_button.clicked.connect(self.close)
+        back_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+
+        save_button = QPushButton("Guardar")
+        save_button.setStyleSheet("""
+            QPushButton {
+                background-color: #30EACE;
+                color: black;
+                border: 2px solid #30EACE;
+                border-radius: 30px;
+                padding: 6px 20px;
+                font-size: 14px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background-color: #25C9B0;
+            }
+        """)
+        save_button.clicked.connect(self.validate_fields)
+        save_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+
+        button_layout.addStretch()
+        button_layout.addWidget(back_button)
+        button_layout.addWidget(save_button)
+        button_layout.addStretch()
+
+        layout.addSpacerItem(QSpacerItem(20, 20, QSizePolicy.Minimum, QSizePolicy.Fixed))
+        layout.addLayout(button_layout)
+
+        self.setLayout(layout)
+        self.setStyleSheet("background-color: #1E1B2E;")
+
+    def create_labeled_input(self, label_text, initial_value=""):
+        """Crea un contenedor con label + input editable"""
+        container = QWidget()
+        container_layout = QVBoxLayout(container)
+        container_layout.setContentsMargins(0, 0, 0, 0)
+        container_layout.setSpacing(2)
+
+        # Label descriptivo
+        label = QLabel(label_text)
+        label.setFont(QFont("Candara", 12))
+        label.setStyleSheet("""
+            QLabel {
+                color: white;
+                font-size: 15px;
+                font-weight: bold;
+                margin-left: 12px;
+                margin-bottom: 2px;
+            }
+        """)
+        container_layout.addWidget(label)
+
+        # Input field editable
+        input_field = QLineEdit()
+        input_field.setFont(QFont("Candara", 10))
+        input_field.setText(initial_value)
+        
+        input_field.setStyleSheet("""
+            QLineEdit {
+                font: bold;
+                color: white;
+                background-color: #1E1B2E;
+                padding: 10px;
+                border: 2px solid #30EACE;
+                border-radius: 20px;
+            }
+        """)
+        input_field.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        container_layout.addWidget(input_field)
+
+        # Guardamos referencia al input
+        container.input_field = input_field
+
+        return container
+
+    def create_password_input(self, label_text, initial_value=""):
+        """Crea un contenedor con label + input de contraseña con toggle"""
+        container = QWidget()
+        container_layout = QVBoxLayout(container)
+        container_layout.setContentsMargins(0, 0, 0, 0)
+        container_layout.setSpacing(2)
+
+        # Label descriptivo
+        label = QLabel(label_text)
+        label.setFont(QFont("Candara", 12))
+        label.setStyleSheet("""
+            QLabel {
+                color: white;
+                font-size: 15px;
+                font-weight: bold;
+                margin-left: 12px;
+                margin-bottom: 2px;
+            }
+        """)
+        container_layout.addWidget(label)
+
+        # Frame para el input y el botón
+        input_frame = QFrame()
+        input_frame.setStyleSheet("""
+            QFrame {
+                background-color: #1E1B2E;
+                border: 2px solid #30EACE;
+                border-radius: 20px;
+            }
+        """)
+        input_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+
+        # Layout horizontal para el input y el botón
+        input_layout = QHBoxLayout(input_frame)
+        input_layout.setContentsMargins(10, 0, 10, 0)
+        input_layout.setSpacing(5)
+
+        # Input field de contraseña
+        input_field = QLineEdit()
+        input_field.setFont(QFont("Candara", 10))
+        input_field.setText(initial_value)
+        input_field.setEchoMode(QLineEdit.Password)
+        input_field.setStyleSheet("""
+            QLineEdit {
+                font: bold;
+                color: white;
+                background-color: transparent;
+                border: none;
+                padding: 8px 0;
+            }
+        """)
+        input_field.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        input_layout.addWidget(input_field)
+
+        # Botón para mostrar/ocultar contraseña
+        toggle_button = QPushButton()
+        toggle_button.setCursor(Qt.PointingHandCursor)
+        toggle_button.setStyleSheet("""
+            QPushButton {
+                background: transparent;
+                border: none;
+                padding: 0px;
+            }
+        """)
+        
+        # Iconos para los estados
+        self.show_icon = QIcon("assets/icons/eye-show.svg")
+        self.hide_icon = QIcon("assets/icons/eye-hide.svg")
+        toggle_button.setIcon(self.hide_icon)
+        toggle_button.setIconSize(QSize(20, 20))
+        
+        # Función para alternar visibilidad
+        def toggle_password():
+            if input_field.echoMode() == QLineEdit.Password:
+                input_field.setEchoMode(QLineEdit.Normal)
+                toggle_button.setIcon(self.show_icon)
+            else:
+                input_field.setEchoMode(QLineEdit.Password)
+                toggle_button.setIcon(self.hide_icon)
+        
+        toggle_button.clicked.connect(toggle_password)
+        input_layout.addWidget(toggle_button)
+
+        container_layout.addWidget(input_frame)
+
+        # Guardamos referencia al input
+        container.input_field = input_field
+
+        return container
+
+    def validate_fields(self):
+        """Valida que todos los campos estén completos y cumplan con los requisitos"""
+        # Obtener valores de los campos
+        first_name = self.first_name_input.input_field.text().strip()
+        paternal_last_name = self.paternal_last_name_input.input_field.text().strip()
+        maternal_last_name = self.maternal_last_name_input.input_field.text().strip()
+        email = self.email_input.input_field.text().strip()
+        password = self.password_input.input_field.text().strip()
+        
+        # Validar campos requeridos
+        empty_fields = []
+        if not first_name:
+            empty_fields.append("nombre")
+        if not paternal_last_name:
+            empty_fields.append("apellido paterno")
+        if not maternal_last_name:
+            empty_fields.append("apellido materno")
+        if not email:
+            empty_fields.append("email")
+
+        # La contraseña es opcional al editar. Si se captura una nueva,
+        # debe cumplir la misma política que el registro y recuperación.
+        if password and len(password) < PASSWORD_MIN_LENGTH:
+            show_message(
+                "Error",
+                f"La contraseña debe tener al menos {PASSWORD_MIN_LENGTH} caracteres.",
+                "error",
+                self,
+            )
+            return
+        
+        # Validar que no haya números en el nombre
+        if any(character.isdigit() for character in first_name):
+            show_message("Error", "El nombre no puede contener números", "error", self)
+            return
+        
+        # Validar que no haya números en los apellidos
+        if any(character.isdigit() for character in paternal_last_name):
+            show_message("Error", "El apellido paterno no puede contener números", "error", self)
+            return
+        
+        if any(character.isdigit() for character in maternal_last_name):
+            show_message("Error", "El apellido materno no puede contener números", "error", self)
+            return
+        
+        if not first_name.replace(" ", "").isalpha():
+            show_message("Error", "El nombre solo puede contener letras y espacios", "error", self)
+            return
+        
+        # Validar formato de correo electrónico (usando la función de auth_controller)
+        if not is_valid_email(email):
+            show_message("Error", "Por favor ingresa un correo electrónico válido", "error", self)
+            return
+        
+        if empty_fields:
+            self.show_incomplete_fields_dialog(empty_fields)
+        else:
+            self.show_save_confirmation()
+
+    def show_incomplete_fields_dialog(self, empty_fields):
+        """Muestra modal indicando qué campos están vacíos con el diseño unificado de error"""
+        dialog = QDialog(self)
+        dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
+        dialog.setFixedSize(330, 220)
+        dialog.setStyleSheet("""
+            QDialog {
+                background-color: #1E1B2E;
+                border: 2px solid black;
+                border-radius: 10px;
+            }
+        """)
+        
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(10, 5, 10, 15)
+
+        # Barra de título personalizada
+        title_bar = TitleBar(dialog)
+        main_layout.addWidget(title_bar)
+
+        content_layout = QVBoxLayout()
+        
+        # Icono y título de error (usando el mismo estilo que auth_controller)
+        icon = "🚨"  # Emoji de alerta igual que en auth_controller
+        title = "¡Campos incompletos!"
+        fields_text = "<br>".join(
+            f"• {field_name.capitalize()}" for field_name in empty_fields
+        )
+        message = f"Completa los siguientes campos:<br>{fields_text}"
+        
+        # Mensaje completo con formato HTML como en auth_controller
+        label = QLabel(f"<div style='text-align: center;'>"
+                    f"<h1>{icon}</h1>"
+                    f"<h2 style='color: white;'>{title}</h2>"
+                    f"<p style='font-size: 14px; color: white; font: bold;'>{message}</p></div>")
+        label.setAlignment(Qt.AlignCenter)
+        content_layout.addWidget(label)
+        
+        # Botón de aceptar (estilo idéntico al de auth_controller)
+        accept_button = QPushButton("Aceptar")
+        accept_button.setStyleSheet("""
+            QPushButton {
+                background-color: #F10D32;
+                color: white;
+                border-radius: 10px;
+                padding: 10px;
+                font-weight: bold;
+                min-width: 120px;
+                text-align: center;
+            }
+            QPushButton:hover {
+                background-color: #E43F5A;
+            }
+        """)
+        accept_button.clicked.connect(dialog.accept)
+        content_layout.addWidget(accept_button, alignment=Qt.AlignCenter)
+        
+        main_layout.addLayout(content_layout)
+        dialog.setLayout(main_layout)
+        dialog.exec_()
+
+    def show_save_confirmation(self):
+        """Muestra modal de confirmación para guardar cambios con el nuevo diseño"""
+        dialog = QDialog(self)
+        dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
+        dialog.setFixedSize(450, 150)
+        dialog.setStyleSheet("""
+            QDialog {
+                background-color: #1E1B2E;
+                border: 2px solid black;
+                border-radius: 10px;
+                font: bold;
+            }
+        """)
+        
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(10, 5, 10, 15)
+        
+        title_bar = TitleBar(dialog)
+        main_layout.addWidget(title_bar)
+        
+        content_layout = QVBoxLayout()
+        
+        label = QLabel("¿Está seguro que desea guardar los cambios?")
+        label.setFont(QFont("Candara", 12))
+        label.setStyleSheet("color: white; font:bold;")
+        label.setAlignment(Qt.AlignCenter)
+        content_layout.addWidget(label)
+        
+        button_layout = QHBoxLayout()
+        
+        confirm_button = QPushButton(" Aceptar")
+        confirm_button.setIcon(QIcon("assets/icons/accept-white.svg"))
+        confirm_button.setIconSize(QSize(24, 24))
+        confirm_button.setStyleSheet("""
+            QPushButton {
+                background-color: #30EACE;
+                color: black;
+                border-radius: 5px;
+                padding: 10px;
+                font-size: 14px;
+                font: bold;
+            }
+            QPushButton:hover {
+                background-color: #25C9B0;
+            }
+        """)        
+        confirm_button.clicked.connect(dialog.accept)
+        button_layout.addWidget(confirm_button)
+        
+        cancel_button = QPushButton(" Cancelar")
+        cancel_button.setIcon(QIcon("assets/icons/back-white.svg"))
+        cancel_button.setIconSize(QSize(24, 24))
+        cancel_button.setStyleSheet("""
+            QPushButton {
+                background-color: gray;
+                color: white;
+                border-radius: 5px;
+                padding: 10px;
+                font-size: 14px;
+                font: bold;
+            }
+            QPushButton:hover {
+                background-color: #505050;
+            }
+        """)
+        cancel_button.clicked.connect(dialog.reject)
+        button_layout.addWidget(cancel_button)
+        
+        content_layout.addLayout(button_layout)
+        main_layout.addLayout(content_layout)
+        
+        dialog.setLayout(main_layout)
+        
+        if dialog.exec_() == QDialog.Accepted:
+            self.save_changes()
+
+    def save_changes(self):
+        """Guarda los cambios en la base de datos sin mostrar mensaje de confirmación"""
+        connection = None
+        cursor = None
+        try:
+            updated_data = {
+                'id': self.user['id'],
+                'first_name': self.first_name_input.input_field.text().strip(),
+                'paternal_last_name': self.paternal_last_name_input.input_field.text().strip(),
+                'maternal_last_name': self.maternal_last_name_input.input_field.text().strip(),
+                'email': self.email_input.input_field.text().strip(),
+                'password': self.password_input.input_field.text().strip()
+            }
+
+            connection = connect_db()
+            if connection and connection.is_connected():
+                cursor = connection.cursor()
+
+                if updated_data['password']:
+                    # Encriptar la nueva contraseña
+                    salt = bcrypt.gensalt()
+                    hashed_password = bcrypt.hashpw(updated_data['password'].encode('utf-8'), salt)
+
+                    query = """
+                    UPDATE usuarios SET
+                        nombre = %s,
+                        apellido_paterno = %s,
+                        apellido_materno = %s,
+                        email = %s,
+                        password = %s
+                    WHERE id = %s
+                    """
+                    values = (
+                        updated_data['first_name'],
+                        updated_data['paternal_last_name'],
+                        updated_data['maternal_last_name'],
+                        updated_data['email'],
+                        hashed_password.decode('utf-8'),
+                        updated_data['id']
+                    )
+                else:
+                    query = """
+                    UPDATE usuarios SET
+                        nombre = %s,
+                        apellido_paterno = %s,
+                        apellido_materno = %s,
+                        email = %s
+                    WHERE id = %s
+                    """
+                    values = (
+                        updated_data['first_name'],
+                        updated_data['paternal_last_name'],
+                        updated_data['maternal_last_name'],
+                        updated_data['email'],
+                        updated_data['id']
+                    )
+
+                cursor.execute(query, values)
+                connection.commit()
+
+                self.data_updated.emit()
+                self.close()
+            else:
+                show_message("Error", "No se pudo conectar a la base de datos.", "error", self)
+
+        except Error as error:
+            if connection and connection.is_connected():
+                connection.rollback()
+            show_message("Error", f"No se pudieron guardar los cambios:\n{error}", "error", self)
+        except Exception as error:
+            if connection and connection.is_connected():
+                connection.rollback()
+            show_message("Error", f"Ocurrió un error inesperado:\n{error}", "error", self)
+
+        finally:
+            if cursor:
+                cursor.close()
+            if connection and connection.is_connected():
+                connection.close()
