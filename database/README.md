@@ -1,0 +1,272 @@
+# HydroBox Database
+
+Base de datos oficial de HydroBox v2.
+
+Este directorio contiene la definición reproducible del dominio compartido de HydroBox y constituye la fuente de verdad para el esquema Core de la plataforma.
+
+## Estado actual
+
+HydroBox DB v2 utiliza la base de datos `hydrobox`.
+
+El Core inicial está compuesto por:
+
+- 17 tablas.
+- 1 vista.
+- 7 archivos de catálogos.
+- 2 seeds de inicialización.
+- 1 test permanente de esquema.
+- 14 tests permanentes de integridad.
+
+La instalación y la batería completa de pruebas fueron validadas con MariaDB 10.6.23.
+
+## Principios
+
+- `database/core` es la fuente de verdad del dominio compartido de HydroBox.
+- El esquema Core debe poder reconstruirse desde cero exclusivamente a partir de los archivos versionados en este directorio.
+- Docker no debe mantener una segunda copia independiente del esquema.
+- Laravel y Chatify conservan sus propias migraciones como fuente de verdad para sus objetos internos.
+- Las tablas internas de frameworks o librerías no deben duplicarse dentro del Core.
+- HydroBox DB v2 es un inicio limpio.
+- No se migrarán registros históricos de las bases de datos v1.
+- Las bases legacy pueden utilizarse como referencia funcional o estructural, pero no como fuente de datos para poblar DB v2.
+- Las tablas operativas deben iniciar vacías.
+- Los catálogos y estados bootstrap necesarios para el funcionamiento del sistema forman parte de la instalación oficial.
+- Los identificadores técnicos `*_key` deben utilizarse para integración entre aplicaciones siempre que sea posible, evitando depender de IDs numéricos fijos.
+- Los timestamps de eventos generados por HydroBox v2 se interpretan semánticamente en UTC.
+- El Core no almacena configuración física específica del hardware, como puertos seriales, buses o direcciones de dispositivos. Esa responsabilidad corresponde a la capa Edge.
+
+## Estructura
+
+La estructura principal es:
+
+- `core/ddl/tables`: tablas del dominio.
+- `core/ddl/views`: vistas del dominio.
+- `core/ddl/functions`: reservado para funciones futuras.
+- `core/ddl/procedures`: reservado para procedimientos futuros.
+- `core/ddl/triggers`: reservado para triggers futuros.
+- `core/dml/catalogs`: catálogos oficiales.
+- `core/dml/seeds`: datos bootstrap requeridos.
+- `core/tests/schema`: verificaciones de estructura.
+- `core/tests/integrity`: verificaciones de reglas e integridad.
+- `integrations/laravel-chatify`: contrato con Laravel, Sanctum y Chatify.
+- `scripts/init`: inicialización de la base.
+- `scripts/install`: instalación del Core.
+- `scripts/verify`: verificadores automatizados.
+
+## DDL
+
+Los archivos de `core/ddl/tables` se ejecutan en orden numérico.
+
+Actualmente definen:
+
+1. `roles`
+2. `user_statuses`
+3. `users`
+4. `user_profiles`
+5. `crops`
+6. `crop_cycles`
+7. `sensors`
+8. `crop_sensor_ranges`
+9. `measurement_batches`
+10. `measurement_values`
+11. `actuators`
+12. `actuator_states`
+13. `actuator_commands`
+14. `nutrients`
+15. `nutrient_applications`
+16. `sync_outbox`
+17. `schema_versions`
+
+La vista `measurement_snapshots` proporciona una representación tabular de cada evento de captura con los valores de los sensores conocidos.
+
+## Catálogos
+
+Los catálogos oficiales se encuentran en `core/dml/catalogs`.
+
+Actualmente inicializan:
+
+- Roles.
+- Estados de usuario.
+- Cultivos.
+- Sensores.
+- Rangos cultivo/sensor.
+- Actuadores.
+- Nutrientes.
+
+Estos registros forman parte de la configuración funcional oficial de HydroBox.
+
+## Seeds
+
+Los seeds se encuentran en `core/dml/seeds`.
+
+Actualmente contienen:
+
+- Estado inicial de los actuadores.
+- Versión inicial del esquema Core.
+
+No representan datos históricos ni datos operativos ficticios.
+
+## Estado esperado después de una instalación limpia
+
+Una instalación nueva debe contener:
+
+| Recurso | Registros |
+|---|---:|
+| roles | 2 |
+| user_statuses | 3 |
+| users | 0 |
+| user_profiles | 0 |
+| crops | 6 |
+| crop_cycles | 0 |
+| sensors | 6 |
+| crop_sensor_ranges | 36 |
+| measurement_batches | 0 |
+| measurement_values | 0 |
+| actuators | 6 |
+| actuator_states | 6 |
+| actuator_commands | 0 |
+| nutrients | 3 |
+| nutrient_applications | 0 |
+| sync_outbox | 0 |
+| schema_versions | 1 |
+
+Además deben existir 17 tablas base, 1 vista y `current_schema_version = 1`.
+
+## Instalación del Core
+
+El instalador oficial es `database/scripts/install/install-core.ps1`.
+
+Ejemplo desde la raíz del repositorio:
+
+    & .\database\scripts\install\install-core.ps1 `
+        -ContainerName hydrobox-mariadb-dev
+
+El instalador ejecuta en este orden:
+
+1. Inicialización de la base.
+2. Tablas.
+3. Funciones.
+4. Procedimientos.
+5. Triggers.
+6. Views.
+7. Catálogos.
+8. Seeds.
+
+La creación del esquema es deliberadamente estricta.
+
+El instalador está diseñado para una base nueva. No debe utilizarse como mecanismo de actualización sobre una instalación de HydroBox ya existente.
+
+## Verificación de Fresh Install
+
+El verificador de una instalación limpia es `database/scripts/verify/verify-fresh-install.ps1`.
+
+Ejemplo:
+
+    & .\database\scripts\verify\verify-fresh-install.ps1 `
+        -ContainerName hydrobox-mariadb-dev
+
+Comprueba:
+
+- Cantidad de tablas.
+- Cantidad de views.
+- Catálogos esperados.
+- Tablas operativas vacías.
+- Versión actual del esquema.
+- Integridad física de las tablas mediante `mariadb-check`.
+
+## Verificación completa del Core
+
+La validación oficial completa es:
+
+    & .\database\scripts\verify\verify-core.ps1
+
+Este comando:
+
+1. Crea un contenedor MariaDB temporal y aislado.
+2. Espera al servidor MariaDB definitivo.
+3. Instala HydroBox DB v2 desde cero.
+4. Ejecuta la verificación de fresh install.
+5. Ejecuta el test permanente de esquema.
+6. Ejecuta los 14 tests permanentes de integridad.
+7. Verifica nuevamente que la base haya quedado limpia.
+8. Elimina el contenedor temporal.
+
+El contenedor de pruebas no publica puertos y no utiliza la base DEV existente.
+
+Para conservar el contenedor cuando ocurra un fallo:
+
+    & .\database\scripts\verify\verify-core.ps1 `
+        -KeepContainerOnFailure
+
+Esto permite inspeccionar exactamente el estado de MariaDB en el punto del fallo.
+
+## Tests de esquema
+
+`core/tests/schema/01_fresh_install_counts.sql` verifica que una instalación nueva tenga exactamente la estructura y los registros iniciales esperados.
+
+## Tests de integridad
+
+Los tests ubicados en `core/tests/integrity` cubren actualmente los siguientes casos.
+
+### Telemetría
+
+- Diferencia entre un valor real `0.0000` y un sensor ausente.
+- Un `crop_cycle_id` no puede utilizarse sin su `crop_id`.
+
+### Actuadores
+
+- Flujo válido de `set_state`.
+- Comando válido `run_for`.
+- `set_state` no puede contener `duration_ms`.
+- `run_for` no puede contener `target_state`.
+
+### Nutrientes
+
+- Aplicación válida de nutrientes.
+- Un nutriente solo puede utilizar su actuador de dosificación asignado.
+- `amount_ml` debe ser mayor que cero.
+- `application_uuid` debe ser único.
+
+### Sync Outbox
+
+- Flujo completo `pending -> processing -> error -> processing -> synced`.
+- `payload` debe contener JSON válido.
+- `event_uuid` debe ser único.
+- El estado `synced` requiere `synced_at`.
+
+Los tests positivos utilizan transacciones y `ROLLBACK`.
+
+Los tests negativos deben ser rechazados explícitamente por MariaDB con el código de error y la constraint esperados.
+
+## Integración Laravel / Chatify
+
+La documentación específica se encuentra en `database/integrations/laravel-chatify`.
+
+El Core comparte la entidad `users`, pero las tablas internas administradas exclusivamente por Laravel, Sanctum o Chatify deben continuar siendo responsabilidad de las migraciones del proyecto Web.
+
+## Versionado del esquema
+
+La tabla `schema_versions` registra las versiones instaladas del Core.
+
+Los registros de versión son históricos e inmutables.
+
+La versión inicial es:
+
+- `version_number = 1`
+- `version_key = core-v2-initial`
+
+Una versión existente no debe actualizarse silenciosamente mediante un seed.
+
+## Regla de desarrollo
+
+Después de cualquier modificación al esquema, catálogos, seeds, views o reglas de integridad, debe ejecutarse:
+
+    & .\database\scripts\verify\verify-core.ps1
+
+El cambio no debe considerarse válido si la batería completa no finaliza con:
+
+    HydroBox DB v2 - CORE VALIDADO
+    Fresh install:   OK
+    Schema tests:    OK
+    Integrity tests: 14/14 OK
+    Final cleanup:   OK

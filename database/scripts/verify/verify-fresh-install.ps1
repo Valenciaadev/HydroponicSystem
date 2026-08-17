@@ -1,0 +1,208 @@
+param(
+    [string]$ContainerName = "hydrobox-mariadb-dev"
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+$running = docker inspect `
+    -f '{{.State.Running}}' `
+    $ContainerName `
+    2>$null
+
+if (
+    $LASTEXITCODE -ne 0 -or
+    $running.Trim() -ne "true"
+) {
+    throw "El contenedor '$ContainerName' no existe o no está ejecutándose."
+}
+
+$sql = @"
+SELECT 'base_tables',
+       COUNT(*),
+       17
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'hydrobox'
+  AND TABLE_TYPE = 'BASE TABLE'
+
+UNION ALL
+
+SELECT 'views',
+       COUNT(*),
+       1
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'hydrobox'
+  AND TABLE_TYPE = 'VIEW'
+
+UNION ALL
+SELECT 'roles', COUNT(*), 2
+FROM hydrobox.roles
+
+UNION ALL
+SELECT 'user_statuses', COUNT(*), 3
+FROM hydrobox.user_statuses
+
+UNION ALL
+SELECT 'users', COUNT(*), 0
+FROM hydrobox.users
+
+UNION ALL
+SELECT 'user_profiles', COUNT(*), 0
+FROM hydrobox.user_profiles
+
+UNION ALL
+SELECT 'crops', COUNT(*), 6
+FROM hydrobox.crops
+
+UNION ALL
+SELECT 'crop_cycles', COUNT(*), 0
+FROM hydrobox.crop_cycles
+
+UNION ALL
+SELECT 'sensors', COUNT(*), 6
+FROM hydrobox.sensors
+
+UNION ALL
+SELECT 'crop_sensor_ranges', COUNT(*), 36
+FROM hydrobox.crop_sensor_ranges
+
+UNION ALL
+SELECT 'measurement_batches', COUNT(*), 0
+FROM hydrobox.measurement_batches
+
+UNION ALL
+SELECT 'measurement_values', COUNT(*), 0
+FROM hydrobox.measurement_values
+
+UNION ALL
+SELECT 'actuators', COUNT(*), 6
+FROM hydrobox.actuators
+
+UNION ALL
+SELECT 'actuator_states', COUNT(*), 6
+FROM hydrobox.actuator_states
+
+UNION ALL
+SELECT 'actuator_commands', COUNT(*), 0
+FROM hydrobox.actuator_commands
+
+UNION ALL
+SELECT 'nutrients', COUNT(*), 3
+FROM hydrobox.nutrients
+
+UNION ALL
+SELECT 'nutrient_applications', COUNT(*), 0
+FROM hydrobox.nutrient_applications
+
+UNION ALL
+SELECT 'sync_outbox', COUNT(*), 0
+FROM hydrobox.sync_outbox
+
+UNION ALL
+SELECT 'schema_versions', COUNT(*), 1
+FROM hydrobox.schema_versions
+
+UNION ALL
+
+SELECT 'current_schema_version',
+       COALESCE(MAX(version_number), 0),
+       1
+FROM hydrobox.schema_versions;
+"@
+
+$rows = $sql |
+    docker exec -i $ContainerName `
+        sh -lc '
+            if [ -n "$MARIADB_ROOT_PASSWORD" ]; then
+                mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N -B
+            else
+                mariadb -uroot -N -B
+            fi
+        '
+
+if ($LASTEXITCODE -ne 0) {
+    throw "No fue posible ejecutar las verificaciones."
+}
+
+$Results = @()
+$Failures = @()
+
+foreach ($row in $rows) {
+
+    if ([string]::IsNullOrWhiteSpace($row)) {
+        continue
+    }
+
+    $parts = $row -split "`t"
+
+    if ($parts.Count -ne 3) {
+        throw "Resultado inesperado: $row"
+    }
+
+    $metric = $parts[0]
+    $actual = [int64]$parts[1]
+    $expected = [int64]$parts[2]
+
+    $status = if ($actual -eq $expected) {
+        "OK"
+    }
+    else {
+        "ERROR"
+    }
+
+    $Result = [PSCustomObject]@{
+        Metric   = $metric
+        Actual   = $actual
+        Expected = $expected
+        Status   = $status
+    }
+
+    $Results += $Result
+
+    if ($status -eq "ERROR") {
+        $Failures += $Result
+    }
+}
+
+Write-Host ""
+Write-Host "============================================"
+Write-Host " HydroBox DB v2 - Verificación Fresh Install"
+Write-Host "============================================"
+Write-Host ""
+
+$Results | Format-Table -AutoSize
+
+if ($Failures.Count -gt 0) {
+    Write-Host ""
+    Write-Host "Fallaron $($Failures.Count) verificaciones."
+    throw "Fresh install inválido."
+}
+
+Write-Host ""
+Write-Host "=== mariadb-check ==="
+Write-Host ""
+
+docker exec -i $ContainerName `
+    sh -lc '
+        if [ -n "$MARIADB_ROOT_PASSWORD" ]; then
+            mariadb-check \
+                -uroot \
+                -p"$MARIADB_ROOT_PASSWORD" \
+                --check \
+                --databases hydrobox
+        else
+            mariadb-check \
+                -uroot \
+                --check \
+                --databases hydrobox
+        fi
+    '
+
+if ($LASTEXITCODE -ne 0) {
+    throw "mariadb-check detectó un problema."
+}
+
+Write-Host ""
+Write-Host "============================================"
+Write-Host " Fresh install validado correctamente"
+Write-Host "============================================"

@@ -1,0 +1,124 @@
+-- ============================================================
+-- HydroBox DB v2
+-- Test de esquema: Fresh Install
+-- ============================================================
+--
+-- Devuelve:
+--   metric   = elemento comprobado
+--   actual   = valor existente
+--   expected = valor esperado
+--
+-- Esta prueba es únicamente de lectura.
+-- No crea, modifica ni elimina datos.
+-- ============================================================
+
+SELECT
+    'base_tables' AS metric,
+    COUNT(*) AS actual,
+    17 AS expected
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'hydrobox'
+  AND TABLE_TYPE = 'BASE TABLE'
+
+UNION ALL
+
+SELECT
+    'views',
+    COUNT(*),
+    1
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'hydrobox'
+  AND TABLE_TYPE = 'VIEW'
+
+UNION ALL
+
+SELECT 'roles', COUNT(*), 2
+FROM hydrobox.roles
+
+UNION ALL
+
+SELECT 'user_statuses', COUNT(*), 3
+FROM hydrobox.user_statuses
+
+UNION ALL
+
+SELECT 'users', COUNT(*), 0
+FROM hydrobox.users
+
+UNION ALL
+
+SELECT 'user_profiles', COUNT(*), 0
+FROM hydrobox.user_profiles
+
+UNION ALL
+
+SELECT 'crops', COUNT(*), 6
+FROM hydrobox.crops
+
+UNION ALL
+
+SELECT 'crop_cycles', COUNT(*), 0
+FROM hydrobox.crop_cycles
+
+UNION ALL
+
+SELECT 'sensors', COUNT(*), 6
+FROM hydrobox.sensors
+
+UNION ALL
+
+SELECT 'crop_sensor_ranges', COUNT(*), 36
+FROM hydrobox.crop_sensor_ranges
+
+UNION ALL
+
+SELECT 'measurement_batches', COUNT(*), 0
+FROM hydrobox.measurement_batches
+
+UNION ALL
+
+SELECT 'measurement_values', COUNT(*), 0
+FROM hydrobox.measurement_values
+
+UNION ALL
+
+SELECT 'actuators', COUNT(*), 6
+FROM hydrobox.actuators
+
+UNION ALL
+
+SELECT 'actuator_states', COUNT(*), 6
+FROM hydrobox.actuator_states
+
+UNION ALL
+
+SELECT 'actuator_commands', COUNT(*), 0
+FROM hydrobox.actuator_commands
+
+UNION ALL
+
+SELECT 'nutrients', COUNT(*), 3
+FROM hydrobox.nutrients
+
+UNION ALL
+
+SELECT 'nutrient_applications', COUNT(*), 0
+FROM hydrobox.nutrient_applications
+
+UNION ALL
+
+SELECT 'sync_outbox', COUNT(*), 0
+FROM hydrobox.sync_outbox
+
+UNION ALL
+
+SELECT 'schema_versions', COUNT(*), 1
+FROM hydrobox.schema_versions
+
+UNION ALL
+
+SELECT
+    'current_schema_version',
+    COALESCE(MAX(version_number), 0),
+    1
+FROM hydrobox.schema_versions;
