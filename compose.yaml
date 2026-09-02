@@ -7,7 +7,6 @@ services:
 
     environment:
       MARIADB_ROOT_PASSWORD: ${HYDROBOX_DOCKER_ROOT_PASSWORD:-hydrobox_dev_root_password}
-      MARIADB_DATABASE: ${HYDROBOX_DOCKER_DB_NAME:-hydrophonic_sys}
       MARIADB_USER: ${HYDROBOX_DOCKER_DB_USER:-hydro}
       MARIADB_PASSWORD: ${HYDROBOX_DOCKER_DB_PASSWORD:-hydrobox_dev_password}
 
@@ -16,6 +15,7 @@ services:
 
     volumes:
       - hydrobox_mariadb_dev_data:/var/lib/mysql
+      - ./database:/opt/hydrobox/database:ro
       - ./docker/init:/docker-entrypoint-initdb.d:ro
 
     healthcheck:

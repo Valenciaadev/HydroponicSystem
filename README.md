@@ -82,38 +82,70 @@ Cada desarrollador crea sus archivos locales a partir de esas plantillas.
 
 ---
 
-## 1.3. Nombre actual de la base de datos
+## 1.3. Bases de datos durante la transición a DB v2
 
-La base actual se llama:
+La base de datos canónica del proyecto es:
+
+```text
+hydrobox
+```
+
+Corresponde a **HydroBox DB v2** y su fuente de verdad se encuentra en:
+
+```text
+database/
+```
+
+Durante la transición todavía existe la base legacy:
 
 ```text
 hydrophonic_sys
 ```
 
-Aunque el nombre contiene el término heredado `hydrophonic`, **NO se debe renombrar manualmente**. El cambio de esquema/nombre, si se decide, se hará mediante una migración controlada.
+`hydrophonic_sys` es utilizada temporalmente por partes del Desktop que todavía consultan el esquema v1.
+
+No representa la arquitectura objetivo y no debe utilizarse como fuente para reconstruir DB v2.
+
+No se realizará migración de históricos desde la base legacy. La adaptación de los componentes de la aplicación se hará contra el esquema nuevo `hydrobox`.
 
 ---
 
 ## 1.4. ORP y la columna heredada `ce_value`
 
-La aplicación, interfaz y hardware trabajan con **ORP**.
+La aplicación y el hardware trabajan conceptualmente con **ORP**.
 
-En la base de datos v1 todavía existe la columna heredada:
+En DB v1/legacy todavía existe:
 
 ```text
 registro_mediciones.ce_value
 ```
 
-Actualmente esa columna almacena el dato de ORP. No debe renombrarse manualmente ni modificarse en una máquina aislada. La migración:
+Esa columna almacena históricamente el valor de ORP y se conserva únicamente mientras exista compatibilidad temporal con el Desktop legacy.
+
+HydroBox DB v2 ya no utiliza `registro_mediciones` ni requiere renombrar `ce_value`.
+
+En DB v2 las mediciones se almacenan mediante:
+
+```text
+measurement_batches
+measurement_values
+```
+
+y ORP está representado por el sensor con clave:
+
+```text
+orp
+```
+
+Por tanto, la transición no consiste en renombrar físicamente:
 
 ```text
 ce_value -> orp_value
 ```
 
-queda reservada para la futura versión de base de datos.
+sino en adaptar las consultas y escrituras del software al modelo normalizado de DB v2.
 
 ---
-
 # 2. Cómo funcionan los modos
 
 HydroBox usa tres variables principales:
@@ -246,50 +278,101 @@ En Production, el launcher deja el hardware OFF por defecto y solo lo habilita c
 
 # 4. Base de datos de desarrollo con Docker
 
-El proyecto contiene:
+HydroBox utiliza MariaDB 10.6.23 para la base de datos local de desarrollo.
+
+El bootstrap Docker utiliza:
 
 ```text
 compose.yaml
-docker/init/001_hydroponic_system_dev.sql
+docker/init/001_hydrobox_core.sh
+database/
 ```
 
-El servicio usa:
-
-```text
-MariaDB 10.6.23
-```
-
-Contenedor:
+Contenedor DEV:
 
 ```text
 hydrobox-mariadb-dev
 ```
 
-La base Docker es **exclusivamente para desarrollo** y contiene datos ficticios/sanitizados.
+Volumen persistente:
 
-No se debe sustituir la base real de producción por este seed.
+```text
+hydrobox_hydrobox_mariadb_dev_data
+```
+
+`database/` es la fuente de verdad del esquema HydroBox DB v2.
+
+El directorio se monta dentro del contenedor en modo solo lectura:
+
+```text
+./database -> /opt/hydrobox/database
+```
+
+Durante la primera inicialización de un volumen vacío, el script:
+
+```text
+docker/init/001_hydrobox_core.sh
+```
+
+ejecuta en orden los scripts oficiales de:
+
+```text
+database/scripts/init/
+database/core/ddl/tables/
+database/core/ddl/functions/
+database/core/ddl/procedures/
+database/core/ddl/triggers/
+database/core/ddl/views/
+database/core/dml/catalogs/
+database/core/dml/seeds/
+```
+
+El bootstrap crea:
+
+```text
+Base:        hydrobox
+Tablas:      17
+Vistas:       1
+Versión DB:   1
+```
+
+Una instalación nueva contiene únicamente catálogos y datos estructurales necesarios para operar.
+
+Las tablas operativas comienzan vacías.
+
+No se crean:
+
+```text
+hydrophonic_sys
+usuarios históricos
+mediciones históricas
+mediciones sintéticas
+ciclos históricos
+comandos históricos
+```
+
+El esquema legacy se conserva únicamente como referencia durante la transición de los componentes de la aplicación hacia DB v2.
 
 ---
 
-## 4.1. Credenciales DEV de la aplicación
+## 4.1. Usuario MariaDB DEV
 
-Solo para la base Docker de desarrollo:
-
-Administrador:
+Docker crea un usuario MariaDB de aplicación y el bootstrap le otorga permisos sobre:
 
 ```text
-Correo:     admin@hydrobox.com
-Contraseña: HydroBoxAdmin123!
+hydrobox.*
 ```
 
-Trabajador:
+No se crean usuarios funcionales de HydroBox dentro de la tabla `users`.
+
+En una instalación fresh:
 
 ```text
-Correo:     worker@hydrobox.com
-Contraseña: HydroBoxWorker123!
+users = 0
+user_profiles = 0
 ```
 
-Estas credenciales no deben reutilizarse en producción.
+Los usuarios de aplicación deberán crearse posteriormente por el flujo oficial de autenticación correspondiente.
 
 ---
 
@@ -300,14 +383,29 @@ Estas credenciales no deben reutilizarse en producción.
 ```env
 HYDROBOX_DOCKER_DB_PORT=3306
 
-HYDROBOX_DOCKER_DB_NAME=hydrophonic_sys
 HYDROBOX_DOCKER_DB_USER=hydro
 HYDROBOX_DOCKER_DB_PASSWORD=hydrobox_dev_password
 
 HYDROBOX_DOCKER_ROOT_PASSWORD=hydrobox_dev_root_password
 ```
 
-Son credenciales ficticias de desarrollo.
+Son credenciales ficticias y exclusivas para desarrollo local.
+
+Compose no crea directamente la base mediante `MARIADB_DATABASE`.
+
+La base:
+
+```text
+hydrobox
+```
+
+es creada de forma estricta por:
+
+```text
+database/scripts/init/00_create_database.sql
+```
+
+Esto evita mantener una segunda definición del esquema fuera de `database/`.
 
 ---
 
@@ -367,32 +465,37 @@ Comprobar health del contenedor:
 docker inspect --format '{{.State.Health.Status}}' hydrobox-mariadb-dev
 ```
 
-Abrir MariaDB dentro del contenedor:
+Abrir la base DB v2 dentro del contenedor:
 
 ```bash
-docker exec -it hydrobox-mariadb-dev mariadb -u hydro -p hydrophonic_sys
+docker exec -it hydrobox-mariadb-dev mariadb -u hydro -p hydrobox
 ```
 
-La contraseña DEV solicitada es la configurada en `.env.docker`.
+La contraseña solicitada es la configurada en `.env.docker`.
+
+El contenido de `/docker-entrypoint-initdb.d` solamente se utiliza al inicializar un datadir vacío. Reiniciar un contenedor existente no vuelve a ejecutar el bootstrap.
 
 ### ⚠️ Reset destructivo de la base DEV
 
-Solo cuando realmente se quiera borrar toda la información DEV y volver a ejecutar el seed:
+Solo cuando se quiera eliminar deliberadamente todo el contenido de la MariaDB DEV y reconstruir HydroBox DB v2 desde cero:
 
 ```bash
 docker compose --env-file .env.docker down -v
 docker compose --env-file .env.docker up -d
 ```
 
-`down -v` **elimina el volumen y todos los datos de la base Docker**.
+`down -v` elimina el volumen y todos sus datos.
 
-No usarlo como comando normal para detener Docker.
+Al crear un volumen nuevo se vuelve a ejecutar el bootstrap oficial desde `database/`.
+
+No utilizar `down -v` como comando normal para detener Docker.
 
 ---
-
 # 5. Configuración `.env` de la aplicación
 
-La plantilla actual es:
+La plantilla `.env.example` todavía representa el runtime Desktop legacy mientras se completa su adaptación a HydroBox DB v2.
+
+Actualmente contiene:
 
 ```env
 HYDROBOX_MODE=development
@@ -412,10 +515,41 @@ HYDROBOX_DB_NAME=hydrophonic_sys
 # HYDROBOX_ENVIRONMENT_PORT=/dev/ttyACM0
 ```
 
+### Estado de transición de la base de datos
+
+La variable:
+
+```text
+HYDROBOX_DB_NAME=hydrophonic_sys
+```
+
+no representa la base canónica de DB v2.
+
+Se conserva temporalmente porque `models/database.py` y varias consultas del Desktop todavía utilizan tablas del esquema v1, por ejemplo:
+
+```text
+seleccion_hortalizas
+config_sensores
+registro_mediciones
+```
+
+La base canónica nueva es:
+
+```text
+hydrobox
+```
+
+pero el Desktop no debe cambiarse a `HYDROBOX_DB_NAME=hydrobox` hasta completar su adaptación al modelo DB v2.
+
+Un Docker creado desde cero mediante el `compose.yaml` actual instala únicamente DB v2 y **no crea `hydrophonic_sys`**.
+
+Por ello, durante esta fase no debe asumirse que un Desktop legacy puede ejecutarse contra un volumen Docker fresh DB v2.
+
 Los launchers sobrescriben el modo y, cuando corresponde, el flag de hardware.
 
----
+Las variables seriales se mantienen temporalmente por compatibilidad y serán revisadas en la fase Hardware/Edge.
 
+---
 # 6. WINDOWS
 
 ## 6.1. Requisitos
@@ -664,7 +798,7 @@ No regresar a `numpy==1.21.5` en Windows. Esa combinación provocó un error al 
 Copy-Item .env.example .env
 ```
 
-Para desarrollo con Docker, los valores DEV de la plantilla ya apuntan a:
+La plantilla mantiene temporalmente:
 
 ```text
 127.0.0.1:3306
@@ -672,10 +806,35 @@ hydrophonic_sys
 usuario hydro
 ```
 
+porque el Desktop todavía utiliza el esquema v1.
+
+Esto **no significa** que el Docker fresh actual cree `hydrophonic_sys`.
+
+El nuevo bootstrap Docker crea:
+
+```text
+hydrobox
+```
+
+y está destinado a HydroBox DB v2.
+
+Hasta completar la adaptación del Desktop, no cambiar manualmente:
+
+```text
+HYDROBOX_DB_NAME=hydrobox
+```
+
+esperando compatibilidad inmediata, porque las consultas actuales todavía hacen referencia a tablas legacy.
+
+Para validar DB v2 independientemente del Desktop puede utilizarse:
+
+```powershell
+.\database\scripts\verify\verify-core.ps1
+```
+
 No subir `.env` a Git.
 
 ---
-
 ## 6.10. Crear `.env.docker`
 
 ```powershell
@@ -1637,24 +1796,33 @@ docker run --rm hello-world
 
 ---
 
-# 10. Base de datos en Jetson: DEV vs REAL
+# 10. Base de datos en Jetson durante la transición a DB v2
 
-En Jetson existen dos escenarios diferentes.
+En Jetson deben distinguirse el entorno DB v2 de desarrollo y la futura instalación productiva.
 
-## 10.1. Base DEV Docker
+La base canónica en ambos casos es:
 
-Recomendada para desarrollar o probar sin tocar la base real.
+```text
+hydrobox
+```
 
-Como la MariaDB real puede utilizar `3306`, se recomienda que Docker DEV use:
+La base legacy `hydrophonic_sys` no forma parte de la arquitectura objetivo y no debe restaurarse como base de producción.
+
+---
+
+## 10.1. HydroBox DB v2 con Docker
+
+Docker es el método recomendado para validar y desarrollar el Core DB v2 sin modificar una MariaDB local de producción.
+
+Si el puerto `3306` está reservado para MariaDB local, puede utilizarse:
 
 ```text
 3310
 ```
 
-Crear archivos:
+Crear:
 
 ```bash
-cp .env.example .env
 cp .env.docker.example .env.docker
 ```
 
@@ -1662,22 +1830,6 @@ Editar `.env.docker`:
 
 ```env
 HYDROBOX_DOCKER_DB_PORT=3310
-```
-
-Editar `.env` para apuntar al Docker DEV:
-
-```env
-HYDROBOX_DB_HOST=127.0.0.1
-HYDROBOX_DB_PORT=3310
-HYDROBOX_DB_USER=hydro
-HYDROBOX_DB_PASSWORD=hydrobox_dev_password
-HYDROBOX_DB_NAME=hydrophonic_sys
-```
-
-Proteger `.env`:
-
-```bash
-chmod 600 .env
 ```
 
 Validar:
@@ -1699,17 +1851,30 @@ Comprobar:
 docker compose --env-file .env.docker ps
 ```
 
+Un volumen Docker nuevo instala automáticamente:
+
+```text
+hydrobox
+17 tablas
+1 vista
+schema_version = 1
+```
+
+mediante los scripts oficiales de `database/`.
+
+Durante la fase actual, este entorno permite validar DB v2, pero el Desktop legacy todavía no debe apuntarse a `hydrobox` hasta que sus consultas sean adaptadas.
+
 ---
 
-## 10.2. Base REAL local
+## 10.2. MariaDB local de producción objetivo
 
-La instalación de producción validada utiliza MariaDB local en:
+La arquitectura objetivo utiliza MariaDB local en:
 
 ```text
 127.0.0.1:3306
 ```
 
-Instalar servidor si aún no existe:
+Instalar el servidor si aún no existe:
 
 ```bash
 sudo apt update
@@ -1731,35 +1896,37 @@ sudo mariadb -NBe "SELECT VERSION();"
 
 ### Importante
 
-El repositorio contiene un seed **DEV**, no el dump real de producción.
+HydroBox DB v2 es un **fresh start**.
 
-Para una instalación de producción debe obtenerse el dump aprobado del proyecto por un canal seguro.
+No se debe restaurar como nueva producción un dump histórico de:
 
-Ejemplo:
-
-```bash
-sudo mariadb < /ruta/segura/hydrophonic_sys_full.sql
+```text
+hydrophonic_sys
 ```
 
-Comprobar:
+y no se migrarán históricos legacy de mediciones, usuarios, ciclos, mensajes o actuadores.
 
-```bash
-sudo mariadb -NBe "USE hydrophonic_sys; SHOW TABLES;"
+La instalación productiva de `hydrobox` deberá realizarse a partir de los scripts oficiales contenidos en:
+
+```text
+database/
 ```
+
+una vez que los componentes de la aplicación hayan completado su integración con DB v2.
+
+Mientras esa integración esté pendiente, no debe considerarse finalizado el despliegue productivo de la nueva base.
 
 ---
 
-## 10.3. Crear usuario de aplicación para la base REAL
+## 10.3. Usuario de aplicación para DB v2
 
-Elegir una contraseña fuerte y privada. No usar la contraseña DEV.
+En la instalación productiva el usuario de aplicación deberá recibir permisos sobre:
 
-Abrir MariaDB:
-
-```bash
-sudo mariadb
+```text
+hydrobox.*
 ```
 
-En una instalación nueva:
+Ejemplo:
 
 ```sql
 CREATE USER 'hydro'@'localhost'
@@ -1769,25 +1936,19 @@ CREATE USER 'hydro'@'127.0.0.1'
 IDENTIFIED BY 'CONTRASENA_REAL_PRIVADA';
 
 GRANT ALL PRIVILEGES
-ON hydrophonic_sys.*
+ON hydrobox.*
 TO 'hydro'@'localhost';
 
 GRANT ALL PRIVILEGES
-ON hydrophonic_sys.*
+ON hydrobox.*
 TO 'hydro'@'127.0.0.1';
 
 FLUSH PRIVILEGES;
 ```
 
-Salir:
-
-```sql
-exit;
-```
-
 No conceder `GRANT OPTION`.
 
-Si los usuarios ya existen, no recrearlos a ciegas; revisar primero:
+Si los usuarios ya existen, no recrearlos a ciegas. Revisar primero:
 
 ```bash
 sudo mariadb -NBe \
@@ -1796,23 +1957,29 @@ sudo mariadb -NBe \
 
 ---
 
-## 10.4. `.env` para la base REAL
+## 10.4. `.env` objetivo después de integrar el Desktop con DB v2
+
+Cuando el Desktop haya sido adaptado completamente al nuevo esquema, su configuración deberá utilizar:
 
 ```env
 HYDROBOX_DB_HOST=127.0.0.1
 HYDROBOX_DB_PORT=3306
 HYDROBOX_DB_USER=hydro
 HYDROBOX_DB_PASSWORD=CONTRASENA_REAL_PRIVADA
-HYDROBOX_DB_NAME=hydrophonic_sys
+HYDROBOX_DB_NAME=hydrobox
 ```
 
-Proteger:
+Esta configuración es el **objetivo de DB v2**.
+
+No debe aplicarse todavía al Desktop legacy mientras continúe consultando tablas v1.
+
+Proteger el archivo:
 
 ```bash
 chmod 600 .env
 ```
 
-Nunca copiar la contraseña real a:
+Nunca copiar una contraseña real a:
 
 ```text
 .env.example
@@ -1825,48 +1992,36 @@ capturas
 
 ---
 
-## 10.5. Cambiar entre Docker DEV y MariaDB REAL en Jetson
+## 10.5. Estado temporal de la transición
 
-### Usar DEV Docker
-
-`.env`:
+Actualmente existen dos conceptos distintos:
 
 ```text
-Puerto: 3310
-Password: DEV
+HydroBox DB v2
+    Base: hydrobox
+    Fuente: database/
+    Docker fresh: compatible
+    Arquitectura objetivo: sí
+
+Desktop legacy
+    Base temporal: hydrophonic_sys
+    Consultas v1: todavía presentes
+    Arquitectura objetivo: no
 ```
 
-Docker:
+No deben mezclarse ambos esquemas ni copiar tablas legacy dentro de `hydrobox`.
 
-```bash
-docker compose --env-file .env.docker up -d
-```
+La siguiente fase de integración DB consiste en adaptar el Desktop para utilizar exclusivamente el modelo v2.
 
-### Usar MariaDB REAL
-
-`.env`:
+Una vez completada esa adaptación:
 
 ```text
-Puerto: 3306
-Password: REAL
+HYDROBOX_DB_NAME=hydrobox
 ```
 
-Comprobar MariaDB:
-
-```bash
-sudo systemctl is-active mariadb
-```
-
-Docker DEV puede permanecer detenido:
-
-```bash
-docker compose --env-file .env.docker stop
-```
-
-También puede permanecer levantado en `3310`; no existe conflicto mientras la app apunte al puerto correcto.
+será la configuración normal tanto para desarrollo como para producción.
 
 ---
-
 # 11. Modos de ejecución en Jetson
 
 ## 11.1. Development seguro
@@ -2154,9 +2309,8 @@ Usar ejecución directa únicamente para diagnóstico. Para operación normal us
 | `HYDROBOX_DB_PORT` | `3306` | Puerto al que se conecta la app |
 | `HYDROBOX_DB_USER` | `hydro` | Usuario MariaDB |
 | `HYDROBOX_DB_PASSWORD` | `...` | Password MariaDB; obligatorio |
-| `HYDROBOX_DB_NAME` | `hydrophonic_sys` | Base de datos actual |
+| `HYDROBOX_DB_NAME` | `hydrophonic_sys` | Runtime Desktop legacy temporal; objetivo DB v2: `hydrobox` |
 | `HYDROBOX_DOCKER_DB_PORT` | `3306` | Puerto host del MariaDB Docker |
-| `HYDROBOX_DOCKER_DB_NAME` | `hydrophonic_sys` | Base creada por Compose |
 | `HYDROBOX_DOCKER_DB_USER` | `hydro` | Usuario DEV |
 | `HYDROBOX_DOCKER_DB_PASSWORD` | `hydrobox_dev_password` | Password DEV |
 | `HYDROBOX_DOCKER_ROOT_PASSWORD` | `hydrobox_dev_root_password` | Root de MariaDB DEV |
@@ -2205,62 +2359,157 @@ Recordar modificar **ambos lados** para Docker:
 
 ---
 
-# 19. Comprobar las tablas DEV
+# 19. Comprobar la estructura de HydroBox DB v2
 
-Después de crear el Docker desde cero, el seed actual genera 12 tablas:
+Una instalación nueva de HydroBox DB v2 contiene:
 
 ```text
-actuadores
-administradores
-app_nutrientes
-config_sensores
-mediciones
-nutrientes
-registro_actuador
-registro_mediciones
-seleccion_hortalizas
-sensores
-trabajadores
-usuarios
+17 tablas base
+1 vista
 ```
 
-Una forma de comprobarlo:
+Las 17 tablas del Core son:
+
+```text
+roles
+user_statuses
+users
+user_profiles
+crops
+crop_cycles
+sensors
+crop_sensor_ranges
+measurement_batches
+measurement_values
+actuators
+actuator_states
+actuator_commands
+nutrients
+nutrient_applications
+sync_outbox
+schema_versions
+```
+
+La vista oficial es:
+
+```text
+measurement_snapshots
+```
+
+Para revisar las tablas y vistas dentro del MariaDB DEV:
 
 ```bash
-docker exec hydrobox-mariadb-dev \
-  mariadb -u hydro -phydrobox_dev_password \
-  -NBe "USE hydrophonic_sys; SHOW TABLES;"
+docker exec -it hydrobox-mariadb-dev \
+  mariadb -u hydro -p hydrobox \
+  -e "SHOW FULL TABLES;"
 ```
 
-Solo se usa aquí la contraseña ficticia DEV.
+La contraseña solicitada es la configurada en `.env.docker`.
 
----
-
-# 20. Estado esperado del seed DEV
-
-En una base recién creada:
+La estructura completa también puede validarse mediante los verificadores oficiales incluidos en:
 
 ```text
-actuadores              6
-administradores         1
-app_nutrientes          0
-config_sensores        36
-mediciones              0
-nutrientes              0
-registro_actuador       0
-registro_mediciones    28
-seleccion_hortalizas    6
-sensores                6
-trabajadores            1
-usuarios                2
+database/scripts/verify/
 ```
 
-Los conteos pueden cambiar después de utilizar la interfaz. Eso es normal en una base DEV persistente.
+Para ejecutar una validación completa y aislada del Core sobre un MariaDB temporal:
 
-Si se necesita regresar exactamente al seed original, usar el reset destructivo documentado en la sección Docker.
+```powershell
+.\database\scripts\verify\verify-core.ps1
+```
+
+Este proceso crea un entorno temporal, instala DB v2 desde cero, ejecuta las pruebas de esquema e integridad y elimina el entorno temporal al finalizar correctamente.
+
+No utiliza ni modifica el volumen persistente de `hydrobox-mariadb-dev`.
 
 ---
 
+# 20. Estado esperado de una instalación fresh DB v2
+
+Inmediatamente después de instalar HydroBox DB v2 desde cero, el estado esperado es:
+
+```text
+roles                       2
+user_statuses               3
+users                       0
+user_profiles               0
+crops                       6
+crop_cycles                 0
+sensors                     6
+crop_sensor_ranges         36
+measurement_batches         0
+measurement_values          0
+actuators                   6
+actuator_states             6
+actuator_commands           0
+nutrients                   3
+nutrient_applications       0
+sync_outbox                 0
+schema_versions             1
+```
+
+Además:
+
+```text
+base_tables                17
+views                       1
+current_schema_version      1
+```
+
+La vista:
+
+```text
+measurement_snapshots
+```
+
+debe existir con:
+
+```text
+SQL SECURITY INVOKER
+```
+
+Las tablas operativas comienzan vacías:
+
+```text
+users
+user_profiles
+crop_cycles
+measurement_batches
+measurement_values
+actuator_commands
+nutrient_applications
+sync_outbox
+```
+
+Los registros iniciales pertenecen únicamente a catálogos y configuración estructural necesaria para que el sistema pueda operar.
+
+Una instalación fresh no crea:
+
+```text
+hydrophonic_sys
+usuarios históricos
+mediciones históricas
+mediciones sintéticas
+ciclos históricos
+historial de actuadores
+```
+
+En una base DEV persistente, los conteos de las tablas operativas cambiarán conforme se utilice el sistema. Eso es normal.
+
+El estado fresh oficial puede comprobarse sobre un contenedor recién inicializado mediante:
+
+```powershell
+.\database\scripts\verify\verify-fresh-install.ps1 `
+    -ContainerName <nombre-del-contenedor>
+```
+
+Para la comprobación integral recomendada del Core debe utilizarse:
+
+```powershell
+.\database\scripts\verify\verify-core.ps1
+```
+
+---
 # 21. Flujo Git recomendado para colaboradores
 
 Actualizar la rama antes de trabajar:
