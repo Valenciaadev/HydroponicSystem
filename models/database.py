@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -8,6 +8,8 @@ from dateutil.relativedelta import relativedelta
 from dotenv import load_dotenv
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from PyQt5.QtWidgets import QLabel
+
+from models.repositories.measurement_repository import MeasurementRepository
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -18,6 +20,8 @@ DB_PORT = int(os.environ.get("HYDROBOX_DB_PORT", "3306"))
 DB_USER = os.environ.get("HYDROBOX_DB_USER", "hydro")
 DB_PASSWORD = os.environ.get("HYDROBOX_DB_PASSWORD")
 DB_NAME = os.environ.get("HYDROBOX_DB_NAME", "hydrophonic_sys")
+
+MEASUREMENT_REPOSITORY = MeasurementRepository()
 
 
 def connect_db():
@@ -149,36 +153,127 @@ def get_crops():
         connection.close()
 
 
-def get_all_averages():
-    """Return averages for all recorded measurements."""
-    connection = connect_db()
-    if connection is None:
-        return []
 
-    try:
-        cursor = connection.cursor()
-        cursor.execute(
-            """
-            SELECT
-                AVG(ph_value) AS avg_ph,
-                AVG(ce_value) AS avg_orp,
-                AVG(tagua_value) AS avg_water_temperature,
-                AVG(us_value) AS avg_water_level,
-                AVG(tam_value) AS avg_air_temperature,
-                AVG(hum_value) AS avg_air_humidity
-            FROM registro_mediciones
-            """
+_MEASUREMENT_KEYS = (
+    "ph",
+    "orp",
+    "water_temperature",
+    "water_level",
+    "air_temperature",
+    "air_humidity",
+)
+
+
+def _to_utc_naive(value):
+    """Convert an aware datetime to the DB v2 UTC DATETIME contract."""
+    return value.astimezone(
+        timezone.utc
+    ).replace(
+        tzinfo=None
+    )
+
+
+def _utc_naive_to_local(value):
+    """
+    Convert a DB v2 UTC DATETIME to the local timezone expected
+    by the current Desktop UI.
+    """
+    if value is None:
+        return None
+
+    return (
+        value
+        .replace(tzinfo=timezone.utc)
+        .astimezone()
+        .replace(tzinfo=None)
+    )
+
+
+def _averages_to_legacy_tuple(row, empty_value=None):
+    """
+    Preserve the six-position tuple contract consumed by HistoryView.
+    """
+    if not row:
+        return tuple(
+            empty_value
+            for _ in _MEASUREMENT_KEYS
         )
-        return cursor.fetchone()
+
+    return tuple(
+        (
+            row.get(key)
+            if row.get(key) is not None
+            else empty_value
+        )
+        for key in _MEASUREMENT_KEYS
+    )
+
+
+def _snapshot_to_legacy_tuple(row):
+    """
+    Preserve the legacy history tuple contract:
+
+        0 pH
+        1 ORP
+        2 water temperature
+        3 water level
+        4 air temperature
+        5 air humidity
+        6 local captured datetime
+    """
+    return (
+        row["ph"],
+        row["orp"],
+        row["water_temperature"],
+        row["water_level"],
+        row["air_temperature"],
+        row["air_humidity"],
+        _utc_naive_to_local(
+            row["captured_at"]
+        ),
+    )
+
+
+def _local_period_start_utc(months):
+    """
+    Reproduce the user-facing legacy period filters using local
+    midnight, then convert the boundary to the DB v2 UTC contract.
+    """
+    local_now = datetime.now().astimezone()
+
+    local_midnight = local_now.replace(
+        hour=0,
+        minute=0,
+        second=0,
+        microsecond=0,
+    )
+
+    local_start = (
+        local_midnight
+        - relativedelta(months=months)
+    )
+
+    return _to_utc_naive(
+        local_start
+    )
+
+
+def get_all_averages():
+    """Return DB v2 averages using the legacy six-value tuple contract."""
+    try:
+        row = MEASUREMENT_REPOSITORY.get_averages()
+
+        return _averages_to_legacy_tuple(
+            row,
+            empty_value=None,
+        )
+
     except Exception as error:
-        print(f"Error al obtener promedios generales: {error}")
+        print(
+            "Error al obtener promedios generales "
+            f"desde DB v2: {error}"
+        )
         return []
-    finally:
-        try:
-            cursor.close()
-        except Exception:
-            pass
-        connection.close()
 
 
 def get_date_ranges(weeks=False, months=False):
@@ -203,89 +298,119 @@ def get_date_ranges(weeks=False, months=False):
     return []
 
 
+
 def get_weekly_averages(weeks=4):
-    """Return averages for the requested number of recent 7-day windows."""
-    connection = connect_db()
-    if connection is None:
+    """
+    Return recent seven-day averages in chronological order.
+
+    The public tuple contract remains unchanged.
+    """
+    if weeks <= 0:
         return []
 
     try:
-        cursor = connection.cursor()
-        end_date = datetime.now()
-        start_date = end_date - timedelta(days=7 * weeks)
+        end_local = datetime.now().astimezone()
+
+        start_local = (
+            end_local
+            - timedelta(days=7 * weeks)
+        )
+
         results = []
 
         for offset in range(weeks):
-            week_start = start_date + timedelta(days=7 * offset)
-            week_end = week_start + timedelta(days=7)
-            cursor.execute(
-                """
-                SELECT
-                    COALESCE(AVG(ph_value), 0) AS avg_ph,
-                    COALESCE(AVG(ce_value), 0) AS avg_orp,
-                    COALESCE(AVG(tagua_value), 0) AS avg_water_temperature,
-                    COALESCE(AVG(us_value), 0) AS avg_water_level,
-                    COALESCE(AVG(tam_value), 0) AS avg_air_temperature,
-                    COALESCE(AVG(hum_value), 0) AS avg_air_humidity
-                FROM registro_mediciones
-                WHERE fecha BETWEEN %s AND %s
-                """,
-                (week_start, week_end),
+            week_start_local = (
+                start_local
+                + timedelta(days=7 * offset)
             )
-            results.append(cursor.fetchone() or (0, 0, 0, 0, 0, 0))
+
+            week_end_local = (
+                week_start_local
+                + timedelta(days=7)
+            )
+
+            row = MEASUREMENT_REPOSITORY.get_averages(
+                start_at=_to_utc_naive(
+                    week_start_local
+                ),
+                end_at=_to_utc_naive(
+                    week_end_local
+                ),
+            )
+
+            results.append(
+                _averages_to_legacy_tuple(
+                    row,
+                    empty_value=0,
+                )
+            )
 
         return results
+
     except Exception as error:
-        print(f"Error al obtener promedios por semanas: {error}")
+        print(
+            "Error al obtener promedios por semanas "
+            f"desde DB v2: {error}"
+        )
         return []
-    finally:
-        try:
-            cursor.close()
-        except Exception:
-            pass
-        connection.close()
+
 
 
 def get_monthly_averages(months):
-    """Return averages for recent month-sized windows."""
-    connection = connect_db()
-    if connection is None:
+    """
+    Return month-sized averages in chronological order.
+
+    This also fixes the legacy mismatch where month labels were
+    oldest-to-newest but their values were newest-to-oldest.
+    """
+    if months <= 0:
         return []
 
     try:
-        cursor = connection.cursor()
-        end_date = datetime.now()
+        end_local = datetime.now().astimezone()
+
+        start_local = (
+            end_local
+            - relativedelta(months=months)
+        )
+
         results = []
 
         for offset in range(months):
-            month_end = end_date - relativedelta(months=offset)
-            month_start = month_end - relativedelta(months=1)
-            cursor.execute(
-                """
-                SELECT
-                    COALESCE(AVG(ph_value), 0) AS avg_ph,
-                    COALESCE(AVG(ce_value), 0) AS avg_orp,
-                    COALESCE(AVG(tagua_value), 0) AS avg_water_temperature,
-                    COALESCE(AVG(us_value), 0) AS avg_water_level,
-                    COALESCE(AVG(tam_value), 0) AS avg_air_temperature,
-                    COALESCE(AVG(hum_value), 0) AS avg_air_humidity
-                FROM registro_mediciones
-                WHERE fecha BETWEEN %s AND %s
-                """,
-                (month_start, month_end),
+            month_start_local = (
+                start_local
+                + relativedelta(months=offset)
             )
-            results.append(cursor.fetchone() or (0, 0, 0, 0, 0, 0))
+
+            month_end_local = (
+                month_start_local
+                + relativedelta(months=1)
+            )
+
+            row = MEASUREMENT_REPOSITORY.get_averages(
+                start_at=_to_utc_naive(
+                    month_start_local
+                ),
+                end_at=_to_utc_naive(
+                    month_end_local
+                ),
+            )
+
+            results.append(
+                _averages_to_legacy_tuple(
+                    row,
+                    empty_value=0,
+                )
+            )
 
         return results
+
     except Exception as error:
-        print(f"Error al obtener promedios por meses: {error}")
+        print(
+            "Error al obtener promedios por meses "
+            f"desde DB v2: {error}"
+        )
         return []
-    finally:
-        try:
-            cursor.close()
-        except Exception:
-            pass
-        connection.close()
 
 
 def get_admin_access_code():
@@ -317,64 +442,167 @@ def get_admin_access_code():
         connection.close()
 
 
-def create_line_graph():
-    """Create the recent-measurements chart used by the summary view."""
-    connection = connect_db()
-    if connection is None:
-        return QLabel("Error al cargar la gráfica")
 
+def create_line_graph():
+    """
+    Create the recent-measurements chart using HydroBox DB v2.
+    """
     try:
-        cursor = connection.cursor()
-        cursor.execute(
-            """
-            SELECT fecha, ph_value, ce_value, tagua_value, us_value, tam_value, hum_value
-            FROM registro_mediciones
-            ORDER BY fecha DESC
-            LIMIT 10
-            """
+        rows = (
+            MEASUREMENT_REPOSITORY
+            .get_recent_snapshots(limit=10)
         )
-        rows = cursor.fetchall()
+
     except Exception as error:
-        print(f"Error en la consulta para la gráfica de líneas: {error}")
-        return QLabel("Error al cargar la gráfica")
-    finally:
-        try:
-            cursor.close()
-        except Exception:
-            pass
-        connection.close()
+        print(
+            "Error en la consulta DB v2 para "
+            f"la gráfica de líneas: {error}"
+        )
+        return QLabel(
+            "Error al cargar la gráfica"
+        )
 
     if not rows:
-        return QLabel("Sin datos para mostrar")
+        return QLabel(
+            "Sin datos para mostrar"
+        )
 
     try:
-        dates = [row[0].strftime("%d/%m %H:%M") for row in rows][::-1]
-        ph_values = [row[1] for row in rows][::-1]
-        orp_values = [row[2] for row in rows][::-1]  # DB v1 column: ce_value
-        water_temperatures = [row[3] for row in rows][::-1]
-        water_levels = [row[4] for row in rows][::-1]
-        air_temperatures = [row[5] for row in rows][::-1]
-        air_humidities = [row[6] for row in rows][::-1]
+        chronological_rows = list(
+            reversed(rows)
+        )
+
+        dates = [
+            _utc_naive_to_local(
+                row["captured_at"]
+            ).strftime("%d/%m %H:%M")
+            for row in chronological_rows
+        ]
+
+        def values_for(key):
+            return [
+                (
+                    float(row[key])
+                    if row[key] is not None
+                    else None
+                )
+                for row in chronological_rows
+            ]
+
+        ph_values = values_for("ph")
+        orp_values = values_for("orp")
+
+        water_temperatures = values_for(
+            "water_temperature"
+        )
+
+        water_levels = values_for(
+            "water_level"
+        )
+
+        air_temperatures = values_for(
+            "air_temperature"
+        )
+
+        air_humidities = values_for(
+            "air_humidity"
+        )
+
     except Exception as error:
-        print(f"Error al procesar datos de la gráfica: {error}")
-        return QLabel("Error al procesar los datos")
+        print(
+            "Error al procesar datos DB v2 "
+            f"de la gráfica: {error}"
+        )
+        return QLabel(
+            "Error al procesar los datos"
+        )
 
-    figure, axes = plt.subplots(figsize=(7, 4))
-    figure.patch.set_facecolor("#1f2232")
-    axes.set_facecolor("#1f2232")
+    figure, axes = plt.subplots(
+        figsize=(7, 4)
+    )
 
-    axes.plot(dates, ph_values, label="pH", color="#00FFFF", linewidth=2)
-    axes.plot(dates, orp_values, label="ORP", color="#FF00FF", linewidth=2)
-    axes.plot(dates, water_temperatures, label="Temp. Agua", color="#FFFF00", linewidth=2)
-    axes.plot(dates, water_levels, label="Ultrasónico", color="#00FF00", linewidth=2)
-    axes.plot(dates, air_temperatures, label="Temp. Aire", color="#FFA500", linewidth=2)
-    axes.plot(dates, air_humidities, label="Humedad", color="#FF1493", linewidth=2)
+    figure.patch.set_facecolor(
+        "#1f2232"
+    )
 
-    axes.set_title("Mediciones recientes", color="white")
-    axes.set_xlabel("Fecha y hora", color="white")
-    axes.set_ylabel("Valores", color="white")
-    axes.tick_params(axis="x", rotation=45, colors="white")
-    axes.tick_params(axis="y", colors="white")
+    axes.set_facecolor(
+        "#1f2232"
+    )
+
+    axes.plot(
+        dates,
+        ph_values,
+        label="pH",
+        color="#00FFFF",
+        linewidth=2,
+    )
+
+    axes.plot(
+        dates,
+        orp_values,
+        label="ORP",
+        color="#FF00FF",
+        linewidth=2,
+    )
+
+    axes.plot(
+        dates,
+        water_temperatures,
+        label="Temp. Agua",
+        color="#FFFF00",
+        linewidth=2,
+    )
+
+    axes.plot(
+        dates,
+        water_levels,
+        label="Ultrasónico",
+        color="#00FF00",
+        linewidth=2,
+    )
+
+    axes.plot(
+        dates,
+        air_temperatures,
+        label="Temp. Aire",
+        color="#FFA500",
+        linewidth=2,
+    )
+
+    axes.plot(
+        dates,
+        air_humidities,
+        label="Humedad",
+        color="#FF1493",
+        linewidth=2,
+    )
+
+    axes.set_title(
+        "Mediciones recientes",
+        color="white",
+    )
+
+    axes.set_xlabel(
+        "Fecha y hora",
+        color="white",
+    )
+
+    axes.set_ylabel(
+        "Valores",
+        color="white",
+    )
+
+    axes.tick_params(
+        axis="x",
+        rotation=45,
+        colors="white",
+    )
+
+    axes.tick_params(
+        axis="y",
+        colors="white",
+    )
+
     axes.legend(
         loc="upper left",
         facecolor="#2c3e50",
@@ -382,46 +610,57 @@ def create_line_graph():
         labelcolor="white",
         fontsize="small",
     )
-    axes.grid(True, color="#2a3b4d", alpha=0.5, linestyle="--", linewidth=0.5)
+
+    axes.grid(
+        True,
+        color="#2a3b4d",
+        alpha=0.5,
+        linestyle="--",
+        linewidth=0.5,
+    )
+
     for spine in axes.spines.values():
-        spine.set_color("white")
+        spine.set_color(
+            "white"
+        )
+
     plt.tight_layout()
-    return FigureCanvas(figure)
+
+    return FigureCanvas(
+        figure
+    )
+
 
 
 def create_bar_graph():
-    """Create the aggregate-measurements chart used by the summary view."""
-    connection = connect_db()
-    if connection is None:
-        return QLabel("Error al cargar la gráfica de barras")
-
+    """
+    Create the aggregate-measurements chart using HydroBox DB v2.
+    """
     try:
-        cursor = connection.cursor()
-        cursor.execute(
-            """
-            SELECT
-                AVG(ph_value) AS avg_ph,
-                AVG(ce_value) AS avg_orp,
-                AVG(tagua_value) AS avg_water_temperature,
-                AVG(us_value) AS avg_water_level,
-                AVG(tam_value) AS avg_air_temperature,
-                AVG(hum_value) AS avg_air_humidity
-            FROM registro_mediciones
-            """
+        row = (
+            MEASUREMENT_REPOSITORY
+            .get_averages()
         )
-        row = cursor.fetchone()
-    except Exception as error:
-        print(f"Error en la consulta para la gráfica de barras: {error}")
-        return QLabel(f"Error al cargar la gráfica de barras: {error}")
-    finally:
-        try:
-            cursor.close()
-        except Exception:
-            pass
-        connection.close()
 
-    if not row or all(value is None for value in row):
-        return QLabel("Sin datos para mostrar")
+    except Exception as error:
+        print(
+            "Error en la consulta DB v2 para "
+            f"la gráfica de barras: {error}"
+        )
+        return QLabel(
+            "Error al cargar la gráfica de barras"
+        )
+
+    if (
+        not row
+        or all(
+            row.get(key) is None
+            for key in _MEASUREMENT_KEYS
+        )
+    ):
+        return QLabel(
+            "Sin datos para mostrar"
+        )
 
     categories = [
         "Sensor de pH",
@@ -431,19 +670,53 @@ def create_bar_graph():
         "Temperatura Ambiente",
         "Sensor humedad",
     ]
-    values = [float(value) if value is not None else 0.0 for value in row]
 
-    figure = plt.figure(figsize=(10, 4))
-    figure.patch.set_facecolor("#1f2232")
+    values = [
+        (
+            float(row.get(key))
+            if row.get(key) is not None
+            else 0.0
+        )
+        for key in _MEASUREMENT_KEYS
+    ]
+
+    figure = plt.figure(
+        figsize=(10, 4)
+    )
+
+    figure.patch.set_facecolor(
+        "#1f2232"
+    )
+
     axes = figure.subplots()
-    axes.set_facecolor("#1f2232")
 
-    colors = ["#00FFFF", "#FF00FF", "#FFFF00", "#00FF00", "#FFA500", "#6495ED"]
-    bars = axes.bar(categories, values, color=colors, edgecolor="white", linewidth=1)
+    axes.set_facecolor(
+        "#1f2232"
+    )
+
+    colors = [
+        "#00FFFF",
+        "#FF00FF",
+        "#FFFF00",
+        "#00FF00",
+        "#FFA500",
+        "#6495ED",
+    ]
+
+    bars = axes.bar(
+        categories,
+        values,
+        color=colors,
+        edgecolor="white",
+        linewidth=1,
+    )
+
     for bar in bars:
         height = bar.get_height()
+
         axes.text(
-            bar.get_x() + bar.get_width() / 2,
+            bar.get_x()
+            + bar.get_width() / 2,
             height,
             f"{height:.2f}",
             ha="center",
@@ -453,44 +726,79 @@ def create_bar_graph():
             fontsize=10,
         )
 
-    axes.set_title("Promedio de Mediciones", color="white", fontsize=12, pad=20)
-    axes.tick_params(axis="x", colors="white", labelsize=9, rotation=20)
-    axes.tick_params(axis="y", colors="white", labelsize=10)
-    axes.set_ylabel("Valor promedio", color="white", fontsize=11)
-    axes.grid(axis="y", color="#2a3b4d", alpha=0.3, linestyle="--")
+    axes.set_title(
+        "Promedio de Mediciones",
+        color="white",
+        fontsize=12,
+        pad=20,
+    )
+
+    axes.tick_params(
+        axis="x",
+        colors="white",
+        labelsize=9,
+        rotation=20,
+    )
+
+    axes.tick_params(
+        axis="y",
+        colors="white",
+        labelsize=10,
+    )
+
+    axes.set_ylabel(
+        "Valor promedio",
+        color="white",
+        fontsize=11,
+    )
+
+    axes.grid(
+        axis="y",
+        color="#2a3b4d",
+        alpha=0.3,
+        linestyle="--",
+    )
+
     for spine in axes.spines.values():
-        spine.set_color("white")
-        spine.set_linewidth(1.5)
-    plt.tight_layout()
-    return FigureCanvas(figure)
-
-
-def _get_measurements(where_clause="", params=()):
-    connection = connect_db()
-    if connection is None:
-        return []
-
-    try:
-        cursor = connection.cursor()
-        cursor.execute(
-            f"""
-            SELECT ph_value, ce_value, tagua_value, us_value, tam_value, hum_value, fecha
-            FROM registro_mediciones
-            {where_clause}
-            ORDER BY fecha DESC
-            """,
-            params,
+        spine.set_color(
+            "white"
         )
-        return cursor.fetchall()
+
+        spine.set_linewidth(
+            1.5
+        )
+
+    plt.tight_layout()
+
+    return FigureCanvas(
+        figure
+    )
+
+
+def _get_measurements(start_at=None):
+    """
+    Return DB v2 telemetry using the tuple contract expected by
+    the current HistoryView.
+    """
+    try:
+        rows = (
+            MEASUREMENT_REPOSITORY
+            .get_snapshots(
+                start_at=start_at
+            )
+        )
+
+        return [
+            _snapshot_to_legacy_tuple(row)
+            for row in rows
+        ]
+
     except Exception as error:
-        print(f"Error al obtener historial de mediciones: {error}")
+        print(
+            "Error al obtener historial de mediciones "
+            f"desde DB v2: {error}"
+        )
         return []
-    finally:
-        try:
-            cursor.close()
-        except Exception:
-            pass
-        connection.close()
 
 
 def get_all_measurements():
@@ -498,19 +806,27 @@ def get_all_measurements():
 
 
 def get_measurements_by_month():
-    return _get_measurements("WHERE fecha >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH)")
+    return _get_measurements(
+        start_at=_local_period_start_utc(1)
+    )
 
 
 def get_measurements_by_quarter():
-    return _get_measurements("WHERE fecha >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)")
+    return _get_measurements(
+        start_at=_local_period_start_utc(3)
+    )
 
 
 def get_measurements_by_semester():
-    return _get_measurements("WHERE fecha >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)")
+    return _get_measurements(
+        start_at=_local_period_start_utc(6)
+    )
 
 
 def get_measurements_by_year():
-    return _get_measurements("WHERE fecha >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR)")
+    return _get_measurements(
+        start_at=_local_period_start_utc(12)
+    )
 
 
 def save_measurements_every_6h(
@@ -521,44 +837,58 @@ def save_measurements_every_6h(
     air_temperature=None,
     air_humidity=None,
 ):
-    """Persist one sensor snapshot. Scheduling is handled by HydroBoxHardwareThread."""
-    connection = connect_db()
-    if connection is None:
-        print("No se pudo conectar para guardar datos.")
-        return False
+    """
+    Persist one sensor snapshot into HydroBox DB v2.
 
-    cursor = None
+    Scheduling remains the responsibility of
+    HydroBoxHardwareThread.
+
+    The bool return contract is preserved for the current
+    hardware thread.
+    """
     try:
-        cursor = connection.cursor()
-        recorded_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        cursor.execute(
-            """
-            INSERT INTO registro_mediciones
-                (ph_value, ce_value, tagua_value, us_value, tam_value, hum_value, fecha)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
-            """,
-            (
-                ph,
-                orp,  # DB v1 stores ORP in the legacy ce_value column; DB v2 will rename it.
-                water_temperature,
-                water_level,
-                air_temperature,
-                air_humidity,
-                recorded_at,
-            ),
+        result = (
+            MEASUREMENT_REPOSITORY
+            .save_snapshot(
+                ph=ph,
+                orp=orp,
+                water_temperature=water_temperature,
+                water_level=water_level,
+                air_temperature=air_temperature,
+                air_humidity=air_humidity,
+                source_key="desktop",
+            )
         )
-        connection.commit()
+
+        if result is None:
+            print(
+                "No hay lecturas válidas "
+                "para guardar en DB v2."
+            )
+            return False
+
+        local_recorded_at = (
+            datetime.now()
+            .astimezone()
+            .strftime("%Y-%m-%d %H:%M:%S")
+        )
+
         print(
-            "Guardado: "
-            f"pH={ph}, ORP={orp}, TAgua={water_temperature}, Nivel={water_level}, "
-            f"TAire={air_temperature}, Hum={air_humidity} @ {recorded_at}"
+            "Guardado DB v2: "
+            f"pH={ph}, "
+            f"ORP={orp}, "
+            f"TAgua={water_temperature}, "
+            f"Nivel={water_level}, "
+            f"TAire={air_temperature}, "
+            f"Hum={air_humidity} "
+            f"@ {local_recorded_at}"
         )
+
         return True
+
     except Exception as error:
-        connection.rollback()
-        print(f"Error al guardar datos en DB: {error}")
+        print(
+            "Error al guardar datos en DB v2: "
+            f"{error}"
+        )
         return False
-    finally:
-        if cursor is not None:
-            cursor.close()
-        connection.close()
