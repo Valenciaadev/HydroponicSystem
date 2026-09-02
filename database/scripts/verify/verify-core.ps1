@@ -179,6 +179,13 @@ $IntegrityTests = @(
         PassCount  = 0
         ErrorCode  = "4025"
         Constraint = "sync_outbox_ck_synced_state"
+    },
+    [PSCustomObject]@{
+        File       = "15_crop_cycle_single_active.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "1062"
+        Constraint = "crop_cycles_uq_single_active"
     }
 )
 
@@ -422,7 +429,7 @@ try {
     Write-Host ""
     Write-Host "Fresh install:   OK"
     Write-Host "Schema tests:    OK"
-    Write-Host "Integrity tests: 14/14 OK"
+    Write-Host "Integrity tests: 15/15 OK"
     Write-Host "Final cleanup:   OK"
     Write-Host ""
 }

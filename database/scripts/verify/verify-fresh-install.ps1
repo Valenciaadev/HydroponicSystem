@@ -99,26 +99,22 @@ SELECT 'sync_outbox', COUNT(*), 0
 FROM hydrobox.sync_outbox
 
 UNION ALL
-SELECT 'schema_versions', COUNT(*), 1
+SELECT 'schema_versions', COUNT(*), 2
 FROM hydrobox.schema_versions
 
 UNION ALL
 
 SELECT 'current_schema_version',
        COALESCE(MAX(version_number), 0),
-       1
+       2
 FROM hydrobox.schema_versions;
 "@
 
+$MariaDbCommand = 'if [ -n "$MARIADB_ROOT_PASSWORD" ]; then exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N -B; else exec mariadb -uroot -N -B; fi'
+
 $rows = $sql |
     docker exec -i $ContainerName `
-        sh -lc '
-            if [ -n "$MARIADB_ROOT_PASSWORD" ]; then
-                mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N -B
-            else
-                mariadb -uroot -N -B
-            fi
-        '
+        sh -lc $MariaDbCommand
 
 if ($LASTEXITCODE -ne 0) {
     throw "No fue posible ejecutar las verificaciones."
@@ -182,21 +178,10 @@ Write-Host ""
 Write-Host "=== mariadb-check ==="
 Write-Host ""
 
+$MariaDbCheckCommand = 'if [ -n "$MARIADB_ROOT_PASSWORD" ]; then exec mariadb-check -uroot -p"$MARIADB_ROOT_PASSWORD" --check --databases hydrobox; else exec mariadb-check -uroot --check --databases hydrobox; fi'
+
 docker exec -i $ContainerName `
-    sh -lc '
-        if [ -n "$MARIADB_ROOT_PASSWORD" ]; then
-            mariadb-check \
-                -uroot \
-                -p"$MARIADB_ROOT_PASSWORD" \
-                --check \
-                --databases hydrobox
-        else
-            mariadb-check \
-                -uroot \
-                --check \
-                --databases hydrobox
-        fi
-    '
+    sh -lc $MariaDbCheckCommand
 
 if ($LASTEXITCODE -ne 0) {
     throw "mariadb-check detectó un problema."

@@ -2445,7 +2445,7 @@ actuator_commands           0
 nutrients                   3
 nutrient_applications       0
 sync_outbox                 0
-schema_versions             1
+schema_versions             2
 ```
 
 Además:
@@ -2453,7 +2453,7 @@ Además:
 ```text
 base_tables                17
 views                       1
-current_schema_version      1
+current_schema_version      2
 ```
 
 La vista:

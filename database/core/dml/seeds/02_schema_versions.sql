@@ -1,11 +1,15 @@
 -- ============================================================
 -- HydroBox DB v2
--- Seed: versión inicial del esquema Core
+-- Seed: historial de versiones del esquema Core
 -- ============================================================
 --
 -- Las versiones del esquema son históricas e inmutables.
--- Este INSERT es deliberadamente estricto: una versión ya
--- existente no debe actualizarse silenciosamente.
+--
+-- Una instalación fresca del esquema actual registra todas
+-- las versiones Core que ya forman parte de dicha instalación.
+--
+-- Este INSERT es deliberadamente estricto: las versiones ya
+-- existentes no deben actualizarse silenciosamente.
 -- ============================================================
 
 USE `hydrobox`;
@@ -21,4 +25,9 @@ VALUES
     1,
     'core-v2-initial',
     'Versión inicial del esquema Core de HydroBox v2.'
+),
+(
+    2,
+    'core-v2-single-active-cycle',
+    'Garantiza un único ciclo de cultivo activo en HydroBox.'
 );

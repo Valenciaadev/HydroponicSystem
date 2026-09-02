@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from PyQt5.QtWidgets import QLabel
 
+from models.repositories.crop_repository import CropRepository
 from models.repositories.measurement_repository import MeasurementRepository
 
 
@@ -21,6 +22,7 @@ DB_USER = os.environ.get("HYDROBOX_DB_USER", "hydro")
 DB_PASSWORD = os.environ.get("HYDROBOX_DB_PASSWORD")
 DB_NAME = os.environ.get("HYDROBOX_DB_NAME", "hydrophonic_sys")
 
+CROP_REPOSITORY = CropRepository()
 MEASUREMENT_REPOSITORY = MeasurementRepository()
 
 
@@ -46,38 +48,25 @@ def connect_db():
 
 
 def update_crop_selection(crop_id):
-    """Select exactly one crop in the legacy `seleccion_hortalizas` table."""
-    connection = connect_db()
-    if connection is None:
-        return False
-
-    cursor = None
+    """
+    Preserve the legacy bool contract while selecting a crop
+    through HydroBox DB v2 crop cycles.
+    """
     try:
-        cursor = connection.cursor(dictionary=True)
-        cursor.execute(
-            "SELECT id_hortaliza FROM seleccion_hortalizas WHERE seleccion = 1 LIMIT 1"
+        CROP_REPOSITORY.select_crop(
+            crop_id=crop_id,
+            source="desktop",
         )
-        current = cursor.fetchone()
-        if current and current["id_hortaliza"] == crop_id:
-            return True
 
-        cursor.close()
-        cursor = connection.cursor()
-        cursor.execute("UPDATE seleccion_hortalizas SET seleccion = 0")
-        cursor.execute(
-            "UPDATE seleccion_hortalizas SET seleccion = 1 WHERE id_hortaliza = %s",
-            (crop_id,),
-        )
-        connection.commit()
         return True
+
     except Exception as error:
-        connection.rollback()
-        print(f"Error al actualizar el cultivo seleccionado: {error}")
+        print(
+            "Error al actualizar el cultivo "
+            f"seleccionado en DB v2: {error}"
+        )
+
         return False
-    finally:
-        if cursor is not None:
-            cursor.close()
-        connection.close()
 
 
 def get_sensors_data(crop_id):
@@ -124,34 +113,36 @@ def get_sensors_data(crop_id):
 
 
 def get_crops():
-    """Return crops using English keys while preserving the legacy DB schema."""
-    connection = connect_db()
-    if connection is None:
-        return []
+    """
+    Return the legacy crop dictionary contract backed by
+    HydroBox DB v2.
 
+    selected is derived from the single active crop_cycle.
+    """
     try:
-        cursor = connection.cursor(dictionary=True)
-        cursor.execute(
-            "SELECT id_hortaliza, nombre, seleccion FROM seleccion_hortalizas ORDER BY id_hortaliza"
+        crops = (
+            CROP_REPOSITORY
+            .list_crops()
         )
+
         return [
             {
-                "id": row["id_hortaliza"],
-                "name": row["nombre"],
-                "selected": bool(row["seleccion"]),
+                "id": row["crop_id"],
+                "name": row["name"],
+                "selected": bool(
+                    row["selected"]
+                ),
             }
-            for row in cursor.fetchall()
+            for row in crops
         ]
-    except Exception as error:
-        print(f"Error al obtener cultivos: {error}")
-        return []
-    finally:
-        try:
-            cursor.close()
-        except Exception:
-            pass
-        connection.close()
 
+    except Exception as error:
+        print(
+            "Error al obtener cultivos "
+            f"desde DB v2: {error}"
+        )
+
+        return []
 
 
 _MEASUREMENT_KEYS = (

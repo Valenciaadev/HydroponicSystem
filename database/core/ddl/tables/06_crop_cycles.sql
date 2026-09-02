@@ -33,6 +33,17 @@ CREATE TABLE `crop_cycles` (
 
     `is_active` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
 
+    -- NULL para ciclos inactivos y 1 para el único ciclo activo.
+    -- UNIQUE permite múltiples NULL, pero solamente un valor 1.
+    `active_guard` TINYINT(1) UNSIGNED
+        GENERATED ALWAYS AS (
+            CASE
+                WHEN `is_active` = 1 THEN 1
+                ELSE NULL
+            END
+        )
+        PERSISTENT,
+
     `source` VARCHAR(32) NOT NULL DEFAULT 'native',
     `notes` VARCHAR(500) NULL,
 
@@ -47,6 +58,9 @@ CREATE TABLE `crop_cycles` (
 
     CONSTRAINT `crop_cycles_uq_cycle_crop`
         UNIQUE (`crop_cycle_id`, `crop_id`),
+
+    CONSTRAINT `crop_cycles_uq_single_active`
+        UNIQUE (`active_guard`),
 
     CONSTRAINT `crop_cycles_fk_crop`
         FOREIGN KEY (`crop_id`)

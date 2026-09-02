@@ -128,9 +128,9 @@ Una instalación nueva debe contener:
 | nutrients | 3 |
 | nutrient_applications | 0 |
 | sync_outbox | 0 |
-| schema_versions | 1 |
+| schema_versions | 2 |
 
-Además deben existir 17 tablas base, 1 vista y `current_schema_version = 1`.
+Además deben existir 17 tablas base, 1 vista y `current_schema_version = 2`.
 
 ## Instalación del Core
 
@@ -255,6 +255,23 @@ La versión inicial es:
 - `version_number = 1`
 - `version_key = core-v2-initial`
 
+La versión actual es:
+
+- `version_number = 2`
+- `version_key = core-v2-single-active-cycle`
+
+La versión 2 incorpora la restricción estructural que garantiza que
+HydroBox tenga como máximo un ciclo de cultivo activo a la vez.
+
+Para una instalación existente en versión 1, la actualización se
+encuentra en:
+
+`database/core/migrations/002_single_active_crop_cycle.sql`
+
+Una instalación fresca no necesita ejecutar esa migración: el DDL
+actual ya contiene la restricción y el seed registra las versiones
+1 y 2.
+
 Una versión existente no debe actualizarse silenciosamente mediante un seed.
 
 ## Regla de desarrollo
@@ -268,5 +285,5 @@ El cambio no debe considerarse válido si la batería completa no finaliza con:
     HydroBox DB v2 - CORE VALIDADO
     Fresh install:   OK
     Schema tests:    OK
-    Integrity tests: 14/14 OK
+    Integrity tests: 15/15 OK
     Final cleanup:   OK
