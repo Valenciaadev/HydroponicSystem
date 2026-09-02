@@ -11,6 +11,7 @@ from PyQt5.QtWidgets import QLabel
 
 from models.repositories.crop_repository import CropRepository
 from models.repositories.measurement_repository import MeasurementRepository
+from models.repositories.sensor_repository import SensorRepository
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -24,6 +25,7 @@ DB_NAME = os.environ.get("HYDROBOX_DB_NAME", "hydrophonic_sys")
 
 CROP_REPOSITORY = CropRepository()
 MEASUREMENT_REPOSITORY = MeasurementRepository()
+SENSOR_REPOSITORY = SensorRepository()
 
 
 def connect_db():
@@ -70,46 +72,117 @@ def update_crop_selection(crop_id):
 
 
 def get_sensors_data(crop_id):
-    """Return all sensors and configured ranges for one crop."""
-    connection = connect_db()
-    if connection is None:
-        return []
+    """
+    Preserve the Desktop sensor-range contract using DB v2.
 
+    The stable identity is exposed as `key`. The numeric `id`
+    remains available only for compatibility with existing UI
+    code that may still inspect it.
+
+    Missing ranges preserve the legacy adapter behavior and are
+    exposed as zero without changing the canonical DB value.
+    """
     try:
-        cursor = connection.cursor(dictionary=True)
-        cursor.execute(
-            """
-            SELECT
-                s.id_sensor,
-                s.nombre,
-                cs.valor_min_acept,
-                cs.valor_max_acept
-            FROM sensores AS s
-            LEFT JOIN config_sensores AS cs
-                ON s.id_sensor = cs.id_sensor
-                AND cs.id_hortaliza = %s
-            ORDER BY s.id_sensor
-            """,
-            (crop_id,),
+        sensors = (
+            SENSOR_REPOSITORY
+            .get_crop_ranges(crop_id)
         )
+
         return [
             {
-                "id": row["id_sensor"],
-                "name": row["nombre"],
-                "min": row["valor_min_acept"] or 0,
-                "max": row["valor_max_acept"] or 0,
+                "id": row["sensor_id"],
+                "key": row["sensor_key"],
+                "name": row["name"],
+                "unit": row["unit_symbol"],
+                "min": (
+                    row["min_value"]
+                    if row["min_value"] is not None
+                    else 0
+                ),
+                "max": (
+                    row["max_value"]
+                    if row["max_value"] is not None
+                    else 0
+                ),
             }
-            for row in cursor.fetchall()
+            for row in sensors
         ]
+
     except Exception as error:
-        print(f"Error al obtener sensores del cultivo: {error}")
+        print(
+            "Error al obtener sensores/rangos "
+            f"desde DB v2: {error}"
+        )
+
         return []
-    finally:
-        try:
-            cursor.close()
-        except Exception:
-            pass
-        connection.close()
+
+
+def get_sensors_catalog():
+    """
+    Return the logical DB v2 sensor catalog for Desktop UI.
+    """
+    try:
+        sensors = (
+            SENSOR_REPOSITORY
+            .list_sensors()
+        )
+
+        return [
+            {
+                "id": row["sensor_id"],
+                "key": row["sensor_key"],
+                "name": row["name"],
+                "unit": row["unit_symbol"],
+                "description": row["description"],
+                "display_order": row["display_order"],
+                "active": bool(
+                    row["is_active"]
+                ),
+            }
+            for row in sensors
+        ]
+
+    except Exception as error:
+        print(
+            "Error al obtener catálogo de sensores "
+            f"desde DB v2: {error}"
+        )
+
+        return []
+
+
+def get_sensor_info(sensor_key):
+    """
+    Return one logical sensor using its stable sensor_key.
+    """
+    try:
+        row = (
+            SENSOR_REPOSITORY
+            .get_sensor_by_key(sensor_key)
+        )
+
+        if row is None:
+            return None
+
+        return {
+            "id": row["sensor_id"],
+            "key": row["sensor_key"],
+            "name": row["name"],
+            "unit": row["unit_symbol"],
+            "description": row["description"],
+            "display_order": row["display_order"],
+            "active": bool(
+                row["is_active"]
+            ),
+        }
+
+    except Exception as error:
+        print(
+            "Error al obtener información del sensor "
+            f"desde DB v2: {error}"
+        )
+
+        return None
 
 
 def get_crops():

@@ -13,57 +13,163 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QFont, QIcon
 
-from models.database import connect_db
+from models.database import get_sensor_info
 from views.title_bar import TitleBar
 
 
-
 class SensorInfoDialog(QDialog):
-    def __init__(self, parent_app, sensor_id=None):
+    """
+    Display logical DB v2 sensor metadata.
+
+    Physical connection information belongs to the Edge/Jetson
+    layer and is intentionally not presented as sensor metadata.
+    """
+
+    def __init__(
+        self,
+        parent_app,
+        sensor_key=None,
+    ):
         super().__init__()
-        self.sensor_id = sensor_id
+
+        self.sensor_key = sensor_key
         self.parent_app = parent_app
-        self.setWindowFlags(Qt.FramelessWindowHint)
-        self.setFixedSize(400, 600)
+
+        self.setWindowFlags(
+            Qt.FramelessWindowHint
+        )
+
+        self.setFixedSize(
+            400,
+            600,
+        )
 
         layout = QVBoxLayout()
-        layout.setContentsMargins(0, 5, 0, 10)
-        self.setStyleSheet("background-color: #1E1B2E;")
+
+        layout.setContentsMargins(
+            0,
+            5,
+            0,
+            10,
+        )
+
+        self.setStyleSheet(
+            "background-color: #1E1B2E;"
+        )
 
         self.title_bar = TitleBar(self)
-        layout.addWidget(self.title_bar)
+        layout.addWidget(
+            self.title_bar
+        )
 
-        title_label = QLabel("Características del sensor")
-        title_label.setAlignment(Qt.AlignCenter)
-        title_label.setFont(QFont("Candara", 14))
-        title_label.setStyleSheet("color: #60D4B8; font-weight: bold;")
-        layout.addWidget(title_label)
+        title_label = QLabel(
+            "Características del sensor"
+        )
+
+        title_label.setAlignment(
+            Qt.AlignCenter
+        )
+
+        title_label.setFont(
+            QFont(
+                "Candara",
+                14,
+            )
+        )
+
+        title_label.setStyleSheet(
+            "color: #60D4B8; "
+            "font-weight: bold;"
+        )
+
+        layout.addWidget(
+            title_label
+        )
 
         form_layout = QFormLayout()
-        form_layout.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
-        form_layout.setVerticalSpacing(15)
 
-        self.name_input = self.create_labeled_input("Nombre del sensor")
-        form_layout.addRow("", self.name_input)
+        form_layout.setFieldGrowthPolicy(
+            QFormLayout.AllNonFixedFieldsGrow
+        )
 
-        self.bus_input = self.create_labeled_input("Bus")
-        form_layout.addRow("", self.bus_input)
+        form_layout.setVerticalSpacing(
+            15
+        )
 
-        self.address_input = self.create_labeled_input("Address")
-        form_layout.addRow("", self.address_input)
+        self.name_input = (
+            self.create_labeled_input(
+                "Nombre del sensor"
+            )
+        )
 
-        self.flujo_input = self.create_labeled_input("Tasa de flujo")
-        form_layout.addRow("", self.flujo_input)
+        form_layout.addRow(
+            "",
+            self.name_input,
+        )
 
-        self.output_mode_input = self.create_labeled_input("Modo de salida")
-        form_layout.addRow("", self.output_mode_input)
+        self.key_input = (
+            self.create_labeled_input(
+                "Clave lógica"
+            )
+        )
+
+        form_layout.addRow(
+            "",
+            self.key_input,
+        )
+
+        self.unit_input = (
+            self.create_labeled_input(
+                "Unidad"
+            )
+        )
+
+        form_layout.addRow(
+            "",
+            self.unit_input,
+        )
+
+        self.description_input = (
+            self.create_labeled_input(
+                "Descripción"
+            )
+        )
+
+        form_layout.addRow(
+            "",
+            self.description_input,
+        )
+
+        self.status_input = (
+            self.create_labeled_input(
+                "Estado"
+            )
+        )
+
+        form_layout.addRow(
+            "",
+            self.status_input,
+        )
 
         form_widget = QWidget()
-        form_widget.setLayout(form_layout)
-        layout.addWidget(form_widget)
+        form_widget.setLayout(
+            form_layout
+        )
 
-        back_button = QPushButton("Volver")
-        back_button.setIcon(QIcon("assets/icons/cancel-white.svg"))
+        layout.addWidget(
+            form_widget
+        )
+
+        back_button = QPushButton(
+            "Volver"
+        )
+
+        back_button.setIcon(
+            QIcon(
+                "assets/icons/cancel-white.svg"
+            )
+        )
+
         back_button.setStyleSheet("""
             QPushButton {
                 background-color: transparent;
@@ -79,33 +185,85 @@ class SensorInfoDialog(QDialog):
                 background-color: #444;
             }
         """)
-        back_button.clicked.connect(self.reject)
-        back_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+
+        back_button.clicked.connect(
+            self.reject
+        )
+
+        back_button.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Fixed,
+        )
 
         button_layout = QHBoxLayout()
         button_layout.addStretch(1)
         button_layout.setSpacing(10)
-        button_layout.addWidget(back_button)
-        button_layout.addSpacerItem(QSpacerItem(15, 20, QSizePolicy.Fixed, QSizePolicy.Minimum))
 
-        layout.addSpacerItem(QSpacerItem(20, 20, QSizePolicy.Minimum, QSizePolicy.Fixed))
-        layout.addLayout(button_layout)
+        button_layout.addWidget(
+            back_button
+        )
 
-        self.setLayout(layout)
+        button_layout.addSpacerItem(
+            QSpacerItem(
+                15,
+                20,
+                QSizePolicy.Fixed,
+                QSizePolicy.Minimum,
+            )
+        )
 
-        if self.sensor_id is not None:
+        layout.addSpacerItem(
+            QSpacerItem(
+                20,
+                20,
+                QSizePolicy.Minimum,
+                QSizePolicy.Fixed,
+            )
+        )
+
+        layout.addLayout(
+            button_layout
+        )
+
+        self.setLayout(
+            layout
+        )
+
+        if self.sensor_key is not None:
             self.load_sensor_data()
 
-    def create_labeled_input(self, label_text):
-        """Crea un contenedor con label + input con el nuevo diseño"""
+    def create_labeled_input(
+        self,
+        label_text,
+    ):
         container = QWidget()
-        container_layout = QVBoxLayout(container)
-        container_layout.setContentsMargins(0, 0, 0, 0)
-        container_layout.setSpacing(2)
 
-        # Label descriptivo
-        label = QLabel(label_text)
-        label.setFont(QFont("Candara", 12))
+        container_layout = QVBoxLayout(
+            container
+        )
+
+        container_layout.setContentsMargins(
+            0,
+            0,
+            0,
+            0,
+        )
+
+        container_layout.setSpacing(
+            2
+        )
+
+        label = QLabel(
+            label_text
+        )
+
+        label.setFont(
+            QFont(
+                "Candara",
+                12,
+            )
+        )
+
         label.setStyleSheet("""
             QLabel {
                 color: white;
@@ -115,12 +273,24 @@ class SensorInfoDialog(QDialog):
                 margin-bottom: 2px;
             }
         """)
-        container_layout.addWidget(label)
 
-        # Input field con las modificaciones solicitadas
+        container_layout.addWidget(
+            label
+        )
+
         input_field = QLineEdit()
-        input_field.setFont(QFont("Candara", 10))
-        input_field.setReadOnly(True)
+
+        input_field.setFont(
+            QFont(
+                "Candara",
+                10,
+            )
+        )
+
+        input_field.setReadOnly(
+            True
+        )
+
         input_field.setStyleSheet("""
             QLineEdit {
                 font: bold;
@@ -131,32 +301,68 @@ class SensorInfoDialog(QDialog):
                 border-radius: 20px;
             }
         """)
-        input_field.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        container_layout.addWidget(input_field)
 
-        # Guardamos referencia al input
-        container.input_field = input_field
+        input_field.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Fixed,
+        )
+
+        container_layout.addWidget(
+            input_field
+        )
+
+        container.input_field = (
+            input_field
+        )
 
         return container
 
     def load_sensor_data(self):
-        conn = connect_db()
-        if conn:
-            cursor = conn.cursor(dictionary=True)
-            query = """
-                SELECT nombre, bus, address, tasa_flujo, modo_salida 
-                FROM sensores 
-                WHERE id_sensor = %s
-            """
-            cursor.execute(query, (self.sensor_id,))
-            row = cursor.fetchone()
-            if row:
-                self.name_input.input_field.setText(row['nombre'] or "")
-                self.bus_input.input_field.setText(str(row['bus'] or ""))
-                self.address_input.input_field.setText(str(row['address'] or ""))
-                self.flujo_input.input_field.setText(str(row['tasa_flujo'] or ""))
-                self.output_mode_input.input_field.setText(str(row['modo_salida'] or ""))
-            cursor.close()
-            conn.close()
-        else:
-            print("No se pudo conectar a la base de datos para cargar datos del sensor.")
+        sensor = get_sensor_info(
+            self.sensor_key
+        )
+
+        if sensor is None:
+            print(
+                "No se encontró información "
+                f"del sensor '{self.sensor_key}'."
+            )
+            return
+
+        self.name_input.input_field.setText(
+            sensor.get(
+                "name",
+                "",
+            )
+            or ""
+        )
+
+        self.key_input.input_field.setText(
+            sensor.get(
+                "key",
+                "",
+            )
+            or ""
+        )
+
+        self.unit_input.input_field.setText(
+            sensor.get(
+                "unit",
+                "",
+            )
+            or ""
+        )
+
+        self.description_input.input_field.setText(
+            sensor.get(
+                "description",
+                "",
+            )
+            or ""
+        )
+
+        self.status_input.input_field.setText(
+            "Activo"
+            if sensor.get("active")
+            else "Inactivo"
+        )

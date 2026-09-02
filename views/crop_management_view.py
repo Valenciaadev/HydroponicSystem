@@ -302,15 +302,6 @@ class CropManagementView(QWidget):
             "Mostaza": "assets/img/mustard.png"
         }
 
-        sensor_units = {
-            "Sensor PH": " ph",
-            "Temperatura en el aire": " °C",
-            "Temperatura en el agua": " °C",
-            "Sensor de Humedad": " %",
-            "Sensor de ORP": " mV",
-            "Sensor Ultrasónico": " cm"
-        }
-
         # --- Frame de tarjeta ---
         card_frame = QFrame()
         card_frame.setStyleSheet("""
@@ -445,8 +436,13 @@ class CropManagementView(QWidget):
             range_label.setAlignment(Qt.AlignCenter)
             card_layout.addWidget(range_label)
 
-            unit = sensor_units.get(sensor.get('name', ''), "")
-            values_label = QLabel(f"{sensor.get('min', 0)}{unit} - {sensor.get('max', 0)}{unit}")
+            unit = sensor.get("unit", "")
+            unit_suffix = f" {unit}" if unit else ""
+
+            values_label = QLabel(
+                f"{sensor.get('min', 0)}{unit_suffix} - "
+                f"{sensor.get('max', 0)}{unit_suffix}"
+            )
             values_label.setObjectName("range_values")
             values_label.setAlignment(Qt.AlignCenter)
             card_layout.addWidget(values_label)

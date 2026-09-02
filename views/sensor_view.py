@@ -11,17 +11,17 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
-from models.database import connect_db
+from models.database import get_sensors_catalog
 from views.sensor_info_dialog import SensorInfoDialog
 
 
 SENSOR_ICONS = {
-    "Sensor PH": "assets/img/ph.png",
-    "Temperatura en el aire": "assets/img/air_temperature.png",
-    "Temperatura en el agua": "assets/img/water_temperature.png",
-    "Sensor de Humedad": "assets/img/humidity.png",
-    "Sensor de ORP": "assets/img/orp.png",
-    "Sensor Ultrasónico": "assets/img/water_level.png",
+    "ph": "assets/img/ph.png",
+    "water_temperature": "assets/img/water_temperature.png",
+    "orp": "assets/img/orp.png",
+    "water_level": "assets/img/water_level.png",
+    "air_temperature": "assets/img/air_temperature.png",
+    "air_humidity": "assets/img/humidity.png",
 }
 
 
@@ -116,26 +116,22 @@ class SensorView(QWidget):
         main_layout.addWidget(sensors_frame)
 
     def populate_sensors(self):
-        connection = connect_db()
-        if connection is None:
-            print("No se pudo conectar a la base de datos para cargar sensores.")
+        sensors = get_sensors_catalog() or []
+
+        if not sensors:
+            print(
+                "No se encontraron sensores "
+                "lógicos activos en DB v2."
+            )
             return
 
-        cursor = None
-        try:
-            cursor = connection.cursor(dictionary=True)
-            cursor.execute("SELECT id_sensor, nombre FROM sensores")
-            for sensor in cursor.fetchall():
-                self._add_sensor_card(
-                    sensor_id=sensor["id_sensor"],
-                    name=sensor["nombre"],
-                )
-        finally:
-            if cursor is not None:
-                cursor.close()
-            connection.close()
+        for sensor in sensors:
+            self._add_sensor_card(
+                sensor_key=sensor["key"],
+                name=sensor["name"],
+            )
 
-    def _add_sensor_card(self, sensor_id, name):
+    def _add_sensor_card(self, sensor_key, name):
         outer_frame = QFrame()
         outer_frame.setFixedHeight(75)
         outer_frame.setStyleSheet("""
@@ -155,7 +151,7 @@ class SensorView(QWidget):
         sensor_layout = QHBoxLayout(sensor_frame)
         sensor_layout.setContentsMargins(20, 10, 20, 10)
 
-        icon_path = SENSOR_ICONS.get(name, "assets/img/logo.png")
+        icon_path = SENSOR_ICONS.get(sensor_key, "assets/img/logo.png")
         icon_label = QLabel()
         icon_pixmap = QPixmap(icon_path)
         if not icon_pixmap.isNull():
@@ -185,7 +181,7 @@ class SensorView(QWidget):
             }
         """)
         features_button.clicked.connect(
-            lambda _, sensor_id=sensor_id: self.show_sensor_info(sensor_id)
+            lambda _, sensor_key=sensor_key: self.show_sensor_info(sensor_key)
         )
 
         sensor_layout.addWidget(icon_label)
@@ -198,5 +194,8 @@ class SensorView(QWidget):
         outer_layout.addWidget(sensor_frame)
         self.sensor_list_layout.addWidget(outer_frame)
 
-    def show_sensor_info(self, sensor_id):
-        SensorInfoDialog(self.parent_app, sensor_id).exec_()
+    def show_sensor_info(self, sensor_key):
+        SensorInfoDialog(
+            self.parent_app,
+            sensor_key,
+        ).exec_()

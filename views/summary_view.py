@@ -535,64 +535,155 @@ class SummaryView(QWidget):
             print("⚠️ Error consultando hortaliza seleccionada:", e)
         return None, None
 
-    def _build_tooltips_from_sensors_data(self, crop_name, sensors_data):
-        name_to_title = {
-            "Sensor PH": "Nivel pH del agua",
-            "Temperatura en el aire": "Temperatura del aire",
-            "Temperatura en el agua": "Temperatura del agua",
-            "Sensor de Humedad": "Humedad del aire",
-            "Sensor de ORP": "Nivel ORP",
+    def _build_tooltips_from_sensors_data(
+        self,
+        crop_name,
+        sensors_data,
+    ):
+        # Stable DB v2 sensor_key -> existing Summary card title.
+        #
+        # water_level intentionally remains outside this mapping
+        # to preserve the current Summary behavior where that card
+        # is not evaluated against an ideal range.
+        key_to_title = {
+            "ph": "Nivel pH del agua",
+            "air_temperature": "Temperatura del aire",
+            "water_temperature": "Temperatura del agua",
+            "air_humidity": "Humedad del aire",
+            "orp": "Nivel ORP",
         }
 
-        def tooltip_tpl(title_text, body):
-            return f"<b>{title_text}</b><br>{body}"
+        def tooltip_tpl(
+            title_text,
+            body,
+        ):
+            return (
+                f"<b>{title_text}</b><br>{body}"
+            )
 
         self.ideal_ranges = {}
 
         for sensor in sensors_data or []:
-            name = sensor.get("name", "")
-            vmin = sensor.get("min", None)
-            vmax = sensor.get("max", None)
-            if name not in name_to_title or vmin is None or vmax is None:
+            sensor_key = sensor.get(
+                "key",
+                "",
+            )
+
+            vmin = sensor.get(
+                "min",
+                None,
+            )
+
+            vmax = sensor.get(
+                "max",
+                None,
+            )
+
+            if (
+                sensor_key not in key_to_title
+                or vmin is None
+                or vmax is None
+            ):
                 continue
 
-            title = name_to_title[name]
+            title = key_to_title[
+                sensor_key
+            ]
+
             try:
-                min_value = float(vmin)
-                max_value = float(vmax)
-            except (TypeError, ValueError):
+                min_value = float(
+                    vmin
+                )
+
+                max_value = float(
+                    vmax
+                )
+
+            except (
+                TypeError,
+                ValueError,
+            ):
                 continue
 
-            self.ideal_ranges[title] = (min_value, max_value)
+            self.ideal_ranges[
+                title
+            ] = (
+                min_value,
+                max_value,
+            )
 
-            if name == "Sensor PH":
-                self.tooltips_dict[title] = tooltip_tpl(
+            if sensor_key == "ph":
+                self.tooltips_dict[
+                    title
+                ] = tooltip_tpl(
                     "Nivel de pH del Agua",
-                    f"Rango ideal: <b>{min_value:.2f} a {max_value:.2f}</b> para {crop_name}.<br>"
-                    "Valores fuera de este rango dificultan la absorción de nutrientes."
+                    (
+                        "Rango ideal: "
+                        f"<b>{min_value:.2f} a "
+                        f"{max_value:.2f}</b> "
+                        f"para {crop_name}.<br>"
+                        "Valores fuera de este rango "
+                        "dificultan la absorción de "
+                        "nutrientes."
+                    ),
                 )
-            elif name == "Temperatura en el aire":
-                self.tooltips_dict[title] = tooltip_tpl(
+
+            elif sensor_key == "air_temperature":
+                self.tooltips_dict[
+                    title
+                ] = tooltip_tpl(
                     "Temperatura del Aire",
-                    f"Ideal entre <b>{min_value:.0f}°C y {max_value:.0f}°C</b> para {crop_name}.<br>"
-                    "Evita temperaturas mayores a 27°C para prevenir estrés térmico."
+                    (
+                        "Ideal entre "
+                        f"<b>{min_value:.0f}°C y "
+                        f"{max_value:.0f}°C</b> "
+                        f"para {crop_name}.<br>"
+                        "Evita temperaturas mayores "
+                        "a 27°C para prevenir estrés "
+                        "térmico."
+                    ),
                 )
-            elif name == "Temperatura en el agua":
-                self.tooltips_dict[title] = tooltip_tpl(
+
+            elif sensor_key == "water_temperature":
+                self.tooltips_dict[
+                    title
+                ] = tooltip_tpl(
                     "Temperatura del Agua",
-                    f"Ideal entre <b>{min_value:.0f}°C y {max_value:.0f}°C</b>.<br>"
-                    "Temperaturas superiores a 24°C pueden reducir el oxígeno disuelto."
+                    (
+                        "Ideal entre "
+                        f"<b>{min_value:.0f}°C y "
+                        f"{max_value:.0f}°C</b>.<br>"
+                        "Temperaturas superiores a "
+                        "24°C pueden reducir el "
+                        "oxígeno disuelto."
+                    ),
                 )
-            elif name == "Sensor de Humedad":
-                self.tooltips_dict[title] = tooltip_tpl(
+
+            elif sensor_key == "air_humidity":
+                self.tooltips_dict[
+                    title
+                ] = tooltip_tpl(
                     "Humedad Relativa del Aire",
-                    f"Rango ideal: <b>{min_value:.0f}% a {max_value:.0f}%</b>.<br>"
-                    "Niveles adecuados reducen la transpiración y promueven la fotosíntesis."
+                    (
+                        "Rango ideal: "
+                        f"<b>{min_value:.0f}% a "
+                        f"{max_value:.0f}%</b>.<br>"
+                        "Niveles adecuados reducen "
+                        "la transpiración y promueven "
+                        "la fotosíntesis."
+                    ),
                 )
-            elif name == "Sensor de ORP":
-                self.tooltips_dict[title] = tooltip_tpl(
+
+            elif sensor_key == "orp":
+                self.tooltips_dict[
+                    title
+                ] = tooltip_tpl(
                     "Potencial Redox (ORP)",
-                    f"Rango ideal para {crop_name}: <b>{min_value:.0f} mV a {max_value:.0f} mV</b>."
+                    (
+                        f"Rango ideal para {crop_name}: "
+                        f"<b>{min_value:.0f} mV a "
+                        f"{max_value:.0f} mV</b>."
+                    ),
                 )
 
     @pyqtSlot()
