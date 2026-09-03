@@ -110,7 +110,30 @@ class WorkerLoginView(QWidget):
         
         if user_data:
             if user_data["role"] == "trabajador":
-                show_message("Inicio de sesión exitoso", f"¡Bienvenid@, {user_data['name']}!", "success", self)
+                try:
+                    self.parent_app.set_authenticated_user(
+                        user_data
+                    )
+
+                except Exception as error:
+                    show_message(
+                        "Error de sesión",
+                        (
+                            "No fue posible establecer "
+                            f"la sesión del usuario: {error}"
+                        ),
+                        "error",
+                        self,
+                    )
+                    return
+
+                show_message(
+                    "Inicio de sesión exitoso",
+                    f"¡Bienvenid@, {user_data['name']}!",
+                    "success",
+                    self,
+                )
+
                 self.parent_app.show_worker_panel()
             else:
                 show_message("Acceso denegado", "Este usuario no tiene acceso a esta sección.", "warning", self)

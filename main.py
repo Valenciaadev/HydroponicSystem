@@ -584,6 +584,11 @@ class AuthenticationWindow(QDialog):
 
         self.stack = QStackedWidget()
 
+        # Sesión autenticada actual del Desktop.
+        #
+        # Nunca guardar password ni password hash aquí.
+        self.current_user = None
+
         self.worker_login_view = WorkerLoginView(parent_app=self)
         self.user_selection_view = UserSelectionView(self.switch_to_admin, self.switch_to_worker)
         self.admin_login_view = AdminLoginView(parent_app=self)
@@ -606,6 +611,120 @@ class AuthenticationWindow(QDialog):
         self.stack.setCurrentWidget(self.user_selection_view)
 
         self.hardware_thread = None
+
+    def set_authenticated_user(
+        self,
+        user_data,
+    ):
+        """
+        Store the current authenticated Desktop session.
+
+        Only non-sensitive identity/authorization fields are
+        retained. Password data must never enter this object.
+        """
+        if not isinstance(
+            user_data,
+            dict,
+        ):
+            raise ValueError(
+                "user_data debe ser un diccionario."
+            )
+
+        try:
+            user_id = int(
+                user_data.get("id")
+            )
+
+        except (
+            TypeError,
+            ValueError,
+        ) as error:
+            raise ValueError(
+                "El usuario autenticado no tiene "
+                "un id válido."
+            ) from error
+
+        if user_id <= 0:
+            raise ValueError(
+                "El id del usuario autenticado "
+                "debe ser mayor a 0."
+            )
+
+        name = str(
+            user_data.get("name") or ""
+        ).strip()
+
+        role = str(
+            user_data.get("role") or ""
+        ).strip()
+
+        role_key = str(
+            user_data.get("role_key") or ""
+        ).strip()
+
+        if not name:
+            raise ValueError(
+                "El usuario autenticado no tiene nombre."
+            )
+
+        if role_key not in {
+            "administrator",
+            "operator",
+        }:
+            raise ValueError(
+                "El usuario autenticado tiene "
+                "un role_key inválido."
+            )
+
+        self.current_user = {
+            "id": user_id,
+            "name": name,
+            "role": role,
+            "role_key": role_key,
+        }
+
+        return dict(
+            self.current_user
+        )
+
+    def clear_authenticated_user(self):
+        """
+        Clear the current Desktop session.
+        """
+        self.current_user = None
+
+    def get_authenticated_user_id(self):
+        """
+        Return the authenticated DB v2 user id, or None.
+        """
+        user = self.current_user
+
+        if not isinstance(
+            user,
+            dict,
+        ):
+            return None
+
+        user_id = user.get(
+            "id"
+        )
+
+        try:
+            user_id = int(
+                user_id
+            )
+
+        except (
+            TypeError,
+            ValueError,
+        ):
+            return None
+
+        return (
+            user_id
+            if user_id > 0
+            else None
+        )
 
     def _start_hardware_thread_if_needed(self):
         """Arranca el hilo una sola vez y cablea señales a los widgets existentes."""
@@ -717,6 +836,9 @@ class AuthenticationWindow(QDialog):
                 self.hardware_thread.stop()
         except Exception as e:
             print("⚠️ No se pudo detener HydroBoxHardwareThread al cerrar sesión:", e)
+
+        # La identidad del usuario no debe sobrevivir al logout.
+        self.clear_authenticated_user()
 
         self.stack.setCurrentWidget(self.user_selection_view)
 

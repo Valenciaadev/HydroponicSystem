@@ -399,7 +399,30 @@ class AdminLoginView(QWidget):
         
         if user_data:
             if user_data["role"] == "administrador":
-                show_message("Inicio de sesión exitoso", f"¡Bienvenid@, {user_data['name']}!", "success", self)
+                try:
+                    self.parent_app.set_authenticated_user(
+                        user_data
+                    )
+
+                except Exception as error:
+                    show_message(
+                        "Error de sesión",
+                        (
+                            "No fue posible establecer "
+                            f"la sesión del usuario: {error}"
+                        ),
+                        "error",
+                        self,
+                    )
+                    return
+
+                show_message(
+                    "Inicio de sesión exitoso",
+                    f"¡Bienvenid@, {user_data['name']}!",
+                    "success",
+                    self,
+                )
+
                 self.parent_app.show_admin_panel()
             else:
                 show_message("Acceso denegado", "Este usuario no tiene acceso a esta sección.", "warning", self)

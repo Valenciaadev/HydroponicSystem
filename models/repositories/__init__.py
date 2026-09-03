@@ -12,3 +12,4 @@ __all__ = [
     "UserRepository",
     "ActuatorRepository",
 ]
+from models.repositories.nutrient_repository import NutrientRepository

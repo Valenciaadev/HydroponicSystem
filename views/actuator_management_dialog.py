@@ -1,36 +1,37 @@
 from PyQt5.QtWidgets import (
-    QAbstractSpinBox,
-    QCalendarWidget,
-    QDateEdit,
     QDialog,
     QFormLayout,
-    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
-    QSizePolicy,
-    QSpacerItem,
-    QTimeEdit,
     QVBoxLayout,
     QWidget,
 )
-from PyQt5.QtCore import QDate, QSize, QTime, QTimer, Qt
-from PyQt5.QtGui import QFont, QIcon
+from PyQt5.QtCore import QTimer, Qt
+from PyQt5.QtGui import QFont
 
 from controllers.auth_controller import show_message
+from services.dosing_service import DosingService
 from views.title_bar import TitleBar
 
 
-PUMP_INDEX_BY_ACTUATOR_KEY = {
-    "flora_micro_pump": 1,
-    "flora_grow_pump": 2,
-    "flora_bloom_pump": 3,
+RECOMMENDED_DOSE_BY_NUTRIENT_KEY = {
+    "flora_micro": ("FloraMicro", 8.3),
+    "flora_grow": ("FloraGro", 8.3),
+    "flora_bloom": ("FloraBloom", 4.1),
 }
 
 
-
 class ActuatorManagementDialog(QDialog):
+    """
+    Immediate manual nutrient-dosing dialog.
+
+    Scheduled/automatic execution deliberately does not belong
+    here. HydroBox automation management will be implemented by
+    the dedicated Automation & Scheduling domain.
+    """
+
     def __init__(
         self,
         parent_app,
@@ -43,548 +44,581 @@ class ActuatorManagementDialog(QDialog):
         ).strip()
 
         self.parent_app = parent_app
-        self.setWindowFlags(Qt.FramelessWindowHint)
-        self.setFixedSize(400, 450)
+        self.dosing_service = DosingService()
+
+        self.setWindowFlags(
+            Qt.FramelessWindowHint
+        )
+        self.setFixedSize(
+            420,
+            330,
+        )
+
+        self.setStyleSheet(
+            "background-color: #1E1B2E;"
+        )
 
         layout = QVBoxLayout()
-        layout.setContentsMargins(0, 5, 0, 10)
-        self.setStyleSheet("background-color: #1E1B2E;")
+        layout.setContentsMargins(
+            0,
+            5,
+            0,
+            15,
+        )
+        layout.setSpacing(
+            12
+        )
 
-        self.title_bar = TitleBar(self)
-        layout.addWidget(self.title_bar)
+        self.title_bar = TitleBar(
+            self
+        )
+        layout.addWidget(
+            self.title_bar
+        )
 
-        title_label = QLabel("Gestiona la dosis")
-        title_label.setAlignment(Qt.AlignCenter)
-        title_label.setFont(QFont("Candara", 14))
-        title_label.setStyleSheet("color: #60D4B8; font-weight: bold;")
-        layout.addWidget(title_label)
+        title_label = QLabel(
+            "Gestionar dosis"
+        )
+        title_label.setAlignment(
+            Qt.AlignCenter
+        )
+        title_label.setFont(
+            QFont(
+                "Candara",
+                14,
+            )
+        )
+        title_label.setStyleSheet(
+            "color: #60D4B8; "
+            "font-weight: bold;"
+        )
 
-        mode_widget = QWidget()
-        mode_layout = QHBoxLayout()
-        mode_layout.setContentsMargins(20, 0, 20, 0)
-        mode_layout.setSpacing(10)
+        layout.addWidget(
+            title_label
+        )
 
-        self.auto_button = QPushButton("Automatizado")
-        self.manual_button = QPushButton("Manual")
+        self.nutrient_name_label = QLabel(
+            ""
+        )
+        self.nutrient_name_label.setAlignment(
+            Qt.AlignCenter
+        )
+        self.nutrient_name_label.setFont(
+            QFont(
+                "Candara",
+                12,
+            )
+        )
+        self.nutrient_name_label.setStyleSheet(
+            "color: white; "
+            "font-weight: bold;"
+        )
 
-        for btn in (self.auto_button, self.manual_button):
-            btn.setCheckable(True)
-            btn.setCursor(Qt.PointingHandCursor)
-            btn.setFixedHeight(40)
-            btn.setFixedWidth(180)
-            btn.setStyleSheet("""
-                QPushButton {
-                    background-color: #1E1B2E;
-                    color: white;
-                    border: 2px solid #30EACE;
-                    border-radius: 15px;
-                    font-weight: bold;
-                }
-                QPushButton:checked {
-                    background-color: #30EACE;
-                    color: black;
-                }
-            """)
-            mode_layout.addWidget(btn)
-
-        self.auto_button.setChecked(True)
-        self.manual_button.setChecked(False)
-        self.auto_button.clicked.connect(self.set_automated_mode)
-        self.manual_button.clicked.connect(self.set_manual_mode)
-
-        mode_widget.setLayout(mode_layout)
-        layout.addWidget(mode_widget)
+        layout.addWidget(
+            self.nutrient_name_label
+        )
 
         form_layout = QFormLayout()
-        self.dose_input = self.create_labeled_input("Dosis (ml)", enabled=False)
-        self.date_input = self.create_date_input("Fecha de aplicaci\u00f3n", enabled=False)
-        self.time_input = self.create_time_input("Hora de aplicaci\u00f3n", enabled=False)
+        form_layout.setContentsMargins(
+            20,
+            0,
+            20,
+            0,
+        )
 
-        self.dose_hint_label = QLabel("")
-        self.dose_hint_label.setStyleSheet("color: #A0F0E5; font-size: 12px; margin-left: 16px;")
-        self.dose_hint_label.setWordWrap(True)
+        self.dose_input = (
+            self.create_labeled_input(
+                "Dosis (ml)",
+                enabled=True,
+            )
+        )
 
-        self.dose_input.layout().addWidget(self.dose_hint_label)
+        self.dose_input.input_field.setPlaceholderText(
+            "Ingresa la dosis en ml"
+        )
 
-        for widget in (self.dose_input, self.date_input, self.time_input):
-            form_layout.addRow("", widget)
+        self.dose_hint_label = QLabel(
+            ""
+        )
+        self.dose_hint_label.setStyleSheet(
+            "color: #A0F0E5; "
+            "font-size: 12px; "
+            "margin-left: 16px;"
+        )
+        self.dose_hint_label.setWordWrap(
+            True
+        )
+
+        self.dose_input.layout().addWidget(
+            self.dose_hint_label
+        )
+
+        form_layout.addRow(
+            "",
+            self.dose_input,
+        )
 
         form_widget = QWidget()
-        form_widget.setLayout(form_layout)
-        layout.addWidget(form_widget)
+        form_widget.setLayout(
+            form_layout
+        )
+
+        layout.addWidget(
+            form_widget
+        )
 
         self.button_layout = QHBoxLayout()
-        self.close_button = QPushButton("Cerrar")
-        self.supply_button = QPushButton("Suministrar")
+        self.button_layout.setContentsMargins(
+            20,
+            0,
+            20,
+            0,
+        )
+        self.button_layout.setSpacing(
+            10
+        )
 
-        for btn in (self.close_button, self.supply_button):
-            btn.setStyleSheet("""
+        self.supply_button = QPushButton(
+            "Suministrar ahora"
+        )
+        self.close_button = QPushButton(
+            "Cerrar"
+        )
+
+        for button in (
+            self.supply_button,
+            self.close_button,
+        ):
+            button.setStyleSheet("""
                 QPushButton {
                     background-color: transparent;
                     color: white;
                     border: 2px solid #444;
-                    border-radius: 30px;
-                    padding: 6px 20px;
+                    border-radius: 22px;
+                    padding: 8px 18px;
                     font-size: 14px;
                     font-weight: bold;
                 }
+
                 QPushButton:hover {
                     background-color: #444;
                 }
+
+                QPushButton:disabled {
+                    color: #777;
+                    border-color: #333;
+                }
             """)
-            btn.setCursor(Qt.PointingHandCursor)
 
-        self.close_button.clicked.connect(self.reject)
-        self.supply_button.clicked.connect(self.supply_doses)
+            button.setCursor(
+                Qt.PointingHandCursor
+            )
 
-        self.update_buttons()
-        layout.addLayout(self.button_layout)
-        
-        self.set_automated_mode()
+        self.supply_button.clicked.connect(
+            self.supply_doses
+        )
+        self.close_button.clicked.connect(
+            self.reject
+        )
 
-        self.setLayout(layout)
-        
-        self._last_auto_date = QDate.currentDate()
-        self._auto_refresh_timer = QTimer(self)
-        self._auto_refresh_timer.setInterval(60_000)  # cada minuto
-        self._auto_refresh_timer.timeout.connect(self._refresh_if_new_day)
-        self._auto_refresh_timer.start()
+        self.button_layout.addWidget(
+            self.supply_button
+        )
+        self.button_layout.addWidget(
+            self.close_button
+        )
 
-        # Refresca disponibilidad real del Arduino Nano.
-        self._hardware_refresh_timer = QTimer(self)
-        self._hardware_refresh_timer.setInterval(1000)
+        layout.addLayout(
+            self.button_layout
+        )
+
+        self.setLayout(
+            layout
+        )
+
+        # Hardware availability may change while the dialog is open.
+        self._hardware_refresh_timer = QTimer(
+            self
+        )
+        self._hardware_refresh_timer.setInterval(
+            1000
+        )
         self._hardware_refresh_timer.timeout.connect(
             self._refresh_hardware_controls
         )
         self._hardware_refresh_timer.start()
+
+        self._refresh_nutrient_context()
         self._refresh_hardware_controls()
 
     def _hardware_available(self):
         checker = getattr(
             self.parent_app,
             "hardware_available",
-            None
+            None,
         )
 
         try:
-            return bool(checker and checker())
+            return bool(
+                checker
+                and checker()
+            )
+
         except Exception:
             return False
 
     def _refresh_hardware_controls(self):
-        available = self._hardware_available()
+        available = (
+            self._hardware_available()
+        )
 
-        self.supply_button.setEnabled(available)
+        self.supply_button.setEnabled(
+            available
+        )
+
         self.supply_button.setCursor(
             Qt.PointingHandCursor
             if available
             else Qt.ForbiddenCursor
         )
+
         self.supply_button.setToolTip(
             ""
             if available
-            else "Arduino Nano no disponible. Dosificación bloqueada."
+            else (
+                "Arduino Nano no disponible. "
+                "Dosificación bloqueada."
+            )
         )
 
-    def showEvent(self, event):
-        super().showEvent(event)
-        if self.auto_button.isChecked():
-            self.set_automated_mode()
+    def showEvent(
+        self,
+        event,
+    ):
+        super().showEvent(
+            event
+        )
 
-    def _next_weekday(self, target_weekday: int) -> QDate:
-        current_date = QDate.currentDate()
-        current_weekday = current_date.dayOfWeek()  # 1..7
-        day_delta = (target_weekday - current_weekday) % 7
-        if day_delta == 0:
-            day_delta = 7
-        return current_date.addDays(day_delta)
+        self._refresh_nutrient_context()
+        self._refresh_hardware_controls()
 
-    def create_labeled_input(self, label_text, enabled=True):
+    def create_labeled_input(
+        self,
+        label_text,
+        enabled=True,
+    ):
         container = QWidget()
-        layout = QVBoxLayout(container)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(2)
 
-        label = QLabel(label_text)
-        label.setFont(QFont("Candara", 12))
-        label.setStyleSheet("color: white; font-size: 15px; font-weight: bold; margin-left: 12px;")
-        layout.addWidget(label)
+        layout = QVBoxLayout(
+            container
+        )
+        layout.setContentsMargins(
+            0,
+            0,
+            0,
+            0,
+        )
+        layout.setSpacing(
+            4
+        )
+
+        label = QLabel(
+            label_text
+        )
+        label.setFont(
+            QFont(
+                "Candara",
+                12,
+            )
+        )
+        label.setStyleSheet(
+            "color: white; "
+            "font-size: 15px; "
+            "font-weight: bold; "
+            "margin-left: 12px;"
+        )
+
+        layout.addWidget(
+            label
+        )
 
         input_field = QLineEdit()
-        input_field.setFont(QFont("Candara", 10))
-        input_field.setReadOnly(not enabled)
+        input_field.setFont(
+            QFont(
+                "Candara",
+                10,
+            )
+        )
+        input_field.setReadOnly(
+            not enabled
+        )
         input_field.setStyleSheet("""
             QLineEdit {
-                font: bold;
-                color: #AAAAAA;
+                font-weight: bold;
+                color: white;
                 background-color: #1E1B2E;
                 padding: 10px;
                 border: 2px solid #30EACE;
                 border-radius: 20px;
             }
+
+            QLineEdit:focus {
+                border: 2px solid #60D4B8;
+            }
         """)
-        layout.addWidget(input_field)
-        container.input_field = input_field
+
+        layout.addWidget(
+            input_field
+        )
+
+        container.input_field = (
+            input_field
+        )
+
         return container
 
-    def create_date_input(self, label_text, enabled=True):
-        container = QWidget()
-        layout = QVBoxLayout(container)
-        layout.setContentsMargins(0, 0, 0, 0)
+    def _refresh_nutrient_context(self):
+        nutrient = (
+            self._current_nutrient()
+        )
 
-        label = QLabel(label_text)
-        label.setStyleSheet("color: white; font-size: 15px; font-weight: bold; margin-left: 12px;")
-        layout.addWidget(label)
+        if nutrient is None:
+            self.nutrient_name_label.setText(
+                "Nutriente no disponible"
+            )
 
-        frame = QFrame()
-        frame.setStyleSheet("""
-            QFrame {
-                background-color: #1E1B2E;
-                border: 2px solid #30EACE;
-                border-radius: 20px;
-            }
-        """)
-        frame.setFixedHeight(40)
-        inner_layout = QHBoxLayout(frame)
-        inner_layout.setContentsMargins(10, 0, 0, 0)
+            self.dose_hint_label.setText(
+                "No fue posible resolver "
+                "el nutriente asociado."
+            )
 
-        date_edit = QDateEdit()
-        date_edit.setDate(QDate.currentDate())
-        date_edit.setDisplayFormat("yyyy-MM-dd")
-        date_edit.setButtonSymbols(QAbstractSpinBox.NoButtons)
-        date_edit.setEnabled(enabled)
-        date_edit.setStyleSheet("""
-            QDateEdit {
-                color: #AAAAAA;
-                background-color: transparent;
-                border: none;
-                font-weight: bold;
-            }
-        """)
-        inner_layout.addWidget(date_edit)
+            return
 
-        spacer = QSpacerItem(1, 1, QSizePolicy.Expanding, QSizePolicy.Minimum)
-        inner_layout.addItem(spacer)
-
-        icon_button = QPushButton()
-        icon_button.setIcon(QIcon("assets/icons/calendar-white.svg"))
-        icon_button.setIconSize(QSize(20, 20))
-        
-        icon_button.setCursor(Qt.PointingHandCursor)
-        icon_button.setStyleSheet("QPushButton { background: transparent; border: none; padding-right: 10px; }")
-        icon_button.setFixedSize(30, 30)
-
-        def handle_calendar_icon_click():
-            if self.manual_button.isChecked():
-                self.show_calendar_dialog(date_edit)
-
-        icon_button.clicked.connect(handle_calendar_icon_click)
-        container.icon_button = icon_button
-        inner_layout.addWidget(icon_button)
-
-        layout.addWidget(frame)
-        container.input_field = date_edit
-        return container
-
-    def create_time_input(self, label_text, enabled=True):
-        container = QWidget()
-        layout = QVBoxLayout(container)
-        layout.setContentsMargins(0, 0, 0, 0)
-
-        label = QLabel(label_text)
-        label.setStyleSheet("color: white; font-size: 15px; font-weight: bold; margin-left: 12px;")
-        layout.addWidget(label)
-
-        frame = QFrame()
-        frame.setStyleSheet("""
-            QFrame {
-                background-color: #1E1B2E;
-                border: 2px solid #30EACE;
-                border-radius: 20px;
-            }
-        """)
-        frame.setFixedHeight(40)
-        inner_layout = QHBoxLayout(frame)
-        inner_layout.setContentsMargins(10, 0, 0, 0)
-
-        time_edit = QTimeEdit()
-        time_edit.setDisplayFormat("HH:mm")
-        time_edit.setTime(QTime.currentTime())
-        time_edit.setButtonSymbols(QAbstractSpinBox.NoButtons)
-        time_edit.setEnabled(enabled)
-        time_edit.setStyleSheet("""
-            QTimeEdit {
-                color: #AAAAAA;
-                background-color: transparent;
-                border: none;
-                font-weight: bold;
-            }
-        """)
-        inner_layout.addWidget(time_edit)
-
-        spacer = QSpacerItem(1, 1, QSizePolicy.Expanding, QSizePolicy.Minimum)
-        inner_layout.addItem(spacer)
-
-        icon_button = QPushButton()
-        icon_button.setIcon(QIcon("assets/icons/clock-white.svg"))
-        icon_button.setIconSize(QSize(20, 20))
-        
-        icon_button.setCursor(Qt.PointingHandCursor)
-        icon_button.setStyleSheet("QPushButton { background: transparent; border: none; padding-right: 10px; }")
-        icon_button.setFixedSize(30, 30)
-
-        def handle_time_icon_click():
-            if self.manual_button.isChecked():
-                self.show_time_dialog(time_edit)
-
-        icon_button.clicked.connect(handle_time_icon_click)
-        container.icon_button = icon_button
-        inner_layout.addWidget(icon_button)
-
-        layout.addWidget(frame)
-        container.input_field = time_edit
-        return container
-
-    def show_calendar_dialog(self, target_edit):
-        dialog = QDialog(self)
-        dialog.setWindowTitle("Selecciona una fecha")
-        dialog.setStyleSheet("background-color: #1E1B2E; color: white;")
-        dialog.setFixedSize(450, 300)
-
-        calendar = QCalendarWidget()
-        calendar.setGridVisible(True)
-        calendar.setStyleSheet("""
-            QCalendarWidget QToolButton {
-                color: white;
-                font-weight: bold;
-            }
-            QCalendarWidget QMenu {
-                background-color: #1E1B2E;
-                color: white;
-            }
-            QCalendarWidget QWidget {
-                alternate-background-color: #2A2A2A;
-            }
-            QCalendarWidget QAbstractItemView:enabled {
-                color: white;
-                selection-background-color: #30EACE;
-                selection-color: black;
-            }
-        """)
-
-        calendar.clicked.connect(lambda date: self.validate_and_set_date(date, target_edit, dialog))
-        
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(calendar)
-        dialog.exec_()
-    
-    def validate_and_set_date(self, selected_date, target_edit, dialog):
-        current_date = QDate.currentDate()
-        max_allowed_date = current_date.addMonths(6)
-
-        if selected_date < current_date:
-            show_message("Fecha fuera de rango", "No es posible programar una fecha pasada.", message_type="error", parent=self)
-        elif selected_date > max_allowed_date:
-            show_message("Fecha fuera de rango", "Programa una fecha menor a seis meses.", message_type="warning", parent=self)
-        else:
-            target_edit.setDate(selected_date)
-            dialog.accept()
-
-    def show_time_dialog(self, target_edit):
-        dialog = QDialog(self)
-        dialog.setWindowTitle("Selecciona la hora")
-        dialog.setStyleSheet("background-color: #1E1B2E; color: white;")
-        dialog.setFixedSize(300, 100)
-
-        time_selector = QTimeEdit()
-        time_selector.setTime(target_edit.time())
-        time_selector.setDisplayFormat("HH:mm")
-        time_selector.setStyleSheet("""
-            QTimeEdit {
-                background-color: #1E1B2E;
-                color: white;
-                font-weight: bold;
-                border: 2px solid #30EACE;
-                border-radius: 10px;
-                padding: 6px;
-            }
-        """)
-
-        time_selector.timeChanged.connect(lambda time: target_edit.setTime(time))
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(time_selector)
-        dialog.exec_()
-
-    def set_manual_mode(self):
-        self.auto_button.setChecked(False)
-        self.manual_button.setChecked(True)
-
-        self.dose_input.input_field.setReadOnly(False)
-        self.date_input.input_field.setEnabled(True)
-        self.time_input.input_field.setEnabled(True)
-        self.date_input.icon_button.setCursor(Qt.PointingHandCursor)
-        self.time_input.icon_button.setCursor(Qt.PointingHandCursor)
-
-        if self.dose_input.input_field.text().startswith("Programado:"):
-            self.dose_input.input_field.clear()
-
-        self.date_input.input_field.setDate(QDate.currentDate())
-        self.time_input.input_field.setTime(QTime.currentTime())
-
-        pump = self._pump_index_from_key(
-            self.actuator_key
+        self.nutrient_name_label.setText(
+            nutrient["name"]
         )
 
         self.dose_hint_label.setText(
             self._recommended_ml_text(
-                pump
+                nutrient[
+                    "nutrient_key"
+                ]
             )
         )
-        self.dose_hint_label.show()
-
-        self.update_buttons()
-
-    def _refresh_if_new_day(self):
-        current = QDate.currentDate()
-        if self.auto_button.isChecked() and current != self._last_auto_date:
-            self._last_auto_date = current
-            self.set_automated_mode()
-
-    def set_automated_mode(self):
-        self.auto_button.setChecked(True)
-        self.manual_button.setChecked(False)
-
-        next_monday = self._next_weekday(1)  # 1 = lunes
-        self.date_input.input_field.setDate(next_monday)
-        self.time_input.input_field.setTime(QTime(10, 0))
-
-        self.dose_input.input_field.setReadOnly(True)
-        self.date_input.input_field.setEnabled(False)
-        self.time_input.input_field.setEnabled(False)
-        self.date_input.icon_button.setCursor(Qt.ForbiddenCursor)
-        self.time_input.icon_button.setCursor(Qt.ForbiddenCursor)
-
-        self.dose_hint_label.setText("")
-        self.dose_hint_label.hide()
-        self.dose_input.input_field.setText("Programado: lunes 10:00 (recurrente)")
-
-        self._last_auto_date = QDate.currentDate()
-        self.update_buttons()
-
-    def update_buttons(self):
-        for i in reversed(range(self.button_layout.count())):
-            self.button_layout.itemAt(i).widget().setParent(None)
-
-        if self.manual_button.isChecked():
-            self.supply_button.setText("Suministrar")
-            self.button_layout.addWidget(self.supply_button)
-
-        self.button_layout.addWidget(self.close_button)
-        self._refresh_hardware_controls()
 
     def supply_doses(self):
         if not self._hardware_available():
             show_message(
                 "Hardware no disponible",
                 (
-                    "El Arduino Nano no está conectado o el hardware "
-                    "está deshabilitado. No se enviará ninguna dosis."
+                    "El Arduino Nano no está conectado "
+                    "o el hardware está deshabilitado. "
+                    "No se enviará ninguna dosis."
                 ),
                 message_type="error",
-                parent=self
+                parent=self,
             )
             return
 
-        # ✅ Usar el hilo unificado
-        hardware_thread = getattr(self.parent_app, "hardware_thread", None)
-        if hardware_thread is None or (not hardware_thread.isRunning()):
-            show_message("Dosificador no disponible", "El hilo de dosificación no está corriendo.", message_type="error", parent=self)
-            return
-
-        # Identificar la bomba mediante su clave lógica estable.
-        pump = self._pump_index_from_key(
-            self.actuator_key
+        hardware_thread = getattr(
+            self.parent_app,
+            "hardware_thread",
+            None,
         )
 
-        if pump == 0:
-            show_message("Actuador desconocido", "No se pudo asociar este actuador a una bomba peristáltica.", message_type="error", parent=self)
-            return
-
-        # Modo Manual: ejecutar inmediato por ml → ms
-        if self.manual_button.isChecked():
-            dose_text = self.dose_input.input_field.text().strip()
-            if not dose_text:
-                show_message("Dato faltante", "Ingresa la dosis en ml.", message_type="warning", parent=self)
-                return
-            try:
-                ml = float(dose_text)
-                if ml <= 0:
-                    raise ValueError("ml <= 0")
-            except Exception:
-                show_message("Valor inválido", "La dosis debe ser un número mayor a 0.", message_type="error", parent=self)
-                return
-
-            milliseconds_per_ml = self._milliseconds_per_ml(pump)
-            if milliseconds_per_ml <= 0:
-                show_message("Calibración faltante", "No fue posible calcular ms/ml para esta bomba.", message_type="error", parent=self)
-                return
-
-            ms = int(round(ml * milliseconds_per_ml))
-            hardware_thread.dose_pump(pump, ms)
+        if (
+            hardware_thread is None
+            or not hardware_thread.isRunning()
+        ):
             show_message(
-                "Dosis enviada",
+                "Dosificador no disponible",
                 (
-                    f"Se inició la dosificación de {ml:.2f} ml en la bomba {pump} (~{ms} ms).\n\n"
-                    "Nota: la dosificación AUTOMATIZADA seguirá ejecutándose cada lunes a las 10:00."
+                    "El hilo de dosificación "
+                    "no está corriendo."
                 ),
-                message_type="success",
-                parent=self
+                message_type="error",
+                parent=self,
             )
             return
 
-    def _recommended_ml_text(self, pump:int) -> str:
-        if pump == 1:
-            return "Recomendado para FloraMicro: 8.3 ml."
-        if pump == 2:
-            return "Recomendado para FloraGro: 8.3 ml."
-        if pump == 3:
-            return "Recomendado para FloraBloom: 4.1 ml."
-        return "Selecciona una dosis adecuada según tu calibración."
+        nutrient = (
+            self._current_nutrient()
+        )
+
+        if nutrient is None:
+            show_message(
+                "Nutriente desconocido",
+                (
+                    "No existe un nutriente activo "
+                    "asociado a este actuador."
+                ),
+                message_type="error",
+                parent=self,
+            )
+            return
+
+        dose_text = (
+            self.dose_input
+            .input_field
+            .text()
+            .strip()
+        )
+
+        if not dose_text:
+            show_message(
+                "Dato faltante",
+                "Ingresa la dosis en ml.",
+                message_type="warning",
+                parent=self,
+            )
+            return
+
+        try:
+            ml = float(
+                dose_text
+            )
+
+            if ml <= 0:
+                raise ValueError(
+                    "ml <= 0"
+                )
+
+        except Exception:
+            show_message(
+                "Valor inválido",
+                (
+                    "La dosis debe ser un número "
+                    "mayor a 0."
+                ),
+                message_type="error",
+                parent=self,
+            )
+            return
+
+        try:
+            result = (
+                self.dosing_service
+                .request_manual_dose(
+                    self.actuator_key,
+                    ml,
+                    hardware_thread,
+                    requested_by_user_id=(
+                        self._requested_by_user_id()
+                    ),
+                )
+            )
+
+        except Exception as error:
+            show_message(
+                "Dosificación no aceptada",
+                str(
+                    error
+                ),
+                message_type="error",
+                parent=self,
+            )
+            return
+
+        tracking_error = result[
+            "tracking_error"
+        ]
+
+        if tracking_error:
+            show_message(
+                "Dosis aceptada con advertencia",
+                (
+                    f"La solicitud de {ml:.2f} ml de "
+                    f"{result['nutrient_name']} fue "
+                    "aceptada por el adaptador de hardware, "
+                    "pero no fue posible actualizar "
+                    "correctamente su seguimiento en DB v2.\n\n"
+                    f"Detalle: {tracking_error}"
+                ),
+                message_type="warning",
+                parent=self,
+            )
+
+            return
+
+        show_message(
+            "Dosis solicitada",
+            (
+                f"Se solicitó {ml:.2f} ml de "
+                f"{result['nutrient_name']}.\n\n"
+                "La solicitud fue aceptada por el "
+                "adaptador de hardware. La aplicación "
+                "física todavía no se considera "
+                "confirmada hasta disponer de ACK real."
+            ),
+            message_type="success",
+            parent=self,
+        )
+
+    def _requested_by_user_id(self):
+        """
+        Resolve the authenticated Desktop user for a manual dose.
+
+        Manual dosing is user-originated and therefore requires
+        a valid authenticated requester.
+        """
+        getter = getattr(
+            self.parent_app,
+            "get_authenticated_user_id",
+            None,
+        )
+
+        if not callable(
+            getter
+        ):
+            raise RuntimeError(
+                "La aplicación no expone "
+                "una sesión autenticada."
+            )
+
+        user_id = getter()
+
+        if user_id is None:
+            raise RuntimeError(
+                "No existe una sesión "
+                "de usuario autenticada."
+            )
+
+        return user_id
+
+    def _current_nutrient(self):
+        try:
+            return (
+                self.dosing_service
+                .get_nutrient_for_actuator(
+                    self.actuator_key
+                )
+            )
+
+        except Exception:
+            return None
 
     @staticmethod
-    def _pump_index_from_key(
-        actuator_key,
-    ) -> int:
-        """
-        Resolve the current physical dosing-pump index.
-
-        This mapping deliberately does NOT use actuator_id or
-        display_order. B1/B2/B3 belong to the current hardware
-        protocol and will be moved to the Edge layer later.
-        """
-        return PUMP_INDEX_BY_ACTUATOR_KEY.get(
-            str(
-                actuator_key or ""
-            ).strip(),
-            0,
+    def _recommended_ml_text(
+        nutrient_key,
+    ) -> str:
+        recommendation = (
+            RECOMMENDED_DOSE_BY_NUTRIENT_KEY
+            .get(
+                nutrient_key
+            )
         )
 
-    def _milliseconds_per_ml(self, pump:int) -> float:
-        """
-        Calcula ms/ml a partir de la calibración del hilo unificado.
-        En HydroBoxHardwareThread:
-          - pump1_duration_s, pump2_duration_s y pump3_duration_s están en segundos.
-        """
-        hardware_thread = getattr(self.parent_app, "hardware_thread", None)
-        if not hardware_thread:
-            return 0.0
-        if pump == 1:
-            base_ml = 8.3
-            return (float(hardware_thread.pump1_duration_s) * 1000.0) / base_ml
-        if pump == 2:
-            base_ml = 8.3
-            return (float(hardware_thread.pump2_duration_s) * 1000.0) / base_ml
-        if pump == 3:
-            base_ml = 4.1
-            return (float(hardware_thread.pump3_duration_s) * 1000.0) / base_ml
-        return 0.0
+        if recommendation is None:
+            return (
+                "Selecciona una dosis adecuada "
+                "para el cultivo."
+            )
+
+        product_name, amount_ml = (
+            recommendation
+        )
+
+        return (
+            f"Recomendado para {product_name}: "
+            f"{amount_ml:g} ml."
+        )

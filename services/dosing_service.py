@@ -1,0 +1,438 @@
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
+from models.repositories.actuator_repository import ActuatorRepository
+from models.repositories.nutrient_repository import NutrientRepository
+
+
+PUMP_INDEX_BY_ACTUATOR_KEY = {
+    "flora_micro_pump": 1,
+    "flora_grow_pump": 2,
+    "flora_bloom_pump": 3,
+}
+
+
+# Referencias TEMPORALES de calibración del hardware actual.
+#
+# Importante:
+# Estos valores indican cuántos ml corresponden a los tiempos
+# base configurados actualmente en HydroBoxHardwareThread.
+#
+# NO representan una receta agronómica y NO deben utilizarse
+# para decidir cuánto nutriente necesita un cultivo.
+CALIBRATION_REFERENCE_ML_BY_ACTUATOR_KEY = {
+    "flora_micro_pump": Decimal("8.3"),
+    "flora_grow_pump": Decimal("8.3"),
+    "flora_bloom_pump": Decimal("4.1"),
+}
+
+
+_AMOUNT_QUANTUM = Decimal("0.001")
+
+
+class DosingService:
+    """
+    Application service for nutrient dosing requests.
+
+    Responsibilities:
+      - resolve nutrient <-> dosing actuator identity;
+      - validate requested amount;
+      - convert ml to the temporary physical duration contract;
+      - persist actuator_commands.run_for;
+      - hand the request to the current hardware adapter;
+      - mark the command sent/failed according to local acceptance.
+
+    This service DOES NOT create nutrient_applications.
+
+    nutrient_applications represents confirmed real applications
+    and must only be written when the future Edge/hardware layer
+    provides sufficient physical confirmation.
+    """
+
+    def __init__(
+        self,
+        nutrient_repository=None,
+        actuator_repository=None,
+    ):
+        self.nutrient_repository = (
+            nutrient_repository
+            or NutrientRepository()
+        )
+
+        self.actuator_repository = (
+            actuator_repository
+            or ActuatorRepository()
+        )
+
+    @staticmethod
+    def _normalize_amount_ml(
+        amount_ml,
+    ):
+        try:
+            amount = Decimal(
+                str(amount_ml)
+            )
+
+        except (
+            InvalidOperation,
+            TypeError,
+            ValueError,
+        ) as error:
+            raise ValueError(
+                "La dosis debe ser "
+                "un número válido."
+            ) from error
+
+        if not amount.is_finite():
+            raise ValueError(
+                "La dosis debe ser "
+                "un número finito."
+            )
+
+        amount = amount.quantize(
+            _AMOUNT_QUANTUM,
+            rounding=ROUND_HALF_UP,
+        )
+
+        if amount <= 0:
+            raise ValueError(
+                "La dosis debe ser "
+                "mayor a 0 ml."
+            )
+
+        return amount
+
+    def get_nutrient_for_actuator(
+        self,
+        actuator_key,
+    ):
+        return (
+            self.nutrient_repository
+            .get_by_actuator_key(
+                actuator_key
+            )
+        )
+
+    @staticmethod
+    def _pump_index(
+        actuator_key,
+    ):
+        return (
+            PUMP_INDEX_BY_ACTUATOR_KEY
+            .get(
+                str(
+                    actuator_key or ""
+                ).strip(),
+                0,
+            )
+        )
+
+    def calculate_duration_ms(
+        self,
+        actuator_key,
+        amount_ml,
+        hardware_thread,
+    ):
+        """
+        Convert requested ml to the duration expected by the
+        current temporary dosing implementation.
+
+        Calibration remains a hardware concern. Domain 6 merely
+        adapts the existing calibration contract until Edge is
+        redesigned.
+        """
+        amount_ml = (
+            self._normalize_amount_ml(
+                amount_ml
+            )
+        )
+
+        actuator_key = str(
+            actuator_key or ""
+        ).strip()
+
+        pump = self._pump_index(
+            actuator_key
+        )
+
+        if pump == 0:
+            raise ValueError(
+                "El actuador no corresponde "
+                "a una bomba dosificadora."
+            )
+
+        reference_ml = (
+            CALIBRATION_REFERENCE_ML_BY_ACTUATOR_KEY
+            .get(
+                actuator_key
+            )
+        )
+
+        if (
+            reference_ml is None
+            or reference_ml <= 0
+        ):
+            raise RuntimeError(
+                "No existe una referencia "
+                "de calibración para "
+                f"{actuator_key}."
+            )
+
+        duration_attribute = (
+            f"pump{pump}_duration_ms"
+        )
+
+        raw_duration_ms = getattr(
+            hardware_thread,
+            duration_attribute,
+            None,
+        )
+
+        try:
+            base_duration_ms = int(
+                raw_duration_ms
+            )
+
+        except (
+            TypeError,
+            ValueError,
+        ) as error:
+            raise RuntimeError(
+                "La calibración física de "
+                f"B{pump} no es válida."
+            ) from error
+
+        if base_duration_ms <= 0:
+            raise RuntimeError(
+                "La calibración física de "
+                f"B{pump} debe ser mayor a 0."
+            )
+
+        milliseconds_per_ml = (
+            Decimal(
+                base_duration_ms
+            )
+            / reference_ml
+        )
+
+        duration_ms = int(
+            (
+                amount_ml
+                * milliseconds_per_ml
+            ).quantize(
+                Decimal("1"),
+                rounding=ROUND_HALF_UP,
+            )
+        )
+
+        if duration_ms <= 0:
+            raise ValueError(
+                "La dosis solicitada produce "
+                "una duración física inválida."
+            )
+
+        return {
+            "pump": pump,
+            "amount_ml": amount_ml,
+            "duration_ms": duration_ms,
+            "milliseconds_per_ml": (
+                milliseconds_per_ml
+            ),
+        }
+
+    def _mark_failed_best_effort(
+        self,
+        command_uuid,
+        error_message,
+    ):
+        try:
+            self.actuator_repository.mark_failed(
+                command_uuid,
+                error_message,
+            )
+
+        except Exception:
+            # No ocultar el error operativo original si el
+            # seguimiento DB también falla.
+            pass
+
+    def request_manual_dose(
+        self,
+        actuator_key,
+        amount_ml,
+        hardware_thread,
+        *,
+        requested_by_user_id=None,
+    ):
+        """
+        Persist and hand off one immediate dosing request.
+
+        Returned acceptance means the current local hardware
+        adapter accepted the request. It is NOT Arduino ACK and
+        does NOT represent a confirmed nutrient application.
+        """
+        nutrient = (
+            self.get_nutrient_for_actuator(
+                actuator_key
+            )
+        )
+
+        if nutrient is None:
+            raise ValueError(
+                "No existe un nutriente activo "
+                "asociado a este actuador."
+            )
+
+        if (
+            nutrient["actuator_type"]
+            != "dosing_pump"
+        ):
+            raise RuntimeError(
+                "El nutriente no está asociado "
+                "a una bomba dosificadora."
+            )
+
+        if hardware_thread is None:
+            raise RuntimeError(
+                "El hilo de hardware "
+                "no está disponible."
+            )
+
+        running_checker = getattr(
+            hardware_thread,
+            "isRunning",
+            None,
+        )
+
+        if (
+            callable(running_checker)
+            and not running_checker()
+        ):
+            raise RuntimeError(
+                "El hilo de hardware "
+                "no está ejecutándose."
+            )
+
+        dosing_method = getattr(
+            hardware_thread,
+            "dose_pump",
+            None,
+        )
+
+        if not callable(
+            dosing_method
+        ):
+            raise RuntimeError(
+                "El adaptador de hardware "
+                "no soporta dosificación."
+            )
+
+        calculation = (
+            self.calculate_duration_ms(
+                actuator_key,
+                amount_ml,
+                hardware_thread,
+            )
+        )
+
+        command = (
+            self.actuator_repository
+            .create_run_for_command(
+                actuator_key,
+                calculation[
+                    "duration_ms"
+                ],
+                requested_by_user_id=(
+                    requested_by_user_id
+                ),
+            )
+        )
+
+        command_uuid = command[
+            "command_uuid"
+        ]
+
+        try:
+            accepted = dosing_method(
+                calculation["pump"],
+                calculation["duration_ms"],
+            )
+
+        except Exception as error:
+            self._mark_failed_best_effort(
+                command_uuid,
+                (
+                    "El adaptador de hardware "
+                    "produjo una excepción al "
+                    f"aceptar la dosis: {error}"
+                ),
+            )
+
+            raise RuntimeError(
+                "No fue posible entregar "
+                "la dosis al adaptador "
+                "de hardware."
+            ) from error
+
+        if accepted is not True:
+            self._mark_failed_best_effort(
+                command_uuid,
+                (
+                    "El adaptador de hardware "
+                    "rechazó la solicitud de "
+                    "dosificación."
+                ),
+            )
+
+            raise RuntimeError(
+                "El dosificador está ocupado "
+                "o no está disponible."
+            )
+
+        tracking_error = None
+
+        try:
+            command = (
+                self.actuator_repository
+                .mark_sent(
+                    command_uuid
+                )
+            )
+
+        except Exception as error:
+            # La dosis ya fue aceptada por hardware.
+            # No debemos fingir que el handoff no ocurrió.
+            tracking_error = str(
+                error
+            )
+
+        return {
+            "accepted": True,
+            "command_uuid": (
+                command_uuid
+            ),
+            "command": command,
+            "tracking_error": (
+                tracking_error
+            ),
+            "nutrient_id": nutrient[
+                "nutrient_id"
+            ],
+            "nutrient_key": nutrient[
+                "nutrient_key"
+            ],
+            "nutrient_name": nutrient[
+                "name"
+            ],
+            "actuator_key": nutrient[
+                "actuator_key"
+            ],
+            "pump": calculation[
+                "pump"
+            ],
+            "amount_ml": calculation[
+                "amount_ml"
+            ],
+            "duration_ms": calculation[
+                "duration_ms"
+            ],
+        }

@@ -51,6 +51,7 @@ class HydroBoxHardwareThread(QThread):
         tz_name="America/Mexico_City",
         weekday=0, hour=10, minute=0,
         pump1_duration_ms=3452, pump2_duration_ms=3452, pump3_duration_ms=1708,
+        legacy_dosing_schedule_enabled=False,
         parent=None
     ):
         super().__init__(parent)
@@ -78,6 +79,16 @@ class HydroBoxHardwareThread(QThread):
         self.weekday = int(weekday)
         self.hour    = int(hour)
         self.minute  = int(minute)
+
+        # Scheduler histórico de dosificación.
+        #
+        # Se conserva temporalmente para facilitar su retirada
+        # durante Domain 7, pero queda DESACTIVADO por defecto.
+        # Ninguna dosificación automática debe ocurrir de forma
+        # invisible mientras se construye Automation & Scheduling.
+        self.legacy_dosing_schedule_enabled = bool(
+            legacy_dosing_schedule_enabled
+        )
 
         # ms para compatibilidad con la UI
         self.pump1_duration_ms = int(pump1_duration_ms)
@@ -108,6 +119,7 @@ class HydroBoxHardwareThread(QThread):
         self._dose_next_ts = 0.0
         self._dose_label = ""
         self._dose_custom = None
+        self._dose_request_lock = Lock()
         self._last_dose_state = "idle"
 
         # Cache últimos datos
@@ -208,6 +220,10 @@ class HydroBoxHardwareThread(QThread):
         """
         # Prioridad: abortar dosificación y drenar TX antes de cerrar
         self._dose_active = False
+
+        with self._dose_request_lock:
+            self._dose_custom = None
+
         self._running = False
 
         # Drenaje bloqueante de la cola de TX (hasta 2 s)
@@ -230,12 +246,62 @@ class HydroBoxHardwareThread(QThread):
     def dose_now(self):
         self._manual_trigger = True
 
-    def dose_pump(self, pump: int, ms: int):
+    def dose_pump(self, pump: int, ms: int) -> bool:
+        """
+        Try to accept one immediate dosing request.
+
+        True means accepted by the local dosing adapter.
+        It does NOT mean that Arduino physically completed it.
+        """
         if pump not in (1, 2, 3) or ms <= 0:
-            self.error.emit(f"[DOSIS] Parámetros inválidos pump={pump} ms={ms}")
-            return
-        self._dose_custom = (pump, ms / 1000.0)
-        self.log.emit(f"[DOSIS] Petición puntual B{pump} por {ms} ms encolada.")
+            self.error.emit(
+                f"[DOSIS] Parámetros inválidos pump={pump} ms={ms}"
+            )
+            return False
+
+        if not self._running:
+            self.error.emit(
+                "[DOSIS] El hilo de hardware está detenido."
+            )
+            return False
+
+        serial_connection = self.environment_serial
+
+        if (
+            serial_connection is None
+            or not getattr(
+                serial_connection,
+                "is_open",
+                False,
+            )
+        ):
+            self.error.emit(
+                "[DOSIS] Arduino no disponible para dosificar."
+            )
+            return False
+
+        with self._dose_request_lock:
+            if (
+                self._dose_active
+                or self._dose_custom is not None
+            ):
+                self.error.emit(
+                    "[DOSIS] Ya existe una dosificación "
+                    "activa o pendiente."
+                )
+                return False
+
+            self._dose_custom = (
+                pump,
+                ms / 1000.0,
+            )
+
+        self.log.emit(
+            f"[DOSIS] Petición puntual B{pump} "
+            f"por {ms} ms aceptada."
+        )
+
+        return True
 
     def update_schedule(self, weekday: int = None, hour: int = None, minute: int = None):
         if weekday is not None:
@@ -576,23 +642,40 @@ class HydroBoxHardwareThread(QThread):
             self.log.emit("[DOSIS] Reset diario listo.")
 
         if (
-            now.weekday() == self.weekday
+            self.legacy_dosing_schedule_enabled
+            and now.weekday() == self.weekday
             and now.hour == self.hour
             and now.minute == self.minute
             and (not self._ran_today)
             and (not self._dose_active)
         ):
-            self._schedule_full_dose("programada")
+            self._schedule_full_dose(
+                "programada"
+            )
             self._ran_today = True
 
         if self._manual_trigger and (not self._dose_active):
             self._manual_trigger = False
             self._schedule_full_dose("manual")
 
-        if (self._dose_custom is not None) and (not self._dose_active):
-            pump, seconds = self._dose_custom
-            self._dose_custom = None
-            self._schedule_single_dose(pump, seconds)
+        custom_request = None
+
+        with self._dose_request_lock:
+            if (
+                self._dose_custom is not None
+                and not self._dose_active
+            ):
+                custom_request = (
+                    self._dose_custom
+                )
+                self._dose_custom = None
+
+        if custom_request is not None:
+            pump, seconds = custom_request
+            self._schedule_single_dose(
+                pump,
+                seconds,
+            )
 
     def _schedule_full_dose(self, label: str):
         self._dose_steps = [
