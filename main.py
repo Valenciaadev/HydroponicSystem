@@ -14,7 +14,7 @@ from PyQt5.QtWidgets import (
 )
 
 from config.runtime import DEVELOPMENT_MODE, HARDWARE_ENABLED, HYDROBOX_MODE
-from models.database import connect_db
+from models.repositories.actuator_repository import ActuatorRepository
 from views.admin_login_view import AdminLoginView
 from views.user_selection_view import UserSelectionView
 from views.worker_login_view import WorkerLoginView
@@ -31,8 +31,10 @@ if HARDWARE_ENABLED:
 
 DEFAULT_ENVIRONMENT_SERIAL_PORT = '/dev/ttyACM0'
 DEFAULT_SERIAL_BAUDRATE = 9600
-WATER_PUMP_NAME_PATTERN = "%Bomba de Agua%"
+WATER_PUMP_ACTUATOR_KEY = "water_pump"
 WATER_PUMP_ACTIVE_LOW = True
+
+ACTUATOR_REPOSITORY = ActuatorRepository()
 
 _app_closing = False  # evita limpieza duplicada
 
@@ -44,80 +46,135 @@ def _water_pump_serial_command(turn_on: bool) -> bytes:
         return b'BAON' if turn_on else b'BAOFF'
 
 
-def _get_actuator_state(name_pattern: str):
-    """Return 1/0 for an actuator, or None when the state cannot be read."""
-    connection = None
-    cursor = None
+def _get_desired_actuator_state(
+    actuator_key,
+):
+    """
+    Return HydroBox desired_state for an actuator.
+
+    This is not a physical confirmation. The confirmed state
+    belongs to actuator_states.reported_state.
+    """
     try:
-        connection = connect_db()
-        if connection is None:
-            return None
-        cursor = connection.cursor()
-        cursor.execute(
-            "SELECT estado_actual FROM actuadores WHERE nombre LIKE %s LIMIT 1",
-            (name_pattern,),
+        actuator = (
+            ACTUATOR_REPOSITORY
+            .get_by_key(
+                actuator_key
+            )
         )
-        row = cursor.fetchone()
-        if row is None:
+
+        if actuator is None:
             return None
-        return int(row[0]) if row[0] is not None else None
+
+        return int(
+            actuator[
+                "desired_state"
+            ]
+        )
+
     except Exception as error:
-        print("⚠️ _get_actuator_state:", error)
+        print(
+            "⚠️ _get_desired_actuator_state:",
+            error,
+        )
+
         return None
-    finally:
-        if cursor is not None:
-            cursor.close()
-        if connection is not None:
-            connection.close()
 
 
-def _set_actuator_state(name_pattern: str, state: int):
-    connection = None
-    cursor = None
-    try:
-        connection = connect_db()
-        if connection is None:
-            return False
-        cursor = connection.cursor()
-        cursor.execute(
-            "UPDATE actuadores SET estado_actual = %s WHERE nombre LIKE %s",
-            (state, name_pattern),
+def _create_set_state_request(
+    actuator_key,
+    target_state,
+):
+    """
+    Persist one desired-state request.
+
+    Returns:
+        (command_uuid, previous_desired_state)
+
+    DB failure must never prevent a physical safety command.
+    """
+    previous_state = (
+        _get_desired_actuator_state(
+            actuator_key
         )
-        connection.commit()
-        return True
-    except Exception as error:
-        if connection is not None:
-            connection.rollback()
-        print("⚠️ _set_actuator_state:", error)
-        return False
-    finally:
-        if cursor is not None:
-            cursor.close()
-        if connection is not None:
-            connection.close()
+    )
 
-
-def _set_all_actuators_off():
-    connection = None
-    cursor = None
     try:
-        connection = connect_db()
-        if connection is None:
-            return False
-        cursor = connection.cursor()
-        cursor.execute("UPDATE actuadores SET estado_actual = 0")
-        connection.commit()
-        return True
+        command = (
+            ACTUATOR_REPOSITORY
+            .create_set_state_command(
+                actuator_key,
+                target_state,
+            )
+        )
+
+        return (
+            command[
+                "command_uuid"
+            ],
+            previous_state,
+        )
+
     except Exception as error:
-        if connection is not None:
-            connection.rollback()
-        print("⚠️ _set_all_actuators_off:", error)
+        print(
+            "⚠️ No se pudo registrar "
+            f"comando para {actuator_key}: "
+            f"{error}"
+        )
+
+        return (
+            None,
+            previous_state,
+        )
+
+
+def _finish_state_request(
+    command_uuid,
+    *,
+    sent,
+    error_message=None,
+    restore_desired_state_to=None,
+):
+    """
+    Persist transport outcome.
+
+    sent means the command was accepted by the current output
+    channel. It does not mean physical acknowledgement.
+    """
+    if command_uuid is None:
         return False
-    finally:
-        if cursor is not None:
-            cursor.close()
-        if connection is not None:
-            connection.close()
+
+    try:
+        if sent:
+            (
+                ACTUATOR_REPOSITORY
+                .mark_sent(
+                    command_uuid
+                )
+            )
+
+        else:
+            (
+                ACTUATOR_REPOSITORY
+                .mark_failed(
+                    command_uuid,
+                    error_message,
+                    restore_desired_state_to=(
+                        restore_desired_state_to
+                    ),
+                )
+            )
+
+        return True
+
+    except Exception as error:
+        print(
+            "⚠️ No se pudo actualizar "
+            "el estado del comando "
+            f"{command_uuid}: {error}"
+        )
+
+        return False
 
 
 # --- Fallback legado (solo si NO hay hilo): abre/cierra serial de forma segura (sin reset) ---
@@ -171,55 +228,326 @@ def send_command(cmd):
 
 
 def turn_on_water_pump_safely():
-    state = _get_actuator_state(WATER_PUMP_NAME_PATTERN)
-    if state == 1:
-        print("ℹ️ Bomba ya estaba encendida.")
+    """
+    Request and transmit the startup state of the water pump.
+
+    Automatic startup commands have no requesting user.
+    """
+    previous_state = (
+        _get_desired_actuator_state(
+            WATER_PUMP_ACTUATOR_KEY
+        )
+    )
+
+    if previous_state == 1:
+        print(
+            "ℹ️ La bomba de agua ya estaba "
+            "solicitada como encendida."
+        )
+
         return False
-    ok_serial = send_command(_water_pump_serial_command(True))
-    if ok_serial:
-        _set_actuator_state(WATER_PUMP_NAME_PATTERN, 1)  # DB = encendida
-        print("✅ Bomba encendida (arranque).")
+
+    (
+        command_uuid,
+        recorded_previous_state,
+    ) = _create_set_state_request(
+        WATER_PUMP_ACTUATOR_KEY,
+        1,
+    )
+
+    serial_ok = send_command(
+        _water_pump_serial_command(
+            True
+        )
+    )
+
+    if serial_ok:
+        _finish_state_request(
+            command_uuid,
+            sent=True,
+        )
+
+        print(
+            "✅ Solicitud de encendido "
+            "de bomba enviada."
+        )
+
         return True
-    print("❌ No se pudo encender la bomba por serial.")
+
+    _finish_state_request(
+        command_uuid,
+        sent=False,
+        error_message=(
+            "No fue posible entregar "
+            "el comando de encendido "
+            "al canal de hardware."
+        ),
+        restore_desired_state_to=(
+            recorded_previous_state
+            if recorded_previous_state
+            in (0, 1)
+            else 0
+        ),
+    )
+
+    print(
+        "❌ No se pudo enviar "
+        "el encendido de la bomba."
+    )
+
     return False
 
 
-def turn_off_all_actuators_safely(reason="salida", sync=False):
-    commands = [
-        b'ALL_OFF',   # Firmware-wide shutdown command when supported
-        b'LAMPOFF', b'FANOFF',
-        b'B1OFF', b'B2OFF', b'B3OFF',
-        _water_pump_serial_command(False),  # ← BOMBA APAGADA físico
+def turn_off_all_actuators_safely(
+    reason="salida",
+    sync=False,
+):
+    """
+    Request the logical safe state and transmit shutdown commands.
+
+    Physical shutdown is attempted even when DB persistence fails.
+
+    For safety shutdown failures desired_state is intentionally
+    NOT restored: HydroBox must continue to desire the safe state.
+    """
+    shutdown_entries = [
+        (
+            "led_lamp",
+            b"LAMPOFF",
+        ),
+        (
+            "fan",
+            b"FANOFF",
+        ),
+        (
+            "flora_micro_pump",
+            b"B1OFF",
+        ),
+        (
+            "flora_grow_pump",
+            b"B2OFF",
+        ),
+        (
+            "flora_bloom_pump",
+            b"B3OFF",
+        ),
+        (
+            "water_pump",
+            _water_pump_serial_command(
+                False
+            ),
+        ),
     ]
 
+    tracked_commands = {}
+
+    for (
+        actuator_key,
+        _,
+    ) in shutdown_entries:
+        (
+            command_uuid,
+            _previous_state,
+        ) = _create_set_state_request(
+            actuator_key,
+            0,
+        )
+
+        tracked_commands[
+            actuator_key
+        ] = command_uuid
+
+
     try:
-        hardware_thread = getattr(window, 'hardware_thread', None)
+        hardware_thread = getattr(
+            window,
+            "hardware_thread",
+            None,
+        )
+
     except NameError:
         hardware_thread = None
 
+
+    # ALL_OFF remains an additional firmware-wide safety command.
+    all_off_command = b"ALL_OFF"
+
     serial_ok = True
 
+
     if sync:
-        if hardware_thread and hasattr(hardware_thread, 'tx_command') and hardware_thread.isRunning():
-            # Enviar por el hilo, pero BLOQUEANTE (sin QTimer)
-            for c in commands:
-                hardware_thread.tx_command.emit(c)
-                time.sleep(0.15)  # coincide con espaciamiento del hilo
+        if (
+            hardware_thread
+            and hasattr(
+                hardware_thread,
+                "tx_command",
+            )
+            and hardware_thread.isRunning()
+        ):
+            try:
+                hardware_thread.tx_command.emit(
+                    all_off_command
+                )
+
+                time.sleep(
+                    0.15
+                )
+
+            except Exception as error:
+                serial_ok = False
+
+                print(
+                    "⚠️ ALL_OFF no pudo "
+                    f"encolarse: {error}"
+                )
+
+
+            for (
+                actuator_key,
+                serial_command,
+            ) in shutdown_entries:
+
+                sent = send_command(
+                    serial_command
+                )
+
+                serial_ok = (
+                    serial_ok
+                    and sent
+                )
+
+                _finish_state_request(
+                    tracked_commands.get(
+                        actuator_key
+                    ),
+                    sent=sent,
+                    error_message=(
+                        "No fue posible entregar "
+                        "el comando de apagado "
+                        "al canal de hardware."
+                    ),
+                )
+
+                time.sleep(
+                    0.15
+                )
+
         else:
-            # Sin hilo: manda por serial directo (bloqueante)
-            serial_ok = _send_serial_commands(commands)
-    else:
-        # Camino normal en ejecución (UI viva): programar con pequeños retardos
-        for i, c in enumerate(commands):
-            QTimer.singleShot(120 * i, lambda cc=c: send_command(cc))
+            commands = [
+                all_off_command,
+                *[
+                    serial_command
+                    for (
+                        _actuator_key,
+                        serial_command,
+                    )
+                    in shutdown_entries
+                ],
+            ]
 
-    ok_db = _set_all_actuators_off()
-    if ok_db:
-        print("✅ Estados de actuadores = 0 en DB.")
-    else:
-        print("⚠️ No se pudo actualizar la DB al apagar todos.")
+            serial_ok = (
+                _send_serial_commands(
+                    commands
+                )
+            )
 
-    return serial_ok and ok_db
+            for (
+                actuator_key,
+                _serial_command,
+            ) in shutdown_entries:
+
+                _finish_state_request(
+                    tracked_commands.get(
+                        actuator_key
+                    ),
+                    sent=serial_ok,
+                    error_message=(
+                        "La secuencia de apagado "
+                        "por serial directo "
+                        "no se completó."
+                    ),
+                )
+
+    else:
+        QTimer.singleShot(
+            0,
+            lambda:
+                send_command(
+                    all_off_command
+                )
+        )
+
+        def dispatch_shutdown(
+            actuator_key,
+            serial_command,
+            command_uuid,
+        ):
+            sent = send_command(
+                serial_command
+            )
+
+            _finish_state_request(
+                command_uuid,
+                sent=sent,
+                error_message=(
+                    "No fue posible entregar "
+                    "el comando de apagado "
+                    "al canal de hardware."
+                ),
+            )
+
+        for index, (
+            actuator_key,
+            serial_command,
+        ) in enumerate(
+            shutdown_entries,
+            start=1,
+        ):
+            command_uuid = (
+                tracked_commands.get(
+                    actuator_key
+                )
+            )
+
+            QTimer.singleShot(
+                120 * index,
+                lambda key=actuator_key,
+                       command=serial_command,
+                       uuid=command_uuid:
+                    dispatch_shutdown(
+                        key,
+                        command,
+                        uuid,
+                    ),
+            )
+
+
+    db_ok = all(
+        command_uuid is not None
+        for command_uuid
+        in tracked_commands.values()
+    )
+
+
+    if db_ok:
+        print(
+            "✅ Estado seguro solicitado "
+            "para todos los actuadores "
+            "en DB v2."
+        )
+
+    else:
+        print(
+            "⚠️ Uno o más comandos "
+            "de apagado no pudieron "
+            "registrarse en DB v2."
+        )
+
+
+    return (
+        serial_ok
+        and db_ok
+    )
 
 
 # ===== Helper para cablear señales de sensores a CUANTOS widgets existan =====

@@ -18,16 +18,30 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import QDate, QSize, QTime, QTimer, Qt
 from PyQt5.QtGui import QFont, QIcon
 
-from models.database import connect_db
 from controllers.auth_controller import show_message
 from views.title_bar import TitleBar
 
 
+PUMP_INDEX_BY_ACTUATOR_KEY = {
+    "flora_micro_pump": 1,
+    "flora_grow_pump": 2,
+    "flora_bloom_pump": 3,
+}
+
+
 
 class ActuatorManagementDialog(QDialog):
-    def __init__(self, parent_app, actuator_id=None):
+    def __init__(
+        self,
+        parent_app,
+        actuator_key=None,
+    ):
         super().__init__()
-        self.actuator_id = actuator_id
+
+        self.actuator_key = str(
+            actuator_key or ""
+        ).strip()
+
         self.parent_app = parent_app
         self.setWindowFlags(Qt.FramelessWindowHint)
         self.setFixedSize(400, 450)
@@ -417,9 +431,15 @@ class ActuatorManagementDialog(QDialog):
         self.date_input.input_field.setDate(QDate.currentDate())
         self.time_input.input_field.setTime(QTime.currentTime())
 
-        name = self._resolve_actuator_name()
-        pump = self._pump_index_from_name(name)
-        self.dose_hint_label.setText(self._recommended_ml_text(pump))
+        pump = self._pump_index_from_key(
+            self.actuator_key
+        )
+
+        self.dose_hint_label.setText(
+            self._recommended_ml_text(
+                pump
+            )
+        )
         self.dose_hint_label.show()
 
         self.update_buttons()
@@ -481,9 +501,11 @@ class ActuatorManagementDialog(QDialog):
             show_message("Dosificador no disponible", "El hilo de dosificación no está corriendo.", message_type="error", parent=self)
             return
 
-        # Identificar la bomba
-        name = self._resolve_actuator_name()
-        pump = self._pump_index_from_name(name)
+        # Identificar la bomba mediante su clave lógica estable.
+        pump = self._pump_index_from_key(
+            self.actuator_key
+        )
+
         if pump == 0:
             show_message("Actuador desconocido", "No se pudo asociar este actuador a una bomba peristáltica.", message_type="error", parent=self)
             return
@@ -520,29 +542,6 @@ class ActuatorManagementDialog(QDialog):
             )
             return
 
-    def load_actuator_data(self):
-        conn = connect_db()
-        if conn:
-            cursor = conn.cursor(dictionary=True)
-            query = """
-                SELECT nombre, tipo, bus, address, modo_activacion, estado_actual
-                FROM actuadores
-                WHERE id_actuador = %s
-            """
-            cursor.execute(query, (self.actuator_id,))
-            row = cursor.fetchone()
-            if row:
-                self.name_input.input_field.setText(row['nombre'] or "")
-                self.type_input.input_field.setText(row['tipo'] or "")
-                self.bus_input.input_field.setText(str(row['bus'] or ""))
-                self.address_input.input_field.setText(str(row['address'] or ""))
-                self.activation_mode_input.input_field.setText(row['modo_activacion'] or "")
-                self.state_input.input_field.setText("Encendido" if row['estado_actual'] else "Apagado")
-            cursor.close()
-            conn.close()
-        else:
-            print("No se pudo conectar a la base de datos para cargar datos del actuador.")
-    
     def _recommended_ml_text(self, pump:int) -> str:
         if pump == 1:
             return "Recomendado para FloraMicro: 8.3 ml."
@@ -552,29 +551,23 @@ class ActuatorManagementDialog(QDialog):
             return "Recomendado para FloraBloom: 4.1 ml."
         return "Selecciona una dosis adecuada según tu calibración."
 
-    def _resolve_actuator_name(self) -> str:
-        try:
-            conn = connect_db()
-            if not conn:
-                return ""
-            cursor = conn.cursor(dictionary=True)
-            cursor.execute("SELECT nombre FROM actuadores WHERE id_actuador=%s", (self.actuator_id,))
-            row = cursor.fetchone()
-            cursor.close()
-            conn.close()
-            return (row["nombre"] or "") if row else ""
-        except Exception:
-            return ""
+    @staticmethod
+    def _pump_index_from_key(
+        actuator_key,
+    ) -> int:
+        """
+        Resolve the current physical dosing-pump index.
 
-    def _pump_index_from_name(self, name:str) -> int:
-        n = (name or "").lower()
-        if "micro" in n:
-            return 1
-        if "gro" in n:
-            return 2
-        if "bloom" in n:
-            return 3
-        return 0
+        This mapping deliberately does NOT use actuator_id or
+        display_order. B1/B2/B3 belong to the current hardware
+        protocol and will be moved to the Edge layer later.
+        """
+        return PUMP_INDEX_BY_ACTUATOR_KEY.get(
+            str(
+                actuator_key or ""
+            ).strip(),
+            0,
+        )
 
     def _milliseconds_per_ml(self, pump:int) -> float:
         """

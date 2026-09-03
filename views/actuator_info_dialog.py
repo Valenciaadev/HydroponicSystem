@@ -13,61 +13,196 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QFont, QIcon
 
-from models.database import connect_db
+from models.repositories.actuator_repository import ActuatorRepository
 from views.title_bar import TitleBar
 
 
+ACTUATOR_TYPE_LABELS = {
+    "dosing_pump": "Bomba dosificadora",
+    "water_pump": "Bomba de agua",
+    "light": "Iluminación",
+    "fan": "Ventilación",
+}
+
+
+AVAILABILITY_LABELS = {
+    "unknown": "Desconocida",
+    "online": "En línea",
+    "offline": "Fuera de línea",
+}
+
+
+def _state_label(state):
+    if state is None:
+        return "Sin confirmar"
+
+    return (
+        "Encendido"
+        if int(state) == 1
+        else "Apagado"
+    )
+
 
 class ActuatorInfoDialog(QDialog):
-    def __init__(self, parent_app, actuator_id=None):
+    def __init__(
+        self,
+        parent_app,
+        actuator_key=None,
+    ):
         super().__init__()
-        self.actuator_id = actuator_id
+
+        self.actuator_key = actuator_key
         self.parent_app = parent_app
-        self.setWindowFlags(Qt.FramelessWindowHint)
-        self.setFixedSize(400, 700)
+
+        self.actuator_repository = (
+            ActuatorRepository()
+        )
+
+        self.setWindowFlags(
+            Qt.FramelessWindowHint
+        )
+
+        self.setFixedSize(
+            400,
+            700,
+        )
 
         layout = QVBoxLayout()
-        layout.setContentsMargins(0, 5, 0, 10)
-        self.setStyleSheet("background-color: #1E1B2E;")
 
-        self.title_bar = TitleBar(self)
-        layout.addWidget(self.title_bar)
+        layout.setContentsMargins(
+            0,
+            5,
+            0,
+            10,
+        )
 
-        title_label = QLabel("Características del actuador")
-        title_label.setAlignment(Qt.AlignCenter)
-        title_label.setFont(QFont("Candara", 14))
-        title_label.setStyleSheet("color: #60D4B8; font-weight: bold;")
-        layout.addWidget(title_label)
+        self.setStyleSheet(
+            "background-color: #1E1B2E;"
+        )
+
+        self.title_bar = TitleBar(
+            self
+        )
+
+        layout.addWidget(
+            self.title_bar
+        )
+
+        title_label = QLabel(
+            "Características del actuador"
+        )
+
+        title_label.setAlignment(
+            Qt.AlignCenter
+        )
+
+        title_label.setFont(
+            QFont(
+                "Candara",
+                14,
+            )
+        )
+
+        title_label.setStyleSheet(
+            "color: #60D4B8; "
+            "font-weight: bold;"
+        )
+
+        layout.addWidget(
+            title_label
+        )
+
 
         form_layout = QFormLayout()
-        form_layout.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
-        form_layout.setVerticalSpacing(15)
 
-        # Modificado: Ahora usamos create_labeled_input en lugar de create_disabled_input
-        self.name_input = self.create_labeled_input("Nombre del actuador")
-        form_layout.addRow("", self.name_input)
+        form_layout.setFieldGrowthPolicy(
+            QFormLayout.AllNonFixedFieldsGrow
+        )
 
-        self.tipo_input = self.create_labeled_input("Tipo")
-        form_layout.addRow("", self.tipo_input)
+        form_layout.setVerticalSpacing(
+            10
+        )
 
-        self.bus_input = self.create_labeled_input("Bus")
-        form_layout.addRow("", self.bus_input)
 
-        self.address_input = self.create_labeled_input("Address")
-        form_layout.addRow("", self.address_input)
+        self.name_input = (
+            self.create_labeled_input(
+                "Nombre del actuador"
+            )
+        )
 
-        self.modo_input = self.create_labeled_input("Modo de activación")
-        form_layout.addRow("", self.modo_input)
+        self.key_input = (
+            self.create_labeled_input(
+                "Clave lógica"
+            )
+        )
 
-        self.estado_input = self.create_labeled_input("Estado")
-        form_layout.addRow("", self.estado_input)
+        self.type_input = (
+            self.create_labeled_input(
+                "Tipo"
+            )
+        )
+
+        self.safe_state_input = (
+            self.create_labeled_input(
+                "Estado seguro"
+            )
+        )
+
+        self.desired_state_input = (
+            self.create_labeled_input(
+                "Estado solicitado"
+            )
+        )
+
+        self.reported_state_input = (
+            self.create_labeled_input(
+                "Estado reportado"
+            )
+        )
+
+        self.availability_input = (
+            self.create_labeled_input(
+                "Disponibilidad"
+            )
+        )
+
+
+        for widget in (
+            self.name_input,
+            self.key_input,
+            self.type_input,
+            self.safe_state_input,
+            self.desired_state_input,
+            self.reported_state_input,
+            self.availability_input,
+        ):
+            form_layout.addRow(
+                "",
+                widget,
+            )
+
 
         form_widget = QWidget()
-        form_widget.setLayout(form_layout)
-        layout.addWidget(form_widget)
 
-        back_button = QPushButton("Volver")
-        back_button.setIcon(QIcon("assets/icons/cancel-white.svg"))
+        form_widget.setLayout(
+            form_layout
+        )
+
+        layout.addWidget(
+            form_widget
+        )
+
+
+        back_button = QPushButton(
+            "Volver"
+        )
+
+        back_button.setIcon(
+            QIcon(
+                "assets/icons/cancel-white.svg"
+            )
+        )
+
         back_button.setStyleSheet("""
             QPushButton {
                 background-color: transparent;
@@ -78,37 +213,101 @@ class ActuatorInfoDialog(QDialog):
                 font-size: 14px;
                 font-weight: bold;
             }
+
             QPushButton:hover {
                 background-color: #444;
             }
         """)
-        back_button.clicked.connect(self.reject)
-        back_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+
+        back_button.clicked.connect(
+            self.reject
+        )
+
+        back_button.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Fixed,
+        )
+
 
         button_layout = QHBoxLayout()
-        button_layout.addStretch(1)
-        button_layout.setSpacing(10)
-        button_layout.addWidget(back_button)
-        button_layout.addSpacerItem(QSpacerItem(15, 20, QSizePolicy.Fixed, QSizePolicy.Minimum))
 
-        layout.addSpacerItem(QSpacerItem(20, 20, QSizePolicy.Minimum, QSizePolicy.Fixed))
-        layout.addLayout(button_layout)
+        button_layout.addStretch(
+            1
+        )
 
-        self.setLayout(layout)
+        button_layout.setSpacing(
+            10
+        )
 
-        if self.actuator_id is not None:
+        button_layout.addWidget(
+            back_button
+        )
+
+        button_layout.addSpacerItem(
+            QSpacerItem(
+                15,
+                20,
+                QSizePolicy.Fixed,
+                QSizePolicy.Minimum,
+            )
+        )
+
+
+        layout.addSpacerItem(
+            QSpacerItem(
+                20,
+                10,
+                QSizePolicy.Minimum,
+                QSizePolicy.Fixed,
+            )
+        )
+
+        layout.addLayout(
+            button_layout
+        )
+
+        self.setLayout(
+            layout
+        )
+
+
+        if self.actuator_key is not None:
             self.load_actuator_data()
 
-    def create_labeled_input(self, label_text):
-        """Crea un contenedor con label + input manteniendo el diseño original"""
-        container = QWidget()
-        container_layout = QVBoxLayout(container)
-        container_layout.setContentsMargins(0, 0, 0, 0)
-        container_layout.setSpacing(2)
 
-        # Label descriptivo
-        label = QLabel(label_text)
-        label.setFont(QFont("Candara", 12))
+    def create_labeled_input(
+        self,
+        label_text,
+    ):
+        container = QWidget()
+
+        container_layout = QVBoxLayout(
+            container
+        )
+
+        container_layout.setContentsMargins(
+            0,
+            0,
+            0,
+            0,
+        )
+
+        container_layout.setSpacing(
+            2
+        )
+
+
+        label = QLabel(
+            label_text
+        )
+
+        label.setFont(
+            QFont(
+                "Candara",
+                12,
+            )
+        )
+
         label.setStyleSheet("""
             QLabel {
                 color: white;
@@ -118,12 +317,25 @@ class ActuatorInfoDialog(QDialog):
                 margin-bottom: 2px;
             }
         """)
-        container_layout.addWidget(label)
 
-        # Input field (IDÉNTICO a tu versión original)
+        container_layout.addWidget(
+            label
+        )
+
+
         input_field = QLineEdit()
-        input_field.setFont(QFont("Candara", 10))
-        input_field.setReadOnly(True)
+
+        input_field.setFont(
+            QFont(
+                "Candara",
+                10,
+            )
+        )
+
+        input_field.setReadOnly(
+            True
+        )
+
         input_field.setStyleSheet("""
             QLineEdit {
                 font: bold;
@@ -134,34 +346,97 @@ class ActuatorInfoDialog(QDialog):
                 border-radius: 20px;
             }
         """)
-        input_field.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        container_layout.addWidget(input_field)
 
-        # Guardamos referencia al input
-        container.input_field = input_field
+        input_field.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Fixed,
+        )
+
+        container_layout.addWidget(
+            input_field
+        )
+
+        container.input_field = (
+            input_field
+        )
 
         return container
 
-    def load_actuator_data(self):
-        conn = connect_db()
-        if conn:
-            cursor = conn.cursor(dictionary=True)
-            query = """
-                SELECT nombre, tipo, bus, address, modo_activacion, estado_actual
-                FROM actuadores
-                WHERE id_actuador = %s
-            """
-            cursor.execute(query, (self.actuator_id,))
-            row = cursor.fetchone()
-            if row:
-                self.name_input.input_field.setText(row['nombre'] or "")
-                self.tipo_input.input_field.setText(row['tipo'] or "")
-                self.bus_input.input_field.setText(str(row['bus'] or ""))
-                self.address_input.input_field.setText(str(row['address'] or ""))
-                self.modo_input.input_field.setText(row['modo_activacion'] or "")
-                self.estado_input.input_field.setText("Encendido" if row['estado_actual'] else "Apagado")
-            cursor.close()
-            conn.close()
-        else:
-            print("No se pudo conectar a la base de datos para cargar datos del actuador.")
 
+    def load_actuator_data(self):
+        try:
+            row = (
+                self.actuator_repository
+                .get_by_key(
+                    self.actuator_key
+                )
+            )
+
+        except Exception as error:
+            print(
+                "No se pudo cargar "
+                "el actuador DB v2: "
+                f"{error}"
+            )
+
+            return
+
+
+        if row is None:
+            print(
+                "No se encontró el actuador: "
+                f"{self.actuator_key}"
+            )
+
+            return
+
+
+        actuator_type = (
+            ACTUATOR_TYPE_LABELS.get(
+                row["actuator_type"],
+                row["actuator_type"],
+            )
+        )
+
+
+        availability = (
+            AVAILABILITY_LABELS.get(
+                row["availability_key"],
+                row["availability_key"],
+            )
+        )
+
+
+        self.name_input.input_field.setText(
+            row["name"] or ""
+        )
+
+        self.key_input.input_field.setText(
+            row["actuator_key"] or ""
+        )
+
+        self.type_input.input_field.setText(
+            actuator_type
+        )
+
+        self.safe_state_input.input_field.setText(
+            _state_label(
+                row["safe_state"]
+            )
+        )
+
+        self.desired_state_input.input_field.setText(
+            _state_label(
+                row["desired_state"]
+            )
+        )
+
+        self.reported_state_input.input_field.setText(
+            _state_label(
+                row["reported_state"]
+            )
+        )
+
+        self.availability_input.input_field.setText(
+            availability
+        )

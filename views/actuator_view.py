@@ -13,9 +13,60 @@ from PyQt5.QtGui import QPixmap
 
 from views.actuator_info_dialog import ActuatorInfoDialog
 from views.actuator_management_dialog import ActuatorManagementDialog
-from models.database import connect_db
+from models.repositories.actuator_repository import ActuatorRepository
+
 
 WATER_PUMP_ACTIVE_LOW = True
+
+
+ACTUATOR_ICONS = {
+    "flora_grow_pump": "assets/img/floragro_pump.png",
+    "flora_micro_pump": "assets/img/floramicro_pump.png",
+    "flora_bloom_pump": "assets/img/florabloom_pump.png",
+    "water_pump": "assets/img/water_pump.png",
+    "led_lamp": "assets/img/led_lamp.png",
+    "fan": "assets/img/fan.png",
+}
+
+
+def _serial_command_for_state(
+    actuator_key,
+    turn_on,
+):
+    """
+    Preserve the current firmware command contract.
+
+    Physical protocol cleanup belongs to the Hardware/Edge phase.
+    """
+    if actuator_key == "fan":
+        return (
+            "EN"
+            if turn_on
+            else "AP"
+        )
+
+    if actuator_key == "led_lamp":
+        return (
+            "ON"
+            if turn_on
+            else "OFF"
+        )
+
+    if actuator_key == "water_pump":
+        if WATER_PUMP_ACTIVE_LOW:
+            return (
+                "BAOFF"
+                if turn_on
+                else "BAON"
+            )
+
+        return (
+            "BAON"
+            if turn_on
+            else "BAOFF"
+        )
+
+    return None
 
 class ActuatorView(QWidget):
     def __init__(self, parent_app, embed=False, allow_dose_management=False):
@@ -24,12 +75,13 @@ class ActuatorView(QWidget):
         self.allow_dose_management = allow_dose_management
         self._hardware_controls = []
 
-        self.conn = connect_db()
+        self.actuator_repository = ActuatorRepository()
+
+        # Compatibility placeholders for the existing closeEvent.
+        # No legacy DB connection is opened anymore.
+        self.conn = None
         self.cursor = None
-        if self.conn:
-            self.cursor = self.conn.cursor(dictionary=True)
-        else:
-            print("No se pudo establecer la conexión a la base de datos.")
+
         self.init_ui()
 
         # Revisa periódicamente si el Arduino Nano está realmente disponible.
@@ -205,15 +257,14 @@ class ActuatorView(QWidget):
 
         self.populate_actuators()
 
-    def add_actuator_card(self, actuator_id, name, actuator_type, current_state):
-        actuator_icons = {
-            "Bomba FloraGro": "assets/img/floragro_pump.png",
-            "Bomba FloraMicro": "assets/img/floramicro_pump.png",
-            "Bomba FloraBloom": "assets/img/florabloom_pump.png",
-            "Bomba de Agua": "assets/img/water_pump.png",
-            "Lámpara LED": "assets/img/led_lamp.png",
-            "Ventilador": "assets/img/fan.png"
-        }
+    def add_actuator_card(
+        self,
+        actuator_id,
+        actuator_key,
+        name,
+        actuator_type,
+        desired_state,
+    ):
 
         outer_frame = QFrame()
         outer_frame.setFixedHeight(75)
@@ -232,7 +283,7 @@ class ActuatorView(QWidget):
         actuator_layout = QHBoxLayout(actuator_frame)
         actuator_layout.setContentsMargins(20, 10, 20, 10)
 
-        icon_path = actuator_icons.get(name, "assets/img/logo.png")
+        icon_path = ACTUATOR_ICONS.get(actuator_key, "assets/img/logo.png")
         icon_label = QLabel()
         icon_pixmap = QPixmap(icon_path)
         if icon_pixmap.isNull():
@@ -258,9 +309,12 @@ class ActuatorView(QWidget):
                 background-color: #218463;
             }
         """)
-        features_button.clicked.connect(lambda _, sid=actuator_id: self.show_actuator_info(sid))
+        features_button.clicked.connect(
+            lambda _, key=actuator_key:
+                self.show_actuator_info(key)
+        )
 
-        if actuator_type == "Bomba peristáltica":
+        if actuator_type == "dosing_pump":
             buttons_layout = QHBoxLayout()
             buttons_layout.setSpacing(10)
 
@@ -280,7 +334,10 @@ class ActuatorView(QWidget):
                     }
                 """)
                 manage_dose_button.clicked.connect(
-                    lambda _, actuator_id=actuator_id: self.open_dose_management(actuator_id)
+                    lambda _, key=actuator_key:
+                        self.open_dose_management(
+                            key
+                        )
                 )
                 buttons_layout.addWidget(manage_dose_button)
 
@@ -326,89 +383,169 @@ class ActuatorView(QWidget):
                         }
                     """)
 
-            confirmed_state = (current_state == 1)
-            update_toggle_style(confirmed_state)
+            desired_state_is_on = (
+                desired_state == 1
+            )
 
-            # El toggle representa una acción física real.
-            self._register_hardware_control(toggle_button)
+            update_toggle_style(
+                desired_state_is_on
+            )
+
+            # El toggle representa una solicitud física.
+            self._register_hardware_control(
+                toggle_button
+            )
 
             def toggle_state():
-                nonlocal confirmed_state
+                nonlocal desired_state_is_on
 
-                new_state = toggle_button.isChecked()
-
-                # Segunda barrera, incluso si el estado cambió
-                # entre el último refresh y el clic.
-                if not self._hardware_available():
-                    toggle_button.setChecked(confirmed_state)
-                    update_toggle_style(confirmed_state)
-                    print(
-                        "🛡️ Cambio cancelado: Arduino Nano no disponible."
-                    )
-                    return
-
-                is_fan = "ventilador" in name.lower()
-                is_lamp = (
-                    "lampara" in name.lower()
-                    or "lámpara" in name.lower()
+                requested_state = (
+                    toggle_button.isChecked()
                 )
-                is_water_pump = "bomba de agua" in name.lower()
 
-                command = None
+                previous_state = (
+                    desired_state_is_on
+                )
 
-
-                if is_fan:
-                    command = "EN" if new_state else "AP"
-
-                elif is_lamp:
-                    command = "ON" if new_state else "OFF"
-
-                elif is_water_pump:
-                    if new_state:
-                        command = (
-                            "BAOFF"
-                            if WATER_PUMP_ACTIVE_LOW
-                            else "BAON"
-                        )
-                    else:
-                        command = (
-                            "BAON"
-                            if WATER_PUMP_ACTIVE_LOW
-                            else "BAOFF"
-                        )
-
-
-                if command is None:
-                    toggle_button.setChecked(confirmed_state)
-                    update_toggle_style(confirmed_state)
-                    print(
-                        f"⚠️ Actuador sin comando asociado: {name}"
+                if not self._hardware_available():
+                    toggle_button.setChecked(
+                        previous_state
                     )
+
+                    update_toggle_style(
+                        previous_state
+                    )
+
+                    print(
+                        "🛡️ Cambio cancelado: "
+                        "Arduino Nano no disponible."
+                    )
+
                     return
 
-                # Primero se intenta la acción física.
-                command_sent = self._send_command(command)
+                serial_command = (
+                    _serial_command_for_state(
+                        actuator_key,
+                        requested_state,
+                    )
+                )
+
+                if serial_command is None:
+                    toggle_button.setChecked(
+                        previous_state
+                    )
+
+                    update_toggle_style(
+                        previous_state
+                    )
+
+                    print(
+                        "⚠️ Actuador sin comando "
+                        f"asociado: {actuator_key}"
+                    )
+
+                    return
+
+                try:
+                    command_record = (
+                        self.actuator_repository
+                        .create_set_state_command(
+                            actuator_key,
+                            int(requested_state),
+                        )
+                    )
+
+                except Exception as error:
+                    toggle_button.setChecked(
+                        previous_state
+                    )
+
+                    update_toggle_style(
+                        previous_state
+                    )
+
+                    print(
+                        "❌ No se pudo registrar "
+                        "la solicitud del actuador: "
+                        f"{error}"
+                    )
+
+                    return
+
+                command_uuid = (
+                    command_record[
+                        "command_uuid"
+                    ]
+                )
+
+                command_sent = (
+                    self._send_command(
+                        serial_command
+                    )
+                )
 
                 if not command_sent:
-                    toggle_button.setChecked(confirmed_state)
-                    update_toggle_style(confirmed_state)
+                    try:
+                        self.actuator_repository.mark_failed(
+                            command_uuid,
+                            (
+                                "El comando no pudo "
+                                "entregarse al canal "
+                                "de hardware."
+                            ),
+                            restore_desired_state_to=(
+                                int(previous_state)
+                            ),
+                        )
+
+                    except Exception as error:
+                        print(
+                            "⚠️ No se pudo registrar "
+                            "el fallo del comando: "
+                            f"{error}"
+                        )
+
+                    toggle_button.setChecked(
+                        previous_state
+                    )
+
+                    update_toggle_style(
+                        previous_state
+                    )
+
                     print(
                         "❌ Cambio cancelado: "
                         "el comando no pudo enviarse."
                     )
+
                     return
 
-                # Solo después de aceptar el comando actualizamos
-                # interfaz y estado persistido.
-                confirmed_state = new_state
-                update_toggle_style(confirmed_state)
+                try:
+                    self.actuator_repository.mark_sent(
+                        command_uuid
+                    )
 
-                self.update_state(
-                    actuator_id,
-                    1 if confirmed_state else 0
+                except Exception as error:
+                    # El comando ya fue entregado al canal físico.
+                    # No debemos fingir que no ocurrió.
+                    print(
+                        "⚠️ El comando fue entregado "
+                        "al hardware, pero no se pudo "
+                        "marcar como sent en DB: "
+                        f"{error}"
+                    )
+
+                desired_state_is_on = (
+                    requested_state
                 )
 
-            toggle_button.clicked.connect(toggle_state)
+                update_toggle_style(
+                    desired_state_is_on
+                )
+
+            toggle_button.clicked.connect(
+                toggle_state
+            )
 
             buttons_layout = QHBoxLayout()
             buttons_layout.setSpacing(10)
@@ -427,39 +564,63 @@ class ActuatorView(QWidget):
         self.actuators_list_layout.addWidget(outer_frame)
 
     def populate_actuators(self):
-        if not self.conn or not self.cursor:
-            print("No se pudo conectar a la base de datos para cargar actuadores.")
-            return
+        try:
+            actuators = (
+                self.actuator_repository
+                .list_actuators(
+                    active_only=True
+                )
+            )
 
-        self.cursor.execute("SELECT id_actuador, nombre, tipo, estado_actual FROM actuadores")
-        actuators = self.cursor.fetchall()
+        except Exception as error:
+            print(
+                "No se pudieron cargar "
+                "los actuadores DB v2: "
+                f"{error}"
+            )
+
+            return
 
         for actuator in actuators:
             self.add_actuator_card(
-                actuator['id_actuador'],
-                actuator['nombre'],
-                actuator['tipo'],
-                actuator['estado_actual']
+                actuator[
+                    "actuator_id"
+                ],
+                actuator[
+                    "actuator_key"
+                ],
+                actuator[
+                    "name"
+                ],
+                actuator[
+                    "actuator_type"
+                ],
+                actuator[
+                    "desired_state"
+                ],
             )
 
-    def show_actuator_info(self, actuator_id):
-        dialog = ActuatorInfoDialog(self.parent_app, actuator_id)
+    def show_actuator_info(
+        self,
+        actuator_key,
+    ):
+        dialog = ActuatorInfoDialog(
+            self.parent_app,
+            actuator_key,
+        )
+
         dialog.exec_()
 
-    def open_dose_management(self, actuator_id):
-        dialog = ActuatorManagementDialog(self.parent_app, actuator_id)
-        dialog.exec_()
+    def open_dose_management(
+        self,
+        actuator_key,
+    ):
+        dialog = ActuatorManagementDialog(
+            self.parent_app,
+            actuator_key,
+        )
 
-    def update_state(self, actuator_id, new_state):
-        try:
-            self.cursor.execute(
-                "UPDATE actuadores SET estado_actual = %s WHERE id_actuador = %s",
-                (new_state, actuator_id)
-            )
-            self.conn.commit()
-            print(f"Estado del actuador {actuator_id} actualizado a {new_state}")
-        except Exception as e:
-            print("Error al actualizar el estado del actuador:", e)
+        dialog.exec_()
 
     def closeEvent(self, event):
         try:
