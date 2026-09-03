@@ -477,36 +477,6 @@ def get_monthly_averages(months):
         return []
 
 
-def get_admin_access_code():
-    """Return the legacy administrator access code stored in `usuarios.clabe`."""
-    connection = connect_db()
-    if connection is None:
-        return None
-
-    try:
-        cursor = connection.cursor()
-        cursor.execute(
-            """
-            SELECT us.clabe
-            FROM administradores AS ad
-            JOIN usuarios AS us ON ad.id_usuario = us.id
-            LIMIT 1
-            """
-        )
-        result = cursor.fetchone()
-        return result[0] if result else None
-    except mysql.connector.Error as error:
-        print(f"ERROR en `get_admin_access_code()`: {error}")
-        return None
-    finally:
-        try:
-            cursor.close()
-        except Exception:
-            pass
-        connection.close()
-
-
-
 def create_line_graph():
     """
     Create the recent-measurements chart using HydroBox DB v2.

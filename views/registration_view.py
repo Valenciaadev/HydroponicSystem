@@ -12,18 +12,48 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QFont, QIcon
 
-import bcrypt
-from controllers.auth_controller import is_valid_email, is_valid_phone, show_message
-from models.database import connect_db
-from config.security import PASSWORD_MIN_LENGTH
+from config.security import PASSWORD_MIN_LENGTH, hash_password
+from controllers.auth_controller import (
+    is_valid_email,
+    is_valid_phone,
+    show_message,
+)
+from models.repositories.user_repository import UserRepository
 
-LEGACY_DEFAULT_ACCESS_CODE = 789101  # DB v1 compatibility; revisit in DB v2.
+
+USER_REPOSITORY = UserRepository()
+
+
+ROLE_LABEL_TO_KEY = {
+    "administrador": "administrator",
+    "trabajador": "operator",
+}
+
+ROLE_KEY_TO_LABEL = {
+    "administrator": "Administrador",
+    "operator": "Trabajador",
+}
 
 class RegistrationView(QWidget):
-    def __init__(self, on_cancel):
+    def __init__(
+        self,
+        on_cancel,
+        fixed_role_key=None,
+    ):
         super().__init__()
 
         self.on_cancel = on_cancel
+        self.fixed_role_key = fixed_role_key
+
+        if (
+            self.fixed_role_key is not None
+            and self.fixed_role_key
+            not in ROLE_KEY_TO_LABEL
+        ):
+            raise ValueError(
+                "fixed_role_key inválido: "
+                f"{self.fixed_role_key}"
+            )
 
         layout = QVBoxLayout()
         # Título
@@ -71,6 +101,33 @@ class RegistrationView(QWidget):
                 self.role_combo.removeItem(0)
 
         self.role_combo.view().pressed.connect(remove_default_role)
+
+        # Used by the first-administrator bootstrap.
+        # Normal registration keeps the existing selectable role.
+        if self.fixed_role_key is not None:
+            fixed_role_label = ROLE_KEY_TO_LABEL[
+                self.fixed_role_key
+            ]
+
+            fixed_index = (
+                self.role_combo.findText(
+                    fixed_role_label
+                )
+            )
+
+            if fixed_index < 0:
+                raise RuntimeError(
+                    "No se encontró el rol fijo "
+                    "en el selector."
+                )
+
+            self.role_combo.setCurrentIndex(
+                fixed_index
+            )
+
+            self.role_combo.setEnabled(
+                False
+            )
 
         role_container = QWidget()
         role_layout = QVBoxLayout(role_container)
@@ -191,98 +248,187 @@ class RegistrationView(QWidget):
         return container
 
     def register_action(self):
-        first_name = self.first_name_input.input_field.text().strip()
-        paternal_last_name = self.paternal_last_name_input.input_field.text().strip()
-        maternal_last_name = self.maternal_last_name_input.input_field.text().strip()
-        email = self.email_input.input_field.text().strip()
-        phone_number = self.phone_input.input_field.text().strip()
-        password = self.password_input.input_field.text().strip()
-        role = self.role_combo.currentText().lower()
+        first_name = (
+            self.first_name_input
+            .input_field
+            .text()
+            .strip()
+        )
 
-        if not all((first_name, paternal_last_name, maternal_last_name, email, phone_number, password)):
-            show_message("Error", "Todos los campos son obligatorios.", "error", self)
-            return
+        paternal_last_name = (
+            self.paternal_last_name_input
+            .input_field
+            .text()
+            .strip()
+        )
 
-        if role == "selecciona el rol":
-            show_message("Error", "Debes seleccionar un rol válido.", "error", self)
-            return
+        maternal_last_name = (
+            self.maternal_last_name_input
+            .input_field
+            .text()
+            .strip()
+        )
 
-        if not is_valid_email(email):
-            show_message("Error", "Correo electrónico inválido.", "error", self)
-            return
+        email = (
+            self.email_input
+            .input_field
+            .text()
+            .strip()
+        )
 
-        if any(char.isdigit() for char in first_name):
-            show_message("Error", "El nombre no puede contener números.", "error", self)
-            return
+        phone_number = (
+            self.phone_input
+            .input_field
+            .text()
+            .strip()
+        )
 
-        if any(char.isdigit() for char in paternal_last_name):
-            show_message("Error", "El apellido no puede contener números.", "error", self)
-            return
+        password = (
+            self.password_input
+            .input_field
+            .text()
+            .strip()
+        )
 
-        if any(char.isdigit() for char in maternal_last_name):
-            show_message("Error", "El apellido no puede contener números.", "error", self)
-            return
+        if self.fixed_role_key is not None:
+            role_key = self.fixed_role_key
 
-        if not is_valid_phone(phone_number):
-            show_message("Error", "El número de teléfono no es válido", "error", self)
-            return
+        else:
+            role_label = (
+                self.role_combo
+                .currentText()
+                .strip()
+                .lower()
+            )
 
-        if len(password) < PASSWORD_MIN_LENGTH:
+            role_key = (
+                ROLE_LABEL_TO_KEY.get(
+                    role_label
+                )
+            )
+
+        if not all(
+            (
+                first_name,
+                paternal_last_name,
+                maternal_last_name,
+                email,
+                phone_number,
+                password,
+            )
+        ):
             show_message(
                 "Error",
-                f"La contraseña debe tener al menos {PASSWORD_MIN_LENGTH} caracteres.",
+                "Todos los campos son obligatorios.",
                 "error",
                 self,
             )
             return
 
-        connection = None
-        cursor = None
+        if role_key is None:
+            show_message(
+                "Error",
+                "Debes seleccionar un rol válido.",
+                "error",
+                self,
+            )
+            return
+
+        if not is_valid_email(
+            email
+        ):
+            show_message(
+                "Error",
+                "Correo electrónico inválido.",
+                "error",
+                self,
+            )
+            return
+
+        if any(
+            char.isdigit()
+            for char in first_name
+        ):
+            show_message(
+                "Error",
+                "El nombre no puede contener números.",
+                "error",
+                self,
+            )
+            return
+
+        if any(
+            char.isdigit()
+            for char in paternal_last_name
+        ):
+            show_message(
+                "Error",
+                "El apellido no puede contener números.",
+                "error",
+                self,
+            )
+            return
+
+        if any(
+            char.isdigit()
+            for char in maternal_last_name
+        ):
+            show_message(
+                "Error",
+                "El apellido no puede contener números.",
+                "error",
+                self,
+            )
+            return
+
+        if not is_valid_phone(
+            phone_number
+        ):
+            show_message(
+                "Error",
+                "El número de teléfono no es válido",
+                "error",
+                self,
+            )
+            return
+
+        if (
+            len(password)
+            < PASSWORD_MIN_LENGTH
+        ):
+            show_message(
+                "Error",
+                (
+                    "La contraseña debe tener "
+                    f"al menos {PASSWORD_MIN_LENGTH} "
+                    "caracteres."
+                ),
+                "error",
+                self,
+            )
+            return
 
         try:
-            connection = connect_db()
-            if connection is None:
-                show_message(
-                    "Error",
-                    "No se pudo conectar a la base de datos.",
-                    "error",
-                    self,
+            password_hash = (
+                hash_password(
+                    password
                 )
-                return
+            )
 
-            cursor = connection.cursor()
-            hashed_password = bcrypt.hashpw(
-                password.encode("utf-8"),
-                bcrypt.gensalt(),
-            ).decode("utf-8")
-
-            cursor.execute(
-                """
-                INSERT INTO usuarios (
-                    nombre, apellido_paterno, apellido_materno, email,
-                    clabe, password, telefono, tipo_usuario
-                )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                """,
-                (
-                    first_name,
-                    paternal_last_name,
-                    maternal_last_name,
-                    email,
-                    LEGACY_DEFAULT_ACCESS_CODE,
-                    hashed_password,
-                    phone_number,
-                    role,
+            USER_REPOSITORY.create_user(
+                first_name=first_name,
+                paternal_last_name=(
+                    paternal_last_name
                 ),
+                maternal_last_name=(
+                    maternal_last_name
+                ),
+                email=email,
+                phone=phone_number,
+                password_hash=password_hash,
+                role_key=role_key,
+                status_key="active",
             )
-            user_id = cursor.lastrowid
-
-            role_table = "trabajadores" if role == "trabajador" else "administradores"
-            cursor.execute(
-                f"INSERT INTO {role_table} (id_usuario) VALUES (%s)",
-                (user_id,),
-            )
-            connection.commit()
 
             show_message(
                 "Éxito",
@@ -290,20 +436,24 @@ class RegistrationView(QWidget):
                 "success",
                 self,
             )
+
             self.on_cancel()
 
-        except Exception as error:
-            if connection and connection.is_connected():
-                connection.rollback()
+        except ValueError as error:
             show_message(
                 "Error",
-                f"Fallo al registrar usuario: {error}",
+                str(error),
                 "error",
                 self,
             )
 
-        finally:
-            if cursor is not None:
-                cursor.close()
-            if connection and connection.is_connected():
-                connection.close()
+        except Exception as error:
+            show_message(
+                "Error",
+                (
+                    "Fallo al registrar usuario: "
+                    f"{error}"
+                ),
+                "error",
+                self,
+            )

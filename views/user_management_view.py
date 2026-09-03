@@ -17,13 +17,60 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import QSize, Qt, pyqtSignal
 from PyQt5.QtGui import QFont, QIcon, QPixmap
 
-import bcrypt
-from mysql.connector import Error
-from models.database import connect_db
-from controllers.auth_controller import show_message, is_valid_email
+from config.security import PASSWORD_MIN_LENGTH, hash_password
+from controllers.auth_controller import (
+    is_valid_email,
+    show_message,
+)
+from models.repositories.user_repository import UserRepository
 from views.registration_view import RegistrationView
-from config.security import PASSWORD_MIN_LENGTH
 from views.title_bar import TitleBar
+
+
+USER_REPOSITORY = UserRepository()
+
+
+ROLE_TO_LEGACY_UI = {
+    "administrator": "administrador",
+    "operator": "trabajador",
+}
+
+
+def _to_legacy_user(row):
+    """
+    Preserve the current UserManagementView dictionary contract
+    while the persistence layer uses canonical DB v2 fields.
+    """
+    first_name = (
+        row.get("first_name")
+        or row.get("name")
+        or ""
+    )
+
+    return {
+        "id": row["id"],
+        "nombre": first_name,
+        "apellido_paterno": (
+            row.get("paternal_last_name")
+            or ""
+        ),
+        "apellido_materno": (
+            row.get("maternal_last_name")
+            or ""
+        ),
+        "email": row.get("email") or "",
+        "telefono": row.get("phone") or "",
+        "tipo_usuario": (
+            ROLE_TO_LEGACY_UI.get(
+                row.get("role_key"),
+                row.get("role_key") or "",
+            )
+        ),
+        "status_key": (
+            row.get("status_key")
+            or ""
+        ),
+    }
 
 
 class UserManagementView(QWidget):
@@ -254,39 +301,48 @@ class UserManagementView(QWidget):
         return outer_frame
 
     def load_data(self):
-        """Load the user list from the database and refresh the view."""
-        connection = None
-        cursor = None
-
+        """
+        Load active HydroBox DB v2 users and preserve the
+        existing UI dictionary contract.
+        """
         try:
-            connection = connect_db()
-            if connection is None:
-                raise ConnectionError("No se pudo conectar a la base de datos")
+            rows = (
+                USER_REPOSITORY
+                .list_users(
+                    active_only=True
+                )
+            )
 
-            cursor = connection.cursor(dictionary=True)
-            cursor.execute("SELECT * FROM usuarios")
-            self.all_users = cursor.fetchall()
+            self.all_users = [
+                _to_legacy_user(row)
+                for row in rows
+            ]
 
             if self.all_users:
                 self.show_all_users()
+
             else:
-                self.show_no_results_message("No hay usuarios registrados")
+                self.show_no_results_message(
+                    "No hay usuarios registrados"
+                )
 
         except Exception as error:
-            print(f"❌ Error al cargar usuarios: {error}")
+            print(
+                "❌ Error al cargar usuarios "
+                f"desde DB v2: {error}"
+            )
+
             QMessageBox.critical(
                 self,
                 "Error",
-                f"No se pudieron cargar los usuarios:\n{error}",
+                (
+                    "No se pudieron cargar "
+                    f"los usuarios:\n{error}"
+                ),
             )
+
             self.all_users = []
             self.clear_user_list()
-
-        finally:
-            if cursor is not None:
-                cursor.close()
-            if connection and connection.is_connected():
-                connection.close()
 
     def filter_users(self):
         """Filtra usuarios por texto de búsqueda y tipo de usuario"""
@@ -416,9 +472,9 @@ class UserManagementView(QWidget):
         """)
         edit_button.clicked.connect(lambda: self.open_edit_dialog(user))
 
-        # Botón Eliminar (estilo similar al de "Apagar")
+        # Botón Desactivar (estilo similar al de "Apagar")
         if user['tipo_usuario'].lower() == 'trabajador':
-            delete_button = QPushButton("Eliminar")
+            delete_button = QPushButton("Desactivar")
             delete_button.setObjectName("deleteButton")
             delete_button.setStyleSheet("""
                 #deleteButton {
@@ -532,7 +588,7 @@ class DeleteDialog(QDialog):
         
         content_layout = QVBoxLayout()
         
-        label = QLabel(f"¿Deseas eliminar al usuario {self.user['nombre']}?")
+        label = QLabel(f"¿Deseas desactivar al usuario {self.user['nombre']}?")
         label.setFont(QFont("Candara", 12))
         label.setStyleSheet("color: white; font:bold;")
         label.setAlignment(Qt.AlignCenter)
@@ -618,7 +674,7 @@ class DeletionConfirmationDialog(QDialog):
         
         content_layout = QVBoxLayout()
         
-        label = QLabel(f"¿Está seguro de eliminar a {self.user['nombre']}?")
+        label = QLabel(f"¿Está seguro de desactivar a {self.user['nombre']}?")
         label.setFont(QFont("Candara", 12))
         label.setStyleSheet("color: white; font:bold;")
         label.setAlignment(Qt.AlignCenter)
@@ -626,7 +682,7 @@ class DeletionConfirmationDialog(QDialog):
         
         button_layout = QHBoxLayout()
         
-        confirm_button = QPushButton(" Sí, eliminar")
+        confirm_button = QPushButton(" Sí, desactivar")
         confirm_button.setIcon(QIcon("assets/icons/accept-white.svg"))
         confirm_button.setIconSize(QSize(24, 24))
         confirm_button.setStyleSheet("""
@@ -670,51 +726,44 @@ class DeletionConfirmationDialog(QDialog):
         self.setLayout(main_layout)
 
     def delete_user(self):
-        """Delete the selected user and notify the parent list."""
-        connection = None
-        cursor = None
-
+        """
+        Deactivate the selected account instead of physically
+        deleting its HydroBox identity.
+        """
         try:
-            connection = connect_db()
-            if connection is None:
-                show_message(
-                    "Error",
-                    "No se pudo conectar a la base de datos.",
-                    "error",
-                    self,
-                )
-                return
-
-            cursor = connection.cursor()
-            cursor.execute(
-                "DELETE FROM usuarios WHERE id = %s",
-                (self.user["id"],),
+            USER_REPOSITORY.deactivate_user(
+                self.user["id"]
             )
-            connection.commit()
 
             show_message(
                 "Éxito",
-                "Usuario eliminado correctamente",
+                "Usuario desactivado correctamente",
                 "success",
                 self,
             )
+
             self.user_deleted.emit()
             self.close()
 
-        except Exception as error:
-            if connection and connection.is_connected():
-                connection.rollback()
+        except ValueError as error:
             show_message(
                 "Error",
-                f"No se pudo eliminar el usuario:\n{error}",
+                str(error),
                 "error",
                 self,
             )
-        finally:
-            if cursor is not None:
-                cursor.close()
-            if connection and connection.is_connected():
-                connection.close()
+
+        except Exception as error:
+            show_message(
+                "Error",
+                (
+                    "No se pudo desactivar "
+                    f"el usuario:\n{error}"
+                ),
+                "error",
+                self,
+            )
+
 
 class EditDialog(QDialog):
     data_updated = pyqtSignal()
@@ -1144,81 +1193,103 @@ class EditDialog(QDialog):
             self.save_changes()
 
     def save_changes(self):
-        """Guarda los cambios en la base de datos sin mostrar mensaje de confirmación"""
-        connection = None
-        cursor = None
+        """
+        Persist user profile/account changes through DB v2.
+
+        Leaving the password field empty preserves the current
+        password hash.
+        """
+        updated_data = {
+            "id": self.user["id"],
+            "first_name": (
+                self.first_name_input
+                .input_field
+                .text()
+                .strip()
+            ),
+            "paternal_last_name": (
+                self.paternal_last_name_input
+                .input_field
+                .text()
+                .strip()
+            ),
+            "maternal_last_name": (
+                self.maternal_last_name_input
+                .input_field
+                .text()
+                .strip()
+            ),
+            "email": (
+                self.email_input
+                .input_field
+                .text()
+                .strip()
+            ),
+            "password": (
+                self.password_input
+                .input_field
+                .text()
+                .strip()
+            ),
+        }
+
         try:
-            updated_data = {
-                'id': self.user['id'],
-                'first_name': self.first_name_input.input_field.text().strip(),
-                'paternal_last_name': self.paternal_last_name_input.input_field.text().strip(),
-                'maternal_last_name': self.maternal_last_name_input.input_field.text().strip(),
-                'email': self.email_input.input_field.text().strip(),
-                'password': self.password_input.input_field.text().strip()
-            }
+            password_hash = None
 
-            connection = connect_db()
-            if connection and connection.is_connected():
-                cursor = connection.cursor()
-
-                if updated_data['password']:
-                    # Encriptar la nueva contraseña
-                    salt = bcrypt.gensalt()
-                    hashed_password = bcrypt.hashpw(updated_data['password'].encode('utf-8'), salt)
-
-                    query = """
-                    UPDATE usuarios SET
-                        nombre = %s,
-                        apellido_paterno = %s,
-                        apellido_materno = %s,
-                        email = %s,
-                        password = %s
-                    WHERE id = %s
-                    """
-                    values = (
-                        updated_data['first_name'],
-                        updated_data['paternal_last_name'],
-                        updated_data['maternal_last_name'],
-                        updated_data['email'],
-                        hashed_password.decode('utf-8'),
-                        updated_data['id']
+            if updated_data[
+                "password"
+            ]:
+                password_hash = (
+                    hash_password(
+                        updated_data[
+                            "password"
+                        ]
                     )
-                else:
-                    query = """
-                    UPDATE usuarios SET
-                        nombre = %s,
-                        apellido_paterno = %s,
-                        apellido_materno = %s,
-                        email = %s
-                    WHERE id = %s
-                    """
-                    values = (
-                        updated_data['first_name'],
-                        updated_data['paternal_last_name'],
-                        updated_data['maternal_last_name'],
-                        updated_data['email'],
-                        updated_data['id']
-                    )
+                )
 
-                cursor.execute(query, values)
-                connection.commit()
+            USER_REPOSITORY.update_user(
+                updated_data["id"],
+                first_name=(
+                    updated_data[
+                        "first_name"
+                    ]
+                ),
+                paternal_last_name=(
+                    updated_data[
+                        "paternal_last_name"
+                    ]
+                ),
+                maternal_last_name=(
+                    updated_data[
+                        "maternal_last_name"
+                    ]
+                ),
+                email=(
+                    updated_data[
+                        "email"
+                    ]
+                ),
+                password_hash=password_hash,
+            )
 
-                self.data_updated.emit()
-                self.close()
-            else:
-                show_message("Error", "No se pudo conectar a la base de datos.", "error", self)
+            self.data_updated.emit()
+            self.close()
 
-        except Error as error:
-            if connection and connection.is_connected():
-                connection.rollback()
-            show_message("Error", f"No se pudieron guardar los cambios:\n{error}", "error", self)
+        except ValueError as error:
+            show_message(
+                "Error",
+                str(error),
+                "error",
+                self,
+            )
+
         except Exception as error:
-            if connection and connection.is_connected():
-                connection.rollback()
-            show_message("Error", f"Ocurrió un error inesperado:\n{error}", "error", self)
-
-        finally:
-            if cursor:
-                cursor.close()
-            if connection and connection.is_connected():
-                connection.close()
+            show_message(
+                "Error",
+                (
+                    "No se pudieron guardar "
+                    f"los cambios:\n{error}"
+                ),
+                "error",
+                self,
+            )

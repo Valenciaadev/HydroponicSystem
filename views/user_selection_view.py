@@ -11,8 +11,15 @@ from PyQt5.QtCore import QSize, Qt
 from PyQt5.QtGui import QFont, QIcon
 
 from controllers.auth_controller import show_message
-from models.database import get_admin_access_code
+from config.security import (
+    is_admin_access_code_configured,
+    verify_admin_access_code,
+)
+from models.repositories.user_repository import UserRepository
+from views.registration_view import RegistrationView
 from views.title_bar import TitleBar
+
+USER_REPOSITORY = UserRepository()
 
 
 class UserSelectionView(QWidget):
@@ -169,8 +176,8 @@ class UserSelectionView(QWidget):
         content_layout = QVBoxLayout()
 
         label = QLabel("Ingresa la clave del administrador")
-        label.setFont(QFont("Candara", 12))
-        label.setStyleSheet("color:white; font:bold;")
+        label.setFont(QFont("Candara", 10))
+        label.setStyleSheet("color:white; font:semi-bold;")
         label.setAlignment(Qt.AlignCenter)
         content_layout.addWidget(label)
 
@@ -207,30 +214,141 @@ class UserSelectionView(QWidget):
         dialog.raise_()
         dialog.activateWindow()
     
-    def check_admin_access_code(self, entered_code, dialog):
-        """Verify the administrator access code before opening the admin login."""
+    def check_admin_access_code(
+        self,
+        entered_code,
+        dialog,
+    ):
+        """
+        Verify the administrator pre-login access gate.
+
+        If no active administrator exists yet, the same gate
+        authorizes creation of the first HydroBox administrator.
+        """
         try:
-            admin_access_code = get_admin_access_code()
-            if admin_access_code is None:
+            if not is_admin_access_code_configured():
                 dialog.reject()
+
                 show_message(
-                    "Error",
-                    "No fue posible obtener la clave del administrador.",
+                    "Configuración requerida",
+                    (
+                        "La clave de acceso administrativo "
+                        "no está configurada. Define "
+                        "HYDROBOX_ADMIN_ACCESS_CODE en "
+                        "el entorno de HydroBox."
+                    ),
                     "error",
                     self,
                 )
+
                 return
 
-            entered_code = entered_code.strip()
-            if entered_code and entered_code == str(admin_access_code).strip():
-                dialog.accept()
-                self.switch_to_admin()
-            else:
+            if not verify_admin_access_code(
+                entered_code
+            ):
                 dialog.reject()
-                show_message("Acceso denegado", "Clave incorrecta. Intenta nuevamente.", "error", self)
+
+                show_message(
+                    "Acceso denegado",
+                    (
+                        "Clave incorrecta. "
+                        "Intenta nuevamente."
+                    ),
+                    "error",
+                    self,
+                )
+
+                return
+
+            dialog.accept()
+
+            if (
+                USER_REPOSITORY
+                .has_active_administrator()
+            ):
+                self.switch_to_admin()
+                return
+
+            self.open_initial_admin_registration()
+
         except Exception as error:
             dialog.reject()
-            show_message("Error", f"Error al verificar la clave: {error}", "error", self)
+
+            show_message(
+                "Error",
+                (
+                    "Error al verificar "
+                    f"la clave: {error}"
+                ),
+                "error",
+                self,
+            )
+
+    def open_initial_admin_registration(self):
+        """
+        Bootstrap the first administrator of a fresh DB v2.
+
+        The administrator access gate must already have been
+        validated before this method is called.
+        """
+        dialog = QDialog(
+            self
+            if self.isVisible()
+            else None
+        )
+
+        dialog.setWindowFlags(
+            Qt.FramelessWindowHint
+            | Qt.Dialog
+        )
+
+        dialog.resize(
+            500,
+            720,
+        )
+
+        dialog.setStyleSheet("""
+            QDialog {
+                background-color: #1E1B2E;
+                border: 2px solid black;
+                border-radius: 10px;
+            }
+        """)
+
+        layout = QVBoxLayout()
+        layout.setContentsMargins(
+            10,
+            5,
+            10,
+            15,
+        )
+
+        title_bar = TitleBar(
+            dialog
+        )
+
+        layout.addWidget(
+            title_bar
+        )
+
+        def registration_completed():
+            dialog.accept()
+            self.switch_to_admin()
+
+        registration_view = RegistrationView(
+            registration_completed,
+            fixed_role_key="administrator",
+        )
+
+        layout.addWidget(
+            registration_view
+        )
+
+        dialog.setLayout(
+            layout
+        )
+
+        dialog.exec_()
 
     def accept_worker(self, dialog):
         dialog.accept()

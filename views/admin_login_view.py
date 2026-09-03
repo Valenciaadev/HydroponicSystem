@@ -16,11 +16,11 @@ from PyQt5.QtGui import QFont, QIcon
 
 from controllers.auth_controller import login_user
 from controllers.auth_controller import show_message
-from models.database import connect_db
-import mysql.connector
-import bcrypt
+from config.security import PASSWORD_MIN_LENGTH, hash_password
+from models.repositories.user_repository import UserRepository
 
-from config.security import PASSWORD_MIN_LENGTH
+
+USER_REPOSITORY = UserRepository()
 
 class AdminLoginView(QWidget):
     def __init__(self, parent_app=None):
@@ -208,34 +208,57 @@ class AdminLoginView(QWidget):
         self.email_dialog.exec_()
 
     def verify_email(self):
-        email = self.recovery_email_input.input_field.text().strip()
-        
-        # Verificar si el correo existe en la base de datos
-        connection = connect_db()
-        if connection:
-            try:
-                cursor = connection.cursor()
-                query = "SELECT id FROM usuarios WHERE email = %s"
-                cursor.execute(query, (email,))
-                result = cursor.fetchone()
-                
-                if result:
-                    self.user_id = result[0]
-                    self.email_dialog.close()
-                    self.show_new_password_dialog()
-                else:
-                    QMessageBox.warning(self, "Error", "El correo electrónico no está registrado.")
-                
-            except mysql.connector.Error as error:
-                QMessageBox.critical(self, "Error", f"Error al verificar el correo: {error}")
-            finally:
-                try:
-                    cursor.close()
-                except Exception:
-                    pass
-                connection.close()
-        else:
-            QMessageBox.critical(self, "Error", "No se pudo conectar a la base de datos.")
+        email = (
+            self.recovery_email_input
+            .input_field
+            .text()
+            .strip()
+        )
+
+        if not email:
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Ingresa un correo electrónico.",
+            )
+            return
+
+        try:
+            user = (
+                USER_REPOSITORY
+                .get_by_email(
+                    email,
+                    active_only=True,
+                    role_key="administrator",
+                )
+            )
+
+            if user is None:
+                QMessageBox.warning(
+                    self,
+                    "Error",
+                    (
+                        "El correo no corresponde "
+                        "a un administrador activo."
+                    ),
+                )
+                return
+
+            self.user_id = user["id"]
+
+            self.email_dialog.close()
+
+            self.show_new_password_dialog()
+
+        except Exception as error:
+            QMessageBox.critical(
+                self,
+                "Error",
+                (
+                    "No fue posible verificar "
+                    f"el correo:\n{error}"
+                ),
+            )
 
     def show_new_password_dialog(self):
         # Segundo modal - Nueva contraseña
@@ -280,50 +303,93 @@ class AdminLoginView(QWidget):
         self.password_dialog.exec_()
         
     def update_password(self):
-        new_password = self.new_password_input.input_field.text().strip()
-        confirmed_password = self.confirm_password_input.input_field.text().strip()
+        new_password = (
+            self.new_password_input
+            .input_field
+            .text()
+            .strip()
+        )
 
-        if not new_password or not confirmed_password:
-            QMessageBox.warning(self, "Error", "Ambos campos son obligatorios.")
+        confirmed_password = (
+            self.confirm_password_input
+            .input_field
+            .text()
+            .strip()
+        )
+
+        if (
+            not new_password
+            or not confirmed_password
+        ):
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Ambos campos son obligatorios.",
+            )
             return
 
-        if len(new_password) < PASSWORD_MIN_LENGTH:
-            QMessageBox.warning(self, "Error", 
-                f"La contraseña debe tener al menos {PASSWORD_MIN_LENGTH} caracteres.")
+        if (
+            len(new_password)
+            < PASSWORD_MIN_LENGTH
+        ):
+            QMessageBox.warning(
+                self,
+                "Error",
+                (
+                    "La contraseña debe tener "
+                    f"al menos {PASSWORD_MIN_LENGTH} "
+                    "caracteres."
+                ),
+            )
             return
 
-        if new_password != confirmed_password:
-            QMessageBox.warning(self, "Error", "Las contraseñas no coinciden.")
+        if (
+            new_password
+            != confirmed_password
+        ):
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Las contraseñas no coinciden.",
+            )
             return
 
         try:
-            salt = bcrypt.gensalt()
-            hashed_password = bcrypt.hashpw(new_password.encode('utf-8'), salt)
-            hashed_password_text = hashed_password.decode('utf-8')
+            hashed_password = (
+                hash_password(
+                    new_password
+                )
+            )
 
-            connection = connect_db()
-            if not connection:
-                raise ConnectionError("No se pudo conectar a la base de datos")
-                
-            try:
-                with connection.cursor() as cursor:
-                    query = "UPDATE usuarios SET password = %s WHERE id = %s"
-                    cursor.execute(query, (hashed_password_text, self.user_id))
-                    connection.commit()
-                    
-                    if cursor.rowcount > 0:
-                        QMessageBox.information(self, "Éxito", "Contraseña cambiada correctamente.")
-                        self.password_dialog.close()
-                    else:
-                        QMessageBox.warning(self, "Error", "No se pudo cambiar la contraseña.")
-            finally:
-                if connection.is_connected():
-                    connection.close()
-                    
-        except mysql.connector.Error as error:
-            QMessageBox.critical(self, "Error", f"Error de base de datos: {error}")
+            USER_REPOSITORY.update_password(
+                self.user_id,
+                hashed_password,
+            )
+
+            QMessageBox.information(
+                self,
+                "Éxito",
+                "Contraseña cambiada correctamente.",
+            )
+
+            self.password_dialog.close()
+
+        except ValueError as error:
+            QMessageBox.warning(
+                self,
+                "Error",
+                str(error),
+            )
+
         except Exception as error:
-            QMessageBox.critical(self, "Error", f"Error inesperado: {str(error)}")
+            QMessageBox.critical(
+                self,
+                "Error",
+                (
+                    "No fue posible cambiar "
+                    f"la contraseña:\n{error}"
+                ),
+            )
 
     def login_action(self):
         email = self.email_input.text()
