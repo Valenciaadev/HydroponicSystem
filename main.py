@@ -232,21 +232,11 @@ def turn_on_water_pump_safely():
     Request and transmit the startup state of the water pump.
 
     Automatic startup commands have no requesting user.
+
+    The startup request is retransmitted even when desired_state
+    is already 1. desired_state expresses persisted intent and
+    is not evidence that the physical pump is currently ON.
     """
-    previous_state = (
-        _get_desired_actuator_state(
-            WATER_PUMP_ACTUATOR_KEY
-        )
-    )
-
-    if previous_state == 1:
-        print(
-            "ℹ️ La bomba de agua ya estaba "
-            "solicitada como encendida."
-        )
-
-        return False
-
     (
         command_uuid,
         recorded_previous_state,
