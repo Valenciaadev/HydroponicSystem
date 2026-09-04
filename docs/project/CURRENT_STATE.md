@@ -6,9 +6,9 @@ Actualizado: **2026-09-04**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `ed246d924bed172de437e1c62a0246456bd8edc7` | `M main.py` |
-| Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `dfc7741a23ed40ce561445183086189be3b3acd0` | limpio |
-| Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `2779cc591ff9e833407f67e22619227fa6005476` | limpio |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `12fa218` | `M main.py` preexistente + Core v3 en progreso |
+| Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `ad7ca7d` | limpio |
+| Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `2e03121` | limpio |
 
 ## No tocar
 
@@ -34,23 +34,22 @@ Desktop DB v2 Domains 1–6 — **IMPLEMENTADO**:
 
 ## Fase actual
 
-Domain 7 — Automation & Scheduling — **EN DISEÑO; NO IMPLEMENTADO**.
+Domain 7 — Automation & Scheduling — **EN IMPLEMENTACIÓN**.
 
 - 4.0A Audit: **COMPLETA** según el contexto de continuidad.
-- 4.0B Functional Design: **EN PROCESO**.
-- 4.0C Relational Design y siguientes: **PENDIENTES**.
+- 4.0B Functional/Relational Design: **COMPLETA** (`12fa218`).
+- 4.0C Core schema v3: **EN PROCESO; DRAFT SIN VALIDACIÓN DINÁMICA**.
 - No existen artefactos `AutomationRepository`, `AutomationService`, `AutomationEngine`, `AutomationView` ni tablas Automation.
 
 ## Subfase exacta y siguiente acción
 
-Abrir una sesión de **AUDIT/DESIGN de Domain 7**, sin modificar SQL:
+Restaurar primero el toolchain local y validar el draft Core v3:
 
-1. formalizar la auditoría de `database/scripts/install/install-core.ps1`, `database/scripts/verify/verify-core.ps1` y `database/scripts/verify/verify-fresh-install.ps1`;
-2. incorporar que fresh install procesa inicialización, tablas, funciones, procedimientos, triggers, vistas, catálogos y seeds en orden de nombre;
-3. terminar el diseño relacional e invariantes de Automation, incluidos upgrade y fresh install;
-4. presentar el diseño antes de crear migration 003 o cualquier tabla.
-
-La auditoría de continuidad del 2026-09-04 leyó los scripts y confirmó su orden, pero no cerró 4.0B ni diseñó/implementó Domain 7.
+1. hacer disponible Docker con MariaDB 10.6.23, sin tocar `hydrophonic_sys` ni la DB DEV persistente;
+2. ejecutar `& .\database\scripts\verify\verify-core.ps1` desde Desktop;
+3. corregir únicamente errores del draft v3 hasta validar fresh install, 22 tests de integridad y upgrade aislado v2→v3;
+4. revisar/stagear explícitamente los artefactos DB (nunca `main.py`) y crear el commit local de Core schema v3;
+5. continuar con `AutomationRepository` y tests Python después de restaurar `.venv` Python 3.10.
 
 ## Verificaciones de esta etapa
 
@@ -58,7 +57,12 @@ La auditoría de continuidad del 2026-09-04 leyó los scripts y confirmó su ord
 - Diff exacto de `Desktop/main.py`: solo los dos puertos temporales esperados.
 - Inventario estático de tecnologías, dependencias, configuración, source, tests, migraciones y DB.
 - Lectura de scripts Core, README de firmware, candidato Arduino y estructura Edge legacy.
-- No se instalaron dependencias; no se ejecutaron apps, servicios, firmware, MariaDB, migraciones ni tests de aplicación/DB.
+- Diseño funcional/relacional aceptado y registrado en `AUTOMATION_DESIGN.md` y DEC-025/028/029/030.
+- Draft Core v3 creado: cuatro tablas, migration 003, schema version 3, siete tests nuevos y verificadores fresh/upgrade.
+- `git diff --check`: OK.
+- Parse estático de los tres scripts PowerShell de verificación: OK.
+- Docker/MariaDB: **NO EJECUTADO**; el CLI Windows `docker` no existe en `PATH` ni en las rutas estándar inspeccionadas. WSL conserva `docker-desktop`, pero su propio wrapper rechaza invocación directa y solicita usar el CLI del host.
+- Tests Python: **NO EJECUTADOS**; `.venv\Scripts\python.exe` apunta a un Python 3.10.11 base que ya no existe y no hay `python`/`py` disponible en `PATH`.
 
 La última consulta MariaDB previa falló porque `127.0.0.1:3306` no escuchaba. **No es evidencia de corrupción de DB.**
 
@@ -66,6 +70,8 @@ La última consulta MariaDB previa falló porque `127.0.0.1:3306` no escuchaba. 
 
 - Desktop README conserva datos de rama/transición DB desactualizados.
 - `HydroBoxHardwareThread` aún contiene PoolKit, GPIO ultrasónico y scheduler legacy.
+- Core v3 permanece sin commit y no debe considerarse validado hasta completar la batería MariaDB aislada.
+- El entorno Desktop requiere restaurar el CLI Windows de Docker y el Python 3.10 base de `.venv`; no se sustituyó por Python global.
 - Web usa esquema/API legacy; sus rutas API no muestran middleware de autenticación y falta `.env.example` aunque el README lo requiere.
 - Web contiene tres archivos raíz vacíos versionados: `Admin,`, `admin@local.test,` y `true`.
 - Mobile guarda actualmente `passwordPlain` en Room y usa API/MQTT fijos; MQTT usa puerto 1883 sin TLS.
