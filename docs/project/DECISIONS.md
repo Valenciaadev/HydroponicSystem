@@ -292,15 +292,15 @@ Consequences: Primero freshness, históricos, observabilidad, API/ecosistema y c
 
 Revisable: No
 
-## DEC-025 — Tablas exactas de Automation
+## DEC-025 — Modelo relacional de Automation v1
 
-Status: Proposed
+Status: Accepted
 
-Decision: Evaluar `automation_rules`, `automation_schedules`, `automation_schedule_weekdays` y `automation_executions` con deduplicación por regla/ocurrencia.
+Decision: Usar `automation_rules`, `automation_schedules`, `automation_schedule_weekdays` y `automation_executions`, con snapshot de acción y deduplicación por regla/ocurrencia.
 
-Reason: Separar definición, calendario y ejecución durable.
+Reason: Separar definición, calendario y ejecución durable sin reescribir el historial cuando una regla cambia.
 
-Consequences: No escribir DDL hasta cerrar invariantes, misfire, upgrade y fresh install.
+Consequences: Fresh install y upgrade v2→v3 deben crear el mismo modelo. Los invariantes completos están en `AUTOMATION_DESIGN.md`.
 
 Revisable: Yes
 
@@ -325,5 +325,41 @@ Decision: MariaDB del servidor es candidata a fuente central, con Edge offline y
 Reason: Los clientes deben converger sin perder operación local.
 
 Consequences: Ownership, conflictos e idempotencia aún deben formalizarse.
+
+Revisable: Yes
+
+## DEC-028 — Estado de ejecución Automation no es ACK físico
+
+Status: Accepted
+
+Decision: `automation_executions.dispatched` significa que el adaptador aceptó una orden vinculada; la confirmación física permanece en `actuator_commands`.
+
+Reason: Evitar fake ACK y mantener separados scheduler y hardware.
+
+Consequences: Una ejecución puede estar dispatched mientras su command está `sent`, no `acknowledged`.
+
+Revisable: No
+
+## DEC-029 — Recurrencias locales con cursor UTC
+
+Status: Accepted
+
+Decision: Guardar hora local + timezone IANA para recurrencias y mantener `next_run_at`/ejecuciones en UTC.
+
+Reason: Preservar la experiencia de alarma local sin depender del timezone del proceso o de MariaDB.
+
+Consequences: El Service calcula DST de forma determinista y la DB opera en UTC.
+
+Revisable: Yes
+
+## DEC-030 — Misfire conservador y eliminación lógica
+
+Status: Accepted
+
+Decision: Fuera de la ventana de gracia una ocurrencia se registra `skipped`; reglas eliminadas se deshabilitan y conservan historial.
+
+Reason: Evitar acciones tardías peligrosas, especialmente dosificación, y mantener auditoría.
+
+Consequences: Grace default 30 s para nutrientes y 300 s para otras acciones; el schedule permite 1–3600 s.
 
 Revisable: Yes
