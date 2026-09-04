@@ -1,0 +1,111 @@
+param(
+    [string]$Image = "mariadb:10.6.23",
+    [switch]$KeepContainerOnFailure
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+$RepoRoot = (
+    Resolve-Path (Join-Path $PSScriptRoot "..\..\..")
+).Path
+$InstallScript = Join-Path `
+    $RepoRoot `
+    "database\scripts\install\install-core.ps1"
+$Python = Join-Path $RepoRoot ".venv\Scripts\python.exe"
+
+foreach ($RequiredPath in @($InstallScript, $Python)) {
+    if (-not (Test-Path $RequiredPath)) {
+        throw "No existe el recurso requerido: $RequiredPath"
+    }
+}
+
+$TestContainer = (
+    "hydrobox-automation-repository-test-" +
+    (Get-Date -Format "yyyyMMddHHmmss") +
+    "-" +
+    ([guid]::NewGuid().ToString("N").Substring(0, 6))
+)
+$TestPassword = [guid]::NewGuid().ToString("N")
+$ContainerCreated = $false
+$Succeeded = $false
+
+try {
+    Write-Host "Creando MariaDB temporal para AutomationRepository..."
+
+    docker run -d `
+        --name $TestContainer `
+        -e "MARIADB_ROOT_PASSWORD=$TestPassword" `
+        -p "127.0.0.1::3306" `
+        $Image |
+        Out-Null
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "No fue posible crear el contenedor temporal."
+    }
+
+    $ContainerCreated = $true
+    $ready = $false
+
+    for ($i = 1; $i -le 60; $i++) {
+        $serverState = docker exec $TestContainer `
+            mariadb -uroot "-p$TestPassword" -N -B `
+            -e "SELECT @@port, @@skip_networking;" `
+            2>$null
+
+        if ($LASTEXITCODE -eq 0) {
+            $parts = $serverState -split "`t"
+
+            if (
+                $parts.Count -eq 2 -and
+                $parts[0] -eq "3306" -and
+                $parts[1] -eq "0"
+            ) {
+                $ready = $true
+                break
+            }
+        }
+
+        Start-Sleep -Seconds 1
+    }
+
+    if (-not $ready) {
+        throw "MariaDB no estuvo lista después de 60 segundos."
+    }
+
+    & $InstallScript -ContainerName $TestContainer
+
+    $PortOutput = docker port $TestContainer "3306/tcp"
+
+    if ($LASTEXITCODE -ne 0 -or -not $PortOutput) {
+        throw "No fue posible resolver el puerto temporal de MariaDB."
+    }
+
+    $TestPort = ($PortOutput.Trim() -split ':')[-1]
+
+    $env:HYDROBOX_DB_HOST = "127.0.0.1"
+    $env:HYDROBOX_DB_PORT = $TestPort
+    $env:HYDROBOX_DB_USER = "root"
+    $env:HYDROBOX_DB_PASSWORD = $TestPassword
+
+    & $Python -m unittest -v tests.test_automation_repository
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Fallaron los tests de AutomationRepository."
+    }
+
+    $Succeeded = $true
+    Write-Host "AutomationRepository: tests OK."
+}
+finally {
+    if ($ContainerCreated) {
+        if (-not $Succeeded -and $KeepContainerOnFailure) {
+            Write-Host "Contenedor de diagnóstico conservado:"
+            Write-Host $TestContainer
+        }
+        else {
+            docker rm -f $TestContainer 2>$null | Out-Null
+            Write-Host "OK: contenedor temporal eliminado."
+        }
+    }
+}
