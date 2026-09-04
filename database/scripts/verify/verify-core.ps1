@@ -20,6 +20,10 @@ $FreshVerifyScript = Join-Path `
     $RepoRoot `
     "database\scripts\verify\verify-fresh-install.ps1"
 
+$UpgradeVerifyScript = Join-Path `
+    $RepoRoot `
+    "database\scripts\verify\verify-upgrade-v2-to-v3.ps1"
+
 $SchemaTest = Join-Path `
     $RepoRoot `
     "database\core\tests\schema\01_fresh_install_counts.sql"
@@ -31,6 +35,7 @@ $IntegrityRoot = Join-Path `
 foreach ($RequiredPath in @(
     $InstallScript,
     $FreshVerifyScript,
+    $UpgradeVerifyScript,
     $SchemaTest,
     $IntegrityRoot
 )) {
@@ -186,6 +191,55 @@ $IntegrityTests = @(
         PassCount  = 0
         ErrorCode  = "1062"
         Constraint = "crop_cycles_uq_single_active"
+    },
+    [PSCustomObject]@{
+        File       = "16_automation_valid_workflow.sql"
+        Mode       = "success"
+        PassCount  = 2
+        ErrorCode  = $null
+        Constraint = $null
+    },
+    [PSCustomObject]@{
+        File       = "17_automation_invalid_action_payload.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "4025"
+        Constraint = "automation_rules_ck_action"
+    },
+    [PSCustomObject]@{
+        File       = "18_automation_duplicate_occurrence.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "1062"
+        Constraint = "automation_executions_uq_rule_occurrence"
+    },
+    [PSCustomObject]@{
+        File       = "19_automation_invalid_schedule_payload.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "4025"
+        Constraint = "automation_schedules_ck_type_payload"
+    },
+    [PSCustomObject]@{
+        File       = "20_automation_invalid_weekday.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "4025"
+        Constraint = "automation_schedule_weekdays_ck_iso_weekday"
+    },
+    [PSCustomObject]@{
+        File       = "21_automation_wrong_nutrient_actuator.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "1452"
+        Constraint = "automation_rules_fk_nutrient_actuator"
+    },
+    [PSCustomObject]@{
+        File       = "22_automation_invalid_execution_state.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "4025"
+        Constraint = "automation_executions_ck_status_lifecycle"
     }
 )
 
@@ -421,6 +475,14 @@ try {
     Write-Host "OK: la base quedó limpia tras todos los tests."
     Write-Host ""
 
+    Write-Host "=== Verificación de upgrade v2 -> v3 ==="
+
+    & $UpgradeVerifyScript -Image $Image
+
+    Write-Host ""
+    Write-Host "OK: upgrade v2 -> v3 validado."
+    Write-Host ""
+
     $Succeeded = $true
 
     Write-Host "============================================"
@@ -429,8 +491,9 @@ try {
     Write-Host ""
     Write-Host "Fresh install:   OK"
     Write-Host "Schema tests:    OK"
-    Write-Host "Integrity tests: 15/15 OK"
+    Write-Host "Integrity tests: 22/22 OK"
     Write-Host "Final cleanup:   OK"
+    Write-Host "Upgrade v2->v3:  OK"
     Write-Host ""
 }
 finally {

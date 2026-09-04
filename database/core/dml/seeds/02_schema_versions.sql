@@ -30,4 +30,9 @@ VALUES
     2,
     'core-v2-single-active-cycle',
     'Garantiza un único ciclo de cultivo activo en HydroBox.'
+),
+(
+    3,
+    'core-v3-automation-scheduling',
+    'Agrega reglas, calendarios y ejecuciones de Automation.'
 );
