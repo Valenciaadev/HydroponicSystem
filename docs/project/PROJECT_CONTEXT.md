@@ -1,0 +1,139 @@
+# HydroBox — Contexto de proyecto
+
+Actualizado: 2026-09-04
+
+## Propósito
+
+HydroBox es un ecosistema para supervisar y controlar un sistema hidropónico. El producto completo abarca clientes Desktop, Web y Mobile; persistencia MariaDB; un Edge en Jetson; un controlador Arduino; sensores, actuadores y cámara; automatización temporal; conectividad API/MQTT; y, mucho más adelante, reglas inteligentes e IA predictiva.
+
+Este documento conserva contexto relativamente estable. El estado operativo y el siguiente paso viven en `CURRENT_STATE.md`. Ante una contradicción, el código y Git reales describen el presente; la discrepancia debe documentarse y no resolverse en silencio.
+
+## Repositorios principales comprobados
+
+| Aplicación | Carpeta del workspace | Repositorio remoto | Responsabilidad actual |
+|---|---|---|---|
+| Desktop | `Desktop/` | `Valenciaadev/HydroponicSystem` | **IMPLEMENTADO / COORDINADOR ACTUAL** — cliente Python/PyQt5 y referencia más madura de DB v2 y contratos de dominio. |
+| Web/Backend | `Web/` | `Luisgabrielmancillas/HydroBoxWeb` | **IMPLEMENTADO, LEGACY/TRANSITIONAL** — aplicación Laravel con vistas, modelos/migraciones legacy, rutas API y publicación MQTT. |
+| Mobile | `Mobile/` | `Alexis-Dev3loper/HydroBox` | **IMPLEMENTADO, TRANSITIONAL** — aplicación Android Kotlin/Compose que consume la API Web actual y publica MQTT directamente. |
+
+`Firmware/` y `Legacy-Reference/` no son repositorios principales. Se mantienen como evidencia física e histórica.
+
+## Capas y responsabilidades
+
+### Desktop
+
+**IMPLEMENTADO:** Python 3.10, PyQt5, repositorios DB v2 para telemetría, ciclos, sensores/rangos, usuarios, actuadores/comandos y nutrientes/dosificación. La UI conserva adaptadores de compatibilidad. Development bloquea hardware físico; Production solo lo habilita cuando se solicita y se detecta Jetson.
+
+**TRANSITIONAL:** `HydroBoxHardwareThread` aún combina serial, lecturas, TX, dosificación, GPIO/ultrasónico y un scheduler legacy deshabilitado por defecto. El Desktop todavía contiene defaults y nombres de DB legacy junto a los repositorios v2.
+
+**PENDIENTE:** Automation & Scheduling, retiro del scheduler legacy, consolidación/hardening, contratos estables y distribución Linux instalable.
+
+### Web/Backend
+
+**IMPLEMENTADO:** Laravel 12 sobre PHP 8.2; Blade, Tailwind, Alpine y Vite; autenticación Web; Sanctum y Chatify como dependencias; controladores para dashboard, historial, cultivos, sensores, SCADA, usuarios y notificaciones; rutas API actuales; cliente MQTT.
+
+**TRANSITIONAL/LEGACY:** los modelos y 23 migraciones usan contratos como `actuadores`, `sensores`, `config_sensores`, `registro_mediciones` y `seleccion_hortalizas`, no el Core DB v2 Desktop. La API actual no es aún la API central v1 objetivo.
+
+### Mobile
+
+**IMPLEMENTADO:** aplicación Android nativa con Kotlin 2.0.21, Jetpack Compose/Material 3, Room, DataStore, coroutines y HiveMQ MQTT. Tiene pantallas de cuenta, cultivos, historial, resumen, sensores, actuadores, notificaciones y configuración.
+
+**TRANSITIONAL:** consume una base API HTTPS fija y no versionada en código, y publica comandos directamente a un broker MQTT fijo. La persistencia local actual incluye una contraseña en texto plano; es un riesgo pendiente, no un contrato aceptado.
+
+**PENDIENTE:** consumir la API central versionada con autenticación/autorización; nunca acceder directamente a MariaDB.
+
+### DB
+
+**IMPLEMENTADO:** HydroBox DB v2 usa MariaDB 10.6 y la base canónica `hydrobox`. Es un fresh restart. El Core actual contiene 17 tablas, una vista y schema version 2. La fuente de verdad está en `Desktop/database/`.
+
+Principios aceptados:
+
+- claves lógicas estables (`sensor_key`, `actuator_key`, `nutrient_key`);
+- integridad por FK/CHECK y UUID donde corresponde;
+- un solo crop cycle activo global, protegido por DB;
+- configuración física fuera del Core;
+- `desired_state` no equivale a `reported_state`;
+- `sent` no equivale a ACK;
+- `nutrient_applications` representa aplicaciones reales confirmadas;
+- `sync_outbox` existe, pero aún no tiene productor Python operativo.
+
+**LEGACY:** la base histórica `hydrophonic_sys` no se migra ni se destruye. Puede consultarse únicamente como referencia autorizada y nunca debe ser objetivo de pruebas destructivas.
+
+### Edge
+
+**LEGACY / READ-ONLY:** `Legacy-Reference/hydrobox-edge/` contiene código recuperado con MQTT, serial, PyMySQL, RPi.GPIO y cámara. No debe ejecutarse, no debe reutilizarse su entorno virtual y no debe asumirse seguro o reproducible. La copia declara que los valores sensibles fueron sanitizados; cualquier credencial histórica debe considerarse comprometida y rotarse si aún existe en servicios reales.
+
+**PENDIENTE:** contención de seguridad, definición de ownership serial y source of truth, modernización para Jetson, reconexión, offline, observabilidad y adopción de contratos versionados.
+
+### Arduino y firmware
+
+`Firmware/arduino/current-candidate/Arduino_junto.ino` es **CURRENT CANDIDATE / BASELINE**, no firmware definitivo ni confirmación del binario actualmente flasheado. Implementa relés active-low, arranque OFF, sensores ambientales y el protocolo legacy, incluido `OK:<cmd>`.
+
+`Firmware/arduino/legacy/atlas-poolkit/probe_code_default.ino` es **LEGACY / READ-ONLY**. Su contenido visible usa placeholders de credenciales, pero el nombre real no coincide con el nombre sanitizado descrito por el contexto y el README de firmware. No debe restaurarse ningún secreto ni incorporarse este sketch a la arquitectura objetivo.
+
+**PENDIENTE:** firmware unificado, protocolo versionado, command/correlation IDs, ACK accepted y completed, errores, deduplicación, expiration, heartbeat, watchdog, failsafe y `ALL_OFF`.
+
+### Sensores, actuadores y nutrientes
+
+Sensores lógicos actuales: `ph`, `water_temperature`, `orp`, `water_level`, `air_temperature`, `air_humidity`. Una lectura ausente no debe convertirse en cero; el diseño futuro necesita health, online/offline, freshness y timestamp de captura.
+
+Actuadores lógicos actuales: `flora_grow_pump`, `flora_micro_pump`, `flora_bloom_pump`, `water_pump`, `led_lamp`, `fan`. El protocolo físico no debe convertirse en identidad de dominio.
+
+Nutrientes canónicos: `flora_grow`, `flora_micro`, `flora_bloom`. La dosificación manual permanece. La calibración ml↔tiempo y el mapeo B1/B2/B3 actuales son **TEMPORALES** y pertenecen finalmente a Hardware/Edge.
+
+### Cámara
+
+**IMPLEMENTADO PARCIALMENTE:** Desktop puede habilitar/deshabilitar cámara por entorno; Edge legacy contiene un stream basado en cámara.
+
+**PENDIENTE:** lifecycle, reconexión, cleanup, autenticación, transporte hacia Web/Mobile y exposición segura.
+
+## Arquitectura física histórica y objetivo
+
+**HISTÓRICA / LEGACY:** Desktop → `HydroBoxHardwareThread` → Arduino para actuadores y sensores ambientales; PoolKit/ESP/Atlas para pH, ORP y temperatura de agua; Raspberry GPIO para nivel ultrasónico.
+
+**OBJETIVO ACEPTADO, NO IMPLEMENTADO:** Jetson → Edge → un único Arduino → todos los sensores, actuadores y el ultrasónico. La Jetson se reserva para responsabilidades de alto nivel y no hereda por defecto la fragmentación GPIO de Raspberry.
+
+## Infraestructura y conectividad
+
+### Local/Desktop
+
+El Desktop puede ejecutarse localmente contra MariaDB. Development debe ser utilizable sin hardware y con cámara apagada. Los secretos se suministran por variables de entorno, por ejemplo `HYDROBOX_DB_PASSWORD=<secret>`.
+
+### Sitio/Edge
+
+La Jetson será el gateway de alto nivel: enlace con Arduino, conectividad, sincronización/offline, cámara, observabilidad y responsabilidades runtime que se asignen en el diseño definitivo.
+
+### Servidor universidad
+
+**PLANNED / PENDIENTE:** alojará Web, API, MariaDB central, broker MQTT y servicios asociados, con reverse proxy, TLS, firewall, backups, logs y deployment reproducible. No hay evidencia en los repositorios auditados de que este despliegue central ya exista.
+
+### API y MQTT
+
+**PLANNED / PENDIENTE:** API central versionada, pensada principalmente para Mobile y potencialmente reutilizable por Web/Desktop. Mobile no accede a MariaDB. MQTT transportará telemetría/órdenes según contratos todavía por diseñar. La topología, source of truth y lifecycle definitivo de comandos siguen pendientes.
+
+## Principios arquitectónicos permanentes
+
+- Correctitud, seguridad, trazabilidad y mantenibilidad antes que velocidad.
+- Views presentan; repositories persisten; services aplican dominio; Hardware/Edge ejecuta lo físico.
+- Hardware no decide calendarios y Arduino no contiene reglas de negocio temporales.
+- Automation Engine no escribe serial directamente: crea intenciones/órdenes mediante servicios.
+- No hay ACK ficticio: aceptación local, envío y confirmación física son estados distintos.
+- Configuración física, GPIO, puertos, B1/B2/B3 y ms/ml no pertenecen al Core de dominio.
+- Desktop se consolida antes de paralelizar masivamente el trabajo.
+- Después de Automation y consolidación, el siguiente núcleo técnico es Edge + Arduino + Desktop.
+- Smart Rules deterministas y ML/IA son fases distintas.
+- ML/IA queda casi al final, después de operación real, observabilidad, históricos y calidad de datos confiable.
+
+## Elementos temporales y legacy que no deben normalizarse
+
+- **TEMPORAL:** cambios locales de `Desktop/main.py` a `/dev/ttyUSB0` y `/dev/ttyUSB99`.
+- **TEMPORAL:** calibraciones ml↔ms y mapeo B1/B2/B3 del hardware actual.
+- **LEGACY:** PoolKit/ESP, GPIO Raspberry para ultrasónico, scheduler dentro de `HydroBoxHardwareThread`, tablas/contratos v1 y Edge recuperado.
+- **PROPOSED:** tablas y políticas exactas de Automation; source of truth distribuido; contrato final API/MQTT/Edge; ubicación definitiva de la API dentro del repo Web.
+
+## Discrepancias abiertas entre contexto y repositorios
+
+- El README Desktop aún recomienda otra rama y describe transición DB v1 en partes que el código y Git ya migraron a DB v2 mediante repositories para Domains 1–6.
+- El README de firmware describe `README.md` y `probe_code_default_sanitized.ino`; existen `HYDROBOX_FIRMWARE_README.md` y `probe_code_default.ino`.
+- El README Web apunta a otro repositorio histórico y pide copiar `.env.example`, pero ese archivo no existe en el checkout auditado.
+- El contexto presenta la API central como futura; el Web ya contiene rutas API y Mobile ya las consume. Esas rutas son una API transicional legacy, no evidencia de que la API central objetivo esté terminada.

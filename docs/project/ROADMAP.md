@@ -1,0 +1,213 @@
+# HydroBox — Roadmap maestro
+
+Actualizado: 2026-09-04
+
+Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
+
+## A. Base construida
+
+### Fase 0 — Decisiones arquitectónicas base — IMPLEMENTADO
+
+Fresh restart DB v2, contratos lógicos iniciales, separación dominio/físico y reglas de seguridad de trabajo.
+
+### Fase 1 — Recuperación y estabilización inicial — IMPLEMENTADO
+
+Recuperación del proyecto Desktop, modos Development/Production y baseline multiplataforma.
+
+### Fase 2 — Recuperación/auditoría Edge legacy — IMPLEMENTADO COMO AUDITORÍA
+
+Código recuperado y sanitizado como referencia. No está modernizado ni desplegado.
+
+### Fase 3 — DB v2 Core — IMPLEMENTADO
+
+Core MariaDB con 17 tablas, una vista, versionado 1–2 e integridad base.
+
+### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
+
+Telemetry, crop cycles, sensors/ranges, users/authentication, actuators/commands y nutrients/dosing.
+
+## B. Cerrar Desktop como base sólida
+
+### Fase 5 — Domain 7 Automation & Scheduling — ACTUAL
+
+Persistencia, schedules `once/daily/weekdays`, repository, services, engine, UI, historial, misfire, deduplicación, integración y tests. El modelo relacional aún es **PROPUESTO** y no debe implementarse antes de cerrar diseño.
+
+### Fase 6 — Retiro scheduler legacy Desktop — PENDIENTE INMEDIATO
+
+Eliminar responsabilidad calendario de `HydroBoxHardwareThread`; Hardware ejecuta solicitudes, no decide horarios.
+
+### Fase 7 — Desktop Consolidation / Hardening — PENDIENTE INMEDIATO
+
+Arquitectura de carpetas, repositories/services/views, imports, responsabilidades, legacy residual, configuración, errores, logging, tests, README, contratos, consistencia DB y deuda técnica.
+
+### Fase 8A — Consolidación de contratos y documentación — PENDIENTE
+
+Contratos lógicos, arquitectura, decisiones, estado, documentación operativa y dependencias entre tracks.
+
+### Fase 8B — Desktop Baseline Freeze — PENDIENTE
+
+Frontera estable y verificable del Desktop antes de paralelizar grandes cambios.
+
+### Fase 8C — Backlog, Epics y GitHub Issues — PENDIENTE
+
+Issues por repo con criterios de aceptación, prioridad, dificultad, dependencias y ownership. Después se reparte trabajo al equipo.
+
+## C. Siguiente núcleo técnico: Edge + Arduino + Desktop
+
+### Fase 9 — Contención y seguridad Edge legacy — PENDIENTE CRÍTICA
+
+Rotación/sanitización de secretos históricos, dependencias, configuración, permisos y prohibición de ejecutar el legado como servicio productivo.
+
+### Fase 10 — Arquitectura Edge ↔ Desktop ↔ ecosistema — PENDIENTE
+
+Ownership serial, transporte, MQTT/API, source of truth, estados, offline y lifecycle de comandos.
+
+### Fase 11 — Modernización Edge — PENDIENTE
+
+Runtime reproducible para Jetson, procesos bien delimitados, reconexión, configuración segura, health y observabilidad.
+
+### Fase 12 — Arduino único — PENDIENTE
+
+Consolidar sensores, actuadores y ultrasónico; retirar PoolKit/ESP y la fragmentación GPIO Raspberry.
+
+### Fase 13 — Protocolo físico definitivo — PENDIENTE
+
+Versión, command/correlation IDs, ACK accepted/completed, ERROR, timeout, retry, deduplicación, expiration, heartbeat, watchdog, failsafe y `ALL_OFF`.
+
+### Fase 14 — ACK y reported state — PENDIENTE
+
+Confirmación física, `reported_state`, trazabilidad y reconciliación frente a `desired_state`.
+
+### Fase 15 — Calibración física — PENDIENTE
+
+Calibrar bombas, sensores y nivel; validar wiring, seguridad eléctrica y comportamiento real.
+
+### Fase 16 — Integración Desktop ↔ Edge ↔ Arduino — PENDIENTE
+
+Mover acceso físico a una arquitectura Edge moderna y validar control/telemetría end-to-end.
+
+## D. Persistencia distribuida
+
+### Fase 17 — Sync / Offline / Outbox — PENDIENTE
+
+Eventos, reintentos, idempotencia, reconexión, deduplicación, resolución de conflictos y tolerancia offline.
+
+## E. Backend e infraestructura central
+
+### Fase 18 — API central v1 — PENDIENTE
+
+Auditar y evolucionar el repo Web/Backend; definir OpenAPI, versionado, autenticación, autorización, roles y contratos para telemetry, crops, sensors, actuators, commands, nutrients, automations, history, alerts y health. Mobile será consumidor principal. No crear cuarto repo por defecto.
+
+### Fase 19 — Servidor universidad — PENDIENTE
+
+Web, API, MariaDB central, MQTT broker, reverse proxy, TLS, firewall, backups, logs, DNS, deployment y recuperación. MariaDB no se expone públicamente.
+
+## F. Clientes
+
+### Fase 20 — Integración/migración Web — PENDIENTE
+
+Migrar contratos legacy a DB/API modernos, seguridad, estado real de comandos, automatizaciones, alertas y cámara.
+
+### Fase 21 — Integración/migración Mobile — PENDIENTE
+
+Consumir API central segura, eliminar contratos directos con infraestructura, manejar permisos, estado, automatizaciones, alertas e historial.
+
+## G. Distribución Desktop
+
+### Fase 22 — Desktop Linux instalable — PENDIENTE
+
+Paquete normal para Ubuntu/Jetson con icono, entrada de menú, `.desktop`, launcher, dependencias, configuración, logs, actualización y desinstalación. El usuario no debe ejecutar Python ni activar un venv manualmente. Evaluar `.deb`/AppImage solo tras validar PyQt, OpenCV y Jetson.
+
+## H. Ecosistema operacional
+
+### Fase 23 — Integración completa del ecosistema — PENDIENTE
+
+Desktop, Web, Mobile, servidor, Edge y Arduino sobre contratos compatibles.
+
+### Fase 24 — UX hardware — PENDIENTE
+
+Health, online/offline, stale/freshness, estado de comandos/dispositivos y errores comprensibles.
+
+### Fase 25 — Historial, auditoría y observabilidad — PENDIENTE
+
+Logging estructurado, correlation IDs, histories, health, conectividad, rotación y trazabilidad.
+
+### Fase 26 — Alertas/notificaciones — PENDIENTE
+
+Fuera de rango, stale, Edge/Arduino offline, timeouts, fallas Automation/dosing y nivel crítico.
+
+### Fase 27 — Seguridad integral — PENDIENTE
+
+Hardening formal de API, MQTT, dispositivos, DB, cámara, dependencias, permisos, auditoría y backups. La seguridad también es transversal desde fases anteriores.
+
+### Fase 28 — Cámara/streaming endurecido — PENDIENTE
+
+Lifecycle, cleanup, autenticación, transporte y consumo Web/Mobile seguro.
+
+## I. Smart Rules deterministas
+
+### Fase 29 — Smart Rules / Rule Engine — PENDIENTE
+
+Reglas verificables como `temperatura > umbral → ventilador ON`, con hysteresis, debounce, cooldown, prioridad, conflictos y safety. **No es Machine Learning.** Requiere Edge/Arduino, reported state y observabilidad estables.
+
+## J. Calidad de producto
+
+### Fase 30 — Responsive / HiDPI — POSPUESTO
+
+Validar 1366×768, 1080p, 2K, 4K y escalas 100–200 % en Windows, Linux y Jetson.
+
+### Fase 31 — Pulido técnico — PENDIENTE
+
+Consistencia, rendimiento, accesibilidad, manejo de errores y deuda residual.
+
+### Fase 32 — Documentación final — PENDIENTE
+
+Usuario, instalación, operación, mantenimiento, recuperación, contratos y hardware.
+
+### Fase 33 — Testing integral — PENDIENTE
+
+Unit, integración, DB, contratos, hardware-in-the-loop, seguridad y regresión.
+
+### Fase 34 — Validación completa — PENDIENTE
+
+Aceptación end-to-end y criterios operativos del ecosistema.
+
+## K. Operación real y datos
+
+### Fase 35 — Deployment piloto / operación estable — PENDIENTE
+
+Operar HydroBox en condiciones reales durante un periodo suficiente; medir confiabilidad, incidentes y mantenimiento.
+
+### Fase 36 — Calidad de datos y dataset histórico ML — PENDIENTE
+
+Freshness, faltantes, outliers, procedencia, timestamps, etiquetas, sesgos, cobertura y análisis exploratorio. Muchos registros no equivalen a un dataset confiable.
+
+## L. Machine Learning / IA predictiva — MUY A FUTURO
+
+ML empieza solo después de plataforma estable, Edge/Arduino confiables, telemetría real, históricos suficientes, observabilidad, API integrada y operación real.
+
+### Fase 37 — Investigación ML/IA — PENDIENTE MUY A FUTURO
+
+Casos de uso, viabilidad, riesgos, métricas y baseline estadístico.
+
+### Fase 38 — Feature engineering y entrenamiento — PENDIENTE MUY A FUTURO
+
+Features trazables, particiones correctas, baselines y entrenamiento reproducible.
+
+### Fase 39 — Validación de modelos — PENDIENTE MUY A FUTURO
+
+Validación offline/operacional, robustez, sesgos, seguridad y criterios de rechazo.
+
+### Fase 40 — Integración segura de IA — PENDIENTE MUY A FUTURO
+
+Predicción/recomendación → Domain Services → `actuator_commands`. Un modelo nunca escribe serial directamente.
+
+## M. Cierre
+
+### Fase 41 — Regresión final post-IA — PENDIENTE
+
+Validación integral, safety y aceptación de producto.
+
+### Fase 42 — Deployment y operación final — PENDIENTE
+
+Despliegue reproducible, monitoreado, mantenible y documentado.

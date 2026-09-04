@@ -1,0 +1,329 @@
+# HydroBox — Decision log
+
+Actualizado: 2026-09-04
+
+`Accepted` significa decisión vigente, no necesariamente implementación terminada. `Proposed` requiere cierre explícito de diseño.
+
+## DEC-001 — DB v2 es fresh restart
+
+Status: Accepted
+
+Decision: La base canónica es `hydrobox`; DB v2 comienza sin migrar datos operativos legacy.
+
+Reason: Evitar heredar inconsistencias y contratos obsoletos.
+
+Consequences: Instalación reproducible desde `Desktop/database/`; adaptadores se migran por dominio.
+
+Revisable: No
+
+## DEC-002 — No migrar historial legacy
+
+Status: Accepted
+
+Decision: No migrar mediciones, usuarios, ciclos, mensajes, estados, comandos ni nutrientes históricos.
+
+Reason: Fresh restart deliberado.
+
+Consequences: Los históricos nuevos comienzan en DB v2.
+
+Revisable: No
+
+## DEC-003 — Preservar DB legacy
+
+Status: Accepted
+
+Decision: `hydrophonic_sys` no se destruye ni se usa como nuevo modelo.
+
+Reason: Mantener referencia histórica sin contaminar el Core.
+
+Consequences: Ninguna prueba destructiva puede apuntarle.
+
+Revisable: No
+
+## DEC-004 — Un solo crop cycle activo global
+
+Status: Accepted
+
+Decision: HydroBox permite como máximo un ciclo activo, protegido por DB.
+
+Reason: Evitar estados globales ambiguos.
+
+Consequences: `crop_cycles.active_guard` + UNIQUE en schema version 2.
+
+Revisable: Yes
+
+## DEC-005 — Identidad por keys lógicas
+
+Status: Accepted
+
+Decision: Usar `sensor_key`, `actuator_key` y `nutrient_key`, no IDs autoincrementales ni nombres físicos.
+
+Reason: Contratos estables entre repos y hardware.
+
+Consequences: No inventar alias como `pump1`, `B1` o `floraMicro` en dominio.
+
+Revisable: No
+
+## DEC-006 — Configuración física fuera del Core
+
+Status: Accepted
+
+Decision: GPIO, serial, puertos, pines y calibraciones pertenecen a Edge/Hardware.
+
+Reason: Separar dominio lógico de instalación física.
+
+Consequences: Views y DB Core no conocen B1/B2/B3 ni ms/ml.
+
+Revisable: No
+
+## DEC-007 — Desired state no es reported state
+
+Status: Accepted
+
+Decision: La intención solicitada y el estado físico confirmado son datos distintos.
+
+Reason: Una orden puede no llegar o no ejecutarse.
+
+Consequences: Se requiere reconciliación y confirmación física futura.
+
+Revisable: No
+
+## DEC-008 — Sent no es ACK y no habrá fake ACK
+
+Status: Accepted
+
+Decision: `sent` solo confirma aceptación/transmisión del canal actual; `acknowledged` requiere evidencia física.
+
+Reason: Preservar trazabilidad real.
+
+Consequences: Desktop/Edge no promocionan órdenes sin confirmación.
+
+Revisable: No
+
+## DEC-009 — PoolKit fuera de la arquitectura final
+
+Status: Accepted
+
+Decision: PoolKit/ESP es legacy y se retirará.
+
+Reason: El hardware ya no existe y fragmenta la arquitectura.
+
+Consequences: Su código actual solo sirve como referencia.
+
+Revisable: No
+
+## DEC-010 — Un Arduino consolida sensores y actuadores
+
+Status: Accepted
+
+Decision: El controlador Arduino objetivo recibe todos los sensores y maneja todos los actuadores.
+
+Reason: Simplificar ownership físico y evitar múltiples caminos de bajo nivel.
+
+Consequences: Jetson concentra Edge de alto nivel.
+
+Revisable: Yes
+
+## DEC-011 — Ultrasónico migra de Raspberry GPIO a Arduino
+
+Status: Accepted
+
+Decision: El nivel ultrasónico histórico no se conecta por defecto al GPIO de Jetson.
+
+Reason: Evitar reproducir la fragmentación Raspberry/Arduino/ESP.
+
+Consequences: Wiring y compatibilidad eléctrica deben auditarse antes de implementar.
+
+Revisable: Yes
+
+## DEC-012 — Dosificación manual permanece
+
+Status: Accepted
+
+Decision: “Suministrar ahora” sigue siendo una capacidad del producto.
+
+Reason: Automation complementa, no elimina, el control manual autorizado.
+
+Consequences: El service común futuro debe distinguir origen manual/automático.
+
+Revisable: No
+
+## DEC-013 — Automation no reemplaza manual dosing
+
+Status: Accepted
+
+Decision: Automation genera ocurrencias programadas mediante los mismos servicios de dominio, sin borrar la vía manual.
+
+Reason: Coherencia y reutilización de validaciones.
+
+Consequences: No llamar desde Automation a una API semánticamente solo manual.
+
+Revisable: No
+
+## DEC-014 — Nutrient applications exige confirmación real
+
+Status: Accepted
+
+Decision: El clic, request o estado `sent` no crea `nutrient_applications`.
+
+Reason: La tabla representa dosis realmente aplicadas.
+
+Consequences: Su escritura espera ACK/ejecución física robusta.
+
+Revisable: No
+
+## DEC-015 — Mobile consume API, no MariaDB
+
+Status: Accepted
+
+Decision: Mobile accede a dominio central mediante API y nunca directamente a MariaDB.
+
+Reason: Seguridad, autorización y desacoplamiento.
+
+Consequences: Los contratos API deben versionarse.
+
+Revisable: No
+
+## DEC-016 — API en servidor universidad
+
+Status: Accepted
+
+Decision: La API central se desplegará en la infraestructura universitaria.
+
+Reason: Centralizar acceso del ecosistema.
+
+Consequences: Requiere TLS, auth, operación y deployment; aún está PENDIENTE.
+
+Revisable: Yes
+
+## DEC-017 — Web/API/DB/MQTT en infraestructura universidad
+
+Status: Accepted
+
+Decision: El servidor planeado alojará Web, API, MariaDB central, broker MQTT y servicios asociados.
+
+Reason: Plataforma central común.
+
+Consequences: DB no pública, MQTT autenticado/TLS, backups y observabilidad.
+
+Revisable: Yes
+
+## DEC-018 — Desktop tendrá distribución Linux instalable
+
+Status: Accepted
+
+Decision: HydroBox Desktop se instalará y abrirá desde el menú como aplicación normal.
+
+Reason: No exigir Python/venv manual al usuario final.
+
+Consequences: Empaquetado, icono, launcher, configuración, logs y desinstalación quedan en una fase formal.
+
+Revisable: Yes
+
+## DEC-019 — Hardware no decide calendario
+
+Status: Accepted
+
+Decision: HardwareThread/Arduino ejecutan solicitudes; no deciden “lunes a las 10”.
+
+Reason: Separación de responsabilidades y testabilidad.
+
+Consequences: El scheduler legacy debe retirarse tras Domain 7.
+
+Revisable: No
+
+## DEC-020 — Automation Engine no escribe serial
+
+Status: Accepted
+
+Decision: Automation → Services → `actuator_commands` → Hardware/Edge → Arduino.
+
+Reason: Seguridad, persistencia y trazabilidad.
+
+Consequences: Toda ejecución crea una orden concreta auditable.
+
+Revisable: No
+
+## DEC-021 — Consolidar Desktop antes de paralelizar
+
+Status: Accepted
+
+Decision: Terminar Automation, retirar scheduler, hacer hardening, congelar baseline y crear issues antes de repartir grandes tracks.
+
+Reason: Evitar que cada repo invente contratos incompatibles.
+
+Consequences: API/Web/Mobile no son la prioridad inmediata.
+
+Revisable: No
+
+## DEC-022 — Edge + Arduino + Desktop es el siguiente núcleo
+
+Status: Accepted
+
+Decision: Después de Automation y consolidación, priorizar la integración física moderna.
+
+Reason: Telemetría y comandos confiables son prerequisito del ecosistema.
+
+Consequences: API/servidor/Web/Mobile se paralelizan cuando haya contratos suficientes.
+
+Revisable: Yes
+
+## DEC-023 — Smart Rules y ML son fases distintas
+
+Status: Accepted
+
+Decision: Reglas deterministas con umbral/hysteresis/debounce no se clasifican como ML.
+
+Reason: Son verificables y pueden implementarse antes.
+
+Consequences: Domain 7 v1 no incluye sensor rules; Smart Rules tiene fase propia.
+
+Revisable: No
+
+## DEC-024 — ML/IA casi al final
+
+Status: Accepted
+
+Decision: No iniciar ML serio antes de plataforma estable, operación real y dataset evaluado.
+
+Reason: Telemetría abundante no garantiza calidad, procedencia ni cobertura.
+
+Consequences: Primero freshness, históricos, observabilidad, API/ecosistema y calidad de datos. IA nunca escribe serial directamente.
+
+Revisable: No
+
+## DEC-025 — Tablas exactas de Automation
+
+Status: Proposed
+
+Decision: Evaluar `automation_rules`, `automation_schedules`, `automation_schedule_weekdays` y `automation_executions` con deduplicación por regla/ocurrencia.
+
+Reason: Separar definición, calendario y ejecución durable.
+
+Consequences: No escribir DDL hasta cerrar invariantes, misfire, upgrade y fresh install.
+
+Revisable: Yes
+
+## DEC-026 — API dentro del repo Web por defecto
+
+Status: Proposed
+
+Decision: Evolucionar el backend Laravel existente en vez de crear un cuarto repo, salvo justificación posterior.
+
+Reason: Evitar fragmentación innecesaria.
+
+Consequences: Antes debe auditarse y diseñarse la migración de sus contratos legacy.
+
+Revisable: Yes
+
+## DEC-027 — Source of truth central/distribuido
+
+Status: Proposed
+
+Decision: MariaDB del servidor es candidata a fuente central, con Edge offline y outbox/retry local.
+
+Reason: Los clientes deben converger sin perder operación local.
+
+Consequences: Ownership, conflictos e idempotencia aún deben formalizarse.
+
+Revisable: Yes
