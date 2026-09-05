@@ -88,14 +88,14 @@ try {
     $env:HYDROBOX_DB_USER = "root"
     $env:HYDROBOX_DB_PASSWORD = $TestPassword
 
-    & $Python -m unittest -v tests.test_automation_repository
+    & $Python -m unittest discover -v -s tests -p "test_*.py"
 
     if ($LASTEXITCODE -ne 0) {
-        throw "Fallaron los tests de AutomationRepository."
+        throw "Fallaron los tests de Automation."
     }
 
     $Succeeded = $true
-    Write-Host "AutomationRepository: tests OK."
+    Write-Host "Automation Repository/Service: tests OK."
 }
 finally {
     if ($ContainerCreated) {
