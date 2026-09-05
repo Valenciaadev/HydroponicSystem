@@ -15,6 +15,7 @@ from PyQt5.QtWidgets import (
 
 from config.runtime import DEVELOPMENT_MODE, HARDWARE_ENABLED, HYDROBOX_MODE
 from models.repositories.actuator_repository import ActuatorRepository
+from services.application_lifecycle import ApplicationInstanceLock
 from services.automation_engine import AutomationEngine
 from views.admin_login_view import AdminLoginView
 from views.user_selection_view import UserSelectionView
@@ -918,50 +919,76 @@ def _shutdown_safely(window: AuthenticationWindow, reason="aboutToQuit/atexit/si
         print("⚠️ Problema durante cierre ordenado:", e)
 
 
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
+def run_desktop_application(
+    argv=None,
+    *,
+    application_factory=QApplication,
+    window_factory=AuthenticationWindow,
+    instance_lock_factory=ApplicationInstanceLock,
+):
+    """Run one guarded Desktop instance and return its exit code."""
+    app = application_factory(sys.argv if argv is None else argv)
+    app.setOrganizationName("HydroBox")
+    app.setApplicationName("HydroBox Desktop")
 
-    palette = QPalette()
-    palette.setColor(QPalette.Window, QColor("#1E1B2E"))
-    palette.setColor(QPalette.WindowText, QColor("#FFFFFF"))
-    app.setPalette(palette)
+    instance_lock = instance_lock_factory()
+    if not instance_lock.acquire():
+        print("HydroBox Desktop ya está ejecutándose para este usuario.")
+        return 2
 
-    # Launch the main authentication window.
-    window = AuthenticationWindow()
-
-    print(f"🧭 HYDROBOX_MODE={HYDROBOX_MODE}")
-
-    if DEVELOPMENT_MODE:
-        print("🧪 Modo development: entrando directamente al panel Admin.")
-        print("🛡️ Hardware forzado a OFF en modo development.")
-        window.show_admin_panel()
-    else:
-        window.show()
-
-        # Enciende la bomba 3 s después (protegido además por HARDWARE_ENABLED)
-        QTimer.singleShot(3000, _start_water_pump)
-
-        # Arranca el hilo principal. Si HARDWARE_ENABLED=False, el guard lo bloquea.
-        window._start_hardware_thread_if_needed()
-
-    def _on_about_to_quit():
-        _shutdown_safely(window, reason="aboutToQuit")
-
-    app.aboutToQuit.connect(_on_about_to_quit)
-    atexit.register(lambda: _shutdown_safely(window, reason="atexit"))
-
+    window = None
     try:
-        signal.signal(signal.SIGINT, lambda s, f: _shutdown_safely(window, reason="SIGINT"))
-        signal.signal(signal.SIGTERM, lambda s, f: _shutdown_safely(window, reason="SIGTERM"))
-    except Exception:
-        pass
+        palette = QPalette()
+        palette.setColor(QPalette.Window, QColor("#1E1B2E"))
+        palette.setColor(QPalette.WindowText, QColor("#FFFFFF"))
+        app.setPalette(palette)
 
-    try:
-        exit_code = app.exec_()
-    finally:
+        # The lock is held before this constructor schedules Automation
+        # recovery or creates any hardware-facing application state.
+        window = window_factory()
+
+        print(f"🧭 HYDROBOX_MODE={HYDROBOX_MODE}")
+
+        if DEVELOPMENT_MODE:
+            print("🧪 Modo development: entrando directamente al panel Admin.")
+            print("🛡️ Hardware forzado a OFF en modo development.")
+            window.show_admin_panel()
+        else:
+            window.show()
+
+            # Enciende la bomba 3 s después (protegido además por HARDWARE_ENABLED)
+            QTimer.singleShot(3000, _start_water_pump)
+
+            # Arranca el hilo principal. Si HARDWARE_ENABLED=False, el guard lo bloquea.
+            window._start_hardware_thread_if_needed()
+
+        def _on_about_to_quit():
+            _shutdown_safely(window, reason="aboutToQuit")
+
+        app.aboutToQuit.connect(_on_about_to_quit)
+        atexit.register(lambda: _shutdown_safely(window, reason="atexit"))
+
         try:
-            _shutdown_safely(window, reason="finally")
+            signal.signal(
+                signal.SIGINT,
+                lambda s, f: _shutdown_safely(window, reason="SIGINT"),
+            )
+            signal.signal(
+                signal.SIGTERM,
+                lambda s, f: _shutdown_safely(window, reason="SIGTERM"),
+            )
         except Exception:
             pass
 
-    sys.exit(exit_code)
+        return app.exec_()
+    finally:
+        if window is not None:
+            try:
+                _shutdown_safely(window, reason="finally")
+            except Exception:
+                pass
+        instance_lock.release()
+
+
+if __name__ == "__main__":
+    sys.exit(run_desktop_application())

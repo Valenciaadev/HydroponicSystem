@@ -1,4 +1,5 @@
 from services.actuator_command_service import ActuatorCommandService
+from services.application_lifecycle import ApplicationInstanceLock
 from services.automation_engine import AutomationEngine
 from services.automation_service import AutomationService
 from services.dispatch_error import DispatchError
@@ -8,6 +9,7 @@ from services.schedule_calculator import ScheduleCalculator
 
 __all__ = [
     "ActuatorCommandService",
+    "ApplicationInstanceLock",
     "AutomationEngine",
     "AutomationService",
     "DispatchError",

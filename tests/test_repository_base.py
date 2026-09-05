@@ -59,6 +59,7 @@ class RepositoryBaseTests(unittest.TestCase):
         }
         expected_services = {
             "ActuatorCommandService",
+            "ApplicationInstanceLock",
             "AutomationEngine",
             "AutomationService",
             "DispatchError",
