@@ -119,9 +119,9 @@ final, el protocolo, el wiring ni autorización para ejecutar hardware.
 
 `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md` completa el diseño HD-003 con RACI,
 secuencias online/offline, authority matrix y trust boundaries. Sus decisiones
-de source of truth, routing, MQTT y Automation Edge están registradas como
-`DEC-032`–`DEC-035` **PROPOSED**; los diagramas siguientes no las convierten en
-contrato Accepted antes del HARD GATE.
+de source of truth, routing, MQTT y Automation Edge están **ACCEPTED** como
+`DEC-032`–`DEC-035`. Topics, payloads, estados y tecnología concreta permanecen
+pendientes de diseño/versionado; los diagramas no autorizan deployment.
 
 ### Topología objetivo
 

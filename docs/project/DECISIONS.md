@@ -318,13 +318,14 @@ Revisable: Yes
 
 ## DEC-027 — Source of truth central/distribuido
 
-Status: Proposed
+Status: Superseded
 
 Decision: MariaDB del servidor es candidata a fuente central, con Edge offline y outbox/retry local.
 
 Reason: Los clientes deben converger sin perder operación local.
 
-Consequences: Ownership, conflictos e idempotencia aún deben formalizarse.
+Consequences: `DEC-032` reemplaza esta hipótesis general con autoridad explícita
+por clase de dato, Edge offline y evidencia física Arduino.
 
 Revisable: Yes
 
@@ -384,7 +385,7 @@ Revisable: Yes
 
 ## DEC-032 — Autoridad por clase de dato
 
-Status: Proposed
+Status: Accepted
 
 Decision: Usar API/MariaDB central como autoridad de identidad, configuración y
 dominio compartido; Edge como autoridad del journal/orden efectivo de ejecución
@@ -401,7 +402,7 @@ Revisable: Yes
 
 ## DEC-033 — Edge es único owner serial y árbitro de comandos del sitio
 
-Status: Proposed
+Status: Accepted
 
 Decision: Solo Edge abre el serial Arduino y ordena entregas físicas. Clientes
 usan API online; un Desktop local podrá usar un endpoint Edge autenticado cuando
@@ -418,7 +419,7 @@ Revisable: Yes
 
 ## DEC-034 — MQTT seguro, no-retained e idempotente para comandos
 
-Status: Proposed
+Status: Accepted
 
 Decision: MQTT será transporte TLS con identidad/ACL por sitio. Solo
 backend/Edge intercambian comandos; cada orden usa UUID, expiración y dedupe, y
@@ -434,7 +435,7 @@ Revisable: Yes
 
 ## DEC-035 — Automation headless en el sitio para tolerancia offline
 
-Status: Proposed
+Status: Accepted
 
 Decision: Mantener reglas publicadas/versionadas en API/DB central y ejecutar
 una copia activa mediante un componente de dominio headless en Edge. Arduino y

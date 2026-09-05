@@ -2,11 +2,11 @@
 
 Actualizado: **2026-09-05**
 
-Estado: **HD-003 DESIGN COMPLETADO / ADRs PROPUESTOS / HARD GATE ABIERTO**
+Estado: **HD-003 COMPLETADO / DEC-032–DEC-035 ACCEPTED**
 
-Este documento define fronteras y flujos conceptuales. No modifica SQL, API,
-MQTT, serial, firmware ni hardware. Los identificadores de mensajes y estados
-de red permanecen **PROPOSED** hasta aprobación explícita.
+Este documento define fronteras y flujos conceptuales aceptados. No modifica
+SQL, API, MQTT, serial, firmware ni hardware. Los identificadores exactos de
+mensajes y estados de red permanecen pendientes de HD-006.
 
 ## 1. Evidencia de partida
 
@@ -50,13 +50,13 @@ de red permanecen **PROPOSED** hasta aprobación explícita.
 10. Edge, Firmware y contrato físico se versionan como componentes aislados del
     repositorio coordinador (`DEC-031`).
 
-## 3. Principio propuesto: autoridad por clase de dato
+## 3. Principio aceptado: autoridad por clase de dato
 
 No existe una única base que pueda ser autoridad de todos los hechos. La
 arquitectura propuesta asigna una autoridad explícita por clase de dato y usa
 réplicas/proyecciones para lectura.
 
-| Clase de dato | Autoridad propuesta | Réplicas/proyecciones | Regla |
+| Clase de dato | Autoridad aceptada | Réplicas/proyecciones | Regla |
 |---|---|---|---|
 | usuarios, roles y autorización | API + MariaDB central | caché mínima autorizada Edge/Desktop | Nunca validar permisos contra datos arbitrariamente viejos |
 | catálogos y configuración de dominio compartida | API + MariaDB central | Edge/Desktop versionados | Cambios por revisión optimista, no last-write-wins silencioso |
@@ -80,19 +80,19 @@ integrar API/sync; no se destruye ni se cambia en HD-003.
 |---|---|---|
 | source of truth | MariaDB central manda incluso sobre estado físico/offline | Rechazada: no puede observar hardware ni operar durante corte |
 | source of truth | Edge manda sobre todo el dominio | Rechazada: fragmenta usuarios/configuración e impide convergencia multi-cliente |
-| source of truth | autoridad por clase de dato | Recomendada/Proposed: separa dominio compartido, ejecución y evidencia física |
+| source of truth | autoridad por clase de dato | Aceptada: separa dominio compartido, ejecución y evidencia física |
 | command ingress | cada cliente publica MQTT | Rechazada: bypass de dominio/auth y contrato legacy duplicado |
 | command ingress | solo API central, incluso offline | Rechazada: elimina control local cuando Internet/servidor cae |
-| command ingress | API online + endpoint Edge local autenticado en offline | Recomendada/Proposed: un journal y dos entradas controladas |
+| command ingress | API online + endpoint Edge local autenticado en offline | Aceptada: un journal y dos entradas controladas |
 | Automation | scheduler solo en Desktop UI | Transitional: funciona hoy, pero depende de que la UI permanezca activa |
 | Automation | scheduler solo central | Rechazada como final: pierde continuidad del sitio offline |
-| Automation | reglas centrales + engine headless Edge | Recomendada/Proposed: operación offline sin calendario en Arduino |
+| Automation | reglas centrales + engine headless Edge | Aceptada: operación offline sin calendario en Arduino |
 
 No se seleccionó replicación multi-master general. Los dominios editables usan
 una autoridad y versionado; los hechos de sitio usan eventos idempotentes y
 proyecciones.
 
-## 4. Responsabilidades propuestas
+## 4. Responsabilidades objetivo aceptadas
 
 ### Desktop
 
@@ -170,7 +170,7 @@ Leyenda: **A** accountable, **R** responsible, **C** consulted, **I** informed.
 | cámara del sitio | I | A/R | — | C | — | — |
 | observabilidad central | I | R | I | A/R | R | C |
 
-## 6. Flujo propuesto de comando online
+## 6. Flujo objetivo aceptado de comando online
 
 ```mermaid
 sequenceDiagram
@@ -208,7 +208,7 @@ Reglas:
 - cada transición es idempotente y monotónica; un mensaje viejo no retrocede un
   estado terminal.
 
-## 7. Flujo propuesto de telemetría
+## 7. Flujo objetivo aceptado de telemetría
 
 ```mermaid
 sequenceDiagram
@@ -240,7 +240,7 @@ Reglas:
   eventos normalizados;
 - central confirma ingestión por `event_uuid`; reintentar no duplica mediciones.
 
-## 8. Operación offline propuesta
+## 8. Operación offline aceptada
 
 ### Pérdida de servidor/broker
 
@@ -252,7 +252,7 @@ Reglas:
    y explícitamente habilitado; la orden obtiene UUID y entra al mismo journal.
 5. Edge aplica la misma validación de safety, dedupe y lifecycle sin importar el
    origen.
-6. Las reglas Automation activas se proponen como copia versionada ejecutable en
+6. Las reglas Automation activas se mantienen como copia versionada ejecutable en
    un componente de dominio headless del sitio; Arduino sigue sin calendario.
 
 ### Reconexión
@@ -355,7 +355,7 @@ migration diseñada/testeada.
 
 ## 12. Automation y offline
 
-Objetivo **PROPOSED**:
+Objetivo **ACCEPTED / PENDIENTE DE IMPLEMENTACIÓN**:
 
 - API/DB central es autoridad de reglas publicadas y versiones;
 - Edge conserva una copia activada, firmada/autorizada lógicamente y durable;
@@ -371,30 +371,27 @@ Transición: el engine Desktop implementado permanece hasta que HD-007/HD-010
 proporcionen runtime Edge, sync y regresión equivalente. No se elimina durante
 el diseño.
 
-## 13. ADRs propuestos
+## 13. ADRs aceptados
 
 | ADR | Propuesta | Estado |
 |---|---|---|
-| `DEC-032` | autoridad por clase de dato; API/DB central para dominio compartido, Edge para ejecución local y Arduino para evidencia física | Proposed |
-| `DEC-033` | Edge como único owner serial/árbitro; clientes usan API online y endpoint Edge autenticado solo para offline local | Proposed |
-| `DEC-034` | MQTT es transporte TLS/ACL, no source of truth; comandos no-retained, expirables y deduplicados | Proposed |
-| `DEC-035` | Automation headless se ejecutará en el sitio con reglas versionadas centrales para tolerar offline | Proposed |
+| `DEC-032` | autoridad por clase de dato; API/DB central para dominio compartido, Edge para ejecución local y Arduino para evidencia física | Accepted |
+| `DEC-033` | Edge como único owner serial/árbitro; clientes usan API online y endpoint Edge autenticado solo para offline local | Accepted |
+| `DEC-034` | MQTT es transporte TLS/ACL, no source of truth; comandos no-retained, expirables y deduplicados | Accepted |
+| `DEC-035` | Automation headless se ejecutará en el sitio con reglas versionadas centrales para tolerar offline | Accepted |
 
-Se recomienda aceptar el paquete completo. Las cuatro propuestas son coherentes:
-aceptar solo una parte requiere revisar command routing, seguridad y operación
-offline antes de implementar.
+El usuario aceptó el paquete completo el 2026-09-05. La implementación debe
+preservar la coherencia entre command routing, seguridad y operación offline.
 
 ## 14. Hard gates restantes
 
 Se requiere decisión explícita antes de:
 
-1. convertir `DEC-032`–`DEC-035` en Accepted;
-2. cambiar el source of truth efectivo del Desktop;
-3. publicar topics/envelopes MQTT definitivos;
-4. cambiar estados/keys/esquemas Core o contratos Web/Mobile;
-5. elegir tecnología concreta del store/endpoint local Edge;
-6. provisionar credenciales, conectar broker/API/DB reales o desplegar;
-7. definir wiring/pinout, conectar relés o flashear Arduino.
+1. cambiar destructivamente el source of truth efectivo del Desktop;
+2. publicar topics/envelopes MQTT definitivos;
+3. cambiar estados/keys/esquemas Core o contratos Web/Mobile;
+4. provisionar credenciales, conectar broker/API/DB reales o desplegar;
+5. definir wiring/pinout, conectar relés o flashear Arduino.
 
 ## 15. Handoff a issues siguientes
 
@@ -416,4 +413,4 @@ Se requiere decisión explícita antes de:
   definidos conceptualmente.
 - [x] Legacy separado del target y sin promoción de aliases/topics.
 - [x] No se modificó código, SQL, firmware ni hardware.
-- [ ] `DEC-032`–`DEC-035` requieren aprobación explícita.
+- [x] `DEC-032`–`DEC-035` fueron aceptadas explícitamente el 2026-09-05.

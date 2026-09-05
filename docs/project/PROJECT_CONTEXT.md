@@ -77,12 +77,11 @@ confirmarse y sigue siendo una acción externa requerida.
 **ACCEPTED:** Edge y Firmware pertenecerán al repositorio coordinador como
 componentes aislados (`DEC-031`).
 
-**PROPOSED / PENDIENTE DE GATE:**
+**ACCEPTED / PENDIENTE DE IMPLEMENTACIÓN:**
 `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md` asigna autoridad por clase de dato, un único
 owner serial Edge, transporte MQTT seguro/no-retained y Automation headless en
-el sitio; todavía no es contrato implementable hasta decidir `DEC-032`–`DEC-035`.
-Después permanecen pendientes layout/runtime Jetson, reconexión, offline,
-observabilidad y contratos versionados concretos.
+el sitio (`DEC-032`–`DEC-035`). Permanecen pendientes layout/runtime Jetson,
+reconexión, observabilidad y contratos versionados concretos.
 
 ### Arduino y firmware
 

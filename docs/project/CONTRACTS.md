@@ -400,8 +400,9 @@ No están aceptados todavía:
 HD-003 documenta una propuesta coherente para estas fronteras en
 `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md`: autoridad por clase de dato, Edge como
 único árbitro serial, MQTT TLS/no-retained con UUID/expiry/dedupe y Automation
-headless en el sitio. Permanecen **PROPOSED** como `DEC-032`–`DEC-035`; este
-resumen no aprueba topic names, payloads, estados ni migrations.
+headless en el sitio. Esos principios están **ACCEPTED** como
+`DEC-032`–`DEC-035`; este resumen no aprueba topic names, payloads, estados ni
+migrations, que siguen pendientes de contratos versionados.
 
 La Fase 8B congela el Desktop existente y esta documentación, no inventa esos
 contratos futuros. Su diseño pertenece principalmente a Fases 9–18.

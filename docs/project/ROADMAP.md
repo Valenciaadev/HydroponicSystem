@@ -66,17 +66,19 @@ productivo documentados en `EDGE_LEGACY_AUDIT.md`. La copia recuperada está
 sanitizada según el scan estático. La rotación/revocación en sistemas reales no
 pudo confirmarse y permanece como acción operacional externa obligatoria.
 
-### Fase 10 — Arquitectura Edge ↔ Desktop ↔ ecosistema — ACTUAL
+### Fase 10 — Arquitectura Edge ↔ Desktop ↔ ecosistema — IMPLEMENTADO COMO DISEÑO
 
 `HD-002` cerró ownership sin crear un cuarto repo: Edge y Firmware serán
 componentes aislados del repositorio coordinador. `HD-003` completó RACI,
 secuencias y propuesta de ownership serial, MQTT/API, source of truth, offline y
-lifecycle; `DEC-032`–`DEC-035` permanecen **PROPOSED / HARD GATE** antes de
-convertirse en contratos aceptados.
+lifecycle; `DEC-032`–`DEC-035` fueron aceptadas. Topics, payloads y protocolo
+exactos se versionarán en fases posteriores.
 
-### Fase 11 — Modernización Edge — PENDIENTE
+### Fase 11 — Modernización Edge — ACTUAL
 
-Runtime reproducible para Jetson, procesos bien delimitados, reconexión, configuración segura, health y observabilidad.
+`HD-004` diseña el runtime reproducible para Jetson: procesos delimitados,
+reconexión, configuración segura, health, observabilidad y simuladores antes de
+crear el scaffolding moderno.
 
 ### Fase 12 — Arduino único — PENDIENTE
 
