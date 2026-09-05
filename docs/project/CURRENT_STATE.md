@@ -6,7 +6,7 @@ Actualizado: **2026-09-05**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `5c9c2c3` (puertos autorizados; continuidad posterior) | sin cambios de usuario pendientes |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `a2fd23f` (HD-001/HD-002 design; continuidad posterior) | sin cambios de usuario pendientes |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `681eb6d` | limpio |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `ab4cc19` | limpio |
 
@@ -28,37 +28,59 @@ Desktop `b8b4e7b`, Web `681eb6d` y Mobile `ab4cc19`.
 
 ## Última fase terminada
 
-Fase 8C — Backlog, Epics y GitHub Issues — **IMPLEMENTADA**.
+Fase 9 — Contención y seguridad Edge legacy — **IMPLEMENTADA A NIVEL
+REPOSITORIO** en `a2fd23f`.
 
-- `BACKLOG.md`: 10 Epics de portafolio y 45 issues de trabajo; 55 filas totales con cobertura explícita de Fases 9–42.
-- Ola 1 publicada: 12 issues Desktop (`#5–#16`), 4 Web (`#1–#4`) y 3 Mobile (`#1–#3`).
-- Los Epics enlazan sus issues hijos; todos tienen prioridad, tamaño, owner-track, dependencias, aceptación y hard gates.
-- Los 19 issues incluyen guías específicas de 7–9 pasos, entregables, verificación y handoff.
-- Permanecen sin assignees por indicación del usuario; el reparto se hará posteriormente.
+- `EDGE_LEGACY_AUDIT.md` inventaría 13 archivos y sus responsabilidades sin
+  ejecutar el Edge legacy.
+- El scan estático no encontró secretos concretos en la copia sanitizada; la
+  rotación/revocación real de credenciales históricas no pudo confirmarse y
+  permanece como acción externa requerida.
+- Se documentaron 15 riesgos, incluidos retained commands, inversión
+  `BAON`/`BAOFF`, ausencia de ACK real, MQTT/DB sin TLS visible, conflicto de
+  ownership serial, freshness y cámara sin auth.
+- `Legacy-Reference/` y `Firmware/` permanecieron sin cambios.
 
-Baseline Desktop permanece congelado en `f7d9f5f`; su evidencia está en `DESKTOP_BASELINE.md`.
+Fase 8C ya estaba implementada: 19 issues de la ola 1 están publicados con
+guías específicas y permanecen sin assignees por indicación del usuario.
+Baseline Desktop permanece congelado en `f7d9f5f`; su evidencia está en
+`DESKTOP_BASELINE.md`.
 
 ## Fase actual
 
-Fase 9 — Contención y seguridad Edge legacy — **ACTUAL**.
+Fase 10 — Arquitectura Edge ↔ Desktop ↔ ecosistema — **ACTUAL / HARD GATE**.
 
-Subfase exacta: **`HD-001` / Desktop #6 — auditoría read-only PENDIENTE**.
+Subfase exacta: **`HD-002` / Desktop #7 — diseño comparativo COMPLETADO;
+decisión de ownership PENDIENTE**.
 
 ## Siguiente acción exacta
 
-Iniciar `HD-001` sin ejecutar ni modificar el Edge legacy:
+Resolver el HARD GATE `HD-002` usando
+`EDGE_FIRMWARE_OWNERSHIP_OPTIONS.md`:
 
-1. inventariar archivos/manifests y responsabilidades de `Legacy-Reference/hydrobox-edge` mediante lectura estática;
-2. identificar ubicaciones/nombres de configuración sensible sin reproducir valores;
-3. catalogar dependencias y llamadas MQTT/DB/serial/GPIO/cámara/subprocess;
-4. producir matriz de riesgos, mitigación y ownership por fase;
-5. preservar `Legacy-Reference/` sin cambios y no reutilizar su `.venv`;
-6. mantener `HD-002` como HARD GATE antes de mover/versionar Edge/Firmware.
+1. el usuario acepta Opción A, elige B/C o indica otra dirección;
+2. no mover/copiar Edge o Firmware antes de esa decisión;
+3. si se acepta A, cambiar `DEC-031` de Proposed a Accepted y cerrar Desktop
+   #7 con la decisión;
+4. continuar automáticamente con `HD-003`: arquitectura, source of truth,
+   ownership serial, transporte MQTT/API, offline y lifecycle de comandos;
+5. mantener toda prueba física/flasheo fuera de alcance hasta su HARD GATE.
 
-Preservar los dos cambios temporales de `main.py` durante toda fase posterior y cualquier staging.
+Recomendación técnica: **Opción A**, componentes aislados `edge/`, `firmware/`
+y contrato físico dentro del repo coordinador, con manifests/CI/releases
+independientes. Los puertos temporales commiteados en `main.py` siguen sin ser
+contrato definitivo y se resolverán en `HD-010`.
 
 ## Verificaciones vigentes
 
+- Auditoría HD-001: 13 archivos y 20 nombres de variables de configuración
+  agrupados en MQTT/MySQL/serial/ultrasónico; dependencias, GPIO, cámara y
+  artefactos operativos revisados estáticamente; **sin ejecución ni conexiones**.
+- Scan sensible legacy: 0 claves privadas, 0 URLs con credenciales, 0
+  asignaciones sensibles concretas y 0 valores sensibles no-placeholder en el
+  ejemplo; esto no sustituye rotación externa.
+- Firmware recuperado y candidate: equivalentes tras normalizar finales de
+  línea/whitespace final; no confirma firmware flasheado.
 - `database/scripts/verify/verify-core.ps1`: fresh install 21 tablas + 1 view, schema version 3, 22/22 tests SQL, `mariadb-check`, cleanup y upgrade v2→v3: **OK**.
 - `database/scripts/verify/verify-automation-repository.ps1`: **59/59 tests OK** contra MariaDB 10.6.23 temporal tras 7.7; contenedor eliminado.
 - `verify-desktop.ps1`: regresión final **OK** desde el cierre funcional de Hardening; Python 3.10.11, `pip check`, compileall, Core fresh/upgrade, 22/22 SQL y 59/59 Python/DB. Los contenedores temporales fueron eliminados; la DB DEV persistente no fue usada.
@@ -79,6 +101,14 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 
 ## Observaciones abiertas
 
+- El gateway legacy invierte `BAON`/`BAOFF` respecto al firmware candidate y la
+  utilidad manual publica comandos retained; **no ejecutar ni probar con bomba
+  real**.
+- Gateway de actuadores y publicador de sensores compiten por el mismo serial
+  por defecto; el Edge moderno debe tener un solo owner del puerto.
+- No pudo confirmarse si credenciales históricas, broker/DB/cámara o servicios
+  desplegados fueron retirados/endurecidos. Requiere verificación operacional
+  autorizada antes de conectar un runtime nuevo.
 - `sent`/`dispatched` siguen siendo aceptación local, no ACK físico; esa confirmación pertenece a Edge + Arduino.
 - Desktop aún contiene PoolKit, GPIO ultrasónico, protocolo serial y calibraciones temporales dentro de `HydroBoxHardwareThread`.
 - La guía operativa ya refleja DB v2/Core v3 y los verificadores actuales; su ejecución Linux/Jetson aún requiere validación real en esas plataformas.
@@ -95,6 +125,8 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 3. crear Desktop Baseline Freeze — **COMPLETADO**;
 4. generar backlog, Epics y GitHub Issues — **COMPLETADO**;
 5. repartir trabajo entre el equipo — **DIFERIDO, issues sin assignee por indicación del usuario**;
-6. iniciar Edge + Arduino + integración Desktop — **ACTUAL, comenzando por `HD-001`**.
+6. contención Edge legacy (`HD-001`) — **COMPLETADA**;
+7. decidir ownership Edge/Firmware (`HD-002`) — **ACTUAL / HARD GATE**;
+8. diseñar arquitectura Edge↔Desktop (`HD-003`) — **SIGUIENTE tras decisión**.
 
 API/servidor/Web/Mobile podrán paralelizarse cuando los contratos estén suficientemente claros. Smart Rules es posterior y ML/IA permanece casi al final, después de operación real y datos confiables.
