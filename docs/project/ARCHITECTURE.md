@@ -46,6 +46,8 @@ flowchart LR
 
 **TRANSITIONAL:** HardwareThread mezcla transporte, adquisición y dosing state machine; `sent`/`dispatched` son aceptación local, no ACK físico. PoolKit y GPIO Raspberry aún aparecen en código. El timer de Automation vive por ahora en el proceso Desktop y solo reclama cuando el adaptador físico está disponible.
 
+**IMPLEMENTADO:** el bootstrap adquiere un lock de instancia por usuario antes de construir la ventana. Una segunda instancia no llega a ejecutar recuperación de Automation, timers ni inicialización de hardware.
+
 ### Arquitectura física histórica respaldada
 
 ```mermaid

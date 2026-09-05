@@ -6,7 +6,7 @@ Actualizado: **2026-09-04**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `dad08b2` | solo `M main.py` preexistente |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `3d6036a` | solo `M main.py` preexistente |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `ad7ca7d` | limpio |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `2e03121` | limpio |
 
@@ -40,25 +40,26 @@ Commits de la fase: `12fa218`, `16f3f05`, `f2ef852`, `f6539c5`, `bdb0de5`, `f0d3
 
 Desktop Consolidation / Hardening — **ACTUAL**.
 
-Subfase exacta: **7.2 Paquetes y repositories testables COMPLETA** (`dad08b2`). El plan verificable está en `HARDENING_PLAN.md`.
+Subfase exacta: **7.3 Lifecycle y exclusión de instancia COMPLETA** (`3d6036a`). El plan verificable está en `HARDENING_PLAN.md`.
 
 ## Siguiente acción exacta
 
-Implementar **7.3 — Lifecycle y exclusión de instancia** según `HARDENING_PLAN.md`:
+Implementar **7.4 — Compatibilidad de telemetría y presentación** según `HARDENING_PLAN.md`:
 
-1. separar del entry point una frontera de lifecycle verificable;
-2. adquirir una exclusión de proceso antes de recuperación/timers;
-3. rechazar una segunda instancia sin ejecutar efectos de aplicación;
-4. garantizar liberación en shutdown y cubrirla mediante tests/mocks;
-5. ejecutar smoke offscreen y regresión completa, revisar y commitear.
+1. auditar los contratos consumidos de `models/database.py` y sus callers;
+2. separar adapters/transformaciones y presentación sin cambiar contratos públicos;
+3. cubrir missing vs zero, UTC/local y filtros de periodos;
+4. retirar únicamente código muerto demostrado;
+5. ejecutar regresión completa, revisar y commitear.
 
 Preservar los dos cambios temporales de `main.py` durante toda la auditoría y cualquier staging posterior.
 
 ## Verificaciones vigentes
 
 - `database/scripts/verify/verify-core.ps1`: fresh install 21 tablas + 1 view, schema version 3, 22/22 tests SQL, `mariadb-check`, cleanup y upgrade v2→v3: **OK**.
-- `database/scripts/verify/verify-automation-repository.ps1`: **41/41 tests OK** contra MariaDB 10.6.23 temporal tras 7.2; contenedor eliminado.
+- `database/scripts/verify/verify-automation-repository.ps1`: **46/46 tests OK** contra MariaDB 10.6.23 temporal tras 7.3; contenedor eliminado.
 - Factories inyectables, error común y exports públicos de los siete repositories y seis services: **3/3 tests OK**.
+- Exclusión de instancia con `QLockFile`, rechazo previo a construir la ventana y liberación normal/fallo: **5/5 tests OK**.
 - `py_compile` con `.venv` Python 3.10.11 sobre integración Domain 7: **OK**.
 - `pip check` y `compileall` de todo Desktop durante 7.0A: **OK**.
 - Compose con `.env.docker` local: **OK**; sin credenciales explícitas: rechazo esperado **OK**.
