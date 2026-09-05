@@ -1,9 +1,9 @@
 from datetime import datetime, timezone
 
-from models.db_connection import connect_v2_db
+from models.repositories.base import RepositoryBase
 
 
-class UserRepository:
+class UserRepository(RepositoryBase):
     """
     Persistence boundary for HydroBox identities.
 
@@ -11,17 +11,6 @@ class UserRepository:
     roles/user_statuses instead of separate administrator and
     worker tables.
     """
-
-    def _connect(self):
-        connection = connect_v2_db()
-
-        if connection is None:
-            raise RuntimeError(
-                "No fue posible conectar "
-                "a HydroBox DB v2."
-            )
-
-        return connection
 
     @staticmethod
     def _utc_now_naive():

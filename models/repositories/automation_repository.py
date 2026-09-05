@@ -1,26 +1,11 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from models.db_connection import connect_v2_db
+from models.repositories.base import RepositoryBase
 
 
-class AutomationRepository:
+class AutomationRepository(RepositoryBase):
     """Persistence boundary for Automation & Scheduling."""
-
-    def __init__(self, connection_factory=None):
-        self._connection_factory = (
-            connection_factory or connect_v2_db
-        )
-
-    def _connect(self):
-        connection = self._connection_factory()
-
-        if connection is None:
-            raise RuntimeError(
-                "No fue posible conectar a HydroBox DB v2."
-            )
-
-        return connection
 
     @staticmethod
     def _utc_now_naive():

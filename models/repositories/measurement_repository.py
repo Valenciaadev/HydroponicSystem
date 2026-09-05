@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from models.db_connection import connect_v2_db
+from models.repositories.base import RepositoryBase
 
 
 SENSOR_KEYS = (
@@ -47,7 +47,7 @@ def _to_utc_naive(value=None):
     )
 
 
-class MeasurementRepository:
+class MeasurementRepository(RepositoryBase):
     """
     Persistence layer for HydroBox DB v2 telemetry.
 
@@ -58,19 +58,6 @@ class MeasurementRepository:
     Reads use:
         measurement_snapshots
     """
-
-    def __init__(self, connection_factory=connect_v2_db):
-        self._connection_factory = connection_factory
-
-    def _open_connection(self):
-        connection = self._connection_factory()
-
-        if connection is None:
-            raise ConnectionError(
-                "No fue posible conectar a HydroBox DB v2."
-            )
-
-        return connection
 
     @staticmethod
     def _resolve_active_cycle(cursor):
@@ -195,7 +182,7 @@ class MeasurementRepository:
         captured_at = _to_utc_naive(captured_at)
         event_uuid = event_uuid or str(uuid4())
 
-        connection = self._open_connection()
+        connection = self._connect()
         cursor = None
 
         try:
@@ -312,7 +299,7 @@ class MeasurementRepository:
         self,
         event_uuid,
     ):
-        connection = self._open_connection()
+        connection = self._connect()
         cursor = None
 
         try:
@@ -358,7 +345,7 @@ class MeasurementRepository:
         self,
         limit=10,
     ):
-        connection = self._open_connection()
+        connection = self._connect()
         cursor = None
 
         try:
@@ -408,7 +395,7 @@ class MeasurementRepository:
         start_at=None,
         end_at=None,
     ):
-        connection = self._open_connection()
+        connection = self._connect()
         cursor = None
 
         try:
@@ -481,7 +468,7 @@ class MeasurementRepository:
         start_at=None,
         end_at=None,
     ):
-        connection = self._open_connection()
+        connection = self._connect()
         cursor = None
 
         try:

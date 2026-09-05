@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from uuid import UUID, uuid4
 
-from models.db_connection import connect_v2_db
+from models.repositories.base import RepositoryBase
 
 
 _AMOUNT_QUANTUM = Decimal("0.001")
@@ -21,7 +21,7 @@ def _utc_now_naive():
     )
 
 
-class NutrientRepository:
+class NutrientRepository(RepositoryBase):
     """
     Persistence boundary for HydroBox nutrients and confirmed
     nutrient applications.
@@ -33,17 +33,6 @@ class NutrientRepository:
     hardware layer is NOT sufficient evidence to call
     record_application().
     """
-
-    def _connect(self):
-        connection = connect_v2_db()
-
-        if connection is None:
-            raise RuntimeError(
-                "No fue posible conectar "
-                "a HydroBox DB v2."
-            )
-
-        return connection
 
     @staticmethod
     def _normalize_key(

@@ -1,7 +1,7 @@
-from models.db_connection import connect_v2_db
+from models.repositories.base import RepositoryBase
 
 
-class SensorRepository:
+class SensorRepository(RepositoryBase):
     """
     Persistence boundary for logical HydroBox sensors and
     crop-specific acceptable ranges.
@@ -12,17 +12,6 @@ class SensorRepository:
     addresses and protocols belongs to the Edge/Jetson layer
     and is deliberately excluded from this repository.
     """
-
-    def _connect(self):
-        connection = connect_v2_db()
-
-        if connection is None:
-            raise RuntimeError(
-                "No fue posible conectar "
-                "a HydroBox DB v2."
-            )
-
-        return connection
 
     def list_sensors(
         self,

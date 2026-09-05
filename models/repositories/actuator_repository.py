@@ -1,10 +1,10 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from models.db_connection import connect_v2_db
+from models.repositories.base import RepositoryBase
 
 
-class ActuatorRepository:
+class ActuatorRepository(RepositoryBase):
     """
     Persistence boundary for HydroBox actuators.
 
@@ -36,17 +36,6 @@ class ActuatorRepository:
         "online",
         "offline",
     }
-
-    def _connect(self):
-        connection = connect_v2_db()
-
-        if connection is None:
-            raise RuntimeError(
-                "No fue posible conectar "
-                "a HydroBox DB v2."
-            )
-
-        return connection
 
     @staticmethod
     def _utc_now_naive():

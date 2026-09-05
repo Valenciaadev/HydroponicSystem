@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from models.db_connection import connect_v2_db
+from models.repositories.base import RepositoryBase
 
 
 def _utc_now_naive():
@@ -16,7 +16,7 @@ def _utc_now_naive():
     )
 
 
-class CropRepository:
+class CropRepository(RepositoryBase):
     """
     Persistence boundary for HydroBox crops and crop cycles.
 
@@ -28,17 +28,6 @@ class CropRepository:
     serializes crop-selection transactions by locking the
     enabled crop catalog before changing the active cycle.
     """
-
-    def _connect(self):
-        connection = connect_v2_db()
-
-        if connection is None:
-            raise RuntimeError(
-                "No fue posible conectar "
-                "a HydroBox DB v2."
-            )
-
-        return connection
 
     def list_crops(self):
         """
