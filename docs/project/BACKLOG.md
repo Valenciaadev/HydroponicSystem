@@ -202,6 +202,9 @@ Estado de ejecución al 2026-09-05:
 - `HD-004` / Desktop #9: **DISEÑO COMPLETADO**; `EDGE_RUNTIME_DESIGN.md` y
   `DEC-036`–`DEC-038` definen el runtime reproducible, sin implementación ni
   deployment, y desbloquean la auditoría `HD-005`;
+- `HD-005` / Desktop #10: **AUDIT/DESIGN COMPLETADO**; `ARDUINO_IO_AUDIT.md`
+  cubre las doce keys físicas, contradicciones legacy, recursos/TBD y validación
+  segura sin modificar firmware ni hardware; `HD-006` queda desbloqueado;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:

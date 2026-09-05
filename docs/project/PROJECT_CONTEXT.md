@@ -90,7 +90,16 @@ Edge: scaffolding, adapters, locks validados en Jetson y servicios quedan para
 
 `Firmware/arduino/current-candidate/Arduino_junto.ino` es **CURRENT CANDIDATE / BASELINE**, no firmware definitivo ni confirmación del binario actualmente flasheado. Implementa relés active-low, arranque OFF, sensores ambientales y el protocolo legacy, incluido `OK:<cmd>`.
 
-`Firmware/arduino/legacy/atlas-poolkit/probe_code_default.ino` es **LEGACY / READ-ONLY**. Su contenido visible usa placeholders de credenciales, pero el nombre real no coincide con el nombre sanitizado descrito por el contexto y el README de firmware. No debe restaurarse ningún secreto ni incorporarse este sketch a la arquitectura objetivo.
+`ARDUINO_IO_AUDIT.md` documenta la auditoría read-only `HD-005`: las seis keys
+de sensores/actuadores tienen evidencia histórica, pero pH, ORP, temperatura de
+agua y nivel todavía no están integrados en el candidate. El modelo de placa,
+pinout, wiring, niveles, alimentación, calibraciones y binario cargado siguen
+sin confirmar. Ningún alias o pin legacy es contrato objetivo.
+
+`Firmware/arduino/legacy/atlas-poolkit/probe_code_default_sanitized.ino` es
+**LEGACY / READ-ONLY**. Su contenido visible usa placeholders de credenciales.
+No debe restaurarse ningún secreto ni incorporarse este sketch a la arquitectura
+objetivo.
 
 **PENDIENTE:** firmware unificado, protocolo versionado, command/correlation IDs, ACK accepted y completed, errores, deduplicación, expiration, heartbeat, watchdog, failsafe y `ALL_OFF`.
 
@@ -150,11 +159,12 @@ La Jetson será el gateway de alto nivel: enlace con Arduino, conectividad, sinc
 - **TEMPORAL:** puertos de `Desktop/main.py` en `/dev/ttyUSB0` y `/dev/ttyUSB99`; fueron commiteados con autorización, pero `ttyUSB99` sigue siendo artificial y ambos deben resolverse durante Edge/Hardware.
 - **TEMPORAL:** calibraciones ml↔ms y mapeo B1/B2/B3 del hardware actual.
 - **LEGACY:** PoolKit/ESP, GPIO Raspberry para ultrasónico, tablas/contratos v1 y Edge recuperado. El scheduler histórico de `HydroBoxHardwareThread` fue retirado del código activo.
-- **PROPOSED:** source of truth distribuido; contrato final API/MQTT/Edge; ubicación definitiva de la API dentro del repo Web.
+- **ACCEPTED / PENDIENTE DE IMPLEMENTACIÓN:** autoridad por clase de dato y
+  Edge como árbitro de ejecución según `DEC-032`–`DEC-035`. Los contratos
+  concretos API/MQTT/serial siguen pendientes.
 
 ## Discrepancias abiertas entre contexto y repositorios
 
-- El README de firmware describe `README.md` y `probe_code_default_sanitized.ino`; existen `HYDROBOX_FIRMWARE_README.md` y `probe_code_default.ino`.
 - El README Web apunta a otro repositorio histórico y pide copiar `.env.example`, pero ese archivo no existe en el checkout auditado.
 - El contexto presenta la API central como futura; el Web ya contiene rutas API y Mobile ya las consume. Esas rutas son una API transicional legacy, no evidencia de que la API central objetivo esté terminada.
 - Mobile asigna IDs numéricos 3/4 a Rúcula/Acelga en orden inverso al que produciría un fresh install Core v3; la integración futura debe usar `crop_key` o un adaptador explícito.

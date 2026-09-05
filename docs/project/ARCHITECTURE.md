@@ -81,8 +81,15 @@ El mapeo observado del Arduino candidate es active-low, arranque OFF, FloraMicro
 ### Firmware actual disponible
 
 - `Arduino_junto.ino`: **CURRENT CANDIDATE / BASELINE**; no está confirmado como firmware flasheado ni definitivo.
-- `probe_code_default.ino`: **LEGACY / READ-ONLY** Atlas/PoolKit; no forma parte de la arquitectura objetivo.
+- `probe_code_default_sanitized.ino`: **LEGACY / READ-ONLY** Atlas/PoolKit; no forma parte de la arquitectura objetivo.
 - Firmware unificado: **PENDIENTE**.
+
+`ARDUINO_IO_AUDIT.md` completa `HD-005` como auditoría read-only. Mapea las seis
+keys de sensores y actuadores, los pins/buses observados y los gaps del Arduino
+único. Confirma que `BAON`/`BAOFF` está invertido entre el candidate y los
+adaptadores legacy, y que los aliases de shutdown Desktop no existen en el
+candidate aunque este responda `OK`. Modelo de placa, pinout, niveles,
+alimentación, calibración y firmware cargado siguen **TBD / HARDWARE GATE**.
 
 ### DB Core actual
 

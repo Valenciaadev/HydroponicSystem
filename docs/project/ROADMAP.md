@@ -74,7 +74,7 @@ secuencias y propuesta de ownership serial, MQTT/API, source of truth, offline y
 lifecycle; `DEC-032`–`DEC-035` fueron aceptadas. Topics, payloads y protocolo
 exactos se versionarán en fases posteriores.
 
-### Fase 11 — Modernización Edge — ACTUAL
+### Fase 11 — Modernización Edge — PENDIENTE DE IMPLEMENTACIÓN
 
 `HD-004` completó el diseño del runtime reproducible para Jetson: proceso core
 owner del serial, cámara aislada, SQLite durable local, configuración segura,
@@ -82,14 +82,15 @@ lifecycle, reconexión, health, observabilidad y simuladores. La implementación
 moderna `HD-007` permanece PENDIENTE hasta cerrar `HD-005`/`HD-006`; aún no se
 han creado scaffolding, servicios ni dependencias Edge.
 
-### Fase 12 — Arduino único — ACTUAL
+### Fase 12 — Arduino único — AUDIT COMPLETADA / IMPLEMENTACIÓN PENDIENTE
 
-`HD-005` audita de forma read-only el I/O recuperado y prepara el plan del
-Arduino único sin asumir wiring ni firmware flasheado. La implementación
+`HD-005` auditó de forma read-only el I/O recuperado y preparó el plan del
+Arduino único sin asumir wiring ni firmware flasheado. `ARDUINO_IO_AUDIT.md`
+registra matrices, contradicciones, riesgos y todos los TBD físicos. La implementación
 `HD-008` consolidará sensores, actuadores y ultrasónico y retirará PoolKit/ESP y
 la fragmentación GPIO Raspberry después de aprobar el protocolo físico.
 
-### Fase 13 — Protocolo físico definitivo — PENDIENTE
+### Fase 13 — Protocolo físico definitivo — ACTUAL / HARD GATE
 
 Versión, command/correlation IDs, ACK accepted/completed, ERROR, timeout, retry, deduplicación, expiration, heartbeat, watchdog, failsafe y `ALL_OFF`.
 

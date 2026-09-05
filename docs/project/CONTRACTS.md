@@ -412,6 +412,11 @@ runtime Edge (`DEC-036`–`DEC-038`). No acepta nombres de topics, frames,
 payloads, códigos ACK/ERROR ni cambios a las keys canónicas; esos contratos
 compartidos siguen reservados para `HD-006` y las fases API/MQTT.
 
+`ARDUINO_IO_AUDIT.md` mapea las keys canónicas a evidencia física recuperada,
+pero no convierte `BON1`, `BAON`, pins, direcciones I²C ni textos `OK:<cmd>` en
+contratos. Las contradicciones observadas prueban que el protocolo legacy no es
+una base compatible; el protocolo v1 se especifica y acepta en `HD-006`.
+
 ## 15. Política de evolución
 
 - No renombrar/remapear keys canónicas sin HARD GATE.
