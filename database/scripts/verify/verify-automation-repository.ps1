@@ -12,10 +12,13 @@ $RepoRoot = (
 $InstallScript = Join-Path `
     $RepoRoot `
     "database\scripts\install\install-core.ps1"
-$Python = Join-Path $RepoRoot ".venv\Scripts\python.exe"
+$Python = @(
+    (Join-Path $RepoRoot ".venv\Scripts\python.exe"),
+    (Join-Path $RepoRoot ".venv/bin/python")
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
 
 foreach ($RequiredPath in @($InstallScript, $Python)) {
-    if (-not (Test-Path $RequiredPath)) {
+    if (-not $RequiredPath -or -not (Test-Path $RequiredPath)) {
         throw "No existe el recurso requerido: $RequiredPath"
     }
 }
@@ -29,6 +32,25 @@ $TestContainer = (
 $TestPassword = [guid]::NewGuid().ToString("N")
 $ContainerCreated = $false
 $Succeeded = $false
+$DatabaseEnvironmentNames = @(
+    "HYDROBOX_DB_HOST",
+    "HYDROBOX_DB_PORT",
+    "HYDROBOX_DB_USER",
+    "HYDROBOX_DB_PASSWORD"
+)
+$OriginalDatabaseEnvironment = @{}
+
+foreach ($Name in $DatabaseEnvironmentNames) {
+    $EnvironmentItem = Get-Item `
+        -Path "Env:$Name" `
+        -ErrorAction SilentlyContinue
+    $OriginalDatabaseEnvironment[$Name] = if ($null -eq $EnvironmentItem) {
+        $null
+    }
+    else {
+        $EnvironmentItem.Value
+    }
+}
 
 try {
     Write-Host "Creando MariaDB temporal para AutomationRepository..."
@@ -106,6 +128,16 @@ finally {
         else {
             docker rm -f $TestContainer 2>$null | Out-Null
             Write-Host "OK: contenedor temporal eliminado."
+        }
+    }
+
+    foreach ($Name in $DatabaseEnvironmentNames) {
+        $OldValue = $OriginalDatabaseEnvironment[$Name]
+        if ($null -eq $OldValue) {
+            Remove-Item -Path "Env:$Name" -ErrorAction SilentlyContinue
+        }
+        else {
+            Set-Item -Path "Env:$Name" -Value $OldValue
         }
     }
 }
