@@ -16,6 +16,8 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - SQLite local con WAL, migración v1, journal y outbox idempotente.
 - Health separa storage, hardware y conectividad remota.
 - Logging JSON/texto redacta campos sensibles.
+- Codec Edge independiente validado contra todos los fixtures físicos v1.
+- Fakes serial/MQTT-like programables y supervisor cancelable con backoff.
 - Tests usan directorios temporales y no conectan servicios reales.
 
 Los adapters reales `pyserial`, `mqtt` y `https` todavía no están

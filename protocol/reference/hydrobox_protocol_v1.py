@@ -1,4 +1,4 @@
-"""Bounded reference codec for the proposed HydroBox physical protocol v1.
+"""Bounded reference codec for the accepted HydroBox physical protocol v1.
 
 This module is intentionally transport-only and has no serial or hardware I/O.
 Firmware and Edge implementations must be independent and pass the same golden
