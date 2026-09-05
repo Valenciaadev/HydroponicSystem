@@ -28,7 +28,9 @@ Este documento conserva contexto relativamente estable. El estado operativo y el
 
 **IMPLEMENTADO:** consolidación/hardening del Desktop y documentación verificable de los contratos existentes.
 
-**PENDIENTE:** baseline freeze y distribución Linux instalable.
+**IMPLEMENTADO:** baseline Desktop local verificable sobre Windows.
+
+**PENDIENTE:** distribución Linux instalable y validación real Linux/Jetson.
 
 ### Web/Backend
 

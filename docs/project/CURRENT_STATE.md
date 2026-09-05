@@ -6,7 +6,7 @@ Actualizado: **2026-09-05**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `be33bbe` (contratos consolidados) | `M AGENTS.md` y `M main.py`, ambos preexistentes/no incluidos |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `f7d9f5f` (candidato baseline verificado; cierre documental posterior) | `M AGENTS.md` y `M main.py`, ambos preexistentes/no incluidos |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `ad7ca7d` | `M AGENTS.md` preexistente/no incluido |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `2e03121` | `M AGENTS.md` preexistente/no incluido |
 
@@ -25,43 +25,33 @@ Los tres `AGENTS.md` contienen cambios locales ajenos a los commits de esta ejec
 
 ## Última fase terminada
 
-Fase 8A — Consolidación de contratos y documentación — **IMPLEMENTADA**.
+Fase 8B — Desktop Baseline Freeze — **IMPLEMENTADA**.
 
-- `CONTRACTS.md` inventarió keys, UUIDs, estados, tiempo y ownership reales.
-- API/MQTT Web/Mobile quedaron clasificados como **LEGACY / TRANSITIONAL**, no como contrato objetivo.
-- Quedaron documentadas las incompatibilidades de IDs de cultivos, ACK/estado, nivel de agua y duraciones.
-- `BASELINE_FREEZE_PLAN.md` define criterios reproducibles para cerrar Fase 8B.
-- Commit de consolidación: `be33bbe`.
+- Candidato congelado: `f7d9f5fdad5ab744b705fc8abd326e4747f8253d`.
+- Plataforma: Windows, Python 3.10.11, MariaDB 10.6.23 temporal.
+- `verify-desktop.ps1`: 22/22 SQL, 59/59 Python/DB, fresh y upgrade v2→v3, `mariadb-check`, UI/lifecycle, `pip check` y compilación **OK**.
+- Contenedores temporales eliminados; `hydrobox-mariadb-dev` permaneció saludable y no se usó destructivamente.
+- Evidencia y exclusiones: `DESKTOP_BASELINE.md`.
 
-Desktop Consolidation / Hardening permanece **IMPLEMENTADO**.
-
-- Runtime/configuración/DB canónicos, sin defaults activos hacia la DB legacy.
-- Repositories con factories inyectables y errores uniformes.
-- Exclusión segura de segunda instancia antes de crear UI, Automation o hardware.
-- Compatibilidad de telemetría aislada y contratos públicos preservados.
-- Logging rotativo central con redacción defensiva de secretos.
-- README operativo actual y verificador Desktop unificado.
-- Smoke UI offscreen para navegación Home admin/worker.
-
-Baseline funcional de cierre: `31f1ea7`. Domain 7 y el retiro del scheduler legacy permanecen implementados desde `04b8eb3`.
+Domain 7 y el retiro del scheduler legacy permanecen implementados desde `04b8eb3`; Hardening desde `31f1ea7`; contratos consolidados desde `be33bbe`.
 
 ## Fase actual
 
-Fase 8B — Desktop Baseline Freeze — **ACTUAL**.
+Fase 8C — Backlog, Epics y GitHub Issues — **ACTUAL**.
 
-Subfase exacta: **8B.0 Verificación del candidato `be33bbe` EN PROCESO**. Desktop Baseline Freeze todavía no está declarado.
+Subfase exacta: **8C.0 Diseño del backlog local PENDIENTE**. Todavía no se han creado issues remotos ni repartido trabajo.
 
 ## Siguiente acción exacta
 
-Ejecutar el checklist de `BASELINE_FREEZE_PLAN.md` sobre `be33bbe`:
+Iniciar **8C.0 — Diseño de backlog/Epics** desde el baseline congelado:
 
-1. verificar rama, remote, HEAD y working trees de los tres repos;
-2. ejecutar `verify-desktop.ps1` en Windows sin hardware contra DBs temporales;
-3. confirmar Core v3 fresh/upgrade, 22/22 SQL, 59/59 Python/DB, UI offscreen, `pip check` y `compileall`;
-4. comprobar que los contenedores temporales se retiren y la DB DEV persistente no se use;
-5. registrar el hash congelado y pasar a Fase 8C Backlog/Epics/GitHub Issues.
+1. convertir riesgos, gaps y fases 9–27 en Epics/issues separados por repo;
+2. asignar prioridad, dificultad, dependencias, criterios de aceptación y ownership propuesto;
+3. separar preparación local de cualquier creación remota y no mezclar historiales Git;
+4. comenzar por seguridad/arquitectura Edge, Arduino consolidado e integración Desktop;
+5. conservar API/Web/Mobile como tracks paralelizables solo cuando sus contratos estén definidos.
 
-Preservar los dos cambios temporales de `main.py` durante toda la verificación y cualquier staging posterior.
+Preservar los dos cambios temporales de `main.py` durante toda fase posterior y cualquier staging.
 
 ## Verificaciones vigentes
 
@@ -98,8 +88,8 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 
 1. Desktop Consolidation / Hardening — **COMPLETADO**;
 2. consolidar contratos y documentación — **COMPLETADO**;
-3. crear Desktop Baseline Freeze — **ACTUAL**;
-4. generar backlog, Epics y GitHub Issues;
+3. crear Desktop Baseline Freeze — **COMPLETADO**;
+4. generar backlog, Epics y GitHub Issues — **ACTUAL**;
 5. repartir trabajo entre el equipo;
 6. iniciar Edge + Arduino + integración Desktop como siguiente núcleo técnico.
 

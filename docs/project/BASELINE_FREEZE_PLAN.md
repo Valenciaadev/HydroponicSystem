@@ -2,10 +2,11 @@
 
 Actualizado: **2026-09-05**
 
-Estado: **FASE 8B — PENDIENTE**
+Estado: **FASE 8B — IMPLEMENTADA**
 
-Este plan define cómo declarar un baseline Desktop reproducible después de la
-consolidación de contratos. No declara por sí mismo que el freeze ya ocurrió.
+Este plan definió cómo declarar un baseline Desktop reproducible después de la
+consolidación de contratos. Su cierre verificable está registrado en
+`DESKTOP_BASELINE.md`.
 
 ## 1. Objetivo
 
@@ -53,49 +54,49 @@ Excluirlos evita presentarlos como implementados; no elimina su backlog.
 
 ### Git y trazabilidad
 
-- [ ] Rama y remote verificados.
-- [ ] HEAD de candidato registrado.
-- [ ] `git diff --check` y `git diff --cached --check` pasan.
-- [ ] No hay staging accidental.
-- [ ] Los dos cambios temporales de `main.py` permanecen fuera del baseline.
-- [ ] Cambios locales de usuario en los tres repos están documentados.
-- [ ] No se hizo push, tag remoto, merge ni deployment sin aprobación.
+- [x] Rama y remote verificados.
+- [x] HEAD de candidato registrado.
+- [x] `git diff --check` y `git diff --cached --check` pasan.
+- [x] No hay staging accidental.
+- [x] Los dos cambios temporales de `main.py` permanecen fuera del baseline.
+- [x] Cambios locales de usuario en los tres repos están documentados.
+- [x] No se hizo push, tag remoto, merge ni deployment sin aprobación.
 
 ### Core DB
 
-- [ ] Fresh install crea 21 tablas, una vista y schema version 3.
-- [ ] 22/22 tests SQL pasan.
-- [ ] Upgrade aislado v2→v3 pasa.
-- [ ] `mariadb-check` pasa.
-- [ ] Contenedores temporales se eliminan.
-- [ ] DB DEV persistente y `hydrophonic_sys` no se usan destructivamente.
+- [x] Fresh install crea 21 tablas, una vista y schema version 3.
+- [x] 22/22 tests SQL pasan.
+- [x] Upgrade aislado v2→v3 pasa.
+- [x] `mariadb-check` pasa.
+- [x] Contenedores temporales se eliminan.
+- [x] DB DEV persistente y `hydrophonic_sys` no se usan destructivamente.
 
 ### Desktop
 
-- [ ] `.venv` usa Python 3.10.
-- [ ] `pip check` pasa.
-- [ ] `compileall` pasa.
-- [ ] Suite Python/DB completa pasa.
-- [ ] Smoke UI offscreen admin/worker pasa.
-- [ ] Segunda instancia se rechaza antes de inicializar UI/Automation/hardware.
-- [ ] No se activa hardware físico.
+- [x] `.venv` usa Python 3.10.
+- [x] `pip check` pasa.
+- [x] `compileall` pasa.
+- [x] Suite Python/DB completa pasa.
+- [x] Smoke UI offscreen admin/worker pasa.
+- [x] Segunda instancia se rechaza antes de inicializar UI/Automation/hardware.
+- [x] No se activa hardware físico.
 
 ### Contratos y documentación
 
-- [ ] Keys de sensores, actuadores, nutrientes y cultivos coinciden con SQL.
-- [ ] Estados de commands/Automation/outbox coinciden con constraints y services.
-- [ ] UTC/local y missing-vs-zero están documentados.
-- [ ] Contratos Web/Mobile actuales están marcados LEGACY/TRANSITIONAL.
-- [ ] Gaps de API/MQTT/serial están PENDIENTES, no inventados.
-- [ ] `CURRENT_STATE.md` identifica siguiente acción exacta.
-- [ ] `ROADMAP.md` marca Fase 8B terminada solo después de todos los checks.
+- [x] Keys de sensores, actuadores, nutrientes y cultivos coinciden con SQL.
+- [x] Estados de commands/Automation/outbox coinciden con constraints y services.
+- [x] UTC/local y missing-vs-zero están documentados.
+- [x] Contratos Web/Mobile actuales están marcados LEGACY/TRANSITIONAL.
+- [x] Gaps de API/MQTT/serial están PENDIENTES, no inventados.
+- [x] `CURRENT_STATE.md` identifica siguiente acción exacta.
+- [x] `ROADMAP.md` marca Fase 8B terminada solo después de todos los checks.
 
 ### Seguridad
 
-- [ ] No se versionan secretos ni contenido real de `.env`.
-- [ ] Los ejemplos usan placeholders.
-- [ ] Logs/tests/docs no reproducen credenciales.
-- [ ] Riesgos legacy quedan registrados sin ejecutar servicios legacy.
+- [x] No se versionan secretos ni contenido real de `.env`.
+- [x] Los ejemplos usan placeholders.
+- [x] Logs/tests/docs no reproducen credenciales.
+- [x] Riesgos legacy quedan registrados sin ejecutar servicios legacy.
 
 ## 5. Verificación candidata
 

@@ -44,11 +44,11 @@ Arquitectura de carpetas, repositories/services/views, imports, responsabilidade
 
 Contratos lógicos, arquitectura, decisiones, estado, documentación operativa y dependencias entre tracks.
 
-### Fase 8B — Desktop Baseline Freeze — ACTUAL
+### Fase 8B — Desktop Baseline Freeze — IMPLEMENTADO
 
 Frontera estable y verificable del Desktop antes de paralelizar grandes cambios.
 
-### Fase 8C — Backlog, Epics y GitHub Issues — PENDIENTE
+### Fase 8C — Backlog, Epics y GitHub Issues — ACTUAL
 
 Issues por repo con criterios de aceptación, prioridad, dificultad, dependencias y ownership. Después se reparte trabajo al equipo.
 
