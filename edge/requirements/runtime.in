@@ -1,0 +1,2 @@
+# HD-007 foundation is intentionally standard-library only.
+# Real serial/MQTT/API adapters will add direct dependencies in later units.

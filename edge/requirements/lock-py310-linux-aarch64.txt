@@ -1,0 +1,2 @@
+# Empty deterministic lock for the current standard-library-only aarch64 baseline.
+# Jetson/JetPack validation remains required before release or deployment.

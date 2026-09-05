@@ -1,0 +1,61 @@
+# HydroBox Edge
+
+Estado: **HD-007 EN IMPLEMENTACIÓN / SIMULATION ONLY**
+
+Runtime Edge moderno y aislado para Jetson y desarrollo local. Esta carpeta no
+reutiliza el Edge legacy, no contiene secretos y no abre serial, MQTT, API ni
+hardware mientras solo se usen los adapters `fake`/`disabled`.
+
+## Baseline actual
+
+- CPython objetivo: 3.10; paquete PEP 621 independiente del Desktop.
+- Core actual sin dependencias externas; locks vacíos y deterministas.
+- Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
+- Producción rechaza adapters fake, serial deshabilitado y ausencia total de
+  transporte central.
+- SQLite local con WAL, migración v1, journal y outbox idempotente.
+- Health separa storage, hardware y conectividad remota.
+- Logging JSON/texto redacta campos sensibles.
+- Tests usan directorios temporales y no conectan servicios reales.
+
+Los adapters reales `pyserial`, `mqtt` y `https` todavía no están
+implementados. Elegirlos no inicia una conexión; el runtime productivo seguirá
+fail-closed hasta que existan y estén verificados.
+
+## Verificación
+
+Desde la raíz Desktop, con un intérprete CPython 3.10:
+
+```powershell
+./edge/scripts/verify.ps1 -PythonPath <python-3.10>
+```
+
+```bash
+./edge/scripts/verify.sh /path/to/python3.10
+```
+
+El override de versión de los scripts solo permite validar compatibilidad local
+durante desarrollo. No cambia el baseline ni autoriza release/deployment.
+
+## Configuración segura
+
+Copiar los nombres de `.env.example` a un mecanismo local no versionado y
+reemplazar `<absolute-state-directory>`. El runtime no carga `.env` desde el
+directorio actual.
+
+Pruebas seguras disponibles:
+
+```text
+python -m hydrobox_edge --check-config
+python -m hydrobox_edge --self-test
+```
+
+`--self-test` solo abre la base SQLite indicada y la cierra. No inicia adapters.
+
+## Límites vigentes
+
+- no deployment ni servicios systemd;
+- no credenciales, broker, API o DB central reales;
+- no serial, pinout, wiring, flash o cargas físicas;
+- no importar `Legacy-Reference/` ni `Firmware/`;
+- cambios incompatibles al protocolo v1 requieren HARD GATE.

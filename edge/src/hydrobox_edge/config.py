@@ -1,0 +1,212 @@
+"""Typed, fail-closed Edge configuration loaded from an explicit mapping."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+import os
+from pathlib import Path
+import re
+from typing import Mapping
+from urllib.parse import urlparse
+
+from .domain.errors import ConfigurationError
+
+
+PREFIX = "HYDROBOX_EDGE_"
+_IDENTIFIER = re.compile(r"^[a-z][a-z0-9_-]{2,63}$")
+_LOG_LEVELS = frozenset({"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"})
+_LOG_FORMATS = frozenset({"json", "text"})
+_SERIAL_ADAPTERS = frozenset({"disabled", "fake", "pyserial"})
+_MESSAGE_BUS_ADAPTERS = frozenset({"disabled", "fake", "mqtt"})
+_CENTRAL_API_ADAPTERS = frozenset({"disabled", "fake", "https"})
+
+
+class Environment(str, Enum):
+    TEST = "test"
+    DEVELOPMENT = "development"
+    PRODUCTION = "production"
+
+
+@dataclass(frozen=True)
+class RetryConfig:
+    initial_ms: int = 250
+    maximum_ms: int = 30_000
+    jitter_ratio: float = 0.2
+
+
+@dataclass(frozen=True)
+class EdgeConfig:
+    site_id: str
+    device_id: str
+    environment: Environment
+    state_dir: Path
+    database_path: Path
+    serial_adapter: str
+    message_bus_adapter: str
+    central_api_adapter: str
+    serial_port: str | None
+    serial_baud: int
+    mqtt_host: str | None
+    mqtt_port: int
+    mqtt_ca_file: Path | None
+    mqtt_cert_file: Path | None
+    mqtt_key_file: Path | None
+    api_base_url: str | None
+    api_ca_file: Path | None
+    api_credential_file: Path | None
+    log_level: str
+    log_format: str
+    retry: RetryConfig
+
+    @classmethod
+    def from_environment(cls, source: Mapping[str, str] | None = None) -> "EdgeConfig":
+        values = os.environ if source is None else source
+
+        site_id = _required(values, "SITE_ID")
+        device_id = _required(values, "DEVICE_ID")
+        for name, value in (("SITE_ID", site_id), ("DEVICE_ID", device_id)):
+            if not _IDENTIFIER.fullmatch(value):
+                raise ConfigurationError(f"{PREFIX}{name} has invalid syntax")
+
+        environment = _enum(values, "ENVIRONMENT", Environment, default="development")
+        state_dir = Path(_required(values, "STATE_DIR")).expanduser()
+        if not state_dir.is_absolute():
+            raise ConfigurationError(f"{PREFIX}STATE_DIR must be an absolute path")
+        database_value = values.get(f"{PREFIX}DATABASE_PATH", "").strip()
+        database_path = Path(database_value).expanduser() if database_value else state_dir / "edge.sqlite3"
+        if not database_path.is_absolute():
+            raise ConfigurationError(f"{PREFIX}DATABASE_PATH must be an absolute path")
+
+        serial_adapter = _choice(values, "SERIAL_ADAPTER", _SERIAL_ADAPTERS, "fake")
+        message_bus_adapter = _choice(values, "MESSAGE_BUS_ADAPTER", _MESSAGE_BUS_ADAPTERS, "fake")
+        central_api_adapter = _choice(values, "CENTRAL_API_ADAPTER", _CENTRAL_API_ADAPTERS, "disabled")
+        serial_port = values.get(f"{PREFIX}SERIAL_PORT", "").strip() or None
+        serial_baud = _integer(values, "SERIAL_BAUD", 9600, minimum=1200, maximum=2_000_000)
+        mqtt_host = values.get(f"{PREFIX}MQTT_HOST", "").strip() or None
+        mqtt_port = _integer(values, "MQTT_PORT", 8883, minimum=1, maximum=65_535)
+        mqtt_ca_file = _absolute_optional_path(values, "MQTT_CA_FILE")
+        mqtt_cert_file = _absolute_optional_path(values, "MQTT_CERT_FILE")
+        mqtt_key_file = _absolute_optional_path(values, "MQTT_KEY_FILE")
+        api_base_url = values.get(f"{PREFIX}API_BASE_URL", "").strip() or None
+        api_ca_file = _absolute_optional_path(values, "API_CA_FILE")
+        api_credential_file = _absolute_optional_path(values, "API_CREDENTIAL_FILE")
+
+        if serial_adapter == "pyserial" and serial_port is None:
+            raise ConfigurationError(f"{PREFIX}SERIAL_PORT is required for pyserial")
+        if serial_adapter != "pyserial" and serial_port is not None:
+            raise ConfigurationError(f"{PREFIX}SERIAL_PORT is only valid for pyserial")
+        if message_bus_adapter == "mqtt":
+            if mqtt_host is None or None in (mqtt_ca_file, mqtt_cert_file, mqtt_key_file):
+                raise ConfigurationError("mqtt requires host, CA, certificate, and key files")
+        if central_api_adapter == "https":
+            parsed_api_url = urlparse(api_base_url or "")
+            if parsed_api_url.scheme != "https" or not parsed_api_url.hostname:
+                raise ConfigurationError("https adapter requires a valid HTTPS API_BASE_URL")
+            if api_ca_file is None or api_credential_file is None:
+                raise ConfigurationError("https adapter requires CA and credential files")
+        if environment is Environment.PRODUCTION:
+            selected = {serial_adapter, message_bus_adapter, central_api_adapter}
+            if "fake" in selected:
+                raise ConfigurationError("production rejects fake adapters")
+            if serial_adapter != "pyserial":
+                raise ConfigurationError("production requires the pyserial adapter")
+            if message_bus_adapter == central_api_adapter == "disabled":
+                raise ConfigurationError("production requires at least one central transport")
+
+        log_level = _choice(values, "LOG_LEVEL", _LOG_LEVELS, "INFO").upper()
+        log_format = _choice(values, "LOG_FORMAT", _LOG_FORMATS, "text")
+        retry = RetryConfig(
+            initial_ms=_integer(values, "RETRY_INITIAL_MS", 250, minimum=10, maximum=60_000),
+            maximum_ms=_integer(values, "RETRY_MAX_MS", 30_000, minimum=10, maximum=600_000),
+            jitter_ratio=_floating(values, "RETRY_JITTER_RATIO", 0.2, minimum=0.0, maximum=1.0),
+        )
+        if retry.initial_ms > retry.maximum_ms:
+            raise ConfigurationError("retry initial delay exceeds maximum delay")
+
+        return cls(
+            site_id=site_id,
+            device_id=device_id,
+            environment=environment,
+            state_dir=state_dir,
+            database_path=database_path,
+            serial_adapter=serial_adapter,
+            message_bus_adapter=message_bus_adapter,
+            central_api_adapter=central_api_adapter,
+            serial_port=serial_port,
+            serial_baud=serial_baud,
+            mqtt_host=mqtt_host,
+            mqtt_port=mqtt_port,
+            mqtt_ca_file=mqtt_ca_file,
+            mqtt_cert_file=mqtt_cert_file,
+            mqtt_key_file=mqtt_key_file,
+            api_base_url=api_base_url,
+            api_ca_file=api_ca_file,
+            api_credential_file=api_credential_file,
+            log_level=log_level,
+            log_format=log_format,
+            retry=retry,
+        )
+
+
+def _required(source: Mapping[str, str], name: str) -> str:
+    value = source.get(f"{PREFIX}{name}", "").strip()
+    if not value:
+        raise ConfigurationError(f"{PREFIX}{name} is required")
+    return value
+
+
+def _choice(
+    source: Mapping[str, str], name: str, allowed: frozenset[str], default: str
+) -> str:
+    value = source.get(f"{PREFIX}{name}", default).strip().lower()
+    normalized_allowed = {item.lower() for item in allowed}
+    if value not in normalized_allowed:
+        raise ConfigurationError(f"{PREFIX}{name} has an unsupported value")
+    return value
+
+
+def _enum(
+    source: Mapping[str, str], name: str, enum_type: type[Environment], *, default: str
+) -> Environment:
+    value = source.get(f"{PREFIX}{name}", default).strip().lower()
+    try:
+        return enum_type(value)
+    except ValueError as error:
+        raise ConfigurationError(f"{PREFIX}{name} has an unsupported value") from error
+
+
+def _integer(
+    source: Mapping[str, str], name: str, default: int, *, minimum: int, maximum: int
+) -> int:
+    raw = source.get(f"{PREFIX}{name}", str(default)).strip()
+    try:
+        value = int(raw, 10)
+    except ValueError as error:
+        raise ConfigurationError(f"{PREFIX}{name} must be an integer") from error
+    if not minimum <= value <= maximum:
+        raise ConfigurationError(f"{PREFIX}{name} is outside the safe range")
+    return value
+
+
+def _floating(
+    source: Mapping[str, str], name: str, default: float, *, minimum: float, maximum: float
+) -> float:
+    raw = source.get(f"{PREFIX}{name}", str(default)).strip()
+    try:
+        value = float(raw)
+    except ValueError as error:
+        raise ConfigurationError(f"{PREFIX}{name} must be numeric") from error
+    if not minimum <= value <= maximum:
+        raise ConfigurationError(f"{PREFIX}{name} is outside the safe range")
+    return value
+
+
+def _absolute_optional_path(source: Mapping[str, str], name: str) -> Path | None:
+    raw = source.get(f"{PREFIX}{name}", "").strip()
+    if not raw:
+        return None
+    path = Path(raw).expanduser()
+    if not path.is_absolute():
+        raise ConfigurationError(f"{PREFIX}{name} must be an absolute path")
+    return path

@@ -1,0 +1,1 @@
+"""Pure Edge domain types."""
