@@ -40,26 +40,27 @@ Commits de la fase: `12fa218`, `16f3f05`, `f2ef852`, `f6539c5`, `bdb0de5`, `f0d3
 
 Desktop Consolidation / Hardening — **ACTUAL**.
 
-Subfase exacta: **7.0A Audit + 7.0B Design COMPLETOS**. El plan verificable está en `HARDENING_PLAN.md`.
+Subfase exacta: **7.1 Runtime, secretos y frontera DB COMPLETA** (`a092a67`). El plan verificable está en `HARDENING_PLAN.md`.
 
 ## Siguiente acción exacta
 
-Implementar **7.1 — Runtime, secretos y frontera DB** según `HARDENING_PLAN.md`:
+Implementar **7.2 — Paquetes y repositories testables** según `HARDENING_PLAN.md`:
 
-1. centralizar carga `.env` antes de evaluar runtime/security/DB;
-2. retirar connectors/defaults activos hacia `hydrophonic_sys` sin tocar la DB legacy;
-3. corregir `.env.example` y exigir credenciales Compose explícitas;
-4. añadir tests de configuración/frontera DB;
-5. ejecutar suite rápida, Core y Automation en entornos aislados; revisar y commitear.
+1. completar exports públicos de repositories/services;
+2. añadir `connection_factory` inyectable a repositories Domains 1–6 sin modificar SQL;
+3. uniformar el fallo de apertura de DB;
+4. añadir tests unitarios de factories y exports;
+5. ejecutar regresión completa, revisar y commitear.
 
 Preservar los dos cambios temporales de `main.py` durante toda la auditoría y cualquier staging posterior.
 
 ## Verificaciones vigentes
 
 - `database/scripts/verify/verify-core.ps1`: fresh install 21 tablas + 1 view, schema version 3, 22/22 tests SQL, `mariadb-check`, cleanup y upgrade v2→v3: **OK**.
-- `database/scripts/verify/verify-automation-repository.ps1`: **31/31 tests OK** contra MariaDB 10.6.23 temporal; contenedor eliminado.
+- `database/scripts/verify/verify-automation-repository.ps1`: **38/38 tests OK** contra MariaDB 10.6.23 temporal tras 7.1; contenedor eliminado.
 - `py_compile` con `.venv` Python 3.10.11 sobre integración Domain 7: **OK**.
 - `pip check` y `compileall` de todo Desktop durante 7.0A: **OK**.
+- Compose con `.env.docker` local: **OK**; sin credenciales explícitas: rechazo esperado **OK**.
 - Búsqueda de símbolos del scheduler legacy retirado: sin referencias.
 - `git diff --check` y revisión completa de staging antes de cada commit: **OK**.
 - No se utilizó `hydrophonic_sys` ni la DB DEV persistente para pruebas.
