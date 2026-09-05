@@ -2,6 +2,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from models.repositories.actuator_repository import ActuatorRepository
 from models.repositories.nutrient_repository import NutrientRepository
+from services.dispatch_error import DispatchError
 
 
 PUMP_INDEX_BY_ACTUATOR_KEY = {
@@ -263,6 +264,22 @@ class DosingService:
         *,
         requested_by_user_id=None,
     ):
+        """Backward-compatible entry point for immediate manual dosing."""
+        return self.request_dose(
+            actuator_key,
+            amount_ml,
+            hardware_thread,
+            requested_by_user_id=requested_by_user_id,
+        )
+
+    def request_dose(
+        self,
+        actuator_key,
+        amount_ml,
+        hardware_thread,
+        *,
+        requested_by_user_id=None,
+    ):
         """
         Persist and hand off one immediate dosing request.
 
@@ -367,10 +384,11 @@ class DosingService:
                 ),
             )
 
-            raise RuntimeError(
+            raise DispatchError(
                 "No fue posible entregar "
                 "la dosis al adaptador "
-                "de hardware."
+                "de hardware.",
+                command=command,
             ) from error
 
         if accepted is not True:
@@ -383,9 +401,9 @@ class DosingService:
                 ),
             )
 
-            raise RuntimeError(
-                "El dosificador está ocupado "
-                "o no está disponible."
+            raise DispatchError(
+                "El dosificador está ocupado o no está disponible.",
+                command=command,
             )
 
         tracking_error = None

@@ -31,6 +31,14 @@ except Exception:
 from models.database import save_measurements_every_6h
 
 
+ACTUATOR_SERIAL_COMMANDS = {
+    "fan": {0: "AP", 1: "EN"},
+    "led_lamp": {0: "OFF", 1: "ON"},
+    # La bomba de agua actual es active-low.
+    "water_pump": {0: "BAON", 1: "BAOFF"},
+}
+
+
 class HydroBoxHardwareThread(QThread):
 
     # ---- Señales públicas ----
@@ -121,6 +129,12 @@ class HydroBoxHardwareThread(QThread):
         self._dose_custom = None
         self._dose_request_lock = Lock()
         self._last_dose_state = "idle"
+
+        # Ejecuciones temporales de actuadores no dosificadores.
+        self._timed_actuator_lock = Lock()
+        self._timed_actuator_requests = deque()
+        self._timed_actuator_keys = set()
+        self._timed_actuator_active = {}
 
         # Cache últimos datos
         self._latest_sensor_data = {
@@ -245,6 +259,77 @@ class HydroBoxHardwareThread(QThread):
 
     def dose_now(self):
         self._manual_trigger = True
+
+    def _environment_adapter_available(self):
+        return bool(
+            self._running
+            and self.environment_serial is not None
+            and getattr(self.environment_serial, "is_open", False)
+        )
+
+    @staticmethod
+    def _actuator_serial_command(actuator_key, state):
+        try:
+            state = int(state)
+        except (TypeError, ValueError):
+            return None
+        return ACTUATOR_SERIAL_COMMANDS.get(actuator_key, {}).get(state)
+
+    def set_actuator_state(self, actuator_key, state) -> bool:
+        """Accept a logical permanent state request; this is not an ACK."""
+        command = self._actuator_serial_command(actuator_key, state)
+        if command is None or not self._environment_adapter_available():
+            return False
+        with self._timed_actuator_lock:
+            if actuator_key in self._timed_actuator_keys:
+                return False
+        self.tx_command.emit(command.encode("utf-8"))
+        return True
+
+    def run_actuator_for(self, actuator_key, duration_ms) -> bool:
+        """Queue a timed non-dosing action; acceptance is not physical ACK."""
+        try:
+            duration_ms = int(duration_ms)
+        except (TypeError, ValueError):
+            return False
+        if (
+            duration_ms <= 0
+            or self._actuator_serial_command(actuator_key, 1) is None
+            or not self._environment_adapter_available()
+        ):
+            return False
+        with self._timed_actuator_lock:
+            if actuator_key in self._timed_actuator_keys:
+                return False
+            self._timed_actuator_keys.add(actuator_key)
+            self._timed_actuator_requests.append(
+                (actuator_key, duration_ms / 1000.0)
+            )
+        return True
+
+    def _advance_timed_actuators(self):
+        now = monotonic()
+        with self._timed_actuator_lock:
+            while self._timed_actuator_requests:
+                actuator_key, duration_seconds = (
+                    self._timed_actuator_requests.popleft()
+                )
+                on_command = self._actuator_serial_command(actuator_key, 1)
+                self._enqueue_tx(on_command.encode("utf-8"))
+                self._timed_actuator_active[actuator_key] = (
+                    now + duration_seconds
+                )
+
+            expired = [
+                actuator_key
+                for actuator_key, deadline in self._timed_actuator_active.items()
+                if now >= deadline
+            ]
+            for actuator_key in expired:
+                off_command = self._actuator_serial_command(actuator_key, 0)
+                self._enqueue_tx(off_command.encode("utf-8"))
+                del self._timed_actuator_active[actuator_key]
+                self._timed_actuator_keys.discard(actuator_key)
 
     def dose_pump(self, pump: int, ms: int) -> bool:
         """
@@ -402,6 +487,8 @@ class HydroBoxHardwareThread(QThread):
                 self._ensure_serials()
 
                 self._pump_tx()
+
+                self._advance_timed_actuators()
 
                 # 1) Lectura PoolKit (ESP32)
                 self._read_poolkit()
