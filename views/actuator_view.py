@@ -14,9 +14,7 @@ from PyQt5.QtGui import QPixmap
 from views.actuator_info_dialog import ActuatorInfoDialog
 from views.actuator_management_dialog import ActuatorManagementDialog
 from models.repositories.actuator_repository import ActuatorRepository
-
-
-WATER_PUMP_ACTIVE_LOW = True
+from services.actuator_command_service import ActuatorCommandService
 
 
 ACTUATOR_ICONS = {
@@ -29,45 +27,6 @@ ACTUATOR_ICONS = {
 }
 
 
-def _serial_command_for_state(
-    actuator_key,
-    turn_on,
-):
-    """
-    Preserve the current firmware command contract.
-
-    Physical protocol cleanup belongs to the Hardware/Edge phase.
-    """
-    if actuator_key == "fan":
-        return (
-            "EN"
-            if turn_on
-            else "AP"
-        )
-
-    if actuator_key == "led_lamp":
-        return (
-            "ON"
-            if turn_on
-            else "OFF"
-        )
-
-    if actuator_key == "water_pump":
-        if WATER_PUMP_ACTIVE_LOW:
-            return (
-                "BAOFF"
-                if turn_on
-                else "BAON"
-            )
-
-        return (
-            "BAON"
-            if turn_on
-            else "BAOFF"
-        )
-
-    return None
-
 class ActuatorView(QWidget):
     def __init__(self, parent_app, embed=False, allow_dose_management=False):
         super().__init__(parent_app)
@@ -76,6 +35,9 @@ class ActuatorView(QWidget):
         self._hardware_controls = []
 
         self.actuator_repository = ActuatorRepository()
+        self.actuator_command_service = ActuatorCommandService(
+            self.actuator_repository
+        )
 
         # Compatibility placeholders for the existing closeEvent.
         # No legacy DB connection is opened anymore.
@@ -132,43 +94,6 @@ class ActuatorView(QWidget):
                 pass
 
         self._hardware_controls = valid_controls
-
-    # ===== Helper central para enviar comandos =====
-    def _send_command(self, command):
-        """
-        Envía únicamente mediante HydroBoxHardwareThread.
-
-        La UI no abre puertos serial directamente. Si el Arduino Nano
-        no está realmente disponible, la operación se cancela.
-        """
-        if not self._hardware_available():
-            print(
-                "🛡️ Comando omitido: Arduino Nano no disponible."
-            )
-            return False
-
-        ht = getattr(
-            self.parent_app,
-            "hardware_thread",
-            None
-        )
-
-        if ht is None or not ht.isRunning():
-            return False
-
-        try:
-            data = (
-                command.encode("utf-8")
-                if isinstance(command, str)
-                else command
-            )
-            ht.tx_command.emit(data)
-            return True
-        except Exception as e:
-            print(
-                f"❌ Error enviando comando al hilo HydroBox: {e}"
-            )
-            return False
 
     def init_ui(self):
         self.setStyleSheet("""
@@ -423,117 +348,42 @@ class ActuatorView(QWidget):
 
                     return
 
-                serial_command = (
-                    _serial_command_for_state(
+                try:
+                    hardware_thread = getattr(
+                        self.parent_app,
+                        "hardware_thread",
+                        None,
+                    )
+                    user_getter = getattr(
+                        self.parent_app,
+                        "get_authenticated_user_id",
+                        None,
+                    )
+                    result = self.actuator_command_service.request_set_state(
                         actuator_key,
-                        requested_state,
+                        int(requested_state),
+                        hardware_thread,
+                        requested_by_user_id=(
+                            user_getter() if callable(user_getter) else None
+                        ),
                     )
-                )
-
-                if serial_command is None:
-                    toggle_button.setChecked(
-                        previous_state
-                    )
-
-                    update_toggle_style(
-                        previous_state
-                    )
-
-                    print(
-                        "⚠️ Actuador sin comando "
-                        f"asociado: {actuator_key}"
-                    )
-
-                    return
-
-                try:
-                    command_record = (
-                        self.actuator_repository
-                        .create_set_state_command(
-                            actuator_key,
-                            int(requested_state),
-                        )
-                    )
-
-                except Exception as error:
-                    toggle_button.setChecked(
-                        previous_state
-                    )
-
-                    update_toggle_style(
-                        previous_state
-                    )
-
-                    print(
-                        "❌ No se pudo registrar "
-                        "la solicitud del actuador: "
-                        f"{error}"
-                    )
-
-                    return
-
-                command_uuid = (
-                    command_record[
-                        "command_uuid"
-                    ]
-                )
-
-                command_sent = (
-                    self._send_command(
-                        serial_command
-                    )
-                )
-
-                if not command_sent:
-                    try:
-                        self.actuator_repository.mark_failed(
-                            command_uuid,
-                            (
-                                "El comando no pudo "
-                                "entregarse al canal "
-                                "de hardware."
-                            ),
-                            restore_desired_state_to=(
-                                int(previous_state)
-                            ),
-                        )
-
-                    except Exception as error:
+                    if result["tracking_error"]:
                         print(
-                            "⚠️ No se pudo registrar "
-                            "el fallo del comando: "
-                            f"{error}"
+                            "⚠️ El comando fue aceptado, pero no pudo "
+                            f"marcarse sent: {result['tracking_error']}"
                         )
-
+                except Exception as error:
                     toggle_button.setChecked(
                         previous_state
                     )
-
                     update_toggle_style(
                         previous_state
                     )
-
                     print(
-                        "❌ Cambio cancelado: "
-                        "el comando no pudo enviarse."
-                    )
-
-                    return
-
-                try:
-                    self.actuator_repository.mark_sent(
-                        command_uuid
-                    )
-
-                except Exception as error:
-                    # El comando ya fue entregado al canal físico.
-                    # No debemos fingir que no ocurrió.
-                    print(
-                        "⚠️ El comando fue entregado "
-                        "al hardware, pero no se pudo "
-                        "marcar como sent en DB: "
+                        "❌ Cambio de actuador rechazado: "
                         f"{error}"
                     )
+                    return
 
                 desired_state_is_on = (
                     requested_state

@@ -19,6 +19,7 @@ from views.sensor_view import SensorView
 from views.history_view import HistoryView
 from views.user_management_view import UserManagementView
 from views.crop_management_view import CropManagementView
+from views.automation_view import AutomationView
 
 
 class HomeView(QWidget):
@@ -133,6 +134,13 @@ class HomeView(QWidget):
             self.crop_button.setIcon(QIcon("assets/icons/crop.svg"))
             self.crop_button.setIconSize(QSize(24, 24))
 
+            self.btn_automation = QPushButton(" Automatización")
+            self.btn_automation.setCheckable(True)
+            self.btn_automation.setStyleSheet(button_style)
+            self.btn_automation.clicked.connect(lambda: self.change_view(6))
+            self.btn_automation.setIcon(QIcon("assets/icons/actuators-white.svg"))
+            self.btn_automation.setIconSize(QSize(24, 24))
+
         spacer = QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
 
         logout_button = QPushButton(" Cerrar sesión")
@@ -161,6 +169,7 @@ class HomeView(QWidget):
         sidebar.addWidget(settings_label)
         if self.is_admin:
             sidebar.addWidget(self.crop_button)
+            sidebar.addWidget(self.btn_automation)
         sidebar.addWidget(logout_button)
 
         sidebar_container.addSpacing(50)
@@ -181,6 +190,7 @@ class HomeView(QWidget):
             self.user_management_widget = UserManagementView(self.parent_app, embed=True)
             self.crop_management_widget = CropManagementView(self.parent_app, embed=True)
             self.crop_management_widget.crop_changed.connect(self.summary_widget.on_crop_changed)
+            self.automation_widget = AutomationView(self.parent_app, embed=True)
 
         self.stacked_layout.addWidget(self.summary_widget)
         self.stacked_layout.addWidget(self.actuator_widget)
@@ -189,6 +199,7 @@ class HomeView(QWidget):
         if self.is_admin:
             self.stacked_layout.addWidget(self.user_management_widget)
             self.stacked_layout.addWidget(self.crop_management_widget)
+            self.stacked_layout.addWidget(self.automation_widget)
         self.stacked_layout.setCurrentIndex(0)
 
         content_widget = QWidget()
@@ -300,6 +311,7 @@ class HomeView(QWidget):
         if self.is_admin:
             self.crop_button.setChecked(False)
             self.btn_users.setChecked(False)
+            self.btn_automation.setChecked(False)
         self.btn_home.setChecked(False)
         self.btn_actuators.setChecked(False)
         self.btn_sensors.setChecked(False)
@@ -317,6 +329,9 @@ class HomeView(QWidget):
             self.btn_users.setChecked(True)
         elif self.is_admin and index == 5:
             self.crop_button.setChecked(True)
+        elif self.is_admin and index == 6:
+            self.btn_automation.setChecked(True)
+            self.automation_widget.refresh()
 
     def closeEvent(self, event):
         # ✅ Seguridad extra: libera cámara al cerrar ventana

@@ -40,7 +40,7 @@ class AutomationEngine:
     def _utc_now_naive():
         return datetime.now(timezone.utc).replace(tzinfo=None)
 
-    def recover_abandoned(self, *, now=None, age_seconds=300):
+    def recover_abandoned(self, *, now=None, age_seconds=0):
         now = now or self._utc_now_naive()
         return self.automation_repository.fail_abandoned_running(
             now - timedelta(seconds=age_seconds),

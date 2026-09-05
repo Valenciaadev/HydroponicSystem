@@ -15,6 +15,7 @@ from PyQt5.QtWidgets import (
 
 from config.runtime import DEVELOPMENT_MODE, HARDWARE_ENABLED, HYDROBOX_MODE
 from models.repositories.actuator_repository import ActuatorRepository
+from services.automation_engine import AutomationEngine
 from views.admin_login_view import AdminLoginView
 from views.user_selection_view import UserSelectionView
 from views.worker_login_view import WorkerLoginView
@@ -611,6 +612,42 @@ class AuthenticationWindow(QDialog):
         self.stack.setCurrentWidget(self.user_selection_view)
 
         self.hardware_thread = None
+        self.automation_engine = AutomationEngine(
+            lambda: self.hardware_thread
+        )
+        self.automation_timer = QTimer(self)
+        self.automation_timer.setInterval(5000)
+        self.automation_timer.timeout.connect(
+            self._run_automation_tick
+        )
+        self.automation_timer.start()
+        QTimer.singleShot(
+            0,
+            self._recover_automation_executions,
+        )
+
+    def _recover_automation_executions(self):
+        try:
+            recovered = self.automation_engine.recover_abandoned()
+            if recovered:
+                print(
+                    "⚠️ Automation recuperó "
+                    f"{recovered} ejecución(es) abandonada(s)."
+                )
+        except Exception as error:
+            print(f"⚠️ Automation recovery no disponible: {error}")
+
+    def _run_automation_tick(self):
+        # La arquitectura transicional solo despacha cuando el Arduino
+        # está disponible. No se reclaman ocurrencias sin adaptador físico.
+        if not self.hardware_available():
+            return
+        try:
+            summary = self.automation_engine.tick()
+            if summary["claimed"]:
+                print(f"⚙️ Automation tick: {summary}")
+        except Exception as error:
+            print(f"⚠️ Automation tick falló: {error}")
 
     def set_authenticated_user(
         self,
@@ -738,7 +775,6 @@ class AuthenticationWindow(QDialog):
                 baudrate=DEFAULT_SERIAL_BAUDRATE,
                 trig_pin=8, echo_pin=10, tank_height=45,
                 tz_name='America/Mexico_City',
-                weekday=0, hour=10, minute=0,
                 pump1_duration_ms=3452, pump2_duration_ms=3452, pump3_duration_ms=1708,
                 parent=self
             )

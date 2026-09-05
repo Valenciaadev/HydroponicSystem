@@ -7,8 +7,8 @@ import os
 import time
 import serial
 import re
-import pytz
 from datetime import datetime
+import pytz
 from time import monotonic
 
 from serial.tools import list_ports
@@ -57,9 +57,7 @@ class HydroBoxHardwareThread(QThread):
         baudrate=9600,
         trig_pin=8, echo_pin=10, tank_height=45,
         tz_name="America/Mexico_City",
-        weekday=0, hour=10, minute=0,
         pump1_duration_ms=3452, pump2_duration_ms=3452, pump3_duration_ms=1708,
-        legacy_dosing_schedule_enabled=False,
         parent=None
     ):
         super().__init__(parent)
@@ -82,21 +80,8 @@ class HydroBoxHardwareThread(QThread):
         self.echo = echo_pin
         self.tank_height = float(tank_height)
 
-        # Dosis (scheduler)
+        # Timezone local para timestamps de telemetría y UI.
         self._tz = pytz.timezone(tz_name)
-        self.weekday = int(weekday)
-        self.hour    = int(hour)
-        self.minute  = int(minute)
-
-        # Scheduler histórico de dosificación.
-        #
-        # Se conserva temporalmente para facilitar su retirada
-        # durante Domain 7, pero queda DESACTIVADO por defecto.
-        # Ninguna dosificación automática debe ocurrir de forma
-        # invisible mientras se construye Automation & Scheduling.
-        self.legacy_dosing_schedule_enabled = bool(
-            legacy_dosing_schedule_enabled
-        )
 
         # ms para compatibilidad con la UI
         self.pump1_duration_ms = int(pump1_duration_ms)
@@ -109,8 +94,6 @@ class HydroBoxHardwareThread(QThread):
 
         # Flags
         self._running = True
-        self._ran_today = False
-        self._manual_trigger = False
 
         # Serial handlers
         self.poolkit_serial = None    # ESP32
@@ -257,9 +240,6 @@ class HydroBoxHardwareThread(QThread):
         self.wait(1000)  # espera breve a que termine run()
         self._close_serials()
 
-    def dose_now(self):
-        self._manual_trigger = True
-
     def _environment_adapter_available(self):
         return bool(
             self._running
@@ -388,15 +368,6 @@ class HydroBoxHardwareThread(QThread):
 
         return True
 
-    def update_schedule(self, weekday: int = None, hour: int = None, minute: int = None):
-        if weekday is not None:
-            self.weekday = int(weekday)
-        if hour is not None:
-            self.hour = int(hour)
-        if minute is not None:
-            self.minute = int(minute)
-        self.log.emit(f"[CFG] Programación → Día {self.weekday}, {self.hour:02d}:{self.minute:02d}")
-
     def update_dose_times(
         self,
         pump1_ms: int = None,
@@ -496,8 +467,8 @@ class HydroBoxHardwareThread(QThread):
                 # 2) Lectura Ambiente + Nivel (Arduino + ultrasónico si hay GPIO)
                 self._read_environment_and_level()
 
-                # 3) Scheduler y progreso de dosificación
-                self._check_dosing_schedule()
+                # 3) Aceptación y progreso de dosificación solicitada
+                self._accept_pending_dose()
                 self._advance_dose()
 
                 # 4) Guardado periódico
@@ -721,30 +692,7 @@ class HydroBoxHardwareThread(QThread):
             self.environment_serial = None
 
     # ---------- Dosificación ----------
-    def _check_dosing_schedule(self):
-        now = datetime.now(self._tz)
-
-        if now.hour == 0 and now.minute == 0 and self._ran_today:
-            self._ran_today = False
-            self.log.emit("[DOSIS] Reset diario listo.")
-
-        if (
-            self.legacy_dosing_schedule_enabled
-            and now.weekday() == self.weekday
-            and now.hour == self.hour
-            and now.minute == self.minute
-            and (not self._ran_today)
-            and (not self._dose_active)
-        ):
-            self._schedule_full_dose(
-                "programada"
-            )
-            self._ran_today = True
-
-        if self._manual_trigger and (not self._dose_active):
-            self._manual_trigger = False
-            self._schedule_full_dose("manual")
-
+    def _accept_pending_dose(self):
         custom_request = None
 
         with self._dose_request_lock:
@@ -763,17 +711,6 @@ class HydroBoxHardwareThread(QThread):
                 pump,
                 seconds,
             )
-
-    def _schedule_full_dose(self, label: str):
-        self._dose_steps = [
-            ("BON1\n",  self.pump1_duration_s, "B1 ON"),
-            ("BOFF1\n", 0.4,       "B1 OFF"),
-            ("BON2\n",  self.pump2_duration_s, "B2 ON"),
-            ("BOFF2\n", 0.4,       "B2 OFF"),
-            ("BON3\n",  self.pump3_duration_s, "B3 ON"),
-            ("BOFF3\n", 0.0,       "B3 OFF"),
-        ]
-        self._start_dose(label)
 
     def _schedule_single_dose(self, pump: int, seconds: float):
         command_on = f"BON{pump}\n"
