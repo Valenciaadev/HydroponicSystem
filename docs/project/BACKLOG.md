@@ -1,0 +1,179 @@
+# HydroBox — Backlog maestro y plan de issues
+
+Actualizado: **2026-09-05**
+
+Estado: **FASE 8C — DISEÑO LOCAL**
+
+Este documento transforma `ROADMAP.md`, `CONTRACTS.md` y los riesgos auditados
+en unidades de trabajo trazables. No acepta contratos pendientes ni sustituye
+las decisiones que requieren HARD GATE.
+
+## 1. Convenciones
+
+### Prioridad
+
+- **P0 — Blocker/seguridad:** bloquea el siguiente núcleo o evita una práctica insegura.
+- **P1 — Alta:** necesaria para completar el track activo.
+- **P2 — Media:** necesaria para operación integral, después de sus dependencias.
+- **P3 — Diferida:** no iniciar hasta cumplir precondiciones expresas.
+
+### Tamaño
+
+- **S:** hasta una unidad corta y aislada.
+- **M:** varios archivos/pruebas dentro de un componente.
+- **L:** subfase completa o contrato compartido.
+- **XL:** Epic multi-subfase o integración cross-repo.
+- **XXL:** programa tardío que debe descomponerse antes de comenzar.
+
+### Estado de publicación
+
+- **WAVE 1:** publicar como issue de coordinación/inicio inmediato.
+- **LOCAL:** conservar aquí hasta que sus dependencias permitan refinarlo.
+- **GATED:** requiere decisión, hardware, deployment o secreto antes de ejecutar
+  la parte bloqueada; documentar/diseñar sigue permitido.
+
+Los owners son tracks propuestos, no asignaciones personales. No se infieren
+responsables por autoría Git.
+
+## 2. Secuencia de dependencias
+
+```mermaid
+flowchart LR
+    SEC[Edge containment] --> ADR[Architecture decisions]
+    ADR --> ER[Edge runtime]
+    ADR --> FW[Arduino + protocol]
+    ER --> ACK[ACK/reported state]
+    FW --> ACK
+    ACK --> INT[Desktop/Edge/Arduino integration]
+    INT --> SYNC[Sync/offline]
+    ADR --> API[API v1]
+    API --> WEB[Web migration]
+    API --> MOB[Mobile migration]
+    SYNC --> ECO[Ecosystem integration]
+    WEB --> ECO
+    MOB --> ECO
+    ECO --> OPS[UX/observability/alerts/security]
+    OPS --> RULES[Smart Rules]
+    OPS --> PILOT[Pilot operation]
+    PILOT --> DATA[Data quality/dataset]
+    DATA --> ML[ML/IA]
+```
+
+## 3. Epics de portafolio
+
+| ID | Epic | Fases | Tracker | P | Tamaño | Depende de | Publicación |
+|---|---|---:|---|---|---|---|---|
+| `HD-E01` | Edge + Arduino + Desktop | 9–16 | Desktop | P0 | XL | Baseline `f7d9f5f` | WAVE 1 |
+| `HD-E02` | Sync y operación distribuida | 17 | Desktop | P1 | XL | `HD-010` | LOCAL |
+| `WB-E01` | API central + infraestructura + Web | 18–20 | Web | P0 | XL | `HD-003` | WAVE 1 |
+| `MB-E01` | Mobile sobre API central | 21 | Mobile | P0 | XL | `WB-002` | WAVE 1 |
+| `HD-E03` | Distribución Desktop Linux | 22 | Desktop | P2 | XL | `HD-010` | LOCAL |
+| `HD-E04` | Ecosistema operacional | 23–28 | Desktop/coordinador | P1 | XXL | `HD-E02`, `WB-E01`, `MB-E01` | LOCAL |
+| `HD-E05` | Smart Rules deterministas | 29 | Desktop/coordinador | P2 | XL | `HD-014`, `HD-015` | LOCAL |
+| `HD-E06` | Calidad, piloto y operación | 30–35 | Desktop/coordinador | P2 | XXL | `HD-E04` | LOCAL |
+| `HD-E07` | Datos y ML/IA predictiva | 36–40 | Desktop/coordinador | P3 | XXL | operación real suficiente | LOCAL |
+| `HD-E08` | Regresión y deployment final | 41–42 | Desktop/coordinador | P2 | XXL | `HD-E07` | LOCAL |
+
+## 4. Issues Desktop/coordinador
+
+### Ola 1
+
+| ID | Título | Fase | P | Tamaño | Owner propuesto | Depende de | Criterio de aceptación resumido |
+|---|---|---:|---|---|---|---|---|
+| `HD-001` | Contener y sanitizar la referencia Edge legacy | 9 | P0 | M | Edge/Security | — | Inventario sin secretos; riesgos/dependencias/config documentados; prohibición de ejecutar legacy; plan de rotación sin usar credenciales reales. |
+| `HD-002` | Decidir ownership y ubicación versionada de Edge/Firmware | 9–10 | P0 | S | Architecture | `HD-001` | Propuesta compara opciones sin crear cuarto repo; decisión del usuario registrada antes de mover/copiar código. |
+| `HD-003` | Diseñar arquitectura Edge↔Desktop↔ecosistema | 10 | P0 | L | Architecture | `HD-001`, `HD-002` | ADRs propuestos para source of truth, ownership serial, API/MQTT, offline y lifecycle; ningún contrato ambiguo se marca Accepted sin gate. |
+| `HD-004` | Diseñar runtime Edge reproducible para Jetson | 11 | P1 | L | Edge | `HD-003` | Layout, procesos, config por entorno, health, reconexión, logs y estrategia de pruebas/mocks definidos; no reutiliza `.venv` legacy. |
+| `HD-005` | Auditar I/O y preparar plan del Arduino único | 12 | P0 | L | Firmware/Hardware | `HD-003` | Matriz sensor/actuador/capacidad, gaps y wiring por verificar; PoolKit/GPIO excluidos del objetivo; no se asume pinout ni se flashea. |
+| `HD-006` | Especificar protocolo físico versionado v1 | 13 | P0 | L | Edge/Firmware | `HD-003`, `HD-005` | Frames/versionado, IDs, ACK accepted/completed, ERROR, timeout, retry, dedupe, expiry, heartbeat, watchdog y `ALL_OFF` documentados y testables. |
+| `HD-007` | Implementar Edge moderno con simuladores | 11 | P1 | XL | Edge | `HD-004`, `HD-006` | Runtime instalable en entorno DEV, adaptadores serial/MQTT aislados, reconexión y health probados sin hardware; secretos solo por config externa. |
+| `HD-008` | Implementar firmware Arduino consolidado | 12–13 | P1 | XL | Firmware | `HD-005`, `HD-006` | Sensores/actuadores/ultrasónico integrados por interfaces verificables; arranque seguro, watchdog y pruebas de protocolo; flash real queda GATED. |
+| `HD-009` | Implementar ACK y reported state end-to-end | 14 | P0 | L | Edge/Desktop | `HD-006`, `HD-007`, `HD-008` | `sent != ACK`; command UUID correlacionado; accepted/completed/error/timeout actualizan historial y `reported_state` solo con evidencia. |
+| `HD-010` | Integrar Desktop con Edge y retirar acceso físico transicional | 16 | P0 | XL | Desktop/Edge | `HD-007`, `HD-009` | Desktop usa adapter Edge testeado; Automation/manual dosing conservan servicios; PoolKit/GPIO/serial directo quedan retirados con regresión. |
+| `HD-011` | Crear harness de contratos y simulación end-to-end | 13–16 | P1 | L | QA/Integration | `HD-006`, `HD-009` | Fixtures versionados cubren telemetry, commands, retry/dedupe, disconnect y errores; ejecutable sin hardware ni servicios productivos. |
+
+### Backlog posterior
+
+| ID | Título | Fase | P | Tamaño | Owner propuesto | Depende de | Criterio de aceptación resumido |
+|---|---|---:|---|---|---|---|---|
+| `HD-012` | Diseñar y activar sync/offline/outbox | 17 | P1 | XL | Edge/Desktop/API | `HD-010`, `WB-002` | Ownership, eventos/versiones, retry, idempotencia, orden, conflictos y retención definidos; productor/consumidor probados con desconexiones. |
+| `HD-013` | Calibrar bombas, sensores y nivel | 15 | P1 | L | Hardware/QA | `HD-008`, `HD-009` | Procedimiento, unidades, incertidumbre, persistencia de calibración y criterios de seguridad documentados; ejecución física GATED. |
+| `HD-027` | Integrar Desktop, Web, Mobile, Server y Edge | 23 | P1 | XL | Integration | `HD-012`, `WB-006`, `MB-009` | Contratos compatibles y versionados operan end-to-end; pruebas cubren telemetría, comandos, offline y errores sin adapters implícitos. |
+| `HD-014` | Implementar UX de health/freshness/comandos | 24 | P1 | L | Desktop/UX | `HD-009`, `HD-010`, `HD-027` | UI distingue unknown/online/offline/stale y desired/sent/ACK/reported con errores comprensibles y tests. |
+| `HD-015` | Unificar auditoría y observabilidad | 25 | P1 | XL | Platform/QA | `HD-010`, `HD-012`, `WB-007` | Correlation IDs, logs estructurados, métricas, health e historiales permiten rastrear sensor/comando extremo a extremo sin secretos. |
+| `HD-016` | Implementar alertas y notificaciones | 26 | P2 | XL | Domain/Clients | `HD-014`, `HD-015` | Casos out-of-range, stale, offline, timeout, dosing y Automation tienen dedupe, severidad, ACK de usuario y tests. |
+| `HD-017` | Hardening integral del ecosistema | 27 | P0 | XL | Security | `HD-015`, `WB-005`, `MB-002` | Threat model, authn/authz, TLS, permisos, dependencias, DB/MQTT/cámara, backups y auditoría revisados; hallazgos trazados. |
+| `HD-018` | Endurecer cámara y streaming | 28 | P2 | XL | Edge/Web/Mobile | `HD-007`, `WB-002` | Lifecycle/reconnect/cleanup, auth, autorización y transporte seguro probados; sin stream público por defecto. |
+| `HD-019` | Implementar Smart Rules deterministas | 29 | P2 | XL | Domain/Edge | `HD-014`, `HD-015`, `HD-016` | Reglas con hysteresis, debounce, cooldown, prioridad/conflictos y safety; crean commands y nunca escriben serial directamente. |
+| `HD-020` | Empaquetar Desktop como aplicación Linux | 22 | P2 | XL | Desktop/Release | `HD-010` | Instalación, menú, icono, launcher, config, logs, actualización y desinstalación validados sin venv manual. |
+| `HD-021` | Validar Responsive/HiDPI multiplataforma | 30 | P3 | L | Desktop/UX | `HD-020` | Matriz 1366×768–4K y 100–200% en Windows/Linux/Jetson con defectos y criterios de aceptación cerrados. |
+| `HD-022` | Cerrar pulido, documentación y testing integral | 31, 32, 33, 34 | P2 | XXL | QA/Docs | `HD-E04`, `HD-020` | Deuda priorizada, manuales, unit/integration/contract/HIL/security y aceptación end-to-end completados. |
+| `HD-023` | Ejecutar deployment piloto y operación estable | 35 | P1 | XL | Operations | `HD-022` | Deployment autorizado, runbook, SLOs, incidentes/mantenimiento y periodo operativo suficiente registrados. Deployment real GATED. |
+| `HD-024` | Evaluar calidad de datos y dataset histórico | 36 | P2 | XL | Data/QA | `HD-015`, `HD-023` | Freshness, faltantes, outliers, procedencia, timestamps, cobertura, sesgos y etiquetas evaluados; dataset aceptado o rechazado con evidencia. |
+| `HD-025` | Investigar, entrenar y validar ML/IA predictiva | 37, 38, 39, 40 | P3 | XXL | Data/ML | `HD-024` aceptado | Caso de uso, baseline, features, particiones, reproducibilidad, robustez y safety validados; inferencia solo vía Domain Services. |
+| `HD-026` | Ejecutar regresión y operación final | 41, 42 | P2 | XXL | QA/Operations | `HD-025` | Regresión/safety final y deployment autorizado reproducible, monitoreado, mantenible y documentado. |
+
+## 5. Issues Web/Backend
+
+| ID | Título | Fase | P | Tamaño | Owner propuesto | Depende de | Publicación | Criterio de aceptación resumido |
+|---|---|---:|---|---|---|---|---|---|
+| `WB-001` | Crear baseline reproducible del Web legacy | 18 | P0 | M | Web/QA | — | WAVE 1 | Instalación/test documentados sin secretos; ausencia de `.env.example` y stored procedures versionados resuelta o declarada; contratos legacy congelados. |
+| `WB-002` | Diseñar API central v1 y seguridad | 18 | P0 | L | API/Architecture | `HD-003`, `WB-001` | WAVE 1 | OpenAPI, versionado, errors, authn/authz, roles, UUIDs, timestamps y compatibilidad aprobados antes de implementar. |
+| `WB-003` | Implementar API v1 de catálogos, ciclos y telemetría | 18 | P1 | XL | API | `WB-002` | LOCAL | Usa keys/UUID/UTC canónicos, paginación/validación, idempotencia donde aplica y contract tests. |
+| `WB-004` | Implementar API v1 de commands, dosing y Automation | 18 | P1 | XL | API | `WB-002`, `HD-009` | LOCAL | No fake ACK; manual dosing permanece; permisos, expiry, estados e historial cubiertos por tests. |
+| `WB-005` | Diseñar infraestructura reproducible del servidor universidad | 19 | P0 | XL | Platform/Security | `WB-002` | WAVE 1 | Topología Web/API/DB/MQTT, TLS, firewall, backups, logs, DNS, secretos y recovery definidos; deployment real GATED. |
+| `WB-006` | Migrar Web fuera del esquema y procedures legacy | 20 | P1 | XL | Web/API | `WB-003`, `WB-004` | LOCAL | Views/controladores consumen dominio v1; adapter temporal explícito; no IDs numéricos como identidad compartida; tests de regresión. |
+| `WB-007` | Implementar transporte MQTT seguro y trazable | 18–19 | P1 | XL | API/Platform | `HD-003`, `WB-005` | LOCAL | Topics/payloads versionados, auth/TLS, ACL, QoS, dedupe/correlation y telemetría de fallos probados. |
+| `WB-008` | Integrar UX Web de comandos, Automation, alertas y cámara | 20, 24–28 | P2 | XL | Web/UX | `WB-004`, `WB-006`, `HD-016`, `HD-018` | LOCAL | UI refleja lifecycle real, permisos y errores; no confirma por publish; pruebas feature/browser pertinentes. |
+| `WB-009` | Endurecer tests, observabilidad y seguridad Web/API | 25, 27, 31–34 | P1 | XL | Web/QA/Security | `WB-003`–`WB-008` | LOCAL | Unit/feature/contract/security, logs correlacionados, dependency audit y runbooks pasan criterios acordados. |
+
+## 6. Issues Mobile
+
+| ID | Título | Fase | P | Tamaño | Owner propuesto | Depende de | Publicación | Criterio de aceptación resumido |
+|---|---|---:|---|---|---|---|---|---|
+| `MB-001` | Crear baseline reproducible y tests Mobile | 21 | P0 | M | Mobile/QA | — | WAVE 1 | Build/tests reproducibles, entornos configurables y comportamiento API/MQTT legacy documentado sin secretos. |
+| `MB-002` | Eliminar persistencia de password y diseñar sesión segura | 21, 27 | P0 | L | Mobile/Security | `WB-002`, `MB-001` | WAVE 1 | `passwordPlain` deja de persistirse; token lifecycle/secure storage/logout/expiry/error se prueban; no credenciales en logs. |
+| `MB-003` | Migrar cliente a API v1 y keys canónicas | 21 | P0 | L | Mobile/API | `WB-002`, `WB-003` | LOCAL | Base URL por entorno, auth, DTOs versionados y `crop_key`/sensor keys sin dependencia de IDs legacy; contract tests. |
+| `MB-004` | Retirar control MQTT directo y mostrar lifecycle real | 21 | P0 | XL | Mobile/Commands | `WB-004`, `HD-009`, `MB-003` | LOCAL | Commands pasan por API; UI distingue requested/sent/ACK/failed/expired/reported; no actualiza estado por publish local. |
+| `MB-005` | Migrar cultivos, telemetría, unidades y tiempo | 21 | P1 | L | Mobile/Domain | `MB-003` | LOCAL | Corrige cruce Rúcula/Acelga, elimina duraciones no canónicas, nivel usa unidad/transformación aceptada y timestamps timezone-aware. |
+| `MB-006` | Implementar offline/cache y manejo de errores | 17, 21 | P1 | L | Mobile/Data | `HD-012`, `MB-003` | LOCAL | Política de cache/freshness/retry/conflicto explícita, estados offline visibles y tests de reconexión. |
+| `MB-007` | Integrar Automation, alertas, health e historial | 21, 24–26 | P2 | XL | Mobile/UX | `MB-004`, `HD-014`, `HD-016` | LOCAL | Pantallas consumen API autorizada y representan estados/errores reales con pruebas Compose. |
+| `MB-008` | Integrar cámara segura | 21, 28 | P2 | L | Mobile/Media | `HD-018`, `MB-003` | LOCAL | Stream autenticado, lifecycle/background/errores y permisos probados; sin endpoint público fijo. |
+| `MB-009` | Endurecer release, accesibilidad, seguridad y regresión | 27, 30–34 | P1 | XL | Mobile/QA | `MB-002`–`MB-008` | LOCAL | Unit/UI/contract/security, dependency audit, accesibilidad, configuración release y documentación cumplen matriz acordada. |
+
+## 7. Ola remota inicial
+
+Publicar primero los siguientes issues porque definen el trabajo inmediato o
+crean el punto de coordinación de cada repo:
+
+1. Desktop: `HD-E01`, `HD-001`, `HD-002`, `HD-003`, `HD-004`, `HD-005`,
+   `HD-006`, `HD-007`, `HD-008`, `HD-009`, `HD-010`, `HD-011`.
+2. Web: `WB-E01`, `WB-001`, `WB-002`, `WB-005`.
+3. Mobile: `MB-E01`, `MB-001`, `MB-002`.
+
+Cada issue remoto debe incluir:
+
+- ID canónico en el título;
+- estado **PLANNED / PENDIENTE**;
+- prioridad, tamaño y owner-track propuesto;
+- dependencias por ID y, después de publicar, links/números GitHub;
+- contexto y alcance/no-alcance;
+- criterios de aceptación;
+- hard gates aplicables;
+- referencia a la documentación canónica del repo Desktop.
+
+No asignar personas, milestones ni fechas sin información confirmada. No crear
+issues diferidos solo para replicar todas las filas: se materializan cuando sus
+dependencias estén suficientemente definidas.
+
+## 8. Reglas de ejecución
+
+- Un issue cross-repo conserva un tracker coordinador y enlaza commits separados.
+- API/MQTT/serial incompatibles requieren HARD GATE antes de Accepted/implementación.
+- Diseño y simulación no autorizan deployment, secretos, flash ni hardware real.
+- `CURRENT_STATE.md` identifica el siguiente issue listo; GitHub no sustituye la
+  continuidad canónica.
+- Al cerrar un issue se registran tests, commit(s), riesgos y dependencias
+  desbloqueadas.
+- Smart Rules no se mezcla con ML. `HD-025` permanece P3 hasta que `HD-024`
+  demuestre un dataset operacional confiable.
