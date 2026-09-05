@@ -6,7 +6,7 @@ Actualizado: **2026-09-05**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `86f2f44` (HD-006 protocol proposal; continuidad posterior) | sin cambios de usuario pendientes |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `64ede4c` (HD-006 accepted; continuidad posterior) | sin cambios de usuario pendientes |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `681eb6d` | limpio |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `ab4cc19` | limpio |
 
@@ -28,8 +28,8 @@ Desktop `b8b4e7b`, Web `681eb6d` y Mobile `ab4cc19`.
 
 ## Última fase terminada
 
-Fase 13 / `HD-006` — Protocolo físico versionado v1 — **DESIGN + REFERENCE
-TESTS COMPLETADOS / HARD GATE PENDIENTE** en `86f2f44`.
+Fase 13 / `HD-006` — Protocolo físico versionado v1 — **COMPLETADO / CONTRATO
+ACCEPTED** en `86f2f44` y `64ede4c`.
 
 - `protocol/v1/SPEC.md` define framing ASCII canónico con CRC16, handshake,
   sessions/capabilities, commands, deadline monotónico, dedupe, ACK por etapas,
@@ -39,8 +39,8 @@ TESTS COMPLETADOS / HARD GATE PENDIENTE** en `86f2f44`.
   watchdog, safety limits y `all_off`.
 - 18/18 tests de protocolo/simulador, `compileall` y `pip check`: **OK** con el
   venv Python 3.10; no se abrió serial ni se tocó firmware/hardware.
-- `DEC-039`–`DEC-043` permanecen **Proposed**. Aceptarlas autoriza implementar
-  el contrato en Edge/Firmware, pero no autoriza wiring, flash o pruebas reales.
+- `DEC-039`–`DEC-043` están **Accepted**. Esto autoriza implementar el contrato
+  mediante simulación en Edge/Firmware, pero no wiring, flash o pruebas reales.
 
 Fase 12 / `HD-005` — Auditoría I/O y plan del Arduino único — **COMPLETADO COMO
 AUDIT/DESIGN READ-ONLY** en `9c11841`.
@@ -93,23 +93,22 @@ Baseline Desktop permanece congelado en `f7d9f5f`; su evidencia está en
 
 ## Fase actual
 
-Fase 13 — Protocolo físico definitivo — **ACTUAL / HARD GATE**.
+Fase 11 — Modernización Edge — **ACTUAL / IMPLEMENTACIÓN SIMULADA**.
 
-Subfase exacta: **`HD-006` / Desktop #11 — diseño y simulación completados;
-aceptación de `DEC-039`–`DEC-043` PENDIENTE**.
+Subfase exacta: **`HD-007` / Desktop #12 — implementar el Edge moderno contra
+el protocolo físico v1 aceptado, sin hardware ni deployment**.
 
 ## Siguiente acción exacta
 
-Resolver el HARD GATE `HD-006` usando `protocol/v1/SPEC.md`:
+Cerrar el handoff de `HD-006` y comenzar `HD-007`:
 
-1. aceptar conjuntamente `DEC-039`–`DEC-043`, rechazarlas o indicar ajustes;
-2. mantener el protocolo como Proposed y no implementarlo en Edge/Firmware hasta
-   recibir esa decisión;
-3. si se acepta, marcar las cinco decisiones Accepted y sincronizar Desktop
-   issues #8–#11 con los commits ya completados;
-4. continuar con `HD-007`, scaffolding del Edge moderno y adapters simulados,
-   todavía sin hardware/deployment;
-5. conservar pinout, valores físicos, firmware flash y banco real bajo HARD GATE
+1. publicar los commits locales ya autorizados y sincronizar/cerrar Desktop
+   issues #8–#11, sin asignar responsables;
+2. auditar Desktop #12 y contrastar sus criterios con
+   `EDGE_RUNTIME_DESIGN.md`, `protocol/v1/SPEC.md` y el árbol real;
+3. diseñar e implementar el scaffolding Edge moderno y adapters simulados con
+   pruebas reproducibles, todavía sin abrir serial/MQTT ni usar hardware;
+4. conservar pinout, valores físicos, firmware flash y banco real bajo HARD GATE
    independiente.
 
 Los puertos temporales de `main.py` siguen sin ser contrato definitivo y se
@@ -176,10 +175,14 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 - El firmware candidate no está confirmado como definitivo ni como binario actualmente flasheado.
 - La versión real de JetPack/Ubuntu/Python y la compatibilidad de locks Linux
   aarch64 no están confirmadas; deben validarse antes del primer deployment.
-- El protocolo v1 solo es una propuesta probada en referencia Python. Aún no
+- El protocolo v1 está Accepted y probado en referencia Python, pero aún no
   existe codec Edge independiente, parser firmware ni validación de recursos MCU.
-- GitHub Desktop #8–#11 permanece pendiente de sincronizar/cerrar según los
-  commits locales y la decisión del gate; no se asignarán responsables.
+- GitHub Desktop #8–#11 permanece pendiente de sincronizar/cerrar con los
+  commits ya autorizados para publicación; no se asignarán responsables.
+- El `.venv` Desktop conserva metadata Python 3.10.11, pero su intérprete base
+  ya no existe en la ruta registrada. La suite HD-006 se revalidó 18/18 con el
+  runtime aislado Python 3.12.14; antes de volver a ejecutar la suite integral
+  Desktop debe recuperarse un entorno Python 3.10 reproducible.
 
 ## Orden inmediato aceptado
 
@@ -193,8 +196,8 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 8. diseñar arquitectura Edge↔Desktop (`HD-003`) — **COMPLETADO / ACEPTADO**;
 9. diseñar runtime Edge reproducible (`HD-004`) — **COMPLETADO COMO DISEÑO**;
 10. auditar I/O y diseñar Arduino único (`HD-005`) — **COMPLETADO COMO AUDIT/DESIGN**;
-11. especificar protocolo físico versionado (`HD-006`) — **DESIGN/TESTS COMPLETADOS / HARD GATE**;
-12. implementar Edge moderno con simuladores (`HD-007`) — **SIGUIENTE SI SE ACEPTA**;
+11. especificar protocolo físico versionado (`HD-006`) — **COMPLETADO / ACCEPTED**;
+12. implementar Edge moderno con simuladores (`HD-007`) — **ACTUAL**;
 13. implementar firmware consolidado (`HD-008`) — **PENDIENTE / FLASH REAL GATED**.
 
 API/servidor/Web/Mobile podrán paralelizarse cuando los contratos estén suficientemente claros. Smart Rules es posterior y ML/IA permanece casi al final, después de operación real y datos confiables.
