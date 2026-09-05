@@ -48,6 +48,8 @@ flowchart LR
 
 **IMPLEMENTADO:** el bootstrap adquiere un lock de instancia por usuario antes de construir la ventana. Una segunda instancia no llega a ejecutar recuperación de Automation, timers ni inicialización de hardware.
 
+**IMPLEMENTADO:** las transformaciones de compatibilidad de telemetría (tuplas legacy, UTC/local y periodos) están aisladas de las consultas y de las gráficas; `models/database.py` conserva los contratos públicos consumidos por las Views.
+
 ### Arquitectura física histórica respaldada
 
 ```mermaid
