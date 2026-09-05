@@ -103,6 +103,11 @@ objetivo.
 
 **PENDIENTE:** firmware unificado, protocolo versionado, command/correlation IDs, ACK accepted y completed, errores, deduplicación, expiration, heartbeat, watchdog, failsafe y `ALL_OFF`.
 
+**PROPOSED / HARD GATE:** `protocol/v1/SPEC.md` y `DEC-039`–`DEC-043`
+especifican un candidato testable del contrato Edge↔Arduino. Sus fixtures y
+simulador no equivalen a implementación ni aprobación; pins, flash y hardware
+real siguen fuera de alcance.
+
 ### Sensores, actuadores y nutrientes
 
 Sensores lógicos actuales: `ph`, `water_temperature`, `orp`, `water_level`, `air_temperature`, `air_humidity`. Una lectura ausente no debe convertirse en cero; el diseño futuro necesita health, online/offline, freshness y timestamp de captura.

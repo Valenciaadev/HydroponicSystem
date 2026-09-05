@@ -205,6 +205,9 @@ Estado de ejecución al 2026-09-05:
 - `HD-005` / Desktop #10: **AUDIT/DESIGN COMPLETADO**; `ARDUINO_IO_AUDIT.md`
   cubre las doce keys físicas, contradicciones legacy, recursos/TBD y validación
   segura sin modificar firmware ni hardware; `HD-006` queda desbloqueado;
+- `HD-006` / Desktop #11: **DESIGN/REFERENCE TESTS COMPLETADOS / HARD GATE**;
+  `protocol/v1/` contiene especificación, golden fixtures, codec y simulador;
+  `DEC-039`–`DEC-043` permanecen Proposed hasta decisión explícita;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:

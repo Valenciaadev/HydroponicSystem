@@ -496,3 +496,80 @@ Consequences: JetPack/Ubuntu real debe validarse antes de release. Cámara usa
 runtime/manifiesto separado; core no depende de PyQt/OpenCV/RPi.GPIO.
 
 Revisable: Yes
+
+## DEC-039 — Framing físico v1 acotado y verificable
+
+Status: Proposed
+
+Decision: Usar frames ASCII canónicos terminados en LF, máximo 512 bytes, con
+marker/version, fields ordenados y CRC16-CCITT-FALSE.
+
+Reason: Permitir parsers deterministas y resynchronizables tanto en Edge como en
+un MCU sin conservar strings ambiguos legacy.
+
+Consequences: UTF-8 libre y JSON no forman parte del wire v1. Cambiar framing,
+CRC o límites incompatiblemente requiere una nueva major.
+
+Revisable: Yes
+
+## DEC-040 — Handshake físico con sesión, boot y capabilities
+
+Status: Proposed
+
+Decision: No aceptar comandos hasta negociar versión, `edge_session`,
+`boot_id`, heartbeat/watchdog y catálogo de sensores/actuadores.
+
+Reason: Detectar reconnect/reboot y evitar ejecutar contra firmware, keys o
+límites físicos incompatibles.
+
+Consequences: Mismatch deja el hardware safe/degraded. Generación de `boot_id`
+y valores físicos se validan después de elegir placa.
+
+Revisable: Yes
+
+## DEC-041 — ACK físico por etapas y evidencia explícita
+
+Status: Proposed
+
+Decision: Separar `ACK stage=accepted` de `ACK stage=completed`; completed debe
+declarar `basis=output_applied|feedback_verified|safe_state_applied` y producir
+estado reportado coherente.
+
+Reason: Una escritura serial o un `digitalWrite` no prueban automáticamente que
+una bomba movió fluido o que una carga actuó.
+
+Consequences: Edge/clientes conservan la calidad de evidencia y no fabrican
+reported state. Feedback físico puede añadirse sin cambiar el significado.
+
+Revisable: Yes
+
+## DEC-042 — Commands idempotentes y no replay tras reboot
+
+Status: Proposed
+
+Decision: Identificar cada orden por `command_uuid`, deadline
+`expires_uptime_ms` y payload canónico; deduplicar dentro de capacidad/ventana
+declaradas y no reejecutar automáticamente órdenes ambiguas cuando cambie
+`boot_id`.
+
+Reason: Retries, pérdida de ACK y reset no deben duplicar dosis o activaciones.
+
+Consequences: Edge consulta resultados cached y reconcilia tras reboot. La
+persistencia MCU de dedupe no es obligatoria hasta validar desgaste/recursos.
+
+Revisable: Yes
+
+## DEC-043 — Safety físico local independiente de Edge
+
+Status: Proposed
+
+Decision: Exigir safe boot, watchdog de heartbeat, límites `max_on_ms` y
+`all_off` lógico preemptivo dentro del firmware.
+
+Reason: Una caída de Edge/serial no debe dejar bombas o relés activos
+indefinidamente.
+
+Consequences: Polaridad active-low queda en HAL, no en protocolo. Valores por
+actuador, simultaneidad, wiring y pruebas reales siguen bajo HARDWARE GATE.
+
+Revisable: Yes

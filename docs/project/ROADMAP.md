@@ -90,9 +90,13 @@ registra matrices, contradicciones, riesgos y todos los TBD físicos. La impleme
 `HD-008` consolidará sensores, actuadores y ultrasónico y retirará PoolKit/ESP y
 la fragmentación GPIO Raspberry después de aprobar el protocolo físico.
 
-### Fase 13 — Protocolo físico definitivo — ACTUAL / HARD GATE
+### Fase 13 — Protocolo físico definitivo — DESIGN COMPLETADO / HARD GATE
 
-Versión, command/correlation IDs, ACK accepted/completed, ERROR, timeout, retry, deduplicación, expiration, heartbeat, watchdog, failsafe y `ALL_OFF`.
+`protocol/v1/SPEC.md` propone framing/versionado, sessions/capabilities,
+command/correlation IDs, ACK accepted/completed, ERROR, timeout, retry,
+deduplicación, expiration monotónica, heartbeat, watchdog, failsafe y `all_off`.
+Fixtures, codec y simulador están probados sin hardware. `DEC-039`–`DEC-043`
+requieren aceptación explícita antes de implementar Edge/Firmware.
 
 ### Fase 14 — ACK y reported state — PENDIENTE
 

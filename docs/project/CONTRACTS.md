@@ -417,6 +417,12 @@ pero no convierte `BON1`, `BAON`, pins, direcciones I²C ni textos `OK:<cmd>` en
 contratos. Las contradicciones observadas prueban que el protocolo legacy no es
 una base compatible; el protocolo v1 se especifica y acepta en `HD-006`.
 
+La propuesta ejecutable vive en `protocol/v1/SPEC.md`: framing ASCII acotado con
+CRC, sesiones/capabilities, expiry por uptime, dedupe, ACK accepted/completed,
+evidence basis, state, telemetry y watchdog. `DEC-039`–`DEC-043` están
+**Proposed**; fixtures y tests no promueven todavía esta propuesta a contrato
+canónico implementado.
+
 ## 15. Política de evolución
 
 - No renombrar/remapear keys canónicas sin HARD GATE.

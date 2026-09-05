@@ -1,0 +1,251 @@
+{
+  "valid": [
+    {
+      "name": "hello",
+      "type": "HELLO",
+      "seq": 1,
+      "fields": {
+        "edge_session": "11111111-1111-4111-8111-111111111111",
+        "heartbeat_ms": "1000",
+        "max_frame": "512",
+        "versions": "1"
+      },
+      "wire": "HBX|1|HELLO|seq=1|edge_session=11111111-1111-4111-8111-111111111111|heartbeat_ms=1000|max_frame=512|versions=1|crc=EC29\n"
+    },
+    {
+      "name": "ready",
+      "type": "READY",
+      "seq": 1,
+      "fields": {
+        "boot_id": "0123456789abcdef",
+        "capability_count": "12",
+        "dedupe_capacity": "64",
+        "dedupe_window_ms": "3600000",
+        "device_id": "hydrobox_controller",
+        "firmware": "1.0.0",
+        "max_frame": "512",
+        "version": "1",
+        "watchdog_ms": "5000"
+      },
+      "wire": "HBX|1|READY|seq=1|boot_id=0123456789abcdef|capability_count=12|dedupe_capacity=64|dedupe_window_ms=3600000|device_id=hydrobox_controller|firmware=1.0.0|max_frame=512|version=1|watchdog_ms=5000|crc=6206\n"
+    },
+    {
+      "name": "capability_sensor",
+      "type": "CAPABILITY",
+      "seq": 2,
+      "fields": {
+        "key": "air_humidity",
+        "kind": "sensor",
+        "min_period_ms": "1000",
+        "unit": "percent"
+      },
+      "wire": "HBX|1|CAPABILITY|seq=2|key=air_humidity|kind=sensor|min_period_ms=1000|unit=percent|crc=5BB5\n"
+    },
+    {
+      "name": "capability_actuator",
+      "type": "CAPABILITY",
+      "seq": 3,
+      "fields": {
+        "feedback": "output",
+        "key": "flora_micro_pump",
+        "kind": "actuator",
+        "max_on_ms": "60000",
+        "operations": "run_for,set_state",
+        "safe_state": "0"
+      },
+      "wire": "HBX|1|CAPABILITY|seq=3|feedback=output|key=flora_micro_pump|kind=actuator|max_on_ms=60000|operations=run_for,set_state|safe_state=0|crc=F151\n"
+    },
+    {
+      "name": "capabilities_end",
+      "type": "CAPS_END",
+      "seq": 14,
+      "fields": {
+        "count": "12"
+      },
+      "wire": "HBX|1|CAPS_END|seq=14|count=12|crc=D974\n"
+    },
+    {
+      "name": "session_activate",
+      "type": "SESSION",
+      "seq": 2,
+      "fields": {
+        "action": "activate",
+        "boot_id": "0123456789abcdef",
+        "edge_session": "11111111-1111-4111-8111-111111111111"
+      },
+      "wire": "HBX|1|SESSION|seq=2|action=activate|boot_id=0123456789abcdef|edge_session=11111111-1111-4111-8111-111111111111|crc=4160\n"
+    },
+    {
+      "name": "heartbeat_arduino",
+      "type": "HEARTBEAT",
+      "seq": 15,
+      "fields": {
+        "boot_id": "0123456789abcdef",
+        "edge_session": "11111111-1111-4111-8111-111111111111",
+        "queue_depth": "0",
+        "role": "arduino",
+        "safety": "armed",
+        "uptime_ms": "42000"
+      },
+      "wire": "HBX|1|HEARTBEAT|seq=15|boot_id=0123456789abcdef|edge_session=11111111-1111-4111-8111-111111111111|queue_depth=0|role=arduino|safety=armed|uptime_ms=42000|crc=F83C\n"
+    },
+    {
+      "name": "command_run_for",
+      "type": "COMMAND",
+      "seq": 3,
+      "fields": {
+        "actuator_key": "flora_micro_pump",
+        "boot_id": "0123456789abcdef",
+        "command_uuid": "22222222-2222-4222-8222-222222222222",
+        "duration_ms": "3452",
+        "edge_session": "11111111-1111-4111-8111-111111111111",
+        "expires_uptime_ms": "30000",
+        "operation": "run_for"
+      },
+      "wire": "HBX|1|COMMAND|seq=3|actuator_key=flora_micro_pump|boot_id=0123456789abcdef|command_uuid=22222222-2222-4222-8222-222222222222|duration_ms=3452|edge_session=11111111-1111-4111-8111-111111111111|expires_uptime_ms=30000|operation=run_for|crc=85FE\n"
+    },
+    {
+      "name": "ack_accepted",
+      "type": "ACK",
+      "seq": 16,
+      "fields": {
+        "boot_id": "0123456789abcdef",
+        "command_uuid": "22222222-2222-4222-8222-222222222222",
+        "edge_session": "11111111-1111-4111-8111-111111111111",
+        "stage": "accepted",
+        "uptime_ms": "42100"
+      },
+      "wire": "HBX|1|ACK|seq=16|boot_id=0123456789abcdef|command_uuid=22222222-2222-4222-8222-222222222222|edge_session=11111111-1111-4111-8111-111111111111|stage=accepted|uptime_ms=42100|crc=07B8\n"
+    },
+    {
+      "name": "ack_completed",
+      "type": "ACK",
+      "seq": 17,
+      "fields": {
+        "basis": "output_applied",
+        "boot_id": "0123456789abcdef",
+        "command_uuid": "22222222-2222-4222-8222-222222222222",
+        "edge_session": "11111111-1111-4111-8111-111111111111",
+        "stage": "completed",
+        "uptime_ms": "45552"
+      },
+      "wire": "HBX|1|ACK|seq=17|basis=output_applied|boot_id=0123456789abcdef|command_uuid=22222222-2222-4222-8222-222222222222|edge_session=11111111-1111-4111-8111-111111111111|stage=completed|uptime_ms=45552|crc=EDE2\n"
+    },
+    {
+      "name": "state_report",
+      "type": "STATE",
+      "seq": 18,
+      "fields": {
+        "actuator_key": "flora_micro_pump",
+        "basis": "output_applied",
+        "boot_id": "0123456789abcdef",
+        "command_uuid": "22222222-2222-4222-8222-222222222222",
+        "edge_session": "11111111-1111-4111-8111-111111111111",
+        "state": "0",
+        "uptime_ms": "45552"
+      },
+      "wire": "HBX|1|STATE|seq=18|actuator_key=flora_micro_pump|basis=output_applied|boot_id=0123456789abcdef|command_uuid=22222222-2222-4222-8222-222222222222|edge_session=11111111-1111-4111-8111-111111111111|state=0|uptime_ms=45552|crc=D823\n"
+    },
+    {
+      "name": "telemetry_zero",
+      "type": "TELEMETRY",
+      "seq": 19,
+      "fields": {
+        "batch_seq": "7",
+        "batch_size": "6",
+        "boot_id": "0123456789abcdef",
+        "edge_session": "11111111-1111-4111-8111-111111111111",
+        "index": "0",
+        "sensor_key": "water_level",
+        "status": "ok",
+        "unit": "cm",
+        "uptime_ms": "46000",
+        "value": "0"
+      },
+      "wire": "HBX|1|TELEMETRY|seq=19|batch_seq=7|batch_size=6|boot_id=0123456789abcdef|edge_session=11111111-1111-4111-8111-111111111111|index=0|sensor_key=water_level|status=ok|unit=cm|uptime_ms=46000|value=0|crc=744F\n"
+    },
+    {
+      "name": "telemetry_missing",
+      "type": "TELEMETRY",
+      "seq": 20,
+      "fields": {
+        "batch_seq": "7",
+        "batch_size": "6",
+        "boot_id": "0123456789abcdef",
+        "edge_session": "11111111-1111-4111-8111-111111111111",
+        "error_code": "TIMEOUT",
+        "index": "1",
+        "sensor_key": "water_temperature",
+        "status": "missing",
+        "unit": "degC",
+        "uptime_ms": "46000"
+      },
+      "wire": "HBX|1|TELEMETRY|seq=20|batch_seq=7|batch_size=6|boot_id=0123456789abcdef|edge_session=11111111-1111-4111-8111-111111111111|error_code=TIMEOUT|index=1|sensor_key=water_temperature|status=missing|unit=degC|uptime_ms=46000|crc=6107\n"
+    },
+    {
+      "name": "command_expired",
+      "type": "ERROR",
+      "seq": 21,
+      "fields": {
+        "boot_id": "0123456789abcdef",
+        "code": "COMMAND_EXPIRED",
+        "command_uuid": "22222222-2222-4222-8222-222222222222",
+        "edge_session": "11111111-1111-4111-8111-111111111111",
+        "scope": "command",
+        "stage": "accept",
+        "terminal": "1",
+        "uptime_ms": "47000"
+      },
+      "wire": "HBX|1|ERROR|seq=21|boot_id=0123456789abcdef|code=COMMAND_EXPIRED|command_uuid=22222222-2222-4222-8222-222222222222|edge_session=11111111-1111-4111-8111-111111111111|scope=command|stage=accept|terminal=1|uptime_ms=47000|crc=90B3\n"
+    },
+    {
+      "name": "query_command",
+      "type": "QUERY",
+      "seq": 4,
+      "fields": {
+        "boot_id": "0123456789abcdef",
+        "command_uuid": "22222222-2222-4222-8222-222222222222",
+        "edge_session": "11111111-1111-4111-8111-111111111111",
+        "target": "command"
+      },
+      "wire": "HBX|1|QUERY|seq=4|boot_id=0123456789abcdef|command_uuid=22222222-2222-4222-8222-222222222222|edge_session=11111111-1111-4111-8111-111111111111|target=command|crc=AC41\n"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "bad_crc",
+      "wire": "HBX|1|HELLO|seq=1|edge_session=11111111-1111-4111-8111-111111111111|heartbeat_ms=1000|max_frame=512|versions=1|crc=0000\n",
+      "error": "BAD_CRC"
+    },
+    {
+      "name": "truncated",
+      "wire": "HBX|1|HELLO|seq=1|edge_session=11111111-1111-4111-8111-111111111111|heartbeat_ms=1000|max_frame=512|versions=1|crc=EC29",
+      "error": "TRUNCATED_FRAME"
+    },
+    {
+      "name": "unsupported_version",
+      "wire": "HBX|2|HELLO|seq=1|edge_session=11111111-1111-4111-8111-111111111111|heartbeat_ms=1000|max_frame=512|versions=1|crc=3584\n",
+      "error": "UNSUPPORTED_VERSION"
+    },
+    {
+      "name": "command_missing_deadline",
+      "wire": "HBX|1|COMMAND|seq=3|actuator_key=flora_micro_pump|boot_id=0123456789abcdef|command_uuid=22222222-2222-4222-8222-222222222222|duration_ms=3452|edge_session=11111111-1111-4111-8111-111111111111|operation=run_for|crc=AF68\n",
+      "error": "MISSING_FIELD"
+    },
+    {
+      "name": "unsupported_type",
+      "wire": "HBX|1|NOT_A_TYPE|seq=1|x_ok=1|crc=BF5E\n",
+      "error": "UNSUPPORTED_TYPE"
+    },
+    {
+      "name": "duplicate_seq",
+      "wire": "HBX|1|HELLO|seq=1|seq=2|edge_session=11111111-1111-4111-8111-111111111111|heartbeat_ms=1000|max_frame=512|versions=1|crc=087C\n",
+      "error": "DUPLICATE_FIELD"
+    },
+    {
+      "name": "noncanonical_field_order",
+      "wire": "HBX|1|HELLO|seq=1|versions=1|edge_session=11111111-1111-4111-8111-111111111111|heartbeat_ms=1000|max_frame=512|crc=BFE6\n",
+      "error": "NON_CANONICAL"
+    }
+  ]
+}
