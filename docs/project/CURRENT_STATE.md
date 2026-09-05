@@ -6,7 +6,7 @@ Actualizado: **2026-09-05**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `bcf45cc` (HD-003 design; continuidad posterior) | sin cambios de usuario pendientes |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `0169241` (HD-004 design; continuidad posterior) | sin cambios de usuario pendientes |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `681eb6d` | limpio |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `ab4cc19` | limpio |
 
@@ -27,6 +27,20 @@ Desktop `b8b4e7b`, Web `681eb6d` y Mobile `ab4cc19`.
 `Firmware/` y `Legacy-Reference/` son solo lectura hasta sus fases formales. No ejecutar Edge legacy ni modificar sketches.
 
 ## Última fase terminada
+
+Fase 11 / `HD-004` — Diseño del runtime Edge reproducible — **COMPLETADO COMO
+DISEÑO** en `0169241`.
+
+- `EDGE_RUNTIME_DESIGN.md` define layout, lifecycle, health, reconexión,
+  configuración, failure policy, simuladores y pruebas sin crear todavía
+  `edge/`, instalar dependencias ni ejecutar servicios.
+- `DEC-036` acepta un único proceso `hydrobox-edge-core` owner del serial y
+  cámara opcional aislada.
+- `DEC-037` acepta SQLite detrás de `EventStore` como persistencia durable local
+  inicial.
+- `DEC-038` acepta CPython 3.10, PEP 621, venv independiente y locks con hashes
+  por plataforma; JetPack/Linux aarch64 real continúa sin validar.
+- La implementación moderna queda para `HD-007`, después de `HD-005`/`HD-006`.
 
 Fase 9 — Contención y seguridad Edge legacy — **IMPLEMENTADA A NIVEL
 REPOSITORIO** en `a2fd23f`.
@@ -52,29 +66,28 @@ Baseline Desktop permanece congelado en `f7d9f5f`; su evidencia está en
 
 ## Fase actual
 
-Fase 10 — Arquitectura Edge ↔ Desktop ↔ ecosistema — **ACTUAL / HARD GATE**.
+Fase 12 — Arduino único — **ACTUAL, AUDIT/DESIGN READ-ONLY**.
 
-Subfase exacta: **`HD-003` / Desktop #8 — diseño COMPLETADO; aprobación de
-`DEC-032`–`DEC-035` PENDIENTE**.
+Subfase exacta: **`HD-005` / Desktop #10 — auditar I/O recuperado y preparar el
+plan del Arduino único sin asumir wiring ni flashear firmware**.
 
 ## Siguiente acción exacta
 
-Resolver el HARD GATE `HD-003` usando
-`EDGE_SYSTEM_ARCHITECTURE_DESIGN.md`:
+Ejecutar `HD-005`:
 
-1. aceptar el paquete recomendado `DEC-032`–`DEC-035`, rechazarlo o indicar
-   ajustes;
-2. no cambiar source of truth, MQTT/API, Core SQL ni ownership operativo antes
-   de esa decisión;
-3. si se acepta, marcar las cuatro decisiones Accepted y cerrar Desktop #8;
-4. continuar con `HD-004`, diseño del runtime Edge reproducible para Jetson;
-5. después auditar I/O Arduino en `HD-005`, sin asumir wiring ni flashear.
+1. leer el README y los sketches recuperados de `Firmware/arduino/` solo como
+   evidencia estática;
+2. contrastar candidate, firmware legacy, Desktop `HydroBoxHardwareThread` y
+   auditoría Edge legacy;
+3. producir una matriz de sensores, actuadores, pins/comandos observados,
+   capacidades, gaps y wiring **POR VERIFICAR**;
+4. diseñar el plan seguro del Arduino único sin modificar `.ino`, asumir niveles
+   eléctricos, flashear ni activar hardware;
+5. dejar explícitos los inputs para `HD-006`, donde el protocolo físico v1 será
+   un HARD GATE antes de implementación.
 
-Paquete recomendado: autoridad por clase de dato; Edge único owner serial y
-árbitro de ejecución; clientes por API online con fallback local Edge autenticado
-en offline; MQTT TLS/ACL no-retained con UUID/expiry/dedupe; Automation headless
-en Edge con reglas centrales versionadas. Los puertos temporales de `main.py`
-siguen sin ser contrato definitivo y se resolverán en `HD-010`.
+Los puertos temporales de `main.py` siguen sin ser contrato definitivo y se
+resolverán en `HD-010`.
 
 ## Verificaciones vigentes
 
@@ -89,6 +102,9 @@ siguen sin ser contrato definitivo y se resolverán en `HD-010`.
 - Diseño HD-003: código/SQL/Core v3 contrastados; RACI de seis componentes,
   dos secuencias, authority matrix, alternativas, offline/reconexión, trust
   boundaries y lifecycle conceptual documentados; **sin cambios de código/SQL**.
+- Diseño HD-004: 18 secciones y checklist 8/8; layout, runtime, store,
+  lifecycle, health, reconexión, failure policy, simuladores y matriz de pruebas
+  revisados; `git diff --check` limpio; **sin código, servicios ni hardware**.
 - `database/scripts/verify/verify-core.ps1`: fresh install 21 tablas + 1 view, schema version 3, 22/22 tests SQL, `mariadb-check`, cleanup y upgrade v2→v3: **OK**.
 - `database/scripts/verify/verify-automation-repository.ps1`: **59/59 tests OK** contra MariaDB 10.6.23 temporal tras 7.7; contenedor eliminado.
 - `verify-desktop.ps1`: regresión final **OK** desde el cierre funcional de Hardening; Python 3.10.11, `pip check`, compileall, Core fresh/upgrade, 22/22 SQL y 59/59 Python/DB. Los contenedores temporales fueron eliminados; la DB DEV persistente no fue usada.
@@ -125,6 +141,8 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 - Web usa DB/API/MQTT legacy y tiene riesgos de seguridad ya documentados; no desviar la fase actual para corregirlos.
 - Mobile conserva `passwordPlain` en Room y MQTT 1883 sin TLS; tratar en su fase, sin reproducir secretos.
 - El firmware candidate no está confirmado como definitivo ni como binario actualmente flasheado.
+- La versión real de JetPack/Ubuntu/Python y la compatibilidad de locks Linux
+  aarch64 no están confirmadas; deben validarse antes del primer deployment.
 
 ## Orden inmediato aceptado
 
@@ -135,7 +153,11 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 5. repartir trabajo entre el equipo — **DIFERIDO, issues sin assignee por indicación del usuario**;
 6. contención Edge legacy (`HD-001`) — **COMPLETADA**;
 7. decidir ownership Edge/Firmware (`HD-002`) — **COMPLETADO**;
-8. diseñar arquitectura Edge↔Desktop (`HD-003`) — **DESIGN COMPLETADO / HARD GATE**;
-9. diseñar runtime Edge reproducible (`HD-004`) — **SIGUIENTE tras decisión**.
+8. diseñar arquitectura Edge↔Desktop (`HD-003`) — **COMPLETADO / ACEPTADO**;
+9. diseñar runtime Edge reproducible (`HD-004`) — **COMPLETADO COMO DISEÑO**;
+10. auditar I/O y diseñar Arduino único (`HD-005`) — **ACTUAL**;
+11. especificar protocolo físico versionado (`HD-006`) — **SIGUIENTE / HARD GATE**;
+12. implementar Edge moderno con simuladores (`HD-007`) — **PENDIENTE**;
+13. implementar firmware consolidado (`HD-008`) — **PENDIENTE / FLASH REAL GATED**.
 
 API/servidor/Web/Mobile podrán paralelizarse cuando los contratos estén suficientemente claros. Smart Rules es posterior y ML/IA permanece casi al final, después de operación real y datos confiables.
