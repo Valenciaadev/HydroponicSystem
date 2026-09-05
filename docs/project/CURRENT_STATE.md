@@ -1,12 +1,12 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-09-04**
+Actualizado: **2026-09-05**
 
 ## Repositorios y Git
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `e824547` | solo `M main.py` preexistente |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `4ca87c5` | `M AGENTS.md` y `M main.py`, ambos preexistentes/no incluidos |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `ad7ca7d` | limpio |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `2e03121` | limpio |
 
@@ -18,6 +18,8 @@ Actualizado: **2026-09-04**
 - `poolkit_port`: `/dev/ttyUSB0` → `/dev/ttyUSB99`.
 
 Son **TEMPORALES**. `/dev/ttyUSB99` es artificial. No revertir, stagear, commitear, normalizar ni convertirlos en configuración final.
+
+`Desktop/AGENTS.md` contiene además un cambio local posterior al último checkpoint recuperado. No fue creado, corregido, stageado ni incluido en los commits de Hardening 7.6; preservarlo hasta que el usuario decida su destino.
 
 `Firmware/` y `Legacy-Reference/` son solo lectura hasta sus fases formales. No ejecutar Edge legacy ni modificar sketches.
 
@@ -40,17 +42,17 @@ Commits de la fase: `12fa218`, `16f3f05`, `f2ef852`, `f6539c5`, `bdb0de5`, `f0d3
 
 Desktop Consolidation / Hardening — **ACTUAL**.
 
-Subfase exacta: **7.5 Errores y logging COMPLETA** (`e824547`). El plan verificable está en `HARDENING_PLAN.md`.
+Subfase exacta: **7.6 Verificación y documentación operativa COMPLETA** (`64805c9`, `4ca87c5`). El plan verificable está en `HARDENING_PLAN.md`.
 
 ## Siguiente acción exacta
 
-Implementar **7.6 — Verificación y documentación operativa** según `HARDENING_PLAN.md`:
+Ejecutar **7.7 — Regresión final de Hardening** según `HARDENING_PLAN.md`:
 
-1. crear un verificador Desktop único y reproducible;
-2. encadenar checks rápidos, Core fresh/upgrade y suite Python/DB aislada;
-3. reemplazar el README legacy por una guía breve y actual;
-4. documentar setup Windows/Linux/Jetson y deuda del Baseline Freeze;
-5. validar el flujo desde configuración de ejemplo, revisar y commitear.
+1. ejecutar `verify-desktop.ps1` desde el HEAD actual;
+2. confirmar `pip check`, compileall, Core fresh/upgrade, 22/22 SQL y suite Python/DB;
+3. confirmar el smoke UI offscreen existente y evaluar si falta una prueba de arranque mínima;
+4. revisar Git completo, contenedores y los cambios locales preservados;
+5. cerrar Hardening y declarar candidato a Desktop Baseline Freeze solo si no quedan fallos críticos.
 
 Preservar los dos cambios temporales de `main.py` durante toda la auditoría y cualquier staging posterior.
 
@@ -58,6 +60,7 @@ Preservar los dos cambios temporales de `main.py` durante toda la auditoría y c
 
 - `database/scripts/verify/verify-core.ps1`: fresh install 21 tablas + 1 view, schema version 3, 22/22 tests SQL, `mariadb-check`, cleanup y upgrade v2→v3: **OK**.
 - `database/scripts/verify/verify-automation-repository.ps1`: **57/57 tests OK** contra MariaDB 10.6.23 temporal tras 7.5; contenedor eliminado.
+- `verify-desktop.ps1`: flujo unificado **OK** tras 7.6; Python 3.10.11, `pip check`, compileall, Core fresh/upgrade, 22/22 SQL y 57/57 Python/DB. Los dos contenedores temporales fueron eliminados y las variables DB del proceso se restauraron.
 - Factories inyectables, error común y exports públicos de los siete repositories y seis services: **3/3 tests OK**.
 - Exclusión de instancia con `QLockFile`, rechazo previo a construir la ventana y liberación normal/fallo: **5/5 tests OK**.
 - Compatibilidad de telemetría (missing/zero, UTC/local, periodos y wrappers públicos): **8/8 tests OK**.
@@ -75,7 +78,7 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 
 - `sent`/`dispatched` siguen siendo aceptación local, no ACK físico; esa confirmación pertenece a Edge + Arduino.
 - Desktop aún contiene PoolKit, GPIO ultrasónico, protocolo serial y calibraciones temporales dentro de `HydroBoxHardwareThread`.
-- Desktop README y algunos defaults/contratos de transición están desactualizados.
+- La guía operativa ya refleja DB v2/Core v3 y los verificadores actuales; su ejecución Linux/Jetson aún requiere validación real en esas plataformas.
 - `sync_outbox` existe, pero todavía no tiene productor Python operativo.
 - Web usa DB/API/MQTT legacy y tiene riesgos de seguridad ya documentados; no desviar la fase actual para corregirlos.
 - Mobile conserva `passwordPlain` en Room y MQTT 1883 sin TLS; tratar en su fase, sin reproducir secretos.
