@@ -366,7 +366,7 @@ Revisable: Yes
 
 ## DEC-031 — Ownership versionado de Edge y Firmware
 
-Status: Proposed
+Status: Accepted
 
 Decision: Alojar el runtime Edge moderno, el firmware Arduino y sus contratos
 físicos en componentes aislados dentro del repositorio coordinador
@@ -375,9 +375,9 @@ físicos en componentes aislados dentro del repositorio coordinador
 Reason: Mantener atómicos los cambios Edge↔Arduino, evitar mezclar hardware del
 sitio con Web/API central y conservar tres repositorios principales.
 
-Consequences: Desktop, Edge y Firmware compartirían historia Git, pero tendrían
-manifests, dependencias, entrypoints, CI y releases separados. No se moverá ni
-copiará código hasta aceptar explícitamente la decisión. La comparación completa
-está en `EDGE_FIRMWARE_OWNERSHIP_OPTIONS.md`.
+Consequences: Desktop, Edge y Firmware compartirán historia Git, pero tendrán
+manifests, dependencias, entrypoints, CI y releases separados. El import futuro
+preservará provenance, no reutilizará secretos ni copiará el runtime legacy. La
+comparación completa está en `EDGE_FIRMWARE_OWNERSHIP_OPTIONS.md`.
 
 Revisable: Yes

@@ -66,12 +66,12 @@ productivo documentados en `EDGE_LEGACY_AUDIT.md`. La copia recuperada está
 sanitizada según el scan estático. La rotación/revocación en sistemas reales no
 pudo confirmarse y permanece como acción operacional externa obligatoria.
 
-### Fase 10 — Arquitectura Edge ↔ Desktop ↔ ecosistema — ACTUAL / HARD GATE
+### Fase 10 — Arquitectura Edge ↔ Desktop ↔ ecosistema — ACTUAL
 
-`HD-002` comparó ownership y ubicación versionada sin crear un cuarto repo. La
-Opción A — Edge y Firmware como componentes aislados del repositorio coordinador
-— está **PROPOSED**, no aceptada. Tras la decisión se diseñarán ownership serial,
-transporte, MQTT/API, source of truth, estados, offline y lifecycle de comandos.
+`HD-002` cerró ownership sin crear un cuarto repo: Edge y Firmware serán
+componentes aislados del repositorio coordinador. `HD-003` diseña ahora
+ownership serial, transporte, MQTT/API, source of truth, estados, offline y
+lifecycle de comandos; los contratos incompatibles permanecen sujetos a gate.
 
 ### Fase 11 — Modernización Edge — PENDIENTE
 

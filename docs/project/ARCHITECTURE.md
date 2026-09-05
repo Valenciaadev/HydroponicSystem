@@ -112,10 +112,10 @@ Son 21 tablas y una vista, Core schema version 3. Automation conserva definició
 
 Todo este apartado es **PLANNED / PENDIENTE**, salvo las decisiones de dirección marcadas como aceptadas.
 
-La ubicación versionada de Edge y Firmware permanece **PROPOSED** en
-`DEC-031`. `EDGE_FIRMWARE_OWNERSHIP_OPTIONS.md` recomienda componentes aislados
-dentro del repositorio coordinador, pero el diagrama objetivo no implica que esa
-opción haya sido aceptada.
+La ubicación versionada de Edge y Firmware está **ACCEPTED** en `DEC-031`:
+serán componentes aislados dentro del repositorio coordinador, con manifests,
+dependencias, CI y releases separados. Esto define ownership Git, no el layout
+final, el protocolo, el wiring ni autorización para ejecutar hardware.
 
 ### Topología objetivo
 

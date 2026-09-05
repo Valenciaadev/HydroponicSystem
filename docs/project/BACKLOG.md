@@ -195,8 +195,8 @@ Estado de ejecución al 2026-09-05:
 
 - `HD-001` / Desktop #6: **COMPLETADO** mediante auditoría read-only y matriz de
   contención en `EDGE_LEGACY_AUDIT.md`;
-- `HD-002` / Desktop #7: **DESIGN COMPLETADO / HARD GATE ABIERTO**; opciones y
-  recomendación no aceptada en `EDGE_FIRMWARE_OWNERSHIP_OPTIONS.md`;
+- `HD-002` / Desktop #7: **COMPLETADO**; el usuario aceptó Opción A y `DEC-031`
+  asigna Edge/Firmware al repositorio coordinador como componentes aislados;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:

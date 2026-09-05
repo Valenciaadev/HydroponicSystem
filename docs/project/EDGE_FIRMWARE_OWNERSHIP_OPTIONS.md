@@ -2,7 +2,7 @@
 
 Actualizado: **2026-09-05**
 
-Estado: **HD-002 DESIGN COMPLETADO / DECISIÓN PROPUESTA / HARD GATE ABIERTO**
+Estado: **HD-002 COMPLETADO / OPCIÓN A ACEPTADA**
 
 No se ha movido ni copiado código. Este documento compara opciones dentro de
 los tres repositorios existentes; crear un cuarto repositorio no está autorizado.
@@ -33,7 +33,7 @@ distribuido ni deployment. Esos temas conservan sus propios gates.
 
 ## 3. Opción A — Desktop/coordinador contiene Site Runtime y Firmware
 
-Estado: **RECOMMENDED / PROPOSED**
+Estado: **ACCEPTED — 2026-09-05**
 
 Ubicación conceptual futura:
 
@@ -128,7 +128,7 @@ Estado: **CURRENT TEMPORARY STATE / INVALID AS TARGET**
 pero dejarlos fuera de un repositorio no proporciona historial, revisión, CI,
 releases ni trazabilidad. Es una contención temporal, no una arquitectura final.
 
-## 7. Recomendación técnica propuesta
+## 7. Decisión aceptada
 
 Aceptar **Opción A**: usar `Valenciaadev/HydroponicSystem` como repositorio del
 sistema de sitio y coordinador, con componentes explícitamente aislados para
@@ -138,21 +138,21 @@ La recomendación se basa en cohesión del contrato físico y separación respec
 al backend central. Permite que un cambio Edge↔Arduino sea revisable y probado
 en un commit/PR coherente sin crear un cuarto repo.
 
-Esta recomendación permanece **PROPOSED**. No se agregará `edge/`, no se copiará
-firmware y no se cambiará la arquitectura hasta recibir decisión explícita del
-usuario.
+El usuario aceptó explícitamente esta opción el 2026-09-05. `DEC-031` registra
+la decisión. La aceptación autoriza diseñar las fronteras y preparar componentes
+versionados, pero no autoriza reutilizar código legacy, conectar servicios
+reales, asumir wiring/pinout ni flashear hardware.
 
 ## 8. Acción posterior según decisión
 
-Si se acepta Opción A:
+Al estar aceptada la Opción A:
 
-1. registrar `DEC-031` como Accepted;
-2. diseñar en `HD-003` las fronteras y el contrato lógico;
-3. proponer layout final y estrategia de import con provenance;
-4. crear scaffolding limpio del Edge, sin copiar el runtime legacy;
-5. importar el candidate de firmware solo como baseline identificado;
-6. añadir simuladores antes de cualquier hardware real.
+- [x] registrar `DEC-031` como Accepted;
+- [ ] diseñar en `HD-003` las fronteras y el contrato lógico;
+- [ ] proponer layout final y estrategia de import con provenance;
+- [ ] crear scaffolding limpio del Edge, sin copiar el runtime legacy;
+- [ ] importar el candidate de firmware solo como baseline identificado;
+- [ ] añadir simuladores antes de cualquier hardware real.
 
-Si se elige B o C, primero se debe actualizar el mapa de ownership, dependencias,
-CI y releases cross-repo. Cualquier cuarta alternativa que cree otro repositorio
-requiere un HARD GATE separado.
+Las opciones B/C no fueron seleccionadas. Cualquier revisión que separe estos
+componentes o cree un cuarto repositorio requiere un nuevo HARD GATE.
