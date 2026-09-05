@@ -57,6 +57,11 @@ usado como objetivo destructivo. `hydrophonic_sys` no fue utilizada.
 - Edge/Arduino definitivo, sync operativo y API/MQTT objetivo.
 - Web/Mobile modernizados, distribución Linux, Smart Rules y ML/IA.
 
+Después del freeze, el usuario autorizó integrar esas dos exclusiones: los
+`AGENTS.md` quedaron permanentes y los puertos se registraron en `5c9c2c3` como
+estado temporal, no como contrato final. El commit candidato congelado y su
+evidencia no cambian.
+
 ## Limitaciones conocidas
 
 - Esta verificación confirma el baseline de desarrollo Windows; Linux/Jetson

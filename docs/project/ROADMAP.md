@@ -52,13 +52,13 @@ Frontera estable y verificable del Desktop antes de paralelizar grandes cambios.
 
 Issues por repo con criterios de aceptación, prioridad, dificultad, dependencias y ownership. Después se reparte trabajo al equipo.
 
-**GATE DE COORDINACIÓN ACTUAL:** la ola inicial está publicada sin assignees.
-Asignar personas requiere el roster/ownership confirmado por el usuario; no se
-infiere por autoría Git. Después comienza Fase 9 por `HD-001`.
+**REPARTO DIFERIDO:** el usuario confirmó que la ola inicial permanece sin
+assignees hasta que el equipo la reparta posteriormente. No se infieren personas
+por autoría Git. Esto no bloquea iniciar Fase 9 por `HD-001`.
 
 ## C. Siguiente núcleo técnico: Edge + Arduino + Desktop
 
-### Fase 9 — Contención y seguridad Edge legacy — PENDIENTE CRÍTICA
+### Fase 9 — Contención y seguridad Edge legacy — ACTUAL
 
 Rotación/sanitización de secretos históricos, dependencias, configuración, permisos y prohibición de ejecutar el legado como servicio productivo.
 

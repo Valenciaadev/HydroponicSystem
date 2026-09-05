@@ -6,20 +6,23 @@ Actualizado: **2026-09-05**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `0ecc7c9` (catálogo local; cierre de publicación posterior) | `M AGENTS.md` y `M main.py`, ambos preexistentes/no incluidos |
-| Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `ad7ca7d` | `M AGENTS.md` preexistente/no incluido |
-| Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `2e03121` | `M AGENTS.md` preexistente/no incluido |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `5c9c2c3` (puertos autorizados; continuidad posterior) | sin cambios de usuario pendientes |
+| Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `681eb6d` | limpio |
+| Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `ab4cc19` | limpio |
 
-## No tocar
+## Protección vigente
 
-`Desktop/main.py` contiene exactamente dos cambios locales preexistentes de prueba de hardware:
+`Desktop/main.py` conserva temporalmente:
 
 - `DEFAULT_ENVIRONMENT_SERIAL_PORT`: `/dev/ttyACM0` → `/dev/ttyUSB0`.
 - `poolkit_port`: `/dev/ttyUSB0` → `/dev/ttyUSB99`.
 
-Son **TEMPORALES**. `/dev/ttyUSB99` es artificial. No revertir, stagear, commitear, normalizar ni convertirlos en configuración final.
+Son **TEMPORALES**. `/dev/ttyUSB99` es artificial. El usuario autorizó su commit
+en `5c9c2c3`, pero no deben convertirse en contrato/configuración final; `HD-010`
+los resolverá al retirar el acceso físico transicional.
 
-Los tres `AGENTS.md` contienen cambios locales ajenos a los commits de esta ejecución. No fueron corregidos, stageados ni incluidos; preservarlos hasta que el usuario decida su destino.
+Los tres `AGENTS.md` incorporan permanentemente el flujo autónomo/recuperación:
+Desktop `b8b4e7b`, Web `681eb6d` y Mobile `ab4cc19`.
 
 `Firmware/` y `Legacy-Reference/` son solo lectura hasta sus fases formales. No ejecutar Edge legacy ni modificar sketches.
 
@@ -30,24 +33,27 @@ Fase 8C — Backlog, Epics y GitHub Issues — **IMPLEMENTADA**.
 - `BACKLOG.md`: 10 Epics de portafolio y 45 issues de trabajo; 55 filas totales con cobertura explícita de Fases 9–42.
 - Ola 1 publicada: 12 issues Desktop (`#5–#16`), 4 Web (`#1–#4`) y 3 Mobile (`#1–#3`).
 - Los Epics enlazan sus issues hijos; todos tienen prioridad, tamaño, owner-track, dependencias, aceptación y hard gates.
-- Sin assignees, milestones ni fechas inventadas. No se hizo push.
+- Los 19 issues incluyen guías específicas de 7–9 pasos, entregables, verificación y handoff.
+- Permanecen sin assignees por indicación del usuario; el reparto se hará posteriormente.
 
 Baseline Desktop permanece congelado en `f7d9f5f`; su evidencia está en `DESKTOP_BASELINE.md`.
 
 ## Fase actual
 
-Gate de coordinación 8C→9 — reparto de trabajo — **PENDIENTE DE INFORMACIÓN EXTERNA**.
+Fase 9 — Contención y seguridad Edge legacy — **ACTUAL**.
 
-Subfase exacta: **asignación nominal PENDIENTE**. No existe un roster/ownership confirmado y no se infieren responsables desde Git.
+Subfase exacta: **`HD-001` / Desktop #6 — auditoría read-only PENDIENTE**.
 
 ## Siguiente acción exacta
 
-Cerrar el reparto antes de iniciar Fase 9:
+Iniciar `HD-001` sin ejecutar ni modificar el Edge legacy:
 
-1. obtener del usuario los GitHub usernames/roles del equipo o confirmar que los issues permanezcan sin assignee;
-2. asignar solo los issues que correspondan al ownership confirmado;
-3. iniciar Fase 9 por `HD-001` / Desktop `#6`, auditoría read-only de seguridad Edge legacy;
-4. mantener `HD-002` como HARD GATE antes de decidir dónde versionar Edge/Firmware.
+1. inventariar archivos/manifests y responsabilidades de `Legacy-Reference/hydrobox-edge` mediante lectura estática;
+2. identificar ubicaciones/nombres de configuración sensible sin reproducir valores;
+3. catalogar dependencias y llamadas MQTT/DB/serial/GPIO/cámara/subprocess;
+4. producir matriz de riesgos, mitigación y ownership por fase;
+5. preservar `Legacy-Reference/` sin cambios y no reutilizar su `.venv`;
+6. mantener `HD-002` como HARD GATE antes de mover/versionar Edge/Firmware.
 
 Preservar los dos cambios temporales de `main.py` durante toda fase posterior y cualquier staging.
 
@@ -88,7 +94,7 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 2. consolidar contratos y documentación — **COMPLETADO**;
 3. crear Desktop Baseline Freeze — **COMPLETADO**;
 4. generar backlog, Epics y GitHub Issues — **COMPLETADO**;
-5. repartir trabajo entre el equipo — **PENDIENTE DE ROSTER/OWNERSHIP**;
-6. iniciar Edge + Arduino + integración Desktop como siguiente núcleo técnico.
+5. repartir trabajo entre el equipo — **DIFERIDO, issues sin assignee por indicación del usuario**;
+6. iniciar Edge + Arduino + integración Desktop — **ACTUAL, comenzando por `HD-001`**.
 
 API/servidor/Web/Mobile podrán paralelizarse cuando los contratos estén suficientemente claros. Smart Rules es posterior y ML/IA permanece casi al final, después de operación real y datos confiables.

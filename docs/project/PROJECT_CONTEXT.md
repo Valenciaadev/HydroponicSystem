@@ -130,7 +130,7 @@ La Jetson será el gateway de alto nivel: enlace con Arduino, conectividad, sinc
 
 ## Elementos temporales y legacy que no deben normalizarse
 
-- **TEMPORAL:** cambios locales de `Desktop/main.py` a `/dev/ttyUSB0` y `/dev/ttyUSB99`.
+- **TEMPORAL:** puertos de `Desktop/main.py` en `/dev/ttyUSB0` y `/dev/ttyUSB99`; fueron commiteados con autorización, pero `ttyUSB99` sigue siendo artificial y ambos deben resolverse durante Edge/Hardware.
 - **TEMPORAL:** calibraciones ml↔ms y mapeo B1/B2/B3 del hardware actual.
 - **LEGACY:** PoolKit/ESP, GPIO Raspberry para ultrasónico, tablas/contratos v1 y Edge recuperado. El scheduler histórico de `HydroBoxHardwareThread` fue retirado del código activo.
 - **PROPOSED:** source of truth distribuido; contrato final API/MQTT/Edge; ubicación definitiva de la API dentro del repo Web.

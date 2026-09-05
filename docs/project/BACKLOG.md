@@ -2,7 +2,7 @@
 
 Actualizado: **2026-09-05**
 
-Estado: **FASE 8C — IMPLEMENTADA / OLA 1 PUBLICADA**
+Estado: **FASE 8C — IMPLEMENTADA / OLA 1 PUBLICADA Y DETALLADA**
 
 Este documento transforma `ROADMAP.md`, `CONTRACTS.md` y los riesgos auditados
 en unidades de trabajo trazables. No acepta contratos pendientes ni sustituye
@@ -178,6 +178,18 @@ el punto de coordinación de cada repo:
 Los tres Epics contienen checklists enlazados a sus issues hijos. Los 19 issues
 quedaron abiertos, con labels estándar `enhancement` o `documentation`, sin
 assignees, milestones ni fechas inventadas.
+
+Cada issue de la ola 1 contiene además una guía específica con:
+
+- preparación y verificación Git obligatorias;
+- 7–9 pasos numerados y comprobables para su alcance concreto;
+- entregables esperados;
+- verificación mínima y rutas negativas;
+- checklist de cierre/handoff;
+- hard gates aplicables.
+
+El usuario confirmó que los issues deben permanecer sin assignee hasta que el
+equipo los reparta posteriormente. Esto no bloquea comenzar `HD-001`.
 
 Cada issue remoto debe incluir:
 
