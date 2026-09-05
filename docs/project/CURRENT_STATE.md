@@ -40,17 +40,17 @@ Commits de la fase: `12fa218`, `16f3f05`, `f2ef852`, `f6539c5`, `bdb0de5`, `f0d3
 
 Desktop Consolidation / Hardening — **ACTUAL**.
 
-Subfase exacta: **7.0A Audit / inventario de consolidación**.
+Subfase exacta: **7.0A Audit + 7.0B Design COMPLETOS**. El plan verificable está en `HARDENING_PLAN.md`.
 
 ## Siguiente acción exacta
 
-Auditar el Desktop completo sin iniciar todavía Edge/API/Web/Mobile:
+Implementar **7.1 — Runtime, secretos y frontera DB** según `HARDENING_PLAN.md`:
 
-1. mapear entry points, imports, views, repositories, services y responsabilidades;
-2. localizar configuración/defaults legacy, acceso DB duplicado, hardware residual y contratos transicionales;
-3. revisar README, dependencias, scripts, manejo de errores/logging y cobertura de tests;
-4. clasificar hallazgos como consolidación inmediata, backlog de otra fase o HARD GATE;
-5. definir y documentar el plan de hardening antes de refactorizar.
+1. centralizar carga `.env` antes de evaluar runtime/security/DB;
+2. retirar connectors/defaults activos hacia `hydrophonic_sys` sin tocar la DB legacy;
+3. corregir `.env.example` y exigir credenciales Compose explícitas;
+4. añadir tests de configuración/frontera DB;
+5. ejecutar suite rápida, Core y Automation en entornos aislados; revisar y commitear.
 
 Preservar los dos cambios temporales de `main.py` durante toda la auditoría y cualquier staging posterior.
 
@@ -59,6 +59,7 @@ Preservar los dos cambios temporales de `main.py` durante toda la auditoría y c
 - `database/scripts/verify/verify-core.ps1`: fresh install 21 tablas + 1 view, schema version 3, 22/22 tests SQL, `mariadb-check`, cleanup y upgrade v2→v3: **OK**.
 - `database/scripts/verify/verify-automation-repository.ps1`: **31/31 tests OK** contra MariaDB 10.6.23 temporal; contenedor eliminado.
 - `py_compile` con `.venv` Python 3.10.11 sobre integración Domain 7: **OK**.
+- `pip check` y `compileall` de todo Desktop durante 7.0A: **OK**.
 - Búsqueda de símbolos del scheduler legacy retirado: sin referencias.
 - `git diff --check` y revisión completa de staging antes de cada commit: **OK**.
 - No se utilizó `hydrophonic_sys` ni la DB DEV persistente para pruebas.
