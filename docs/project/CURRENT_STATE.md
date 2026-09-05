@@ -6,7 +6,7 @@ Actualizado: **2026-09-05**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `a2fd23f` (HD-001/HD-002 design; continuidad posterior) | sin cambios de usuario pendientes |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `bcf45cc` (HD-003 design; continuidad posterior) | sin cambios de usuario pendientes |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `681eb6d` | limpio |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `ab4cc19` | limpio |
 
@@ -41,6 +41,10 @@ REPOSITORIO** en `a2fd23f`.
   ownership serial, freshness y cámara sin auth.
 - `Legacy-Reference/` y `Firmware/` permanecieron sin cambios.
 
+`HD-002` también está **COMPLETADO**: el usuario aceptó la Opción A,
+`DEC-031` asigna Edge/Firmware al repositorio coordinador como componentes
+aislados y la decisión quedó registrada en `d4a9332`.
+
 Fase 8C ya estaba implementada: 19 issues de la ola 1 están publicados con
 guías específicas y permanecen sin assignees por indicación del usuario.
 Baseline Desktop permanece congelado en `f7d9f5f`; su evidencia está en
@@ -50,26 +54,27 @@ Baseline Desktop permanece congelado en `f7d9f5f`; su evidencia está en
 
 Fase 10 — Arquitectura Edge ↔ Desktop ↔ ecosistema — **ACTUAL / HARD GATE**.
 
-Subfase exacta: **`HD-002` / Desktop #7 — diseño comparativo COMPLETADO;
-decisión de ownership PENDIENTE**.
+Subfase exacta: **`HD-003` / Desktop #8 — diseño COMPLETADO; aprobación de
+`DEC-032`–`DEC-035` PENDIENTE**.
 
 ## Siguiente acción exacta
 
-Resolver el HARD GATE `HD-002` usando
-`EDGE_FIRMWARE_OWNERSHIP_OPTIONS.md`:
+Resolver el HARD GATE `HD-003` usando
+`EDGE_SYSTEM_ARCHITECTURE_DESIGN.md`:
 
-1. el usuario acepta Opción A, elige B/C o indica otra dirección;
-2. no mover/copiar Edge o Firmware antes de esa decisión;
-3. si se acepta A, cambiar `DEC-031` de Proposed a Accepted y cerrar Desktop
-   #7 con la decisión;
-4. continuar automáticamente con `HD-003`: arquitectura, source of truth,
-   ownership serial, transporte MQTT/API, offline y lifecycle de comandos;
-5. mantener toda prueba física/flasheo fuera de alcance hasta su HARD GATE.
+1. aceptar el paquete recomendado `DEC-032`–`DEC-035`, rechazarlo o indicar
+   ajustes;
+2. no cambiar source of truth, MQTT/API, Core SQL ni ownership operativo antes
+   de esa decisión;
+3. si se acepta, marcar las cuatro decisiones Accepted y cerrar Desktop #8;
+4. continuar con `HD-004`, diseño del runtime Edge reproducible para Jetson;
+5. después auditar I/O Arduino en `HD-005`, sin asumir wiring ni flashear.
 
-Recomendación técnica: **Opción A**, componentes aislados `edge/`, `firmware/`
-y contrato físico dentro del repo coordinador, con manifests/CI/releases
-independientes. Los puertos temporales commiteados en `main.py` siguen sin ser
-contrato definitivo y se resolverán en `HD-010`.
+Paquete recomendado: autoridad por clase de dato; Edge único owner serial y
+árbitro de ejecución; clientes por API online con fallback local Edge autenticado
+en offline; MQTT TLS/ACL no-retained con UUID/expiry/dedupe; Automation headless
+en Edge con reglas centrales versionadas. Los puertos temporales de `main.py`
+siguen sin ser contrato definitivo y se resolverán en `HD-010`.
 
 ## Verificaciones vigentes
 
@@ -81,6 +86,9 @@ contrato definitivo y se resolverán en `HD-010`.
   ejemplo; esto no sustituye rotación externa.
 - Firmware recuperado y candidate: equivalentes tras normalizar finales de
   línea/whitespace final; no confirma firmware flasheado.
+- Diseño HD-003: código/SQL/Core v3 contrastados; RACI de seis componentes,
+  dos secuencias, authority matrix, alternativas, offline/reconexión, trust
+  boundaries y lifecycle conceptual documentados; **sin cambios de código/SQL**.
 - `database/scripts/verify/verify-core.ps1`: fresh install 21 tablas + 1 view, schema version 3, 22/22 tests SQL, `mariadb-check`, cleanup y upgrade v2→v3: **OK**.
 - `database/scripts/verify/verify-automation-repository.ps1`: **59/59 tests OK** contra MariaDB 10.6.23 temporal tras 7.7; contenedor eliminado.
 - `verify-desktop.ps1`: regresión final **OK** desde el cierre funcional de Hardening; Python 3.10.11, `pip check`, compileall, Core fresh/upgrade, 22/22 SQL y 59/59 Python/DB. Los contenedores temporales fueron eliminados; la DB DEV persistente no fue usada.
@@ -126,7 +134,8 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 4. generar backlog, Epics y GitHub Issues — **COMPLETADO**;
 5. repartir trabajo entre el equipo — **DIFERIDO, issues sin assignee por indicación del usuario**;
 6. contención Edge legacy (`HD-001`) — **COMPLETADA**;
-7. decidir ownership Edge/Firmware (`HD-002`) — **ACTUAL / HARD GATE**;
-8. diseñar arquitectura Edge↔Desktop (`HD-003`) — **SIGUIENTE tras decisión**.
+7. decidir ownership Edge/Firmware (`HD-002`) — **COMPLETADO**;
+8. diseñar arquitectura Edge↔Desktop (`HD-003`) — **DESIGN COMPLETADO / HARD GATE**;
+9. diseñar runtime Edge reproducible (`HD-004`) — **SIGUIENTE tras decisión**.
 
 API/servidor/Web/Mobile podrán paralelizarse cuando los contratos estén suficientemente claros. Smart Rules es posterior y ML/IA permanece casi al final, después de operación real y datos confiables.
