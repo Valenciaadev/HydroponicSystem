@@ -50,6 +50,8 @@ flowchart LR
 
 **IMPLEMENTADO:** las transformaciones de compatibilidad de telemetría (tuplas legacy, UTC/local y periodos) están aisladas de las consultas y de las gráficas; `models/database.py` conserva los contratos públicos consumidos por las Views.
 
+**IMPLEMENTADO:** configuración central de logging rotativo para Desktop, con salida de consola, nivel configurable y redacción defensiva de valores sensibles. Conexión Core DB y fallos operativos de Automation usan esta frontera; los mensajes puramente UI y la telemetría física legacy siguen en transición.
+
 ### Arquitectura física histórica respaldada
 
 ```mermaid

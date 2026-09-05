@@ -6,7 +6,7 @@ Actualizado: **2026-09-04**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `c114069` | solo `M main.py` preexistente |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `e824547` | solo `M main.py` preexistente |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `ad7ca7d` | limpio |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `2e03121` | limpio |
 
@@ -40,27 +40,28 @@ Commits de la fase: `12fa218`, `16f3f05`, `f2ef852`, `f6539c5`, `bdb0de5`, `f0d3
 
 Desktop Consolidation / Hardening — **ACTUAL**.
 
-Subfase exacta: **7.4 Compatibilidad de telemetría y presentación COMPLETA** (`c114069`). El plan verificable está en `HARDENING_PLAN.md`.
+Subfase exacta: **7.5 Errores y logging COMPLETA** (`e824547`). El plan verificable está en `HARDENING_PLAN.md`.
 
 ## Siguiente acción exacta
 
-Implementar **7.5 — Errores y logging** según `HARDENING_PLAN.md`:
+Implementar **7.6 — Verificación y documentación operativa** según `HARDENING_PLAN.md`:
 
-1. definir configuración central de logging sin incluir secretos;
-2. migrar primero configuración, conexión DB y Automation;
-3. conservar mensajes UI concretos y cleanup best-effort justificado;
-4. probar rutas negativas y captura de logs;
-5. ejecutar regresión completa, revisar y commitear.
+1. crear un verificador Desktop único y reproducible;
+2. encadenar checks rápidos, Core fresh/upgrade y suite Python/DB aislada;
+3. reemplazar el README legacy por una guía breve y actual;
+4. documentar setup Windows/Linux/Jetson y deuda del Baseline Freeze;
+5. validar el flujo desde configuración de ejemplo, revisar y commitear.
 
 Preservar los dos cambios temporales de `main.py` durante toda la auditoría y cualquier staging posterior.
 
 ## Verificaciones vigentes
 
 - `database/scripts/verify/verify-core.ps1`: fresh install 21 tablas + 1 view, schema version 3, 22/22 tests SQL, `mariadb-check`, cleanup y upgrade v2→v3: **OK**.
-- `database/scripts/verify/verify-automation-repository.ps1`: **54/54 tests OK** contra MariaDB 10.6.23 temporal tras 7.4; contenedor eliminado.
+- `database/scripts/verify/verify-automation-repository.ps1`: **57/57 tests OK** contra MariaDB 10.6.23 temporal tras 7.5; contenedor eliminado.
 - Factories inyectables, error común y exports públicos de los siete repositories y seis services: **3/3 tests OK**.
 - Exclusión de instancia con `QLockFile`, rechazo previo a construir la ventana y liberación normal/fallo: **5/5 tests OK**.
 - Compatibilidad de telemetría (missing/zero, UTC/local, periodos y wrappers públicos): **8/8 tests OK**.
+- Logging rotativo central, niveles validados, redacción de secretos y rutas negativas DB/Automation: **OK**.
 - `py_compile` con `.venv` Python 3.10.11 sobre integración Domain 7: **OK**.
 - `pip check` y `compileall` de todo Desktop durante 7.0A: **OK**.
 - Compose con `.env.docker` local: **OK**; sin credenciales explícitas: rechazo esperado **OK**.
