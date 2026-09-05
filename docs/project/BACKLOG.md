@@ -2,7 +2,7 @@
 
 Actualizado: **2026-09-05**
 
-Estado: **FASE 8C — DISEÑO LOCAL**
+Estado: **FASE 8C — IMPLEMENTADA / OLA 1 PUBLICADA**
 
 Este documento transforma `ROADMAP.md`, `CONTRACTS.md` y los riesgos auditados
 en unidades de trabajo trazables. No acepta contratos pendientes ni sustituye
@@ -141,15 +141,43 @@ flowchart LR
 | `MB-008` | Integrar cámara segura | 21, 28 | P2 | L | Mobile/Media | `HD-018`, `MB-003` | LOCAL | Stream autenticado, lifecycle/background/errores y permisos probados; sin endpoint público fijo. |
 | `MB-009` | Endurecer release, accesibilidad, seguridad y regresión | 27, 30–34 | P1 | XL | Mobile/QA | `MB-002`–`MB-008` | LOCAL | Unit/UI/contract/security, dependency audit, accesibilidad, configuración release y documentación cumplen matriz acordada. |
 
-## 7. Ola remota inicial
+## 7. Ola remota inicial — PUBLICADA
 
-Publicar primero los siguientes issues porque definen el trabajo inmediato o
-crean el punto de coordinación de cada repo:
+Se publicaron los siguientes issues porque definen el trabajo inmediato o crean
+el punto de coordinación de cada repo:
 
 1. Desktop: `HD-E01`, `HD-001`, `HD-002`, `HD-003`, `HD-004`, `HD-005`,
    `HD-006`, `HD-007`, `HD-008`, `HD-009`, `HD-010`, `HD-011`.
 2. Web: `WB-E01`, `WB-001`, `WB-002`, `WB-005`.
 3. Mobile: `MB-E01`, `MB-001`, `MB-002`.
+
+### Mapa GitHub
+
+| ID | Issue remoto |
+|---|---|
+| `HD-E01` | [Desktop #5](https://github.com/Valenciaadev/HydroponicSystem/issues/5) |
+| `HD-001` | [Desktop #6](https://github.com/Valenciaadev/HydroponicSystem/issues/6) |
+| `HD-002` | [Desktop #7](https://github.com/Valenciaadev/HydroponicSystem/issues/7) |
+| `HD-003` | [Desktop #8](https://github.com/Valenciaadev/HydroponicSystem/issues/8) |
+| `HD-004` | [Desktop #9](https://github.com/Valenciaadev/HydroponicSystem/issues/9) |
+| `HD-005` | [Desktop #10](https://github.com/Valenciaadev/HydroponicSystem/issues/10) |
+| `HD-006` | [Desktop #11](https://github.com/Valenciaadev/HydroponicSystem/issues/11) |
+| `HD-007` | [Desktop #12](https://github.com/Valenciaadev/HydroponicSystem/issues/12) |
+| `HD-008` | [Desktop #13](https://github.com/Valenciaadev/HydroponicSystem/issues/13) |
+| `HD-009` | [Desktop #14](https://github.com/Valenciaadev/HydroponicSystem/issues/14) |
+| `HD-010` | [Desktop #15](https://github.com/Valenciaadev/HydroponicSystem/issues/15) |
+| `HD-011` | [Desktop #16](https://github.com/Valenciaadev/HydroponicSystem/issues/16) |
+| `WB-E01` | [Web #1](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/1) |
+| `WB-001` | [Web #2](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/2) |
+| `WB-002` | [Web #3](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/3) |
+| `WB-005` | [Web #4](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/4) |
+| `MB-E01` | [Mobile #1](https://github.com/Alexis-Dev3loper/HydroBox/issues/1) |
+| `MB-001` | [Mobile #2](https://github.com/Alexis-Dev3loper/HydroBox/issues/2) |
+| `MB-002` | [Mobile #3](https://github.com/Alexis-Dev3loper/HydroBox/issues/3) |
+
+Los tres Epics contienen checklists enlazados a sus issues hijos. Los 19 issues
+quedaron abiertos, con labels estándar `enhancement` o `documentation`, sin
+assignees, milestones ni fechas inventadas.
 
 Cada issue remoto debe incluir:
 

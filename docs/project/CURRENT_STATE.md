@@ -6,7 +6,7 @@ Actualizado: **2026-09-05**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `f7d9f5f` (candidato baseline verificado; cierre documental posterior) | `M AGENTS.md` y `M main.py`, ambos preexistentes/no incluidos |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `0ecc7c9` (catálogo local; cierre de publicación posterior) | `M AGENTS.md` y `M main.py`, ambos preexistentes/no incluidos |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `ad7ca7d` | `M AGENTS.md` preexistente/no incluido |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `2e03121` | `M AGENTS.md` preexistente/no incluido |
 
@@ -25,31 +25,29 @@ Los tres `AGENTS.md` contienen cambios locales ajenos a los commits de esta ejec
 
 ## Última fase terminada
 
-Fase 8B — Desktop Baseline Freeze — **IMPLEMENTADA**.
+Fase 8C — Backlog, Epics y GitHub Issues — **IMPLEMENTADA**.
 
-- Candidato congelado: `f7d9f5fdad5ab744b705fc8abd326e4747f8253d`.
-- Plataforma: Windows, Python 3.10.11, MariaDB 10.6.23 temporal.
-- `verify-desktop.ps1`: 22/22 SQL, 59/59 Python/DB, fresh y upgrade v2→v3, `mariadb-check`, UI/lifecycle, `pip check` y compilación **OK**.
-- Contenedores temporales eliminados; `hydrobox-mariadb-dev` permaneció saludable y no se usó destructivamente.
-- Evidencia y exclusiones: `DESKTOP_BASELINE.md`.
+- `BACKLOG.md`: 10 Epics de portafolio y 45 issues de trabajo; 55 filas totales con cobertura explícita de Fases 9–42.
+- Ola 1 publicada: 12 issues Desktop (`#5–#16`), 4 Web (`#1–#4`) y 3 Mobile (`#1–#3`).
+- Los Epics enlazan sus issues hijos; todos tienen prioridad, tamaño, owner-track, dependencias, aceptación y hard gates.
+- Sin assignees, milestones ni fechas inventadas. No se hizo push.
 
-Domain 7 y el retiro del scheduler legacy permanecen implementados desde `04b8eb3`; Hardening desde `31f1ea7`; contratos consolidados desde `be33bbe`.
+Baseline Desktop permanece congelado en `f7d9f5f`; su evidencia está en `DESKTOP_BASELINE.md`.
 
 ## Fase actual
 
-Fase 8C — Backlog, Epics y GitHub Issues — **ACTUAL**.
+Gate de coordinación 8C→9 — reparto de trabajo — **PENDIENTE DE INFORMACIÓN EXTERNA**.
 
-Subfase exacta: **8C.0 Diseño del backlog local PENDIENTE**. Todavía no se han creado issues remotos ni repartido trabajo.
+Subfase exacta: **asignación nominal PENDIENTE**. No existe un roster/ownership confirmado y no se infieren responsables desde Git.
 
 ## Siguiente acción exacta
 
-Iniciar **8C.0 — Diseño de backlog/Epics** desde el baseline congelado:
+Cerrar el reparto antes de iniciar Fase 9:
 
-1. convertir riesgos, gaps y fases 9–27 en Epics/issues separados por repo;
-2. asignar prioridad, dificultad, dependencias, criterios de aceptación y ownership propuesto;
-3. separar preparación local de cualquier creación remota y no mezclar historiales Git;
-4. comenzar por seguridad/arquitectura Edge, Arduino consolidado e integración Desktop;
-5. conservar API/Web/Mobile como tracks paralelizables solo cuando sus contratos estén definidos.
+1. obtener del usuario los GitHub usernames/roles del equipo o confirmar que los issues permanezcan sin assignee;
+2. asignar solo los issues que correspondan al ownership confirmado;
+3. iniciar Fase 9 por `HD-001` / Desktop `#6`, auditoría read-only de seguridad Edge legacy;
+4. mantener `HD-002` como HARD GATE antes de decidir dónde versionar Edge/Firmware.
 
 Preservar los dos cambios temporales de `main.py` durante toda fase posterior y cualquier staging.
 
@@ -89,8 +87,8 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 1. Desktop Consolidation / Hardening — **COMPLETADO**;
 2. consolidar contratos y documentación — **COMPLETADO**;
 3. crear Desktop Baseline Freeze — **COMPLETADO**;
-4. generar backlog, Epics y GitHub Issues — **ACTUAL**;
-5. repartir trabajo entre el equipo;
+4. generar backlog, Epics y GitHub Issues — **COMPLETADO**;
+5. repartir trabajo entre el equipo — **PENDIENTE DE ROSTER/OWNERSHIP**;
 6. iniciar Edge + Arduino + integración Desktop como siguiente núcleo técnico.
 
 API/servidor/Web/Mobile podrán paralelizarse cuando los contratos estén suficientemente claros. Smart Rules es posterior y ML/IA permanece casi al final, después de operación real y datos confiables.
