@@ -28,8 +28,9 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
 
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.
 - MariaDB 10.6; DB v2 canónica `hydrobox`; fuente de verdad SQL en `database/`.
-- Domains 1–6 están migrados a repositories DB v2. Domain 7 Automation sigue en diseño.
-- `HydroBoxHardwareThread` es transicional: contiene serial, PoolKit/GPIO y scheduler legacy. No ampliarlo sin diseño.
+- Domains 1–7 están implementados sobre DB v2; el Core está en schema version 3.
+- Domain 7 Automation y la retirada del scheduler legacy terminaron en `04b8eb3`; la fase actual es Desktop Consolidation / Hardening.
+- `HydroBoxHardwareThread` es transicional: contiene serial, PoolKit/GPIO y dosing state machine, pero ya no decide calendarios. No ampliar su alcance físico sin el diseño Edge/Arduino.
 - Views presentan; repositories persisten; services aplican dominio; Hardware/Edge ejecuta lo físico.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 

@@ -10,7 +10,7 @@ Este documento separa estrictamente lo que existe de la arquitectura objetivo. L
 
 ```mermaid
 flowchart LR
-    D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-6| DB2[(MariaDB<br/>hydrobox DB v2)]
+    D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v3)]
     D -. adaptadores/defaults legacy .-> DB1[(hydrophonic_sys<br/>LEGACY)]
     W[Web/Backend<br/>Laravel 12] --> WDB[(Esquema Web legacy)]
     M[Mobile<br/>Kotlin + Compose] -->|HTTPS API fija<br/>sin versión visible| W
@@ -27,16 +27,24 @@ No se confirmó un despliegue operativo del servidor universitario a partir de l
 ```mermaid
 flowchart LR
     UI[PyQt Views] --> S[Services / adapters]
+    UI --> AV[AutomationView admin]
+    AV --> AS[AutomationService]
+    AE[AutomationEngine<br/>timer Desktop] --> AS
+    AS --> AR[AutomationRepository]
+    AR --> DB[(Automation Core v3)]
+    AE --> CS[Actuator/Dosing Services]
     S --> C[(actuator_commands / DB v2)]
+    CS --> C
     S --> H[HydroBoxHardwareThread]
+    CS --> H
     H -->|serial legacy| A[Arduino candidate]
     H -->|serial legacy| P[PoolKit / ESP]
     H -->|GPIO legacy| U[Ultrasónico]
 ```
 
-**IMPLEMENTADO:** repositories v2, commands `set_state`/`run_for`, dosificación manual y handoff al HardwareThread.
+**IMPLEMENTADO:** repositories DB v2 Domains 1–7, commands `set_state`/`run_for`, dosificación manual, Automation `once/daily/weekdays`, historial durable, misfire/deduplicación y handoff mediante servicios lógicos compartidos al HardwareThread.
 
-**TRANSITIONAL:** HardwareThread mezcla transporte, adquisición, dosing state machine y scheduler legacy; `sent` es aceptación local, no ACK físico. PoolKit y GPIO Raspberry aún aparecen en código.
+**TRANSITIONAL:** HardwareThread mezcla transporte, adquisición y dosing state machine; `sent`/`dispatched` son aceptación local, no ACK físico. PoolKit y GPIO Raspberry aún aparecen en código. El timer de Automation vive por ahora en el proceso Desktop y solo reclama cuando el adaptador físico está disponible.
 
 ### Arquitectura física histórica respaldada
 
@@ -70,16 +78,19 @@ flowchart TB
     Telemetry[measurement_batches / measurement_values / measurement_snapshots]
     Commands[actuator_states / actuator_commands]
     Dosing[nutrient_applications]
+    Automation[automation_rules / automation_schedules<br/>automation_schedule_weekdays / automation_executions]
     Sync[sync_outbox]
     Version[schema_versions]
     Cycles --> Telemetry
     Catalogs --> Cycles
     Catalogs --> Commands
     Catalogs --> Dosing
+    Catalogs --> Automation
+    Automation --> Commands
     Users --> Commands
 ```
 
-Son 17 tablas y una vista, schema version 2. No existen tablas Automation.
+Son 21 tablas y una vista, Core schema version 3. Automation conserva definición, calendario y ejecuciones por separado; cada ejecución despachada referencia un `actuator_command` concreto.
 
 ## B. TARGET ARCHITECTURE
 
@@ -163,7 +174,7 @@ sequenceDiagram
 
 **CONTRATO DEFINITIVO PENDIENTE:** command/correlation IDs, QoS, topics, retained policy, deduplicación, retries, expiration, ACK stages, reported state y offline reconciliation.
 
-### Flujo de Automation objetivo
+### Flujo de Automation implementado y evolución objetivo
 
 ```mermaid
 flowchart LR
@@ -174,6 +185,8 @@ flowchart LR
 ```
 
 Automation define intención futura/recurrente; `actuator_commands` representa cada orden concreta. El engine no escribe serial. Hardware no decide calendarios. Manual dosing usa servicios comunes y permanece disponible.
+
+Este flujo ya está **IMPLEMENTADO localmente en Desktop** hasta `HardwareThread`, con aceptación local sin ACK físico. Su transporte hacia Edge/MQTT, la confirmación Arduino y la reconciliación distribuida permanecen **PENDIENTES**.
 
 ### Fronteras de seguridad y operación
 
@@ -187,6 +200,6 @@ Automation define intención futura/recurrente; `actuator_commands` representa c
 ## Discrepancias pendientes de decisión
 
 - Existe una API legacy y MQTT directo en Web/Mobile, mientras la API central y el flujo unificado siguen planeados.
-- Desktop contiene acceso físico local y scheduler legacy, mientras el objetivo mueve el runtime físico a Edge y separa calendario.
+- Desktop conserva acceso físico local mientras el objetivo mueve el runtime físico a Edge; el scheduler legacy ya fue retirado y Automation está separado del HardwareThread.
 - El firmware README nombra un sketch sanitizado diferente al nombre real del archivo.
 - No hay evidencia de infraestructura universidad desplegada en estos repositorios.

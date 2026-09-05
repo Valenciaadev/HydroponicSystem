@@ -22,11 +22,11 @@ Este documento conserva contexto relativamente estable. El estado operativo y el
 
 ### Desktop
 
-**IMPLEMENTADO:** Python 3.10, PyQt5, repositorios DB v2 para telemetría, ciclos, sensores/rangos, usuarios, actuadores/comandos y nutrientes/dosificación. La UI conserva adaptadores de compatibilidad. Development bloquea hardware físico; Production solo lo habilita cuando se solicita y se detecta Jetson.
+**IMPLEMENTADO:** Python 3.10, PyQt5, repositorios DB v2 para telemetría, ciclos, sensores/rangos, usuarios, actuadores/comandos, nutrientes/dosificación y Automation & Scheduling. Automation incluye calendario durable, repository, services, engine, UI administrativa, historial, misfire y deduplicación. La UI conserva adaptadores de compatibilidad. Development bloquea hardware físico; Production solo lo habilita cuando se solicita y se detecta Jetson.
 
-**TRANSITIONAL:** `HydroBoxHardwareThread` aún combina serial, lecturas, TX, dosificación, GPIO/ultrasónico y un scheduler legacy deshabilitado por defecto. El Desktop todavía contiene defaults y nombres de DB legacy junto a los repositorios v2.
+**TRANSITIONAL:** `HydroBoxHardwareThread` aún combina serial, lecturas, TX, dosificación y GPIO/ultrasónico. El scheduler calendario legacy ya fue retirado: Automation usa servicios lógicos y el hardware solo acepta/ejecuta solicitudes. El Desktop todavía contiene defaults y nombres de DB legacy junto a los repositorios v2.
 
-**PENDIENTE:** Automation & Scheduling, retiro del scheduler legacy, consolidación/hardening, contratos estables y distribución Linux instalable.
+**PENDIENTE:** consolidación/hardening, contratos estables, baseline freeze y distribución Linux instalable.
 
 ### Web/Backend
 
@@ -44,7 +44,7 @@ Este documento conserva contexto relativamente estable. El estado operativo y el
 
 ### DB
 
-**IMPLEMENTADO:** HydroBox DB v2 usa MariaDB 10.6 y la base canónica `hydrobox`. Es un fresh restart. El Core actual contiene 17 tablas, una vista y schema version 2. La fuente de verdad está en `Desktop/database/`.
+**IMPLEMENTADO:** HydroBox DB v2 usa MariaDB 10.6 y la base canónica `hydrobox`. Es un fresh restart. El Core actual contiene 21 tablas, una vista y schema version 3. La fuente de verdad está en `Desktop/database/`.
 
 Principios aceptados:
 
@@ -128,8 +128,8 @@ La Jetson será el gateway de alto nivel: enlace con Arduino, conectividad, sinc
 
 - **TEMPORAL:** cambios locales de `Desktop/main.py` a `/dev/ttyUSB0` y `/dev/ttyUSB99`.
 - **TEMPORAL:** calibraciones ml↔ms y mapeo B1/B2/B3 del hardware actual.
-- **LEGACY:** PoolKit/ESP, GPIO Raspberry para ultrasónico, scheduler dentro de `HydroBoxHardwareThread`, tablas/contratos v1 y Edge recuperado.
-- **PROPOSED:** tablas y políticas exactas de Automation; source of truth distribuido; contrato final API/MQTT/Edge; ubicación definitiva de la API dentro del repo Web.
+- **LEGACY:** PoolKit/ESP, GPIO Raspberry para ultrasónico, tablas/contratos v1 y Edge recuperado. El scheduler histórico de `HydroBoxHardwareThread` fue retirado del código activo.
+- **PROPOSED:** source of truth distribuido; contrato final API/MQTT/Edge; ubicación definitiva de la API dentro del repo Web.
 
 ## Discrepancias abiertas entre contexto y repositorios
 

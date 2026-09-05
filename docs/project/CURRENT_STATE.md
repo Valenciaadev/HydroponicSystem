@@ -6,7 +6,7 @@ Actualizado: **2026-09-04**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `12fa218` | `M main.py` preexistente + Core v3 en progreso |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `HEAD` (baseline funcional `04b8eb3`) | solo `M main.py` preexistente |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `ad7ca7d` | limpio |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `2e03121` | limpio |
 
@@ -19,73 +19,69 @@ Actualizado: **2026-09-04**
 
 Son **TEMPORALES**. `/dev/ttyUSB99` es artificial. No revertir, stagear, commitear, normalizar ni convertirlos en configuración final.
 
-`Firmware/` y `Legacy-Reference/` son solo lectura en la etapa actual. No ejecutar Edge legacy ni modificar sketches.
+`Firmware/` y `Legacy-Reference/` son solo lectura hasta sus fases formales. No ejecutar Edge legacy ni modificar sketches.
 
 ## Última fase terminada
 
-Desktop DB v2 Domains 1–6 — **IMPLEMENTADO**:
+Domain 7 — Automation & Scheduling + retiro del scheduler legacy — **IMPLEMENTADO**.
 
-1. Telemetry
-2. Crop cycles
-3. Sensors/ranges
-4. Users/authentication
-5. Actuators/commands
-6. Nutrients/dosing
+- Core schema version 3 con `automation_rules`, `automation_schedules`, `automation_schedule_weekdays` y `automation_executions`.
+- Fresh install y upgrade aislado v2→v3 reproducibles.
+- `AutomationRepository`, `ScheduleCalculator`, `AutomationService` y `AutomationEngine`.
+- Acciones `set_state`, `run_for` y `nutrient_dose` mediante servicios de dominio; manual dosing permanece disponible.
+- Claim/deduplicación, historial, misfire, soft delete, recuperación conservadora y estados sin fake ACK.
+- `AutomationView` administrativa e integración en `HomeView`.
+- UI manual de actuadores migrada al servicio lógico compartido.
+- Scheduler calendario eliminado de `HydroBoxHardwareThread`; el hardware solo acepta/ejecuta solicitudes.
+
+Commits de la fase: `12fa218`, `16f3f05`, `f2ef852`, `f6539c5`, `bdb0de5`, `f0d3d1e`, `04b8eb3`.
 
 ## Fase actual
 
-Domain 7 — Automation & Scheduling — **EN IMPLEMENTACIÓN**.
+Desktop Consolidation / Hardening — **ACTUAL**.
 
-- 4.0A Audit: **COMPLETA** según el contexto de continuidad.
-- 4.0B Functional/Relational Design: **COMPLETA** (`12fa218`).
-- 4.0C Core schema v3: **EN PROCESO; DRAFT SIN VALIDACIÓN DINÁMICA**.
-- No existen artefactos `AutomationRepository`, `AutomationService`, `AutomationEngine`, `AutomationView` ni tablas Automation.
+Subfase exacta: **7.0A Audit / inventario de consolidación**.
 
-## Subfase exacta y siguiente acción
+## Siguiente acción exacta
 
-Restaurar primero el toolchain local y validar el draft Core v3:
+Auditar el Desktop completo sin iniciar todavía Edge/API/Web/Mobile:
 
-1. hacer disponible Docker con MariaDB 10.6.23, sin tocar `hydrophonic_sys` ni la DB DEV persistente;
-2. ejecutar `& .\database\scripts\verify\verify-core.ps1` desde Desktop;
-3. corregir únicamente errores del draft v3 hasta validar fresh install, 22 tests de integridad y upgrade aislado v2→v3;
-4. revisar/stagear explícitamente los artefactos DB (nunca `main.py`) y crear el commit local de Core schema v3;
-5. continuar con `AutomationRepository` y tests Python después de restaurar `.venv` Python 3.10.
+1. mapear entry points, imports, views, repositories, services y responsabilidades;
+2. localizar configuración/defaults legacy, acceso DB duplicado, hardware residual y contratos transicionales;
+3. revisar README, dependencias, scripts, manejo de errores/logging y cobertura de tests;
+4. clasificar hallazgos como consolidación inmediata, backlog de otra fase o HARD GATE;
+5. definir y documentar el plan de hardening antes de refactorizar.
 
-## Verificaciones de esta etapa
+Preservar los dos cambios temporales de `main.py` durante toda la auditoría y cualquier staging posterior.
 
-- Git real, remotos, ramas, HEAD, últimos cinco commits y working trees de los tres repos.
-- Diff exacto de `Desktop/main.py`: solo los dos puertos temporales esperados.
-- Inventario estático de tecnologías, dependencias, configuración, source, tests, migraciones y DB.
-- Lectura de scripts Core, README de firmware, candidato Arduino y estructura Edge legacy.
-- Diseño funcional/relacional aceptado y registrado en `AUTOMATION_DESIGN.md` y DEC-025/028/029/030.
-- Draft Core v3 creado: cuatro tablas, migration 003, schema version 3, siete tests nuevos y verificadores fresh/upgrade.
-- `git diff --check`: OK.
-- Parse estático de los tres scripts PowerShell de verificación: OK.
-- Docker/MariaDB: **NO EJECUTADO**; el CLI Windows `docker` no existe en `PATH` ni en las rutas estándar inspeccionadas. WSL conserva `docker-desktop`, pero su propio wrapper rechaza invocación directa y solicita usar el CLI del host.
-- Tests Python: **NO EJECUTADOS**; `.venv\Scripts\python.exe` apunta a un Python 3.10.11 base que ya no existe y no hay `python`/`py` disponible en `PATH`.
+## Verificaciones vigentes
 
-La última consulta MariaDB previa falló porque `127.0.0.1:3306` no escuchaba. **No es evidencia de corrupción de DB.**
+- `database/scripts/verify/verify-core.ps1`: fresh install 21 tablas + 1 view, schema version 3, 22/22 tests SQL, `mariadb-check`, cleanup y upgrade v2→v3: **OK**.
+- `database/scripts/verify/verify-automation-repository.ps1`: **31/31 tests OK** contra MariaDB 10.6.23 temporal; contenedor eliminado.
+- `py_compile` con `.venv` Python 3.10.11 sobre integración Domain 7: **OK**.
+- Búsqueda de símbolos del scheduler legacy retirado: sin referencias.
+- `git diff --check` y revisión completa de staging antes de cada commit: **OK**.
+- No se utilizó `hydrophonic_sys` ni la DB DEV persistente para pruebas.
+
+La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había servidor escuchando. **No es evidencia de corrupción de DB.**
 
 ## Observaciones abiertas
 
-- Desktop README conserva datos de rama/transición DB desactualizados.
-- `HydroBoxHardwareThread` aún contiene PoolKit, GPIO ultrasónico y scheduler legacy.
-- Core v3 permanece sin commit y no debe considerarse validado hasta completar la batería MariaDB aislada.
-- El entorno Desktop requiere restaurar el CLI Windows de Docker y el Python 3.10 base de `.venv`; no se sustituyó por Python global.
-- Web usa esquema/API legacy; sus rutas API no muestran middleware de autenticación y falta `.env.example` aunque el README lo requiere.
-- Web contiene tres archivos raíz vacíos versionados: `Admin,`, `admin@local.test,` y `true`.
-- Mobile guarda actualmente `passwordPlain` en Room y usa API/MQTT fijos; MQTT usa puerto 1883 sin TLS.
-- Los tests Desktop son SQL (15 integridad + 1 schema); no hay tests Python detectados. Web tiene 11 tests Pest/PHPUnit. Mobile solo tiene dos tests de ejemplo.
-- El nombre real del firmware legacy no incluye `_sanitized`, aunque su contenido sensible visible usa placeholders.
+- `sent`/`dispatched` siguen siendo aceptación local, no ACK físico; esa confirmación pertenece a Edge + Arduino.
+- Desktop aún contiene PoolKit, GPIO ultrasónico, protocolo serial y calibraciones temporales dentro de `HydroBoxHardwareThread`.
+- Desktop README y algunos defaults/contratos de transición están desactualizados.
+- `sync_outbox` existe, pero todavía no tiene productor Python operativo.
+- Web usa DB/API/MQTT legacy y tiene riesgos de seguridad ya documentados; no desviar la fase actual para corregirlos.
+- Mobile conserva `passwordPlain` en Room y MQTT 1883 sin TLS; tratar en su fase, sin reproducir secretos.
+- El firmware candidate no está confirmado como definitivo ni como binario actualmente flasheado.
 
-## Orden inmediato después de Domain 7
+## Orden inmediato aceptado
 
-Todo lo siguiente es **PLANNED / PENDIENTE**:
+1. completar Desktop Consolidation / Hardening;
+2. consolidar contratos y documentación;
+3. crear Desktop Baseline Freeze;
+4. generar backlog, Epics y GitHub Issues;
+5. repartir trabajo entre el equipo;
+6. iniciar Edge + Arduino + integración Desktop como siguiente núcleo técnico.
 
-1. retirar completamente el scheduler legacy correspondiente;
-2. ejecutar Desktop Consolidation / Hardening;
-3. consolidar contratos y documentación;
-4. crear un baseline estable del Desktop;
-5. generar backlog, Epics y GitHub Issues;
-6. repartir trabajo entre el equipo;
-7. iniciar Edge + Arduino + integración con Desktop como siguiente núcleo técnico.
+API/servidor/Web/Mobile podrán paralelizarse cuando los contratos estén suficientemente claros. Smart Rules es posterior y ML/IA permanece casi al final, después de operación real y datos confiables.

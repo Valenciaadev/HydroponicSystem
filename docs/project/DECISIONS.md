@@ -144,7 +144,7 @@ Decision: “Suministrar ahora” sigue siendo una capacidad del producto.
 
 Reason: Automation complementa, no elimina, el control manual autorizado.
 
-Consequences: El service común futuro debe distinguir origen manual/automático.
+Consequences: El servicio común conserva la vía manual y admite invocación desde Automation sin crear confirmaciones físicas ficticias.
 
 Revisable: No
 
@@ -228,7 +228,7 @@ Decision: HardwareThread/Arduino ejecutan solicitudes; no deciden “lunes a las
 
 Reason: Separación de responsabilidades y testabilidad.
 
-Consequences: El scheduler legacy debe retirarse tras Domain 7.
+Consequences: El scheduler legacy fue retirado del código activo tras Domain 7; `HardwareThread` solo acepta y ejecuta solicitudes.
 
 Revisable: No
 

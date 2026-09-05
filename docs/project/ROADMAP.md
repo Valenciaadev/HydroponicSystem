@@ -20,7 +20,7 @@ Código recuperado y sanitizado como referencia. No está modernizado ni despleg
 
 ### Fase 3 — DB v2 Core — IMPLEMENTADO
 
-Core MariaDB con 17 tablas, una vista, versionado 1–2 e integridad base.
+Core MariaDB con 21 tablas, una vista, versionado 1–3 e integridad base, incluido el modelo durable de Automation.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
 
@@ -28,15 +28,15 @@ Telemetry, crop cycles, sensors/ranges, users/authentication, actuators/commands
 
 ## B. Cerrar Desktop como base sólida
 
-### Fase 5 — Domain 7 Automation & Scheduling — ACTUAL
+### Fase 5 — Domain 7 Automation & Scheduling — IMPLEMENTADO
 
-Persistencia, schedules `once/daily/weekdays`, repository, services, engine, UI, historial, misfire, deduplicación, integración y tests. El modelo relacional aún es **PROPUESTO** y no debe implementarse antes de cerrar diseño.
+Persistencia, schedules `once/daily/weekdays`, repository, services, engine, UI administrativa, historial, misfire, deduplicación, integración y tests. Core schema version 3 validado mediante fresh install y upgrade v2→v3 aislados.
 
-### Fase 6 — Retiro scheduler legacy Desktop — PENDIENTE INMEDIATO
+### Fase 6 — Retiro scheduler legacy Desktop — IMPLEMENTADO
 
-Eliminar responsabilidad calendario de `HydroBoxHardwareThread`; Hardware ejecuta solicitudes, no decide horarios.
+La responsabilidad calendario fue eliminada de `HydroBoxHardwareThread`; Hardware acepta y ejecuta solicitudes, no decide horarios.
 
-### Fase 7 — Desktop Consolidation / Hardening — PENDIENTE INMEDIATO
+### Fase 7 — Desktop Consolidation / Hardening — ACTUAL
 
 Arquitectura de carpetas, repositories/services/views, imports, responsabilidades, legacy residual, configuración, errores, logging, tests, README, contratos, consistencia DB y deuda técnica.
 
