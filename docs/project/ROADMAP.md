@@ -40,11 +40,11 @@ La responsabilidad calendario fue eliminada de `HydroBoxHardwareThread`; Hardwar
 
 Arquitectura de carpetas, repositories/services/views, imports, responsabilidades, legacy residual, configuración, errores, logging, tests, README, contratos, consistencia DB y deuda técnica.
 
-### Fase 8A — Consolidación de contratos y documentación — ACTUAL
+### Fase 8A — Consolidación de contratos y documentación — IMPLEMENTADO
 
 Contratos lógicos, arquitectura, decisiones, estado, documentación operativa y dependencias entre tracks.
 
-### Fase 8B — Desktop Baseline Freeze — PENDIENTE
+### Fase 8B — Desktop Baseline Freeze — ACTUAL
 
 Frontera estable y verificable del Desktop antes de paralelizar grandes cambios.
 

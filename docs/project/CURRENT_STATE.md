@@ -6,7 +6,7 @@ Actualizado: **2026-09-05**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `a0ae490` (cierre Hardening) | `M AGENTS.md` y `M main.py`, ambos preexistentes/no incluidos |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `be33bbe` (contratos consolidados) | `M AGENTS.md` y `M main.py`, ambos preexistentes/no incluidos |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `ad7ca7d` | `M AGENTS.md` preexistente/no incluido |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `2e03121` | `M AGENTS.md` preexistente/no incluido |
 
@@ -25,7 +25,15 @@ Los tres `AGENTS.md` contienen cambios locales ajenos a los commits de esta ejec
 
 ## Última fase terminada
 
-Desktop Consolidation / Hardening — **IMPLEMENTADO**.
+Fase 8A — Consolidación de contratos y documentación — **IMPLEMENTADA**.
+
+- `CONTRACTS.md` inventarió keys, UUIDs, estados, tiempo y ownership reales.
+- API/MQTT Web/Mobile quedaron clasificados como **LEGACY / TRANSITIONAL**, no como contrato objetivo.
+- Quedaron documentadas las incompatibilidades de IDs de cultivos, ACK/estado, nivel de agua y duraciones.
+- `BASELINE_FREEZE_PLAN.md` define criterios reproducibles para cerrar Fase 8B.
+- Commit de consolidación: `be33bbe`.
+
+Desktop Consolidation / Hardening permanece **IMPLEMENTADO**.
 
 - Runtime/configuración/DB canónicos, sin defaults activos hacia la DB legacy.
 - Repositories con factories inyectables y errores uniformes.
@@ -39,21 +47,21 @@ Baseline funcional de cierre: `31f1ea7`. Domain 7 y el retiro del scheduler lega
 
 ## Fase actual
 
-Fase 8A — Consolidación de contratos y documentación — **ACTUAL**.
+Fase 8B — Desktop Baseline Freeze — **ACTUAL**.
 
-Subfase exacta: **8A.0 Auditoría de contratos compartidos PENDIENTE**. Desktop es candidato técnico a baseline, pero **Desktop Baseline Freeze todavía no está implementado**.
+Subfase exacta: **8B.0 Verificación del candidato `be33bbe` EN PROCESO**. Desktop Baseline Freeze todavía no está declarado.
 
 ## Siguiente acción exacta
 
-Iniciar **8A.0 — Auditoría de contratos compartidos** sin cambiar contratos externos:
+Ejecutar el checklist de `BASELINE_FREEZE_PLAN.md` sobre `be33bbe`:
 
-1. inventariar `sensor_key`, `actuator_key`, `nutrient_key`, estados de comandos, payloads, UUID/correlation IDs y semántica UTC/local realmente usados;
-2. contrastar código/SQL/tests con `DECISIONS.md`, `ARCHITECTURE.md` y los otros repos sin modificarlos;
-3. documentar discrepancias y ownership actual/objetivo;
-4. definir los criterios verificables de Fase 8B Desktop Baseline Freeze;
-5. no aceptar ni romper contratos compartidos ambiguos sin aplicar el HARD GATE correspondiente.
+1. verificar rama, remote, HEAD y working trees de los tres repos;
+2. ejecutar `verify-desktop.ps1` en Windows sin hardware contra DBs temporales;
+3. confirmar Core v3 fresh/upgrade, 22/22 SQL, 59/59 Python/DB, UI offscreen, `pip check` y `compileall`;
+4. comprobar que los contenedores temporales se retiren y la DB DEV persistente no se use;
+5. registrar el hash congelado y pasar a Fase 8C Backlog/Epics/GitHub Issues.
 
-Preservar los dos cambios temporales de `main.py` durante toda la auditoría y cualquier staging posterior.
+Preservar los dos cambios temporales de `main.py` durante toda la verificación y cualquier staging posterior.
 
 ## Verificaciones vigentes
 
@@ -71,6 +79,7 @@ Preservar los dos cambios temporales de `main.py` durante toda la auditoría y c
 - Búsqueda de símbolos del scheduler legacy retirado: sin referencias.
 - `git diff --check` y revisión completa de staging antes de cada commit: **OK**.
 - No se utilizó `hydrophonic_sys` ni la DB DEV persistente para pruebas.
+- Auditoría 8A contrastada con Desktop `be33bbe`, Web `ad7ca7d` y Mobile `2e03121`: **OK**; no modificó lógica ni repos secundarios.
 
 La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había servidor escuchando. **No es evidencia de corrupción de DB.**
 
@@ -87,9 +96,9 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 
 ## Orden inmediato aceptado
 
-1. completar Desktop Consolidation / Hardening;
-2. consolidar contratos y documentación;
-3. crear Desktop Baseline Freeze;
+1. Desktop Consolidation / Hardening — **COMPLETADO**;
+2. consolidar contratos y documentación — **COMPLETADO**;
+3. crear Desktop Baseline Freeze — **ACTUAL**;
 4. generar backlog, Epics y GitHub Issues;
 5. repartir trabajo entre el equipo;
 6. iniciar Edge + Arduino + integración Desktop como siguiente núcleo técnico.
