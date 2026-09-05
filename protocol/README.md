@@ -1,6 +1,6 @@
 # HydroBox physical protocol
 
-Estado: **HD-006 PROPOSED / HARD GATE PENDIENTE**
+Estado: **HD-006 ACCEPTED / REFERENCIA IMPLEMENTADA / EDGE+FIRMWARE PENDIENTES**
 
 Este componente contiene la especificación y los fixtures del contrato físico
 Edge ↔ Arduino. No es un driver, no abre serial y no controla hardware.
@@ -10,5 +10,7 @@ Edge ↔ Arduino. No es un driver, no abre serial y no controla hardware.
 - `reference/`: codec/validator Python de referencia, no productivo.
 - `tests/`: verificación determinista sin dispositivos ni dependencias externas.
 
-No implementar este protocolo en `edge/` o firmware hasta que su HARD GATE sea
-aceptado. Cambios posteriores incompatibles requieren una versión mayor.
+`DEC-039`–`DEC-043` están aceptadas. Puede implementarse este contrato en Edge
+y firmware mediante simulación y pruebas reproducibles. Esto no autoriza pinout,
+wiring, flash, cargas físicas, deployment ni secretos. Cambios posteriores
+incompatibles requieren una versión mayor y un nuevo HARD GATE.

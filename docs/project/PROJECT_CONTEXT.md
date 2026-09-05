@@ -101,12 +101,14 @@ sin confirmar. Ningún alias o pin legacy es contrato objetivo.
 No debe restaurarse ningún secreto ni incorporarse este sketch a la arquitectura
 objetivo.
 
-**PENDIENTE:** firmware unificado, protocolo versionado, command/correlation IDs, ACK accepted y completed, errores, deduplicación, expiration, heartbeat, watchdog, failsafe y `ALL_OFF`.
+**PENDIENTE DE IMPLEMENTACIÓN:** firmware unificado y adopción productiva del
+protocolo versionado con command/correlation IDs, ACK accepted/completed,
+errores, deduplicación, expiration, heartbeat, watchdog, failsafe y `ALL_OFF`.
 
-**PROPOSED / HARD GATE:** `protocol/v1/SPEC.md` y `DEC-039`–`DEC-043`
-especifican un candidato testable del contrato Edge↔Arduino. Sus fixtures y
-simulador no equivalen a implementación ni aprobación; pins, flash y hardware
-real siguen fuera de alcance.
+**ACCEPTED / IMPLEMENTACIÓN PENDIENTE:** `protocol/v1/SPEC.md` y
+`DEC-039`–`DEC-043` fijan el contrato v1 Edge↔Arduino. Sus fixtures y simulador
+demuestran que el diseño es ejecutable, pero no equivalen a implementación
+productiva; pins, flash y hardware real siguen fuera de alcance.
 
 ### Sensores, actuadores y nutrientes
 

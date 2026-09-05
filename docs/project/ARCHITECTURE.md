@@ -216,11 +216,12 @@ sequenceDiagram
 
 **CONTRATO DEFINITIVO PENDIENTE:** command/correlation IDs, QoS, topics, retained policy, deduplicación, retries, expiration, ACK stages, reported state y offline reconciliation.
 
-`protocol/v1/SPEC.md` contiene la propuesta HD-006 para el tramo físico
+`protocol/v1/SPEC.md` contiene el contrato aceptado en HD-006 para el tramo físico
 Edge↔Arduino, con framing ASCII+CRC, sesiones/capabilities, commands idempotentes,
 ACK por etapas, telemetría y safety. El codec, fixtures y simulador solo prueban
-que el diseño es ejecutable sin hardware. `DEC-039`–`DEC-043` siguen
-**PROPOSED / HARD GATE**; no describen aún un contrato implementado o aprobado.
+que el diseño es ejecutable sin hardware. `DEC-039`–`DEC-043` están
+**ACCEPTED**; la implementación productiva Edge/Firmware y la validación física
+siguen **PENDIENTES**.
 
 Los topics, payloads y aliases MQTT observados en Web/Mobile solo describen el presente legacy. No quedan promovidos por este diagrama a contrato objetivo.
 

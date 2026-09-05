@@ -499,7 +499,7 @@ Revisable: Yes
 
 ## DEC-039 — Framing físico v1 acotado y verificable
 
-Status: Proposed
+Status: Accepted
 
 Decision: Usar frames ASCII canónicos terminados en LF, máximo 512 bytes, con
 marker/version, fields ordenados y CRC16-CCITT-FALSE.
@@ -514,7 +514,7 @@ Revisable: Yes
 
 ## DEC-040 — Handshake físico con sesión, boot y capabilities
 
-Status: Proposed
+Status: Accepted
 
 Decision: No aceptar comandos hasta negociar versión, `edge_session`,
 `boot_id`, heartbeat/watchdog y catálogo de sensores/actuadores.
@@ -529,7 +529,7 @@ Revisable: Yes
 
 ## DEC-041 — ACK físico por etapas y evidencia explícita
 
-Status: Proposed
+Status: Accepted
 
 Decision: Separar `ACK stage=accepted` de `ACK stage=completed`; completed debe
 declarar `basis=output_applied|feedback_verified|safe_state_applied` y producir
@@ -545,7 +545,7 @@ Revisable: Yes
 
 ## DEC-042 — Commands idempotentes y no replay tras reboot
 
-Status: Proposed
+Status: Accepted
 
 Decision: Identificar cada orden por `command_uuid`, deadline
 `expires_uptime_ms` y payload canónico; deduplicar dentro de capacidad/ventana
@@ -561,7 +561,7 @@ Revisable: Yes
 
 ## DEC-043 — Safety físico local independiente de Edge
 
-Status: Proposed
+Status: Accepted
 
 Decision: Exigir safe boot, watchdog de heartbeat, límites `max_on_ms` y
 `all_off` lógico preemptivo dentro del firmware.

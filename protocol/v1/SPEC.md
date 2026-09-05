@@ -2,7 +2,7 @@
 
 Actualizado: **2026-09-05**
 
-Estado: **PROPOSED / HD-006 DESIGN COMPLETADO / HARD GATE PENDIENTE**
+Estado: **ACCEPTED / HD-006 COMPLETADO / IMPLEMENTACIÓN EDGE+FIRMWARE PENDIENTE**
 
 Esta especificación define el contrato serial Edge ↔ Arduino. No define pins,
 wiring, calibraciones, MQTT ni API. No está implementada en producción ni
@@ -380,7 +380,7 @@ Comando actual de referencia:
   protocol.tests.test_protocol_v1 protocol.tests.test_protocol_v1_simulator
 ```
 
-## 16. Decisiones propuestas para el gate
+## 16. Decisiones aceptadas
 
 - `DEC-039`: framing ASCII canónico, LF, 512 bytes y CRC16-CCITT-FALSE.
 - `DEC-040`: handshake con sesiones, boot ID y catálogo de capabilities.
@@ -389,8 +389,9 @@ Comando actual de referencia:
   automático.
 - `DEC-043`: safe boot, watchdog, max-on y `all_off` lógico preemptivo.
 
-Aceptar este paquete autoriza implementar el contrato en simuladores Edge y
-firmware, no autoriza pinout, flash, wiring, cargas, deployment ni secretos.
+La aceptación de este paquete autoriza implementar el contrato en simuladores
+Edge y firmware. No autoriza pinout, flash, wiring, cargas, deployment ni
+secretos.
 
 ## 17. Checklist HD-006
 
@@ -402,5 +403,5 @@ firmware, no autoriza pinout, flash, wiring, cargas, deployment ni secretos.
 - [x] telemetría batch, unidades, zero/missing/error y freshness;
 - [x] invalid frames y evolución/compatibilidad legacy;
 - [x] fixtures golden + negativos y codec de referencia;
-- [ ] aceptación explícita de `DEC-039`–`DEC-043`;
+- [x] aceptación explícita de `DEC-039`–`DEC-043`;
 - [ ] implementación Edge/Firmware, target tests y hardware (fuera de HD-006).
