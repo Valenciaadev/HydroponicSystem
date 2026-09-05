@@ -80,8 +80,11 @@ componentes aislados (`DEC-031`).
 **ACCEPTED / PENDIENTE DE IMPLEMENTACIÓN:**
 `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md` asigna autoridad por clase de dato, un único
 owner serial Edge, transporte MQTT seguro/no-retained y Automation headless en
-el sitio (`DEC-032`–`DEC-035`). Permanecen pendientes layout/runtime Jetson,
-reconexión, observabilidad y contratos versionados concretos.
+el sitio (`DEC-032`–`DEC-035`). `EDGE_RUNTIME_DESIGN.md` define un proceso core
+owner del serial, cámara aislada, SQLite durable local y runtime CPython 3.10
+reproducible (`DEC-036`–`DEC-038`). No existe todavía implementación moderna de
+Edge: scaffolding, adapters, locks validados en Jetson y servicios quedan para
+`HD-007`, después del protocolo `HD-006`.
 
 ### Arduino y firmware
 

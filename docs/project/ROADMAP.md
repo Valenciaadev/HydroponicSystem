@@ -76,13 +76,18 @@ exactos se versionarán en fases posteriores.
 
 ### Fase 11 — Modernización Edge — ACTUAL
 
-`HD-004` diseña el runtime reproducible para Jetson: procesos delimitados,
-reconexión, configuración segura, health, observabilidad y simuladores antes de
-crear el scaffolding moderno.
+`HD-004` completó el diseño del runtime reproducible para Jetson: proceso core
+owner del serial, cámara aislada, SQLite durable local, configuración segura,
+lifecycle, reconexión, health, observabilidad y simuladores. La implementación
+moderna `HD-007` permanece PENDIENTE hasta cerrar `HD-005`/`HD-006`; aún no se
+han creado scaffolding, servicios ni dependencias Edge.
 
-### Fase 12 — Arduino único — PENDIENTE
+### Fase 12 — Arduino único — ACTUAL
 
-Consolidar sensores, actuadores y ultrasónico; retirar PoolKit/ESP y la fragmentación GPIO Raspberry.
+`HD-005` audita de forma read-only el I/O recuperado y prepara el plan del
+Arduino único sin asumir wiring ni firmware flasheado. La implementación
+`HD-008` consolidará sensores, actuadores y ultrasónico y retirará PoolKit/ESP y
+la fragmentación GPIO Raspberry después de aprobar el protocolo físico.
 
 ### Fase 13 — Protocolo físico definitivo — PENDIENTE
 

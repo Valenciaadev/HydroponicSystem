@@ -123,6 +123,14 @@ de source of truth, routing, MQTT y Automation Edge están **ACCEPTED** como
 `DEC-032`–`DEC-035`. Topics, payloads, estados y tecnología concreta permanecen
 pendientes de diseño/versionado; los diagramas no autorizan deployment.
 
+`EDGE_RUNTIME_DESIGN.md` completa el diseño HD-004. El runtime objetivo usa un
+único proceso `hydrobox-edge-core` como owner del serial y un proceso de cámara
+opcional aislado (`DEC-036`), SQLite como store durable local detrás de un port
+(`DEC-037`) y CPython 3.10 con paquete PEP 621, venv separado y locks con hashes
+por plataforma (`DEC-038`). Todo ello está **ACCEPTED / PENDIENTE DE
+IMPLEMENTACIÓN**: todavía no existen el scaffolding `edge/`, los servicios
+systemd ni los adapters reales.
+
 ### Topología objetivo
 
 ```mermaid

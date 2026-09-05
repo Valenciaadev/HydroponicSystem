@@ -199,6 +199,9 @@ Estado de ejecución al 2026-09-05:
   asigna Edge/Firmware al repositorio coordinador como componentes aislados;
 - `HD-003` / Desktop #8: **COMPLETADO**; el usuario aceptó conjuntamente
   `DEC-032`–`DEC-035` y desbloqueó `HD-004`;
+- `HD-004` / Desktop #9: **DISEÑO COMPLETADO**; `EDGE_RUNTIME_DESIGN.md` y
+  `DEC-036`–`DEC-038` definen el runtime reproducible, sin implementación ni
+  deployment, y desbloquean la auditoría `HD-005`;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:

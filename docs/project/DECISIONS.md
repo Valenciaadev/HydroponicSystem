@@ -449,3 +449,50 @@ requiere sync de reglas, dedupe de ocurrencias, equivalencia de tests y rollback
 antes de retirar su ownership.
 
 Revisable: Yes
+
+## DEC-036 — Un proceso Edge core y cámara aislada
+
+Status: Accepted
+
+Decision: Ejecutar command, telemetry, Automation, sync y health como
+componentes internos de un único proceso `hydrobox-edge-core`, owner exclusivo
+del serial. Ejecutar cámara como proceso opcional independiente.
+
+Reason: El serial full-duplex requiere un solo owner; cámara tiene dependencias
+nativas y fallos que no deben comprometer control físico.
+
+Consequences: La concurrencia core usa event loop/cola serial única. Los
+componentes se aíslan por ports y tests, no mediante daemons que compitan por el
+puerto.
+
+Revisable: Yes
+
+## DEC-037 — SQLite como store durable local inicial de Edge
+
+Status: Accepted
+
+Decision: Usar SQLite transaccional detrás de `EventStore` para inbox, journal,
+outbox, reglas activas y cursors locales.
+
+Reason: Proporciona durabilidad offline y recuperación tras crash sin operar un
+servidor DB en Jetson.
+
+Consequences: No sustituye MariaDB central ni replica todo Core v3. Schema,
+migrations, WAL/backups y límites se implementan/probarán en HD-007.
+
+Revisable: Yes
+
+## DEC-038 — Runtime Edge Python reproducible y aislado
+
+Status: Accepted
+
+Decision: Basar Edge en CPython 3.10, paquete PEP 621, venv independiente y
+locks con hashes por plataforma para DEV y Linux aarch64.
+
+Reason: Aislar Edge de Desktop/legacy y hacer instalaciones repetibles sin
+arrastrar dependencias nativas innecesarias.
+
+Consequences: JetPack/Ubuntu real debe validarse antes de release. Cámara usa
+runtime/manifiesto separado; core no depende de PyQt/OpenCV/RPi.GPIO.
+
+Revisable: Yes

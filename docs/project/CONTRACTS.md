@@ -407,6 +407,11 @@ migrations, que siguen pendientes de contratos versionados.
 La Fase 8B congela el Desktop existente y esta documentación, no inventa esos
 contratos futuros. Su diseño pertenece principalmente a Fases 9–18.
 
+`EDGE_RUNTIME_DESIGN.md` define únicamente fronteras internas y operación del
+runtime Edge (`DEC-036`–`DEC-038`). No acepta nombres de topics, frames,
+payloads, códigos ACK/ERROR ni cambios a las keys canónicas; esos contratos
+compartidos siguen reservados para `HD-006` y las fases API/MQTT.
+
 ## 15. Política de evolución
 
 - No renombrar/remapear keys canónicas sin HARD GATE.
