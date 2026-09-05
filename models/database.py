@@ -1,13 +1,23 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 
 import matplotlib.pyplot as plt
-from dateutil.relativedelta import relativedelta
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from PyQt5.QtWidgets import QLabel
 
 from models.repositories.crop_repository import CropRepository
 from models.repositories.measurement_repository import MeasurementRepository
 from models.repositories.sensor_repository import SensorRepository
+from models.telemetry_compatibility import (
+    MEASUREMENT_KEYS as _MEASUREMENT_KEYS,
+    averages_to_legacy_tuple as _averages_to_legacy_tuple,
+    date_range_labels,
+    local_period_start_utc as _local_period_start_utc,
+    recent_month_periods,
+    recent_week_periods,
+    snapshot_to_legacy_tuple as _snapshot_to_legacy_tuple,
+    to_utc_naive as _to_utc_naive,
+    utc_naive_to_local as _utc_naive_to_local,
+)
 
 
 CROP_REPOSITORY = CropRepository()
@@ -184,110 +194,6 @@ def get_crops():
         return []
 
 
-_MEASUREMENT_KEYS = (
-    "ph",
-    "orp",
-    "water_temperature",
-    "water_level",
-    "air_temperature",
-    "air_humidity",
-)
-
-
-def _to_utc_naive(value):
-    """Convert an aware datetime to the DB v2 UTC DATETIME contract."""
-    return value.astimezone(
-        timezone.utc
-    ).replace(
-        tzinfo=None
-    )
-
-
-def _utc_naive_to_local(value):
-    """
-    Convert a DB v2 UTC DATETIME to the local timezone expected
-    by the current Desktop UI.
-    """
-    if value is None:
-        return None
-
-    return (
-        value
-        .replace(tzinfo=timezone.utc)
-        .astimezone()
-        .replace(tzinfo=None)
-    )
-
-
-def _averages_to_legacy_tuple(row, empty_value=None):
-    """
-    Preserve the six-position tuple contract consumed by HistoryView.
-    """
-    if not row:
-        return tuple(
-            empty_value
-            for _ in _MEASUREMENT_KEYS
-        )
-
-    return tuple(
-        (
-            row.get(key)
-            if row.get(key) is not None
-            else empty_value
-        )
-        for key in _MEASUREMENT_KEYS
-    )
-
-
-def _snapshot_to_legacy_tuple(row):
-    """
-    Preserve the legacy history tuple contract:
-
-        0 pH
-        1 ORP
-        2 water temperature
-        3 water level
-        4 air temperature
-        5 air humidity
-        6 local captured datetime
-    """
-    return (
-        row["ph"],
-        row["orp"],
-        row["water_temperature"],
-        row["water_level"],
-        row["air_temperature"],
-        row["air_humidity"],
-        _utc_naive_to_local(
-            row["captured_at"]
-        ),
-    )
-
-
-def _local_period_start_utc(months):
-    """
-    Reproduce the user-facing legacy period filters using local
-    midnight, then convert the boundary to the DB v2 UTC contract.
-    """
-    local_now = datetime.now().astimezone()
-
-    local_midnight = local_now.replace(
-        hour=0,
-        minute=0,
-        second=0,
-        microsecond=0,
-    )
-
-    local_start = (
-        local_midnight
-        - relativedelta(months=months)
-    )
-
-    return _to_utc_naive(
-        local_start
-    )
-
-
 def get_all_averages():
     """Return DB v2 averages using the legacy six-value tuple contract."""
     try:
@@ -308,24 +214,7 @@ def get_all_averages():
 
 def get_date_ranges(weeks=False, months=False):
     """Build display labels for weekly or monthly chart ranges."""
-    ranges = []
-    today = datetime.now()
-
-    if weeks:
-        for offset in range(4):
-            end_date = today - timedelta(weeks=offset)
-            start_date = end_date - timedelta(weeks=1)
-            ranges.append(f"{start_date.strftime('%b %d')} - {end_date.strftime('%b %d')}")
-        return list(reversed(ranges))
-
-    if months:
-        for offset in range(months):
-            end_date = today - relativedelta(months=offset)
-            start_date = end_date - relativedelta(months=1)
-            ranges.append(f"{start_date.strftime('%b')} - {end_date.strftime('%b')}")
-        return list(reversed(ranges))
-
-    return []
+    return date_range_labels(weeks=weeks, months=months)
 
 
 
@@ -339,26 +228,8 @@ def get_weekly_averages(weeks=4):
         return []
 
     try:
-        end_local = datetime.now().astimezone()
-
-        start_local = (
-            end_local
-            - timedelta(days=7 * weeks)
-        )
-
         results = []
-
-        for offset in range(weeks):
-            week_start_local = (
-                start_local
-                + timedelta(days=7 * offset)
-            )
-
-            week_end_local = (
-                week_start_local
-                + timedelta(days=7)
-            )
-
+        for week_start_local, week_end_local in recent_week_periods(weeks):
             row = MEASUREMENT_REPOSITORY.get_averages(
                 start_at=_to_utc_naive(
                     week_start_local
@@ -397,26 +268,8 @@ def get_monthly_averages(months):
         return []
 
     try:
-        end_local = datetime.now().astimezone()
-
-        start_local = (
-            end_local
-            - relativedelta(months=months)
-        )
-
         results = []
-
-        for offset in range(months):
-            month_start_local = (
-                start_local
-                + relativedelta(months=offset)
-            )
-
-            month_end_local = (
-                month_start_local
-                + relativedelta(months=1)
-            )
-
+        for month_start_local, month_end_local in recent_month_periods(months):
             row = MEASUREMENT_REPOSITORY.get_averages(
                 start_at=_to_utc_naive(
                     month_start_local
