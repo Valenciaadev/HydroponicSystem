@@ -35,7 +35,7 @@ HydroBoxHardwareThread = None
 if HARDWARE_ENABLED:
     from models.hardware_thread import HydroBoxHardwareThread
 
-DEFAULT_ENVIRONMENT_SERIAL_PORT = '/dev/ttyACM0'
+DEFAULT_ENVIRONMENT_SERIAL_PORT = '/dev/ttyUSB0'
 DEFAULT_SERIAL_BAUDRATE = 9600
 WATER_PUMP_ACTUATOR_KEY = "water_pump"
 WATER_PUMP_ACTIVE_LOW = True
@@ -783,7 +783,7 @@ class AuthenticationWindow(QDialog):
             return
         if (self.hardware_thread is None) or (not self.hardware_thread.isRunning()):
             self.hardware_thread = HydroBoxHardwareThread(
-                poolkit_port='/dev/ttyUSB0',     # ESP32 (TEMP_agua/PH/ORP)
+                poolkit_port='/dev/ttyUSB99',     # ESP32 (TEMP_agua/PH/ORP)
                 environment_port=DEFAULT_ENVIRONMENT_SERIAL_PORT,       # Arduino (TEMP_aire/HUM/Nivel + bombas)
                 baudrate=DEFAULT_SERIAL_BAUDRATE,
                 trig_pin=8, echo_pin=10, tank_height=45,
