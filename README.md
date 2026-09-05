@@ -204,7 +204,7 @@ docs/project/            continuidad, decisiones, roadmap y arquitectura
 
 ## Límites actuales y siguiente núcleo
 
-- Desktop continúa en Consolidation / Hardening hasta cerrar la regresión final y el Baseline Freeze.
+- Desktop completó Consolidation / Hardening y es candidato técnico a baseline; faltan consolidar contratos/documentación y ejecutar el Baseline Freeze formal.
 - El firmware `Arduino_junto.ino` es **CURRENT CANDIDATE / BASELINE**, no firmware definitivo confirmado.
 - El firmware probe sanitizado es **LEGACY / READ-ONLY REFERENCE**.
 - La arquitectura objetivo mueve sensores, actuadores y ultrasónico a un Arduino único bajo un Edge Jetson de alto nivel.

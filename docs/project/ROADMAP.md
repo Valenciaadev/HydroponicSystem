@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-09-04
+Actualizado: 2026-09-05
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -36,11 +36,11 @@ Persistencia, schedules `once/daily/weekdays`, repository, services, engine, UI 
 
 La responsabilidad calendario fue eliminada de `HydroBoxHardwareThread`; Hardware acepta y ejecuta solicitudes, no decide horarios.
 
-### Fase 7 — Desktop Consolidation / Hardening — ACTUAL
+### Fase 7 — Desktop Consolidation / Hardening — IMPLEMENTADO
 
 Arquitectura de carpetas, repositories/services/views, imports, responsabilidades, legacy residual, configuración, errores, logging, tests, README, contratos, consistencia DB y deuda técnica.
 
-### Fase 8A — Consolidación de contratos y documentación — PENDIENTE
+### Fase 8A — Consolidación de contratos y documentación — ACTUAL
 
 Contratos lógicos, arquitectura, decisiones, estado, documentación operativa y dependencias entre tracks.
 

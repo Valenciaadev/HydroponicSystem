@@ -2,7 +2,7 @@
 
 Actualizado: 2026-09-05
 
-Estado: **7.0A AUDIT COMPLETA / 7.0B DESIGN COMPLETO / 7.1–7.6 IMPLEMENTADAS / 7.7 ACTUAL**
+Estado: **FASE 7 COMPLETA / CANDIDATO TÉCNICO A BASELINE**
 
 Este documento define el alcance técnico de la Fase 7. No cambia la arquitectura objetivo Edge/Arduino ni autoriza acciones sobre hardware real. El código y Git continúan siendo la fuente del estado implementado.
 
