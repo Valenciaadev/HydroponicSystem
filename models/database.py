@@ -1,11 +1,7 @@
-import os
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 import matplotlib.pyplot as plt
-import mysql.connector
 from dateutil.relativedelta import relativedelta
-from dotenv import load_dotenv
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from PyQt5.QtWidgets import QLabel
 
@@ -14,39 +10,9 @@ from models.repositories.measurement_repository import MeasurementRepository
 from models.repositories.sensor_repository import SensorRepository
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-load_dotenv(PROJECT_ROOT / ".env", override=False)
-
-DB_HOST = os.environ.get("HYDROBOX_DB_HOST", "127.0.0.1")
-DB_PORT = int(os.environ.get("HYDROBOX_DB_PORT", "3306"))
-DB_USER = os.environ.get("HYDROBOX_DB_USER", "hydro")
-DB_PASSWORD = os.environ.get("HYDROBOX_DB_PASSWORD")
-DB_NAME = os.environ.get("HYDROBOX_DB_NAME", "hydrophonic_sys")
-
 CROP_REPOSITORY = CropRepository()
 MEASUREMENT_REPOSITORY = MeasurementRepository()
 SENSOR_REPOSITORY = SensorRepository()
-
-
-def connect_db():
-    """Open a database connection using the HydroBox environment variables."""
-    if not DB_PASSWORD:
-        print("ERROR en `connect_db()`: HYDROBOX_DB_PASSWORD no está configurada.")
-        return None
-
-    try:
-        return mysql.connector.connect(
-            host=DB_HOST,
-            user=DB_USER,
-            password=DB_PASSWORD,
-            database=DB_NAME,
-            port=DB_PORT,
-            use_pure=(os.name == "nt"),
-            connection_timeout=5,
-        )
-    except mysql.connector.Error as error:
-        print(f"ERROR en `connect_db()`: {error}")
-        return None
 
 
 def update_crop_selection(crop_id):

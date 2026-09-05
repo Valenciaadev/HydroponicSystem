@@ -1,6 +1,11 @@
 import os
 from pathlib import Path
 
+from config.environment import load_project_environment
+
+
+load_project_environment()
+
 
 VALID_MODES = {"development", "production"}
 TRUE_VALUES = {"1", "true", "yes", "on"}

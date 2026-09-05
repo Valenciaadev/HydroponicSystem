@@ -1,17 +1,12 @@
 import hmac
 import os
-from pathlib import Path
 
 import bcrypt
-from dotenv import load_dotenv
+
+from config.environment import load_project_environment
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-
-load_dotenv(
-    PROJECT_ROOT / ".env",
-    override=False,
-)
+load_project_environment()
 
 
 PASSWORD_MIN_LENGTH = 8
