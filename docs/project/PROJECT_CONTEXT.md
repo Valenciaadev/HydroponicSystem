@@ -67,7 +67,18 @@ Principios aceptados:
 
 **LEGACY / READ-ONLY:** `Legacy-Reference/hydrobox-edge/` contiene código recuperado con MQTT, serial, PyMySQL, RPi.GPIO y cámara. No debe ejecutarse, no debe reutilizarse su entorno virtual y no debe asumirse seguro o reproducible. La copia declara que los valores sensibles fueron sanitizados; cualquier credencial histórica debe considerarse comprometida y rotarse si aún existe en servicios reales.
 
-**PENDIENTE:** contención de seguridad, definición de ownership serial y source of truth, modernización para Jetson, reconexión, offline, observabilidad y adopción de contratos versionados.
+**IMPLEMENTADO A NIVEL REPOSITORIO:** `EDGE_LEGACY_AUDIT.md` inventaría la
+referencia sin ejecutarla, registra superficies MQTT/DB/serial/GPIO/cámara,
+prioriza riesgos y establece la prohibición de reutilizarla como runtime. No se
+encontraron secretos concretos en la copia sanitizada mediante el scan estático,
+pero la rotación/revocación operacional de credenciales históricas no pudo
+confirmarse y sigue siendo una acción externa requerida.
+
+**PENDIENTE:** decisión de ownership/ubicación versionada, source of truth,
+modernización para Jetson, reconexión, offline, observabilidad y adopción de
+contratos versionados. `EDGE_FIRMWARE_OWNERSHIP_OPTIONS.md` recomienda como
+**PROPOSED** alojar Edge y Firmware como componentes aislados del repositorio
+coordinador; requiere HARD GATE antes de mover o copiar código.
 
 ### Arduino y firmware
 

@@ -58,13 +58,20 @@ por autoría Git. Esto no bloquea iniciar Fase 9 por `HD-001`.
 
 ## C. Siguiente núcleo técnico: Edge + Arduino + Desktop
 
-### Fase 9 — Contención y seguridad Edge legacy — ACTUAL
+### Fase 9 — Contención y seguridad Edge legacy — IMPLEMENTADO EN REPOSITORIO
 
-Rotación/sanitización de secretos históricos, dependencias, configuración, permisos y prohibición de ejecutar el legado como servicio productivo.
+Auditoría read-only, inventario, configuración sensible sin valores, matriz de
+riesgos, dependencias y prohibición de ejecutar el legado como servicio
+productivo documentados en `EDGE_LEGACY_AUDIT.md`. La copia recuperada está
+sanitizada según el scan estático. La rotación/revocación en sistemas reales no
+pudo confirmarse y permanece como acción operacional externa obligatoria.
 
-### Fase 10 — Arquitectura Edge ↔ Desktop ↔ ecosistema — PENDIENTE
+### Fase 10 — Arquitectura Edge ↔ Desktop ↔ ecosistema — ACTUAL / HARD GATE
 
-Ownership serial, transporte, MQTT/API, source of truth, estados, offline y lifecycle de comandos.
+`HD-002` comparó ownership y ubicación versionada sin crear un cuarto repo. La
+Opción A — Edge y Firmware como componentes aislados del repositorio coordinador
+— está **PROPOSED**, no aceptada. Tras la decisión se diseñarán ownership serial,
+transporte, MQTT/API, source of truth, estados, offline y lifecycle de comandos.
 
 ### Fase 11 — Modernización Edge — PENDIENTE
 

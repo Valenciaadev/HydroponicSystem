@@ -24,6 +24,14 @@ No se confirmó un despliegue operativo del servidor universitario a partir de l
 
 Web y Mobile identifican hoy cultivos y actuadores mediante IDs/aliases legacy y tratan la publicación MQTT como estado local. Son adaptadores **LEGACY / TRANSITIONAL**: no sustituyen las keys lógicas, los UUIDs ni la separación `desired_state`/`reported_state` del Core Desktop. El mapeo y las incompatibilidades comprobadas están en `CONTRACTS.md`.
 
+La auditoría estática de `Legacy-Reference/hydrobox-edge` está cerrada en
+`EDGE_LEGACY_AUDIT.md`. El Edge recuperado no es ejecutable ni source of truth:
+carece de manifests reproducibles, usa MQTT sin TLS visible, compite por el
+serial Arduino entre procesos, publica estado sin ACK correlacionado y conserva
+flujos directos PoolKit/GPIO/MySQL/cámara. También existe una inversión
+confirmada de `BAON`/`BAOFF` entre gateway y firmware candidate; no debe probarse
+en hardware real hasta diseñar y simular el contrato definitivo.
+
 ### Desktop actual/transicional
 
 ```mermaid
@@ -103,6 +111,11 @@ Son 21 tablas y una vista, Core schema version 3. Automation conserva definició
 ## B. TARGET ARCHITECTURE
 
 Todo este apartado es **PLANNED / PENDIENTE**, salvo las decisiones de dirección marcadas como aceptadas.
+
+La ubicación versionada de Edge y Firmware permanece **PROPOSED** en
+`DEC-031`. `EDGE_FIRMWARE_OWNERSHIP_OPTIONS.md` recomienda componentes aislados
+dentro del repositorio coordinador, pero el diagrama objetivo no implica que esa
+opción haya sido aceptada.
 
 ### Topología objetivo
 

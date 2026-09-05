@@ -1,6 +1,6 @@
 # HydroBox — Decision log
 
-Actualizado: 2026-09-04
+Actualizado: 2026-09-05
 
 `Accepted` significa decisión vigente, no necesariamente implementación terminada. `Proposed` requiere cierre explícito de diseño.
 
@@ -361,5 +361,23 @@ Decision: Fuera de la ventana de gracia una ocurrencia se registra `skipped`; re
 Reason: Evitar acciones tardías peligrosas, especialmente dosificación, y mantener auditoría.
 
 Consequences: Grace default 30 s para nutrientes y 300 s para otras acciones; el schedule permite 1–3600 s.
+
+Revisable: Yes
+
+## DEC-031 — Ownership versionado de Edge y Firmware
+
+Status: Proposed
+
+Decision: Alojar el runtime Edge moderno, el firmware Arduino y sus contratos
+físicos en componentes aislados dentro del repositorio coordinador
+`Valenciaadev/HydroponicSystem`.
+
+Reason: Mantener atómicos los cambios Edge↔Arduino, evitar mezclar hardware del
+sitio con Web/API central y conservar tres repositorios principales.
+
+Consequences: Desktop, Edge y Firmware compartirían historia Git, pero tendrían
+manifests, dependencias, entrypoints, CI y releases separados. No se moverá ni
+copiará código hasta aceptar explícitamente la decisión. La comparación completa
+está en `EDGE_FIRMWARE_OWNERSHIP_OPTIONS.md`.
 
 Revisable: Yes
