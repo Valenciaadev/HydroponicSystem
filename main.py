@@ -14,6 +14,7 @@ from PyQt5.QtWidgets import (
 )
 
 from config.runtime import DEVELOPMENT_MODE, HARDWARE_ENABLED, HYDROBOX_MODE
+from config.logging_config import configure_logging, get_logger
 from models.repositories.actuator_repository import ActuatorRepository
 from services.application_lifecycle import ApplicationInstanceLock
 from services.automation_engine import AutomationEngine
@@ -22,6 +23,9 @@ from views.user_selection_view import UserSelectionView
 from views.worker_login_view import WorkerLoginView
 from views.home_view import HomeView
 from views.title_bar import TitleBar
+
+
+LOGGER = get_logger(__name__)
 
 # La capa física solo se carga cuando realmente está habilitada.
 # En development y en PCs Windows/Linux normales este módulo
@@ -631,12 +635,16 @@ class AuthenticationWindow(QDialog):
         try:
             recovered = self.automation_engine.recover_abandoned()
             if recovered:
-                print(
-                    "⚠️ Automation recuperó "
-                    f"{recovered} ejecución(es) abandonada(s)."
+                LOGGER.warning(
+                    "Automation recuperó %s ejecución(es) abandonada(s).",
+                    recovered,
                 )
         except Exception as error:
-            print(f"⚠️ Automation recovery no disponible: {error}")
+            LOGGER.warning(
+                "Automation recovery no disponible: %s",
+                error,
+                exc_info=True,
+            )
 
     def _run_automation_tick(self):
         # La arquitectura transicional solo despacha cuando el Arduino
@@ -646,9 +654,13 @@ class AuthenticationWindow(QDialog):
         try:
             summary = self.automation_engine.tick()
             if summary["claimed"]:
-                print(f"⚙️ Automation tick: {summary}")
+                LOGGER.info("Automation tick: %s", summary)
         except Exception as error:
-            print(f"⚠️ Automation tick falló: {error}")
+            LOGGER.warning(
+                "Automation tick falló: %s",
+                error,
+                exc_info=True,
+            )
 
     def set_authenticated_user(
         self,
@@ -925,15 +937,19 @@ def run_desktop_application(
     application_factory=QApplication,
     window_factory=AuthenticationWindow,
     instance_lock_factory=ApplicationInstanceLock,
+    logging_configurator=configure_logging,
 ):
     """Run one guarded Desktop instance and return its exit code."""
+    logging_configurator()
     app = application_factory(sys.argv if argv is None else argv)
     app.setOrganizationName("HydroBox")
     app.setApplicationName("HydroBox Desktop")
 
     instance_lock = instance_lock_factory()
     if not instance_lock.acquire():
-        print("HydroBox Desktop ya está ejecutándose para este usuario.")
+        LOGGER.warning(
+            "HydroBox Desktop ya está ejecutándose para este usuario."
+        )
         return 2
 
     window = None
@@ -947,11 +963,11 @@ def run_desktop_application(
         # recovery or creates any hardware-facing application state.
         window = window_factory()
 
-        print(f"🧭 HYDROBOX_MODE={HYDROBOX_MODE}")
+        LOGGER.info("HYDROBOX_MODE=%s", HYDROBOX_MODE)
 
         if DEVELOPMENT_MODE:
-            print("🧪 Modo development: entrando directamente al panel Admin.")
-            print("🛡️ Hardware forzado a OFF en modo development.")
+            LOGGER.info("Modo development: entrada directa al panel Admin.")
+            LOGGER.info("Hardware forzado a OFF en modo development.")
             window.show_admin_panel()
         else:
             window.show()

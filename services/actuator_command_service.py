@@ -1,5 +1,9 @@
+from config.logging_config import get_logger
 from models.repositories.actuator_repository import ActuatorRepository
 from services.dispatch_error import DispatchError
+
+
+LOGGER = get_logger(__name__)
 
 
 class ActuatorCommandService:
@@ -37,6 +41,10 @@ class ActuatorCommandService:
                 **kwargs,
             )
         except Exception:
+            LOGGER.exception(
+                "No se pudo persistir el fallo del comando actuator=%s",
+                command.get("command_uuid"),
+            )
             return command
 
     def request_set_state(
@@ -125,6 +133,10 @@ class ActuatorCommandService:
             )
         except Exception as error:
             tracking_error = str(error)
+            LOGGER.exception(
+                "Hardware aceptó el comando, pero mark_sent falló command=%s",
+                command["command_uuid"],
+            )
 
         return {
             "accepted": True,

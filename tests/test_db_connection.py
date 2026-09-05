@@ -39,31 +39,32 @@ class DatabaseConnectionTests(unittest.TestCase):
         cursor.execute.assert_called_once_with("SET time_zone = '+00:00'")
         cursor.close.assert_called_once_with()
 
-    @patch("models.db_connection.print")
     @patch("models.db_connection.mysql.connector.connect")
     @patch("models.db_connection.read_database_settings")
     def test_invalid_configuration_does_not_open_connection(
         self,
         settings,
         connector,
-        output,
     ):
         from config.database import DatabaseConfigurationError
 
         settings.side_effect = DatabaseConfigurationError("invalid")
 
-        self.assertIsNone(connect_v2_db())
-        connector.assert_not_called()
-        output.assert_called_once()
+        with self.assertLogs(
+            "hydrobox.models.db_connection",
+            level="ERROR",
+        ) as logs:
+            self.assertIsNone(connect_v2_db())
 
-    @patch("models.db_connection.print")
+        connector.assert_not_called()
+        self.assertIn("Configuración de Core DB inválida", logs.output[0])
+
     @patch("models.db_connection.mysql.connector.connect")
     @patch("models.db_connection.read_database_settings")
     def test_utc_setup_failure_closes_connection(
         self,
         read_settings,
         connector,
-        output,
     ):
         import mysql.connector
 
@@ -79,10 +80,15 @@ class DatabaseConnectionTests(unittest.TestCase):
         connection.cursor.return_value = cursor
         connector.return_value = connection
 
-        self.assertIsNone(connect_v2_db())
+        with self.assertLogs(
+            "hydrobox.models.db_connection",
+            level="ERROR",
+        ) as logs:
+            self.assertIsNone(connect_v2_db())
+
         connection.close.assert_called_once_with()
         cursor.close.assert_called_once_with()
-        output.assert_called_once()
+        self.assertIn("sesión UTC", logs.output[0])
 
 
 if __name__ == "__main__":

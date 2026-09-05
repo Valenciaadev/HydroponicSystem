@@ -57,6 +57,7 @@ class DesktopBootstrapTests(unittest.TestCase):
                 application_factory=Mock(return_value=application),
                 window_factory=window_factory,
                 instance_lock_factory=Mock(return_value=lock),
+                logging_configurator=Mock(),
             )
 
         self.assertEqual(result, 2)
@@ -83,6 +84,7 @@ class DesktopBootstrapTests(unittest.TestCase):
                 application_factory=Mock(return_value=application),
                 window_factory=Mock(return_value=window),
                 instance_lock_factory=Mock(return_value=lock),
+                logging_configurator=Mock(),
             )
 
         self.assertEqual(result, 17)
@@ -105,6 +107,7 @@ class DesktopBootstrapTests(unittest.TestCase):
                     side_effect=RuntimeError("startup failed")
                 ),
                 instance_lock_factory=Mock(return_value=lock),
+                logging_configurator=Mock(),
             )
 
         lock.release.assert_called_once_with()

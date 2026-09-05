@@ -1,8 +1,12 @@
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
+from config.logging_config import get_logger
 from models.repositories.actuator_repository import ActuatorRepository
 from models.repositories.nutrient_repository import NutrientRepository
 from services.dispatch_error import DispatchError
+
+
+LOGGER = get_logger(__name__)
 
 
 PUMP_INDEX_BY_ACTUATOR_KEY = {
@@ -254,7 +258,10 @@ class DosingService:
         except Exception:
             # No ocultar el error operativo original si el
             # seguimiento DB también falla.
-            pass
+            LOGGER.exception(
+                "No se pudo persistir el fallo de dosing command=%s",
+                command_uuid,
+            )
 
     def request_manual_dose(
         self,
@@ -421,6 +428,10 @@ class DosingService:
             # No debemos fingir que el handoff no ocurrió.
             tracking_error = str(
                 error
+            )
+            LOGGER.exception(
+                "Hardware aceptó dosing, pero mark_sent falló command=%s",
+                command_uuid,
             )
 
         return {

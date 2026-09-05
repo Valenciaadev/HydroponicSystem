@@ -115,13 +115,18 @@ class AutomationEngineTests(unittest.TestCase):
             "adapter rejected",
             command={"actuator_command_id": 93},
         )
-        summary = self._engine(
-            repository,
-            FakeCommandService(error),
-        ).tick(now=now)
+        with self.assertLogs(
+            "hydrobox.services.automation_engine",
+            level="WARNING",
+        ) as logs:
+            summary = self._engine(
+                repository,
+                FakeCommandService(error),
+            ).tick(now=now)
 
         self.assertEqual(summary["failed"], 1)
         self.assertEqual(repository.failed[0][2]["actuator_command_id"], 93)
+        self.assertIn("execution-1", logs.output[0])
 
     def test_recovery_is_conservative(self):
         now = datetime(2026, 9, 4, 12, 0)

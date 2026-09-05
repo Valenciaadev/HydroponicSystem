@@ -1,11 +1,15 @@
 from datetime import datetime, timedelta, timezone
 from threading import Lock
 
+from config.logging_config import get_logger
 from models.repositories.automation_repository import AutomationRepository
 from services.actuator_command_service import ActuatorCommandService
 from services.automation_service import AutomationService
 from services.dispatch_error import DispatchError
 from services.dosing_service import DosingService
+
+
+LOGGER = get_logger(__name__)
 
 
 class AutomationEngine:
@@ -105,6 +109,12 @@ class AutomationEngine:
                     summary["dispatched"] += 1
                 except Exception as error:
                     command_id = getattr(error, "actuator_command_id", None)
+                    LOGGER.warning(
+                        "Falló el dispatch Automation execution=%s action=%s: %s",
+                        execution["execution_uuid"],
+                        rule["action_key"],
+                        error,
+                    )
                     try:
                         self.automation_repository.mark_failed(
                             execution["execution_uuid"],
@@ -112,6 +122,12 @@ class AutomationEngine:
                             actuator_command_id=command_id,
                             finished_at=now,
                         )
+                    except Exception:
+                        LOGGER.exception(
+                            "No se pudo persistir el fallo Automation execution=%s",
+                            execution["execution_uuid"],
+                        )
+                        raise
                     finally:
                         summary["failed"] += 1
 
