@@ -1,12 +1,12 @@
 # HydroBox — Contexto de proyecto
 
-Actualizado: 2026-09-04
+Actualizado: 2026-09-05
 
 ## Propósito
 
 HydroBox es un ecosistema para supervisar y controlar un sistema hidropónico. El producto completo abarca clientes Desktop, Web y Mobile; persistencia MariaDB; un Edge en Jetson; un controlador Arduino; sensores, actuadores y cámara; automatización temporal; conectividad API/MQTT; y, mucho más adelante, reglas inteligentes e IA predictiva.
 
-Este documento conserva contexto relativamente estable. El estado operativo y el siguiente paso viven en `CURRENT_STATE.md`. Ante una contradicción, el código y Git reales describen el presente; la discrepancia debe documentarse y no resolverse en silencio.
+Este documento conserva contexto relativamente estable. El estado operativo y el siguiente paso viven en `CURRENT_STATE.md`; el inventario cross-repo de keys, estados y adaptaciones vive en `CONTRACTS.md`. Ante una contradicción, el código y Git reales describen el presente; la discrepancia debe documentarse y no resolverse en silencio.
 
 ## Repositorios principales comprobados
 
@@ -26,7 +26,9 @@ Este documento conserva contexto relativamente estable. El estado operativo y el
 
 **TRANSITIONAL:** `HydroBoxHardwareThread` aún combina serial, lecturas, TX, dosificación y GPIO/ultrasónico. El scheduler calendario legacy ya fue retirado: Automation usa servicios lógicos y el hardware solo acepta/ejecuta solicitudes. El Desktop todavía contiene defaults y nombres de DB legacy junto a los repositorios v2.
 
-**PENDIENTE:** consolidación/hardening, contratos estables, baseline freeze y distribución Linux instalable.
+**IMPLEMENTADO:** consolidación/hardening del Desktop y documentación verificable de los contratos existentes.
+
+**PENDIENTE:** baseline freeze y distribución Linux instalable.
 
 ### Web/Backend
 
@@ -133,7 +135,8 @@ La Jetson será el gateway de alto nivel: enlace con Arduino, conectividad, sinc
 
 ## Discrepancias abiertas entre contexto y repositorios
 
-- El README Desktop aún recomienda otra rama y describe transición DB v1 en partes que el código y Git ya migraron a DB v2 mediante repositories para Domains 1–6.
 - El README de firmware describe `README.md` y `probe_code_default_sanitized.ino`; existen `HYDROBOX_FIRMWARE_README.md` y `probe_code_default.ino`.
 - El README Web apunta a otro repositorio histórico y pide copiar `.env.example`, pero ese archivo no existe en el checkout auditado.
 - El contexto presenta la API central como futura; el Web ya contiene rutas API y Mobile ya las consume. Esas rutas son una API transicional legacy, no evidencia de que la API central objetivo esté terminada.
+- Mobile asigna IDs numéricos 3/4 a Rúcula/Acelga en orden inverso al que produciría un fresh install Core v3; la integración futura debe usar `crop_key` o un adaptador explícito.
+- Web/Mobile actualizan estado local tras publicar MQTT sin ACK físico; el Core Desktop separa intención, envío y confirmación.

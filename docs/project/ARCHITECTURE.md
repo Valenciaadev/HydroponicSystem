@@ -1,8 +1,8 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-09-04
+Actualizado: 2026-09-05
 
-Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado.
+Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
 ## A. CURRENT ARCHITECTURE
 
@@ -21,6 +21,8 @@ flowchart LR
 ```
 
 No se confirmó un despliegue operativo del servidor universitario a partir de los repositorios. Web y Mobile implementan integración existente, pero no representan todavía la API central/infraestructura objetivo.
+
+Web y Mobile identifican hoy cultivos y actuadores mediante IDs/aliases legacy y tratan la publicación MQTT como estado local. Son adaptadores **LEGACY / TRANSITIONAL**: no sustituyen las keys lógicas, los UUIDs ni la separación `desired_state`/`reported_state` del Core Desktop. El mapeo y las incompatibilidades comprobadas están en `CONTRACTS.md`.
 
 ### Desktop actual/transicional
 
@@ -179,6 +181,8 @@ sequenceDiagram
 ```
 
 **CONTRATO DEFINITIVO PENDIENTE:** command/correlation IDs, QoS, topics, retained policy, deduplicación, retries, expiration, ACK stages, reported state y offline reconciliation.
+
+Los topics, payloads y aliases MQTT observados en Web/Mobile solo describen el presente legacy. No quedan promovidos por este diagrama a contrato objetivo.
 
 ### Flujo de Automation implementado y evolución objetivo
 

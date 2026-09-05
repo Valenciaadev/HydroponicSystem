@@ -1,0 +1,411 @@
+# HydroBox — Contratos canónicos y compatibilidad
+
+Actualizado: **2026-09-05**
+
+Estado: **FASE 8A — CONSOLIDADO**
+
+Este documento registra los contratos que existen realmente en los tres
+repositorios y separa el Core canónico de los adaptadores legacy. No define
+todavía el protocolo MQTT, serial ni la API central definitivos.
+
+Fuentes auditadas:
+
+- Desktop `feature/db-v2` hasta `8e9beed`, incluyendo SQL Core v3, repositories,
+  services y tests;
+- Web/Backend `feature-valencia` en `ad7ca7d`;
+- Mobile `feature-valencia` en `2e03121`;
+- `DECISIONS.md`, `ARCHITECTURE.md` y `AUTOMATION_DESIGN.md`.
+
+## 1. Clasificación
+
+- **CANONICAL / IMPLEMENTED:** existe en Desktop DB v2/Core v3 y está respaldado
+  por código/tests.
+- **TRANSITIONAL:** existe y opera localmente, pero no es el contrato objetivo.
+- **LEGACY:** pertenece al Web/Mobile/Edge recuperado y solo sirve como entrada
+  para una migración diseñada.
+- **PLANNED:** dirección aceptada, aún no implementada.
+- **PROPOSED:** requiere una decisión posterior antes de implementarse.
+
+Regla de precedencia para describir el presente:
+
+```text
+código/SQL/tests reales
+→ decisiones aceptadas
+→ documentación canónica
+→ referencias legacy
+```
+
+Una discrepancia no autoriza a cambiar un identificador compartido. Los cambios
+incompatibles de contrato son HARD GATE.
+
+## 2. Identidades lógicas canónicas
+
+Los IDs autoincrementales son detalles internos de persistencia. Los contratos
+entre capas/repositorios deben utilizar keys lógicas y, para ocurrencias, UUIDs
+estables.
+
+### 2.1 Sensores
+
+| `sensor_key` | Nombre | Unidad | Estado |
+|---|---|---|---|
+| `ph` | pH del agua | `pH` | CANONICAL / IMPLEMENTED |
+| `water_temperature` | Temperatura del agua | `°C` | CANONICAL / IMPLEMENTED |
+| `orp` | Potencial ORP | `mV` | CANONICAL / IMPLEMENTED |
+| `water_level` | Nivel del agua | `cm` | CANONICAL / IMPLEMENTED |
+| `air_temperature` | Temperatura del aire | `°C` | CANONICAL / IMPLEMENTED |
+| `air_humidity` | Humedad del aire | `%` | CANONICAL / IMPLEMENTED |
+
+`sensor_key` identifica una magnitud lógica, no un pin, bus o dispositivo.
+
+### 2.2 Actuadores
+
+| `actuator_key` | `actuator_type` | `safe_state` | Estado |
+|---|---|---:|---|
+| `flora_grow_pump` | `dosing_pump` | 0 | CANONICAL / IMPLEMENTED |
+| `flora_micro_pump` | `dosing_pump` | 0 | CANONICAL / IMPLEMENTED |
+| `flora_bloom_pump` | `dosing_pump` | 0 | CANONICAL / IMPLEMENTED |
+| `water_pump` | `water_pump` | 0 | CANONICAL / IMPLEMENTED |
+| `led_lamp` | `light` | 0 | CANONICAL / IMPLEMENTED |
+| `fan` | `fan` | 0 | CANONICAL / IMPLEMENTED |
+
+Todos los estados son lógicos: `0=off`, `1=on`. Active-low, B1/B2/B3, GPIO,
+serial y tiempos de calibración no forman parte de este contrato.
+
+### 2.3 Nutrientes
+
+| `nutrient_key` | Actuador lógico asignado | Estado |
+|---|---|---|
+| `flora_grow` | `flora_grow_pump` | CANONICAL / IMPLEMENTED |
+| `flora_micro` | `flora_micro_pump` | CANONICAL / IMPLEMENTED |
+| `flora_bloom` | `flora_bloom_pump` | CANONICAL / IMPLEMENTED |
+
+La relación nutriente↔actuador está protegida por FK compuesta. No se debe
+inferir a partir de nombres de UI ni aliases físicos.
+
+### 2.4 Cultivos
+
+| `crop_key` | Nombre | Duración Core |
+|---|---|---|
+| `lettuce` | Lechuga | `NULL` |
+| `spinach` | Espinaca | `NULL` |
+| `chard` | Acelga | `NULL` |
+| `arugula` | Rúcula | `NULL` |
+| `basil` | Albahaca | `NULL` |
+| `mustard` | Mostaza | `NULL` |
+
+Las duraciones hardcodeadas en clientes legacy no son datos oficiales. Existe
+como máximo un `crop_cycle` activo global, protegido por DB.
+
+### 2.5 Usuarios
+
+Roles canónicos: `administrator`, `operator`.
+
+Estados canónicos de cuenta: `requested`, `active`, `inactive`.
+
+Web usa actualmente otra representación de roles/estado. Su equivalencia debe
+diseñarse durante la migración de API y no asumirse por nombre.
+
+## 3. Identificadores estables
+
+| Dominio | Identificador estable implementado | ID numérico interno |
+|---|---|---|
+| Medición/batch | `event_uuid` | `measurement_batch_id` |
+| Ciclo | `cycle_uuid` | `crop_cycle_id` |
+| Comando | `command_uuid` | `actuator_command_id` |
+| Aplicación de nutriente | `application_uuid` | `nutrient_application_id` |
+| Regla Automation | `rule_uuid` | `automation_rule_id` |
+| Ejecución Automation | `execution_uuid` | `automation_execution_id` |
+| Evento outbox | `event_uuid` | `sync_outbox_id` |
+
+Los IDs numéricos pueden aparecer dentro de una transacción/DB local, pero no
+deben convertirse en identidad compartida de API, MQTT o Mobile.
+
+## 4. Telemetría canónica
+
+### 4.1 Persistencia
+
+Un evento se divide en:
+
+```text
+measurement_batches
+  event_uuid
+  crop/cycle opcionales
+  source_key + source_record_key opcional
+  captured_at + ingested_at
+
+measurement_values
+  sensor_key (resuelto internamente a sensor_id)
+  value
+```
+
+Invariantes:
+
+- ausencia de fila = sensor sin lectura válida;
+- `value=0` = lectura real y no missing;
+- `event_uuid` aporta idempotencia;
+- `(source_key, source_record_key)` puede aportar idempotencia del origen;
+- Desktop usa actualmente `source_key=desktop`;
+- no existe todavía un productor Python operativo de `sync_outbox`.
+
+### 4.2 Tiempo
+
+- Los `DATETIME(6)` Core representan UTC sin offset almacenado (`UTC naive`).
+- Cada sesión DB v2 ejecuta `SET time_zone = '+00:00'`.
+- Entrada externa de telemetría debe llegar timezone-aware y convertirse a UTC.
+- La UI convierte UTC a hora local solo en la frontera de presentación.
+- Un payload futuro de API/MQTT debe transportar timestamps inequívocos con
+  zona/offset; su formato exacto sigue PENDIENTE.
+
+## 5. Comandos y estado de actuadores
+
+### 5.1 Comandos implementados
+
+| `command_key` | Campos requeridos | Semántica |
+|---|---|---|
+| `set_state` | `target_state` 0/1 | solicitar estado lógico persistente |
+| `run_for` | `duration_ms > 0` | ejecutar temporalmente |
+
+Campos de trazabilidad: `command_uuid`, `requested_by_user_id`, `requested_at`,
+`expires_at` y timestamps por transición.
+
+Lifecycle implementado:
+
+```text
+pending → sent → acknowledged
+pending/sent → failed
+pending → expired
+```
+
+`sent` significa que el adaptador local aceptó el handoff. No significa ACK
+físico. `acknowledged` solo puede utilizarse cuando exista evidencia real.
+
+### 5.2 Estado
+
+`actuator_states` separa:
+
+- `desired_state`: intención solicitada;
+- `reported_state`: último estado físico confirmado o `NULL`;
+- `availability_key`: `unknown`, `online`, `offline`;
+- `desired_changed_at`, `reported_at`, `last_seen_at`.
+
+No está permitido proyectar `desired_state` como `reported_state` ni fabricar
+ACK para mantener una UI aparentemente sincronizada.
+
+### 5.3 Resultado local del Service
+
+`ActuatorCommandService` devuelve actualmente:
+
+```text
+accepted
+command
+command_uuid
+actuator_command_id
+tracking_error
+```
+
+Es un contrato Python local/transicional, no un payload API aprobado.
+
+## 6. Dosificación
+
+- La petición de dosis usa `actuator_key` + `amount_ml`.
+- `DosingService` resuelve el nutriente por la relación canónica y convierte ml
+  a duración mediante calibración física transicional.
+- La orden durable resultante es `run_for` con `duration_ms`.
+- Aceptación local no crea `nutrient_applications`.
+- `nutrient_applications` representa aplicación real confirmada y requiere
+  `application_uuid`, `amount_ml > 0` y `applied_at`.
+- Dosificación manual permanece disponible junto a Automation.
+
+## 7. Automation & Scheduling
+
+Acciones implementadas:
+
+- `set_state`;
+- `run_for`;
+- `nutrient_dose`.
+
+Schedules implementados:
+
+- `once`: `once_at_utc`;
+- `daily`: `time_of_day` + timezone IANA;
+- `weekdays`: lo anterior + días ISO `1=lunes ... 7=domingo`.
+
+`next_run_at` y `scheduled_for` representan UTC. La hora recurrente se conserva
+en hora local + timezone IANA. `misfire_grace_seconds` admite 1–3600; defaults de
+dominio: 30 s para nutrientes y 300 s para otras acciones.
+
+Lifecycle de ejecución:
+
+```text
+running | dispatched | skipped | failed
+```
+
+`dispatched` enlaza exactamente un `actuator_command`, pero no equivale a ACK
+físico. El contrato relacional completo permanece en `AUTOMATION_DESIGN.md`.
+
+## 8. Outbox
+
+`sync_outbox` está IMPLEMENTADA como infraestructura DB, no como integración
+operativa.
+
+Campos contractuales disponibles: `event_uuid`, `event_type`,
+`aggregate_type`, `aggregate_key`, `source_key`, `payload_version`, JSON
+`payload`, `occurred_at`, estado/reintentos y timestamps de sincronización.
+
+Estados: `pending`, `processing`, `synced`, `error`.
+
+Los ejemplos de `event_type` en comentarios SQL son ilustrativos, no un catálogo
+aceptado. Ownership, retención, orden, conflictos e idempotencia end-to-end
+siguen PENDIENTES.
+
+## 9. Web API actual — LEGACY / TRANSITIONAL
+
+No tiene prefijo de versión ni middleware de autenticación visible en
+`routes/api.php`.
+
+| Método/ruta | Entrada/salida observada |
+|---|---|
+| `POST /api/login` | `email`, `password`; devuelve `success/message/user` sin token |
+| `GET /api/actuadores` | filas Eloquent legacy sin envelope |
+| `GET /api/config-sensores` | filas Eloquent legacy sin envelope |
+| `GET /api/nutrientes` | filas Eloquent legacy sin envelope |
+| `GET /api/registro-mediciones` | filas legacy con columnas fijas |
+| `GET /api/seleccion-hortalizas` | filas legacy |
+| `GET /api/sensores` | filas legacy |
+| `GET /api/hortaliza/actual` | fila seleccionada o `null` |
+| `POST /api/hortaliza/cambiar` | `id_hortaliza`; devuelve `success/selected` |
+| `POST /api/actuador/estado` | `id_actuador`; devuelve `estado_actual` |
+| `POST /api/actuador/cambiar-estado` | `id_actuador`, `estado`; devuelve registro legacy |
+
+Los dos endpoints de mutación llaman stored procedures que no aparecen en las
+migrations versionadas auditadas. Esto es una dependencia de despliegue no
+reproducible, no evidencia de que la DB esté corrupta.
+
+Mobile consume actualmente login, hortaliza actual/cambio, mediciones y sensores.
+El control de actuadores Mobile no pasa por esta API.
+
+## 10. MQTT actual Web/Mobile — LEGACY / TRANSITIONAL
+
+Contrato observado:
+
+```text
+topic: hydrobox/actuators/{deviceId}/set
+QoS: 1
+retained: false en Mobile
+switch payload: {"on": true|false}
+dose payload: {"dose_ml": integer}
+```
+
+Aliases físicos observados:
+
+| Alias MQTT | Interpretación legacy | Equivalente lógico canónico |
+|---|---|---|
+| `doser_a` | Flora Micro | `flora_micro_pump` |
+| `doser_b` | Flora Grow | `flora_grow_pump` |
+| `doser_c` | Flora Bloom | `flora_bloom_pump` |
+| `pump` | bomba de agua | `water_pump` |
+| `light` | lámpara | `led_lamp` |
+| `fan` | ventilador | `fan` |
+
+La tabla solo documenta el mapeo que existe en código legacy. No aprueba esos
+aliases como protocolo objetivo.
+
+Faltan command/correlation ID, versionado, expiration, deduplicación, respuesta,
+ACK accepted/completed, error y reported state. Web silencia errores de publish;
+Mobile cambia estado de UI al publicar. Ninguno demuestra ejecución física.
+
+## 11. Mapeo de telemetría legacy
+
+| Core `sensor_key` | Web/Mobile legacy | Observación |
+|---|---|---|
+| `ph` | `ph_value` | compatible por adaptación |
+| `orp` | `ce_value` (fallback Mobile `orp_value`) | `ce_value` contiene ORP histórico, no CE canónica |
+| `water_temperature` | `tagua_value` | columna fija legacy |
+| `water_level` | `us_value` / `ultrasonico` | Core usa cm; Mobile muestra rangos estáticos en % |
+| `air_temperature` | `tam_value` / `temp_ambiente` | columna fija legacy |
+| `air_humidity` | `hum_value` / `humedad` | columna fija legacy |
+
+Web usa `fecha` sin contrato de zona visible. Mobile la conserva como string. No
+deben sincronizarse esos timestamps como UTC sin una conversión diseñada.
+
+## 12. Discrepancias cross-repo confirmadas
+
+### 12.1 IDs de cultivos
+
+Mobile hardcodea IDs remotos. Su catálogo asigna 3=Rúcula y 4=Acelga. El orden
+de inserción de un Core v3 fresh produciría 3=Acelga y 4=Rúcula. Por tanto:
+
+- no existe compatibilidad por ID numérico;
+- no se debe apuntar Mobile al Core confiando en esos valores;
+- la futura API debe usar `crop_key` y tratar el ID legacy mediante adaptación.
+
+### 12.2 Estado de actuadores
+
+- Desktop: `desired_state != reported_state`, command lifecycle durable.
+- Web: publica MQTT y actualiza `estado_actual` inmediatamente.
+- Mobile: publica MQTT y cambia estado local inmediatamente.
+
+Web/Mobile representan intención como si fuera estado actual. La migración debe
+separar solicitud, aceptación y confirmación.
+
+### 12.3 Rango/unidad de nivel
+
+Core define `water_level` en cm. Mobile presenta rangos estáticos porcentuales.
+La conversión depende de calibración/altura física y no está aceptada.
+
+### 12.4 Duración de cultivos
+
+Core deja `default_cycle_days=NULL` deliberadamente. Mobile contiene duraciones
+distintas incluso entre sus dos catálogos locales. No hay una duración canónica
+confirmada.
+
+### 12.5 Seguridad e identidad
+
+- API legacy devuelve identidad sin token de sesión/API.
+- Rutas API visibles no muestran auth middleware.
+- Mobile persiste `passwordPlain` en Room.
+- MQTT directo no muestra TLS ni autorización de dispositivo en Mobile.
+
+Son riesgos registrados para las fases API/Mobile/seguridad. No se corrigen en
+Fase 8A y no deben copiarse al contrato objetivo.
+
+## 13. Ownership actual y objetivo
+
+| Responsabilidad | Actual | Objetivo aceptado/pendiente |
+|---|---|---|
+| Catálogos lógicos Core | Desktop DB v2 | contrato compartido versionado |
+| Calendario Automation | Desktop | Domain/Automation, nunca hardware |
+| Acceso físico | Desktop HardwareThread transicional | Edge Jetson → Arduino único |
+| API | Laravel legacy | API central versionada en servidor universidad |
+| Mobile | API legacy + MQTT directo | API central; sin MariaDB/MQTT físico directo por defecto |
+| Web | DB legacy + MQTT directo | backend/API sobre contratos canónicos |
+| Estado físico | no confirmado end-to-end | Arduino ACK → Edge → servidor/clientes |
+| Sync/offline | tabla outbox sin productor | Edge/outbox/retry/idempotencia diseñados |
+
+## 14. Contratos objetivo aún pendientes
+
+No están aceptados todavía:
+
+- OpenAPI y prefijo de versión;
+- envelope uniforme de respuesta/error;
+- auth, tokens/scopes y autorización por rol/dispositivo;
+- topics MQTT, QoS por mensaje y retained policy;
+- command/correlation IDs compartidos;
+- ACK `accepted/completed`, error y timeouts;
+- formato de timestamps de red;
+- ownership central/local y resolución de conflictos;
+- event types/payloads definitivos de outbox;
+- protocolo serial definitivo.
+
+La Fase 8B congela el Desktop existente y esta documentación, no inventa esos
+contratos futuros. Su diseño pertenece principalmente a Fases 9–18.
+
+## 15. Política de evolución
+
+- No renombrar/remapear keys canónicas sin HARD GATE.
+- Extensiones compatibles deben documentar versión, consumidor y fallback.
+- Nunca reutilizar una key con otra semántica/unidad.
+- Diferenciar siempre `desired`, `sent`, `ACK` y `reported`.
+- Todo payload de red futuro requiere versión e identificador idempotente.
+- Los adapters legacy deben estar en fronteras explícitas y tener plan de retiro.
+- Cada cambio cross-repo se implementa y prueba en commits separados por repo.
