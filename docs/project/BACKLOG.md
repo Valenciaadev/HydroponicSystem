@@ -197,6 +197,8 @@ Estado de ejecución al 2026-09-05:
   contención en `EDGE_LEGACY_AUDIT.md`;
 - `HD-002` / Desktop #7: **COMPLETADO**; el usuario aceptó Opción A y `DEC-031`
   asigna Edge/Firmware al repositorio coordinador como componentes aislados;
+- `HD-003` / Desktop #8: **DESIGN COMPLETADO / HARD GATE ABIERTO**;
+  `DEC-032`–`DEC-035` esperan decisión antes de cerrar contratos;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:

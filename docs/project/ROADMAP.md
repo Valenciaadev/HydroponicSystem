@@ -69,9 +69,10 @@ pudo confirmarse y permanece como acción operacional externa obligatoria.
 ### Fase 10 — Arquitectura Edge ↔ Desktop ↔ ecosistema — ACTUAL
 
 `HD-002` cerró ownership sin crear un cuarto repo: Edge y Firmware serán
-componentes aislados del repositorio coordinador. `HD-003` diseña ahora
-ownership serial, transporte, MQTT/API, source of truth, estados, offline y
-lifecycle de comandos; los contratos incompatibles permanecen sujetos a gate.
+componentes aislados del repositorio coordinador. `HD-003` completó RACI,
+secuencias y propuesta de ownership serial, MQTT/API, source of truth, offline y
+lifecycle; `DEC-032`–`DEC-035` permanecen **PROPOSED / HARD GATE** antes de
+convertirse en contratos aceptados.
 
 ### Fase 11 — Modernización Edge — PENDIENTE
 

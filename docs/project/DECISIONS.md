@@ -381,3 +381,70 @@ preservará provenance, no reutilizará secretos ni copiará el runtime legacy. 
 comparación completa está en `EDGE_FIRMWARE_OWNERSHIP_OPTIONS.md`.
 
 Revisable: Yes
+
+## DEC-032 — Autoridad por clase de dato
+
+Status: Proposed
+
+Decision: Usar API/MariaDB central como autoridad de identidad, configuración y
+dominio compartido; Edge como autoridad del journal/orden efectivo de ejecución
+del sitio durante operación y offline; Arduino como origen de evidencia física.
+MQTT y caches son transporte/proyecciones, nunca source of truth.
+
+Reason: Ninguna base puede observar por sí sola el estado físico ni garantizar
+operación offline sin crear autoridades contradictorias.
+
+Consequences: La DB Desktop actual queda transicional; sincronización usa UUIDs,
+versiones y proyecciones. El detalle está en `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md`.
+
+Revisable: Yes
+
+## DEC-033 — Edge es único owner serial y árbitro de comandos del sitio
+
+Status: Proposed
+
+Decision: Solo Edge abre el serial Arduino y ordena entregas físicas. Clientes
+usan API online; un Desktop local podrá usar un endpoint Edge autenticado cuando
+el servidor esté offline, entrando siempre al mismo journal durable.
+
+Reason: Evitar competencia por el puerto, bypass de autorización, doble
+ejecución y diferencias entre comandos locales/remotos.
+
+Consequences: Desktop retirará serial/GPIO/PoolKit en HD-010. Web/Mobile dejan
+MQTT directo. El endpoint local, identidad offline y store se diseñan antes de
+implementar.
+
+Revisable: Yes
+
+## DEC-034 — MQTT seguro, no-retained e idempotente para comandos
+
+Status: Proposed
+
+Decision: MQTT será transporte TLS con identidad/ACL por sitio. Solo
+backend/Edge intercambian comandos; cada orden usa UUID, expiración y dedupe, y
+nunca se publica retained.
+
+Reason: QoS por sí solo no evita duplicados y un comando retenido puede activar
+hardware al reconectar.
+
+Consequences: Topics/envelopes legacy no se promueven. El contrato exacto se
+versiona en HD-006 y requiere compatibilidad coordinada.
+
+Revisable: Yes
+
+## DEC-035 — Automation headless en el sitio para tolerancia offline
+
+Status: Proposed
+
+Decision: Mantener reglas publicadas/versionadas en API/DB central y ejecutar
+una copia activa mediante un componente de dominio headless en Edge. Arduino y
+el adaptador físico no deciden calendario.
+
+Reason: La automatización segura debe continuar cuando Internet falla sin
+depender de que la UI Desktop permanezca abierta.
+
+Consequences: El engine Desktop actual permanece durante la transición. Migrar
+requiere sync de reglas, dedupe de ocurrencias, equivalencia de tests y rollback
+antes de retirar su ownership.
+
+Revisable: Yes

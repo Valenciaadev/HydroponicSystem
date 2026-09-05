@@ -74,11 +74,15 @@ encontraron secretos concretos en la copia sanitizada mediante el scan estático
 pero la rotación/revocación operacional de credenciales históricas no pudo
 confirmarse y sigue siendo una acción externa requerida.
 
-**PENDIENTE:** decisión de ownership/ubicación versionada, source of truth,
-modernización para Jetson, reconexión, offline, observabilidad y adopción de
-contratos versionados. `EDGE_FIRMWARE_OWNERSHIP_OPTIONS.md` recomienda como
-**PROPOSED** alojar Edge y Firmware como componentes aislados del repositorio
-coordinador; requiere HARD GATE antes de mover o copiar código.
+**ACCEPTED:** Edge y Firmware pertenecerán al repositorio coordinador como
+componentes aislados (`DEC-031`).
+
+**PROPOSED / PENDIENTE DE GATE:**
+`EDGE_SYSTEM_ARCHITECTURE_DESIGN.md` asigna autoridad por clase de dato, un único
+owner serial Edge, transporte MQTT seguro/no-retained y Automation headless en
+el sitio; todavía no es contrato implementable hasta decidir `DEC-032`–`DEC-035`.
+Después permanecen pendientes layout/runtime Jetson, reconexión, offline,
+observabilidad y contratos versionados concretos.
 
 ### Arduino y firmware
 
