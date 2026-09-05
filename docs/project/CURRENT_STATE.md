@@ -6,7 +6,7 @@ Actualizado: **2026-09-05**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `9c11841` (HD-005 audit/design; continuidad posterior) | sin cambios de usuario pendientes |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `86f2f44` (HD-006 protocol proposal; continuidad posterior) | sin cambios de usuario pendientes |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `681eb6d` | limpio |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `ab4cc19` | limpio |
 
@@ -27,6 +27,20 @@ Desktop `b8b4e7b`, Web `681eb6d` y Mobile `ab4cc19`.
 `Firmware/` y `Legacy-Reference/` son solo lectura hasta sus fases formales. No ejecutar Edge legacy ni modificar sketches.
 
 ## Última fase terminada
+
+Fase 13 / `HD-006` — Protocolo físico versionado v1 — **DESIGN + REFERENCE
+TESTS COMPLETADOS / HARD GATE PENDIENTE** en `86f2f44`.
+
+- `protocol/v1/SPEC.md` define framing ASCII canónico con CRC16, handshake,
+  sessions/capabilities, commands, deadline monotónico, dedupe, ACK por etapas,
+  state, telemetría y safety.
+- Golden fixtures y codec/validator Python son referencia no productiva; el
+  simulador cubre retry/ACK perdido, expiry y wrap, idempotency conflict, reset,
+  watchdog, safety limits y `all_off`.
+- 18/18 tests de protocolo/simulador, `compileall` y `pip check`: **OK** con el
+  venv Python 3.10; no se abrió serial ni se tocó firmware/hardware.
+- `DEC-039`–`DEC-043` permanecen **Proposed**. Aceptarlas autoriza implementar
+  el contrato en Edge/Firmware, pero no autoriza wiring, flash o pruebas reales.
 
 Fase 12 / `HD-005` — Auditoría I/O y plan del Arduino único — **COMPLETADO COMO
 AUDIT/DESIGN READ-ONLY** en `9c11841`.
@@ -79,24 +93,24 @@ Baseline Desktop permanece congelado en `f7d9f5f`; su evidencia está en
 
 ## Fase actual
 
-Fase 13 — Protocolo físico definitivo — **ACTUAL / DESIGN / HARD GATE**.
+Fase 13 — Protocolo físico definitivo — **ACTUAL / HARD GATE**.
 
-Subfase exacta: **`HD-006` / Desktop #11 — especificar y simular el protocolo
-físico versionado v1, sin firmware ni hardware real**.
+Subfase exacta: **`HD-006` / Desktop #11 — diseño y simulación completados;
+aceptación de `DEC-039`–`DEC-043` PENDIENTE**.
 
 ## Siguiente acción exacta
 
-Ejecutar `HD-006`:
+Resolver el HARD GATE `HD-006` usando `protocol/v1/SPEC.md`:
 
-1. fijar alcance, framing, límites, tipos de mensaje y reglas de validación v1;
-2. especificar handshake/capabilities, sesiones, heartbeat y freshness;
-3. definir lifecycle con `command_uuid`, accepted/completed/error, expiry,
-   dedupe, timeout/retry y `reported_state` sin fake ACK;
-4. definir telemetría, safety/watchdog/max-on y apagado global sin asumir pins;
-5. crear fixtures/simulador host-side y tests deterministas de happy path,
-   duplicados, frames inválidos, reset, timeout y pérdida de ACK;
-6. presentar el contrato completo para aceptación antes de implementar Edge o
-   firmware; cualquier incompatibilidad queda bajo HARD GATE.
+1. aceptar conjuntamente `DEC-039`–`DEC-043`, rechazarlas o indicar ajustes;
+2. mantener el protocolo como Proposed y no implementarlo en Edge/Firmware hasta
+   recibir esa decisión;
+3. si se acepta, marcar las cinco decisiones Accepted y sincronizar Desktop
+   issues #8–#11 con los commits ya completados;
+4. continuar con `HD-007`, scaffolding del Edge moderno y adapters simulados,
+   todavía sin hardware/deployment;
+5. conservar pinout, valores físicos, firmware flash y banco real bajo HARD GATE
+   independiente.
 
 Los puertos temporales de `main.py` siguen sin ser contrato definitivo y se
 resolverán en `HD-010`.
@@ -121,6 +135,9 @@ resolverán en `HD-010`.
   candidate equivalente a la copia recuperada normalizada; `arduino-cli` no
   disponible y target físico sin confirmar, por lo que no se fingió compilación;
   **sin cambios de firmware/hardware**.
+- Diseño HD-006: 15 golden frames válidos, 7 negativos y 18/18 tests; CRC known
+  vector, round-trip, truncado/ruido, missing/zero, deadline/wrap, dedupe,
+  lost-ACK, reset, watchdog, preemption y safety limits: **OK**.
 - `database/scripts/verify/verify-core.ps1`: fresh install 21 tablas + 1 view, schema version 3, 22/22 tests SQL, `mariadb-check`, cleanup y upgrade v2→v3: **OK**.
 - `database/scripts/verify/verify-automation-repository.ps1`: **59/59 tests OK** contra MariaDB 10.6.23 temporal tras 7.7; contenedor eliminado.
 - `verify-desktop.ps1`: regresión final **OK** desde el cierre funcional de Hardening; Python 3.10.11, `pip check`, compileall, Core fresh/upgrade, 22/22 SQL y 59/59 Python/DB. Los contenedores temporales fueron eliminados; la DB DEV persistente no fue usada.
@@ -159,6 +176,10 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 - El firmware candidate no está confirmado como definitivo ni como binario actualmente flasheado.
 - La versión real de JetPack/Ubuntu/Python y la compatibilidad de locks Linux
   aarch64 no están confirmadas; deben validarse antes del primer deployment.
+- El protocolo v1 solo es una propuesta probada en referencia Python. Aún no
+  existe codec Edge independiente, parser firmware ni validación de recursos MCU.
+- GitHub Desktop #8–#11 permanece pendiente de sincronizar/cerrar según los
+  commits locales y la decisión del gate; no se asignarán responsables.
 
 ## Orden inmediato aceptado
 
@@ -172,8 +193,8 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 8. diseñar arquitectura Edge↔Desktop (`HD-003`) — **COMPLETADO / ACEPTADO**;
 9. diseñar runtime Edge reproducible (`HD-004`) — **COMPLETADO COMO DISEÑO**;
 10. auditar I/O y diseñar Arduino único (`HD-005`) — **COMPLETADO COMO AUDIT/DESIGN**;
-11. especificar protocolo físico versionado (`HD-006`) — **ACTUAL / HARD GATE**;
-12. implementar Edge moderno con simuladores (`HD-007`) — **PENDIENTE**;
+11. especificar protocolo físico versionado (`HD-006`) — **DESIGN/TESTS COMPLETADOS / HARD GATE**;
+12. implementar Edge moderno con simuladores (`HD-007`) — **SIGUIENTE SI SE ACEPTA**;
 13. implementar firmware consolidado (`HD-008`) — **PENDIENTE / FLASH REAL GATED**.
 
 API/servidor/Web/Mobile podrán paralelizarse cuando los contratos estén suficientemente claros. Smart Rules es posterior y ML/IA permanece casi al final, después de operación real y datos confiables.
