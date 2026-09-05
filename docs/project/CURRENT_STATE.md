@@ -6,7 +6,7 @@ Actualizado: **2026-09-05**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `0169241` (HD-004 design; continuidad posterior) | sin cambios de usuario pendientes |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `9c11841` (HD-005 audit/design; continuidad posterior) | sin cambios de usuario pendientes |
 | Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `681eb6d` | limpio |
 | Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `ab4cc19` | limpio |
 
@@ -27,6 +27,19 @@ Desktop `b8b4e7b`, Web `681eb6d` y Mobile `ab4cc19`.
 `Firmware/` y `Legacy-Reference/` son solo lectura hasta sus fases formales. No ejecutar Edge legacy ni modificar sketches.
 
 ## Última fase terminada
+
+Fase 12 / `HD-005` — Auditoría I/O y plan del Arduino único — **COMPLETADO COMO
+AUDIT/DESIGN READ-ONLY** en `9c11841`.
+
+- `ARDUINO_IO_AUDIT.md` cubre las seis `sensor_key` y seis `actuator_key`, pins,
+  buses, calibraciones, recursos, gaps y plan de validación segura.
+- Se confirmaron incompatibilidades de `BAON`/`BAOFF`, aliases de shutdown no
+  soportados y `OK:<cmd>` falso para comandos desconocidos; no se corrigieron ni
+  probaron con hardware.
+- Candidate y copia legacy coinciden tras normalizar finales de línea; esto no
+  confirma el binario flasheado.
+- `Firmware/` y `Legacy-Reference/` permanecieron sin cambios; no se abrieron
+  puertos ni se compiló/flasheó firmware.
 
 Fase 11 / `HD-004` — Diseño del runtime Edge reproducible — **COMPLETADO COMO
 DISEÑO** en `0169241`.
@@ -66,25 +79,24 @@ Baseline Desktop permanece congelado en `f7d9f5f`; su evidencia está en
 
 ## Fase actual
 
-Fase 12 — Arduino único — **ACTUAL, AUDIT/DESIGN READ-ONLY**.
+Fase 13 — Protocolo físico definitivo — **ACTUAL / DESIGN / HARD GATE**.
 
-Subfase exacta: **`HD-005` / Desktop #10 — auditar I/O recuperado y preparar el
-plan del Arduino único sin asumir wiring ni flashear firmware**.
+Subfase exacta: **`HD-006` / Desktop #11 — especificar y simular el protocolo
+físico versionado v1, sin firmware ni hardware real**.
 
 ## Siguiente acción exacta
 
-Ejecutar `HD-005`:
+Ejecutar `HD-006`:
 
-1. leer el README y los sketches recuperados de `Firmware/arduino/` solo como
-   evidencia estática;
-2. contrastar candidate, firmware legacy, Desktop `HydroBoxHardwareThread` y
-   auditoría Edge legacy;
-3. producir una matriz de sensores, actuadores, pins/comandos observados,
-   capacidades, gaps y wiring **POR VERIFICAR**;
-4. diseñar el plan seguro del Arduino único sin modificar `.ino`, asumir niveles
-   eléctricos, flashear ni activar hardware;
-5. dejar explícitos los inputs para `HD-006`, donde el protocolo físico v1 será
-   un HARD GATE antes de implementación.
+1. fijar alcance, framing, límites, tipos de mensaje y reglas de validación v1;
+2. especificar handshake/capabilities, sesiones, heartbeat y freshness;
+3. definir lifecycle con `command_uuid`, accepted/completed/error, expiry,
+   dedupe, timeout/retry y `reported_state` sin fake ACK;
+4. definir telemetría, safety/watchdog/max-on y apagado global sin asumir pins;
+5. crear fixtures/simulador host-side y tests deterministas de happy path,
+   duplicados, frames inválidos, reset, timeout y pérdida de ACK;
+6. presentar el contrato completo para aceptación antes de implementar Edge o
+   firmware; cualquier incompatibilidad queda bajo HARD GATE.
 
 Los puertos temporales de `main.py` siguen sin ser contrato definitivo y se
 resolverán en `HD-010`.
@@ -105,6 +117,10 @@ resolverán en `HD-010`.
 - Diseño HD-004: 18 secciones y checklist 8/8; layout, runtime, store,
   lifecycle, health, reconexión, failure policy, simuladores y matriz de pruebas
   revisados; `git diff --check` limpio; **sin código, servicios ni hardware**.
+- Auditoría HD-005: 15 secciones, checklist 10/10 y 12/12 keys canónicas;
+  candidate equivalente a la copia recuperada normalizada; `arduino-cli` no
+  disponible y target físico sin confirmar, por lo que no se fingió compilación;
+  **sin cambios de firmware/hardware**.
 - `database/scripts/verify/verify-core.ps1`: fresh install 21 tablas + 1 view, schema version 3, 22/22 tests SQL, `mariadb-check`, cleanup y upgrade v2→v3: **OK**.
 - `database/scripts/verify/verify-automation-repository.ps1`: **59/59 tests OK** contra MariaDB 10.6.23 temporal tras 7.7; contenedor eliminado.
 - `verify-desktop.ps1`: regresión final **OK** desde el cierre funcional de Hardening; Python 3.10.11, `pip check`, compileall, Core fresh/upgrade, 22/22 SQL y 59/59 Python/DB. Los contenedores temporales fueron eliminados; la DB DEV persistente no fue usada.
@@ -155,8 +171,8 @@ La consulta histórica fallida a `127.0.0.1:3306` solo indicó que no había ser
 7. decidir ownership Edge/Firmware (`HD-002`) — **COMPLETADO**;
 8. diseñar arquitectura Edge↔Desktop (`HD-003`) — **COMPLETADO / ACEPTADO**;
 9. diseñar runtime Edge reproducible (`HD-004`) — **COMPLETADO COMO DISEÑO**;
-10. auditar I/O y diseñar Arduino único (`HD-005`) — **ACTUAL**;
-11. especificar protocolo físico versionado (`HD-006`) — **SIGUIENTE / HARD GATE**;
+10. auditar I/O y diseñar Arduino único (`HD-005`) — **COMPLETADO COMO AUDIT/DESIGN**;
+11. especificar protocolo físico versionado (`HD-006`) — **ACTUAL / HARD GATE**;
 12. implementar Edge moderno con simuladores (`HD-007`) — **PENDIENTE**;
 13. implementar firmware consolidado (`HD-008`) — **PENDIENTE / FLASH REAL GATED**.
 
