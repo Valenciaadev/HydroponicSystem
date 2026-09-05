@@ -6,9 +6,9 @@ Actualizado: **2026-09-05**
 
 | Repo | Rama | HEAD | Working tree |
 |---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `31f1ea7` (funcional) | `M AGENTS.md` y `M main.py`, ambos preexistentes/no incluidos |
-| Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `ad7ca7d` | limpio |
-| Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `2e03121` | limpio |
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `a0ae490` (cierre Hardening) | `M AGENTS.md` y `M main.py`, ambos preexistentes/no incluidos |
+| Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `ad7ca7d` | `M AGENTS.md` preexistente/no incluido |
+| Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `2e03121` | `M AGENTS.md` preexistente/no incluido |
 
 ## No tocar
 
@@ -19,7 +19,7 @@ Actualizado: **2026-09-05**
 
 Son **TEMPORALES**. `/dev/ttyUSB99` es artificial. No revertir, stagear, commitear, normalizar ni convertirlos en configuración final.
 
-`Desktop/AGENTS.md` contiene además un cambio local posterior al último checkpoint recuperado. No fue creado, corregido, stageado ni incluido en los commits de Hardening 7.6; preservarlo hasta que el usuario decida su destino.
+Los tres `AGENTS.md` contienen cambios locales ajenos a los commits de esta ejecución. No fueron corregidos, stageados ni incluidos; preservarlos hasta que el usuario decida su destino.
 
 `Firmware/` y `Legacy-Reference/` son solo lectura hasta sus fases formales. No ejecutar Edge legacy ni modificar sketches.
 
