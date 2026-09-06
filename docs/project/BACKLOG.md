@@ -215,7 +215,7 @@ Estado de ejecución al 2026-09-06:
 - `HD-008` / Desktop #13: **COMPLETADO / HOST-SIMULATED ONLY**; core C++17 de
   firmware, HAL, protocolo, commands, telemetría y safety pasan GCC con
   sanitizers y validación cruzada. Placa, drivers, wiring, flash y HIL siguen
-  gated; `HD-009` queda desbloqueado;
+  gated; la issue #13 está cerrada y `HD-009` queda desbloqueado;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:

@@ -52,7 +52,8 @@ para hardware/flash.
   MessageBus fake y shutdown integral funciona sólo con adapters fake/disabled.
   Codec/reloj/session IDs entran por ports/inyección; failure injection cubre
   storage, schema futuro, shutdown, backpressure y soak.
-- HD-008 / Desktop #13: bloque host-simulated **COMPLETADO**. `firmware/`
+- HD-008 / Desktop #13: bloque host-simulated **COMPLETADO** e issue cerrada.
+  `firmware/`
   contiene codec/parser C++ propio, loop único, HAL, handshake, capabilities,
   sesión/heartbeat, commands idempotentes, QUERY, telemetría, backpressure,
   safe boot, watchdog, max-on y `all_off`. Tres binarios pasan con GCC 14.2.0,
