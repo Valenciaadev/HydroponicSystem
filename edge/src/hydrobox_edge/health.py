@@ -71,13 +71,22 @@ class HealthMonitor:
             return RuntimeState.STOPPING, False
         store = self._components.get("store")
         serial = self._components.get("serial")
-        remote = self._components.get("remote")
+        remote_components = [
+            self._components[name]
+            for name in ("message_bus", "central_api")
+            if name in self._components
+        ]
+        if not remote_components and "remote" in self._components:
+            remote_components.append(self._components["remote"])
         if store is None or store.state is ComponentState.STARTING:
             return RuntimeState.STARTING, False
         if store.state is not ComponentState.ONLINE:
             return RuntimeState.DEGRADED_STORAGE, False
         if serial is None or serial.state is not ComponentState.ONLINE:
             return RuntimeState.DEGRADED_HARDWARE, False
-        if remote is None or remote.state is not ComponentState.ONLINE:
+        if not remote_components or any(
+            component.state is not ComponentState.ONLINE
+            for component in remote_components
+        ):
             return RuntimeState.DEGRADED_REMOTE, True
         return RuntimeState.READY, True

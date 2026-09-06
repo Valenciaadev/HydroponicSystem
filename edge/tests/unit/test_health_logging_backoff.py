@@ -37,6 +37,17 @@ class HealthLoggingBackoffTests(unittest.TestCase):
         self.assertEqual(rendered["message"]["password"], REDACTED)
         self.assertNotIn("unsafe", json.dumps(rendered))
 
+    def test_all_configured_remote_components_must_be_online_for_ready(self) -> None:
+        health = HealthMonitor()
+        health.update("store", ComponentState.ONLINE, "STORE_OK")
+        health.update("serial", ComponentState.ONLINE, "HANDSHAKE_OK")
+        health.update("message_bus", ComponentState.ONLINE, "ONLINE")
+        health.update("central_api", ComponentState.OFFLINE, "TRANSIENT_ERROR")
+
+        self.assertEqual(health.snapshot().state, RuntimeState.DEGRADED_REMOTE)
+        health.update("central_api", ComponentState.ONLINE, "ONLINE")
+        self.assertEqual(health.snapshot().state, RuntimeState.READY)
+
     def test_backoff_is_bounded_resettable_and_jitter_is_deterministic(self) -> None:
         backoff = ExponentialBackoff(100, 400, 0.25, lambda: 1.0)
         self.assertEqual([backoff.next_delay_ms() for _ in range(4)], [125, 250, 400, 400])

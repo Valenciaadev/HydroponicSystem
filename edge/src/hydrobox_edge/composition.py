@@ -8,7 +8,12 @@ from uuid import uuid4
 
 from .adapters.serial.physical_link import PhysicalLink
 from .adapters.serial.protocol_v1 import ProtocolV1Codec
-from .adapters.simulation import FakeCentralApi, SimulatedArduinoTransport, SystemClock
+from .adapters.simulation import (
+    FakeCentralApi,
+    FakeMessageBus,
+    SimulatedArduinoTransport,
+    SystemClock,
+)
 from .application.command_coordinator import CommandCoordinator
 from .application.physical_session import PhysicalSession
 from .application.sync_coordinator import SyncCoordinator
@@ -24,6 +29,7 @@ from .runtime import CommandRecoveryWorker, EdgeRuntime, RuntimeComponent, SyncW
 class RuntimeAssembly:
     runtime: EdgeRuntime
     physical_link: PhysicalLink | None
+    message_bus: FakeMessageBus | None
     central_api: FakeCentralApi | None
 
 
@@ -71,11 +77,22 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
     else:
         resources.health.update("serial", ComponentState.OFFLINE, "SERIAL_DISABLED")
 
+    message_bus: FakeMessageBus | None = None
+    if config.message_bus_adapter == "fake":
+        message_bus = FakeMessageBus()
+        components["message-bus"] = AdapterSupervisor(
+            component="message_bus",
+            adapter=message_bus,
+            clock=clock,
+            health=resources.health,
+            backoff=_backoff(resources),
+        )
+
     api: FakeCentralApi | None = None
     if config.central_api_adapter == "fake":
         api = FakeCentralApi()
         components["central-api"] = AdapterSupervisor(
-            component="remote",
+            component="central_api",
             adapter=api,
             clock=clock,
             health=resources.health,
@@ -84,12 +101,10 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
         components["sync"] = SyncWorker(
             coordinator=SyncCoordinator(store=resources.store, central_api=api), clock=clock
         )
-    else:
-        resources.health.update("remote", ComponentState.OFFLINE, "CENTRAL_SYNC_DISABLED")
-
     return RuntimeAssembly(
         runtime=EdgeRuntime(resources=resources, components=components),
         physical_link=link,
+        message_bus=message_bus,
         central_api=api,
     )
 

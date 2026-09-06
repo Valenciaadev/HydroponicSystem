@@ -1,4 +1,5 @@
 import asyncio
+from dataclasses import replace
 from pathlib import Path
 import tempfile
 import unittest
@@ -86,6 +87,32 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
             lock = ProcessLock(config.state_dir / ".hydrobox-edge.lock")
             lock.acquire()
             lock.release()
+
+    async def test_selected_message_bus_is_supervised_and_reconnects(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            config = replace(
+                config_for(directory),
+                message_bus_adapter="fake",
+                central_api_adapter="disabled",
+            )
+            resources = bootstrap_resources(config)
+            assembly = compose_simulated_runtime(resources)
+            self.assertIsNotNone(assembly.message_bus)
+            assert assembly.message_bus is not None
+            stop = asyncio.Event()
+            running = asyncio.create_task(assembly.runtime.run(stop))
+
+            await eventually(lambda: resources.health.snapshot().state is RuntimeState.READY)
+            self.assertTrue(assembly.message_bus.connected)
+            await assembly.message_bus.disconnect()
+            await eventually(
+                lambda: assembly.message_bus.connect_attempts == 2
+                and resources.health.snapshot().state is RuntimeState.READY
+            )
+
+            stop.set()
+            await asyncio.wait_for(running, 3)
+            self.assertFalse(assembly.message_bus.connected)
 
     async def test_start_journal_failure_releases_process_lock(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
