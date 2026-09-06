@@ -7,6 +7,7 @@ import random
 from uuid import uuid4
 
 from .adapters.serial.physical_link import PhysicalLink
+from .adapters.serial.protocol_v1 import ProtocolV1Codec
 from .adapters.simulation import FakeCentralApi, SimulatedArduinoTransport, SystemClock
 from .application.command_coordinator import CommandCoordinator
 from .application.physical_session import PhysicalSession
@@ -48,7 +49,12 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
     link: PhysicalLink | None = None
     if config.serial_adapter == "fake":
         transport = SimulatedArduinoTransport()
-        session = PhysicalSession(str(uuid4()), clock=clock)
+        session = PhysicalSession(
+            str(uuid4()),
+            clock=clock,
+            codec=ProtocolV1Codec(),
+            session_id_factory=lambda: str(uuid4()),
+        )
         link = PhysicalLink(transport=transport, session=session, store=resources.store)
         components["serial"] = AdapterSupervisor(
             component="serial",

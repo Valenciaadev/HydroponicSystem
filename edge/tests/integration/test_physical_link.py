@@ -4,7 +4,11 @@ import tempfile
 import unittest
 
 from hydrobox_edge.adapters.serial.physical_link import PhysicalLink
-from hydrobox_edge.adapters.serial.protocol_v1 import decode_frame, encode_frame
+from hydrobox_edge.adapters.serial.protocol_v1 import (
+    ProtocolV1Codec,
+    decode_frame,
+    encode_frame,
+)
 from hydrobox_edge.adapters.simulation import FakeClock, FakeSerialTransport
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.application.command_coordinator import CommandCoordinator
@@ -105,7 +109,12 @@ class PhysicalLinkTests(unittest.IsolatedAsyncioTestCase):
         self.store.open()
         self.clock = FakeClock()
         self.serial = ScriptedSerial()
-        self.session = PhysicalSession("11111111-1111-4111-8111-111111111111", clock=self.clock)
+        self.session = PhysicalSession(
+            "11111111-1111-4111-8111-111111111111",
+            clock=self.clock,
+            codec=ProtocolV1Codec(),
+            session_id_factory=lambda: "66666666-6666-4666-8666-666666666666",
+        )
         self.link = PhysicalLink(transport=self.serial, session=self.session, store=self.store, poll_seconds=0.005)
 
     async def asyncTearDown(self):

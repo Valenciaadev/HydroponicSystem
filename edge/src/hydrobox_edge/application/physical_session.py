@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from uuid import uuid4
+from typing import Callable
 
-from ..adapters.serial.protocol_v1 import ProtocolFrame, encode_frame
-from ..adapters.simulation.clock import SystemClock
 from ..domain.errors import ProtocolViolation, TransientAdapterError
 from ..domain.commands import CommandOperation, PhysicalCommand
 from ..ports.clock import Clock
+from ..ports.protocol import ProtocolCodec, ProtocolFrame
 
 
 CANONICAL_CAPABILITIES = frozenset(
@@ -42,9 +41,11 @@ class SessionPhase(str, Enum):
 @dataclass
 class PhysicalSession:
     edge_session: str
+    clock: Clock
+    codec: ProtocolCodec
+    session_id_factory: Callable[[], str]
     heartbeat_ms: int = 1_000
     required_capability_keys: frozenset[str] = CANONICAL_CAPABILITIES
-    clock: Clock = field(default_factory=SystemClock)
     uncertainty_ms: int = 100
     phase: SessionPhase = SessionPhase.DISCONNECTED
     boot_id: str | None = None
@@ -60,7 +61,7 @@ class PhysicalSession:
 
     def start(self) -> bytes:
         if self._started:
-            self.edge_session = str(uuid4())
+            self.edge_session = self.session_id_factory()
         self._started = True
         self._heartbeat_received_ms = None
         self._armed = False
@@ -69,7 +70,7 @@ class PhysicalSession:
         self.last_uptime_ms = None
         self.capabilities.clear()
         self._expected_capabilities = None
-        return encode_frame(
+        return self.codec.encode(
             "HELLO",
             self.next_seq(),
             {
@@ -115,7 +116,7 @@ class PhysicalSession:
             raise ProtocolViolation("required capability set mismatch")
         if self.boot_id is None:
             raise ProtocolViolation("READY did not establish boot_id")
-        activation = encode_frame(
+        activation = self.codec.encode(
             "SESSION",
             self.next_seq(),
             {"action": "activate", "boot_id": self.boot_id, "edge_session": self.edge_session},

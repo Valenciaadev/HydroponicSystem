@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from ..adapters.serial.protocol_v1 import encode_frame
 from ..domain.commands import CommandOperation, PhysicalCommand
 from ..domain.errors import StoreError
 from ..ports.event_store import EventStore
@@ -108,7 +107,9 @@ class CommandCoordinator:
                 {"attempt": int(attempt_state["query_count"]) + 1, "uptime_ms": current_uptime},
                 aggregate_id=command.command_uuid,
             )
-            await self._serial.send(encode_frame("QUERY", self._session.next_seq(), query))
+            await self._serial.send(
+                self._session.codec.encode("QUERY", self._session.next_seq(), query)
+            )
             return CommandDispatch(command.command_uuid, status, False)
         if _deadline_reached(current_uptime, deadline):
             result = {"code": "COMMAND_EXPIRED_LOCAL", "uptime_ms": current_uptime}
@@ -126,7 +127,7 @@ class CommandCoordinator:
             current_uptime, int(last_dispatch), self._retry_after_ms
         ):
             return CommandDispatch(command.command_uuid, status, False)
-        wire = encode_frame("COMMAND", self._session.next_seq(), wire_fields)
+        wire = self._session.codec.encode("COMMAND", self._session.next_seq(), wire_fields)
         # Commit intent before the irreversible I/O boundary, including failed
         # or cancelled sends. Recovery must assume bytes could have escaped.
         self._store.append_journal(

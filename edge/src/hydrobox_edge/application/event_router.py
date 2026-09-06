@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-from ..adapters.serial.protocol_v1 import ProtocolFrame, decode_frame
 from ..domain.errors import ProtocolViolation
 from ..domain.telemetry import TelemetrySample, TelemetryStatus
 from ..ports.event_store import EventStore
+from ..ports.protocol import ProtocolFrame
 from .physical_session import PhysicalSession
 from .telemetry_coordinator import TelemetryCoordinator
 
@@ -33,7 +33,7 @@ class PhysicalEventRouter:
         return self._telemetry.freshness_snapshot()
 
     def handle(self, wire: bytes) -> ProtocolFrame:
-        return self.handle_frame(decode_frame(wire))
+        return self.handle_frame(self._session.codec.decode(wire))
 
     def handle_frame(self, frame: ProtocolFrame) -> ProtocolFrame:
         """Accept only a frame already validated by the physical codec."""

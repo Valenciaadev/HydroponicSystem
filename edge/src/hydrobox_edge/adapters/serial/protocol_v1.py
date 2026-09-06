@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import re
 from typing import Mapping
 
 from ...domain.errors import ProtocolViolation
+from ...ports.protocol import ProtocolFrame
 
 
 MAX_FRAME_BYTES = 512
@@ -44,13 +44,6 @@ _SENSOR_UNITS = {
     "water_level": "cm",
     "water_temperature": "degC",
 }
-
-
-@dataclass(frozen=True)
-class ProtocolFrame:
-    message_type: str
-    seq: int
-    fields: dict[str, str]
 
 
 class EdgeProtocolError(ProtocolViolation):
@@ -131,6 +124,16 @@ def decode_frame(wire: bytes | str) -> ProtocolFrame:
     frame = ProtocolFrame(parts[2], seq, parsed)
     _validate_semantics(frame)
     return frame
+
+
+class ProtocolV1Codec:
+    """Stateless port adapter for the accepted protocol-v1 codec."""
+
+    def encode(self, message_type: str, seq: int, fields: Mapping[str, str]) -> bytes:
+        return encode_frame(message_type, seq, fields)
+
+    def decode(self, wire: bytes | str) -> ProtocolFrame:
+        return decode_frame(wire)
 
 
 def _to_ascii(wire: bytes | str) -> bytes:

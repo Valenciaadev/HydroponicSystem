@@ -2,7 +2,11 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from hydrobox_edge.adapters.serial.protocol_v1 import decode_frame, encode_frame
+from hydrobox_edge.adapters.serial.protocol_v1 import (
+    ProtocolV1Codec,
+    decode_frame,
+    encode_frame,
+)
 from hydrobox_edge.adapters.simulation import FakeCentralApi, FakeSerialTransport
 from hydrobox_edge.adapters.simulation.clock import FakeClock
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
@@ -30,7 +34,9 @@ class ApplicationFlowTests(unittest.IsolatedAsyncioTestCase):
         await self.serial.handshake()
         self.clock = FakeClock()
         self.session = PhysicalSession(
-            EDGE_SESSION, required_capability_keys=frozenset({"water_level", "water_pump"}), clock=self.clock
+            EDGE_SESSION, clock=self.clock, codec=ProtocolV1Codec(),
+            session_id_factory=lambda: "66666666-6666-4666-8666-666666666666",
+            required_capability_keys=frozenset({"water_level", "water_pump"}),
         )
         activate_session(self.session)
         self.session.capabilities["water_temperature"] = {

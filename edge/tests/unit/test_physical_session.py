@@ -1,6 +1,10 @@
 import unittest
 
-from hydrobox_edge.adapters.serial.protocol_v1 import decode_frame, encode_frame
+from hydrobox_edge.adapters.serial.protocol_v1 import (
+    ProtocolV1Codec,
+    decode_frame,
+    encode_frame,
+)
 from hydrobox_edge.application.physical_session import PhysicalSession, SessionPhase
 from hydrobox_edge.domain.errors import ProtocolViolation, TransientAdapterError
 from hydrobox_edge.adapters.simulation.clock import FakeClock
@@ -8,6 +12,11 @@ from hydrobox_edge.adapters.simulation.clock import FakeClock
 
 EDGE_SESSION = "11111111-1111-4111-8111-111111111111"
 BOOT_ID = "0123456789abcdef"
+CODEC = ProtocolV1Codec()
+
+
+def next_session_id() -> str:
+    return "66666666-6666-4666-8666-666666666666"
 
 
 def ready_fields(count: int = 2) -> dict[str, str]:
@@ -61,7 +70,11 @@ def activate_session(session: PhysicalSession) -> None:
 
 class PhysicalSessionTests(unittest.TestCase):
     def test_handshake_requires_exact_capability_count_and_explicit_activation_send(self) -> None:
-        session = PhysicalSession(EDGE_SESSION, required_capability_keys=frozenset({"water_level"}))
+        session = PhysicalSession(
+            EDGE_SESSION, clock=FakeClock(), codec=CODEC,
+            session_id_factory=next_session_id,
+            required_capability_keys=frozenset({"water_level"}),
+        )
         hello = decode_frame(session.start())
         self.assertEqual(hello.message_type, "HELLO")
         self.assertEqual(session.phase, SessionPhase.AWAIT_READY)
@@ -86,7 +99,9 @@ class PhysicalSessionTests(unittest.TestCase):
 
     def test_capability_mismatch_and_duplicates_fail(self) -> None:
         session = PhysicalSession(
-            EDGE_SESSION, required_capability_keys=frozenset({"water_level", "water_pump"}), clock=FakeClock()
+            EDGE_SESSION, clock=FakeClock(), codec=CODEC,
+            session_id_factory=next_session_id,
+            required_capability_keys=frozenset({"water_level", "water_pump"}),
         )
         session.start()
         session.receive_handshake(decode_frame(encode_frame("READY", 1, ready_fields(count=2))))
@@ -102,7 +117,9 @@ class PhysicalSessionTests(unittest.TestCase):
             session.receive_handshake(capability)
 
         session = PhysicalSession(
-            EDGE_SESSION, required_capability_keys=frozenset({"water_level", "water_pump"})
+            EDGE_SESSION, clock=FakeClock(), codec=CODEC,
+            session_id_factory=next_session_id,
+            required_capability_keys=frozenset({"water_level", "water_pump"}),
         )
         session.start()
         session.receive_handshake(decode_frame(encode_frame("READY", 1, ready_fields(count=2))))
@@ -112,7 +129,9 @@ class PhysicalSessionTests(unittest.TestCase):
 
     def test_heartbeat_establishes_wrap_safe_command_deadline(self) -> None:
         session = PhysicalSession(
-            EDGE_SESSION, required_capability_keys=frozenset({"water_level", "water_pump"}), clock=FakeClock()
+            EDGE_SESSION, clock=FakeClock(), codec=CODEC,
+            session_id_factory=next_session_id,
+            required_capability_keys=frozenset({"water_level", "water_pump"}),
         )
         activate_session(session)
         heartbeat = decode_frame(
@@ -135,7 +154,11 @@ class PhysicalSessionTests(unittest.TestCase):
 
     def test_stale_or_safe_heartbeat_blocks_commands_and_restart_changes_session(self) -> None:
         clock = FakeClock()
-        session = PhysicalSession(EDGE_SESSION, required_capability_keys=frozenset({"water_level", "water_pump"}), clock=clock)
+        session = PhysicalSession(
+            EDGE_SESSION, clock=clock, codec=CODEC,
+            session_id_factory=next_session_id,
+            required_capability_keys=frozenset({"water_level", "water_pump"}),
+        )
         activate_session(session)
         fields = {"boot_id": BOOT_ID, "edge_session": EDGE_SESSION, "role": "arduino",
                   "safety": "armed", "uptime_ms": "100"}
@@ -154,7 +177,11 @@ class PhysicalSessionTests(unittest.TestCase):
         self.assertNotEqual(session.edge_session, EDGE_SESSION)
 
     def test_uptime_regression_invalidates_session(self) -> None:
-        session = PhysicalSession(EDGE_SESSION, required_capability_keys=frozenset({"water_level", "water_pump"}))
+        session = PhysicalSession(
+            EDGE_SESSION, clock=FakeClock(), codec=CODEC,
+            session_id_factory=next_session_id,
+            required_capability_keys=frozenset({"water_level", "water_pump"}),
+        )
         activate_session(session)
         fields = {"boot_id": BOOT_ID, "edge_session": EDGE_SESSION, "role": "arduino",
                   "safety": "armed", "uptime_ms": "100"}
