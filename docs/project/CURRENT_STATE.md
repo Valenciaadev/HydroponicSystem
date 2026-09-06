@@ -6,11 +6,12 @@ Actualizado: **2026-09-06**. Leer junto con `AGENTS.md`; Git/código tienen prio
 
 | Repo | Rama | HEAD de referencia | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `5db5fd4` | limpio antes de este checkpoint documental |
+| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `1b803d8` | publicado; `0/0` frente a origin antes de este checkpoint documental |
 | Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `1d42298` | limpio; dos commits WB-001 locales, no publicados |
 | Mobile — Alexis-Dev3loper/HydroBox | feature-valencia | `ab4cc19` | limpio en última verificación |
 
-Último push Desktop confirmado: `054bd31`. **NO hay push nuevo autorizado**.
+Último baseline Desktop publicado y confirmado: `1b803d8`. Los 35 commits que
+estaban por delante de `origin/feature/db-v2` se publicaron el 2026-09-06.
 Consultar `git log -5` para el HEAD documental literal.
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -35,6 +36,9 @@ solo por WB-002. Subfase actual: Fase 18 / WB-002 diseño API central v1.**
   - `812f8e4`: ingress Desktop→Edge e ingestión Core de telemetría.
 - HD-011: **COMPLETADO / SIMULATION ONLY** en `ea20e5d`; el comando único
   reutiliza los golden v1, aplica timeouts y cleanup etiquetado y no hace pull.
+- GitHub Desktop: `HD-E01` y sus hijos `HD-001`–`HD-011` (#5–#16) están
+  **CLOSED / COMPLETED**; el Epic conserva explícitamente fuera de alcance el
+  hardware, calibración, HIL y deployment reales.
 - WB-001: **COMPLETADO** en Web `e4e03c2` + `1d42298`; baseline desde locks,
   entorno sanitizado/SQLite, 31 tests y contratos Mobile legacy congelados.
 - `models/hardware_thread.py` permanece **LEGACY / INACTIVO** y no se importa
@@ -70,11 +74,12 @@ API `WB-002`, que está OPEN; su dependencia WB-001 ya quedó completada.
 
 ## Siguiente acción EXACTA
 
-1. Cerrar remotamente WB-001 con `e4e03c2` + `1d42298` y su evidencia, sin push.
-2. En Web, auditar HD-003/CONTRACTS, consumidores Mobile/Desktop/Edge y comenzar
-   WB-002 como diseño aditivo `/api/v1`, manteniendo `/api/*` legacy intacto.
-3. Producir OpenAPI, seguridad, errores, idempotencia, paginación, lifecycle de
+1. En Web, recuperar y terminar el borrador WB-002 como diseño aditivo
+   `/api/v1`, manteniendo `/api/*` legacy intacto.
+2. Completar OpenAPI, seguridad, errores, idempotencia, paginación, lifecycle de
    commands, matriz de compatibilidad y contract tests de ejemplos.
+3. Revisar/commitear el diseño Web y actualizar continuidad antes del HARD GATE
+   de autorización, identidad Edge y retención offline.
 4. No implementar endpoints ni fijar envelope sync/identidad offline hasta que
    el contrato WB-002 cierre sus decisiones y cualquier HARD GATE.
 

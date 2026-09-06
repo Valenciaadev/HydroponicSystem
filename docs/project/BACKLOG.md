@@ -175,9 +175,10 @@ el punto de coordinación de cada repo:
 | `MB-001` | [Mobile #2](https://github.com/Alexis-Dev3loper/HydroBox/issues/2) |
 | `MB-002` | [Mobile #3](https://github.com/Alexis-Dev3loper/HydroBox/issues/3) |
 
-Los tres Epics contienen checklists enlazados a sus issues hijos. Los 19 issues
-quedaron abiertos, con labels estándar `enhancement` o `documentation`, sin
-assignees, milestones ni fechas inventadas.
+Los tres Epics contienen checklists enlazados a sus issues hijos. Se publicaron
+19 issues con labels estándar `enhancement` o `documentation`, sin assignees,
+milestones ni fechas inventadas. El estado remoto se actualiza por cierre real,
+no se infiere de esta descripción histórica.
 
 Cada issue de la ola 1 contiene además una guía específica con:
 
@@ -193,6 +194,10 @@ equipo los reparta posteriormente. Esto no bloquea comenzar `HD-001`.
 
 Estado de ejecución al 2026-09-06:
 
+- `HD-E01` / Desktop #5: **COMPLETADO / CLOSED / SIMULATION ONLY**; todos los
+  hijos #6–#16 están cerrados y la evidencia integrada está publicada en
+  `feature/db-v2` hasta `1b803d8`. Hardware, calibración, HIL y deployment reales
+  permanecen en fases/gates separados;
 - `HD-001` / Desktop #6: **COMPLETADO** mediante auditoría read-only y matriz de
   contención en `EDGE_LEGACY_AUDIT.md`;
 - `HD-002` / Desktop #7: **COMPLETADO**; el usuario aceptó Opción A y `DEC-031`
@@ -211,7 +216,7 @@ Estado de ejecución al 2026-09-06:
 - `HD-007` / Desktop #12: **COMPLETADO / SIMULATION ONLY**; runtime Edge,
   SQLite, protocol port, session/commands/telemetry/sync, composition,
   MessageBus/API/Arduino fakes, reconexión, health y failure injection pasan
-  96/96. Linux/Jetson y adapters reales permanecen como trabajo posterior;
+  101/101. Linux/Jetson y adapters reales permanecen como trabajo posterior;
 - `HD-008` / Desktop #13: **COMPLETADO / HOST-SIMULATED ONLY**; core C++17 de
   firmware, HAL, protocolo, commands, telemetría y safety pasan GCC con
   sanitizers y validación cruzada. Placa, drivers, wiring, flash y HIL siguen
@@ -232,6 +237,7 @@ Estado de ejecución al 2026-09-06:
   instalación desde locks, entorno sanitizado, 186 PHP, 31 tests y build Vite;
 - `HD-012`: **AUDIT COMPLETA / DESIGN BLOQUEADO**; WB-002 sigue OPEN, pero
   WB-001 ya está cerrado técnicamente. La subfase activa pasa al diseño API;
+- Desktop no tiene issues abiertas en GitHub tras cerrar #5 el 2026-09-06;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:
