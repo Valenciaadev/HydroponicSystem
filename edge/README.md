@@ -13,7 +13,7 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
-- SQLite local con WAL, migración v1, journal y outbox idempotente.
+- SQLite local con WAL, schema v2, journal, inbox, batches y outbox idempotente.
 - Health separa storage, hardware y conectividad remota.
 - Logging JSON/texto redacta campos sensibles.
 - Codec Edge independiente validado contra todos los fixtures físicos v1.
@@ -30,11 +30,15 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - ACK, errores, reported state y telemetría alimentan journal/outbox durable;
   zero y missing permanecen distintos.
 - Fake API modela idempotencia, conflictos, rate limit y command cursors.
+- Sync por API fake exige ACK de ingestión explícito y soporta respuesta parcial/
+  reanudación; no confunde publish MQTT con persistencia central.
+- Composition root simulado con lock por state dir, supervisores, workers,
+  lifecycle journalizado y shutdown acotado. Adapters reales fallan cerrados.
 - Tests usan directorios temporales y no conectan servicios reales.
 
-Verificación del checkpoint `d97f1b0`: **71/71 tests Edge** con Python 3.10.11.
-El composition root del proceso, batches/freshness y API/sync final
-siguen pendientes; detalle en `../docs/project/EDGE_IMPLEMENTATION_STATE.md`.
+Verificación del checkpoint `830b8b5`: **87/87 tests Edge** con Python 3.10.11.
+Instalación DEV aislada, failure injection final y adapters/API reales siguen
+pendientes; detalle en `../docs/project/EDGE_IMPLEMENTATION_STATE.md`.
 
 Los adapters reales `pyserial`, `mqtt` y `https` todavía no están
 implementados. Elegirlos no inicia una conexión; el runtime productivo seguirá
@@ -66,9 +70,12 @@ Pruebas seguras disponibles:
 ```text
 python -m hydrobox_edge --check-config
 python -m hydrobox_edge --self-test
+python -m hydrobox_edge --run
 ```
 
 `--self-test` solo abre la base SQLite indicada y la cierra. No inicia adapters.
+`--run` sólo compone selecciones `fake`/`disabled`; rechaza adapters reales aún
+no implementados y no debe confundirse con un deployment productivo.
 
 ## Límites vigentes
 

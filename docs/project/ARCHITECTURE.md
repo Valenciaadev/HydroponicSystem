@@ -35,7 +35,7 @@ en hardware real hasta diseñar y simular el contrato definitivo.
 ### Edge moderno actual — IMPLEMENTADO PARCIALMENTE / SIMULATION ONLY
 
 `edge/` es un paquete independiente del Desktop: configuración tipada, health,
-SQLite journal/inbox/outbox y codec v1 propio verificado contra golden fixtures.
+SQLite v2 journal/inbox/outbox/batches y codec v1 propio contra golden fixtures.
 Los coordinadores de sesión, comandos, ACK/ERROR, reported state, telemetría y
 sync se prueban con fakes. `PhysicalLink` ya compone un único reader serial,
 framing incremental, handshake/capabilities, heartbeat armado, routing, writes
@@ -43,9 +43,10 @@ serializados y supervisor con reconexión. Persisten intención antes de enviar,
 recuperan pendientes con timers y conservan evidencia real sin inventar ACK ni
 expiración terminal ante envío ambiguo o repetir órdenes entre sesiones.
 
-No existe todavía composition root/daemon completo, acceso físico, API/MQTT real
-ni instalación validada en Jetson. Batches/freshness y sync reanudable siguen
-parciales. Los topics de outbox son internos de simulación, no contratos
+El composition root simulado ya aplica lock de instancia, supervisores y shutdown
+ordenado; telemetría durable/freshness y sync API fake con ACK parcial están
+integrados. No existe todavía acceso físico, API/MQTT real, servicio systemd ni
+instalación validada en Jetson. Los topics de outbox son internos, no contratos
 cross-repo. Su SQLite no reemplaza MariaDB Core ni `sync_outbox`. Ver
 `EDGE_IMPLEMENTATION_STATE.md`; Desktop no consume este componente todavía.
 

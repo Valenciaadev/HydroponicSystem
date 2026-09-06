@@ -6,7 +6,7 @@ Actualizado: **2026-09-05**. Leer junto con `AGENTS.md`; Git/código tienen prio
 
 | Repo | Rama | HEAD de referencia | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `d97f1b0` (funcional; documentación posterior) | limpio al cerrar este checkpoint |
+| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `830b8b5` (funcional; documentación posterior) | limpio al cerrar este checkpoint |
 | Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `681eb6d` | limpio, verificado |
 | Mobile — Alexis-Dev3loper/HydroBox | feature-valencia | `ab4cc19` | limpio, verificado |
 
@@ -14,7 +14,8 @@ Actualizado: **2026-09-05**. Leer junto con `AGENTS.md`; Git/código tienen prio
 `19b6d79` foundation, `a672f87` codec/fakes/supervisor,
 `5c29594` sesión física/evidencia durable, `fa1b755` continuidad, `927cef5`
 lifecycle cancelable/acotado, `7c3f5d5` framing incremental limitado,
-`e656785` enlace físico integrado y `d97f1b0` recuperación durable de comandos.
+`e656785` enlace físico, `d97f1b0` recovery de comandos, `7d00cdc` batches/
+freshness, `cdcb7bd` sync central simulado y `830b8b5` composition root.
 **NO hay push nuevo autorizado**.
 Consultar `git log -5` para el HEAD literal del checkpoint documental.
 
@@ -40,16 +41,18 @@ No está terminada la issue ni el runtime productivo.
   ACK/ERROR correlacionados por UUID+boot+sesión; recuperación ordenada y QUERY
   rate-limited. Estado terminal no se inventa si un envío quedó ambiguo y nunca
   se repiten automáticamente órdenes de otra sesión física.
-  Telemetría y reported state conservan procedencia. Sync actual solo publica
-  outbox por bus fake; no confirma persistencia central ni implementa API/MQTT final.
+  SQLite schema v2 persiste batches de seis muestras, parciales y replay durable;
+  freshness nunca rejuvenece duplicados. Sync central fake exige ACK explícito,
+  parcial e idempotente. Composition root con lock de proceso, supervisores y
+  shutdown integral funciona sólo con adapters fake/disabled.
 
 ## Recuperación y pruebas
 
-La interrupción más reciente dejó cinco archivos modificados sin staging. Se
-revisaron contra `e656785`, se cerraron los casos de recovery/retry/QUERY y se
-commitearon en `d97f1b0`; no quedó una operación parcial oculta.
+La interrupción más reciente se recuperó sin cambios parciales ocultos. Desde
+entonces se cerraron comandos (`d97f1b0`), telemetría (`7d00cdc`), sync
+(`cdcb7bd`) y runtime simulado (`830b8b5`) en commits separados.
 
-Verificación actual: **71/71 Edge** y compileall OK con **Python 3.10.11**.
+Verificación actual: **87/87 Edge** y compileall OK con **Python 3.10.11**.
 Lifecycle validado con stop/cancel durante connect, handshake, disconnect y
 backoff; timeout de connect/handshake/close y ausencia de tareas huérfanas.
 Framing: 15 golden en todos los cortes, byte a byte, CRLF, 512 bytes exactos,
@@ -73,25 +76,23 @@ La conexión histórica rechazada en 127.0.0.1:3306 NO demuestra corrupción.
 
 ## Siguiente acción EXACTA
 
-1. Implementar assembler de batches de telemetría con identidad durable,
-   timeout parcial, gaps/replay y freshness sin convertir muestras viejas o
-   ausentes en datos actuales. Integrarlo al `PhysicalLink` simulado.
-2. Endurecer sync simulado con ACK parcial/reanudación y health observable;
-   publish del fake no equivale a persistencia central.
-3. Completar composition root/proceso con exclusión de instancia, colas
-   limitadas y shutdown integral; terminar instalación DEV reproducible en venv
-   Edge independiente y pruebas
-   de startup/restart/shutdown end-to-end antes de cerrar HD-007.
+1. Terminar instalación DEV reproducible en un venv Edge independiente y
+   verificar el entrypoint instalado sin red ni servicios reales.
+2. Ejecutar failure injection pendiente: store no escribible/lleno, schema
+   futuro incompatible, shutdown excedido y backpressure/soak acelerado.
+3. Revisar criterios completos HD-007, contratos internos y diff; actualizar
+   documentación y cerrar Desktop #12 sólo si toda la evidencia es suficiente.
    Ver `EDGE_IMPLEMENTATION_STATE.md` y criterios `EDGE_RUNTIME_DESIGN.md`.
 4. Después HD-008 firmware simulado; integración Desktop HD-010 según roadmap.
    Hardware/flash/deployment reales y push mantienen HARD GATE.
 
 ## Pendientes que NO deben perderse
 
-- No existen adapters reales serial/MQTT/HTTPS, daemon/servicios systemd ni integración
+- No existen adapters reales serial/MQTT/HTTPS, servicios systemd ni integración
   Desktop↔Edge; el Desktop sigue usando HardwareThread transicional.
-- Topics/API definitivos, sync central, Automation headless y controles operativos
-  no se deducen de los fakes. No confundir outbox SQLite con Core sync_outbox.
+- Topics/API definitivos, Automation headless y controles operativos no se
+  deducen de los fakes. El ACK de `FakeCentralApi` sólo prueba semántica local;
+  no confundir outbox SQLite con Core `sync_outbox` ni con una API desplegada.
 - Arduino_junto.ino = CURRENT CANDIDATE / BASELINE; sketch sanitizado = LEGACY.
   Ultrasónico histórico Raspberry GPIO → Arduino único objetivo. Wiring no verificado.
 - JetPack/aarch64, calibración y firmware flasheado siguen sin confirmar.

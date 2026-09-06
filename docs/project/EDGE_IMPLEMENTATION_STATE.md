@@ -13,6 +13,9 @@ Actualizado: 2026-09-05. **IMPLEMENTADO PARCIALMENTE / SIMULATION ONLY**.
 | `7c3f5d5` | Framing incremental, timeout parcial, descarte hasta LF y buffer máximo 512 bytes | 60/60 Edge Python 3.10.11 |
 | `e656785` | Enlace físico simulado: owner único, handshake/heartbeat, write lock, reconexión y shutdown | 66/66 suite previa + 7/7 PhysicalLink final |
 | `d97f1b0` | Recovery de comandos, timers retry/QUERY, presupuesto durable y no replay cross-session | 71/71 Edge Python 3.10.11 |
+| `7d00cdc` | SQLite v2, batches de telemetría completos/parciales, replay, gaps y freshness | 77/77 Edge Python 3.10.11 |
+| `cdcb7bd` | Sync API fake con ACK parcial, resume idempotente e intentos durables | 82/82 Edge Python 3.10.11 |
+| `830b8b5` | Lock, composition root, Arduino fake, supervisores y shutdown integral | 87/87 Edge Python 3.10.11 |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -44,11 +47,11 @@ capabilities y retry budget conservado al reabrir SQLite.
 1. **Lifecycle base COMPLETADO:** cleanup stop/cancel en connect/handshake/
    disconnect/backoff, timeout de conexión/negociación/cierre y pruebas colgadas.
    Requiere adapters cooperativos; no puede matar código nativo bloqueante.
-2. **Enlace físico COMPLETADO EN SIMULACIÓN:** `PhysicalLink` integra stream,
+2. **Composition root COMPLETADO EN SIMULACIÓN:** `PhysicalLink` integra stream,
    sesión, router y supervisor con un reader, writes serializados, heartbeat,
-   stale/reconnect y cierre cancelable. Pendiente composition root de proceso,
-   exclusión de instancia y colas/runtime completos. CLI actual solo
-   check-config/self-test.
+   stale/reconnect y cierre cancelable. El proceso adquiere lock antes de SQLite,
+   compone serial/API/workers, journaliza lifecycle y drena owners. `--run` sólo
+   admite adapters fake/disabled; las selecciones reales fallan cerradas.
 3. **Serial stream base COMPLETADO:** buffering máximo 512 bytes, fragmentación,
    ruido, LF/CRLF y timeout parcial configurable (1000 ms default simulado).
    Integración con owner, polling de expire(), handshake simulado, heartbeat y
@@ -57,14 +60,15 @@ capabilities y retry budget conservado al reabrir SQLite.
    por operación, deadline original, dedupe negociado, recuperación durable,
    no replay cross-session y mapeo conservador de resultados. Falta conectarlo
    al composition root/entrada central y validar contrato remoto definitivo.
-5. **Telemetry:** assembler de batches, timeout parcial, detección de gaps/replay
-   de secuencia y freshness. Hoy se persisten muestras, no snapshots completos.
-6. **Sync:** retry/partial ACK/resume simulados; el publish del bus no equivale a
-   recepción durable central. Auth, ACL, retained, topics/payloads/API definitivos
-   necesitan sus contratos; no reutilizar los legacy ni introducir secretos.
+5. **Telemetry COMPLETADO EN SIMULACIÓN:** SQLite v2 conserva muestras y batches;
+   timeout/capacidad/session end producen parciales sin inventar lecturas. Replay
+   no refresca; gaps/reordenamiento y freshness quedan observables.
+6. **Sync COMPLETADO EN SIMULACIÓN:** API fake confirma keys por lote, incluido
+   ACK parcial, retry tras fallo local y resume ordenado. No equivale a una API
+   central desplegada; auth, topics/payloads definitivos y MQTT siguen pendientes.
 7. **Arquitectura interna:** application aún importa codec/SystemClock concretos;
    completar inversión por ports al integrar runtime, sin duplicar el codec.
-8. **Reproducibilidad:** venv Edge propio, build/install DEV y locks de build;
+8. **Reproducibilidad — SIGUIENTE:** venv Edge propio, build/install DEV y locks de build;
    runtime sin deps externas hoy. Validación Linux/JetPack/aarch64 sigue pendiente.
 9. **Hardening transversal:** failure injection storage lleno/no escribible,
    migración incompatible, logging sensible, health/freshness y proceso restart.
