@@ -236,25 +236,25 @@ class ActuatorManagementDialog(QDialog):
             layout
         )
 
-        # Hardware availability may change while the dialog is open.
-        self._hardware_refresh_timer = QTimer(
+        # Edge availability may change while the dialog is open.
+        self._edge_refresh_timer = QTimer(
             self
         )
-        self._hardware_refresh_timer.setInterval(
+        self._edge_refresh_timer.setInterval(
             1000
         )
-        self._hardware_refresh_timer.timeout.connect(
-            self._refresh_hardware_controls
+        self._edge_refresh_timer.timeout.connect(
+            self._refresh_edge_controls
         )
-        self._hardware_refresh_timer.start()
+        self._edge_refresh_timer.start()
 
         self._refresh_nutrient_context()
-        self._refresh_hardware_controls()
+        self._refresh_edge_controls()
 
-    def _hardware_available(self):
+    def _edge_available(self):
         checker = getattr(
             self.parent_app,
-            "hardware_available",
+            "edge_available",
             None,
         )
 
@@ -267,9 +267,9 @@ class ActuatorManagementDialog(QDialog):
         except Exception:
             return False
 
-    def _refresh_hardware_controls(self):
+    def _refresh_edge_controls(self):
         available = (
-            self._hardware_available()
+            self._edge_available()
         )
 
         self.supply_button.setEnabled(
@@ -286,7 +286,7 @@ class ActuatorManagementDialog(QDialog):
             ""
             if available
             else (
-                "Arduino Nano no disponible. "
+                "Edge no disponible. "
                 "Dosificación bloqueada."
             )
         )
@@ -300,7 +300,7 @@ class ActuatorManagementDialog(QDialog):
         )
 
         self._refresh_nutrient_context()
-        self._refresh_hardware_controls()
+        self._refresh_edge_controls()
 
     def create_labeled_input(
         self,
@@ -407,12 +407,11 @@ class ActuatorManagementDialog(QDialog):
         )
 
     def supply_doses(self):
-        if not self._hardware_available():
+        if not self._edge_available():
             show_message(
-                "Hardware no disponible",
+                "Edge no disponible",
                 (
-                    "El Arduino Nano no está conectado "
-                    "o el hardware está deshabilitado. "
+                    "El gateway Edge no está listo. "
                     "No se enviará ninguna dosis."
                 ),
                 message_type="error",
@@ -420,22 +419,16 @@ class ActuatorManagementDialog(QDialog):
             )
             return
 
-        hardware_thread = getattr(
+        edge_gateway = getattr(
             self.parent_app,
-            "hardware_thread",
+            "edge_gateway",
             None,
         )
 
-        if (
-            hardware_thread is None
-            or not hardware_thread.isRunning()
-        ):
+        if edge_gateway is None:
             show_message(
                 "Dosificador no disponible",
-                (
-                    "El hilo de dosificación "
-                    "no está corriendo."
-                ),
+                "No existe un gateway Edge configurado.",
                 message_type="error",
                 parent=self,
             )
@@ -501,7 +494,7 @@ class ActuatorManagementDialog(QDialog):
                 .request_manual_dose(
                     self.actuator_key,
                     ml,
-                    hardware_thread,
+                    edge_gateway,
                     requested_by_user_id=(
                         self._requested_by_user_id()
                     ),

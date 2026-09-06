@@ -50,6 +50,7 @@ class ActuatorCommandService:
         command_gateway,
         *,
         requested_by_user_id=None,
+        restore_desired_state_on_failure=True,
     ):
         submitter = self._edge_submitter(command_gateway)
         actuator = self.actuator_repository.get_by_key(actuator_key)
@@ -64,7 +65,11 @@ class ActuatorCommandService:
         return self._dispatch(
             command,
             lambda: submitter(command),
-            restore_state=previous_state,
+            restore_state=(
+                previous_state
+                if restore_desired_state_on_failure
+                else None
+            ),
         )
 
     def request_run_for(

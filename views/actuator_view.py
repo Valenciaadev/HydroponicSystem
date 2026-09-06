@@ -32,7 +32,7 @@ class ActuatorView(QWidget):
         super().__init__(parent_app)
         self.parent_app = parent_app
         self.allow_dose_management = allow_dose_management
-        self._hardware_controls = []
+        self._edge_controls = []
 
         self.actuator_repository = ActuatorRepository()
         self.actuator_command_service = ActuatorCommandService(
@@ -46,19 +46,19 @@ class ActuatorView(QWidget):
 
         self.init_ui()
 
-        # Revisa periódicamente si el Arduino Nano está realmente disponible.
-        self._hardware_refresh_timer = QTimer(self)
-        self._hardware_refresh_timer.setInterval(1000)
-        self._hardware_refresh_timer.timeout.connect(
-            self._refresh_hardware_controls
+        # Edge availability may change while this view is open.
+        self._edge_refresh_timer = QTimer(self)
+        self._edge_refresh_timer.setInterval(1000)
+        self._edge_refresh_timer.timeout.connect(
+            self._refresh_edge_controls
         )
-        self._hardware_refresh_timer.start()
-        self._refresh_hardware_controls()
+        self._edge_refresh_timer.start()
+        self._refresh_edge_controls()
 
-    def _hardware_available(self):
+    def _edge_available(self):
         checker = getattr(
             self.parent_app,
-            "hardware_available",
+            "edge_available",
             None
         )
 
@@ -67,15 +67,15 @@ class ActuatorView(QWidget):
         except Exception:
             return False
 
-    def _register_hardware_control(self, widget):
-        self._hardware_controls.append(widget)
-        self._refresh_hardware_controls()
+    def _register_edge_control(self, widget):
+        self._edge_controls.append(widget)
+        self._refresh_edge_controls()
 
-    def _refresh_hardware_controls(self):
-        available = self._hardware_available()
+    def _refresh_edge_controls(self):
+        available = self._edge_available()
         valid_controls = []
 
-        for widget in self._hardware_controls:
+        for widget in self._edge_controls:
             try:
                 widget.setEnabled(available)
                 widget.setCursor(
@@ -86,14 +86,14 @@ class ActuatorView(QWidget):
                 widget.setToolTip(
                     ""
                     if available
-                    else "Arduino Nano no disponible. Control bloqueado."
+                    else "Edge no disponible. Control bloqueado."
                 )
                 valid_controls.append(widget)
             except RuntimeError:
                 # El widget ya fue destruido por Qt.
                 pass
 
-        self._hardware_controls = valid_controls
+        self._edge_controls = valid_controls
 
     def init_ui(self):
         self.setStyleSheet("""
@@ -316,8 +316,8 @@ class ActuatorView(QWidget):
                 desired_state_is_on
             )
 
-            # El toggle representa una solicitud física.
-            self._register_hardware_control(
+            # El toggle crea una intención durable para Edge.
+            self._register_edge_control(
                 toggle_button
             )
 
@@ -332,7 +332,7 @@ class ActuatorView(QWidget):
                     desired_state_is_on
                 )
 
-                if not self._hardware_available():
+                if not self._edge_available():
                     toggle_button.setChecked(
                         previous_state
                     )
@@ -343,15 +343,15 @@ class ActuatorView(QWidget):
 
                     print(
                         "🛡️ Cambio cancelado: "
-                        "Arduino Nano no disponible."
+                        "Edge no disponible."
                     )
 
                     return
 
                 try:
-                    hardware_thread = getattr(
+                    edge_gateway = getattr(
                         self.parent_app,
-                        "hardware_thread",
+                        "edge_gateway",
                         None,
                     )
                     user_getter = getattr(
@@ -362,7 +362,7 @@ class ActuatorView(QWidget):
                     result = self.actuator_command_service.request_set_state(
                         actuator_key,
                         int(requested_state),
-                        hardware_thread,
+                        edge_gateway,
                         requested_by_user_id=(
                             user_getter() if callable(user_getter) else None
                         ),

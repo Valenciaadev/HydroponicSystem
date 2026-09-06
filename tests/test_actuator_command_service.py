@@ -105,6 +105,20 @@ class ActuatorCommandServiceTests(unittest.TestCase):
         self.assertEqual(repository.status, "failed")
         self.assertEqual(repository.restored_state, 0)
 
+    def test_safety_rejection_does_not_restore_previous_desired_state(self):
+        repository = FakeActuatorRepository()
+        service = ActuatorCommandService(repository)
+
+        with self.assertRaises(DispatchError):
+            service.request_set_state(
+                "fan",
+                0,
+                FakeEdgeGateway(False),
+                restore_desired_state_on_failure=False,
+            )
+
+        self.assertIsNone(repository.restored_state)
+
 
 if __name__ == "__main__":
     unittest.main()

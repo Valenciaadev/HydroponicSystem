@@ -45,9 +45,13 @@ class HistoryView(QWidget):
         self.parent_app = parent_app
         self.current_filter = None
         self.init_ui()
-        self.parent_app.hardware_ready.connect(self._wire_hardware_thread)
-        # si ya estaba corriendo al entrar:
-        self._wire_hardware_thread(getattr(self.parent_app, "hardware_thread", None))
+        measurement_signal = getattr(
+            self.parent_app,
+            "edge_measurement_saved",
+            None,
+        )
+        if measurement_signal is not None:
+            measurement_signal.connect(self.on_new_measurement)
 
     def init_ui(self):
 
@@ -199,19 +203,6 @@ class HistoryView(QWidget):
         self.populate_history_sections()
         self.filter_combo.setCurrentText("Mes anterior")
         self.populate_table()
-
-    def _wire_hardware_thread(self, hardware_thread):
-        if hardware_thread is None:
-            return
-        try:
-            try:
-                hardware_thread.db_saved.disconnect(self.on_new_measurement)
-            except Exception:
-                pass
-            hardware_thread.db_saved.connect(self.on_new_measurement)
-            self.populate_table(force=True)
-        except Exception as error:
-            print("Error al conectar el historial al hardware:", error)
 
     def on_new_measurement(self, payload: dict):
         if getattr(self, "_refresh_pending", False):

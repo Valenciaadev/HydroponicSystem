@@ -20,7 +20,7 @@ PUMP_INDEX_BY_ACTUATOR_KEY = {
 #
 # Importante:
 # Estos valores indican cuántos ml corresponden a los tiempos
-# base configurados actualmente en HydroBoxHardwareThread.
+# base recuperados del flujo transicional y ahora inyectables en el servicio.
 #
 # NO representan una receta agronómica y NO deben utilizarse
 # para decidir cuánto nutriente necesita un cultivo.
