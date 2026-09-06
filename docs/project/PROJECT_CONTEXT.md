@@ -194,7 +194,9 @@ La Jetson será el gateway de alto nivel: enlace con Arduino, conectividad, sinc
 
 ## Discrepancias abiertas entre contexto y repositorios
 
-- El README Web apunta a otro repositorio histórico y pide copiar `.env.example`, pero ese archivo no existe en el checkout auditado.
+- **RESUELTA EN WB-001:** el README Web histórico y la ausencia de
+  `.env.example` fueron corregidos; el baseline sanitizado vive en Web
+  `e4e03c2` y los contratos Mobile legacy en `1d42298`.
 - El contexto presenta la API central como futura; el Web ya contiene rutas API y Mobile ya las consume. Esas rutas son una API transicional legacy, no evidencia de que la API central objetivo esté terminada.
 - Mobile asigna IDs numéricos 3/4 a Rúcula/Acelga en orden inverso al que produciría un fresh install Core v3; la integración futura debe usar `crop_key` o un adaptador explícito.
 - Web/Mobile actualizan estado local tras publicar MQTT sin ACK físico; el Core Desktop separa intención, envío y confirmación.

@@ -140,12 +140,12 @@ MariaDB temporal. Matriz y evidencia: `CONTRACT_SIMULATION_HARNESS.md`.
 
 Eventos, reintentos, idempotencia, reconexión, deduplicación, resolución de
 conflictos y tolerancia offline. `SYNC_OFFLINE_AUDIT.md` inventaría los tres
-stores y gaps. HD-012 depende del diseño API `WB-002`, que depende del baseline
-Web `WB-001`; ambos están OPEN. No existe transporte productivo todavía.
+stores y gaps. HD-012 depende del diseño API `WB-002`; el baseline Web `WB-001`
+ya está completado localmente. No existe transporte productivo todavía.
 
 ## E. Backend e infraestructura central
 
-### Fase 18 — API central v1 — PENDIENTE
+### Fase 18 — API central v1 — ACTUAL / WB-002 DESIGN
 
 Auditar y evolucionar el repo Web/Backend; definir OpenAPI, versionado, autenticación, autorización, roles y contratos para telemetry, crops, sensors, actuators, commands, nutrients, automations, history, alerts y health. Mobile será consumidor principal. No crear cuarto repo por defecto.
 

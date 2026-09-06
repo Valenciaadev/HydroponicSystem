@@ -6,8 +6,8 @@ Actualizado: **2026-09-06**. Leer junto con `AGENTS.md`; Git/código tienen prio
 
 | Repo | Rama | HEAD de referencia | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `ea20e5d` funcional; documentación posterior | cambios documentales del checkpoint |
-| Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `681eb6d` | limpio en última verificación |
+| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `5db5fd4` | limpio antes de este checkpoint documental |
+| Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `1d42298` | limpio; dos commits WB-001 locales, no publicados |
 | Mobile — Alexis-Dev3loper/HydroBox | feature-valencia | `ab4cc19` | limpio en última verificación |
 
 Último push Desktop confirmado: `054bd31`. **NO hay push nuevo autorizado**.
@@ -21,7 +21,7 @@ nunca es base de pruebas. Los puertos temporales `/dev/ttyUSB0` y
 ## Punto exacto
 
 **Fase 17 / HD-012 — Sync / Offline / Outbox — AUDIT COMPLETA; diseño bloqueado
-por la cadena WB-001 → WB-002. Subfase actual: WB-001 baseline Web.**
+solo por WB-002. Subfase actual: Fase 18 / WB-002 diseño API central v1.**
 
 - Domain 7 y scheduler legacy: completados en `04b8eb3`.
 - Desktop Hardening/baseline/backlog: completados; freeze `f7d9f5f`.
@@ -35,6 +35,8 @@ por la cadena WB-001 → WB-002. Subfase actual: WB-001 baseline Web.**
   - `812f8e4`: ingress Desktop→Edge e ingestión Core de telemetría.
 - HD-011: **COMPLETADO / SIMULATION ONLY** en `ea20e5d`; el comando único
   reutiliza los golden v1, aplica timeouts y cleanup etiquetado y no hace pull.
+- WB-001: **COMPLETADO** en Web `e4e03c2` + `1d42298`; baseline desde locks,
+  entorno sanitizado/SQLite, 31 tests y contratos Mobile legacy congelados.
 - `models/hardware_thread.py` permanece **LEGACY / INACTIVO** y no se importa
   desde entrypoints, Services ni Views.
 - DEV usa adapters simulados explícitos; Production queda fail-closed hasta que
@@ -44,7 +46,7 @@ por la cadena WB-001 → WB-002. Subfase actual: WB-001 baseline Web.**
 Fase 15 (calibración) continúa diferida: requiere wiring/hardware verificado y
 autorización explícita. Fase 16 está implementada solo en simulación. Fase 17
 ya tiene inventario/gaps en `SYNC_OFFLINE_AUDIT.md`; HD-012 depende del diseño
-API `WB-002`, que está OPEN y a su vez depende de WB-001 OPEN.
+API `WB-002`, que está OPEN; su dependencia WB-001 ya quedó completada.
 
 ## Verificación vigente
 
@@ -61,19 +63,20 @@ API `WB-002`, que está OPEN y a su vez depende de WB-001 OPEN.
 - Escaneo estático: flujo Desktop activo sin imports físicos.
 - Harness HD-011: siete pasos acotados, imágenes locales/no-pull, preflight
   negativo exit 1 y cero procesos/containers residuales.
+- Web WB-001: Composer/platform/186 PHP válidos, Pest **31/31** (92
+  assertions), npm lock sin cambios y Vite **56 módulos**; todo sin DB real.
 - No se modificó schema Core v3 ni se ejecutó hardware. La conexión histórica
   rechazada en 127.0.0.1:3306 NO demuestra corrupción.
 
 ## Siguiente acción EXACTA
 
-1. Entrar al repo Web, leer su `AGENTS.md`, recuperar Git real y ejecutar WB-001
-   como auditoría/baseline reproducible sin secretos ni modernización funcional.
-2. Verificar dependencias, `.env.example`, scripts, tests, DB/procedures y
-   contratos legacy; documentar discrepancias y un comando reproducible.
-3. Cerrar WB-001 solo con instalación/tests comprobables; después iniciar el
-   diseño WB-002/OpenAPI que desbloquea HD-012.
-4. No fijar envelope sync, identidad offline ni estados compartidos sin revisar
-   el HARD GATE de contrato/source of truth.
+1. Cerrar remotamente WB-001 con `e4e03c2` + `1d42298` y su evidencia, sin push.
+2. En Web, auditar HD-003/CONTRACTS, consumidores Mobile/Desktop/Edge y comenzar
+   WB-002 como diseño aditivo `/api/v1`, manteniendo `/api/*` legacy intacto.
+3. Producir OpenAPI, seguridad, errores, idempotencia, paginación, lifecycle de
+   commands, matriz de compatibilidad y contract tests de ejemplos.
+4. No implementar endpoints ni fijar envelope sync/identidad offline hasta que
+   el contrato WB-002 cierre sus decisiones y cualquier HARD GATE.
 
 ## Pendientes que NO deben perderse
 
