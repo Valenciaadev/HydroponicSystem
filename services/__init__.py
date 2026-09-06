@@ -4,6 +4,7 @@ from services.automation_engine import AutomationEngine
 from services.automation_service import AutomationService
 from services.dispatch_error import DispatchError
 from services.dosing_service import DosingService
+from services.physical_evidence_service import PhysicalEvidenceService
 from services.schedule_calculator import ScheduleCalculator
 
 
@@ -14,5 +15,6 @@ __all__ = [
     "AutomationService",
     "DispatchError",
     "DosingService",
+    "PhysicalEvidenceService",
     "ScheduleCalculator",
 ]

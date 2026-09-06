@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from models.repositories.base import RepositoryBase
 
@@ -43,6 +43,46 @@ class ActuatorRepository(RepositoryBase):
             datetime.now(timezone.utc)
             .replace(tzinfo=None)
         )
+
+    @classmethod
+    def _normalize_evidence_at(
+        cls,
+        value,
+    ):
+        if value is None:
+            return cls._utc_now_naive()
+
+        if not isinstance(value, datetime):
+            raise ValueError(
+                "evidence_at debe ser datetime o None."
+            )
+
+        if value.tzinfo is not None:
+            return (
+                value.astimezone(timezone.utc)
+                .replace(tzinfo=None)
+            )
+
+        return value
+
+    @staticmethod
+    def _normalize_optional_command_uuid(value):
+        if value is None:
+            return None
+
+        try:
+            normalized = str(UUID(str(value)))
+        except (ValueError, TypeError, AttributeError) as error:
+            raise ValueError(
+                "command_uuid no es un UUID válido."
+            ) from error
+
+        if normalized != str(value):
+            raise ValueError(
+                "command_uuid debe usar su forma canónica."
+            )
+
+        return normalized
 
     @staticmethod
     def _normalize_actuator_id(
@@ -1121,6 +1161,8 @@ class ActuatorRepository(RepositoryBase):
     def mark_acknowledged(
         self,
         command_uuid,
+        *,
+        acknowledged_at=None,
     ):
         """
         Mark a genuinely confirmed hardware command.
@@ -1129,10 +1171,9 @@ class ActuatorRepository(RepositoryBase):
         Current Desktop UI must NOT call this method merely
         because tx_command.emit() succeeded.
 
-        For set_state the acknowledged target becomes
-        reported_state.
-
-        For run_for no persistent reported_state is inferred.
+        This transition never infers reported_state. Physical STATE
+        evidence must be projected independently with
+        record_reported_state().
         """
         command_uuid = str(
             command_uuid or ""
@@ -1143,7 +1184,9 @@ class ActuatorRepository(RepositoryBase):
                 "command_uuid es obligatorio."
             )
 
-        now = self._utc_now_naive()
+        now = self._normalize_evidence_at(
+            acknowledged_at
+        )
 
         connection = self._connect()
         cursor = None
@@ -1190,9 +1233,12 @@ class ActuatorRepository(RepositoryBase):
                     command_uuid
                 )
 
-            if status != "sent":
+            if status not in {
+                "pending",
+                "sent",
+            }:
                 raise ValueError(
-                    "Solo un comando sent "
+                    "Solo un comando pending/sent "
                     "puede reconocerse."
                 )
 
@@ -1201,59 +1247,18 @@ class ActuatorRepository(RepositoryBase):
                 UPDATE actuator_commands
                 SET
                     status_key = 'acknowledged',
+                    sent_at = COALESCE(sent_at, %s),
                     acknowledged_at = %s
                 WHERE actuator_command_id = %s
                 """,
                 (
+                    now,
                     now,
                     command[
                         "actuator_command_id"
                     ],
                 ),
             )
-
-            if (
-                command["command_key"]
-                == "set_state"
-            ):
-                cursor.execute(
-                    """
-                    UPDATE actuator_states
-                    SET
-                        reported_state = %s,
-                        availability_key = 'online',
-                        reported_at = %s,
-                        last_seen_at = %s
-                    WHERE actuator_id = %s
-                    """,
-                    (
-                        command[
-                            "target_state"
-                        ],
-                        now,
-                        now,
-                        command[
-                            "actuator_id"
-                        ],
-                    ),
-                )
-
-            else:
-                cursor.execute(
-                    """
-                    UPDATE actuator_states
-                    SET
-                        availability_key = 'online',
-                        last_seen_at = %s
-                    WHERE actuator_id = %s
-                    """,
-                    (
-                        now,
-                        command[
-                            "actuator_id"
-                        ],
-                    ),
-                )
 
             connection.commit()
 
@@ -1270,3 +1275,148 @@ class ActuatorRepository(RepositoryBase):
         return self.get_command_by_uuid(
             command_uuid
         )
+
+    def mark_expired(
+        self,
+        command_uuid,
+        error_message=None,
+    ):
+        """Apply durable Edge evidence that a command expired unexecuted."""
+        command_uuid = str(command_uuid or "").strip()
+        if not command_uuid:
+            raise ValueError("command_uuid es obligatorio.")
+
+        error_message = (
+            str(error_message).strip()
+            if error_message is not None
+            else None
+        )
+        if error_message and len(error_message) > 500:
+            error_message = error_message[:500]
+        connection = self._connect()
+        cursor = None
+        try:
+            connection.start_transaction()
+            cursor = connection.cursor(dictionary=True)
+            cursor.execute(
+                """
+                SELECT actuator_command_id, status_key
+                FROM actuator_commands
+                WHERE command_uuid = %s
+                FOR UPDATE
+                """,
+                (command_uuid,),
+            )
+            command = cursor.fetchone()
+            if command is None:
+                raise ValueError("El comando no existe.")
+            status = command["status_key"]
+            if status in {"pending", "sent"}:
+                cursor.execute(
+                    """
+                    UPDATE actuator_commands
+                    SET status_key = 'expired',
+                        error_message = %s
+                    WHERE actuator_command_id = %s
+                    """,
+                    (error_message, command["actuator_command_id"]),
+                )
+            elif status != "expired":
+                raise ValueError(
+                    f"No se puede marcar como expired un comando en estado {status}."
+                )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            if cursor is not None:
+                cursor.close()
+            connection.close()
+
+        return self.get_command_by_uuid(command_uuid)
+
+    def record_reported_state(
+        self,
+        actuator_key,
+        reported_state,
+        *,
+        evidence_at=None,
+        command_uuid=None,
+    ):
+        """Project validated physical STATE evidence without changing command status."""
+        reported_state = self._normalize_state(reported_state)
+        evidence_at = self._normalize_evidence_at(evidence_at)
+        command_uuid = self._normalize_optional_command_uuid(command_uuid)
+
+        connection = self._connect()
+        cursor = None
+        try:
+            connection.start_transaction()
+            cursor = connection.cursor(dictionary=True)
+            actuator = self._resolve_actuator(
+                cursor, actuator_key, active_only=False, for_update=True
+            )
+
+            if command_uuid is not None:
+                cursor.execute(
+                    """
+                    SELECT actuator_id
+                    FROM actuator_commands
+                    WHERE command_uuid = %s
+                    FOR UPDATE
+                    """,
+                    (command_uuid,),
+                )
+                command = cursor.fetchone()
+                if command is None:
+                    raise ValueError("El comando correlacionado no existe.")
+                if command["actuator_id"] != actuator["actuator_id"]:
+                    raise ValueError(
+                        "El STATE físico no corresponde al actuador del comando."
+                    )
+
+            previous_at = actuator["reported_at"]
+            if previous_at is not None and evidence_at < previous_at:
+                connection.commit()
+                return self.get_by_key(actuator["actuator_key"], active_only=False)
+            if (
+                previous_at is not None
+                and evidence_at == previous_at
+                and actuator["reported_state"] != reported_state
+            ):
+                raise ValueError(
+                    "Existe evidencia física conflictiva para el mismo instante."
+                )
+
+            cursor.execute(
+                """
+                UPDATE actuator_states
+                SET reported_state = %s,
+                    availability_key = 'online',
+                    reported_at = %s,
+                    last_seen_at = CASE
+                        WHEN last_seen_at IS NULL OR last_seen_at < %s
+                        THEN %s
+                        ELSE last_seen_at
+                    END
+                WHERE actuator_id = %s
+                """,
+                (
+                    reported_state,
+                    evidence_at,
+                    evidence_at,
+                    evidence_at,
+                    actuator["actuator_id"],
+                ),
+            )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            if cursor is not None:
+                cursor.close()
+            connection.close()
+
+        return self.get_by_key(actuator_key, active_only=False)
