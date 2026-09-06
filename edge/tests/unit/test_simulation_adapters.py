@@ -1,7 +1,7 @@
 import unittest
 
-from hydrobox_edge.adapters.simulation import FakeMessageBus, FakeSerialTransport
-from hydrobox_edge.domain.errors import TransientAdapterError
+from hydrobox_edge.adapters.simulation import FakeCentralApi, FakeMessageBus, FakeSerialTransport
+from hydrobox_edge.domain.errors import ConflictAdapterError, RateLimitedError, TransientAdapterError
 
 
 class SimulationAdapterTests(unittest.IsolatedAsyncioTestCase):
@@ -32,6 +32,28 @@ class SimulationAdapterTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(TransientAdapterError):
             await bus.publish("telemetry", b"retry", idempotency_key="event-2")
         self.assertEqual(bus.published, [("telemetry", b"zero", "event-1")])
+
+    async def test_central_api_models_idempotency_conflicts_rate_limit_and_commands(self) -> None:
+        api = FakeCentralApi()
+        await api.connect()
+        item = {"idempotency_key": "event-1", "payload": {"value": 0}}
+        self.assertEqual(await api.sync_batch([item]), ["event-1"])
+        self.assertEqual(await api.sync_batch([item]), ["event-1"])
+        with self.assertRaises(ConflictAdapterError):
+            await api.sync_batch([{"idempotency_key": "event-1", "payload": {"value": 1}}])
+
+        api.fail_next_sync = RateLimitedError("injected")
+        with self.assertRaises(RateLimitedError):
+            await api.sync_batch([{"idempotency_key": "event-2", "payload": {}}])
+        api.inject_command({"command_uuid": "example"}, "cursor-1")
+        commands, cursor = await api.fetch_commands(None)
+        self.assertEqual(commands, [{"command_uuid": "example"}])
+        self.assertEqual(cursor, "cursor-1")
+        self.assertEqual(await api.fetch_commands(None), (commands, cursor))
+        self.assertEqual(await api.fetch_commands(cursor), ([], cursor))
+        with self.assertRaises(ValueError):
+            await api.fetch_commands("unknown")
+        await api.close()
 
 
 if __name__ == "__main__":

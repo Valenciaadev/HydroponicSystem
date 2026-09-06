@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+import re
 from uuid import RFC_4122, UUID
 
 from .errors import ProtocolViolation
@@ -24,6 +25,8 @@ class PhysicalCommand:
     state: int | None = None
 
     def validate(self) -> None:
+        if not isinstance(self.operation, CommandOperation):
+            raise ProtocolViolation("invalid command operation")
         try:
             parsed_uuid = UUID(self.command_uuid)
         except (ValueError, AttributeError) as error:
@@ -38,11 +41,11 @@ class PhysicalCommand:
             if any(value is not None for value in (self.actuator_key, self.duration_ms, self.state)):
                 raise ProtocolViolation("all_off cannot include actuator arguments")
             return
-        if not self.actuator_key:
+        if not isinstance(self.actuator_key, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", self.actuator_key):
             raise ProtocolViolation("actuator_key is required")
         if self.operation is CommandOperation.RUN_FOR:
-            if self.duration_ms is None or self.duration_ms <= 0 or self.state is not None:
+            if type(self.duration_ms) is not int or not 1 <= self.duration_ms <= 86_400_000 or self.state is not None:
                 raise ProtocolViolation("run_for requires positive duration_ms only")
         elif self.operation is CommandOperation.SET_STATE:
-            if self.state not in (0, 1) or self.duration_ms is not None:
+            if type(self.state) is not int or self.state not in (0, 1) or self.duration_ms is not None:
                 raise ProtocolViolation("set_state requires state 0 or 1 only")

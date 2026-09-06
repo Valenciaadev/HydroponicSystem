@@ -1,0 +1,82 @@
+"""In-memory central API fake with idempotency and fault injection."""
+
+from __future__ import annotations
+
+import asyncio
+from collections import deque
+from collections.abc import Iterable, Mapping, Sequence
+import json
+from typing import Any
+
+from ...domain.errors import ConflictAdapterError, TransientAdapterError
+
+
+class FakeCentralApi:
+    def __init__(self, *, connect_failures: Iterable[Exception] = ()):
+        self._connect_failures = deque(connect_failures)
+        self._disconnected = asyncio.Event()
+        self._commands: list[tuple[Mapping[str, Any], str]] = []
+        self._accepted: dict[str, str] = {}
+        self.connected = False
+        self.connect_attempts = 0
+        self.close_calls = 0
+        self.fail_next_sync: Exception | None = None
+
+    async def connect(self) -> None:
+        self.connect_attempts += 1
+        if self._connect_failures:
+            raise self._connect_failures.popleft()
+        self.connected = True
+        self._disconnected.clear()
+
+    async def wait_until_disconnected(self) -> None:
+        await self._disconnected.wait()
+
+    async def sync_batch(self, items: Sequence[Mapping[str, Any]]) -> Sequence[str]:
+        if not self.connected:
+            raise TransientAdapterError("central API is disconnected")
+        if self.fail_next_sync is not None:
+            failure = self.fail_next_sync
+            self.fail_next_sync = None
+            raise failure
+        accepted: list[str] = []
+        for item in items:
+            key = str(item.get("idempotency_key", ""))
+            if not key:
+                raise ValueError("idempotency_key is required")
+            canonical = json.dumps(item, separators=(",", ":"), sort_keys=True, ensure_ascii=True, allow_nan=False)
+            existing = self._accepted.get(key)
+            if existing is not None and existing != canonical:
+                raise ConflictAdapterError("central API idempotency conflict")
+            self._accepted[key] = canonical
+            accepted.append(key)
+        return accepted
+
+    async def fetch_commands(self, cursor: str | None) -> tuple[Sequence[Mapping[str, Any]], str | None]:
+        if not self.connected:
+            raise TransientAdapterError("central API is disconnected")
+        commands: list[Mapping[str, Any]] = []
+        next_cursor = cursor
+        start = 0
+        if cursor is not None:
+            matches = [index for index, (_, saved_cursor) in enumerate(self._commands) if saved_cursor == cursor]
+            if not matches:
+                raise ValueError("unknown command cursor")
+            start = matches[0] + 1
+        for command, next_cursor in self._commands[start:]:
+            commands.append(json.loads(json.dumps(command)))
+        return commands, next_cursor
+
+    def inject_command(self, command: Mapping[str, Any], cursor: str) -> None:
+        if not cursor or any(saved_cursor == cursor for _, saved_cursor in self._commands):
+            raise ValueError("command cursor must be nonempty and unique")
+        self._commands.append((json.loads(json.dumps(command, allow_nan=False)), cursor))
+
+    async def disconnect(self) -> None:
+        if self.connected:
+            self.connected = False
+            self._disconnected.set()
+
+    async def close(self) -> None:
+        self.close_calls += 1
+        await self.disconnect()

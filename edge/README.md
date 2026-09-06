@@ -18,6 +18,12 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Logging JSON/texto redacta campos sensibles.
 - Codec Edge independiente validado contra todos los fixtures físicos v1.
 - Fakes serial/MQTT-like programables y supervisor cancelable con backoff.
+- Handshake exige las 12 capabilities canónicas y activación explícita.
+- Commands se persisten antes del envío; `sent != ACK`, expiry y replay entre
+  sesiones están protegidos.
+- ACK, errores, reported state y telemetría alimentan journal/outbox durable;
+  zero y missing permanecen distintos.
+- Fake API modela idempotencia, conflictos, rate limit y command cursors.
 - Tests usan directorios temporales y no conectan servicios reales.
 
 Los adapters reales `pyserial`, `mqtt` y `https` todavía no están

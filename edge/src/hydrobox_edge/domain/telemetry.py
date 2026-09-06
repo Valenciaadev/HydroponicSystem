@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+import math
 
 from .errors import ProtocolViolation
 
@@ -37,7 +38,7 @@ class TelemetrySample:
         if _SENSOR_UNITS.get(self.sensor_key) != self.unit or not 0 <= self.uptime_ms <= 0xFFFFFFFF:
             raise ProtocolViolation("invalid telemetry identity or uptime")
         if self.status is TelemetryStatus.OK:
-            if self.value is None or self.error_code is not None:
+            if self.value is None or not math.isfinite(self.value) or self.error_code is not None:
                 raise ProtocolViolation("ok telemetry requires a value only")
         elif self.value is not None or not self.error_code:
             raise ProtocolViolation("missing/error telemetry requires error_code and no value")

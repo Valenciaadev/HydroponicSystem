@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -70,6 +71,7 @@ class SQLiteEventStore:
             try:
                 self._path.parent.mkdir(parents=True, exist_ok=True)
                 connection = sqlite3.connect(self._path, isolation_level=None, timeout=5.0)
+                self._connection = connection
                 connection.row_factory = sqlite3.Row
                 connection.execute("PRAGMA foreign_keys = ON")
                 connection.execute("PRAGMA busy_timeout = 5000")
@@ -114,11 +116,11 @@ class SQLiteEventStore:
             try:
                 connection.execute("BEGIN IMMEDIATE")
                 yield
-            except BaseException:
-                connection.execute("ROLLBACK")
-                raise
-            else:
                 connection.execute("COMMIT")
+            except BaseException:
+                if connection.in_transaction:
+                    connection.execute("ROLLBACK")
+                raise
             finally:
                 self._transaction_depth = 0
 
@@ -145,6 +147,74 @@ class SQLiteEventStore:
                 "payload": json.loads(row["payload_json"]),
                 "created_at": row["created_at"],
             }
+
+    def register_command(self, command_uuid: str, payload: Mapping[str, Any]) -> Mapping[str, Any]:
+        if not command_uuid:
+            raise ValueError("command_uuid is required")
+        payload_json = _canonical_json(payload)
+        payload_hash = hashlib.sha256(payload_json.encode("ascii")).hexdigest()
+        try:
+            self._require_connection().execute(
+                "INSERT INTO command_inbox(command_uuid, payload_hash, payload_json, status, received_at) "
+                "VALUES (?, ?, ?, 'received', ?)",
+                (command_uuid, payload_hash, payload_json, _utc_now()),
+            )
+        except sqlite3.IntegrityError:
+            pass
+        row = self._require_connection().execute(
+            "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at "
+            "FROM command_inbox WHERE command_uuid = ?",
+            (command_uuid,),
+        ).fetchone()
+        if row is None:
+            raise StoreError("command registration failed")
+        if row["payload_hash"] != payload_hash or row["payload_json"] != payload_json:
+            raise StoreError("command idempotency conflict")
+        return _command_row(row)
+
+    def transition_command(
+        self, command_uuid: str, status: str, result: Mapping[str, Any] | None = None
+    ) -> None:
+        allowed_previous = {
+            "accepted": {"received", "accepted"},
+            "completed": {"received", "accepted", "completed"},
+            "failed": {"received", "accepted", "failed"},
+            "expired": {"received", "accepted", "expired"},
+        }
+        if status not in allowed_previous:
+            raise ValueError("unsupported command status")
+        row = self._require_connection().execute(
+            "SELECT status, result_json FROM command_inbox WHERE command_uuid = ?",
+            (command_uuid,),
+        ).fetchone()
+        if row is None:
+            raise StoreError("unknown command_uuid")
+        if row["status"] not in allowed_previous[status]:
+            raise StoreError(f"invalid command transition {row['status']} -> {status}")
+        result_json = _canonical_json(result) if result is not None else row["result_json"]
+        if row["status"] in {"completed", "failed", "expired"}:
+            if row["result_json"] != result_json:
+                raise StoreError("conflicting terminal command evidence")
+            return
+        self._require_connection().execute(
+            "UPDATE command_inbox SET status = ?, result_json = ? WHERE command_uuid = ?",
+            (status, result_json, command_uuid),
+        )
+
+    def command_record(self, command_uuid: str) -> Mapping[str, Any] | None:
+        row = self._require_connection().execute(
+            "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at "
+            "FROM command_inbox WHERE command_uuid = ?",
+            (command_uuid,),
+        ).fetchone()
+        return None if row is None else _command_row(row)
+
+    def command_attempt_count(self, command_uuid: str) -> int:
+        row = self._require_connection().execute(
+            "SELECT COUNT(*) FROM journal WHERE aggregate_id = ? AND event_type = 'command.dispatch_attempt'",
+            (command_uuid,),
+        ).fetchone()
+        return int(row[0])
 
     def enqueue_outbox(self, topic: str, payload: Mapping[str, Any], idempotency_key: str) -> int:
         if not topic or not idempotency_key:
@@ -227,10 +297,21 @@ class SQLiteEventStore:
 
 def _canonical_json(payload: Mapping[str, Any]) -> str:
     try:
-        return json.dumps(payload, separators=(",", ":"), sort_keys=True, ensure_ascii=True)
+        return json.dumps(payload, separators=(",", ":"), sort_keys=True, ensure_ascii=True, allow_nan=False)
     except (TypeError, ValueError) as error:
         raise ValueError("payload must be JSON serializable") from error
 
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def _command_row(row: sqlite3.Row) -> Mapping[str, Any]:
+    return {
+        "command_uuid": row["command_uuid"],
+        "payload_hash": row["payload_hash"],
+        "payload": json.loads(row["payload_json"]),
+        "status": row["status"],
+        "result": None if row["result_json"] is None else json.loads(row["result_json"]),
+        "received_at": row["received_at"],
+    }

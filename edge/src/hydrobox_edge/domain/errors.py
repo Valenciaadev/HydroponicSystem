@@ -25,5 +25,17 @@ class PermanentAdapterError(AdapterError):
     """Auth, policy, or configuration requires intervention."""
 
 
+class AuthenticationError(PermanentAdapterError):
+    """Remote credentials or authorization were rejected."""
+
+
+class ConflictAdapterError(AdapterError):
+    """An idempotency key or version maps to contradictory content."""
+
+
+class RateLimitedError(TransientAdapterError):
+    """The remote endpoint requested a bounded retry."""
+
+
 class ProtocolViolation(AdapterError):
     """An external frame or payload violates its accepted contract."""
