@@ -82,8 +82,10 @@ lifecycle, reconexión, health, observabilidad y simuladores. `HD-005` y `HD-006
 ya están cerrados; la implementación moderna `HD-007` es la fase activa.
 `edge/` ya contiene paquete independiente, SQLite durable, codec v1, fakes,
 supervisor y coordinadores de sesión/commands/ACK/telemetría/outbox, probados en
-simulación. Lifecycle cancelable/acotado y framing incremental ya se validaron
-(60/60 Edge al cierre `7c3f5d5`). Faltan composición del runtime,
+simulación. El enlace físico ya integra owner único, stream, handshake,
+heartbeat, routing y reconexión; recovery de comandos conserva timers,
+idempotencia y ambigüedad sin replay cross-session (71/71 Edge en `d97f1b0`).
+Faltan batches/freshness, sync endurecido, composition root del proceso,
 instalación aislada y regresión end-to-end; no hay adapters
 reales ni servicios desplegados. Detalle: `EDGE_IMPLEMENTATION_STATE.md`.
 

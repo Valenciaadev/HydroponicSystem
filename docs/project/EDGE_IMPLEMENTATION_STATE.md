@@ -11,6 +11,8 @@ Actualizado: 2026-09-05. **IMPLEMENTADO PARCIALMENTE / SIMULATION ONLY**.
 | `5c29594` | Sesión, inbox durable, dispatch/ACK/ERROR, telemetría, outbox, API fake | 49/49 Edge Python 3.10.11 |
 | `927cef5` | Stop/cancel drena tareas; timeouts connect/handshake/close; cleanup falla sin reconectar | 53/53 Edge Python 3.10.11 |
 | `7c3f5d5` | Framing incremental, timeout parcial, descarte hasta LF y buffer máximo 512 bytes | 60/60 Edge Python 3.10.11 |
+| `e656785` | Enlace físico simulado: owner único, handshake/heartbeat, write lock, reconexión y shutdown | 66/66 suite previa + 7/7 PhysicalLink final |
+| `d97f1b0` | Recovery de comandos, timers retry/QUERY, presupuesto durable y no replay cross-session | 71/71 Edge Python 3.10.11 |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -24,7 +26,8 @@ capabilities y retry budget conservado al reabrir SQLite.
 - Deadline limita aceptación, no prueba ausencia de ejecución: tras envío
   ambiguo expirado o accepted se usa QUERY; UNKNOWN_COMMAND no prueba fracaso.
 - Hasta tres intentos COMMAND por UUID (primero + dos retries), mismo envelope;
-  presupuesto durable. La temporización automática todavía no está integrada.
+  presupuesto durable y retry cada 750 ms. QUERY queda rate-limited a 2 s;
+  `run_for` espera además su duración después del ACK accepted.
 - Resultado conocido se consulta tras restart sin serial. Ningún command ambiguo
   se reproduce automáticamente al cambiar boot/session.
 - ACK real completed puede llegar sin accepted observado. ACK accepted tardío
@@ -41,16 +44,19 @@ capabilities y retry budget conservado al reabrir SQLite.
 1. **Lifecycle base COMPLETADO:** cleanup stop/cancel en connect/handshake/
    disconnect/backoff, timeout de conexión/negociación/cierre y pruebas colgadas.
    Requiere adapters cooperativos; no puede matar código nativo bloqueante.
-2. **Composition root:** runtime simulado continuo, ownership/exclusión de
-   instancia, colas limitadas y un consumidor serial; integrar sesión/router/
-   coordinadores/supervisores. CLI actual solo check-config/self-test.
+2. **Enlace físico COMPLETADO EN SIMULACIÓN:** `PhysicalLink` integra stream,
+   sesión, router y supervisor con un reader, writes serializados, heartbeat,
+   stale/reconnect y cierre cancelable. Pendiente composition root de proceso,
+   exclusión de instancia y colas/runtime completos. CLI actual solo
+   check-config/self-test.
 3. **Serial stream base COMPLETADO:** buffering máximo 512 bytes, fragmentación,
    ruido, LF/CRLF y timeout parcial configurable (1000 ms default simulado).
-   Pendiente integrarlo con un owner, polling de expire() sin recepción,
-   handshake real simulado, heartbeat periódico y detección offline.
-4. **Command lifecycle:** temporizadores 750 ms/retries y QUERY según operación;
-   mantener deadline original, capacidad dedupe negociada, política de colas,
-   reconciliación durable de ambiguos y mapeo explícito de errores por etapa.
+   Integración con owner, polling de expire(), handshake simulado, heartbeat y
+   detección offline completados; falta validación con adapter real/hardware.
+4. **Command lifecycle COMPLETADO EN SIMULACIÓN:** timers 750 ms/retries y QUERY
+   por operación, deadline original, dedupe negociado, recuperación durable,
+   no replay cross-session y mapeo conservador de resultados. Falta conectarlo
+   al composition root/entrada central y validar contrato remoto definitivo.
 5. **Telemetry:** assembler de batches, timeout parcial, detección de gaps/replay
    de secuencia y freshness. Hoy se persisten muestras, no snapshots completos.
 6. **Sync:** retry/partial ACK/resume simulados; el publish del bus no equivale a
