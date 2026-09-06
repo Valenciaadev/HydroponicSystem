@@ -9,7 +9,7 @@ import math
 from .errors import ProtocolViolation
 
 
-_SENSOR_UNITS = {
+SENSOR_UNITS = {
     "air_humidity": "percent",
     "air_temperature": "degC",
     "orp": "mV",
@@ -35,7 +35,7 @@ class TelemetrySample:
     error_code: str | None = None
 
     def validate(self) -> None:
-        if _SENSOR_UNITS.get(self.sensor_key) != self.unit or not 0 <= self.uptime_ms <= 0xFFFFFFFF:
+        if SENSOR_UNITS.get(self.sensor_key) != self.unit or not 0 <= self.uptime_ms <= 0xFFFFFFFF:
             raise ProtocolViolation("invalid telemetry identity or uptime")
         if self.status is TelemetryStatus.OK:
             if self.value is None or not math.isfinite(self.value) or self.error_code is not None:

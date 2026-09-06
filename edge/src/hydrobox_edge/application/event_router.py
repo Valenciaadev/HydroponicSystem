@@ -2,19 +2,35 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Mapping
 
 from ..adapters.serial.protocol_v1 import ProtocolFrame, decode_frame
 from ..domain.errors import ProtocolViolation
 from ..domain.telemetry import TelemetrySample, TelemetryStatus
 from ..ports.event_store import EventStore
 from .physical_session import PhysicalSession
+from .telemetry_coordinator import TelemetryCoordinator
 
 
 class PhysicalEventRouter:
-    def __init__(self, *, store: EventStore, session: PhysicalSession):
+    def __init__(
+        self, *, store: EventStore, session: PhysicalSession,
+        telemetry: TelemetryCoordinator | None = None,
+    ):
         self._store = store
         self._session = session
+        self._telemetry = telemetry or TelemetryCoordinator(
+            store=store, clock=session.clock
+        )
+
+    def expire_telemetry_batches(self) -> int:
+        return self._telemetry.expire()
+
+    def close_telemetry_batches(self) -> int:
+        return self._telemetry.close_open_batches()
+
+    def telemetry_freshness(self) -> Mapping[str, Mapping[str, Any]]:
+        return self._telemetry.freshness_snapshot()
 
     def handle(self, wire: bytes) -> ProtocolFrame:
         return self.handle_frame(decode_frame(wire))
@@ -146,7 +162,7 @@ class PhysicalEventRouter:
             payload["value"] = sample.value
         if sample.error_code is not None:
             payload["error_code"] = sample.error_code
-        self._store.enqueue_outbox("telemetry", payload, self._event_key(frame))
+        self._telemetry.handle(payload)
 
     def _require_capability(self, key: str, kind: str) -> None:
         if self._session.capabilities.get(key, {}).get("kind") != kind:

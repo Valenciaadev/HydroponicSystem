@@ -189,6 +189,29 @@ class PhysicalLinkTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(errors), 1)
         self.assertTrue(self.link.ready)
 
+    async def test_telemetry_batch_timeout_runs_without_more_serial_input(self):
+        await self.open_link()
+        await self.serial.emit("TELEMETRY", {
+            "boot_id": self.serial.boot_id, "edge_session": self.session.edge_session,
+            "batch_seq": "7", "batch_size": "6", "index": "0",
+            "sensor_key": "ph", "unit": "pH", "status": "ok",
+            "uptime_ms": "150", "value": "6.5",
+        })
+        await eventually(
+            lambda: any(item["topic"] == "telemetry" for item in self.store.pending_outbox(10))
+        )
+        self.clock.advance_ms(2000)
+        await eventually(
+            lambda: any(item["topic"] == "telemetry_batch" for item in self.store.pending_outbox(10))
+        )
+        summary = [
+            item["payload"] for item in self.store.pending_outbox(10)
+            if item["topic"] == "telemetry_batch"
+        ][0]
+        self.assertEqual(summary["status"], "partial")
+        self.assertEqual(summary["reason"], "timeout")
+        self.assertEqual(self.link.telemetry_freshness()["ph"]["freshness"], "fresh")
+
     async def test_shutdown_during_handshake_drains_reader(self):
         self.serial.respond = False
         await self.link.connect()

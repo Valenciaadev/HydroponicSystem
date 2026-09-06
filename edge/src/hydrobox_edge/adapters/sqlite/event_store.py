@@ -15,7 +15,7 @@ from typing import Any
 from ...domain.errors import StoreError
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -55,6 +55,36 @@ CREATE TABLE IF NOT EXISTS metadata (
 CREATE INDEX IF NOT EXISTS idx_outbox_pending ON outbox(status, id);
 CREATE INDEX IF NOT EXISTS idx_journal_aggregate ON journal(aggregate_id, id);
 """
+
+_MIGRATION_2 = """
+CREATE TABLE IF NOT EXISTS telemetry_batches (
+    boot_id TEXT NOT NULL,
+    batch_seq INTEGER NOT NULL CHECK (batch_seq BETWEEN 0 AND 4294967295),
+    edge_session TEXT NOT NULL,
+    batch_size INTEGER NOT NULL CHECK (batch_size = 6),
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'complete', 'partial')),
+    first_observed_at TEXT NOT NULL,
+    last_observed_at TEXT NOT NULL,
+    closed_at TEXT,
+    PRIMARY KEY (boot_id, batch_seq)
+);
+CREATE TABLE IF NOT EXISTS telemetry_samples (
+    boot_id TEXT NOT NULL,
+    batch_seq INTEGER NOT NULL,
+    sample_index INTEGER NOT NULL CHECK (sample_index BETWEEN 0 AND 5),
+    sensor_key TEXT NOT NULL,
+    payload_hash TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    observed_at TEXT NOT NULL,
+    PRIMARY KEY (boot_id, batch_seq, sample_index),
+    UNIQUE (boot_id, batch_seq, sensor_key),
+    FOREIGN KEY (boot_id, batch_seq) REFERENCES telemetry_batches(boot_id, batch_seq)
+);
+CREATE INDEX IF NOT EXISTS idx_telemetry_batches_open
+    ON telemetry_batches(status, first_observed_at, boot_id, batch_seq);
+"""
+
+_MIGRATIONS = {1: _MIGRATION_1, 2: _MIGRATION_2}
 
 
 class SQLiteEventStore:
@@ -243,6 +273,151 @@ class SQLiteEventStore:
         for row in rows:
             yield _command_row(row)
 
+    def register_telemetry_sample(
+        self, payload: Mapping[str, Any], observed_at: str
+    ) -> Mapping[str, Any]:
+        boot_id = payload.get("boot_id")
+        edge_session = payload.get("edge_session")
+        batch_seq = payload.get("batch_seq")
+        batch_size = payload.get("batch_size")
+        sample_index = payload.get("index")
+        sensor_key = payload.get("sensor_key")
+        if not isinstance(boot_id, str) or not boot_id:
+            raise ValueError("telemetry boot_id is required")
+        if not isinstance(edge_session, str) or not edge_session:
+            raise ValueError("telemetry edge_session is required")
+        if type(batch_seq) is not int or not 0 <= batch_seq <= 0xFFFFFFFF:
+            raise ValueError("telemetry batch_seq is invalid")
+        if type(batch_size) is not int or batch_size != 6:
+            raise ValueError("protocol v1 telemetry batch_size must be 6")
+        if type(sample_index) is not int or not 0 <= sample_index < batch_size:
+            raise ValueError("telemetry sample index is invalid")
+        if not isinstance(sensor_key, str) or not sensor_key or not observed_at:
+            raise ValueError("telemetry sensor_key and observed_at are required")
+
+        payload_json = _canonical_json(payload)
+        semantic_payload = dict(payload)
+        semantic_payload.pop("edge_session", None)
+        payload_hash = hashlib.sha256(_canonical_json(semantic_payload).encode("ascii")).hexdigest()
+        connection = self._require_connection()
+        connection.execute(
+            "INSERT INTO telemetry_batches(boot_id, batch_seq, edge_session, batch_size, "
+            "first_observed_at, last_observed_at) VALUES (?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(boot_id, batch_seq) DO NOTHING",
+            (boot_id, batch_seq, edge_session, batch_size, observed_at, observed_at),
+        )
+        batch = connection.execute(
+            "SELECT batch_size, status FROM telemetry_batches WHERE boot_id = ? AND batch_seq = ?",
+            (boot_id, batch_seq),
+        ).fetchone()
+        if batch is None or int(batch["batch_size"]) != batch_size:
+            return {"disposition": "conflict"}
+
+        existing = connection.execute(
+            "SELECT payload_hash FROM telemetry_samples "
+            "WHERE boot_id = ? AND batch_seq = ? AND sample_index = ?",
+            (boot_id, batch_seq, sample_index),
+        ).fetchone()
+        if existing is not None:
+            return {
+                "disposition": "duplicate" if existing["payload_hash"] == payload_hash else "conflict"
+            }
+        if batch["status"] != "open":
+            return {"disposition": "late", "status": batch["status"]}
+        try:
+            connection.execute(
+                "INSERT INTO telemetry_samples(boot_id, batch_seq, sample_index, sensor_key, "
+                "payload_hash, payload_json, observed_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (boot_id, batch_seq, sample_index, sensor_key, payload_hash, payload_json, observed_at),
+            )
+        except sqlite3.IntegrityError:
+            return {"disposition": "conflict"}
+        connection.execute(
+            "UPDATE telemetry_batches SET last_observed_at = ? "
+            "WHERE boot_id = ? AND batch_seq = ?",
+            (observed_at, boot_id, batch_seq),
+        )
+        count = connection.execute(
+            "SELECT COUNT(*) FROM telemetry_samples WHERE boot_id = ? AND batch_seq = ?",
+            (boot_id, batch_seq),
+        ).fetchone()
+        return {"disposition": "inserted", "received_count": int(count[0])}
+
+    def open_telemetry_batches(self, limit: int) -> Iterator[Mapping[str, Any]]:
+        if limit < 1 or limit > 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        rows = self._require_connection().execute(
+            "SELECT boot_id, batch_seq, edge_session, batch_size, first_observed_at, "
+            "last_observed_at FROM telemetry_batches WHERE status = 'open' "
+            "ORDER BY first_observed_at, boot_id, batch_seq LIMIT ?",
+            (limit,),
+        ).fetchall()
+        for row in rows:
+            yield {
+                "boot_id": row["boot_id"],
+                "batch_seq": int(row["batch_seq"]),
+                "edge_session": row["edge_session"],
+                "batch_size": int(row["batch_size"]),
+                "first_observed_at": row["first_observed_at"],
+                "last_observed_at": row["last_observed_at"],
+            }
+
+    def close_telemetry_batch(
+        self, boot_id: str, batch_seq: int, status: str, closed_at: str
+    ) -> Mapping[str, Any]:
+        if status not in {"complete", "partial"}:
+            raise ValueError("unsupported telemetry batch status")
+        connection = self._require_connection()
+        batch = connection.execute(
+            "SELECT edge_session, batch_size, status, first_observed_at, last_observed_at, closed_at "
+            "FROM telemetry_batches WHERE boot_id = ? AND batch_seq = ?",
+            (boot_id, batch_seq),
+        ).fetchone()
+        if batch is None:
+            raise StoreError("unknown telemetry batch")
+        samples = connection.execute(
+            "SELECT sample_index, sensor_key, payload_json FROM telemetry_samples "
+            "WHERE boot_id = ? AND batch_seq = ? ORDER BY sample_index",
+            (boot_id, batch_seq),
+        ).fetchall()
+        if status == "complete" and len(samples) != int(batch["batch_size"]):
+            raise StoreError("incomplete telemetry batch cannot be closed as complete")
+        if batch["status"] == "open":
+            connection.execute(
+                "UPDATE telemetry_batches SET status = ?, closed_at = ? "
+                "WHERE boot_id = ? AND batch_seq = ? AND status = 'open'",
+                (status, closed_at, boot_id, batch_seq),
+            )
+            final_status = status
+            final_closed_at = closed_at
+        else:
+            final_status = str(batch["status"])
+            final_closed_at = batch["closed_at"]
+            if final_status != status:
+                raise StoreError("telemetry batch already has a different terminal status")
+        indices = [int(row["sample_index"]) for row in samples]
+        return {
+            "boot_id": boot_id,
+            "batch_seq": batch_seq,
+            "edge_session": batch["edge_session"],
+            "batch_size": int(batch["batch_size"]),
+            "status": final_status,
+            "received_count": len(samples),
+            "received_indices": indices,
+            "missing_indices": [index for index in range(int(batch["batch_size"])) if index not in indices],
+            "sensor_statuses": [
+                {
+                    "index": int(row["sample_index"]),
+                    "sensor_key": row["sensor_key"],
+                    "status": json.loads(row["payload_json"])["status"],
+                }
+                for row in samples
+            ],
+            "first_observed_at": batch["first_observed_at"],
+            "last_observed_at": batch["last_observed_at"],
+            "closed_at": final_closed_at,
+        }
+
     def enqueue_outbox(self, topic: str, payload: Mapping[str, Any], idempotency_key: str) -> int:
         if not topic or not idempotency_key:
             raise ValueError("topic and idempotency_key are required")
@@ -300,19 +475,23 @@ class SQLiteEventStore:
             if int(existing[0]) > SCHEMA_VERSION:
                 raise StoreError(f"unsupported Edge store schema version {existing[0]}")
 
-        timestamp = _utc_now().replace("'", "''")
-        script = (
-            "BEGIN IMMEDIATE;\n"
-            + _MIGRATION_1
-            + f"\nINSERT OR IGNORE INTO edge_schema_versions(version, applied_at) "
-            f"VALUES ({SCHEMA_VERSION}, '{timestamp}');\nCOMMIT;"
-        )
-        try:
-            connection.executescript(script)
-        except sqlite3.Error:
-            if connection.in_transaction:
-                connection.execute("ROLLBACK")
-            raise
+        existing_version = 0
+        if version_table is not None:
+            existing_version = int(existing[0])
+        for version in range(existing_version + 1, SCHEMA_VERSION + 1):
+            timestamp = _utc_now().replace("'", "''")
+            script = (
+                "BEGIN IMMEDIATE;\n"
+                + _MIGRATIONS[version]
+                + f"\nINSERT INTO edge_schema_versions(version, applied_at) "
+                f"VALUES ({version}, '{timestamp}');\nCOMMIT;"
+            )
+            try:
+                connection.executescript(script)
+            except sqlite3.Error:
+                if connection.in_transaction:
+                    connection.execute("ROLLBACK")
+                raise
         if self.schema_version != SCHEMA_VERSION:
             raise StoreError(f"unsupported Edge store schema version {self.schema_version}")
 

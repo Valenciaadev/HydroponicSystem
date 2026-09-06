@@ -1,8 +1,10 @@
 from pathlib import Path
+import sqlite3
 import tempfile
 import unittest
 
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
+from hydrobox_edge.adapters.sqlite.event_store import _MIGRATION_1
 from hydrobox_edge.domain.errors import StoreError
 
 
@@ -19,7 +21,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
     def test_open_migrates_wal_store_and_survives_restart(self) -> None:
         self.store.open()
         self.assertTrue(self.store.integrity_check())
-        self.assertEqual(self.store.schema_version, 1)
+        self.assertEqual(self.store.schema_version, 2)
         journal_id = self.store.append_journal("runtime.started", {"safe": True})
         self.store.close()
 
@@ -76,6 +78,27 @@ class SQLiteEventStoreTests(unittest.TestCase):
             "dispatch_count": 1, "last_dispatch_uptime_ms": 10,
             "query_count": 1, "last_query_uptime_ms": 20,
         })
+
+    def test_existing_schema_v1_upgrades_to_v2_without_losing_journal(self) -> None:
+        self.path.parent.mkdir(parents=True)
+        connection = sqlite3.connect(self.path)
+        connection.executescript(_MIGRATION_1)
+        connection.execute(
+            "INSERT INTO edge_schema_versions(version, applied_at) VALUES (1, ?)",
+            ("2026-01-01T00:00:00.000Z",),
+        )
+        connection.execute(
+            "INSERT INTO journal(event_type, payload_json, created_at) VALUES (?, ?, ?)",
+            ("before.upgrade", "{\"safe\":true}", "2026-01-01T00:00:00.000Z"),
+        )
+        connection.commit()
+        connection.close()
+
+        self.store.open()
+
+        self.assertEqual(self.store.schema_version, 2)
+        self.assertEqual(list(self.store.journal_events())[0]["event_type"], "before.upgrade")
+        self.assertEqual(list(self.store.open_telemetry_batches(10)), [])
 
 
 if __name__ == "__main__":

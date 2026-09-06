@@ -123,7 +123,7 @@ class ApplicationFlowTests(unittest.IsolatedAsyncioTestCase):
             20,
             {
                 "batch_seq": "7",
-                "batch_size": "2",
+                "batch_size": "6",
                 "boot_id": BOOT_ID,
                 "edge_session": EDGE_SESSION,
                 "index": "0",
@@ -139,7 +139,7 @@ class ApplicationFlowTests(unittest.IsolatedAsyncioTestCase):
             21,
             {
                 "batch_seq": "7",
-                "batch_size": "2",
+                "batch_size": "6",
                 "boot_id": BOOT_ID,
                 "edge_session": EDGE_SESSION,
                 "error_code": "TIMEOUT",

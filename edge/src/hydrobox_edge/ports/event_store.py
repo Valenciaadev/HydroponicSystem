@@ -30,6 +30,16 @@ class EventStore(Protocol):
 
     def pending_commands(self, limit: int) -> Iterator[Mapping[str, Any]]: ...
 
+    def register_telemetry_sample(
+        self, payload: Mapping[str, Any], observed_at: str
+    ) -> Mapping[str, Any]: ...
+
+    def open_telemetry_batches(self, limit: int) -> Iterator[Mapping[str, Any]]: ...
+
+    def close_telemetry_batch(
+        self, boot_id: str, batch_seq: int, status: str, closed_at: str
+    ) -> Mapping[str, Any]: ...
+
     def transition_command(
         self, command_uuid: str, status: str, result: Mapping[str, Any] | None = None
     ) -> None: ...

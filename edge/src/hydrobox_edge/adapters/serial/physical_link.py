@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import math
+from typing import Any, Mapping
 
 from ...application.event_router import PhysicalEventRouter
 from ...application.physical_session import PhysicalSession, SessionPhase
@@ -55,6 +56,9 @@ class PhysicalLink:
             and not self._reader.done() and self._ready is not None and self._ready.done()
             and not self._ready.cancelled()
         )
+
+    def telemetry_freshness(self) -> Mapping[str, Mapping[str, Any]]:
+        return self._router.telemetry_freshness()
 
     async def connect(self) -> None:
         if not self._closing:
@@ -122,6 +126,9 @@ class PhysicalLink:
             await asyncio.gather(self._reader, return_exceptions=True)
             self._reader = None
         self._stream.reset()
+        # Persist partial-batch evidence only after physical I/O is safe. A
+        # storage failure can surface without delaying transport shutdown.
+        self._router.close_telemetry_batches()
 
     async def _write(self, wire: bytes) -> None:
         async with self._write_lock:
@@ -186,6 +193,7 @@ class PhysicalLink:
                 self._ready.set_result(None)
 
     async def _tick(self, now_ms: int) -> None:
+        self._router.expire_telemetry_batches()
         if self._write_failed:
             raise TransientAdapterError("physical write failed; renegotiation required")
         if self.session.phase is not SessionPhase.ACTIVE:
