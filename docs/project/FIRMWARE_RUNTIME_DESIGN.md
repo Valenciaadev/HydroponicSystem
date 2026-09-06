@@ -2,7 +2,7 @@
 
 Actualizado: **2026-09-06**
 
-Estado: **HD-008 DESIGN / IMPLEMENTACIÓN HOST-SIMULATED EN PROCESO**
+Estado: **HD-008 HOST-SIMULATED IMPLEMENTADO / ADAPTACIÓN FÍSICA GATED**
 
 Este documento define el límite implementable antes de conocer la placa, el
 pinout y el wiring reales. No autoriza conexiones, flash ni energización. El
@@ -146,8 +146,11 @@ no prueba que la implementación quepa en una placa concreta.
 
 ## 9. Criterio de cierre
 
-El bloque host-simulated queda terminado cuando código, tests y build aislado
-sean reproducibles y no exista dependencia de hardware legacy. `HD-008` no se
-considerará físicamente terminado ni listo para flash hasta cerrar todos los
-ítems GATED. Cualquier pinout o decisión eléctrica nueva requiere evidencia y
-aprobación explícita.
+El bloque host-simulated quedó implementado con build GCC aislado, warnings
+fatales, tres ejecutables de prueba, 15 fixtures válidos, 7 errores golden, un
+trace de 39 frames validado por el oráculo Python y un soak de 256 commands. No
+depende del hardware legacy y no contiene pins.
+
+`HD-008` no se considera físicamente terminado ni listo para flash hasta cerrar
+todos los ítems GATED. Cualquier pinout o decisión eléctrica nueva requiere
+evidencia y aprobación explícita.

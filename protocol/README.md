@@ -1,6 +1,6 @@
 # HydroBox physical protocol
 
-Estado: **HD-006 ACCEPTED / REFERENCIA IMPLEMENTADA / EDGE+FIRMWARE PENDIENTES**
+Estado: **HD-006 ACCEPTED / REFERENCIA + EDGE + FIRMWARE HOST IMPLEMENTADOS**
 
 Este componente contiene la especificación y los fixtures del contrato físico
 Edge ↔ Arduino. No es un driver, no abre serial y no controla hardware.
@@ -10,7 +10,8 @@ Edge ↔ Arduino. No es un driver, no abre serial y no controla hardware.
 - `reference/`: codec/validator Python de referencia, no productivo.
 - `tests/`: verificación determinista sin dispositivos ni dependencias externas.
 
-`DEC-039`–`DEC-043` están aceptadas. Puede implementarse este contrato en Edge
-y firmware mediante simulación y pruebas reproducibles. Esto no autoriza pinout,
+`DEC-039`–`DEC-043` están aceptadas. Edge y el núcleo C++ de firmware tienen
+codecs independientes y pasan los mismos fixtures. El runtime firmware produce
+además un trace validado por este oráculo Python. Esto no autoriza pinout,
 wiring, flash, cargas físicas, deployment ni secretos. Cambios posteriores
 incompatibles requieren una versión mayor y un nuevo HARD GATE.

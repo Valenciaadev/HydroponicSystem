@@ -7,7 +7,10 @@ $firmwareRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $repoRoot = (Resolve-Path -LiteralPath (Join-Path $firmwareRoot '..')).Path
 $python = Join-Path $repoRoot '.venv\Scripts\python.exe'
 $buildRoot = Join-Path $firmwareRoot 'build'
-$testBinary = Join-Path $buildRoot 'firmware_protocol_tests.exe'
+$protocolTests = Join-Path $buildRoot 'firmware_protocol_tests.exe'
+$runtimeTests = Join-Path $buildRoot 'firmware_runtime_tests.exe'
+$applicationTests = Join-Path $buildRoot 'firmware_application_tests.exe'
+$runtimeTrace = Join-Path $buildRoot 'firmware_runtime_trace.exe'
 
 if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
     throw 'Desktop CPython environment was not found.'
@@ -25,10 +28,53 @@ New-Item -ItemType Directory -Force -Path $buildRoot | Out-Null
 & $compilerCommand.Source `
     -std=c++17 -Wall -Wextra -Wpedantic -Werror `
     -I (Join-Path $firmwareRoot 'include') `
+    (Join-Path $firmwareRoot 'src\application.cpp') `
     (Join-Path $firmwareRoot 'src\protocol.cpp') `
+    (Join-Path $firmwareRoot 'src\runtime.cpp') `
     (Join-Path $firmwareRoot 'tests\protocol_tests.cpp') `
-    -o $testBinary
+    -o $protocolTests
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-& $testBinary
+& $protocolTests
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+& $compilerCommand.Source `
+    -std=c++17 -Wall -Wextra -Wpedantic -Werror `
+    -I (Join-Path $firmwareRoot 'include') `
+    (Join-Path $firmwareRoot 'src\application.cpp') `
+    (Join-Path $firmwareRoot 'src\protocol.cpp') `
+    (Join-Path $firmwareRoot 'src\runtime.cpp') `
+    (Join-Path $firmwareRoot 'tests\runtime_tests.cpp') `
+    -o $runtimeTests
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+& $runtimeTests
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+& $compilerCommand.Source `
+    -std=c++17 -Wall -Wextra -Wpedantic -Werror `
+    -I (Join-Path $firmwareRoot 'include') `
+    (Join-Path $firmwareRoot 'src\application.cpp') `
+    (Join-Path $firmwareRoot 'src\protocol.cpp') `
+    (Join-Path $firmwareRoot 'src\runtime.cpp') `
+    (Join-Path $firmwareRoot 'tests\application_tests.cpp') `
+    -o $applicationTests
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+& $applicationTests
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+& $compilerCommand.Source `
+    -std=c++17 -Wall -Wextra -Wpedantic -Werror `
+    -I (Join-Path $firmwareRoot 'include') `
+    (Join-Path $firmwareRoot 'src\application.cpp') `
+    (Join-Path $firmwareRoot 'src\protocol.cpp') `
+    (Join-Path $firmwareRoot 'src\runtime.cpp') `
+    (Join-Path $firmwareRoot 'tests\runtime_trace.cpp') `
+    -o $runtimeTrace
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+& $runtimeTrace | Set-Content -Encoding ascii (Join-Path $buildRoot 'runtime_trace.txt')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $python (Join-Path $firmwareRoot 'tests\validate_runtime_trace.py') (Join-Path $buildRoot 'runtime_trace.txt')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -24,5 +24,8 @@ if (-not $docker) {
     --mount "type=bind,source=$repoRoot,target=/work" `
     -w /work `
     $Image `
-    sh -lc 'mkdir -p firmware/build/linux && g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -Ifirmware/include firmware/src/protocol.cpp firmware/tests/protocol_tests.cpp -o firmware/build/linux/firmware_protocol_tests && firmware/build/linux/firmware_protocol_tests'
+    sh -lc 'set -eu; mkdir -p firmware/build/linux; COMMON="-std=c++17 -Wall -Wextra -Wpedantic -Werror -Ifirmware/include firmware/src/application.cpp firmware/src/protocol.cpp firmware/src/runtime.cpp"; g++ $COMMON firmware/tests/protocol_tests.cpp -o firmware/build/linux/firmware_protocol_tests; g++ $COMMON firmware/tests/runtime_tests.cpp -o firmware/build/linux/firmware_runtime_tests; g++ $COMMON firmware/tests/application_tests.cpp -o firmware/build/linux/firmware_application_tests; g++ $COMMON firmware/tests/runtime_trace.cpp -o firmware/build/linux/firmware_runtime_trace; firmware/build/linux/firmware_protocol_tests; firmware/build/linux/firmware_runtime_tests; firmware/build/linux/firmware_application_tests; firmware/build/linux/firmware_runtime_trace > firmware/build/runtime_trace.txt'
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+& $python (Join-Path $firmwareRoot 'tests\validate_runtime_trace.py') (Join-Path $firmwareRoot 'build\runtime_trace.txt')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

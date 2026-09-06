@@ -57,7 +57,8 @@ bool isFieldValue(const std::string& value) {
   if (value.empty() || value.size() > 160) return false;
   const std::string punctuation = "._,:+/@-";
   return std::all_of(value.begin(), value.end(), [&](unsigned char character) {
-    return std::isalnum(character) != 0 || punctuation.find(character) != std::string::npos;
+    return character <= 0x7F &&
+           (std::isalnum(character) != 0 || punctuation.find(character) != std::string::npos);
   });
 }
 
