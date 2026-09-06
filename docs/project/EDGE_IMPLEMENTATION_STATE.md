@@ -16,6 +16,7 @@ Actualizado: 2026-09-05. **IMPLEMENTADO PARCIALMENTE / SIMULATION ONLY**.
 | `7d00cdc` | SQLite v2, batches de telemetría completos/parciales, replay, gaps y freshness | 77/77 Edge Python 3.10.11 |
 | `cdcb7bd` | Sync API fake con ACK parcial, resume idempotente e intentos durables | 82/82 Edge Python 3.10.11 |
 | `830b8b5` | Lock, composition root, Arduino fake, supervisores y shutdown integral | 87/87 Edge Python 3.10.11 |
+| `cdf526b` | Venv DEV aislado/offline y enlace source editable | Windows validado; POSIX pendiente |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -68,8 +69,10 @@ capabilities y retry budget conservado al reabrir SQLite.
    central desplegada; auth, topics/payloads definitivos y MQTT siguen pendientes.
 7. **Arquitectura interna:** application aún importa codec/SystemClock concretos;
    completar inversión por ports al integrar runtime, sin duplicar el codec.
-8. **Reproducibilidad — SIGUIENTE:** venv Edge propio, build/install DEV y locks de build;
-   runtime sin deps externas hoy. Validación Linux/JetPack/aarch64 sigue pendiente.
+8. **Reproducibilidad DEV WINDOWS COMPLETADA:** script crea venv propio sin red,
+   enlaza source, ejecuta pip check/import y fue probado temporalmente. El core
+   sigue sin deps externas. Script POSIX, Linux/JetPack/aarch64 y build/release
+   con hashes permanecen pendientes.
 9. **Hardening transversal:** failure injection storage lleno/no escribible,
    migración incompatible, logging sensible, health/freshness y proceso restart.
 10. Revisar criterios de HD-007, regresión, documentación y commit local antes

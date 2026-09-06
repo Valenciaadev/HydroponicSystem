@@ -6,7 +6,7 @@ Actualizado: **2026-09-05**. Leer junto con `AGENTS.md`; Git/código tienen prio
 
 | Repo | Rama | HEAD de referencia | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `830b8b5` (funcional; documentación posterior) | limpio al cerrar este checkpoint |
+| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `cdf526b` (funcional; documentación posterior) | limpio al cerrar este checkpoint |
 | Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `681eb6d` | limpio, verificado |
 | Mobile — Alexis-Dev3loper/HydroBox | feature-valencia | `ab4cc19` | limpio, verificado |
 
@@ -15,7 +15,8 @@ Actualizado: **2026-09-05**. Leer junto con `AGENTS.md`; Git/código tienen prio
 `5c29594` sesión física/evidencia durable, `fa1b755` continuidad, `927cef5`
 lifecycle cancelable/acotado, `7c3f5d5` framing incremental limitado,
 `e656785` enlace físico, `d97f1b0` recovery de comandos, `7d00cdc` batches/
-freshness, `cdcb7bd` sync central simulado y `830b8b5` composition root.
+freshness, `cdcb7bd` sync central simulado, `830b8b5` composition root y
+`cdf526b` instalación DEV offline.
 **NO hay push nuevo autorizado**.
 Consultar `git log -5` para el HEAD literal del checkpoint documental.
 
@@ -67,6 +68,9 @@ con sesión nueva, serializa writes y drena reader/tareas al cerrar:
 El launcher Python falla dentro del sandbox pero funciona con aprobación nativa.
 **El intérprete sí existe; no reconstruir el venv por ese fallo.** La afirmación
 anterior de intérprete eliminado era incorrecta. No se cambiaron dependencias.
+Instalación DEV Windows validada en venv temporal independiente: `pip check`,
+import y CLI OK, sin red; el temporal fue eliminado. Script POSIX revisado pero
+no ejecutado porque WSL/bash está denegado en este host.
 
 Referencia protocolo HD-006 **18/18 revalidada** en esta ejecución.
 Evidencia histórica NO reejecutada: Desktop/Core v3, 22/22 SQL y 59/59 Python/DB,
@@ -76,10 +80,10 @@ La conexión histórica rechazada en 127.0.0.1:3306 NO demuestra corrupción.
 
 ## Siguiente acción EXACTA
 
-1. Terminar instalación DEV reproducible en un venv Edge independiente y
-   verificar el entrypoint instalado sin red ni servicios reales.
-2. Ejecutar failure injection pendiente: store no escribible/lleno, schema
+1. Ejecutar failure injection pendiente: store no escribible/lleno, schema
    futuro incompatible, shutdown excedido y backpressure/soak acelerado.
+2. Validar `install-dev.sh` y runtime en Linux/CI cuando exista ese entorno;
+   Jetson/aarch64 sigue fuera de esta máquina.
 3. Revisar criterios completos HD-007, contratos internos y diff; actualizar
    documentación y cerrar Desktop #12 sólo si toda la evidencia es suficiente.
    Ver `EDGE_IMPLEMENTATION_STATE.md` y criterios `EDGE_RUNTIME_DESIGN.md`.

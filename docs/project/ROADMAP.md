@@ -85,8 +85,9 @@ supervisor y coordinadores de sesión/commands/ACK/telemetría/outbox, probados 
 simulación. El enlace físico integra owner único, stream, handshake, heartbeat,
 routing y reconexión; comandos, SQLite v2/batches/freshness y sync API fake con
 ACK parcial conservan idempotencia y ambigüedad. El composition root simulado
-tiene lock, supervisores y shutdown integral (87/87 Edge en `830b8b5`). Faltan
-instalación DEV aislada, failure injection final y revisión HD-007; no hay adapters
+tiene lock, supervisores y shutdown integral (87/87 Edge en `830b8b5`). La
+instalación DEV Windows aislada/offline fue validada en `cdf526b`; Linux/Jetson
+sigue pendiente. Faltan failure injection final y revisión HD-007; no hay adapters
 reales ni servicios desplegados. Detalle: `EDGE_IMPLEMENTATION_STATE.md`.
 
 ### Fase 12 — Arduino único — AUDIT COMPLETADA / IMPLEMENTACIÓN PENDIENTE
