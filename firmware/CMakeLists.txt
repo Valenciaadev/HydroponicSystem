@@ -30,3 +30,6 @@ add_test(NAME firmware_runtime_tests COMMAND firmware_runtime_tests)
 add_executable(firmware_application_tests tests/application_tests.cpp)
 target_link_libraries(firmware_application_tests PRIVATE hydrobox_firmware_core)
 add_test(NAME firmware_application_tests COMMAND firmware_application_tests)
+
+add_executable(firmware_host_peer tools/host_peer.cpp)
+target_link_libraries(firmware_host_peer PRIVATE hydrobox_firmware_core)
