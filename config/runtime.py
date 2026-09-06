@@ -40,18 +40,6 @@ DEVELOPMENT_MODE = HYDROBOX_MODE == "development"
 # Detect the real NVIDIA Jetson platform instead of trusting a user variable.
 IS_JETSON = Path("/etc/nv_tegra_release").is_file()
 
-HARDWARE_REQUESTED = _read_boolean_env(
-    "HYDROBOX_HARDWARE_ENABLED",
-    default=False,
-)
-
-# Physical hardware is never enabled in development or on a non-Jetson host.
-HARDWARE_ENABLED = (
-    not DEVELOPMENT_MODE
-    and HARDWARE_REQUESTED
-    and IS_JETSON
-)
-
 # Camera defaults:
 # - development: OFF
 # - production on Jetson: ON

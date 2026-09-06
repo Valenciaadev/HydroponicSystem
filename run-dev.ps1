@@ -16,7 +16,6 @@ if (-not (Test-Path $Python)) {
 # ----------------------------------------------------------
 
 $OldMode = $env:HYDROBOX_MODE
-$OldHardware = $env:HYDROBOX_HARDWARE_ENABLED
 $OldJetsonModel = $env:JETSON_MODEL_NAME
 
 try {
@@ -32,9 +31,6 @@ try {
 
     $env:HYDROBOX_MODE = "development"
 
-    # Development SIEMPRE funciona sin hardware físico.
-    $env:HYDROBOX_HARDWARE_ENABLED = "0"
-
     Write-Host "Launcher: development"
     Write-Host "Plataforma: windows"
 
@@ -45,7 +41,7 @@ try {
         Write-Host "Camara: $env:HYDROBOX_CAMERA_ENABLED"
     }
 
-    Write-Host "Hardware solicitado: $env:HYDROBOX_HARDWARE_ENABLED"
+    Write-Host "Hardware fisico: no disponible desde Desktop; usar Edge"
 
     & $Python "main.py"
     $ExitCode = $LASTEXITCODE
@@ -56,13 +52,6 @@ finally {
     }
     else {
         $env:HYDROBOX_MODE = $OldMode
-    }
-
-    if ($null -eq $OldHardware) {
-        Remove-Item Env:HYDROBOX_HARDWARE_ENABLED -ErrorAction SilentlyContinue
-    }
-    else {
-        $env:HYDROBOX_HARDWARE_ENABLED = $OldHardware
     }
 
     if ($null -eq $OldJetsonModel) {

@@ -72,6 +72,7 @@ Antes de habilitar hardware en Jetson deben verificarse versión de JetPack/Ubun
 ```text
 HYDROBOX_MODE=development|production
 HYDROBOX_CAMERA_ENABLED=0|1
+HYDROBOX_TIMEZONE=America/Mexico_City
 HYDROBOX_DB_HOST=127.0.0.1
 HYDROBOX_DB_PORT=3306
 HYDROBOX_DB_USER=hydro
@@ -144,8 +145,11 @@ Production fail-closed hasta configurar un transporte Edge productivo:
 
 El Desktop usa un lock por usuario. Una segunda instancia termina antes de
 construir la ventana, recuperar Automation o iniciar timers. Ninguno de estos
-launchers abre serial, GPIO o PoolKit; Production rechaza comandos físicos hasta
-que exista un adapter Edge productivo y autenticado.
+launchers abre serial, GPIO o PoolKit. No existe un flag que habilite hardware
+desde Desktop: Production rechaza comandos físicos hasta que exista un adapter
+Edge productivo y autenticado. Consulta
+[docs/project/HARDWARE_READINESS.md](docs/project/HARDWARE_READINESS.md) antes
+de preparar Jetson, Arduino o wiring.
 
 ## Verificación oficial
 

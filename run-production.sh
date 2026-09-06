@@ -34,19 +34,9 @@ fi
 
 export HYDROBOX_MODE=production
 
-# Hardware OFF por defecto.
-#
-# Para habilitarlo explícitamente:
-#
-#   HYDROBOX_HARDWARE_ENABLED=1 ./run-production.sh
-#
-# config/runtime.py realizará además la comprobación real
-# de que el sistema sea una NVIDIA Jetson.
-export HYDROBOX_HARDWARE_ENABLED="${HYDROBOX_HARDWARE_ENABLED:-0}"
-
 echo "🚀 Launcher: production"
 echo "🖥️ Plataforma: $HYDROBOX_PLATFORM"
 echo "📷 Cámara: ${HYDROBOX_CAMERA_ENABLED:-auto}"
-echo "🔧 Hardware solicitado: $HYDROBOX_HARDWARE_ENABLED"
+echo "🔧 Hardware físico: no disponible desde Desktop; usar Edge"
 
 exec "$PYTHON" main.py
