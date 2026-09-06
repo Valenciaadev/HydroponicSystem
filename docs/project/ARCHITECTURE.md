@@ -32,6 +32,19 @@ flujos directos PoolKit/GPIO/MySQL/cámara. También existe una inversión
 confirmada de `BAON`/`BAOFF` entre gateway y firmware candidate; no debe probarse
 en hardware real hasta diseñar y simular el contrato definitivo.
 
+### Edge moderno actual — IMPLEMENTADO PARCIALMENTE / SIMULATION ONLY
+
+`edge/` es un paquete independiente del Desktop: configuración tipada, health,
+SQLite journal/inbox/outbox y codec v1 propio verificado contra golden fixtures.
+Los coordinadores de sesión, comandos, ACK/ERROR, reported state, telemetría y
+sync se prueban con fakes. Persisten intención antes de enviar y conservan
+evidencia real sin inventar ACK ni expiración terminal ante envío ambiguo.
+
+No existe todavía runtime continuo integrado, acceso físico, API/MQTT real ni
+instalación validada en Jetson. Los topics de outbox son internos de simulación,
+no contratos cross-repo. Su SQLite no reemplaza MariaDB Core ni `sync_outbox`.
+Ver `EDGE_IMPLEMENTATION_STATE.md`; Desktop no consume este componente todavía.
+
 ### Desktop actual/transicional
 
 ```mermaid
@@ -134,9 +147,10 @@ pendientes de diseño/versionado; los diagramas no autorizan deployment.
 único proceso `hydrobox-edge-core` como owner del serial y un proceso de cámara
 opcional aislado (`DEC-036`), SQLite como store durable local detrás de un port
 (`DEC-037`) y CPython 3.10 con paquete PEP 621, venv separado y locks con hashes
-por plataforma (`DEC-038`). Todo ello está **ACCEPTED / PENDIENTE DE
-IMPLEMENTACIÓN**: todavía no existen el scaffolding `edge/`, los servicios
-systemd ni los adapters reales.
+por plataforma (`DEC-038`). Diseño **ACCEPTED**, implementación **PARCIAL**:
+scaffolding `edge/`, SQLite y simuladores ya existen; venv/instalación Edge
+aislada, composición completa, servicios systemd y adapters reales no están
+terminados. No confundir el check-config/self-test con un runtime operativo.
 
 ### Topología objetivo
 

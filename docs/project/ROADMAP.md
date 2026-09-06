@@ -79,8 +79,12 @@ exactos se versionarán en fases posteriores.
 `HD-004` completó el diseño del runtime reproducible para Jetson: proceso core
 owner del serial, cámara aislada, SQLite durable local, configuración segura,
 lifecycle, reconexión, health, observabilidad y simuladores. `HD-005` y `HD-006`
-ya están cerrados; la implementación moderna `HD-007` es la fase activa. Aún no
-se han creado scaffolding, servicios ni dependencias Edge.
+ya están cerrados; la implementación moderna `HD-007` es la fase activa.
+`edge/` ya contiene paquete independiente, SQLite durable, codec v1, fakes,
+supervisor y coordinadores de sesión/commands/ACK/telemetría/outbox, probados en
+simulación (49/49 al cierre `5c29594`). Faltan composición del runtime,
+hardening lifecycle, instalación aislada y regresión end-to-end; no hay adapters
+reales ni servicios desplegados. Detalle: `EDGE_IMPLEMENTATION_STATE.md`.
 
 ### Fase 12 — Arduino único — AUDIT COMPLETADA / IMPLEMENTACIÓN PENDIENTE
 
