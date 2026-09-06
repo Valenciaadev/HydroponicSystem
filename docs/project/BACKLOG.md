@@ -64,15 +64,15 @@ flowchart LR
 | ID | Epic | Fases | Tracker | P | Tamaño | Depende de | Publicación |
 |---|---|---:|---|---|---|---|---|
 | `HD-E01` | Edge + Arduino + Desktop | 9–16 | Desktop | P0 | XL | Baseline `f7d9f5f` | WAVE 1 |
-| `HD-E02` | Sync y operación distribuida | 17 | Desktop | P1 | XL | `HD-010` | LOCAL |
+| `HD-E02` | Sync y operación distribuida | 17 | Desktop | P1 | XL | `HD-010` | WAVE 2 |
 | `WB-E01` | API central + infraestructura + Web | 18–20 | Web | P0 | XL | `HD-003` | WAVE 1 |
 | `MB-E01` | Mobile sobre API central | 21 | Mobile | P0 | XL | `WB-002` | WAVE 1 |
-| `HD-E03` | Distribución Desktop Linux | 22 | Desktop | P2 | XL | `HD-010` | LOCAL |
-| `HD-E04` | Ecosistema operacional | 23–28 | Desktop/coordinador | P1 | XXL | `HD-E02`, `WB-E01`, `MB-E01` | LOCAL |
-| `HD-E05` | Smart Rules deterministas | 29 | Desktop/coordinador | P2 | XL | `HD-014`, `HD-015` | LOCAL |
-| `HD-E06` | Calidad, piloto y operación | 30–35 | Desktop/coordinador | P2 | XXL | `HD-E04` | LOCAL |
-| `HD-E07` | Datos y ML/IA predictiva | 36–40 | Desktop/coordinador | P3 | XXL | operación real suficiente | LOCAL |
-| `HD-E08` | Regresión y deployment final | 41–42 | Desktop/coordinador | P2 | XXL | `HD-E07` | LOCAL |
+| `HD-E03` | Distribución Desktop Linux | 22 | Desktop | P2 | XL | `HD-010` | WAVE 2 |
+| `HD-E04` | Ecosistema operacional | 23–28 | Desktop/coordinador | P1 | XXL | `HD-E02`, `WB-E01`, `MB-E01` | WAVE 2 |
+| `HD-E05` | Smart Rules deterministas | 29 | Desktop/coordinador | P2 | XL | `HD-014`, `HD-015` | WAVE 2 |
+| `HD-E06` | Calidad, piloto y operación | 30–35 | Desktop/coordinador | P2 | XXL | `HD-E04` | WAVE 2 |
+| `HD-E07` | Datos y ML/IA predictiva | 36–40 | Desktop/coordinador | P3 | XXL | operación real suficiente | WAVE 2 |
+| `HD-E08` | Regresión y deployment final | 41–42 | Desktop/coordinador | P2 | XXL | `HD-E07` | WAVE 2 |
 
 ## 4. Issues Desktop/coordinador
 
@@ -120,13 +120,13 @@ flowchart LR
 |---|---|---:|---|---|---|---|---|---|
 | `WB-001` | Crear baseline reproducible del Web legacy | 18 | P0 | M | Web/QA | — | WAVE 1 | Instalación/test documentados sin secretos; ausencia de `.env.example` y stored procedures versionados resuelta o declarada; contratos legacy congelados. |
 | `WB-002` | Diseñar API central v1 y seguridad | 18 | P0 | L | API/Architecture | `HD-003`, `WB-001` | WAVE 1 | OpenAPI, versionado, errors, authn/authz, roles, UUIDs, timestamps y compatibilidad aprobados antes de implementar. |
-| `WB-003` | Implementar API v1 de catálogos, ciclos y telemetría | 18 | P1 | XL | API | `WB-002` | LOCAL | Usa keys/UUID/UTC canónicos, paginación/validación, idempotencia donde aplica y contract tests. |
-| `WB-004` | Implementar API v1 de commands, dosing y Automation | 18 | P1 | XL | API | `WB-002`, `HD-009` | LOCAL | No fake ACK; manual dosing permanece; permisos, expiry, estados e historial cubiertos por tests. |
+| `WB-003` | Implementar API v1 de catálogos, ciclos y telemetría | 18 | P1 | XL | API | `WB-002` | WAVE 2 | Usa keys/UUID/UTC canónicos, paginación/validación, idempotencia donde aplica y contract tests. |
+| `WB-004` | Implementar API v1 de commands, dosing y Automation | 18 | P1 | XL | API | `WB-002`, `HD-009` | WAVE 2 | No fake ACK; manual dosing permanece; permisos, expiry, estados e historial cubiertos por tests. |
 | `WB-005` | Diseñar infraestructura reproducible del servidor universidad | 19 | P0 | XL | Platform/Security | `WB-002` | WAVE 1 | Topología Web/API/DB/MQTT, TLS, firewall, backups, logs, DNS, secretos y recovery definidos; deployment real GATED. |
-| `WB-006` | Migrar Web fuera del esquema y procedures legacy | 20 | P1 | XL | Web/API | `WB-003`, `WB-004` | LOCAL | Views/controladores consumen dominio v1; adapter temporal explícito; no IDs numéricos como identidad compartida; tests de regresión. |
-| `WB-007` | Implementar transporte MQTT seguro y trazable | 18–19 | P1 | XL | API/Platform | `HD-003`, `WB-005` | LOCAL | Topics/payloads versionados, auth/TLS, ACL, QoS, dedupe/correlation y telemetría de fallos probados. |
-| `WB-008` | Integrar UX Web de comandos, Automation, alertas y cámara | 20, 24–28 | P2 | XL | Web/UX | `WB-004`, `WB-006`, `HD-016`, `HD-018` | LOCAL | UI refleja lifecycle real, permisos y errores; no confirma por publish; pruebas feature/browser pertinentes. |
-| `WB-009` | Endurecer tests, observabilidad y seguridad Web/API | 25, 27, 31–34 | P1 | XL | Web/QA/Security | `WB-003`–`WB-008` | LOCAL | Unit/feature/contract/security, logs correlacionados, dependency audit y runbooks pasan criterios acordados. |
+| `WB-006` | Migrar Web fuera del esquema y procedures legacy | 20 | P1 | XL | Web/API | `WB-003`, `WB-004` | WAVE 2 | Views/controladores consumen dominio v1; adapter temporal explícito; no IDs numéricos como identidad compartida; tests de regresión. |
+| `WB-007` | Implementar transporte MQTT seguro y trazable | 18–19 | P1 | XL | API/Platform | `HD-003`, `WB-005` | WAVE 2 | Topics/payloads versionados, auth/TLS, ACL, QoS, dedupe/correlation y telemetría de fallos probados. |
+| `WB-008` | Integrar UX Web de comandos, Automation, alertas y cámara | 20, 24–28 | P2 | XL | Web/UX | `WB-004`, `WB-006`, `HD-016`, `HD-018` | WAVE 2 | UI refleja lifecycle real, permisos y errores; no confirma por publish; pruebas feature/browser pertinentes. |
+| `WB-009` | Endurecer tests, observabilidad y seguridad Web/API | 25, 27, 31–34 | P1 | XL | Web/QA/Security | `WB-003`–`WB-008` | WAVE 2 | Unit/feature/contract/security, logs correlacionados, dependency audit y runbooks pasan criterios acordados. |
 
 ## 6. Issues Mobile
 
@@ -134,23 +134,21 @@ flowchart LR
 |---|---|---:|---|---|---|---|---|---|
 | `MB-001` | Crear baseline reproducible y tests Mobile | 21 | P0 | M | Mobile/QA | — | WAVE 1 | Build/tests reproducibles, entornos configurables y comportamiento API/MQTT legacy documentado sin secretos. |
 | `MB-002` | Eliminar persistencia de password y diseñar sesión segura | 21, 27 | P0 | L | Mobile/Security | `WB-002`, `MB-001` | WAVE 1 | `passwordPlain` deja de persistirse; token lifecycle/secure storage/logout/expiry/error se prueban; no credenciales en logs. |
-| `MB-003` | Migrar cliente a API v1 y keys canónicas | 21 | P0 | L | Mobile/API | `WB-002`, `WB-003` | LOCAL | Base URL por entorno, auth, DTOs versionados y `crop_key`/sensor keys sin dependencia de IDs legacy; contract tests. |
-| `MB-004` | Retirar control MQTT directo y mostrar lifecycle real | 21 | P0 | XL | Mobile/Commands | `WB-004`, `HD-009`, `MB-003` | LOCAL | Commands pasan por API; UI distingue requested/sent/ACK/failed/expired/reported; no actualiza estado por publish local. |
-| `MB-005` | Migrar cultivos, telemetría, unidades y tiempo | 21 | P1 | L | Mobile/Domain | `MB-003` | LOCAL | Corrige cruce Rúcula/Acelga, elimina duraciones no canónicas, nivel usa unidad/transformación aceptada y timestamps timezone-aware. |
-| `MB-006` | Implementar offline/cache y manejo de errores | 17, 21 | P1 | L | Mobile/Data | `HD-012`, `MB-003` | LOCAL | Política de cache/freshness/retry/conflicto explícita, estados offline visibles y tests de reconexión. |
-| `MB-007` | Integrar Automation, alertas, health e historial | 21, 24–26 | P2 | XL | Mobile/UX | `MB-004`, `HD-014`, `HD-016` | LOCAL | Pantallas consumen API autorizada y representan estados/errores reales con pruebas Compose. |
-| `MB-008` | Integrar cámara segura | 21, 28 | P2 | L | Mobile/Media | `HD-018`, `MB-003` | LOCAL | Stream autenticado, lifecycle/background/errores y permisos probados; sin endpoint público fijo. |
-| `MB-009` | Endurecer release, accesibilidad, seguridad y regresión | 27, 30–34 | P1 | XL | Mobile/QA | `MB-002`–`MB-008` | LOCAL | Unit/UI/contract/security, dependency audit, accesibilidad, configuración release y documentación cumplen matriz acordada. |
+| `MB-003` | Migrar cliente a API v1 y keys canónicas | 21 | P0 | L | Mobile/API | `WB-002`, `WB-003` | WAVE 2 | Base URL por entorno, auth, DTOs versionados y `crop_key`/sensor keys sin dependencia de IDs legacy; contract tests. |
+| `MB-004` | Retirar control MQTT directo y mostrar lifecycle real | 21 | P0 | XL | Mobile/Commands | `WB-004`, `HD-009`, `MB-003` | WAVE 2 | Commands pasan por API; UI distingue requested/sent/ACK/failed/expired/reported; no actualiza estado por publish local. |
+| `MB-005` | Migrar cultivos, telemetría, unidades y tiempo | 21 | P1 | L | Mobile/Domain | `MB-003` | WAVE 2 | Corrige cruce Rúcula/Acelga, elimina duraciones no canónicas, nivel usa unidad/transformación aceptada y timestamps timezone-aware. |
+| `MB-006` | Implementar offline/cache y manejo de errores | 17, 21 | P1 | L | Mobile/Data | `HD-012`, `MB-003` | WAVE 2 | Política de cache/freshness/retry/conflicto explícita, estados offline visibles y tests de reconexión. |
+| `MB-007` | Integrar Automation, alertas, health e historial | 21, 24–26 | P2 | XL | Mobile/UX | `MB-004`, `HD-014`, `HD-016` | WAVE 2 | Pantallas consumen API autorizada y representan estados/errores reales con pruebas Compose. |
+| `MB-008` | Integrar cámara segura | 21, 28 | P2 | L | Mobile/Media | `HD-018`, `MB-003` | WAVE 2 | Stream autenticado, lifecycle/background/errores y permisos probados; sin endpoint público fijo. |
+| `MB-009` | Endurecer release, accesibilidad, seguridad y regresión | 27, 30–34 | P1 | XL | Mobile/QA | `MB-002`–`MB-008` | WAVE 2 | Unit/UI/contract/security, dependency audit, accesibilidad, configuración release y documentación cumplen matriz acordada. |
 
-## 7. Ola remota inicial — PUBLICADA
+## 7. Cobertura remota del roadmap — PUBLICADA
 
-Se publicaron los siguientes issues porque definen el trabajo inmediato o crean
-el punto de coordinación de cada repo:
-
-1. Desktop: `HD-E01`, `HD-001`, `HD-002`, `HD-003`, `HD-004`, `HD-005`,
-   `HD-006`, `HD-007`, `HD-008`, `HD-009`, `HD-010`, `HD-011`.
-2. Web: `WB-E01`, `WB-001`, `WB-002`, `WB-005`.
-3. Mobile: `MB-E01`, `MB-001`, `MB-002`.
+El 2026-09-06 se completó la materialización del backlog: **56 issues** entre
+los tres repositorios, 37 de ellas añadidas en la segunda ola. Cubren todas las
+fases 9–42 y la Fase 16A adelantada. Permanecen sin assignee, milestone ni fecha
+inventada. Cada issue nueva incluye objetivo, dependencias, guía específica,
+entregables, criterios, verificación, handoff y hard gates.
 
 ### Mapa GitHub
 
@@ -168,20 +166,85 @@ el punto de coordinación de cada repo:
 | `HD-009` | [Desktop #14](https://github.com/Valenciaadev/HydroponicSystem/issues/14) |
 | `HD-010` | [Desktop #15](https://github.com/Valenciaadev/HydroponicSystem/issues/15) |
 | `HD-011` | [Desktop #16](https://github.com/Valenciaadev/HydroponicSystem/issues/16) |
+| `HD-012` | [Desktop #17](https://github.com/Valenciaadev/HydroponicSystem/issues/17) |
+| `HD-013` | [Desktop #18](https://github.com/Valenciaadev/HydroponicSystem/issues/18) |
+| `HD-014` | [Desktop #19](https://github.com/Valenciaadev/HydroponicSystem/issues/19) |
+| `HD-015` | [Desktop #20](https://github.com/Valenciaadev/HydroponicSystem/issues/20) |
+| `HD-016` | [Desktop #21](https://github.com/Valenciaadev/HydroponicSystem/issues/21) |
+| `HD-017` | [Desktop #22](https://github.com/Valenciaadev/HydroponicSystem/issues/22) |
+| `HD-018` | [Desktop #23](https://github.com/Valenciaadev/HydroponicSystem/issues/23) |
+| `HD-019` | [Desktop #24](https://github.com/Valenciaadev/HydroponicSystem/issues/24) |
+| `HD-020` | [Desktop #25](https://github.com/Valenciaadev/HydroponicSystem/issues/25) |
+| `HD-021` | [Desktop #26](https://github.com/Valenciaadev/HydroponicSystem/issues/26) |
+| `HD-022` | [Desktop #27](https://github.com/Valenciaadev/HydroponicSystem/issues/27) |
+| `HD-023` | [Desktop #28](https://github.com/Valenciaadev/HydroponicSystem/issues/28) |
+| `HD-024` | [Desktop #29](https://github.com/Valenciaadev/HydroponicSystem/issues/29) |
+| `HD-025` | [Desktop #30](https://github.com/Valenciaadev/HydroponicSystem/issues/30) |
+| `HD-026` | [Desktop #31](https://github.com/Valenciaadev/HydroponicSystem/issues/31) |
+| `HD-027` | [Desktop #32](https://github.com/Valenciaadev/HydroponicSystem/issues/32) |
+| `HD-028` | [Desktop #33](https://github.com/Valenciaadev/HydroponicSystem/issues/33) |
+| `HD-E02` | [Desktop #34](https://github.com/Valenciaadev/HydroponicSystem/issues/34) |
+| `HD-E03` | [Desktop #35](https://github.com/Valenciaadev/HydroponicSystem/issues/35) |
+| `HD-E04` | [Desktop #36](https://github.com/Valenciaadev/HydroponicSystem/issues/36) |
+| `HD-E05` | [Desktop #37](https://github.com/Valenciaadev/HydroponicSystem/issues/37) |
+| `HD-E06` | [Desktop #38](https://github.com/Valenciaadev/HydroponicSystem/issues/38) |
+| `HD-E07` | [Desktop #39](https://github.com/Valenciaadev/HydroponicSystem/issues/39) |
+| `HD-E08` | [Desktop #40](https://github.com/Valenciaadev/HydroponicSystem/issues/40) |
 | `WB-E01` | [Web #1](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/1) |
 | `WB-001` | [Web #2](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/2) |
 | `WB-002` | [Web #3](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/3) |
 | `WB-005` | [Web #4](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/4) |
+| `WB-003` | [Web #5](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/5) |
+| `WB-004` | [Web #6](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/6) |
+| `WB-006` | [Web #7](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/7) |
+| `WB-007` | [Web #8](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/8) |
+| `WB-008` | [Web #9](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/9) |
+| `WB-009` | [Web #10](https://github.com/Luisgabrielmancillas/HydroBoxWeb/issues/10) |
 | `MB-E01` | [Mobile #1](https://github.com/Alexis-Dev3loper/HydroBox/issues/1) |
 | `MB-001` | [Mobile #2](https://github.com/Alexis-Dev3loper/HydroBox/issues/2) |
 | `MB-002` | [Mobile #3](https://github.com/Alexis-Dev3loper/HydroBox/issues/3) |
+| `MB-003` | [Mobile #4](https://github.com/Alexis-Dev3loper/HydroBox/issues/4) |
+| `MB-004` | [Mobile #5](https://github.com/Alexis-Dev3loper/HydroBox/issues/5) |
+| `MB-005` | [Mobile #6](https://github.com/Alexis-Dev3loper/HydroBox/issues/6) |
+| `MB-006` | [Mobile #7](https://github.com/Alexis-Dev3loper/HydroBox/issues/7) |
+| `MB-007` | [Mobile #8](https://github.com/Alexis-Dev3loper/HydroBox/issues/8) |
+| `MB-008` | [Mobile #9](https://github.com/Alexis-Dev3loper/HydroBox/issues/9) |
+| `MB-009` | [Mobile #10](https://github.com/Alexis-Dev3loper/HydroBox/issues/10) |
 
-Los tres Epics contienen checklists enlazados a sus issues hijos. Se publicaron
-19 issues con labels estándar `enhancement` o `documentation`, sin assignees,
-milestones ni fechas inventadas. El estado remoto se actualiza por cierre real,
-no se infiere de esta descripción histórica.
+### Verificación fase → issue
 
-Cada issue de la ola 1 contiene además una guía específica con:
+| Fase(s) | Cobertura remota principal |
+|---|---|
+| 9–16 | HD-E01 / HD-001–HD-011; Fase 15 física continúa en HD-013 |
+| 16A | HD-028 |
+| 17 | HD-E02 / HD-012; cliente Mobile en MB-006 |
+| 18 | WB-E01 / WB-002–WB-004 y WB-007 |
+| 19 | WB-005 y WB-007 |
+| 20 | WB-006 y WB-008 |
+| 21 | MB-E01 / MB-001–MB-009 |
+| 22 | HD-E03 / HD-020 |
+| 23 | HD-E04 / HD-027 |
+| 24 | HD-014, WB-008 y MB-007 |
+| 25 | HD-015, WB-009 y MB-007 |
+| 26 | HD-016, WB-008 y MB-007 |
+| 27 | HD-017, WB-009, MB-002 y MB-009 |
+| 28 | HD-018, WB-008 y MB-008 |
+| 29 | HD-E05 / HD-019 |
+| 30 | HD-E06 / HD-021 y MB-009 |
+| 31–34 | HD-022, WB-009 y MB-009 |
+| 35 | HD-023 |
+| 36 | HD-E07 / HD-024 |
+| 37–40 | HD-025 |
+| 41–42 | HD-E08 / HD-026 |
+
+Las fases 0–8C ya estaban completadas antes de crear la ola de ejecución y se
+conservan en historial/commits; no se fabricaron issues retroactivas para trabajo
+cerrado. Todas las fases pendientes o gated tienen tracker remoto.
+
+Los diez Epics contienen checklists enlazados a sus issues hijos. El estado
+remoto se actualiza por cierre real, no se infiere de esta descripción.
+
+Cada issue ejecutable contiene una guía específica con:
 
 - preparación y verificación Git obligatorias;
 - 7–9 pasos numerados y comprobables para su alcance concreto;
@@ -191,7 +254,7 @@ Cada issue de la ola 1 contiene además una guía específica con:
 - hard gates aplicables.
 
 El usuario confirmó que los issues deben permanecer sin assignee hasta que el
-equipo los reparta posteriormente. Esto no bloquea comenzar `HD-001`.
+equipo los reparta posteriormente. Esto no bloquea comenzar `WB-003`.
 
 Estado de ejecución al 2026-09-06:
 
@@ -241,9 +304,12 @@ Estado de ejecución al 2026-09-06:
   tests Web. `WB-003` es el siguiente bloque API;
 - `HD-012`: **AUDIT COMPLETA / DESIGN DESBLOQUEADO** por WB-002; se coordina
   con la implementación API y mantiene ownership de payloads sync específicos;
-- `HD-028`: **COMPLETADO LOCALMENTE** en `f27581a`; base visual, Automation y
-  estados vacíos probados. Responsive/HiDPI integral permanece en HD-021;
-- Desktop no tiene issues abiertas en GitHub tras cerrar #5 el 2026-09-06;
+- `HD-028`: **COMPLETADO / PUBLICADO** en `f27581a`; base visual, Automation y
+  estados vacíos probados y **CLOSED** como Desktop #33. Responsive/HiDPI
+  integral permanece en HD-021;
+- Desktop #17–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #5–#10 y
+  Mobile #4–#10 también están **OPEN / PLANNED**. Con lo anterior todas las
+  fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:

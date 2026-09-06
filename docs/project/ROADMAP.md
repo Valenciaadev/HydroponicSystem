@@ -52,9 +52,13 @@ Frontera estable y verificable del Desktop antes de paralelizar grandes cambios.
 
 Issues por repo con criterios de aceptación, prioridad, dificultad, dependencias y ownership. Después se reparte trabajo al equipo.
 
-**REPARTO DIFERIDO:** el usuario confirmó que la ola inicial permanece sin
-assignees hasta que el equipo la reparta posteriormente. No se infieren personas
-por autoría Git. Esto no bloquea iniciar Fase 9 por `HD-001`.
+La cobertura remota se completó el 2026-09-06: 56 issues entre Desktop, Web y
+Mobile cubren fases 9–42 y el bloque UX 16A; permanecen sin assignee por decisión
+del usuario. Mapa completo en `BACKLOG.md`.
+
+**REPARTO DIFERIDO:** el usuario confirmó que todas las olas permanecen sin
+assignees hasta que el equipo las reparta posteriormente. No se infieren personas
+por autoría Git. Esto no bloquea iniciar Fase 18 por `WB-003`.
 
 ## C. Siguiente núcleo técnico: Edge + Arduino + Desktop
 
@@ -162,7 +166,8 @@ Auditar y evolucionar el repo Web/Backend; definir OpenAPI, versionado, autentic
 El diseño aditivo `/api/v1` fue aceptado y publicado en Web hasta `c8d7c5b`, con
 seguridad, errores, compatibilidad y contract tests. No hay endpoints v1
 implementados. `WB-003` implementará catálogos, ciclos y telemetría; los schemas
-específicos de eventos sync permanecen bajo ownership de HD-012.
+específicos de eventos sync permanecen bajo ownership de HD-012. Tracker:
+Web #5.
 
 ### Fase 19 — Servidor universidad — PENDIENTE
 

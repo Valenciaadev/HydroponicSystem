@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | funcional `6f8c36b`; documentación en el HEAD del checkpoint | cambios UX/hardware docs locales pendientes de publicar |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `8fc0675` publicado; mapa de issues en el HEAD documental | cobertura remota completa; checkpoint final por publicar |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `c8d7c5b` | limpio, publicado `0/0`; WB-002 cerrado |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
@@ -16,8 +16,8 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 
 ## Punto exacto
 
-**Checkpoint Desktop UX completado; auditoría/publicación de cobertura de issues
-en curso. Después continúa Fase 18 / Web WB-003.**
+**Checkpoint Desktop UX y cobertura remota completados. Fase actual: 18 / Web
+WB-003.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -33,6 +33,9 @@ en curso. Después continúa Fase 18 / Web WB-003.**
   todavía no existen endpoints `/api/v1`.
 - HD-012 tiene auditoría completa y quedó desbloqueado por WB-002; los schemas
   sync específicos continúan bajo su ownership.
+- El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
+  #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
+  assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
 - No existen adapters productivos serial/MQTT/HTTPS, servicios Jetson, wiring o
   pinout aceptado.
 
@@ -53,12 +56,12 @@ en curso. Después continúa Fase 18 / Web WB-003.**
 
 ## Siguiente acción EXACTA
 
-1. Materializar en GitHub las issues faltantes de las fases 15 y 17–42, sin
-   assignees, con guía, entregables, pruebas y hard gates por issue.
-2. Actualizar links/estado en `BACKLOG.md` y confirmar cobertura fase→issue.
-3. Publicar los commits Desktop autorizados por el usuario.
-4. Auditar e iniciar Web `WB-003`: catálogos, ciclos y telemetría API v1, sin
+1. Auditar e iniciar Web `WB-003`: catálogos, ciclos y telemetría API v1, sin
    retirar `/api/*` legacy ni implementar antes contratos sync de HD-012.
+2. Implementar por vertical slices contra el OpenAPI aceptado, con tests de
+   autorización, validación, paginación, UTC/UUID e idempotencia aplicable.
+3. Mantener Web #5 y el Epic #1 actualizados con evidencia; no hacer push de los
+   nuevos commits Web sin una autorización posterior.
 
 ## Pendientes que NO deben perderse
 
