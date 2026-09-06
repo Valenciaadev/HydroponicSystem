@@ -6,11 +6,11 @@ Actualizado: **2026-09-06**. Leer junto con `AGENTS.md`; Git/código tienen prio
 
 | Repo | Rama | HEAD de referencia | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `1b803d8` | publicado; `0/0` frente a origin antes de este checkpoint documental |
-| Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `1d42298` | limpio; dos commits WB-001 locales, no publicados |
+| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `8777ded` | publicado; `0/0` frente a origin antes de este checkpoint documental |
+| Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `a740fc5` | limpio; WB-001 y diseño WB-002 locales, no publicados |
 | Mobile — Alexis-Dev3loper/HydroBox | feature-valencia | `ab4cc19` | limpio en última verificación |
 
-Último baseline Desktop publicado y confirmado: `1b803d8`. Los 35 commits que
+Último checkpoint Desktop publicado y confirmado: `8777ded`. Los commits que
 estaban por delante de `origin/feature/db-v2` se publicaron el 2026-09-06.
 Consultar `git log -5` para el HEAD documental literal.
 
@@ -21,8 +21,9 @@ nunca es base de pruebas. Los puertos temporales `/dev/ttyUSB0` y
 
 ## Punto exacto
 
-**Fase 17 / HD-012 — Sync / Offline / Outbox — AUDIT COMPLETA; diseño bloqueado
-solo por WB-002. Subfase actual: Fase 18 / WB-002 diseño API central v1.**
+**Fase 18 / WB-002 — diseño API central v1 COMPLETADO COMO PROPOSED en Web
+`a740fc5`; HARD GATE de producto/seguridad pendiente. HD-012 queda en espera de
+esa aceptación antes de continuar su diseño.**
 
 - Domain 7 y scheduler legacy: completados en `04b8eb3`.
 - Desktop Hardening/baseline/backlog: completados; freeze `f7d9f5f`.
@@ -41,6 +42,9 @@ solo por WB-002. Subfase actual: Fase 18 / WB-002 diseño API central v1.**
   hardware, calibración, HIL y deployment reales.
 - WB-001: **COMPLETADO** en Web `e4e03c2` + `1d42298`; baseline desde locks,
   entorno sanitizado/SQLite, 31 tests y contratos Mobile legacy congelados.
+- WB-002: **DESIGN COMPLETADO / PROPOSED** en Web `a740fc5`; OpenAPI 3.1
+  aditivo `/api/v1` con 25 paths/31 operations, seguridad, catálogo de errores,
+  compatibilidad legacy y siete ejemplos contractuales. No hay endpoints v1.
 - `models/hardware_thread.py` permanece **LEGACY / INACTIVO** y no se importa
   desde entrypoints, Services ni Views.
 - DEV usa adapters simulados explícitos; Production queda fail-closed hasta que
@@ -50,7 +54,8 @@ solo por WB-002. Subfase actual: Fase 18 / WB-002 diseño API central v1.**
 Fase 15 (calibración) continúa diferida: requiere wiring/hardware verificado y
 autorización explícita. Fase 16 está implementada solo en simulación. Fase 17
 ya tiene inventario/gaps en `SYNC_OFFLINE_AUDIT.md`; HD-012 depende del diseño
-API `WB-002`, que está OPEN; su dependencia WB-001 ya quedó completada.
+API `WB-002`, cuyo diseño está completo pero sigue OPEN hasta aceptar sus gates;
+su dependencia WB-001 ya quedó completada.
 
 ## Verificación vigente
 
@@ -69,19 +74,20 @@ API `WB-002`, que está OPEN; su dependencia WB-001 ya quedó completada.
   negativo exit 1 y cero procesos/containers residuales.
 - Web WB-001: Composer/platform/186 PHP válidos, Pest **31/31** (92
   assertions), npm lock sin cambios y Vite **56 módulos**; todo sin DB real.
+- Web WB-002: OpenAPI/refs/examples **18/18** (664 assertions); Pest completo
+  **49/49** (756 assertions), Pint, Composer/plataforma, locks y Vite verificados.
 - No se modificó schema Core v3 ni se ejecutó hardware. La conexión histórica
   rechazada en 127.0.0.1:3306 NO demuestra corrupción.
 
 ## Siguiente acción EXACTA
 
-1. En Web, recuperar y terminar el borrador WB-002 como diseño aditivo
-   `/api/v1`, manteniendo `/api/*` legacy intacto.
-2. Completar OpenAPI, seguridad, errores, idempotencia, paginación, lifecycle de
-   commands, matriz de compatibilidad y contract tests de ejemplos.
-3. Revisar/commitear el diseño Web y actualizar continuidad antes del HARD GATE
-   de autorización, identidad Edge y retención offline.
-4. No implementar endpoints ni fijar envelope sync/identidad offline hasta que
-   el contrato WB-002 cierre sus decisiones y cualquier HARD GATE.
+1. Resolver el HARD GATE WB-002: matriz rol→scope, lifecycle de tokens,
+   bootstrap Edge, retención idempotente/ventana offline y ubicación de schemas
+   específicos de eventos sync.
+2. Registrar como Accepted solo las decisiones aprobadas y cerrar WB-002.
+3. Reanudar HD-012 para especializar eventos, retry/backoff, receipts,
+   conflictos y retención, sin implementar transporte productivo prematuro.
+4. Mantener `/api/*` legacy y no implementar endpoints v1 hasta cerrar el gate.
 
 ## Pendientes que NO deben perderse
 

@@ -136,7 +136,7 @@ MariaDB temporal. Matriz y evidencia: `CONTRACT_SIMULATION_HARNESS.md`.
 
 ## D. Persistencia distribuida
 
-### Fase 17 — Sync / Offline / Outbox — ACTUAL / AUDIT COMPLETA / DESIGN BLOQUEADO
+### Fase 17 — Sync / Offline / Outbox — ACTUAL / AUDIT COMPLETA / EN ESPERA DE GATE API
 
 Eventos, reintentos, idempotencia, reconexión, deduplicación, resolución de
 conflictos y tolerancia offline. `SYNC_OFFLINE_AUDIT.md` inventaría los tres
@@ -145,9 +145,14 @@ ya está completado localmente. No existe transporte productivo todavía.
 
 ## E. Backend e infraestructura central
 
-### Fase 18 — API central v1 — ACTUAL / WB-002 DESIGN
+### Fase 18 — API central v1 — ACTUAL / WB-002 DESIGN PROPOSED / HARD GATE
 
 Auditar y evolucionar el repo Web/Backend; definir OpenAPI, versionado, autenticación, autorización, roles y contratos para telemetry, crops, sensors, actuators, commands, nutrients, automations, history, alerts y health. Mobile será consumidor principal. No crear cuarto repo por defecto.
+
+El diseño aditivo `/api/v1` está versionado localmente en Web `a740fc5`, con
+seguridad, errores, compatibilidad y contract tests. No hay endpoints
+implementados. Autorización, tokens/identidad Edge, retención idempotente y
+especialización de sync requieren aceptación antes de cerrar WB-002.
 
 ### Fase 19 — Servidor universidad — PENDIENTE
 

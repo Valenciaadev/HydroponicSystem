@@ -235,8 +235,11 @@ Estado de ejecución al 2026-09-06:
   imágenes locales, labels y cleanup. HD-012/Fase 17 pasa a AUDIT-DESIGN;
 - `WB-001` / Web #2: **COMPLETADO LOCALMENTE** en `e4e03c2` + `1d42298`;
   instalación desde locks, entorno sanitizado, 186 PHP, 31 tests y build Vite;
-- `HD-012`: **AUDIT COMPLETA / DESIGN BLOQUEADO**; WB-002 sigue OPEN, pero
-  WB-001 ya está cerrado técnicamente. La subfase activa pasa al diseño API;
+- `WB-002` / Web #3: **DESIGN COMPLETADO / PROPOSED** en `a740fc5`; OpenAPI,
+  seguridad, errores, compatibilidad y ejemplos pasan 49 tests Web. Sigue OPEN
+  hasta resolver el hard gate de autorización/identidad/retención/sync;
+- `HD-012`: **AUDIT COMPLETA / DESIGN EN ESPERA DE GATE**; consume el diseño
+  WB-002 solo después de aceptar sus decisiones pendientes;
 - Desktop no tiene issues abiertas en GitHub tras cerrar #5 el 2026-09-06;
 - los issues permanecen sin assignee por indicación del usuario.
 

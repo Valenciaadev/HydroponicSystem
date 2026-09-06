@@ -614,3 +614,79 @@ UTC, identidad de origen y distinción zero/missing. El archivo
 evidencia de test y no fija HTTP/MQTT, identidad offline ni deployment.
 
 Revisable: Yes
+
+## DEC-046 — Superficie central API v1 aditiva
+
+Status: Proposed
+
+Decision: Versionar la API central dentro del repo Web bajo `/api/v1`, usando
+keys lógicas, UUIDs, timestamps RFC 3339 UTC `Z`, envelopes de éxito y Problem
+Details. Mantener `/api/*` legacy en paralelo durante la migración.
+
+Reason: Mobile, Web y Edge necesitan un contrato común sin romper consumidores
+legacy ni publicar IDs internos.
+
+Consequences: El OpenAPI de Web `a740fc5` es diseño, no implementación. Su
+aceptación no autoriza retirar legacy ni desplegar.
+
+Revisable: Yes
+
+## DEC-047 — Identidades humanas y Edge separadas
+
+Status: Proposed
+
+Decision: Usar bearer humano breve con refresh rotatorio, y un principal de
+servicio Edge ligado a `site_key`/`device_key` con scopes mínimos distintos.
+
+Reason: Edge no debe suplantar usuarios y Mobile no debe persistir passwords.
+
+Consequences: Duraciones, bootstrap, rotación y revocación deben aprobarse antes
+de implementar credenciales o tablas.
+
+Revisable: Yes
+
+## DEC-048 — Autorización v1 conservadora por rol y scope
+
+Status: Proposed
+
+Decision: Operator tendría lectura y ACK de alertas; Administrator además
+mutaciones físicas, dosing, ciclos y Automation; Edge solo telemetry/sync de su
+sitio.
+
+Reason: Es la intersección fail-closed de permisos legacy contradictorios.
+
+Consequences: Restringe control físico a Administrator hasta que producto
+apruebe otra matriz. Cambiarla es una decisión funcional, no un detalle técnico.
+
+Revisable: Yes
+
+## DEC-049 — Idempotencia y concurrencia explícitas en API v1
+
+Status: Proposed
+
+Decision: Exigir `Idempotency-Key` para creaciones, comparar hash canónico y
+respuesta, usar cursor opaco y proteger recursos versionados con `If-Match`.
+
+Reason: Retries/offline no deben duplicar comandos, dosis ni eventos, y la
+configuración no admite last-write-wins silencioso.
+
+Consequences: La retención debe exceder la ventana offline aprobada; sus valores
+exactos se cierran junto con HD-012.
+
+Revisable: Yes
+
+## DEC-050 — Envelope sync mínimo y payloads especializados
+
+Status: Proposed
+
+Decision: Mantener en OpenAPI la frontera batch/receipt/cursor y versionar los
+schemas particulares de cada `event_type` durante HD-012, referenciándolos desde
+el contrato API.
+
+Reason: WB-002 fija transporte HTTP y semántica común; HD-012 posee conflictos,
+retry, receipts y contenido durable por evento.
+
+Consequences: `SyncEvent.payload` permanece genérico hasta aprobar el catálogo
+HD-012. No se implementa un consumidor productivo mientras siga abierto.
+
+Revisable: Yes

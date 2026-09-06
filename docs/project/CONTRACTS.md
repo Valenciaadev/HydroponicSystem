@@ -384,15 +384,21 @@ Fase 8A y no deben copiarse al contrato objetivo.
 
 ## 14. Contratos objetivo aún pendientes
 
+WB-002 produjo un borrador **PROPOSED / NO IMPLEMENTADO** en Web `a740fc5`:
+`docs/api/openapi.json`, `docs/API_V1_DESIGN.md` y `docs/API_SECURITY.md`.
+Propone `/api/v1`, envelopes de éxito/Problem Details, keys/UUID, UTC `Z`,
+cursor, idempotencia, ETag, scopes y recursos para Mobile/Edge. Convive con
+`/api/*` legacy; no modifica todavía rutas, DB ni MQTT.
+
 No están aceptados todavía:
 
-- OpenAPI y prefijo de versión;
-- envelope uniforme de respuesta/error;
-- auth, tokens/scopes y autorización por rol/dispositivo;
+- aceptación del OpenAPI y prefijo `/api/v1` propuestos;
+- aceptación del envelope uniforme de respuesta/error propuesto;
+- auth, lifecycle de tokens, bootstrap Edge y autorización por rol/dispositivo;
 - topics MQTT, QoS por mensaje y retained policy;
 - command/correlation IDs compartidos;
 - ACK `accepted/completed`, error y timeouts;
-- formato de timestamps de red;
+- aceptación del formato de timestamps de red propuesto;
 - ownership central/local y resolución de conflictos;
 - event types/payloads definitivos de outbox;
 - adapter serial productivo, board wiring y validación HIL del protocolo v1.
