@@ -17,14 +17,14 @@ class AutomationEngine:
 
     def __init__(
         self,
-        hardware_thread_provider,
+        command_gateway_provider,
         *,
         automation_repository=None,
         automation_service=None,
         actuator_command_service=None,
         dosing_service=None,
     ):
-        self.hardware_thread_provider = hardware_thread_provider
+        self.command_gateway_provider = command_gateway_provider
         self.automation_repository = (
             automation_repository or AutomationRepository()
         )
@@ -136,28 +136,28 @@ class AutomationEngine:
             self._tick_lock.release()
 
     def _dispatch(self, rule):
-        hardware_thread = self.hardware_thread_provider()
+        command_gateway = self.command_gateway_provider()
         action_key = rule["action_key"]
 
         if action_key == "set_state":
             return self.actuator_command_service.request_set_state(
                 rule["actuator_key"],
                 rule["target_state"],
-                hardware_thread,
+                command_gateway,
                 requested_by_user_id=None,
             )
         if action_key == "run_for":
             return self.actuator_command_service.request_run_for(
                 rule["actuator_key"],
                 rule["duration_seconds"],
-                hardware_thread,
+                command_gateway,
                 requested_by_user_id=None,
             )
         if action_key == "nutrient_dose":
             result = self.dosing_service.request_dose(
                 rule["actuator_key"],
                 rule["amount_ml"],
-                hardware_thread,
+                command_gateway,
                 requested_by_user_id=None,
             )
             result["actuator_command_id"] = result["command"][

@@ -30,6 +30,12 @@ CALIBRATION_REFERENCE_ML_BY_ACTUATOR_KEY = {
     "flora_bloom_pump": Decimal("4.1"),
 }
 
+CALIBRATION_BASE_DURATION_MS_BY_ACTUATOR_KEY = {
+    "flora_micro_pump": 3452,
+    "flora_grow_pump": 3452,
+    "flora_bloom_pump": 1708,
+}
+
 
 _AMOUNT_QUANTUM = Decimal("0.001")
 
@@ -43,7 +49,7 @@ class DosingService:
       - validate requested amount;
       - convert ml to the temporary physical duration contract;
       - persist actuator_commands.run_for;
-      - hand the request to the current hardware adapter;
+      - hand the request to the current Edge gateway;
       - mark the command sent/failed according to local acceptance.
 
     This service DOES NOT create nutrient_applications.
@@ -57,6 +63,7 @@ class DosingService:
         self,
         nutrient_repository=None,
         actuator_repository=None,
+        calibration_duration_ms=None,
     ):
         self.nutrient_repository = (
             nutrient_repository
@@ -67,6 +74,12 @@ class DosingService:
             actuator_repository
             or ActuatorRepository()
         )
+        calibration_source = (
+            CALIBRATION_BASE_DURATION_MS_BY_ACTUATOR_KEY
+            if calibration_duration_ms is None
+            else calibration_duration_ms
+        )
+        self.calibration_duration_ms = dict(calibration_source)
 
     @staticmethod
     def _normalize_amount_ml(
@@ -135,7 +148,6 @@ class DosingService:
         self,
         actuator_key,
         amount_ml,
-        hardware_thread,
     ):
         """
         Convert requested ml to the duration expected by the
@@ -182,14 +194,8 @@ class DosingService:
                 f"{actuator_key}."
             )
 
-        duration_attribute = (
-            f"pump{pump}_duration_ms"
-        )
-
-        raw_duration_ms = getattr(
-            hardware_thread,
-            duration_attribute,
-            None,
+        raw_duration_ms = self.calibration_duration_ms.get(
+            actuator_key
         )
 
         try:
@@ -267,7 +273,7 @@ class DosingService:
         self,
         actuator_key,
         amount_ml,
-        hardware_thread,
+        command_gateway,
         *,
         requested_by_user_id=None,
     ):
@@ -275,7 +281,7 @@ class DosingService:
         return self.request_dose(
             actuator_key,
             amount_ml,
-            hardware_thread,
+            command_gateway,
             requested_by_user_id=requested_by_user_id,
         )
 
@@ -283,15 +289,15 @@ class DosingService:
         self,
         actuator_key,
         amount_ml,
-        hardware_thread,
+        command_gateway,
         *,
         requested_by_user_id=None,
     ):
         """
         Persist and hand off one immediate dosing request.
 
-        Returned acceptance means the current local hardware
-        adapter accepted the request. It is NOT Arduino ACK and
+        Returned acceptance means the current Edge gateway accepted
+        the request. It is NOT Arduino ACK and
         does NOT represent a confirmed nutrient application.
         """
         nutrient = (
@@ -315,46 +321,43 @@ class DosingService:
                 "a una bomba dosificadora."
             )
 
-        if hardware_thread is None:
+        if command_gateway is None:
             raise RuntimeError(
-                "El hilo de hardware "
+                "El gateway Edge "
                 "no está disponible."
             )
 
-        running_checker = getattr(
-            hardware_thread,
-            "isRunning",
+        availability = getattr(
+            command_gateway,
+            "is_available",
             None,
         )
 
         if (
-            callable(running_checker)
-            and not running_checker()
+            not callable(availability)
+            or not availability()
         ):
             raise RuntimeError(
-                "El hilo de hardware "
-                "no está ejecutándose."
+                "El gateway Edge no está listo."
             )
 
-        dosing_method = getattr(
-            hardware_thread,
-            "dose_pump",
+        submitter = getattr(
+            command_gateway,
+            "submit_command",
             None,
         )
 
         if not callable(
-            dosing_method
+            submitter
         ):
             raise RuntimeError(
-                "El adaptador de hardware "
-                "no soporta dosificación."
+                "El gateway Edge no implementa submit_command."
             )
 
         calculation = (
             self.calculate_duration_ms(
                 actuator_key,
                 amount_ml,
-                hardware_thread,
             )
         )
 
@@ -376,16 +379,13 @@ class DosingService:
         ]
 
         try:
-            accepted = dosing_method(
-                calculation["pump"],
-                calculation["duration_ms"],
-            )
+            accepted = submitter(command)
 
         except Exception as error:
             self._mark_failed_best_effort(
                 command_uuid,
                 (
-                    "El adaptador de hardware "
+                    "El gateway Edge "
                     "produjo una excepción al "
                     f"aceptar la dosis: {error}"
                 ),
@@ -402,7 +402,7 @@ class DosingService:
             self._mark_failed_best_effort(
                 command_uuid,
                 (
-                    "El adaptador de hardware "
+                    "El gateway Edge "
                     "rechazó la solicitud de "
                     "dosificación."
                 ),
@@ -430,7 +430,7 @@ class DosingService:
                 error
             )
             LOGGER.exception(
-                "Hardware aceptó dosing, pero mark_sent falló command=%s",
+                "Edge aceptó dosing, pero mark_sent falló command=%s",
                 command_uuid,
             )
 

@@ -16,19 +16,37 @@ class FakeActuatorRepository:
             "desired_state": 0,
         }
 
-    def _command(self, command_key):
+    def _command(
+        self,
+        command_key,
+        *,
+        actuator_key="fan",
+        target_state=None,
+        duration_ms=None,
+    ):
         return {
             "actuator_command_id": 41,
             "command_uuid": "command-41",
+            "actuator_key": actuator_key,
             "command_key": command_key,
+            "target_state": target_state,
+            "duration_ms": duration_ms,
             "status_key": self.status,
         }
 
-    def create_set_state_command(self, *args, **kwargs):
-        return self._command("set_state")
+    def create_set_state_command(self, actuator_key, target_state, **kwargs):
+        return self._command(
+            "set_state",
+            actuator_key=actuator_key,
+            target_state=target_state,
+        )
 
-    def create_run_for_command(self, *args, **kwargs):
-        return self._command("run_for")
+    def create_run_for_command(self, actuator_key, duration_ms, **kwargs):
+        return self._command(
+            "run_for",
+            actuator_key=actuator_key,
+            duration_ms=duration_ms,
+        )
 
     def mark_sent(self, command_uuid):
         self.status = "sent"
@@ -40,51 +58,48 @@ class FakeActuatorRepository:
         return self._command("set_state")
 
 
-class FakeHardware:
+class FakeEdgeGateway:
     def __init__(self, accepted=True):
         self.accepted = accepted
         self.calls = []
 
-    def isRunning(self):
+    def is_available(self):
         return True
 
-    def set_actuator_state(self, actuator_key, state):
-        self.calls.append(("set_state", actuator_key, state))
-        return self.accepted
-
-    def run_actuator_for(self, actuator_key, duration_ms):
-        self.calls.append(("run_for", actuator_key, duration_ms))
+    def submit_command(self, command):
+        self.calls.append(dict(command))
         return self.accepted
 
 
 class ActuatorCommandServiceTests(unittest.TestCase):
     def test_set_state_persists_then_marks_sent(self):
         repository = FakeActuatorRepository()
-        hardware = FakeHardware()
+        gateway = FakeEdgeGateway()
         service = ActuatorCommandService(repository)
 
-        result = service.request_set_state("fan", 1, hardware)
+        result = service.request_set_state("fan", 1, gateway)
 
         self.assertTrue(result["accepted"])
         self.assertEqual(result["actuator_command_id"], 41)
         self.assertEqual(repository.status, "sent")
-        self.assertEqual(hardware.calls, [("set_state", "fan", 1)])
+        self.assertEqual(gateway.calls[0]["command_uuid"], "command-41")
+        self.assertEqual(gateway.calls[0]["command_key"], "set_state")
 
     def test_run_for_converts_seconds_to_milliseconds(self):
         repository = FakeActuatorRepository()
-        hardware = FakeHardware()
+        gateway = FakeEdgeGateway()
         service = ActuatorCommandService(repository)
 
-        service.request_run_for("fan", 12, hardware)
+        service.request_run_for("fan", 12, gateway)
 
-        self.assertEqual(hardware.calls, [("run_for", "fan", 12000)])
+        self.assertEqual(gateway.calls[0]["duration_ms"], 12000)
 
     def test_rejection_marks_failed_and_preserves_command_identity(self):
         repository = FakeActuatorRepository()
         service = ActuatorCommandService(repository)
 
         with self.assertRaises(DispatchError) as context:
-            service.request_set_state("fan", 1, FakeHardware(False))
+            service.request_set_state("fan", 1, FakeEdgeGateway(False))
 
         self.assertEqual(context.exception.actuator_command_id, 41)
         self.assertEqual(repository.status, "failed")

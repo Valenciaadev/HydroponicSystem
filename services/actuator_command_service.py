@@ -7,7 +7,7 @@ LOGGER = get_logger(__name__)
 
 
 class ActuatorCommandService:
-    """Persist and hand logical actuator commands to the hardware adapter."""
+    """Persist and hand logical actuator commands to the Edge boundary."""
 
     def __init__(self, actuator_repository=None):
         self.actuator_repository = (
@@ -15,20 +15,16 @@ class ActuatorCommandService:
         )
 
     @staticmethod
-    def _hardware_method(hardware_thread, method_name):
-        if hardware_thread is None:
-            raise RuntimeError("El hilo de hardware no está disponible.")
-
-        running_checker = getattr(hardware_thread, "isRunning", None)
-        if callable(running_checker) and not running_checker():
-            raise RuntimeError("El hilo de hardware no está ejecutándose.")
-
-        method = getattr(hardware_thread, method_name, None)
-        if not callable(method):
-            raise RuntimeError(
-                f"El adaptador no implementa {method_name}."
-            )
-        return method
+    def _edge_submitter(command_gateway):
+        if command_gateway is None:
+            raise RuntimeError("El gateway Edge no está disponible.")
+        availability = getattr(command_gateway, "is_available", None)
+        if not callable(availability) or not availability():
+            raise RuntimeError("El gateway Edge no está listo.")
+        submitter = getattr(command_gateway, "submit_command", None)
+        if not callable(submitter):
+            raise RuntimeError("El gateway Edge no implementa submit_command.")
+        return submitter
 
     def _mark_failed(self, command, message, *, restore_state=None):
         try:
@@ -51,14 +47,11 @@ class ActuatorCommandService:
         self,
         actuator_key,
         target_state,
-        hardware_thread,
+        command_gateway,
         *,
         requested_by_user_id=None,
     ):
-        method = self._hardware_method(
-            hardware_thread,
-            "set_actuator_state",
-        )
+        submitter = self._edge_submitter(command_gateway)
         actuator = self.actuator_repository.get_by_key(actuator_key)
         if actuator is None:
             raise ValueError("El actuador no existe o está inactivo.")
@@ -70,7 +63,7 @@ class ActuatorCommandService:
         )
         return self._dispatch(
             command,
-            lambda: method(actuator_key, target_state),
+            lambda: submitter(command),
             restore_state=previous_state,
         )
 
@@ -78,7 +71,7 @@ class ActuatorCommandService:
         self,
         actuator_key,
         duration_seconds,
-        hardware_thread,
+        command_gateway,
         *,
         requested_by_user_id=None,
     ):
@@ -88,10 +81,7 @@ class ActuatorCommandService:
             raise ValueError("duration_seconds debe ser un entero válido.") from error
         if not 1 <= duration_ms <= 4294967295:
             raise ValueError("duration_seconds está fuera del rango soportado.")
-        method = self._hardware_method(
-            hardware_thread,
-            "run_actuator_for",
-        )
+        submitter = self._edge_submitter(command_gateway)
         command = self.actuator_repository.create_run_for_command(
             actuator_key,
             duration_ms,
@@ -99,7 +89,7 @@ class ActuatorCommandService:
         )
         return self._dispatch(
             command,
-            lambda: method(actuator_key, duration_ms),
+            lambda: submitter(command),
         )
 
     def _dispatch(self, command, adapter_call, *, restore_state=None):
@@ -113,7 +103,7 @@ class ActuatorCommandService:
                 restore_state=restore_state,
             )
             raise DispatchError(
-                "No fue posible entregar el comando al hardware.",
+                "No fue posible entregar el comando al gateway Edge.",
                 command=failed_command,
             ) from error
 
@@ -134,7 +124,7 @@ class ActuatorCommandService:
         except Exception as error:
             tracking_error = str(error)
             LOGGER.exception(
-                "Hardware aceptó el comando, pero mark_sent falló command=%s",
+                "Edge aceptó el comando, pero mark_sent falló command=%s",
                 command["command_uuid"],
             )
 
