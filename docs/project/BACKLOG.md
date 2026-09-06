@@ -91,6 +91,7 @@ flowchart LR
 | `HD-009` | Implementar ACK y reported state end-to-end | 14 | P0 | L | Edge/Desktop | `HD-006`, `HD-007`, `HD-008` | `sent != ACK`; command UUID correlacionado; accepted/completed/error/timeout actualizan historial y `reported_state` solo con evidencia. |
 | `HD-010` | Integrar Desktop con Edge y retirar acceso físico transicional | 16 | P0 | XL | Desktop/Edge | `HD-007`, `HD-009` | Desktop usa adapter Edge testeado; Automation/manual dosing conservan servicios; PoolKit/GPIO/serial directo quedan retirados con regresión. |
 | `HD-011` | Crear harness de contratos y simulación end-to-end | 13–16 | P1 | L | QA/Integration | `HD-006`, `HD-009` | Fixtures versionados cubren telemetry, commands, retry/dedupe, disconnect y errores; ejecutable sin hardware ni servicios productivos. |
+| `HD-028` | Consolidar base visual Desktop y UX Automation | 16A | P1 | L | Desktop/UX | `HD-010` | Tema global, reglas en tarjetas, formulario condicional y estados vacíos no modales validados sin cambiar contratos de dominio. |
 
 ### Backlog posterior
 
@@ -233,13 +234,15 @@ Estado de ejecución al 2026-09-06:
 - `HD-011` / Desktop #16: **COMPLETADO / SIMULATION ONLY**; un comando único
   ejecuta fixtures v1, Edge, firmware/peer C++ y Desktop/Core con timeout,
   imágenes locales, labels y cleanup. HD-012/Fase 17 pasa a AUDIT-DESIGN;
-- `WB-001` / Web #2: **COMPLETADO LOCALMENTE** en `e4e03c2` + `1d42298`;
+- `WB-001` / Web #2: **COMPLETADO / PUBLICADO** en `e4e03c2` + `1d42298`;
   instalación desde locks, entorno sanitizado, 186 PHP, 31 tests y build Vite;
-- `WB-002` / Web #3: **DESIGN COMPLETADO / PROPOSED** en `a740fc5`; OpenAPI,
-  seguridad, errores, compatibilidad y ejemplos pasan 49 tests Web. Sigue OPEN
-  hasta resolver el hard gate de autorización/identidad/retención/sync;
-- `HD-012`: **AUDIT COMPLETA / DESIGN EN ESPERA DE GATE**; consume el diseño
-  WB-002 solo después de aceptar sus decisiones pendientes;
+- `WB-002` / Web #3: **DESIGN ACEPTADO / PUBLICADO / CLOSED** en `a740fc5` +
+  `c8d7c5b`; OpenAPI, seguridad, errores, compatibilidad y ejemplos pasan 49
+  tests Web. `WB-003` es el siguiente bloque API;
+- `HD-012`: **AUDIT COMPLETA / DESIGN DESBLOQUEADO** por WB-002; se coordina
+  con la implementación API y mantiene ownership de payloads sync específicos;
+- `HD-028`: **COMPLETADO LOCALMENTE** en `f27581a`; base visual, Automation y
+  estados vacíos probados. Responsive/HiDPI integral permanece en HD-021;
 - Desktop no tiene issues abiertas en GitHub tras cerrar #5 el 2026-09-06;
 - los issues permanecen sin assignee por indicación del usuario.
 

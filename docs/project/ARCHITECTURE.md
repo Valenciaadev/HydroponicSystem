@@ -103,6 +103,17 @@ salida de consola, nivel configurable y redacción defensiva de valores
 sensibles. Conexión Core DB, fallos de Automation y rechazo de telemetría Edge
 usan esta frontera; algunos mensajes puramente UI aún usan consola.
 
+**IMPLEMENTADO:** `views/theme.py` aplica una paleta global antes de construir
+Views y tematiza también diálogos Qt. Automation usa tarjetas y un editor
+condicional que oculta timezone/misfire/estado inicial; Inicio e Historial
+representan la ausencia normal de telemetría con estados vacíos no modales.
+Detalle y límites: `DESKTOP_UX_REDESIGN.md`.
+
+**IMPLEMENTADO / FAIL-CLOSED:** Desktop no ofrece puertos, pins ni un flag para
+activar hardware. La preparación actual se limita a `.env` de aplicación/Core;
+la configuración física futura pertenece a Edge/Firmware y está descrita en
+`HARDWARE_READINESS.md`.
+
 ### Arquitectura física histórica respaldada
 
 ```mermaid

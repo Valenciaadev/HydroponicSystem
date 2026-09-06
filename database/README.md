@@ -302,6 +302,19 @@ encuentra en:
 
 `database/core/migrations/003_automation_scheduling.sql`
 
+Sobre el contenedor DEV persistente, confirmar primero que
+`MAX(hydrobox.schema_versions.version_number) = 2` y aplicar una sola vez:
+
+```powershell
+Get-Content .\database\core\migrations\003_automation_scheduling.sql -Raw |
+  docker exec -i hydrobox-mariadb-dev sh -lc `
+    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+```
+
+Después deben existir las cuatro tablas `automation_*` y la versión 3. Este
+flujo no reinstala Core, no borra datos y nunca debe apuntar a
+`hydrophonic_sys`.
+
 Una instalación fresca no necesita ejecutar esa migración: el DDL
 actual ya contiene todas las estructuras y el seed registra las versiones
 1, 2 y 3.

@@ -29,6 +29,12 @@ services, engine, UI administrativa, historial, misfire y deduplicación. La UI
 conserva adaptadores de compatibilidad. Commands y telemetría cruzan gateways
 Edge inyectables: Development puede simular y Production permanece fail-closed.
 
+La base visual Desktop usa un tema global. Automation presenta reglas mediante
+tarjetas y solo expone decisiones funcionales; instalaciones sin mediciones o
+reglas muestran estados vacíos dentro de Inicio/Historial/Automation, no alertas
+modales. La validación Responsive/HiDPI y el pulido de todas las vistas siguen
+siendo fases posteriores.
+
 **LEGACY / INACTIVO:** `models/hardware_thread.py` conserva serial, lecturas,
 PoolKit, dosing y GPIO/ultrasónico solo como referencia transicional. El flujo
 Desktop activo ya no lo importa ni abre hardware físico.

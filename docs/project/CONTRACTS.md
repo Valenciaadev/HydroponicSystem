@@ -382,23 +382,31 @@ Fase 8A y no deben copiarse al contrato objetivo.
 | Estado físico | ACK/STATE confirmados solo en simulación host | Arduino ACK → Edge → servidor/clientes |
 | Sync/offline | SQLite Edge + API fake; Core outbox sin integración central | Edge/outbox/retry/idempotencia productivos |
 
-## 14. Contratos objetivo aún pendientes
+## 14. Contrato API aceptado y contratos aún pendientes
 
-WB-002 produjo un borrador **PROPOSED / NO IMPLEMENTADO** en Web `a740fc5`:
-`docs/api/openapi.json`, `docs/API_V1_DESIGN.md` y `docs/API_SECURITY.md`.
-Propone `/api/v1`, envelopes de éxito/Problem Details, keys/UUID, UTC `Z`,
-cursor, idempotencia, ETag, scopes y recursos para Mobile/Edge. Convive con
-`/api/*` legacy; no modifica todavía rutas, DB ni MQTT.
+WB-002 produjo y cerró un diseño **ACCEPTED DESIGN ONLY / NO IMPLEMENTADO** en
+Web `a740fc5` + `c8d7c5b`: `docs/api/openapi.json`, `docs/API_V1_DESIGN.md` y
+`docs/API_SECURITY.md`. Acepta `/api/v1`, envelopes de éxito/Problem Details,
+keys/UUID, UTC `Z`, cursor, idempotencia, ETag, scopes y recursos para
+Mobile/Edge. Convive con `/api/*` legacy; todavía no agrega endpoints, tablas ni
+transporte MQTT.
 
-No están aceptados todavía:
+También quedaron aceptados:
 
-- aceptación del OpenAPI y prefijo `/api/v1` propuestos;
-- aceptación del envelope uniforme de respuesta/error propuesto;
-- auth, lifecycle de tokens, bootstrap Edge y autorización por rol/dispositivo;
+- operator: lectura y ACK de alertas; administrator: mutaciones físicas,
+  dosing, ciclos, Automation y usuarios;
+- access token humano opaco de 15 minutos, refresh rotatorio de 30 días y
+  revocación familiar ante reuse;
+- principal de servicio Edge separado y limitado por `site_key`/`device_key`;
+- receipts/idempotencia por al menos 90 días y ventana offline inicial de 30
+  días;
+- ownership de schemas sync especializados en HD-012, referenciados después
+  desde OpenAPI.
+
+Continúan pendientes de diseño o implementación:
+
+- bootstrap/rotación concreta de identidad Edge sin secretos provisionales;
 - topics MQTT, QoS por mensaje y retained policy;
-- command/correlation IDs compartidos;
-- ACK `accepted/completed`, error y timeouts;
-- aceptación del formato de timestamps de red propuesto;
 - ownership central/local y resolución de conflictos;
 - event types/payloads definitivos de outbox;
 - adapter serial productivo, board wiring y validación HIL del protocolo v1.

@@ -306,7 +306,7 @@ Revisable: Yes
 
 ## DEC-026 — API dentro del repo Web por defecto
 
-Status: Proposed
+Status: Accepted
 
 Decision: Evolucionar el backend Laravel existente en vez de crear un cuarto repo, salvo justificación posterior.
 
@@ -617,7 +617,7 @@ Revisable: Yes
 
 ## DEC-046 — Superficie central API v1 aditiva
 
-Status: Proposed
+Status: Accepted
 
 Decision: Versionar la API central dentro del repo Web bajo `/api/v1`, usando
 keys lógicas, UUIDs, timestamps RFC 3339 UTC `Z`, envelopes de éxito y Problem
@@ -626,28 +626,30 @@ Details. Mantener `/api/*` legacy en paralelo durante la migración.
 Reason: Mobile, Web y Edge necesitan un contrato común sin romper consumidores
 legacy ni publicar IDs internos.
 
-Consequences: El OpenAPI de Web `a740fc5` es diseño, no implementación. Su
-aceptación no autoriza retirar legacy ni desplegar.
+Consequences: El OpenAPI de Web `a740fc5` y su cierre `c8d7c5b` son diseño
+aceptado, no implementación. No autorizan retirar legacy ni desplegar.
 
 Revisable: Yes
 
 ## DEC-047 — Identidades humanas y Edge separadas
 
-Status: Proposed
+Status: Accepted
 
-Decision: Usar bearer humano breve con refresh rotatorio, y un principal de
-servicio Edge ligado a `site_key`/`device_key` con scopes mínimos distintos.
+Decision: Usar access token humano opaco de 15 minutos con refresh rotatorio de
+30 días, detección de reuse y revocación de familia. Edge usa un principal de
+servicio separado ligado a `site_key`/`device_key` con scopes mínimos.
 
 Reason: Edge no debe suplantar usuarios y Mobile no debe persistir passwords.
 
-Consequences: Duraciones, bootstrap, rotación y revocación deben aprobarse antes
-de implementar credenciales o tablas.
+Consequences: El bootstrap/rotación concreta de Edge se diseña en seguridad del
+servidor; no se introducen secretos provisionales. Logout, cambio de password y
+suspensión revocan las familias humanas correspondientes.
 
 Revisable: Yes
 
 ## DEC-048 — Autorización v1 conservadora por rol y scope
 
-Status: Proposed
+Status: Accepted
 
 Decision: Operator tendría lectura y ACK de alertas; Administrator además
 mutaciones físicas, dosing, ciclos y Automation; Edge solo telemetry/sync de su
@@ -662,22 +664,24 @@ Revisable: Yes
 
 ## DEC-049 — Idempotencia y concurrencia explícitas en API v1
 
-Status: Proposed
+Status: Accepted
 
 Decision: Exigir `Idempotency-Key` para creaciones, comparar hash canónico y
 respuesta, usar cursor opaco y proteger recursos versionados con `If-Match`.
+Conservar idempotencia/receipts al menos 90 días y soportar inicialmente una
+ventana offline de 30 días.
 
 Reason: Retries/offline no deben duplicar comandos, dosis ni eventos, y la
 configuración no admite last-write-wins silencioso.
 
-Consequences: La retención debe exceder la ventana offline aprobada; sus valores
-exactos se cierran junto con HD-012.
+Consequences: Una intención más antigua requiere reconciliación explícita y no
+se reejecuta automáticamente. HD-012 debe preservar estos mínimos.
 
 Revisable: Yes
 
 ## DEC-050 — Envelope sync mínimo y payloads especializados
 
-Status: Proposed
+Status: Accepted
 
 Decision: Mantener en OpenAPI la frontera batch/receipt/cursor y versionar los
 schemas particulares de cada `event_type` durante HD-012, referenciándolos desde
@@ -686,7 +690,26 @@ el contrato API.
 Reason: WB-002 fija transporte HTTP y semántica común; HD-012 posee conflictos,
 retry, receipts y contenido durable por evento.
 
-Consequences: `SyncEvent.payload` permanece genérico hasta aprobar el catálogo
-HD-012. No se implementa un consumidor productivo mientras siga abierto.
+Consequences: `SyncEvent.payload` permanece genérico en WB-002; HD-012 define el
+catálogo versionado y OpenAPI lo referencia. Esto no implementa todavía un
+consumidor productivo.
+
+Revisable: Yes
+
+## DEC-051 — Estados vacíos y complejidad interna no interrumpen la UX
+
+Status: Accepted
+
+Decision: Ausencia normal de mediciones, historial o automatizaciones se muestra
+como estado vacío dentro de la pantalla, no como alerta modal. El formulario de
+Automation expone solo nombre, acción, objetivo y calendario; timezone,
+misfire/retry y estado inicial se gestionan internamente.
+
+Reason: Un usuario no debe recibir un error por una instalación nueva ni
+necesitar conocer detalles del motor para crear una regla segura.
+
+Consequences: Las automatizaciones nuevas quedan pausadas hasta activación
+explícita; edición conserva estado y parámetros internos. Los fallos accionables
+siguen visibles mediante feedback inline o diálogos coherentes con el tema.
 
 Revisable: Yes

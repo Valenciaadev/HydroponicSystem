@@ -134,25 +134,35 @@ Transporte autenticado real, HIL y deployment siguen pendientes/gated.
 referencia v1, Edge, firmware host C++, peer cross-runtime y Desktop/Core con
 MariaDB temporal. Matriz y evidencia: `CONTRACT_SIMULATION_HARNESS.md`.
 
+### Fase 16A — Base visual Desktop y UX Automation — IMPLEMENTADA
+
+Se adelantó una base visual coherente antes de continuar Web: tema global,
+Automation por tarjetas, editor condicional con parámetros técnicos internos y
+estados vacíos no modales en Inicio, Historial y Automation. Evidencia y límites
+en `DESKTOP_UX_REDESIGN.md`. Este bloque no sustituye UX hardware, Responsive/
+HiDPI ni el pulido integral de fases posteriores.
+
 ## D. Persistencia distribuida
 
-### Fase 17 — Sync / Offline / Outbox — ACTUAL / AUDIT COMPLETA / EN ESPERA DE GATE API
+### Fase 17 — Sync / Offline / Outbox — PENDIENTE / AUDIT COMPLETA
 
 Eventos, reintentos, idempotencia, reconexión, deduplicación, resolución de
 conflictos y tolerancia offline. `SYNC_OFFLINE_AUDIT.md` inventaría los tres
-stores y gaps. HD-012 depende del diseño API `WB-002`; el baseline Web `WB-001`
-ya está completado localmente. No existe transporte productivo todavía.
+stores y gaps. El contrato base `WB-002` fue aceptado y publicado; HD-012 ya no
+está bloqueado por ese gate, pero su diseño/implementación se coordina después
+del núcleo API `WB-003` conforme a la prioridad vigente. No existe transporte
+productivo todavía.
 
 ## E. Backend e infraestructura central
 
-### Fase 18 — API central v1 — ACTUAL / WB-002 DESIGN PROPOSED / HARD GATE
+### Fase 18 — API central v1 — ACTUAL / WB-002 ACEPTADO / WB-003 SIGUIENTE
 
 Auditar y evolucionar el repo Web/Backend; definir OpenAPI, versionado, autenticación, autorización, roles y contratos para telemetry, crops, sensors, actuators, commands, nutrients, automations, history, alerts y health. Mobile será consumidor principal. No crear cuarto repo por defecto.
 
-El diseño aditivo `/api/v1` está versionado localmente en Web `a740fc5`, con
-seguridad, errores, compatibilidad y contract tests. No hay endpoints
-implementados. Autorización, tokens/identidad Edge, retención idempotente y
-especialización de sync requieren aceptación antes de cerrar WB-002.
+El diseño aditivo `/api/v1` fue aceptado y publicado en Web hasta `c8d7c5b`, con
+seguridad, errores, compatibilidad y contract tests. No hay endpoints v1
+implementados. `WB-003` implementará catálogos, ciclos y telemetría; los schemas
+específicos de eventos sync permanecen bajo ownership de HD-012.
 
 ### Fase 19 — Servidor universidad — PENDIENTE
 
@@ -211,6 +221,8 @@ Reglas verificables como `temperatura > umbral → ventilador ON`, con hysteresi
 ### Fase 30 — Responsive / HiDPI — POSPUESTO
 
 Validar 1366×768, 1080p, 2K, 4K y escalas 100–200 % en Windows, Linux y Jetson.
+La base visual adelantada de Fase 16A no constituye esta validación
+multiplataforma.
 
 ### Fase 31 — Pulido técnico — PENDIENTE
 

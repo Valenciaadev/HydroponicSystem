@@ -14,6 +14,8 @@ Cliente local de HydroBox para monitoreo, administración y control del sistema 
   autenticado.
 - `models/hardware_thread.py`, PoolKit, GPIO y serial son **LEGACY / INACTIVOS**;
   no forman parte del flujo Desktop actual.
+- La base visual global y el rediseño operativo de Automation están documentados
+  en [docs/project/DESKTOP_UX_REDESIGN.md](docs/project/DESKTOP_UX_REDESIGN.md).
 
 La continuidad operativa está en [docs/project/CURRENT_STATE.md](docs/project/CURRENT_STATE.md). Antes de trabajar, lee también [AGENTS.md](AGENTS.md), [docs/project/DECISIONS.md](docs/project/DECISIONS.md), [docs/project/ROADMAP.md](docs/project/ROADMAP.md) y [docs/project/ARCHITECTURE.md](docs/project/ARCHITECTURE.md).
 
@@ -110,6 +112,19 @@ docker compose --env-file .env.docker ps
 ```
 
 En Linux los comandos son iguales. El volumen `hydrobox_mariadb_dev_data` es persistente. El bootstrap instala Core schema v3 únicamente cuando MariaDB inicializa un volumen nuevo.
+
+Si el volumen ya existía con Core schema version 2, **no** ejecutes el instalador
+fresh sobre él. Aplica una sola vez la migración oficial y después comprueba que
+`hydrobox.schema_versions` termina en `core-v3-automation-scheduling`:
+
+```powershell
+Get-Content .\database\core\migrations\003_automation_scheduling.sql -Raw |
+  docker exec -i hydrobox-mariadb-dev sh -lc `
+    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+```
+
+La migración no debe repetirse y nunca se aplica a `hydrophonic_sys`. Las
+instalaciones nuevas conservan el flujo normal de Compose/fresh install.
 
 Para detener sin destruir datos:
 
