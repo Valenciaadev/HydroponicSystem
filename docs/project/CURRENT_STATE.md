@@ -6,7 +6,7 @@ Actualizado: **2026-09-06**. Leer junto con `AGENTS.md`; Git/código tienen prio
 
 | Repo | Rama | HEAD de referencia | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `692b4c2` (funcional; documentación posterior) | limpio al cerrar este checkpoint |
+| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `73d6be7` (funcional; documentación posterior) | limpio al cerrar este checkpoint |
 | Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `681eb6d` | limpio, verificado |
 | Mobile — Alexis-Dev3loper/HydroBox | feature-valencia | `ab4cc19` | limpio, verificado |
 
@@ -18,7 +18,8 @@ lifecycle cancelable/acotado, `7c3f5d5` framing incremental limitado,
 freshness, `cdcb7bd` sync central simulado, `830b8b5` composition root y
 `cdf526b` instalación DEV offline; `61a3df1` failure injection, `47be863`
 inversión de ports y `1cc9e59` MessageBus/health. Firmware host: `81f9e22`
-codec/parser y `692b4c2` runtime/safety.
+codec/parser y `692b4c2` runtime/safety. HD-009: `0001b2f` harness real en host
+y `73d6be7` proyección Core.
 **NO hay push nuevo autorizado**.
 Consultar `git log -5` para el HEAD literal del checkpoint documental.
 
@@ -30,15 +31,15 @@ secretos, deployment ni DB destructiva. `hydrophonic_sys` nunca es DB de prueba.
 
 ## Punto exacto
 
-**Fase 14 — HD-009 / Desktop #14: ACK y reported state END-TO-END SIMULADO.**
-El núcleo firmware host existe; no existe adaptación de placa ni autorización
-para hardware/flash.
+**Fase 16 — HD-010 / Desktop #15: integración Desktop ↔ Edge y retirada del
+acceso físico transicional.** Fase 15 (calibración) está diferida porque requiere
+hardware verificado y autorización explícita.
 
 - Domain 7 y retirada scheduler legacy: completados en `04b8eb3`.
 - Hardening, contratos y baseline Desktop: completados; freeze `f7d9f5f`.
 - Backlog ola 1: 19 issues con guías; reparto DIFERIDO, sin assignees.
 - HD-001–HD-006: auditorías/diseños cerrados. DEC-031–043 Accepted.
-  Issues Desktop #8–#11 cerradas previamente; #12 se cerró en este checkpoint.
+  Issues Desktop #8–#11 cerradas previamente; #12–#14 también están cerradas.
 - HD-007: **COMPLETADO / SIMULATION ONLY**; Desktop #12 cerrada.
   Foundation, codec, enlace físico y coordinadores están implementados.
   SQLite inbox/journal/outbox; sesión v1, capabilities, heartbeat fresco, expiry
@@ -59,18 +60,24 @@ para hardware/flash.
   safe boot, watchdog, max-on y `all_off`. Tres binarios pasan con GCC 14.2.0,
   ASan/UBSan y un trace de 39 frames validado por el oráculo Python. Wiring,
   pinout, placa, drivers, calibración y flash reales siguen TBD/GATED.
-- HD-009 / Desktop #14 está abierto y desbloqueado para integración simulada.
-  Edge y Firmware ya implementan independientemente el protocolo, pero todavía
-  no existe un harness que los conecte ni un adapter Desktop/Edge que proyecte
-  la evidencia física a Core `actuator_commands`/`actuator_states`.
+- HD-009 / Desktop #14: **COMPLETADO / END-TO-END SIMULADO** e issue cerrada.
+  El peer C++ y el `PhysicalLink` real pasan bytes v1, conservan UUID/boot/session
+  y prueban accepted/completed, STATE ON/OFF, safe state y retry idempotente.
+  Core mantiene accepted como sent, proyecta completed/error/expiry y actualiza
+  `reported_state` solo desde STATE mediante `PhysicalEvidenceService`.
+- HD-010 / Desktop #15 está abierto y desbloqueado. Desktop todavía entrega a
+  `HydroBoxHardwareThread`; Edge no consume aún comandos de Desktop/API y no hay
+  adapter productivo ni transporte distribuido aceptado.
 
 ## Recuperación y pruebas
 
-La interrupción más reciente se recuperó con HEAD `6f3627d`, árbol limpio y sin
-procesos de prueba confirmados. HD-007 se completó después mediante tres commits
-pequeños de hardening, fronteras internas y MessageBus/health.
+La interrupción más reciente se recuperó en `0a891a3` con árbol limpio y sin
+diff parcial. La trazabilidad de HD-008 se cerró en `001a0d2`; HD-009 quedó
+implementado después en dos commits funcionales separados.
 
-Verificación actual: **96/96 Edge** y compileall OK con **Python 3.10.11**.
+Verificación actual: **98 tests Edge** y compileall OK con **Python 3.10.11**
+(96 pass + 2 cross-runtime omitidos cuando el peer no está configurado); el
+harness dedicado ejecuta esos **2/2** contra firmware C++ real.
 Lifecycle validado con stop/cancel durante connect, handshake, disconnect y
 backoff; timeout de connect/handshake/close y ausencia de tareas huérfanas.
 Framing: 15 golden en todos los cortes, byte a byte, CRLF, 512 bytes exactos,
@@ -93,29 +100,28 @@ Referencia protocolo HD-006 **18/18 revalidada**. Firmware host: 15 valid + 7
 invalid golden, runtime/application suites, 256-command soak, uint32 wrap,
 39-frame Python-oracle trace y ASan/UBSan, todo verde en la imagen oficial
 `gcc:14.2.0-bookworm`. No se compiló para placa Arduino.
-Evidencia histórica NO reejecutada: Desktop/Core v3, 22/22 SQL y 59/59 Python/DB,
-fresh/upgrade aislados
-(ver `DESKTOP_BASELINE.md`). No se usó MariaDB en este bloque.
+Desktop/Core fresh-install MariaDB 10.6 temporal: **65/65 Python/DB**; el
+contenedor fue eliminado. El esquema permaneció Core v3 sin migration.
+Evidencia histórica SQL 22/22 y upgrade v2→v3 no se reejecutó en este bloque
+(ver `DESKTOP_BASELINE.md`).
 La conexión histórica rechazada en 127.0.0.1:3306 NO demuestra corrupción.
 
 ## Siguiente acción EXACTA
 
-1. Auditar HD-009 contra `actuator_commands`, `actuator_states`, Dosing y los
-   coordinadores Edge/Firmware; fijar el límite del end-to-end simulado sin
-   cambiar keys ni el protocolo v1.
-2. Crear un harness determinista Edge↔Firmware que use bytes reales de ambos
-   codecs, conserve UUID/boot/session y pruebe accepted/completed/error/timeout,
-   retry, duplicado, respuesta tardía, reconnect y restart sin reejecución.
-3. Diseñar e implementar la proyección Desktop/Core solo si puede conservar
-   `sent != ACK` y actualizar `reported_state` exclusivamente con evidencia. No
-   crear `nutrient_applications` por aceptación o ACK falso.
-4. Mantener placa/pinout/wiring/drivers/flash/HIL bajo HARDWARE GATE. Validar
-   `install-dev.sh` y Jetson/aarch64 cuando exista el entorno correspondiente.
+1. Auditar HD-010 / Desktop #15 contra todos los entrypoints de
+   `HydroBoxHardwareThread`, Actuator/Dosing/Automation Services y composition
+   Edge; clasificar cada uso como command, telemetry, legacy o shutdown.
+2. Diseñar un port Desktop→Edge que preserve `command_uuid` y funcione con un
+   adapter simulado sin definir prematuramente HTTP/MQTT productivo.
+3. Sustituir primero el handoff de comandos en tests/composición simulada,
+   manteniendo manual dosing y Automation sobre servicios de dominio.
+4. Retirar acceso PoolKit/GPIO/serial directo solo después de regresión y dejar
+   hardware/flash/deployment bajo sus HARD GATES.
 
 ## Pendientes que NO deben perderse
 
 - No existen adapters reales serial/MQTT/HTTPS, servicios systemd ni integración
-  Desktop↔Edge; el Desktop sigue usando HardwareThread transicional.
+  Desktop↔Edge productiva; el Desktop sigue usando HardwareThread transicional.
 - El firmware nuevo es un core C++17 host-simulated con HAL; `std`/memoria,
   composición y drivers deben presupuestarse para la placa real antes de flash.
 - Topics/API definitivos, Automation headless y controles operativos no se

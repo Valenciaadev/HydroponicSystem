@@ -110,17 +110,18 @@ hardware; el runtime Firmware produce frames que valida el oráculo Python.
 `DEC-039`–`DEC-043` están Accepted. Adapter serial real, compilación de placa y
 validación física continúan gated.
 
-### Fase 14 — ACK y reported state — ACTUAL / INTEGRACIÓN SIMULADA
+### Fase 14 — ACK y reported state — COMPLETADA / SIMULATION ONLY
 
-Conectar Edge y Firmware mediante un harness determinista y proyectar evidencia
-correlacionada hacia Desktop/Core sin confundir sent/accepted/completed. La
-confirmación física real permanece pendiente hasta HIL.
+Edge y Firmware están conectados por un harness subprocess determinista que usa
+los codecs y bytes reales. Core proyecta completed/error/expiry y STATE
+correlacionados sin confundir sent/accepted/completed ni inferir reported state.
+La confirmación física real permanece pendiente hasta HIL.
 
-### Fase 15 — Calibración física — PENDIENTE
+### Fase 15 — Calibración física — PENDIENTE / HARDWARE GATED / DIFERIDA
 
 Calibrar bombas, sensores y nivel; validar wiring, seguridad eléctrica y comportamiento real.
 
-### Fase 16 — Integración Desktop ↔ Edge ↔ Arduino — PENDIENTE
+### Fase 16 — Integración Desktop ↔ Edge ↔ Arduino — ACTUAL
 
 Mover acceso físico a una arquitectura Edge moderna y validar control/telemetría end-to-end.
 

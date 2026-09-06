@@ -573,3 +573,24 @@ Consequences: Polaridad active-low queda en HAL, no en protocolo. Valores por
 actuador, simultaneidad, wiring y pruebas reales siguen bajo HARDWARE GATE.
 
 Revisable: Yes
+
+## DEC-044 — ACK terminal y STATE se proyectan por separado
+
+Status: Accepted
+
+Decision: `ACK stage=accepted` permanece como evidencia durable Edge y Core
+conserva el comando en `sent`. Solo `ACK stage=completed` con basis físico se
+proyecta como `actuator_commands.acknowledged`. `actuator_states.reported_state`
+se actualiza exclusivamente desde un frame `STATE` válido, nunca infiriendo el
+target del comando.
+
+Reason: La aceptación del MCU, la terminación de la orden y el estado observado
+son evidencias distintas. Fusionarlas fabrica confirmaciones y pierde estados
+intermedios de `run_for`.
+
+Consequences: Core v3 no requiere migration para HD-009; Edge conserva
+`accepted/completed/error/expired` y `PhysicalEvidenceService` proyecta
+terminales y STATE idempotentemente. El envelope API/MQTT que transporte esos
+eventos sigue pendiente y deberá preservar este significado.
+
+Revisable: No

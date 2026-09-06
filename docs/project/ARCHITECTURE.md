@@ -244,10 +244,12 @@ Edge↔Arduino sí tiene protocolo v1 aceptado.
 `protocol/v1/SPEC.md` contiene el contrato aceptado en HD-006 para el tramo físico
 Edge↔Arduino, con framing ASCII+CRC, sesiones/capabilities, commands idempotentes,
 ACK por etapas, telemetría y safety. Los codecs independientes Edge y Firmware,
-fixtures, simulador y runtime C++ prueban el contrato en host. `DEC-039`–
-`DEC-043` están **ACCEPTED**. El harness Edge↔Firmware y la proyección
-Desktop/Core son la fase actual; adapters reales, build de placa y validación
-física siguen **PENDIENTES / GATED**.
+fixtures, simulador y runtime C++ prueban el contrato en host. Un peer C++ por
+subprocess conecta ahora `PhysicalLink` con `FirmwareApplication` usando bytes
+reales. `PhysicalEvidenceService` proyecta terminales y STATE a Core por
+fronteras separadas; `DEC-039`–`DEC-044` están **ACCEPTED**. El adapter productivo
+Desktop↔Edge es la fase actual; serial real, build de placa y validación física
+siguen **PENDIENTES / GATED**.
 
 Los topics, payloads y aliases MQTT observados en Web/Mobile solo describen el presente legacy. No quedan promovidos por este diagrama a contrato objetivo.
 

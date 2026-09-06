@@ -216,6 +216,10 @@ Estado de ejecución al 2026-09-06:
   firmware, HAL, protocolo, commands, telemetría y safety pasan GCC con
   sanitizers y validación cruzada. Placa, drivers, wiring, flash y HIL siguen
   gated; la issue #13 está cerrada y `HD-009` queda desbloqueado;
+- `HD-009` / Desktop #14: **COMPLETADO / END-TO-END SIMULADO**; el harness
+  Edge↔Firmware real en host y la proyección Core separan sent, accepted,
+  completed y STATE, con retry/idempotencia y regresión DB temporal. La issue
+  #14 está cerrada y `HD-010` queda desbloqueado;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:
