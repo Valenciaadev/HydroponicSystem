@@ -253,6 +253,15 @@ class HistoryView(QWidget):
 
         record_layout.addWidget(subtitle, alignment=Qt.AlignCenter)
         record_layout.addSpacing(20)
+        self.empty_table_label = QLabel(
+            "Aún no hay mediciones para este periodo. "
+            "Los registros aparecerán aquí cuando HydroBox reciba datos."
+        )
+        self.empty_table_label.setProperty("notice", "info")
+        self.empty_table_label.setWordWrap(True)
+        self.empty_table_label.setAlignment(Qt.AlignCenter)
+        self.empty_table_label.hide()
+        record_layout.addWidget(self.empty_table_label)
         record_layout.addWidget(self.table, alignment=Qt.AlignCenter)
 
         self.pagination_layout = QHBoxLayout()
@@ -555,8 +564,8 @@ class HistoryView(QWidget):
         self.canvas2.draw()
         self.canvas3.draw()
 
-        # Opcional: Mostrar mensaje en un QMessageBox
-        QMessageBox.warning(self, "Datos no disponibles", message)
+        # Un conjunto vacío es un estado normal; no interrumpir al usuario
+        # con un modal durante la construcción inicial de HomeView.
 
     def update_graphs(self, data):
         """Actualiza las gráficas con los datos proporcionados"""
@@ -776,6 +785,7 @@ class HistoryView(QWidget):
         page_data = self.all_data[start_index:end_index]
 
         self.table.setRowCount(len(page_data))
+        self.empty_table_label.setVisible(not self.all_data)
 
         for i, row in enumerate(page_data):
             for j, value in enumerate(row):

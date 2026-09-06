@@ -1,0 +1,260 @@
+"""Shared visual language for the HydroBox Desktop application."""
+
+from PyQt5.QtGui import QColor, QPalette
+
+
+COLORS = {
+    "background": "#171522",
+    "surface": "#211E31",
+    "surface_alt": "#29253D",
+    "surface_hover": "#312C49",
+    "border": "#403A59",
+    "primary": "#60D4B8",
+    "primary_hover": "#7BE2C9",
+    "primary_pressed": "#49BFA4",
+    "text": "#F5F3FA",
+    "muted": "#AAA5BA",
+    "success": "#4ADE80",
+    "warning": "#FBBF24",
+    "danger": "#FB7185",
+    "info": "#60A5FA",
+}
+
+
+APP_STYLESHEET = f"""
+QWidget {{
+    color: {COLORS['text']};
+    font-family: "Segoe UI", "Noto Sans", sans-serif;
+    font-size: 14px;
+}}
+
+QDialog, QMainWindow, QMessageBox {{
+    background-color: {COLORS['background']};
+}}
+
+QToolTip {{
+    color: {COLORS['text']};
+    background-color: {COLORS['surface_alt']};
+    border: 1px solid {COLORS['primary']};
+    padding: 7px;
+    border-radius: 6px;
+}}
+
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox,
+QDateTimeEdit, QTimeEdit {{
+    min-height: 38px;
+    padding: 0 11px;
+    color: {COLORS['text']};
+    background-color: {COLORS['surface']};
+    border: 1px solid {COLORS['border']};
+    border-radius: 8px;
+    selection-background-color: {COLORS['primary']};
+    selection-color: #111018;
+}}
+
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus,
+QDoubleSpinBox:focus, QDateTimeEdit:focus, QTimeEdit:focus {{
+    border: 1px solid {COLORS['primary']};
+}}
+
+QComboBox::drop-down {{
+    border: none;
+    width: 28px;
+}}
+
+QComboBox QAbstractItemView {{
+    color: {COLORS['text']};
+    background-color: {COLORS['surface_alt']};
+    border: 1px solid {COLORS['border']};
+    selection-background-color: {COLORS['primary']};
+    selection-color: #111018;
+}}
+
+QCheckBox {{
+    spacing: 7px;
+}}
+
+QCheckBox::indicator {{
+    width: 18px;
+    height: 18px;
+    border: 1px solid {COLORS['border']};
+    border-radius: 5px;
+    background: {COLORS['surface']};
+}}
+
+QCheckBox::indicator:checked {{
+    background: {COLORS['primary']};
+    border-color: {COLORS['primary']};
+}}
+
+QPushButton {{
+    min-height: 36px;
+    padding: 0 15px;
+    color: {COLORS['text']};
+    background-color: {COLORS['surface_alt']};
+    border: 1px solid {COLORS['border']};
+    border-radius: 8px;
+    font-weight: 600;
+}}
+
+QPushButton:hover {{
+    background-color: {COLORS['surface_hover']};
+    border-color: #5A5277;
+}}
+
+QPushButton:pressed {{
+    background-color: {COLORS['surface']};
+}}
+
+QPushButton[variant="primary"] {{
+    color: #111018;
+    background-color: {COLORS['primary']};
+    border-color: {COLORS['primary']};
+}}
+
+QPushButton[variant="primary"]:hover {{
+    background-color: {COLORS['primary_hover']};
+}}
+
+QPushButton[variant="primary"]:pressed {{
+    background-color: {COLORS['primary_pressed']};
+}}
+
+QPushButton[variant="danger"] {{
+    color: {COLORS['danger']};
+    background-color: transparent;
+    border-color: #71384A;
+}}
+
+QPushButton[variant="ghost"] {{
+    background-color: transparent;
+    border-color: transparent;
+}}
+
+QPushButton[variant="ghost"]:hover {{
+    background-color: {COLORS['surface_hover']};
+    border-color: {COLORS['border']};
+}}
+
+QPushButton:disabled {{
+    color: #777286;
+    background-color: #242130;
+    border-color: #353044;
+}}
+
+QScrollArea {{
+    background: transparent;
+    border: none;
+}}
+
+QScrollBar:vertical {{
+    width: 10px;
+    margin: 2px;
+    background: transparent;
+}}
+
+QScrollBar::handle:vertical {{
+    min-height: 28px;
+    background: #514A69;
+    border-radius: 5px;
+}}
+
+QTableWidget {{
+    color: {COLORS['text']};
+    background-color: {COLORS['surface']};
+    alternate-background-color: {COLORS['surface_alt']};
+    border: 1px solid {COLORS['border']};
+    border-radius: 10px;
+    gridline-color: {COLORS['border']};
+    selection-background-color: #315E58;
+}}
+
+QHeaderView::section {{
+    color: #111018;
+    background-color: {COLORS['primary']};
+    padding: 8px;
+    border: none;
+    font-weight: 700;
+}}
+
+QFrame[uiCard="true"] {{
+    background-color: {COLORS['surface']};
+    border: 1px solid {COLORS['border']};
+    border-radius: 14px;
+}}
+
+QFrame[uiCard="true"] QLabel {{
+    background: transparent;
+}}
+
+QLabel[uiRole="muted"] {{
+    color: {COLORS['muted']};
+}}
+
+QLabel[uiRole="sectionTitle"] {{
+    color: {COLORS['text']};
+    font-size: 17px;
+    font-weight: 700;
+}}
+
+QLabel[uiRole="pageTitle"] {{
+    color: {COLORS['text']};
+    font-size: 28px;
+    font-weight: 700;
+}}
+
+QLabel[status="enabled"] {{
+    color: {COLORS['success']};
+    background-color: #183C2B;
+    border-radius: 10px;
+    padding: 4px 9px;
+    font-weight: 700;
+}}
+
+QLabel[status="disabled"] {{
+    color: {COLORS['muted']};
+    background-color: #312D40;
+    border-radius: 10px;
+    padding: 4px 9px;
+    font-weight: 700;
+}}
+
+QLabel[notice="info"] {{
+    color: #CFE3FF;
+    background-color: #1E304A;
+    border: 1px solid #355A84;
+    border-radius: 10px;
+    padding: 10px 12px;
+}}
+
+QLabel[notice="error"] {{
+    color: #FFD6DE;
+    background-color: #482331;
+    border: 1px solid #71384A;
+    border-radius: 10px;
+    padding: 10px 12px;
+}}
+
+QMessageBox QLabel {{
+    color: {COLORS['text']};
+    min-width: 260px;
+}}
+"""
+
+
+def apply_application_theme(application):
+    """Apply one palette and stylesheet before any Desktop view is built."""
+    application.setStyle("Fusion")
+
+    palette = QPalette()
+    palette.setColor(QPalette.Window, QColor(COLORS["background"]))
+    palette.setColor(QPalette.WindowText, QColor(COLORS["text"]))
+    palette.setColor(QPalette.Base, QColor(COLORS["surface"]))
+    palette.setColor(QPalette.AlternateBase, QColor(COLORS["surface_alt"]))
+    palette.setColor(QPalette.Text, QColor(COLORS["text"]))
+    palette.setColor(QPalette.Button, QColor(COLORS["surface_alt"]))
+    palette.setColor(QPalette.ButtonText, QColor(COLORS["text"]))
+    palette.setColor(QPalette.Highlight, QColor(COLORS["primary"]))
+    palette.setColor(QPalette.HighlightedText, QColor("#111018"))
+    application.setPalette(palette)
+    application.setStyleSheet(APP_STYLESHEET)

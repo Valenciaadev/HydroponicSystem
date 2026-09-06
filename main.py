@@ -3,7 +3,6 @@ import signal
 import sys
 
 from PyQt5.QtCore import Qt, QTimer, pyqtSignal
-from PyQt5.QtGui import QColor, QPalette
 from PyQt5.QtWidgets import (
     QApplication,
     QDialog,
@@ -29,6 +28,7 @@ from views.user_selection_view import UserSelectionView
 from views.worker_login_view import WorkerLoginView
 from views.home_view import HomeView
 from views.title_bar import TitleBar
+from views.theme import apply_application_theme
 
 
 LOGGER = get_logger(__name__)
@@ -500,10 +500,7 @@ def run_desktop_application(
 
     window = None
     try:
-        palette = QPalette()
-        palette.setColor(QPalette.Window, QColor("#1E1B2E"))
-        palette.setColor(QPalette.WindowText, QColor("#FFFFFF"))
-        app.setPalette(palette)
+        apply_application_theme(app)
 
         # The lock is held before this constructor schedules Automation
         # recovery or creates any hardware-facing application state.

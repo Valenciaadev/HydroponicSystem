@@ -1,5 +1,4 @@
 from PyQt5.QtWidgets import (
-    QApplication,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -25,6 +24,7 @@ from config.runtime import CAMERA_ENABLED
 
 from models.database import create_line_graph, create_bar_graph
 from models.database import get_crops, get_sensors_data
+from views.ui_components import EmptyStateCard
 
 
 import cv2
@@ -85,17 +85,6 @@ class SummaryView(QWidget):
         }
 
         QToolTip.setFont(QFont("Arial", 12))
-        QApplication.instance().setStyleSheet("""
-            QToolTip {
-                font-size: 12pt;
-                color: white;
-                background-color: #1E1B2E;
-                border: 1px solid white;
-                padding: 4px;
-                border-radius: 6px;
-                min-width: 300px;
-            }
-        """)
 
         # Este es el nuevo contenedor
         main_frame = QFrame()
@@ -167,21 +156,13 @@ class SummaryView(QWidget):
 
         # 2.2 INICIO DE LA GRÁFICA DE BARRAS //////////////////////
         self.graph_canvas_top = create_bar_graph()
-        self.graph_canvas_top.setFixedSize(900, 400)
-
-        graph_frame = QFrame()
-        graph_frame.setStyleSheet("""
-            background-color: #1f2232;
-            border-radius: 20px;
-            border: 2px solid #444444;
-        """)
-        graph_frame.setFixedSize(900, 400)
-
-        graph_layout = QVBoxLayout(graph_frame)
-        graph_layout.setContentsMargins(0, 0, 0, 0)
-        graph_layout.addWidget(self.graph_canvas_top)
-
-        middle_layout.addWidget(graph_frame)
+        graph_panel = self._build_graph_panel(
+            self.graph_canvas_top,
+            "Promedio de mediciones",
+        )
+        graph_panel.setMinimumWidth(620)
+        graph_panel.setMinimumHeight(400)
+        middle_layout.addWidget(graph_panel, 1)
         # FIN DE LA GRÁFICA DE BARRAS //////////////////////
 
         # 2.3 RECUADRO PARA LA CÁMARA //////////////////////
@@ -205,9 +186,13 @@ class SummaryView(QWidget):
         layout.addLayout(middle_layout)
 
         self.graph_canvas_bottom = create_line_graph()
-        self.graph_canvas_bottom.setFixedSize(1350, 400)
         bottom_layout = QHBoxLayout()
-        bottom_layout.addWidget(self.graph_canvas_bottom)
+        recent_panel = self._build_graph_panel(
+            self.graph_canvas_bottom,
+            "Mediciones recientes",
+        )
+        recent_panel.setMinimumHeight(400)
+        bottom_layout.addWidget(recent_panel, 1)
         bottom_layout.addLayout(self.create_gauge_column(["Humedad Aire", "Temp. Aire", "Nivel Agua"]))
         layout.addLayout(bottom_layout)
 
@@ -215,6 +200,25 @@ class SummaryView(QWidget):
         self._init_camera()
 
         QTimer.singleShot(0, self.refresh_ideal_ranges_from_db)
+
+    @staticmethod
+    def _build_graph_panel(widget, title):
+        if isinstance(widget, QLabel):
+            message = widget.text().strip() or "No hay datos para mostrar"
+            return EmptyStateCard(
+                title,
+                f"{message}. La gráfica aparecerá cuando HydroBox reciba mediciones.",
+            )
+
+        panel = QFrame()
+        panel.setProperty("uiCard", True)
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(14, 12, 14, 12)
+        heading = QLabel(title)
+        heading.setProperty("uiRole", "sectionTitle")
+        layout.addWidget(heading)
+        layout.addWidget(widget, 1)
+        return panel
 
     # -------------------------
     # CÁMARA (COMPATIBLE)

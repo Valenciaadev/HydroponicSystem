@@ -88,6 +88,9 @@ class DesktopBootstrapTests(unittest.TestCase):
             )
 
         self.assertEqual(result, 17)
+        application.setStyle.assert_called_once_with("Fusion")
+        application.setPalette.assert_called_once()
+        application.setStyleSheet.assert_called_once()
         window.show_admin_panel.assert_called_once_with()
         shutdown.assert_called_once_with(window, reason="finally")
         lock.release.assert_called_once_with()
