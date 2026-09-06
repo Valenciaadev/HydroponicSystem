@@ -171,6 +171,42 @@ class PhysicalLinkTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.wait_for(asyncio.gather(first_task, second_task), 2)
         self.assertEqual(self.serial.max_active_command_writes, 1)
 
+    async def test_send_queue_rejects_overflow_and_recovers_after_drain(self):
+        await self.link.close()
+        self.link = PhysicalLink(
+            transport=self.serial,
+            session=self.session,
+            store=self.store,
+            poll_seconds=0.005,
+            pending_send_limit=2,
+        )
+        await self.open_link()
+        self.serial.hold_commands = True
+        coordinator = CommandCoordinator(serial=self.link, store=self.store, session=self.session)
+        second = PhysicalCommand(
+            "33333333-3333-4333-8333-333333333333", CommandOperation.ALL_OFF
+        )
+        overflow = PhysicalCommand(
+            "44444444-4444-4444-8444-444444444444", CommandOperation.ALL_OFF
+        )
+        after_drain = PhysicalCommand(
+            "55555555-5555-4555-8555-555555555555", CommandOperation.ALL_OFF
+        )
+
+        first_task = asyncio.create_task(coordinator.submit(COMMAND, ttl_ms=2000))
+        await asyncio.wait_for(self.serial.command_started.wait(), 1)
+        second_task = asyncio.create_task(coordinator.submit(second, ttl_ms=2000))
+        await asyncio.sleep(0.01)
+        self.assertFalse(second_task.done())
+        with self.assertRaisesRegex(TransientAdapterError, "queue is full"):
+            await coordinator.submit(overflow, ttl_ms=2000)
+
+        self.serial.release_commands.set()
+        await asyncio.wait_for(asyncio.gather(first_task, second_task), 2)
+        self.serial.hold_commands = False
+        await asyncio.wait_for(coordinator.submit(after_drain, ttl_ms=2000), 1)
+        self.assertTrue(self.link.ready)
+
     async def test_heartbeat_poll_sends_and_stale_link_fails(self):
         await self.open_link()
         self.clock.advance_ms(1000)

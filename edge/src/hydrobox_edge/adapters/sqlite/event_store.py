@@ -126,12 +126,12 @@ class SQLiteEventStore:
                 self._transaction_depth = 0
 
     def integrity_check(self) -> bool:
-        row = self._require_connection().execute("PRAGMA quick_check").fetchone()
+        row = self._execute("PRAGMA quick_check").fetchone()
         return row is not None and row[0] == "ok"
 
     @property
     def schema_version(self) -> int:
-        row = self._require_connection().execute(
+        row = self._execute(
             "SELECT COALESCE(MAX(version), 0) FROM edge_schema_versions"
         ).fetchone()
         return int(row[0])
@@ -144,12 +144,15 @@ class SQLiteEventStore:
                 raise StoreError("nested transactions are not supported")
             self._transaction_depth = 1
             try:
-                connection.execute("BEGIN IMMEDIATE")
+                self._execute("BEGIN IMMEDIATE")
                 yield
-                connection.execute("COMMIT")
+                self._execute("COMMIT")
             except BaseException:
                 if connection.in_transaction:
-                    connection.execute("ROLLBACK")
+                    try:
+                        connection.execute("ROLLBACK")
+                    except sqlite3.Error as error:
+                        raise StoreError("Edge store rollback failed") from error
                 raise
             finally:
                 self._transaction_depth = 0
@@ -159,14 +162,14 @@ class SQLiteEventStore:
     ) -> int:
         if not event_type:
             raise ValueError("event_type is required")
-        cursor = self._require_connection().execute(
+        cursor = self._execute(
             "INSERT INTO journal(event_type, aggregate_id, payload_json, created_at) VALUES (?, ?, ?, ?)",
             (event_type, aggregate_id, _canonical_json(payload), _utc_now()),
         )
         return int(cursor.lastrowid)
 
     def journal_events(self) -> Iterator[Mapping[str, Any]]:
-        rows = self._require_connection().execute(
+        rows = self._execute(
             "SELECT id, event_type, aggregate_id, payload_json, created_at FROM journal ORDER BY id"
         ).fetchall()
         for row in rows:
@@ -184,14 +187,15 @@ class SQLiteEventStore:
         payload_json = _canonical_json(payload)
         payload_hash = hashlib.sha256(payload_json.encode("ascii")).hexdigest()
         try:
-            self._require_connection().execute(
+            self._execute(
                 "INSERT INTO command_inbox(command_uuid, payload_hash, payload_json, status, received_at) "
                 "VALUES (?, ?, ?, 'received', ?)",
                 (command_uuid, payload_hash, payload_json, _utc_now()),
+                allow_integrity_error=True,
             )
         except sqlite3.IntegrityError:
             pass
-        row = self._require_connection().execute(
+        row = self._execute(
             "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at "
             "FROM command_inbox WHERE command_uuid = ?",
             (command_uuid,),
@@ -213,7 +217,7 @@ class SQLiteEventStore:
         }
         if status not in allowed_previous:
             raise ValueError("unsupported command status")
-        row = self._require_connection().execute(
+        row = self._execute(
             "SELECT status, result_json FROM command_inbox WHERE command_uuid = ?",
             (command_uuid,),
         ).fetchone()
@@ -226,13 +230,13 @@ class SQLiteEventStore:
             if row["result_json"] != result_json:
                 raise StoreError("conflicting terminal command evidence")
             return
-        self._require_connection().execute(
+        self._execute(
             "UPDATE command_inbox SET status = ?, result_json = ? WHERE command_uuid = ?",
             (status, result_json, command_uuid),
         )
 
     def command_record(self, command_uuid: str) -> Mapping[str, Any] | None:
-        row = self._require_connection().execute(
+        row = self._execute(
             "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at "
             "FROM command_inbox WHERE command_uuid = ?",
             (command_uuid,),
@@ -243,7 +247,7 @@ class SQLiteEventStore:
         return int(self.command_attempt_state(command_uuid)["dispatch_count"])
 
     def command_attempt_state(self, command_uuid: str) -> Mapping[str, Any]:
-        rows = self._require_connection().execute(
+        rows = self._execute(
             "SELECT event_type, payload_json FROM journal "
             "WHERE aggregate_id = ? AND event_type IN ('command.dispatch_attempt', 'command.query_attempt') "
             "ORDER BY id",
@@ -265,7 +269,7 @@ class SQLiteEventStore:
     def pending_commands(self, limit: int) -> Iterator[Mapping[str, Any]]:
         if limit < 1 or limit > 1000:
             raise ValueError("limit must be between 1 and 1000")
-        rows = self._require_connection().execute(
+        rows = self._execute(
             "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at "
             "FROM command_inbox WHERE status IN ('received', 'accepted') ORDER BY received_at, command_uuid LIMIT ?",
             (limit,),
@@ -299,21 +303,20 @@ class SQLiteEventStore:
         semantic_payload = dict(payload)
         semantic_payload.pop("edge_session", None)
         payload_hash = hashlib.sha256(_canonical_json(semantic_payload).encode("ascii")).hexdigest()
-        connection = self._require_connection()
-        connection.execute(
+        self._execute(
             "INSERT INTO telemetry_batches(boot_id, batch_seq, edge_session, batch_size, "
             "first_observed_at, last_observed_at) VALUES (?, ?, ?, ?, ?, ?) "
             "ON CONFLICT(boot_id, batch_seq) DO NOTHING",
             (boot_id, batch_seq, edge_session, batch_size, observed_at, observed_at),
         )
-        batch = connection.execute(
+        batch = self._execute(
             "SELECT batch_size, status FROM telemetry_batches WHERE boot_id = ? AND batch_seq = ?",
             (boot_id, batch_seq),
         ).fetchone()
         if batch is None or int(batch["batch_size"]) != batch_size:
             return {"disposition": "conflict"}
 
-        existing = connection.execute(
+        existing = self._execute(
             "SELECT payload_hash FROM telemetry_samples "
             "WHERE boot_id = ? AND batch_seq = ? AND sample_index = ?",
             (boot_id, batch_seq, sample_index),
@@ -325,19 +328,20 @@ class SQLiteEventStore:
         if batch["status"] != "open":
             return {"disposition": "late", "status": batch["status"]}
         try:
-            connection.execute(
+            self._execute(
                 "INSERT INTO telemetry_samples(boot_id, batch_seq, sample_index, sensor_key, "
                 "payload_hash, payload_json, observed_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (boot_id, batch_seq, sample_index, sensor_key, payload_hash, payload_json, observed_at),
+                allow_integrity_error=True,
             )
         except sqlite3.IntegrityError:
             return {"disposition": "conflict"}
-        connection.execute(
+        self._execute(
             "UPDATE telemetry_batches SET last_observed_at = ? "
             "WHERE boot_id = ? AND batch_seq = ?",
             (observed_at, boot_id, batch_seq),
         )
-        count = connection.execute(
+        count = self._execute(
             "SELECT COUNT(*) FROM telemetry_samples WHERE boot_id = ? AND batch_seq = ?",
             (boot_id, batch_seq),
         ).fetchone()
@@ -346,7 +350,7 @@ class SQLiteEventStore:
     def open_telemetry_batches(self, limit: int) -> Iterator[Mapping[str, Any]]:
         if limit < 1 or limit > 1000:
             raise ValueError("limit must be between 1 and 1000")
-        rows = self._require_connection().execute(
+        rows = self._execute(
             "SELECT boot_id, batch_seq, edge_session, batch_size, first_observed_at, "
             "last_observed_at FROM telemetry_batches WHERE status = 'open' "
             "ORDER BY first_observed_at, boot_id, batch_seq LIMIT ?",
@@ -367,15 +371,14 @@ class SQLiteEventStore:
     ) -> Mapping[str, Any]:
         if status not in {"complete", "partial"}:
             raise ValueError("unsupported telemetry batch status")
-        connection = self._require_connection()
-        batch = connection.execute(
+        batch = self._execute(
             "SELECT edge_session, batch_size, status, first_observed_at, last_observed_at, closed_at "
             "FROM telemetry_batches WHERE boot_id = ? AND batch_seq = ?",
             (boot_id, batch_seq),
         ).fetchone()
         if batch is None:
             raise StoreError("unknown telemetry batch")
-        samples = connection.execute(
+        samples = self._execute(
             "SELECT sample_index, sensor_key, payload_json FROM telemetry_samples "
             "WHERE boot_id = ? AND batch_seq = ? ORDER BY sample_index",
             (boot_id, batch_seq),
@@ -383,7 +386,7 @@ class SQLiteEventStore:
         if status == "complete" and len(samples) != int(batch["batch_size"]):
             raise StoreError("incomplete telemetry batch cannot be closed as complete")
         if batch["status"] == "open":
-            connection.execute(
+            self._execute(
                 "UPDATE telemetry_batches SET status = ?, closed_at = ? "
                 "WHERE boot_id = ? AND batch_seq = ? AND status = 'open'",
                 (status, closed_at, boot_id, batch_seq),
@@ -422,12 +425,13 @@ class SQLiteEventStore:
         if not topic or not idempotency_key:
             raise ValueError("topic and idempotency_key are required")
         try:
-            cursor = self._require_connection().execute(
+            cursor = self._execute(
                 "INSERT INTO outbox(topic, payload_json, idempotency_key, created_at) VALUES (?, ?, ?, ?)",
                 (topic, _canonical_json(payload), idempotency_key, _utc_now()),
+                allow_integrity_error=True,
             )
         except sqlite3.IntegrityError:
-            row = self._require_connection().execute(
+            row = self._execute(
                 "SELECT id, topic, payload_json FROM outbox WHERE idempotency_key = ?",
                 (idempotency_key,),
             ).fetchone()
@@ -439,7 +443,7 @@ class SQLiteEventStore:
     def pending_outbox(self, limit: int) -> Iterator[Mapping[str, Any]]:
         if limit < 1 or limit > 1000:
             raise ValueError("limit must be between 1 and 1000")
-        rows = self._require_connection().execute(
+        rows = self._execute(
             "SELECT id, topic, payload_json, idempotency_key, attempts, created_at "
             "FROM outbox WHERE status = 'pending' ORDER BY id LIMIT ?",
             (limit,),
@@ -455,7 +459,7 @@ class SQLiteEventStore:
             }
 
     def mark_outbox_sent(self, item_id: int) -> None:
-        cursor = self._require_connection().execute(
+        cursor = self._execute(
             "UPDATE outbox SET status = 'sent', sent_at = ? "
             "WHERE id = ? AND status = 'pending'",
             (_utc_now(), item_id),
@@ -470,9 +474,8 @@ class SQLiteEventStore:
             raise ValueError("outbox item ids must be positive integers")
         if len(set(item_ids)) != len(item_ids):
             raise ValueError("outbox item ids must be unique")
-        connection = self._require_connection()
         placeholders = ",".join("?" for _ in item_ids)
-        cursor = connection.execute(
+        cursor = self._execute(
             f"UPDATE outbox SET attempts = attempts + 1 "
             f"WHERE status = 'pending' AND id IN ({placeholders})",
             tuple(item_ids),
@@ -516,6 +519,24 @@ class SQLiteEventStore:
         if self._connection is None:
             raise StoreError("Edge store is not open")
         return self._connection
+
+    def _execute(
+        self,
+        statement: str,
+        parameters: Sequence[Any] = (),
+        *,
+        allow_integrity_error: bool = False,
+    ) -> sqlite3.Cursor:
+        """Execute one operation without leaking sqlite-specific failures."""
+
+        try:
+            return self._require_connection().execute(statement, parameters)
+        except sqlite3.IntegrityError as error:
+            if allow_integrity_error:
+                raise
+            raise StoreError("Edge store operation failed") from error
+        except sqlite3.Error as error:
+            raise StoreError("Edge store operation failed") from error
 
 
 def _canonical_json(payload: Mapping[str, Any]) -> str:

@@ -128,6 +128,37 @@ class TelemetryCoordinatorTests(unittest.TestCase):
         self.assertEqual(summary["batch_seq"], 10)
         self.assertEqual(summary["reason"], "capacity")
 
+    def test_accelerated_batch_soak_keeps_open_work_bounded_across_restart(self) -> None:
+        coordinator = TelemetryCoordinator(
+            store=self.store,
+            clock=self.clock,
+            batch_timeout_ms=1_000_000,
+            open_batch_limit=8,
+        )
+        for batch_seq in range(256):
+            coordinator.handle(sample(batch_seq, 0))
+            self.clock.advance_ms(1)
+            self.assertLessEqual(len(list(self.store.open_telemetry_batches(9))), 8)
+
+        expected_open = list(range(248, 256))
+        self.assertEqual(
+            [item["batch_seq"] for item in self.store.open_telemetry_batches(10)],
+            expected_open,
+        )
+        summaries = [
+            item for item in self.store.pending_outbox(1000)
+            if item["topic"] == "telemetry_batch"
+        ]
+        self.assertEqual(len(summaries), 248)
+        self.assertTrue(all(item["payload"]["reason"] == "capacity" for item in summaries))
+
+        self.store.close()
+        self.store.open()
+        self.assertEqual(
+            [item["batch_seq"] for item in self.store.open_telemetry_batches(10)],
+            expected_open,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
