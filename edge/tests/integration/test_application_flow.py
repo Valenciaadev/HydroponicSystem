@@ -63,20 +63,20 @@ class ApplicationFlowTests(unittest.IsolatedAsyncioTestCase):
             actuator_key="flora_micro_pump",
             duration_ms=3452,
         )
-        first = await self.coordinator.submit(command, ttl_ms=500)
+        first = await self.coordinator.submit(command, ttl_ms=2000)
         self.assertTrue(first.sent)
         self.assertEqual(self.store.command_record(COMMAND_UUID)["status"], "received")
         first_frame = decode_frame(self.serial.sent[-1])
-        self.assertEqual(first_frame.fields["expires_uptime_ms"], "500")
+        self.assertEqual(first_frame.fields["expires_uptime_ms"], "2000")
 
-        self.session.last_uptime_ms = 200
-        retry = await self.coordinator.submit(command, ttl_ms=500)
+        self.session.last_uptime_ms = 900
+        retry = await self.coordinator.submit(command, ttl_ms=2000)
         self.assertTrue(retry.sent)
         retry_frame = decode_frame(self.serial.sent[-1])
         self.assertEqual(retry_frame.fields, first_frame.fields)
         self.assertNotEqual(retry_frame.seq, first_frame.seq)
         with self.assertRaises(StoreError):
-            await self.coordinator.submit(command, ttl_ms=501)
+            await self.coordinator.submit(command, ttl_ms=2001)
 
     async def test_ack_stages_are_durable_and_completed_is_idempotent(self) -> None:
         command = PhysicalCommand(
@@ -237,21 +237,90 @@ class ApplicationFlowTests(unittest.IsolatedAsyncioTestCase):
         command = PhysicalCommand(COMMAND_UUID, CommandOperation.ALL_OFF)
         await self.coordinator.submit(command, ttl_ms=500)
         self.router.handle(self.ack("accepted"))
+        waiting = await self.coordinator.submit(command, ttl_ms=500)
+        self.assertFalse(waiting.sent)
+        self.assertEqual(decode_frame(self.serial.sent[-1]).message_type, "COMMAND")
+        self.session.last_uptime_ms = 2120
         await self.coordinator.submit(command, ttl_ms=500)
         self.assertEqual(decode_frame(self.serial.sent[-1]).message_type, "QUERY")
         self.assertEqual(self.store.command_attempt_count(COMMAND_UUID), 1)
+
+    async def test_accepted_run_for_waits_for_duration_before_query(self) -> None:
+        command = PhysicalCommand(
+            COMMAND_UUID,
+            CommandOperation.RUN_FOR,
+            actuator_key="flora_micro_pump",
+            duration_ms=3000,
+        )
+        await self.coordinator.submit(command, ttl_ms=500)
+        self.router.handle(self.ack("accepted"))
+        self.session.last_uptime_ms = 5119
+        waiting = await self.coordinator.submit(command, ttl_ms=500)
+        self.assertFalse(waiting.sent)
+        self.assertEqual(decode_frame(self.serial.sent[-1]).message_type, "COMMAND")
+        self.session.last_uptime_ms = 5120
+        await self.coordinator.submit(command, ttl_ms=500)
+        self.assertEqual(decode_frame(self.serial.sent[-1]).message_type, "QUERY")
 
     async def test_retry_budget_survives_reopen_and_failed_send(self) -> None:
         command = PhysicalCommand(COMMAND_UUID, CommandOperation.ALL_OFF)
         self.serial.fail_next_send = TransientAdapterError("uncertain write")
         with self.assertRaises(TransientAdapterError):
-            await self.coordinator.submit(command, ttl_ms=500)
+            await self.coordinator.submit(command, ttl_ms=5000)
         self.store.close()
         self.store.open()
-        for _ in range(4):
-            await self.coordinator.submit(command, ttl_ms=500)
+        self.session.last_uptime_ms = 850
+        recovered = await self.coordinator.recover_pending()
+        self.assertTrue(recovered[0].sent)
+        self.session.last_uptime_ms = 1600
+        await self.coordinator.recover_pending()
+        self.session.last_uptime_ms = 2350
+        await self.coordinator.recover_pending()
         self.assertEqual(self.store.command_attempt_count(COMMAND_UUID), 3)
         self.assertEqual(decode_frame(self.serial.sent[-1]).message_type, "QUERY")
+
+    async def test_recovery_orders_open_commands_and_rate_limits_queries(self) -> None:
+        first = PhysicalCommand(COMMAND_UUID, CommandOperation.ALL_OFF)
+        second = PhysicalCommand(
+            "33333333-3333-4333-8333-333333333333", CommandOperation.ALL_OFF
+        )
+        await self.coordinator.submit(first, ttl_ms=5000)
+        await self.coordinator.submit(second, ttl_ms=5000)
+        self.session.last_uptime_ms = 850
+        results = await self.coordinator.recover_pending(limit=10)
+        self.assertEqual([item.command_uuid for item in results], [COMMAND_UUID, second.command_uuid])
+        self.assertTrue(all(item.sent for item in results))
+        self.session.last_uptime_ms = 1600
+        await self.coordinator.recover_pending()
+        self.session.last_uptime_ms = 2350
+        await self.coordinator.recover_pending()
+        queries = [decode_frame(wire) for wire in self.serial.sent if decode_frame(wire).message_type == "QUERY"]
+        self.assertEqual(len(queries), 2)
+        self.session.last_uptime_ms = 3000
+        await self.coordinator.recover_pending()
+        self.assertEqual(
+            len([wire for wire in self.serial.sent if decode_frame(wire).message_type == "QUERY"]), 2
+        )
+        self.session.last_uptime_ms = 4350
+        await self.coordinator.recover_pending()
+        self.assertEqual(
+            len([wire for wire in self.serial.sent if decode_frame(wire).message_type == "QUERY"]), 4
+        )
+
+    async def test_recovery_never_replays_a_command_from_an_old_session(self) -> None:
+        command = PhysicalCommand(COMMAND_UUID, CommandOperation.ALL_OFF)
+        await self.coordinator.submit(command, ttl_ms=5000)
+        sent_before = len(self.serial.sent)
+        self.session.edge_session = "44444444-4444-4444-8444-444444444444"
+
+        recovered = await self.coordinator.recover_pending()
+
+        self.assertEqual(len(recovered), 1)
+        self.assertEqual(recovered[0].command_uuid, COMMAND_UUID)
+        self.assertEqual(recovered[0].status, "received")
+        self.assertFalse(recovered[0].sent)
+        self.assertEqual(len(self.serial.sent), sent_before)
+        self.assertEqual(self.store.command_attempt_count(COMMAND_UUID), 1)
 
     async def test_unknown_query_result_does_not_prove_non_execution(self) -> None:
         await self.coordinator.submit(PhysicalCommand(COMMAND_UUID, CommandOperation.ALL_OFF), ttl_ms=500)

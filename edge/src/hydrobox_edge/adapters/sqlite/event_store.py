@@ -210,11 +210,38 @@ class SQLiteEventStore:
         return None if row is None else _command_row(row)
 
     def command_attempt_count(self, command_uuid: str) -> int:
-        row = self._require_connection().execute(
-            "SELECT COUNT(*) FROM journal WHERE aggregate_id = ? AND event_type = 'command.dispatch_attempt'",
+        return int(self.command_attempt_state(command_uuid)["dispatch_count"])
+
+    def command_attempt_state(self, command_uuid: str) -> Mapping[str, Any]:
+        rows = self._require_connection().execute(
+            "SELECT event_type, payload_json FROM journal "
+            "WHERE aggregate_id = ? AND event_type IN ('command.dispatch_attempt', 'command.query_attempt') "
+            "ORDER BY id",
             (command_uuid,),
-        ).fetchone()
-        return int(row[0])
+        ).fetchall()
+        state: dict[str, Any] = {
+            "dispatch_count": 0,
+            "last_dispatch_uptime_ms": None,
+            "query_count": 0,
+            "last_query_uptime_ms": None,
+        }
+        for row in rows:
+            payload = json.loads(row["payload_json"])
+            prefix = "dispatch" if row["event_type"] == "command.dispatch_attempt" else "query"
+            state[f"{prefix}_count"] += 1
+            state[f"last_{prefix}_uptime_ms"] = payload.get("uptime_ms")
+        return state
+
+    def pending_commands(self, limit: int) -> Iterator[Mapping[str, Any]]:
+        if limit < 1 or limit > 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        rows = self._require_connection().execute(
+            "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at "
+            "FROM command_inbox WHERE status IN ('received', 'accepted') ORDER BY received_at, command_uuid LIMIT ?",
+            (limit,),
+        ).fetchall()
+        for row in rows:
+            yield _command_row(row)
 
     def enqueue_outbox(self, topic: str, payload: Mapping[str, Any], idempotency_key: str) -> int:
         if not topic or not idempotency_key:

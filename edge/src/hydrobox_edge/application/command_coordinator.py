@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from ..adapters.serial.protocol_v1 import encode_frame
-from ..domain.commands import PhysicalCommand
+from ..domain.commands import CommandOperation, PhysicalCommand
 from ..domain.errors import StoreError
 from ..ports.event_store import EventStore
 from ..ports.serial_transport import FrameSender
@@ -28,11 +28,22 @@ class CommandCoordinator:
         store: EventStore,
         session: PhysicalSession,
         maximum_ttl_ms: int = 60_000,
+        retry_after_ms: int = 750,
+        query_after_ms: int = 2_000,
     ):
+        if any(
+            type(value) is not int or value < 1
+            for value in (maximum_ttl_ms, retry_after_ms, query_after_ms)
+        ):
+            raise ValueError("command timing policies must be positive integers")
+        if maximum_ttl_ms < 100:
+            raise ValueError("maximum command TTL must allow the protocol minimum")
         self._serial = serial
         self._store = store
         self._session = session
         self._maximum_ttl_ms = maximum_ttl_ms
+        self._retry_after_ms = retry_after_ms
+        self._query_after_ms = query_after_ms
 
     async def submit(self, command: PhysicalCommand, *, ttl_ms: int) -> CommandDispatch:
         command.validate()
@@ -69,14 +80,34 @@ class CommandCoordinator:
         if current_uptime is None:
             self._session.require_active()
             raise StoreError("Arduino uptime is unavailable")
-        attempts = self._store.command_attempt_count(command.command_uuid)
+        attempt_state = self._store.command_attempt_state(command.command_uuid)
+        attempts = int(attempt_state["dispatch_count"])
+        if status == "accepted":
+            result = record.get("result")
+            try:
+                accepted_uptime = int(result["uptime_ms"])
+            except (KeyError, TypeError, ValueError) as error:
+                raise StoreError("accepted command lacks valid durable uptime evidence") from error
+            wait_ms = self._query_after_ms
+            if command.operation is CommandOperation.RUN_FOR:
+                wait_ms += command.duration_ms or 0
+            if not _elapsed(current_uptime, accepted_uptime, wait_ms):
+                return CommandDispatch(command.command_uuid, status, False)
         if status == "accepted" or (attempts and (_deadline_reached(current_uptime, deadline) or attempts >= 3)):
             # Expiry limits acceptance, not execution. An uncertain write may
             # have reached Arduino: query evidence, never invent a terminal.
+            last_query = attempt_state["last_query_uptime_ms"]
+            if last_query is not None and not _elapsed(current_uptime, int(last_query), self._query_after_ms):
+                return CommandDispatch(command.command_uuid, status, False)
             query = {
                 "boot_id": wire_fields["boot_id"], "edge_session": wire_fields["edge_session"],
                 "command_uuid": command.command_uuid, "target": "command",
             }
+            self._store.append_journal(
+                "command.query_attempt",
+                {"attempt": int(attempt_state["query_count"]) + 1, "uptime_ms": current_uptime},
+                aggregate_id=command.command_uuid,
+            )
             await self._serial.send(encode_frame("QUERY", self._session.next_seq(), query))
             return CommandDispatch(command.command_uuid, status, False)
         if _deadline_reached(current_uptime, deadline):
@@ -90,11 +121,18 @@ class CommandCoordinator:
                     f"command:{command.command_uuid}:expired",
                 )
             return CommandDispatch(command.command_uuid, "expired", False)
+        last_dispatch = attempt_state["last_dispatch_uptime_ms"]
+        if attempts and last_dispatch is not None and not _elapsed(
+            current_uptime, int(last_dispatch), self._retry_after_ms
+        ):
+            return CommandDispatch(command.command_uuid, status, False)
         wire = encode_frame("COMMAND", self._session.next_seq(), wire_fields)
         # Commit intent before the irreversible I/O boundary, including failed
         # or cancelled sends. Recovery must assume bytes could have escaped.
         self._store.append_journal(
-            "command.dispatch_attempt", {"attempt": attempts + 1}, aggregate_id=command.command_uuid
+            "command.dispatch_attempt",
+            {"attempt": attempts + 1, "uptime_ms": current_uptime},
+            aggregate_id=command.command_uuid,
         )
         await self._serial.send(wire)
         self._store.append_journal(
@@ -103,6 +141,31 @@ class CommandCoordinator:
             aggregate_id=command.command_uuid,
         )
         return CommandDispatch(command.command_uuid, status, True)
+
+    async def recover_pending(self, *, limit: int = 100) -> list[CommandDispatch]:
+        """Advance durable commands using the same safe submit path."""
+        results: list[CommandDispatch] = []
+        for record in self._store.pending_commands(limit):
+            payload = record["payload"]
+            request = payload["request"]
+            command = PhysicalCommand(
+                command_uuid=request["command_uuid"],
+                operation=CommandOperation(request["operation"]),
+                actuator_key=request.get("actuator_key"),
+                duration_ms=request.get("duration_ms"),
+                state=request.get("state"),
+            )
+            wire_fields = payload["wire_fields"]
+            if (
+                wire_fields.get("edge_session") != self._session.edge_session
+                or wire_fields.get("boot_id") != self._session.boot_id
+            ):
+                # Pending evidence from an earlier physical session remains
+                # ambiguous and syncable, but is never replayed automatically.
+                results.append(CommandDispatch(command.command_uuid, str(record["status"]), False))
+                continue
+            results.append(await self.submit(command, ttl_ms=int(payload["ttl_ms"])))
+        return results
 
 
 def _request_payload(command: PhysicalCommand) -> dict[str, Any]:
@@ -124,3 +187,8 @@ def _wire_request(command: PhysicalCommand) -> dict[str, str]:
 
 def _deadline_reached(now_ms: int, deadline_ms: int) -> bool:
     return ((now_ms - deadline_ms) & 0xFFFFFFFF) < 0x80000000
+
+
+def _elapsed(now_ms: int, then_ms: int, interval_ms: int) -> bool:
+    elapsed = (now_ms - then_ms) & 0xFFFFFFFF
+    return elapsed < 0x80000000 and elapsed >= interval_ms

@@ -57,6 +57,26 @@ class SQLiteEventStoreTests(unittest.TestCase):
                 with self.store.transaction():
                     pass
 
+    def test_pending_commands_and_attempt_state_are_durable(self) -> None:
+        self.store.open()
+        payload = {"request": {"command_uuid": "one"}, "ttl_ms": 1000, "wire_fields": {}}
+        self.store.register_command("one", payload)
+        self.store.register_command("two", {**payload, "request": {"command_uuid": "two"}})
+        self.store.append_journal(
+            "command.dispatch_attempt", {"attempt": 1, "uptime_ms": 10}, aggregate_id="one"
+        )
+        self.store.append_journal(
+            "command.query_attempt", {"attempt": 1, "uptime_ms": 20}, aggregate_id="one"
+        )
+        self.store.transition_command("two", "failed", {"code": "TEST"})
+        self.store.close()
+        self.store.open()
+        self.assertEqual([item["command_uuid"] for item in self.store.pending_commands(10)], ["one"])
+        self.assertEqual(self.store.command_attempt_state("one"), {
+            "dispatch_count": 1, "last_dispatch_uptime_ms": 10,
+            "query_count": 1, "last_query_uptime_ms": 20,
+        })
+
 
 if __name__ == "__main__":
     unittest.main()
