@@ -21,6 +21,9 @@ from services.edge_command_gateway import (
     DisabledEdgeCommandGateway,
     SimulatedEdgeCommandGateway,
 )
+from services.edge_telemetry_ingestion_service import (
+    EdgeTelemetryIngestionService,
+)
 from views.admin_login_view import AdminLoginView
 from views.user_selection_view import UserSelectionView
 from views.worker_login_view import WorkerLoginView
@@ -121,7 +124,7 @@ class AuthenticationWindow(QDialog):
     edge_telemetry_received = pyqtSignal(dict)
     edge_measurement_saved = pyqtSignal(dict)
 
-    def __init__(self, edge_gateway=None):
+    def __init__(self, edge_gateway=None, edge_telemetry_service=None):
         super().__init__()
 
         self.setWindowTitle("Sistema Hidropónico")
@@ -161,6 +164,11 @@ class AuthenticationWindow(QDialog):
             edge_gateway
             if edge_gateway is not None
             else _create_default_edge_gateway()
+        )
+        self.edge_telemetry_service = (
+            edge_telemetry_service
+            if edge_telemetry_service is not None
+            else EdgeTelemetryIngestionService()
         )
         self._edge_unsubscribers = []
         self._subscribe_to_edge_events()
@@ -327,11 +335,7 @@ class AuthenticationWindow(QDialog):
         subscriptions = (
             (
                 "subscribe_telemetry",
-                self.edge_telemetry_received.emit,
-            ),
-            (
-                "subscribe_measurement_saved",
-                self.edge_measurement_saved.emit,
+                self._ingest_edge_telemetry,
             ),
         )
         for method_name, callback in subscriptions:
@@ -341,6 +345,22 @@ class AuthenticationWindow(QDialog):
             unsubscribe = subscriber(callback)
             if callable(unsubscribe):
                 self._edge_unsubscribers.append(unsubscribe)
+
+    def _ingest_edge_telemetry(self, payload):
+        try:
+            result = self.edge_telemetry_service.ingest(payload)
+        except Exception as error:
+            LOGGER.warning(
+                "Telemetría Edge rechazada: %s",
+                error,
+                exc_info=True,
+            )
+            return
+
+        if result["disposition"] == "duplicate":
+            return
+        self.edge_telemetry_received.emit(result["view_payload"])
+        self.edge_measurement_saved.emit(result["measurement"])
 
     def _start_edge_gateway_if_needed(self):
         starter = getattr(self.edge_gateway, "start", None)

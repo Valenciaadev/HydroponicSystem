@@ -1,5 +1,7 @@
+import asyncio
 from collections.abc import Mapping
 from copy import deepcopy
+import inspect
 from typing import Callable, Protocol
 from uuid import RFC_4122, UUID
 
@@ -14,8 +16,6 @@ class EdgeCommandGateway(Protocol):
     def submit_command(self, command: Mapping) -> bool: ...
 
     def subscribe_telemetry(self, callback: Callable) -> Callable: ...
-
-    def subscribe_measurement_saved(self, callback: Callable) -> Callable: ...
 
     def close(self) -> None: ...
 
@@ -37,10 +37,6 @@ class DisabledEdgeCommandGateway:
         del callback
         return _noop
 
-    def subscribe_measurement_saved(self, callback):
-        del callback
-        return _noop
-
     def close(self):
         return None
 
@@ -53,7 +49,6 @@ class SimulatedEdgeCommandGateway:
         self._running = False
         self.submitted_commands = []
         self._telemetry_subscribers = []
-        self._measurement_saved_subscribers = []
 
     def start(self):
         self._running = True
@@ -71,14 +66,8 @@ class SimulatedEdgeCommandGateway:
     def subscribe_telemetry(self, callback):
         return self._subscribe(self._telemetry_subscribers, callback)
 
-    def subscribe_measurement_saved(self, callback):
-        return self._subscribe(self._measurement_saved_subscribers, callback)
-
     def publish_telemetry(self, payload):
         self._publish(self._telemetry_subscribers, payload)
-
-    def publish_measurement_saved(self, payload):
-        self._publish(self._measurement_saved_subscribers, payload)
 
     @staticmethod
     def _subscribe(subscribers, callback):
@@ -104,6 +93,57 @@ class SimulatedEdgeCommandGateway:
 
     def close(self):
         self._running = False
+
+
+class InProcessSimulatedEdgeGateway(SimulatedEdgeCommandGateway):
+    """Test-only bridge from synchronous Desktop code to async Edge ingress."""
+
+    def __init__(self, async_submitter, *, timeout_seconds=2.0):
+        super().__init__()
+        if not callable(async_submitter):
+            raise TypeError("async_submitter debe ser callable.")
+        if timeout_seconds <= 0:
+            raise ValueError("timeout_seconds debe ser positivo.")
+        self._async_submitter = async_submitter
+        self._timeout_seconds = float(timeout_seconds)
+        self._loop = None
+
+    def start(self):
+        if self.is_available():
+            return
+        self._loop = asyncio.new_event_loop()
+        self._running = True
+
+    def is_available(self):
+        return bool(
+            self._running
+            and self._loop is not None
+            and not self._loop.is_closed()
+        )
+
+    def submit_command(self, command):
+        if not self.is_available():
+            return False
+        normalized = _validate_command(command)
+        awaitable = self._async_submitter(deepcopy(normalized))
+        if not inspect.isawaitable(awaitable):
+            raise TypeError("El ingress Edge debe devolver un awaitable.")
+        result = self._loop.run_until_complete(
+            asyncio.wait_for(awaitable, timeout=self._timeout_seconds)
+        )
+        if result is False:
+            return False
+        result_uuid = getattr(result, "command_uuid", normalized["command_uuid"])
+        if result_uuid != normalized["command_uuid"]:
+            raise ValueError("Edge devolvió un command_uuid distinto.")
+        self.submitted_commands.append(deepcopy(normalized))
+        return True
+
+    def close(self):
+        self._running = False
+        if self._loop is not None:
+            self._loop.close()
+        self._loop = None
 
 
 def _noop():

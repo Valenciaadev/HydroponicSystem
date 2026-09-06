@@ -2,6 +2,7 @@ import unittest
 
 from services.edge_command_gateway import (
     DisabledEdgeCommandGateway,
+    InProcessSimulatedEdgeGateway,
     SimulatedEdgeCommandGateway,
 )
 
@@ -40,31 +41,52 @@ class EdgeCommandGatewayTests(unittest.TestCase):
         invalid = dict(COMMAND, command_uuid="not-a-uuid")
         with self.assertRaises(ValueError):
             gateway.submit_command(invalid)
-
-    def test_simulated_gateway_publishes_isolated_event_copies(self):
-        gateway = SimulatedEdgeCommandGateway()
-        telemetry = []
-        measurements = []
-        unsubscribe = gateway.subscribe_telemetry(telemetry.append)
-        gateway.subscribe_measurement_saved(measurements.append)
-        gateway.start()
-
-        payload = {"air_temperature": 24.5}
-        gateway.publish_telemetry(payload)
-        payload["air_temperature"] = 99
-        gateway.publish_measurement_saved({"batch_uuid": "batch-1"})
-
-        self.assertEqual(telemetry, [{"air_temperature": 24.5}])
-        self.assertEqual(measurements, [{"batch_uuid": "batch-1"}])
-        unsubscribe()
-        gateway.publish_telemetry({"air_temperature": 22})
-        self.assertEqual(len(telemetry), 1)
-        invalid = dict(COMMAND, command_key="run_for", target_state=None, duration_ms=True)
+        invalid = dict(
+            COMMAND,
+            command_key="run_for",
+            target_state=None,
+            duration_ms=True,
+        )
         with self.assertRaises(ValueError):
             gateway.submit_command(invalid)
         invalid = dict(COMMAND, target_state=False)
         with self.assertRaises(ValueError):
             gateway.submit_command(invalid)
+
+    def test_simulated_gateway_publishes_isolated_event_copies(self):
+        gateway = SimulatedEdgeCommandGateway()
+        telemetry = []
+        unsubscribe = gateway.subscribe_telemetry(telemetry.append)
+        gateway.start()
+
+        payload = {"air_temperature": 24.5}
+        gateway.publish_telemetry(payload)
+        payload["air_temperature"] = 99
+        self.assertEqual(telemetry, [{"air_temperature": 24.5}])
+        unsubscribe()
+        gateway.publish_telemetry({"air_temperature": 22})
+        self.assertEqual(len(telemetry), 1)
+
+    def test_in_process_gateway_waits_for_async_edge_ingress(self):
+        received = []
+
+        async def submitter(command):
+            received.append(command)
+            return type(
+                "Dispatch",
+                (),
+                {"command_uuid": command["command_uuid"]},
+            )()
+
+        gateway = InProcessSimulatedEdgeGateway(submitter)
+        gateway.start()
+        try:
+            self.assertTrue(gateway.submit_command(COMMAND))
+        finally:
+            gateway.close()
+
+        self.assertEqual(received, [COMMAND])
+        self.assertFalse(gateway.is_available())
 
 
 if __name__ == "__main__":

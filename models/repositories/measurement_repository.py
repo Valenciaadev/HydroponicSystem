@@ -160,6 +160,7 @@ class MeasurementRepository(RepositoryBase):
         source_key="desktop",
         source_record_key=None,
         event_uuid=None,
+        allow_empty=False,
     ):
         readings = {
             "ph": ph,
@@ -176,7 +177,7 @@ class MeasurementRepository(RepositoryBase):
             if value is not None
         }
 
-        if not present_readings:
+        if not present_readings and not allow_empty:
             return None
 
         captured_at = _to_utc_naive(captured_at)
@@ -213,9 +214,13 @@ class MeasurementRepository(RepositoryBase):
                     crop_cycle_id,
                 )
 
-            sensor_ids = self._load_sensor_ids(
-                cursor,
-                tuple(present_readings.keys()),
+            sensor_ids = (
+                self._load_sensor_ids(
+                    cursor,
+                    tuple(present_readings.keys()),
+                )
+                if present_readings
+                else {}
             )
 
             cursor.execute(
@@ -263,18 +268,19 @@ class MeasurementRepository(RepositoryBase):
                 in present_readings.items()
             ]
 
-            cursor.executemany(
-                """
-                INSERT INTO measurement_values
-                (
-                    measurement_batch_id,
-                    sensor_id,
-                    value
+            if values:
+                cursor.executemany(
+                    """
+                    INSERT INTO measurement_values
+                    (
+                        measurement_batch_id,
+                        sensor_id,
+                        value
+                    )
+                    VALUES (%s, %s, %s)
+                    """,
+                    values,
                 )
-                VALUES (%s, %s, %s)
-                """,
-                values,
-            )
 
             connection.commit()
 

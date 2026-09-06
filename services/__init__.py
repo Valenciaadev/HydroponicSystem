@@ -7,7 +7,11 @@ from services.dosing_service import DosingService
 from services.edge_command_gateway import (
     DisabledEdgeCommandGateway,
     EdgeCommandGateway,
+    InProcessSimulatedEdgeGateway,
     SimulatedEdgeCommandGateway,
+)
+from services.edge_telemetry_ingestion_service import (
+    EdgeTelemetryIngestionService,
 )
 from services.physical_evidence_service import PhysicalEvidenceService
 from services.schedule_calculator import ScheduleCalculator
@@ -22,6 +26,8 @@ __all__ = [
     "DosingService",
     "DisabledEdgeCommandGateway",
     "EdgeCommandGateway",
+    "EdgeTelemetryIngestionService",
+    "InProcessSimulatedEdgeGateway",
     "PhysicalEvidenceService",
     "ScheduleCalculator",
     "SimulatedEdgeCommandGateway",

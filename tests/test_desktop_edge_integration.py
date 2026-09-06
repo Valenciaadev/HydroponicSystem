@@ -20,6 +20,18 @@ class StubWidget(QWidget):
         super().__init__()
 
 
+class StubTelemetryService:
+    def ingest(self, payload):
+        return {
+            "disposition": "inserted",
+            "measurement": {"event_uuid": payload["event_uuid"]},
+            "view_payload": {
+                "air_temperature": payload["air_temperature"],
+                "event_uuid": payload["event_uuid"],
+            },
+        }
+
+
 class DesktopEdgeIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -51,19 +63,41 @@ class DesktopEdgeIntegrationTests(unittest.TestCase):
             ),
             patch.object(main.QTimer, "singleShot"),
         ):
-            window = main.AuthenticationWindow(edge_gateway=gateway)
+            window = main.AuthenticationWindow(
+                edge_gateway=gateway,
+                edge_telemetry_service=StubTelemetryService(),
+            )
 
         self.addCleanup(window.deleteLater)
         self.addCleanup(window.automation_timer.stop)
         window.edge_telemetry_received.connect(telemetry.append)
         window.edge_measurement_saved.connect(measurements.append)
 
-        gateway.publish_telemetry({"air_temperature": 23.4})
-        gateway.publish_measurement_saved({"batch_uuid": "batch-1"})
+        gateway.publish_telemetry(
+            {
+                "air_temperature": 23.4,
+                "event_uuid": "22222222-2222-4222-8222-222222222222",
+            }
+        )
 
         self.assertTrue(window.edge_available())
-        self.assertEqual(telemetry, [{"air_temperature": 23.4}])
-        self.assertEqual(measurements, [{"batch_uuid": "batch-1"}])
+        self.assertEqual(
+            telemetry,
+            [
+                {
+                    "air_temperature": 23.4,
+                    "event_uuid": "22222222-2222-4222-8222-222222222222",
+                }
+            ],
+        )
+        self.assertEqual(
+            measurements,
+            [
+                {
+                    "event_uuid": "22222222-2222-4222-8222-222222222222"
+                }
+            ],
+        )
 
     def test_safe_off_uses_six_core_commands_without_restoring_intent(self):
         service = Mock()
