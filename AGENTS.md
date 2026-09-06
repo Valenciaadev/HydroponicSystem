@@ -30,13 +30,16 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
 - MariaDB 10.6; DB v2 canónica `hydrobox`; fuente de verdad SQL en `database/`.
 - Domains 1–7 están implementados sobre DB v2; el Core está en schema version 3.
 - Domain 7 Automation y la retirada del scheduler legacy terminaron en `04b8eb3`; la fase actual se consulta siempre en `docs/project/CURRENT_STATE.md`.
-- `HydroBoxHardwareThread` es transicional: contiene serial, PoolKit/GPIO y dosing state machine, pero ya no decide calendarios. No ampliar su alcance físico sin el diseño Edge/Arduino.
-- Views presentan; repositories persisten; services aplican dominio; Hardware/Edge ejecuta lo físico.
+- `models/hardware_thread.py` es LEGACY/inactivo: conserva serial, PoolKit/GPIO y
+  dosing state machine solo como referencia transicional; `main.py`, Views y
+  Services ya no lo importan ni ejecutan.
+- Views presentan; repositories persisten; services aplican dominio; Edge/Firmware ejecutan lo físico.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 
 ## Protección vigente
 
-- Los puertos actuales de `main.py` (`/dev/ttyUSB0` y `/dev/ttyUSB99`) son temporales y deben resolverse formalmente durante Edge/Hardware; no normalizarlos como contrato definitivo.
+- Los antiguos puertos temporales de `main.py` fueron retirados con el flujo
+  físico en HD-010. No reintroducir puertos, pins ni aliases físicos en Desktop.
 - No ejecutar ni modificar `../Legacy-Reference/` ni `../Firmware/` desde tareas Desktop comunes.
 - No usar ni destruir `hydrophonic_sys`; es legacy.
 - No leer/publicar `.env` ni secretos. Documentar solo nombres como `HYDROBOX_DB_PASSWORD=<secret>`.

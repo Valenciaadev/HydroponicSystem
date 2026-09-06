@@ -50,10 +50,11 @@ consumen codec y reloj por ports/inyección. Failure injection cubre storage,
 schema incompatible, shutdown y backpressure/soak. No existe todavía acceso
 físico, API/MQTT real, servicio systemd ni instalación validada en Jetson. Los
 topics de outbox son internos, no contratos cross-repo. Su SQLite no reemplaza
-MariaDB Core ni `sync_outbox`. Ver `EDGE_IMPLEMENTATION_STATE.md`; Desktop no
-consume este componente todavía.
+MariaDB Core ni `sync_outbox`. Ver `EDGE_IMPLEMENTATION_STATE.md`. Desktop
+dispone ahora de un bridge in-process exclusivamente simulado hacia el ingress
+de comandos Edge; no existe transporte productivo.
 
-### Desktop actual/transicional
+### Desktop actual
 
 ```mermaid
 flowchart LR
@@ -66,22 +67,41 @@ flowchart LR
     AE --> CS[Actuator/Dosing Services]
     S --> C[(actuator_commands / DB v2)]
     CS --> C
-    S --> H[HydroBoxHardwareThread]
-    CS --> H
-    H -->|serial legacy| A[Arduino candidate]
-    H -->|serial legacy| P[PoolKit / ESP]
-    H -->|GPIO legacy| U[Ultrasónico]
+    S --> EG[EdgeCommandGateway]
+    CS --> EG
+    EG -. DEV in-process simulado .-> EI[DesktopCommandIngress Edge]
+    EI --> EJ[(SQLite Edge journal)]
+    EI --> A[Protocolo v1 / Arduino simulado]
+    ET[Edge telemetry DTO] --> TS[Telemetry ingestion service]
+    TS --> DB
+    TS --> UI
 ```
 
-**IMPLEMENTADO:** repositories DB v2 Domains 1–7, commands `set_state`/`run_for`, dosificación manual, Automation `once/daily/weekdays`, historial durable, misfire/deduplicación y handoff mediante servicios lógicos compartidos al HardwareThread.
+**IMPLEMENTADO:** repositories DB v2 Domains 1–7, commands
+`set_state`/`run_for`, dosificación manual, Automation
+`once/daily/weekdays`, historial durable, misfire/deduplicación y handoff por
+servicios lógicos compartidos al gateway Edge.
 
-**TRANSITIONAL:** HardwareThread mezcla transporte, adquisición y dosing state machine; `sent`/`dispatched` son aceptación local, no ACK físico. PoolKit y GPIO Raspberry aún aparecen en código. El timer de Automation vive por ahora en el proceso Desktop y solo reclama cuando el adaptador físico está disponible.
+**IMPLEMENTADO / SIMULATION ONLY:** `main.py` y Views dependen de gateway Edge;
+DEV puede usar fake/bridge, Production queda fail-closed. El ingress Edge
+conserva UUID y escribe su journal antes del frame; la ingestión Desktop conserva
+zero/missing, UTC e identidad. `sent` solo significa aceptación del gateway.
 
-**IMPLEMENTADO:** el bootstrap adquiere un lock de instancia por usuario antes de construir la ventana. Una segunda instancia no llega a ejecutar recuperación de Automation, timers ni inicialización de hardware.
+**LEGACY / INACTIVO:** `models/hardware_thread.py` conserva el flujo histórico
+serial/PoolKit/GPIO, pero ningún entrypoint activo lo importa o arranca. El timer
+de Automation continúa transitoriamente en Desktop hasta la futura migración
+headless aceptada.
+
+**IMPLEMENTADO:** el bootstrap adquiere un lock de instancia por usuario antes
+de construir la ventana. Una segunda instancia no llega a ejecutar recuperación
+de Automation, timers ni composición Edge.
 
 **IMPLEMENTADO:** las transformaciones de compatibilidad de telemetría (tuplas legacy, UTC/local y periodos) están aisladas de las consultas y de las gráficas; `models/database.py` conserva los contratos públicos consumidos por las Views.
 
-**IMPLEMENTADO:** configuración central de logging rotativo para Desktop, con salida de consola, nivel configurable y redacción defensiva de valores sensibles. Conexión Core DB y fallos operativos de Automation usan esta frontera; los mensajes puramente UI y la telemetría física legacy siguen en transición.
+**IMPLEMENTADO:** configuración central de logging rotativo para Desktop, con
+salida de consola, nivel configurable y redacción defensiva de valores
+sensibles. Conexión Core DB, fallos de Automation y rechazo de telemetría Edge
+usan esta frontera; algunos mensajes puramente UI aún usan consola.
 
 ### Arquitectura física histórica respaldada
 
@@ -265,7 +285,10 @@ flowchart LR
 
 Automation define intención futura/recurrente; `actuator_commands` representa cada orden concreta. El engine no escribe serial. Hardware no decide calendarios. Manual dosing usa servicios comunes y permanece disponible.
 
-Este flujo ya está **IMPLEMENTADO localmente en Desktop** hasta `HardwareThread`, con aceptación local sin ACK físico. Su transporte hacia Edge/MQTT, la confirmación Arduino y la reconciliación distribuida permanecen **PENDIENTES**.
+Este flujo está **IMPLEMENTADO EN SIMULACIÓN** desde Desktop Services hasta el
+ingress/journal Edge y protocolo v1 simulado, con aceptación local sin ACK
+inventado. El transporte autenticado real Desktop/API↔Edge y la reconciliación
+distribuida permanecen **PENDIENTES**.
 
 ### Fronteras de seguridad y operación
 
@@ -279,6 +302,7 @@ Este flujo ya está **IMPLEMENTADO localmente en Desktop** hasta `HardwareThread
 ## Discrepancias pendientes de decisión
 
 - Existe una API legacy y MQTT directo en Web/Mobile, mientras la API central y el flujo unificado siguen planeados.
-- Desktop conserva acceso físico local mientras el objetivo mueve el runtime físico a Edge; el scheduler legacy ya fue retirado y Automation está separado del HardwareThread.
+- Desktop ya retiró el acceso físico activo; falta decidir/implementar el
+  transporte autenticado real hacia Edge y migrar Automation headless.
 - El firmware README nombra un sketch sanitizado diferente al nombre real del archivo.
 - No hay evidencia de infraestructura universidad desplegada en estos repositorios.

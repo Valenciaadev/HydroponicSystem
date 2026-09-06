@@ -1,6 +1,6 @@
 # HD-010 — Integración Desktop ↔ Edge
 
-Estado: **AUDIT COMPLETA / IMPLEMENTACIÓN EN PROCESO / SIMULATION ONLY**
+Estado: **COMPLETADO / END-TO-END SIMULADO**
 Fecha: 2026-09-06
 
 ## Inventario transicional
@@ -40,3 +40,31 @@ Fecha: 2026-09-06
 - No crear ACK/STATE desde el gateway Desktop.
 - No deducir cantidad aplicada desde duración temporal.
 - Deployment, transporte productivo y HIL permanecen pendientes.
+
+## Resultado implementado
+
+- `EdgeCommandGateway` recibe el registro Core completo; DEV dispone de fake y
+  bridge in-process, mientras Production usa `DisabledEdgeCommandGateway`.
+- `DesktopCommandIngress` traduce `set_state`/`run_for` al modelo Edge y el
+  harness prueba el mismo UUID hasta el frame físico y el journal SQLite.
+- `EdgeTelemetryIngestionService` exige UUID, UTC, `source_key=edge` y
+  `source_record_key`; conserva cero, representa missing como ausencia de valor
+  y admite batches completamente missing sin perder identidad.
+- Replays idénticos no duplican ni refrescan la UI; payloads conflictivos fallan.
+- `main.py`, Actuator/Dosing/Automation y las Views ya no importan ni arrancan
+  `HydroBoxHardwareThread`, serial, PoolKit, GPIO ni puertos temporales.
+- El arranque ya no enciende la bomba. Logout/shutdown crea seis intenciones
+  Core OFF por el gateway; esto no sustituye `all_off`/watchdog del firmware.
+- `models/hardware_thread.py` permanece versionado como **LEGACY / INACTIVO**.
+
+## Evidencia
+
+- `38b3150`: Services entregan comandos mediante Edge gateway.
+- `7c21f0d`: composición/Views retiran el camino físico activo.
+- `812f8e4`: ingress Desktop→Edge e ingestión de telemetría Core.
+- Desktop/Core fresh install temporal: **85/85**.
+- Edge: **101/101** (99 pass + 2 omitidos sin peer externo).
+- HD-009 cross-runtime Edge↔Firmware dedicado: **2/2**.
+
+El bridge in-process es exclusivamente de test. No define endpoint local,
+autenticación, MQTT/HTTPS, deployment ni source of truth adicional.

@@ -220,6 +220,11 @@ Estado de ejecución al 2026-09-06:
   Edge↔Firmware real en host y la proyección Core separan sent, accepted,
   completed y STATE, con retry/idempotencia y regresión DB temporal. La issue
   #14 está cerrada y `HD-010` queda desbloqueado;
+- `HD-010` / Desktop #15: **COMPLETADO / END-TO-END SIMULADO**; Desktop usa
+  gateway Edge inyectable, Automation/manual dosing conservan comandos Core,
+  telemetría preserva UUID/UTC/source/zero/missing y el flujo activo ya no
+  importa serial, PoolKit, GPIO ni `HydroBoxHardwareThread`. Producción queda
+  fail-closed; transporte real y hardware siguen gated. `HD-011` queda actual;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:

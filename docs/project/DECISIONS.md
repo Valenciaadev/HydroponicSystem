@@ -1,6 +1,6 @@
 # HydroBox — Decision log
 
-Actualizado: 2026-09-05
+Actualizado: 2026-09-06
 
 `Accepted` significa decisión vigente, no necesariamente implementación terminada. `Proposed` requiere cierre explícito de diseño.
 
@@ -594,3 +594,23 @@ terminales y STATE idempotentemente. El envelope API/MQTT que transporte esos
 eventos sigue pendiente y deberá preservar este significado.
 
 Revisable: No
+
+## DEC-045 — Desktop opera mediante una frontera Edge fail-closed
+
+Status: Accepted
+
+Decision: Retirar del flujo activo Desktop todo acceso serial, PoolKit, GPIO y
+`HydroBoxHardwareThread`. Commands y telemetría cruzan ports Edge inyectables:
+DEV puede usar simulación explícita y Production permanece deshabilitado hasta
+existir un transporte local/remoto autenticado.
+
+Reason: Cumplir el ownership serial único de Edge sin fingir que un fake o una
+escritura local constituyen ACK físico, reported state o transporte productivo.
+
+Consequences: Automation, dosing manual y Views usan Services/Core; los UUID de
+comando se conservan hasta Edge. Telemetría Edge se ingiere idempotentemente con
+UTC, identidad de origen y distinción zero/missing. El archivo
+`models/hardware_thread.py` queda LEGACY/inactivo. El bridge in-process solo es
+evidencia de test y no fija HTTP/MQTT, identidad offline ni deployment.
+
+Revisable: Yes

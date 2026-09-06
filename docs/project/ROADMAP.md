@@ -86,7 +86,8 @@ simulación. El enlace físico integra owner único, stream, handshake, heartbea
 routing y reconexión; comandos, SQLite v2/batches/freshness y sync API fake con
 ACK parcial conservan idempotencia y ambigüedad. El composition root simulado
 tiene lock, supervisores, MessageBus fake y shutdown integral. Failure injection,
-backpressure/soak e inversión de ports completan **96/96 Edge**. La instalación
+backpressure/soak, inversión de ports e ingress Desktop completan **101/101 Edge**.
+La instalación
 DEV Windows aislada/offline fue validada; Linux/Jetson, adapters reales y
 servicios desplegados siguen pendientes y no forman parte del cierre simulado.
 Detalle: `EDGE_IMPLEMENTATION_STATE.md`.
@@ -121,9 +122,16 @@ La confirmación física real permanece pendiente hasta HIL.
 
 Calibrar bombas, sensores y nivel; validar wiring, seguridad eléctrica y comportamiento real.
 
-### Fase 16 — Integración Desktop ↔ Edge ↔ Arduino — ACTUAL
+### Fase 16 — Integración Desktop ↔ Edge ↔ Arduino — IMPLEMENTADA EN SIMULACIÓN
 
-Mover acceso físico a una arquitectura Edge moderna y validar control/telemetría end-to-end.
+`HD-010` retiró HardwareThread/serial/PoolKit/GPIO del flujo Desktop activo,
+conservó Automation/dosing sobre Services y añadió gateways fail-closed, ingress
+de comandos e ingestión Core idempotente de telemetría. El bridge simulado
+preserva UUID hasta Edge/protocolo y cero/missing/UTC/source identity en Core.
+Transporte autenticado real, HIL y deployment siguen pendientes/gated.
+
+`HD-011` — harness unificado de contratos y simulación end-to-end — es el
+trabajo **ACTUAL** antes de abrir Fase 17.
 
 ## D. Persistencia distribuida
 
