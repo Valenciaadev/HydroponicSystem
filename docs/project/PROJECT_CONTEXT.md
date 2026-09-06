@@ -1,6 +1,6 @@
 # HydroBox — Contexto de proyecto
 
-Actualizado: 2026-09-05
+Actualizado: 2026-09-06
 
 ## Propósito
 
@@ -22,9 +22,16 @@ Este documento conserva contexto relativamente estable. El estado operativo y el
 
 ### Desktop
 
-**IMPLEMENTADO:** Python 3.10, PyQt5, repositorios DB v2 para telemetría, ciclos, sensores/rangos, usuarios, actuadores/comandos, nutrientes/dosificación y Automation & Scheduling. Automation incluye calendario durable, repository, services, engine, UI administrativa, historial, misfire y deduplicación. La UI conserva adaptadores de compatibilidad. Development bloquea hardware físico; Production solo lo habilita cuando se solicita y se detecta Jetson.
+**IMPLEMENTADO:** Python 3.10, PyQt5, repositorios DB v2 para telemetría, ciclos,
+sensores/rangos, usuarios, actuadores/comandos, nutrientes/dosificación y
+Automation & Scheduling. Automation incluye calendario durable, repository,
+services, engine, UI administrativa, historial, misfire y deduplicación. La UI
+conserva adaptadores de compatibilidad. Commands y telemetría cruzan gateways
+Edge inyectables: Development puede simular y Production permanece fail-closed.
 
-**TRANSITIONAL:** `HydroBoxHardwareThread` aún combina serial, lecturas, TX, dosificación y GPIO/ultrasónico. El scheduler calendario legacy ya fue retirado: Automation usa servicios lógicos y el hardware solo acepta/ejecuta solicitudes. El Desktop todavía contiene defaults y nombres de DB legacy junto a los repositorios v2.
+**LEGACY / INACTIVO:** `models/hardware_thread.py` conserva serial, lecturas,
+PoolKit, dosing y GPIO/ultrasónico solo como referencia transicional. El flujo
+Desktop activo ya no lo importa ni abre hardware físico.
 
 **IMPLEMENTADO:** consolidación/hardening del Desktop y documentación verificable de los contratos existentes.
 
@@ -86,7 +93,8 @@ owner del serial, cámara aislada, SQLite durable local y runtime CPython 3.10
 reproducible (`DEC-036`–`DEC-038`). **IMPLEMENTADO EN SIMULACIÓN:** `edge/`
 contiene paquete moderno, SQLite durable, codec v1 tras un port, coordinadores,
 composition root, MessageBus/API/Arduino fakes, health/reconexión y failure
-injection. HD-007 cerró con 96/96 tests y una instalación DEV Windows aislada.
+injection. HD-007/HD-010 cerraron con 101/101 tests Edge, ingress Desktop y una
+instalación DEV Windows aislada.
 Adapters reales, Linux/Jetson, systemd y la integración física siguen
 pendientes; no hay hardware moderno confirmado.
 
@@ -136,7 +144,12 @@ Nutrientes canónicos: `flora_grow`, `flora_micro`, `flora_bloom`. La dosificaci
 
 **HISTÓRICA / LEGACY:** Desktop → `HydroBoxHardwareThread` → Arduino para actuadores y sensores ambientales; PoolKit/ESP/Atlas para pH, ORP y temperatura de agua; Raspberry GPIO para nivel ultrasónico.
 
-**OBJETIVO ACEPTADO, NO IMPLEMENTADO:** Jetson → Edge → un único Arduino → todos los sensores, actuadores y el ultrasónico. La Jetson se reserva para responsabilidades de alto nivel y no hereda por defecto la fragmentación GPIO de Raspberry.
+**OBJETIVO ACEPTADO / IMPLEMENTADO SOLO EN HOST-SIMULATION:** Jetson → Edge → un
+único Arduino → todos los sensores, actuadores y el ultrasónico. Edge/Firmware y
+el protocolo v1 ya prueban esta separación en host; board adapter, wiring,
+Jetson/serial y hardware real siguen pendientes. La Jetson se reserva para
+responsabilidades de alto nivel y no hereda por defecto la fragmentación GPIO
+de Raspberry.
 
 ## Infraestructura y conectividad
 
@@ -171,7 +184,8 @@ La Jetson será el gateway de alto nivel: enlace con Arduino, conectividad, sinc
 
 ## Elementos temporales y legacy que no deben normalizarse
 
-- **TEMPORAL:** puertos de `Desktop/main.py` en `/dev/ttyUSB0` y `/dev/ttyUSB99`; fueron commiteados con autorización, pero `ttyUSB99` sigue siendo artificial y ambos deben resolverse durante Edge/Hardware.
+- **TEMPORAL RETIRADO:** los puertos `/dev/ttyUSB0` y `/dev/ttyUSB99` se
+  eliminaron de `Desktop/main.py` al retirar el camino físico activo en HD-010.
 - **TEMPORAL:** calibraciones ml↔ms y mapeo B1/B2/B3 del hardware actual.
 - **LEGACY:** PoolKit/ESP, GPIO Raspberry para ultrasónico, tablas/contratos v1 y Edge recuperado. El scheduler histórico de `HydroBoxHardwareThread` fue retirado del código activo.
 - **ACCEPTED / PENDIENTE DE IMPLEMENTACIÓN:** autoridad por clase de dato y

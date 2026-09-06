@@ -6,7 +6,7 @@ Actualizado: **2026-09-06**. Leer junto con `AGENTS.md`; Git/código tienen prio
 
 | Repo | Rama | HEAD de referencia | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `812f8e4` funcional; documentación posterior | cambios documentales del checkpoint |
+| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `ea20e5d` funcional; documentación posterior | cambios documentales del checkpoint |
 | Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `681eb6d` | limpio en última verificación |
 | Mobile — Alexis-Dev3loper/HydroBox | feature-valencia | `ab4cc19` | limpio en última verificación |
 
@@ -20,8 +20,7 @@ nunca es base de pruebas. Los puertos temporales `/dev/ttyUSB0` y
 
 ## Punto exacto
 
-**HD-011 / Desktop #16 — harness unificado de contratos y simulación
-end-to-end — AUDIT/DESIGN pendiente.**
+**Fase 17 / HD-012 — Sync / Offline / Outbox — AUDIT/DESIGN.**
 
 - Domain 7 y scheduler legacy: completados en `04b8eb3`.
 - Desktop Hardening/baseline/backlog: completados; freeze `f7d9f5f`.
@@ -33,6 +32,8 @@ end-to-end — AUDIT/DESIGN pendiente.**
   - `38b3150`: Services entregan registros Core completos al gateway Edge;
   - `7c21f0d`: `main.py` y Views retiran serial/PoolKit/GPIO/HardwareThread;
   - `812f8e4`: ingress Desktop→Edge e ingestión Core de telemetría.
+- HD-011: **COMPLETADO / SIMULATION ONLY** en `ea20e5d`; el comando único
+  reutiliza los golden v1, aplica timeouts y cleanup etiquetado y no hace pull.
 - `models/hardware_thread.py` permanece **LEGACY / INACTIVO** y no se importa
   desde entrypoints, Services ni Views.
 - DEV usa adapters simulados explícitos; Production queda fail-closed hasta que
@@ -40,12 +41,13 @@ end-to-end — AUDIT/DESIGN pendiente.**
   envelope MQTT/HTTPS ni identidad offline.
 
 Fase 15 (calibración) continúa diferida: requiere wiring/hardware verificado y
-autorización explícita. Fase 16 está implementada solo en simulación; HD-011
-cierra la cobertura unificada antes de iniciar Fase 17 Sync/Offline.
+autorización explícita. Fase 16 está implementada solo en simulación. Fase 17
+empieza por contrato/ownership; HD-012 depende también del diseño API `WB-002`,
+que aún no se considera satisfecho.
 
 ## Verificación vigente
 
-- Desktop/Core fresh install MariaDB 10.6 temporal: **85/85**, cleanup OK.
+- Desktop/Core fresh install MariaDB 10.6 temporal: **86/86**, cleanup OK.
 - Edge Python 3.10.11: **101/101** (99 pass + 2 omitidos sin peer configurado),
   compileall incluido.
 - Harness dedicado Edge↔Firmware C++ real: **2/2** en última ejecución.
@@ -56,20 +58,21 @@ cierra la cobertura unificada antes de iniciar Fase 17 Sync/Offline.
 - Telemetría Edge→Core: UUID/UTC/source identity, zero/missing, batch vacío,
   replay idempotente y conflicto cubiertos en MariaDB temporal.
 - Escaneo estático: flujo Desktop activo sin imports físicos.
+- Harness HD-011: siete pasos acotados, imágenes locales/no-pull, preflight
+  negativo exit 1 y cero procesos/containers residuales.
 - No se modificó schema Core v3 ni se ejecutó hardware. La conexión histórica
   rechazada en 127.0.0.1:3306 NO demuestra corrupción.
 
 ## Siguiente acción EXACTA
 
-1. Leer la issue HD-011 / Desktop #16 y auditar los harness existentes:
-   `protocol/v1`, Edge Python, firmware host C++ y
-   `tests/test_desktop_edge_command_contract.py`.
-2. Definir una matriz única de escenarios/fixtures sin duplicar los golden:
-   command, telemetry, ACK/STATE, retry/dedupe, disconnect, error y replay.
-3. Crear un verificador reproducible que ejecute Desktop→Edge→Firmware/Core con
-   simulación, timeouts y cleanup explícitos.
-4. Ejecutar regresión, documentar evidencia y cerrar HD-011 solo si todos sus
-   criterios comprobables pasan. Transporte real, HIL y deployment siguen gated.
+1. Auditar Core `sync_outbox`, SQLite Edge inbox/journal/outbox, `SyncCoordinator`
+   y `FakeCentralApi`; identificar productores, consumidores y stores distintos.
+2. Contrastar HD-012 con `DEC-032`–`DEC-035`, el estado real de `WB-002` y los
+   contratos Web/Mobile legacy; no convertir fakes/topics internos en API.
+3. Diseñar envelope/versiones, cursors, ACK de ingestión, retry/backoff,
+   dedupe, ordering, conflictos, retención y recovery antes de implementar.
+4. Registrar explícitamente cualquier decisión de source of truth o contrato
+   incompatible como HARD GATE. Continuar solo con piezas no bloqueadas.
 
 ## Pendientes que NO deben perderse
 
@@ -79,7 +82,7 @@ cierra la cobertura unificada antes de iniciar Fase 17 Sync/Offline.
 - Automation headless, sync de reglas y reconciliación distribuida siguen
   pendientes; el timer Desktop continúa transicionalmente.
 - La outbox SQLite Edge, Core `sync_outbox` y futura API central son stores
-  diferentes; no confundirlos.
+  diferentes; HD-012 debe definir su relación sin confundirlos.
 - Arduino_junto.ino = CURRENT CANDIDATE / BASELINE; sketch sanitizado = LEGACY.
   Wiring, pinout, niveles, calibración y firmware flasheado siguen TBD/GATED.
 - Web/Mobile conservan riesgos legacy documentados, incluido `passwordPlain`.

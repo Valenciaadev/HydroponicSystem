@@ -224,7 +224,10 @@ Estado de ejecución al 2026-09-06:
   gateway Edge inyectable, Automation/manual dosing conservan comandos Core,
   telemetría preserva UUID/UTC/source/zero/missing y el flujo activo ya no
   importa serial, PoolKit, GPIO ni `HydroBoxHardwareThread`. Producción queda
-  fail-closed; transporte real y hardware siguen gated. `HD-011` queda actual;
+  fail-closed; transporte real y hardware siguen gated;
+- `HD-011` / Desktop #16: **COMPLETADO / SIMULATION ONLY**; un comando único
+  ejecuta fixtures v1, Edge, firmware/peer C++ y Desktop/Core con timeout,
+  imágenes locales, labels y cleanup. HD-012/Fase 17 pasa a AUDIT-DESIGN;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:

@@ -9,8 +9,11 @@ Cliente local de HydroBox para monitoreo, administración y control del sistema 
 - Domains 1–7 implementados: Telemetry, Crop cycles, Sensors/ranges, Users/authentication, Actuators/commands, Nutrients/dosing y Automation & Scheduling.
 - El scheduler legacy fue retirado. Automation conserva intención/calendario durable y delega comandos lógicos; no escribe serial directamente.
 - `sent` y `dispatched` significan aceptación local, no ACK físico.
-- Development fuerza hardware físico a OFF. Production solo puede habilitarlo cuando se solicita y el runtime detecta una Jetson real.
-- PoolKit, GPIO ultrasónico, protocolo serial y calibraciones del `HardwareThread` son arquitectura **TRANSITIONAL**; no deben convertirse en contrato definitivo durante trabajo ordinario de Desktop.
+- Desktop entrega comandos mediante un gateway Edge inyectable. Development usa
+  simulación explícita y Production queda fail-closed hasta existir transporte
+  autenticado.
+- `models/hardware_thread.py`, PoolKit, GPIO y serial son **LEGACY / INACTIVOS**;
+  no forman parte del flujo Desktop actual.
 
 La continuidad operativa está en [docs/project/CURRENT_STATE.md](docs/project/CURRENT_STATE.md). Antes de trabajar, lee también [AGENTS.md](AGENTS.md), [docs/project/DECISIONS.md](docs/project/DECISIONS.md), [docs/project/ROADMAP.md](docs/project/ROADMAP.md) y [docs/project/ARCHITECTURE.md](docs/project/ARCHITECTURE.md).
 
@@ -68,7 +71,6 @@ Antes de habilitar hardware en Jetson deben verificarse versión de JetPack/Ubun
 
 ```text
 HYDROBOX_MODE=development|production
-HYDROBOX_HARDWARE_ENABLED=0|1
 HYDROBOX_CAMERA_ENABLED=0|1
 HYDROBOX_DB_HOST=127.0.0.1
 HYDROBOX_DB_PORT=3306
@@ -130,7 +132,7 @@ Development, siempre sin hardware físico:
 ./run-dev.sh
 ```
 
-Production con hardware OFF por defecto:
+Production fail-closed hasta configurar un transporte Edge productivo:
 
 ```powershell
 .\run-production.ps1
@@ -140,15 +142,10 @@ Production con hardware OFF por defecto:
 ./run-production.sh
 ```
 
-El Desktop usa un lock por usuario. Una segunda instancia termina antes de construir la ventana, recuperar Automation, iniciar timers o crear estado de hardware.
-
-En una Jetson real, solicitar hardware sigue siendo explícito:
-
-```bash
-HYDROBOX_HARDWARE_ENABLED=1 ./run-production.sh
-```
-
-No ejecutes ese comando hasta completar las verificaciones físicas. El runtime rechaza hardware en Development y en hosts que no sean Jetson.
+El Desktop usa un lock por usuario. Una segunda instancia termina antes de
+construir la ventana, recuperar Automation o iniciar timers. Ninguno de estos
+launchers abre serial, GPIO o PoolKit; Production rechaza comandos físicos hasta
+que exista un adapter Edge productivo y autenticado.
 
 ## Verificación oficial
 
@@ -187,6 +184,18 @@ Los verificadores específicos siguen disponibles:
 & .\database\scripts\verify\verify-automation-repository.ps1
 ```
 
+La regresión unificada de contratos y simulación Desktop/Core↔Edge↔Firmware se
+ejecuta sin hardware ni red productiva y exige imágenes Docker ya presentes:
+
+```powershell
+& .\scripts\verify-contract-simulation.ps1 `
+  -PythonPath "$PWD/.venv/Scripts/python.exe" `
+  -DockerPath "<absolute-docker.exe>"
+```
+
+La matriz, los timeouts y el cleanup están documentados en
+[docs/project/CONTRACT_SIMULATION_HARNESS.md](docs/project/CONTRACT_SIMULATION_HARNESS.md).
+
 ## Estructura
 
 ```text
@@ -199,17 +208,22 @@ services/                commands, dosing, Automation y lifecycle
 views/                   interfaz PyQt5
 database/                fuente de verdad Core schema v3
 tests/                   unitarios, UI offscreen e integración DB
+edge/                    runtime Edge moderno, aislado y simulado
+firmware/                core C++17 host-simulated, sin board adapter
+protocol/                contrato físico v1 y golden fixtures
+scripts/                 verificadores cross-component
 docs/project/            continuidad, decisiones, roadmap y arquitectura
 ```
 
 ## Límites actuales y siguiente núcleo
 
-- Desktop completó Consolidation / Hardening y es candidato técnico a baseline; faltan consolidar contratos/documentación y ejecutar el Baseline Freeze formal.
+- Desktop completó Consolidation/Hardening, Baseline Freeze e integración Edge
+  simulada; HD-011 añadió el harness unificado reproducible.
 - El firmware `Arduino_junto.ino` es **CURRENT CANDIDATE / BASELINE**, no firmware definitivo confirmado.
 - El firmware probe sanitizado es **LEGACY / READ-ONLY REFERENCE**.
 - La arquitectura objetivo mueve sensores, actuadores y ultrasónico a un Arduino único bajo un Edge Jetson de alto nivel.
-- ACK/reported state, protocolo físico definitivo, sync/offline, API, MQTT y servidor universitario pertenecen a fases posteriores.
-- Después del baseline se crearán backlog/Epics/issues y se repartirá el trabajo. Edge + Arduino + integración Desktop es el siguiente gran núcleo técnico.
+- ACK/reported state y el protocolo físico v1 están implementados en host/simulación.
+  Sync/offline, API, MQTT productivo y servidor universitario siguen pendientes.
 - Smart Rules será un motor determinista posterior. Machine Learning/IA predictiva queda casi al final, después de operación real, observabilidad, calidad e históricos suficientes.
 
 No afirmes como implementado lo que la documentación canónica marque `PLANNED`, `PROPOSED`, `TEMPORARY` o `LEGACY`.

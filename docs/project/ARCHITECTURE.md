@@ -268,10 +268,15 @@ fixtures, simulador y runtime C++ prueban el contrato en host. Un peer C++ por
 subprocess conecta ahora `PhysicalLink` con `FirmwareApplication` usando bytes
 reales. `PhysicalEvidenceService` proyecta terminales y STATE a Core por
 fronteras separadas; `DEC-039`–`DEC-044` están **ACCEPTED**. El adapter productivo
-Desktop↔Edge es la fase actual; serial real, build de placa y validación física
-siguen **PENDIENTES / GATED**.
+Desktop/API↔Edge, serial real, build de placa y validación física siguen
+**PENDIENTES / GATED**; la fase actual es Sync/Offline en audit/design.
 
 Los topics, payloads y aliases MQTT observados en Web/Mobile solo describen el presente legacy. No quedan promovidos por este diagrama a contrato objetivo.
+
+`scripts/verify-contract-simulation.ps1` comprueba esta frontera en host con la
+misma fuente de golden fixtures, simuladores inyectables, firmware C++ real en
+container y Core temporal. Es evidencia de interoperabilidad simulada, no un
+topology/deployment productivo.
 
 ### Flujo de Automation implementado y evolución objetivo
 

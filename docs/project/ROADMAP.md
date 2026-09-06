@@ -130,14 +130,17 @@ de comandos e ingestión Core idempotente de telemetría. El bridge simulado
 preserva UUID hasta Edge/protocolo y cero/missing/UTC/source identity en Core.
 Transporte autenticado real, HIL y deployment siguen pendientes/gated.
 
-`HD-011` — harness unificado de contratos y simulación end-to-end — es el
-trabajo **ACTUAL** antes de abrir Fase 17.
+`HD-011` completó el harness unificado, acotado y sin auto-pull que ejecuta
+referencia v1, Edge, firmware host C++, peer cross-runtime y Desktop/Core con
+MariaDB temporal. Matriz y evidencia: `CONTRACT_SIMULATION_HARNESS.md`.
 
 ## D. Persistencia distribuida
 
-### Fase 17 — Sync / Offline / Outbox — PENDIENTE
+### Fase 17 — Sync / Offline / Outbox — ACTUAL / AUDIT-DESIGN
 
-Eventos, reintentos, idempotencia, reconexión, deduplicación, resolución de conflictos y tolerancia offline.
+Eventos, reintentos, idempotencia, reconexión, deduplicación, resolución de
+conflictos y tolerancia offline. HD-012 comienza auditando los tres stores y su
+dependencia con el diseño API `WB-002`; no existe transporte productivo todavía.
 
 ## E. Backend e infraestructura central
 

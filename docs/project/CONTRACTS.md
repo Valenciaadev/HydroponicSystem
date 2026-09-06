@@ -375,12 +375,12 @@ Fase 8A y no deben copiarse al contrato objetivo.
 |---|---|---|
 | Catálogos lógicos Core | Desktop DB v2 | contrato compartido versionado |
 | Calendario Automation | Desktop | Domain/Automation, nunca hardware |
-| Acceso físico | Desktop HardwareThread transicional | Edge Jetson → Arduino único |
+| Acceso físico | Desktop sin owner físico activo; Edge/Firmware solo host-simulated | Edge Jetson → Arduino único |
 | API | Laravel legacy | API central versionada en servidor universidad |
 | Mobile | API legacy + MQTT directo | API central; sin MariaDB/MQTT físico directo por defecto |
 | Web | DB legacy + MQTT directo | backend/API sobre contratos canónicos |
-| Estado físico | no confirmado end-to-end | Arduino ACK → Edge → servidor/clientes |
-| Sync/offline | tabla outbox sin productor | Edge/outbox/retry/idempotencia diseñados |
+| Estado físico | ACK/STATE confirmados solo en simulación host | Arduino ACK → Edge → servidor/clientes |
+| Sync/offline | SQLite Edge + API fake; Core outbox sin integración central | Edge/outbox/retry/idempotencia productivos |
 
 ## 14. Contratos objetivo aún pendientes
 
@@ -395,7 +395,7 @@ No están aceptados todavía:
 - formato de timestamps de red;
 - ownership central/local y resolución de conflictos;
 - event types/payloads definitivos de outbox;
-- protocolo serial definitivo.
+- adapter serial productivo, board wiring y validación HIL del protocolo v1.
 
 HD-003 documenta una propuesta coherente para estas fronteras en
 `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md`: autoridad por clase de dato, Edge como
