@@ -59,6 +59,23 @@ Desde la raíz Desktop, con un intérprete CPython 3.10:
 El override de versión de los scripts solo permite validar compatibilidad local
 durante desarrollo. No cambia el baseline ni autoriza release/deployment.
 
+## Instalación DEV aislada
+
+Los scripts crean o reutilizan únicamente el venv indicado y enlazan `edge/src`
+mediante un `.pth` DEV editable, sin descargar dependencias ni usar el venv
+Desktop:
+
+```powershell
+./edge/scripts/install-dev.ps1 -PythonPath <python-3.10> -VenvPath ./edge/.venv
+```
+
+```bash
+./edge/scripts/install-dev.sh /path/to/python3.10 ./edge/.venv
+```
+
+El core actual usa sólo stdlib. Al introducir una dependencia directa deberán
+regenerarse los locks con hashes antes de permitir instalación de red/release.
+
 ## Configuración segura
 
 Copiar los nombres de `.env.example` a un mecanismo local no versionado y
