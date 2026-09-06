@@ -21,6 +21,8 @@ class FakeCentralApi:
         self.connect_attempts = 0
         self.close_calls = 0
         self.fail_next_sync: Exception | None = None
+        self.next_sync_accepted_keys: Sequence[str] | None = None
+        self.sync_calls: list[list[Mapping[str, Any]]] = []
 
     async def connect(self) -> None:
         self.connect_attempts += 1
@@ -39,18 +41,24 @@ class FakeCentralApi:
             failure = self.fail_next_sync
             self.fail_next_sync = None
             raise failure
+        copied_items = json.loads(json.dumps(list(items), allow_nan=False))
+        self.sync_calls.append(copied_items)
+        configured = self.next_sync_accepted_keys
+        self.next_sync_accepted_keys = None
         accepted: list[str] = []
         for item in items:
             key = str(item.get("idempotency_key", ""))
             if not key:
                 raise ValueError("idempotency_key is required")
+            if configured is not None and key not in configured:
+                continue
             canonical = json.dumps(item, separators=(",", ":"), sort_keys=True, ensure_ascii=True, allow_nan=False)
             existing = self._accepted.get(key)
             if existing is not None and existing != canonical:
                 raise ConflictAdapterError("central API idempotency conflict")
             self._accepted[key] = canonical
             accepted.append(key)
-        return accepted
+        return list(configured) if configured is not None else accepted
 
     async def fetch_commands(self, cursor: str | None) -> tuple[Sequence[Mapping[str, Any]], str | None]:
         if not self.connected:

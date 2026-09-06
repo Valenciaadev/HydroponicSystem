@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
@@ -456,12 +456,29 @@ class SQLiteEventStore:
 
     def mark_outbox_sent(self, item_id: int) -> None:
         cursor = self._require_connection().execute(
-            "UPDATE outbox SET status = 'sent', attempts = attempts + 1, sent_at = ? "
+            "UPDATE outbox SET status = 'sent', sent_at = ? "
             "WHERE id = ? AND status = 'pending'",
             (_utc_now(), item_id),
         )
         if cursor.rowcount != 1:
             raise StoreError("outbox item is absent or no longer pending")
+
+    def record_outbox_attempts(self, item_ids: Sequence[int]) -> None:
+        if not item_ids:
+            return
+        if any(type(item_id) is not int or item_id < 1 for item_id in item_ids):
+            raise ValueError("outbox item ids must be positive integers")
+        if len(set(item_ids)) != len(item_ids):
+            raise ValueError("outbox item ids must be unique")
+        connection = self._require_connection()
+        placeholders = ",".join("?" for _ in item_ids)
+        cursor = connection.execute(
+            f"UPDATE outbox SET attempts = attempts + 1 "
+            f"WHERE status = 'pending' AND id IN ({placeholders})",
+            tuple(item_ids),
+        )
+        if cursor.rowcount != len(item_ids):
+            raise StoreError("one or more outbox items are absent or no longer pending")
 
     def _migrate(self) -> None:
         connection = self._require_connection()

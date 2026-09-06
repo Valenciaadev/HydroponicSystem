@@ -3,7 +3,7 @@ import tempfile
 import unittest
 
 from hydrobox_edge.adapters.serial.protocol_v1 import decode_frame, encode_frame
-from hydrobox_edge.adapters.simulation import FakeMessageBus, FakeSerialTransport
+from hydrobox_edge.adapters.simulation import FakeCentralApi, FakeSerialTransport
 from hydrobox_edge.adapters.simulation.clock import FakeClock
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.application.command_coordinator import CommandCoordinator
@@ -339,20 +339,21 @@ class ApplicationFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.store.command_record(COMMAND_UUID)["result"]["basis"], "output_applied")
         self.assertEqual(len(list(self.store.pending_outbox(10))), 1)
 
-    async def test_sync_marks_only_confirmed_publications(self) -> None:
+    async def test_sync_marks_only_centrally_accepted_events(self) -> None:
         self.store.enqueue_outbox("telemetry", {"value": 0}, "event-1")
         self.store.enqueue_outbox("health", {"ready": False}, "event-2")
-        bus = FakeMessageBus()
-        await bus.connect()
-        sync = SyncCoordinator(store=self.store, message_bus=bus)
-        bus.fail_next_publish = TransientAdapterError("injected")
+        api = FakeCentralApi()
+        await api.connect()
+        sync = SyncCoordinator(store=self.store, central_api=api)
+        api.fail_next_sync = TransientAdapterError("injected")
         with self.assertRaises(TransientAdapterError):
             await sync.flush_once()
         self.assertEqual(len(list(self.store.pending_outbox(10))), 2)
-        self.assertEqual(await sync.flush_once(), 2)
+        result = await sync.flush_once()
+        self.assertEqual((result.attempted, result.accepted, result.deferred), (2, 2, 0))
         self.assertEqual(list(self.store.pending_outbox(10)), [])
-        self.assertEqual([item[0] for item in bus.published], ["telemetry", "health"])
-        await bus.close()
+        self.assertEqual([item["topic"] for item in api.sync_calls[-1]], ["telemetry", "health"])
+        await api.close()
 
     async def test_unnegotiated_or_unsafe_command_is_not_persisted_or_sent(self) -> None:
         for command in (

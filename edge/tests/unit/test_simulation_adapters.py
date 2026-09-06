@@ -42,6 +42,12 @@ class SimulationAdapterTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ConflictAdapterError):
             await api.sync_batch([{"idempotency_key": "event-1", "payload": {"value": 1}}])
 
+        api.next_sync_accepted_keys = []
+        self.assertEqual(await api.sync_batch([
+            {"idempotency_key": "deferred", "payload": {"value": 2}}
+        ]), [])
+        self.assertEqual(len(api.sync_calls), 4)
+
         api.fail_next_sync = RateLimitedError("injected")
         with self.assertRaises(RateLimitedError):
             await api.sync_batch([{"idempotency_key": "event-2", "payload": {}}])

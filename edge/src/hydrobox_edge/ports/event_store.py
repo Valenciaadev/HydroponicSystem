@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager
 from typing import Any, Protocol
 
@@ -47,5 +47,7 @@ class EventStore(Protocol):
     def enqueue_outbox(self, topic: str, payload: Mapping[str, Any], idempotency_key: str) -> int: ...
 
     def pending_outbox(self, limit: int) -> Iterator[Mapping[str, Any]]: ...
+
+    def record_outbox_attempts(self, item_ids: Sequence[int]) -> None: ...
 
     def mark_outbox_sent(self, item_id: int) -> None: ...
