@@ -9,7 +9,7 @@ from ..adapters.serial.protocol_v1 import encode_frame
 from ..domain.commands import PhysicalCommand
 from ..domain.errors import StoreError
 from ..ports.event_store import EventStore
-from ..ports.serial_transport import SerialTransport
+from ..ports.serial_transport import FrameSender
 from .physical_session import PhysicalSession
 
 
@@ -24,7 +24,7 @@ class CommandCoordinator:
     def __init__(
         self,
         *,
-        serial: SerialTransport,
+        serial: FrameSender,
         store: EventStore,
         session: PhysicalSession,
         maximum_ttl_ms: int = 60_000,

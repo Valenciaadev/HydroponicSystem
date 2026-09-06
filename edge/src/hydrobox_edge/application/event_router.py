@@ -17,7 +17,10 @@ class PhysicalEventRouter:
         self._session = session
 
     def handle(self, wire: bytes) -> ProtocolFrame:
-        frame = decode_frame(wire)
+        return self.handle_frame(decode_frame(wire))
+
+    def handle_frame(self, frame: ProtocolFrame) -> ProtocolFrame:
+        """Accept only a frame already validated by the physical codec."""
         if frame.message_type == "HEARTBEAT":
             self._session.observe_heartbeat(frame)
             self._store.append_journal("physical.heartbeat", {"uptime_ms": frame.fields["uptime_ms"]})

@@ -5,7 +5,11 @@ from __future__ import annotations
 from typing import AsyncIterator, Protocol
 
 
-class SerialTransport(Protocol):
+class FrameSender(Protocol):
+    async def send(self, frame: bytes) -> None: ...
+
+
+class SerialTransport(FrameSender, Protocol):
     async def connect(self) -> None: ...
 
     async def handshake(self) -> None: ...
