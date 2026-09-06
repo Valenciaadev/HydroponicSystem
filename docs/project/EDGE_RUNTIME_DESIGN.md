@@ -1,12 +1,12 @@
 # HydroBox — Diseño del runtime Edge reproducible
 
-Actualizado: **2026-09-05**
+Actualizado: **2026-09-06**
 
-Estado: **HD-004 DESIGN COMPLETADO / PENDIENTE DE IMPLEMENTACIÓN EN HD-007**
+Estado: **HD-004 DESIGN COMPLETADO / HD-007 IMPLEMENTADO EN SIMULACIÓN**
 
-Este documento define el runtime moderno para Jetson y su equivalente DEV. No
-crea servicios, no instala dependencias, no conecta hardware y no reutiliza
-código ni entornos de `Legacy-Reference/`.
+Este documento define el runtime moderno para Jetson y su equivalente DEV.
+HD-007 implementó su alcance simulado sin conectar hardware ni reutilizar código
+o entornos de `Legacy-Reference/`; deployment y adapters reales siguen fuera.
 
 ## 1. Objetivos
 
@@ -469,7 +469,7 @@ revisables sin cambiar keys o contratos externos.
 
 ## 17. Fuera de alcance y gates
 
-- no crear todavía `edge/`, `protocol/` ni `firmware/`;
+- no crear adapters reales ni modificar `firmware/` como parte de HD-004/HD-007;
 - no elegir pinout/wiring ni traducir comandos legacy;
 - no fijar topics/payloads serial/MQTT definitivos antes de HD-006;
 - no instalar systemd ni paquetes en Jetson;
@@ -488,5 +488,6 @@ revisables sin cambiar keys o contratos externos.
 - [x] ports, simuladores, tests y failure injection detallados;
 - [x] ninguna credencial, código legacy, hardware o deployment utilizado.
 
-Siguiente: HD-005 audita I/O y diseña el plan del Arduino único sin asumir
-wiring. HD-007 implementará este runtime después de HD-006.
+HD-005/HD-006 y HD-007 quedaron completados en su alcance de auditoría,
+contrato y simulación. Siguiente: HD-008 implementa firmware consolidado con
+compilación/simulación, sin asumir wiring ni flashear hardware.

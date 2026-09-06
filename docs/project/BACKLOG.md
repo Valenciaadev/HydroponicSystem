@@ -191,7 +191,7 @@ Cada issue de la ola 1 contiene además una guía específica con:
 El usuario confirmó que los issues deben permanecer sin assignee hasta que el
 equipo los reparta posteriormente. Esto no bloquea comenzar `HD-001`.
 
-Estado de ejecución al 2026-09-05:
+Estado de ejecución al 2026-09-06:
 
 - `HD-001` / Desktop #6: **COMPLETADO** mediante auditoría read-only y matriz de
   contención en `EDGE_LEGACY_AUDIT.md`;
@@ -208,6 +208,10 @@ Estado de ejecución al 2026-09-05:
 - `HD-006` / Desktop #11: **COMPLETADO / CONTRATO ACCEPTED**;
   `protocol/v1/` contiene especificación, golden fixtures, codec y simulador;
   `DEC-039`–`DEC-043` están Accepted y `HD-007` queda desbloqueado;
+- `HD-007` / Desktop #12: **COMPLETADO / SIMULATION ONLY**; runtime Edge,
+  SQLite, protocol port, session/commands/telemetry/sync, composition,
+  MessageBus/API/Arduino fakes, reconexión, health y failure injection pasan
+  96/96. Linux/Jetson y adapters reales permanecen como trabajo posterior;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:

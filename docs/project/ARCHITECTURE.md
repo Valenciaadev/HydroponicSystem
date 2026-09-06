@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-09-05
+Actualizado: 2026-09-06
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -32,7 +32,7 @@ flujos directos PoolKit/GPIO/MySQL/cámara. También existe una inversión
 confirmada de `BAON`/`BAOFF` entre gateway y firmware candidate; no debe probarse
 en hardware real hasta diseñar y simular el contrato definitivo.
 
-### Edge moderno actual — IMPLEMENTADO PARCIALMENTE / SIMULATION ONLY
+### Edge moderno actual — IMPLEMENTADO / SIMULATION ONLY
 
 `edge/` es un paquete independiente del Desktop: configuración tipada, health,
 SQLite v2 journal/inbox/outbox/batches y codec v1 propio contra golden fixtures.
@@ -43,12 +43,15 @@ serializados y supervisor con reconexión. Persisten intención antes de enviar,
 recuperan pendientes con timers y conservan evidencia real sin inventar ACK ni
 expiración terminal ante envío ambiguo o repetir órdenes entre sesiones.
 
-El composition root simulado ya aplica lock de instancia, supervisores y shutdown
-ordenado; telemetría durable/freshness y sync API fake con ACK parcial están
-integrados. No existe todavía acceso físico, API/MQTT real, servicio systemd ni
-instalación validada en Jetson. Los topics de outbox son internos, no contratos
-cross-repo. Su SQLite no reemplaza MariaDB Core ni `sync_outbox`. Ver
-`EDGE_IMPLEMENTATION_STATE.md`; Desktop no consume este componente todavía.
+El composition root simulado aplica lock de instancia, supervisores, shutdown
+ordenado y reconexión del MessageBus fake seleccionado; telemetría durable/
+freshness y sync API fake con ACK parcial están integrados. Application/domain
+consumen codec y reloj por ports/inyección. Failure injection cubre storage,
+schema incompatible, shutdown y backpressure/soak. No existe todavía acceso
+físico, API/MQTT real, servicio systemd ni instalación validada en Jetson. Los
+topics de outbox son internos, no contratos cross-repo. Su SQLite no reemplaza
+MariaDB Core ni `sync_outbox`. Ver `EDGE_IMPLEMENTATION_STATE.md`; Desktop no
+consume este componente todavía.
 
 ### Desktop actual/transicional
 
@@ -153,9 +156,9 @@ pendientes de diseño/versionado; los diagramas no autorizan deployment.
 opcional aislado (`DEC-036`), SQLite como store durable local detrás de un port
 (`DEC-037`) y CPython 3.10 con paquete PEP 621, venv separado y locks con hashes
 por plataforma (`DEC-038`). Diseño **ACCEPTED**, implementación **PARCIAL**:
-scaffolding `edge/`, SQLite y simuladores ya existen; venv/instalación Edge
-aislada, composición completa, servicios systemd y adapters reales no están
-terminados. No confundir el check-config/self-test con un runtime operativo.
+`edge/`, SQLite, simuladores, instalación DEV Windows y composition simulada ya
+existen. Servicios systemd, validación Linux/Jetson y adapters reales no están
+terminados. No confundir el runtime simulado con operación física/productiva.
 
 ### Topología objetivo
 

@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-09-05
+Actualizado: 2026-09-06
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -74,23 +74,24 @@ secuencias y propuesta de ownership serial, MQTT/API, source of truth, offline y
 lifecycle; `DEC-032`–`DEC-035` fueron aceptadas. Topics, payloads y protocolo
 exactos se versionarán en fases posteriores.
 
-### Fase 11 — Modernización Edge — ACTUAL
+### Fase 11 — Modernización Edge — IMPLEMENTADO EN SIMULACIÓN
 
 `HD-004` completó el diseño del runtime reproducible para Jetson: proceso core
 owner del serial, cámara aislada, SQLite durable local, configuración segura,
-lifecycle, reconexión, health, observabilidad y simuladores. `HD-005` y `HD-006`
-ya están cerrados; la implementación moderna `HD-007` es la fase activa.
+lifecycle, reconexión, health, observabilidad y simuladores. `HD-005`, `HD-006`
+y la implementación simulada `HD-007` están cerrados.
 `edge/` ya contiene paquete independiente, SQLite durable, codec v1, fakes,
 supervisor y coordinadores de sesión/commands/ACK/telemetría/outbox, probados en
 simulación. El enlace físico integra owner único, stream, handshake, heartbeat,
 routing y reconexión; comandos, SQLite v2/batches/freshness y sync API fake con
 ACK parcial conservan idempotencia y ambigüedad. El composition root simulado
-tiene lock, supervisores y shutdown integral (87/87 Edge en `830b8b5`). La
-instalación DEV Windows aislada/offline fue validada en `cdf526b`; Linux/Jetson
-sigue pendiente. Faltan failure injection final y revisión HD-007; no hay adapters
-reales ni servicios desplegados. Detalle: `EDGE_IMPLEMENTATION_STATE.md`.
+tiene lock, supervisores, MessageBus fake y shutdown integral. Failure injection,
+backpressure/soak e inversión de ports completan **96/96 Edge**. La instalación
+DEV Windows aislada/offline fue validada; Linux/Jetson, adapters reales y
+servicios desplegados siguen pendientes y no forman parte del cierre simulado.
+Detalle: `EDGE_IMPLEMENTATION_STATE.md`.
 
-### Fase 12 — Arduino único — AUDIT COMPLETADA / IMPLEMENTACIÓN PENDIENTE
+### Fase 12 — Arduino único — ACTUAL / IMPLEMENTACIÓN SIMULADA
 
 `HD-005` auditó de forma read-only el I/O recuperado y preparó el plan del
 Arduino único sin asumir wiring ni firmware flasheado. `ARDUINO_IO_AUDIT.md`

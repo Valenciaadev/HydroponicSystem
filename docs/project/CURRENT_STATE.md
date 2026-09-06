@@ -1,12 +1,12 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-09-05**. Leer junto con `AGENTS.md`; Git/código tienen prioridad.
+Actualizado: **2026-09-06**. Leer junto con `AGENTS.md`; Git/código tienen prioridad.
 
 ## Git y protección
 
 | Repo | Rama | HEAD de referencia | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `cdf526b` (funcional; documentación posterior) | limpio al cerrar este checkpoint |
+| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `1cc9e59` (funcional; documentación posterior) | limpio al cerrar este checkpoint |
 | Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `681eb6d` | limpio, verificado |
 | Mobile — Alexis-Dev3loper/HydroBox | feature-valencia | `ab4cc19` | limpio, verificado |
 
@@ -16,7 +16,8 @@ Actualizado: **2026-09-05**. Leer junto con `AGENTS.md`; Git/código tienen prio
 lifecycle cancelable/acotado, `7c3f5d5` framing incremental limitado,
 `e656785` enlace físico, `d97f1b0` recovery de comandos, `7d00cdc` batches/
 freshness, `cdcb7bd` sync central simulado, `830b8b5` composition root y
-`cdf526b` instalación DEV offline.
+`cdf526b` instalación DEV offline; `61a3df1` failure injection, `47be863`
+inversión de ports y `1cc9e59` MessageBus/health.
 **NO hay push nuevo autorizado**.
 Consultar `git log -5` para el HEAD literal del checkpoint documental.
 
@@ -28,15 +29,16 @@ secretos, deployment ni DB destructiva. `hydrophonic_sys` nunca es DB de prueba.
 
 ## Punto exacto
 
-**Fase 11 — HD-007 / Desktop #12: Modernización Edge, IMPLEMENTACIÓN SIMULADA.**
-No está terminada la issue ni el runtime productivo.
+**Fase 12 — HD-008 / Desktop #13: Arduino único, IMPLEMENTACIÓN SIMULADA.**
+No existe firmware objetivo terminado ni autorización para hardware/flash.
 
 - Domain 7 y retirada scheduler legacy: completados en `04b8eb3`.
 - Hardening, contratos y baseline Desktop: completados; freeze `f7d9f5f`.
 - Backlog ola 1: 19 issues con guías; reparto DIFERIDO, sin assignees.
 - HD-001–HD-006: auditorías/diseños cerrados. DEC-031–043 Accepted.
-  Issues Desktop #8–#11 cerradas en la ejecución previa; #12 continúa abierta.
-- HD-007 foundation, codec, enlace físico y coordinadores: IMPLEMENTADOS, simulation only.
+  Issues Desktop #8–#11 cerradas previamente; #12 se cerró en este checkpoint.
+- HD-007: **COMPLETADO / SIMULATION ONLY**; Desktop #12 cerrada.
+  Foundation, codec, enlace físico y coordinadores están implementados.
   SQLite inbox/journal/outbox; sesión v1, capabilities, heartbeat fresco, expiry
   conservador y retries temporizados/acotados; un solo lector y escritor serial;
   ACK/ERROR correlacionados por UUID+boot+sesión; recuperación ordenada y QUERY
@@ -44,16 +46,20 @@ No está terminada la issue ni el runtime productivo.
   se repiten automáticamente órdenes de otra sesión física.
   SQLite schema v2 persiste batches de seis muestras, parciales y replay durable;
   freshness nunca rejuvenece duplicados. Sync central fake exige ACK explícito,
-  parcial e idempotente. Composition root con lock de proceso, supervisores y
-  shutdown integral funciona sólo con adapters fake/disabled.
+  parcial e idempotente. Composition root con lock de proceso, supervisores,
+  MessageBus fake y shutdown integral funciona sólo con adapters fake/disabled.
+  Codec/reloj/session IDs entran por ports/inyección; failure injection cubre
+  storage, schema futuro, shutdown, backpressure y soak.
+- HD-008 / Desktop #13 está abierto. HD-005 y HD-006 ya proveen la matriz I/O y
+  el protocolo v1 aceptado; wiring/pinout/calibración reales siguen TBD/gated.
 
 ## Recuperación y pruebas
 
-La interrupción más reciente se recuperó sin cambios parciales ocultos. Desde
-entonces se cerraron comandos (`d97f1b0`), telemetría (`7d00cdc`), sync
-(`cdcb7bd`) y runtime simulado (`830b8b5`) en commits separados.
+La interrupción más reciente se recuperó con HEAD `6f3627d`, árbol limpio y sin
+procesos de prueba confirmados. HD-007 se completó después mediante tres commits
+pequeños de hardening, fronteras internas y MessageBus/health.
 
-Verificación actual: **87/87 Edge** y compileall OK con **Python 3.10.11**.
+Verificación actual: **96/96 Edge** y compileall OK con **Python 3.10.11**.
 Lifecycle validado con stop/cancel durante connect, handshake, disconnect y
 backoff; timeout de connect/handshake/close y ausencia de tareas huérfanas.
 Framing: 15 golden en todos los cortes, byte a byte, CRLF, 512 bytes exactos,
@@ -80,15 +86,16 @@ La conexión histórica rechazada en 127.0.0.1:3306 NO demuestra corrupción.
 
 ## Siguiente acción EXACTA
 
-1. Ejecutar failure injection pendiente: store no escribible/lleno, schema
-   futuro incompatible, shutdown excedido y backpressure/soak acelerado.
-2. Validar `install-dev.sh` y runtime en Linux/CI cuando exista ese entorno;
-   Jetson/aarch64 sigue fuera de esta máquina.
-3. Revisar criterios completos HD-007, contratos internos y diff; actualizar
-   documentación y cerrar Desktop #12 sólo si toda la evidencia es suficiente.
-   Ver `EDGE_IMPLEMENTATION_STATE.md` y criterios `EDGE_RUNTIME_DESIGN.md`.
-4. Después HD-008 firmware simulado; integración Desktop HD-010 según roadmap.
-   Hardware/flash/deployment reales y push mantienen HARD GATE.
+1. Iniciar HD-008 desde la matriz `ARDUINO_IO_AUDIT.md` y el contrato
+   `protocol/v1/SPEC.md`; auditar toolchain disponible y diseñar la estructura
+   firmware host-testable antes de modificar sketches.
+2. Implementar por módulos protocolo/sensores/actuadores/safety con interfaces
+   para las doce keys, safe startup, watchdog, dedupe y ACK/ERROR v1, usando
+   simulación/compilación solamente.
+3. Preparar plan HIL separado. No asumir pinout/wiring/placa, no flashear, no
+   energizar actuadores y no afirmar calibraciones sin HARDWARE GATE.
+4. Validar `install-dev.sh` y Edge en Linux/CI cuando exista ese entorno;
+   Jetson/aarch64 sigue fuera de esta máquina y no bloquea iniciar HD-008.
 
 ## Pendientes que NO deben perderse
 

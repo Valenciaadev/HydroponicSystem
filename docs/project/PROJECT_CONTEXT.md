@@ -82,11 +82,12 @@ componentes aislados (`DEC-031`).
 owner serial Edge, transporte MQTT seguro/no-retained y Automation headless en
 el sitio (`DEC-032`–`DEC-035`). `EDGE_RUNTIME_DESIGN.md` define un proceso core
 owner del serial, cámara aislada, SQLite durable local y runtime CPython 3.10
-reproducible (`DEC-036`–`DEC-038`). **IMPLEMENTADO PARCIALMENTE:** `edge/`
-contiene el paquete moderno, SQLite durable, codec v1 y coordinadores probados
-con fakes. `HD-007` continúa con integración/hardening del runtime simulado;
-adapters reales, instalación/locks validados en Jetson y servicios siguen
-pendientes. No hay integración física moderna confirmada.
+reproducible (`DEC-036`–`DEC-038`). **IMPLEMENTADO EN SIMULACIÓN:** `edge/`
+contiene paquete moderno, SQLite durable, codec v1 tras un port, coordinadores,
+composition root, MessageBus/API/Arduino fakes, health/reconexión y failure
+injection. HD-007 cerró con 96/96 tests y una instalación DEV Windows aislada.
+Adapters reales, Linux/Jetson, systemd y la integración física siguen
+pendientes; no hay hardware moderno confirmado.
 
 ### Arduino y firmware
 

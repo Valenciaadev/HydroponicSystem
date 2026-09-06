@@ -1,6 +1,6 @@
-# HD-007 — Evidencia y alcance restante
+# HD-007 — Evidencia de cierre y límites
 
-Actualizado: 2026-09-05. **IMPLEMENTADO PARCIALMENTE / SIMULATION ONLY**.
+Actualizado: 2026-09-06. **COMPLETADO / SIMULATION ONLY**.
 
 ## Bloques verificables
 
@@ -17,6 +17,9 @@ Actualizado: 2026-09-05. **IMPLEMENTADO PARCIALMENTE / SIMULATION ONLY**.
 | `cdcb7bd` | Sync API fake con ACK parcial, resume idempotente e intentos durables | 82/82 Edge Python 3.10.11 |
 | `830b8b5` | Lock, composition root, Arduino fake, supervisores y shutdown integral | 87/87 Edge Python 3.10.11 |
 | `cdf526b` | Venv DEV aislado/offline y enlace source editable | Windows validado; POSIX pendiente |
+| `61a3df1` | Failure injection y backpressure; errores SQLite tipados | 93/93 Edge Python 3.10.11 |
+| `47be863` | Codec/reloj/session IDs invertidos mediante ports/inyección | 94/94 Edge Python 3.10.11 |
+| `1cc9e59` | MessageBus fake compuesto, health granular y reconexión | 96/96 Edge Python 3.10.11 |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -43,7 +46,7 @@ capabilities y retry budget conservado al reabrir SQLite.
 - Fake API permite releer cursores y conserva idempotency keys. No es una API
   desplegada ni fija un contrato compartido con Web/Mobile.
 
-## Trabajo pendiente para cerrar HD-007
+## Cierre HD-007
 
 1. **Lifecycle base COMPLETADO:** cleanup stop/cancel en connect/handshake/
    disconnect/backoff, timeout de conexión/negociación/cierre y pruebas colgadas.
@@ -67,16 +70,33 @@ capabilities y retry budget conservado al reabrir SQLite.
 6. **Sync COMPLETADO EN SIMULACIÓN:** API fake confirma keys por lote, incluido
    ACK parcial, retry tras fallo local y resume ordenado. No equivale a una API
    central desplegada; auth, topics/payloads definitivos y MQTT siguen pendientes.
-7. **Arquitectura interna:** application aún importa codec/SystemClock concretos;
-   completar inversión por ports al integrar runtime, sin duplicar el codec.
+7. **Arquitectura interna COMPLETADA:** application/domain/ports ya no importan
+   adapters; codec, clock e IDs de sesión entran por ports/inyección y una prueba
+   estática protege la frontera.
 8. **Reproducibilidad DEV WINDOWS COMPLETADA:** script crea venv propio sin red,
    enlaza source, ejecuta pip check/import y fue probado temporalmente. El core
    sigue sin deps externas. Script POSIX, Linux/JetPack/aarch64 y build/release
    con hashes permanecen pendientes.
-9. **Hardening transversal:** failure injection storage lleno/no escribible,
-   migración incompatible, logging sensible, health/freshness y proceso restart.
-10. Revisar criterios de HD-007, regresión, documentación y commit local antes
-    de considerarla terminada. No cerrar #12 por tener solo unit tests verdes.
+9. **Hardening transversal COMPLETADO EN DEV:** failure injection cubre storage
+   read-only/lleno con rollback y `StoreError`, schema futuro incompatible,
+   shutdown excedido, backpressure serial y soak de 256 batches con límite
+   durable a través de restart. Redacción, health/freshness y locks conservan
+   cobertura.
+10. **Criterios HD-007 VERIFICADOS:** runtime/instalación DEV Windows,
+    configuración externa, ports/adapters simulados, lifecycle, reconexión,
+    logging, routing, telemetry, fault injection y documentación pasan 96/96 y
+    compileall. Ningún servicio legacy, hardware ni endpoint real fue usado.
+
+## Handoff fuera de HD-007
+
+- `install-dev.sh`, Linux x86_64, JetPack/aarch64 y packaging/release con hashes
+  requieren un entorno Linux/Jetson disponible; no son evidencia simulable en
+  este host.
+- pyserial, MQTT y HTTPS reales, auth/TLS, topics/payloads centrales y systemd
+  se implementarán/validarán en las fases de integración e infraestructura.
+- La outbox SQLite y los fakes no fijan el contrato API/MQTT cross-repo.
+- Firmware consolidado continúa en HD-008; ACK/reported state end-to-end en
+  HD-009; Desktop retira HardwareThread físico en HD-010.
 
 ## Límites
 
