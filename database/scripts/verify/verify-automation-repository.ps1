@@ -55,12 +55,29 @@ foreach ($Name in $DatabaseEnvironmentNames) {
 try {
     Write-Host "Creando MariaDB temporal para AutomationRepository..."
 
-    docker run -d `
-        --name $TestContainer `
-        -e "MARIADB_ROOT_PASSWORD=$TestPassword" `
-        -p "127.0.0.1::3306" `
-        $Image |
-        Out-Null
+    $DockerRunArguments = @(
+        "run",
+        "-d",
+        "--pull",
+        "never",
+        "--name",
+        $TestContainer
+    )
+    if ($env:HYDROBOX_SIMULATION_RUN_ID) {
+        $DockerRunArguments += @(
+            "--label",
+            "hydrobox.test_run=$($env:HYDROBOX_SIMULATION_RUN_ID)"
+        )
+    }
+    $DockerRunArguments += @(
+        "-e",
+        "MARIADB_ROOT_PASSWORD=$TestPassword",
+        "-p",
+        "127.0.0.1::3306",
+        $Image
+    )
+
+    docker @DockerRunArguments | Out-Null
 
     if ($LASTEXITCODE -ne 0) {
         throw "No fue posible crear el contenedor temporal."

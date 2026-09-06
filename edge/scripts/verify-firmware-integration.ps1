@@ -11,7 +11,15 @@ if (-not $docker) {
     throw "Docker executable '$DockerPath' was not found."
 }
 
-& $docker.Source run --rm `
+$runLabelArguments = @()
+if ($env:HYDROBOX_SIMULATION_RUN_ID) {
+    $runLabelArguments = @(
+        '--label',
+        "hydrobox.test_run=$($env:HYDROBOX_SIMULATION_RUN_ID)"
+    )
+}
+
+& $docker.Source run --rm --pull never @runLabelArguments `
     --mount "type=bind,source=$repoRoot,target=/work" `
     -w /work/edge `
     $Image `

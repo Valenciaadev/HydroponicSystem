@@ -23,6 +23,7 @@ from hydrobox_edge.application.desktop_command_ingress import (
 from hydrobox_edge.application.physical_session import PhysicalSession
 
 from services.actuator_command_service import ActuatorCommandService
+from services.dosing_service import DosingService
 from services.edge_command_gateway import InProcessSimulatedEdgeGateway
 
 
@@ -95,6 +96,17 @@ class FakeDesktopActuatorRepository:
         return dict(self.commands[command_uuid])
 
 
+class FakeDesktopNutrientRepository:
+    def get_by_actuator_key(self, actuator_key):
+        return {
+            "nutrient_id": 1,
+            "nutrient_key": "flora_micro",
+            "name": "FloraMicro",
+            "actuator_key": actuator_key,
+            "actuator_type": "dosing_pump",
+        }
+
+
 class DesktopEdgeCommandContractTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -154,6 +166,31 @@ class DesktopEdgeCommandContractTests(unittest.TestCase):
         self.assertEqual(duration_frame.fields["operation"], "run_for")
         self.assertEqual(duration_frame.fields["duration_ms"], "3000")
         self.assertEqual(self.store.command_record(SET_UUID)["status"], "received")
+        self.assertEqual(self.store.command_record(RUN_UUID)["status"], "received")
+
+    def test_manual_dosing_reaches_edge_as_run_for_without_fake_application(self):
+        repository = FakeDesktopActuatorRepository()
+        service = DosingService(
+            nutrient_repository=FakeDesktopNutrientRepository(),
+            actuator_repository=repository,
+        )
+
+        result = service.request_manual_dose(
+            "flora_micro_pump",
+            "8.3",
+            self.gateway,
+            requested_by_user_id=7,
+        )
+
+        frame = decode_frame(self.serial.sent[0])
+        self.assertTrue(result["accepted"])
+        self.assertEqual(result["command_uuid"], RUN_UUID)
+        self.assertEqual(result["duration_ms"], 3452)
+        self.assertEqual(repository.statuses[RUN_UUID], "sent")
+        self.assertEqual(frame.message_type, "COMMAND")
+        self.assertEqual(frame.fields["command_uuid"], RUN_UUID)
+        self.assertEqual(frame.fields["operation"], "run_for")
+        self.assertEqual(frame.fields["duration_ms"], "3452")
         self.assertEqual(self.store.command_record(RUN_UUID)["status"], "received")
 
 
