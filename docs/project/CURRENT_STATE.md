@@ -6,7 +6,7 @@ Actualizado: **2026-09-06**. Leer junto con `AGENTS.md`; Git/código tienen prio
 
 | Repo | Rama | HEAD de referencia | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `1cc9e59` (funcional; documentación posterior) | limpio al cerrar este checkpoint |
+| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `692b4c2` (funcional; documentación posterior) | limpio al cerrar este checkpoint |
 | Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `681eb6d` | limpio, verificado |
 | Mobile — Alexis-Dev3loper/HydroBox | feature-valencia | `ab4cc19` | limpio, verificado |
 
@@ -17,7 +17,8 @@ lifecycle cancelable/acotado, `7c3f5d5` framing incremental limitado,
 `e656785` enlace físico, `d97f1b0` recovery de comandos, `7d00cdc` batches/
 freshness, `cdcb7bd` sync central simulado, `830b8b5` composition root y
 `cdf526b` instalación DEV offline; `61a3df1` failure injection, `47be863`
-inversión de ports y `1cc9e59` MessageBus/health.
+inversión de ports y `1cc9e59` MessageBus/health. Firmware host: `81f9e22`
+codec/parser y `692b4c2` runtime/safety.
 **NO hay push nuevo autorizado**.
 Consultar `git log -5` para el HEAD literal del checkpoint documental.
 
@@ -29,8 +30,9 @@ secretos, deployment ni DB destructiva. `hydrophonic_sys` nunca es DB de prueba.
 
 ## Punto exacto
 
-**Fase 12 — HD-008 / Desktop #13: Arduino único, IMPLEMENTACIÓN SIMULADA.**
-No existe firmware objetivo terminado ni autorización para hardware/flash.
+**Fase 14 — HD-009 / Desktop #14: ACK y reported state END-TO-END SIMULADO.**
+El núcleo firmware host existe; no existe adaptación de placa ni autorización
+para hardware/flash.
 
 - Domain 7 y retirada scheduler legacy: completados en `04b8eb3`.
 - Hardening, contratos y baseline Desktop: completados; freeze `f7d9f5f`.
@@ -50,8 +52,16 @@ No existe firmware objetivo terminado ni autorización para hardware/flash.
   MessageBus fake y shutdown integral funciona sólo con adapters fake/disabled.
   Codec/reloj/session IDs entran por ports/inyección; failure injection cubre
   storage, schema futuro, shutdown, backpressure y soak.
-- HD-008 / Desktop #13 está abierto. HD-005 y HD-006 ya proveen la matriz I/O y
-  el protocolo v1 aceptado; wiring/pinout/calibración reales siguen TBD/gated.
+- HD-008 / Desktop #13: bloque host-simulated **COMPLETADO**. `firmware/`
+  contiene codec/parser C++ propio, loop único, HAL, handshake, capabilities,
+  sesión/heartbeat, commands idempotentes, QUERY, telemetría, backpressure,
+  safe boot, watchdog, max-on y `all_off`. Tres binarios pasan con GCC 14.2.0,
+  ASan/UBSan y un trace de 39 frames validado por el oráculo Python. Wiring,
+  pinout, placa, drivers, calibración y flash reales siguen TBD/GATED.
+- HD-009 / Desktop #14 está abierto y desbloqueado para integración simulada.
+  Edge y Firmware ya implementan independientemente el protocolo, pero todavía
+  no existe un harness que los conecte ni un adapter Desktop/Edge que proyecte
+  la evidencia física a Core `actuator_commands`/`actuator_states`.
 
 ## Recuperación y pruebas
 
@@ -78,7 +88,10 @@ Instalación DEV Windows validada en venv temporal independiente: `pip check`,
 import y CLI OK, sin red; el temporal fue eliminado. Script POSIX revisado pero
 no ejecutado porque WSL/bash está denegado en este host.
 
-Referencia protocolo HD-006 **18/18 revalidada** en esta ejecución.
+Referencia protocolo HD-006 **18/18 revalidada**. Firmware host: 15 valid + 7
+invalid golden, runtime/application suites, 256-command soak, uint32 wrap,
+39-frame Python-oracle trace y ASan/UBSan, todo verde en la imagen oficial
+`gcc:14.2.0-bookworm`. No se compiló para placa Arduino.
 Evidencia histórica NO reejecutada: Desktop/Core v3, 22/22 SQL y 59/59 Python/DB,
 fresh/upgrade aislados
 (ver `DESKTOP_BASELINE.md`). No se usó MariaDB en este bloque.
@@ -86,21 +99,24 @@ La conexión histórica rechazada en 127.0.0.1:3306 NO demuestra corrupción.
 
 ## Siguiente acción EXACTA
 
-1. Iniciar HD-008 desde la matriz `ARDUINO_IO_AUDIT.md` y el contrato
-   `protocol/v1/SPEC.md`; auditar toolchain disponible y diseñar la estructura
-   firmware host-testable antes de modificar sketches.
-2. Implementar por módulos protocolo/sensores/actuadores/safety con interfaces
-   para las doce keys, safe startup, watchdog, dedupe y ACK/ERROR v1, usando
-   simulación/compilación solamente.
-3. Preparar plan HIL separado. No asumir pinout/wiring/placa, no flashear, no
-   energizar actuadores y no afirmar calibraciones sin HARDWARE GATE.
-4. Validar `install-dev.sh` y Edge en Linux/CI cuando exista ese entorno;
-   Jetson/aarch64 sigue fuera de esta máquina y no bloquea iniciar HD-008.
+1. Auditar HD-009 contra `actuator_commands`, `actuator_states`, Dosing y los
+   coordinadores Edge/Firmware; fijar el límite del end-to-end simulado sin
+   cambiar keys ni el protocolo v1.
+2. Crear un harness determinista Edge↔Firmware que use bytes reales de ambos
+   codecs, conserve UUID/boot/session y pruebe accepted/completed/error/timeout,
+   retry, duplicado, respuesta tardía, reconnect y restart sin reejecución.
+3. Diseñar e implementar la proyección Desktop/Core solo si puede conservar
+   `sent != ACK` y actualizar `reported_state` exclusivamente con evidencia. No
+   crear `nutrient_applications` por aceptación o ACK falso.
+4. Mantener placa/pinout/wiring/drivers/flash/HIL bajo HARDWARE GATE. Validar
+   `install-dev.sh` y Jetson/aarch64 cuando exista el entorno correspondiente.
 
 ## Pendientes que NO deben perderse
 
 - No existen adapters reales serial/MQTT/HTTPS, servicios systemd ni integración
   Desktop↔Edge; el Desktop sigue usando HardwareThread transicional.
+- El firmware nuevo es un core C++17 host-simulated con HAL; `std`/memoria,
+  composición y drivers deben presupuestarse para la placa real antes de flash.
 - Topics/API definitivos, Automation headless y controles operativos no se
   deducen de los fakes. El ACK de `FakeCentralApi` sólo prueba semántica local;
   no confundir outbox SQLite con Core `sync_outbox` ni con una API desplegada.

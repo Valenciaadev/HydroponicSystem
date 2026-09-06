@@ -103,7 +103,9 @@ El mapeo observado del Arduino candidate es active-low, arranque OFF, FloraMicro
 
 - `Arduino_junto.ino`: **CURRENT CANDIDATE / BASELINE**; no está confirmado como firmware flasheado ni definitivo.
 - `probe_code_default_sanitized.ino`: **LEGACY / READ-ONLY** Atlas/PoolKit; no forma parte de la arquitectura objetivo.
-- Firmware unificado: **PENDIENTE**.
+- `firmware/`: **IMPLEMENTED / HOST-SIMULATED** core C++17 nuevo; codec/parser,
+  loop, HAL, sesión, commands, telemetría y safety, sin pins ni drivers físicos.
+- Firmware de placa flasheable: **PENDIENTE / HARDWARE GATED**.
 
 `ARDUINO_IO_AUDIT.md` completa `HD-005` como auditoría read-only. Mapea las seis
 keys de sensores y actuadores, los pins/buses observados y los gaps del Arduino
@@ -140,10 +142,9 @@ Son 21 tablas y una vista, Core schema version 3. Automation conserva definició
 
 Todo este apartado es **PLANNED / PENDIENTE**, salvo las decisiones de dirección marcadas como aceptadas.
 
-La ubicación versionada de Edge y Firmware está **ACCEPTED** en `DEC-031`:
-serán componentes aislados dentro del repositorio coordinador, con manifests,
-dependencias, CI y releases separados. Esto define ownership Git, no el layout
-final, el protocolo, el wiring ni autorización para ejecutar hardware.
+La ubicación versionada de Edge y Firmware está **ACCEPTED** en `DEC-031` y ya
+existe como `edge/`, `firmware/` y `protocol/` dentro del repositorio coordinador.
+Son componentes aislados del Desktop; esto no define wiring ni autoriza hardware.
 
 `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md` completa el diseño HD-003 con RACI,
 secuencias online/offline, authority matrix y trust boundaries. Sus decisiones
@@ -236,14 +237,17 @@ sequenceDiagram
     API-->>C: estado convergente
 ```
 
-**CONTRATO DEFINITIVO PENDIENTE:** command/correlation IDs, QoS, topics, retained policy, deduplicación, retries, expiration, ACK stages, reported state y offline reconciliation.
+**CONTRATO DISTRIBUIDO PENDIENTE:** QoS/topics MQTT, envelopes API, seguridad,
+sync, proyección de reported state y reconciliación offline. El tramo físico
+Edge↔Arduino sí tiene protocolo v1 aceptado.
 
 `protocol/v1/SPEC.md` contiene el contrato aceptado en HD-006 para el tramo físico
 Edge↔Arduino, con framing ASCII+CRC, sesiones/capabilities, commands idempotentes,
-ACK por etapas, telemetría y safety. El codec, fixtures y simulador solo prueban
-que el diseño es ejecutable sin hardware. `DEC-039`–`DEC-043` están
-**ACCEPTED**; la implementación productiva Edge/Firmware y la validación física
-siguen **PENDIENTES**.
+ACK por etapas, telemetría y safety. Los codecs independientes Edge y Firmware,
+fixtures, simulador y runtime C++ prueban el contrato en host. `DEC-039`–
+`DEC-043` están **ACCEPTED**. El harness Edge↔Firmware y la proyección
+Desktop/Core son la fase actual; adapters reales, build de placa y validación
+física siguen **PENDIENTES / GATED**.
 
 Los topics, payloads y aliases MQTT observados en Web/Mobile solo describen el presente legacy. No quedan promovidos por este diagrama a contrato objetivo.
 

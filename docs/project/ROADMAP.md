@@ -91,26 +91,30 @@ DEV Windows aislada/offline fue validada; Linux/Jetson, adapters reales y
 servicios desplegados siguen pendientes y no forman parte del cierre simulado.
 Detalle: `EDGE_IMPLEMENTATION_STATE.md`.
 
-### Fase 12 — Arduino único — ACTUAL / IMPLEMENTACIÓN SIMULADA
+### Fase 12 — Arduino único — IMPLEMENTADO EN HOST / HARDWARE GATED
 
-`HD-005` auditó de forma read-only el I/O recuperado y preparó el plan del
-Arduino único sin asumir wiring ni firmware flasheado. `ARDUINO_IO_AUDIT.md`
-registra matrices, contradicciones, riesgos y todos los TBD físicos. La implementación
-`HD-008` consolidará sensores, actuadores y ultrasónico y retirará PoolKit/ESP y
-la fragmentación GPIO Raspberry después de aprobar el protocolo físico.
+`HD-005` auditó de forma read-only el I/O recuperado. `HD-008` implementó en
+`firmware/` un core C++17 independiente con HAL para las doce keys, codec/parser,
+sesión, commands, telemetría y safety, verificado con fakes, GCC, sanitizers y el
+oráculo Python. No contiene pins ni copia PoolKit/GPIO legacy. La composición de
+placa, drivers, presupuesto de memoria, wiring, calibración, flash y HIL siguen
+**PENDIENTES / HARDWARE GATED**.
 
-### Fase 13 — Protocolo físico definitivo — CONTRATO ACEPTADO / IMPLEMENTACIÓN PENDIENTE
+### Fase 13 — Protocolo físico definitivo — CONTRATO ACEPTADO / HOST IMPLEMENTADO
 
 `protocol/v1/SPEC.md` define framing/versionado, sessions/capabilities,
 command/correlation IDs, ACK accepted/completed, ERROR, timeout, retry,
 deduplicación, expiration monotónica, heartbeat, watchdog, failsafe y `all_off`.
-Fixtures, codec y simulador están probados sin hardware. `DEC-039`–`DEC-043`
-están Accepted y habilitan la implementación Edge/Firmware simulada; hardware y
-flash continúan gated.
+Fixtures, referencia y codecs independientes Edge/C++ están probados sin
+hardware; el runtime Firmware produce frames que valida el oráculo Python.
+`DEC-039`–`DEC-043` están Accepted. Adapter serial real, compilación de placa y
+validación física continúan gated.
 
-### Fase 14 — ACK y reported state — PENDIENTE
+### Fase 14 — ACK y reported state — ACTUAL / INTEGRACIÓN SIMULADA
 
-Confirmación física, `reported_state`, trazabilidad y reconciliación frente a `desired_state`.
+Conectar Edge y Firmware mediante un harness determinista y proyectar evidencia
+correlacionada hacia Desktop/Core sin confundir sent/accepted/completed. La
+confirmación física real permanece pendiente hasta HIL.
 
 ### Fase 15 — Calibración física — PENDIENTE
 

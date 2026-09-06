@@ -74,8 +74,9 @@ encontraron secretos concretos en la copia sanitizada mediante el scan estático
 pero la rotación/revocación operacional de credenciales históricas no pudo
 confirmarse y sigue siendo una acción externa requerida.
 
-**ACCEPTED:** Edge y Firmware pertenecerán al repositorio coordinador como
-componentes aislados (`DEC-031`).
+**ACCEPTED / IMPLEMENTADO:** Edge, Firmware y el protocolo físico viven como
+componentes aislados `edge/`, `firmware/` y `protocol/` en el repositorio
+coordinador (`DEC-031`).
 
 **ACCEPTED / PENDIENTE DE IMPLEMENTACIÓN:**
 `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md` asigna autoridad por clase de dato, un único
@@ -104,14 +105,18 @@ sin confirmar. Ningún alias o pin legacy es contrato objetivo.
 No debe restaurarse ningún secreto ni incorporarse este sketch a la arquitectura
 objetivo.
 
-**PENDIENTE DE IMPLEMENTACIÓN:** firmware unificado y adopción productiva del
-protocolo versionado con command/correlation IDs, ACK accepted/completed,
-errores, deduplicación, expiration, heartbeat, watchdog, failsafe y `ALL_OFF`.
+**IMPLEMENTADO EN HOST:** `firmware/` contiene un core C++17 independiente con
+HAL para las doce keys, codec/parser v1, loop único, sesión, telemetría, commands
+idempotentes, ACK accepted/completed, errores, dedupe, expiry, watchdog, max-on
+y `all_off`. Se valida con fakes, GCC, sanitizers y el oráculo Python.
 
-**ACCEPTED / IMPLEMENTACIÓN PENDIENTE:** `protocol/v1/SPEC.md` y
-`DEC-039`–`DEC-043` fijan el contrato v1 Edge↔Arduino. Sus fixtures y simulador
-demuestran que el diseño es ejecutable, pero no equivalen a implementación
-productiva; pins, flash y hardware real siguen fuera de alcance.
+**PENDIENTE / HARDWARE GATED:** composición para la placa real, drivers,
+pinout, buses, presupuesto de memoria, calibración, flash y HIL.
+
+**ACCEPTED / IMPLEMENTADO EN HOST:** `protocol/v1/SPEC.md` y `DEC-039`–
+`DEC-043` fijan el contrato v1 Edge↔Arduino. Referencia, Edge y Firmware tienen
+codecs independientes conformes. Esto no equivale a implementación productiva;
+serial real, pins, flash y hardware siguen fuera de alcance.
 
 ### Sensores, actuadores y nutrientes
 
