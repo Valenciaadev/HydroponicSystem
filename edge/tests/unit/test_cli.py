@@ -50,6 +50,27 @@ class EdgeCliTests(unittest.TestCase):
             self.assertEqual(main(["--check-config"]), 2)
         self.assertNotIn(unsafe, error.getvalue())
 
+    def test_run_rejects_unimplemented_real_adapter_without_leaking_lock(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            values = {
+                "HYDROBOX_EDGE_SITE_ID": "site_test",
+                "HYDROBOX_EDGE_DEVICE_ID": "edge_test",
+                "HYDROBOX_EDGE_ENVIRONMENT": "development",
+                "HYDROBOX_EDGE_STATE_DIR": str(Path(directory).resolve()),
+                "HYDROBOX_EDGE_SERIAL_ADAPTER": "pyserial",
+                "HYDROBOX_EDGE_SERIAL_PORT": "COM99",
+                "HYDROBOX_EDGE_MESSAGE_BUS_ADAPTER": "disabled",
+                "HYDROBOX_EDGE_CENTRAL_API_ADAPTER": "disabled",
+            }
+            error = StringIO()
+            with patch.dict("os.environ", values, clear=True), redirect_stderr(error):
+                self.assertEqual(main(["--run"]), 2)
+                values["HYDROBOX_EDGE_SERIAL_ADAPTER"] = "disabled"
+                values.pop("HYDROBOX_EDGE_SERIAL_PORT")
+                with patch.dict("os.environ", values, clear=True), redirect_stdout(StringIO()):
+                    self.assertEqual(main(["--self-test"]), 0)
+            self.assertIn("ConfigurationError", error.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

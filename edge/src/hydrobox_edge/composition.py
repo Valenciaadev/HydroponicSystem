@@ -1,0 +1,95 @@
+"""Fail-closed composition root for the current simulated Edge runtime."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import random
+from uuid import uuid4
+
+from .adapters.serial.physical_link import PhysicalLink
+from .adapters.simulation import FakeCentralApi, SimulatedArduinoTransport, SystemClock
+from .application.command_coordinator import CommandCoordinator
+from .application.physical_session import PhysicalSession
+from .application.sync_coordinator import SyncCoordinator
+from .backoff import ExponentialBackoff
+from .bootstrap import EdgeResources
+from .domain.errors import ConfigurationError
+from .health import ComponentState
+from .lifecycle import AdapterSupervisor
+from .runtime import CommandRecoveryWorker, EdgeRuntime, RuntimeComponent, SyncWorker
+
+
+@dataclass(frozen=True)
+class RuntimeAssembly:
+    runtime: EdgeRuntime
+    physical_link: PhysicalLink | None
+    central_api: FakeCentralApi | None
+
+
+def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
+    """Compose only fake/disabled adapters; real selections remain fail-closed."""
+    config = resources.config
+    unsupported = {
+        name
+        for name, value in {
+            "serial": config.serial_adapter,
+            "message_bus": config.message_bus_adapter,
+            "central_api": config.central_api_adapter,
+        }.items()
+        if value not in {"fake", "disabled"}
+    }
+    if unsupported:
+        raise ConfigurationError(
+            "selected real Edge adapters are not implemented: " + ",".join(sorted(unsupported))
+        )
+
+    clock = SystemClock()
+    components: dict[str, RuntimeComponent] = {}
+    link: PhysicalLink | None = None
+    if config.serial_adapter == "fake":
+        transport = SimulatedArduinoTransport()
+        session = PhysicalSession(str(uuid4()), clock=clock)
+        link = PhysicalLink(transport=transport, session=session, store=resources.store)
+        components["serial"] = AdapterSupervisor(
+            component="serial",
+            adapter=link,
+            clock=clock,
+            health=resources.health,
+            backoff=_backoff(resources),
+            after_connect=link.handshake,
+        )
+        coordinator = CommandCoordinator(serial=link, store=resources.store, session=session)
+        components["command-recovery"] = CommandRecoveryWorker(
+            coordinator=coordinator, link=link, clock=clock
+        )
+    else:
+        resources.health.update("serial", ComponentState.OFFLINE, "SERIAL_DISABLED")
+
+    api: FakeCentralApi | None = None
+    if config.central_api_adapter == "fake":
+        api = FakeCentralApi()
+        components["central-api"] = AdapterSupervisor(
+            component="remote",
+            adapter=api,
+            clock=clock,
+            health=resources.health,
+            backoff=_backoff(resources),
+        )
+        components["sync"] = SyncWorker(
+            coordinator=SyncCoordinator(store=resources.store, central_api=api), clock=clock
+        )
+    else:
+        resources.health.update("remote", ComponentState.OFFLINE, "CENTRAL_SYNC_DISABLED")
+
+    return RuntimeAssembly(
+        runtime=EdgeRuntime(resources=resources, components=components),
+        physical_link=link,
+        central_api=api,
+    )
+
+
+def _backoff(resources: EdgeResources) -> ExponentialBackoff:
+    retry = resources.config.retry
+    return ExponentialBackoff(
+        retry.initial_ms, retry.maximum_ms, retry.jitter_ratio, random.random
+    )

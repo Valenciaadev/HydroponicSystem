@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from .adapters.sqlite import SQLiteEventStore
 from .config import EdgeConfig
 from .health import ComponentState, HealthMonitor
+from .instance_lock import ProcessLock
 from .logging import configure_logging
 
 
@@ -15,21 +16,37 @@ class EdgeResources:
     config: EdgeConfig
     store: SQLiteEventStore
     health: HealthMonitor
+    process_lock: ProcessLock
+    _closed: bool = False
 
     def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
         self.health.begin_shutdown()
-        self.store.close()
+        try:
+            self.store.close()
+        finally:
+            self.process_lock.release()
 
 
 def bootstrap_resources(config: EdgeConfig) -> EdgeResources:
     """Open only the durable store; transports are built by the runtime later."""
 
     configure_logging(config.log_level, config.log_format)
+    process_lock = ProcessLock(config.state_dir / ".hydrobox-edge.lock")
+    process_lock.acquire()
     health = HealthMonitor()
     health.update("store", ComponentState.STARTING, "STORE_STARTING")
     store = SQLiteEventStore(config.database_path)
-    store.open()
+    try:
+        store.open()
+    except BaseException:
+        process_lock.release()
+        raise
     health.update("store", ComponentState.ONLINE, "STORE_OK")
     health.update("serial", ComponentState.STARTING, "SERIAL_NOT_STARTED")
     health.update("remote", ComponentState.STARTING, "REMOTE_NOT_STARTED")
-    return EdgeResources(config=config, store=store, health=health)
+    return EdgeResources(
+        config=config, store=store, health=health, process_lock=process_lock
+    )
