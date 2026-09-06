@@ -9,6 +9,8 @@ Actualizado: 2026-09-05. **IMPLEMENTADO PARCIALMENTE / SIMULATION ONLY**.
 | `19b6d79` | Paquete/config/SQLite/health/logging/CLI seguro | foundation |
 | `a672f87` | Codec independiente, fakes serial/bus, supervisor | 28/28 Edge |
 | `5c29594` | Sesión, inbox durable, dispatch/ACK/ERROR, telemetría, outbox, API fake | 49/49 Edge Python 3.10.11 |
+| `927cef5` | Stop/cancel drena tareas; timeouts connect/handshake/close; cleanup falla sin reconectar | 53/53 Edge Python 3.10.11 |
+| `7c3f5d5` | Framing incremental, timeout parcial, descarte hasta LF y buffer máximo 512 bytes | 60/60 Edge Python 3.10.11 |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -36,13 +38,16 @@ capabilities y retry budget conservado al reabrir SQLite.
 
 ## Trabajo pendiente para cerrar HD-007
 
-1. **Lifecycle:** cleanup ante cancelación durante connect/handshake/disconnect/
-   backoff; timeout de conexión/negociación/cierre y pruebas de tareas colgadas.
+1. **Lifecycle base COMPLETADO:** cleanup stop/cancel en connect/handshake/
+   disconnect/backoff, timeout de conexión/negociación/cierre y pruebas colgadas.
+   Requiere adapters cooperativos; no puede matar código nativo bloqueante.
 2. **Composition root:** runtime simulado continuo, ownership/exclusión de
    instancia, colas limitadas y un consumidor serial; integrar sesión/router/
    coordinadores/supervisores. CLI actual solo check-config/self-test.
-3. **Serial stream:** buffering incremental limitado, fragmentación/ruido,
-   timeout de frame/handshake, heartbeat periódico y detección offline.
+3. **Serial stream base COMPLETADO:** buffering máximo 512 bytes, fragmentación,
+   ruido, LF/CRLF y timeout parcial configurable (1000 ms default simulado).
+   Pendiente integrarlo con un owner, polling de expire() sin recepción,
+   handshake real simulado, heartbeat periódico y detección offline.
 4. **Command lifecycle:** temporizadores 750 ms/retries y QUERY según operación;
    mantener deadline original, capacidad dedupe negociada, política de colas,
    reconciliación durable de ambiguos y mapeo explícito de errores por etapa.

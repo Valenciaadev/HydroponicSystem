@@ -6,13 +6,15 @@ Actualizado: **2026-09-05**. Leer junto con `AGENTS.md`; Git/código tienen prio
 
 | Repo | Rama | HEAD de referencia | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `5c29594` (funcional; documentación posterior) | cambios propios de continuidad |
-| Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `681eb6d` | sin cambios de esta etapa |
-| Mobile — Alexis-Dev3loper/HydroBox | feature-valencia | `ab4cc19` | sin cambios de esta etapa |
+| Desktop — Valenciaadev/HydroponicSystem | feature/db-v2 | `7c3f5d5` (funcional; documentación posterior) | limpio al cerrar este checkpoint |
+| Web — Luisgabrielmancillas/HydroBoxWeb | feature-valencia | `681eb6d` | limpio, verificado |
+| Mobile — Alexis-Dev3loper/HydroBox | feature-valencia | `ab4cc19` | limpio, verificado |
 
 Último push confirmado: Desktop `054bd31`. Commits Edge locales:
 `19b6d79` foundation, `a672f87` codec/fakes/supervisor,
-`5c29594` sesión física y evidencia durable. **NO hay push nuevo autorizado**.
+`5c29594` sesión física/evidencia durable, `fa1b755` continuidad y `927cef5`
+lifecycle cancelable/acotado y `7c3f5d5` framing incremental limitado.
+**NO hay push nuevo autorizado**.
 Consultar `git log -5` para el HEAD literal del checkpoint documental.
 
 `main.py` conserva `/dev/ttyUSB0` y `/dev/ttyUSB99`: cambios TEMPORALES
@@ -44,7 +46,11 @@ La interrupción dejó 15 archivos en staging, sin commit. Se revisaron y
 completaron con correcciones de ACK perdido/reordenado, expiración ambigua,
 presupuesto de reintentos durable y validación de capabilities. Cierre: `5c29594`.
 
-Verificación actual: **49/49 Edge**, compileall OK con **Python 3.10.11**:
+Verificación actual: **60/60 Edge**, compileall y pip check OK con **Python 3.10.11**.
+Lifecycle validado con stop/cancel durante connect, handshake, disconnect y
+backoff; timeout de connect/handshake/close y ausencia de tareas huérfanas.
+Framing: 15 golden en todos los cortes, byte a byte, CRLF, 512 bytes exactos,
+oversize, ruido, timeout parcial, reset y 7 errores canónicos:
 
 ```powershell
 ./edge/scripts/verify.ps1 -PythonPath "$PWD/.venv/Scripts/python.exe"
@@ -54,18 +60,20 @@ El launcher Python falla dentro del sandbox pero funciona con aprobación nativa
 **El intérprete sí existe; no reconstruir el venv por ese fallo.** La afirmación
 anterior de intérprete eliminado era incorrecta. No se cambiaron dependencias.
 
-Evidencia histórica, no reejecutada en este bloque: protocolo HD-006 18/18;
-Desktop/Core schema v3: 22/22 SQL y 59/59 Python/DB, fresh/upgrade aislados
+Referencia protocolo HD-006 **18/18 revalidada** en esta ejecución.
+Evidencia histórica NO reejecutada: Desktop/Core v3, 22/22 SQL y 59/59 Python/DB,
+fresh/upgrade aislados
 (ver `DESKTOP_BASELINE.md`). No se usó MariaDB en este bloque.
 La conexión histórica rechazada en 127.0.0.1:3306 NO demuestra corrupción.
 
 ## Siguiente acción EXACTA
 
-1. Completar el hardening del supervisor: cancelar todas las tareas hijas en
-   stop/cancel/error, acotar connect/handshake/close y probar fallos colgados.
-2. Integrar runtime **solo simulado**: un owner del stream serial, handshake,
-   framing incremental limitado, heartbeat y colas; timers de retry/QUERY,
-   batches parciales/freshness y recuperación sin replay entre sesiones.
+1. Integrar runtime **solo simulado**: un owner del stream serial que componga
+   `FrameStream`, `PhysicalSession`, `PhysicalEventRouter` y supervisor.
+   Adaptar el router a frames ya validados sin parsear dos veces. Probar
+   handshake end-to-end, fragmentación, desconexión y restart sin replay.
+2. Incorporar heartbeat/colas, temporizadores retry/QUERY, batches parciales y
+   freshness. Supervisor y framing base ya están cerrados: NO reconstruirlos.
 3. Terminar instalación DEV reproducible en venv Edge independiente y pruebas
    de startup/restart/shutdown end-to-end antes de cerrar HD-007.
    Ver `EDGE_IMPLEMENTATION_STATE.md` y criterios `EDGE_RUNTIME_DESIGN.md`.

@@ -18,6 +18,10 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Logging JSON/texto redacta campos sensibles.
 - Codec Edge independiente validado contra todos los fixtures físicos v1.
 - Fakes serial/MQTT-like programables y supervisor cancelable con backoff.
+- Timeouts connect/handshake/close y cleanup de tareas en cancelación; un cierre
+  fallido impide reconectar. Los adapters deben cooperar con la cancelación.
+- Framing incremental con buffer máximo de 512 bytes, timeout parcial,
+  LF/CRLF y descarte de líneas inválidas; todavía pendiente de conectar al runtime.
 - Handshake exige las 12 capabilities canónicas y activación explícita.
 - Commands se persisten antes del envío; `sent != ACK`, expiry y replay entre
   sesiones están protegidos.
@@ -25,6 +29,10 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   zero y missing permanecen distintos.
 - Fake API modela idempotencia, conflictos, rate limit y command cursors.
 - Tests usan directorios temporales y no conectan servicios reales.
+
+Verificación del checkpoint `7c3f5d5`: **60/60 tests Edge** con Python 3.10.11.
+La composición continua del runtime, temporizadores, batches y API/sync final
+siguen pendientes; detalle en `../docs/project/EDGE_IMPLEMENTATION_STATE.md`.
 
 Los adapters reales `pyserial`, `mqtt` y `https` todavía no están
 implementados. Elegirlos no inicia una conexión; el runtime productivo seguirá
