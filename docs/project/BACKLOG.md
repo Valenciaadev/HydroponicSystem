@@ -228,6 +228,8 @@ Estado de ejecución al 2026-09-06:
 - `HD-011` / Desktop #16: **COMPLETADO / SIMULATION ONLY**; un comando único
   ejecuta fixtures v1, Edge, firmware/peer C++ y Desktop/Core con timeout,
   imágenes locales, labels y cleanup. HD-012/Fase 17 pasa a AUDIT-DESIGN;
+- `HD-012`: **AUDIT COMPLETA / DESIGN BLOQUEADO**; WB-002 sigue OPEN y depende
+  de WB-001 OPEN. La subfase activa pasa al baseline Web sin inventar API;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:

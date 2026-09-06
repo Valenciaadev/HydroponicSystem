@@ -20,7 +20,8 @@ nunca es base de pruebas. Los puertos temporales `/dev/ttyUSB0` y
 
 ## Punto exacto
 
-**Fase 17 / HD-012 — Sync / Offline / Outbox — AUDIT/DESIGN.**
+**Fase 17 / HD-012 — Sync / Offline / Outbox — AUDIT COMPLETA; diseño bloqueado
+por la cadena WB-001 → WB-002. Subfase actual: WB-001 baseline Web.**
 
 - Domain 7 y scheduler legacy: completados en `04b8eb3`.
 - Desktop Hardening/baseline/backlog: completados; freeze `f7d9f5f`.
@@ -42,8 +43,8 @@ nunca es base de pruebas. Los puertos temporales `/dev/ttyUSB0` y
 
 Fase 15 (calibración) continúa diferida: requiere wiring/hardware verificado y
 autorización explícita. Fase 16 está implementada solo en simulación. Fase 17
-empieza por contrato/ownership; HD-012 depende también del diseño API `WB-002`,
-que aún no se considera satisfecho.
+ya tiene inventario/gaps en `SYNC_OFFLINE_AUDIT.md`; HD-012 depende del diseño
+API `WB-002`, que está OPEN y a su vez depende de WB-001 OPEN.
 
 ## Verificación vigente
 
@@ -65,14 +66,14 @@ que aún no se considera satisfecho.
 
 ## Siguiente acción EXACTA
 
-1. Auditar Core `sync_outbox`, SQLite Edge inbox/journal/outbox, `SyncCoordinator`
-   y `FakeCentralApi`; identificar productores, consumidores y stores distintos.
-2. Contrastar HD-012 con `DEC-032`–`DEC-035`, el estado real de `WB-002` y los
-   contratos Web/Mobile legacy; no convertir fakes/topics internos en API.
-3. Diseñar envelope/versiones, cursors, ACK de ingestión, retry/backoff,
-   dedupe, ordering, conflictos, retención y recovery antes de implementar.
-4. Registrar explícitamente cualquier decisión de source of truth o contrato
-   incompatible como HARD GATE. Continuar solo con piezas no bloqueadas.
+1. Entrar al repo Web, leer su `AGENTS.md`, recuperar Git real y ejecutar WB-001
+   como auditoría/baseline reproducible sin secretos ni modernización funcional.
+2. Verificar dependencias, `.env.example`, scripts, tests, DB/procedures y
+   contratos legacy; documentar discrepancias y un comando reproducible.
+3. Cerrar WB-001 solo con instalación/tests comprobables; después iniciar el
+   diseño WB-002/OpenAPI que desbloquea HD-012.
+4. No fijar envelope sync, identidad offline ni estados compartidos sin revisar
+   el HARD GATE de contrato/source of truth.
 
 ## Pendientes que NO deben perderse
 

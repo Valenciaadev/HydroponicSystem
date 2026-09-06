@@ -136,11 +136,12 @@ MariaDB temporal. Matriz y evidencia: `CONTRACT_SIMULATION_HARNESS.md`.
 
 ## D. Persistencia distribuida
 
-### Fase 17 — Sync / Offline / Outbox — ACTUAL / AUDIT-DESIGN
+### Fase 17 — Sync / Offline / Outbox — ACTUAL / AUDIT COMPLETA / DESIGN BLOQUEADO
 
 Eventos, reintentos, idempotencia, reconexión, deduplicación, resolución de
-conflictos y tolerancia offline. HD-012 comienza auditando los tres stores y su
-dependencia con el diseño API `WB-002`; no existe transporte productivo todavía.
+conflictos y tolerancia offline. `SYNC_OFFLINE_AUDIT.md` inventaría los tres
+stores y gaps. HD-012 depende del diseño API `WB-002`, que depende del baseline
+Web `WB-001`; ambos están OPEN. No existe transporte productivo todavía.
 
 ## E. Backend e infraestructura central
 
