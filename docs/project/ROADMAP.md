@@ -166,7 +166,7 @@ productivo todavía.
 
 ## E. Backend e infraestructura central
 
-### Fase 18 — API central v1 — ACTUAL / WB-004 IMPLEMENTADO LOCALMENTE
+### Fase 18 — API central v1 — IMPLEMENTADO PARCIALMENTE / WB-004 PUBLICADO
 
 Auditar y evolucionar el repo Web/Backend; definir OpenAPI, versionado, autenticación, autorización, roles y contratos para telemetry, crops, sensors, actuators, commands, nutrients, automations, history, alerts y health. Mobile será consumidor principal. No crear cuarto repo por defecto.
 
@@ -175,12 +175,10 @@ implementado y publicado en `659f5a4` + `d69ba23`: once
 rutas de catálogos, ciclos y telemetría con autorización, sitio fail-closed,
 UUID/UTC, cursor e idempotencia; Web #5 está cerrada. `WB-004` implementa
 commands `pending`, intención durable de dosing y CRUD Automation con ETag
-fuerte sobre Core v4; está validado localmente y pendiente de push/cierre de
-Web #6. Los schemas específicos de eventos sync permanecen bajo ownership de
-HD-012. Después de publicar el checkpoint, la siguiente unidad secuencial es
-WB-005, diseño reproducible de infraestructura sin deployment real.
+fuerte sobre Core v4; está publicado y Web #6 quedó cerrado con evidencia. Los
+schemas específicos de eventos sync permanecen bajo ownership de HD-012.
 
-### Fase 19 — Servidor universidad — PENDIENTE
+### Fase 19 — Servidor universidad — ACTUAL / WB-005 DESIGN
 
 Web, API, MariaDB central, MQTT broker, reverse proxy, TLS, firewall, backups, logs, DNS, deployment y recuperación. MariaDB no se expone públicamente.
 

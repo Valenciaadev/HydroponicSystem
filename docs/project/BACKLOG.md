@@ -305,7 +305,7 @@ Estado de ejecución al 2026-09-07:
 - `WB-003` / Web #5: **IMPLEMENTADO / PUBLICADO / CLOSED** en
   `659f5a4` + `d69ba23`; once rutas de catálogos, ciclos y telemetría pasan
   87/87 tests Web, 939 assertions, lint PHP y build Vite;
-- `WB-004` / Web #6: **IMPLEMENTADO LOCALMENTE / PENDIENTE DE PUSH** en
+- `WB-004` / Web #6: **IMPLEMENTADO / PUBLICADO / CLOSED** en
   Desktop `8dbd67d` y Web `b0b2b4a`; Core v4 añade intención durable de dosing
   y versión Automation, y la API conserva lifecycle/ETag sin fake ACK. Verificado
   con 25/25 SQL, 99/99 Python y 99/99 Web (1024 assertions);

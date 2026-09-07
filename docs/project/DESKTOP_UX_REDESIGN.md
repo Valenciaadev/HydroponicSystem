@@ -84,15 +84,30 @@ una escala engañosa.
 editor, Inicio, Historial vacío/con datos, Hortalizas y Usuarios sin DB ni
 hardware. La revisión con el backend gráfico Windows se completó correctamente.
 
+## Refinamiento 2026-09-07
+
+- Alertas unificadas en un diálogo HydroBox centrado, sin icono nativo ni botón
+  de ayuda/minimizado; confirmaciones conservan resultados `Yes`/`No` reales.
+- Registro, características de sensor/actuador y dosis evitan comprimir campos;
+  los formularios largos usan scroll dentro de alturas aptas para pantallas
+  comunes.
+- Los entrypoints de características/dosis mantienen una referencia modal y
+  muestran un error visible si la construcción falla.
+- Automation adopta la superficie `#28243C`, icono y márgenes de las demás
+  vistas, elimina el fondo oscuro bajo las tarjetas y da contorno a Cancelar.
+- `render-desktop-ux.py dialogs` genera previews deterministas de registro,
+  alertas, características y dosis.
+
 ## Verificación
 
 - regresiones UX focalizadas: **19/19**;
-- suite Desktop: **99/99 Python**; baseline DB: **22/22 SQL**, fresh
-  install y upgrade v2→v3 correctos, cleanup OK;
+- suite Desktop: **101/101 Python**; Core v4: **25/25 SQL**, fresh install,
+  upgrade v2→v3 y upgrade v3→v4 correctos, cleanup OK;
 - previews Automation/lista/editor, Inicio, Historial, Hortalizas y Usuarios
   generadas con exit 0;
 - `git diff --check` correcto;
-- sin cambios a schema Core, firmware externo, legacy-reference ni hardware.
+- el refinamiento UX no cambió schema Core, firmware externo, legacy-reference
+  ni hardware.
 
 ## Alcance que permanece posterior
 

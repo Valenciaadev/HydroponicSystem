@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | este checkpoint; parent funcional `8dbd67d` | Core v4 verificado; commits locales pendientes de push |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `50e4248`; funcional `b0b2b4a` | WB-004 verificado; `ahead 2`, pendiente de push |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | este checkpoint; parent UX `99616b1` | correcciones UX verificadas; commits locales pendientes de push autorizado |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `50e4248`; funcional `b0b2b4a` | limpio, publicado `0/0`; Web #6/WB-004 cerrado |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -16,8 +16,8 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 
 ## Punto exacto
 
-**Fase 18 / WB-004 IMPLEMENTADA LOCALMENTE. HARD GATE actual: publicar los
-commits seguros; después continúa WB-005, diseño de infraestructura universidad.**
+**Correcciones UX Desktop completadas localmente. Tras publicar este checkpoint,
+la fase actual continúa en WB-005: diseño de infraestructura universidad.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -27,6 +27,9 @@ commits seguros; después continúa WB-005, diseño de infraestructura universid
 - `c23950c`: corrige controles de ventana modal, estados vacíos reales y PDF de
   Historial, escalas pH/ORP, layout de Automation, filtros/flechas, rangos y
   tamaños de modales. Cancelar registro ya no recarga ni acumula avisos.
+- `99616b1`: unifica alertas sin icono/control `?`, centra contenido, evita
+  compresión de registro/características/dosis y alinea la tarjeta, icono,
+  márgenes, fondo interno y Cancelar de Automation con las demás vistas.
 - `6f8c36b`: Desktop retira flags/puertos físicos obsoletos y documenta la
   preparación real de `.env`, Edge y firmware.
 - Core canónico evolucionó a schema v4 en `8dbd67d`: versionado optimista de
@@ -38,7 +41,7 @@ commits seguros; después continúa WB-005, diseño de infraestructura universid
   `/api/v1`: cinco catálogos, cuatro operaciones de ciclos y dos de telemetría.
   Usa Core v3 separado, keys/UUID/UTC, cursor firmado, idempotencia, principal
   Edge y autorización por scope/rol/sitio; `/api/*` legacy permanece intacto.
-- `b0b2b4a` implementa WB-004 localmente: commands, dosing requests,
+- `b0b2b4a` implementa y publica WB-004: commands, dosing requests,
   applications confirmadas, CRUD/versionado Automation e historial de
   ejecuciones. `DEC-053` está aceptada; Web no calibra ni fabrica command, ACK o
   `nutrient_application` para una intención de dosing.
@@ -54,8 +57,9 @@ commits seguros; después continúa WB-005, diseño de infraestructura universid
 
 ## Verificación vigente
 
-- Desktop: **99/99 Python**; regresiones UX focalizadas **19/19** y previews
-  deterministas de Automation, Historial, Hortalizas y Usuarios generadas.
+- Desktop: **101/101 Python**; regresiones UX focalizadas **19/19** y previews
+  deterministas de Automation, registro, alertas, características y dosis
+  revisadas, además de las vistas ya cubiertas.
 - Core DB v4: **25/25 SQL**, fresh install, upgrade v2→v3 y upgrade v3→v4
   correctos; cleanup temporal OK.
 - DB DEV local: schema version 3, cuatro tablas `automation_*` íntegras y
@@ -70,12 +74,12 @@ commits seguros; después continúa WB-005, diseño de infraestructura universid
 
 ## Siguiente acción EXACTA
 
-1. Con aprobación explícita, publicar Desktop `8dbd67d` más este checkpoint y
-   Web `b0b2b4a`; no hacer deployment.
-2. Tras confirmar el push, comentar evidencia y cerrar Web #6/WB-004; actualizar
-   el checklist de su Epic sin asignar personas.
-3. Continuar WB-005: auditar y diseñar infraestructura del servidor universidad
+1. Publicar Desktop `99616b1` más este checkpoint (push ya autorizado) y confirmar
+   rama limpia/remoto sincronizado; no hacer deployment.
+2. Continuar WB-005: auditar y diseñar infraestructura del servidor universidad
    (Web/API/MariaDB/MQTT/TLS/backups/observabilidad) sin deployment real.
+3. Mantener Web/Mobile legacy operativos; no retirar contratos ni introducir
+   credenciales durante el diseño.
 
 ## Pendientes que NO deben perderse
 

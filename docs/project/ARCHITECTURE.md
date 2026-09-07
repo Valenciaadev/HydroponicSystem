@@ -127,6 +127,9 @@ condicional que oculta timezone/misfire/estado inicial; Inicio e Historial
 representan la ausencia normal de telemetría con estados vacíos no modales.
 La iteración `c23950c` uniforma controles modales, tarjeta de Automation,
 selects, tablas/gráficas de Historial y layouts de Usuarios/Hortalizas.
+La iteración `99616b1` unifica alertas HydroBox sin iconos o ayuda nativa,
+protege formularios largos mediante scroll y termina de alinear Automation con
+la superficie, encabezado y márgenes de las vistas Desktop existentes.
 Detalle y límites: `DESKTOP_UX_REDESIGN.md`.
 
 **IMPLEMENTADO / FAIL-CLOSED:** Desktop no ofrece puertos, pins ni un flag para
