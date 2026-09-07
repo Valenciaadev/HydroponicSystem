@@ -753,3 +753,36 @@ aplicación tras evidencia real. HD-012 deberá transportar este lifecycle sin
 inventar ACK, duración ni estado reportado.
 
 Revisable: Yes
+
+## DEC-054 — Aislar servicios de datos y autenticar el ingreso institucional
+
+Status: Accepted
+
+Decision: En la infraestructura universidad, los clientes usan HTTPS 443 y los
+Edge remotos MQTTS 8883 con identidad y ACL por dispositivo. MariaDB, HTTP
+interno, métricas y listeners MQTT internos permanecen en redes privadas; DB,
+aplicación, migrations y backups usan identidades separadas de mínimo privilegio.
+
+Reason: La API es la frontera de autorización y un servicio de datos expuesto o
+una identidad compartida ampliaría innecesariamente el impacto de una intrusión.
+
+Consequences: No se publica 3306 ni se admite MQTT anónimo. Secretos, TLS,
+firewall y rotación deben configurarse fuera de Git; el deployment requiere
+validar estos controles y ejecutar backup/restore antes de producción.
+
+Revisable: No
+
+## DEC-055 — Runtime productivo del servidor universidad
+
+Status: Proposed
+
+Decision: Seleccionar Docker Compose, Podman u otro runtime reproducible solo
+después de conocer las restricciones y soporte operativo de Universidad.
+
+Reason: Los repositorios no confirman sistema operativo, arquitectura, recursos,
+políticas institucionales ni runtime autorizado.
+
+Consequences: WB-005 define topología, invariantes y runbook parametrizado, pero
+no debe inventar manifests productivos ni asumir comandos de operación.
+
+Revisable: Yes

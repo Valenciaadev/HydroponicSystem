@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | este checkpoint; parent UX `99616b1` | correcciones UX verificadas; commits locales pendientes de push autorizado |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `50e4248`; funcional `b0b2b4a` | limpio, publicado `0/0`; Web #6/WB-004 cerrado |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `454cd50`; UX `99616b1` | limpio, publicado `0/0` antes de este checkpoint documental |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `97f1786`; remoto `50e4248` | WB-005 completo y probado localmente; 1 commit pendiente de push |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -16,8 +16,9 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 
 ## Punto exacto
 
-**Correcciones UX Desktop completadas localmente. Tras publicar este checkpoint,
-la fase actual continúa en WB-005: diseño de infraestructura universidad.**
+**WB-005 — diseño de infraestructura del servidor universidad — está completo y
+probado localmente. El gate actual es publicar `97f1786`, cerrar Web #4 con
+evidencia y después iniciar la auditoría WB-006 de migración Web legacy.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -30,6 +31,7 @@ la fase actual continúa en WB-005: diseño de infraestructura universidad.**
 - `99616b1`: unifica alertas sin icono/control `?`, centra contenido, evita
   compresión de registro/características/dosis y alinea la tarjeta, icono,
   márgenes, fondo interno y Cancelar de Automation con las demás vistas.
+- `454cd50`: publica el checkpoint documental de esos refinamientos Desktop.
 - `6f8c36b`: Desktop retira flags/puertos físicos obsoletos y documenta la
   preparación real de `.env`, Edge y firmware.
 - Core canónico evolucionó a schema v4 en `8dbd67d`: versionado optimista de
@@ -47,6 +49,10 @@ la fase actual continúa en WB-005: diseño de infraestructura universidad.**
   `nutrient_application` para una intención de dosing.
 - Core v4 no tiene dimensión multi-sitio: la implementación liga fail-closed
   cada conexión a `HYDROBOX_CORE_SITE_KEY`. Multi-tenancy real sigue pendiente.
+- `97f1786` completa localmente WB-005: topología aislada Web/API/DB/MQTT,
+  TLS/firewall, identidades y secretos, backups con restore drill,
+  observabilidad, promoción inmutable y runbook. No crea manifests ni acredita
+  acceso, DNS, certificados, credenciales o deployment real.
 - HD-012 tiene auditoría completa y quedó desbloqueado por WB-002; los schemas
   sync específicos continúan bajo su ownership.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
@@ -67,19 +73,18 @@ la fase actual continúa en WB-005: diseño de infraestructura universidad.**
 - Edge: **101/101** (99 pass + 2 omitidos sin peer); harness Edge↔Firmware 2/2.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
-- Web: Pest completo **99/99** (**1024 assertions**); WB-004 y OpenAPI pasan,
-  PHP lint y Pint focalizado correctos. El último build Vite confirmado sigue
-  siendo el de WB-003. El Pint global conserva deuda legacy preexistente.
+- Web: verificación reproducible WB-005 completa: **103/103 Pest** (**1056
+  assertions**), **226 PHP** con sintaxis válida, Composer/lock/plataforma y
+  build Vite correctos. El Pint global conserva deuda legacy preexistente.
 - Mobile no se revalidó en este checkpoint.
 
 ## Siguiente acción EXACTA
 
-1. Publicar Desktop `99616b1` más este checkpoint (push ya autorizado) y confirmar
-   rama limpia/remoto sincronizado; no hacer deployment.
-2. Continuar WB-005: auditar y diseñar infraestructura del servidor universidad
-   (Web/API/MariaDB/MQTT/TLS/backups/observabilidad) sin deployment real.
-3. Mantener Web/Mobile legacy operativos; no retirar contratos ni introducir
-   credenciales durante el diseño.
+1. Con autorización explícita, publicar Web `97f1786` y este checkpoint Desktop;
+   confirmar ambos remotos sincronizados, sin deployment.
+2. Cerrar Web #4/WB-005 con la evidencia publicada y actualizar el Epic Web #1.
+3. Iniciar WB-006 auditando qué Views/controladores Web aún dependen del esquema,
+   procedures, IDs y MQTT legacy antes de diseñar la migración a dominio v1.
 
 ## Pendientes que NO deben perderse
 
@@ -94,6 +99,9 @@ la fase actual continúa en WB-005: diseño de infraestructura universidad.**
 - Web/Mobile conservan riesgos legacy, incluido `passwordPlain` en Mobile.
 - WB-004 no ejecutó migration sobre MariaDB compartida ni desplegó servicios;
   token issuance/refresh, bootstrap Edge, rate limiting y TLS siguen pendientes.
+- WB-005 es diseño, no infraestructura operativa: runtime institucional,
+  FQDN/DNS/TLS, firewall real, secretos, recursos, RPO/RTO y destino de backup
+  deben confirmarse antes de manifests productivos o deployment.
 - `Desktop/.venv` conserva dependencias pero su launcher apunta a un Python
   3.10 ausente. Este checkpoint usó Python 3.10.11 oficial temporal + sus
   site-packages sin modificar el entorno; reparar el runtime local es pendiente.

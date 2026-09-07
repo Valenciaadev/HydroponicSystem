@@ -55,10 +55,16 @@ SCADA, usuarios y notificaciones; rutas/clientes legacy. WB-003 añade y publica
 once rutas `/api/v1` para catálogos, ciclos y telemetría con keys/UUID/UTC,
 cursor, idempotencia, roles/scopes/sitio y principal Edge separado.
 
-**IMPLEMENTADO LOCALMENTE / PENDIENTE DE PUBLICACIÓN:** WB-004 expone commands,
+**IMPLEMENTADO Y PUBLICADO:** WB-004 expone commands,
 intenciones de dosis y Automation. Core v4 persiste la intención en ml y la
 versión fuerte de reglas; Web no calcula calibración ni fabrica ACK. Edge/HD-012
 siguen siendo propietarios de la conversión física y correlación posterior.
+
+**DISEÑO COMPLETADO LOCALMENTE / DEPLOYMENT PENDIENTE:** WB-005 define la
+topología del servidor universidad, aislamiento de MariaDB, HTTPS/MQTTS,
+identidades de mínimo privilegio, secretos externos, backup/restore,
+observabilidad y operación reproducible. No existen todavía manifests
+productivos ni evidencia de acceso, DNS, TLS o deployment institucional.
 
 **TRANSITIONAL/LEGACY:** los modelos y migraciones históricas usan contratos
 como `actuadores`, `sensores`, `config_sensores`, `registro_mediciones` y

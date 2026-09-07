@@ -178,9 +178,15 @@ commands `pending`, intención durable de dosing y CRUD Automation con ETag
 fuerte sobre Core v4; está publicado y Web #6 quedó cerrado con evidencia. Los
 schemas específicos de eventos sync permanecen bajo ownership de HD-012.
 
-### Fase 19 — Servidor universidad — ACTUAL / WB-005 DESIGN
+### Fase 19 — Servidor universidad — DESIGN COMPLETADO LOCALMENTE / DEPLOYMENT GATED
 
 Web, API, MariaDB central, MQTT broker, reverse proxy, TLS, firewall, backups, logs, DNS, deployment y recuperación. MariaDB no se expone públicamente.
+
+`WB-005` está diseñado y probado localmente en Web `97f1786`: separa redes y
+roles de proceso, mantiene DB privada, exige HTTPS/MQTTS, mínimo privilegio,
+secretos externos, backups con restore drill, observabilidad y promoción por
+artefacto inmutable. La publicación está pendiente. Runtime, servidor, DNS,
+certificados, RPO/RTO, manifests y deployment permanecen **PENDIENTES/GATED**.
 
 ## F. Clientes
 

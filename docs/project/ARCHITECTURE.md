@@ -10,10 +10,10 @@ Este documento separa estrictamente lo que existe de la arquitectura objetivo. L
 
 ```mermaid
 flowchart LR
-    D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v3)]
+    D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v4)]
     D -. adaptadores/defaults legacy .-> DB1[(hydrophonic_sys<br/>LEGACY)]
     W[Web/Backend<br/>Laravel 12] --> WDB[(Esquema Web legacy)]
-    W -. /api/v1 WB-003<br/>publicado, no desplegado .-> DB2
+    W -. /api/v1 WB-003/WB-004<br/>publicado, no desplegado .-> DB2
     M[Mobile<br/>Kotlin + Compose] -->|HTTPS API fija<br/>sin versión visible| W
     W -->|MQTT directo<br/>transicional| B[Broker actual]
     M -->|MQTT directo<br/>1883 sin TLS| B
@@ -23,13 +23,15 @@ flowchart LR
 
 No se confirmó un despliegue operativo del servidor universitario a partir de
 los repositorios. Web conserva su integración legacy y además publica el primer
-slice de API central; Mobile aún no lo consume y la
-infraestructura objetivo no existe.
+slice de API central; Mobile aún no lo consume. WB-005 define localmente la
+infraestructura objetivo, pero no existen manifests productivos ni evidencia de
+servidor, DNS, TLS, secretos o deployment operativo.
 
 ### API Web v1 actual — IMPLEMENTADA Y PUBLICADA / NO DESPLEGADA
 
 WB-003 añade once rutas Laravel para catálogos, ciclos y telemetría, publicadas
-en `659f5a4` + `d69ba23`. La frontera
+en `659f5a4` + `d69ba23`. WB-004 añade commands, intención durable de dosing,
+aplicaciones confirmadas y Automation versionada en `b0b2b4a`. La frontera
 usa Sanctum, scopes, roles/membresía humana, principal Edge separado,
 Problem Details, UUID/UTC, cursor firmado e idempotencia durable. Laravel usa
 una conexión `hydrobox_core` aparte y no duplica el DDL de dominio Core.
