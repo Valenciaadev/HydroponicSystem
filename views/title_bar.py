@@ -11,6 +11,7 @@ class TitleBar(QWidget):
         parent,
         *,
         height=30,
+        allow_minimize=False,
         allow_maximize=False,
         contents_margins=(5, 0, 5, 0),
     ):
@@ -29,12 +30,13 @@ class TitleBar(QWidget):
         title_label.setStyleSheet("font-size: 14px;")
         layout.addWidget(title_label)
 
-        minimize_button = self._create_window_button(
-            "assets/icons/minimize-white.svg",
-            QSize(24, 24),
-            self.parent_window.showMinimized,
-        )
-        layout.addWidget(minimize_button)
+        if allow_minimize:
+            minimize_button = self._create_window_button(
+                "assets/icons/minimize-white.svg",
+                QSize(24, 24),
+                self.parent_window.showMinimized,
+            )
+            layout.addWidget(minimize_button)
 
         if allow_maximize:
             maximize_button = self._create_window_button(

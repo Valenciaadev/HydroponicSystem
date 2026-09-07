@@ -34,7 +34,11 @@ from services.automation_service import (
     DEFAULT_TIMEZONE,
     AutomationService,
 )
-from views.ui_components import EmptyStateCard
+from views.ui_components import (
+    EmptyStateCard,
+    configure_modal_window,
+    exec_message_box,
+)
 
 
 WEEKDAY_NAMES = (
@@ -62,6 +66,7 @@ class AutomationDialog(QDialog):
         self.setWindowTitle(
             "Editar automatización" if rule else "Nueva automatización"
         )
+        configure_modal_window(self)
         self.setMinimumWidth(620)
         self.setMaximumWidth(720)
 
@@ -427,8 +432,15 @@ class AutomationView(QWidget):
         self.rules = []
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(24, 22, 24, 22)
-        root.setSpacing(18)
+        root.setContentsMargins(16, 16, 16, 16)
+
+        self.page_card = QFrame()
+        self.page_card.setObjectName("AutomationPageCard")
+        self.page_card.setProperty("uiCard", True)
+        page = QVBoxLayout(self.page_card)
+        page.setContentsMargins(24, 22, 24, 22)
+        page.setSpacing(18)
+        root.addWidget(self.page_card)
 
         header = QHBoxLayout()
         heading = QVBoxLayout()
@@ -446,16 +458,15 @@ class AutomationView(QWidget):
 
         history_button = QPushButton("Ver historial")
         history_button.clicked.connect(lambda: self.show_history())
-        refresh_button = QPushButton("Actualizar")
-        refresh_button.setProperty("variant", "ghost")
-        refresh_button.clicked.connect(self.refresh)
+        self.refresh_button = QPushButton("Actualizar")
+        self.refresh_button.clicked.connect(self.refresh)
         create_button = QPushButton("Nueva automatización")
         create_button.setProperty("variant", "primary")
         create_button.clicked.connect(self.create_rule)
         header.addWidget(history_button)
-        header.addWidget(refresh_button)
+        header.addWidget(self.refresh_button)
         header.addWidget(create_button)
-        root.addLayout(header)
+        page.addLayout(header)
 
         stats = QHBoxLayout()
         stats.setSpacing(12)
@@ -465,12 +476,12 @@ class AutomationView(QWidget):
         stats.addWidget(self.total_stat)
         stats.addWidget(self.enabled_stat)
         stats.addWidget(self.next_stat, 2)
-        root.addLayout(stats)
+        page.addLayout(stats)
 
         self.notice = QLabel()
         self.notice.setWordWrap(True)
         self.notice.hide()
-        root.addWidget(self.notice)
+        page.addWidget(self.notice)
 
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
@@ -481,7 +492,7 @@ class AutomationView(QWidget):
         self.rules_layout.setSpacing(12)
         self.rules_layout.setAlignment(Qt.AlignTop)
         self.scroll.setWidget(self.rules_container)
-        root.addWidget(self.scroll, 1)
+        page.addWidget(self.scroll, 1)
 
         self.refresh()
 
@@ -521,7 +532,12 @@ class AutomationView(QWidget):
 
     @staticmethod
     def _error(parent, error):
-        QMessageBox.critical(parent, "Automatizaciones", str(error))
+        exec_message_box(
+            parent,
+            "Automatizaciones",
+            str(error),
+            icon=QMessageBox.Critical,
+        )
 
     @staticmethod
     def _schedule_label(rule):
@@ -729,10 +745,13 @@ class AutomationView(QWidget):
             self._error(self, error)
 
     def delete_rule(self, rule):
-        answer = QMessageBox.question(
+        answer = exec_message_box(
             self,
             "Eliminar automatización",
             f"¿Eliminar ‘{rule['name']}’? El historial se conservará.",
+            icon=QMessageBox.Question,
+            buttons=QMessageBox.Yes | QMessageBox.No,
+            default_button=QMessageBox.No,
         )
         if answer != QMessageBox.Yes:
             return
@@ -753,6 +772,7 @@ class AutomationView(QWidget):
             return
 
         dialog = QDialog(self)
+        configure_modal_window(dialog)
         dialog.setWindowTitle(
             f"Historial · {rule['name']}"
             if rule

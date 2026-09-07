@@ -1,7 +1,45 @@
 """Small reusable presentation components for HydroBox Desktop."""
 
 from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import QFrame, QLabel, QVBoxLayout
+from PyQt5.QtWidgets import QDialog, QFrame, QLabel, QMessageBox, QVBoxLayout
+
+
+MODAL_WINDOW_FLAGS = (
+    Qt.Dialog
+    | Qt.WindowTitleHint
+    | Qt.WindowSystemMenuHint
+    | Qt.WindowCloseButtonHint
+)
+
+
+def configure_modal_window(dialog):
+    """Keep a modal owned by its parent and expose only the useful close control."""
+    if not isinstance(dialog, QDialog):
+        raise TypeError("dialog debe ser un QDialog")
+    dialog.setWindowFlags(MODAL_WINDOW_FLAGS)
+    dialog.setWindowModality(Qt.WindowModal)
+    return dialog
+
+
+def exec_message_box(
+    parent,
+    title,
+    message,
+    *,
+    icon=QMessageBox.Information,
+    buttons=QMessageBox.Ok,
+    default_button=QMessageBox.NoButton,
+):
+    """Run a themed message box without misleading help/minimize controls."""
+    box = QMessageBox(parent)
+    configure_modal_window(box)
+    box.setWindowTitle(title)
+    box.setText(message)
+    box.setIcon(icon)
+    box.setStandardButtons(buttons)
+    if default_button != QMessageBox.NoButton:
+        box.setDefaultButton(default_button)
+    return box.exec_()
 
 
 class EmptyStateCard(QFrame):

@@ -9,10 +9,20 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from PyQt5.QtCore import QTimer, Qt, pyqtSignal
+from PyQt5.QtCore import QSize, QTimer, Qt, pyqtSignal
 from PyQt5.QtGui import QIcon, QPixmap
 
 from models.database import get_crops, update_crop_selection, get_sensors_data
+from views.ui_components import configure_modal_window
+
+
+def format_range_value(value):
+    """Present a sensor limit without leaking DB floating-point precision."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return str(value or "0")
+    return f"{number:.2f}".rstrip("0").rstrip(".")
 
 
 class CropManagementView(QWidget):
@@ -100,10 +110,10 @@ class CropManagementView(QWidget):
             QFrame {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
                     stop:0 #60D4B8, stop:1 #1E2233);
-                border-radius: 0px;
-                padding: 2px;
+                border-radius: 32px;
             }
         """)
+        self.select_crop_frame.setFixedHeight(48)
 
         self.select_crop_button = QPushButton("Selecciona tu cultivo")
         self.select_crop_button.setCursor(Qt.PointingHandCursor)
@@ -115,7 +125,7 @@ class CropManagementView(QWidget):
                 font-size: 16px;
                 border: none;
                 padding: 10px 20px;
-                border-radius: 0px;
+                border-radius: 30px;
             }
             QPushButton:hover {
                 background-color: #2B2E3F;
@@ -124,7 +134,7 @@ class CropManagementView(QWidget):
         self.select_crop_button.clicked.connect(self.show_crop_selection_dialog)
 
         select_crop_layout = QHBoxLayout(self.select_crop_frame)
-        select_crop_layout.setContentsMargins(0, 0, 0, 0)
+        select_crop_layout.setContentsMargins(2, 2, 2, 2)
         select_crop_layout.addWidget(self.select_crop_button)
 
         title_filter_layout.addWidget(self.select_crop_frame)
@@ -165,6 +175,7 @@ class CropManagementView(QWidget):
 
     def show_crop_selection_dialog(self):
         self.dialog = QDialog(self)  # Guardar referencia
+        configure_modal_window(self.dialog)
         self.dialog.setWindowTitle("Seleccionar cultivo")
         self.dialog.setMinimumSize(400, 500)
         self.dialog.setStyleSheet("""
@@ -309,11 +320,11 @@ class CropManagementView(QWidget):
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
                     stop:0 #60D4B8, stop:1 #1E2233);
                 border-radius: 35px;
-                padding: 2px;
             }
         """)
+        card_frame.setFixedHeight(74)
         card_layout = QVBoxLayout(card_frame)
-        card_layout.setContentsMargins(0, 0, 0, 0)
+        card_layout.setContentsMargins(2, 2, 2, 2)
         card_frame.crop_id = crop_id  # Guardar referencia
 
         # --- Interior de la tarjeta ---
@@ -355,11 +366,15 @@ class CropManagementView(QWidget):
 
         arrow_button = QPushButton()
         arrow_button.setIcon(QIcon("assets/icons/arrow-down.svg"))
+        arrow_button.setIconSize(QSize(16, 16))
         arrow_button.setFixedSize(30, 30)
         arrow_button.setStyleSheet("""
             QPushButton {
                 background-color: transparent;
                 border: none;
+                padding: 0;
+                min-height: 30px;
+                max-height: 30px;
             }
             QPushButton:hover {
                 background-color: #444;
@@ -370,7 +385,7 @@ class CropManagementView(QWidget):
         inner_layout.addWidget(icon_label)
         inner_layout.addWidget(name_label)
         inner_layout.addStretch()
-        inner_layout.addWidget(arrow_button)
+        inner_layout.addWidget(arrow_button, alignment=Qt.AlignVCenter)
         card_layout.addWidget(inner_frame)
 
         # --- Frame de detalles ---
@@ -440,8 +455,8 @@ class CropManagementView(QWidget):
             unit_suffix = f" {unit}" if unit else ""
 
             values_label = QLabel(
-                f"{sensor.get('min', 0)}{unit_suffix} - "
-                f"{sensor.get('max', 0)}{unit_suffix}"
+                f"{format_range_value(sensor.get('min', 0))}{unit_suffix} - "
+                f"{format_range_value(sensor.get('max', 0))}{unit_suffix}"
             )
             values_label.setObjectName("range_values")
             values_label.setAlignment(Qt.AlignCenter)

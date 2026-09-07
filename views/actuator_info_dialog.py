@@ -49,7 +49,7 @@ class ActuatorInfoDialog(QDialog):
         parent_app,
         actuator_key=None,
     ):
-        super().__init__()
+        super().__init__(parent_app)
 
         self.actuator_key = actuator_key
         self.parent_app = parent_app
@@ -62,10 +62,8 @@ class ActuatorInfoDialog(QDialog):
             Qt.FramelessWindowHint
         )
 
-        self.setFixedSize(
-            400,
-            700,
-        )
+        self.setMinimumSize(460, 720)
+        self.resize(480, 780)
 
         layout = QVBoxLayout()
 
@@ -120,7 +118,7 @@ class ActuatorInfoDialog(QDialog):
         )
 
         form_layout.setVerticalSpacing(
-            10
+            14
         )
 
 
@@ -280,6 +278,7 @@ class ActuatorInfoDialog(QDialog):
         label_text,
     ):
         container = QWidget()
+        container.setMinimumHeight(66)
 
         container_layout = QVBoxLayout(
             container
@@ -293,7 +292,7 @@ class ActuatorInfoDialog(QDialog):
         )
 
         container_layout.setSpacing(
-            2
+            6
         )
 
 

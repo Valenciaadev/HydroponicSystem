@@ -37,7 +37,7 @@ class ActuatorManagementDialog(QDialog):
         parent_app,
         actuator_key=None,
     ):
-        super().__init__()
+        super().__init__(parent_app)
 
         self.actuator_key = str(
             actuator_key or ""
@@ -49,10 +49,8 @@ class ActuatorManagementDialog(QDialog):
         self.setWindowFlags(
             Qt.FramelessWindowHint
         )
-        self.setFixedSize(
-            420,
-            330,
-        )
+        self.setMinimumSize(460, 410)
+        self.resize(480, 440)
 
         self.setStyleSheet(
             "background-color: #1E1B2E;"
@@ -125,6 +123,7 @@ class ActuatorManagementDialog(QDialog):
             20,
             0,
         )
+        form_layout.setVerticalSpacing(12)
 
         self.dose_input = (
             self.create_labeled_input(
@@ -308,6 +307,7 @@ class ActuatorManagementDialog(QDialog):
         enabled=True,
     ):
         container = QWidget()
+        container.setMinimumHeight(82)
 
         layout = QVBoxLayout(
             container
@@ -319,7 +319,7 @@ class ActuatorManagementDialog(QDialog):
             0,
         )
         layout.setSpacing(
-            4
+            8
         )
 
         label = QLabel(

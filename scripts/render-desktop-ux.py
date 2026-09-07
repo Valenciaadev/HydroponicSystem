@@ -4,6 +4,7 @@ import os
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -16,8 +17,14 @@ sys.path.insert(0, str(ROOT))
 from PyQt5.QtWidgets import QApplication, QHBoxLayout, QWidget
 
 from views.automation_view import AutomationDialog, AutomationView
+import views.crop_management_view as crop_module
+import views.history_view as history_module
+import views.user_management_view as users_module
+from views.crop_management_view import CropManagementView
+from views.history_view import HistoryView
 from views.theme import apply_application_theme
 from views.ui_components import EmptyStateCard
+from views.user_management_view import UserManagementView
 
 
 ACTUATORS = [
@@ -103,6 +110,32 @@ class AutomationPreviewService:
         return []
 
 
+class UserPreviewRepository:
+    def list_users(self, active_only=True):
+        return [
+            {
+                "id": 1,
+                "first_name": "María",
+                "paternal_last_name": "López",
+                "maternal_last_name": "Santos",
+                "email": "maria@example.invalid",
+                "phone": "0000000000",
+                "role_key": "administrator",
+                "status_key": "active",
+            },
+            {
+                "id": 2,
+                "first_name": "Alex",
+                "paternal_last_name": "García",
+                "maternal_last_name": "Ruiz",
+                "email": "alex@example.invalid",
+                "phone": "0000000000",
+                "role_key": "operator",
+                "status_key": "active",
+            },
+        ]
+
+
 def save_widget(widget, output_path, width, height):
     widget.resize(width, height)
     widget.show()
@@ -151,6 +184,77 @@ def main():
             )
         )
         save_widget(home_empty, output_dir / "home-empty.png", 1200, 360)
+
+    if mode in ("all", "history"):
+        empty_sources = {
+            "get_all_measurements": [],
+            "get_measurements_by_month": [],
+            "get_measurements_by_quarter": [],
+            "get_measurements_by_semester": [],
+            "get_measurements_by_year": [],
+        }
+        with patch.multiple(history_module, **{
+            name: (lambda value=value: value)
+            for name, value in empty_sources.items()
+        }):
+            history = HistoryView(None)
+        history.toggle_content_frame(
+            history.content_frames["Datos con gráficas"],
+            history.arrow_buttons["Datos con gráficas"],
+            "Datos con gráficas",
+        )
+        save_widget(history, output_dir / "history-empty.png", 1400, 850)
+
+        rows = [
+            (6.2 + index / 10, 320 + index * 3, 22 + index / 5,
+             70 - index, 24 + index / 6, 65 + index,
+             f"2026-09-{index + 1:02d} 09:00")
+            for index in range(8)
+        ]
+        averages = [
+            (6.2, 320.0, 22.0, 70.0, 24.0, 65.0),
+            (6.4, 324.0, 22.4, 68.0, 24.3, 66.0),
+            (6.5, 329.0, 22.6, 67.0, 24.5, 67.0),
+            (6.3, 326.0, 22.3, 69.0, 24.2, 66.0),
+        ]
+        with (
+            patch.object(history_module, "get_measurements_by_month", return_value=rows),
+            patch.object(history_module, "get_weekly_averages", return_value=averages),
+            patch.object(
+                history_module,
+                "get_date_ranges",
+                return_value=["Sem 1", "Sem 2", "Sem 3", "Sem 4"],
+            ),
+        ):
+            history = HistoryView(None)
+        history.toggle_content_frame(
+            history.content_frames["Datos con gráficas"],
+            history.arrow_buttons["Datos con gráficas"],
+            "Datos con gráficas",
+        )
+        save_widget(history, output_dir / "history-data.png", 1400, 1000)
+
+    if mode in ("all", "crops"):
+        crops = [
+            {"id": 1, "name": "Lechuga", "selected": 1},
+            {"id": 2, "name": "Albahaca", "selected": 0},
+        ]
+        sensors = [
+            {"name": "pH", "min": 5.812345, "max": 6.456789, "unit": "pH"},
+            {"name": "Temperatura del agua", "min": 18.0, "max": 24.9999, "unit": "°C"},
+        ]
+        with (
+            patch.object(crop_module, "get_crops", return_value=crops),
+            patch.object(crop_module, "get_sensors_data", return_value=sensors),
+        ):
+            crops_view = CropManagementView(None)
+        crops_view.toggle_details(1)
+        save_widget(crops_view, output_dir / "crop-management.png", 1400, 850)
+
+    if mode in ("all", "users"):
+        with patch.object(users_module, "USER_REPOSITORY", UserPreviewRepository()):
+            users_view = UserManagementView(None)
+        save_widget(users_view, output_dir / "user-management.png", 1400, 850)
 
     print(output_dir.resolve())
     return 0

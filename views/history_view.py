@@ -39,6 +39,8 @@ from reportlab.platypus import Table, TableStyle
 from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 
+from views.ui_components import EmptyStateCard
+
 class HistoryView(QWidget):
     def __init__(self, parent_app, embed=None):
         super().__init__(parent_app)
@@ -138,6 +140,8 @@ class HistoryView(QWidget):
         self.pdf_button.setIcon(QIcon(pixmap)) # Establecer el QIcon creado a partir del QPixmap escalado
         self.pdf_button.setFixedSize(46, 46)
         self.pdf_button.setIconSize(QSize(46, 46))
+        self.pdf_button.setToolTip("Exportar el periodo visible a PDF")
+        self.pdf_button.setEnabled(False)
         self.pdf_button.setStyleSheet("""
             QPushButton {
                 background-color: transparent;
@@ -154,12 +158,23 @@ class HistoryView(QWidget):
         self.filter_combo = QComboBox()
         self.filter_combo.setStyleSheet("""
             QComboBox {
-                padding: 5px 10px;
+                padding: 5px 34px 5px 10px;
                 border: 4px solid #60D4B8;
                 border-radius: 10px;
                 background-color: #1E1E2E;
                 color: white;
                 margin-right: 5px;
+            }
+            QComboBox::drop-down {
+                border: none;
+                width: 30px;
+                subcontrol-origin: padding;
+                subcontrol-position: top right;
+            }
+            QComboBox::down-arrow {
+                image: url(assets/icons/arrow-down.svg);
+                width: 12px;
+                height: 12px;
             }
             QComboBox:hover {
                 border-color: #357ABD;
@@ -221,8 +236,10 @@ class HistoryView(QWidget):
     def create_table_frame(self):
         """Crea el frame de la tabla que se usará para 'Datos con tabla'"""
         self.record_frame = QFrame()
-        self.record_frame.setStyleSheet("background-color: #1f2232; border-radius: 15px;")
+        self.record_frame.setProperty("uiCard", True)
         record_layout = QVBoxLayout(self.record_frame)
+        record_layout.setContentsMargins(20, 18, 20, 20)
+        record_layout.setSpacing(14)
         record_layout.setAlignment(Qt.AlignCenter)
 
         subtitle = QLabel("Registro de datos")
@@ -248,20 +265,22 @@ class HistoryView(QWidget):
                                             "Temperatura ambiente", "Humedad", "Fecha y hora"])
         self.table.horizontalHeader().setFixedHeight(35)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.table.setFixedSize(1450, 620)
+        self.table.setAlternatingRowColors(True)
+        self.table.setShowGrid(False)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.table.setMinimumHeight(430)
 
         record_layout.addWidget(subtitle, alignment=Qt.AlignCenter)
         record_layout.addSpacing(20)
-        self.empty_table_label = QLabel(
-            "Aún no hay mediciones para este periodo. "
-            "Los registros aparecerán aquí cuando HydroBox reciba datos."
+        self.empty_table_state = EmptyStateCard(
+            "No hay mediciones en este periodo",
+            "Los registros aparecerán aquí cuando HydroBox reciba datos para el filtro seleccionado.",
         )
-        self.empty_table_label.setProperty("notice", "info")
-        self.empty_table_label.setWordWrap(True)
-        self.empty_table_label.setAlignment(Qt.AlignCenter)
-        self.empty_table_label.hide()
-        record_layout.addWidget(self.empty_table_label)
+        self.empty_table_state.hide()
+        record_layout.addWidget(self.empty_table_state)
         record_layout.addWidget(self.table, alignment=Qt.AlignCenter)
 
         self.pagination_layout = QHBoxLayout()
@@ -360,11 +379,15 @@ class HistoryView(QWidget):
             # Botón de flecha
             arrow_button = QPushButton()
             arrow_button.setIcon(QIcon("assets/icons/arrow-down.svg"))
+            arrow_button.setIconSize(QSize(16, 16))
             arrow_button.setFixedSize(30, 30)
             arrow_button.setStyleSheet("""
                 QPushButton {
                     background-color: transparent;
                     border: none;
+                    padding: 0;
+                    min-height: 30px;
+                    max-height: 30px;
                 }
                 QPushButton:hover {
                     background-color: #444;
@@ -378,9 +401,11 @@ class HistoryView(QWidget):
                 content_frame = QFrame()
                 content_frame.setObjectName("graphics_content")
                 content_frame.setStyleSheet("background-color: #1f2232; border-radius: 15px;")
-                content_frame.setFixedHeight(750)
-                content_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+                content_frame.setMinimumHeight(260)
+                content_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
                 content_layout = QVBoxLayout(content_frame)
+                content_layout.setContentsMargins(20, 16, 20, 20)
+                content_layout.setSpacing(12)
 
                 # --- Crear header con título y botón de info ---
                 header_widget = QWidget()
@@ -443,6 +468,14 @@ class HistoryView(QWidget):
                 graphics_container = QWidget()
                 graphics_container.setStyleSheet("background-color: #1f2232;")
                 graphics_layout = QVBoxLayout(graphics_container)
+                graphics_layout.setContentsMargins(8, 0, 8, 8)
+                graphics_layout.setSpacing(14)
+
+                self.graphics_empty_state = EmptyStateCard(
+                    "No hay mediciones para graficar",
+                    "Selecciona otro periodo o espera a que HydroBox reciba nuevas mediciones.",
+                )
+                self.graphics_empty_state.hide()
 
                 # Configurar estilo de matplotlib
                 rcParams['axes.facecolor'] = '#1f2232'
@@ -456,9 +489,11 @@ class HistoryView(QWidget):
                 fig1 = Figure(figsize=(10, 4), facecolor='#1f2232')
                 canvas1 = FigureCanvas(fig1)
                 ax1 = fig1.add_subplot(111)
+                ax1_orp = ax1.twinx()
                 ax1.set_title('Variación de pH y ORP', color='white')
                 ax1.set_xlabel('Muestras')
-                ax1.set_ylabel('Valores')
+                ax1.set_ylabel('pH')
+                ax1_orp.set_ylabel('ORP (mV)', color='#4A90E2')
                 ax1.grid(True, color='#444')
 
                 # Gráfica 2: Temperaturas
@@ -486,7 +521,9 @@ class HistoryView(QWidget):
 
                 # Añadir el contenedor al layout principal
                 content_layout.addWidget(header_widget)
+                content_layout.addWidget(self.graphics_empty_state)
                 content_layout.addWidget(graphics_container)
+                self.graphics_container = graphics_container
 
                 self.content_frames[name] = content_frame
                 arrow_button.clicked.connect(lambda checked, frame=content_frame, button=arrow_button, mode=name:
@@ -498,6 +535,7 @@ class HistoryView(QWidget):
                 # Guardar referencias para actualizar datos
                 self.fig1 = fig1
                 self.ax1 = ax1
+                self.ax1_orp = ax1_orp
                 self.canvas1 = canvas1
                 self.fig2 = fig2
                 self.ax2 = ax2
@@ -509,8 +547,8 @@ class HistoryView(QWidget):
                 table_content_frame = QFrame()
                 table_content_frame.setObjectName("table_content")
                 table_content_frame.setStyleSheet("background-color: #1f2232; border-radius: 15px;")
-                table_content_frame.setFixedHeight(750)
-                table_content_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+                table_content_frame.setMinimumHeight(260)
+                table_content_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
                 table_content_layout = QVBoxLayout(table_content_frame)
                 table_content_layout.addWidget(self.record_frame)
                 self.content_frames[name] = table_content_frame
@@ -522,7 +560,7 @@ class HistoryView(QWidget):
 
             buttons_layout = QHBoxLayout()
             buttons_layout.setSpacing(10)
-            buttons_layout.addWidget(arrow_button)
+            buttons_layout.addWidget(arrow_button, alignment=Qt.AlignVCenter)
 
 
             section_layout.addWidget(icon_label)
@@ -553,12 +591,17 @@ class HistoryView(QWidget):
             current_button.setIcon(QIcon("assets/icons/arrow-up.svg"))
 
     def show_error_message(self, message):
-        # Limpiar gráficas
+        self.graphics_container.hide()
+        self.graphics_empty_state.message_label.setText(message)
+        self.graphics_empty_state.show()
+
+        # Limpiar datos previos sin representar tres gráficas vacías.
         for ax in [self.ax1, self.ax2, self.ax3]:
             ax.clear()
-            ax.text(0.5, 0.5, message,
-                ha='center', va='center', color='white')
             ax.set_facecolor('#1f2232')
+        if hasattr(self, "ax1_orp"):
+            self.ax1_orp.clear()
+            self.ax1_orp.set_facecolor('#1f2232')
 
         self.canvas1.draw()
         self.canvas2.draw()
@@ -572,20 +615,16 @@ class HistoryView(QWidget):
         if not data:
             return
 
+        self.graphics_empty_state.hide()
+        self.graphics_container.show()
+
         filter_name = self.filter_combo.currentText()
 
         # Configuración inicial de ejes Y para todas las gráficas
         self.ax1.clear()
-        self.ax1.set_ylim(0, 9)
-        self.ax1.set_yticks([0, 150, 300, 450])
-
+        self.ax1_orp.clear()
         self.ax2.clear()
-        self.ax2.set_ylim(0, 40)
-        self.ax2.set_yticks([0, 20, 40])
-
         self.ax3.clear()
-        self.ax3.set_ylim(0, 105)
-        self.ax3.set_yticks([0, 35, 70, 105])
 
         try:
             if filter_name == "Todo":
@@ -599,16 +638,18 @@ class HistoryView(QWidget):
                     index = np.arange(2)  # Dos grupos de barras
 
                     # Gráfica 1 (pH y ORP)
-                    self.ax1.bar(index[0], avg_ph, bar_width, color='#60D4B8', label='PH')
-                    self.ax1.bar(index[1], avg_orp, bar_width, color='#4A90E2', label='ORP')
+                    self.ax1.bar(index[0], avg_ph, bar_width, color='#60D4B8', label='pH')
+                    self.ax1_orp.bar(index[1], avg_orp, bar_width, color='#4A90E2', label='ORP')
                     self.ax1.set_title('Promedios de PH y ORP', color='white')
                     self.ax1.set_xticks(index)
                     self.ax1.set_xticklabels(['Sensor PH', 'Sensor ORP'], color='white')
-                    self.ax1.legend()
+                    self.ax1.set_ylabel('pH')
+                    self.ax1_orp.set_ylabel('ORP (mV)', color='#4A90E2')
+                    self._set_dual_axis_legend()
 
                     # Añadir etiquetas de valores
-                    for i, val in enumerate([avg_ph, avg_orp]):
-                        self.ax1.text(i, val, f"{val:.2f}", ha='center', va='bottom', color='white')
+                    self.ax1.text(0, avg_ph, f"{avg_ph:.2f}", ha='center', va='bottom', color='white')
+                    self.ax1_orp.text(1, avg_orp, f"{avg_orp:.2f}", ha='center', va='bottom', color='white')
 
                     # Gráfica 2 (Temperaturas)
                     self.ax2.bar(index[0], avg_water_temperature, bar_width, color='#60D4B8', label='Temp Agua')
@@ -646,16 +687,24 @@ class HistoryView(QWidget):
                     water_level_values = [s[3] for s in weeks_data]
 
                     # Gráfica 1 (pH y ORP)
-                    self.ax1.plot(week_labels, ph_values, 'o-', color='#60D4B8', label='PH')
-                    self.ax1.plot(week_labels, orp_values, 'o-', color='#4A90E2', label='ORP')
+                    self.ax1.plot(week_labels, ph_values, 'o-', color='#60D4B8', label='pH')
+                    self.ax1_orp.plot(week_labels, orp_values, 'o-', color='#4A90E2', label='ORP')
                     self.ax1.set_title('Variación semanal de PH y ORP', color='white')
-                    self.ax1.legend()
+                    self.ax1.set_ylabel('pH')
+                    self.ax1_orp.set_ylabel('ORP (mV)', color='#4A90E2')
+                    self._set_dual_axis_legend()
 
                     # Añadir etiquetas de valores
                     for i, (ph, orp) in enumerate(zip(ph_values, orp_values)):
                         if ph is not None and orp is not None:
-                            self.ax1.text(i, ph, f"{ph:.2f}", ha='center', va='bottom', color='white')
-                            self.ax1.text(i, orp, f"{orp:.2f}", ha='center', va='bottom', color='white')
+                            self.ax1.annotate(
+                                f"{ph:.2f}", (i, ph), xytext=(0, 8),
+                                textcoords="offset points", ha='center', color='white'
+                            )
+                            self.ax1_orp.annotate(
+                                f"{orp:.2f}", (i, orp), xytext=(0, -14),
+                                textcoords="offset points", ha='center', color='#8EC5FF'
+                            )
 
                     # Gráfica 2 (Temperaturas)
                     self.ax2.plot(week_labels, water_temperature_values, 'o-', color='#60D4B8', label='Temp Agua')
@@ -694,16 +743,24 @@ class HistoryView(QWidget):
                     water_level_values = [s[3] for s in months_data]
 
                     # Gráfica 1 (pH y ORP)
-                    self.ax1.plot(month_labels, ph_values, 'o-', color='#60D4B8', label='PH')
-                    self.ax1.plot(month_labels, orp_values, 'o-', color='#4A90E2', label='ORP')
+                    self.ax1.plot(month_labels, ph_values, 'o-', color='#60D4B8', label='pH')
+                    self.ax1_orp.plot(month_labels, orp_values, 'o-', color='#4A90E2', label='ORP')
                     self.ax1.set_title(f'Variación mensual de PH y ORP ({filter_name.lower()})', color='white')
-                    self.ax1.legend()
+                    self.ax1.set_ylabel('pH')
+                    self.ax1_orp.set_ylabel('ORP (mV)', color='#4A90E2')
+                    self._set_dual_axis_legend()
 
                     # Añadir etiquetas de valores
                     for i, (ph, orp) in enumerate(zip(ph_values, orp_values)):
                         if ph is not None and orp is not None:
-                            self.ax1.text(i, ph, f"{ph:.2f}", ha='center', va='bottom', color='white')
-                            self.ax1.text(i, orp, f"{orp:.2f}", ha='center', va='bottom', color='white')
+                            self.ax1.annotate(
+                                f"{ph:.2f}", (i, ph), xytext=(0, 8),
+                                textcoords="offset points", ha='center', color='white'
+                            )
+                            self.ax1_orp.annotate(
+                                f"{orp:.2f}", (i, orp), xytext=(0, -14),
+                                textcoords="offset points", ha='center', color='#8EC5FF'
+                            )
 
                     # Gráfica 2 (Temperaturas)
                     self.ax2.plot(month_labels, water_temperature_values, 'o-', color='#60D4B8', label='Temp Agua')
@@ -738,15 +795,26 @@ class HistoryView(QWidget):
 
         # Configuración común para todas las gráficas
         for ax in [self.ax1, self.ax2, self.ax3]:
-            ax.grid(True, color='#444')
+            ax.grid(True, color='#403A59', linewidth=0.7, alpha=0.65)
             ax.set_facecolor('#1f2232')
             ax.tick_params(axis='x', colors='white', rotation=0)  # Texto horizontal
             ax.tick_params(axis='y', colors='white')
+            for spine in ax.spines.values():
+                spine.set_color('#514A69')
+        self.ax1_orp.tick_params(axis='y', colors='#4A90E2')
+        self.ax1_orp.set_facecolor('none')
+        for spine in self.ax1_orp.spines.values():
+            spine.set_color('#514A69')
 
         # Redibujar las gráficas
         self.canvas1.draw()
         self.canvas2.draw()
         self.canvas3.draw()
+
+    def _set_dual_axis_legend(self):
+        handles_left, labels_left = self.ax1.get_legend_handles_labels()
+        handles_right, labels_right = self.ax1_orp.get_legend_handles_labels()
+        self.ax1.legend(handles_left + handles_right, labels_left + labels_right)
 
     def populate_table(self, *_unused, force=False):
         filter_name = (self.filter_combo.currentText() or "").strip()
@@ -772,6 +840,7 @@ class HistoryView(QWidget):
 
         self.current_page = 0
         self.show_page()
+        self.pdf_button.setEnabled(bool(self.all_data))
 
         # Solo actualizar gráficas si hay datos
         if self.all_data:
@@ -785,7 +854,9 @@ class HistoryView(QWidget):
         page_data = self.all_data[start_index:end_index]
 
         self.table.setRowCount(len(page_data))
-        self.empty_table_label.setVisible(not self.all_data)
+        has_data = bool(self.all_data)
+        self.table.setVisible(has_data)
+        self.empty_table_state.setVisible(not has_data)
 
         for i, row in enumerate(page_data):
             for j, value in enumerate(row):
@@ -808,6 +879,8 @@ class HistoryView(QWidget):
 
     def generate_pdf(self):
         """Genera un PDF con gráficas y datos del filtro seleccionado"""
+        if not self.all_data:
+            return
         options = QFileDialog.Options()
         file_path, _ = QFileDialog.getSaveFileName(
             self, "Guardar PDF", "", "Archivos PDF (*.pdf)", options=options

@@ -18,6 +18,7 @@ from controllers.auth_controller import login_user
 from controllers.auth_controller import show_message
 from config.security import PASSWORD_MIN_LENGTH, hash_password
 from models.repositories.user_repository import UserRepository
+from views.ui_components import configure_modal_window, exec_message_box
 
 
 USER_REPOSITORY = UserRepository()
@@ -171,6 +172,7 @@ class AdminLoginView(QWidget):
     def show_password_recovery_dialog(self):
         # Primer modal - Ingresar correo
         self.email_dialog = QDialog(self)
+        configure_modal_window(self.email_dialog)
         self.email_dialog.setWindowTitle("Recuperar contraseña")
         self.email_dialog.setFixedSize(400, 200)
 
@@ -216,10 +218,11 @@ class AdminLoginView(QWidget):
         )
 
         if not email:
-            QMessageBox.warning(
+            exec_message_box(
                 self,
                 "Error",
                 "Ingresa un correo electrónico.",
+                icon=QMessageBox.Warning,
             )
             return
 
@@ -234,13 +237,14 @@ class AdminLoginView(QWidget):
             )
 
             if user is None:
-                QMessageBox.warning(
+                exec_message_box(
                     self,
                     "Error",
                     (
                         "El correo no corresponde "
                         "a un administrador activo."
                     ),
+                    icon=QMessageBox.Warning,
                 )
                 return
 
@@ -251,18 +255,20 @@ class AdminLoginView(QWidget):
             self.show_new_password_dialog()
 
         except Exception as error:
-            QMessageBox.critical(
+            exec_message_box(
                 self,
                 "Error",
                 (
                     "No fue posible verificar "
                     f"el correo:\n{error}"
                 ),
+                icon=QMessageBox.Critical,
             )
 
     def show_new_password_dialog(self):
         # Segundo modal - Nueva contraseña
         self.password_dialog = QDialog(self)
+        configure_modal_window(self.password_dialog)
         self.password_dialog.setWindowTitle("Nueva contraseña")
         self.password_dialog.setFixedSize(400, 250)
 
@@ -321,10 +327,11 @@ class AdminLoginView(QWidget):
             not new_password
             or not confirmed_password
         ):
-            QMessageBox.warning(
+            exec_message_box(
                 self,
                 "Error",
                 "Ambos campos son obligatorios.",
+                icon=QMessageBox.Warning,
             )
             return
 
@@ -332,7 +339,7 @@ class AdminLoginView(QWidget):
             len(new_password)
             < PASSWORD_MIN_LENGTH
         ):
-            QMessageBox.warning(
+            exec_message_box(
                 self,
                 "Error",
                 (
@@ -340,6 +347,7 @@ class AdminLoginView(QWidget):
                     f"al menos {PASSWORD_MIN_LENGTH} "
                     "caracteres."
                 ),
+                icon=QMessageBox.Warning,
             )
             return
 
@@ -347,10 +355,11 @@ class AdminLoginView(QWidget):
             new_password
             != confirmed_password
         ):
-            QMessageBox.warning(
+            exec_message_box(
                 self,
                 "Error",
                 "Las contraseñas no coinciden.",
+                icon=QMessageBox.Warning,
             )
             return
 
@@ -366,29 +375,32 @@ class AdminLoginView(QWidget):
                 hashed_password,
             )
 
-            QMessageBox.information(
+            exec_message_box(
                 self,
                 "Éxito",
                 "Contraseña cambiada correctamente.",
+                icon=QMessageBox.Information,
             )
 
             self.password_dialog.close()
 
         except ValueError as error:
-            QMessageBox.warning(
+            exec_message_box(
                 self,
                 "Error",
                 str(error),
+                icon=QMessageBox.Warning,
             )
 
         except Exception as error:
-            QMessageBox.critical(
+            exec_message_box(
                 self,
                 "Error",
                 (
                     "No fue posible cambiar "
                     f"la contraseña:\n{error}"
                 ),
+                icon=QMessageBox.Critical,
             )
 
     def login_action(self):

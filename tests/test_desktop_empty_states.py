@@ -57,11 +57,16 @@ class DesktopEmptyStateTests(unittest.TestCase):
         fake.canvas1 = Mock()
         fake.canvas2 = Mock()
         fake.canvas3 = Mock()
+        fake.graphics_container = Mock()
+        fake.graphics_empty_state = Mock()
+        fake.graphics_empty_state.message_label = Mock()
 
         with patch("views.history_view.QMessageBox.warning") as warning:
             HistoryView.show_error_message(fake, "No hay datos disponibles")
 
         warning.assert_not_called()
+        fake.graphics_container.hide.assert_called_once_with()
+        fake.graphics_empty_state.show.assert_called_once_with()
         fake.canvas1.draw.assert_called_once_with()
         fake.canvas2.draw.assert_called_once_with()
         fake.canvas3.draw.assert_called_once_with()

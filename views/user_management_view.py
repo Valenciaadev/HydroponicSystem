@@ -25,6 +25,7 @@ from controllers.auth_controller import (
 from models.repositories.user_repository import UserRepository
 from views.registration_view import RegistrationView
 from views.title_bar import TitleBar
+from views.ui_components import exec_message_box
 
 
 USER_REPOSITORY = UserRepository()
@@ -194,10 +195,21 @@ class UserManagementView(QWidget):
             QComboBox {
                 background-color: #1E1B2E;
                 color: white;
-                padding: 8px;
+                padding: 8px 34px 8px 12px;
                 border: 2px solid #30EACE;
                 border-radius: 20px;
                 font: bold;
+            }
+            QComboBox::drop-down {
+                border: none;
+                width: 30px;
+                subcontrol-origin: padding;
+                subcontrol-position: top right;
+            }
+            QComboBox::down-arrow {
+                image: url(assets/icons/arrow-down.svg);
+                width: 12px;
+                height: 12px;
             }
             QComboBox QAbstractItemView {
                 background-color: #1E1B2E;
@@ -247,8 +259,8 @@ class UserManagementView(QWidget):
         
     def open_registration_dialog(self):
         dialog = RegistrationDialog(self)
-        dialog.exec_()  # Modal bloqueante
-        self.refresh_data()
+        if dialog.exec_() == QDialog.Accepted:
+            self.refresh_data()
 
     def create_gradient_input(self, placeholder_text=""):
         """Crea un input con el marco degradado como los actuadores"""
@@ -258,10 +270,9 @@ class UserManagementView(QWidget):
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
                     stop:0 #60D4B8, stop:1 #1E2233);
                 border-radius: 20px;
-                padding: 2px;
             }
         """)
-        outer_frame.setFixedHeight(45)
+        outer_frame.setFixedHeight(46)
 
         inner_frame = QFrame()
         inner_frame.setStyleSheet("""
@@ -272,7 +283,7 @@ class UserManagementView(QWidget):
         """)
 
         layout = QHBoxLayout(inner_frame)
-        layout.setContentsMargins(10, 0, 10, 0)
+        layout.setContentsMargins(12, 0, 12, 0)
 
         input_field = QLineEdit()
         input_field.setPlaceholderText(placeholder_text)
@@ -289,10 +300,11 @@ class UserManagementView(QWidget):
                 font-style: italic;  /* Cursiva */
             }
         """)
-        layout.addWidget(input_field)
+        input_field.setFixedHeight(38)
+        layout.addWidget(input_field, alignment=Qt.AlignVCenter)
 
         outer_layout = QVBoxLayout(outer_frame)
-        outer_layout.setContentsMargins(0, 0, 0, 0)
+        outer_layout.setContentsMargins(2, 2, 2, 2)
         outer_layout.addWidget(inner_frame)
 
         # Guardamos referencia al input
@@ -318,13 +330,14 @@ class UserManagementView(QWidget):
                 for row in rows
             ]
 
+            self.clear_user_list()
+
             if self.all_users:
-                self.show_all_users()
+                for user in self.all_users:
+                    self.add_user_to_list(user)
 
             else:
-                self.show_no_results_message(
-                    "No hay usuarios registrados"
-                )
+                self.show_no_results_message()
 
         except Exception as error:
             print(
@@ -332,13 +345,14 @@ class UserManagementView(QWidget):
                 f"desde DB v2: {error}"
             )
 
-            QMessageBox.critical(
+            exec_message_box(
                 self,
                 "Error",
                 (
                     "No se pudieron cargar "
                     f"los usuarios:\n{error}"
                 ),
+                icon=QMessageBox.Critical,
             )
 
             self.all_users = []
@@ -505,7 +519,7 @@ class UserManagementView(QWidget):
         # Agregar al layout de scroll
         self.scroll_layout.addWidget(outer_frame)
 
-    def show_no_results_message(self, search_text):
+    def show_no_results_message(self, search_text=None):
         """Muestra un mensaje cuando no hay resultados de búsqueda"""
         frame = QFrame()
         frame.setStyleSheet("""
@@ -516,7 +530,12 @@ class UserManagementView(QWidget):
         layout = QVBoxLayout(frame)
         layout.setContentsMargins(20, 20, 20, 20)
         
-        lbl = QLabel(f"No se encontraron usuarios para: '{search_text}'")
+        message = (
+            "No hay usuarios registrados"
+            if search_text is None
+            else f"No se encontraron usuarios para: '{search_text}'"
+        )
+        lbl = QLabel(message)
         lbl.setStyleSheet("""
             color: #FFFFFF;
             font-size: 16px;

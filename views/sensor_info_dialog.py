@@ -30,7 +30,7 @@ class SensorInfoDialog(QDialog):
         parent_app,
         sensor_key=None,
     ):
-        super().__init__()
+        super().__init__(parent_app)
 
         self.sensor_key = sensor_key
         self.parent_app = parent_app
@@ -39,10 +39,8 @@ class SensorInfoDialog(QDialog):
             Qt.FramelessWindowHint
         )
 
-        self.setFixedSize(
-            400,
-            600,
-        )
+        self.setMinimumSize(440, 640)
+        self.resize(460, 690)
 
         layout = QVBoxLayout()
 
@@ -237,6 +235,7 @@ class SensorInfoDialog(QDialog):
         label_text,
     ):
         container = QWidget()
+        container.setMinimumHeight(66)
 
         container_layout = QVBoxLayout(
             container
@@ -250,7 +249,7 @@ class SensorInfoDialog(QDialog):
         )
 
         container_layout.setSpacing(
-            2
+            6
         )
 
         label = QLabel(

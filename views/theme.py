@@ -59,7 +59,15 @@ QDoubleSpinBox:focus, QDateTimeEdit:focus, QTimeEdit:focus {{
 
 QComboBox::drop-down {{
     border: none;
-    width: 28px;
+    width: 32px;
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+}}
+
+QComboBox::down-arrow {{
+    image: url(assets/icons/arrow-down.svg);
+    width: 12px;
+    height: 12px;
 }}
 
 QComboBox QAbstractItemView {{

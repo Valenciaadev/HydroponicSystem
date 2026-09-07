@@ -151,6 +151,7 @@ class AuthenticationWindow(QDialog):
         self.title_bar = TitleBar(
             self,
             height=40,
+            allow_minimize=True,
             allow_maximize=True,
             contents_margins=(10, 0, 0, 10),
         )
