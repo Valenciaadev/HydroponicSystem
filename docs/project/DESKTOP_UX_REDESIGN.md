@@ -1,8 +1,9 @@
 # HydroBox Desktop — Rediseño UX adelantado
 
-Actualizado: **2026-09-06**
+Actualizado: **2026-09-07**
 
-Estado: **IMPLEMENTADO / BASE VISUAL REFINADA** en `f27581a` + `c23950c`.
+Estado: **IMPLEMENTADO / BASE VISUAL REFINADA** en `f27581a` + `c23950c` +
+`99616b1` + `a46d281`.
 
 ## Motivo
 
@@ -108,6 +109,19 @@ hardware. La revisión con el backend gráfico Windows se completó correctament
 - `git diff --check` correcto;
 - el refinamiento UX no cambió schema Core, firmware externo, legacy-reference
   ni hardware.
+
+## Refinamiento modal posterior — 2026-09-07
+
+- La barra frameless reserva 40 px y neutraliza el `min-height` global en sus
+  botones; la `X` completa queda centrada dentro de un control de 32 px.
+- Características de actuadores/sensores y Agregar usuario fijan altura mínima
+  por campo y contenido desplazable, por lo que labels e inputs ya no se
+  comprimen ni superponen.
+- Gestionar dosis recupera sus dimensiones anteriores `480×440` (mínimo
+  `460×410`) sin modificar validación, Edge gateway ni lógica de dosificación.
+- `render-desktop-ux.py dialogs` fue actualizado con las dimensiones vigentes;
+  los previews se generaron con exit 0.
+- Verificación posterior: regresión UX focalizada 9/9 y suite Desktop 101/101.
 
 ## Alcance que permanece posterior
 

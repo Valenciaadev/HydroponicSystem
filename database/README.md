@@ -326,8 +326,8 @@ Para una instalación existente en versión 3, la actualización se encuentra en
 
 `database/core/migrations/004_api_control_intents.sql`
 
-Sobre el contenedor DEV persistente, confirmar primero que
-`MAX(hydrobox.schema_versions.version_number) = 2` y aplicar una sola vez:
+Sobre el contenedor DEV persistente, confirmar primero la versión real. Si es 2,
+aplicar una sola vez 003:
 
 ```powershell
 Get-Content .\database\core\migrations\003_automation_scheduling.sql -Raw |
@@ -335,13 +335,22 @@ Get-Content .\database\core\migrations\003_automation_scheduling.sql -Raw |
     'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
 ```
 
-Después deben existir las cuatro tablas `automation_*` y la versión 3. Este
-flujo no reinstala Core, no borra datos y nunca debe apuntar a
+Después deben existir las cuatro tablas `automation_*` y la versión 3. Si la
+versión confirmada es 3, aplicar una sola vez 004:
+
+```powershell
+Get-Content .\database\core\migrations\004_api_control_intents.sql -Raw |
+  docker exec -i hydrobox-mariadb-dev sh -lc `
+    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+```
+
+Después deben existir `automation_rules.version`, `dosing_requests` y la
+versión 4. Este flujo no reinstala Core, no borra datos y nunca debe apuntar a
 `hydrophonic_sys`.
 
 Una instalación fresca no necesita ejecutar esa migración: el DDL
 actual ya contiene todas las estructuras y el seed registra las versiones
-1, 2 y 3.
+1, 2, 3 y 4.
 
 La ruta aislada de upgrade v2→v3 puede ejecutarse de forma independiente:
 

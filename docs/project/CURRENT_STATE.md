@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | remoto `3a306c5` | continuidad WB-006 local pendiente de commit |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | local `a46d281`; remoto `568896f` | UX modal probado; documentación local pendiente |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | remoto `e189852` | limpio; WB-006 Historial WIP preservado en `stash@{0}` |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
@@ -16,9 +16,9 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 
 ## Punto exacto
 
-**Intervención temporal actual: corregir los modales Desktop reportados y
-actualizar de forma segura la DB DEV local de Core v3 a v4. Después reanudar
-WB-006 exactamente en el slice Historial/PDF preservado como WIP.**
+**La intervención Desktop quedó implementada y validada. Punto exacto: publicar
+el commit funcional y este checkpoint, recuperar Web `stash@{0}` y reanudar
+WB-006 en el slice Historial/PDF.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -32,16 +32,20 @@ WB-006 exactamente en el slice Historial/PDF preservado como WIP.**
   compresión de registro/características/dosis y alinea la tarjeta, icono,
   márgenes, fondo interno y Cancelar de Automation con las demás vistas.
 - `454cd50`: publica el checkpoint documental de esos refinamientos Desktop.
+- `a46d281`: evita compresión de campos en Características/Registro, centra la
+  `X` de las barras frameless y restaura las dimensiones previas de Gestionar
+  dosis sin cambiar su lógica.
 - `6f8c36b`: Desktop retira flags/puertos físicos obsoletos y documenta la
   preparación real de `.env`, Edge y firmware.
 - Core canónico evolucionó a schema v4 en `8dbd67d`: versionado optimista de
   Automation, `dosing_requests` durable en ml y evidencia explícita de aplicación
   física. Fresh install, v2→v3 y v3→v4 se validaron en entornos temporales.
-- La DB DEV local `hydrobox` sigue confirmada en Core v3 tras migration 003. No se
-  aplicó migration 004 sobre esa DB persistente; la base legacy permaneció intacta.
+- La DB DEV local `hydrobox` fue respaldada y actualizada explícitamente de Core
+  v3 a v4 mediante migration 004. Conservó 5 ciclos, 8 reglas y 146 comandos;
+  las reglas quedaron en versión 1. `hydrophonic_sys` no fue tocada.
 - WB-001, WB-002 y WB-003 están publicados. WB-003 añade once rutas
   `/api/v1`: cinco catálogos, cuatro operaciones de ciclos y dos de telemetría.
-  Usa Core v3 separado, keys/UUID/UTC, cursor firmado, idempotencia, principal
+  Usa Core v4 separado, keys/UUID/UTC, cursor firmado, idempotencia, principal
   Edge y autorización por scope/rol/sitio; `/api/*` legacy permanece intacto.
 - `b0b2b4a` implementa y publica WB-004: commands, dosing requests,
   applications confirmadas, CRUD/versionado Automation e historial de
@@ -74,13 +78,13 @@ WB-006 exactamente en el slice Historial/PDF preservado como WIP.**
 
 ## Verificación vigente
 
-- Desktop: **101/101 Python**; regresiones UX focalizadas **19/19** y previews
-  deterministas de Automation, registro, alertas, características y dosis
-  revisadas, además de las vistas ya cubiertas.
+- Desktop: **101/101 Python**; regresión modal focalizada **9/9**, compilación
+  sintáctica y previews deterministas de registro, características y dosis con
+  las nuevas geometrías.
 - Core DB v4: **25/25 SQL**, fresh install, upgrade v2→v3 y upgrade v3→v4
   correctos; cleanup temporal OK.
-- DB DEV local: schema version 3, cuatro tablas `automation_*` íntegras y
-  `AutomationRepository` OK con 0 reglas.
+- DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
+  `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
 - Edge: **101/101** (99 pass + 2 omitidos sin peer); harness Edge↔Firmware 2/2.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
@@ -92,13 +96,9 @@ WB-006 exactamente en el slice Historial/PDF preservado como WIP.**
 
 ## Siguiente acción EXACTA
 
-1. Corregir espaciado/alto de los modales Características de actuadores y
-   sensores, Agregar usuario y el centrado vertical de todos los botones `X`;
-   restaurar el layout anterior de Gestionar dosis.
-2. Validar la migration Core 004 y aplicarla únicamente a la DB DEV local
-   `hydrobox`, actualmente v3, para resolver la columna `automation_rules.version`.
-3. Probar, revisar, commitear y publicar Desktop con autorización vigente.
-4. Recuperar Web `stash@{0}` y terminar Historial/PDF por `crop_key`, UTC,
+1. Crear el checkpoint documental Desktop y publicar `a46d281` + documentación
+   con la autorización vigente.
+2. Recuperar Web `stash@{0}` y terminar Historial/PDF por `crop_key`, UTC,
    paginación/filtros y estados vacíos, sin tocar Mobile legacy.
 
 ## Pendientes que NO deben perderse
@@ -120,9 +120,9 @@ WB-006 exactamente en el slice Historial/PDF preservado como WIP.**
 - `HYDROBOX_WEB_DOMAIN_SOURCE=core` gobierna las pantallas ya migradas. `legacy`
   es rollback manual temporal, no fallback ante errores Core; ambas conexiones
   siguen necesarias mientras Mobile consuma `/api/*` legacy.
-- Ejecutar código Core v4 contra la DB DEV v3 produce `Unknown column
-  'r.version'`; es incompatibilidad de schema esperada, no corrupción. Migration
-  004 debe aplicarse mediante el instalador versionado y verificarse después.
+- El backup previo a migration 004 está fuera de Git en
+  `../.artifacts/db-backups/hydrobox-pre-v4-20260907.sql`; no contiene configuración
+  ni debe versionarse. El error `Unknown column 'r.version'` quedó resuelto.
 - `Desktop/.venv` conserva dependencias pero su launcher apunta a un Python
   3.10 ausente. Este checkpoint usó Python 3.10.11 oficial temporal + sus
   site-packages sin modificar el entorno; reparar el runtime local es pendiente.

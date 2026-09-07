@@ -111,11 +111,13 @@ docker compose --env-file .env.docker up -d
 docker compose --env-file .env.docker ps
 ```
 
-En Linux los comandos son iguales. El volumen `hydrobox_mariadb_dev_data` es persistente. El bootstrap instala Core schema v3 únicamente cuando MariaDB inicializa un volumen nuevo.
+En Linux los comandos son iguales. El volumen `hydrobox_mariadb_dev_data` es
+persistente. El bootstrap instala Core schema v4 únicamente cuando MariaDB
+inicializa un volumen nuevo.
 
-Si el volumen ya existía con Core schema version 2, **no** ejecutes el instalador
-fresh sobre él. Aplica una sola vez la migración oficial y después comprueba que
-`hydrobox.schema_versions` termina en `core-v3-automation-scheduling`:
+Si el volumen ya existía, **no** ejecutes el instalador fresh sobre él. Consulta
+primero `MAX(hydrobox.schema_versions.version_number)` y aplica en orden solo las
+migrations que falten. Para Core v2, aplica primero 003:
 
 ```powershell
 Get-Content .\database\core\migrations\003_automation_scheduling.sql -Raw |
@@ -123,8 +125,18 @@ Get-Content .\database\core\migrations\003_automation_scheduling.sql -Raw |
     'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
 ```
 
-La migración no debe repetirse y nunca se aplica a `hydrophonic_sys`. Las
-instalaciones nuevas conservan el flujo normal de Compose/fresh install.
+Para Core v3, aplica una sola vez 004:
+
+```powershell
+Get-Content .\database\core\migrations\004_api_control_intents.sql -Raw |
+  docker exec -i hydrobox-mariadb-dev sh -lc `
+    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+```
+
+Después confirma versión 4, columna `automation_rules.version` y tabla
+`dosing_requests`. Las migrations no deben repetirse y nunca se aplican a
+`hydrophonic_sys`. Las instalaciones nuevas conservan el flujo normal de
+Compose/fresh install.
 
 Para detener sin destruir datos:
 
@@ -225,7 +237,7 @@ models/database.py       adapters públicos de compatibilidad Desktop
 models/telemetry_compatibility.py
 services/                commands, dosing, Automation y lifecycle
 views/                   interfaz PyQt5
-database/                fuente de verdad Core schema v3
+database/                fuente de verdad Core schema v4
 tests/                   unitarios, UI offscreen e integración DB
 edge/                    runtime Edge moderno, aislado y simulado
 firmware/                core C++17 host-simulated, sin board adapter
