@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-09-06
+Actualizado: 2026-09-07
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -20,7 +20,8 @@ Código recuperado y sanitizado como referencia. No está modernizado ni despleg
 
 ### Fase 3 — DB v2 Core — IMPLEMENTADO
 
-Core MariaDB con 21 tablas, una vista, versionado 1–3 e integridad base, incluido el modelo durable de Automation.
+Core MariaDB con 22 tablas, una vista, versionado 1–4 e integridad base,
+incluidos Automation versionado e intenciones durables de dosificación.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
 
@@ -58,7 +59,7 @@ del usuario. Mapa completo en `BACKLOG.md`.
 
 **REPARTO DIFERIDO:** el usuario confirmó que todas las olas permanecen sin
 assignees hasta que el equipo las reparta posteriormente. No se infieren personas
-por autoría Git. Esto no bloquea continuar Fase 18 por `WB-004`.
+por autoría Git. Esto no bloquea continuar por dependencias del roadmap.
 
 ## C. Siguiente núcleo técnico: Edge + Arduino + Desktop
 
@@ -165,18 +166,19 @@ productivo todavía.
 
 ## E. Backend e infraestructura central
 
-### Fase 18 — API central v1 — ACTUAL / WB-003 PUBLICADO / WB-004 GATED
+### Fase 18 — API central v1 — ACTUAL / WB-004 IMPLEMENTADO LOCALMENTE
 
 Auditar y evolucionar el repo Web/Backend; definir OpenAPI, versionado, autenticación, autorización, roles y contratos para telemetry, crops, sensors, actuators, commands, nutrients, automations, history, alerts y health. Mobile será consumidor principal. No crear cuarto repo por defecto.
 
 El diseño aditivo `/api/v1` fue aceptado y publicado en Web. `WB-003` está
 implementado y publicado en `659f5a4` + `d69ba23`: once
 rutas de catálogos, ciclos y telemetría con autorización, sitio fail-closed,
-UUID/UTC, cursor e idempotencia; Web #5 está cerrada. La auditoría `WB-004` fue
-publicada en `3672198`: commands son implementables, pero dosing requiere una
-decisión sobre intención durable/calibración Edge y Automation requiere una
-evolución de versión fuerte en Core. Los schemas específicos de eventos sync
-permanecen bajo ownership de HD-012. Tracker activo: Web #6.
+UUID/UTC, cursor e idempotencia; Web #5 está cerrada. `WB-004` implementa
+commands `pending`, intención durable de dosing y CRUD Automation con ETag
+fuerte sobre Core v4; está validado localmente y pendiente de push/cierre de
+Web #6. Los schemas específicos de eventos sync permanecen bajo ownership de
+HD-012. Después de publicar el checkpoint, la siguiente unidad secuencial es
+WB-005, diseño reproducible de infraestructura sin deployment real.
 
 ### Fase 19 — Servidor universidad — PENDIENTE
 

@@ -1,6 +1,6 @@
 # HydroBox — Contratos canónicos y compatibilidad
 
-Actualizado: **2026-09-05**
+Actualizado: **2026-09-07**
 
 Estado: **FASE 8A — CONSOLIDADO**
 
@@ -10,15 +10,15 @@ todavía el protocolo MQTT, serial ni la API central definitivos.
 
 Fuentes auditadas:
 
-- Desktop `feature/db-v2` hasta `8e9beed`, incluyendo SQL Core v3, repositories,
+- Desktop `feature/db-v2` hasta `8dbd67d`, incluyendo SQL Core v4, repositories,
   services y tests;
-- Web/Backend `feature-valencia` en `ad7ca7d`;
+- Web/Backend `feature-valencia` hasta `50e4248`; funcional `b0b2b4a`;
 - Mobile `feature-valencia` en `2e03121`;
 - `DECISIONS.md`, `ARCHITECTURE.md` y `AUTOMATION_DESIGN.md`.
 
 ## 1. Clasificación
 
-- **CANONICAL / IMPLEMENTED:** existe en Desktop DB v2/Core v3 y está respaldado
+- **CANONICAL / IMPLEMENTED:** existe en Desktop DB v2/Core v4 y está respaldado
   por código/tests.
 - **TRANSITIONAL:** existe y opera localmente, pero no es el contrato objetivo.
 - **LEGACY:** pertenece al Web/Mobile/Edge recuperado y solo sirve como entrada
@@ -391,14 +391,12 @@ cuatro operaciones de ciclos y dos de telemetría. Incluye envelopes de éxito/
 Problem Details, keys/UUID, UTC `Z`, cursor, idempotencia y scopes; convive con
 `/api/*` legacy. No existe transporte MQTT ni deployment.
 
-La auditoría WB-004 publicada en `3672198` confirma que commands puede mapearse
-a `actuator_commands` sin fake ACK. El request de dosing en ml no tiene entidad
-durable ni puede convertirse a `duration_ms` en Web sin violar el ownership de
-calibración Edge; Automation tampoco tiene aún la versión fuerte exigida por
-`If-Match`. Ambos gaps permanecen explícitos hasta una decisión/evolución
-coordinada del contrato y Core.
+WB-004 preserva commands en `actuator_commands` sin fake ACK. `DEC-053` resolvió
+el gap de dosing mediante `dosing_requests`: la API persiste ml y Edge aplica
+calibración/correlación después. Core v4 añade `automation_rules.version` para
+ETag/`If-Match`; Desktop incrementa la versión en mutaciones propias.
 
-Como Core v3 no contiene dimensión multi-sitio, `DEC-052` liga fail-closed cada
+Como Core v4 no contiene dimensión multi-sitio, `DEC-052` liga fail-closed cada
 conexión `hydrobox_core` a un solo `HYDROBOX_CORE_SITE_KEY`. Es una contención
 de seguridad transicional; multi-tenancy real sigue pendiente de diseño.
 
@@ -420,7 +418,7 @@ Continúan pendientes de diseño o implementación:
 - topics MQTT, QoS por mensaje y retained policy;
 - ownership central/local y resolución de conflictos;
 - event types/payloads definitivos de outbox;
-- endpoints v1 de commands, dosing y Automation (WB-004), además de sync HD-012;
+- publicación de WB-004 y endpoints de sync HD-012;
 - adapter serial productivo, board wiring y validación HIL del protocolo v1.
 
 HD-003 documenta una propuesta coherente para estas fronteras en

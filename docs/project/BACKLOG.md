@@ -254,9 +254,9 @@ Cada issue ejecutable contiene una guía específica con:
 - hard gates aplicables.
 
 El usuario confirmó que los issues deben permanecer sin assignee hasta que el
-equipo los reparta posteriormente. Esto no bloquea continuar `WB-004`.
+equipo los reparta posteriormente. Esto no bloquea continuar por dependencias.
 
-Estado de ejecución al 2026-09-06:
+Estado de ejecución al 2026-09-07:
 
 - `HD-E01` / Desktop #5: **COMPLETADO / CLOSED / SIMULATION ONLY**; todos los
   hijos #6–#16 están cerrados y la evidencia integrada está publicada en
@@ -305,9 +305,10 @@ Estado de ejecución al 2026-09-06:
 - `WB-003` / Web #5: **IMPLEMENTADO / PUBLICADO / CLOSED** en
   `659f5a4` + `d69ba23`; once rutas de catálogos, ciclos y telemetría pasan
   87/87 tests Web, 939 assertions, lint PHP y build Vite;
-- `WB-004` / Web #6: **AUDIT COMPLETA / DESIGN GATED** en `3672198`; commands
-  tienen mapeo seguro, pero dosing requiere resolver intención durable vs.
-  disponibilidad Edge y Automation requiere versionado fuerte Core;
+- `WB-004` / Web #6: **IMPLEMENTADO LOCALMENTE / PENDIENTE DE PUSH** en
+  Desktop `8dbd67d` y Web `b0b2b4a`; Core v4 añade intención durable de dosing
+  y versión Automation, y la API conserva lifecycle/ETag sin fake ACK. Verificado
+  con 25/25 SQL, 99/99 Python y 99/99 Web (1024 assertions);
 - `HD-012`: **AUDIT COMPLETA / DESIGN DESBLOQUEADO** por WB-002; se coordina
   con la implementación API y mantiene ownership de payloads sync específicos;
 - `HD-028`: **COMPLETADO / PUBLICADO** en `f27581a` y refinado en `c23950c`;

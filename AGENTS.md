@@ -28,7 +28,9 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
 
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.
 - MariaDB 10.6; DB v2 canónica `hydrobox`; fuente de verdad SQL en `database/`.
-- Domains 1–7 están implementados sobre DB v2; el Core está en schema version 3.
+- Domains 1–7 están implementados sobre DB v2; el Core canónico está en schema
+  version 4. Una DB DEV existente puede seguir en v3 hasta aplicar migration 004
+  de forma explícita y no destructiva.
 - Domain 7 Automation y la retirada del scheduler legacy terminaron en `04b8eb3`; la fase actual se consulta siempre en `docs/project/CURRENT_STATE.md`.
 - `models/hardware_thread.py` es LEGACY/inactivo: conserva serial, PoolKit/GPIO y
   dosing state machine solo como referencia transicional; `main.py`, Views y

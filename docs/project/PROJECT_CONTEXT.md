@@ -55,18 +55,18 @@ SCADA, usuarios y notificaciones; rutas/clientes legacy. WB-003 añade y publica
 once rutas `/api/v1` para catálogos, ciclos y telemetría con keys/UUID/UTC,
 cursor, idempotencia, roles/scopes/sitio y principal Edge separado.
 
-**GATED:** la auditoría WB-004 está publicada, pero la intención de dosis en ml
-requiere persistencia lógica y calibración propiedad de Edge; no se convertirá
-en Web con constantes temporales Desktop. Automation requiere además versionado
-fuerte antes de habilitar mutaciones concurrentes desde API.
+**IMPLEMENTADO LOCALMENTE / PENDIENTE DE PUBLICACIÓN:** WB-004 expone commands,
+intenciones de dosis y Automation. Core v4 persiste la intención en ml y la
+versión fuerte de reglas; Web no calcula calibración ni fabrica ACK. Edge/HD-012
+siguen siendo propietarios de la conversión física y correlación posterior.
 
 **TRANSITIONAL/LEGACY:** los modelos y migraciones históricas usan contratos
 como `actuadores`, `sensores`, `config_sensores`, `registro_mediciones` y
 `seleccion_hortalizas`. Esas rutas continúan side-by-side y Mobile todavía las
-consume. Commands, dosing, Automation, sync, token lifecycle, seguridad
-operacional y despliegue de API v1 siguen pendientes.
+consume. Sync, token lifecycle completo, seguridad operacional y despliegue de
+API v1 siguen pendientes.
 
-**TEMPORAL / FAIL-CLOSED:** Core v3 no es multi-sitio. La conexión API se liga a
+**TEMPORAL / FAIL-CLOSED:** Core v4 no es multi-sitio. La conexión API se liga a
 un solo `HYDROBOX_CORE_SITE_KEY` hasta que exista un diseño explícito de tenancy;
 esto evita exponer datos cross-site pero no constituye la solución final.
 
@@ -80,7 +80,7 @@ esto evita exponer datos cross-site pero no constituye la solución final.
 
 ### DB
 
-**IMPLEMENTADO:** HydroBox DB v2 usa MariaDB 10.6 y la base canónica `hydrobox`. Es un fresh restart. El Core actual contiene 21 tablas, una vista y schema version 3. La fuente de verdad está en `Desktop/database/`.
+**IMPLEMENTADO:** HydroBox DB v2 usa MariaDB 10.6 y la base canónica `hydrobox`. Es un fresh restart. El Core actual contiene 22 tablas, una vista y schema version 4. La fuente de verdad está en `Desktop/database/`.
 
 Principios aceptados:
 

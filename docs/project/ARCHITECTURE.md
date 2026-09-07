@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-09-06
+Actualizado: 2026-09-07
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -34,7 +34,7 @@ usa Sanctum, scopes, roles/membresía humana, principal Edge separado,
 Problem Details, UUID/UTC, cursor firmado e idempotencia durable. Laravel usa
 una conexión `hydrobox_core` aparte y no duplica el DDL de dominio Core.
 
-Core v3 actual carece de `site_id`/`site_key`. Por `DEC-052`, cada conexión se
+Core v4 actual carece de `site_id`/`site_key`. Por `DEC-052`, cada conexión se
 liga a un único `HYDROBOX_CORE_SITE_KEY`: configuración ausente falla 503 y un
 sitio diferente se oculta con 404. Esto es contención transicional, no una
 implementación multi-tenant. Las pruebas se ejecutaron sobre SQLite aislado;
@@ -81,7 +81,7 @@ flowchart LR
     AV --> AS[AutomationService]
     AE[AutomationEngine<br/>timer Desktop] --> AS
     AS --> AR[AutomationRepository]
-    AR --> DB[(Automation Core v3)]
+    AR --> DB[(Automation Core v4)]
     AE --> CS[Actuator/Dosing Services]
     S --> C[(actuator_commands / DB v2)]
     CS --> C
@@ -187,7 +187,10 @@ flowchart TB
     Users --> Commands
 ```
 
-Son 21 tablas y una vista, Core schema version 3. Automation conserva definición, calendario y ejecuciones por separado; cada ejecución despachada referencia un `actuator_command` concreto.
+Son 22 tablas y una vista, Core schema version 4. Automation conserva
+definición, calendario, versión y ejecuciones por separado. `dosing_requests`
+conserva la intención en ml sin calibración y solo enlaza command/aplicación
+cuando Edge y la evidencia física lo permiten.
 
 ## B. TARGET ARCHITECTURE
 
