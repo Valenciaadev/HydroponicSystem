@@ -62,14 +62,14 @@ class ActuatorInfoDialog(QDialog):
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setWindowModality(Qt.WindowModal)
 
-        self.setMinimumSize(460, 520)
-        self.resize(500, 700)
+        self.setMinimumSize(500, 560)
+        self.resize(560, 700)
 
         layout = QVBoxLayout()
 
         layout.setContentsMargins(
             0,
-            5,
+            0,
             0,
             10,
         )
@@ -112,14 +112,14 @@ class ActuatorInfoDialog(QDialog):
 
 
         form_layout = QFormLayout()
-        form_layout.setContentsMargins(24, 0, 24, 0)
+        form_layout.setContentsMargins(28, 12, 28, 16)
 
         form_layout.setFieldGrowthPolicy(
             QFormLayout.AllNonFixedFieldsGrow
         )
 
         form_layout.setVerticalSpacing(
-            14
+            12
         )
 
 
@@ -186,6 +186,7 @@ class ActuatorInfoDialog(QDialog):
         form_widget.setLayout(
             form_layout
         )
+        form_widget.setMinimumHeight(700)
 
         self.form_scroll = QScrollArea()
         self.form_scroll.setObjectName("ActuatorInfoScroll")
@@ -282,7 +283,7 @@ class ActuatorInfoDialog(QDialog):
         label_text,
     ):
         container = QWidget()
-        container.setMinimumHeight(66)
+        container.setMinimumHeight(84)
 
         container_layout = QVBoxLayout(
             container
@@ -296,7 +297,7 @@ class ActuatorInfoDialog(QDialog):
         )
 
         container_layout.setSpacing(
-            6
+            8
         )
 
 
@@ -354,6 +355,7 @@ class ActuatorInfoDialog(QDialog):
             QSizePolicy.Expanding,
             QSizePolicy.Fixed,
         )
+        input_field.setMinimumHeight(44)
 
         container_layout.addWidget(
             input_field

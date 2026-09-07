@@ -56,6 +56,8 @@ class RegistrationView(QWidget):
             )
 
         layout = QVBoxLayout()
+        layout.setContentsMargins(28, 22, 28, 26)
+        layout.setSpacing(16)
         # Título
         title_label = QLabel("Regístrate")
         title_label.setAlignment(Qt.AlignCenter)
@@ -64,7 +66,7 @@ class RegistrationView(QWidget):
         layout.addWidget(title_label)
 
         form_layout = QFormLayout()
-        form_layout.setVerticalSpacing(8)
+        form_layout.setVerticalSpacing(12)
 
         self.first_name_input = self.create_labeled_input("Nombre", "Ej. Juan")
         form_layout.addRow("", self.first_name_input)
@@ -131,10 +133,10 @@ class RegistrationView(QWidget):
             )
 
         role_container = QWidget()
-        role_container.setMinimumHeight(72)
+        role_container.setMinimumHeight(88)
         role_layout = QVBoxLayout(role_container)
         role_layout.setContentsMargins(0, 0, 0, 0)
-        role_layout.setSpacing(2)
+        role_layout.setSpacing(8)
 
         role_label = QLabel("Rol")
         role_label.setFont(QFont("Candara", 12))
@@ -148,6 +150,7 @@ class RegistrationView(QWidget):
             }
         """)
         role_layout.addWidget(role_label)
+        self.role_combo.setMinimumHeight(44)
         role_layout.addWidget(self.role_combo)
 
         form_layout.addRow("", role_container)
@@ -212,13 +215,14 @@ class RegistrationView(QWidget):
 
         layout.addLayout(button_layout)
         self.setLayout(layout)
+        self.setMinimumHeight(850)
 
     def create_labeled_input(self, label_text, placeholder=""):
         container = QWidget()
-        container.setMinimumHeight(72)
+        container.setMinimumHeight(88)
         container_layout = QVBoxLayout(container)
         container_layout.setContentsMargins(0, 0, 0, 0)
-        container_layout.setSpacing(2)
+        container_layout.setSpacing(8)
 
         label = QLabel(label_text)
         label.setFont(QFont("Candara", 12))
@@ -246,6 +250,7 @@ class RegistrationView(QWidget):
                 border-radius: 20px;
             }
         """)
+        input_field.setMinimumHeight(44)
         container_layout.addWidget(input_field)
         container.input_field = input_field
         return container

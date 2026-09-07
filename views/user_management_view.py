@@ -562,12 +562,12 @@ class RegistrationDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
-        self.setMinimumSize(520, 560)
-        self.resize(560, 720)
+        self.setMinimumSize(560, 560)
+        self.resize(620, 720)
         self.setStyleSheet("background-color: #1E1B2E;")
 
         layout = QVBoxLayout()
-        layout.setContentsMargins(10, 5, 10, 10)
+        layout.setContentsMargins(0, 0, 0, 12)
 
         # Barra de título reutilizable
         self.title_bar = TitleBar(self)
@@ -580,6 +580,7 @@ class RegistrationDialog(QDialog):
         self.form_scroll.setWidgetResizable(True)
         self.form_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.form_scroll.setWidget(self.registration_view)
+        self.form_scroll.setMinimumWidth(580)
         layout.addWidget(self.form_scroll, 1)
 
         self.setLayout(layout)

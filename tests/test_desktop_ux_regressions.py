@@ -55,6 +55,11 @@ class DesktopUxRegressionTests(unittest.TestCase):
         self.addCleanup(dialog.deleteLater)
 
         self.assertEqual(len(bar.findChildren(QPushButton)), 1)
+        close_button = bar.findChild(QPushButton, "TitleBarWindowButton")
+        self.assertEqual(bar.height(), 40)
+        self.assertEqual(close_button.height(), 32)
+        self.assertEqual(close_button.width(), 32)
+        self.assertEqual(close_button.iconSize().height(), 18)
 
         full_bar = TitleBar(
             dialog,
@@ -117,9 +122,19 @@ class DesktopUxRegressionTests(unittest.TestCase):
         self.assertLessEqual(actuator.height(), 700)
         self.assertLessEqual(registration.height(), 720)
         self.assertGreaterEqual(
-            registration.registration_view.first_name_input.minimumHeight(), 72
+            registration.registration_view.first_name_input.minimumHeight(), 88
         )
+        self.assertGreaterEqual(actuator.name_input.minimumHeight(), 84)
+        self.assertGreaterEqual(sensor.name_input.minimumHeight(), 84)
+        self.assertGreaterEqual(
+            registration.registration_view.first_name_input.input_field.minimumHeight(),
+            44,
+        )
+        self.assertGreaterEqual(actuator.form_scroll.widget().minimumHeight(), 700)
+        self.assertGreaterEqual(sensor.form_scroll.widget().minimumHeight(), 510)
         self.assertGreaterEqual(dose.dose_input.minimumHeight(), 82)
+        self.assertEqual((dose.width(), dose.height()), (480, 440))
+        self.assertEqual((dose.minimumWidth(), dose.minimumHeight()), (460, 410))
 
     def test_combobox_theme_keeps_a_visible_drop_down_arrow(self):
         self.assertIn("QComboBox::down-arrow", APP_STYLESHEET)

@@ -10,10 +10,10 @@ class TitleBar(QWidget):
         self,
         parent,
         *,
-        height=30,
+        height=40,
         allow_minimize=False,
         allow_maximize=False,
-        contents_margins=(5, 0, 5, 0),
+        contents_margins=(8, 0, 4, 0),
     ):
         super().__init__(parent)
         self.parent_window = parent
@@ -48,20 +48,26 @@ class TitleBar(QWidget):
 
         close_button = self._create_window_button(
             "assets/icons/close-white.svg",
-            QSize(24, 24),
+            QSize(18, 18),
             self.parent_window.close,
         )
         layout.addWidget(close_button)
 
     def _create_window_button(self, icon_path, icon_size, callback):
         button = QPushButton("")
+        button.setObjectName("TitleBarWindowButton")
         button.setIcon(QIcon(icon_path))
         button.setIconSize(icon_size)
-        button.setFixedSize(30, 30)
+        button.setFixedSize(32, 32)
         button.setCursor(Qt.PointingHandCursor)
         button.setStyleSheet(
-            "QPushButton { background-color: transparent; color: white; border: none; }"
-            "QPushButton:hover { background-color: blue; }"
+            "QPushButton#TitleBarWindowButton {"
+            " min-width: 32px; max-width: 32px;"
+            " min-height: 32px; max-height: 32px;"
+            " padding: 0; margin: 0; background-color: transparent;"
+            " color: white; border: none; border-radius: 6px;"
+            "}"
+            "QPushButton#TitleBarWindowButton:hover { background-color: #34304A; }"
         )
         button.clicked.connect(callback)
         return button

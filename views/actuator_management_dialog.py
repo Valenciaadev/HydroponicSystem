@@ -48,8 +48,8 @@ class ActuatorManagementDialog(QDialog):
 
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setWindowModality(Qt.WindowModal)
-        self.setMinimumSize(460, 360)
-        self.resize(500, 430)
+        self.setMinimumSize(460, 410)
+        self.resize(480, 440)
 
         self.setStyleSheet(
             "background-color: #1E1B2E;"

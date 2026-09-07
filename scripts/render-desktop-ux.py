@@ -199,7 +199,7 @@ def main():
         save_widget(
             actuator_dialog,
             output_dir / "actuator-info-dialog.png",
-            500,
+            560,
             700,
         )
 
@@ -208,8 +208,8 @@ def main():
         save_widget(
             sensor_dialog,
             output_dir / "sensor-info-dialog.png",
-            500,
-            640,
+            560,
+            660,
         )
 
         with patch(
@@ -220,15 +220,15 @@ def main():
         save_widget(
             dose_dialog,
             output_dir / "dose-dialog.png",
-            500,
-            430,
+            480,
+            440,
         )
 
         registration_dialog = RegistrationDialog()
         save_widget(
             registration_dialog,
             output_dir / "registration-dialog.png",
-            560,
+            620,
             720,
         )
 
