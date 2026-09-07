@@ -46,11 +46,10 @@ class ActuatorManagementDialog(QDialog):
         self.parent_app = parent_app
         self.dosing_service = DosingService()
 
-        self.setWindowFlags(
-            Qt.FramelessWindowHint
-        )
-        self.setMinimumSize(460, 410)
-        self.resize(480, 440)
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
+        self.setWindowModality(Qt.WindowModal)
+        self.setMinimumSize(460, 360)
+        self.resize(500, 430)
 
         self.setStyleSheet(
             "background-color: #1E1B2E;"

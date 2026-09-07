@@ -14,17 +14,21 @@ os.environ.setdefault("HYDROBOX_CAMERA_ENABLED", "0")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from PyQt5.QtWidgets import QApplication, QHBoxLayout, QWidget
+from PyQt5.QtWidgets import QApplication, QHBoxLayout, QMessageBox, QWidget
 
+from views.actuator_info_dialog import ActuatorInfoDialog
+from views.actuator_management_dialog import ActuatorManagementDialog
 from views.automation_view import AutomationDialog, AutomationView
 import views.crop_management_view as crop_module
 import views.history_view as history_module
+import views.sensor_info_dialog as sensor_dialog_module
 import views.user_management_view as users_module
 from views.crop_management_view import CropManagementView
 from views.history_view import HistoryView
+from views.sensor_info_dialog import SensorInfoDialog
 from views.theme import apply_application_theme
-from views.ui_components import EmptyStateCard
-from views.user_management_view import UserManagementView
+from views.ui_components import EmptyStateCard, HydroBoxMessageDialog
+from views.user_management_view import RegistrationDialog, UserManagementView
 
 
 ACTUATORS = [
@@ -165,6 +169,76 @@ def main():
 
         dialog = AutomationDialog(None, ACTUATORS, NUTRIENTS)
         save_widget(dialog, output_dir / "automation-dialog.png", 680, 650)
+
+    if mode in ("all", "dialogs"):
+        actuator = {
+            "actuator_key": "fan",
+            "name": "Ventilador",
+            "actuator_type": "fan",
+            "safe_state": 0,
+            "desired_state": 1,
+            "reported_state": None,
+            "availability_key": "unknown",
+        }
+        sensor = {
+            "key": "ph",
+            "name": "pH",
+            "unit": "pH",
+            "description": "Acidez de la solución nutritiva",
+            "active": True,
+        }
+        nutrient = {
+            "nutrient_key": "flora_grow",
+            "name": "Flora Grow",
+        }
+        with patch(
+            "views.actuator_info_dialog.ActuatorRepository.get_by_key",
+            return_value=actuator,
+        ):
+            actuator_dialog = ActuatorInfoDialog(None, "fan")
+        save_widget(
+            actuator_dialog,
+            output_dir / "actuator-info-dialog.png",
+            500,
+            700,
+        )
+
+        with patch.object(sensor_dialog_module, "get_sensor_info", return_value=sensor):
+            sensor_dialog = SensorInfoDialog(None, "ph")
+        save_widget(
+            sensor_dialog,
+            output_dir / "sensor-info-dialog.png",
+            500,
+            640,
+        )
+
+        with patch(
+            "views.actuator_management_dialog.DosingService.get_nutrient_for_actuator",
+            return_value=nutrient,
+        ):
+            dose_dialog = ActuatorManagementDialog(None, "flora_grow_pump")
+        save_widget(
+            dose_dialog,
+            output_dir / "dose-dialog.png",
+            500,
+            430,
+        )
+
+        registration_dialog = RegistrationDialog()
+        save_widget(
+            registration_dialog,
+            output_dir / "registration-dialog.png",
+            560,
+            720,
+        )
+
+        alert = HydroBoxMessageDialog(
+            None,
+            "Sin datos para mostrar",
+            "HydroBox mostrará la información cuando existan registros disponibles.",
+            icon=QMessageBox.Information,
+        )
+        save_widget(alert, output_dir / "alert-dialog.png", 460, 260)
 
     if mode in ("all", "home"):
         home_empty = QWidget()

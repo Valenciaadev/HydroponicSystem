@@ -2,6 +2,7 @@ from PyQt5.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QMessageBox,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -15,6 +16,7 @@ from views.actuator_info_dialog import ActuatorInfoDialog
 from views.actuator_management_dialog import ActuatorManagementDialog
 from models.repositories.actuator_repository import ActuatorRepository
 from services.actuator_command_service import ActuatorCommandService
+from views.ui_components import exec_message_box
 
 
 ACTUATOR_ICONS = {
@@ -454,23 +456,41 @@ class ActuatorView(QWidget):
         self,
         actuator_key,
     ):
-        dialog = ActuatorInfoDialog(
-            self.parent_app,
+        self._open_dialog(
+            ActuatorInfoDialog,
             actuator_key,
+            "características del actuador",
         )
-
-        dialog.exec_()
 
     def open_dose_management(
         self,
         actuator_key,
     ):
-        dialog = ActuatorManagementDialog(
-            self.parent_app,
+        self._open_dialog(
+            ActuatorManagementDialog,
             actuator_key,
+            "gestión de dosis",
         )
 
-        dialog.exec_()
+    def _open_dialog(self, dialog_type, actuator_key, label):
+        self._active_dialog = None
+        try:
+            self._active_dialog = dialog_type(
+                self,
+                actuator_key,
+            )
+            self._active_dialog.exec_()
+        except Exception as error:
+            exec_message_box(
+                self,
+                "No fue posible abrir la ventana",
+                f"Ocurrió un error al abrir {label}.\n\nDetalle: {error}",
+                icon=QMessageBox.Critical,
+            )
+        finally:
+            if self._active_dialog is not None:
+                self._active_dialog.deleteLater()
+            self._active_dialog = None
 
     def closeEvent(self, event):
         try:

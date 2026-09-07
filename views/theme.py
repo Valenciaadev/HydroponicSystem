@@ -144,6 +144,17 @@ QPushButton[variant="ghost"]:hover {{
     border-color: {COLORS['border']};
 }}
 
+QPushButton[variant="outline"] {{
+    color: {COLORS['text']};
+    background-color: transparent;
+    border: 1px solid #69627F;
+}}
+
+QPushButton[variant="outline"]:hover {{
+    background-color: {COLORS['surface_hover']};
+    border-color: {COLORS['primary']};
+}}
+
 QPushButton:disabled {{
     color: #777286;
     background-color: #242130;

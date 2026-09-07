@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytz
 from PyQt5.QtCore import QDateTime, QTime, Qt
+from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -215,7 +216,8 @@ class AutomationDialog(QDialog):
         buttons = QHBoxLayout()
         buttons.addWidget(status_hint, 1)
         cancel_button = QPushButton("Cancelar")
-        cancel_button.setProperty("variant", "ghost")
+        cancel_button.setObjectName("AutomationCancelButton")
+        cancel_button.setProperty("variant", "outline")
         cancel_button.clicked.connect(self.reject)
         save_button = QPushButton("Guardar automatización")
         save_button.setProperty("variant", "primary")
@@ -432,22 +434,40 @@ class AutomationView(QWidget):
         self.rules = []
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(16, 16, 16, 16)
+        root.setContentsMargins(9, 9, 9, 9)
 
         self.page_card = QFrame()
         self.page_card.setObjectName("AutomationPageCard")
         self.page_card.setProperty("uiCard", True)
+        self.page_card.setStyleSheet(
+            "QFrame#AutomationPageCard {"
+            "background-color: #28243C; border: none; border-radius: 15px;"
+            "}"
+        )
         page = QVBoxLayout(self.page_card)
-        page.setContentsMargins(24, 22, 24, 22)
+        page.setContentsMargins(20, 40, 20, 20)
         page.setSpacing(18)
         root.addWidget(self.page_card)
 
         header = QHBoxLayout()
         heading = QVBoxLayout()
         heading.setSpacing(4)
+        title_row = QHBoxLayout()
+        title_row.setSpacing(10)
+        icon = QLabel()
+        icon.setObjectName("AutomationTitleIcon")
+        icon_pixmap = QPixmap("assets/icons/actuators-white.svg")
+        if not icon_pixmap.isNull():
+            icon.setPixmap(icon_pixmap.scaledToHeight(28, Qt.SmoothTransformation))
+        icon.setFixedSize(38, 32)
+        icon.setAlignment(Qt.AlignCenter)
         title = QLabel("Automatizaciones")
+        title.setObjectName("AutomationTitle")
         title.setProperty("uiRole", "pageTitle")
-        heading.addWidget(title)
+        title_row.addWidget(icon)
+        title_row.addWidget(title, alignment=Qt.AlignVCenter)
+        title_row.addStretch()
+        heading.addLayout(title_row)
         subtitle = QLabel(
             "Programa acciones del sistema y revisa claramente cuándo volverán a ejecutarse."
         )
@@ -484,9 +504,16 @@ class AutomationView(QWidget):
         page.addWidget(self.notice)
 
         self.scroll = QScrollArea()
+        self.scroll.setObjectName("AutomationRulesScroll")
         self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.rules_container = QWidget()
+        self.rules_container.setObjectName("AutomationRulesContainer")
+        self.rules_container.setStyleSheet("background: transparent;")
+        self.scroll.setStyleSheet(
+            "QScrollArea#AutomationRulesScroll { background: transparent; border: none; }"
+        )
+        self.scroll.viewport().setStyleSheet("background: transparent;")
         self.rules_layout = QVBoxLayout(self.rules_container)
         self.rules_layout.setContentsMargins(0, 0, 8, 0)
         self.rules_layout.setSpacing(12)

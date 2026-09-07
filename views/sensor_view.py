@@ -4,6 +4,7 @@ from PyQt5.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QMessageBox,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -13,6 +14,7 @@ from PyQt5.QtWidgets import (
 
 from models.database import get_sensors_catalog
 from views.sensor_info_dialog import SensorInfoDialog
+from views.ui_components import exec_message_box
 
 
 SENSOR_ICONS = {
@@ -195,7 +197,22 @@ class SensorView(QWidget):
         self.sensor_list_layout.addWidget(outer_frame)
 
     def show_sensor_info(self, sensor_key):
-        SensorInfoDialog(
-            self.parent_app,
-            sensor_key,
-        ).exec_()
+        self._active_dialog = None
+        try:
+            self._active_dialog = SensorInfoDialog(
+                self,
+                sensor_key,
+            )
+            self._active_dialog.exec_()
+        except Exception as error:
+            exec_message_box(
+                self,
+                "No fue posible abrir la ventana",
+                "Ocurrió un error al abrir las características del sensor."
+                f"\n\nDetalle: {error}",
+                icon=QMessageBox.Critical,
+            )
+        finally:
+            if self._active_dialog is not None:
+                self._active_dialog.deleteLater()
+            self._active_dialog = None

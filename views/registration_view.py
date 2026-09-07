@@ -64,6 +64,7 @@ class RegistrationView(QWidget):
         layout.addWidget(title_label)
 
         form_layout = QFormLayout()
+        form_layout.setVerticalSpacing(8)
 
         self.first_name_input = self.create_labeled_input("Nombre", "Ej. Juan")
         form_layout.addRow("", self.first_name_input)
@@ -130,6 +131,7 @@ class RegistrationView(QWidget):
             )
 
         role_container = QWidget()
+        role_container.setMinimumHeight(72)
         role_layout = QVBoxLayout(role_container)
         role_layout.setContentsMargins(0, 0, 0, 0)
         role_layout.setSpacing(2)
@@ -213,6 +215,7 @@ class RegistrationView(QWidget):
 
     def create_labeled_input(self, label_text, placeholder=""):
         container = QWidget()
+        container.setMinimumHeight(72)
         container_layout = QVBoxLayout(container)
         container_layout.setContentsMargins(0, 0, 0, 0)
         container_layout.setSpacing(2)

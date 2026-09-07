@@ -1,16 +1,10 @@
 import re
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import (
-    QDialog,
-    QLabel,
-    QPushButton,
-    QVBoxLayout,
-)
+from PyQt5.QtWidgets import QMessageBox
 
 from config.security import verify_password
 from models.repositories.user_repository import UserRepository
-from views.title_bar import TitleBar
+from views.ui_components import exec_message_box
 
 
 USER_REPOSITORY = UserRepository()
@@ -41,107 +35,19 @@ def show_message(
     message_type="info",
     parent=None,
 ):
-    """Display the project's standard frameless message dialog."""
-    dialog = QDialog(parent)
-
-    dialog.setWindowFlags(
-        Qt.FramelessWindowHint
-        | Qt.Dialog
-    )
-
-    dialog.setFixedSize(
-        330,
-        220,
-    )
-
-    dialog.setStyleSheet("""
-        QDialog {
-            background-color: #1E1B2E;
-            border: 2px solid black;
-            border-radius: 10px;
-        }
-    """)
-
-    main_layout = QVBoxLayout()
-
-    main_layout.setContentsMargins(
-        10,
-        5,
-        10,
-        15,
-    )
-
-    main_layout.addWidget(
-        TitleBar(dialog)
-    )
-
-    color_by_type = {
-        "error": "#F10D32",
-        "warning": "#F10D32",
-        "success": "#08D9D6",
-        "info": "#F10D32",
+    """Display the shared HydroBox alert without native help/icon chrome."""
+    icon_by_type = {
+        "error": QMessageBox.Critical,
+        "warning": QMessageBox.Warning,
+        "success": QMessageBox.Information,
+        "info": QMessageBox.Information,
     }
-
-    color = color_by_type.get(
-        message_type,
-        color_by_type["info"],
+    return exec_message_box(
+        parent,
+        title,
+        message,
+        icon=icon_by_type.get(message_type, QMessageBox.Information),
     )
-
-    content_layout = QVBoxLayout()
-
-    label = QLabel(
-        "<div style='text-align: center;'>"
-        f"<h2 style='color: white;'>{title}</h2>"
-        "<p style='font-size: 14px; color: white; "
-        f"font: bold;'>{message}</p>"
-        "</div>"
-    )
-
-    label.setAlignment(
-        Qt.AlignCenter
-    )
-
-    content_layout.addWidget(
-        label
-    )
-
-    accept_button = QPushButton(
-        "Aceptar"
-    )
-
-    accept_button.setStyleSheet(f"""
-        QPushButton {{
-            background-color: {color};
-            color: white;
-            border-radius: 10px;
-            padding: 10px;
-            font-weight: bold;
-            min-width: 120px;
-            text-align: center;
-        }}
-        QPushButton:hover {{
-            background-color: #E43F5A;
-        }}
-    """)
-
-    accept_button.clicked.connect(
-        dialog.accept
-    )
-
-    content_layout.addWidget(
-        accept_button,
-        alignment=Qt.AlignCenter,
-    )
-
-    main_layout.addLayout(
-        content_layout
-    )
-
-    dialog.setLayout(
-        main_layout
-    )
-
-    dialog.exec_()
 
 
 def is_valid_email(email):

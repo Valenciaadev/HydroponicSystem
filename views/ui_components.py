@@ -1,7 +1,18 @@
 """Small reusable presentation components for HydroBox Desktop."""
 
 from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import QDialog, QFrame, QLabel, QMessageBox, QVBoxLayout
+from PyQt5.QtWidgets import (
+    QApplication,
+    QDialog,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+)
+
+from views.title_bar import TitleBar
 
 
 MODAL_WINDOW_FLAGS = (
@@ -30,16 +41,118 @@ def exec_message_box(
     buttons=QMessageBox.Ok,
     default_button=QMessageBox.NoButton,
 ):
-    """Run a themed message box without misleading help/minimize controls."""
-    box = QMessageBox(parent)
-    configure_modal_window(box)
-    box.setWindowTitle(title)
-    box.setText(message)
-    box.setIcon(icon)
-    box.setStandardButtons(buttons)
-    if default_button != QMessageBox.NoButton:
-        box.setDefaultButton(default_button)
+    """Run an icon-free HydroBox alert with explicit, centered actions."""
+    box = HydroBoxMessageDialog(
+        parent,
+        title,
+        message,
+        icon=icon,
+        buttons=buttons,
+        default_button=default_button,
+    )
     return box.exec_()
+
+
+class HydroBoxMessageDialog(QDialog):
+    """Consistent alert that avoids native help buttons and ambiguous icons."""
+
+    BUTTONS = (
+        (QMessageBox.Ok, "Aceptar", "primary"),
+        (QMessageBox.Yes, "Sí", "primary"),
+        (QMessageBox.No, "No", "outline"),
+        (QMessageBox.Cancel, "Cancelar", "outline"),
+    )
+
+    TONE_COLORS = {
+        QMessageBox.Critical: "#FB7185",
+        QMessageBox.Warning: "#FBBF24",
+        QMessageBox.Question: "#60A5FA",
+        QMessageBox.Information: "#60D4B8",
+        QMessageBox.NoIcon: "#60D4B8",
+    }
+
+    def __init__(
+        self,
+        parent,
+        title,
+        message,
+        *,
+        icon=QMessageBox.Information,
+        buttons=QMessageBox.Ok,
+        default_button=QMessageBox.NoButton,
+    ):
+        super().__init__(parent)
+        self.setObjectName("HydroBoxMessageDialog")
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
+        self.setWindowModality(
+            Qt.WindowModal if parent is not None else Qt.ApplicationModal
+        )
+        self.setMinimumWidth(420)
+        self.setMaximumWidth(560)
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 18)
+        root.setSpacing(0)
+        root.addWidget(TitleBar(self))
+
+        card = QFrame()
+        card.setProperty("uiCard", True)
+        content = QVBoxLayout(card)
+        content.setContentsMargins(28, 24, 28, 24)
+        content.setSpacing(16)
+
+        self.title_label = QLabel(str(title))
+        self.title_label.setObjectName("AlertTitle")
+        self.title_label.setAlignment(Qt.AlignCenter)
+        self.title_label.setWordWrap(True)
+        self.title_label.setStyleSheet(
+            "font-size: 20px; font-weight: 700; background: transparent; "
+            f"color: {self.TONE_COLORS.get(icon, '#60D4B8')};"
+        )
+        content.addWidget(self.title_label)
+
+        self.message_label = QLabel(str(message))
+        self.message_label.setObjectName("AlertMessage")
+        self.message_label.setAlignment(Qt.AlignCenter)
+        self.message_label.setWordWrap(True)
+        self.message_label.setMinimumWidth(340)
+        self.message_label.setMaximumWidth(480)
+        self.message_label.setStyleSheet(
+            "font-size: 14px; color: #F5F3FA; background: transparent;"
+        )
+        content.addWidget(self.message_label)
+
+        actions = QHBoxLayout()
+        actions.setSpacing(10)
+        actions.addStretch()
+        self.action_buttons = {}
+        for code, label, variant in self.BUTTONS:
+            if not buttons & code:
+                continue
+            button = QPushButton(label)
+            button.setProperty("variant", variant)
+            button.setMinimumWidth(112)
+            button.clicked.connect(
+                lambda _checked=False, result=code: self.done(int(result))
+            )
+            actions.addWidget(button)
+            self.action_buttons[code] = button
+        actions.addStretch()
+        content.addLayout(actions)
+        root.addWidget(card)
+
+        default = self.action_buttons.get(default_button)
+        if default is not None:
+            default.setDefault(True)
+            default.setFocus()
+
+        self.adjustSize()
+        screen = QApplication.primaryScreen()
+        available_height = screen.availableGeometry().height() if screen else 720
+        self.resize(
+            max(440, self.sizeHint().width()),
+            min(max(240, self.sizeHint().height()), available_height - 48),
+        )
 
 
 class EmptyStateCard(QFrame):

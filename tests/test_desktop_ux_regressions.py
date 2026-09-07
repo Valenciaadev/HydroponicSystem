@@ -8,16 +8,22 @@ os.environ.setdefault("HYDROBOX_MODE", "development")
 os.environ.setdefault("HYDROBOX_CAMERA_ENABLED", "0")
 
 from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import QApplication, QDialog, QPushButton
+from PyQt5.QtWidgets import QApplication, QDialog, QLabel, QMessageBox, QPushButton
 
 import views.user_management_view as user_management_module
-from views.automation_view import AutomationView
+from views.actuator_info_dialog import ActuatorInfoDialog
+from views.actuator_management_dialog import ActuatorManagementDialog
+from views.automation_view import AutomationDialog, AutomationView
 from views.crop_management_view import format_range_value
 from views.history_view import HistoryView
+from views.sensor_info_dialog import SensorInfoDialog
 from views.theme import APP_STYLESHEET
 from views.title_bar import TitleBar
-from views.ui_components import configure_modal_window
-from views.user_management_view import UserManagementView
+from views.ui_components import (
+    HydroBoxMessageDialog,
+    configure_modal_window,
+)
+from views.user_management_view import RegistrationDialog, UserManagementView
 
 
 class EmptyAutomationService:
@@ -67,6 +73,54 @@ class DesktopUxRegressionTests(unittest.TestCase):
         self.assertFalse(flags & Qt.WindowContextHelpButtonHint)
         self.assertEqual(dialog.windowModality(), Qt.WindowModal)
 
+    def test_hydrobox_alert_is_icon_free_centered_and_has_no_native_help(self):
+        dialog = HydroBoxMessageDialog(
+            None,
+            "Confirmación",
+            "El mensaje se presenta sin iconos ambiguos.",
+            icon=QMessageBox.Question,
+            buttons=QMessageBox.Yes | QMessageBox.No,
+            default_button=QMessageBox.No,
+        )
+        self.addCleanup(dialog.deleteLater)
+
+        flags = dialog.windowFlags()
+        self.assertTrue(flags & Qt.FramelessWindowHint)
+        self.assertFalse(flags & Qt.WindowContextHelpButtonHint)
+        self.assertFalse(flags & Qt.WindowMinimizeButtonHint)
+        self.assertEqual(dialog.title_label.alignment(), Qt.AlignCenter)
+        self.assertEqual(dialog.message_label.alignment(), Qt.AlignCenter)
+        self.assertEqual(dialog.action_buttons[QMessageBox.No].property("variant"), "outline")
+
+    def test_long_desktop_forms_use_scrollable_non_compressed_dialogs(self):
+        with (
+            patch(
+                "views.actuator_info_dialog.ActuatorRepository.get_by_key",
+                return_value=None,
+            ),
+            patch("views.sensor_info_dialog.get_sensor_info", return_value=None),
+            patch(
+                "views.actuator_management_dialog.DosingService.get_nutrient_for_actuator",
+                return_value=None,
+            ),
+        ):
+            actuator = ActuatorInfoDialog(None, "fan")
+            sensor = SensorInfoDialog(None, "ph")
+            dose = ActuatorManagementDialog(None, "flora_grow_pump")
+        registration = RegistrationDialog()
+        for dialog in (actuator, sensor, dose, registration):
+            self.addCleanup(dialog.deleteLater)
+
+        self.assertTrue(actuator.form_scroll.widgetResizable())
+        self.assertTrue(sensor.form_scroll.widgetResizable())
+        self.assertTrue(registration.form_scroll.widgetResizable())
+        self.assertLessEqual(actuator.height(), 700)
+        self.assertLessEqual(registration.height(), 720)
+        self.assertGreaterEqual(
+            registration.registration_view.first_name_input.minimumHeight(), 72
+        )
+        self.assertGreaterEqual(dose.dose_input.minimumHeight(), 82)
+
     def test_combobox_theme_keeps_a_visible_drop_down_arrow(self):
         self.assertIn("QComboBox::down-arrow", APP_STYLESHEET)
         self.assertIn("assets/icons/arrow-down.svg", APP_STYLESHEET)
@@ -102,8 +156,20 @@ class DesktopUxRegressionTests(unittest.TestCase):
         self.addCleanup(view.deleteLater)
 
         self.assertTrue(view.page_card.property("uiCard"))
+        self.assertIn("#28243C", view.page_card.styleSheet())
+        title_icon = view.findChild(QLabel, "AutomationTitleIcon")
+        self.assertIsNotNone(title_icon)
+        self.assertIsNotNone(title_icon.pixmap())
+        self.assertFalse(title_icon.pixmap().isNull())
+        self.assertFalse(view.rules_container.autoFillBackground())
         self.assertEqual(view.refresh_button.text(), "Actualizar")
         self.assertIsNone(view.refresh_button.property("variant"))
+
+        dialog = AutomationDialog(None, [], [])
+        self.addCleanup(dialog.deleteLater)
+        cancel = dialog.findChild(QPushButton, "AutomationCancelButton")
+        self.assertIsNotNone(cancel)
+        self.assertEqual(cancel.property("variant"), "outline")
 
     def test_cancelled_registration_does_not_reload_or_accumulate_empty_cards(self):
         with patch.object(user_management_module, "USER_REPOSITORY", EmptyUsers()):

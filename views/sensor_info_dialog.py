@@ -5,6 +5,7 @@ from PyQt5.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
+    QScrollArea,
     QSizePolicy,
     QSpacerItem,
     QVBoxLayout,
@@ -35,12 +36,11 @@ class SensorInfoDialog(QDialog):
         self.sensor_key = sensor_key
         self.parent_app = parent_app
 
-        self.setWindowFlags(
-            Qt.FramelessWindowHint
-        )
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
+        self.setWindowModality(Qt.WindowModal)
 
-        self.setMinimumSize(440, 640)
-        self.resize(460, 690)
+        self.setMinimumSize(440, 480)
+        self.resize(500, 640)
 
         layout = QVBoxLayout()
 
@@ -85,6 +85,7 @@ class SensorInfoDialog(QDialog):
         )
 
         form_layout = QFormLayout()
+        form_layout.setContentsMargins(24, 0, 24, 0)
 
         form_layout.setFieldGrowthPolicy(
             QFormLayout.AllNonFixedFieldsGrow
@@ -154,9 +155,12 @@ class SensorInfoDialog(QDialog):
             form_layout
         )
 
-        layout.addWidget(
-            form_widget
-        )
+        self.form_scroll = QScrollArea()
+        self.form_scroll.setObjectName("SensorInfoScroll")
+        self.form_scroll.setWidgetResizable(True)
+        self.form_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.form_scroll.setWidget(form_widget)
+        layout.addWidget(self.form_scroll, 1)
 
         back_button = QPushButton(
             "Volver"
@@ -317,9 +321,16 @@ class SensorInfoDialog(QDialog):
         return container
 
     def load_sensor_data(self):
-        sensor = get_sensor_info(
-            self.sensor_key
-        )
+        try:
+            sensor = get_sensor_info(
+                self.sensor_key
+            )
+        except Exception as error:
+            print(
+                "No se pudo cargar el sensor DB v2: "
+                f"{error}"
+            )
+            return
 
         if sensor is None:
             print(

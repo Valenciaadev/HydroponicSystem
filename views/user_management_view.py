@@ -562,7 +562,8 @@ class RegistrationDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
-        self.setFixedSize(500, 700)
+        self.setMinimumSize(520, 560)
+        self.resize(560, 720)
         self.setStyleSheet("background-color: #1E1B2E;")
 
         layout = QVBoxLayout()
@@ -574,7 +575,12 @@ class RegistrationDialog(QDialog):
 
         # Widget de registro
         self.registration_view = RegistrationView(self.close_dialog)
-        layout.addWidget(self.registration_view)
+        self.form_scroll = QScrollArea()
+        self.form_scroll.setObjectName("RegistrationScroll")
+        self.form_scroll.setWidgetResizable(True)
+        self.form_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.form_scroll.setWidget(self.registration_view)
+        layout.addWidget(self.form_scroll, 1)
 
         self.setLayout(layout)
 

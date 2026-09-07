@@ -5,6 +5,7 @@ from PyQt5.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
+    QScrollArea,
     QSizePolicy,
     QSpacerItem,
     QVBoxLayout,
@@ -58,12 +59,11 @@ class ActuatorInfoDialog(QDialog):
             ActuatorRepository()
         )
 
-        self.setWindowFlags(
-            Qt.FramelessWindowHint
-        )
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
+        self.setWindowModality(Qt.WindowModal)
 
-        self.setMinimumSize(460, 720)
-        self.resize(480, 780)
+        self.setMinimumSize(460, 520)
+        self.resize(500, 700)
 
         layout = QVBoxLayout()
 
@@ -112,6 +112,7 @@ class ActuatorInfoDialog(QDialog):
 
 
         form_layout = QFormLayout()
+        form_layout.setContentsMargins(24, 0, 24, 0)
 
         form_layout.setFieldGrowthPolicy(
             QFormLayout.AllNonFixedFieldsGrow
@@ -186,9 +187,12 @@ class ActuatorInfoDialog(QDialog):
             form_layout
         )
 
-        layout.addWidget(
-            form_widget
-        )
+        self.form_scroll = QScrollArea()
+        self.form_scroll.setObjectName("ActuatorInfoScroll")
+        self.form_scroll.setWidgetResizable(True)
+        self.form_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.form_scroll.setWidget(form_widget)
+        layout.addWidget(self.form_scroll, 1)
 
 
         back_button = QPushButton(
