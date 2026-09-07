@@ -67,10 +67,11 @@ observabilidad y operación reproducible. No existen todavía manifests
 productivos ni evidencia de acceso, DNS, TLS o deployment institucional.
 
 **IMPLEMENTACIÓN EN PROCESO:** WB-006 migra pantallas por ports internos.
-Dashboard, Comparación y la lectura de Notificaciones usan Core por defecto y
+Dashboard, Comparación, Notificaciones e Historial/PDF usan Core por defecto y
 conservan una fuente legacy solo como rollback configurado; no llaman a la API
-propia por HTTP ni cambian de origen silenciosamente. Historial/PDF, cultivos,
-SCADA y los contratos Mobile legacy siguen pendientes.
+propia por HTTP ni cambian de origen silenciosamente. Historial trabaja con
+`crop_key`, UTC, paginación estable y cero/null. Cultivos, SCADA y los contratos
+Mobile legacy siguen pendientes.
 
 **TRANSITIONAL/LEGACY:** los modelos y migraciones históricas usan contratos
 como `actuadores`, `sensores`, `config_sensores`, `registro_mediciones` y

@@ -315,9 +315,10 @@ Estado de ejecución al 2026-09-07:
   manifests ni deployment real. Verificado con 103/103 Web (1056 assertions);
 - `WB-006` / Web #7: **IN PROGRESS / PARCIALMENTE PUBLICADO** en `85826e7` +
   `f59e4aa` + `e189852`; auditoría/diseño, Dashboard, Comparación y lectura de
-  Notificaciones migrados a Core por keys con rollback legacy explícito.
-  Verificado con 113/113 Web (1108 assertions); Historial WIP está en stash y
-  los demás slices permanecen pendientes;
+  Notificaciones están publicados. Historial/PDF está implementado localmente en
+  `bca19e8` + `8b57ba4`, por keys/UTC, con paginación y rollback explícito.
+  Verificado con 121/121 Web (1159 assertions); catálogo/ciclo, SCADA y retirada
+  legacy permanecen pendientes;
 - `HD-012`: **AUDIT COMPLETA / DESIGN DESBLOQUEADO** por WB-002; se coordina
   con la implementación API y mantiene ownership de payloads sync específicos;
 - `HD-028`: **COMPLETADO / PUBLICADO** en `f27581a` y refinado en `c23950c`;

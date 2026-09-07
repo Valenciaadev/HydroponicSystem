@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | local `a46d281`; remoto `568896f` | UX modal probado; documentación local pendiente |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | remoto `e189852` | limpio; WB-006 Historial WIP preservado en `stash@{0}` |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `388097d` | limpio y publicado |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `8b57ba4`; remoto `e189852` | Historial Core terminado; 2 commits locales listos para publicar |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -16,9 +16,9 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 
 ## Punto exacto
 
-**La intervención Desktop quedó implementada y validada. Punto exacto: publicar
-el commit funcional y este checkpoint, recuperar Web `stash@{0}` y reanudar
-WB-006 en el slice Historial/PDF.**
+**WB-006 continúa en Web. Historial/PDF quedó implementado, probado y documentado
+en `bca19e8` + `8b57ba4`. Punto exacto: publicar esos dos commits con aprobación
+y continuar con catálogo/cambio de ciclo sobre Core.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -65,9 +65,11 @@ WB-006 en el slice Historial/PDF.**
 - `e189852` migra Comparación y la fuente de Notificaciones mediante
   `CropStatusDataSource`, con keys/unidades Core y sin promover alertas de rango
   transicionales a Smart Rules.
-- El slice Historial/PDF se inició pero no alcanzó validación antes del cambio de
-  prioridad; quedó preservado, sin commit, en Web `stash@{0}` con nombre
-  `wip: WB-006 history Core slice before Desktop UX hotfix`.
+- `bca19e8` migra Historial/PDF mediante `HistoryDataSource`: usa `crop_key`,
+  ventanas UTC, orden/paginación estables, estados vacíos y diferencia cero/null.
+  Conserva rollback legacy explícito y una única exportación protegida por
+  `chat.desktop`; `8b57ba4` actualiza su continuidad. `stash@{0}` permanece solo
+  como respaldo redundante hasta publicar los commits.
 - HD-012 tiene auditoría completa y quedó desbloqueado por WB-002; los schemas
   sync específicos continúan bajo su ownership.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
@@ -88,18 +90,18 @@ WB-006 en el slice Historial/PDF.**
 - Edge: **101/101** (99 pass + 2 omitidos sin peer); harness Edge↔Firmware 2/2.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
-- Web: verificación reproducible tras Comparación/Notificaciones WB-006:
-  **113/113 Pest** (**1108 assertions**), **231 PHP** con sintaxis válida, Pint focalizado,
-  Composer/lock/plataforma y build Vite correctos. El Pint global conserva deuda
-  legacy preexistente.
+- Web: verificación reproducible tras Historial/PDF WB-006: **121/121 Pest**
+  (**1159 assertions**), **240 PHP** con sintaxis válida, Pint focalizado,
+  Composer/lock/plataforma y build Vite correctos. Las cuatro rutas History son
+  únicas y el PDF conserva `chat.desktop`. El Pint global mantiene deuda legacy.
 - Mobile no se revalidó en este checkpoint.
 
 ## Siguiente acción EXACTA
 
-1. Crear el checkpoint documental Desktop y publicar `a46d281` + documentación
-   con la autorización vigente.
-2. Recuperar Web `stash@{0}` y terminar Historial/PDF por `crop_key`, UTC,
-   paginación/filtros y estados vacíos, sin tocar Mobile legacy.
+1. Publicar Web `bca19e8` + `8b57ba4` cuando el usuario autorice push y retirar
+   después el stash redundante de esta misma unidad.
+2. Auditar/diseñar el slice catálogo/cambio de ciclo; no equiparar
+   `seleccion_hortalizas.seleccion` con un ciclo Core ni tocar Mobile legacy.
 
 ## Pendientes que NO deben perderse
 
@@ -117,9 +119,10 @@ WB-006 en el slice Historial/PDF.**
 - WB-005 es diseño, no infraestructura operativa: runtime institucional,
   FQDN/DNS/TLS, firewall real, secretos, recursos, RPO/RTO y destino de backup
   deben confirmarse antes de manifests productivos o deployment.
-- `HYDROBOX_WEB_DOMAIN_SOURCE=core` gobierna las pantallas ya migradas. `legacy`
-  es rollback manual temporal, no fallback ante errores Core; ambas conexiones
-  siguen necesarias mientras Mobile consuma `/api/*` legacy.
+- `HYDROBOX_WEB_DOMAIN_SOURCE=core` gobierna Dashboard, Comparación,
+  Notificaciones e Historial/PDF. `legacy` es rollback manual temporal, no
+  fallback ante errores Core; ambas conexiones siguen necesarias mientras
+  Mobile consuma `/api/*` legacy.
 - El backup previo a migration 004 está fuera de Git en
   `../.artifacts/db-backups/hydrobox-pre-v4-20260907.sql`; no contiene configuración
   ni debe versionarse. El error `Unknown column 'r.version'` quedó resuelto.
