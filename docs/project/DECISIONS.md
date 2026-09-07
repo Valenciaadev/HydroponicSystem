@@ -732,3 +732,22 @@ particionado/conexiones o evolución de esquema y su correspondiente HARD GATE
 si cambia contratos o autoridad.
 
 Revisable: Yes
+
+## DEC-053 — Persistir intención de dosing antes de aplicar calibración Edge
+
+Status: Proposed
+
+Decision: Modelar la solicitud manual en ml como una intención durable separada;
+Edge aplica la calibración física del sitio y la correlaciona posteriormente con
+el `actuator_command` ejecutable. Como alternativa conservadora, diferir el
+endpoint de dosing hasta disponer de Edge online.
+
+Reason: El OpenAPI expresa `amount_ml`, pero Core v3 solo persiste
+`run_for(duration_ms)` y `DEC-006` asigna calibración a Edge/Hardware. Convertir
+en Web con constantes temporales Desktop sería inseguro.
+
+Consequences: Requiere decisión explícita antes de implementar WB-004, y
+probablemente una evolución coordinada Core/OpenAPI/HD-012. No autoriza crear
+`nutrient_applications` sin evidencia física ni inventar ACK/duración.
+
+Revisable: Yes

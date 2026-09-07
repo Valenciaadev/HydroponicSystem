@@ -146,6 +146,12 @@ estados vacíos no modales en Inicio, Historial y Automation. Evidencia y límit
 en `DESKTOP_UX_REDESIGN.md`. Este bloque no sustituye UX hardware, Responsive/
 HiDPI ni el pulido integral de fases posteriores.
 
+Una iteración de regresión publicada desde `c23950c` corrigió modales que
+minimizaban la ventana propietaria, estados vacíos y exportación de Historial,
+escalas pH/ORP, layout de Automation, selects/buscador, tarjetas/rangos de
+hortalizas y espaciado de modales. No declara completada la validación
+Responsive/HiDPI multiplataforma.
+
 ## D. Persistencia distribuida
 
 ### Fase 17 — Sync / Offline / Outbox — PENDIENTE / AUDIT COMPLETA
@@ -159,17 +165,18 @@ productivo todavía.
 
 ## E. Backend e infraestructura central
 
-### Fase 18 — API central v1 — ACTUAL / WB-003 IMPLEMENTADO LOCAL / WB-004 SIGUIENTE
+### Fase 18 — API central v1 — ACTUAL / WB-003 PUBLICADO / WB-004 GATED
 
 Auditar y evolucionar el repo Web/Backend; definir OpenAPI, versionado, autenticación, autorización, roles y contratos para telemetry, crops, sensors, actuators, commands, nutrients, automations, history, alerts y health. Mobile será consumidor principal. No crear cuarto repo por defecto.
 
-El diseño aditivo `/api/v1` fue aceptado y publicado en Web hasta `c8d7c5b`.
-`WB-003` está implementado y validado localmente en `659f5a4` + `d69ba23`: once
+El diseño aditivo `/api/v1` fue aceptado y publicado en Web. `WB-003` está
+implementado y publicado en `659f5a4` + `d69ba23`: once
 rutas de catálogos, ciclos y telemetría con autorización, sitio fail-closed,
-UUID/UTC, cursor e idempotencia. Los commits aún no están publicados y Web #5
-permanece abierto hasta disponer de evidencia remota. `WB-004` continúa con
-commands, dosing y Automation; los schemas específicos de eventos sync
-permanecen bajo ownership de HD-012. Trackers: Web #5 y #6.
+UUID/UTC, cursor e idempotencia; Web #5 está cerrada. La auditoría `WB-004` fue
+publicada en `3672198`: commands son implementables, pero dosing requiere una
+decisión sobre intención durable/calibración Edge y Automation requiere una
+evolución de versión fuerte en Core. Los schemas específicos de eventos sync
+permanecen bajo ownership de HD-012. Tracker activo: Web #6.
 
 ### Fase 19 — Servidor universidad — PENDIENTE
 

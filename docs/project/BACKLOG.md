@@ -302,16 +302,19 @@ Estado de ejecución al 2026-09-06:
 - `WB-002` / Web #3: **DESIGN ACEPTADO / PUBLICADO / CLOSED** en `a740fc5` +
   `c8d7c5b`; OpenAPI, seguridad, errores, compatibilidad y ejemplos pasan sus
   contract tests;
-- `WB-003` / Web #5: **IMPLEMENTADO / VALIDADO LOCAL / PENDIENTE DE PUSH** en
+- `WB-003` / Web #5: **IMPLEMENTADO / PUBLICADO / CLOSED** en
   `659f5a4` + `d69ba23`; once rutas de catálogos, ciclos y telemetría pasan
-  87/87 tests Web, 939 assertions, lint PHP y build Vite. La issue permanece
-  abierta hasta publicar evidencia; `WB-004` es el siguiente bloque API;
+  87/87 tests Web, 939 assertions, lint PHP y build Vite;
+- `WB-004` / Web #6: **AUDIT COMPLETA / DESIGN GATED** en `3672198`; commands
+  tienen mapeo seguro, pero dosing requiere resolver intención durable vs.
+  disponibilidad Edge y Automation requiere versionado fuerte Core;
 - `HD-012`: **AUDIT COMPLETA / DESIGN DESBLOQUEADO** por WB-002; se coordina
   con la implementación API y mantiene ownership de payloads sync específicos;
-- `HD-028`: **COMPLETADO / PUBLICADO** en `f27581a`; base visual, Automation y
+- `HD-028`: **COMPLETADO / PUBLICADO** en `f27581a` y refinado en `c23950c`;
+  base visual, Automation y
   estados vacíos probados y **CLOSED** como Desktop #33. Responsive/HiDPI
   integral permanece en HD-021;
-- Desktop #17–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #5–#10 y
+- Desktop #17–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #6–#10 y
   Mobile #4–#10 también están **OPEN / PLANNED**. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;
 - los issues permanecen sin assignee por indicación del usuario.

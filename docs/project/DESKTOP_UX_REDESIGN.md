@@ -2,7 +2,7 @@
 
 Actualizado: **2026-09-06**
 
-Estado: **IMPLEMENTADO / PRIMERA BASE VISUAL CONSISTENTE** en `f27581a`.
+Estado: **IMPLEMENTADO / BASE VISUAL REFINADA** en `f27581a` + `c23950c`.
 
 ## Motivo
 
@@ -60,18 +60,37 @@ Las gráficas de promedio y mediciones recientes conservan dos tarjetas visibles
 con el mensaje “Sin datos para mostrar” hasta recibir telemetría. History dibuja
 el estado vacío en sus gráficas/tabla y no abre un warning durante el arranque.
 
+La segunda revisión oculta por completo canvases, tabla, encabezados,
+paginación y exportación PDF cuando el filtro no tiene datos. Con datos, la
+tabla es responsiva y selecciona filas; pH y ORP usan ejes separados para evitar
+una escala engañosa.
+
+### Modales y vistas administrativas
+
+- las barras de modales ya no ofrecen minimizar/maximizar/ayuda; solo la ventana
+  principal conserva esos controles;
+- los `QMessageBox` controlados usan flags de modal con cierre únicamente;
+- cancelar “Agregar usuario” no recarga ni acumula avisos vacíos;
+- buscador y flechas de selects quedan centrados y visibles;
+- “Cambiar de cultivo” reutiliza la forma visual de “Agregar usuario”; rangos
+  se muestran con máximo dos decimales;
+- características de sensores/actuadores y dosis tienen mayor alto y separación;
+- Automation vive dentro de una tarjeta exterior y “Actualizar” conserva fondo
+  visible como “Ver historial”.
+
 ### Revisión visual reproducible
 
 `scripts/render-desktop-ux.py` genera previews deterministas de Automation, su
-editor y las dos tarjetas vacías sin DB ni hardware. La revisión con el backend
-gráfico Windows se completó correctamente.
+editor, Inicio, Historial vacío/con datos, Hortalizas y Usuarios sin DB ni
+hardware. La revisión con el backend gráfico Windows se completó correctamente.
 
 ## Verificación
 
-- tests UX/config/lifecycle focalizados: **18/18**;
-- suite Desktop/DB temporal oficial: **92/92 Python**, **22/22 SQL**, fresh
+- regresiones UX focalizadas: **19/19**;
+- suite Desktop: **99/99 Python**; baseline DB: **22/22 SQL**, fresh
   install y upgrade v2→v3 correctos, cleanup OK;
-- previews Automation/lista/editor/Inicio generadas con exit 0;
+- previews Automation/lista/editor, Inicio, Historial, Hortalizas y Usuarios
+  generadas con exit 0;
 - `git diff --check` correcto;
 - sin cambios a schema Core, firmware externo, legacy-reference ni hardware.
 

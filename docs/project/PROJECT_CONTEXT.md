@@ -13,7 +13,7 @@ Este documento conserva contexto relativamente estable. El estado operativo y el
 | Aplicación | Carpeta del workspace | Repositorio remoto | Responsabilidad actual |
 |---|---|---|---|
 | Desktop | `Desktop/` | `Valenciaadev/HydroponicSystem` | **IMPLEMENTADO / COORDINADOR ACTUAL** — cliente Python/PyQt5 y referencia más madura de DB v2 y contratos de dominio. |
-| Web/Backend | `Web/` | `Luisgabrielmancillas/HydroBoxWeb` | **IMPLEMENTADO PARCIAL / TRANSITIONAL** — Laravel conserva vistas/API/MQTT legacy y añade localmente API v1 para catálogos, ciclos y telemetría. |
+| Web/Backend | `Web/` | `Luisgabrielmancillas/HydroBoxWeb` | **IMPLEMENTADO PARCIAL / TRANSITIONAL** — Laravel conserva vistas/API/MQTT legacy y añade API v1 publicada para catálogos, ciclos y telemetría. |
 | Mobile | `Mobile/` | `Alexis-Dev3loper/HydroBox` | **IMPLEMENTADO, TRANSITIONAL** — aplicación Android Kotlin/Compose que consume la API Web actual y publica MQTT directamente. |
 
 `Firmware/` y `Legacy-Reference/` no son repositorios principales. Se mantienen como evidencia física e histórica.
@@ -32,7 +32,9 @@ Edge inyectables: Development puede simular y Production permanece fail-closed.
 La base visual Desktop usa un tema global. Automation presenta reglas mediante
 tarjetas y solo expone decisiones funcionales; instalaciones sin mediciones o
 reglas muestran estados vacíos dentro de Inicio/Historial/Automation, no alertas
-modales. La validación Responsive/HiDPI y el pulido de todas las vistas siguen
+modales. Los modales solo muestran controles útiles; Historial oculta gráficas,
+tabla y PDF cuando no hay datos; selects, rangos y layouts principales fueron
+uniformados. La validación Responsive/HiDPI y el pulido multiplataforma siguen
 siendo fases posteriores.
 
 **LEGACY / INACTIVO:** `models/hardware_thread.py` conserva serial, lecturas,
@@ -49,9 +51,14 @@ Desktop activo ya no lo importa ni abre hardware físico.
 
 **IMPLEMENTADO:** Laravel 12 sobre PHP 8.2; Blade, Tailwind, Alpine y Vite;
 autenticación Web; Sanctum y Chatify; dashboard, historial, cultivos, sensores,
-SCADA, usuarios y notificaciones; rutas/clientes legacy. WB-003 añade localmente
+SCADA, usuarios y notificaciones; rutas/clientes legacy. WB-003 añade y publica
 once rutas `/api/v1` para catálogos, ciclos y telemetría con keys/UUID/UTC,
 cursor, idempotencia, roles/scopes/sitio y principal Edge separado.
+
+**GATED:** la auditoría WB-004 está publicada, pero la intención de dosis en ml
+requiere persistencia lógica y calibración propiedad de Edge; no se convertirá
+en Web con constantes temporales Desktop. Automation requiere además versionado
+fuerte antes de habilitar mutaciones concurrentes desde API.
 
 **TRANSITIONAL/LEGACY:** los modelos y migraciones históricas usan contratos
 como `actuadores`, `sensores`, `config_sensores`, `registro_mediciones` y

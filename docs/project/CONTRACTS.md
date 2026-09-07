@@ -376,7 +376,7 @@ Fase 8A y no deben copiarse al contrato objetivo.
 | Catálogos lógicos Core | Desktop DB v2 | contrato compartido versionado |
 | Calendario Automation | Desktop | Domain/Automation, nunca hardware |
 | Acceso físico | Desktop sin owner físico activo; Edge/Firmware solo host-simulated | Edge Jetson → Arduino único |
-| API | Laravel legacy + WB-003 v1 local para catálogos/ciclos/telemetría | API central completa y desplegada en servidor universidad |
+| API | Laravel legacy + WB-003 v1 publicado para catálogos/ciclos/telemetría | API central completa y desplegada en servidor universidad |
 | Mobile | API legacy + MQTT directo | API central; sin MariaDB/MQTT físico directo por defecto |
 | Web | DB legacy + MQTT directo | backend/API sobre contratos canónicos |
 | Estado físico | ACK/STATE confirmados solo en simulación host | Arduino ACK → Edge → servidor/clientes |
@@ -386,11 +386,17 @@ Fase 8A y no deben copiarse al contrato objetivo.
 
 WB-002 produjo y cerró el diseño **ACCEPTED** en Web `a740fc5` + `c8d7c5b`:
 `docs/api/openapi.json`, `docs/API_V1_DESIGN.md` y `docs/API_SECURITY.md`.
-WB-003 lo implementa localmente en `659f5a4` + `d69ba23` para cinco catálogos,
+WB-003 lo implementa y publica en `659f5a4` + `d69ba23` para cinco catálogos,
 cuatro operaciones de ciclos y dos de telemetría. Incluye envelopes de éxito/
 Problem Details, keys/UUID, UTC `Z`, cursor, idempotencia y scopes; convive con
-`/api/*` legacy. Los commits WB-003 aún no están publicados y no existe
-transporte MQTT ni deployment.
+`/api/*` legacy. No existe transporte MQTT ni deployment.
+
+La auditoría WB-004 publicada en `3672198` confirma que commands puede mapearse
+a `actuator_commands` sin fake ACK. El request de dosing en ml no tiene entidad
+durable ni puede convertirse a `duration_ms` en Web sin violar el ownership de
+calibración Edge; Automation tampoco tiene aún la versión fuerte exigida por
+`If-Match`. Ambos gaps permanecen explícitos hasta una decisión/evolución
+coordinada del contrato y Core.
 
 Como Core v3 no contiene dimensión multi-sitio, `DEC-052` liga fail-closed cada
 conexión `hydrobox_core` a un solo `HYDROBOX_CORE_SITE_KEY`. Es una contención

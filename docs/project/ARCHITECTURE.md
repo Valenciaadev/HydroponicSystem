@@ -13,7 +13,7 @@ flowchart LR
     D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v3)]
     D -. adaptadores/defaults legacy .-> DB1[(hydrophonic_sys<br/>LEGACY)]
     W[Web/Backend<br/>Laravel 12] --> WDB[(Esquema Web legacy)]
-    W -. /api/v1 WB-003<br/>local, no desplegado .-> DB2
+    W -. /api/v1 WB-003<br/>publicado, no desplegado .-> DB2
     M[Mobile<br/>Kotlin + Compose] -->|HTTPS API fija<br/>sin versión visible| W
     W -->|MQTT directo<br/>transicional| B[Broker actual]
     M -->|MQTT directo<br/>1883 sin TLS| B
@@ -22,13 +22,14 @@ flowchart LR
 ```
 
 No se confirmó un despliegue operativo del servidor universitario a partir de
-los repositorios. Web conserva su integración legacy y además implementa
-localmente el primer slice de API central; Mobile aún no lo consume y la
+los repositorios. Web conserva su integración legacy y además publica el primer
+slice de API central; Mobile aún no lo consume y la
 infraestructura objetivo no existe.
 
-### API Web v1 actual — IMPLEMENTADA LOCALMENTE / NO PUBLICADA NI DESPLEGADA
+### API Web v1 actual — IMPLEMENTADA Y PUBLICADA / NO DESPLEGADA
 
-WB-003 añade once rutas Laravel para catálogos, ciclos y telemetría. La frontera
+WB-003 añade once rutas Laravel para catálogos, ciclos y telemetría, publicadas
+en `659f5a4` + `d69ba23`. La frontera
 usa Sanctum, scopes, roles/membresía humana, principal Edge separado,
 Problem Details, UUID/UTC, cursor firmado e idempotencia durable. Laravel usa
 una conexión `hydrobox_core` aparte y no duplica el DDL de dominio Core.
@@ -124,6 +125,8 @@ usan esta frontera; algunos mensajes puramente UI aún usan consola.
 Views y tematiza también diálogos Qt. Automation usa tarjetas y un editor
 condicional que oculta timezone/misfire/estado inicial; Inicio e Historial
 representan la ausencia normal de telemetría con estados vacíos no modales.
+La iteración `c23950c` uniforma controles modales, tarjeta de Automation,
+selects, tablas/gráficas de Historial y layouts de Usuarios/Hortalizas.
 Detalle y límites: `DESKTOP_UX_REDESIGN.md`.
 
 **IMPLEMENTADO / FAIL-CLOSED:** Desktop no ofrece puertos, pins ni un flag para
