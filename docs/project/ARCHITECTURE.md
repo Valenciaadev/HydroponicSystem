@@ -23,9 +23,15 @@ flowchart LR
 
 No se confirmó un despliegue operativo del servidor universitario a partir de
 los repositorios. Web conserva su integración legacy y además publica el primer
-slice de API central; Mobile aún no lo consume. WB-005 define localmente la
+slice de API central; Mobile aún no lo consume. WB-005 publica el diseño de la
 infraestructura objetivo, pero no existen manifests productivos ni evidencia de
 servidor, DNS, TLS, secretos o deployment operativo.
+
+Dashboard, Comparación y la fuente de lectura de Notificaciones Web ya están
+migrados y publicados en WB-006: sus controllers dependen de ports y los
+adapters Core componen ciclo activo, catálogo/rangos y telemetría normalizada.
+`HYDROBOX_WEB_DOMAIN_SOURCE=legacy` conserva rollback explícito; no existe
+fallback automático. Historial/PDF, cultivos y SCADA continúan en transición.
 
 ### API Web v1 actual — IMPLEMENTADA Y PUBLICADA / NO DESPLEGADA
 

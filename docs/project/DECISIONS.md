@@ -786,3 +786,23 @@ Consequences: WB-005 define topología, invariantes y runbook parametrizado, per
 no debe inventar manifests productivos ni asumir comandos de operación.
 
 Revisable: Yes
+
+## DEC-056 — Migrar presentación Web por ports y rollback explícito
+
+Status: Accepted
+
+Decision: Cada vertical Web migrada depende de un port interno con adapter Core;
+no llama a su propia API por HTTP. `HYDROBOX_WEB_DOMAIN_SOURCE=core` es el valor
+por defecto y `legacy` existe temporalmente como rollback manual. Un error Core
+no activa fallback automático.
+
+Reason: Separar presentación de persistencia permite migrar por slices sin usar
+IDs legacy, y evita mezclar silenciosamente dos fuentes con freshness o
+autoridad distintas.
+
+Consequences: Los adapters mantienen temporalmente el shape de cada vista, pero
+usan keys/UUID/UTC hacia Core. Las rutas Mobile legacy continúan side-by-side
+hasta migrar consumidores y probar cero uso; configuración inválida falla
+cerrada.
+
+Revisable: Yes

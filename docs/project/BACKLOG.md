@@ -309,10 +309,15 @@ Estado de ejecución al 2026-09-07:
   Desktop `8dbd67d` y Web `b0b2b4a`; Core v4 añade intención durable de dosing
   y versión Automation, y la API conserva lifecycle/ETag sin fake ACK. Verificado
   con 25/25 SQL, 99/99 Python y 99/99 Web (1024 assertions);
-- `WB-005` / Web #4: **DESIGN COMPLETADO / PROBADO LOCALMENTE / PUBLICACIÓN
-  PENDIENTE** en Web `97f1786`; topología, TLS/firewall, mínimo privilegio,
+- `WB-005` / Web #4: **DESIGN COMPLETADO / PUBLICADO / CLOSED** en Web
+  `97f1786`; topología, TLS/firewall, mínimo privilegio,
   secretos, backup/restore, observabilidad y runbook están definidos sin
   manifests ni deployment real. Verificado con 103/103 Web (1056 assertions);
+- `WB-006` / Web #7: **IN PROGRESS / PARCIALMENTE PUBLICADO** en `85826e7` +
+  `f59e4aa` + `e189852`; auditoría/diseño, Dashboard, Comparación y lectura de
+  Notificaciones migrados a Core por keys con rollback legacy explícito.
+  Verificado con 113/113 Web (1108 assertions); Historial WIP está en stash y
+  los demás slices permanecen pendientes;
 - `HD-012`: **AUDIT COMPLETA / DESIGN DESBLOQUEADO** por WB-002; se coordina
   con la implementación API y mantiene ownership de payloads sync específicos;
 - `HD-028`: **COMPLETADO / PUBLICADO** en `f27581a` y refinado en `c23950c`;

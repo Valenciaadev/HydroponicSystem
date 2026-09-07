@@ -60,11 +60,17 @@ intenciones de dosis y Automation. Core v4 persiste la intención en ml y la
 versión fuerte de reglas; Web no calcula calibración ni fabrica ACK. Edge/HD-012
 siguen siendo propietarios de la conversión física y correlación posterior.
 
-**DISEÑO COMPLETADO LOCALMENTE / DEPLOYMENT PENDIENTE:** WB-005 define la
+**DISEÑO PUBLICADO / DEPLOYMENT PENDIENTE:** WB-005 define la
 topología del servidor universidad, aislamiento de MariaDB, HTTPS/MQTTS,
 identidades de mínimo privilegio, secretos externos, backup/restore,
 observabilidad y operación reproducible. No existen todavía manifests
 productivos ni evidencia de acceso, DNS, TLS o deployment institucional.
+
+**IMPLEMENTACIÓN EN PROCESO:** WB-006 migra pantallas por ports internos.
+Dashboard, Comparación y la lectura de Notificaciones usan Core por defecto y
+conservan una fuente legacy solo como rollback configurado; no llaman a la API
+propia por HTTP ni cambian de origen silenciosamente. Historial/PDF, cultivos,
+SCADA y los contratos Mobile legacy siguen pendientes.
 
 **TRANSITIONAL/LEGACY:** los modelos y migraciones históricas usan contratos
 como `actuadores`, `sensores`, `config_sensores`, `registro_mediciones` y

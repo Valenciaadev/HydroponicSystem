@@ -178,21 +178,28 @@ commands `pending`, intención durable de dosing y CRUD Automation con ETag
 fuerte sobre Core v4; está publicado y Web #6 quedó cerrado con evidencia. Los
 schemas específicos de eventos sync permanecen bajo ownership de HD-012.
 
-### Fase 19 — Servidor universidad — DESIGN COMPLETADO LOCALMENTE / DEPLOYMENT GATED
+### Fase 19 — Servidor universidad — DESIGN PUBLICADO / DEPLOYMENT GATED
 
 Web, API, MariaDB central, MQTT broker, reverse proxy, TLS, firewall, backups, logs, DNS, deployment y recuperación. MariaDB no se expone públicamente.
 
-`WB-005` está diseñado y probado localmente en Web `97f1786`: separa redes y
+`WB-005` está diseñado, probado y publicado en Web `97f1786`; Web #4 está
+cerrada. Separa redes y
 roles de proceso, mantiene DB privada, exige HTTPS/MQTTS, mínimo privilegio,
 secretos externos, backups con restore drill, observabilidad y promoción por
-artefacto inmutable. La publicación está pendiente. Runtime, servidor, DNS,
+artefacto inmutable. Runtime, servidor, DNS,
 certificados, RPO/RTO, manifests y deployment permanecen **PENDIENTES/GATED**.
 
 ## F. Clientes
 
-### Fase 20 — Integración/migración Web — PENDIENTE
+### Fase 20 — Integración/migración Web — ACTUAL / WB-006 IMPLEMENTACIÓN
 
 Migrar contratos legacy a DB/API modernos, seguridad, estado real de comandos, automatizaciones, alertas y cámara.
+
+WB-006 tiene auditoría/diseño y tres commits publicados hasta `e189852`:
+Dashboard, Comparación y lectura de Notificaciones consumen Core mediante ports
+internos y keys lógicas; rollback legacy es explícito. Historial/PDF está
+iniciado pero no validado en un stash local. Cultivos, SCADA y retirada de
+rutas/procedures permanecen pendientes.
 
 ### Fase 21 — Integración/migración Mobile — PENDIENTE
 
