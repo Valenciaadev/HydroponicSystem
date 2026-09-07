@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `388097d` | limpio y publicado |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `HEAD` (checkpoint funcional padre `388097d`) | limpio y publicado |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `8b57ba4`; remoto `e189852` | Historial Core terminado; 2 commits locales listos para publicar |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
