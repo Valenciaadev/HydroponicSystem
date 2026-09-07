@@ -61,6 +61,9 @@ CREATE TABLE `actuator_commands` (
     CONSTRAINT `actuator_commands_uq_command_uuid`
         UNIQUE (`command_uuid`),
 
+    CONSTRAINT `actuator_commands_uq_id_actuator`
+        UNIQUE (`actuator_command_id`, `actuator_id`),
+
     CONSTRAINT `actuator_commands_fk_actuator`
         FOREIGN KEY (`actuator_id`)
         REFERENCES `actuators` (`actuator_id`)

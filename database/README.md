@@ -1,6 +1,6 @@
 # HydroBox Database
 
-Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 3.
+Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 4.
 
 Este directorio contiene la definición reproducible del dominio compartido de HydroBox y constituye la fuente de verdad para el esquema Core de la plataforma.
 
@@ -8,16 +8,16 @@ Este directorio contiene la definición reproducible del dominio compartido de H
 
 HydroBox DB v2 utiliza la base de datos `hydrobox`. “DB v2” identifica
 el fresh restart del proyecto; la versión evolutiva actual del esquema Core
-es 3.
+es 4.
 
 El Core inicial está compuesto por:
 
-- 21 tablas.
+- 22 tablas.
 - 1 vista.
 - 7 archivos de catálogos.
 - 2 seeds de inicialización.
 - 1 test permanente de esquema.
-- 22 tests permanentes de integridad.
+- 25 tests permanentes de integridad.
 
 La instalación y la batería completa de pruebas fueron validadas con MariaDB 10.6.23.
 
@@ -82,6 +82,7 @@ Actualmente definen:
 19. `automation_schedules`
 20. `automation_schedule_weekdays`
 21. `automation_executions`
+22. `dosing_requests`
 
 La vista `measurement_snapshots` proporciona una representación tabular de cada evento de captura con los valores de los sensores conocidos.
 
@@ -138,9 +139,10 @@ Una instalación nueva debe contener:
 | automation_schedules | 0 |
 | automation_schedule_weekdays | 0 |
 | automation_executions | 0 |
-| schema_versions | 3 |
+| dosing_requests | 0 |
+| schema_versions | 4 |
 
-Además deben existir 21 tablas base, 1 vista y `current_schema_version = 3`.
+Además deben existir 22 tablas base, 1 vista y `current_schema_version = 4`.
 
 ## Instalación del Core
 
@@ -194,13 +196,14 @@ Este comando:
 
 1. Crea un contenedor MariaDB temporal y aislado.
 2. Espera al servidor MariaDB definitivo.
-3. Instala HydroBox Core schema v3 desde cero.
+3. Instala HydroBox Core schema v4 desde cero.
 4. Ejecuta la verificación de fresh install.
 5. Ejecuta el test permanente de esquema.
-6. Ejecuta los 22 tests permanentes de integridad.
+6. Ejecuta los 25 tests permanentes de integridad.
 7. Verifica nuevamente que la base haya quedado limpia.
 8. Construye un baseline v2 aislado y valida migration 003 a v3.
-9. Elimina los contenedores temporales.
+9. Construye un baseline v3 aislado, preserva un fixture y valida migration 004 a v4.
+10. Elimina los contenedores temporales.
 
 El contenedor de pruebas no publica puertos y no utiliza la base DEV existente.
 
@@ -255,6 +258,14 @@ Los tests ubicados en `core/tests/integrity` cubren actualmente los siguientes c
 - Dosificación vinculada al actuador asignado al nutriente.
 - `dispatched` requiere command y no representa ACK físico.
 
+### Intenciones de dosificación
+
+- Una intención válida permanece `pending` sin duración ni command físico.
+- Edge puede correlacionarla con un `actuator_command` calibrado y, tras
+  evidencia real, con una `nutrient_application`.
+- `completed` se rechaza si faltan esas correlaciones físicas.
+- La DB rechaza correlacionar la intención con el actuador incorrecto.
+
 Los tests positivos utilizan transacciones y `ROLLBACK`.
 
 Los tests negativos deben ser rechazados explícitamente por MariaDB con el código de error y la constraint esperados.
@@ -284,13 +295,22 @@ La versión 2 es:
 La versión 2 incorpora la restricción estructural que garantiza que
 HydroBox tenga como máximo un ciclo de cultivo activo a la vez.
 
-La versión actual es:
+La versión 3 es:
 
 - `version_number = 3`
 - `version_key = core-v3-automation-scheduling`
 
 La versión 3 incorpora reglas, calendarios, días seleccionados y
 ejecuciones durables de Automation & Scheduling.
+
+La versión actual es:
+
+- `version_number = 4`
+- `version_key = core-v4-api-control-intents`
+
+La versión 4 agrega una versión entera monotónica a las reglas de Automation,
+la intención durable `dosing_requests` y la calidad de evidencia opcional en
+aplicaciones de nutrientes. No incorpora calibración física al Core.
 
 Para una instalación existente en versión 1, la actualización se
 encuentra en:
@@ -301,6 +321,10 @@ Para una instalación existente en versión 2, la actualización se
 encuentra en:
 
 `database/core/migrations/003_automation_scheduling.sql`
+
+Para una instalación existente en versión 3, la actualización se encuentra en:
+
+`database/core/migrations/004_api_control_intents.sql`
 
 Sobre el contenedor DEV persistente, confirmar primero que
 `MAX(hydrobox.schema_versions.version_number) = 2` y aplicar una sola vez:
@@ -323,6 +347,10 @@ La ruta aislada de upgrade v2→v3 puede ejecutarse de forma independiente:
 
     & .\database\scripts\verify\verify-upgrade-v2-to-v3.ps1
 
+La ruta aislada de upgrade v3→v4 es:
+
+    & .\database\scripts\verify\verify-upgrade-v3-to-v4.ps1
+
 Una versión existente no debe actualizarse silenciosamente mediante un seed.
 
 ## Regla de desarrollo
@@ -336,6 +364,7 @@ El cambio no debe considerarse válido si la batería completa no finaliza con:
     HydroBox DB v2 - CORE VALIDADO
     Fresh install:   OK
     Schema tests:    OK
-    Integrity tests: 22/22 OK
+    Integrity tests: 25/25 OK
     Final cleanup:   OK
     Upgrade v2->v3:  OK
+    Upgrade v3->v4:  OK

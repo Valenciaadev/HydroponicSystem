@@ -714,11 +714,11 @@ siguen visibles mediante feedback inline o diálogos coherentes con el tema.
 
 Revisable: Yes
 
-## DEC-052 — Core v3 se liga a un único sitio hasta diseñar multi-tenancy
+## DEC-052 — Core se liga a un único sitio hasta diseñar multi-tenancy
 
 Status: Accepted
 
-Decision: Mientras Core v3 no tenga una dimensión de sitio, cada conexión API
+Decision: Mientras el Core actual no tenga una dimensión de sitio, cada conexión API
 `hydrobox_core` debe ligarse explícitamente a un solo `site_key` y fallar cerrada
 si falta esa configuración o la ruta solicita otro sitio.
 
@@ -735,19 +735,21 @@ Revisable: Yes
 
 ## DEC-053 — Persistir intención de dosing antes de aplicar calibración Edge
 
-Status: Proposed
+Status: Accepted
 
 Decision: Modelar la solicitud manual en ml como una intención durable separada;
 Edge aplica la calibración física del sitio y la correlaciona posteriormente con
-el `actuator_command` ejecutable. Como alternativa conservadora, diferir el
-endpoint de dosing hasta disponer de Edge online.
+el `actuator_command` ejecutable. La intención usa identidad y lifecycle propios;
+no es un alias de `actuator_commands` ni una aplicación física confirmada.
 
 Reason: El OpenAPI expresa `amount_ml`, pero Core v3 solo persiste
 `run_for(duration_ms)` y `DEC-006` asigna calibración a Edge/Hardware. Convertir
 en Web con constantes temporales Desktop sería inseguro.
 
-Consequences: Requiere decisión explícita antes de implementar WB-004, y
-probablemente una evolución coordinada Core/OpenAPI/HD-012. No autoriza crear
-`nutrient_applications` sin evidencia física ni inventar ACK/duración.
+Consequences: Core evoluciona a v4 y el OpenAPI devuelve una entidad específica
+de dosing. Web no convierte ml a tiempo ni crea `nutrient_applications`; Edge
+realiza calibración, crea/correlaciona el comando físico y solo registra la
+aplicación tras evidencia real. HD-012 deberá transportar este lifecycle sin
+inventar ACK, duración ni estado reportado.
 
 Revisable: Yes

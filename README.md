@@ -5,7 +5,7 @@ Cliente local de HydroBox para monitoreo, administración y control del sistema 
 ## Estado real
 
 - HydroBox DB v2 es un fresh restart y usa exclusivamente la base `hydrobox`.
-- Core schema version 3: 21 tablas, una vista y migrations reproducibles.
+- Core schema version 4: 22 tablas, una vista y migrations reproducibles.
 - Domains 1–7 implementados: Telemetry, Crop cycles, Sensors/ranges, Users/authentication, Actuators/commands, Nutrients/dosing y Automation & Scheduling.
 - El scheduler legacy fue retirado. Automation conserva intención/calendario durable y delega comandos lógicos; no escribe serial directamente.
 - `sent` y `dispatched` significan aceptación local, no ACK físico.
@@ -186,7 +186,7 @@ El verificador:
 2. ejecuta `pip check`;
 3. compila `config`, `controllers`, `models`, `services`, `views`, `main.py` y tests;
 4. ejecuta `git diff --check` para working tree y staging;
-5. crea MariaDB temporal y valida Core fresh install, 22 tests SQL y upgrade v2→v3;
+5. crea MariaDB temporal y valida Core fresh install, 25 tests SQL y upgrades v2→v3→v4;
 6. crea otra MariaDB temporal y ejecuta toda la suite Python/DB con Qt offscreen;
 7. elimina los contenedores temporales y restaura variables de entorno.
 

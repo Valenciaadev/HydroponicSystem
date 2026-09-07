@@ -14,11 +14,7 @@ $DatabaseRoot = Join-Path $RepoRoot "database"
 $MigrationFile = Join-Path `
     $DatabaseRoot `
     "core\migrations\003_automation_scheduling.sql"
-$FreshVerifyScript = Join-Path `
-    $DatabaseRoot `
-    "scripts\verify\verify-fresh-install.ps1"
-
-foreach ($RequiredPath in @($MigrationFile, $FreshVerifyScript)) {
+foreach ($RequiredPath in @($MigrationFile)) {
     if (-not (Test-Path $RequiredPath)) {
         throw "No existe el recurso requerido: $RequiredPath"
     }
@@ -201,7 +197,13 @@ VALUES
     Write-Host ""
     Write-Host "=== Validando resultado Core v3 ==="
 
-    & $FreshVerifyScript -ContainerName $TestContainer
+    $V3State = docker exec $TestContainer `
+        mariadb -uroot -N -B `
+        -e "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='hydrobox' AND TABLE_TYPE='BASE TABLE'), (SELECT COUNT(*) FROM hydrobox.schema_versions), (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='hydrobox' AND TABLE_NAME='automation_rules' AND COLUMN_NAME='version'), (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='hydrobox' AND TABLE_NAME='dosing_requests');"
+
+    if ($LASTEXITCODE -ne 0 -or $V3State -ne "21`t3`t0`t0") {
+        throw "Migration 003 no produjo el baseline estructural Core v3 esperado."
+    }
 
     $VersionKey = docker exec $TestContainer `
         mariadb -uroot -N -B `

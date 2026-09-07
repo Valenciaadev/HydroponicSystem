@@ -50,6 +50,7 @@ class AutomationRepository(RepositoryBase):
             SELECT
                 r.automation_rule_id,
                 r.rule_uuid,
+                r.version,
                 r.name,
                 r.actuator_id,
                 a.actuator_key,
@@ -332,6 +333,7 @@ class AutomationRepository(RepositoryBase):
                 """
                 UPDATE automation_rules
                 SET
+                    version = version + 1,
                     name = %s,
                     actuator_id = %s,
                     nutrient_id = %s,
@@ -424,7 +426,7 @@ class AutomationRepository(RepositoryBase):
             cursor.execute(
                 """
                 UPDATE automation_rules
-                SET is_enabled = %s
+                SET is_enabled = %s, version = version + 1
                 WHERE automation_rule_id = %s
                 """,
                 (int(enabled), current["automation_rule_id"]),
@@ -480,7 +482,10 @@ class AutomationRepository(RepositoryBase):
             cursor.execute(
                 """
                 UPDATE automation_rules
-                SET is_enabled = 0, deleted_at = %s
+                SET
+                    is_enabled = 0,
+                    deleted_at = %s,
+                    version = version + 1
                 WHERE automation_rule_id = %s
                 """,
                 (deleted_at, current["automation_rule_id"]),
@@ -697,7 +702,7 @@ class AutomationRepository(RepositoryBase):
                 cursor.execute(
                     """
                     UPDATE automation_rules
-                    SET is_enabled = 0
+                    SET is_enabled = 0, version = version + 1
                     WHERE automation_rule_id = %s
                     """,
                     (automation_rule_id,),

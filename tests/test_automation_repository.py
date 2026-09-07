@@ -53,6 +53,7 @@ class AutomationRepositoryIntegrationTests(unittest.TestCase):
         )
 
         self.assertEqual(original["rule_uuid"], original_input["rule_uuid"])
+        self.assertEqual(original["version"], 1)
         self.assertEqual(original["weekdays"], [])
         self.assertFalse(original["is_enabled"])
 
@@ -82,6 +83,7 @@ class AutomationRepositoryIntegrationTests(unittest.TestCase):
         self.assertEqual(updated["duration_seconds"], 120)
         self.assertEqual(updated["weekdays"], [1, 3, 5])
         self.assertTrue(updated["is_enabled"])
+        self.assertEqual(updated["version"], 2)
 
         copy_uuid = self._uuid()
         copied = self.repository.duplicate_rule(
@@ -91,6 +93,7 @@ class AutomationRepositoryIntegrationTests(unittest.TestCase):
         )
 
         self.assertEqual(copied["rule_uuid"], copy_uuid)
+        self.assertEqual(copied["version"], 1)
         self.assertFalse(copied["is_enabled"])
         self.assertIsNone(copied["next_run_at"])
         self.assertEqual(copied["weekdays"], [1, 3, 5])
@@ -99,6 +102,7 @@ class AutomationRepositoryIntegrationTests(unittest.TestCase):
         self.assertFalse(deleted["is_enabled"])
         self.assertIsNotNone(deleted["deleted_at"])
         self.assertIsNone(deleted["next_run_at"])
+        self.assertEqual(deleted["version"], 3)
         self.assertIsNone(self.repository.get_rule(original["rule_uuid"]))
         self.assertIsNotNone(
             self.repository.get_rule(
@@ -139,10 +143,12 @@ class AutomationRepositoryIntegrationTests(unittest.TestCase):
             next_run_at=next_run,
         )
         self.assertTrue(enabled["is_enabled"])
+        self.assertEqual(enabled["version"], 2)
         self.assertEqual(enabled["next_run_at"], next_run)
 
         disabled = self.repository.set_enabled(rule["rule_uuid"], False)
         self.assertFalse(disabled["is_enabled"])
+        self.assertEqual(disabled["version"], 3)
         self.assertIsNone(disabled["next_run_at"])
 
     def test_claim_is_atomic_and_can_be_marked_dispatched(self):
@@ -239,6 +245,7 @@ class AutomationRepositoryIntegrationTests(unittest.TestCase):
 
         refreshed = self.repository.get_rule(rule["rule_uuid"])
         self.assertFalse(refreshed["is_enabled"])
+        self.assertEqual(refreshed["version"], 2)
         self.assertIsNone(refreshed["next_run_at"])
 
     def test_abandoned_running_is_failed_without_redispatch(self):

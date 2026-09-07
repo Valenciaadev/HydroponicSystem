@@ -24,6 +24,10 @@ $UpgradeVerifyScript = Join-Path `
     $RepoRoot `
     "database\scripts\verify\verify-upgrade-v2-to-v3.ps1"
 
+$UpgradeV4VerifyScript = Join-Path `
+    $RepoRoot `
+    "database\scripts\verify\verify-upgrade-v3-to-v4.ps1"
+
 $SchemaTest = Join-Path `
     $RepoRoot `
     "database\core\tests\schema\01_fresh_install_counts.sql"
@@ -36,6 +40,7 @@ foreach ($RequiredPath in @(
     $InstallScript,
     $FreshVerifyScript,
     $UpgradeVerifyScript,
+    $UpgradeV4VerifyScript,
     $SchemaTest,
     $IntegrityRoot
 )) {
@@ -240,6 +245,27 @@ $IntegrityTests = @(
         PassCount  = 0
         ErrorCode  = "4025"
         Constraint = "automation_executions_ck_status_lifecycle"
+    },
+    [PSCustomObject]@{
+        File       = "23_dosing_request_valid_workflow.sql"
+        Mode       = "success"
+        PassCount  = 3
+        ErrorCode  = $null
+        Constraint = $null
+    },
+    [PSCustomObject]@{
+        File       = "24_dosing_request_requires_physical_evidence.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "4025"
+        Constraint = "dosing_requests_ck_status_lifecycle"
+    },
+    [PSCustomObject]@{
+        File       = "25_dosing_request_rejects_wrong_command_actuator.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "1452"
+        Constraint = "dosing_requests_fk_actuator_command"
     }
 )
 
@@ -483,6 +509,14 @@ try {
     Write-Host "OK: upgrade v2 -> v3 validado."
     Write-Host ""
 
+    Write-Host "=== Verificación de upgrade v3 -> v4 ==="
+
+    & $UpgradeV4VerifyScript -Image $Image
+
+    Write-Host ""
+    Write-Host "OK: upgrade v3 -> v4 validado."
+    Write-Host ""
+
     $Succeeded = $true
 
     Write-Host "============================================"
@@ -491,9 +525,10 @@ try {
     Write-Host ""
     Write-Host "Fresh install:   OK"
     Write-Host "Schema tests:    OK"
-    Write-Host "Integrity tests: 22/22 OK"
+    Write-Host "Integrity tests: 25/25 OK"
     Write-Host "Final cleanup:   OK"
     Write-Host "Upgrade v2->v3:  OK"
+    Write-Host "Upgrade v3->v4:  OK"
     Write-Host ""
 }
 finally {

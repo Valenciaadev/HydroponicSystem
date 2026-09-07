@@ -35,4 +35,9 @@ VALUES
     3,
     'core-v3-automation-scheduling',
     'Agrega reglas, calendarios y ejecuciones de Automation.'
+),
+(
+    4,
+    'core-v4-api-control-intents',
+    'Agrega versionado Automation e intenciones durables de dosificación.'
 );

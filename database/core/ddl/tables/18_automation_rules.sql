@@ -20,6 +20,8 @@ CREATE TABLE `automation_rules` (
         COLLATE ascii_bin
         NOT NULL,
 
+    `version` INT UNSIGNED NOT NULL DEFAULT 1,
+
     `name` VARCHAR(100) NOT NULL,
 
     `actuator_id` SMALLINT UNSIGNED NOT NULL,
@@ -70,6 +72,9 @@ CREATE TABLE `automation_rules` (
 
     CONSTRAINT `automation_rules_ck_name`
         CHECK (CHAR_LENGTH(TRIM(`name`)) > 0),
+
+    CONSTRAINT `automation_rules_ck_version`
+        CHECK (`version` > 0),
 
     CONSTRAINT `automation_rules_ck_action`
         CHECK (

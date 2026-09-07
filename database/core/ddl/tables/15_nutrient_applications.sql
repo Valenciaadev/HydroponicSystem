@@ -46,6 +46,8 @@ CREATE TABLE `nutrient_applications` (
 
     `amount_ml` DECIMAL(10,3) NOT NULL,
 
+    `evidence_basis` VARCHAR(32) NULL,
+
     `applied_at` DATETIME(6) NOT NULL,
 
     `recorded_at` DATETIME(6) NOT NULL
@@ -58,6 +60,13 @@ CREATE TABLE `nutrient_applications` (
 
     CONSTRAINT `nutrient_applications_uq_application_uuid`
         UNIQUE (`application_uuid`),
+
+    CONSTRAINT `nutrient_applications_uq_id_nutrient_actuator`
+        UNIQUE (
+            `nutrient_application_id`,
+            `nutrient_id`,
+            `actuator_id`
+        ),
 
     CONSTRAINT `nutrient_applications_fk_nutrient_actuator`
         FOREIGN KEY (`nutrient_id`, `actuator_id`)
@@ -80,6 +89,12 @@ CREATE TABLE `nutrient_applications` (
 
     CONSTRAINT `nutrient_applications_ck_amount_ml`
         CHECK (`amount_ml` > 0),
+
+    CONSTRAINT `nutrient_applications_ck_evidence_basis`
+        CHECK (
+            `evidence_basis` IS NULL
+            OR `evidence_basis` IN ('output_applied', 'feedback_verified')
+        ),
 
     KEY `nutrient_applications_ix_applied_at`
         (`applied_at`),

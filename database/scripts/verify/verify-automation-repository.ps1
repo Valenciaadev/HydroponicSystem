@@ -1,5 +1,6 @@
 param(
     [string]$Image = "mariadb:10.6.23",
+    [string]$PythonPath,
     [switch]$KeepContainerOnFailure
 )
 
@@ -12,10 +13,15 @@ $RepoRoot = (
 $InstallScript = Join-Path `
     $RepoRoot `
     "database\scripts\install\install-core.ps1"
-$Python = @(
-    (Join-Path $RepoRoot ".venv\Scripts\python.exe"),
-    (Join-Path $RepoRoot ".venv/bin/python")
-) | Where-Object { Test-Path $_ } | Select-Object -First 1
+$Python = if ($PythonPath) {
+    $PythonPath
+}
+else {
+    @(
+        (Join-Path $RepoRoot ".venv\Scripts\python.exe"),
+        (Join-Path $RepoRoot ".venv/bin/python")
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+}
 
 foreach ($RequiredPath in @($InstallScript, $Python)) {
     if (-not $RequiredPath -or -not (Test-Path $RequiredPath)) {
