@@ -376,7 +376,7 @@ Fase 8A y no deben copiarse al contrato objetivo.
 | Catálogos lógicos Core | Desktop DB v2 | contrato compartido versionado |
 | Calendario Automation | Desktop | Domain/Automation, nunca hardware |
 | Acceso físico | Desktop sin owner físico activo; Edge/Firmware solo host-simulated | Edge Jetson → Arduino único |
-| API | Laravel legacy | API central versionada en servidor universidad |
+| API | Laravel legacy + WB-003 v1 local para catálogos/ciclos/telemetría | API central completa y desplegada en servidor universidad |
 | Mobile | API legacy + MQTT directo | API central; sin MariaDB/MQTT físico directo por defecto |
 | Web | DB legacy + MQTT directo | backend/API sobre contratos canónicos |
 | Estado físico | ACK/STATE confirmados solo en simulación host | Arduino ACK → Edge → servidor/clientes |
@@ -384,12 +384,17 @@ Fase 8A y no deben copiarse al contrato objetivo.
 
 ## 14. Contrato API aceptado y contratos aún pendientes
 
-WB-002 produjo y cerró un diseño **ACCEPTED DESIGN ONLY / NO IMPLEMENTADO** en
-Web `a740fc5` + `c8d7c5b`: `docs/api/openapi.json`, `docs/API_V1_DESIGN.md` y
-`docs/API_SECURITY.md`. Acepta `/api/v1`, envelopes de éxito/Problem Details,
-keys/UUID, UTC `Z`, cursor, idempotencia, ETag, scopes y recursos para
-Mobile/Edge. Convive con `/api/*` legacy; todavía no agrega endpoints, tablas ni
-transporte MQTT.
+WB-002 produjo y cerró el diseño **ACCEPTED** en Web `a740fc5` + `c8d7c5b`:
+`docs/api/openapi.json`, `docs/API_V1_DESIGN.md` y `docs/API_SECURITY.md`.
+WB-003 lo implementa localmente en `659f5a4` + `d69ba23` para cinco catálogos,
+cuatro operaciones de ciclos y dos de telemetría. Incluye envelopes de éxito/
+Problem Details, keys/UUID, UTC `Z`, cursor, idempotencia y scopes; convive con
+`/api/*` legacy. Los commits WB-003 aún no están publicados y no existe
+transporte MQTT ni deployment.
+
+Como Core v3 no contiene dimensión multi-sitio, `DEC-052` liga fail-closed cada
+conexión `hydrobox_core` a un solo `HYDROBOX_CORE_SITE_KEY`. Es una contención
+de seguridad transicional; multi-tenancy real sigue pendiente de diseño.
 
 También quedaron aceptados:
 
@@ -409,6 +414,7 @@ Continúan pendientes de diseño o implementación:
 - topics MQTT, QoS por mensaje y retained policy;
 - ownership central/local y resolución de conflictos;
 - event types/payloads definitivos de outbox;
+- endpoints v1 de commands, dosing y Automation (WB-004), además de sync HD-012;
 - adapter serial productivo, board wiring y validación HIL del protocolo v1.
 
 HD-003 documenta una propuesta coherente para estas fronteras en

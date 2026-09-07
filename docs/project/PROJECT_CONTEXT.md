@@ -13,7 +13,7 @@ Este documento conserva contexto relativamente estable. El estado operativo y el
 | Aplicación | Carpeta del workspace | Repositorio remoto | Responsabilidad actual |
 |---|---|---|---|
 | Desktop | `Desktop/` | `Valenciaadev/HydroponicSystem` | **IMPLEMENTADO / COORDINADOR ACTUAL** — cliente Python/PyQt5 y referencia más madura de DB v2 y contratos de dominio. |
-| Web/Backend | `Web/` | `Luisgabrielmancillas/HydroBoxWeb` | **IMPLEMENTADO, LEGACY/TRANSITIONAL** — aplicación Laravel con vistas, modelos/migraciones legacy, rutas API y publicación MQTT. |
+| Web/Backend | `Web/` | `Luisgabrielmancillas/HydroBoxWeb` | **IMPLEMENTADO PARCIAL / TRANSITIONAL** — Laravel conserva vistas/API/MQTT legacy y añade localmente API v1 para catálogos, ciclos y telemetría. |
 | Mobile | `Mobile/` | `Alexis-Dev3loper/HydroBox` | **IMPLEMENTADO, TRANSITIONAL** — aplicación Android Kotlin/Compose que consume la API Web actual y publica MQTT directamente. |
 
 `Firmware/` y `Legacy-Reference/` no son repositorios principales. Se mantienen como evidencia física e histórica.
@@ -47,9 +47,21 @@ Desktop activo ya no lo importa ni abre hardware físico.
 
 ### Web/Backend
 
-**IMPLEMENTADO:** Laravel 12 sobre PHP 8.2; Blade, Tailwind, Alpine y Vite; autenticación Web; Sanctum y Chatify como dependencias; controladores para dashboard, historial, cultivos, sensores, SCADA, usuarios y notificaciones; rutas API actuales; cliente MQTT.
+**IMPLEMENTADO:** Laravel 12 sobre PHP 8.2; Blade, Tailwind, Alpine y Vite;
+autenticación Web; Sanctum y Chatify; dashboard, historial, cultivos, sensores,
+SCADA, usuarios y notificaciones; rutas/clientes legacy. WB-003 añade localmente
+once rutas `/api/v1` para catálogos, ciclos y telemetría con keys/UUID/UTC,
+cursor, idempotencia, roles/scopes/sitio y principal Edge separado.
 
-**TRANSITIONAL/LEGACY:** los modelos y 23 migraciones usan contratos como `actuadores`, `sensores`, `config_sensores`, `registro_mediciones` y `seleccion_hortalizas`, no el Core DB v2 Desktop. La API actual no es aún la API central v1 objetivo.
+**TRANSITIONAL/LEGACY:** los modelos y migraciones históricas usan contratos
+como `actuadores`, `sensores`, `config_sensores`, `registro_mediciones` y
+`seleccion_hortalizas`. Esas rutas continúan side-by-side y Mobile todavía las
+consume. Commands, dosing, Automation, sync, token lifecycle, seguridad
+operacional y despliegue de API v1 siguen pendientes.
+
+**TEMPORAL / FAIL-CLOSED:** Core v3 no es multi-sitio. La conexión API se liga a
+un solo `HYDROBOX_CORE_SITE_KEY` hasta que exista un diseño explícito de tenancy;
+esto evita exponer datos cross-site pero no constituye la solución final.
 
 ### Mobile
 

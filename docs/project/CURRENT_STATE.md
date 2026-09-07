@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `8fc0675` publicado; mapa de issues en el HEAD documental | cobertura remota completa; checkpoint final por publicar |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `c8d7c5b` | limpio, publicado `0/0`; WB-002 cerrado |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | este checkpoint documental; parent `861c176` | sin cambios de código; cobertura remota completa |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `d69ba23` local; `c8d7c5b` publicado | limpio, `0 behind / 2 ahead`; WB-003 validado localmente, no publicado |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -16,8 +16,8 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 
 ## Punto exacto
 
-**Checkpoint Desktop UX y cobertura remota completados. Fase actual: 18 / Web
-WB-003.**
+**WB-003 completado y validado localmente. Fase actual: 18 / Web WB-004
+AUDIT-DESIGN.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -29,8 +29,12 @@ WB-003.**
 - La DB DEV local `hydrobox` se actualizó de Core v2 a v3 mediante migration 003;
   las cuatro tablas Automation pasan `mariadb-check` y el repository puede
   consultarlas. La base legacy permaneció intacta.
-- WB-001 y WB-002 están publicados; API v1 está **ACEPTADA COMO DISEÑO**, pero
-  todavía no existen endpoints `/api/v1`.
+- WB-001 y WB-002 están publicados. WB-003 añade localmente once rutas
+  `/api/v1`: cinco catálogos, cuatro operaciones de ciclos y dos de telemetría.
+  Usa Core v3 separado, keys/UUID/UTC, cursor firmado, idempotencia, principal
+  Edge y autorización por scope/rol/sitio; `/api/*` legacy permanece intacto.
+- Core v3 no tiene dimensión multi-sitio: la implementación liga fail-closed
+  cada conexión a `HYDROBOX_CORE_SITE_KEY`. Multi-tenancy real sigue pendiente.
 - HD-012 tiene auditoría completa y quedó desbloqueado por WB-002; los schemas
   sync específicos continúan bajo su ownership.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
@@ -49,19 +53,20 @@ WB-003.**
 - Edge: **101/101** (99 pass + 2 omitidos sin peer); harness Edge↔Firmware 2/2.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
-- Web: OpenAPI **18/18** (664 assertions); Pest completo **49/49** (756
-  assertions); Pint focalizado correcto. El Pint global conserva deuda legacy
+- Web: OpenAPI **18/18** (664 assertions); Pest completo **87/87** (939
+  assertions); WB-003 funcional **38/38** (183 assertions), 198 PHP válidos,
+  Pint focalizado de 21 archivos y build Vite correctos. El Pint global conserva deuda legacy
   preexistente: 56 archivos con estilo pendiente entre 115 analizados.
 - Mobile no se revalidó en este checkpoint.
 
 ## Siguiente acción EXACTA
 
-1. Auditar e iniciar Web `WB-003`: catálogos, ciclos y telemetría API v1, sin
-   retirar `/api/*` legacy ni implementar antes contratos sync de HD-012.
-2. Implementar por vertical slices contra el OpenAPI aceptado, con tests de
-   autorización, validación, paginación, UTC/UUID e idempotencia aplicable.
-3. Mantener Web #5 y el Epic #1 actualizados con evidencia; no hacer push de los
-   nuevos commits Web sin una autorización posterior.
+1. Auditar Web `WB-004` contra OpenAPI, Core v3 y la evidencia HD-009: commands,
+   dosing y Automation, sin alterar contratos sync de HD-012 ni rutas legacy.
+2. Diseñar slices que conserven `desired != reported`, `sent != ACK`, expiry,
+   manual dosing y ETag/versionado de Automation; después implementar y probar.
+3. Mantener Web #5/#6 y Epic #1 actualizados. No hacer push de `659f5a4` ni
+   `d69ba23`, ni de commits Web posteriores, sin aprobación explícita.
 
 ## Pendientes que NO deben perderse
 
@@ -74,5 +79,7 @@ WB-003.**
 - Arduino_junto.ino = CURRENT CANDIDATE / BASELINE; sketch probe sanitizado =
   LEGACY. Wiring, niveles y calibración son TBD/GATED.
 - Web/Mobile conservan riesgos legacy, incluido `passwordPlain` en Mobile.
+- WB-003 no ejecutó migrations ni pruebas contra una DB MariaDB compartida;
+  token issuance/refresh, bootstrap Edge, rate limiting y TLS siguen pendientes.
 - Smart Rules es determinista y posterior; ML/IA permanece casi al final tras
   operación real y dataset evaluado/confiable.

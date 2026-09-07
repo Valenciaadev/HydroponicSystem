@@ -58,7 +58,7 @@ del usuario. Mapa completo en `BACKLOG.md`.
 
 **REPARTO DIFERIDO:** el usuario confirmó que todas las olas permanecen sin
 assignees hasta que el equipo las reparta posteriormente. No se infieren personas
-por autoría Git. Esto no bloquea iniciar Fase 18 por `WB-003`.
+por autoría Git. Esto no bloquea continuar Fase 18 por `WB-004`.
 
 ## C. Siguiente núcleo técnico: Edge + Arduino + Desktop
 
@@ -154,20 +154,22 @@ Eventos, reintentos, idempotencia, reconexión, deduplicación, resolución de
 conflictos y tolerancia offline. `SYNC_OFFLINE_AUDIT.md` inventaría los tres
 stores y gaps. El contrato base `WB-002` fue aceptado y publicado; HD-012 ya no
 está bloqueado por ese gate, pero su diseño/implementación se coordina después
-del núcleo API `WB-003` conforme a la prioridad vigente. No existe transporte
+del núcleo API conforme a la prioridad vigente. No existe transporte
 productivo todavía.
 
 ## E. Backend e infraestructura central
 
-### Fase 18 — API central v1 — ACTUAL / WB-002 ACEPTADO / WB-003 SIGUIENTE
+### Fase 18 — API central v1 — ACTUAL / WB-003 IMPLEMENTADO LOCAL / WB-004 SIGUIENTE
 
 Auditar y evolucionar el repo Web/Backend; definir OpenAPI, versionado, autenticación, autorización, roles y contratos para telemetry, crops, sensors, actuators, commands, nutrients, automations, history, alerts y health. Mobile será consumidor principal. No crear cuarto repo por defecto.
 
-El diseño aditivo `/api/v1` fue aceptado y publicado en Web hasta `c8d7c5b`, con
-seguridad, errores, compatibilidad y contract tests. No hay endpoints v1
-implementados. `WB-003` implementará catálogos, ciclos y telemetría; los schemas
-específicos de eventos sync permanecen bajo ownership de HD-012. Tracker:
-Web #5.
+El diseño aditivo `/api/v1` fue aceptado y publicado en Web hasta `c8d7c5b`.
+`WB-003` está implementado y validado localmente en `659f5a4` + `d69ba23`: once
+rutas de catálogos, ciclos y telemetría con autorización, sitio fail-closed,
+UUID/UTC, cursor e idempotencia. Los commits aún no están publicados y Web #5
+permanece abierto hasta disponer de evidencia remota. `WB-004` continúa con
+commands, dosing y Automation; los schemas específicos de eventos sync
+permanecen bajo ownership de HD-012. Trackers: Web #5 y #6.
 
 ### Fase 19 — Servidor universidad — PENDIENTE
 

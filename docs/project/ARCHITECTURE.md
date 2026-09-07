@@ -13,6 +13,7 @@ flowchart LR
     D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v3)]
     D -. adaptadores/defaults legacy .-> DB1[(hydrophonic_sys<br/>LEGACY)]
     W[Web/Backend<br/>Laravel 12] --> WDB[(Esquema Web legacy)]
+    W -. /api/v1 WB-003<br/>local, no desplegado .-> DB2
     M[Mobile<br/>Kotlin + Compose] -->|HTTPS API fija<br/>sin versión visible| W
     W -->|MQTT directo<br/>transicional| B[Broker actual]
     M -->|MQTT directo<br/>1883 sin TLS| B
@@ -20,7 +21,23 @@ flowchart LR
     classDef legacy stroke-dasharray: 5 5
 ```
 
-No se confirmó un despliegue operativo del servidor universitario a partir de los repositorios. Web y Mobile implementan integración existente, pero no representan todavía la API central/infraestructura objetivo.
+No se confirmó un despliegue operativo del servidor universitario a partir de
+los repositorios. Web conserva su integración legacy y además implementa
+localmente el primer slice de API central; Mobile aún no lo consume y la
+infraestructura objetivo no existe.
+
+### API Web v1 actual — IMPLEMENTADA LOCALMENTE / NO PUBLICADA NI DESPLEGADA
+
+WB-003 añade once rutas Laravel para catálogos, ciclos y telemetría. La frontera
+usa Sanctum, scopes, roles/membresía humana, principal Edge separado,
+Problem Details, UUID/UTC, cursor firmado e idempotencia durable. Laravel usa
+una conexión `hydrobox_core` aparte y no duplica el DDL de dominio Core.
+
+Core v3 actual carece de `site_id`/`site_key`. Por `DEC-052`, cada conexión se
+liga a un único `HYDROBOX_CORE_SITE_KEY`: configuración ausente falla 503 y un
+sitio diferente se oculta con 404. Esto es contención transicional, no una
+implementación multi-tenant. Las pruebas se ejecutaron sobre SQLite aislado;
+no hubo migration, despliegue ni conexión Web contra MariaDB compartida.
 
 Web y Mobile identifican hoy cultivos y actuadores mediante IDs/aliases legacy y tratan la publicación MQTT como estado local. Son adaptadores **LEGACY / TRANSITIONAL**: no sustituyen las keys lógicas, los UUIDs ni la separación `desired_state`/`reported_state` del Core Desktop. El mapeo y las incompatibilidades comprobadas están en `CONTRACTS.md`.
 

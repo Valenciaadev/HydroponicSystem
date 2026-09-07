@@ -1,6 +1,6 @@
 # HydroBox — Backlog maestro y plan de issues
 
-Actualizado: **2026-09-05**
+Actualizado: **2026-09-06**
 
 Estado: **FASE 8C — IMPLEMENTADA / OLA 1 PUBLICADA Y DETALLADA**
 
@@ -254,7 +254,7 @@ Cada issue ejecutable contiene una guía específica con:
 - hard gates aplicables.
 
 El usuario confirmó que los issues deben permanecer sin assignee hasta que el
-equipo los reparta posteriormente. Esto no bloquea comenzar `WB-003`.
+equipo los reparta posteriormente. Esto no bloquea continuar `WB-004`.
 
 Estado de ejecución al 2026-09-06:
 
@@ -300,8 +300,12 @@ Estado de ejecución al 2026-09-06:
 - `WB-001` / Web #2: **COMPLETADO / PUBLICADO** en `e4e03c2` + `1d42298`;
   instalación desde locks, entorno sanitizado, 186 PHP, 31 tests y build Vite;
 - `WB-002` / Web #3: **DESIGN ACEPTADO / PUBLICADO / CLOSED** en `a740fc5` +
-  `c8d7c5b`; OpenAPI, seguridad, errores, compatibilidad y ejemplos pasan 49
-  tests Web. `WB-003` es el siguiente bloque API;
+  `c8d7c5b`; OpenAPI, seguridad, errores, compatibilidad y ejemplos pasan sus
+  contract tests;
+- `WB-003` / Web #5: **IMPLEMENTADO / VALIDADO LOCAL / PENDIENTE DE PUSH** en
+  `659f5a4` + `d69ba23`; once rutas de catálogos, ciclos y telemetría pasan
+  87/87 tests Web, 939 assertions, lint PHP y build Vite. La issue permanece
+  abierta hasta publicar evidencia; `WB-004` es el siguiente bloque API;
 - `HD-012`: **AUDIT COMPLETA / DESIGN DESBLOQUEADO** por WB-002; se coordina
   con la implementación API y mantiene ownership de payloads sync específicos;
 - `HD-028`: **COMPLETADO / PUBLICADO** en `f27581a`; base visual, Automation y

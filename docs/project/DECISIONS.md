@@ -713,3 +713,22 @@ explícita; edición conserva estado y parámetros internos. Los fallos accionab
 siguen visibles mediante feedback inline o diálogos coherentes con el tema.
 
 Revisable: Yes
+
+## DEC-052 — Core v3 se liga a un único sitio hasta diseñar multi-tenancy
+
+Status: Accepted
+
+Decision: Mientras Core v3 no tenga una dimensión de sitio, cada conexión API
+`hydrobox_core` debe ligarse explícitamente a un solo `site_key` y fallar cerrada
+si falta esa configuración o la ruta solicita otro sitio.
+
+Reason: Autorizar el path por membresía no basta para aislar datos cuando las
+tablas Core carecen de `site_id`/`site_key`; devolver todos los datos sería una
+fuga cross-site.
+
+Consequences: WB-003 exige `HYDROBOX_CORE_SITE_KEY`; ausencia devuelve 503 y
+otro sitio 404. Una API multi-sitio real requerirá un diseño posterior de
+particionado/conexiones o evolución de esquema y su correspondiente HARD GATE
+si cambia contratos o autoridad.
+
+Revisable: Yes
