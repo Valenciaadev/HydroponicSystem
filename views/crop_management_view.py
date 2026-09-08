@@ -13,6 +13,7 @@ from PyQt5.QtCore import QSize, QTimer, Qt, pyqtSignal
 from PyQt5.QtGui import QIcon, QPixmap
 
 from models.database import get_crops, update_crop_selection, get_sensors_data
+from views.title_bar import TitleBar
 from views.ui_components import configure_modal_window
 
 
@@ -181,12 +182,19 @@ class CropManagementView(QWidget):
         self.dialog.setStyleSheet("""
             QDialog {
                 background-color: #1E1B2E;
-                border-radius: 15px;
+                border: none;
+                border-radius: 0;
             }
         """)
 
         layout = QVBoxLayout(self.dialog)
-        layout.setContentsMargins(15, 15, 15, 15)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addWidget(TitleBar(self.dialog))
+
+        body = QVBoxLayout()
+        body.setContentsMargins(15, 14, 15, 15)
+        body.setSpacing(10)
 
         title_label = QLabel("Selecciona tu cultivo")
         title_label.setAlignment(Qt.AlignCenter)
@@ -196,7 +204,7 @@ class CropManagementView(QWidget):
             color: #60D4B8;
             margin-bottom: 20px;
         """)
-        layout.addWidget(title_label)
+        body.addWidget(title_label)
 
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
@@ -210,7 +218,8 @@ class CropManagementView(QWidget):
         self.load_crop_buttons()
 
         scroll_area.setWidget(self.scroll_content_dialog)
-        layout.addWidget(scroll_area)
+        body.addWidget(scroll_area)
+        layout.addLayout(body)
 
         self.dialog.exec_()
 

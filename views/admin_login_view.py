@@ -18,6 +18,7 @@ from controllers.auth_controller import login_user
 from controllers.auth_controller import show_message
 from config.security import PASSWORD_MIN_LENGTH, hash_password
 from models.repositories.user_repository import UserRepository
+from views.title_bar import TitleBar
 from views.ui_components import configure_modal_window, exec_message_box
 
 
@@ -174,19 +175,24 @@ class AdminLoginView(QWidget):
         self.email_dialog = QDialog(self)
         configure_modal_window(self.email_dialog)
         self.email_dialog.setWindowTitle("Recuperar contraseña")
-        self.email_dialog.setFixedSize(400, 200)
+        self.email_dialog.setFixedSize(420, 250)
 
-        layout = QVBoxLayout()
-        layout.setSpacing(15)
-        layout.setContentsMargins(10,10,10,10)
+        layout = QVBoxLayout(self.email_dialog)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addWidget(TitleBar(self.email_dialog))
+
+        body = QVBoxLayout()
+        body.setContentsMargins(18, 14, 18, 18)
+        body.setSpacing(15)
 
         title_label = QLabel("Ingresa tu correo electrónico registrado:")
         title_label.setAlignment(Qt.AlignCenter)
         title_label.setStyleSheet("font-size: 16px; padding-bottom: 18px; font-weight: bold;")
-        layout.addWidget(title_label)
+        body.addWidget(title_label)
 
         self.recovery_email_input = self.create_gradient_input("Correo Electronico")
-        layout.addWidget(self.recovery_email_input)
+        body.addWidget(self.recovery_email_input)
 
         next_button = QPushButton("Siguiente")
         next_button.setStyleSheet("""
@@ -204,9 +210,9 @@ class AdminLoginView(QWidget):
         """)
         
         next_button.clicked.connect(self.verify_email)
-        layout.addWidget(next_button)
+        body.addWidget(next_button)
 
-        self.email_dialog.setLayout(layout)
+        layout.addLayout(body)
         self.email_dialog.exec_()
 
     def verify_email(self):
@@ -270,22 +276,29 @@ class AdminLoginView(QWidget):
         self.password_dialog = QDialog(self)
         configure_modal_window(self.password_dialog)
         self.password_dialog.setWindowTitle("Nueva contraseña")
-        self.password_dialog.setFixedSize(400, 250)
+        self.password_dialog.setFixedSize(420, 310)
 
-        layout = QVBoxLayout()
+        layout = QVBoxLayout(self.password_dialog)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addWidget(TitleBar(self.password_dialog))
+
+        body = QVBoxLayout()
+        body.setContentsMargins(18, 14, 18, 18)
+        body.setSpacing(12)
 
         title_label = QLabel("Ingresa tu nueva contraseña:")
         title_label.setAlignment(Qt.AlignCenter)
         title_label.setStyleSheet("font-size: 16px; padding-bottom: 18px; font-weight: bold;")
-        layout.addWidget(title_label)
+        body.addWidget(title_label)
 
         self.new_password_input = self.create_gradient_input("Nueva Contraseña")
         self.new_password_input.input_field.setEchoMode(QLineEdit.Password)
-        layout.addWidget(self.new_password_input)
+        body.addWidget(self.new_password_input)
 
         self.confirm_password_input = self.create_gradient_input("Confirmar Contraseña")
         self.confirm_password_input.input_field.setEchoMode(QLineEdit.Password)
-        layout.addWidget(self.confirm_password_input)
+        body.addWidget(self.confirm_password_input)
 
         change_button = QPushButton("Cambiar contraseña")
         change_button.setStyleSheet("""
@@ -303,9 +316,9 @@ class AdminLoginView(QWidget):
         """)
         
         change_button.clicked.connect(self.update_password)
-        layout.addWidget(change_button)
+        body.addWidget(change_button)
 
-        self.password_dialog.setLayout(layout)
+        layout.addLayout(body)
         self.password_dialog.exec_()
         
     def update_password(self):

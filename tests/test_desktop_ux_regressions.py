@@ -7,8 +7,17 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("HYDROBOX_MODE", "development")
 os.environ.setdefault("HYDROBOX_CAMERA_ENABLED", "0")
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import QApplication, QDialog, QLabel, QMessageBox, QPushButton
+from PyQt5.QtCore import QPoint, Qt
+from PyQt5.QtWidgets import (
+    QApplication,
+    QDialog,
+    QFrame,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+)
 
 import views.user_management_view as user_management_module
 from views.actuator_info_dialog import ActuatorInfoDialog
@@ -60,6 +69,13 @@ class DesktopUxRegressionTests(unittest.TestCase):
         self.assertEqual(close_button.height(), 32)
         self.assertEqual(close_button.width(), 32)
         self.assertEqual(close_button.iconSize().height(), 18)
+        bar.resize(420, 40)
+        bar.show()
+        self.app.processEvents()
+        self.assertLessEqual(
+            abs(close_button.geometry().center().y() - bar.rect().center().y()),
+            1,
+        )
 
         full_bar = TitleBar(
             dialog,
@@ -73,10 +89,11 @@ class DesktopUxRegressionTests(unittest.TestCase):
         self.addCleanup(dialog.deleteLater)
         flags = dialog.windowFlags()
 
-        self.assertTrue(flags & Qt.WindowCloseButtonHint)
+        self.assertTrue(flags & Qt.FramelessWindowHint)
         self.assertFalse(flags & Qt.WindowMinimizeButtonHint)
         self.assertFalse(flags & Qt.WindowContextHelpButtonHint)
         self.assertEqual(dialog.windowModality(), Qt.WindowModal)
+        self.assertIn("border-radius: 0", dialog.styleSheet())
 
     def test_hydrobox_alert_is_icon_free_centered_and_has_no_native_help(self):
         dialog = HydroBoxMessageDialog(
@@ -96,8 +113,15 @@ class DesktopUxRegressionTests(unittest.TestCase):
         self.assertEqual(dialog.title_label.alignment(), Qt.AlignCenter)
         self.assertEqual(dialog.message_label.alignment(), Qt.AlignCenter)
         self.assertEqual(dialog.action_buttons[QMessageBox.No].property("variant"), "outline")
+        primary = dialog.action_buttons[QMessageBox.Yes]
+        self.assertEqual(primary.objectName(), "HydroBoxAlertPrimaryButton")
+        self.assertIn("color: white", primary.styleSheet())
+        self.assertIn("background-color: #237A6B", primary.styleSheet())
+        self.assertFalse(
+            any(frame.property("uiCard") for frame in dialog.findChildren(QFrame))
+        )
 
-    def test_long_desktop_forms_use_scrollable_non_compressed_dialogs(self):
+    def test_long_desktop_forms_are_static_spaced_and_fully_sized(self):
         with (
             patch(
                 "views.actuator_info_dialog.ActuatorRepository.get_by_key",
@@ -116,25 +140,65 @@ class DesktopUxRegressionTests(unittest.TestCase):
         for dialog in (actuator, sensor, dose, registration):
             self.addCleanup(dialog.deleteLater)
 
-        self.assertTrue(actuator.form_scroll.widgetResizable())
-        self.assertTrue(sensor.form_scroll.widgetResizable())
-        self.assertTrue(registration.form_scroll.widgetResizable())
-        self.assertLessEqual(actuator.height(), 700)
-        self.assertLessEqual(registration.height(), 720)
-        self.assertGreaterEqual(
-            registration.registration_view.first_name_input.minimumHeight(), 88
+        self.assertEqual(actuator.findChildren(QScrollArea), [])
+        self.assertEqual(sensor.findChildren(QScrollArea), [])
+        self.assertEqual(registration.findChildren(QScrollArea), [])
+        self.assertEqual((actuator.width(), actuator.height()), (620, 840))
+        self.assertEqual((sensor.width(), sensor.height()), (620, 680))
+        self.assertEqual((registration.width(), registration.height()), (660, 800))
+        self.assertEqual(actuator.form_layout.spacing(), 14)
+        self.assertEqual(sensor.form_layout.spacing(), 14)
+        self.assertEqual(registration.registration_view.form_layout.spacing(), 10)
+        self.assertEqual(
+            registration.registration_view.first_name_input.height(), 76
         )
-        self.assertGreaterEqual(actuator.name_input.minimumHeight(), 84)
-        self.assertGreaterEqual(sensor.name_input.minimumHeight(), 84)
-        self.assertGreaterEqual(
-            registration.registration_view.first_name_input.input_field.minimumHeight(),
-            44,
+        self.assertEqual(actuator.name_input.height(), 76)
+        self.assertEqual(sensor.name_input.height(), 76)
+        self.assertEqual(actuator.name_input.label.height(), 20)
+        self.assertEqual(sensor.name_input.label.height(), 20)
+        self.assertEqual(
+            registration.registration_view.first_name_input.label.height(), 20
         )
-        self.assertGreaterEqual(actuator.form_scroll.widget().minimumHeight(), 700)
-        self.assertGreaterEqual(sensor.form_scroll.widget().minimumHeight(), 510)
+        self.assertEqual(
+            registration.registration_view.first_name_input.input_field.height(),
+            48,
+        )
+        self.assertEqual(actuator.name_input.input_field.height(), 48)
+        self.assertEqual(sensor.name_input.input_field.height(), 48)
+        for dialog in (actuator, sensor, registration):
+            dialog.show()
+        self.app.processEvents()
+
+        for first, second, minimum_gap in (
+            (actuator.name_input, actuator.key_input, 14),
+            (sensor.name_input, sensor.key_input, 14),
+            (
+                registration.registration_view.first_name_input,
+                registration.registration_view.paternal_last_name_input,
+                10,
+            ),
+        ):
+            actual_gap = second.y() - (first.y() + first.height())
+            self.assertGreaterEqual(actual_gap, minimum_gap)
+
+        for dialog, field in (
+            (actuator, actuator.name_input.input_field),
+            (sensor, sensor.name_input.input_field),
+            (
+                registration,
+                registration.registration_view.first_name_input.input_field,
+            ),
+        ):
+            image = dialog.grab().toImage()
+            field_origin = field.mapTo(dialog, QPoint(0, 0))
+            bottom_border = image.pixelColor(
+                field_origin.x() + field.width() // 2,
+                field_origin.y() + field.height() - 1,
+            )
+            self.assertGreater(bottom_border.green(), 190)
+            self.assertGreater(bottom_border.blue(), 150)
         self.assertGreaterEqual(dose.dose_input.minimumHeight(), 82)
-        self.assertEqual((dose.width(), dose.height()), (480, 440))
-        self.assertEqual((dose.minimumWidth(), dose.minimumHeight()), (460, 410))
+        self.assertEqual((dose.width(), dose.height()), (500, 320))
 
     def test_combobox_theme_keeps_a_visible_drop_down_arrow(self):
         self.assertIn("QComboBox::down-arrow", APP_STYLESHEET)
@@ -158,6 +222,12 @@ class DesktopUxRegressionTests(unittest.TestCase):
         self.assertFalse(view.graphics_empty_state.isHidden())
         self.assertTrue(view.table.isHidden())
         self.assertFalse(view.empty_table_state.isHidden())
+        self.assertTrue(view.table_title.isHidden())
+        self.assertEqual(
+            view.empty_table_state.sizePolicy().verticalPolicy(),
+            QSizePolicy.Expanding,
+        )
+        self.assertGreaterEqual(view.empty_table_state.minimumHeight(), 430)
         self.assertFalse(view.pdf_button.isEnabled())
 
     def test_automation_content_is_wrapped_and_refresh_is_a_button(self):
@@ -185,6 +255,54 @@ class DesktopUxRegressionTests(unittest.TestCase):
         cancel = dialog.findChild(QPushButton, "AutomationCancelButton")
         self.assertIsNotNone(cancel)
         self.assertEqual(cancel.property("variant"), "outline")
+
+        card = view._rule_card(
+            {
+                "name": "Ventilación",
+                "is_enabled": True,
+                "action_key": "set_state",
+                "target_state": 1,
+                "actuator_key": "fan",
+                "actuator_name": "Ventilador",
+                "nutrient_key": None,
+                "nutrient_name": None,
+                "duration_seconds": None,
+                "amount_ml": None,
+                "schedule_type": "daily",
+                "time_of_day": None,
+                "once_at_utc": None,
+                "weekdays": [],
+                "next_run_at": None,
+            }
+        )
+        self.addCleanup(card.deleteLater)
+        action_buttons = {
+            button.text(): button for button in card.findChildren(QPushButton)
+        }
+        self.assertEqual(action_buttons["Historial"].property("variant"), "outline")
+        self.assertEqual(action_buttons["Duplicar"].property("variant"), "outline")
+        self.assertEqual(action_buttons["Pausar"].objectName(), "AutomationToggleButton")
+        self.assertTrue(
+            all(
+                button.property("automationAction")
+                for button in action_buttons.values()
+            )
+        )
+        self.assertIn(
+            'QPushButton[automationAction="true"]:hover', APP_STYLESHEET
+        )
+        self.assertIn("#AutomationToggleButton", APP_STYLESHEET)
+
+    def test_modal_title_bar_inherits_the_dialog_surface(self):
+        dialog = QDialog()
+        self.addCleanup(dialog.deleteLater)
+        title_bar = TitleBar(dialog)
+        self.addCleanup(title_bar.deleteLater)
+
+        self.assertIn("background-color: transparent", title_bar.styleSheet())
+        title = title_bar.findChild(QLabel)
+        self.assertIsNotNone(title)
+        self.assertIn("background: transparent", title.styleSheet())
 
     def test_cancelled_registration_does_not_reload_or_accumulate_empty_cards(self):
         with patch.object(user_management_module, "USER_REPOSITORY", EmptyUsers()):

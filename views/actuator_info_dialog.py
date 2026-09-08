@@ -1,11 +1,9 @@
 from PyQt5.QtWidgets import (
     QDialog,
-    QFormLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
-    QScrollArea,
     QSizePolicy,
     QSpacerItem,
     QVBoxLayout,
@@ -51,6 +49,7 @@ class ActuatorInfoDialog(QDialog):
         actuator_key=None,
     ):
         super().__init__(parent_app)
+        self.setObjectName("ActuatorInfoDialog")
 
         self.actuator_key = actuator_key
         self.parent_app = parent_app
@@ -62,8 +61,7 @@ class ActuatorInfoDialog(QDialog):
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setWindowModality(Qt.WindowModal)
 
-        self.setMinimumSize(500, 560)
-        self.resize(560, 700)
+        self.setFixedSize(620, 840)
 
         layout = QVBoxLayout()
 
@@ -75,7 +73,7 @@ class ActuatorInfoDialog(QDialog):
         )
 
         self.setStyleSheet(
-            "background-color: #1E1B2E;"
+            "QDialog#ActuatorInfoDialog { background-color: #1E1B2E; }"
         )
 
         self.title_bar = TitleBar(
@@ -111,16 +109,9 @@ class ActuatorInfoDialog(QDialog):
         )
 
 
-        form_layout = QFormLayout()
-        form_layout.setContentsMargins(28, 12, 28, 16)
-
-        form_layout.setFieldGrowthPolicy(
-            QFormLayout.AllNonFixedFieldsGrow
-        )
-
-        form_layout.setVerticalSpacing(
-            12
-        )
+        self.form_layout = QVBoxLayout()
+        self.form_layout.setContentsMargins(28, 12, 28, 16)
+        self.form_layout.setSpacing(14)
 
 
         self.name_input = (
@@ -175,25 +166,19 @@ class ActuatorInfoDialog(QDialog):
             self.reported_state_input,
             self.availability_input,
         ):
-            form_layout.addRow(
-                "",
-                widget,
-            )
+            self.form_layout.addWidget(widget)
 
 
         form_widget = QWidget()
 
         form_widget.setLayout(
-            form_layout
+            self.form_layout
         )
-        form_widget.setMinimumHeight(700)
-
-        self.form_scroll = QScrollArea()
-        self.form_scroll.setObjectName("ActuatorInfoScroll")
-        self.form_scroll.setWidgetResizable(True)
-        self.form_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.form_scroll.setWidget(form_widget)
-        layout.addWidget(self.form_scroll, 1)
+        form_widget.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Fixed,
+        )
+        layout.addWidget(form_widget)
 
 
         back_button = QPushButton(
@@ -283,7 +268,7 @@ class ActuatorInfoDialog(QDialog):
         label_text,
     ):
         container = QWidget()
-        container.setMinimumHeight(84)
+        container.setFixedHeight(76)
 
         container_layout = QVBoxLayout(
             container
@@ -321,6 +306,7 @@ class ActuatorInfoDialog(QDialog):
                 margin-bottom: 2px;
             }
         """)
+        label.setFixedHeight(20)
 
         container_layout.addWidget(
             label
@@ -342,6 +328,8 @@ class ActuatorInfoDialog(QDialog):
 
         input_field.setStyleSheet("""
             QLineEdit {
+                min-height: 0px;
+                max-height: 48px;
                 font: bold;
                 color: #AAAAAA;
                 background-color: #1E1B2E;
@@ -355,7 +343,9 @@ class ActuatorInfoDialog(QDialog):
             QSizePolicy.Expanding,
             QSizePolicy.Fixed,
         )
-        input_field.setMinimumHeight(44)
+        # 40 px clips the lower border on the Windows Qt backend once the
+        # 10 px padding and 2 px border are applied.
+        input_field.setFixedHeight(48)
 
         container_layout.addWidget(
             input_field
@@ -364,6 +354,7 @@ class ActuatorInfoDialog(QDialog):
         container.input_field = (
             input_field
         )
+        container.label = label
 
         return container
 

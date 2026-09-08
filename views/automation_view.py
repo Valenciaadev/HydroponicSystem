@@ -35,6 +35,7 @@ from services.automation_service import (
     DEFAULT_TIMEZONE,
     AutomationService,
 )
+from views.title_bar import TitleBar
 from views.ui_components import (
     EmptyStateCard,
     configure_modal_window,
@@ -72,14 +73,19 @@ class AutomationDialog(QDialog):
         self.setMaximumWidth(720)
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(28, 24, 28, 24)
-        root.setSpacing(18)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+        root.addWidget(TitleBar(self))
+
+        body = QVBoxLayout()
+        body.setContentsMargins(28, 24, 28, 24)
+        body.setSpacing(18)
 
         title = QLabel(
             "Editar automatización" if rule else "Crear automatización"
         )
         title.setProperty("uiRole", "pageTitle")
-        root.addWidget(title)
+        body.addWidget(title)
 
         subtitle = QLabel(
             "Define qué debe ocurrir y cuándo. HydroBox administra los "
@@ -87,7 +93,7 @@ class AutomationDialog(QDialog):
         )
         subtitle.setProperty("uiRole", "muted")
         subtitle.setWordWrap(True)
-        root.addWidget(subtitle)
+        body.addWidget(subtitle)
 
         action_card = QFrame()
         action_card.setProperty("uiCard", True)
@@ -145,7 +151,7 @@ class AutomationDialog(QDialog):
         self.amount.setSuffix(" ml")
         self.action_form.addRow("Cantidad", self.amount)
         action_layout.addLayout(self.action_form)
-        root.addWidget(action_card)
+        body.addWidget(action_card)
 
         schedule_card = QFrame()
         schedule_card.setProperty("uiCard", True)
@@ -196,13 +202,13 @@ class AutomationDialog(QDialog):
         timezone_hint.setProperty("notice", "info")
         timezone_hint.setWordWrap(True)
         schedule_layout.addWidget(timezone_hint)
-        root.addWidget(schedule_card)
+        body.addWidget(schedule_card)
 
         self.validation_message = QLabel()
         self.validation_message.setProperty("notice", "error")
         self.validation_message.setWordWrap(True)
         self.validation_message.hide()
-        root.addWidget(self.validation_message)
+        body.addWidget(self.validation_message)
 
         status_text = (
             "Conservará su estado actual al guardar."
@@ -224,7 +230,8 @@ class AutomationDialog(QDialog):
         save_button.clicked.connect(self._validate_and_accept)
         buttons.addWidget(cancel_button)
         buttons.addWidget(save_button)
-        root.addLayout(buttons)
+        body.addLayout(buttons)
+        root.addLayout(body)
 
         self.action.currentIndexChanged.connect(self._refresh_fields)
         self.schedule_type.currentIndexChanged.connect(self._refresh_fields)
@@ -660,8 +667,8 @@ class AutomationView(QWidget):
         actions = QHBoxLayout()
         actions.addStretch()
         for text, callback, variant in (
-            ("Historial", lambda: self.show_history(rule), "ghost"),
-            ("Duplicar", lambda: self.duplicate_rule(rule), "ghost"),
+            ("Historial", lambda: self.show_history(rule), "outline"),
+            ("Duplicar", lambda: self.duplicate_rule(rule), "outline"),
             ("Editar", lambda: self.edit_rule(rule), None),
             (
                 "Pausar" if rule["is_enabled"] else "Activar",
@@ -671,8 +678,14 @@ class AutomationView(QWidget):
             ("Eliminar", lambda: self.delete_rule(rule), "danger"),
         ):
             button = QPushButton(text)
+            button.setObjectName(
+                "AutomationToggleButton"
+                if text in ("Pausar", "Activar")
+                else ""
+            )
             if variant:
                 button.setProperty("variant", variant)
+            button.setProperty("automationAction", True)
             button.clicked.connect(lambda _checked=False, cb=callback: cb())
             actions.addWidget(button)
         layout.addLayout(actions)
@@ -807,8 +820,13 @@ class AutomationView(QWidget):
         )
         dialog.resize(960, 520)
         layout = QVBoxLayout(dialog)
-        layout.setContentsMargins(24, 22, 24, 22)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(14)
+        layout.addWidget(TitleBar(dialog))
+
+        body = QVBoxLayout()
+        body.setContentsMargins(24, 8, 24, 22)
+        body.setSpacing(14)
 
         title = QLabel(
             f"Historial de {rule['name']}"
@@ -816,7 +834,7 @@ class AutomationView(QWidget):
             else "Historial de automatizaciones"
         )
         title.setProperty("uiRole", "pageTitle")
-        layout.addWidget(title)
+        body.addWidget(title)
 
         if rows:
             table = QTableWidget(len(rows), 6)
@@ -843,9 +861,9 @@ class AutomationView(QWidget):
                 )
                 for column, value in enumerate(values):
                     table.setItem(row_index, column, QTableWidgetItem(str(value)))
-            layout.addWidget(table)
+            body.addWidget(table)
         else:
-            layout.addWidget(
+            body.addWidget(
                 EmptyStateCard(
                     "Aún no hay ejecuciones",
                     "El historial aparecerá cuando una automatización llegue a su horario.",
@@ -855,5 +873,6 @@ class AutomationView(QWidget):
         close_button = QPushButton("Cerrar")
         close_button.setProperty("variant", "primary")
         close_button.clicked.connect(dialog.accept)
-        layout.addWidget(close_button, alignment=Qt.AlignRight)
+        body.addWidget(close_button, alignment=Qt.AlignRight)
+        layout.addLayout(body)
         dialog.exec_()

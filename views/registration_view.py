@@ -1,6 +1,5 @@
 from PyQt5.QtWidgets import (
     QComboBox,
-    QFormLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -56,26 +55,27 @@ class RegistrationView(QWidget):
             )
 
         layout = QVBoxLayout()
-        layout.setContentsMargins(28, 22, 28, 26)
-        layout.setSpacing(16)
+        layout.setContentsMargins(28, 16, 28, 20)
+        layout.setSpacing(10)
         # Título
         title_label = QLabel("Regístrate")
         title_label.setAlignment(Qt.AlignCenter)
         title_label.setFont(QFont("Candara", 20))
-        title_label.setStyleSheet("color: white; padding-bottom: 20px; font: bold;")
+        title_label.setStyleSheet("color: white; padding-bottom: 8px; font: bold;")
         layout.addWidget(title_label)
 
-        form_layout = QFormLayout()
-        form_layout.setVerticalSpacing(12)
+        self.form_layout = QVBoxLayout()
+        self.form_layout.setContentsMargins(0, 0, 0, 0)
+        self.form_layout.setSpacing(10)
 
         self.first_name_input = self.create_labeled_input("Nombre", "Ej. Juan")
-        form_layout.addRow("", self.first_name_input)
+        self.form_layout.addWidget(self.first_name_input)
 
         self.paternal_last_name_input = self.create_labeled_input("Apellido Paterno", "Ej. Pérez")
-        form_layout.addRow("", self.paternal_last_name_input)
+        self.form_layout.addWidget(self.paternal_last_name_input)
 
         self.maternal_last_name_input = self.create_labeled_input("Apellido Materno", "Ej. Gómez")
-        form_layout.addRow("", self.maternal_last_name_input)
+        self.form_layout.addWidget(self.maternal_last_name_input)
 
         # Selector de rol
         self.role_combo = QComboBox()
@@ -85,6 +85,8 @@ class RegistrationView(QWidget):
         self.role_combo.setFont(QFont("Candara", 10))
         self.role_combo.setStyleSheet("""
             QComboBox {
+                min-height: 0px;
+                max-height: 48px;
                 background-color: #1E1B2E;
                 color: white;
                 padding: 10px;
@@ -133,13 +135,14 @@ class RegistrationView(QWidget):
             )
 
         role_container = QWidget()
-        role_container.setMinimumHeight(88)
+        role_container.setFixedHeight(76)
         role_layout = QVBoxLayout(role_container)
         role_layout.setContentsMargins(0, 0, 0, 0)
-        role_layout.setSpacing(8)
+        role_layout.setSpacing(6)
 
         role_label = QLabel("Rol")
         role_label.setFont(QFont("Candara", 12))
+        role_label.setFixedHeight(20)
         role_label.setStyleSheet("""
             QLabel {
                 color: white;
@@ -150,23 +153,24 @@ class RegistrationView(QWidget):
             }
         """)
         role_layout.addWidget(role_label)
-        self.role_combo.setMinimumHeight(44)
+        self.role_combo.setFixedHeight(48)
         role_layout.addWidget(self.role_combo)
 
-        form_layout.addRow("", role_container)
+        role_container.label = role_label
+        self.form_layout.addWidget(role_container)
 
         self.email_input = self.create_labeled_input("Correo electrónico", "Ej. correo@dominio.com")
-        form_layout.addRow("", self.email_input)
+        self.form_layout.addWidget(self.email_input)
 
         self.phone_input = self.create_labeled_input("Teléfono", "Ej. 1234567890")
-        form_layout.addRow("", self.phone_input)
+        self.form_layout.addWidget(self.phone_input)
 
         self.password_input = self.create_labeled_input("Contraseña")
         self.password_input.input_field.setEchoMode(QLineEdit.Password)
-        form_layout.addRow("", self.password_input)
+        self.form_layout.addWidget(self.password_input)
 
-        layout.addLayout(form_layout)
-        layout.addSpacing(15)
+        layout.addLayout(self.form_layout)
+        layout.addSpacing(6)
 
         button_layout = QHBoxLayout()
         button_layout.setSpacing(10)
@@ -215,17 +219,17 @@ class RegistrationView(QWidget):
 
         layout.addLayout(button_layout)
         self.setLayout(layout)
-        self.setMinimumHeight(850)
 
     def create_labeled_input(self, label_text, placeholder=""):
         container = QWidget()
-        container.setMinimumHeight(88)
+        container.setFixedHeight(76)
         container_layout = QVBoxLayout(container)
         container_layout.setContentsMargins(0, 0, 0, 0)
-        container_layout.setSpacing(8)
+        container_layout.setSpacing(6)
 
         label = QLabel(label_text)
         label.setFont(QFont("Candara", 12))
+        label.setFixedHeight(20)
         label.setStyleSheet("""
             QLabel {
                 color: white;
@@ -242,6 +246,8 @@ class RegistrationView(QWidget):
         input_field.setPlaceholderText(placeholder)
         input_field.setStyleSheet("""
             QLineEdit {
+                min-height: 0px;
+                max-height: 48px;
                 font: bold;
                 color: white;
                 background-color: #1E1B2E;
@@ -250,8 +256,11 @@ class RegistrationView(QWidget):
                 border-radius: 20px;
             }
         """)
-        input_field.setMinimumHeight(44)
+        # The Windows Qt backend needs this height to paint the bottom border
+        # after applying the field padding.
+        input_field.setFixedHeight(48)
         container_layout.addWidget(input_field)
+        container.label = label
         container.input_field = input_field
         return container
 

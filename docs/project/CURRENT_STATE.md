@@ -1,14 +1,14 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-09-08**. Leer junto con `AGENTS.md`; Git/código tienen
+Actualizado: **2026-09-09**. Leer junto con `AGENTS.md`; Git/código tienen
 prioridad.
 
 ## Git y protección
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | funcional `eb2a273`; remoto previo `2214dfd` | harness MQTT v1 mTLS/ACL validado; checkpoint listo para publicar |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `1d1129b`; remoto previo `8b57ba4` | WB-007 local cerrado; 14 commits listos para publicar |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | publicado `1e0dd19` | WB-007 publicado; refinamiento UI local pendiente de revisión visual |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | publicado `1d1129b` | WB-007 local cerrado y publicado |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -20,9 +20,9 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 validan publisher → broker MQTT 3.1.1 mTLS/ACL → subscriber → SQLite: QoS 1,
 no-retained, PUBACK separado, ACK manual posterior a persistencia, dedupe y
 negativas de identidad/topic/certificado. Broker institucional, PKI real y
-deployment continúan PENDIENTES/GATED. El trabajo activo vuelve a HD-012
-Sync/Offline; antes de retomarlo se atiende la revisión visual Desktop solicitada
-por el usuario.**
+deployment continúan PENDIENTES/GATED. El refinamiento UI Desktop solicitado
+está implementado y probado localmente, pero NO publicado: el usuario debe
+validarlo visualmente antes de autorizar push. Después se retoma HD-012.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -39,6 +39,20 @@ por el usuario.**
 - `a46d281`: evita compresión de campos en Características/Registro, centra la
   `X` de las barras frameless y restaura las dimensiones previas de Gestionar
   dosis sin cambiar su lógica.
+- Refinamiento visual local actual: elimina el scroll de Características de
+  sensor/actuador y Agregar usuario; fija filas separadas y ventanas que muestran
+  todo el formulario; compacta Gestionar dosis; unifica modales/alertas frameless
+  cuadrados; expande el vacío de tabla en Historial y mejora contraste/contorno
+  de acciones en tarjetas de Automation.
+- Corrección local posterior a la revisión visual: Características de sensor y
+  actuador y Agregar usuario usan una pila vertical explícita, sin `QFormLayout`
+  ni scroll; los campos reservan 48 px para que Qt/Windows pinte completo el
+  borde inferior y neutralizan el `min-height` heredado del tema que expandía la
+  caja QSS y recortaba ese borde; el stylesheet de superficie también queda
+  limitado al diálogo. La barra común hereda la superficie de cada modal, las
+  cinco acciones de Automation tienen feedback de borde en hover/pressed y el
+  botón primario de alertas conserva texto blanco sobre fondo visible. Sigue
+  **NO PUBLICADA** hasta aprobación visual.
 - `6f8c36b`: Desktop retira flags/puertos físicos obsoletos y documenta la
   preparación real de `.env`, Edge y firmware.
 - Core canónico evolucionó a schema v4 en `8dbd67d`: versionado optimista de
@@ -136,7 +150,8 @@ por el usuario.**
 
 - Desktop: **101/101 Python**; regresión modal focalizada **9/9**, compilación
   sintáctica y previews deterministas de registro, características y dosis con
-  las nuevas geometrías.
+  las geometrías publicadas. Refinamiento UI local: **20/20 focalizadas**,
+  **102/102 suite completa**, `py_compile` y previews deterministas con exit 0.
 - Core DB v4: **25/25 SQL**, fresh install, upgrade v2→v3 y upgrade v3→v4
   correctos; cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
@@ -156,11 +171,12 @@ por el usuario.**
 
 ## Siguiente acción EXACTA
 
-1. Completar la corrección visual Desktop solicitada: modales/alertas unificados
-   y estáticos, estados vacíos de Historial y acciones legibles de Automation.
-2. Ejecutar regresión UI/compilación, revisar el diff, crear commit local y
-   detenerse para validación visual del usuario sin hacer push de ese commit.
-3. Tras aprobación visual, retomar HD-012 leyendo `SYNC_OFFLINE_AUDIT.md`,
+1. El usuario ejecuta Desktop y valida visualmente Características de sensores y
+   actuadores, Gestionar dosis, Agregar usuario, alertas, Cambiar cultivo,
+   Historial sin datos y acciones de Automation.
+2. Si aprueba, publicar el commit UI local; si informa discrepancias, corregirlas,
+   repetir regresión y volver a detenerse sin push.
+3. Tras aprobación/publicación visual, retomar HD-012 leyendo `SYNC_OFFLINE_AUDIT.md`,
    OpenAPI WB-002 y `DEC-049`/`DEC-050`/`DEC-060`; cerrar ownership, tipos de
    eventos, receipts/cursors, orden, conflicto y retención antes de implementar.
 

@@ -16,19 +16,22 @@ from views.title_bar import TitleBar
 
 
 MODAL_WINDOW_FLAGS = (
-    Qt.Dialog
-    | Qt.WindowTitleHint
-    | Qt.WindowSystemMenuHint
-    | Qt.WindowCloseButtonHint
+    Qt.FramelessWindowHint
+    | Qt.Dialog
+)
+
+MODAL_SURFACE_STYLE = (
+    "QDialog { background-color: #171522; border: none; border-radius: 0; }"
 )
 
 
 def configure_modal_window(dialog):
-    """Keep a modal owned by its parent and expose only the useful close control."""
+    """Apply the common square, borderless HydroBox modal surface."""
     if not isinstance(dialog, QDialog):
         raise TypeError("dialog debe ser un QDialog")
     dialog.setWindowFlags(MODAL_WINDOW_FLAGS)
     dialog.setWindowModality(Qt.WindowModal)
+    dialog.setStyleSheet(MODAL_SURFACE_STYLE)
     return dialog
 
 
@@ -91,13 +94,11 @@ class HydroBoxMessageDialog(QDialog):
         self.setMaximumWidth(560)
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 18)
+        root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
         root.addWidget(TitleBar(self))
 
-        card = QFrame()
-        card.setProperty("uiCard", True)
-        content = QVBoxLayout(card)
+        content = QVBoxLayout()
         content.setContentsMargins(28, 24, 28, 24)
         content.setSpacing(16)
 
@@ -131,6 +132,21 @@ class HydroBoxMessageDialog(QDialog):
                 continue
             button = QPushButton(label)
             button.setProperty("variant", variant)
+            if variant == "primary":
+                button.setObjectName("HydroBoxAlertPrimaryButton")
+                button.setStyleSheet(
+                    "QPushButton#HydroBoxAlertPrimaryButton {"
+                    " color: white; background-color: #237A6B;"
+                    " border: 2px solid #30EACE; border-radius: 8px;"
+                    " font-weight: 700;"
+                    "}"
+                    "QPushButton#HydroBoxAlertPrimaryButton:hover {"
+                    " background-color: #2B927F;"
+                    "}"
+                    "QPushButton#HydroBoxAlertPrimaryButton:pressed {"
+                    " background-color: #1B6256;"
+                    "}"
+                )
             button.setMinimumWidth(112)
             button.clicked.connect(
                 lambda _checked=False, result=code: self.done(int(result))
@@ -139,7 +155,7 @@ class HydroBoxMessageDialog(QDialog):
             self.action_buttons[code] = button
         actions.addStretch()
         content.addLayout(actions)
-        root.addWidget(card)
+        root.addLayout(content)
 
         default = self.action_buttons.get(default_button)
         if default is not None:

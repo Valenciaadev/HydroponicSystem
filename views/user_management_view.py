@@ -561,10 +561,12 @@ class UserManagementView(QWidget):
 class RegistrationDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.setObjectName("RegistrationDialog")
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
-        self.setMinimumSize(560, 560)
-        self.resize(620, 720)
-        self.setStyleSheet("background-color: #1E1B2E;")
+        self.setFixedSize(660, 800)
+        self.setStyleSheet(
+            "QDialog#RegistrationDialog { background-color: #1E1B2E; }"
+        )
 
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 12)
@@ -573,15 +575,10 @@ class RegistrationDialog(QDialog):
         self.title_bar = TitleBar(self)
         layout.addWidget(self.title_bar)
 
-        # Widget de registro
+        # El formulario completo permanece estático y visible; no se comprime
+        # ni requiere scroll.
         self.registration_view = RegistrationView(self.close_dialog)
-        self.form_scroll = QScrollArea()
-        self.form_scroll.setObjectName("RegistrationScroll")
-        self.form_scroll.setWidgetResizable(True)
-        self.form_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.form_scroll.setWidget(self.registration_view)
-        self.form_scroll.setMinimumWidth(580)
-        layout.addWidget(self.form_scroll, 1)
+        layout.addWidget(self.registration_view)
 
         self.setLayout(layout)
 
@@ -599,8 +596,8 @@ class DeleteDialog(QDialog):
         self.setStyleSheet("""
             QDialog {
                 background-color: #1E1B2E;
-                border: 2px solid black;
-                border-radius: 10px;
+                border: none;
+                border-radius: 0;
                 font: bold;
             }
         """)
@@ -685,8 +682,8 @@ class DeletionConfirmationDialog(QDialog):
         self.setStyleSheet("""
             QDialog {
                 background-color: #1E1B2E;
-                border: 2px solid black;
-                border-radius: 10px;
+                border: none;
+                border-radius: 0;
                 font: bold;
             }
         """)
@@ -1089,8 +1086,8 @@ class EditDialog(QDialog):
         dialog.setStyleSheet("""
             QDialog {
                 background-color: #1E1B2E;
-                border: 2px solid black;
-                border-radius: 10px;
+                border: none;
+                border-radius: 0;
             }
         """)
         
@@ -1150,8 +1147,8 @@ class EditDialog(QDialog):
         dialog.setStyleSheet("""
             QDialog {
                 background-color: #1E1B2E;
-                border: 2px solid black;
-                border-radius: 10px;
+                border: none;
+                border-radius: 0;
                 font: bold;
             }
         """)

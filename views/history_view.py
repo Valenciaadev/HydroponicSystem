@@ -242,8 +242,8 @@ class HistoryView(QWidget):
         record_layout.setSpacing(14)
         record_layout.setAlignment(Qt.AlignCenter)
 
-        subtitle = QLabel("Registro de datos")
-        subtitle.setObjectName("Subtitle")
+        self.table_title = QLabel("Registro de datos")
+        self.table_title.setObjectName("Subtitle")
 
         self.table = QTableWidget()
         self.table.setColumnCount(7)
@@ -273,15 +273,20 @@ class HistoryView(QWidget):
         self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.table.setMinimumHeight(430)
 
-        record_layout.addWidget(subtitle, alignment=Qt.AlignCenter)
+        record_layout.addWidget(self.table_title, alignment=Qt.AlignCenter)
         record_layout.addSpacing(20)
         self.empty_table_state = EmptyStateCard(
             "No hay mediciones en este periodo",
             "Los registros aparecerán aquí cuando HydroBox reciba datos para el filtro seleccionado.",
         )
+        self.empty_table_state.setMinimumHeight(430)
+        self.empty_table_state.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Expanding,
+        )
         self.empty_table_state.hide()
-        record_layout.addWidget(self.empty_table_state)
-        record_layout.addWidget(self.table, alignment=Qt.AlignCenter)
+        record_layout.addWidget(self.empty_table_state, 1)
+        record_layout.addWidget(self.table, 1, alignment=Qt.AlignCenter)
 
         self.pagination_layout = QHBoxLayout()
         self.pagination_layout.setAlignment(Qt.AlignCenter)
@@ -548,7 +553,7 @@ class HistoryView(QWidget):
                 table_content_frame.setObjectName("table_content")
                 table_content_frame.setStyleSheet("background-color: #1f2232; border-radius: 15px;")
                 table_content_frame.setMinimumHeight(260)
-                table_content_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+                table_content_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
                 table_content_layout = QVBoxLayout(table_content_frame)
                 table_content_layout.addWidget(self.record_frame)
                 self.content_frames[name] = table_content_frame
@@ -857,6 +862,7 @@ class HistoryView(QWidget):
         has_data = bool(self.all_data)
         self.table.setVisible(has_data)
         self.empty_table_state.setVisible(not has_data)
+        self.table_title.setVisible(has_data)
 
         for i, row in enumerate(page_data):
             for j, value in enumerate(row):

@@ -1,6 +1,6 @@
 # HydroBox Desktop — Rediseño UX adelantado
 
-Actualizado: **2026-09-07**
+Actualizado: **2026-09-09**
 
 Estado: **IMPLEMENTADO / BASE VISUAL REFINADA** en `f27581a` + `c23950c` +
 `99616b1` + `a46d281`.
@@ -122,6 +122,49 @@ hardware. La revisión con el backend gráfico Windows se completó correctament
 - `render-desktop-ux.py dialogs` fue actualizado con las dimensiones vigentes;
   los previews se generaron con exit 0.
 - Verificación posterior: regresión UX focalizada 9/9 y suite Desktop 101/101.
+
+## Refinamiento estático y superficie común — 2026-09-08
+
+- Características de actuadores/sensores y Agregar usuario ya no usan scroll:
+  cada grupo label+campo tiene altura y separación explícitas, y la ventana
+  muestra el formulario completo de forma estática.
+- Gestionar dosis conserva su lógica y se compacta a `500×320`, evitando el
+  espacio vertical sobrante entre contexto, entrada y acciones.
+- Modales y alertas comparten una superficie frameless cuadrada, sin borde ni
+  tarjeta redondeada superpuesta. La barra común centra la `X` y no expone
+  minimizar, maximizar o ayuda. Cambiar cultivo y los diálogos configurados por
+  código adoptan la misma barra.
+- El vacío de “Datos con tabla” en Historial ocupa el área disponible y oculta
+  también el título de tabla. En Automation, Historial/Duplicar muestran
+  contorno y Activar/Pausar fuerza texto blanco para conservar contraste.
+- `render-desktop-ux.py` cubre ahora el vacío tabular y el modal de selección de
+  cultivo, además de las vistas y diálogos anteriores.
+- Verificación local: regresión UX **19/19**, suite Desktop **101/101**,
+  `py_compile`, `git diff --check` y previews deterministas con exit 0.
+- Estado: **PENDIENTE DE REVISIÓN VISUAL DEL USUARIO / NO PUBLICADO**.
+
+## Corrección posterior a revisión visual — 2026-09-09
+
+- Características de sensores/actuadores y Agregar usuario sustituyen las filas
+  `QFormLayout` por grupos label+campo en una pila vertical. Cada control reserva
+  48 px para que el backend Qt de Windows pinte completos padding y borde
+  inferior; el espaciado compensado conserva el alto total, sin scroll ni
+  distribución implícita que pueda volver a recortarlos.
+- Los estilos locales neutralizan el `min-height` de contenido heredado del tema
+  global. Sin esa neutralización, Qt sumaba mínimo, padding y borde dentro de la
+  altura fija y recortaba específicamente la línea inferior en Windows.
+- Los estilos de superficie de esos tres diálogos están limitados mediante
+  selector por `objectName` y ya no se propagan innecesariamente a sus hijos.
+- La barra superior compartida queda transparente y hereda la superficie de su
+  diálogo; “Sistema Hidropónico” ya no aparece sobre una franja de otro color.
+- Historial, Duplicar, Editar, Activar/Pausar y Eliminar comparten feedback
+  visible de borde al pasar el cursor y al presionarlos, conservando el color
+  semántico de cada variante.
+- El botón primario de las alertas aplica directamente texto blanco, fondo verde
+  oscuro y borde cian, por lo que no pierde contraste por estilos heredados.
+- Verificación local: regresión UX **20/20**, suite Desktop **102/102**,
+  `py_compile`, `git diff --check` y previews de diálogos con exit 0.
+- Estado: **PENDIENTE DE REVISIÓN VISUAL DEL USUARIO / NO PUBLICADO**.
 
 ## Alcance que permanece posterior
 

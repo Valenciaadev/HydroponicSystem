@@ -1,11 +1,9 @@
 from PyQt5.QtWidgets import (
     QDialog,
-    QFormLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
-    QScrollArea,
     QSizePolicy,
     QSpacerItem,
     QVBoxLayout,
@@ -32,6 +30,7 @@ class SensorInfoDialog(QDialog):
         sensor_key=None,
     ):
         super().__init__(parent_app)
+        self.setObjectName("SensorInfoDialog")
 
         self.sensor_key = sensor_key
         self.parent_app = parent_app
@@ -39,8 +38,7 @@ class SensorInfoDialog(QDialog):
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setWindowModality(Qt.WindowModal)
 
-        self.setMinimumSize(500, 520)
-        self.resize(560, 660)
+        self.setFixedSize(620, 680)
 
         layout = QVBoxLayout()
 
@@ -52,7 +50,7 @@ class SensorInfoDialog(QDialog):
         )
 
         self.setStyleSheet(
-            "background-color: #1E1B2E;"
+            "QDialog#SensorInfoDialog { background-color: #1E1B2E; }"
         )
 
         self.title_bar = TitleBar(self)
@@ -84,16 +82,9 @@ class SensorInfoDialog(QDialog):
             title_label
         )
 
-        form_layout = QFormLayout()
-        form_layout.setContentsMargins(28, 12, 28, 16)
-
-        form_layout.setFieldGrowthPolicy(
-            QFormLayout.AllNonFixedFieldsGrow
-        )
-
-        form_layout.setVerticalSpacing(
-            12
-        )
+        self.form_layout = QVBoxLayout()
+        self.form_layout.setContentsMargins(28, 12, 28, 16)
+        self.form_layout.setSpacing(14)
 
         self.name_input = (
             self.create_labeled_input(
@@ -101,10 +92,7 @@ class SensorInfoDialog(QDialog):
             )
         )
 
-        form_layout.addRow(
-            "",
-            self.name_input,
-        )
+        self.form_layout.addWidget(self.name_input)
 
         self.key_input = (
             self.create_labeled_input(
@@ -112,10 +100,7 @@ class SensorInfoDialog(QDialog):
             )
         )
 
-        form_layout.addRow(
-            "",
-            self.key_input,
-        )
+        self.form_layout.addWidget(self.key_input)
 
         self.unit_input = (
             self.create_labeled_input(
@@ -123,10 +108,7 @@ class SensorInfoDialog(QDialog):
             )
         )
 
-        form_layout.addRow(
-            "",
-            self.unit_input,
-        )
+        self.form_layout.addWidget(self.unit_input)
 
         self.description_input = (
             self.create_labeled_input(
@@ -134,10 +116,7 @@ class SensorInfoDialog(QDialog):
             )
         )
 
-        form_layout.addRow(
-            "",
-            self.description_input,
-        )
+        self.form_layout.addWidget(self.description_input)
 
         self.status_input = (
             self.create_labeled_input(
@@ -145,23 +124,17 @@ class SensorInfoDialog(QDialog):
             )
         )
 
-        form_layout.addRow(
-            "",
-            self.status_input,
-        )
+        self.form_layout.addWidget(self.status_input)
 
         form_widget = QWidget()
         form_widget.setLayout(
-            form_layout
+            self.form_layout
         )
-        form_widget.setMinimumHeight(510)
-
-        self.form_scroll = QScrollArea()
-        self.form_scroll.setObjectName("SensorInfoScroll")
-        self.form_scroll.setWidgetResizable(True)
-        self.form_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.form_scroll.setWidget(form_widget)
-        layout.addWidget(self.form_scroll, 1)
+        form_widget.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Fixed,
+        )
+        layout.addWidget(form_widget)
 
         back_button = QPushButton(
             "Volver"
@@ -240,7 +213,7 @@ class SensorInfoDialog(QDialog):
         label_text,
     ):
         container = QWidget()
-        container.setMinimumHeight(84)
+        container.setFixedHeight(76)
 
         container_layout = QVBoxLayout(
             container
@@ -277,6 +250,7 @@ class SensorInfoDialog(QDialog):
                 margin-bottom: 2px;
             }
         """)
+        label.setFixedHeight(20)
 
         container_layout.addWidget(
             label
@@ -297,6 +271,8 @@ class SensorInfoDialog(QDialog):
 
         input_field.setStyleSheet("""
             QLineEdit {
+                min-height: 0px;
+                max-height: 48px;
                 font: bold;
                 color: #AAAAAA;
                 background-color: #1E1B2E;
@@ -310,7 +286,8 @@ class SensorInfoDialog(QDialog):
             QSizePolicy.Expanding,
             QSizePolicy.Fixed,
         )
-        input_field.setMinimumHeight(44)
+        # Leave enough painted height for both rounded borders on Windows.
+        input_field.setFixedHeight(48)
 
         container_layout.addWidget(
             input_field
@@ -319,6 +296,7 @@ class SensorInfoDialog(QDialog):
         container.input_field = (
             input_field
         )
+        container.label = label
 
         return container
 

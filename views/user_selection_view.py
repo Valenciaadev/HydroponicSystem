@@ -87,8 +87,8 @@ class UserSelectionView(QWidget):
         dialog.setStyleSheet("""
             QDialog {
                 background-color: #1E1B2E;
-                border: 2px solid black;
-                border-radius: 10px;
+                border: none;
+                border-radius: 0;
                 font: bold;
             }
         """)
@@ -161,8 +161,8 @@ class UserSelectionView(QWidget):
         dialog.setStyleSheet("""
             QDialog {
                 background-color: #1E1B2E;
-                border: 2px solid black;
-                border-radius: 10px;
+                border: none;
+                border-radius: 0;
             }
         """)
         
@@ -310,8 +310,8 @@ class UserSelectionView(QWidget):
         dialog.setStyleSheet("""
             QDialog {
                 background-color: #1E1B2E;
-                border: 2px solid black;
-                border-radius: 10px;
+                border: none;
+                border-radius: 0;
             }
         """)
 

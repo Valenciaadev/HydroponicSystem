@@ -5,6 +5,7 @@ from PyQt5.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -48,8 +49,7 @@ class ActuatorManagementDialog(QDialog):
 
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setWindowModality(Qt.WindowModal)
-        self.setMinimumSize(460, 410)
-        self.resize(480, 440)
+        self.setFixedSize(500, 320)
 
         self.setStyleSheet(
             "background-color: #1E1B2E;"
@@ -58,13 +58,14 @@ class ActuatorManagementDialog(QDialog):
         layout = QVBoxLayout()
         layout.setContentsMargins(
             0,
-            5,
+            0,
             0,
             15,
         )
         layout.setSpacing(
-            12
+            8
         )
+        layout.setAlignment(Qt.AlignTop)
 
         self.title_bar = TitleBar(
             self
@@ -89,6 +90,7 @@ class ActuatorManagementDialog(QDialog):
             "color: #60D4B8; "
             "font-weight: bold;"
         )
+        title_label.setFixedHeight(28)
 
         layout.addWidget(
             title_label
@@ -110,6 +112,7 @@ class ActuatorManagementDialog(QDialog):
             "color: white; "
             "font-weight: bold;"
         )
+        self.nutrient_name_label.setFixedHeight(24)
 
         layout.addWidget(
             self.nutrient_name_label
@@ -159,6 +162,10 @@ class ActuatorManagementDialog(QDialog):
         form_widget = QWidget()
         form_widget.setLayout(
             form_layout
+        )
+        form_widget.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Fixed,
         )
 
         layout.addWidget(

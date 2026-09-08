@@ -32,6 +32,11 @@ QDialog, QMainWindow, QMessageBox {{
     background-color: {COLORS['background']};
 }}
 
+QDialog#HydroBoxMessageDialog {{
+    border: none;
+    border-radius: 0;
+}}
+
 QToolTip {{
     color: {COLORS['text']};
     background-color: {COLORS['surface_alt']};
@@ -118,6 +123,10 @@ QPushButton[variant="primary"] {{
     color: #111018;
     background-color: {COLORS['primary']};
     border-color: {COLORS['primary']};
+}}
+
+QPushButton#AutomationToggleButton {{
+    color: #FFFFFF;
 }}
 
 QPushButton[variant="primary"]:hover {{
@@ -257,6 +266,14 @@ QLabel[notice="error"] {{
 QMessageBox QLabel {{
     color: {COLORS['text']};
     min-width: 260px;
+}}
+
+QPushButton[automationAction="true"]:hover {{
+    border: 2px solid #7BE2C9;
+}}
+
+QPushButton[automationAction="true"]:pressed {{
+    border: 2px solid #49BFA4;
 }}
 """
 

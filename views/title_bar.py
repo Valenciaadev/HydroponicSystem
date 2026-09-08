@@ -20,14 +20,17 @@ class TitleBar(QWidget):
         self.drag_position = None
 
         self.setFixedHeight(height)
-        self.setStyleSheet("background-color: #1E1B2E; color: white;")
+        # The host dialog owns the surface color. Keeping the title bar
+        # transparent prevents a second, mismatched strip above themed dialogs.
+        self.setStyleSheet("background-color: transparent; color: white;")
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(*contents_margins)
         layout.setSpacing(5)
+        layout.setAlignment(Qt.AlignVCenter)
 
         title_label = QLabel("Sistema Hidropónico")
-        title_label.setStyleSheet("font-size: 14px;")
+        title_label.setStyleSheet("font-size: 14px; background: transparent;")
         layout.addWidget(title_label)
 
         if allow_minimize:
@@ -65,7 +68,7 @@ class TitleBar(QWidget):
             " min-width: 32px; max-width: 32px;"
             " min-height: 32px; max-height: 32px;"
             " padding: 0; margin: 0; background-color: transparent;"
-            " color: white; border: none; border-radius: 6px;"
+            " color: white; border: none; border-radius: 0;"
             "}"
             "QPushButton#TitleBarWindowButton:hover { background-color: #34304A; }"
         )

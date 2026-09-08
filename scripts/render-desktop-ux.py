@@ -14,7 +14,7 @@ os.environ.setdefault("HYDROBOX_CAMERA_ENABLED", "0")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from PyQt5.QtWidgets import QApplication, QHBoxLayout, QMessageBox, QWidget
+from PyQt5.QtWidgets import QApplication, QDialog, QHBoxLayout, QMessageBox, QWidget
 
 from views.actuator_info_dialog import ActuatorInfoDialog
 from views.actuator_management_dialog import ActuatorManagementDialog
@@ -199,8 +199,8 @@ def main():
         save_widget(
             actuator_dialog,
             output_dir / "actuator-info-dialog.png",
-            560,
-            700,
+            620,
+            840,
         )
 
         with patch.object(sensor_dialog_module, "get_sensor_info", return_value=sensor):
@@ -208,8 +208,8 @@ def main():
         save_widget(
             sensor_dialog,
             output_dir / "sensor-info-dialog.png",
-            560,
-            660,
+            620,
+            680,
         )
 
         with patch(
@@ -220,16 +220,16 @@ def main():
         save_widget(
             dose_dialog,
             output_dir / "dose-dialog.png",
-            480,
-            440,
+            500,
+            320,
         )
 
         registration_dialog = RegistrationDialog()
         save_widget(
             registration_dialog,
             output_dir / "registration-dialog.png",
-            620,
-            720,
+            660,
+            800,
         )
 
         alert = HydroBoxMessageDialog(
@@ -273,9 +273,9 @@ def main():
         }):
             history = HistoryView(None)
         history.toggle_content_frame(
-            history.content_frames["Datos con gráficas"],
-            history.arrow_buttons["Datos con gráficas"],
-            "Datos con gráficas",
+            history.content_frames["Datos con tabla"],
+            history.arrow_buttons["Datos con tabla"],
+            "Datos con tabla",
         )
         save_widget(history, output_dir / "history-empty.png", 1400, 850)
 
@@ -324,6 +324,15 @@ def main():
             crops_view = CropManagementView(None)
         crops_view.toggle_details(1)
         save_widget(crops_view, output_dir / "crop-management.png", 1400, 850)
+
+        with patch.object(QDialog, "exec_", return_value=QDialog.Rejected):
+            crops_view.show_crop_selection_dialog()
+        save_widget(
+            crops_view.dialog,
+            output_dir / "crop-selection-dialog.png",
+            400,
+            500,
+        )
 
     if mode in ("all", "users"):
         with patch.object(users_module, "USER_REPOSITORY", UserPreviewRepository()):
