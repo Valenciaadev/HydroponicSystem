@@ -27,13 +27,15 @@ slice de API central; Mobile aún no lo consume. WB-005 publica el diseño de la
 infraestructura objetivo, pero no existen manifests productivos ni evidencia de
 servidor, DNS, TLS, secretos o deployment operativo.
 
-Dashboard, Comparación y la fuente de lectura de Notificaciones Web ya están
-migrados y publicados en WB-006. Historial/PDF está migrado localmente y
-validado: consulta por `crop_key` y ventanas UTC, pagina con orden estable y no
-confunde cero con dato ausente. Los controllers dependen de ports y los adapters
-Core componen ciclo activo, catálogo/rangos y telemetría normalizada.
+Dashboard, Comparación, Notificaciones e Historial/PDF Web ya están migrados y
+publicados en WB-006. Landing y Gestión de hortalizas están migrados localmente:
+consumen catálogo/rangos por `crop_key` y la mutación administrativa transiciona
+el único ciclo activo de forma idempotente y atómica. Historial consulta ventanas
+UTC, pagina con orden estable y no confunde cero con dato ausente. Los
+controllers dependen de ports y los adapters Core componen ciclo activo,
+catálogo/rangos y telemetría normalizada.
 `HYDROBOX_WEB_DOMAIN_SOURCE=legacy` conserva rollback explícito; no existe
-fallback automático. Cultivos y SCADA continúan en transición.
+fallback automático. SCADA continúa en transición.
 
 ### API Web v1 actual — IMPLEMENTADA Y PUBLICADA / NO DESPLEGADA
 

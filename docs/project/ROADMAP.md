@@ -195,12 +195,13 @@ certificados, RPO/RTO, manifests y deployment permanecen **PENDIENTES/GATED**.
 
 Migrar contratos legacy a DB/API modernos, seguridad, estado real de comandos, automatizaciones, alertas y cámara.
 
-WB-006 tiene auditoría/diseño y tres commits publicados hasta `e189852`.
-Dashboard, Comparación y Notificaciones consumen Core mediante ports internos y
-keys lógicas. Historial/PDF quedó implementado y probado localmente en
-`bca19e8` + `8b57ba4`, preservando UTC, paginación, filtros y cero/null; está
-pendiente de push. Cultivos, SCADA y retirada de rutas/procedures permanecen
-pendientes; rollback legacy sigue siendo explícito.
+WB-006 tiene auditoría/diseño y los slices Dashboard, Comparación,
+Notificaciones e Historial/PDF publicados hasta `8b57ba4`. Landing y Gestión de
+hortalizas están implementados y documentados localmente en `c3d763e` +
+`9f28504`: usan catálogo/rangos Core, `crop_key`, autorización administrativa y
+una transición idempotente/atómica del ciclo activo. El siguiente slice es SCADA
+de lectura con desired/reported/availability; mutaciones SCADA y retirada de
+rutas/procedures permanecen pendientes. El rollback legacy sigue explícito.
 
 ### Fase 21 — Integración/migración Mobile — PENDIENTE
 

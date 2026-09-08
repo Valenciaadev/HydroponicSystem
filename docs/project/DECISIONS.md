@@ -806,3 +806,23 @@ hasta migrar consumidores y probar cero uso; configuración inválida falla
 cerrada.
 
 Revisable: Yes
+
+## DEC-057 — El cambio Web de cultivo transiciona el ciclo Core
+
+Status: Accepted
+
+Decision: Gestión de hortalizas identifica cultivos mediante `crop_key`. Solo
+una key habilitada puede seleccionarse y la mutación requiere administrador. Si
+la key ya corresponde al ciclo activo, la operación es idempotente; si cambia,
+una transacción cierra el ciclo anterior e inicia el nuevo con un mismo timestamp
+UTC y la duración predeterminada del catálogo.
+
+Reason: El estado de cultivo en Core está representado por el único ciclo activo,
+no por el flag legacy `seleccion_hortalizas.seleccion`. Esta semántica ya es la
+frontera usada por Desktop y preserva DEC-004 y DEC-005.
+
+Consequences: Landing, polling y formularios Web usan keys/UUID canónicos. No se
+modifica todavía el contrato Mobile legacy; el adapter legacy sigue disponible
+solo como rollback explícito durante WB-006.
+
+Revisable: Yes

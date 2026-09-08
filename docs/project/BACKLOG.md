@@ -313,11 +313,11 @@ Estado de ejecución al 2026-09-07:
   `97f1786`; topología, TLS/firewall, mínimo privilegio,
   secretos, backup/restore, observabilidad y runbook están definidos sin
   manifests ni deployment real. Verificado con 103/103 Web (1056 assertions);
-- `WB-006` / Web #7: **IN PROGRESS / PARCIALMENTE PUBLICADO** en `85826e7` +
-  `f59e4aa` + `e189852`; auditoría/diseño, Dashboard, Comparación y lectura de
-  Notificaciones están publicados. Historial/PDF está implementado localmente en
-  `bca19e8` + `8b57ba4`, por keys/UTC, con paginación y rollback explícito.
-  Verificado con 121/121 Web (1159 assertions); catálogo/ciclo, SCADA y retirada
+- `WB-006` / Web #7: **IN PROGRESS / PARCIALMENTE PUBLICADO** hasta `8b57ba4`;
+  auditoría/diseño, Dashboard, Comparación, Notificaciones e Historial/PDF están
+  publicados. Landing y Gestión de hortalizas quedaron implementados localmente
+  en `c3d763e` + `9f28504` por `crop_key`, con autorización y transición atómica
+  del ciclo. Verificado con 126/126 Web (1198 assertions); SCADA y retirada
   legacy permanecen pendientes;
 - `HD-012`: **AUDIT COMPLETA / DESIGN DESBLOQUEADO** por WB-002; se coordina
   con la implementación API y mantiene ownership de payloads sync específicos;

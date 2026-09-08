@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `HEAD` (checkpoint funcional padre `388097d`) | limpio y publicado |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `8b57ba4`; remoto `e189852` | Historial Core terminado; 2 commits locales listos para publicar |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `HEAD`; remoto `2214dfd` | continuidad Web actualizada localmente; pendiente de push |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `9f28504`; remoto `8b57ba4` | Gestión de cultivos Core terminada; 2 commits locales listos para publicar |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -16,9 +16,9 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 
 ## Punto exacto
 
-**WB-006 continúa en Web. Historial/PDF quedó implementado, probado y documentado
-en `bca19e8` + `8b57ba4`. Punto exacto: publicar esos dos commits con aprobación
-y continuar con catálogo/cambio de ciclo sobre Core.**
+**WB-006 continúa en Web. Landing y Gestión de hortalizas quedaron migrados a
+Core, probados y documentados en `c3d763e` + `9f28504`. Punto exacto: auditar y
+diseñar el slice SCADA de lectura para separar desired/reported/availability.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -68,8 +68,14 @@ y continuar con catálogo/cambio de ciclo sobre Core.**
 - `bca19e8` migra Historial/PDF mediante `HistoryDataSource`: usa `crop_key`,
   ventanas UTC, orden/paginación estables, estados vacíos y diferencia cero/null.
   Conserva rollback legacy explícito y una única exportación protegida por
-  `chat.desktop`; `8b57ba4` actualiza su continuidad. `stash@{0}` permanece solo
-  como respaldo redundante hasta publicar los commits.
+  `chat.desktop`; `8b57ba4` actualiza su continuidad. Ambos commits están
+  publicados y el stash redundante de esa unidad fue retirado tras verificarlo.
+- `c3d763e` migra Landing y Gestión de hortalizas mediante
+  `CropManagementDataSource`. Usa catálogo/rangos Core y `crop_key`; el cambio
+  exige administrador, es idempotente para la selección actual y cierra/inicia
+  el ciclo activo atómicamente con el mismo timestamp UTC. El polling está
+  autenticado; API y modelos Mobile legacy permanecen intactos. `9f28504`
+  documenta el slice.
 - HD-012 tiene auditoría completa y quedó desbloqueado por WB-002; los schemas
   sync específicos continúan bajo su ownership.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
@@ -90,18 +96,20 @@ y continuar con catálogo/cambio de ciclo sobre Core.**
 - Edge: **101/101** (99 pass + 2 omitidos sin peer); harness Edge↔Firmware 2/2.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
-- Web: verificación reproducible tras Historial/PDF WB-006: **121/121 Pest**
-  (**1159 assertions**), **240 PHP** con sintaxis válida, Pint focalizado,
-  Composer/lock/plataforma y build Vite correctos. Las cuatro rutas History son
-  únicas y el PDF conserva `chat.desktop`. El Pint global mantiene deuda legacy.
+- Web: verificación tras Gestión de cultivos WB-006: **126/126 Pest**
+  (**1198 assertions**), **244 PHP** con sintaxis válida, Pint focalizado,
+  Composer/lock/plataforma y build Vite correctos. Las tres rutas de Hortalizas
+  tienen autenticación; la mutación además exige administrador. El Pint global
+  mantiene deuda legacy.
 - Mobile no se revalidó en este checkpoint.
 
 ## Siguiente acción EXACTA
 
-1. Publicar Web `bca19e8` + `8b57ba4` cuando el usuario autorice push y retirar
-   después el stash redundante de esta misma unidad.
-2. Auditar/diseñar el slice catálogo/cambio de ciclo; no equiparar
-   `seleccion_hortalizas.seleccion` con un ciclo Core ni tocar Mobile legacy.
+1. Auditar `ScadaController`, sus vistas/scripts, repositories y publicación
+   MQTT actual para fijar el contrato de lectura Core sin mutaciones físicas.
+2. Diseñar/implementar el port de lectura SCADA distinguiendo
+   `desired_state`, `reported_state` y disponibilidad/freshness; mantener las
+   mutaciones legacy intactas hasta el slice coordinado con WB-007.
 
 ## Pendientes que NO deben perderse
 
@@ -120,9 +128,9 @@ y continuar con catálogo/cambio de ciclo sobre Core.**
   FQDN/DNS/TLS, firewall real, secretos, recursos, RPO/RTO y destino de backup
   deben confirmarse antes de manifests productivos o deployment.
 - `HYDROBOX_WEB_DOMAIN_SOURCE=core` gobierna Dashboard, Comparación,
-  Notificaciones e Historial/PDF. `legacy` es rollback manual temporal, no
-  fallback ante errores Core; ambas conexiones siguen necesarias mientras
-  Mobile consuma `/api/*` legacy.
+  Notificaciones, Historial/PDF, Landing y Gestión de hortalizas. `legacy` es
+  rollback manual temporal, no fallback ante errores Core; ambas conexiones
+  siguen necesarias mientras Mobile consuma `/api/*` legacy.
 - El backup previo a migration 004 está fuera de Git en
   `../.artifacts/db-backups/hydrobox-pre-v4-20260907.sql`; no contiene configuración
   ni debe versionarse. El error `Unknown column 'r.version'` quedó resuelto.
