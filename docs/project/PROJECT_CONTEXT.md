@@ -137,10 +137,12 @@ owner serial Edge, transporte MQTT seguro/no-retained y Automation headless en
 el sitio (`DEC-032`–`DEC-035`). `EDGE_RUNTIME_DESIGN.md` define un proceso core
 owner del serial, cámara aislada, SQLite durable local y runtime CPython 3.10
 reproducible (`DEC-036`–`DEC-038`). **IMPLEMENTADO EN SIMULACIÓN:** `edge/`
-contiene paquete moderno, SQLite durable, codec v1 tras un port, coordinadores,
-composition root, MessageBus/API/Arduino fakes, health/reconexión y failure
-injection. HD-007/HD-010 cerraron con 101/101 tests Edge, ingress Desktop y una
-instalación DEV Windows aislada.
+contiene paquete moderno, SQLite durable v3, codec v1 tras un port,
+coordinadores, composition root, MessageBus/API/Arduino fakes,
+health/reconexión y failure injection. El transporte MQTT v1 ya dispone de
+contrato compartido, outbox/worker Web e inbox/consumer Edge simulados con
+persistencia previa al handoff y dedupe. HD-007/HD-010 cerraron con ingress
+Desktop y una instalación DEV Windows aislada.
 Adapters reales, Linux/Jetson, systemd y la integración física siguen
 pendientes; no hay hardware moderno confirmado.
 

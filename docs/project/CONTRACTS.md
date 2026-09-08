@@ -415,7 +415,7 @@ También quedaron aceptados:
 Continúan pendientes de diseño o implementación:
 
 - bootstrap/rotación concreta de identidad Edge sin secretos provisionales;
-- topics MQTT, QoS por mensaje y retained policy;
+- adapters MQTT productivos y validación operativa TLS/ACL;
 - ownership central/local y resolución de conflictos;
 - event types/payloads definitivos de outbox;
 - implementación de endpoints de sync HD-012;
@@ -424,11 +424,15 @@ Continúan pendientes de diseño o implementación:
 WB-007 completó la auditoría y fija dos topics aceptados
 backend→Edge bajo
 `hydrobox/v1/sites/{site_key}/devices/{device_key}/{commands|dosing-requests}`.
-El envelope propuesto usa schema v1, UUID, keys de sitio/dispositivo, UTC,
+El envelope aceptado usa schema v1, UUID, keys de sitio/dispositivo, UTC,
 correlation/causation y expiry; QoS es 1 y retained es false. HD-012 conservaría
 receipts y hechos durables Edge→servidor mediante HTTPS. El contrato canónico
-machine-readable y sus golden fixtures viven en `protocol/mqtt/v1/`; no
-modifican la tabla MQTT legacy ni acreditan un adapter o deployment activo.
+machine-readable y sus golden fixtures viven en `protocol/mqtt/v1/`. Web ya
+persiste bytes/metadata inmutables en outbox antes de publicar; Edge los valida
+y persiste byte-idempotentemente en SQLite v3 antes del handoff. `handed_off`
+solo indica entrega al coordinator físico local, nunca ACK o ejecución. Dosing
+permanece `pending_calibration`. Nada de esto modifica la tabla MQTT legacy ni
+acredita un adapter o deployment activo.
 
 HD-003 documenta una propuesta coherente para estas fronteras en
 `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md`: autoridad por clase de dato, Edge como

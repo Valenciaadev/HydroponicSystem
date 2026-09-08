@@ -1,6 +1,6 @@
 # HD-007 — Evidencia de cierre y límites
 
-Actualizado: 2026-09-06. **COMPLETADO / SIMULATION ONLY**.
+Actualizado: 2026-09-08. **HD-007 COMPLETADO / WB-007 EN PROGRESO / SIMULATION ONLY**.
 
 ## Bloques verificables
 
@@ -20,11 +20,18 @@ Actualizado: 2026-09-06. **COMPLETADO / SIMULATION ONLY**.
 | `61a3df1` | Failure injection y backpressure; errores SQLite tipados | 93/93 Edge Python 3.10.11 |
 | `47be863` | Codec/reloj/session IDs invertidos mediante ports/inyección | 94/94 Edge Python 3.10.11 |
 | `1cc9e59` | MessageBus fake compuesto, health granular y reconexión | 96/96 Edge Python 3.10.11 |
+| `b7587e1` | Extensión WB-007: SQLite v3, inbox/consumer MQTT v1, dedupe y recovery previo al handoff | 112 tests: 110 pass + 2 HIL skipped; compileall |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
 resultado inmutable, correlación durable, heartbeat obsoleto/regresivo, wrap,
 capabilities y retry budget conservado al reabrir SQLite.
+
+La extensión WB-007 no reabre el alcance histórico de HD-007: conecta el
+contrato MQTT v1 aceptado al runtime simulado. Persiste los bytes recibidos en
+un inbox separado antes del handoff, rechaza conflictos de UUID, recupera tras
+restart y no convierte `handed_off` en ACK. Dosing queda durable como
+`pending_calibration`; el adapter MQTT real y TLS/ACL siguen pendientes.
 
 ## Invariantes ya aplicados
 
@@ -92,8 +99,9 @@ capabilities y retry budget conservado al reabrir SQLite.
 - `install-dev.sh`, Linux x86_64, JetPack/aarch64 y packaging/release con hashes
   requieren un entorno Linux/Jetson disponible; no son evidencia simulable en
   este host.
-- pyserial, MQTT y HTTPS reales, auth/TLS, topics/payloads centrales y systemd
-  se implementarán/validarán en las fases de integración e infraestructura.
+- pyserial, MQTT y HTTPS reales, auth/TLS/ACL y systemd se implementarán y
+  validarán en las fases de integración e infraestructura. Topics/payloads MQTT
+  v1 ya están aceptados y versionados; no existe todavía adapter productivo.
 - La outbox SQLite y los fakes no fijan el contrato API/MQTT cross-repo.
 - Firmware consolidado continúa en HD-008; ACK/reported state end-to-end en
   HD-009; Desktop retira HardwareThread físico en HD-010.

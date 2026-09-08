@@ -88,7 +88,7 @@ y la implementación simulada `HD-007` están cerrados.
 `edge/` ya contiene paquete independiente, SQLite durable, codec v1, fakes,
 supervisor y coordinadores de sesión/commands/ACK/telemetría/outbox, probados en
 simulación. El enlace físico integra owner único, stream, handshake, heartbeat,
-routing y reconexión; comandos, SQLite v2/batches/freshness y sync API fake con
+routing y reconexión; comandos, SQLite v3/batches/freshness y sync API fake con
 ACK parcial conservan idempotencia y ambigüedad. El composition root simulado
 tiene lock, supervisores, MessageBus fake y shutdown integral. Failure injection,
 backpressure/soak, inversión de ports e ingress Desktop completan **101/101 Edge**.
@@ -182,9 +182,10 @@ WB-007 está **ACTUAL / DESIGN ACCEPTED / IMPLEMENTATION IN PROGRESS**. Define
 MQTT 3.1.1/TLS solo para intents backend→Edge, con topics
 versionados por sitio/dispositivo, QoS 1 no-retained, Core outbox, expiry,
 dedupe, ACL y observabilidad; HD-012 conserva receipts/evidencia durable por
-HTTPS. Schemas, golden fixtures y validadores independientes PHP/Python ya están
-implementados localmente. No existe adapter real, broker desplegado, credencial
-ni autorización para reemplazar legacy todavía.
+HTTPS. Schemas, golden fixtures, validadores independientes, outbox/worker Web e
+inbox/consumer Edge ya están implementados localmente con fakes. Faltan adapters
+productivos y validación TLS/ACL en broker efímero; no existe broker desplegado,
+credencial real ni autorización para reemplazar legacy todavía.
 
 ### Fase 19 — Servidor universidad — DESIGN PUBLICADO / DEPLOYMENT GATED
 

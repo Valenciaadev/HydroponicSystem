@@ -78,7 +78,8 @@ en hardware real hasta diseñar y simular el contrato definitivo.
 ### Edge moderno actual — IMPLEMENTADO / SIMULATION ONLY
 
 `edge/` es un paquete independiente del Desktop: configuración tipada, health,
-SQLite v2 journal/inbox/outbox/batches y codec v1 propio contra golden fixtures.
+SQLite v3 journal/inbox MQTT+commands/outbox/batches y codec v1 propio contra
+golden fixtures.
 Los coordinadores de sesión, comandos, ACK/ERROR, reported state, telemetría y
 sync se prueban con fakes. `PhysicalLink` ya compone un único reader serial,
 framing incremental, handshake/capabilities, heartbeat armado, routing, writes
@@ -87,8 +88,11 @@ recuperan pendientes con timers y conservan evidencia real sin inventar ACK ni
 expiración terminal ante envío ambiguo o repetir órdenes entre sesiones.
 
 El composition root simulado aplica lock de instancia, supervisores, shutdown
-ordenado y reconexión del MessageBus fake seleccionado; telemetría durable/
-freshness y sync API fake con ACK parcial están integrados. Application/domain
+ordenado y reconexión del MessageBus fake seleccionado. El consumer MQTT v1
+persiste los bytes exactos antes del handoff, deduplica por UUID+contenido,
+recupera mensajes tras restart y conserva dosing pendiente de calibración;
+`handed_off` no significa ACK. Telemetría durable/freshness y sync API fake con
+ACK parcial están integrados. Application/domain
 consumen codec y reloj por ports/inyección. Failure injection cubre storage,
 schema incompatible, shutdown y backpressure/soak. No existe todavía acceso
 físico, API/MQTT real, servicio systemd ni instalación validada en Jetson. Los
@@ -327,9 +331,10 @@ WB-007 ya audita ese gap y define una solución **ACCEPTED / IMPLEMENTING**:
 MQTT 3.1.1/TLS como fast path backend→Edge para commands y dosing requests,
 con topics `hydrobox/v1/sites/{site_key}/devices/{device_key}/...`, QoS 1
 no-retained, outbox Core, expiry y dedupe. Receipts, telemetría, STATE, health y
-catch-up durables permanecerían en HTTPS sync HD-012. No existe adapter ni
-broker v1; el detalle está en `Web/docs/WB_007_MQTT_DESIGN.md`. El contrato y
-golden fixtures están versionados, pero adapters/deployment siguen pendientes.
+catch-up durables permanecen en HTTPS sync HD-012. El contrato, golden fixtures,
+outbox/worker Web e inbox/consumer Edge están implementados con ports y fakes.
+No existe aún adapter productivo ni broker v1 desplegado; TLS/ACL se validarán
+primero en un harness efímero. Detalle: `Web/docs/WB_007_MQTT_DESIGN.md`.
 
 `protocol/v1/SPEC.md` contiene el contrato aceptado en HD-006 para el tramo físico
 Edge↔Arduino, con framing ASCII+CRC, sesiones/capabilities, commands idempotentes,
