@@ -100,8 +100,9 @@ Detalle: `EDGE_IMPLEMENTATION_STATE.md`.
 
 La extensión WB-007 incorpora localmente el adapter MQTT Paho 2.1.0 con
 MQTT 3.1.1, mTLS, sesión persistente y ACK manual posterior a persistencia. La
-suite vigente suma **118 tests (116 pass + 2 HIL omitidos)**. Broker TLS/ACL,
-Linux/Jetson y operación real siguen pendientes.
+suite por defecto suma **119 tests (116 pass + 3 omitidos)** y el harness
+cross-repo opt-in pasa **1/1** contra broker efímero con PKI/ACL de test. Broker
+institucional, Linux/Jetson y operación real siguen pendientes.
 
 ### Fase 12 — Arduino único — IMPLEMENTADO EN HOST / HARDWARE GATED
 
@@ -184,15 +185,16 @@ commands `pending`, intención durable de dosing y CRUD Automation con ETag
 fuerte sobre Core v4; está publicado y Web #6 quedó cerrado con evidencia. Los
 schemas específicos de eventos sync permanecen bajo ownership de HD-012.
 
-WB-007 está **ACTUAL / DESIGN ACCEPTED / IMPLEMENTATION IN PROGRESS**. Define
+WB-007 está **COMPLETADO LOCALMENTE / DEPLOYMENT GATED**. Define
 MQTT 3.1.1/TLS solo para intents backend→Edge, con topics
 versionados por sitio/dispositivo, QoS 1 no-retained, Core outbox, expiry,
 dedupe, ACL y observabilidad; HD-012 conserva receipts/evidencia durable por
 HTTPS. Schemas, golden fixtures, validadores independientes,
 outbox/worker/publisher Web e inbox/consumer/subscriber Edge ya están
 implementados localmente. Ambos adapters exigen mTLS, MQTT 3.1.1 y QoS 1
-no-retained; falta validarlos juntos en un broker efímero con ACL. No existe
-broker desplegado, credencial real ni autorización para reemplazar legacy.
+no-retained; el harness efímero valida juntos publisher Web, broker con ACL,
+subscriber Edge y SQLite, incluidas redelivery y negativas. No existe broker
+desplegado, credencial real ni autorización para reemplazar legacy.
 
 ### Fase 19 — Servidor universidad — DESIGN PUBLICADO / DEPLOYMENT GATED
 

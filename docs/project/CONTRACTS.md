@@ -433,8 +433,10 @@ y persiste byte-idempotentemente en SQLite v3 antes del handoff. `handed_off`
 solo indica entrega al coordinator físico local, nunca ACK o ejecución. Dosing
 permanece `pending_calibration`. Nada de esto modifica la tabla MQTT legacy ni
 acredita un deployment activo. Los adapters locales Web/Edge exigen mTLS,
-QoS 1/no-retained y conservan PUBACK separado de persistencia/ACK físico; el
-harness de broker TLS/ACL todavía debe validar el flujo completo.
+QoS 1/no-retained y conservan PUBACK separado de persistencia/ACK físico. El
+harness efímero valida el flujo completo con PKI/ACL desechables, bytes exactos,
+persistencia previa al ACK, dedupe y casos negativos; no acredita un broker
+institucional ni modifica el contrato de receipts HTTPS reservado a HD-012.
 
 HD-003 documenta una propuesta coherente para estas fronteras en
 `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md`: autoridad por clase de dato, Edge como

@@ -124,7 +124,7 @@ flowchart LR
 | `WB-004` | Implementar API v1 de commands, dosing y Automation | 18 | P1 | XL | API | `WB-002`, `HD-009` | WAVE 2 | No fake ACK; manual dosing permanece; permisos, expiry, estados e historial cubiertos por tests. |
 | `WB-005` | Diseñar infraestructura reproducible del servidor universidad | 19 | P0 | XL | Platform/Security | `WB-002` | WAVE 1 | Topología Web/API/DB/MQTT, TLS, firewall, backups, logs, DNS, secretos y recovery definidos; deployment real GATED. |
 | `WB-006` | Migrar Web fuera del esquema y procedures legacy | 20 | P1 | XL | Web/API | `WB-003`, `WB-004` | WAVE 2 | Views/controladores consumen dominio v1; adapter temporal explícito; no IDs numéricos como identidad compartida; tests de regresión. |
-| `WB-007` | Implementar transporte MQTT seguro y trazable | 18–19 | P1 | XL | API/Platform | `HD-003`, `WB-005` | ACTUAL / ADAPTERS LOCAL / TLS-ACL HARNESS PENDING | Topics/payloads versionados, auth/TLS, ACL, QoS, dedupe/correlation y telemetría de fallos probados. |
+| `WB-007` | Implementar transporte MQTT seguro y trazable | 18–19 | P1 | XL | API/Platform | `HD-003`, `WB-005` | COMPLETADO LOCAL / DEPLOYMENT GATED | Topics/payloads versionados, auth/TLS, ACL, QoS, dedupe/correlation y telemetría de fallos probados. |
 | `WB-008` | Integrar UX Web de comandos, Automation, alertas y cámara | 20, 24–28 | P2 | XL | Web/UX | `WB-004`, `WB-006`, `HD-016`, `HD-018` | WAVE 2 | UI refleja lifecycle real, permisos y errores; no confirma por publish; pruebas feature/browser pertinentes. |
 | `WB-009` | Endurecer tests, observabilidad y seguridad Web/API | 25, 27, 31–34 | P1 | XL | Web/QA/Security | `WB-003`–`WB-008` | WAVE 2 | Unit/feature/contract/security, logs correlacionados, dependency audit y runbooks pasan criterios acordados. |
 
@@ -280,8 +280,9 @@ Estado de ejecución al 2026-09-07:
 - `HD-007` / Desktop #12: **COMPLETADO / SIMULATION ONLY**; runtime Edge,
   SQLite, protocol port, session/commands/telemetry/sync, composition,
   MessageBus/API/Arduino fakes, reconexión, health y failure injection pasan
-  su baseline. La extensión WB-007 añadió el adapter MQTT Paho local; su broker
-  TLS/ACL, Linux/Jetson y adapters serial/HTTPS permanecen como trabajo posterior;
+  su baseline. La extensión WB-007 añadió el adapter MQTT Paho y validó el
+  transporte contra un broker efímero TLS/ACL; Linux/Jetson, broker institucional
+  y adapters serial/HTTPS permanecen como trabajo posterior;
 - `HD-008` / Desktop #13: **COMPLETADO / HOST-SIMULATED ONLY**; core C++17 de
   firmware, HAL, protocolo, commands, telemetría y safety pasan GCC con
   sanitizers y validación cruzada. Placa, drivers, wiring, flash y HIL siguen
@@ -326,6 +327,10 @@ Estado de ejecución al 2026-09-07:
   continúa gated por Mobile y evidencia de cero consumidores;
 - `HD-012`: **AUDIT COMPLETA / DESIGN DESBLOQUEADO** por WB-002; se coordina
   con la implementación API y mantiene ownership de payloads sync específicos;
+- `WB-007`: **COMPLETADO LOCALMENTE / DEPLOYMENT GATED** en Web `1d1129b` y
+  Desktop/Edge `eb2a273`; publisher y subscriber reales pasan el harness
+  MQTT 3.1.1 mTLS/ACL con persistencia, dedupe y casos negativos. El broker
+  institucional, PKI real y deployment no están implementados;
 - `HD-028`: **COMPLETADO / PUBLICADO** en `f27581a` y refinado en `c23950c`;
   base visual, Automation y
   estados vacíos probados y **CLOSED** como Desktop #33. Responsive/HiDPI

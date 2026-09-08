@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `0b75883`; remoto `2214dfd` | subscriber MQTT v1 Paho+mTLS implementado localmente; 10 commits sin push |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `d8e4cf0`; remoto `8b57ba4` | publisher MQTT v1 mTLS/PUBACK implementado; 12 commits locales sin push |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | funcional `eb2a273`; remoto previo `2214dfd` | harness MQTT v1 mTLS/ACL validado; checkpoint listo para publicar |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `1d1129b`; remoto previo `8b57ba4` | WB-007 local cerrado; 14 commits listos para publicar |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -16,12 +16,13 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 
 ## Punto exacto
 
-**WB-007 tiene contrato, outbox/worker y publisher Web, además de inbox/consumer
-y subscriber Edge implementados localmente. Web `d8e4cf0` publica con
-MQTT 3.1.1, mTLS, QoS 1/no-retained y espera PUBACK; Edge `0b75883` usa Paho,
-sesión persistente, topics exactos y ACK manual solo tras persistencia durable.
-Punto exacto: construir y ejecutar un harness de broker efímero con certificados
-y ACL exclusivamente de test antes de declarar operativo el transporte.**
+**WB-007 está COMPLETADO LOCALMENTE. Web `1d1129b` y Desktop/Edge `eb2a273`
+validan publisher → broker MQTT 3.1.1 mTLS/ACL → subscriber → SQLite: QoS 1,
+no-retained, PUBACK separado, ACK manual posterior a persistencia, dedupe y
+negativas de identidad/topic/certificado. Broker institucional, PKI real y
+deployment continúan PENDIENTES/GATED. El trabajo activo vuelve a HD-012
+Sync/Offline; antes de retomarlo se atiende la revisión visual Desktop solicitada
+por el usuario.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -117,14 +118,19 @@ y ACL exclusivamente de test antes de declarar operativo el transporte.**
   con mTLS/hostname verification, sesión persistente, SUBACK QoS 1, cola acotada
   y ACK manual después del journal/inbox. El runtime sigue fail-closed para
   operación física porque pyserial/HTTPS y HIL no existen.
+- Web `1cc1bf6` añade el probe del publisher real y `1d1129b` cierra su
+  continuidad WB-007. Desktop/Edge `eb2a273` añade un broker MQTT 3.1.1 mínimo
+  exclusivamente de test, PKI temporal y harness cross-repo. Verifica entrega
+  byte-exacta, persistencia previa al PUBACK, redelivery idempotente y rechazos
+  de ACL/topic/certificado sin Docker, secretos ni conexiones externas.
 - HD-012 tiene auditoría completa y quedó desbloqueado por WB-002; los schemas
   sync específicos continúan bajo su ownership.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
 - No existen adapters productivos serial/HTTPS, servicios Jetson, wiring o
-  pinout aceptado. Los adapters MQTT existen localmente, pero el broker TLS/ACL
-  efímero aún no los ha validado end-to-end.
+  pinout aceptado. Los adapters MQTT sí están validados localmente contra un
+  broker efímero de alcance limitado; esto no acredita el broker institucional.
 
 ## Verificación vigente
 
@@ -135,8 +141,9 @@ y ACL exclusivamente de test antes de declarar operativo el transporte.**
   correctos; cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
-- Edge: suite vigente **118 tests** (**116 pass + 2 HIL omitidos**) y compileall;
-  regresión focalizada adapter/inbox/runtime MQTT **20/20**. El lock Paho se
+- Edge: suite vigente **119 tests** (**116 pass + 3 omitidos por defecto**) y
+  compileall; regresión focalizada adapter/inbox/runtime MQTT **20/20** y harness
+  MQTT explícito **1/1**. Dos skips son HIL y el tercero es el harness opt-in. El lock Paho se
   instaló offline con hashes en un target temporal; el Python embebido disponible
   no incluye `venv`, por lo que no revalidó la creación completa del venv.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
@@ -149,12 +156,13 @@ y ACL exclusivamente de test antes de declarar operativo el transporte.**
 
 ## Siguiente acción EXACTA
 
-1. Implementar un harness reproducible con broker MQTT efímero, CA/certificados
-   desechables y ACL por identidad, sin auto-pull ni secretos reales.
-2. Probar Web publisher → broker → Edge subscriber → SQLite: QoS 1,
-   no-retained, PUBACK/ACK manual posterior a persistencia, dedupe y cleanup.
-3. Probar negativas de certificado/ACL/topic y dejar evidencia antes de cerrar
-   WB-007. Mantener fuera de alcance deployment, MQTT legacy y hardware físico.
+1. Completar la corrección visual Desktop solicitada: modales/alertas unificados
+   y estáticos, estados vacíos de Historial y acciones legibles de Automation.
+2. Ejecutar regresión UI/compilación, revisar el diff, crear commit local y
+   detenerse para validación visual del usuario sin hacer push de ese commit.
+3. Tras aprobación visual, retomar HD-012 leyendo `SYNC_OFFLINE_AUDIT.md`,
+   OpenAPI WB-002 y `DEC-049`/`DEC-050`/`DEC-060`; cerrar ownership, tipos de
+   eventos, receipts/cursors, orden, conflicto y retención antes de implementar.
 
 ## Pendientes que NO deben perderse
 

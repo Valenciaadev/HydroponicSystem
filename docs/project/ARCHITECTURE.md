@@ -96,8 +96,9 @@ ACK parcial están integrados. Application/domain
 consumen codec y reloj por ports/inyección. Failure injection cubre storage,
 schema incompatible, shutdown y backpressure/soak. El adapter Paho usa
 MQTT 3.1.1, sesión persistente, mTLS verificado, topics exactos y ACK manual
-posterior al procesamiento durable; aún no se validó contra el broker TLS/ACL
-efímero. No existe todavía acceso físico, API HTTPS real, servicio systemd ni
+posterior al procesamiento durable. Un harness opt-in ya valida el flujo Web →
+broker efímero mTLS/ACL → Edge → SQLite, incluida redelivery; no acredita un
+broker institucional. No existe todavía acceso físico, API HTTPS real, servicio systemd ni
 instalación validada en Jetson. Los
 topics de outbox son internos, no contratos cross-repo. Su SQLite no reemplaza
 MariaDB Core ni `sync_outbox`. Ver `EDGE_IMPLEMENTATION_STATE.md`. Desktop
@@ -330,15 +331,16 @@ sequenceDiagram
 sync, proyección de reported state y reconciliación offline. El tramo físico
 Edge↔Arduino sí tiene protocolo v1 aceptado.
 
-WB-007 ya audita ese gap y define una solución **ACCEPTED / IMPLEMENTING**:
+WB-007 ya audita ese gap y define una solución **IMPLEMENTED LOCALLY / DEPLOYMENT GATED**:
 MQTT 3.1.1/TLS como fast path backend→Edge para commands y dosing requests,
 con topics `hydrobox/v1/sites/{site_key}/devices/{device_key}/...`, QoS 1
 no-retained, outbox Core, expiry y dedupe. Receipts, telemetría, STATE, health y
 catch-up durables permanecen en HTTPS sync HD-012. El contrato, golden fixtures,
 outbox/worker/publisher Web e inbox/consumer/subscriber Edge están implementados
 localmente detrás de ports. Los adapters exigen mTLS y permanecen inactivos por
-defecto; todavía falta el harness efímero que valide certificados, ACL, QoS y
-persistencia end-to-end. No existe broker v1 desplegado. Detalle:
+defecto; un broker mínimo y PKI desechable de test validan certificados, ACL,
+QoS, bytes durables y dedupe end-to-end. Ese harness no sustituye una validación
+del broker institucional y no existe broker v1 desplegado. Detalle:
 `Web/docs/WB_007_MQTT_DESIGN.md`.
 
 `protocol/v1/SPEC.md` contiene el contrato aceptado en HD-006 para el tramo físico

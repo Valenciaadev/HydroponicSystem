@@ -142,8 +142,10 @@ coordinadores, composition root, MessageBus/API/Arduino fakes,
 health/reconexión y failure injection. El transporte MQTT v1 ya dispone de
 contrato compartido, outbox/worker/publisher Web e inbox/consumer/subscriber
 Edge, con mTLS, QoS 1/no-retained, persistencia previa al handoff y dedupe.
+Un harness local opt-in prueba publisher Web, broker efímero con PKI/ACL y
+subscriber Edge hasta SQLite, incluidos redelivery y rechazos de seguridad.
 HD-007/HD-010 cerraron con ingress Desktop y una instalación DEV Windows
-aislada. Falta validar ambos adapters en un broker efímero con ACL.
+aislada. La prueba no equivale a broker institucional ni deployment.
 Serial/HTTPS reales, Linux/Jetson, systemd y la integración física siguen
 pendientes; no hay hardware moderno confirmado.
 

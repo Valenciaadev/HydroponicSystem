@@ -1,6 +1,6 @@
 # HD-007 — Evidencia de cierre y límites
 
-Actualizado: 2026-09-08. **HD-007 COMPLETADO / WB-007 EN PROGRESO / MQTT ADAPTER LOCAL, BROKER PENDING**.
+Actualizado: 2026-09-08. **HD-007 COMPLETADO / WB-007 COMPLETADO LOCALMENTE / DEPLOYMENT GATED**.
 
 ## Bloques verificables
 
@@ -22,6 +22,7 @@ Actualizado: 2026-09-08. **HD-007 COMPLETADO / WB-007 EN PROGRESO / MQTT ADAPTER
 | `1cc9e59` | MessageBus fake compuesto, health granular y reconexión | 96/96 Edge Python 3.10.11 |
 | `b7587e1` | Extensión WB-007: SQLite v3, inbox/consumer MQTT v1, dedupe y recovery previo al handoff | 112 tests: 110 pass + 2 HIL skipped; compileall |
 | `0b75883` | Subscriber Paho MQTT 3.1.1: mTLS, sesión persistente, topics exactos y ACK manual durable | 118 tests: 116 pass + 2 HIL skipped; regresión 20/20; compileall |
+| `eb2a273` | Harness Web→broker efímero mTLS/ACL→Edge→SQLite, redelivery y negativas | suite por defecto 119: 116 pass + 3 skips; harness explícito 1/1 |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -32,8 +33,9 @@ La extensión WB-007 no reabre el alcance histórico de HD-007: conecta el
 contrato MQTT v1 aceptado al runtime simulado. Persiste los bytes recibidos en
 un inbox separado antes del handoff, rechaza conflictos de UUID, recupera tras
 restart y no convierte `handed_off` en ACK. Dosing queda durable como
-`pending_calibration`. El adapter Paho real ya existe localmente y permanece
-no operativo hasta superar el harness efímero TLS/ACL.
+`pending_calibration`. El adapter Paho real y el publisher Web ya superan un
+harness efímero TLS/ACL. Esto cierra WB-007 localmente, pero no acredita el
+broker institucional, PKI real, Linux/Jetson ni deployment.
 
 ## Invariantes ya aplicados
 
@@ -105,8 +107,8 @@ no operativo hasta superar el harness efímero TLS/ACL.
   requieren un entorno Linux/Jetson disponible; no son evidencia simulable en
   este host.
 - pyserial y HTTPS reales, systemd y validación Linux/Jetson se implementarán
-  en sus fases. MQTT Paho ya existe localmente; certificados/ACL y el flujo
-  Web→broker→Edge se validarán en un harness efímero antes de operarlo.
+  en sus fases. MQTT Paho existe y el flujo Web→broker→Edge está validado solo
+  con certificados/ACL efímeros; operación institucional sigue gated.
 - La outbox SQLite y los fakes no fijan el contrato API/MQTT cross-repo.
 - Firmware consolidado continúa en HD-008; ACK/reported state end-to-end en
   HD-009; Desktop retira HardwareThread físico en HD-010.
