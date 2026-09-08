@@ -199,9 +199,11 @@ WB-006 tiene auditoría/diseño y los slices Dashboard, Comparación,
 Notificaciones e Historial/PDF publicados hasta `8b57ba4`. Landing y Gestión de
 hortalizas están implementados y documentados localmente en `c3d763e` +
 `9f28504`: usan catálogo/rangos Core, `crop_key`, autorización administrativa y
-una transición idempotente/atómica del ciclo activo. El siguiente slice es SCADA
-de lectura con desired/reported/availability; mutaciones SCADA y retirada de
-rutas/procedures permanecen pendientes. El rollback legacy sigue explícito.
+una transición idempotente/atómica del ciclo activo. SCADA de lectura está
+implementado y documentado localmente en `8e12a19` + `95d80d2`: muestra
+desired/reported/availability por separado y bloquea control MQTT legacy bajo
+Core. El siguiente slice son mutaciones SCADA por commands/dosing v1; retirada
+de rutas/procedures permanece pendiente. El rollback legacy sigue explícito.
 
 ### Fase 21 — Integración/migración Mobile — PENDIENTE
 

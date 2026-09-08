@@ -317,8 +317,9 @@ Estado de ejecución al 2026-09-07:
   auditoría/diseño, Dashboard, Comparación, Notificaciones e Historial/PDF están
   publicados. Landing y Gestión de hortalizas quedaron implementados localmente
   en `c3d763e` + `9f28504` por `crop_key`, con autorización y transición atómica
-  del ciclo. Verificado con 126/126 Web (1198 assertions); SCADA y retirada
-  legacy permanecen pendientes;
+  del ciclo. SCADA de lectura quedó en `8e12a19` + `95d80d2` con estados Core
+  separados y control MQTT legacy bloqueado. Verificado con 130/130 Web (1232
+  assertions); mutaciones SCADA y retirada legacy permanecen pendientes;
 - `HD-012`: **AUDIT COMPLETA / DESIGN DESBLOQUEADO** por WB-002; se coordina
   con la implementación API y mantiene ownership de payloads sync específicos;
 - `HD-028`: **COMPLETADO / PUBLICADO** en `f27581a` y refinado en `c23950c`;

@@ -72,7 +72,9 @@ hortalizas usan Core por defecto y conservan una fuente legacy solo como rollbac
 configurado; no llaman a la API propia por HTTP ni cambian de origen
 silenciosamente. Historial trabaja con `crop_key`, UTC, paginación estable y
 cero/null. El cambio Web de cultivo transiciona el único ciclo Core activo;
-SCADA y los contratos Mobile legacy siguen pendientes.
+SCADA ya lee Core y separa desired/reported/availability, pero sus mutaciones v1
+y los contratos Mobile legacy siguen pendientes. Bajo Core, el control MQTT
+legacy falla cerrado.
 
 **TRANSITIONAL/LEGACY:** los modelos y migraciones históricas usan contratos
 como `actuadores`, `sensores`, `config_sensores`, `registro_mediciones` y

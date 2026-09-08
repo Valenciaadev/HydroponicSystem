@@ -35,7 +35,10 @@ UTC, pagina con orden estable y no confunde cero con dato ausente. Los
 controllers dependen de ports y los adapters Core componen ciclo activo,
 catálogo/rangos y telemetría normalizada.
 `HYDROBOX_WEB_DOMAIN_SOURCE=legacy` conserva rollback explícito; no existe
-fallback automático. SCADA continúa en transición.
+fallback automático. SCADA lee sensores/actuadores Core por keys lógicas y
+separa desired/reported/availability. Mientras sus mutaciones v1 no estén listas,
+el modo Core bloquea controles directos legacy antes de DB/MQTT; el control
+anterior solo existe bajo rollback `legacy`.
 
 ### API Web v1 actual — IMPLEMENTADA Y PUBLICADA / NO DESPLEGADA
 

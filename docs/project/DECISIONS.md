@@ -826,3 +826,23 @@ modifica todavía el contrato Mobile legacy; el adapter legacy sigue disponible
 solo como rollback explícito durante WB-006.
 
 Revisable: Yes
+
+## DEC-058 — SCADA Core no reutiliza control MQTT legacy
+
+Status: Accepted
+
+Decision: La fuente SCADA Core presenta `desired_state`, `reported_state` y
+disponibilidad sin fusionarlos. Hasta que las mutaciones Web usen commands y
+dosing v1, sus controles quedan deshabilitados y los endpoints directos legacy
+fallan con 409 antes de acceder a DB legacy o publicar MQTT. El control anterior
+solo permanece bajo rollback explícito `HYDROBOX_WEB_DOMAIN_SOURCE=legacy`.
+
+Reason: Un publish MQTT o una escritura optimista no son ACK ni estado físico
+reportado. Mezclar lectura Core con mutación legacy produciría dos autoridades y
+podría presentar éxito inexistente.
+
+Consequences: El modo Core es temporalmente de solo lectura para actuadores. El
+siguiente slice debe persistir intents durables v1 y mostrar su lifecycle; WB-007
+y Edge siguen siendo responsables del transporte y la evidencia física.
+
+Revisable: Yes
