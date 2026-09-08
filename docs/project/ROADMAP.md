@@ -178,12 +178,13 @@ commands `pending`, intención durable de dosing y CRUD Automation con ETag
 fuerte sobre Core v4; está publicado y Web #6 quedó cerrado con evidencia. Los
 schemas específicos de eventos sync permanecen bajo ownership de HD-012.
 
-WB-007 está **ACTUAL / AUDIT COMPLETE / DESIGN PROPOSED / HARD GATE** en Web
-`2684419`. Propone MQTT 3.1.1/TLS solo para intents backend→Edge, con topics
+WB-007 está **ACTUAL / DESIGN ACCEPTED / IMPLEMENTATION IN PROGRESS**. Define
+MQTT 3.1.1/TLS solo para intents backend→Edge, con topics
 versionados por sitio/dispositivo, QoS 1 no-retained, Core outbox, expiry,
 dedupe, ACL y observabilidad; HD-012 conserva receipts/evidencia durable por
-HTTPS. No existe adapter real, broker desplegado, credencial ni autorización
-para aceptar/reemplazar contratos todavía.
+HTTPS. Schemas, golden fixtures y validadores independientes PHP/Python ya están
+implementados localmente. No existe adapter real, broker desplegado, credencial
+ni autorización para reemplazar legacy todavía.
 
 ### Fase 19 — Servidor universidad — DESIGN PUBLICADO / DEPLOYMENT GATED
 

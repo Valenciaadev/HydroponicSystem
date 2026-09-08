@@ -323,13 +323,13 @@ sequenceDiagram
 sync, proyección de reported state y reconciliación offline. El tramo físico
 Edge↔Arduino sí tiene protocolo v1 aceptado.
 
-WB-007 ya audita ese gap y documenta una solución **PROPOSED / NO ACEPTADA**:
+WB-007 ya audita ese gap y define una solución **ACCEPTED / IMPLEMENTING**:
 MQTT 3.1.1/TLS como fast path backend→Edge para commands y dosing requests,
 con topics `hydrobox/v1/sites/{site_key}/devices/{device_key}/...`, QoS 1
 no-retained, outbox Core, expiry y dedupe. Receipts, telemetría, STATE, health y
 catch-up durables permanecerían en HTTPS sync HD-012. No existe adapter ni
-broker v1; el detalle está en `Web/docs/WB_007_MQTT_DESIGN.md` y requiere HARD
-GATE antes de ser contrato compartido.
+broker v1; el detalle está en `Web/docs/WB_007_MQTT_DESIGN.md`. El contrato y
+golden fixtures están versionados, pero adapters/deployment siguen pendientes.
 
 `protocol/v1/SPEC.md` contiene el contrato aceptado en HD-006 para el tramo físico
 Edge↔Arduino, con framing ASCII+CRC, sesiones/capabilities, commands idempotentes,

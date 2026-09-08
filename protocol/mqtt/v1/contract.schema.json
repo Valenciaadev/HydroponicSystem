@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hydrobox.local/contracts/mqtt/v1/contract.schema.json",
+  "title": "HydroBox MQTT transport v1",
+  "oneOf": [
+    { "$ref": "#/$defs/commandEnvelope" },
+    { "$ref": "#/$defs/dosingEnvelope" }
+  ],
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "commandPayload": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["command_uuid", "actuator_key", "command_key", "target_state", "duration_ms", "requested_at"],
+          "properties": {
+            "command_uuid": { "$ref": "#/$defs/uuid" },
+            "actuator_key": { "$ref": "#/$defs/key" },
+            "command_key": { "const": "set_state" },
+            "target_state": { "type": "integer", "enum": [0, 1] },
+            "duration_ms": { "type": "null" },
+            "requested_at": { "$ref": "#/$defs/timestamp" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["command_uuid", "actuator_key", "command_key", "target_state", "duration_ms", "requested_at"],
+          "properties": {
+            "command_uuid": { "$ref": "#/$defs/uuid" },
+            "actuator_key": { "$ref": "#/$defs/key" },
+            "command_key": { "const": "run_for" },
+            "target_state": { "type": "null" },
+            "duration_ms": { "type": "integer", "minimum": 1, "maximum": 86400000 },
+            "requested_at": { "$ref": "#/$defs/timestamp" }
+          }
+        }
+      ]
+    },
+    "dosingPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_uuid", "nutrient_key", "actuator_key", "amount_ml", "requested_at"],
+      "properties": {
+        "request_uuid": { "$ref": "#/$defs/uuid" },
+        "nutrient_key": { "type": "string", "enum": ["flora_grow", "flora_micro", "flora_bloom"] },
+        "actuator_key": { "type": "string", "enum": ["flora_grow_pump", "flora_micro_pump", "flora_bloom_pump"] },
+        "amount_ml": { "type": "string", "pattern": "^(?:0\\.(?!000)\\d{3}|[1-9]\\d{0,6}\\.\\d{3})$" },
+        "requested_at": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "commandEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "message_id", "site_key", "device_key", "source_key", "occurred_at", "correlation_id", "causation_id", "expires_at", "payload"],
+      "properties": {
+        "schema": { "const": "hydrobox.command-request.v1" },
+        "message_id": { "$ref": "#/$defs/uuid" },
+        "site_key": { "$ref": "#/$defs/key" },
+        "device_key": { "$ref": "#/$defs/key" },
+        "source_key": { "const": "api" },
+        "occurred_at": { "$ref": "#/$defs/timestamp" },
+        "correlation_id": { "$ref": "#/$defs/uuid" },
+        "causation_id": { "oneOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }] },
+        "expires_at": { "$ref": "#/$defs/timestamp" },
+        "payload": { "$ref": "#/$defs/commandPayload" }
+      }
+    },
+    "dosingEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "message_id", "site_key", "device_key", "source_key", "occurred_at", "correlation_id", "causation_id", "expires_at", "payload"],
+      "properties": {
+        "schema": { "const": "hydrobox.dosing-request.v1" },
+        "message_id": { "$ref": "#/$defs/uuid" },
+        "site_key": { "$ref": "#/$defs/key" },
+        "device_key": { "$ref": "#/$defs/key" },
+        "source_key": { "const": "api" },
+        "occurred_at": { "$ref": "#/$defs/timestamp" },
+        "correlation_id": { "$ref": "#/$defs/uuid" },
+        "causation_id": { "oneOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }] },
+        "expires_at": { "$ref": "#/$defs/timestamp" },
+        "payload": { "$ref": "#/$defs/dosingPayload" }
+      }
+    }
+  }
+}

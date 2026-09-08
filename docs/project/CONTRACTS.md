@@ -421,13 +421,14 @@ Continúan pendientes de diseño o implementación:
 - implementación de endpoints de sync HD-012;
 - adapter serial productivo, board wiring y validación HIL del protocolo v1.
 
-WB-007 completó la auditoría y propone, todavía sin aceptación, dos topics
+WB-007 completó la auditoría y fija dos topics aceptados
 backend→Edge bajo
 `hydrobox/v1/sites/{site_key}/devices/{device_key}/{commands|dosing-requests}`.
 El envelope propuesto usa schema v1, UUID, keys de sitio/dispositivo, UTC,
 correlation/causation y expiry; QoS es 1 y retained es false. HD-012 conservaría
-receipts y hechos durables Edge→servidor mediante HTTPS. Esta propuesta no
-modifica todavía la tabla MQTT legacy ni constituye contrato canónico.
+receipts y hechos durables Edge→servidor mediante HTTPS. El contrato canónico
+machine-readable y sus golden fixtures viven en `protocol/mqtt/v1/`; no
+modifican la tabla MQTT legacy ni acreditan un adapter o deployment activo.
 
 HD-003 documenta una propuesta coherente para estas fronteras en
 `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md`: autoridad por clase de dato, Edge como

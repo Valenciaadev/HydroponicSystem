@@ -1,0 +1,80 @@
+{
+  "contract_version": 1,
+  "valid": [
+    {
+      "name": "set-state",
+      "topic": "hydrobox/v1/sites/university-lab/devices/edge-main/commands",
+      "payload": {
+        "schema": "hydrobox.command-request.v1",
+        "message_id": "11111111-1111-4111-8111-111111111111",
+        "site_key": "university-lab",
+        "device_key": "edge-main",
+        "source_key": "api",
+        "occurred_at": "2026-09-08T12:00:00.000000Z",
+        "correlation_id": "11111111-1111-4111-8111-111111111111",
+        "causation_id": null,
+        "expires_at": "2099-09-08T12:05:00.000000Z",
+        "payload": {
+          "command_uuid": "11111111-1111-4111-8111-111111111111",
+          "actuator_key": "water_pump",
+          "command_key": "set_state",
+          "target_state": 1,
+          "duration_ms": null,
+          "requested_at": "2026-09-08T12:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "name": "run-for",
+      "topic": "hydrobox/v1/sites/university-lab/devices/edge-main/commands",
+      "payload": {
+        "schema": "hydrobox.command-request.v1",
+        "message_id": "22222222-2222-4222-8222-222222222222",
+        "site_key": "university-lab",
+        "device_key": "edge-main",
+        "source_key": "api",
+        "occurred_at": "2026-09-08T12:01:00.000000Z",
+        "correlation_id": "22222222-2222-4222-8222-222222222222",
+        "causation_id": null,
+        "expires_at": "2099-09-08T12:06:00.000000Z",
+        "payload": {
+          "command_uuid": "22222222-2222-4222-8222-222222222222",
+          "actuator_key": "fan",
+          "command_key": "run_for",
+          "target_state": null,
+          "duration_ms": 5000,
+          "requested_at": "2026-09-08T12:01:00.000000Z"
+        }
+      }
+    },
+    {
+      "name": "dosing-request",
+      "topic": "hydrobox/v1/sites/university-lab/devices/edge-main/dosing-requests",
+      "payload": {
+        "schema": "hydrobox.dosing-request.v1",
+        "message_id": "33333333-3333-4333-8333-333333333333",
+        "site_key": "university-lab",
+        "device_key": "edge-main",
+        "source_key": "api",
+        "occurred_at": "2026-09-08T12:02:00.000000Z",
+        "correlation_id": "33333333-3333-4333-8333-333333333333",
+        "causation_id": null,
+        "expires_at": "2099-09-08T12:07:00.000000Z",
+        "payload": {
+          "request_uuid": "33333333-3333-4333-8333-333333333333",
+          "nutrient_key": "flora_grow",
+          "actuator_key": "flora_grow_pump",
+          "amount_ml": "10.000",
+          "requested_at": "2026-09-08T12:02:00.000000Z"
+        }
+      }
+    }
+  ],
+  "invalid": [
+    { "name": "wrong-topic-device", "source": "set-state", "mutation": { "topic": "hydrobox/v1/sites/university-lab/devices/edge-other/commands" }, "code": "mqtt.topic_mismatch" },
+    { "name": "identity-mismatch", "source": "set-state", "mutation": { "message_id": "44444444-4444-4444-8444-444444444444" }, "code": "mqtt.identity_mismatch" },
+    { "name": "unknown-field", "source": "set-state", "mutation": { "unexpected": true }, "code": "mqtt.payload_invalid" },
+    { "name": "expired", "source": "set-state", "mutation": { "expires_at": "2026-09-08T12:02:00.000000Z" }, "code": "mqtt.message_expired" },
+    { "name": "dosing-pair-mismatch", "source": "dosing-request", "mutation": { "payload.actuator_key": "flora_micro_pump" }, "code": "mqtt.payload_invalid" }
+  ]
+}
