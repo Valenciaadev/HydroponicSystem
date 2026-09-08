@@ -72,9 +72,14 @@ hortalizas usan Core por defecto y conservan una fuente legacy solo como rollbac
 configurado; no llaman a la API propia por HTTP ni cambian de origen
 silenciosamente. Historial trabaja con `crop_key`, UTC, paginación estable y
 cero/null. El cambio Web de cultivo transiciona el único ciclo Core activo;
-SCADA ya lee Core y separa desired/reported/availability, pero sus mutaciones v1
-y los contratos Mobile legacy siguen pendientes. Bajo Core, el control MQTT
-legacy falla cerrado.
+SCADA lee Core, separa desired/reported/availability y registra commands/dosing
+pendientes por UUID/keys. Web no publica MQTT, no calibra ni fabrica ACK; el
+control anterior queda en rollback `legacy`. Los contratos Mobile legacy y su
+retiro coordinado siguen pendientes.
+
+WB-006 está **IMPLEMENTADO LOCALMENTE / PUBLICACIÓN PENDIENTE**: su manifiesto
+separa consumidores Mobile confirmados, rutas sin consumidor local demostrado y
+controllers sin ruta. No convierte ausencia estática en autorización de borrado.
 
 **TRANSITIONAL/LEGACY:** los modelos y migraciones históricas usan contratos
 como `actuadores`, `sensores`, `config_sensores`, `registro_mediciones` y

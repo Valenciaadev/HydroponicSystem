@@ -178,6 +178,11 @@ commands `pending`, intención durable de dosing y CRUD Automation con ETag
 fuerte sobre Core v4; está publicado y Web #6 quedó cerrado con evidencia. Los
 schemas específicos de eventos sync permanecen bajo ownership de HD-012.
 
+WB-007 pasa a **ACTUAL / AUDIT-DESIGN** para definir transporte MQTT seguro y
+trazable de forma aditiva, coordinado con HD-012. No existe broker objetivo
+desplegado, credenciales reales ni autorización para reemplazar el contrato
+legacy todavía.
+
 ### Fase 19 — Servidor universidad — DESIGN PUBLICADO / DEPLOYMENT GATED
 
 Web, API, MariaDB central, MQTT broker, reverse proxy, TLS, firewall, backups, logs, DNS, deployment y recuperación. MariaDB no se expone públicamente.
@@ -191,7 +196,7 @@ certificados, RPO/RTO, manifests y deployment permanecen **PENDIENTES/GATED**.
 
 ## F. Clientes
 
-### Fase 20 — Integración/migración Web — ACTUAL / WB-006 IMPLEMENTACIÓN
+### Fase 20 — Integración/migración Web — WB-006 COMPLETO LOCAL / PUSH PENDIENTE
 
 Migrar contratos legacy a DB/API modernos, seguridad, estado real de comandos, automatizaciones, alertas y cámara.
 
@@ -201,9 +206,16 @@ hortalizas están implementados y documentados localmente en `c3d763e` +
 `9f28504`: usan catálogo/rangos Core, `crop_key`, autorización administrativa y
 una transición idempotente/atómica del ciclo activo. SCADA de lectura está
 implementado y documentado localmente en `8e12a19` + `95d80d2`: muestra
-desired/reported/availability por separado y bloquea control MQTT legacy bajo
-Core. El siguiente slice son mutaciones SCADA por commands/dosing v1; retirada
-de rutas/procedures permanece pendiente. El rollback legacy sigue explícito.
+desired/reported/availability por separado. Sus mutaciones Core están terminadas
+localmente en `45480fa` + `153bb06`: registran commands y dosing `pending` por
+UUID/keys, sin MQTT, calibración ni ACK inventado. El siguiente corte audita la
+frontera de retiro; rutas/procedures consumidos por Mobile no se eliminan sin
+migración y evidencia de cero uso. El rollback legacy sigue explícito.
+
+La reauditoría final migró también el cultivo del encabezado de Gestión de
+usuarios (`8c76f22`) y dejó el manifiesto de retiro en `1df6039`. WB-006 cumple
+localmente su criterio con adapters temporales explícitos; eliminar legacy queda
+diferido hasta migrar Mobile y comprobar consumidores.
 
 ### Fase 21 — Integración/migración Mobile — PENDIENTE
 

@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `HEAD`; remoto `2214dfd` | continuidad Web actualizada localmente; pendiente de push |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `95d80d2`; remoto `8b57ba4` | SCADA Core de lectura terminado; 4 commits locales listos para publicar |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `HEAD`; base previa `9816fa3`, remoto `2214dfd` | continuidad Web actualizada localmente; pendiente de este checkpoint y push |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `1df6039`; remoto `8b57ba4` | WB-006 completo localmente; 8 commits locales listos para publicar |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -16,9 +16,10 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 
 ## Punto exacto
 
-**WB-006 continúa en Web. SCADA de lectura quedó migrado a Core, probado y
-documentado en `8e12a19` + `95d80d2`. Punto exacto: sustituir las mutaciones
-SCADA legacy por commands/dosing v1 sin publicar MQTT ni fabricar ACK.**
+**WB-006 quedó implementado localmente en Web hasta `1df6039`; su publicación
+sigue pendiente y el retiro total legacy está gated por Mobile/cero consumidores.
+Punto exacto: iniciar WB-007 AUDIT/DESIGN del transporte MQTT seguro y trazable,
+coordinándolo con HD-012 sin deployment ni credenciales reales.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -78,9 +79,18 @@ SCADA legacy por commands/dosing v1 sin publicar MQTT ni fabricar ACK.**
   documenta el slice.
 - `8e12a19` migra SCADA de lectura mediante `ScadaDataSource`: sensores y
   actuadores usan Core/keys lógicas, y la UI separa desired, reported y
-  disponibilidad sin convertir `null` en apagado. Con fuente Core, UI y POST
-  directos legacy fallan cerrados antes de DB/MQTT; `legacy` conserva rollback.
+  disponibilidad sin convertir `null` en apagado. El corte bloqueó temporalmente
+  mutaciones directas antes de DB/MQTT; `legacy` conserva rollback.
   `95d80d2` documenta el slice.
+- `45480fa` añade `ScadaControlGateway`: los toggles Core persisten commands
+  `set_state` por UUID/key y las dosis persisten intenciones durables en ml. La
+  UI responde 202/`pending`, mantiene reported separado y no publica MQTT,
+  calibra ni fabrica ACK/aplicación física. El adapter legacy encapsula el
+  control anterior sólo para rollback; `153bb06` documenta el slice.
+- `8c76f22` retira la última lectura hidropónica legacy de una pantalla Web
+  activa: Gestión de usuarios obtiene el cultivo por `CropManagementDataSource`.
+  `1df6039` clasifica rutas Mobile, rollback, procedures y candidatos sin ruta;
+  no elimina contratos sin evidencia operacional.
 - HD-012 tiene auditoría completa y quedó desbloqueado por WB-002; los schemas
   sync específicos continúan bajo su ownership.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
@@ -101,21 +111,20 @@ SCADA legacy por commands/dosing v1 sin publicar MQTT ni fabricar ACK.**
 - Edge: **101/101** (99 pass + 2 omitidos sin peer); harness Edge↔Firmware 2/2.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
-- Web: verificación tras SCADA de lectura WB-006: **130/130 Pest**
-  (**1232 assertions**), **248 PHP** con sintaxis válida, Pint focalizado,
-  Composer/lock/plataforma, build Vite y seis rutas SCADA correctos. La única
-  corrida inicialmente fallida coincidió con el reemplazo paralelo del manifest
-  Vite; repetida secuencialmente quedó verde. El Pint global mantiene deuda
-  legacy.
+- Web: verificación tras SCADA Core completo WB-006: **132/132 Pest**
+  (**1285 assertions**), **248 PHP** con sintaxis válida, Pint focalizado sobre
+  9 PHP, Composer/lock/plataforma y build Vite correctos. La validación se ejecutó
+  secuencialmente para no competir por el manifest. El Pint global mantiene
+  deuda legacy.
 - Mobile no se revalidó en este checkpoint.
 
 ## Siguiente acción EXACTA
 
-1. Auditar `ControlRepository`, controllers v1, idempotencia y JavaScript SCADA
-   para diseñar el port interno de commands/dosing sin HTTP loopback.
-2. Sustituir toggle/dosis Web bajo fuente Core por intents v1, mostrar lifecycle
-   real y conservar control MQTT directo solo en rollback `legacy` hasta su
-   retirada coordinada con WB-007/Mobile.
+1. Auditar para WB-007 los publishers MQTT legacy Web/Mobile, el diseño WB-005,
+   `CONTRACTS.md`, `SYNC_OFFLINE_AUDIT.md` y los límites aceptados de HD-012.
+2. Diseñar un transporte MQTT v1 aditivo con topics/payloads versionados,
+   identidad/ACL/TLS, QoS, expiry, dedupe/correlación y observabilidad; no usar
+   secretos reales, desplegar ni retirar el contrato legacy.
 
 ## Pendientes que NO deben perderse
 
@@ -137,9 +146,9 @@ SCADA legacy por commands/dosing v1 sin publicar MQTT ni fabricar ACK.**
   Notificaciones, Historial/PDF, Landing y Gestión de hortalizas. `legacy` es
   rollback manual temporal, no fallback ante errores Core; ambas conexiones
   siguen necesarias mientras Mobile consuma `/api/*` legacy.
-- SCADA Core es solo lectura en este checkpoint. Sus controles directos están
-  deshabilitados y los POST legacy responden 409 antes de DB/MQTT hasta que el
-  siguiente slice use commands/dosing v1.
+- SCADA Core acepta intents, no ejecución física: commands y dosing permanecen
+  `pending`. MQTT/IDs legacy sólo existen bajo rollback; transporte seguro,
+  calibración Edge y evidencia real siguen pendientes.
 - El backup previo a migration 004 está fuera de Git en
   `../.artifacts/db-backups/hydrobox-pre-v4-20260907.sql`; no contiene configuración
   ni debe versionarse. El error `Unknown column 'r.version'` quedó resuelto.

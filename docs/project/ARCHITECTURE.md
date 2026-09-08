@@ -36,9 +36,10 @@ controllers dependen de ports y los adapters Core componen ciclo activo,
 catálogo/rangos y telemetría normalizada.
 `HYDROBOX_WEB_DOMAIN_SOURCE=legacy` conserva rollback explícito; no existe
 fallback automático. SCADA lee sensores/actuadores Core por keys lógicas y
-separa desired/reported/availability. Mientras sus mutaciones v1 no estén listas,
-el modo Core bloquea controles directos legacy antes de DB/MQTT; el control
-anterior solo existe bajo rollback `legacy`.
+separa desired/reported/availability. Sus mutaciones Core persisten commands
+`set_state` e intenciones de dosing por UUID/keys con estado `pending`; no
+publican MQTT, no calibran ni fabrican ACK/aplicación. El control anterior sólo
+existe bajo rollback `legacy`.
 
 ### API Web v1 actual — IMPLEMENTADA Y PUBLICADA / NO DESPLEGADA
 
@@ -55,7 +56,16 @@ sitio diferente se oculta con 404. Esto es contención transicional, no una
 implementación multi-tenant. Las pruebas se ejecutaron sobre SQLite aislado;
 no hubo migration, despliegue ni conexión Web contra MariaDB compartida.
 
-Web y Mobile identifican hoy cultivos y actuadores mediante IDs/aliases legacy y tratan la publicación MQTT como estado local. Son adaptadores **LEGACY / TRANSITIONAL**: no sustituyen las keys lógicas, los UUIDs ni la separación `desired_state`/`reported_state` del Core Desktop. El mapeo y las incompatibilidades comprobadas están en `CONTRACTS.md`.
+Mobile y los adapters Web de rollback identifican cultivos/actuadores mediante
+IDs o aliases legacy y tratan la publicación MQTT como estado local. Son
+**LEGACY / TRANSITIONAL**: la Web Core por defecto ya usa keys/UUIDs e intents
+pendientes, pero el transporte/evidencia física objetivo aún no existe. El mapeo
+y las incompatibilidades comprobadas están en `CONTRACTS.md`.
+
+La reauditoría WB-006 confirma que ninguna pantalla Web activa consulta
+directamente el dominio hidropónico legacy bajo la fuente Core. Las rutas
+Mobile, adapters de rollback y procedures siguen alcanzables intencionalmente;
+su clasificación vive en `Web/docs/WB_006_RETIREMENT_MANIFEST.md`.
 
 La auditoría estática de `Legacy-Reference/hydrobox-edge` está cerrada en
 `EDGE_LEGACY_AUDIT.md`. El Edge recuperado no es ejecutable ni source of truth:

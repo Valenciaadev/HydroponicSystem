@@ -313,13 +313,16 @@ Estado de ejecución al 2026-09-07:
   `97f1786`; topología, TLS/firewall, mínimo privilegio,
   secretos, backup/restore, observabilidad y runbook están definidos sin
   manifests ni deployment real. Verificado con 103/103 Web (1056 assertions);
-- `WB-006` / Web #7: **IN PROGRESS / PARCIALMENTE PUBLICADO** hasta `8b57ba4`;
+- `WB-006` / Web #7: **IMPLEMENTATION COMPLETE LOCALLY / PUBLICATION PENDING**;
   auditoría/diseño, Dashboard, Comparación, Notificaciones e Historial/PDF están
   publicados. Landing y Gestión de hortalizas quedaron implementados localmente
   en `c3d763e` + `9f28504` por `crop_key`, con autorización y transición atómica
   del ciclo. SCADA de lectura quedó en `8e12a19` + `95d80d2` con estados Core
-  separados y control MQTT legacy bloqueado. Verificado con 130/130 Web (1232
-  assertions); mutaciones SCADA y retirada legacy permanecen pendientes;
+  separados; las mutaciones quedaron en `45480fa` + `153bb06` mediante commands
+  y dosing `pending`, sin MQTT/ACK/calibración Web. Verificado con 132/132 Web
+  (1285 assertions). `8c76f22` elimina la última lectura legacy activa de
+  Gestión de usuarios y `1df6039` documenta el manifiesto; sólo el retiro legacy
+  continúa gated por Mobile y evidencia de cero consumidores;
 - `HD-012`: **AUDIT COMPLETA / DESIGN DESBLOQUEADO** por WB-002; se coordina
   con la implementación API y mantiene ownership de payloads sync específicos;
 - `HD-028`: **COMPLETADO / PUBLICADO** en `f27581a` y refinado en `c23950c`;

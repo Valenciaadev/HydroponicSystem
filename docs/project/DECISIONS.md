@@ -841,8 +841,31 @@ Reason: Un publish MQTT o una escritura optimista no son ACK ni estado físico
 reportado. Mezclar lectura Core con mutación legacy produciría dos autoridades y
 podría presentar éxito inexistente.
 
-Consequences: El modo Core es temporalmente de solo lectura para actuadores. El
-siguiente slice debe persistir intents durables v1 y mostrar su lifecycle; WB-007
-y Edge siguen siendo responsables del transporte y la evidencia física.
+Consequences: El modo Core permaneció temporalmente de solo lectura hasta cerrar
+el adapter de intents en `DEC-059`. WB-007 y Edge siguen siendo responsables del
+transporte y la evidencia física.
+
+Revisable: Yes
+
+## DEC-059 — Las mutaciones SCADA Web crean intents Core pendientes
+
+Status: Accepted
+
+Decision: Bajo `HYDROBOX_WEB_DOMAIN_SOURCE=core`, cada toggle SCADA usa un
+`command_uuid` y `actuator_key` para persistir `set_state`; cada dosis usa
+`request_uuid`, `nutrient_key` y mililitros para persistir una intención durable.
+La aceptación HTTP 202 conserva lifecycle `pending`. Web no publica MQTT, no
+calibra ml, no crea la aplicación física y no presenta aceptación como envío o
+ACK. El control numérico/MQTT anterior queda aislado en el adapter `legacy`.
+
+Reason: La UI Web debe usar el mismo dominio e idempotencia que API v1 sin HTTP
+loopback ni una segunda autoridad de estado. `DEC-002`, `DEC-003` y `DEC-053`
+prohíben inferir evidencia física a partir de una escritura o publicación.
+
+Consequences: `desired_state` puede cambiar al registrar el command, pero los
+indicadores físicos continúan basados en `reported_state`. Edge/WB-007/HD-012
+siguen siendo responsables de transporte, calibración, correlación y evidencia.
+El endpoint stop MQTT no cancela una intención Core; retirar el adapter legacy
+requiere migrar Mobile y probar cero consumidores.
 
 Revisable: Yes
