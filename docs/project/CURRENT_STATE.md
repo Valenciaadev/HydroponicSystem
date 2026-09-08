@@ -1,14 +1,14 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-09-07**. Leer junto con `AGENTS.md`; Git/código tienen
+Actualizado: **2026-09-08**. Leer junto con `AGENTS.md`; Git/código tienen
 prioridad.
 
 ## Git y protección
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `HEAD`; base previa `9816fa3`, remoto `2214dfd` | continuidad Web actualizada localmente; pendiente de este checkpoint y push |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `1df6039`; remoto `8b57ba4` | WB-006 completo localmente; 8 commits locales listos para publicar |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `HEAD`; base previa `474ad26`, remoto `2214dfd` | continuidad Web actualizada localmente; pendiente de este checkpoint y push |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `2684419`; remoto `8b57ba4` | WB-006 completo; WB-007 audit/design propuesto; 9 commits locales sin push |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -16,10 +16,9 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 
 ## Punto exacto
 
-**WB-006 quedó implementado localmente en Web hasta `1df6039`; su publicación
-sigue pendiente y el retiro total legacy está gated por Mobile/cero consumidores.
-Punto exacto: iniciar WB-007 AUDIT/DESIGN del transporte MQTT seguro y trazable,
-coordinándolo con HD-012 sin deployment ni credenciales reales.**
+**WB-007 completó AUDIT y diseño propuesto en Web `2684419`. Punto exacto:
+HARD GATE para aceptar o ajustar el contrato MQTT v1 backend→Edge antes de
+implementar. No hay adapter, broker, credencial ni deployment nuevo.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -91,6 +90,10 @@ coordinándolo con HD-012 sin deployment ni credenciales reales.**
   activa: Gestión de usuarios obtiene el cultivo por `CropManagementDataSource`.
   `1df6039` clasifica rutas Mobile, rollback, procedures y candidatos sin ruta;
   no elimina contratos sin evidencia operacional.
+- `2684419` audita WB-007 y propone MQTT 3.1.1/TLS aditivo solo para intents
+  backend→Edge: topics por sitio/dispositivo, QoS 1 no-retained, outbox Core
+  transaccional, expiry, dedupe y ACL. Receipts/evidencia durable permanecen en
+  el sync HTTPS de HD-012. El contrato sigue **PROPOSED / HARD GATE**.
 - HD-012 tiene auditoría completa y quedó desbloqueado por WB-002; los schemas
   sync específicos continúan bajo su ownership.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
@@ -115,16 +118,17 @@ coordinándolo con HD-012 sin deployment ni credenciales reales.**
   (**1285 assertions**), **248 PHP** con sintaxis válida, Pint focalizado sobre
   9 PHP, Composer/lock/plataforma y build Vite correctos. La validación se ejecutó
   secuencialmente para no competir por el manifest. El Pint global mantiene
-  deuda legacy.
+  deuda legacy. WB-007 audit/design añade **4/4 Pest (26 assertions)** y Pint
+  focalizado satisfactorios; no altera runtime.
 - Mobile no se revalidó en este checkpoint.
 
 ## Siguiente acción EXACTA
 
-1. Auditar para WB-007 los publishers MQTT legacy Web/Mobile, el diseño WB-005,
-   `CONTRACTS.md`, `SYNC_OFFLINE_AUDIT.md` y los límites aceptados de HD-012.
-2. Diseñar un transporte MQTT v1 aditivo con topics/payloads versionados,
-   identidad/ACL/TLS, QoS, expiry, dedupe/correlación y observabilidad; no usar
-   secretos reales, desplegar ni retirar el contrato legacy.
+1. Resolver el HARD GATE del diseño `Web/docs/WB_007_MQTT_DESIGN.md`: aceptar o
+   ajustar MQTT v1 backend→Edge y receipts/evidencia por HTTPS HD-012.
+2. Tras aceptación: registrar ADR, añadir schemas/golden fixtures e implementar
+   por commits separados productor/outbox worker Web y subscriber Edge con
+   fakes; seguir sin broker real, secretos, deployment ni retirada legacy.
 
 ## Pendientes que NO deben perderse
 

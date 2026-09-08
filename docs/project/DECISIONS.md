@@ -1,6 +1,6 @@
 # HydroBox — Decision log
 
-Actualizado: 2026-09-06
+Actualizado: 2026-09-08
 
 `Accepted` significa decisión vigente, no necesariamente implementación terminada. `Proposed` requiere cierre explícito de diseño.
 
@@ -867,5 +867,26 @@ indicadores físicos continúan basados en `reported_state`. Edge/WB-007/HD-012
 siguen siendo responsables de transporte, calibración, correlación y evidencia.
 El endpoint stop MQTT no cancela una intención Core; retirar el adapter legacy
 requiere migrar Mobile y probar cero consumidores.
+
+Revisable: Yes
+
+## DEC-060 — MQTT v1 entrega intents y HD-012 sincroniza evidencia durable
+
+Status: Proposed
+
+Decision: Usar MQTT 3.1.1/TLS como fast path aditivo backend→Edge para commands
+y dosing requests, con topics por `site_key`/`device_key`, QoS 1 no-retained,
+expiry, outbox transaccional y dedupe. Los receipts, telemetría, reported state,
+health y catch-up durables Edge→servidor usarían la frontera HTTPS de HD-012.
+
+Reason: El cliente PHP actual emite PUBACK de mensajes entrantes antes de que el
+callback persista el hecho. Separar el transporte de intents del sync durable
+evita presentar el broker como source of truth o perder evidencia en esa ventana.
+
+Consequences: Aceptar esta decisión fija por primera vez topics/payloads MQTT
+v1 y requiere implementación coordinada Web↔Edge con golden fixtures. PUBACK
+solo permite `sent`/transport accepted; nunca ACK físico. Legacy continúa
+aislado hasta migrar Mobile y demostrar cero consumidores. Broker, PKI,
+credenciales y deployment permanecen gated.
 
 Revisable: Yes

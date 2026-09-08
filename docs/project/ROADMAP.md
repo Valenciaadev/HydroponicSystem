@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-09-07
+Actualizado: 2026-09-08
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -178,10 +178,12 @@ commands `pending`, intención durable de dosing y CRUD Automation con ETag
 fuerte sobre Core v4; está publicado y Web #6 quedó cerrado con evidencia. Los
 schemas específicos de eventos sync permanecen bajo ownership de HD-012.
 
-WB-007 pasa a **ACTUAL / AUDIT-DESIGN** para definir transporte MQTT seguro y
-trazable de forma aditiva, coordinado con HD-012. No existe broker objetivo
-desplegado, credenciales reales ni autorización para reemplazar el contrato
-legacy todavía.
+WB-007 está **ACTUAL / AUDIT COMPLETE / DESIGN PROPOSED / HARD GATE** en Web
+`2684419`. Propone MQTT 3.1.1/TLS solo para intents backend→Edge, con topics
+versionados por sitio/dispositivo, QoS 1 no-retained, Core outbox, expiry,
+dedupe, ACL y observabilidad; HD-012 conserva receipts/evidencia durable por
+HTTPS. No existe adapter real, broker desplegado, credencial ni autorización
+para aceptar/reemplazar contratos todavía.
 
 ### Fase 19 — Servidor universidad — DESIGN PUBLICADO / DEPLOYMENT GATED
 

@@ -1,6 +1,6 @@
 # HydroBox — Contratos canónicos y compatibilidad
 
-Actualizado: **2026-09-07**
+Actualizado: **2026-09-08**
 
 Estado: **FASE 8A — CONSOLIDADO**
 
@@ -418,8 +418,16 @@ Continúan pendientes de diseño o implementación:
 - topics MQTT, QoS por mensaje y retained policy;
 - ownership central/local y resolución de conflictos;
 - event types/payloads definitivos de outbox;
-- publicación de WB-004 y endpoints de sync HD-012;
+- implementación de endpoints de sync HD-012;
 - adapter serial productivo, board wiring y validación HIL del protocolo v1.
+
+WB-007 completó la auditoría y propone, todavía sin aceptación, dos topics
+backend→Edge bajo
+`hydrobox/v1/sites/{site_key}/devices/{device_key}/{commands|dosing-requests}`.
+El envelope propuesto usa schema v1, UUID, keys de sitio/dispositivo, UTC,
+correlation/causation y expiry; QoS es 1 y retained es false. HD-012 conservaría
+receipts y hechos durables Edge→servidor mediante HTTPS. Esta propuesta no
+modifica todavía la tabla MQTT legacy ni constituye contrato canónico.
 
 HD-003 documenta una propuesta coherente para estas fronteras en
 `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md`: autoridad por clase de dato, Edge como
