@@ -1,6 +1,6 @@
 # HD-007 — Evidencia de cierre y límites
 
-Actualizado: 2026-09-08. **HD-007 COMPLETADO / WB-007 EN PROGRESO / SIMULATION ONLY**.
+Actualizado: 2026-09-08. **HD-007 COMPLETADO / WB-007 EN PROGRESO / MQTT ADAPTER LOCAL, BROKER PENDING**.
 
 ## Bloques verificables
 
@@ -21,6 +21,7 @@ Actualizado: 2026-09-08. **HD-007 COMPLETADO / WB-007 EN PROGRESO / SIMULATION O
 | `47be863` | Codec/reloj/session IDs invertidos mediante ports/inyección | 94/94 Edge Python 3.10.11 |
 | `1cc9e59` | MessageBus fake compuesto, health granular y reconexión | 96/96 Edge Python 3.10.11 |
 | `b7587e1` | Extensión WB-007: SQLite v3, inbox/consumer MQTT v1, dedupe y recovery previo al handoff | 112 tests: 110 pass + 2 HIL skipped; compileall |
+| `0b75883` | Subscriber Paho MQTT 3.1.1: mTLS, sesión persistente, topics exactos y ACK manual durable | 118 tests: 116 pass + 2 HIL skipped; regresión 20/20; compileall |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -31,7 +32,8 @@ La extensión WB-007 no reabre el alcance histórico de HD-007: conecta el
 contrato MQTT v1 aceptado al runtime simulado. Persiste los bytes recibidos en
 un inbox separado antes del handoff, rechaza conflictos de UUID, recupera tras
 restart y no convierte `handed_off` en ACK. Dosing queda durable como
-`pending_calibration`; el adapter MQTT real y TLS/ACL siguen pendientes.
+`pending_calibration`. El adapter Paho real ya existe localmente y permanece
+no operativo hasta superar el harness efímero TLS/ACL.
 
 ## Invariantes ya aplicados
 
@@ -61,8 +63,9 @@ restart y no convierte `handed_off` en ACK. Dosing queda durable como
 2. **Composition root COMPLETADO EN SIMULACIÓN:** `PhysicalLink` integra stream,
    sesión, router y supervisor con un reader, writes serializados, heartbeat,
    stale/reconnect y cierre cancelable. El proceso adquiere lock antes de SQLite,
-   compone serial/API/workers, journaliza lifecycle y drena owners. `--run` sólo
-   admite adapters fake/disabled; las selecciones reales fallan cerradas.
+   compone serial/API/workers, journaliza lifecycle y drena owners. `--run`
+   admite MessageBus fake/disabled/Paho; serial y HTTPS reales continúan
+   fail-closed. Producción no arranca sin serial real.
 3. **Serial stream base COMPLETADO:** buffering máximo 512 bytes, fragmentación,
    ruido, LF/CRLF y timeout parcial configurable (1000 ms default simulado).
    Integración con owner, polling de expire(), handshake simulado, heartbeat y
@@ -80,10 +83,12 @@ restart y no convierte `handed_off` en ACK. Dosing queda durable como
 7. **Arquitectura interna COMPLETADA:** application/domain/ports ya no importan
    adapters; codec, clock e IDs de sesión entran por ports/inyección y una prueba
    estática protege la frontera.
-8. **Reproducibilidad DEV WINDOWS COMPLETADA:** script crea venv propio sin red,
-   enlaza source, ejecuta pip check/import y fue probado temporalmente. El core
-   sigue sin deps externas. Script POSIX, Linux/JetPack/aarch64 y build/release
-   con hashes permanecen pendientes.
+8. **Reproducibilidad DEV WINDOWS COMPLETADA PARA EL BASELINE:** script crea venv
+   propio, instala locks con hashes y enlaza source. `paho-mqtt==2.1.0` usa wheel
+   universal y su lock se verificó offline en un target temporal. El Python
+   embebido disponible no incluye `venv`, por lo que la creación completa del
+   nuevo venv no se repitió. POSIX, Linux/JetPack/aarch64 y release siguen
+   pendientes.
 9. **Hardening transversal COMPLETADO EN DEV:** failure injection cubre storage
    read-only/lleno con rollback y `StoreError`, schema futuro incompatible,
    shutdown excedido, backpressure serial y soak de 256 batches con límite
@@ -99,9 +104,9 @@ restart y no convierte `handed_off` en ACK. Dosing queda durable como
 - `install-dev.sh`, Linux x86_64, JetPack/aarch64 y packaging/release con hashes
   requieren un entorno Linux/Jetson disponible; no son evidencia simulable en
   este host.
-- pyserial, MQTT y HTTPS reales, auth/TLS/ACL y systemd se implementarán y
-  validarán en las fases de integración e infraestructura. Topics/payloads MQTT
-  v1 ya están aceptados y versionados; no existe todavía adapter productivo.
+- pyserial y HTTPS reales, systemd y validación Linux/Jetson se implementarán
+  en sus fases. MQTT Paho ya existe localmente; certificados/ACL y el flujo
+  Web→broker→Edge se validarán en un harness efímero antes de operarlo.
 - La outbox SQLite y los fakes no fijan el contrato API/MQTT cross-repo.
 - Firmware consolidado continúa en HD-008; ACK/reported state end-to-end en
   HD-009; Desktop retira HardwareThread físico en HD-010.
@@ -109,5 +114,6 @@ restart y no convierte `handed_off` en ACK. Dosing queda durable como
 ## Límites
 
 No tocamos Core SQL, DB persistente, Desktop físico, firmware ni legacy.
-Ningún adapter real implementado ni hardware probado. El protocolo v1 Accepted
-no se cambia. Push, deployment, credenciales y hardware real siguen gated.
+Se implementó solo el adapter MQTT real, todavía sin broker operativo; ningún
+hardware fue probado. El protocolo v1 Accepted no se cambia. Push, deployment,
+credenciales y hardware real siguen gated.

@@ -415,7 +415,7 @@ También quedaron aceptados:
 Continúan pendientes de diseño o implementación:
 
 - bootstrap/rotación concreta de identidad Edge sin secretos provisionales;
-- adapters MQTT productivos y validación operativa TLS/ACL;
+- validación conjunta de los adapters MQTT en broker efímero TLS/ACL;
 - ownership central/local y resolución de conflictos;
 - event types/payloads definitivos de outbox;
 - implementación de endpoints de sync HD-012;
@@ -432,7 +432,9 @@ persiste bytes/metadata inmutables en outbox antes de publicar; Edge los valida
 y persiste byte-idempotentemente en SQLite v3 antes del handoff. `handed_off`
 solo indica entrega al coordinator físico local, nunca ACK o ejecución. Dosing
 permanece `pending_calibration`. Nada de esto modifica la tabla MQTT legacy ni
-acredita un adapter o deployment activo.
+acredita un deployment activo. Los adapters locales Web/Edge exigen mTLS,
+QoS 1/no-retained y conservan PUBACK separado de persistencia/ACK físico; el
+harness de broker TLS/ACL todavía debe validar el flujo completo.
 
 HD-003 documenta una propuesta coherente para estas fronteras en
 `EDGE_SYSTEM_ARCHITECTURE_DESIGN.md`: autoridad por clase de dato, Edge como

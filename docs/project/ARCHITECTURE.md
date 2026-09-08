@@ -87,15 +87,18 @@ serializados y supervisor con reconexión. Persisten intención antes de enviar,
 recuperan pendientes con timers y conservan evidencia real sin inventar ACK ni
 expiración terminal ante envío ambiguo o repetir órdenes entre sesiones.
 
-El composition root simulado aplica lock de instancia, supervisores, shutdown
-ordenado y reconexión del MessageBus fake seleccionado. El consumer MQTT v1
+El composition root aplica lock de instancia, supervisores y shutdown ordenado;
+puede seleccionar MessageBus fake o el subscriber Paho local. El consumer MQTT v1
 persiste los bytes exactos antes del handoff, deduplica por UUID+contenido,
 recupera mensajes tras restart y conserva dosing pendiente de calibración;
 `handed_off` no significa ACK. Telemetría durable/freshness y sync API fake con
 ACK parcial están integrados. Application/domain
 consumen codec y reloj por ports/inyección. Failure injection cubre storage,
-schema incompatible, shutdown y backpressure/soak. No existe todavía acceso
-físico, API/MQTT real, servicio systemd ni instalación validada en Jetson. Los
+schema incompatible, shutdown y backpressure/soak. El adapter Paho usa
+MQTT 3.1.1, sesión persistente, mTLS verificado, topics exactos y ACK manual
+posterior al procesamiento durable; aún no se validó contra el broker TLS/ACL
+efímero. No existe todavía acceso físico, API HTTPS real, servicio systemd ni
+instalación validada en Jetson. Los
 topics de outbox son internos, no contratos cross-repo. Su SQLite no reemplaza
 MariaDB Core ni `sync_outbox`. Ver `EDGE_IMPLEMENTATION_STATE.md`. Desktop
 dispone ahora de un bridge in-process exclusivamente simulado hacia el ingress
@@ -332,9 +335,11 @@ MQTT 3.1.1/TLS como fast path backend→Edge para commands y dosing requests,
 con topics `hydrobox/v1/sites/{site_key}/devices/{device_key}/...`, QoS 1
 no-retained, outbox Core, expiry y dedupe. Receipts, telemetría, STATE, health y
 catch-up durables permanecen en HTTPS sync HD-012. El contrato, golden fixtures,
-outbox/worker Web e inbox/consumer Edge están implementados con ports y fakes.
-No existe aún adapter productivo ni broker v1 desplegado; TLS/ACL se validarán
-primero en un harness efímero. Detalle: `Web/docs/WB_007_MQTT_DESIGN.md`.
+outbox/worker/publisher Web e inbox/consumer/subscriber Edge están implementados
+localmente detrás de ports. Los adapters exigen mTLS y permanecen inactivos por
+defecto; todavía falta el harness efímero que valide certificados, ACL, QoS y
+persistencia end-to-end. No existe broker v1 desplegado. Detalle:
+`Web/docs/WB_007_MQTT_DESIGN.md`.
 
 `protocol/v1/SPEC.md` contiene el contrato aceptado en HD-006 para el tramo físico
 Edge↔Arduino, con framing ASCII+CRC, sesiones/capabilities, commands idempotentes,

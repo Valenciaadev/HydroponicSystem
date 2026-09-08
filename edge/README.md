@@ -1,6 +1,6 @@
 # HydroBox Edge
 
-Estado: **HD-007 COMPLETADO / WB-007 EN PROGRESO / SIMULATION ONLY**
+Estado: **HD-007 COMPLETADO / WB-007 EN PROGRESO / MQTT ADAPTER LOCAL, BROKER PENDING**
 
 Runtime Edge moderno y aislado para Jetson y desarrollo local. Esta carpeta no
 reutiliza el Edge legacy, no contiene secretos y no abre serial, MQTT, API ni
@@ -51,9 +51,11 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 
 Verificación vigente: **118 tests Edge** (**116 pass + 2 HIL skipped**) y
 compileall con Python 3.10.11; la regresión adapter/inbox/runtime pasó **20/20**.
-La instalación DEV Windows fue validada en un venv temporal aislado y offline.
-El script POSIX, Jetson/aarch64 y adapters reales siguen pendientes; detalle en
-`../docs/project/EDGE_IMPLEMENTATION_STATE.md`.
+La instalación DEV Windows del baseline fue validada en un venv temporal aislado
+y el nuevo lock Paho se validó offline en un target temporal. El Python embebido
+disponible no incluye `venv`, por lo que no se repitió la creación completa del
+venv. El script POSIX, Jetson/aarch64 y adapters serial/HTTPS siguen pendientes;
+detalle en `../docs/project/EDGE_IMPLEMENTATION_STATE.md`.
 
 Los adapters reales `pyserial` y `https` todavía no están implementados. MQTT
 ya tiene adapter productivo, pero no se considera operativo hasta superar el

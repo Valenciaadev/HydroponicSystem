@@ -1,6 +1,6 @@
 # HydroBox — Preparación para hardware real
 
-Actualizado: **2026-09-06**
+Actualizado: **2026-09-08**
 
 Estado: **PENDIENTE / HARDWARE GATED**. Este documento explica qué puede
 configurarse hoy y evita confundir la simulación validada con una instalación
@@ -11,7 +11,9 @@ física lista.
 HydroBox **todavía no está listo para conectarse al hardware real**. Desktop ya
 no abre serial, GPIO ni PoolKit y no contiene pinout. Development opera con un
 gateway Edge simulado; Production permanece fail-closed porque todavía no
-existen adapters productivos Desktop/API↔Edge, serial Edge ni firmware de placa.
+existe transporte Desktop/API↔Edge validado end-to-end, adapter serial Edge ni
+firmware de placa. Los adapters MQTT Web/Edge locales aún esperan el harness
+efímero TLS/ACL y no habilitan hardware.
 
 No se debe reactivar `models/hardware_thread.py`, agregar
 `HYDROBOX_HARDWARE_ENABLED`, restaurar `HYDROBOX_POOLKIT_PORT`/

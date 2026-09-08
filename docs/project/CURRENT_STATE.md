@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `HEAD`; Edge `b7587e1`; remoto `2214dfd` | inbox/consumer MQTT v1 Edge implementado; sin push |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `9e25510`; remoto `8b57ba4` | intent+outbox/worker MQTT v1 implementado; 11 commits locales sin push |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `0b75883`; remoto `2214dfd` | subscriber MQTT v1 Paho+mTLS implementado localmente; 10 commits sin push |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `d8e4cf0`; remoto `8b57ba4` | publisher MQTT v1 mTLS/PUBACK implementado; 12 commits locales sin push |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -16,12 +16,12 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 
 ## Punto exacto
 
-**WB-007 tiene contrato, outbox/worker Web e inbox/consumer Edge implementados
-con fakes. Edge `b7587e1` persiste los bytes MQTT v1 antes del handoff,
-deduplica, recupera tras restart y conserva dosing pendiente de calibración.
-Punto exacto: auditar e implementar los adapters MQTT productivos detrás de los
-ports existentes y un harness de broker efímero con TLS/ACL, sin credenciales o
-deployment reales.**
+**WB-007 tiene contrato, outbox/worker y publisher Web, además de inbox/consumer
+y subscriber Edge implementados localmente. Web `d8e4cf0` publica con
+MQTT 3.1.1, mTLS, QoS 1/no-retained y espera PUBACK; Edge `0b75883` usa Paho,
+sesión persistente, topics exactos y ACK manual solo tras persistencia durable.
+Punto exacto: construir y ejecutar un harness de broker efímero con certificados
+y ACL exclusivamente de test antes de declarar operativo el transporte.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -104,19 +104,27 @@ deployment reales.**
 - Web `9e25510` implementa opt-in `MqttIntentOutbox`, claim con lease,
   metadata/bytes inmutables, retry/backoff y worker mediante port. PUBACK solo
   marca outbox `synced`/command `sent`; dosing continúa `pending`. Configuración
-  incompleta falla cerrada y no existe todavía binding/adaptador productivo.
+  incompleta falla cerrada.
+- Web `d8e4cf0` conecta ese port a `php-mqtt/client` 2.3.0 con MQTT 3.1.1,
+  mTLS verificado, QoS 1/no-retained, espera de PUBACK y worker aislado/inactivo
+  por defecto. No acredita broker, PKI ni deployment real.
 - Edge `b7587e1` eleva su store local a schema v3 y añade inbox MQTT v1
   byte-idempotente, validación de identidad/expiry, consumer supervisado y
   recovery. Commands pasan al coordinator físico simulado solo después de
   persistirse; handoff no equivale a ACK. Dosing queda `pending_calibration` y
   los casos físicos ambiguos permanecen recibidos sin replay entre sesiones.
+- Edge `0b75883` añade `paho-mqtt` 2.1.0 fijado con hash, subscriber MQTT 3.1.1
+  con mTLS/hostname verification, sesión persistente, SUBACK QoS 1, cola acotada
+  y ACK manual después del journal/inbox. El runtime sigue fail-closed para
+  operación física porque pyserial/HTTPS y HIL no existen.
 - HD-012 tiene auditoría completa y quedó desbloqueado por WB-002; los schemas
   sync específicos continúan bajo su ownership.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
-- No existen adapters productivos serial/MQTT/HTTPS, servicios Jetson, wiring o
-  pinout aceptado.
+- No existen adapters productivos serial/HTTPS, servicios Jetson, wiring o
+  pinout aceptado. Los adapters MQTT existen localmente, pero el broker TLS/ACL
+  efímero aún no los ha validado end-to-end.
 
 ## Verificación vigente
 
@@ -127,26 +135,26 @@ deployment reales.**
   correctos; cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
-- Edge: suite vigente **112 tests** (**110 pass + 2 HIL omitidos**) y compileall;
-  regresión focalizada inbox/runtime/store MQTT **21/21**.
+- Edge: suite vigente **118 tests** (**116 pass + 2 HIL omitidos**) y compileall;
+  regresión focalizada adapter/inbox/runtime MQTT **20/20**. El lock Paho se
+  instaló offline con hashes en un target temporal; el Python embebido disponible
+  no incluye `venv`, por lo que no revalidó la creación completa del venv.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
-- Web: verificación canónica tras outbox/worker MQTT v1: **148/148 Pest**
-  (**1413 assertions**), **263 PHP** con sintaxis válida, Pint focalizado sobre
-  14 archivos, Composer/lock/plataforma y build Vite correctos. Los locks no
-  cambiaron; el transporte todavía no está activo.
+- Web: verificación canónica tras publisher MQTT v1: **152/152 Pest**
+  (**1442 assertions**); regresión focalizada **11/11**, sintaxis de archivos
+  modificados, Pint y Composer/lock/plataforma correctos. Los locks no cambiaron;
+  el transporte permanece opt-in y no desplegado.
 - Mobile no se revalidó en este checkpoint.
 
 ## Siguiente acción EXACTA
 
-1. Auditar las dependencias y puntos de composición Web/Edge para elegir los
-   adapters MQTT 3.1.1 productivos sin romper los ports ni activar transporte
-   por defecto.
-2. Implementar publisher Web y subscriber Edge con TLS, identidad explícita,
-   QoS 1/no-retained y fail-closed; probarlos contra broker efímero con ACL y
-   certificados exclusivamente de test.
-3. Mantener fuera de alcance credenciales reales, deployment, retirada del
-   MQTT legacy y cualquier hardware físico.
+1. Implementar un harness reproducible con broker MQTT efímero, CA/certificados
+   desechables y ACL por identidad, sin auto-pull ni secretos reales.
+2. Probar Web publisher → broker → Edge subscriber → SQLite: QoS 1,
+   no-retained, PUBACK/ACK manual posterior a persistencia, dedupe y cleanup.
+3. Probar negativas de certificado/ACL/topic y dejar evidencia antes de cerrar
+   WB-007. Mantener fuera de alcance deployment, MQTT legacy y hardware físico.
 
 ## Pendientes que NO deben perderse
 

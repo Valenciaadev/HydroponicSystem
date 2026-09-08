@@ -1,6 +1,6 @@
 # HydroBox — Contexto de proyecto
 
-Actualizado: 2026-09-06
+Actualizado: 2026-09-08
 
 ## Propósito
 
@@ -140,10 +140,11 @@ reproducible (`DEC-036`–`DEC-038`). **IMPLEMENTADO EN SIMULACIÓN:** `edge/`
 contiene paquete moderno, SQLite durable v3, codec v1 tras un port,
 coordinadores, composition root, MessageBus/API/Arduino fakes,
 health/reconexión y failure injection. El transporte MQTT v1 ya dispone de
-contrato compartido, outbox/worker Web e inbox/consumer Edge simulados con
-persistencia previa al handoff y dedupe. HD-007/HD-010 cerraron con ingress
-Desktop y una instalación DEV Windows aislada.
-Adapters reales, Linux/Jetson, systemd y la integración física siguen
+contrato compartido, outbox/worker/publisher Web e inbox/consumer/subscriber
+Edge, con mTLS, QoS 1/no-retained, persistencia previa al handoff y dedupe.
+HD-007/HD-010 cerraron con ingress Desktop y una instalación DEV Windows
+aislada. Falta validar ambos adapters en un broker efímero con ACL.
+Serial/HTTPS reales, Linux/Jetson, systemd y la integración física siguen
 pendientes; no hay hardware moderno confirmado.
 
 ### Arduino y firmware

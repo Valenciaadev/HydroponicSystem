@@ -79,7 +79,7 @@ secuencias y propuesta de ownership serial, MQTT/API, source of truth, offline y
 lifecycle; `DEC-032`–`DEC-035` fueron aceptadas. Topics, payloads y protocolo
 exactos se versionarán en fases posteriores.
 
-### Fase 11 — Modernización Edge — IMPLEMENTADO EN SIMULACIÓN
+### Fase 11 — Modernización Edge — IMPLEMENTADO EN SIMULACIÓN / MQTT LOCAL
 
 `HD-004` completó el diseño del runtime reproducible para Jetson: proceso core
 owner del serial, cámara aislada, SQLite durable local, configuración segura,
@@ -93,9 +93,15 @@ ACK parcial conservan idempotencia y ambigüedad. El composition root simulado
 tiene lock, supervisores, MessageBus fake y shutdown integral. Failure injection,
 backpressure/soak, inversión de ports e ingress Desktop completan **101/101 Edge**.
 La instalación
-DEV Windows aislada/offline fue validada; Linux/Jetson, adapters reales y
-servicios desplegados siguen pendientes y no forman parte del cierre simulado.
+DEV Windows aislada/offline fue validada; Linux/Jetson, adapters serial/HTTPS
+reales y servicios desplegados siguen pendientes y no forman parte del cierre
+simulado.
 Detalle: `EDGE_IMPLEMENTATION_STATE.md`.
+
+La extensión WB-007 incorpora localmente el adapter MQTT Paho 2.1.0 con
+MQTT 3.1.1, mTLS, sesión persistente y ACK manual posterior a persistencia. La
+suite vigente suma **118 tests (116 pass + 2 HIL omitidos)**. Broker TLS/ACL,
+Linux/Jetson y operación real siguen pendientes.
 
 ### Fase 12 — Arduino único — IMPLEMENTADO EN HOST / HARDWARE GATED
 
@@ -182,10 +188,11 @@ WB-007 está **ACTUAL / DESIGN ACCEPTED / IMPLEMENTATION IN PROGRESS**. Define
 MQTT 3.1.1/TLS solo para intents backend→Edge, con topics
 versionados por sitio/dispositivo, QoS 1 no-retained, Core outbox, expiry,
 dedupe, ACL y observabilidad; HD-012 conserva receipts/evidencia durable por
-HTTPS. Schemas, golden fixtures, validadores independientes, outbox/worker Web e
-inbox/consumer Edge ya están implementados localmente con fakes. Faltan adapters
-productivos y validación TLS/ACL en broker efímero; no existe broker desplegado,
-credencial real ni autorización para reemplazar legacy todavía.
+HTTPS. Schemas, golden fixtures, validadores independientes,
+outbox/worker/publisher Web e inbox/consumer/subscriber Edge ya están
+implementados localmente. Ambos adapters exigen mTLS, MQTT 3.1.1 y QoS 1
+no-retained; falta validarlos juntos en un broker efímero con ACL. No existe
+broker desplegado, credencial real ni autorización para reemplazar legacy.
 
 ### Fase 19 — Servidor universidad — DESIGN PUBLICADO / DEPLOYMENT GATED
 
