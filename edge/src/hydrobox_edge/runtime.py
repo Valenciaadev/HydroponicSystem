@@ -140,6 +140,20 @@ class CommandRecoveryWorker:
             await _sleep_or_stop(self._clock, stop, self._interval_ms)
 
 
+class MqttRecoveryWorker:
+    def __init__(self, *, ingress, clock: Clock, interval_ms: int = 250):
+        if type(interval_ms) is not int or interval_ms < 10:
+            raise ValueError("MQTT recovery interval must be at least 10 ms")
+        self._ingress = ingress
+        self._clock = clock
+        self._interval_ms = interval_ms
+
+    async def run(self, stop: asyncio.Event) -> None:
+        while not stop.is_set():
+            await self._ingress.recover_pending()
+            await _sleep_or_stop(self._clock, stop, self._interval_ms)
+
+
 async def _sleep_or_stop(clock: Clock, stop: asyncio.Event, milliseconds: int) -> None:
     sleeping = asyncio.create_task(clock.sleep(milliseconds / 1000.0))
     stopping = asyncio.create_task(stop.wait())

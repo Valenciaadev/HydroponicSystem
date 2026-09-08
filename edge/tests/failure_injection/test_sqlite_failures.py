@@ -55,13 +55,13 @@ class SQLiteFailureInjectionTests(unittest.TestCase):
             "CREATE TABLE edge_schema_versions (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)"
         )
         connection.execute(
-            "INSERT INTO edge_schema_versions(version, applied_at) VALUES (3, ?)",
+            "INSERT INTO edge_schema_versions(version, applied_at) VALUES (4, ?)",
             ("2026-01-01T00:00:00.000Z",),
         )
         connection.commit()
         connection.close()
 
-        with self.assertRaisesRegex(StoreError, "unsupported Edge store schema version 3"):
+        with self.assertRaisesRegex(StoreError, "unsupported Edge store schema version 4"):
             self.store.open()
 
         with self.assertRaisesRegex(StoreError, "not open"):

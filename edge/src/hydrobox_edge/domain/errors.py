@@ -13,6 +13,10 @@ class StoreError(EdgeError):
     """Durable local state is unavailable or inconsistent."""
 
 
+class CommandHandoffBlocked(StoreError):
+    """A durable command exists but cannot be handed to this physical session."""
+
+
 class AdapterError(EdgeError):
     """Base class for transport failures."""
 

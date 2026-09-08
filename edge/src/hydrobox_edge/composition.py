@@ -15,6 +15,9 @@ from .adapters.simulation import (
     SystemClock,
 )
 from .application.command_coordinator import CommandCoordinator
+from .application.desktop_command_ingress import DesktopCommandIngress
+from .application.mqtt_consumer import MqttMessageBusSession
+from .application.mqtt_ingress import MqttIntentIngress
 from .application.physical_session import PhysicalSession
 from .application.sync_coordinator import SyncCoordinator
 from .backoff import ExponentialBackoff
@@ -22,7 +25,13 @@ from .bootstrap import EdgeResources
 from .domain.errors import ConfigurationError
 from .health import ComponentState
 from .lifecycle import AdapterSupervisor
-from .runtime import CommandRecoveryWorker, EdgeRuntime, RuntimeComponent, SyncWorker
+from .runtime import (
+    CommandRecoveryWorker,
+    EdgeRuntime,
+    MqttRecoveryWorker,
+    RuntimeComponent,
+    SyncWorker,
+)
 
 
 @dataclass(frozen=True)
@@ -30,6 +39,7 @@ class RuntimeAssembly:
     runtime: EdgeRuntime
     physical_link: PhysicalLink | None
     message_bus: FakeMessageBus | None
+    mqtt_ingress: MqttIntentIngress | None
     central_api: FakeCentralApi | None
 
 
@@ -53,6 +63,7 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
     clock = SystemClock()
     components: dict[str, RuntimeComponent] = {}
     link: PhysicalLink | None = None
+    command_ingress: DesktopCommandIngress | None = None
     if config.serial_adapter == "fake":
         transport = SimulatedArduinoTransport()
         session = PhysicalSession(
@@ -71,6 +82,7 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             after_connect=link.handshake,
         )
         coordinator = CommandCoordinator(serial=link, store=resources.store, session=session)
+        command_ingress = DesktopCommandIngress(coordinator)
         components["command-recovery"] = CommandRecoveryWorker(
             coordinator=coordinator, link=link, clock=clock
         )
@@ -78,14 +90,26 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
         resources.health.update("serial", ComponentState.OFFLINE, "SERIAL_DISABLED")
 
     message_bus: FakeMessageBus | None = None
+    mqtt_ingress: MqttIntentIngress | None = None
     if config.message_bus_adapter == "fake":
         message_bus = FakeMessageBus()
+        mqtt_ingress = MqttIntentIngress(
+            store=resources.store,
+            site_key=config.site_id,
+            device_key=config.device_id,
+            command_ingress=command_ingress,
+        )
         components["message-bus"] = AdapterSupervisor(
             component="message_bus",
-            adapter=message_bus,
+            adapter=MqttMessageBusSession(
+                bus=message_bus, ingress=mqtt_ingress, store=resources.store
+            ),
             clock=clock,
             health=resources.health,
             backoff=_backoff(resources),
+        )
+        components["mqtt-recovery"] = MqttRecoveryWorker(
+            ingress=mqtt_ingress, clock=clock
         )
 
     api: FakeCentralApi | None = None
@@ -105,6 +129,7 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
         runtime=EdgeRuntime(resources=resources, components=components),
         physical_link=link,
         message_bus=message_bus,
+        mqtt_ingress=mqtt_ingress,
         central_api=api,
     )
 

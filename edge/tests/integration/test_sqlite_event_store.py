@@ -21,7 +21,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
     def test_open_migrates_wal_store_and_survives_restart(self) -> None:
         self.store.open()
         self.assertTrue(self.store.integrity_check())
-        self.assertEqual(self.store.schema_version, 2)
+        self.assertEqual(self.store.schema_version, 3)
         journal_id = self.store.append_journal("runtime.started", {"safe": True})
         self.store.close()
 
@@ -79,7 +79,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
             "query_count": 1, "last_query_uptime_ms": 20,
         })
 
-    def test_existing_schema_v1_upgrades_to_v2_without_losing_journal(self) -> None:
+    def test_existing_schema_v1_upgrades_to_v3_without_losing_journal(self) -> None:
         self.path.parent.mkdir(parents=True)
         connection = sqlite3.connect(self.path)
         connection.executescript(_MIGRATION_1)
@@ -96,9 +96,29 @@ class SQLiteEventStoreTests(unittest.TestCase):
 
         self.store.open()
 
-        self.assertEqual(self.store.schema_version, 2)
+        self.assertEqual(self.store.schema_version, 3)
         self.assertEqual(list(self.store.journal_events())[0]["event_type"], "before.upgrade")
         self.assertEqual(list(self.store.open_telemetry_batches(10)), [])
+
+    def test_mqtt_inbox_is_byte_idempotent_and_survives_restart(self) -> None:
+        self.store.open()
+        payload = b'{"message_id":"one","value":0}'
+        first = self.store.register_mqtt_message(
+            "one", "hydrobox/v1/test", payload, "test.v1", "2099-01-01T00:00:00.000000Z"
+        )
+        duplicate = self.store.register_mqtt_message(
+            "one", "hydrobox/v1/test", payload, "test.v1", "2099-01-01T00:00:00.000000Z"
+        )
+        conflict = self.store.register_mqtt_message(
+            "one", "hydrobox/v1/test", payload + b" ", "test.v1", "2099-01-01T00:00:00.000000Z"
+        )
+        self.assertEqual(first["disposition"], "inserted")
+        self.assertEqual(duplicate["disposition"], "duplicate")
+        self.assertEqual(conflict["disposition"], "conflict")
+        self.store.close()
+        self.store.open()
+        self.assertEqual(self.store.mqtt_message_record("one")["payload"], payload)
+        self.assertEqual([item["message_id"] for item in self.store.pending_mqtt_messages(10)], ["one"])
 
 
 if __name__ == "__main__":

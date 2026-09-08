@@ -15,7 +15,7 @@ from typing import Any
 from ...domain.errors import StoreError
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -84,7 +84,24 @@ CREATE INDEX IF NOT EXISTS idx_telemetry_batches_open
     ON telemetry_batches(status, first_observed_at, boot_id, batch_seq);
 """
 
-_MIGRATIONS = {1: _MIGRATION_1, 2: _MIGRATION_2}
+_MIGRATION_3 = """
+CREATE TABLE IF NOT EXISTS mqtt_inbox (
+    message_id TEXT PRIMARY KEY,
+    topic TEXT NOT NULL,
+    payload_hash TEXT NOT NULL,
+    payload BLOB NOT NULL,
+    schema_name TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'received'
+        CHECK (status IN ('received', 'handed_off', 'pending_calibration', 'expired', 'rejected')),
+    received_at TEXT NOT NULL,
+    updated_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_mqtt_inbox_pending
+    ON mqtt_inbox(status, received_at, message_id);
+"""
+
+_MIGRATIONS = {1: _MIGRATION_1, 2: _MIGRATION_2, 3: _MIGRATION_3}
 
 
 class SQLiteEventStore:
@@ -276,6 +293,89 @@ class SQLiteEventStore:
         ).fetchall()
         for row in rows:
             yield _command_row(row)
+
+    def register_mqtt_message(
+        self,
+        message_id: str,
+        topic: str,
+        payload: bytes,
+        schema_name: str,
+        expires_at: str,
+    ) -> Mapping[str, Any]:
+        if not all(isinstance(value, str) and value for value in (message_id, topic, schema_name, expires_at)):
+            raise ValueError("MQTT inbox metadata is required")
+        if not isinstance(payload, bytes) or not payload:
+            raise ValueError("MQTT inbox payload must be nonempty bytes")
+        payload_hash = hashlib.sha256(payload).hexdigest()
+        inserted = True
+        try:
+            self._execute(
+                "INSERT INTO mqtt_inbox(message_id, topic, payload_hash, payload, schema_name, "
+                "expires_at, status, received_at) VALUES (?, ?, ?, ?, ?, ?, 'received', ?)",
+                (message_id, topic, payload_hash, payload, schema_name, expires_at, _utc_now()),
+                allow_integrity_error=True,
+            )
+        except sqlite3.IntegrityError:
+            inserted = False
+        row = self._execute(
+            "SELECT message_id, topic, payload_hash, payload, schema_name, expires_at, status, "
+            "received_at, updated_at FROM mqtt_inbox WHERE message_id = ?",
+            (message_id,),
+        ).fetchone()
+        if row is None:
+            raise StoreError("MQTT inbox registration failed")
+        if (
+            row["topic"] != topic
+            or row["payload_hash"] != payload_hash
+            or bytes(row["payload"]) != payload
+            or row["schema_name"] != schema_name
+            or row["expires_at"] != expires_at
+        ):
+            return {"message_id": message_id, "disposition": "conflict"}
+        return {**_mqtt_row(row), "disposition": "inserted" if inserted else "duplicate"}
+
+    def mqtt_message_record(self, message_id: str) -> Mapping[str, Any] | None:
+        row = self._execute(
+            "SELECT message_id, topic, payload_hash, payload, schema_name, expires_at, status, "
+            "received_at, updated_at FROM mqtt_inbox WHERE message_id = ?",
+            (message_id,),
+        ).fetchone()
+        return None if row is None else _mqtt_row(row)
+
+    def pending_mqtt_messages(self, limit: int) -> Iterator[Mapping[str, Any]]:
+        if type(limit) is not int or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        rows = self._execute(
+            "SELECT message_id, topic, payload_hash, payload, schema_name, expires_at, status, "
+            "received_at, updated_at FROM mqtt_inbox WHERE status = 'received' "
+            "ORDER BY received_at, message_id LIMIT ?",
+            (limit,),
+        ).fetchall()
+        for row in rows:
+            yield _mqtt_row(row)
+
+    def transition_mqtt_message(self, message_id: str, status: str) -> None:
+        allowed = {
+            "handed_off": {"received", "handed_off"},
+            "pending_calibration": {"received", "pending_calibration"},
+            "expired": {"received", "expired"},
+            "rejected": {"received", "rejected"},
+        }
+        if status not in allowed:
+            raise ValueError("unsupported MQTT inbox status")
+        row = self._execute(
+            "SELECT status FROM mqtt_inbox WHERE message_id = ?", (message_id,)
+        ).fetchone()
+        if row is None:
+            raise StoreError("unknown MQTT message_id")
+        if row["status"] not in allowed[status]:
+            raise StoreError(f"invalid MQTT inbox transition {row['status']} -> {status}")
+        if row["status"] == status:
+            return
+        self._execute(
+            "UPDATE mqtt_inbox SET status = ?, updated_at = ? WHERE message_id = ?",
+            (status, _utc_now(), message_id),
+        )
 
     def register_telemetry_sample(
         self, payload: Mapping[str, Any], observed_at: str
@@ -558,4 +658,18 @@ def _command_row(row: sqlite3.Row) -> Mapping[str, Any]:
         "status": row["status"],
         "result": None if row["result_json"] is None else json.loads(row["result_json"]),
         "received_at": row["received_at"],
+    }
+
+
+def _mqtt_row(row: sqlite3.Row) -> Mapping[str, Any]:
+    return {
+        "message_id": row["message_id"],
+        "topic": row["topic"],
+        "payload_hash": row["payload_hash"],
+        "payload": bytes(row["payload"]),
+        "schema": row["schema_name"],
+        "expires_at": row["expires_at"],
+        "status": row["status"],
+        "received_at": row["received_at"],
+        "updated_at": row["updated_at"],
     }

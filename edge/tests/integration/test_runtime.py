@@ -1,5 +1,6 @@
 import asyncio
 from dataclasses import replace
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -104,6 +105,31 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
 
             await eventually(lambda: resources.health.snapshot().state is RuntimeState.READY)
             self.assertTrue(assembly.message_bus.connected)
+            fixture_path = (
+                Path(__file__).parents[3]
+                / "protocol"
+                / "mqtt"
+                / "v1"
+                / "fixtures"
+                / "golden_messages.json"
+            )
+            case = json.loads(fixture_path.read_text(encoding="utf-8"))["valid"][0]
+            case["payload"]["site_key"] = "site_test"
+            case["payload"]["device_key"] = "edge_test"
+            case["topic"] = "hydrobox/v1/sites/site_test/devices/edge_test/commands"
+            message_id = case["payload"]["message_id"]
+            await assembly.message_bus.inject(
+                case["topic"],
+                json.dumps(case["payload"], separators=(",", ":")).encode("utf-8"),
+                duplicates=2,
+            )
+            await eventually(
+                lambda: (
+                    (record := resources.store.mqtt_message_record(message_id)) is not None
+                    and record["status"] == "handed_off"
+                )
+            )
+            self.assertIsNotNone(resources.store.command_record(message_id))
             await assembly.message_bus.disconnect()
             await eventually(
                 lambda: assembly.message_bus.connect_attempts == 2

@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from ..domain.commands import CommandOperation, PhysicalCommand
-from ..domain.errors import StoreError
+from ..domain.errors import CommandHandoffBlocked, StoreError
 from ..ports.event_store import EventStore
 from ..ports.serial_transport import FrameSender
 from .physical_session import PhysicalSession
@@ -61,7 +61,7 @@ class CommandCoordinator:
             record = existing
             payload = record["payload"]
             if payload.get("request") != request or payload.get("ttl_ms") != ttl_ms:
-                raise StoreError("command idempotency conflict")
+                raise CommandHandoffBlocked("command idempotency conflict")
             wire_fields = dict(payload["wire_fields"])
 
         status = str(record["status"])
@@ -72,7 +72,9 @@ class CommandCoordinator:
             wire_fields.get("edge_session") != self._session.edge_session
             or wire_fields.get("boot_id") != self._session.boot_id
         ):
-            raise StoreError("automatic command replay across physical sessions is forbidden")
+            raise CommandHandoffBlocked(
+                "automatic command replay across physical sessions is forbidden"
+            )
 
         current_uptime = self._session.current_uptime_ms()
         deadline = int(wire_fields["expires_uptime_ms"])

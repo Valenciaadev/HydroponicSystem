@@ -30,6 +30,21 @@ class EventStore(Protocol):
 
     def pending_commands(self, limit: int) -> Iterator[Mapping[str, Any]]: ...
 
+    def register_mqtt_message(
+        self,
+        message_id: str,
+        topic: str,
+        payload: bytes,
+        schema_name: str,
+        expires_at: str,
+    ) -> Mapping[str, Any]: ...
+
+    def mqtt_message_record(self, message_id: str) -> Mapping[str, Any] | None: ...
+
+    def pending_mqtt_messages(self, limit: int) -> Iterator[Mapping[str, Any]]: ...
+
+    def transition_mqtt_message(self, message_id: str, status: str) -> None: ...
+
     def register_telemetry_sample(
         self, payload: Mapping[str, Any], observed_at: str
     ) -> Mapping[str, Any]: ...

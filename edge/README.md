@@ -1,6 +1,6 @@
 # HydroBox Edge
 
-Estado: **HD-007 COMPLETADO / SIMULATION ONLY**
+Estado: **HD-007 COMPLETADO / WB-007 EN PROGRESO / SIMULATION ONLY**
 
 Runtime Edge moderno y aislado para Jetson y desarrollo local. Esta carpeta no
 reutiliza el Edge legacy, no contiene secretos y no abre serial, MQTT, API ni
@@ -13,7 +13,8 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
-- SQLite local con WAL, schema v2, journal, inbox, batches y outbox idempotente.
+- SQLite local con WAL, schema v3, journal, inbox MQTT/commands, batches y outbox
+  idempotente.
 - Health separa storage, hardware y conectividad remota.
 - Logging JSON/texto redacta campos sensibles.
 - Codec Edge independiente validado contra todos los fixtures físicos v1.
@@ -35,17 +36,21 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Composition root simulado con lock por state dir, supervisores, workers,
   lifecycle journalizado y shutdown acotado. Adapters reales fallan cerrados.
 - El MessageBus fake seleccionado participa en composition, health y reconexión;
-  no define topics ni representa un broker MQTT real.
+  consume los envelopes MQTT v1 canónicos, pero no representa un broker real.
+- El inbox MQTT v1 persiste los bytes exactos antes del handoff, deduplica por
+  `message_id`, recupera commands tras restart y conserva dosing como
+  `pending_calibration`. `handed_off` no significa ACK físico.
 - Application/domain dependen de ports para reloj y codec; IDs de sesión se
   generan mediante una fábrica inyectada desde composition.
 - Failure injection cubre store read-only/lleno, schema futuro incompatible,
   deadline de shutdown, backpressure serial y 256 batches acelerados.
 - Tests usan directorios temporales y no conectan servicios reales.
 
-Verificación de cierre HD-007: **96/96 tests Edge** y compileall con Python
-3.10.11. La instalación DEV Windows fue validada en un venv temporal aislado y
-offline. El script POSIX, Jetson/aarch64 y adapters reales siguen pendientes;
-detalle en `../docs/project/EDGE_IMPLEMENTATION_STATE.md`.
+Verificación vigente: **112 tests Edge** (**110 pass + 2 HIL skipped**) y
+compileall con Python 3.10.11; la regresión MQTT/inbox posterior pasó **21/21**.
+La instalación DEV Windows fue validada en un venv temporal aislado y offline.
+El script POSIX, Jetson/aarch64 y adapters reales siguen pendientes; detalle en
+`../docs/project/EDGE_IMPLEMENTATION_STATE.md`.
 
 Los adapters reales `pyserial`, `mqtt` y `https` todavía no están
 implementados. Elegirlos no inicia una conexión; el runtime productivo seguirá
