@@ -9,7 +9,8 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 ## Baseline actual
 
 - CPython objetivo: 3.10; paquete PEP 621 independiente del Desktop.
-- Core actual sin dependencias externas; locks vacíos y deterministas.
+- `paho-mqtt==2.1.0` es la primera dependencia directa, fijada con hash en los
+  locks DEV y Linux aarch64; la validación Jetson sigue pendiente.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
@@ -40,21 +41,24 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - El inbox MQTT v1 persiste los bytes exactos antes del handoff, deduplica por
   `message_id`, recupera commands tras restart y conserva dosing como
   `pending_calibration`. `handed_off` no significa ACK físico.
+- El adapter Paho usa MQTT 3.1.1, sesión persistente, mTLS/hostname verification,
+  topics exactos, QoS 1 y ACK manual solo después del procesamiento durable.
 - Application/domain dependen de ports para reloj y codec; IDs de sesión se
   generan mediante una fábrica inyectada desde composition.
 - Failure injection cubre store read-only/lleno, schema futuro incompatible,
   deadline de shutdown, backpressure serial y 256 batches acelerados.
 - Tests usan directorios temporales y no conectan servicios reales.
 
-Verificación vigente: **112 tests Edge** (**110 pass + 2 HIL skipped**) y
-compileall con Python 3.10.11; la regresión MQTT/inbox posterior pasó **21/21**.
+Verificación vigente: **118 tests Edge** (**116 pass + 2 HIL skipped**) y
+compileall con Python 3.10.11; la regresión adapter/inbox/runtime pasó **20/20**.
 La instalación DEV Windows fue validada en un venv temporal aislado y offline.
 El script POSIX, Jetson/aarch64 y adapters reales siguen pendientes; detalle en
 `../docs/project/EDGE_IMPLEMENTATION_STATE.md`.
 
-Los adapters reales `pyserial`, `mqtt` y `https` todavía no están
-implementados. Elegirlos no inicia una conexión; el runtime productivo seguirá
-fail-closed hasta que existan y estén verificados.
+Los adapters reales `pyserial` y `https` todavía no están implementados. MQTT
+ya tiene adapter productivo, pero no se considera operativo hasta superar el
+harness de broker TLS/ACL. Producción continúa fail-closed porque aún requiere
+el adapter serial físico.
 
 ## Verificación
 
@@ -73,20 +77,20 @@ durante desarrollo. No cambia el baseline ni autoriza release/deployment.
 
 ## Instalación DEV aislada
 
-Los scripts crean o reutilizan únicamente el venv indicado y enlazan `edge/src`
-mediante un `.pth` DEV editable, sin descargar dependencias ni usar el venv
-Desktop:
+Los scripts crean o reutilizan únicamente el venv indicado, instalan el lock con
+`--require-hashes` y enlazan `edge/src` mediante un `.pth` DEV editable, sin usar
+el venv Desktop. Puede indicarse un wheelhouse para una instalación sin red:
 
 ```powershell
-./edge/scripts/install-dev.ps1 -PythonPath <python-3.10> -VenvPath ./edge/.venv
+./edge/scripts/install-dev.ps1 -PythonPath <python-3.10> -VenvPath ./edge/.venv -WheelhousePath <wheelhouse>
 ```
 
 ```bash
-./edge/scripts/install-dev.sh /path/to/python3.10 ./edge/.venv
+./edge/scripts/install-dev.sh /path/to/python3.10 ./edge/.venv /path/to/wheelhouse
 ```
 
-El core actual usa sólo stdlib. Al introducir una dependencia directa deberán
-regenerarse los locks con hashes antes de permitir instalación de red/release.
+No se versionan wheels. Cualquier cambio de dependencia debe regenerar los locks
+con hashes y validarse en Windows, Linux y Jetson antes de release.
 
 ## Configuración segura
 

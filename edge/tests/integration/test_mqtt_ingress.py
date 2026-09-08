@@ -1,13 +1,16 @@
+import asyncio
 from datetime import datetime, timezone
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
+from hydrobox_edge.adapters.simulation import FakeMessageBus
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.application.command_coordinator import CommandDispatch
 from hydrobox_edge.application.desktop_command_ingress import DesktopCommandIngress
 from hydrobox_edge.application.mqtt_ingress import MqttIntentIngress
+from hydrobox_edge.application.mqtt_consumer import MqttMessageBusSession
 from hydrobox_edge.domain.errors import CommandHandoffBlocked, TransientAdapterError
 from hydrobox_edge.domain.mqtt_v1 import MqttContractError
 
@@ -181,6 +184,33 @@ class MqttIntentIngressTests(unittest.IsolatedAsyncioTestCase):
             self.store.mqtt_message_record(case["payload"]["message_id"])["status"],
             "expired",
         )
+
+    async def test_consumer_rejects_retained_delivery_durably_before_ack(self):
+        case = load_cases()[0]
+        bus = FakeMessageBus()
+        session = MqttMessageBusSession(
+            bus=bus,
+            ingress=self.ingress(RecordingCoordinator(self.store)),
+            store=self.store,
+        )
+        await session.connect()
+        running = asyncio.create_task(session.wait_until_disconnected())
+        await bus.inject(case["topic"], wire(case), retained=True)
+        for _ in range(100):
+            if bus.acknowledged:
+                break
+            await asyncio.sleep(0.005)
+
+        self.assertEqual(bus.acknowledged, [1])
+        self.assertIsNone(
+            self.store.mqtt_message_record(case["payload"]["message_id"])
+        )
+        self.assertEqual(
+            list(self.store.journal_events())[-1]["payload"]["code"],
+            "mqtt.payload_invalid",
+        )
+        await bus.disconnect()
+        await running
 
 
 if __name__ == "__main__":

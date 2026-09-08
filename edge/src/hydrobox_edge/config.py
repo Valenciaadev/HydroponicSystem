@@ -52,6 +52,8 @@ class EdgeConfig:
     mqtt_ca_file: Path | None
     mqtt_cert_file: Path | None
     mqtt_key_file: Path | None
+    mqtt_connect_timeout_seconds: int
+    mqtt_queue_limit: int
     api_base_url: str | None
     api_ca_file: Path | None
     api_credential_file: Path | None
@@ -88,6 +90,12 @@ class EdgeConfig:
         mqtt_ca_file = _absolute_optional_path(values, "MQTT_CA_FILE")
         mqtt_cert_file = _absolute_optional_path(values, "MQTT_CERT_FILE")
         mqtt_key_file = _absolute_optional_path(values, "MQTT_KEY_FILE")
+        mqtt_connect_timeout_seconds = _integer(
+            values, "MQTT_CONNECT_TIMEOUT_SECONDS", 10, minimum=1, maximum=60
+        )
+        mqtt_queue_limit = _integer(
+            values, "MQTT_QUEUE_LIMIT", 100, minimum=1, maximum=1000
+        )
         api_base_url = values.get(f"{PREFIX}API_BASE_URL", "").strip() or None
         api_ca_file = _absolute_optional_path(values, "API_CA_FILE")
         api_credential_file = _absolute_optional_path(values, "API_CREDENTIAL_FILE")
@@ -140,6 +148,8 @@ class EdgeConfig:
             mqtt_ca_file=mqtt_ca_file,
             mqtt_cert_file=mqtt_cert_file,
             mqtt_key_file=mqtt_key_file,
+            mqtt_connect_timeout_seconds=mqtt_connect_timeout_seconds,
+            mqtt_queue_limit=mqtt_queue_limit,
             api_base_url=api_base_url,
             api_ca_file=api_ca_file,
             api_credential_file=api_credential_file,

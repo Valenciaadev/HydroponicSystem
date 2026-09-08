@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$PythonPath,
-    [string]$VenvPath
+    [string]$VenvPath,
+    [string]$WheelhousePath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,6 +30,14 @@ if (-not (Test-Path -LiteralPath $venvPython -PathType Leaf)) {
 $sitePackages = & $venvPython -c "import sysconfig; print(sysconfig.get_path('purelib'))"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $sourceRoot = Join-Path $edgeRoot 'src'
+$lockPath = Join-Path $edgeRoot 'requirements\lock-py310-dev.txt'
+$pipArguments = @('-m', 'pip', 'install', '--require-hashes', '-r', $lockPath)
+if (-not [string]::IsNullOrWhiteSpace($WheelhousePath)) {
+    $resolvedWheelhouse = (Resolve-Path -LiteralPath $WheelhousePath).Path
+    $pipArguments += @('--no-index', '--find-links', $resolvedWheelhouse)
+}
+& $venvPython @pipArguments
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Set-Content -LiteralPath (Join-Path $sitePackages 'hydrobox_edge_dev.pth') -Value $sourceRoot -Encoding ascii
 & $venvPython -m pip check
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

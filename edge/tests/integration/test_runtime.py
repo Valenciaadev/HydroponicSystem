@@ -130,6 +130,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
                 )
             )
             self.assertIsNotNone(resources.store.command_record(message_id))
+            self.assertEqual(len(assembly.message_bus.acknowledged), 2)
             await assembly.message_bus.disconnect()
             await eventually(
                 lambda: assembly.message_bus.connect_attempts == 2

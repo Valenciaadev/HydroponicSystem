@@ -25,6 +25,7 @@ from .bootstrap import EdgeResources
 from .domain.errors import ConfigurationError
 from .health import ComponentState
 from .lifecycle import AdapterSupervisor
+from .ports.message_bus import MessageBus
 from .runtime import (
     CommandRecoveryWorker,
     EdgeRuntime,
@@ -38,22 +39,26 @@ from .runtime import (
 class RuntimeAssembly:
     runtime: EdgeRuntime
     physical_link: PhysicalLink | None
-    message_bus: FakeMessageBus | None
+    message_bus: MessageBus | None
     mqtt_ingress: MqttIntentIngress | None
     central_api: FakeCentralApi | None
 
 
 def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
-    """Compose only fake/disabled adapters; real selections remain fail-closed."""
+    """Compose verified adapters; unimplemented real selections fail closed."""
     config = resources.config
+    selected = {
+        "serial": config.serial_adapter,
+        "message_bus": config.message_bus_adapter,
+        "central_api": config.central_api_adapter,
+    }
+    allowed = {
+        "serial": {"fake", "disabled"},
+        "message_bus": {"fake", "disabled", "mqtt"},
+        "central_api": {"fake", "disabled"},
+    }
     unsupported = {
-        name
-        for name, value in {
-            "serial": config.serial_adapter,
-            "message_bus": config.message_bus_adapter,
-            "central_api": config.central_api_adapter,
-        }.items()
-        if value not in {"fake", "disabled"}
+        name for name, value in selected.items() if value not in allowed[name]
     }
     if unsupported:
         raise ConfigurationError(
@@ -89,10 +94,16 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
     else:
         resources.health.update("serial", ComponentState.OFFLINE, "SERIAL_DISABLED")
 
-    message_bus: FakeMessageBus | None = None
+    message_bus: MessageBus | None = None
     mqtt_ingress: MqttIntentIngress | None = None
     if config.message_bus_adapter == "fake":
         message_bus = FakeMessageBus()
+    elif config.message_bus_adapter == "mqtt":
+        from .adapters.mqtt import PahoMqttMessageBus
+
+        message_bus = PahoMqttMessageBus(config)
+
+    if message_bus is not None:
         mqtt_ingress = MqttIntentIngress(
             store=resources.store,
             site_key=config.site_id,
@@ -107,6 +118,11 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             clock=clock,
             health=resources.health,
             backoff=_backoff(resources),
+            operation_timeout_seconds=(
+                config.mqtt_connect_timeout_seconds + 1
+                if config.message_bus_adapter == "mqtt"
+                else 3.0
+            ),
         )
         components["mqtt-recovery"] = MqttRecoveryWorker(
             ingress=mqtt_ingress, clock=clock

@@ -7,7 +7,7 @@ import asyncio
 from ..domain.errors import TransientAdapterError
 from ..domain.mqtt_v1 import MqttContractError
 from ..ports.event_store import EventStore
-from ..ports.message_bus import MessageBus
+from ..ports.message_bus import MessageBus, MessageBusMessage
 from .mqtt_ingress import MqttIntentIngress
 
 
@@ -47,10 +47,23 @@ class MqttMessageBusSession:
         await self._bus.close()
 
     async def _consume(self) -> None:
-        async for topic, wire in self._bus.messages():
+        async for message in self._bus.messages():
             try:
-                await self._ingress.handle(topic, wire)
+                self._validate_delivery(message)
+                await self._ingress.handle(message.topic, message.payload)
             except MqttContractError as error:
                 self._store.append_journal(
                     "mqtt.message.rejected", {"code": error.code}
                 )
+            await self._bus.acknowledge(message)
+
+    @staticmethod
+    def _validate_delivery(message: MessageBusMessage) -> None:
+        if message.qos != 1:
+            raise MqttContractError(
+                "mqtt.payload_invalid", "MQTT v1 delivery must use QoS 1"
+            )
+        if message.retained:
+            raise MqttContractError(
+                "mqtt.payload_invalid", "MQTT v1 delivery must not be retained"
+            )
