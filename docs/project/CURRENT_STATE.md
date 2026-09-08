@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | local `8a79340`; remoto `2214dfd` | contrato MQTT v1 aceptado; 5 commits locales sin push |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `4eda953`; remoto `8b57ba4` | WB-006 completo; contrato MQTT v1 aceptado; 10 commits locales sin push |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `HEAD`; contrato `8a79340`, checkpoint previo `3a0b31b`, remoto `2214dfd` | continuidad WB-007 local; sin push |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `9e25510`; remoto `8b57ba4` | intent+outbox/worker MQTT v1 implementado; 11 commits locales sin push |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -16,11 +16,11 @@ deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
 
 ## Punto exacto
 
-**WB-007 tiene AUDIT y diseño aceptado. Web `4eda953` y Desktop/Edge `8a79340`
-fijan el mismo schema/golden corpus y validadores independientes PHP/Python.
-Punto exacto: implementar el outbox Core transaccional y su worker productor en
-Web; después, subscriber/inbox idempotente Edge. No hay adapter activo, broker,
-credencial ni deployment nuevo.**
+**WB-007 tiene AUDIT/diseño aceptado y contrato compartido. Web `9e25510` ya
+persiste intent+outbox atómicos y aporta worker neutral al broker con
+lease/retry/expiry; sigue deshabilitado por defecto. Punto exacto: implementar
+subscriber/inbox idempotente Edge con fakes y persistencia previa al handoff
+físico. No hay adapter activo, broker, credencial ni deployment nuevo.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -100,6 +100,10 @@ credencial ni deployment nuevo.**
   implementa schema, fixtures, builder/validator PHP y 7 pruebas (39 aserciones);
   Desktop/Edge `8a79340` conserva el bundle canónico y un decoder/validator
   Python estricto con 3 pruebas. Ambos corpus son semánticamente idénticos.
+- Web `9e25510` implementa opt-in `MqttIntentOutbox`, claim con lease,
+  metadata/bytes inmutables, retry/backoff y worker mediante port. PUBACK solo
+  marca outbox `synced`/command `sent`; dosing continúa `pending`. Configuración
+  incompleta falla cerrada y no existe todavía binding/adaptador productivo.
 - HD-012 tiene auditoría completa y quedó desbloqueado por WB-002; los schemas
   sync específicos continúan bajo su ownership.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
@@ -121,21 +125,19 @@ credencial ni deployment nuevo.**
   contrato MQTT v1 focalizado **3/3**.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
-- Web: verificación tras SCADA Core completo WB-006: **132/132 Pest**
-  (**1285 assertions**), **248 PHP** con sintaxis válida, Pint focalizado sobre
-  9 PHP, Composer/lock/plataforma y build Vite correctos. La validación se ejecutó
-  secuencialmente para no competir por el manifest. El Pint global mantiene
-  deuda legacy. WB-007 contrato añade **7/7 Pest (39 assertions)** y Pint
-  focalizado satisfactorios; el transporte todavía no está activo.
+- Web: verificación canónica tras outbox/worker MQTT v1: **148/148 Pest**
+  (**1413 assertions**), **263 PHP** con sintaxis válida, Pint focalizado sobre
+  14 archivos, Composer/lock/plataforma y build Vite correctos. Los locks no
+  cambiaron; el transporte todavía no está activo.
 - Mobile no se revalidó en este checkpoint.
 
 ## Siguiente acción EXACTA
 
-1. Implementar en Web la escritura atómica intent Core + `sync_outbox` y el
-   worker productor mediante un port con fake determinista; PUBACK solo puede
-   avanzar a `sent`, nunca a ACK físico.
-2. Implementar después el subscriber/inbox idempotente Edge con fakes, expiry,
-   conflictos y reconexión; seguir sin broker real, secretos, deployment ni
+1. Implementar subscriber/inbox idempotente Edge con fakes: validar target y
+   expiry, persistir antes de handoff, duplicate idéntico idempotente, UUID con
+   otra semántica conflictivo y recuperación después de restart.
+2. Integrarlo al coordinator físico simulado para commands; conservar dosing
+   pendiente de calibración y seguir sin broker real, secretos, deployment ni
    retirada legacy.
 
 ## Pendientes que NO deben perderse
