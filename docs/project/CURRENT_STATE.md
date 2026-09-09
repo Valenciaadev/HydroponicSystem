@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | publicado `42aea37` | contrato Sync v1 canónico/Edge cerrado; HD-012 continúa |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | local `6df323e`; publicado `e434c23` | Core schema v5 cerrado localmente; push pendiente |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `ac28063`; publicado `1d1129b` | contrato Sync v1 PHP/OpenAPI cerrado localmente; push pendiente |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
@@ -25,7 +25,8 @@ fue validado por el usuario y publicado en `a72c380`. El diseño HD-012 quedó
 aceptado en `8884ea7`; `e26eeb2` materializa el contrato canónico Sync v1 y su
 validador Edge; `42aea37` alinea el schema con las seis sensor keys canónicas.
 Web `ac28063` añade el validador PHP y especializa OpenAPI contra el mismo corpus
-golden. La fase actual continúa HD-012 en PERSISTENCIA CORE v5.**
+golden. Core v5 quedó implementado en `6df323e` con batches, events y receipts
+durables. La fase actual continúa HD-012 en INGESTIÓN/PROYECCIÓN WEB.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -58,9 +59,10 @@ golden. La fase actual continúa HD-012 en PERSISTENCIA CORE v5.**
   usuario validó el resultado y se publicó en `a72c380`.
 - `6f8c36b`: Desktop retira flags/puertos físicos obsoletos y documenta la
   preparación real de `.env`, Edge y firmware.
-- Core canónico evolucionó a schema v4 en `8dbd67d`: versionado optimista de
-  Automation, `dosing_requests` durable en ml y evidencia explícita de aplicación
-  física. Fresh install, v2→v3 y v3→v4 se validaron en entornos temporales.
+- Core canónico evolucionó a schema v5 en `6df323e`: conserva el dominio v4 y
+  agrega batches idempotentes, event log aceptado y receipts terminales Sync v1.
+  Fresh install, 32 pruebas de integridad y upgrades v2→v3→v4→v5 se validaron
+  exclusivamente en contenedores temporales.
 - La DB DEV local `hydrobox` fue respaldada y actualizada explícitamente de Core
   v3 a v4 mediante migration 004. Conservó 5 ciclos, 8 reglas y 146 comandos;
   las reglas quedaron en versión 1. `hydrophonic_sys` no fue tocada.
@@ -72,7 +74,7 @@ golden. La fase actual continúa HD-012 en PERSISTENCIA CORE v5.**
   applications confirmadas, CRUD/versionado Automation e historial de
   ejecuciones. `DEC-053` está aceptada; Web no calibra ni fabrica command, ACK o
   `nutrient_application` para una intención de dosing.
-- Core v4 no tiene dimensión multi-sitio: la implementación liga fail-closed
+- Core v5 no tiene dimensión multi-sitio de dominio: la implementación liga fail-closed
   cada conexión a `HYDROBOX_CORE_SITE_KEY`. Multi-tenancy real sigue pendiente.
 - `97f1786` completa y publica WB-005: topología aislada Web/API/DB/MQTT,
   TLS/firewall, identidades y secretos, backups con restore drill,
@@ -167,8 +169,8 @@ golden. La fase actual continúa HD-012 en PERSISTENCIA CORE v5.**
   sintáctica y previews deterministas de registro, características y dosis con
   las geometrías publicadas. Refinamiento UI local: **20/20 focalizadas**,
   **102/102 suite completa**, `py_compile` y previews deterministas con exit 0.
-- Core DB v4: **25/25 SQL**, fresh install, upgrade v2→v3 y upgrade v3→v4
-  correctos; cleanup temporal OK.
+- Core DB v5: **32/32 SQL**, fresh install, upgrades v2→v3, v3→v4 y v4→v5
+  correctos; `mariadb-check` y cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
 - Edge: suite vigente **124 tests** (**121 pass + 3 omitidos por defecto**) y
@@ -187,9 +189,9 @@ golden. La fase actual continúa HD-012 en PERSISTENCIA CORE v5.**
 
 ## Siguiente acción EXACTA
 
-1. Diseñar e implementar Core schema v5 para events/receipts y probar fresh
-   install y upgrade v4→v5 exclusivamente en DBs temporales.
-2. Implementar la ingestión/proyección Web atómica y el feed de catch-up.
+1. Implementar el endpoint batch Sync Web sobre Core v5: validación, idempotencia
+   de batch/event, receipts parciales y proyección atómica por event type.
+2. Implementar el feed HTTPS de catch-up para commands/dosing con cursor opaco.
 3. Evolucionar SQLite Edge y su adapter HTTPS detrás del port existente, con
    retry/receipt/cursor durable y sin confundir transporte con evidencia física.
 
@@ -224,3 +226,6 @@ golden. La fase actual continúa HD-012 en PERSISTENCIA CORE v5.**
   site-packages sin modificar el entorno; reparar el runtime local es pendiente.
 - Smart Rules es determinista y posterior; ML/IA permanece casi al final tras
   operación real y dataset evaluado/confiable.
+- La DB DEV local `hydrobox` permanece deliberadamente en schema v4; migration
+  005 solo se probó en DBs temporales y no debe aplicarse a una DB persistente
+  sin solicitud operacional explícita y verificación previa.

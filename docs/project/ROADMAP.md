@@ -20,8 +20,9 @@ Código recuperado y sanitizado como referencia. No está modernizado ni despleg
 
 ### Fase 3 — DB v2 Core — IMPLEMENTADO
 
-Core MariaDB con 22 tablas, una vista, versionado 1–4 e integridad base,
-incluidos Automation versionado e intenciones durables de dosificación.
+Core MariaDB con 25 tablas, una vista, versionado 1–5 e integridad base,
+incluidos Automation versionado, intenciones durables de dosificación y stores
+de ingestión Sync v1.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
 
@@ -175,8 +176,10 @@ Primer slice IMPLEMENTADO Y PUBLICADO en `e26eeb2` + `42aea37`:
 `protocol/sync/v1` contiene schema, fixtures para los nueve eventos y negativas
 canónicas; el validador Python Edge los verifica, incluida la key `ph`.
 Segundo slice IMPLEMENTADO LOCALMENTE en Web `ac28063`: validador PHP estricto,
-nueve eventos OpenAPI especializados y el mismo corpus golden. Persistencia Core
-v5, ingest/proyección, catch-up y transporte HTTPS continúan PENDIENTES.
+nueve eventos OpenAPI especializados y el mismo corpus golden. Tercer slice
+IMPLEMENTADO LOCALMENTE en Desktop `6df323e`: Core v5 separa batch idempotente,
+event log aceptado y receipt terminal; fresh/32 integridad/upgrades v2→v5 pasan
+aislados. Ingest/proyección, catch-up y transporte HTTPS continúan PENDIENTES.
 
 ## E. Backend e infraestructura central
 

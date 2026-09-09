@@ -943,3 +943,24 @@ reconciliación; pruning será explícito y nunca elimina pendientes o evidencia
 de dominio no resuelta.
 
 Revisable: Yes
+
+## DEC-064 — Core v5 separa batch, evento aceptado y receipt terminal
+
+Status: Accepted
+
+Decision: Persistir la ingestión Sync v1 en `sync_ingest_batches`,
+`sync_ingest_events` y `sync_event_receipts`. El batch conserva identidad y hash
+de idempotencia; el event log solo contiene eventos aceptados; el receipt
+original durable contiene `accepted|rejected`. `duplicate` se deriva al repetir
+el mismo UUID/identidad/hash y no se guarda como otro estado.
+
+Reason: Separar intento, hecho aceptado y respuesta terminal permite detectar
+conflictos sin reproyectar, conservar rechazos permanentes y mantener
+`sync_outbox` como store independiente de intents backend→Edge.
+
+Consequences: La secuencia es única por sitio/dispositivo; un receipt accepted
+queda ligado al mismo batch, sitio, dispositivo, UUID y hash del evento; los
+receipts no se actualizan. Retención/pruning e ingestión/proyección pertenecen a
+los siguientes slices. Schema v5 no crea multi-tenancy de dominio.
+
+Revisable: Yes

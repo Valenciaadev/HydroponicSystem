@@ -101,7 +101,11 @@ esto evita exponer datos cross-site pero no constituye la solución final.
 
 ### DB
 
-**IMPLEMENTADO:** HydroBox DB v2 usa MariaDB 10.6 y la base canónica `hydrobox`. Es un fresh restart. El Core actual contiene 22 tablas, una vista y schema version 4. La fuente de verdad está en `Desktop/database/`.
+**IMPLEMENTADO:** HydroBox DB v2 usa MariaDB 10.6 y la base canónica `hydrobox`.
+Es un fresh restart. El Core canónico actual contiene 25 tablas, una vista y
+schema version 5. La fuente de verdad está en `Desktop/database/`. La DB DEV
+persistente puede permanecer en una versión anterior hasta una actualización
+operacional explícita y verificada.
 
 Principios aceptados:
 
@@ -112,7 +116,9 @@ Principios aceptados:
 - `desired_state` no equivale a `reported_state`;
 - `sent` no equivale a ACK;
 - `nutrient_applications` representa aplicaciones reales confirmadas;
-- `sync_outbox` existe, pero aún no tiene productor Python operativo.
+- `sync_outbox` conserva intents backend→Edge; Core v5 añade batches, event log
+  y receipts separados para hechos Edge→servidor. La ingestión Web productiva
+  continúa pendiente.
 
 **LEGACY:** la base histórica `hydrophonic_sys` no se migra ni se destruye. Puede consultarse únicamente como referencia autorizada y nunca debe ser objetivo de pruebas destructivas.
 

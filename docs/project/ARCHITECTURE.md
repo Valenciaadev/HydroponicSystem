@@ -10,7 +10,7 @@ Este documento separa estrictamente lo que existe de la arquitectura objetivo. L
 
 ```mermaid
 flowchart LR
-    D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v4)]
+    D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v5)]
     D -. adaptadores/defaults legacy .-> DB1[(hydrophonic_sys<br/>LEGACY)]
     W[Web/Backend<br/>Laravel 12] --> WDB[(Esquema Web legacy)]
     W -. /api/v1 WB-003/WB-004<br/>publicado, no desplegado .-> DB2
@@ -50,7 +50,7 @@ usa Sanctum, scopes, roles/membresía humana, principal Edge separado,
 Problem Details, UUID/UTC, cursor firmado e idempotencia durable. Laravel usa
 una conexión `hydrobox_core` aparte y no duplica el DDL de dominio Core.
 
-Core v4 actual carece de `site_id`/`site_key`. Por `DEC-052`, cada conexión se
+Core v5 actual carece de dimensión multi-sitio de dominio. Por `DEC-052`, cada conexión se
 liga a un único `HYDROBOX_CORE_SITE_KEY`: configuración ausente falla 503 y un
 sitio diferente se oculta con 404. Esto es contención transicional, no una
 implementación multi-tenant. Las pruebas se ejecutaron sobre SQLite aislado;
@@ -114,7 +114,7 @@ flowchart LR
     AV --> AS[AutomationService]
     AE[AutomationEngine<br/>timer Desktop] --> AS
     AS --> AR[AutomationRepository]
-    AR --> DB[(Automation Core v4)]
+    AR --> DB[(Automation Core v5)]
     AE --> CS[Actuator/Dosing Services]
     S --> C[(actuator_commands / DB v2)]
     CS --> C
@@ -212,7 +212,8 @@ flowchart TB
     Commands[actuator_states / actuator_commands]
     Dosing[nutrient_applications]
     Automation[automation_rules / automation_schedules<br/>automation_schedule_weekdays / automation_executions]
-    Sync[sync_outbox]
+    SyncOut[sync_outbox]
+    SyncIn[sync_ingest_batches / sync_ingest_events<br/>sync_event_receipts]
     Version[schema_versions]
     Cycles --> Telemetry
     Catalogs --> Cycles
@@ -223,10 +224,12 @@ flowchart TB
     Users --> Commands
 ```
 
-Son 22 tablas y una vista, Core schema version 4. Automation conserva
+Son 25 tablas y una vista, Core schema version 5. Automation conserva
 definición, calendario, versión y ejecuciones por separado. `dosing_requests`
 conserva la intención en ml sin calibración y solo enlaza command/aplicación
-cuando Edge y la evidencia física lo permiten.
+cuando Edge y la evidencia física lo permiten. `sync_outbox` transporta intents
+backend→Edge; los tres stores `sync_ingest_*`/receipts conservan hechos
+Edge→Core y no se confunden entre sí.
 
 ## B. TARGET ARCHITECTURE
 
@@ -333,8 +336,9 @@ sequenceDiagram
 
 **IMPLEMENTADO PARCIALMENTE / NO DESPLEGADO:** MQTT v1 ya fija QoS/topics para
 intents y Sync v1 fija el envelope de nueve eventos, identidad, orden,
-idempotencia y receipts conceptuales. Persistencia Core v5, ingest/proyección,
-catch-up, seguridad HTTPS y reconciliación offline end-to-end siguen pendientes.
+idempotencia y receipts. Core v5 ya persiste batches, eventos aceptados y
+receipts terminales; ingest/proyección Web, catch-up, seguridad HTTPS y
+reconciliación offline end-to-end siguen pendientes.
 El tramo físico Edge↔Arduino tiene protocolo v1 aceptado.
 
 WB-007 ya audita ese gap y define una solución **IMPLEMENTED LOCALLY / DEPLOYMENT GATED**:
