@@ -1,7 +1,13 @@
 # HD-012 — Auditoría Sync / Offline / Outbox
 
-Estado: **AUDIT COMPLETA / FUNCTIONAL DESIGN BLOQUEADO POR WB-001 → WB-002**
+Estado: **AUDIT COMPLETA / SUPERSEDIDA COMO PUNTO ACTIVO POR
+`SYNC_OFFLINE_DESIGN.md`**
 Fecha: 2026-09-06
+
+Actualización 2026-09-09: WB-001/WB-002 están completados y publicados. La
+dependencia quedó satisfecha; el diseño HD-012 continúa en
+`SYNC_OFFLINE_DESIGN.md`. Las observaciones históricas de esta auditoría se
+conservan sin reescribirlas como si hubieran estado implementadas entonces.
 
 ## Alcance
 

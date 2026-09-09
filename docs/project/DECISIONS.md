@@ -890,3 +890,56 @@ aislado hasta migrar Mobile y demostrar cero consumidores. Broker, PKI,
 credenciales y deployment permanecen gated.
 
 Revisable: Yes
+
+## DEC-061 — Sync HTTPS v1 usa events especializados y receipts terminales
+
+Status: Accepted
+
+Decision: Especializar la frontera WB-002 con nueve event types versionados y
+payloads cerrados. Cada respuesta contiene `accepted`, `duplicate` o `rejected`
+por evento; los fallos transitorios usan HTTP/timeout y no inventan un cuarto
+receipt `deferred`.
+
+Reason: Mantiene compatibilidad con el OpenAPI aceptado, permite aceptación
+parcial explícita y evita confundir indisponibilidad con rechazo durable.
+
+Consequences: El Core necesita un event/receipt log antes de proyectar dominio.
+Mismo UUID con otro payload es conflicto permanente; un 2xx global no libera por
+sí solo la outbox Edge.
+
+Revisable: Yes
+
+## DEC-062 — MQTT y catch-up HTTPS convergen en un único journal Edge
+
+Status: Accepted
+
+Decision: MQTT sigue siendo fast path; el feed HTTPS recupera commands/dosing
+faltantes usando cursor opaco. Ambos pasan por la misma validación, inbox y
+deduplicación. Edge avanza el cursor solo después de persistir toda la página y
+reporta recepción durable mediante eventos sync separados del ACK físico.
+
+Reason: Dos journals o avanzar cursor al leer permitirían pérdida, doble
+ejecución o autoridades contradictorias durante reconexión.
+
+Consequences: Leer/PUBACK no es ACK. Repetir una página es seguro y nunca
+reactiva automáticamente órdenes ambiguas de una sesión física anterior.
+
+Revisable: Yes
+
+## DEC-063 — Retry sync no descarta evidencia y retiene receipts 90 días
+
+Status: Accepted
+
+Decision: Usar backoff exponencial con jitter (1 s inicial, 5 min máximo),
+honrar `Retry-After` acotado, conservar pendientes sin máximo destructivo de
+intentos y retener events/receipts locales y centrales al menos 90 días. La
+ventana offline automática inicial es 30 días.
+
+Reason: Un loop fijo degrada Edge/servidor y un máximo que borra filas pierde
+evidencia. La retención debe cubrir retries, auditoría e idempotencia aceptada.
+
+Consequences: Rechazos permanentes quedan observables y requieren
+reconciliación; pruning será explícito y nunca elimina pendientes o evidencia
+de dominio no resuelta.
+
+Revisable: Yes

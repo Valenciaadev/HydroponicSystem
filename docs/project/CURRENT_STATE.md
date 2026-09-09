@@ -139,6 +139,11 @@ HD-012 Sync/Offline en DESIGN.**
   de ACL/topic/certificado sin Docker, secretos ni conexiones externas.
 - HD-012 tiene auditoría completa y quedó desbloqueado por WB-002; los schemas
   sync específicos continúan bajo su ownership.
+- `SYNC_OFFLINE_DESIGN.md` cierra el diseño funcional HD-012: nueve eventos v1,
+  receipts terminales `accepted|duplicate|rejected`, secuencia local por device,
+  cursor durable posterior al journal, backoff sin descarte y retención mínima
+  de 90 días (`DEC-061`–`DEC-063`). La implementación contractual es la subfase
+  actual; HTTPS real, credenciales y deployment siguen gated.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
@@ -171,12 +176,11 @@ HD-012 Sync/Offline en DESIGN.**
 
 ## Siguiente acción EXACTA
 
-1. Retomar HD-012 leyendo `SYNC_OFFLINE_AUDIT.md`, OpenAPI WB-002 y
-   `DEC-049`/`DEC-050`/`DEC-060`.
-2. Cerrar ownership, tipos de eventos, receipts/cursors, orden, conflicto y
-   retención antes de implementar schemas o adapters productivos.
-3. Registrar las decisiones persistentes y contrastar el diseño con los stores
-   Core MariaDB y Edge SQLite ya existentes.
+1. Materializar el catálogo HD-012 como schemas/fixtures v1 y especializar el
+   OpenAPI Web sin romper las rutas activas.
+2. Validar los mismos casos válidos/invalidos desde Python y PHP.
+3. Diseñar e implementar Core schema v5 para events/receipts y probar fresh
+   install y upgrade v4→v5 exclusivamente en DBs temporales.
 
 ## Pendientes que NO deben perderse
 

@@ -162,14 +162,14 @@ Responsive/HiDPI multiplataforma.
 
 ## D. Persistencia distribuida
 
-### Fase 17 — Sync / Offline / Outbox — PENDIENTE / AUDIT COMPLETA
+### Fase 17 — Sync / Offline / Outbox — EN PROCESO / DESIGN ACCEPTED
 
 Eventos, reintentos, idempotencia, reconexión, deduplicación, resolución de
 conflictos y tolerancia offline. `SYNC_OFFLINE_AUDIT.md` inventaría los tres
 stores y gaps. El contrato base `WB-002` fue aceptado y publicado; HD-012 ya no
-está bloqueado por ese gate, pero su diseño/implementación se coordina después
-del núcleo API conforme a la prioridad vigente. No existe transporte
-productivo todavía.
+está bloqueado. `SYNC_OFFLINE_DESIGN.md` fija ownership, catálogo de eventos,
+receipts, cursor, retry y retención; la implementación comienza por contratos y
+stores aislados. No existe transporte productivo ni deployment todavía.
 
 ## E. Backend e infraestructura central
 
