@@ -49,9 +49,11 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   deadline de shutdown, backpressure serial y 256 batches acelerados.
 - Tests usan directorios temporales y no conectan servicios reales.
 
-Verificación vigente por defecto: **119 tests Edge** (**116 pass + 3 skipped**)
+Verificación vigente por defecto: **123 tests Edge** (**120 pass + 3 skipped**)
 y compileall con Python 3.10.11; la regresión adapter/inbox/runtime pasó
 **20/20** y el harness MQTT explícito **1/1**.
+El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos y validador Python;
+esto todavía no implementa el adapter HTTPS ni un servidor remoto.
 La instalación DEV Windows del baseline fue validada en un venv temporal aislado
 y el nuevo lock Paho se validó offline en un target temporal. El Python embebido
 disponible no incluye `venv`, por lo que no se repitió la creación completa del

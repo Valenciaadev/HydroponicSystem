@@ -23,6 +23,7 @@ Actualizado: 2026-09-08. **HD-007 COMPLETADO / WB-007 COMPLETADO LOCALMENTE / DE
 | `b7587e1` | Extensión WB-007: SQLite v3, inbox/consumer MQTT v1, dedupe y recovery previo al handoff | 112 tests: 110 pass + 2 HIL skipped; compileall |
 | `0b75883` | Subscriber Paho MQTT 3.1.1: mTLS, sesión persistente, topics exactos y ACK manual durable | 118 tests: 116 pass + 2 HIL skipped; regresión 20/20; compileall |
 | `eb2a273` | Harness Web→broker efímero mTLS/ACL→Edge→SQLite, redelivery y negativas | suite por defecto 119: 116 pass + 3 skips; harness explícito 1/1 |
+| `e26eeb2` | Contrato Sync v1: schema/fixtures y validador Python estricto para nueve eventos | suite por defecto 123: 120 pass + 3 skips; 4/4 contrato Sync |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -109,7 +110,8 @@ broker institucional, PKI real, Linux/Jetson ni deployment.
 - pyserial y HTTPS reales, systemd y validación Linux/Jetson se implementarán
   en sus fases. MQTT Paho existe y el flujo Web→broker→Edge está validado solo
   con certificados/ACL efímeros; operación institucional sigue gated.
-- La outbox SQLite y los fakes no fijan el contrato API/MQTT cross-repo.
+- La outbox SQLite todavía no produce el envelope Sync v1 ni implementa su
+  retry/receipt; el contrato cross-repo sí quedó fijado en `protocol/sync/v1`.
 - Firmware consolidado continúa en HD-008; ACK/reported state end-to-end en
   HD-009; Desktop retira HardwareThread físico en HD-010.
 

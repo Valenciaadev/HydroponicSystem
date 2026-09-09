@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | publicado `a72c380` | WB-007 y refinamiento UI validados/publicados; HD-012 en diseño |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | funcional `e26eeb2` | UI publicada; HD-012 en implementación contractual |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | publicado `1d1129b` | WB-007 local cerrado y publicado |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
@@ -21,8 +21,9 @@ validan publisher → broker MQTT 3.1.1 mTLS/ACL → subscriber → SQLite: QoS 
 no-retained, PUBACK separado, ACK manual posterior a persistencia, dedupe y
 negativas de identidad/topic/certificado. Broker institucional, PKI real y
 deployment continúan PENDIENTES/GATED. El refinamiento UI Desktop solicitado
-fue validado por el usuario y publicado en `a72c380`. La fase actual retoma
-HD-012 Sync/Offline en DESIGN.**
+fue validado por el usuario y publicado en `a72c380`. El diseño HD-012 quedó
+aceptado en `8884ea7`; `e26eeb2` materializa el contrato canónico Sync v1 y su
+validador Edge. La fase actual continúa HD-012 en IMPLEMENTACIÓN CROSS-REPO.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -144,6 +145,11 @@ HD-012 Sync/Offline en DESIGN.**
   cursor durable posterior al journal, backoff sin descarte y retención mínima
   de 90 días (`DEC-061`–`DEC-063`). La implementación contractual es la subfase
   actual; HTTPS real, credenciales y deployment siguen gated.
+- `e26eeb2` publica `protocol/sync/v1`: JSON Schema, especificación y un batch
+  golden que cubre los nueve eventos más once negativas. El validador Python
+  Edge aplica identidad, orden, UUIDs deterministas, aggregates/payloads
+  especializados, UTC, zero/missing y evidencia sin convertir transporte en
+  ACK físico. La especialización PHP/OpenAPI Web es el siguiente slice.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
@@ -161,9 +167,10 @@ HD-012 Sync/Offline en DESIGN.**
   correctos; cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
-- Edge: suite vigente **119 tests** (**116 pass + 3 omitidos por defecto**) y
+- Edge: suite vigente **123 tests** (**120 pass + 3 omitidos por defecto**) y
   compileall; regresión focalizada adapter/inbox/runtime MQTT **20/20** y harness
-  MQTT explícito **1/1**. Dos skips son HIL y el tercero es el harness opt-in. El lock Paho se
+  MQTT explícito **1/1**. Los 4 tests Sync v1 validan todos los fixtures. Dos
+  skips son HIL y el tercero es el harness opt-in. El lock Paho se
   instaló offline con hashes en un target temporal; el Python embebido disponible
   no incluye `venv`, por lo que no revalidó la creación completa del venv.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
@@ -176,11 +183,12 @@ HD-012 Sync/Offline en DESIGN.**
 
 ## Siguiente acción EXACTA
 
-1. Materializar el catálogo HD-012 como schemas/fixtures v1 y especializar el
-   OpenAPI Web sin romper las rutas activas.
-2. Validar los mismos casos válidos/invalidos desde Python y PHP.
-3. Diseñar e implementar Core schema v5 para events/receipts y probar fresh
+1. Especializar el OpenAPI Web y añadir un validador PHP que consuma exactamente
+   el corpus golden `protocol/sync/v1`, sin romper las rutas activas.
+2. Diseñar e implementar Core schema v5 para events/receipts y probar fresh
    install y upgrade v4→v5 exclusivamente en DBs temporales.
+3. Implementar la ingestión/proyección Web atómica y el feed de catch-up; luego
+   evolucionar SQLite Edge y su adapter HTTPS detrás del port existente.
 
 ## Pendientes que NO deben perderse
 

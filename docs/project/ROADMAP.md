@@ -171,6 +171,10 @@ está bloqueado. `SYNC_OFFLINE_DESIGN.md` fija ownership, catálogo de eventos,
 receipts, cursor, retry y retención; la implementación comienza por contratos y
 stores aislados. No existe transporte productivo ni deployment todavía.
 
+Primer slice IMPLEMENTADO en `e26eeb2`: `protocol/sync/v1` contiene schema,
+fixtures para los nueve eventos y negativas canónicas; el validador Python Edge
+los verifica. PHP/OpenAPI, persistencia y transports continúan PENDIENTES.
+
 ## E. Backend e infraestructura central
 
 ### Fase 18 — API central v1 — IMPLEMENTADO PARCIALMENTE / WB-004 PUBLICADO
