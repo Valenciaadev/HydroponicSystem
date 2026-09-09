@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-09-08
+Actualizado: 2026-09-09
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -171,9 +171,12 @@ está bloqueado. `SYNC_OFFLINE_DESIGN.md` fija ownership, catálogo de eventos,
 receipts, cursor, retry y retención; la implementación comienza por contratos y
 stores aislados. No existe transporte productivo ni deployment todavía.
 
-Primer slice IMPLEMENTADO en `e26eeb2`: `protocol/sync/v1` contiene schema,
-fixtures para los nueve eventos y negativas canónicas; el validador Python Edge
-los verifica. PHP/OpenAPI, persistencia y transports continúan PENDIENTES.
+Primer slice IMPLEMENTADO Y PUBLICADO en `e26eeb2` + `42aea37`:
+`protocol/sync/v1` contiene schema, fixtures para los nueve eventos y negativas
+canónicas; el validador Python Edge los verifica, incluida la key `ph`.
+Segundo slice IMPLEMENTADO LOCALMENTE en Web `ac28063`: validador PHP estricto,
+nueve eventos OpenAPI especializados y el mismo corpus golden. Persistencia Core
+v5, ingest/proyección, catch-up y transporte HTTPS continúan PENDIENTES.
 
 ## E. Backend e infraestructura central
 
@@ -213,25 +216,25 @@ certificados, RPO/RTO, manifests y deployment permanecen **PENDIENTES/GATED**.
 
 ## F. Clientes
 
-### Fase 20 — Integración/migración Web — WB-006 COMPLETO LOCAL / PUSH PENDIENTE
+### Fase 20 — Integración/migración Web — WB-006 IMPLEMENTADO Y PUBLICADO
 
 Migrar contratos legacy a DB/API modernos, seguridad, estado real de comandos, automatizaciones, alertas y cámara.
 
 WB-006 tiene auditoría/diseño y los slices Dashboard, Comparación,
 Notificaciones e Historial/PDF publicados hasta `8b57ba4`. Landing y Gestión de
-hortalizas están implementados y documentados localmente en `c3d763e` +
+hortalizas están implementados y publicados en `c3d763e` +
 `9f28504`: usan catálogo/rangos Core, `crop_key`, autorización administrativa y
 una transición idempotente/atómica del ciclo activo. SCADA de lectura está
-implementado y documentado localmente en `8e12a19` + `95d80d2`: muestra
-desired/reported/availability por separado. Sus mutaciones Core están terminadas
-localmente en `45480fa` + `153bb06`: registran commands y dosing `pending` por
+implementado y publicado en `8e12a19` + `95d80d2`: muestra
+desired/reported/availability por separado. Sus mutaciones Core están publicadas
+en `45480fa` + `153bb06`: registran commands y dosing `pending` por
 UUID/keys, sin MQTT, calibración ni ACK inventado. El siguiente corte audita la
 frontera de retiro; rutas/procedures consumidos por Mobile no se eliminan sin
 migración y evidencia de cero uso. El rollback legacy sigue explícito.
 
 La reauditoría final migró también el cultivo del encabezado de Gestión de
 usuarios (`8c76f22`) y dejó el manifiesto de retiro en `1df6039`. WB-006 cumple
-localmente su criterio con adapters temporales explícitos; eliminar legacy queda
+su criterio con adapters temporales explícitos; eliminar legacy queda
 diferido hasta migrar Mobile y comprobar consumidores.
 
 ### Fase 21 — Integración/migración Mobile — PENDIENTE

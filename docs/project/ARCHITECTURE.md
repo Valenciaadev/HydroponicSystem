@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-09-08
+Actualizado: 2026-09-09
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -293,7 +293,11 @@ flowchart TB
     Jetson --> Edge
 ```
 
-La relación exacta Desktop↔API/MQTT, el source of truth, la sincronización y el ownership de cada estado deben diseñarse en la fase de arquitectura. El diagrama no autoriza una implementación prematura.
+La relación Desktop↔API/MQTT, el source of truth y el ownership están definidos
+en los diseños aceptados. El contrato Sync v1 de nueve eventos ya existe en
+Desktop/Edge y Web; la persistencia Core, ingest/proyección, catch-up y el
+transporte HTTPS productivo todavía están pendientes. El diagrama no autoriza
+deployment ni hardware real.
 
 ### Arquitectura física objetivo aceptada
 
@@ -327,9 +331,11 @@ sequenceDiagram
     API-->>C: estado convergente
 ```
 
-**CONTRATO DISTRIBUIDO PENDIENTE:** QoS/topics MQTT, envelopes API, seguridad,
-sync, proyección de reported state y reconciliación offline. El tramo físico
-Edge↔Arduino sí tiene protocolo v1 aceptado.
+**IMPLEMENTADO PARCIALMENTE / NO DESPLEGADO:** MQTT v1 ya fija QoS/topics para
+intents y Sync v1 fija el envelope de nueve eventos, identidad, orden,
+idempotencia y receipts conceptuales. Persistencia Core v5, ingest/proyección,
+catch-up, seguridad HTTPS y reconciliación offline end-to-end siguen pendientes.
+El tramo físico Edge↔Arduino tiene protocolo v1 aceptado.
 
 WB-007 ya audita ese gap y define una solución **IMPLEMENTED LOCALLY / DEPLOYMENT GATED**:
 MQTT 3.1.1/TLS como fast path backend→Edge para commands y dosing requests,

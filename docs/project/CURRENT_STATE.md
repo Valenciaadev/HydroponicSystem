@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | funcional `e26eeb2` | UI publicada; HD-012 en implementación contractual |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | publicado `1d1129b` | WB-007 local cerrado y publicado |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | publicado `42aea37` | contrato Sync v1 canónico/Edge cerrado; HD-012 continúa |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `ac28063`; publicado `1d1129b` | contrato Sync v1 PHP/OpenAPI cerrado localmente; push pendiente |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -23,7 +23,9 @@ negativas de identidad/topic/certificado. Broker institucional, PKI real y
 deployment continúan PENDIENTES/GATED. El refinamiento UI Desktop solicitado
 fue validado por el usuario y publicado en `a72c380`. El diseño HD-012 quedó
 aceptado en `8884ea7`; `e26eeb2` materializa el contrato canónico Sync v1 y su
-validador Edge. La fase actual continúa HD-012 en IMPLEMENTACIÓN CROSS-REPO.**
+validador Edge; `42aea37` alinea el schema con las seis sensor keys canónicas.
+Web `ac28063` añade el validador PHP y especializa OpenAPI contra el mismo corpus
+golden. La fase actual continúa HD-012 en PERSISTENCIA CORE v5.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -149,7 +151,9 @@ validador Edge. La fase actual continúa HD-012 en IMPLEMENTACIÓN CROSS-REPO.**
   golden que cubre los nueve eventos más once negativas. El validador Python
   Edge aplica identidad, orden, UUIDs deterministas, aggregates/payloads
   especializados, UTC, zero/missing y evidencia sin convertir transporte en
-  ACK físico. La especialización PHP/OpenAPI Web es el siguiente slice.
+  ACK físico. `42aea37` corrige el schema para admitir explícitamente las seis
+  sensor keys, incluida `ph`; `ac28063` implementa en Web el validador PHP y los
+  nueve eventos OpenAPI especializados contra el corpus byte-equivalente.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
@@ -175,20 +179,19 @@ validador Edge. La fase actual continúa HD-012 en IMPLEMENTACIÓN CROSS-REPO.**
   no incluye `venv`, por lo que no revalidó la creación completa del venv.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
-- Web: verificación canónica tras publisher MQTT v1: **152/152 Pest**
-  (**1442 assertions**); regresión focalizada **11/11**, sintaxis de archivos
-  modificados, Pint y Composer/lock/plataforma correctos. Los locks no cambiaron;
-  el transporte permanece opt-in y no desplegado.
+- Web: verificación canónica tras Sync v1: **156/156 Pest**
+  (**1623 assertions**; 34 Unit + 122 Feature); contrato focalizado **3/3**,
+  ejemplos OpenAPI **8/8** y Pint correctos. Los locks no cambiaron; MQTT sigue
+  opt-in, el ingest real aún no existe y nada fue desplegado.
 - Mobile no se revalidó en este checkpoint.
 
 ## Siguiente acción EXACTA
 
-1. Especializar el OpenAPI Web y añadir un validador PHP que consuma exactamente
-   el corpus golden `protocol/sync/v1`, sin romper las rutas activas.
-2. Diseñar e implementar Core schema v5 para events/receipts y probar fresh
+1. Diseñar e implementar Core schema v5 para events/receipts y probar fresh
    install y upgrade v4→v5 exclusivamente en DBs temporales.
-3. Implementar la ingestión/proyección Web atómica y el feed de catch-up; luego
-   evolucionar SQLite Edge y su adapter HTTPS detrás del port existente.
+2. Implementar la ingestión/proyección Web atómica y el feed de catch-up.
+3. Evolucionar SQLite Edge y su adapter HTTPS detrás del port existente, con
+   retry/receipt/cursor durable y sin confundir transporte con evidencia física.
 
 ## Pendientes que NO deben perderse
 
