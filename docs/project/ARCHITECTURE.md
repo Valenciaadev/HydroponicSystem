@@ -27,9 +27,10 @@ slice de API central; Mobile aún no lo consume. WB-005 publica el diseño de la
 infraestructura objetivo, pero no existen manifests productivos ni evidencia de
 servidor, DNS, TLS, secretos o deployment operativo.
 
-Dashboard, Comparación, Notificaciones e Historial/PDF Web ya están migrados y
-publicados en WB-006. Landing y Gestión de hortalizas están migrados localmente:
-consumen catálogo/rangos por `crop_key` y la mutación administrativa transiciona
+Dashboard, Comparación, Notificaciones, Historial/PDF, Landing, Gestión de
+hortalizas y SCADA Web ya están migrados y publicados en WB-006. En particular,
+Landing y Gestión de hortalizas consumen catálogo/rangos por `crop_key`, y la
+mutación administrativa transiciona
 el único ciclo activo de forma idempotente y atómica. Historial consulta ventanas
 UTC, pagina con orden estable y no confunde cero con dato ausente. Los
 controllers dependen de ports y los adapters Core componen ciclo activo,
@@ -300,9 +301,10 @@ flowchart TB
 
 La relación Desktop↔API/MQTT, el source of truth y el ownership están definidos
 en los diseños aceptados. El contrato Sync v1 de nueve eventos ya existe en
-Desktop/Edge y Web; la persistencia Core, ingest/proyección, catch-up y el
-transporte HTTPS productivo todavía están pendientes. El diagrama no autoriza
-deployment ni hardware real.
+Desktop/Edge y Web; Core v5 persiste batches, eventos y receipts, y Web ya
+ingiere y proyecta cada evento atómicamente. El feed de catch-up, el adapter
+HTTPS Edge y el transporte productivo todavía están pendientes. El diagrama no
+autoriza deployment ni hardware real.
 
 ### Arquitectura física objetivo aceptada
 
@@ -338,8 +340,9 @@ sequenceDiagram
 
 **IMPLEMENTADO PARCIALMENTE / NO DESPLEGADO:** MQTT v1 ya fija QoS/topics para
 intents y Sync v1 fija el envelope de nueve eventos, identidad, orden,
-idempotencia y receipts. Core v5 ya persiste batches, eventos aceptados y
-receipts terminales; ingest/proyección Web, catch-up, seguridad HTTPS y
+idempotencia y receipts. Core v5 persiste batches, eventos aceptados y receipts
+terminales; Web expone el endpoint autenticado que los valida, persiste y
+proyecta de forma atómica. Catch-up, adapter Edge, seguridad HTTPS productiva y
 reconciliación offline end-to-end siguen pendientes.
 El tramo físico Edge↔Arduino tiene protocolo v1 aceptado.
 

@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `3724aaa` | Core schema v5 y correlación de dosing Edge publicados |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `ac28063`; publicado `1d1129b` | contrato Sync v1 PHP/OpenAPI cerrado localmente; push pendiente |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `ce40284` | Core schema v5, correlación de dosing Edge y continuidad publicados |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `18e37bd` | contrato e ingest/proyección Sync v1 publicados; no desplegados |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -27,8 +27,9 @@ validador Edge; `42aea37` alinea el schema con las seis sensor keys canónicas.
 Web `ac28063` añade el validador PHP y especializa OpenAPI contra el mismo corpus
 golden. Core v5 quedó implementado en `6df323e` con batches, events y receipts
 durables; `3724aaa` conserva además el UUID del comando físico calibrado por
-Edge sin fabricar un command central incompleto. La fase actual continúa HD-012
-en INGESTIÓN/PROYECCIÓN WEB.**
+Edge sin fabricar un command central incompleto. Web `18e37bd` publica el
+endpoint batch, la idempotencia y las proyecciones atómicas por evento. La fase
+actual continúa HD-012 en el FEED HTTPS DE CATCH-UP WEB.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -160,6 +161,12 @@ en INGESTIÓN/PROYECCIÓN WEB.**
   ACK físico. `42aea37` corrige el schema para admitir explícitamente las seis
   sensor keys, incluida `ph`; `ac28063` implementa en Web el validador PHP y los
   nueve eventos OpenAPI especializados contra el corpus byte-equivalente.
+- `18e37bd` publica `POST /api/v1/sites/{site_key}/sync/events`: verifica que
+  `Idempotency-Key` coincida con el batch UUID, persiste batches/eventos/receipts
+  Core v5, devuelve receipts parciales y proyecta de forma atómica telemetría,
+  lifecycle de commands, estado reportado y dosing confirmado. Duplicados no se
+  reproyectan, conflictos no sobrescriben evidencia y la ventana máxima es 30
+  días. MQTT permanece opt-in y no hubo deployment.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
@@ -185,19 +192,19 @@ en INGESTIÓN/PROYECCIÓN WEB.**
   no incluye `venv`, por lo que no revalidó la creación completa del venv.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
-- Web: verificación canónica tras Sync v1: **156/156 Pest**
-  (**1623 assertions**; 34 Unit + 122 Feature); contrato focalizado **3/3**,
-  ejemplos OpenAPI **8/8** y Pint correctos. Los locks no cambiaron; MQTT sigue
-  opt-in, el ingest real aún no existe y nada fue desplegado.
+- Web: verificación canónica tras ingest Sync v1: **163/163 Pest**
+  (**1682 assertions**; 34 Unit + 129 Feature); ingest focalizado **7/7**,
+  contrato focalizado **3/3**, ejemplos OpenAPI **8/8** y Pint correctos. Los
+  locks no cambiaron; MQTT sigue opt-in y nada fue desplegado.
 - Mobile no se revalidó en este checkpoint.
 
 ## Siguiente acción EXACTA
 
-1. Implementar el endpoint batch Sync Web sobre Core v5: validación, idempotencia
-   de batch/event, receipts parciales y proyección atómica por event type.
-2. Implementar el feed HTTPS de catch-up para commands/dosing con cursor opaco.
-3. Evolucionar SQLite Edge y su adapter HTTPS detrás del port existente, con
+1. Implementar el feed HTTPS de catch-up para commands/dosing con cursor opaco,
+   firmado y ligado al endpoint/sitio/dispositivo, sin mutar estado al leer.
+2. Evolucionar SQLite Edge y su adapter HTTPS detrás del port existente, con
    retry/receipt/cursor durable y sin confundir transporte con evidencia física.
+3. Verificar desconexión/reintento/catch-up cross-repo antes de cerrar HD-012.
 
 ## Pendientes que NO deben perderse
 

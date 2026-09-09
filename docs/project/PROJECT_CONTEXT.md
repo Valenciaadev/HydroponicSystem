@@ -56,7 +56,7 @@ once rutas `/api/v1` para catálogos, ciclos y telemetría con keys/UUID/UTC,
 cursor, idempotencia, roles/scopes/sitio y principal Edge separado.
 
 **IMPLEMENTADO Y PUBLICADO:** WB-004 expone commands,
-intenciones de dosis y Automation. Core v4 persiste la intención en ml y la
+intenciones de dosis y Automation. Core v5 persiste la intención en ml y la
 versión fuerte de reglas; Web no calcula calibración ni fabrica ACK. Edge/HD-012
 siguen siendo propietarios de la conversión física y correlación posterior.
 
@@ -66,7 +66,7 @@ identidades de mínimo privilegio, secretos externos, backup/restore,
 observabilidad y operación reproducible. No existen todavía manifests
 productivos ni evidencia de acceso, DNS, TLS o deployment institucional.
 
-**IMPLEMENTACIÓN EN PROCESO:** WB-006 migra pantallas por ports internos.
+**IMPLEMENTADO Y PUBLICADO:** WB-006 migra pantallas por ports internos.
 Landing, Dashboard, Comparación, Notificaciones, Historial/PDF y Gestión de
 hortalizas usan Core por defecto y conservan una fuente legacy solo como rollback
 configurado; no llaman a la API propia por HTTP ni cambian de origen
@@ -77,17 +77,17 @@ pendientes por UUID/keys. Web no publica MQTT, no calibra ni fabrica ACK; el
 control anterior queda en rollback `legacy`. Los contratos Mobile legacy y su
 retiro coordinado siguen pendientes.
 
-WB-006 está **IMPLEMENTADO LOCALMENTE / PUBLICACIÓN PENDIENTE**: su manifiesto
+WB-006 está **IMPLEMENTADO Y PUBLICADO**: su manifiesto
 separa consumidores Mobile confirmados, rutas sin consumidor local demostrado y
 controllers sin ruta. No convierte ausencia estática en autorización de borrado.
 
 **TRANSITIONAL/LEGACY:** los modelos y migraciones históricas usan contratos
 como `actuadores`, `sensores`, `config_sensores`, `registro_mediciones` y
 `seleccion_hortalizas`. Esas rutas continúan side-by-side y Mobile todavía las
-consume. Sync, token lifecycle completo, seguridad operacional y despliegue de
-API v1 siguen pendientes.
+consume. El feed/adapters Sync, token lifecycle completo, seguridad operacional
+y despliegue de API v1 siguen pendientes.
 
-**TEMPORAL / FAIL-CLOSED:** Core v4 no es multi-sitio. La conexión API se liga a
+**TEMPORAL / FAIL-CLOSED:** Core v5 no es multi-sitio. La conexión API se liga a
 un solo `HYDROBOX_CORE_SITE_KEY` hasta que exista un diseño explícito de tenancy;
 esto evita exponer datos cross-site pero no constituye la solución final.
 
@@ -117,8 +117,8 @@ Principios aceptados:
 - `sent` no equivale a ACK;
 - `nutrient_applications` representa aplicaciones reales confirmadas;
 - `sync_outbox` conserva intents backend→Edge; Core v5 añade batches, event log
-  y receipts separados para hechos Edge→servidor. La ingestión Web productiva
-  continúa pendiente;
+  y receipts separados para hechos Edge→servidor. Web ya implementa y publica
+  el endpoint de ingestión/proyección; su deployment productivo sigue pendiente;
 - `dosing_requests.command_uuid` conserva la correlación con el comando físico
   calibrado por Edge sin obligar a Web a fabricar duración o una orden central.
 

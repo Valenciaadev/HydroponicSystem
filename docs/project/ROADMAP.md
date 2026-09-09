@@ -175,13 +175,16 @@ stores aislados. No existe transporte productivo ni deployment todavía.
 Primer slice IMPLEMENTADO Y PUBLICADO en `e26eeb2` + `42aea37`:
 `protocol/sync/v1` contiene schema, fixtures para los nueve eventos y negativas
 canónicas; el validador Python Edge los verifica, incluida la key `ph`.
-Segundo slice IMPLEMENTADO LOCALMENTE en Web `ac28063`: validador PHP estricto,
+Segundo slice IMPLEMENTADO Y PUBLICADO en Web `ac28063`: validador PHP estricto,
 nueve eventos OpenAPI especializados y el mismo corpus golden. Tercer slice
 IMPLEMENTADO Y PUBLICADO en Desktop `6df323e` + `3724aaa`: Core v5 separa batch
 idempotente, event log aceptado y receipt terminal, y correlaciona la intención
 de dosing con el `command_uuid` físico de Edge sin fabricar una orden central;
-fresh/33 integridad/upgrades v2→v5 pasan aislados. Ingest/proyección, catch-up
-y transporte HTTPS continúan PENDIENTES.
+fresh/33 integridad/upgrades v2→v5 pasan aislados. Cuarto slice IMPLEMENTADO Y
+PUBLICADO en Web `18e37bd`: endpoint batch, idempotencia batch/evento, receipts
+parciales y proyecciones atómicas de los nueve eventos sobre Core v5. Catch-up,
+adapter HTTPS Edge, seguridad productiva y reconciliación offline end-to-end
+continúan PENDIENTES.
 
 ## E. Backend e infraestructura central
 
