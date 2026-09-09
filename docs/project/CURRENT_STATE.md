@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | local `6df323e`; publicado `e434c23` | Core schema v5 cerrado localmente; push pendiente |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `3724aaa` | Core schema v5 y correlación de dosing Edge publicados |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | local `ac28063`; publicado `1d1129b` | contrato Sync v1 PHP/OpenAPI cerrado localmente; push pendiente |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
@@ -26,7 +26,9 @@ aceptado en `8884ea7`; `e26eeb2` materializa el contrato canónico Sync v1 y su
 validador Edge; `42aea37` alinea el schema con las seis sensor keys canónicas.
 Web `ac28063` añade el validador PHP y especializa OpenAPI contra el mismo corpus
 golden. Core v5 quedó implementado en `6df323e` con batches, events y receipts
-durables. La fase actual continúa HD-012 en INGESTIÓN/PROYECCIÓN WEB.**
+durables; `3724aaa` conserva además el UUID del comando físico calibrado por
+Edge sin fabricar un command central incompleto. La fase actual continúa HD-012
+en INGESTIÓN/PROYECCIÓN WEB.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -59,9 +61,11 @@ durables. La fase actual continúa HD-012 en INGESTIÓN/PROYECCIÓN WEB.**
   usuario validó el resultado y se publicó en `a72c380`.
 - `6f8c36b`: Desktop retira flags/puertos físicos obsoletos y documenta la
   preparación real de `.env`, Edge y firmware.
-- Core canónico evolucionó a schema v5 en `6df323e`: conserva el dominio v4 y
+- Core canónico evolucionó a schema v5 en `6df323e` + `3724aaa`: conserva el dominio v4 y
   agrega batches idempotentes, event log aceptado y receipts terminales Sync v1.
-  Fresh install, 32 pruebas de integridad y upgrades v2→v3→v4→v5 se validaron
+  `dosing_requests.command_uuid` correlaciona la orden física producida por Edge
+  con la intención y su evidencia real, aun sin una fila central incompleta.
+  Fresh install, 33 pruebas de integridad y upgrades v2→v3→v4→v5 se validaron
   exclusivamente en contenedores temporales.
 - La DB DEV local `hydrobox` fue respaldada y actualizada explícitamente de Core
   v3 a v4 mediante migration 004. Conservó 5 ciclos, 8 reglas y 146 comandos;
@@ -169,7 +173,7 @@ durables. La fase actual continúa HD-012 en INGESTIÓN/PROYECCIÓN WEB.**
   sintáctica y previews deterministas de registro, características y dosis con
   las geometrías publicadas. Refinamiento UI local: **20/20 focalizadas**,
   **102/102 suite completa**, `py_compile` y previews deterministas con exit 0.
-- Core DB v5: **32/32 SQL**, fresh install, upgrades v2→v3, v3→v4 y v4→v5
+- Core DB v5: **33/33 SQL**, fresh install, upgrades v2→v3, v3→v4 y v4→v5
   correctos; `mariadb-check` y cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.

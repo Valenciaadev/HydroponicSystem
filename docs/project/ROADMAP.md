@@ -177,9 +177,11 @@ Primer slice IMPLEMENTADO Y PUBLICADO en `e26eeb2` + `42aea37`:
 canónicas; el validador Python Edge los verifica, incluida la key `ph`.
 Segundo slice IMPLEMENTADO LOCALMENTE en Web `ac28063`: validador PHP estricto,
 nueve eventos OpenAPI especializados y el mismo corpus golden. Tercer slice
-IMPLEMENTADO LOCALMENTE en Desktop `6df323e`: Core v5 separa batch idempotente,
-event log aceptado y receipt terminal; fresh/32 integridad/upgrades v2→v5 pasan
-aislados. Ingest/proyección, catch-up y transporte HTTPS continúan PENDIENTES.
+IMPLEMENTADO Y PUBLICADO en Desktop `6df323e` + `3724aaa`: Core v5 separa batch
+idempotente, event log aceptado y receipt terminal, y correlaciona la intención
+de dosing con el `command_uuid` físico de Edge sin fabricar una orden central;
+fresh/33 integridad/upgrades v2→v5 pasan aislados. Ingest/proyección, catch-up
+y transporte HTTPS continúan PENDIENTES.
 
 ## E. Backend e infraestructura central
 

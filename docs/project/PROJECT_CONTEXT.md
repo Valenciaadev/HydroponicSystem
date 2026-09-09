@@ -118,7 +118,9 @@ Principios aceptados:
 - `nutrient_applications` representa aplicaciones reales confirmadas;
 - `sync_outbox` conserva intents backend→Edge; Core v5 añade batches, event log
   y receipts separados para hechos Edge→servidor. La ingestión Web productiva
-  continúa pendiente.
+  continúa pendiente;
+- `dosing_requests.command_uuid` conserva la correlación con el comando físico
+  calibrado por Edge sin obligar a Web a fabricar duración o una orden central.
 
 **LEGACY:** la base histórica `hydrophonic_sys` no se migra ni se destruye. Puede consultarse únicamente como referencia autorizada y nunca debe ser objetivo de pruebas destructivas.
 

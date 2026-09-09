@@ -964,3 +964,24 @@ receipts no se actualizan. Retención/pruning e ingestión/proyección pertenece
 los siguientes slices. Schema v5 no crea multi-tenancy de dominio.
 
 Revisable: Yes
+
+## DEC-065 — Conservar el UUID físico de dosing sin fabricar un command central
+
+Status: Accepted
+
+Decision: `dosing_requests` conserva el `command_uuid` ejecutable que Edge crea
+después de aplicar calibración física. La correlación puede completarse sin una
+fila `actuator_commands` central cuando Web no conoce duración u otros parámetros
+físicos. Si esa fila central existe, una FK compuesta exige que ID, UUID y
+actuador coincidan.
+
+Reason: La intención Web está expresada en mililitros y Edge es propietario de
+la calibración. Fabricar retrospectivamente un command incompleto violaría esa
+frontera y debilitaría la trazabilidad de `nutrient.applied`.
+
+Consequences: El evento confirmado puede enlazar request, comando físico y
+`nutrient_application` real. `command_uuid` no implica ACK por sí mismo y Web no
+infiere duración, éxito ni evidencia. La proyección debe seguir siendo
+idempotente y rechazar correlaciones incompatibles.
+
+Revisable: Yes

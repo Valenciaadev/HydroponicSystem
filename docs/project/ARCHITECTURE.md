@@ -227,7 +227,9 @@ flowchart TB
 Son 25 tablas y una vista, Core schema version 5. Automation conserva
 definición, calendario, versión y ejecuciones por separado. `dosing_requests`
 conserva la intención en ml sin calibración y solo enlaza command/aplicación
-cuando Edge y la evidencia física lo permiten. `sync_outbox` transporta intents
+cuando Edge y la evidencia física lo permiten; el `command_uuid` físico puede
+quedar correlacionado sin fabricar un `actuator_commands` central incompleto.
+`sync_outbox` transporta intents
 backend→Edge; los tres stores `sync_ingest_*`/receipts conservan hechos
 Edge→Core y no se confunden entre sí.
 
