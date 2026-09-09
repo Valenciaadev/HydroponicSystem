@@ -26,6 +26,11 @@ CREATE TABLE `dosing_requests` (
     `amount_ml` DECIMAL(10,3) NOT NULL,
     `status_key` VARCHAR(24) NOT NULL DEFAULT 'pending',
 
+    `command_uuid` CHAR(36)
+        CHARACTER SET ascii
+        COLLATE ascii_bin
+        NULL,
+
     `actuator_command_id` BIGINT UNSIGNED NULL,
     `nutrient_application_id` BIGINT UNSIGNED NULL,
 
@@ -51,6 +56,9 @@ CREATE TABLE `dosing_requests` (
     CONSTRAINT `dosing_requests_uq_actuator_command`
         UNIQUE (`actuator_command_id`),
 
+    CONSTRAINT `dosing_requests_uq_command_uuid`
+        UNIQUE (`command_uuid`),
+
     CONSTRAINT `dosing_requests_uq_nutrient_application`
         UNIQUE (`nutrient_application_id`),
 
@@ -70,6 +78,13 @@ CREATE TABLE `dosing_requests` (
         FOREIGN KEY (`actuator_command_id`, `actuator_id`)
         REFERENCES `actuator_commands`
             (`actuator_command_id`, `actuator_id`)
+        ON UPDATE RESTRICT
+        ON DELETE RESTRICT,
+
+    CONSTRAINT `dosing_requests_fk_command_identity`
+        FOREIGN KEY (`actuator_command_id`, `command_uuid`, `actuator_id`)
+        REFERENCES `actuator_commands`
+            (`actuator_command_id`, `command_uuid`, `actuator_id`)
         ON UPDATE RESTRICT
         ON DELETE RESTRICT,
 
@@ -106,9 +121,10 @@ CREATE TABLE `dosing_requests` (
 
     CONSTRAINT `dosing_requests_ck_correlation_pair`
         CHECK (
-            (`actuator_command_id` IS NULL AND `correlated_at` IS NULL)
+            (`actuator_command_id` IS NULL AND `command_uuid` IS NULL
+             AND `correlated_at` IS NULL)
             OR
-            (`actuator_command_id` IS NOT NULL AND `correlated_at` IS NOT NULL)
+            (`command_uuid` IS NOT NULL AND `correlated_at` IS NOT NULL)
         ),
 
     CONSTRAINT `dosing_requests_ck_status_lifecycle`
@@ -116,6 +132,7 @@ CREATE TABLE `dosing_requests` (
             (
                 `status_key` = 'pending'
                 AND `actuator_command_id` IS NULL
+                AND `command_uuid` IS NULL
                 AND `nutrient_application_id` IS NULL
                 AND `completed_at` IS NULL
                 AND `failed_at` IS NULL
@@ -124,7 +141,7 @@ CREATE TABLE `dosing_requests` (
             OR
             (
                 `status_key` = 'command_created'
-                AND `actuator_command_id` IS NOT NULL
+                AND `command_uuid` IS NOT NULL
                 AND `nutrient_application_id` IS NULL
                 AND `completed_at` IS NULL
                 AND `failed_at` IS NULL
@@ -133,7 +150,7 @@ CREATE TABLE `dosing_requests` (
             OR
             (
                 `status_key` = 'completed'
-                AND `actuator_command_id` IS NOT NULL
+                AND `command_uuid` IS NOT NULL
                 AND `nutrient_application_id` IS NOT NULL
                 AND `completed_at` IS NOT NULL
                 AND `failed_at` IS NULL
@@ -151,6 +168,7 @@ CREATE TABLE `dosing_requests` (
             (
                 `status_key` = 'expired'
                 AND `actuator_command_id` IS NULL
+                AND `command_uuid` IS NULL
                 AND `nutrient_application_id` IS NULL
                 AND `completed_at` IS NULL
                 AND `failed_at` IS NULL

@@ -100,6 +100,50 @@ try {
         Invoke-ContainerSqlFile -Path $File.FullName
     }
 
+    # El DDL fresh actual ya incorpora la correlación por command_uuid de v5.
+    # Se retira solo en este contenedor efímero para reconstruir Core v4.
+    $V4CompatibilitySql = @"
+USE ``hydrobox``;
+ALTER TABLE ``dosing_requests``
+    DROP FOREIGN KEY ``dosing_requests_fk_command_identity``,
+    DROP INDEX ``dosing_requests_fk_command_identity``,
+    DROP CONSTRAINT ``dosing_requests_ck_correlation_pair``,
+    DROP CONSTRAINT ``dosing_requests_ck_status_lifecycle``,
+    DROP INDEX ``dosing_requests_uq_command_uuid``,
+    DROP COLUMN ``command_uuid``,
+    ADD CONSTRAINT ``dosing_requests_ck_correlation_pair``
+        CHECK ((``actuator_command_id`` IS NULL AND ``correlated_at`` IS NULL)
+            OR (``actuator_command_id`` IS NOT NULL AND ``correlated_at`` IS NOT NULL)),
+    ADD CONSTRAINT ``dosing_requests_ck_status_lifecycle``
+        CHECK (
+            (``status_key`` = 'pending' AND ``actuator_command_id`` IS NULL
+             AND ``nutrient_application_id`` IS NULL AND ``completed_at`` IS NULL
+             AND ``failed_at`` IS NULL AND ``error_message`` IS NULL)
+            OR
+            (``status_key`` = 'command_created' AND ``actuator_command_id`` IS NOT NULL
+             AND ``nutrient_application_id`` IS NULL AND ``completed_at`` IS NULL
+             AND ``failed_at`` IS NULL AND ``error_message`` IS NULL)
+            OR
+            (``status_key`` = 'completed' AND ``actuator_command_id`` IS NOT NULL
+             AND ``nutrient_application_id`` IS NOT NULL AND ``completed_at`` IS NOT NULL
+             AND ``failed_at`` IS NULL AND ``error_message`` IS NULL)
+            OR
+            (``status_key`` = 'failed' AND ``nutrient_application_id`` IS NULL
+             AND ``completed_at`` IS NULL AND ``failed_at`` IS NOT NULL
+             AND CHAR_LENGTH(TRIM(``error_message``)) > 0)
+            OR
+            (``status_key`` = 'expired' AND ``actuator_command_id`` IS NULL
+             AND ``nutrient_application_id`` IS NULL AND ``completed_at`` IS NULL
+             AND ``failed_at`` IS NULL AND ``error_message`` IS NULL)
+        );
+ALTER TABLE ``actuator_commands``
+    DROP INDEX ``actuator_commands_uq_id_uuid_actuator``;
+"@
+    $V4CompatibilitySql | docker exec -i $TestContainer sh -lc 'mariadb -uroot'
+    if ($LASTEXITCODE -ne 0) {
+        throw "No fue posible reconstruir el DDL Core v4."
+    }
+
     foreach ($RelativeDirectory in @(
         "core\ddl\functions",
         "core\ddl\procedures",

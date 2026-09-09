@@ -196,6 +196,12 @@ ligado mediante FK compuesta al mismo batch, sitio, dispositivo, UUID y hash del
 evento. Los receipts son inmutables. Fresh install, integridad y upgrade v4→v5
 se verifican solo en MariaDB temporal; ninguna DB persistente fue migrada.
 
+Core v5 conserva además `dosing_requests.command_uuid` para enlazar el comando
+ejecutable calibrado por Edge aunque no exista una fila central con duración.
+Si existe un `actuator_commands` central, una FK compuesta exige que ambos UUIDs
+y el actuador coincidan. Así `nutrient.applied` puede completar la intención con
+evidencia real sin que Web invente parámetros físicos.
+
 ## 11. Criterios de salida
 
 - fixtures válidos/invalidos coinciden en Python/PHP/OpenAPI;

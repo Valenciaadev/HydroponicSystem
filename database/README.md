@@ -17,7 +17,7 @@ El Core inicial está compuesto por:
 - 7 archivos de catálogos.
 - 2 seeds de inicialización.
 - 1 test permanente de esquema.
-- 32 tests permanentes de integridad.
+- 33 tests permanentes de integridad.
 
 La instalación y la batería completa de pruebas fueron validadas con MariaDB 10.6.23.
 
@@ -205,7 +205,7 @@ Este comando:
 3. Instala HydroBox Core schema v5 desde cero.
 4. Ejecuta la verificación de fresh install.
 5. Ejecuta el test permanente de esquema.
-6. Ejecuta los 32 tests permanentes de integridad.
+6. Ejecuta los 33 tests permanentes de integridad.
 7. Verifica nuevamente que la base haya quedado limpia.
 8. Construye un baseline v2 aislado y valida migration 003 a v3.
 9. Construye un baseline v3 aislado, preserva un fixture y valida migration 004 a v4.
@@ -328,7 +328,9 @@ La versión 5 separa batches idempotentes, eventos aceptados y receipts
 terminales de Sync v1. Conserva identidad sitio/dispositivo, secuencia por
 source, hashes de conflicto, payload JSON y la relación exacta de cada receipt
 accepted con su evento. `duplicate` se deriva del receipt original y no es un
-estado durable adicional. `sync_outbox` continúa siendo un store distinto.
+estado durable adicional. También conserva el `command_uuid` calibrado por Edge
+en `dosing_requests`, sin fabricar un `actuator_commands` incompleto.
+`sync_outbox` continúa siendo un store distinto.
 
 Para una instalación existente en versión 1, la actualización se
 encuentra en:
@@ -408,7 +410,7 @@ El cambio no debe considerarse válido si la batería completa no finaliza con:
     HydroBox DB v2 - CORE VALIDADO
     Fresh install:   OK
     Schema tests:    OK
-    Integrity tests: 32/32 OK
+    Integrity tests: 33/33 OK
     Final cleanup:   OK
     Upgrade v2->v3:  OK
     Upgrade v3->v4:  OK

@@ -3,6 +3,55 @@
 
 USE `hydrobox`;
 
+ALTER TABLE `actuator_commands`
+    ADD CONSTRAINT `actuator_commands_uq_id_uuid_actuator`
+        UNIQUE (`actuator_command_id`, `command_uuid`, `actuator_id`);
+
+ALTER TABLE `dosing_requests`
+    DROP CONSTRAINT `dosing_requests_ck_correlation_pair`,
+    DROP CONSTRAINT `dosing_requests_ck_status_lifecycle`,
+    ADD COLUMN `command_uuid` CHAR(36)
+        CHARACTER SET ascii COLLATE ascii_bin NULL
+        AFTER `status_key`,
+    ADD CONSTRAINT `dosing_requests_uq_command_uuid`
+        UNIQUE (`command_uuid`),
+    ADD CONSTRAINT `dosing_requests_fk_command_identity`
+        FOREIGN KEY (`actuator_command_id`, `command_uuid`, `actuator_id`)
+        REFERENCES `actuator_commands`
+            (`actuator_command_id`, `command_uuid`, `actuator_id`)
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
+    ADD CONSTRAINT `dosing_requests_ck_correlation_pair`
+        CHECK (
+            (`actuator_command_id` IS NULL AND `command_uuid` IS NULL
+             AND `correlated_at` IS NULL)
+            OR (`command_uuid` IS NOT NULL AND `correlated_at` IS NOT NULL)
+        ),
+    ADD CONSTRAINT `dosing_requests_ck_status_lifecycle`
+        CHECK (
+            (`status_key` = 'pending' AND `actuator_command_id` IS NULL
+             AND `command_uuid` IS NULL
+             AND `nutrient_application_id` IS NULL AND `completed_at` IS NULL
+             AND `failed_at` IS NULL AND `error_message` IS NULL)
+            OR
+            (`status_key` = 'command_created' AND `command_uuid` IS NOT NULL
+             AND `nutrient_application_id` IS NULL AND `completed_at` IS NULL
+             AND `failed_at` IS NULL AND `error_message` IS NULL)
+            OR
+            (`status_key` = 'completed' AND `command_uuid` IS NOT NULL
+             AND `nutrient_application_id` IS NOT NULL
+             AND `completed_at` IS NOT NULL AND `failed_at` IS NULL
+             AND `error_message` IS NULL)
+            OR
+            (`status_key` = 'failed' AND `nutrient_application_id` IS NULL
+             AND `completed_at` IS NULL AND `failed_at` IS NOT NULL
+             AND CHAR_LENGTH(TRIM(`error_message`)) > 0)
+            OR
+            (`status_key` = 'expired' AND `actuator_command_id` IS NULL
+             AND `command_uuid` IS NULL
+             AND `nutrient_application_id` IS NULL AND `completed_at` IS NULL
+             AND `failed_at` IS NULL AND `error_message` IS NULL)
+        );
+
 CREATE TABLE `sync_ingest_batches` (
     `sync_ingest_batch_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `batch_uuid` CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,

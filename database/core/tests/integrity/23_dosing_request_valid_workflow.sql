@@ -45,6 +45,7 @@ SET @command_id = LAST_INSERT_ID();
 
 UPDATE `dosing_requests`
 SET `status_key` = 'command_created',
+    `command_uuid` = @command_uuid,
     `actuator_command_id` = @command_id,
     `correlated_at` = @now + INTERVAL 1 SECOND
 WHERE `request_uuid` = @request_uuid;
@@ -54,6 +55,7 @@ SELECT IF(
         SELECT 1 FROM `dosing_requests`
         WHERE `request_uuid` = @request_uuid
           AND `status_key` = 'command_created'
+          AND `command_uuid` = @command_uuid
           AND `actuator_command_id` = @command_id
     ),
     'PASS', 'FAIL'

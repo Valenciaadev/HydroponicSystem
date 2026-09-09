@@ -321,6 +321,13 @@ $IntegrityTests = @(
         ErrorCode  = "1452"
         Constraint = "sync_event_receipts_fk_event_identity"
     }
+    [PSCustomObject]@{
+        File       = "33_dosing_request_external_command.sql"
+        Mode       = "success"
+        PassCount  = 1
+        ErrorCode  = $null
+        Constraint = $null
+    }
 )
 
 try {
@@ -587,7 +594,7 @@ try {
     Write-Host ""
     Write-Host "Fresh install:   OK"
     Write-Host "Schema tests:    OK"
-    Write-Host "Integrity tests: 32/32 OK"
+    Write-Host "Integrity tests: 33/33 OK"
     Write-Host "Final cleanup:   OK"
     Write-Host "Upgrade v2->v3:  OK"
     Write-Host "Upgrade v3->v4:  OK"
