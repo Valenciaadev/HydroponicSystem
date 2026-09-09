@@ -50,6 +50,20 @@ class SQLiteEventStoreTests(unittest.TestCase):
         self.store.mark_outbox_sent(first)
         self.assertEqual([item["id"] for item in self.store.pending_outbox(10)], [second])
 
+    def test_metadata_upsert_is_durable_and_transactional(self) -> None:
+        self.store.open()
+        self.assertIsNone(self.store.metadata("sync.commands.cursor.v1"))
+        self.store.set_metadata("sync.commands.cursor.v1", "cursor-1")
+        self.store.set_metadata("sync.commands.cursor.v1", "cursor-2")
+        self.store.close()
+        self.store.open()
+        self.assertEqual(self.store.metadata("sync.commands.cursor.v1"), "cursor-2")
+        with self.assertRaisesRegex(RuntimeError, "inject"):
+            with self.store.transaction():
+                self.store.set_metadata("sync.commands.cursor.v1", "cursor-3")
+                raise RuntimeError("inject")
+        self.assertEqual(self.store.metadata("sync.commands.cursor.v1"), "cursor-2")
+
     def test_nested_transactions_and_closed_store_fail_explicitly(self) -> None:
         with self.assertRaises(StoreError):
             self.store.integrity_check()

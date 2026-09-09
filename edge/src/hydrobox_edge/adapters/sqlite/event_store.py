@@ -583,6 +583,23 @@ class SQLiteEventStore:
         if cursor.rowcount != len(item_ids):
             raise StoreError("one or more outbox items are absent or no longer pending")
 
+    def metadata(self, key: str) -> str | None:
+        if not isinstance(key, str) or not key:
+            raise ValueError("metadata key is required")
+        row = self._execute("SELECT value FROM metadata WHERE key = ?", (key,)).fetchone()
+        return None if row is None else str(row["value"])
+
+    def set_metadata(self, key: str, value: str) -> None:
+        if not isinstance(key, str) or not key:
+            raise ValueError("metadata key is required")
+        if not isinstance(value, str) or not value:
+            raise ValueError("metadata value is required")
+        self._execute(
+            "INSERT INTO metadata(key, value) VALUES (?, ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (key, value),
+        )
+
     def _migrate(self) -> None:
         connection = self._require_connection()
         version_table = connection.execute(
