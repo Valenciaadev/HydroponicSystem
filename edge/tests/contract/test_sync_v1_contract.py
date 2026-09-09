@@ -11,6 +11,7 @@ from hydrobox_edge.domain.sync_v1 import (
     event_uuid_for,
     validate_batch,
 )
+from hydrobox_edge.domain.telemetry import SENSOR_UNITS
 
 
 FIXTURES = (
@@ -21,6 +22,7 @@ FIXTURES = (
     / "fixtures"
     / "golden_batches.json"
 )
+CONTRACT_SCHEMA = FIXTURES.parent.parent / "contract.schema.json"
 
 
 def load_fixtures():
@@ -88,6 +90,34 @@ class SyncV1ContractTests(unittest.TestCase):
         with self.assertRaises(SyncContractError) as caught:
             validate_batch([])  # type: ignore[arg-type]
         self.assertEqual(caught.exception.code, "sync.payload_invalid")
+
+    def test_schema_references_exist_and_use_canonical_sensor_keys(self):
+        schema = json.loads(CONTRACT_SCHEMA.read_text(encoding="utf-8"))
+        definitions = schema["$defs"]
+        self.assertEqual(set(definitions["sensorKey"]["enum"]), set(SENSOR_UNITS))
+        self.assertEqual(
+            definitions["readingOk"]["properties"]["sensor_key"]["$ref"],
+            "#/$defs/sensorKey",
+        )
+
+        pending = [schema]
+        references = []
+        while pending:
+            value = pending.pop()
+            if isinstance(value, dict):
+                references.extend(
+                    item for key, item in value.items() if key == "$ref"
+                )
+                pending.extend(value.values())
+            elif isinstance(value, list):
+                pending.extend(value)
+        missing = {
+            reference
+            for reference in references
+            if reference.startswith("#/$defs/")
+            and reference.rsplit("/", 1)[-1] not in definitions
+        }
+        self.assertEqual(missing, set())
 
 
 if __name__ == "__main__":

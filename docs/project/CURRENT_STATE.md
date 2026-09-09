@@ -167,9 +167,9 @@ validador Edge. La fase actual continúa HD-012 en IMPLEMENTACIÓN CROSS-REPO.**
   correctos; cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
-- Edge: suite vigente **123 tests** (**120 pass + 3 omitidos por defecto**) y
+- Edge: suite vigente **124 tests** (**121 pass + 3 omitidos por defecto**) y
   compileall; regresión focalizada adapter/inbox/runtime MQTT **20/20** y harness
-  MQTT explícito **1/1**. Los 4 tests Sync v1 validan todos los fixtures. Dos
+  MQTT explícito **1/1**. Los 5 tests Sync v1 validan fixtures/schema. Dos
   skips son HIL y el tercero es el harness opt-in. El lock Paho se
   instaló offline con hashes en un target temporal; el Python embebido disponible
   no incluye `venv`, por lo que no revalidó la creación completa del venv.

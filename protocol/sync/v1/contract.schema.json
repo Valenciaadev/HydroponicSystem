@@ -106,7 +106,7 @@
       "additionalProperties": false,
       "required": ["sensor_key", "unit", "status", "uptime_ms", "value"],
       "properties": {
-        "sensor_key": { "$ref": "#/$defs/key" },
+        "sensor_key": { "$ref": "#/$defs/sensorKey" },
         "unit": { "enum": ["percent", "degC", "mV", "pH", "cm"] },
         "status": { "const": "ok" },
         "uptime_ms": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
@@ -118,7 +118,7 @@
       "additionalProperties": false,
       "required": ["sensor_key", "unit", "status", "uptime_ms", "error_code"],
       "properties": {
-        "sensor_key": { "$ref": "#/$defs/key" },
+        "sensor_key": { "$ref": "#/$defs/sensorKey" },
         "unit": { "enum": ["percent", "degC", "mV", "pH", "cm"] },
         "status": { "enum": ["missing", "error"] },
         "uptime_ms": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
@@ -140,6 +140,10 @@
           "items": { "oneOf": [{ "$ref": "#/$defs/readingOk" }, { "$ref": "#/$defs/readingUnavailable" }] }
         }
       }
+    },
+    "sensorKey": {
+      "type": "string",
+      "enum": ["air_humidity", "air_temperature", "orp", "ph", "water_level", "water_temperature"]
     },
     "commandReceivedPayload": {
       "type": "object", "additionalProperties": false,
