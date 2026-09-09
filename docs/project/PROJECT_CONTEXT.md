@@ -60,6 +60,12 @@ intenciones de dosis y Automation. Core v5 persiste la intención en ml y la
 versión fuerte de reglas; Web no calcula calibración ni fabrica ACK. Edge/HD-012
 siguen siendo propietarios de la conversión física y correlación posterior.
 
+**IMPLEMENTADO Y PUBLICADO / NO DESPLEGADO:** HD-012 añade ingest/proyección de
+los nueve eventos Sync v1 y un feed catch-up combinado de commands+dosing. El
+feed reutiliza los envelopes MQTT v1, cursor HMAC scoped y un binding
+fail-closed `HYDROBOX_CORE_DEVICE_KEY`; leerlo no cambia estado ni evidencia.
+El adapter HTTPS Edge y la reconciliación end-to-end siguen pendientes.
+
 **DISEÑO PUBLICADO / DEPLOYMENT PENDIENTE:** WB-005 define la
 topología del servidor universidad, aislamiento de MariaDB, HTTPS/MQTTS,
 identidades de mínimo privilegio, secretos externos, backup/restore,

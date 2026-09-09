@@ -182,9 +182,11 @@ idempotente, event log aceptado y receipt terminal, y correlaciona la intención
 de dosing con el `command_uuid` físico de Edge sin fabricar una orden central;
 fresh/33 integridad/upgrades v2→v5 pasan aislados. Cuarto slice IMPLEMENTADO Y
 PUBLICADO en Web `18e37bd`: endpoint batch, idempotencia batch/evento, receipts
-parciales y proyecciones atómicas de los nueve eventos sobre Core v5. Catch-up,
-adapter HTTPS Edge, seguridad productiva y reconciliación offline end-to-end
-continúan PENDIENTES.
+parciales y proyecciones atómicas de los nueve eventos sobre Core v5. Quinto
+slice IMPLEMENTADO Y PUBLICADO en Web `fc9a3ef`: feed catch-up combinado con los
+mismos envelopes MQTT v1, cursor HMAC scoped y binding fail-closed de dispositivo
+Core. Adapter HTTPS Edge, seguridad productiva y reconciliación offline
+end-to-end continúan PENDIENTES.
 
 ## E. Backend e infraestructura central
 

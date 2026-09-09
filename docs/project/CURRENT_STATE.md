@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `ce40284` | Core schema v5, correlación de dosing Edge y continuidad publicados |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `18e37bd` | contrato e ingest/proyección Sync v1 publicados; no desplegados |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `58567be` | Core schema v5, correlación de dosing Edge y continuidad publicados |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `fc9a3ef` | contrato, ingest/proyección y feed catch-up Sync v1 publicados; no desplegados |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -28,8 +28,9 @@ Web `ac28063` añade el validador PHP y especializa OpenAPI contra el mismo corp
 golden. Core v5 quedó implementado en `6df323e` con batches, events y receipts
 durables; `3724aaa` conserva además el UUID del comando físico calibrado por
 Edge sin fabricar un command central incompleto. Web `18e37bd` publica el
-endpoint batch, la idempotencia y las proyecciones atómicas por evento. La fase
-actual continúa HD-012 en el FEED HTTPS DE CATCH-UP WEB.**
+endpoint batch, la idempotencia y las proyecciones atómicas por evento;
+`fc9a3ef` añade el feed catch-up firmado/scoped de commands+dosing sin mutar
+estado. La fase actual continúa HD-012 en el ADAPTER HTTPS EDGE.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -167,6 +168,12 @@ actual continúa HD-012 en el FEED HTTPS DE CATCH-UP WEB.**
   lifecycle de commands, estado reportado y dosing confirmado. Duplicados no se
   reproyectan, conflictos no sobrescriben evidencia y la ventana máxima es 30
   días. MQTT permanece opt-in y no hubo deployment.
+- `fc9a3ef` publica `GET /api/v1/sites/{site_key}/sync/commands`: combina
+  commands `pending|sent` y dosing `pending` vigentes usando los mismos envelopes
+  MQTT v1, orden estable y cursor HMAC ligado a endpoint/sitio/dispositivo. La
+  lectura no cambia estado ni evidencia. `HYDROBOX_CORE_DEVICE_KEY` restringe
+  fail-closed el Core actual al único Edge mientras no exista routing
+  multi-device (`DEC-066`).
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
@@ -192,18 +199,18 @@ actual continúa HD-012 en el FEED HTTPS DE CATCH-UP WEB.**
   no incluye `venv`, por lo que no revalidó la creación completa del venv.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
-- Web: verificación canónica tras ingest Sync v1: **163/163 Pest**
-  (**1682 assertions**; 34 Unit + 129 Feature); ingest focalizado **7/7**,
+- Web: verificación canónica tras feed Sync v1: **167/167 Pest**
+  (**1754 assertions**; 34 Unit + 133 Feature); Sync endpoints **11/11**,
   contrato focalizado **3/3**, ejemplos OpenAPI **8/8** y Pint correctos. Los
   locks no cambiaron; MQTT sigue opt-in y nada fue desplegado.
 - Mobile no se revalidó en este checkpoint.
 
 ## Siguiente acción EXACTA
 
-1. Implementar el feed HTTPS de catch-up para commands/dosing con cursor opaco,
-   firmado y ligado al endpoint/sitio/dispositivo, sin mutar estado al leer.
-2. Evolucionar SQLite Edge y su adapter HTTPS detrás del port existente, con
+1. Evolucionar SQLite Edge y su adapter HTTPS detrás del port existente, con
    retry/receipt/cursor durable y sin confundir transporte con evidencia física.
+2. Hacer converger cada envelope del feed con el inbox MQTT existente y avanzar
+   el cursor únicamente después de persistir toda la página.
 3. Verificar desconexión/reintento/catch-up cross-repo antes de cerrar HD-012.
 
 ## Pendientes que NO deben perderse

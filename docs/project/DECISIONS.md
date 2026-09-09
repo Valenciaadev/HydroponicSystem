@@ -985,3 +985,23 @@ infiere duración, éxito ni evidencia. La proyección debe seguir siendo
 idempotente y rechazar correlaciones incompatibles.
 
 Revisable: Yes
+
+## DEC-066 — Ligar el feed Core al único dispositivo Edge configurado
+
+Status: Accepted
+
+Decision: Mientras Core v5 no tenga una dimensión de routing multi-device, el
+feed catch-up requiere `HYDROBOX_CORE_DEVICE_KEY` y solo atiende al principal
+Edge activo del mismo sitio y dispositivo. El cursor queda firmado y scoped por
+endpoint, sitio y dispositivo. Configuración ausente o inválida falla 503; otro
+dispositivo no obtiene el feed.
+
+Reason: Las tablas actuales de commands/dosing son globales al Core ligado a un
+sitio. Permitir que cualquier principal Edge del sitio las leyera duplicaría
+autoridad y podría dirigir una intención física al dispositivo equivocado.
+
+Consequences: El deployment actual soporta un Edge autoritativo por conexión
+Core. Multi-device real requiere modelar routing explícito y revisar este binding;
+la lectura sigue sin marcar `sent`, accepted o ACK.
+
+Revisable: Yes
