@@ -141,7 +141,7 @@ hardware. La revisión con el backend gráfico Windows se completó correctament
   cultivo, además de las vistas y diálogos anteriores.
 - Verificación local: regresión UX **19/19**, suite Desktop **101/101**,
   `py_compile`, `git diff --check` y previews deterministas con exit 0.
-- Estado: **PENDIENTE DE REVISIÓN VISUAL DEL USUARIO / NO PUBLICADO**.
+- Estado: **VALIDADO POR EL USUARIO / PUBLICADO** en `a72c380`.
 
 ## Corrección posterior a revisión visual — 2026-09-09
 
@@ -164,7 +164,7 @@ hardware. La revisión con el backend gráfico Windows se completó correctament
   oscuro y borde cian, por lo que no pierde contraste por estilos heredados.
 - Verificación local: regresión UX **20/20**, suite Desktop **102/102**,
   `py_compile`, `git diff --check` y previews de diálogos con exit 0.
-- Estado: **PENDIENTE DE REVISIÓN VISUAL DEL USUARIO / NO PUBLICADO**.
+- Estado: **VALIDADO POR EL USUARIO / PUBLICADO** en `a72c380`.
 
 ## Alcance que permanece posterior
 
