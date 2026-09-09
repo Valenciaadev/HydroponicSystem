@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hydrobox.local/contracts/sync/v1/contract.schema.json",
+  "title": "HydroBox Edge sync batch v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["batch_uuid", "payload_version", "device_key", "events"],
+  "properties": {
+    "batch_uuid": { "$ref": "#/$defs/uuid" },
+    "payload_version": { "const": 1 },
+    "device_key": { "$ref": "#/$defs/key" },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "nullableUuid": {
+      "oneOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }]
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_uuid", "event_type", "payload_version", "source_key",
+        "source_sequence", "occurred_at", "aggregate_type", "aggregate_key",
+        "correlation_uuid", "causation_uuid", "payload"
+      ],
+      "properties": {
+        "event_uuid": { "$ref": "#/$defs/uuid" },
+        "event_type": {
+          "enum": [
+            "telemetry.measurement_captured", "command.received", "command.accepted",
+            "command.completed", "command.failed", "actuator.state_reported",
+            "dosing_request.received", "nutrient.applied", "device.health_reported"
+          ]
+        },
+        "payload_version": { "const": 1 },
+        "source_key": { "$ref": "#/$defs/key" },
+        "source_sequence": { "type": "integer", "minimum": 1, "maximum": 9223372036854775807 },
+        "occurred_at": { "$ref": "#/$defs/timestamp" },
+        "aggregate_type": {
+          "enum": ["measurement", "command", "actuator", "dosing_request", "nutrient_application", "device"]
+        },
+        "aggregate_key": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "correlation_uuid": { "$ref": "#/$defs/nullableUuid" },
+        "causation_uuid": { "$ref": "#/$defs/nullableUuid" },
+        "payload": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "event_type": { "const": "telemetry.measurement_captured" } } },
+          "then": { "properties": { "aggregate_type": { "const": "measurement" }, "payload": { "$ref": "#/$defs/telemetryPayload" } } }
+        },
+        {
+          "if": { "properties": { "event_type": { "const": "command.received" } } },
+          "then": { "properties": { "aggregate_type": { "const": "command" }, "payload": { "$ref": "#/$defs/commandReceivedPayload" } } }
+        },
+        {
+          "if": { "properties": { "event_type": { "const": "command.accepted" } } },
+          "then": { "properties": { "aggregate_type": { "const": "command" }, "payload": { "$ref": "#/$defs/commandAcceptedPayload" } } }
+        },
+        {
+          "if": { "properties": { "event_type": { "const": "command.completed" } } },
+          "then": { "properties": { "aggregate_type": { "const": "command" }, "payload": { "$ref": "#/$defs/commandCompletedPayload" } } }
+        },
+        {
+          "if": { "properties": { "event_type": { "const": "command.failed" } } },
+          "then": { "properties": { "aggregate_type": { "const": "command" }, "payload": { "$ref": "#/$defs/commandFailedPayload" } } }
+        },
+        {
+          "if": { "properties": { "event_type": { "const": "actuator.state_reported" } } },
+          "then": { "properties": { "aggregate_type": { "const": "actuator" }, "payload": { "$ref": "#/$defs/reportedStatePayload" } } }
+        },
+        {
+          "if": { "properties": { "event_type": { "const": "dosing_request.received" } } },
+          "then": { "properties": { "aggregate_type": { "const": "dosing_request" }, "payload": { "$ref": "#/$defs/dosingReceivedPayload" } } }
+        },
+        {
+          "if": { "properties": { "event_type": { "const": "nutrient.applied" } } },
+          "then": { "properties": { "aggregate_type": { "const": "nutrient_application" }, "payload": { "$ref": "#/$defs/nutrientAppliedPayload" } } }
+        },
+        {
+          "if": { "properties": { "event_type": { "const": "device.health_reported" } } },
+          "then": { "properties": { "aggregate_type": { "const": "device" }, "payload": { "$ref": "#/$defs/healthPayload" } } }
+        }
+      ]
+    },
+    "readingOk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sensor_key", "unit", "status", "uptime_ms", "value"],
+      "properties": {
+        "sensor_key": { "$ref": "#/$defs/key" },
+        "unit": { "enum": ["percent", "degC", "mV", "pH", "cm"] },
+        "status": { "const": "ok" },
+        "uptime_ms": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "value": { "type": "number" }
+      }
+    },
+    "readingUnavailable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sensor_key", "unit", "status", "uptime_ms", "error_code"],
+      "properties": {
+        "sensor_key": { "$ref": "#/$defs/key" },
+        "unit": { "enum": ["percent", "degC", "mV", "pH", "cm"] },
+        "status": { "enum": ["missing", "error"] },
+        "uptime_ms": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "error_code": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "telemetryPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measurement_uuid", "boot_id", "edge_session", "batch_seq", "batch_status", "readings"],
+      "properties": {
+        "measurement_uuid": { "$ref": "#/$defs/uuid" },
+        "boot_id": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+        "edge_session": { "$ref": "#/$defs/uuid" },
+        "batch_seq": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "batch_status": { "enum": ["complete", "partial"] },
+        "readings": {
+          "type": "array", "minItems": 1, "maxItems": 6,
+          "items": { "oneOf": [{ "$ref": "#/$defs/readingOk" }, { "$ref": "#/$defs/readingUnavailable" }] }
+        }
+      }
+    },
+    "commandReceivedPayload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["command_uuid", "transport", "received_at"],
+      "properties": {
+        "command_uuid": { "$ref": "#/$defs/uuid" },
+        "transport": { "enum": ["mqtt", "https"] },
+        "received_at": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "commandAcceptedPayload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["command_uuid", "boot_id", "edge_session", "uptime_ms"],
+      "properties": {
+        "command_uuid": { "$ref": "#/$defs/uuid" },
+        "boot_id": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+        "edge_session": { "$ref": "#/$defs/uuid" },
+        "uptime_ms": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "basis": { "enum": ["output_applied", "feedback_verified", "safe_state_applied"] }
+      }
+    },
+    "commandCompletedPayload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["command_uuid", "boot_id", "edge_session", "uptime_ms", "basis"],
+      "properties": {
+        "command_uuid": { "$ref": "#/$defs/uuid" },
+        "boot_id": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+        "edge_session": { "$ref": "#/$defs/uuid" },
+        "uptime_ms": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "basis": { "enum": ["output_applied", "feedback_verified", "safe_state_applied"] }
+      }
+    },
+    "commandFailedPayload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["command_uuid", "outcome", "code", "uptime_ms"],
+      "properties": {
+        "command_uuid": { "$ref": "#/$defs/uuid" },
+        "outcome": { "enum": ["failed", "expired"] },
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$" },
+        "uptime_ms": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+      }
+    },
+    "reportedStatePayload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actuator_key", "state", "basis", "boot_id", "edge_session", "uptime_ms"],
+      "properties": {
+        "actuator_key": { "$ref": "#/$defs/key" },
+        "state": { "type": "integer", "enum": [0, 1] },
+        "basis": { "enum": ["output_applied", "feedback_verified", "safe_state_applied"] },
+        "boot_id": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+        "edge_session": { "$ref": "#/$defs/uuid" },
+        "uptime_ms": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "command_uuid": { "$ref": "#/$defs/uuid" }
+      }
+    },
+    "dosingReceivedPayload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["request_uuid", "transport", "received_at"],
+      "properties": {
+        "request_uuid": { "$ref": "#/$defs/uuid" },
+        "transport": { "enum": ["mqtt", "https"] },
+        "received_at": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "nutrientAppliedPayload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["application_uuid", "request_uuid", "command_uuid", "nutrient_key", "actuator_key", "amount_ml", "evidence_basis", "applied_at"],
+      "properties": {
+        "application_uuid": { "$ref": "#/$defs/uuid" },
+        "request_uuid": { "$ref": "#/$defs/uuid" },
+        "command_uuid": { "$ref": "#/$defs/uuid" },
+        "nutrient_key": { "$ref": "#/$defs/key" },
+        "actuator_key": { "$ref": "#/$defs/key" },
+        "amount_ml": { "type": "string", "pattern": "^(?:0\\.(?!000)\\d{3}|[1-9]\\d{0,6}\\.\\d{3})$" },
+        "evidence_basis": { "enum": ["output_applied", "feedback_verified"] },
+        "applied_at": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "healthComponent": {
+      "type": "object", "additionalProperties": false,
+      "required": ["component_key", "state", "detail_code", "updated_at"],
+      "properties": {
+        "component_key": { "$ref": "#/$defs/key" },
+        "state": { "enum": ["starting", "online", "offline", "degraded", "failed", "stopped"] },
+        "detail_code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_.-]{1,95}$" },
+        "updated_at": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "healthPayload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "observed_at", "components"],
+      "properties": {
+        "status": { "enum": ["starting", "ready", "degraded_remote", "degraded_hardware", "degraded_storage", "stopping"] },
+        "observed_at": { "$ref": "#/$defs/timestamp" },
+        "components": {
+          "type": "array", "minItems": 1, "maxItems": 16,
+          "items": { "$ref": "#/$defs/healthComponent" }
+        }
+      }
+    }
+  }
+}

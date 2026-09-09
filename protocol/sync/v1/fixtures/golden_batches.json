@@ -1,0 +1,202 @@
+{
+  "valid": [
+    {
+      "name": "all-event-types",
+      "batch": {
+        "batch_uuid": "ab6cccad-a472-5d5d-bb32-f4427c27c952",
+        "payload_version": 1,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "9d31eca3-9555-52da-8500-dead13b8b955",
+            "event_type": "telemetry.measurement_captured",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 1,
+            "occurred_at": "2026-09-09T08:00:00.000Z",
+            "aggregate_type": "measurement",
+            "aggregate_key": "11111111-1111-4111-8111-111111111111",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "measurement_uuid": "11111111-1111-4111-8111-111111111111",
+              "boot_id": "0123456789abcdef",
+              "edge_session": "22222222-2222-4222-8222-222222222222",
+              "batch_seq": 0,
+              "batch_status": "partial",
+              "readings": [
+                { "sensor_key": "water_level", "unit": "cm", "status": "ok", "uptime_ms": 100, "value": 0.0 },
+                { "sensor_key": "ph", "unit": "pH", "status": "missing", "uptime_ms": 100, "error_code": "SENSOR_TIMEOUT" }
+              ]
+            }
+          },
+          {
+            "event_uuid": "d31f85a8-2fde-5cce-8daa-f41c4783b77c",
+            "event_type": "command.received",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 2,
+            "occurred_at": "2026-09-09T08:00:01.000Z",
+            "aggregate_type": "command",
+            "aggregate_key": "33333333-3333-4333-8333-333333333333",
+            "correlation_uuid": "33333333-3333-4333-8333-333333333333",
+            "causation_uuid": null,
+            "payload": {
+              "command_uuid": "33333333-3333-4333-8333-333333333333",
+              "transport": "mqtt",
+              "received_at": "2026-09-09T08:00:01.000Z"
+            }
+          },
+          {
+            "event_uuid": "b037e74f-c0d7-51f2-a1d6-517a8d0aec0c",
+            "event_type": "command.accepted",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 3,
+            "occurred_at": "2026-09-09T08:00:02.000Z",
+            "aggregate_type": "command",
+            "aggregate_key": "33333333-3333-4333-8333-333333333333",
+            "correlation_uuid": "33333333-3333-4333-8333-333333333333",
+            "causation_uuid": "d31f85a8-2fde-5cce-8daa-f41c4783b77c",
+            "payload": {
+              "command_uuid": "33333333-3333-4333-8333-333333333333",
+              "boot_id": "0123456789abcdef",
+              "edge_session": "22222222-2222-4222-8222-222222222222",
+              "uptime_ms": 200
+            }
+          },
+          {
+            "event_uuid": "7fb335a8-776e-59c7-8bee-1763fe453918",
+            "event_type": "command.completed",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 4,
+            "occurred_at": "2026-09-09T08:00:03.000Z",
+            "aggregate_type": "command",
+            "aggregate_key": "33333333-3333-4333-8333-333333333333",
+            "correlation_uuid": "33333333-3333-4333-8333-333333333333",
+            "causation_uuid": "b037e74f-c0d7-51f2-a1d6-517a8d0aec0c",
+            "payload": {
+              "command_uuid": "33333333-3333-4333-8333-333333333333",
+              "boot_id": "0123456789abcdef",
+              "edge_session": "22222222-2222-4222-8222-222222222222",
+              "uptime_ms": 300,
+              "basis": "output_applied"
+            }
+          },
+          {
+            "event_uuid": "de9af968-5045-58dd-bae0-7afcef37ed3a",
+            "event_type": "command.failed",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 5,
+            "occurred_at": "2026-09-09T08:00:04.000Z",
+            "aggregate_type": "command",
+            "aggregate_key": "66666666-6666-4666-8666-666666666666",
+            "correlation_uuid": "66666666-6666-4666-8666-666666666666",
+            "causation_uuid": null,
+            "payload": {
+              "command_uuid": "66666666-6666-4666-8666-666666666666",
+              "outcome": "expired",
+              "code": "COMMAND_EXPIRED",
+              "uptime_ms": 400
+            }
+          },
+          {
+            "event_uuid": "8c86b018-9e28-59d2-a27b-ad194c8b9e31",
+            "event_type": "actuator.state_reported",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 6,
+            "occurred_at": "2026-09-09T08:00:05.000Z",
+            "aggregate_type": "actuator",
+            "aggregate_key": "water_pump",
+            "correlation_uuid": "33333333-3333-4333-8333-333333333333",
+            "causation_uuid": "7fb335a8-776e-59c7-8bee-1763fe453918",
+            "payload": {
+              "actuator_key": "water_pump",
+              "state": 1,
+              "basis": "output_applied",
+              "boot_id": "0123456789abcdef",
+              "edge_session": "22222222-2222-4222-8222-222222222222",
+              "uptime_ms": 300,
+              "command_uuid": "33333333-3333-4333-8333-333333333333"
+            }
+          },
+          {
+            "event_uuid": "0d9351b0-b169-517d-8121-f7c81fb7b3e9",
+            "event_type": "dosing_request.received",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 7,
+            "occurred_at": "2026-09-09T08:00:06.000Z",
+            "aggregate_type": "dosing_request",
+            "aggregate_key": "44444444-4444-4444-8444-444444444444",
+            "correlation_uuid": "44444444-4444-4444-8444-444444444444",
+            "causation_uuid": null,
+            "payload": {
+              "request_uuid": "44444444-4444-4444-8444-444444444444",
+              "transport": "https",
+              "received_at": "2026-09-09T08:00:06.000Z"
+            }
+          },
+          {
+            "event_uuid": "3f327f45-e0d8-5a2f-a7f8-f75a844e76c7",
+            "event_type": "nutrient.applied",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 8,
+            "occurred_at": "2026-09-09T08:00:07.000Z",
+            "aggregate_type": "nutrient_application",
+            "aggregate_key": "55555555-5555-4555-8555-555555555555",
+            "correlation_uuid": "44444444-4444-4444-8444-444444444444",
+            "causation_uuid": "7fb335a8-776e-59c7-8bee-1763fe453918",
+            "payload": {
+              "application_uuid": "55555555-5555-4555-8555-555555555555",
+              "request_uuid": "44444444-4444-4444-8444-444444444444",
+              "command_uuid": "33333333-3333-4333-8333-333333333333",
+              "nutrient_key": "flora_grow",
+              "actuator_key": "flora_grow_pump",
+              "amount_ml": "12.500",
+              "evidence_basis": "output_applied",
+              "applied_at": "2026-09-09T08:00:07.000Z"
+            }
+          },
+          {
+            "event_uuid": "32f88f87-dbf1-521b-9ccc-c8d6f45b38cc",
+            "event_type": "device.health_reported",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 9,
+            "occurred_at": "2026-09-09T08:00:08.000Z",
+            "aggregate_type": "device",
+            "aggregate_key": "edge_main",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "status": "ready",
+              "observed_at": "2026-09-09T08:00:08.000Z",
+              "components": [
+                { "component_key": "serial_link", "state": "online", "detail_code": "ONLINE", "updated_at": "2026-09-09T08:00:08.000Z" },
+                { "component_key": "remote_api", "state": "offline", "detail_code": "OFFLINE", "updated_at": "2026-09-09T08:00:08.000Z" }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    { "name": "foreign-device", "source": "all-event-types", "path": "events.0.source_key", "value": "edge_foreign", "code": "sync.identity_mismatch" },
+    { "name": "unsupported-event", "source": "all-event-types", "path": "events.0.event_type", "value": "telemetry.unknown", "code": "sync.unsupported_event" },
+    { "name": "non-increasing-sequence", "source": "all-event-types", "path": "events.1.source_sequence", "value": 1, "code": "sync.sequence_conflict" },
+    { "name": "duplicate-event-uuid", "source": "all-event-types", "path": "events.1.event_uuid", "copy_from": "events.0.event_uuid", "code": "sync.payload_invalid" },
+    { "name": "wrong-telemetry-unit", "source": "all-event-types", "path": "events.0.payload.readings.0.unit", "value": "pH", "code": "sync.payload_invalid" },
+    { "name": "completed-without-basis", "source": "all-event-types", "path": "events.3.payload.basis", "delete": true, "code": "sync.payload_invalid" },
+    { "name": "state-aggregate-mismatch", "source": "all-event-types", "path": "events.5.aggregate_key", "value": "fan", "code": "sync.payload_invalid" },
+    { "name": "non-canonical-amount", "source": "all-event-types", "path": "events.7.payload.amount_ml", "value": "12.5", "code": "sync.payload_invalid" },
+    { "name": "health-device-mismatch", "source": "all-event-types", "path": "events.8.aggregate_key", "value": "edge_other", "code": "sync.identity_mismatch" },
+    { "name": "duplicate-health-component", "source": "all-event-types", "path": "events.8.payload.components.1.component_key", "value": "serial_link", "code": "sync.payload_invalid" },
+    { "name": "non-utc-timestamp", "source": "all-event-types", "path": "events.0.occurred_at", "value": "2026-09-09T03:00:00-05:00", "code": "sync.payload_invalid" }
+  ]
+}
