@@ -28,6 +28,10 @@ $UpgradeV4VerifyScript = Join-Path `
     $RepoRoot `
     "database\scripts\verify\verify-upgrade-v3-to-v4.ps1"
 
+$UpgradeV5VerifyScript = Join-Path `
+    $RepoRoot `
+    "database\scripts\verify\verify-upgrade-v4-to-v5.ps1"
+
 $SchemaTest = Join-Path `
     $RepoRoot `
     "database\core\tests\schema\01_fresh_install_counts.sql"
@@ -41,6 +45,7 @@ foreach ($RequiredPath in @(
     $FreshVerifyScript,
     $UpgradeVerifyScript,
     $UpgradeV4VerifyScript,
+    $UpgradeV5VerifyScript,
     $SchemaTest,
     $IntegrityRoot
 )) {
@@ -266,6 +271,55 @@ $IntegrityTests = @(
         PassCount  = 0
         ErrorCode  = "1452"
         Constraint = "dosing_requests_fk_actuator_command"
+    }
+    [PSCustomObject]@{
+        File       = "26_sync_ingest_valid_workflow.sql"
+        Mode       = "success"
+        PassCount  = 5
+        ErrorCode  = $null
+        Constraint = $null
+    }
+    [PSCustomObject]@{
+        File       = "27_sync_ingest_duplicate_batch.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "1062"
+        Constraint = "sync_ingest_batches_uq_batch_uuid"
+    }
+    [PSCustomObject]@{
+        File       = "28_sync_ingest_duplicate_sequence.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "1062"
+        Constraint = "sync_ingest_events_uq_source_sequence"
+    }
+    [PSCustomObject]@{
+        File       = "29_sync_ingest_invalid_json.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "4025"
+        Constraint = "sync_ingest_events_ck_event_payload_json"
+    }
+    [PSCustomObject]@{
+        File       = "30_sync_receipt_invalid_lifecycle.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "4025"
+        Constraint = "sync_event_receipts_ck_status_lifecycle"
+    }
+    [PSCustomObject]@{
+        File       = "31_sync_receipt_immutable.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "1644"
+        Constraint = "sync_event_receipts are immutable"
+    }
+    [PSCustomObject]@{
+        File       = "32_sync_receipt_requires_event_identity.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "1452"
+        Constraint = "sync_event_receipts_fk_event_identity"
     }
 )
 
@@ -517,6 +571,14 @@ try {
     Write-Host "OK: upgrade v3 -> v4 validado."
     Write-Host ""
 
+    Write-Host "=== Verificación de upgrade v4 -> v5 ==="
+
+    & $UpgradeV5VerifyScript -Image $Image
+
+    Write-Host ""
+    Write-Host "OK: upgrade v4 -> v5 validado."
+    Write-Host ""
+
     $Succeeded = $true
 
     Write-Host "============================================"
@@ -525,10 +587,11 @@ try {
     Write-Host ""
     Write-Host "Fresh install:   OK"
     Write-Host "Schema tests:    OK"
-    Write-Host "Integrity tests: 25/25 OK"
+    Write-Host "Integrity tests: 32/32 OK"
     Write-Host "Final cleanup:   OK"
     Write-Host "Upgrade v2->v3:  OK"
     Write-Host "Upgrade v3->v4:  OK"
+    Write-Host "Upgrade v4->v5:  OK"
     Write-Host ""
 }
 finally {

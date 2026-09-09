@@ -180,6 +180,22 @@ anterior.
 6. Pruebas cross-repo de disconnect/reconnect/restart/duplicate/conflict/partial.
 7. Documentar operación; deployment y credenciales reales siguen gated.
 
+### Core schema v5 implementado
+
+El segundo slice materializa tres stores distintos:
+
+- `sync_ingest_batches`: identidad del batch/Idempotency-Key, sitio,
+  dispositivo, cantidad y hash de la petición;
+- `sync_ingest_events`: log de eventos aceptados, con secuencia única por
+  sitio/dispositivo, envelope completo y hash canónico;
+- `sync_event_receipts`: resultado terminal original `accepted|rejected`.
+
+`duplicate` se calcula al reencontrar el mismo UUID/identidad/hash y devuelve el
+receipt original; no se persiste como cuarto estado. Un receipt accepted queda
+ligado mediante FK compuesta al mismo batch, sitio, dispositivo, UUID y hash del
+evento. Los receipts son inmutables. Fresh install, integridad y upgrade v4→v5
+se verifican solo en MariaDB temporal; ninguna DB persistente fue migrada.
+
 ## 11. Criterios de salida
 
 - fixtures válidos/invalidos coinciden en Python/PHP/OpenAPI;

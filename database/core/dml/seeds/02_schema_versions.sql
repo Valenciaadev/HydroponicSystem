@@ -40,4 +40,9 @@ VALUES
     4,
     'core-v4-api-control-intents',
     'Agrega versionado Automation e intenciones durables de dosificación.'
+),
+(
+    5,
+    'core-v5-sync-ingest',
+    'Agrega batches, event log y receipts durables para Sync v1.'
 );

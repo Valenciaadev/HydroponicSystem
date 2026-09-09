@@ -10,9 +10,8 @@ $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 $DatabaseRoot = Join-Path $RepoRoot "database"
 $Migration003 = Join-Path $DatabaseRoot "core\migrations\003_automation_scheduling.sql"
 $Migration004 = Join-Path $DatabaseRoot "core\migrations\004_api_control_intents.sql"
-$FreshVerifyScript = Join-Path $DatabaseRoot "scripts\verify\verify-fresh-install.ps1"
 
-foreach ($RequiredPath in @($Migration003, $Migration004, $FreshVerifyScript)) {
+foreach ($RequiredPath in @($Migration003, $Migration004)) {
     if (-not (Test-Path $RequiredPath)) {
         throw "No existe el recurso requerido: $RequiredPath"
     }
@@ -41,7 +40,11 @@ function Invoke-SortedSqlDirectory {
     param([Parameter(Mandatory = $true)][string]$Path)
 
     if (-not (Test-Path $Path)) { return }
-    foreach ($File in @(Get-ChildItem $Path -File -Filter "*.sql" | Sort-Object Name)) {
+    foreach ($File in @(
+        Get-ChildItem $Path -File -Filter "*.sql" |
+            Where-Object { $_.Name -ne "01_sync_event_receipts_immutable.sql" } |
+            Sort-Object Name
+    )) {
         Invoke-ContainerSqlFile -Path $File.FullName
     }
 }
@@ -160,7 +163,17 @@ WHERE rule_uuid = '44444444-4444-4444-8444-444444444444';
     $CleanupSql | docker exec -i $TestContainer sh -lc 'mariadb -uroot'
     if ($LASTEXITCODE -ne 0) { throw "No fue posible limpiar el fixture." }
 
-    & $FreshVerifyScript -ContainerName $TestContainer
+    $CleanState = docker exec $TestContainer mariadb -uroot -N -B -e `
+        "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='hydrobox' AND TABLE_TYPE='BASE TABLE'), (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='hydrobox' AND TABLE_TYPE='VIEW'), (SELECT COUNT(*) FROM hydrobox.schema_versions), (SELECT COUNT(*) FROM hydrobox.automation_rules), (SELECT COUNT(*) FROM hydrobox.dosing_requests);"
+    if ($LASTEXITCODE -ne 0 -or $CleanState -ne "22`t1`t4`t0`t0") {
+        throw "Core v4 no quedó íntegro o limpio después del upgrade."
+    }
+
+    docker exec $TestContainer mariadb-check -uroot --check --databases hydrobox |
+        Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "mariadb-check detectó un problema en Core v4."
+    }
     $Succeeded = $true
 
     Write-Host ""

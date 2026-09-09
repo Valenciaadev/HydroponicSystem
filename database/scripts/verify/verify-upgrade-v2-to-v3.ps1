@@ -64,6 +64,7 @@ function Invoke-SortedSqlDirectory {
 
     foreach ($File in @(
         Get-ChildItem -Path $Path -File -Filter "*.sql" |
+            Where-Object { $_.Name -ne "01_sync_event_receipts_immutable.sql" } |
             Sort-Object Name
     )) {
         Invoke-ContainerSqlFile -Path $File.FullName

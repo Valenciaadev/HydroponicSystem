@@ -20,7 +20,7 @@ if (
 $sql = @"
 SELECT 'base_tables',
        COUNT(*),
-       22
+       25
 FROM information_schema.TABLES
 WHERE TABLE_SCHEMA = 'hydrobox'
   AND TABLE_TYPE = 'BASE TABLE'
@@ -99,7 +99,7 @@ SELECT 'sync_outbox', COUNT(*), 0
 FROM hydrobox.sync_outbox
 
 UNION ALL
-SELECT 'schema_versions', COUNT(*), 4
+SELECT 'schema_versions', COUNT(*), 5
 FROM hydrobox.schema_versions
 
 UNION ALL
@@ -123,10 +123,22 @@ SELECT 'dosing_requests', COUNT(*), 0
 FROM hydrobox.dosing_requests
 
 UNION ALL
+SELECT 'sync_ingest_batches', COUNT(*), 0
+FROM hydrobox.sync_ingest_batches
+
+UNION ALL
+SELECT 'sync_ingest_events', COUNT(*), 0
+FROM hydrobox.sync_ingest_events
+
+UNION ALL
+SELECT 'sync_event_receipts', COUNT(*), 0
+FROM hydrobox.sync_event_receipts
+
+UNION ALL
 
 SELECT 'current_schema_version',
        COALESCE(MAX(version_number), 0),
-       4
+       5
 FROM hydrobox.schema_versions;
 "@
 
