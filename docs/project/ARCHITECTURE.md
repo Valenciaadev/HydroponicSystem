@@ -14,9 +14,9 @@ flowchart LR
     D -. adaptadores/defaults legacy .-> DB1[(hydrophonic_sys<br/>LEGACY)]
     W[Web/Backend<br/>Laravel 12] --> WDB[(Esquema Web legacy)]
     W -. /api/v1 WB-003/WB-004<br/>publicado, no desplegado .-> DB2
-    M[Mobile<br/>Kotlin + Compose] -->|HTTPS API fija<br/>sin versión visible| W
+    M[Mobile<br/>Kotlin + Compose] -->|HTTPS configurable<br/>API legacy| W
     W -->|MQTT directo<br/>transicional| B[Broker actual]
-    M -->|MQTT directo<br/>1883 sin TLS| B
+    M -->|MQTT directo legacy<br/>off por defecto/release| B
     E[hydrobox-edge recuperado]:::legacy -. referencia; no ejecutar .-> B
     classDef legacy stroke-dasharray: 5 5
 ```

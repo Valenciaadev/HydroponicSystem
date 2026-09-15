@@ -7,9 +7,9 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `c5b7446` | HD-012 completo y publicado; no desplegado |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `d0d7681` | HD-012 completo/cerrado; no desplegado |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `3f05c5a` | bridge aislado Sync v1 publicado; no desplegado |
-| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
+| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `f4bb635` | MB-001 completo/cerrado; baseline CI verde |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
 deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
@@ -42,8 +42,10 @@ batch ante fallos transitorios. `ec99d8d` compone una sesión Central API
 supervisada compartida por upload y catch-up, con backoff y lifecycle cancelable.
 Web `aab53d0` y Edge `84d83cb` validan la matriz cross-repo mediante Laravel real
 y SQLite temporal, sin listener ni red externa; `acdce82` añade health/logging
-seguro para thresholds de retry, receipts rechazados y recuperación. La fase
-actual pasa a Fase 21 / MB-001 — baseline reproducible Mobile.**
+seguro para thresholds de retry, receipts rechazados y recuperación. Mobile
+MB-001 quedó COMPLETADO/PUBLICADO en `9e4eef9`–`f4bb635`: configuración inerte
+por entorno, contrato legacy caracterizado y CI Android reproducible. La fase
+actual es Fase 21 / MB-002 — sesión segura sin password persistido.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -194,6 +196,11 @@ actual pasa a Fase 21 / MB-001 — baseline reproducible Mobile.**
   rechazos/recuperación sin payloads ni secretos. Operación:
   `SYNC_OFFLINE_OPERATIONS.md`. La retención mínima se satisface sin pruning
   automático en v1; el pruning acotado para control de espacio queda separado.
+- Mobile `9e4eef9`–`f4bb635` completa MB-001: base API y MQTT legacy salen del
+  código fijo hacia configuración local sanitizada; defaults no conectan
+  infraestructura, release fuerza MQTT off y 10 tests caracterizan configuración
+  y payloads legacy. CI `35002475731` y `35003103537` pasan unit, lint y assemble
+  con JDK 17/SDK 36; Mobile #2 está CLOSED. El host local sigue sin JDK/SDK.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
@@ -225,16 +232,18 @@ actual pasa a Fase 21 / MB-001 — baseline reproducible Mobile.**
   (**1754 assertions**; 34 Unit + 133 Feature); Sync endpoints **11/11**,
   contrato focalizado **3/3**, ejemplos OpenAPI **8/8** y Pint correctos. Los
   locks no cambiaron; MQTT sigue opt-in y nada fue desplegado.
-- Mobile no se revalidó en este checkpoint.
+- Mobile: **10/10 unit tests**, `lintDebug` y `assembleDebug` pasan en CI
+  `35002475731` y nuevamente en `35003103537` con JDK 17/SDK 36. El test
+  instrumentado de template no se declara cobertura funcional.
 
 ## Siguiente acción EXACTA
 
-1. Entrar a Fase 21 / MB-001: recuperar Git/AGENTS del repo Mobile y auditar
-   Gradle, JDK/Android SDK, variantes, configuración por entorno, tests y
-   contratos API/MQTT legacy sin modificar todavía contratos compartidos.
-2. Diseñar e implementar un baseline Mobile reproducible y sanitizado; después
-   continuar MB-002/MB-003 según dependencias. Deployment, secretos y hardware
-   permanecen gated.
+1. Ejecutar MB-002: auditar lifecycle de sesión, Room/DataStore y backup; diseñar
+   la eliminación irreversible de `passwordPlain` sin persistir el password en
+   otra ubicación y sin inventar tokens que la API aún no emite.
+2. Implementar migration Room y pruebas de sesión/logout/expiry/error sobre una
+   frontera de token segura; coordinar con WB-002/WB-003. Después continuar
+   MB-003. Deployment, secretos y hardware permanecen gated.
 
 ## Pendientes que NO deben perderse
 

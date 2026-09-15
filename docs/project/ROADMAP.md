@@ -259,9 +259,16 @@ usuarios (`8c76f22`) y dejó el manifiesto de retiro en `1df6039`. WB-006 cumple
 su criterio con adapters temporales explícitos; eliminar legacy queda
 diferido hasta migrar Mobile y comprobar consumidores.
 
-### Fase 21 — Integración/migración Mobile — PENDIENTE
+### Fase 21 — Integración/migración Mobile — ACTUAL / MB-001 IMPLEMENTADO
 
 Consumir API central segura, eliminar contratos directos con infraestructura, manejar permisos, estado, automatizaciones, alertas e historial.
+
+MB-001 quedó implementado, verificado y publicado en Mobile
+`9e4eef9`–`f4bb635`: configuración por entorno con placeholders inertes, MQTT
+legacy deshabilitado por defecto/off en release, inventario completo y CI JDK
+17/SDK 36 con 10/10 unit tests, lint y assemble. Mobile #2 está cerrado. MB-002
+es la unidad actual: eliminar `passwordPlain` y establecer una sesión segura sin
+fabricar un token antes de que la API implemente su emisión.
 
 ## G. Distribución Desktop
 

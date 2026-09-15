@@ -110,7 +110,14 @@ esto evita exponer datos cross-site pero no constituye la solución final.
 
 **IMPLEMENTADO:** aplicación Android nativa con Kotlin 2.0.21, Jetpack Compose/Material 3, Room, DataStore, coroutines y HiveMQ MQTT. Tiene pantallas de cuenta, cultivos, historial, resumen, sensores, actuadores, notificaciones y configuración.
 
-**TRANSITIONAL:** consume una base API HTTPS fija y no versionada en código, y publica comandos directamente a un broker MQTT fijo. La persistencia local actual incluye una contraseña en texto plano; es un riesgo pendiente, no un contrato aceptado.
+**IMPLEMENTADO / MB-001:** baseline reproducible con JDK 17/SDK 36 en CI,
+configuración API/MQTT fuera del código fijo, placeholders inertes y tests de
+caracterización. MQTT directo queda deshabilitado por defecto y forzado off en
+release.
+
+**TRANSITIONAL:** aún consume las rutas API legacy y conserva el cliente MQTT
+directo para debug. La persistencia local actual incluye `passwordPlain`; es el
+riesgo actual de MB-002, no un contrato aceptado.
 
 **PENDIENTE:** consumir la API central versionada con autenticación/autorización; nunca acceder directamente a MariaDB.
 
