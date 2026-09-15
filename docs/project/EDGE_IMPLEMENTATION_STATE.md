@@ -26,6 +26,8 @@ Actualizado: 2026-09-15. **HD-007 COMPLETADO / WB-007 COMPLETADO Y PUBLICADO / H
 | `e26eeb2` + `42aea37` | Contrato Sync v1: schema/fixtures, seis sensor keys y validador Python estricto para nueve eventos | suite actual 124: 121 pass + 3 skips; 5/5 contrato Sync |
 | `a37c903` | Catch-up de commands+dosing sobre el inbox MQTT existente y cursor durable en metadata SQLite | suite actual 129: 126 pass + 3 skips; compileall |
 | `fb78dce` | Transporte HTTPS Sync v1 con TLS/hostname, bearer externo, timeout, receipts/feed estrictos y errores tipados; sin composición | suite actual 134: 131 pass + 3 skips; compileall |
+| `70383d5` | SQLite v4 conserva intentos, próxima fecha, error y receipt terminal inmutable por item de outbox | suite actual 135: 132 pass + 3 skips; compileall |
+| `300ff0d` | Mapper durable de outbox a los nueve eventos Sync v1, incluida composición de telemetría y receipts de recepción MQTT/HTTPS | suite actual 138: 135 pass + 3 skips; compileall |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -114,9 +116,10 @@ broker institucional, PKI real, Linux/Jetson ni deployment.
   existe y el flujo Web→broker→Edge está validado solo
   con certificados/ACL efímeros; operación institucional sigue gated.
 - El feed catch-up ya converge en el inbox MQTT y conserva su cursor SQLite
-  después de la página completa. La outbox todavía no produce el batch Sync v1
-  ni implementa upload/retry/receipt; el contrato cross-repo sí quedó fijado en
-  `protocol/sync/v1`.
+  después de la página completa. La outbox ya produce batches Sync v1
+  deterministas y SQLite v4 conserva retry/receipts. Falta que `SyncCoordinator`
+  aplique responses parciales y backoff, y después componer upload/catch-up con
+  el adapter HTTPS; el contrato cross-repo está fijado en `protocol/sync/v1`.
 - Firmware consolidado continúa en HD-008; ACK/reported state end-to-end en
   HD-009; Desktop retira HardwareThread físico en HD-010.
 

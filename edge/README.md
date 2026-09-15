@@ -14,8 +14,8 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
-- SQLite local con WAL, schema v3, journal, inbox MQTT/commands, batches y outbox
-  idempotente.
+- SQLite local con WAL, schema v4, journal, inbox MQTT/commands, batches, outbox
+  idempotente, retry y receipts terminales.
 - Health separa storage, hardware y conectividad remota.
 - Logging JSON/texto redacta campos sensibles.
 - Codec Edge independiente validado contra todos los fixtures físicos v1.
@@ -51,13 +51,15 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   deadline de shutdown, backpressure serial y 256 batches acelerados.
 - Tests usan directorios temporales y no conectan servicios reales.
 
-Verificación vigente por defecto: **134 tests Edge** (**131 pass + 3 skipped**)
+Verificación vigente por defecto: **138 tests Edge** (**135 pass + 3 skipped**)
 y compileall con Python 3.10.11; la regresión adapter/inbox/runtime pasó
 **20/20** y el harness MQTT explícito **1/1**.
-El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python y
-coordinador local de catch-up. El adapter HTTPS valida TLS/hostname, bearer desde
-archivo, timeout, envelopes y errores; permanece sin composición hasta que la
-outbox produzca batches/receipts v1 y no acredita un servidor remoto.
+El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python,
+mapper durable de los nueve eventos y coordinador local de catch-up. El mapper
+compone telemetría desde muestras SQLite y mantiene UUID/secuencia deterministas.
+El adapter HTTPS valida TLS/hostname, bearer desde archivo, timeout, envelopes y
+errores; permanece sin composición hasta que el coordinador aplique receipts y
+backoff v1, y no acredita un servidor remoto.
 La instalación DEV Windows del baseline fue validada en un venv temporal aislado
 y el nuevo lock Paho se validó offline en un target temporal. El Python embebido
 disponible no incluye `venv`, por lo que no se repitió la creación completa del

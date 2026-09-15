@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `70383d5` | catch-up, HTTPS fail-closed y SQLite Edge v4 publicados |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `300ff0d` | mapper Sync v1 Edge y SQLite v4 publicados; HTTPS aún sin composición |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `fc9a3ef` | contrato, ingest/proyección y feed catch-up Sync v1 publicados; no desplegados |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
@@ -32,10 +32,12 @@ endpoint batch, la idempotencia y las proyecciones atómicas por evento;
 `fc9a3ef` añade el feed catch-up firmado/scoped de commands+dosing sin mutar
 estado. Edge `a37c903` hace converger ese feed con el inbox MQTT byte-idempotente
 y solo avanza su cursor SQLite después de persistir la página completa. La fase
-actual continúa HD-012 en el MAPPER SYNC V1 EDGE. `fb78dce` implementa
-el transporte HTTPS estricto, pero no lo compone mientras la outbox siga usando
-formatos internos. `70383d5` añade SQLite v4 con retry, próxima fecha, error y
-receipt terminal durable.**
+actual continúa HD-012 en RECEIPTS Y RETRY SYNC V1 EDGE. `fb78dce` implementa
+el transporte HTTPS estricto y `70383d5` añade SQLite v4 con retry, próxima
+fecha, error y receipt terminal durable. `300ff0d` transforma la outbox interna
+en batches canónicos de los nueve eventos, compone telemetría desde sus muestras
+durables y distingue la recepción MQTT/HTTPS del ACK físico. Falta aplicar
+receipts parciales/backoff y componer los workers reales.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -182,9 +184,10 @@ receipt terminal durable.**
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
-- No existen adapters productivos serial/HTTPS, servicios Jetson, wiring o
-  pinout aceptado. Los adapters MQTT sí están validados localmente contra un
-  broker efímero de alcance limitado; esto no acredita el broker institucional.
+- No existe adapter serial productivo, servicio Jetson, wiring o pinout
+  aceptado. El adapter HTTPS estricto existe pero aún no está compuesto ni se ha
+  conectado a un endpoint desplegado. Los adapters MQTT sí están validados
+  localmente contra un broker efímero; esto no acredita el broker institucional.
 
 ## Verificación vigente
 
@@ -196,7 +199,7 @@ receipt terminal durable.**
   correctos; `mariadb-check` y cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
-- Edge: suite vigente **135 tests** (**132 pass + 3 omitidos por defecto**) y
+- Edge: suite vigente **138 tests** (**135 pass + 3 omitidos por defecto**) y
   compileall; regresión focalizada adapter/inbox/runtime MQTT **20/20** y harness
   MQTT explícito **1/1**. Los 5 tests Sync v1 validan fixtures/schema. Dos
   skips son HIL y el tercero es el harness opt-in. El lock Paho se
@@ -212,11 +215,14 @@ receipt terminal durable.**
 
 ## Siguiente acción EXACTA
 
-1. Mapear los formatos internos de outbox al batch canónico Sync v1, incluida
-   la composición de telemetría desde muestras durables.
-2. Aplicar receipts parciales y backoff sobre las primitivas SQLite v4.
-3. Solo entonces componer HTTPS/upload/catch-up y verificar desconexión, retry y
-   reconciliación cross-repo antes de cerrar HD-012.
+1. Evolucionar `SyncCoordinator` para enviar `MappedSyncBatch` mediante
+   `CentralApi.ingest_events` y validar exactamente un receipt por evento.
+2. Aplicar cada receipt terminal a todos sus items cubiertos; conservar los
+   `rejected` como dead-letter observable y diferir el batch completo únicamente
+   ante fallo HTTP/timeout mediante backoff+jitter/`Retry-After` acotado, sin
+   saltar secuencias anteriores.
+3. Componer HTTPS upload + catch-up y verificar desconexión, retry, restart,
+   duplicados, conflictos y respuesta parcial cross-repo antes de cerrar HD-012.
 
 ## Pendientes que NO deben perderse
 
