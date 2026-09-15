@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `acdce82` | HD-012 completo y publicado; no desplegado |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `aab53d0` | bridge aislado Sync v1 publicado; no desplegado |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `c5b7446` | HD-012 completo y publicado; no desplegado |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `3f05c5a` | bridge aislado Sync v1 publicado; no desplegado |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -46,7 +46,7 @@ seguro para thresholds de retry, receipts rechazados y recuperación. La fase
 actual pasa a Fase 21 / MB-001 — baseline reproducible Mobile.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
-- HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
+- HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
   real, board adapter, calibración y HIL siguen pendientes/gated.
 - `f27581a`: tema global, Automation mediante tarjetas, editor condicional y
   estados vacíos no modales en Inicio/Historial/Automation.

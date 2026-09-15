@@ -328,6 +328,7 @@ Estado de ejecución al 2026-09-07:
 - `HD-012`: **COMPLETADO LOCALMENTE / DEPLOYMENT GATED** en Web `aab53d0` y
   Desktop `84d83cb` + `acdce82`; contrato, stores, HTTPS, catch-up, retry,
   receipts, observabilidad y reconciliación cross-repo pasan la matriz aislada;
+  Desktop #17 está **CLOSED** con evidencia publicada;
 - `WB-007`: **COMPLETADO LOCALMENTE / DEPLOYMENT GATED** en Web `1d1129b` y
   Desktop/Edge `eb2a273`; publisher y subscriber reales pasan el harness
   MQTT 3.1.1 mTLS/ACL con persistencia, dedupe y casos negativos. El broker
