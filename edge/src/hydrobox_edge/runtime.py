@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from typing import Protocol
 
 from .bootstrap import EdgeResources
-from .domain.errors import EdgeError, TransientAdapterError
+from .domain.errors import EdgeError, RateLimitedError, TransientAdapterError
 from .ports.clock import Clock
 
 
@@ -119,6 +119,37 @@ class SyncWorker:
             except TransientAdapterError:
                 pass
             await _sleep_or_stop(self._clock, stop, self._interval_ms)
+
+
+class CatchUpWorker:
+    def __init__(
+        self, *, coordinator, clock: Clock, backoff, interval_ms: int = 1_000
+    ):
+        if type(interval_ms) is not int or interval_ms < 100:
+            raise ValueError("catch-up interval must be at least 100 ms")
+        self._coordinator = coordinator
+        self._clock = clock
+        self._backoff = backoff
+        self._interval_ms = interval_ms
+
+    async def run(self, stop: asyncio.Event) -> None:
+        while not stop.is_set():
+            delay_ms = self._interval_ms
+            try:
+                await self._coordinator.pull_once(now=self._clock.now_utc())
+                self._backoff.reset()
+            except RateLimitedError as error:
+                delay_ms = (
+                    self._backoff.next_delay_ms()
+                    if error.retry_after_seconds is None
+                    else min(
+                        900_000,
+                        max(self._interval_ms, error.retry_after_seconds * 1_000),
+                    )
+                )
+            except TransientAdapterError:
+                delay_ms = self._backoff.next_delay_ms()
+            await _sleep_or_stop(self._clock, stop, delay_ms)
 
 
 class CommandRecoveryWorker:

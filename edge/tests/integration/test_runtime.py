@@ -5,14 +5,17 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from hydrobox_edge.adapters.https import HttpsCentralApi
+from hydrobox_edge.adapters.simulation import FakeCentralApi, FakeClock
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
+from hydrobox_edge.backoff import ExponentialBackoff
 from hydrobox_edge.bootstrap import bootstrap_resources
 from hydrobox_edge.composition import compose_simulated_runtime
 from hydrobox_edge.config import EdgeConfig
-from hydrobox_edge.domain.errors import StoreError
+from hydrobox_edge.domain.errors import RateLimitedError, StoreError
 from hydrobox_edge.health import RuntimeState
 from hydrobox_edge.instance_lock import ProcessLock
-from hydrobox_edge.runtime import EdgeRuntime
+from hydrobox_edge.runtime import CatchUpWorker, EdgeRuntime
 
 
 def config_for(directory: str) -> EdgeConfig:
@@ -59,10 +62,44 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
                 "health-1",
             )
             assembly = compose_simulated_runtime(resources)
+            assert isinstance(assembly.central_api, FakeCentralApi)
+            command = json.loads(
+                (
+                    Path(__file__).parents[3]
+                    / "protocol"
+                    / "mqtt"
+                    / "v1"
+                    / "fixtures"
+                    / "golden_messages.json"
+                ).read_text(encoding="utf-8")
+            )["valid"][0]["payload"]
+            command["site_key"] = "site_test"
+            command["device_key"] = "edge_test"
+            assembly.central_api.inject_command(command, "runtime-cursor")
             stop = asyncio.Event()
             running = asyncio.create_task(assembly.runtime.run(stop))
 
             await eventually(lambda: resources.health.snapshot().state is RuntimeState.READY)
+            await eventually(lambda: len(list(resources.store.pending_outbox(10))) == 0)
+            await eventually(
+                lambda: resources.store.metadata("sync.commands.cursor.v1")
+                == "runtime-cursor"
+            )
+            await eventually(
+                lambda: (
+                    resources.store.mqtt_message_record(command["message_id"])[
+                        "status"
+                    ]
+                    == "handed_off"
+                )
+            )
+            await eventually(
+                lambda: any(
+                    event["event_type"] == "command.received"
+                    for batch in assembly.central_api.ingest_calls
+                    for event in batch["events"]
+                )
+            )
             await eventually(lambda: len(list(resources.store.pending_outbox(10))) == 0)
             self.assertTrue(assembly.physical_link.ready)
             self.assertTrue(assembly.central_api.connected)
@@ -86,6 +123,29 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(list(verification.pending_outbox(10)), [])
             finally:
                 verification.close()
+
+    async def test_https_adapter_is_composed_without_opening_a_connection(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = replace(
+                config_for(directory),
+                serial_adapter="disabled",
+                central_api_adapter="https",
+                api_base_url="https://api.example.invalid",
+                api_ca_file=root / "ca.pem",
+                api_credential_file=root / "edge.token",
+            )
+            resources = bootstrap_resources(config)
+            try:
+                assembly = compose_simulated_runtime(resources)
+                self.assertIsInstance(assembly.central_api, HttpsCentralApi)
+                self.assertIsNotNone(assembly.mqtt_ingress)
+                self.assertEqual(
+                    set(assembly.runtime._components),
+                    {"central-api", "sync", "catch-up"},
+                )
+            finally:
+                resources.close()
 
     async def test_unexpected_component_failure_still_closes_store_and_lock(self) -> None:
         class Failure:
@@ -155,6 +215,33 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
             stop.set()
             await asyncio.wait_for(running, 3)
             self.assertFalse(assembly.message_bus.connected)
+
+    async def test_catch_up_worker_honors_retry_after_without_spinning(self) -> None:
+        stop = asyncio.Event()
+
+        class ThrottledCatchUp:
+            calls = 0
+
+            async def pull_once(self, *, now):
+                self.calls += 1
+                if self.calls == 1:
+                    raise RateLimitedError(
+                        "https.rate_limited", retry_after_seconds=3
+                    )
+                stop.set()
+
+        clock = FakeClock()
+        coordinator = ThrottledCatchUp()
+        worker = CatchUpWorker(
+            coordinator=coordinator,
+            clock=clock,
+            backoff=ExponentialBackoff(1_000, 300_000, 0, lambda: 0.5),
+        )
+
+        await worker.run(stop)
+
+        self.assertEqual(coordinator.calls, 2)
+        self.assertEqual(clock.sleep_calls[0], 3.0)
 
     async def test_start_journal_failure_releases_process_lock(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -14,6 +14,7 @@ from .adapters.simulation import (
     SimulatedArduinoTransport,
     SystemClock,
 )
+from .application.catch_up_coordinator import CatchUpCoordinator
 from .application.command_coordinator import CommandCoordinator
 from .application.desktop_command_ingress import DesktopCommandIngress
 from .application.mqtt_consumer import MqttMessageBusSession
@@ -26,8 +27,10 @@ from .bootstrap import EdgeResources
 from .domain.errors import ConfigurationError
 from .health import ComponentState
 from .lifecycle import AdapterSupervisor
+from .ports.central_api import CentralApi
 from .ports.message_bus import MessageBus
 from .runtime import (
+    CatchUpWorker,
     CommandRecoveryWorker,
     EdgeRuntime,
     MqttRecoveryWorker,
@@ -42,7 +45,7 @@ class RuntimeAssembly:
     physical_link: PhysicalLink | None
     message_bus: MessageBus | None
     mqtt_ingress: MqttIntentIngress | None
-    central_api: FakeCentralApi | None
+    central_api: CentralApi | None
 
 
 def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
@@ -56,7 +59,7 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
     allowed = {
         "serial": {"fake", "disabled"},
         "message_bus": {"fake", "disabled", "mqtt"},
-        "central_api": {"fake", "disabled"},
+        "central_api": {"fake", "disabled", "https"},
     }
     unsupported = {
         name for name, value in selected.items() if value not in allowed[name]
@@ -104,13 +107,15 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
 
         message_bus = PahoMqttMessageBus(config)
 
-    if message_bus is not None:
+    if message_bus is not None or config.central_api_adapter != "disabled":
         mqtt_ingress = MqttIntentIngress(
             store=resources.store,
             site_key=config.site_id,
             device_key=config.device_id,
             command_ingress=command_ingress,
         )
+    if message_bus is not None:
+        assert mqtt_ingress is not None
         components["message-bus"] = AdapterSupervisor(
             component="message_bus",
             adapter=MqttMessageBusSession(
@@ -125,13 +130,20 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
                 else 3.0
             ),
         )
+    if mqtt_ingress is not None and command_ingress is not None:
         components["mqtt-recovery"] = MqttRecoveryWorker(
             ingress=mqtt_ingress, clock=clock
         )
 
-    api: FakeCentralApi | None = None
+    api: CentralApi | None = None
     if config.central_api_adapter == "fake":
         api = FakeCentralApi()
+    elif config.central_api_adapter == "https":
+        from .adapters.https import HttpsCentralApi
+
+        api = HttpsCentralApi(config)
+    if api is not None:
+        assert mqtt_ingress is not None
         components["central-api"] = AdapterSupervisor(
             component="central_api",
             adapter=api,
@@ -153,6 +165,17 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             ),
             clock=clock,
         )
+        components["catch-up"] = CatchUpWorker(
+            coordinator=CatchUpCoordinator(
+                store=resources.store,
+                central_api=api,
+                ingress=mqtt_ingress,
+                site_key=config.site_id,
+                device_key=config.device_id,
+            ),
+            clock=clock,
+            backoff=_sync_backoff(resources),
+        )
     return RuntimeAssembly(
         runtime=EdgeRuntime(resources=resources, components=components),
         physical_link=link,
@@ -166,4 +189,10 @@ def _backoff(resources: EdgeResources) -> ExponentialBackoff:
     retry = resources.config.retry
     return ExponentialBackoff(
         retry.initial_ms, retry.maximum_ms, retry.jitter_ratio, random.random
+    )
+
+
+def _sync_backoff(resources: EdgeResources) -> ExponentialBackoff:
+    return ExponentialBackoff(
+        1_000, 300_000, resources.config.retry.jitter_ratio, random.random
     )

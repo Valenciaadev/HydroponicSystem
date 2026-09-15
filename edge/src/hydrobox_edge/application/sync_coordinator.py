@@ -148,7 +148,7 @@ def _retry_delay_seconds(
     random_unit: Callable[[], float],
 ) -> float:
     if retry_after is not None:
-        return float(min(900, max(0, retry_after)))
+        return float(min(900, max(1, retry_after)))
     base = min(300.0, float(2 ** min(max(0, attempts - 1), 31)))
     unit = min(1.0, max(0.0, random_unit()))
     return min(300.0, max(0.0, base * (1.0 + jitter_ratio * (2.0 * unit - 1.0))))
