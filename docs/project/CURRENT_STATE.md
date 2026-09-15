@@ -192,7 +192,8 @@ actual pasa a Fase 21 / MB-001 — baseline reproducible Mobile.**
   retry/backoff, restart, duplicate, conflicto, receipts mixtos y cursor durable.
   `acdce82` cumple los thresholds operativos de 10/100 intentos y registra
   rechazos/recuperación sin payloads ni secretos. Operación:
-  `SYNC_OFFLINE_OPERATIONS.md`.
+  `SYNC_OFFLINE_OPERATIONS.md`. La retención mínima se satisface sin pruning
+  automático en v1; el pruning acotado para control de espacio queda separado.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.

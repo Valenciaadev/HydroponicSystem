@@ -66,8 +66,10 @@ observabilidad registrando Authorization, payloads completos o material TLS.
 
 ## Límites pendientes
 
-- La retención/pruning operacional de 90 días se ejecutará en una unidad
-  posterior; nunca debe borrar pendientes ni evidencia no reconciliada.
+- La retención mínima de 90 días se cumple conservadoramente: v1 no ejecuta
+  pruning automático y conserva events/receipts indefinidamente. Un pruning
+  acotado para controlar espacio se implementará en una unidad operacional
+  posterior y nunca podrá borrar pendientes ni evidencia no reconciliada.
 - Métricas, dashboards y alertas integrales pertenecen a HD-015/HD-016.
 - Certificados, bootstrap/rotación del principal Edge, rate limiting y despliegue
   institucional siguen bajo seguridad/infraestructura y HARD GATE.
