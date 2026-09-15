@@ -23,6 +23,7 @@ class FakeCentralApi:
         self.fail_next_sync: Exception | None = None
         self.next_sync_accepted_keys: Sequence[str] | None = None
         self.sync_calls: list[list[Mapping[str, Any]]] = []
+        self.ingest_calls: list[Mapping[str, Any]] = []
 
     async def connect(self) -> None:
         self.connect_attempts += 1
@@ -74,6 +75,23 @@ class FakeCentralApi:
         for command, next_cursor in self._commands[start:]:
             commands.append(json.loads(json.dumps(command)))
         return commands, next_cursor
+
+    async def ingest_events(
+        self, batch: Mapping[str, Any]
+    ) -> Sequence[Mapping[str, Any]]:
+        if not self.connected:
+            raise TransientAdapterError("central API is disconnected")
+        copied = json.loads(json.dumps(batch, allow_nan=False))
+        self.ingest_calls.append(copied)
+        return [
+            {
+                "event_uuid": event["event_uuid"],
+                "status": "accepted",
+                "received_at": event["occurred_at"],
+                "error": None,
+            }
+            for event in copied["events"]
+        ]
 
     def inject_command(self, command: Mapping[str, Any], cursor: str) -> None:
         if not cursor or any(saved_cursor == cursor for _, saved_cursor in self._commands):

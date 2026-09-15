@@ -21,6 +21,7 @@ class EdgeConfigTests(unittest.TestCase):
         self.assertEqual(config.serial_adapter, "fake")
         self.assertEqual(config.message_bus_adapter, "fake")
         self.assertEqual(config.central_api_adapter, "disabled")
+        self.assertEqual(config.api_request_timeout_seconds, 15)
         self.assertEqual(config.database_path, config.state_dir / "edge.sqlite3")
         self.assertEqual(config.retry.initial_ms, 250)
 
@@ -65,6 +66,11 @@ class EdgeConfigTests(unittest.TestCase):
         )
         config = EdgeConfig.from_environment(values)
         self.assertEqual(config.environment, Environment.PRODUCTION)
+        self.assertEqual(config.api_request_timeout_seconds, 15)
+
+        values["HYDROBOX_EDGE_API_BASE_URL"] = "https://user@example.invalid"
+        with self.assertRaisesRegex(ConfigurationError, "valid HTTPS"):
+            EdgeConfig.from_environment(values)
 
     def test_real_remote_adapters_require_tls_material_without_reading_it(self) -> None:
         values = dict(self.values, HYDROBOX_EDGE_MESSAGE_BUS_ADAPTER="mqtt")

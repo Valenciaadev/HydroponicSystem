@@ -40,6 +40,10 @@ class ConflictAdapterError(AdapterError):
 class RateLimitedError(TransientAdapterError):
     """The remote endpoint requested a bounded retry."""
 
+    def __init__(self, message: str, *, retry_after_seconds: int | None = None):
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
+
 
 class ProtocolViolation(AdapterError):
     """An external frame or payload violates its accepted contract."""

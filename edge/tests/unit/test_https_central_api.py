@@ -1,0 +1,189 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from urllib.error import HTTPError
+
+from hydrobox_edge.adapters.https import HttpsCentralApi
+from hydrobox_edge.config import EdgeConfig
+from hydrobox_edge.domain.errors import (
+    AuthenticationError,
+    ConflictAdapterError,
+    PermanentAdapterError,
+    ProtocolViolation,
+    RateLimitedError,
+    TransientAdapterError,
+)
+
+
+FIXTURES = (
+    Path(__file__).resolve().parents[3]
+    / "protocol"
+    / "sync"
+    / "v1"
+    / "fixtures"
+    / "golden_batches.json"
+)
+REQUEST_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+
+
+class FakeResponse:
+    def __init__(self, body, *, status=200, content_type="application/json"):
+        self.body = body if isinstance(body, bytes) else json.dumps(body).encode("utf-8")
+        self.status = status
+        self.headers = {"Content-Type": content_type}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def getcode(self):
+        return self.status
+
+    def read(self, amount):
+        return self.body[:amount]
+
+
+class FakeOpener:
+    def __init__(self, *responses):
+        self.responses = list(responses)
+        self.requests = []
+
+    def open(self, request, *, timeout):
+        self.requests.append((request, timeout))
+        response = self.responses.pop(0)
+        if isinstance(response, BaseException):
+            raise response
+        return response
+
+
+class HttpsCentralApiTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        root = Path(self.directory.name)
+        self.ca_file = root / "ca.pem"
+        self.credential_file = root / "credential"
+        self.ca_file.write_text("test-ca", encoding="ascii")
+        self.credential_file.write_text("test-bearer-token\n", encoding="ascii")
+        self.values = {
+            "HYDROBOX_EDGE_SITE_ID": "university-lab",
+            "HYDROBOX_EDGE_DEVICE_ID": "edge_main",
+            "HYDROBOX_EDGE_ENVIRONMENT": "test",
+            "HYDROBOX_EDGE_STATE_DIR": str(root / "state"),
+            "HYDROBOX_EDGE_CENTRAL_API_ADAPTER": "https",
+            "HYDROBOX_EDGE_API_BASE_URL": "https://api.example.invalid/base",
+            "HYDROBOX_EDGE_API_CA_FILE": str(self.ca_file),
+            "HYDROBOX_EDGE_API_CREDENTIAL_FILE": str(self.credential_file),
+            "HYDROBOX_EDGE_API_REQUEST_TIMEOUT_SECONDS": "9",
+        }
+        self.batch = json.loads(FIXTURES.read_text(encoding="utf-8"))["valid"][0]["batch"]
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    async def test_posts_a_canonical_batch_with_bounded_authenticated_request(self):
+        receipts = [
+            {
+                "event_uuid": event["event_uuid"],
+                "status": "accepted",
+                "received_at": event["occurred_at"],
+                "error": None,
+            }
+            for event in self.batch["events"]
+        ]
+        opener = FakeOpener(FakeResponse(_success(receipts)))
+        adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+        await adapter.connect()
+
+        result = await adapter.ingest_events(self.batch)
+
+        self.assertEqual(result, receipts)
+        request, timeout = opener.requests[0]
+        self.assertEqual(request.full_url, "https://api.example.invalid/base/api/v1/sites/university-lab/sync/events")
+        self.assertEqual(request.method, "POST")
+        self.assertEqual(timeout, 9)
+        self.assertEqual(request.get_header("Authorization"), "Bearer test-bearer-token")
+        self.assertEqual(request.get_header("Idempotency-key"), self.batch["batch_uuid"])
+        self.assertEqual(json.loads(request.data), self.batch)
+        await adapter.close()
+
+    async def test_fetches_a_scoped_command_page_and_preserves_opaque_cursor(self):
+        command = json.loads(
+            (Path(__file__).resolve().parents[3] / "protocol" / "mqtt" / "v1" / "fixtures" / "golden_messages.json").read_text(encoding="utf-8")
+        )["valid"][0]["payload"]
+        cursor = "opaque+/cursor=="
+        opener = FakeOpener(
+            FakeResponse(_success([command], has_more=False, next_cursor="terminal-cursor"))
+        )
+        adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+        await adapter.connect()
+
+        items, next_cursor = await adapter.fetch_commands(cursor)
+
+        self.assertEqual(items, [command])
+        self.assertEqual(next_cursor, "terminal-cursor")
+        request, _ = opener.requests[0]
+        self.assertIn("limit=100", request.full_url)
+        self.assertIn("cursor=opaque%2B%2Fcursor%3D%3D", request.full_url)
+
+    async def test_classifies_http_failures_without_exposing_response_bodies(self):
+        cases = [
+            (401, AuthenticationError),
+            (403, AuthenticationError),
+            (409, ConflictAdapterError),
+            (429, RateLimitedError),
+            (503, TransientAdapterError),
+            (422, PermanentAdapterError),
+        ]
+        for status, expected in cases:
+            with self.subTest(status=status):
+                error = HTTPError(
+                    "https://api.example.invalid",
+                    status,
+                    "unsafe remote detail",
+                    {"Retry-After": "1200"},
+                    None,
+                )
+                adapter = HttpsCentralApi(
+                    EdgeConfig.from_environment(self.values), opener=FakeOpener(error)
+                )
+                await adapter.connect()
+                with self.assertRaises(expected) as raised:
+                    await adapter.fetch_commands(None)
+                self.assertNotIn("unsafe", str(raised.exception))
+                if status == 429:
+                    self.assertEqual(raised.exception.retry_after_seconds, 900)
+
+    async def test_rejects_malformed_responses_and_noncanonical_uploads(self):
+        malformed = FakeOpener(FakeResponse({"data": [], "meta": {}}, content_type="text/plain"))
+        adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=malformed)
+        await adapter.connect()
+        with self.assertRaisesRegex(ProtocolViolation, "not JSON"):
+            await adapter.fetch_commands(None)
+
+        invalid = dict(self.batch, device_key="edge_other")
+        with self.assertRaisesRegex(ProtocolViolation, "identity"):
+            await adapter.ingest_events(invalid)
+        with self.assertRaisesRegex(ProtocolViolation, "canonical batch"):
+            await adapter.sync_batch([])
+
+    async def test_credentials_are_loaded_only_on_connect_and_fail_closed(self):
+        config = EdgeConfig.from_environment(self.values)
+        adapter = HttpsCentralApi(config, opener=FakeOpener())
+        self.credential_file.write_text("invalid token with spaces", encoding="ascii")
+        with self.assertRaisesRegex(PermanentAdapterError, "credential_invalid"):
+            await adapter.connect()
+        self.assertEqual(adapter._credential, None)
+
+
+def _success(data, *, has_more=None, next_cursor=None):
+    meta = {"api_version": "1", "request_id": REQUEST_ID}
+    if has_more is not None:
+        meta.update({"has_more": has_more, "next_cursor": next_cursor})
+    return {"data": data, "meta": meta}
+
+
+if __name__ == "__main__":
+    unittest.main()

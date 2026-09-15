@@ -57,6 +57,7 @@ class EdgeConfig:
     api_base_url: str | None
     api_ca_file: Path | None
     api_credential_file: Path | None
+    api_request_timeout_seconds: int
     log_level: str
     log_format: str
     retry: RetryConfig
@@ -99,6 +100,9 @@ class EdgeConfig:
         api_base_url = values.get(f"{PREFIX}API_BASE_URL", "").strip() or None
         api_ca_file = _absolute_optional_path(values, "API_CA_FILE")
         api_credential_file = _absolute_optional_path(values, "API_CREDENTIAL_FILE")
+        api_request_timeout_seconds = _integer(
+            values, "API_REQUEST_TIMEOUT_SECONDS", 15, minimum=1, maximum=60
+        )
 
         if serial_adapter == "pyserial" and serial_port is None:
             raise ConfigurationError(f"{PREFIX}SERIAL_PORT is required for pyserial")
@@ -109,7 +113,14 @@ class EdgeConfig:
                 raise ConfigurationError("mqtt requires host, CA, certificate, and key files")
         if central_api_adapter == "https":
             parsed_api_url = urlparse(api_base_url or "")
-            if parsed_api_url.scheme != "https" or not parsed_api_url.hostname:
+            if (
+                parsed_api_url.scheme != "https"
+                or not parsed_api_url.hostname
+                or parsed_api_url.username is not None
+                or parsed_api_url.password is not None
+                or parsed_api_url.query
+                or parsed_api_url.fragment
+            ):
                 raise ConfigurationError("https adapter requires a valid HTTPS API_BASE_URL")
             if api_ca_file is None or api_credential_file is None:
                 raise ConfigurationError("https adapter requires CA and credential files")
@@ -153,6 +164,7 @@ class EdgeConfig:
             api_base_url=api_base_url,
             api_ca_file=api_ca_file,
             api_credential_file=api_credential_file,
+            api_request_timeout_seconds=api_request_timeout_seconds,
             log_level=log_level,
             log_format=log_format,
             retry=retry,
