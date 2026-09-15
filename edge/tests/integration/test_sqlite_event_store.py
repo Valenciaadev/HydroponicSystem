@@ -21,7 +21,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
     def test_open_migrates_wal_store_and_survives_restart(self) -> None:
         self.store.open()
         self.assertTrue(self.store.integrity_check())
-        self.assertEqual(self.store.schema_version, 3)
+        self.assertEqual(self.store.schema_version, 4)
         journal_id = self.store.append_journal("runtime.started", {"safe": True})
         self.store.close()
 
@@ -64,6 +64,36 @@ class SQLiteEventStoreTests(unittest.TestCase):
                 raise RuntimeError("inject")
         self.assertEqual(self.store.metadata("sync.commands.cursor.v1"), "cursor-2")
 
+    def test_sync_retry_and_terminal_receipt_are_durable(self) -> None:
+        self.store.open()
+        item_id = self.store.enqueue_outbox("health", {"ready": False}, "event-1")
+        self.store.record_outbox_attempts([item_id])
+        self.store.defer_outbox(
+            [item_id],
+            next_attempt_at="2026-09-15T10:00:00.000Z",
+            error_code="https.http_503",
+        )
+        self.assertEqual(list(self.store.pending_outbox(10, due_at="2026-09-15T09:59:59.000Z")), [])
+        self.assertEqual(len(list(self.store.pending_outbox(10, due_at="2026-09-15T10:00:00.000Z"))), 1)
+        receipt = {
+            "event_uuid": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "status": "accepted",
+            "received_at": "2026-09-15T10:00:01.000Z",
+            "error": None,
+        }
+        self.store.record_outbox_receipt(item_id, receipt)
+        self.store.record_outbox_receipt(item_id, receipt)
+        self.store.close()
+        self.store.open()
+        record = self.store.outbox_record(item_id)
+        self.assertEqual(record["status"], "sent")
+        self.assertEqual(record["receipt_status"], "accepted")
+        self.assertEqual(record["receipt"], receipt)
+        self.assertEqual(record["attempts"], 1)
+        self.assertEqual(list(self.store.pending_outbox(10)), [])
+        with self.assertRaisesRegex(StoreError, "conflicting terminal"):
+            self.store.record_outbox_receipt(item_id, {**receipt, "status": "duplicate"})
+
     def test_nested_transactions_and_closed_store_fail_explicitly(self) -> None:
         with self.assertRaises(StoreError):
             self.store.integrity_check()
@@ -93,7 +123,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
             "query_count": 1, "last_query_uptime_ms": 20,
         })
 
-    def test_existing_schema_v1_upgrades_to_v3_without_losing_journal(self) -> None:
+    def test_existing_schema_v1_upgrades_to_v4_without_losing_journal(self) -> None:
         self.path.parent.mkdir(parents=True)
         connection = sqlite3.connect(self.path)
         connection.executescript(_MIGRATION_1)
@@ -110,7 +140,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
 
         self.store.open()
 
-        self.assertEqual(self.store.schema_version, 3)
+        self.assertEqual(self.store.schema_version, 4)
         self.assertEqual(list(self.store.journal_events())[0]["event_type"], "before.upgrade")
         self.assertEqual(list(self.store.open_telemetry_batches(10)), [])
 

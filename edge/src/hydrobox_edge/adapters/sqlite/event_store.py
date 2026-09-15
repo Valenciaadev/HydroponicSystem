@@ -15,7 +15,7 @@ from typing import Any
 from ...domain.errors import StoreError
 
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -101,7 +101,18 @@ CREATE INDEX IF NOT EXISTS idx_mqtt_inbox_pending
     ON mqtt_inbox(status, received_at, message_id);
 """
 
-_MIGRATIONS = {1: _MIGRATION_1, 2: _MIGRATION_2, 3: _MIGRATION_3}
+_MIGRATION_4 = """
+ALTER TABLE outbox ADD COLUMN next_attempt_at TEXT;
+ALTER TABLE outbox ADD COLUMN last_error_code TEXT;
+ALTER TABLE outbox ADD COLUMN receipt_status TEXT
+    CHECK (receipt_status IN ('accepted', 'duplicate', 'rejected'));
+ALTER TABLE outbox ADD COLUMN receipt_json TEXT;
+ALTER TABLE outbox ADD COLUMN terminal_at TEXT;
+CREATE INDEX IF NOT EXISTS idx_outbox_due
+    ON outbox(status, next_attempt_at, id);
+"""
+
+_MIGRATIONS = {1: _MIGRATION_1, 2: _MIGRATION_2, 3: _MIGRATION_3, 4: _MIGRATION_4}
 
 
 class SQLiteEventStore:
@@ -540,13 +551,20 @@ class SQLiteEventStore:
             return int(row["id"])
         return int(cursor.lastrowid)
 
-    def pending_outbox(self, limit: int) -> Iterator[Mapping[str, Any]]:
+    def pending_outbox(
+        self, limit: int, *, due_at: str | None = None
+    ) -> Iterator[Mapping[str, Any]]:
         if limit < 1 or limit > 1000:
             raise ValueError("limit must be between 1 and 1000")
+        if due_at is not None and (not isinstance(due_at, str) or not due_at):
+            raise ValueError("due_at must be a nonempty timestamp when present")
+        due_clause = "" if due_at is None else "AND (next_attempt_at IS NULL OR next_attempt_at <= ?) "
+        parameters: tuple[Any, ...] = (limit,) if due_at is None else (due_at, limit)
         rows = self._execute(
-            "SELECT id, topic, payload_json, idempotency_key, attempts, created_at "
-            "FROM outbox WHERE status = 'pending' ORDER BY id LIMIT ?",
-            (limit,),
+            "SELECT id, topic, payload_json, idempotency_key, attempts, created_at, "
+            "next_attempt_at, last_error_code, receipt_status, receipt_json, terminal_at "
+            "FROM outbox WHERE status = 'pending' " + due_clause + "ORDER BY id LIMIT ?",
+            parameters,
         ).fetchall()
         for row in rows:
             yield {
@@ -556,7 +574,33 @@ class SQLiteEventStore:
                 "idempotency_key": row["idempotency_key"],
                 "attempts": int(row["attempts"]),
                 "created_at": row["created_at"],
+                "next_attempt_at": row["next_attempt_at"],
+                "last_error_code": row["last_error_code"],
             }
+
+    def outbox_record(self, item_id: int) -> Mapping[str, Any] | None:
+        row = self._execute(
+            "SELECT id, topic, payload_json, idempotency_key, status, attempts, created_at, "
+            "next_attempt_at, last_error_code, receipt_status, receipt_json, terminal_at "
+            "FROM outbox WHERE id = ?",
+            (item_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        return {
+            "id": int(row["id"]),
+            "topic": row["topic"],
+            "payload": json.loads(row["payload_json"]),
+            "idempotency_key": row["idempotency_key"],
+            "status": row["status"],
+            "attempts": int(row["attempts"]),
+            "created_at": row["created_at"],
+            "next_attempt_at": row["next_attempt_at"],
+            "last_error_code": row["last_error_code"],
+            "receipt_status": row["receipt_status"],
+            "receipt": None if row["receipt_json"] is None else json.loads(row["receipt_json"]),
+            "terminal_at": row["terminal_at"],
+        }
 
     def mark_outbox_sent(self, item_id: int) -> None:
         cursor = self._execute(
@@ -582,6 +626,56 @@ class SQLiteEventStore:
         )
         if cursor.rowcount != len(item_ids):
             raise StoreError("one or more outbox items are absent or no longer pending")
+
+    def defer_outbox(
+        self, item_ids: Sequence[int], *, next_attempt_at: str, error_code: str
+    ) -> None:
+        if not item_ids:
+            return
+        if any(type(item_id) is not int or item_id < 1 for item_id in item_ids):
+            raise ValueError("outbox item ids must be positive integers")
+        if len(set(item_ids)) != len(item_ids):
+            raise ValueError("outbox item ids must be unique")
+        if not next_attempt_at or not error_code:
+            raise ValueError("retry timestamp and error code are required")
+        placeholders = ",".join("?" for _ in item_ids)
+        cursor = self._execute(
+            f"UPDATE outbox SET next_attempt_at = ?, last_error_code = ? "
+            f"WHERE status = 'pending' AND id IN ({placeholders})",
+            (next_attempt_at, error_code, *item_ids),
+        )
+        if cursor.rowcount != len(item_ids):
+            raise StoreError("one or more outbox items are absent or no longer pending")
+
+    def record_outbox_receipt(
+        self, item_id: int, receipt: Mapping[str, Any]
+    ) -> None:
+        if type(item_id) is not int or item_id < 1:
+            raise ValueError("outbox item id must be a positive integer")
+        status = receipt.get("status")
+        if status not in {"accepted", "duplicate", "rejected"}:
+            raise ValueError("unsupported sync receipt status")
+        received_at = receipt.get("received_at")
+        if not isinstance(received_at, str) or not received_at:
+            raise ValueError("sync receipt timestamp is required")
+        receipt_json = _canonical_json(receipt)
+        row = self._execute(
+            "SELECT status, receipt_json FROM outbox WHERE id = ?", (item_id,)
+        ).fetchone()
+        if row is None:
+            raise StoreError("unknown outbox item")
+        if row["status"] == "sent":
+            if row["receipt_json"] != receipt_json:
+                raise StoreError("conflicting terminal sync receipt")
+            return
+        cursor = self._execute(
+            "UPDATE outbox SET status = 'sent', receipt_status = ?, receipt_json = ?, "
+            "terminal_at = ?, next_attempt_at = NULL, last_error_code = NULL "
+            "WHERE id = ? AND status = 'pending'",
+            (status, receipt_json, received_at, item_id),
+        )
+        if cursor.rowcount != 1:
+            raise StoreError("outbox item is no longer pending")
 
     def metadata(self, key: str) -> str | None:
         if not isinstance(key, str) or not key:
