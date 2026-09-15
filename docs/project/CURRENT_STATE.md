@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `fb78dce` | catch-up durable y transporte HTTPS Edge fail-closed publicados |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `70383d5` | catch-up, HTTPS fail-closed y SQLite Edge v4 publicados |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `fc9a3ef` | contrato, ingest/proyección y feed catch-up Sync v1 publicados; no desplegados |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
@@ -32,9 +32,10 @@ endpoint batch, la idempotencia y las proyecciones atómicas por evento;
 `fc9a3ef` añade el feed catch-up firmado/scoped de commands+dosing sin mutar
 estado. Edge `a37c903` hace converger ese feed con el inbox MQTT byte-idempotente
 y solo avanza su cursor SQLite después de persistir la página completa. La fase
-actual continúa HD-012 en el MAPPER/RECEIPTS SQLITE EDGE. `fb78dce` implementa
+actual continúa HD-012 en el MAPPER SYNC V1 EDGE. `fb78dce` implementa
 el transporte HTTPS estricto, pero no lo compone mientras la outbox siga usando
-formatos internos.**
+formatos internos. `70383d5` añade SQLite v4 con retry, próxima fecha, error y
+receipt terminal durable.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -195,7 +196,7 @@ formatos internos.**
   correctos; `mariadb-check` y cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
-- Edge: suite vigente **134 tests** (**131 pass + 3 omitidos por defecto**) y
+- Edge: suite vigente **135 tests** (**132 pass + 3 omitidos por defecto**) y
   compileall; regresión focalizada adapter/inbox/runtime MQTT **20/20** y harness
   MQTT explícito **1/1**. Los 5 tests Sync v1 validan fixtures/schema. Dos
   skips son HIL y el tercero es el harness opt-in. El lock Paho se
@@ -211,9 +212,9 @@ formatos internos.**
 
 ## Siguiente acción EXACTA
 
-1. Evolucionar SQLite Edge v4 y mapear la outbox al batch canónico Sync v1.
-2. Aplicar receipts parciales, retry/backoff y errores durables
-   de forma durable sin confundir recepción central con evidencia física.
+1. Mapear los formatos internos de outbox al batch canónico Sync v1, incluida
+   la composición de telemetría desde muestras durables.
+2. Aplicar receipts parciales y backoff sobre las primitivas SQLite v4.
 3. Solo entonces componer HTTPS/upload/catch-up y verificar desconexión, retry y
    reconciliación cross-repo antes de cerrar HD-012.
 
