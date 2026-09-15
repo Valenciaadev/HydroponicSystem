@@ -1,13 +1,13 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-09-09**. Leer junto con `AGENTS.md`; Git/código tienen
+Actualizado: **2026-09-15**. Leer junto con `AGENTS.md`; Git/código tienen
 prioridad.
 
 ## Git y protección
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `58567be` | Core schema v5, correlación de dosing Edge y continuidad publicados |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `a37c903` | catch-up Edge durable sobre inbox MQTT y cursor SQLite publicados |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `fc9a3ef` | contrato, ingest/proyección y feed catch-up Sync v1 publicados; no desplegados |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
@@ -30,7 +30,9 @@ durables; `3724aaa` conserva además el UUID del comando físico calibrado por
 Edge sin fabricar un command central incompleto. Web `18e37bd` publica el
 endpoint batch, la idempotencia y las proyecciones atómicas por evento;
 `fc9a3ef` añade el feed catch-up firmado/scoped de commands+dosing sin mutar
-estado. La fase actual continúa HD-012 en el ADAPTER HTTPS EDGE.**
+estado. Edge `a37c903` hace converger ese feed con el inbox MQTT byte-idempotente
+y solo avanza su cursor SQLite después de persistir la página completa. La fase
+actual continúa HD-012 en el ADAPTER HTTPS EDGE.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -191,7 +193,7 @@ estado. La fase actual continúa HD-012 en el ADAPTER HTTPS EDGE.**
   correctos; `mariadb-check` y cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
-- Edge: suite vigente **124 tests** (**121 pass + 3 omitidos por defecto**) y
+- Edge: suite vigente **129 tests** (**126 pass + 3 omitidos por defecto**) y
   compileall; regresión focalizada adapter/inbox/runtime MQTT **20/20** y harness
   MQTT explícito **1/1**. Los 5 tests Sync v1 validan fixtures/schema. Dos
   skips son HIL y el tercero es el harness opt-in. El lock Paho se
@@ -207,11 +209,12 @@ estado. La fase actual continúa HD-012 en el ADAPTER HTTPS EDGE.**
 
 ## Siguiente acción EXACTA
 
-1. Evolucionar SQLite Edge y su adapter HTTPS detrás del port existente, con
-   retry/receipt/cursor durable y sin confundir transporte con evidencia física.
-2. Hacer converger cada envelope del feed con el inbox MQTT existente y avanzar
-   el cursor únicamente después de persistir toda la página.
-3. Verificar desconexión/reintento/catch-up cross-repo antes de cerrar HD-012.
+1. Implementar el adapter HTTPS Edge detrás de `CentralApi`, con CA/credencial
+   externa, timeouts y clasificación segura de errores; no usar servicios reales.
+2. Mapear la outbox SQLite al batch canónico Sync v1 y aplicar receipts parciales
+   de forma durable sin confundir recepción central con evidencia física.
+3. Componer workers de upload/catch-up y verificar desconexión, retry y
+   reconciliación cross-repo antes de cerrar HD-012.
 
 ## Pendientes que NO deben perderse
 

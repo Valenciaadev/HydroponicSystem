@@ -1,6 +1,6 @@
 # HD-007 — Evidencia de cierre y límites
 
-Actualizado: 2026-09-09. **HD-007 COMPLETADO / WB-007 COMPLETADO Y PUBLICADO / DEPLOYMENT GATED**.
+Actualizado: 2026-09-15. **HD-007 COMPLETADO / WB-007 COMPLETADO Y PUBLICADO / HD-012 EN PROCESO / DEPLOYMENT GATED**.
 
 ## Bloques verificables
 
@@ -24,6 +24,7 @@ Actualizado: 2026-09-09. **HD-007 COMPLETADO / WB-007 COMPLETADO Y PUBLICADO / D
 | `0b75883` | Subscriber Paho MQTT 3.1.1: mTLS, sesión persistente, topics exactos y ACK manual durable | 118 tests: 116 pass + 2 HIL skipped; regresión 20/20; compileall |
 | `eb2a273` | Harness Web→broker efímero mTLS/ACL→Edge→SQLite, redelivery y negativas | suite por defecto 119: 116 pass + 3 skips; harness explícito 1/1 |
 | `e26eeb2` + `42aea37` | Contrato Sync v1: schema/fixtures, seis sensor keys y validador Python estricto para nueve eventos | suite actual 124: 121 pass + 3 skips; 5/5 contrato Sync |
+| `a37c903` | Catch-up de commands+dosing sobre el inbox MQTT existente y cursor durable en metadata SQLite | suite actual 129: 126 pass + 3 skips; compileall |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -110,8 +111,10 @@ broker institucional, PKI real, Linux/Jetson ni deployment.
 - pyserial y HTTPS reales, systemd y validación Linux/Jetson se implementarán
   en sus fases. MQTT Paho existe y el flujo Web→broker→Edge está validado solo
   con certificados/ACL efímeros; operación institucional sigue gated.
-- La outbox SQLite todavía no produce el envelope Sync v1 ni implementa su
-  retry/receipt; el contrato cross-repo sí quedó fijado en `protocol/sync/v1`.
+- El feed catch-up ya converge en el inbox MQTT y conserva su cursor SQLite
+  después de la página completa. La outbox todavía no produce el batch Sync v1
+  ni implementa upload/retry/receipt; el contrato cross-repo sí quedó fijado en
+  `protocol/sync/v1`.
 - Firmware consolidado continúa en HD-008; ACK/reported state end-to-end en
   HD-009; Desktop retira HardwareThread físico en HD-010.
 

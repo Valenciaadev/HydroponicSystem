@@ -185,8 +185,11 @@ PUBLICADO en Web `18e37bd`: endpoint batch, idempotencia batch/evento, receipts
 parciales y proyecciones atómicas de los nueve eventos sobre Core v5. Quinto
 slice IMPLEMENTADO Y PUBLICADO en Web `fc9a3ef`: feed catch-up combinado con los
 mismos envelopes MQTT v1, cursor HMAC scoped y binding fail-closed de dispositivo
-Core. Adapter HTTPS Edge, seguridad productiva y reconciliación offline
-end-to-end continúan PENDIENTES.
+Core. Sexto slice IMPLEMENTADO Y PUBLICADO en Edge `a37c903`: commands y dosing
+recuperados convergen en el mismo inbox MQTT byte-idempotente y el cursor del
+feed se conserva en SQLite únicamente después de procesar toda la página.
+Adapter HTTPS real, upload/receipts, seguridad productiva y reconciliación
+offline end-to-end continúan PENDIENTES.
 
 ## E. Backend e infraestructura central
 

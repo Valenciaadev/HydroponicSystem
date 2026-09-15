@@ -64,7 +64,9 @@ siguen siendo propietarios de la conversión física y correlación posterior.
 los nueve eventos Sync v1 y un feed catch-up combinado de commands+dosing. El
 feed reutiliza los envelopes MQTT v1, cursor HMAC scoped y un binding
 fail-closed `HYDROBOX_CORE_DEVICE_KEY`; leerlo no cambia estado ni evidencia.
-El adapter HTTPS Edge y la reconciliación end-to-end siguen pendientes.
+Edge ya hace converger sus páginas en el mismo inbox durable de MQTT y conserva
+el cursor en SQLite solo después de completar la página. El adapter HTTPS real,
+el upload con receipts y la reconciliación end-to-end siguen pendientes.
 
 **DISEÑO PUBLICADO / DEPLOYMENT PENDIENTE:** WB-005 define la
 topología del servidor universidad, aislamiento de MariaDB, HTTPS/MQTTS,

@@ -34,6 +34,8 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Fake API modela idempotencia, conflictos, rate limit y command cursors.
 - Sync por API fake exige ACK de ingestión explícito y soporta respuesta parcial/
   reanudación; no confunde publish MQTT con persistencia central.
+- Catch-up de commands+dosing reutiliza el inbox MQTT byte-idempotente y conserva
+  su cursor en SQLite solo después de procesar la página completa.
 - Composition root simulado con lock por state dir, supervisores, workers,
   lifecycle journalizado y shutdown acotado. Adapters reales fallan cerrados.
 - El MessageBus fake seleccionado participa en composition, health y reconexión;
@@ -49,11 +51,12 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   deadline de shutdown, backpressure serial y 256 batches acelerados.
 - Tests usan directorios temporales y no conectan servicios reales.
 
-Verificación vigente por defecto: **124 tests Edge** (**121 pass + 3 skipped**)
+Verificación vigente por defecto: **129 tests Edge** (**126 pass + 3 skipped**)
 y compileall con Python 3.10.11; la regresión adapter/inbox/runtime pasó
 **20/20** y el harness MQTT explícito **1/1**.
-El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos y validador Python;
-esto todavía no implementa el adapter HTTPS ni un servidor remoto.
+El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python y
+coordinador local de catch-up; esto todavía no implementa el adapter HTTPS ni un
+servidor remoto.
 La instalación DEV Windows del baseline fue validada en un venv temporal aislado
 y el nuevo lock Paho se validó offline en un target temporal. El Python embebido
 disponible no incluye `venv`, por lo que no se repitió la creación completa del
