@@ -264,7 +264,7 @@ usuarios (`8c76f22`) y dejó el manifiesto de retiro en `1df6039`. WB-006 cumple
 su criterio con adapters temporales explícitos; eliminar legacy queda
 diferido hasta migrar Mobile y comprobar consumidores.
 
-### Fase 21 — Integración/migración Mobile — ACTUAL / MB-002 EN PROCESO
+### Fase 21 — Integración/migración Mobile — ACTUAL / MB-002 CI PENDIENTE
 
 Consumir API central segura, eliminar contratos directos con infraestructura, manejar permisos, estado, automatizaciones, alertas e historial.
 
@@ -272,9 +272,11 @@ MB-001 quedó implementado, verificado y publicado en Mobile
 `9e4eef9`–`f4bb635`: configuración por entorno con placeholders inertes, MQTT
 legacy deshabilitado por defecto/off en release, inventario completo y CI JDK
 17/SDK 36 con 10/10 unit tests, lint y assemble. Mobile #2 está cerrado. La
-dependencia Web de MB-002 ya existe localmente en `9ab7ee3`; la unidad actual es
-eliminar `passwordPlain`, migrar Room sin pérdida insegura y establecer una
-sesión segura con Keystore, refresh, logout, expiración y revocación.
+dependencia Web de MB-002 existe localmente en `9ab7ee3`–`3f5e712`. Mobile
+`86b7762`–`e860d7c` implementa localmente migration Room 3→4 sin password,
+Keystore AES-GCM, refresh/logout/expiry/revocación, backup seguro y 19 pruebas
+nuevas. La unidad actual es publicar esos commits y validar los 29 tests totales,
+lint y assemble en CI antes de cerrar Mobile #3 y comenzar MB-003.
 
 ## G. Distribución Desktop
 

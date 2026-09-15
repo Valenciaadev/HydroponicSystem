@@ -28,9 +28,11 @@ infraestructura objetivo, pero no existen manifests productivos ni evidencia de
 servidor, DNS, TLS, secretos o deployment operativo.
 
 La API v1 Web implementa localmente token humano, refresh rotatorio, logout y
-`me` con Sanctum, familias revocables y hashes server-side. Mobile todavía usa
-su login legacy hasta completar MB-002; no existe una sesión v1 desplegada ni
-credencial real configurada.
+`me` con Sanctum, familias revocables y hashes server-side. Mobile implementa
+localmente MB-002 con ese contrato, Room v4 sin password y tokens cifrados con
+Android Keystore. Ambos lados esperan publicación/verificación y no existe una
+sesión v1 desplegada ni credencial real configurada. Las demás operaciones
+Mobile continúan sobre la API legacy hasta MB-003.
 
 Dashboard, Comparación, Notificaciones, Historial/PDF, Landing, Gestión de
 hortalizas y SCADA Web ya están migrados y publicados en WB-006. En particular,
