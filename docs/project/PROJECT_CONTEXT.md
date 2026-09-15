@@ -66,7 +66,10 @@ feed reutiliza los envelopes MQTT v1, cursor HMAC scoped y un binding
 fail-closed `HYDROBOX_CORE_DEVICE_KEY`; leerlo no cambia estado ni evidencia.
 Edge ya hace converger sus páginas en el mismo inbox durable de MQTT y conserva
 el cursor en SQLite solo después de completar la página. El adapter HTTPS real,
-el upload con receipts y la reconciliación end-to-end siguen pendientes.
+el upload con receipts y la reconciliación end-to-end siguen pendientes. El
+transporte HTTPS Edge existe detrás del port y valida TLS, credencial externa,
+timeouts y respuestas, pero permanece fail-closed/sin composición hasta disponer
+del mapper y receipts SQLite v4.
 
 **DISEÑO PUBLICADO / DEPLOYMENT PENDIENTE:** WB-005 define la
 topología del servidor universidad, aislamiento de MariaDB, HTTPS/MQTTS,

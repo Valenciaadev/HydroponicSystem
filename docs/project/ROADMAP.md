@@ -188,8 +188,10 @@ mismos envelopes MQTT v1, cursor HMAC scoped y binding fail-closed de dispositiv
 Core. Sexto slice IMPLEMENTADO Y PUBLICADO en Edge `a37c903`: commands y dosing
 recuperados convergen en el mismo inbox MQTT byte-idempotente y el cursor del
 feed se conserva en SQLite únicamente después de procesar toda la página.
-Adapter HTTPS real, upload/receipts, seguridad productiva y reconciliación
-offline end-to-end continúan PENDIENTES.
+Composición HTTPS, upload/receipts, seguridad productiva y reconciliación
+offline end-to-end continúan PENDIENTES. El transporte HTTPS estricto quedó
+IMPLEMENTADO Y PUBLICADO en `fb78dce`, pero permanece sin composición hasta que
+SQLite v4 produzca batches/receipts canónicos; no acredita una API desplegada.
 
 ## E. Backend e infraestructura central
 

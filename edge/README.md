@@ -51,20 +51,22 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   deadline de shutdown, backpressure serial y 256 batches acelerados.
 - Tests usan directorios temporales y no conectan servicios reales.
 
-Verificación vigente por defecto: **129 tests Edge** (**126 pass + 3 skipped**)
+Verificación vigente por defecto: **134 tests Edge** (**131 pass + 3 skipped**)
 y compileall con Python 3.10.11; la regresión adapter/inbox/runtime pasó
 **20/20** y el harness MQTT explícito **1/1**.
 El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python y
-coordinador local de catch-up; esto todavía no implementa el adapter HTTPS ni un
-servidor remoto.
+coordinador local de catch-up. El adapter HTTPS valida TLS/hostname, bearer desde
+archivo, timeout, envelopes y errores; permanece sin composición hasta que la
+outbox produzca batches/receipts v1 y no acredita un servidor remoto.
 La instalación DEV Windows del baseline fue validada en un venv temporal aislado
 y el nuevo lock Paho se validó offline en un target temporal. El Python embebido
 disponible no incluye `venv`, por lo que no se repitió la creación completa del
-venv. El script POSIX, Jetson/aarch64 y adapters serial/HTTPS siguen pendientes;
+venv. El script POSIX, Jetson/aarch64, adapter serial y composición HTTPS siguen pendientes;
 detalle en `../docs/project/EDGE_IMPLEMENTATION_STATE.md`.
 
-Los adapters reales `pyserial` y `https` todavía no están implementados. MQTT
-ya tiene adapter productivo validado contra un broker efímero mTLS/ACL de test,
+El adapter `pyserial` todavía no está implementado. HTTPS existe detrás del port
+pero permanece fail-closed sin composición; MQTT ya tiene adapter productivo
+validado contra un broker efímero mTLS/ACL de test,
 pero esto no acredita broker institucional ni deployment. Producción continúa
 fail-closed porque aún requiere el adapter serial físico.
 

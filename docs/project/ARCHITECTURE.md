@@ -306,8 +306,9 @@ ingiere y proyecta cada evento atómicamente. Web también entrega commands y
 dosing vigentes mediante el feed catch-up con los mismos envelopes MQTT v1. El
 coordinador Edge ya converge esas páginas en el inbox MQTT durable y avanza un
 cursor SQLite solo después de procesar la página completa. El adapter HTTPS Edge
-y el transporte productivo todavía están pendientes. El diagrama no autoriza
-deployment ni hardware real.
+y su seguridad/transporte base ya existen sin composición; SQLite v4, mapper,
+receipts y validación end-to-end todavía están pendientes. El diagrama no
+autoriza deployment ni hardware real.
 
 ### Arquitectura física objetivo aceptada
 
@@ -347,8 +348,9 @@ idempotencia y receipts. Core v5 persiste batches, eventos aceptados y receipts
 terminales; Web expone el endpoint autenticado que los valida, persiste y
 proyecta de forma atómica. El feed catch-up Web ya usa orden/cursor durable sin
 mutar estado; Edge ya comparte inbox y dedupe con MQTT y conserva el progreso
-del feed en SQLite. Adapter HTTPS real, upload/receipts, seguridad productiva y
-reconciliación offline end-to-end siguen pendientes.
+del feed en SQLite. El adapter HTTPS estricto está implementado detrás del port,
+pero no se compone hasta disponer de batches/receipts SQLite v4. Seguridad
+operativa y reconciliación offline end-to-end siguen pendientes.
 El tramo físico Edge↔Arduino tiene protocolo v1 aceptado.
 
 WB-007 ya audita ese gap y define una solución **IMPLEMENTED LOCALLY / DEPLOYMENT GATED**:

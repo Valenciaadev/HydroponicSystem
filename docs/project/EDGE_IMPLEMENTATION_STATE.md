@@ -25,6 +25,7 @@ Actualizado: 2026-09-15. **HD-007 COMPLETADO / WB-007 COMPLETADO Y PUBLICADO / H
 | `eb2a273` | Harness Web→broker efímero mTLS/ACL→Edge→SQLite, redelivery y negativas | suite por defecto 119: 116 pass + 3 skips; harness explícito 1/1 |
 | `e26eeb2` + `42aea37` | Contrato Sync v1: schema/fixtures, seis sensor keys y validador Python estricto para nueve eventos | suite actual 124: 121 pass + 3 skips; 5/5 contrato Sync |
 | `a37c903` | Catch-up de commands+dosing sobre el inbox MQTT existente y cursor durable en metadata SQLite | suite actual 129: 126 pass + 3 skips; compileall |
+| `fb78dce` | Transporte HTTPS Sync v1 con TLS/hostname, bearer externo, timeout, receipts/feed estrictos y errores tipados; sin composición | suite actual 134: 131 pass + 3 skips; compileall |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -108,8 +109,9 @@ broker institucional, PKI real, Linux/Jetson ni deployment.
 - `install-dev.sh`, Linux x86_64, JetPack/aarch64 y packaging/release con hashes
   requieren un entorno Linux/Jetson disponible; no son evidencia simulable en
   este host.
-- pyserial y HTTPS reales, systemd y validación Linux/Jetson se implementarán
-  en sus fases. MQTT Paho existe y el flujo Web→broker→Edge está validado solo
+- pyserial, systemd y validación Linux/Jetson se implementarán en sus fases. El
+  transporte HTTPS ya existe sin composición ni endpoint real probado. MQTT Paho
+  existe y el flujo Web→broker→Edge está validado solo
   con certificados/ACL efímeros; operación institucional sigue gated.
 - El feed catch-up ya converge en el inbox MQTT y conserva su cursor SQLite
   después de la página completa. La outbox todavía no produce el batch Sync v1

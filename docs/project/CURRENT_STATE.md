@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `a37c903` | catch-up Edge durable sobre inbox MQTT y cursor SQLite publicados |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `fb78dce` | catch-up durable y transporte HTTPS Edge fail-closed publicados |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `fc9a3ef` | contrato, ingest/proyección y feed catch-up Sync v1 publicados; no desplegados |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
@@ -32,7 +32,9 @@ endpoint batch, la idempotencia y las proyecciones atómicas por evento;
 `fc9a3ef` añade el feed catch-up firmado/scoped de commands+dosing sin mutar
 estado. Edge `a37c903` hace converger ese feed con el inbox MQTT byte-idempotente
 y solo avanza su cursor SQLite después de persistir la página completa. La fase
-actual continúa HD-012 en el ADAPTER HTTPS EDGE.**
+actual continúa HD-012 en el MAPPER/RECEIPTS SQLITE EDGE. `fb78dce` implementa
+el transporte HTTPS estricto, pero no lo compone mientras la outbox siga usando
+formatos internos.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -193,7 +195,7 @@ actual continúa HD-012 en el ADAPTER HTTPS EDGE.**
   correctos; `mariadb-check` y cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
-- Edge: suite vigente **129 tests** (**126 pass + 3 omitidos por defecto**) y
+- Edge: suite vigente **134 tests** (**131 pass + 3 omitidos por defecto**) y
   compileall; regresión focalizada adapter/inbox/runtime MQTT **20/20** y harness
   MQTT explícito **1/1**. Los 5 tests Sync v1 validan fixtures/schema. Dos
   skips son HIL y el tercero es el harness opt-in. El lock Paho se
@@ -209,11 +211,10 @@ actual continúa HD-012 en el ADAPTER HTTPS EDGE.**
 
 ## Siguiente acción EXACTA
 
-1. Implementar el adapter HTTPS Edge detrás de `CentralApi`, con CA/credencial
-   externa, timeouts y clasificación segura de errores; no usar servicios reales.
-2. Mapear la outbox SQLite al batch canónico Sync v1 y aplicar receipts parciales
+1. Evolucionar SQLite Edge v4 y mapear la outbox al batch canónico Sync v1.
+2. Aplicar receipts parciales, retry/backoff y errores durables
    de forma durable sin confundir recepción central con evidencia física.
-3. Componer workers de upload/catch-up y verificar desconexión, retry y
+3. Solo entonces componer HTTPS/upload/catch-up y verificar desconexión, retry y
    reconciliación cross-repo antes de cerrar HD-012.
 
 ## Pendientes que NO deben perderse
