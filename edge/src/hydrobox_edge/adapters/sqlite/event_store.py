@@ -532,6 +532,34 @@ class SQLiteEventStore:
             "closed_at": final_closed_at,
         }
 
+    def telemetry_batch_record(
+        self, boot_id: str, batch_seq: int
+    ) -> Mapping[str, Any] | None:
+        row = self._execute(
+            "SELECT boot_id, batch_seq, edge_session, batch_size, status, first_observed_at, "
+            "last_observed_at, closed_at FROM telemetry_batches "
+            "WHERE boot_id = ? AND batch_seq = ?",
+            (boot_id, batch_seq),
+        ).fetchone()
+        if row is None:
+            return None
+        samples = self._execute(
+            "SELECT payload_json FROM telemetry_samples WHERE boot_id = ? AND batch_seq = ? "
+            "ORDER BY sample_index",
+            (boot_id, batch_seq),
+        ).fetchall()
+        return {
+            "boot_id": row["boot_id"],
+            "batch_seq": int(row["batch_seq"]),
+            "edge_session": row["edge_session"],
+            "batch_size": int(row["batch_size"]),
+            "status": row["status"],
+            "first_observed_at": row["first_observed_at"],
+            "last_observed_at": row["last_observed_at"],
+            "closed_at": row["closed_at"],
+            "readings": [json.loads(sample["payload_json"]) for sample in samples],
+        }
+
     def enqueue_outbox(self, topic: str, payload: Mapping[str, Any], idempotency_key: str) -> int:
         if not topic or not idempotency_key:
             raise ValueError("topic and idempotency_key are required")

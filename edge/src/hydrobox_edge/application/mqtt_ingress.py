@@ -42,7 +42,10 @@ class MqttIntentIngress:
         wire: bytes,
         *,
         now: datetime | None = None,
+        transport: str = "mqtt",
     ) -> MqttIngressResult:
+        if transport not in {"mqtt", "https"}:
+            raise ValueError("intent transport must be mqtt or https")
         clock = now or datetime.now(timezone.utc)
         envelope = decode_message(topic, wire, now=clock)
         if (
@@ -54,13 +57,28 @@ class MqttIntentIngress:
             )
 
         message_id = str(envelope["message_id"])
-        record = self._store.register_mqtt_message(
-            message_id,
-            topic,
-            wire,
-            str(envelope["schema"]),
-            str(envelope["expires_at"]),
-        )
+        with self._store.transaction():
+            record = self._store.register_mqtt_message(
+                message_id,
+                topic,
+                wire,
+                str(envelope["schema"]),
+                str(envelope["expires_at"]),
+            )
+            if record["disposition"] == "inserted":
+                is_dosing = envelope["schema"] == "hydrobox.dosing-request.v1"
+                aggregate_uuid = str(
+                    envelope["payload"]["request_uuid" if is_dosing else "command_uuid"]
+                )
+                self._store.enqueue_outbox(
+                    "dosing_received" if is_dosing else "command_received",
+                    {
+                        "request_uuid" if is_dosing else "command_uuid": aggregate_uuid,
+                        "transport": transport,
+                        "received_at": str(record["received_at"]),
+                    },
+                    f"{'dosing' if is_dosing else 'command'}:{aggregate_uuid}:received",
+                )
         if record["disposition"] == "conflict":
             raise MqttContractError(
                 "mqtt.payload_conflict", "MQTT message_id already has different bytes or metadata"

@@ -75,6 +75,11 @@ class CatchUpCoordinatorTests(unittest.IsolatedAsyncioTestCase):
             self.store.mqtt_message_record(self.dosing["message_id"])["status"],
             "pending_calibration",
         )
+        receipts = {
+            item["topic"]: item["payload"] for item in self.store.pending_outbox(10)
+        }
+        self.assertEqual(receipts["command_received"]["transport"], "https")
+        self.assertEqual(receipts["dosing_received"]["transport"], "https")
 
         repeated = await self.catch_up.pull_once()
         self.assertEqual(repeated, type(repeated)(0, 0, 0, False))

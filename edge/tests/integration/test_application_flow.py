@@ -117,7 +117,10 @@ class ApplicationFlowTests(unittest.IsolatedAsyncioTestCase):
         self.router.handle(completed)
         self.router.handle(completed)
         self.assertEqual(self.store.command_record(COMMAND_UUID)["status"], "completed")
-        self.assertEqual(len(list(self.store.pending_outbox(10))), 1)
+        self.assertEqual(
+            [item["topic"] for item in self.store.pending_outbox(10)],
+            ["command_accepted", "command_result"],
+        )
 
         replay = await self.coordinator.submit(command, ttl_ms=500)
         self.assertFalse(replay.sent)

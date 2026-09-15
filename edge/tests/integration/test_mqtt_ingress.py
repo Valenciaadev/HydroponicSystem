@@ -93,6 +93,10 @@ class MqttIntentIngressTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(command.command_uuid, case["payload"]["message_id"])
         self.assertEqual(command.actuator_key, "water_pump")
         self.assertEqual(ttl_ms, 2_000)
+        received = list(self.store.pending_outbox(10))
+        self.assertEqual(len(received), 1)
+        self.assertEqual(received[0]["topic"], "command_received")
+        self.assertEqual(received[0]["payload"]["transport"], "mqtt")
 
     async def test_same_uuid_with_different_wire_is_a_conflict(self):
         case = load_cases()[0]
@@ -148,6 +152,10 @@ class MqttIntentIngressTests(unittest.IsolatedAsyncioTestCase):
         record = self.store.mqtt_message_record(result.message_id)
         self.assertEqual(record["status"], "pending_calibration")
         self.assertEqual(list(self.store.pending_mqtt_messages(10)), [])
+        received = list(self.store.pending_outbox(10))
+        self.assertEqual(len(received), 1)
+        self.assertEqual(received[0]["topic"], "dosing_received")
+        self.assertEqual(received[0]["payload"]["transport"], "mqtt")
 
     async def test_rejects_another_edge_identity_without_persisting(self):
         case = load_cases()[0]

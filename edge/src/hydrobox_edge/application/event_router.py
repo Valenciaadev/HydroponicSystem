@@ -65,10 +65,28 @@ class PhysicalEventRouter:
         with self._store.transaction():
             self._store.transition_command(command_uuid, status, result)
             self._store.append_journal(f"command.{status}", result, aggregate_id=command_uuid)
-            if status == "completed":
+            if status == "accepted":
+                accepted = {
+                    "command_uuid": command_uuid,
+                    "boot_id": frame.fields["boot_id"],
+                    "edge_session": frame.fields["edge_session"],
+                    "uptime_ms": int(frame.fields["uptime_ms"]),
+                }
+                if "basis" in frame.fields:
+                    accepted["basis"] = frame.fields["basis"]
+                self._store.enqueue_outbox(
+                    "command_accepted", accepted, f"command:{command_uuid}:accepted"
+                )
+            else:
                 self._store.enqueue_outbox(
                     "command_result",
-                    {"command_uuid": command_uuid, "status": status, **result},
+                    {
+                        "command_uuid": command_uuid,
+                        "boot_id": frame.fields["boot_id"],
+                        "edge_session": frame.fields["edge_session"],
+                        "status": status,
+                        **result,
+                    },
                     f"command:{command_uuid}:completed",
                 )
 

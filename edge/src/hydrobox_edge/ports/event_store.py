@@ -55,6 +55,10 @@ class EventStore(Protocol):
         self, boot_id: str, batch_seq: int, status: str, closed_at: str
     ) -> Mapping[str, Any]: ...
 
+    def telemetry_batch_record(
+        self, boot_id: str, batch_seq: int
+    ) -> Mapping[str, Any] | None: ...
+
     def transition_command(
         self, command_uuid: str, status: str, result: Mapping[str, Any] | None = None
     ) -> None: ...

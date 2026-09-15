@@ -72,7 +72,9 @@ class CatchUpCoordinator:
                 if envelope.get("site_key") != self._site_key or envelope.get("device_key") != self._device_key:
                     raise ProtocolViolation("catch-up intent identity does not match this Edge")
                 topic = self._topic(envelope)
-                result = await self._ingress.handle(topic, _wire(envelope), now=clock)
+                result = await self._ingress.handle(
+                    topic, _wire(envelope), now=clock, transport="https"
+                )
                 if result.disposition == "inserted":
                     inserted += 1
                 else:
