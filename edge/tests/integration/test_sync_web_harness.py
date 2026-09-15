@@ -1,0 +1,301 @@
+import base64
+from datetime import datetime
+from email.message import Message
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import threading
+import unittest
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+
+from hydrobox_edge.adapters.https import HttpsCentralApi
+from hydrobox_edge.adapters.simulation import FakeClock
+from hydrobox_edge.adapters.sqlite import SQLiteEventStore
+from hydrobox_edge.application.catch_up_coordinator import CatchUpCoordinator
+from hydrobox_edge.application.mqtt_ingress import MqttIntentIngress
+from hydrobox_edge.application.sync_coordinator import SyncCoordinator
+from hydrobox_edge.application.sync_v1_mapper import SyncV1EventMapper
+from hydrobox_edge.config import EdgeConfig
+from hydrobox_edge.domain.errors import TransientAdapterError
+
+
+ENABLED = os.environ.get("HYDROBOX_SYNC_CROSS_REPO_INTEGRATION") == "1"
+DESKTOP_ROOT = Path(__file__).resolve().parents[3]
+WEB_ROOT = Path(
+    os.environ.get("HYDROBOX_SYNC_TEST_WEB_ROOT", DESKTOP_ROOT.parent / "Web")
+)
+PHP = os.environ.get("HYDROBOX_SYNC_TEST_PHP", "php")
+BRIDGE_SCRIPT = WEB_ROOT / "scripts" / "sync-v1-test-bridge.php"
+SITE_KEY = "university-lab"
+DEVICE_KEY = "edge_main"
+NOW_ISO = "2026-09-09T09:00:00.000Z"
+TEST_TOKEN = "hydrobox-sync-v1-test-token"
+
+
+class _BridgeResponse:
+    def __init__(self, *, status: int, headers: Message, body: bytes):
+        self._status = status
+        self.headers = headers
+        self._body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def getcode(self):
+        return self._status
+
+    def read(self, amount):
+        return self._body[:amount]
+
+
+class _LaravelBridge:
+    def __init__(self):
+        if not BRIDGE_SCRIPT.is_file():
+            raise unittest.SkipTest(f"Web Sync v1 bridge is unavailable: {BRIDGE_SCRIPT}")
+        if not (WEB_ROOT / "vendor" / "autoload.php").is_file():
+            raise unittest.SkipTest("Web vendor dependencies are unavailable")
+        self._process = subprocess.Popen(
+            [PHP, str(BRIDGE_SCRIPT)],
+            cwd=WEB_ROOT,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            bufsize=1,
+        )
+        self._lock = threading.Lock()
+        self.snapshot()
+
+    def request(self, request):
+        parsed = urlsplit(request.full_url)
+        return self._exchange(
+            {
+                "operation": "request",
+                "method": request.method,
+                "path": parsed.path + (f"?{parsed.query}" if parsed.query else ""),
+                "headers": dict(request.header_items()),
+                "body_base64": base64.b64encode(request.data or b"").decode("ascii"),
+            }
+        )
+
+    def snapshot(self):
+        return self._exchange({"operation": "snapshot"})["snapshot"]
+
+    def close(self):
+        if self._process.poll() is not None:
+            return
+        try:
+            self._exchange({"operation": "shutdown"})
+            self._process.wait(timeout=3)
+        except (BrokenPipeError, OSError, subprocess.TimeoutExpired):
+            self._process.terminate()
+            self._process.wait(timeout=3)
+
+    def _exchange(self, message):
+        with self._lock:
+            if self._process.stdin is None or self._process.stdout is None:
+                raise AssertionError("Laravel bridge pipes are unavailable")
+            self._process.stdin.write(
+                json.dumps(message, separators=(",", ":"), allow_nan=False) + "\n"
+            )
+            self._process.stdin.flush()
+            line = self._process.stdout.readline()
+            if not line:
+                detail = ""
+                if self._process.poll() is not None and self._process.stderr is not None:
+                    detail = self._process.stderr.read().strip()
+                raise AssertionError(f"Laravel bridge stopped unexpectedly: {detail}")
+            result = json.loads(line)
+            if result.get("ok") is not True:
+                raise AssertionError(
+                    f"Laravel bridge failed: {result.get('error_type')}: {result.get('error')}"
+                )
+            return result
+
+
+class _BridgeOpener:
+    def __init__(self, bridge: _LaravelBridge):
+        self.bridge = bridge
+        self.drop_response_after_send = False
+
+    def open(self, request, *, timeout):
+        del timeout
+        result = self.bridge.request(request)
+        if self.drop_response_after_send:
+            self.drop_response_after_send = False
+            raise URLError("injected response loss after backend commit")
+        status = int(result["status"])
+        body = base64.b64decode(result["body_base64"], validate=True)
+        headers = Message()
+        for name, value in result["headers"].items():
+            headers.add_header(name, value)
+        if not 200 <= status < 300:
+            raise HTTPError(request.full_url, status, "bridge response", headers, None)
+        return _BridgeResponse(status=status, headers=headers, body=body)
+
+
+@unittest.skipUnless(ENABLED, "explicit Edge-Web Sync v1 harness only")
+class SyncWebCrossRepoHarnessTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.directory = tempfile.TemporaryDirectory(prefix="hydrobox-sync-v1-")
+        root = Path(self.directory.name)
+        self.database_path = root / "edge.sqlite3"
+        self.ca_file = root / "test-ca.pem"
+        self.credential_file = root / "credential"
+        self.ca_file.write_text("test-only transport bridge", encoding="ascii")
+        self.credential_file.write_text(TEST_TOKEN + "\n", encoding="ascii")
+        self.bridge = _LaravelBridge()
+        self.opener = _BridgeOpener(self.bridge)
+        self.config = EdgeConfig.from_environment(
+            {
+                "HYDROBOX_EDGE_SITE_ID": SITE_KEY,
+                "HYDROBOX_EDGE_DEVICE_ID": DEVICE_KEY,
+                "HYDROBOX_EDGE_ENVIRONMENT": "test",
+                "HYDROBOX_EDGE_STATE_DIR": str(root / "state"),
+                "HYDROBOX_EDGE_CENTRAL_API_ADAPTER": "https",
+                "HYDROBOX_EDGE_API_BASE_URL": "https://hydrobox.test",
+                "HYDROBOX_EDGE_API_CA_FILE": str(self.ca_file),
+                "HYDROBOX_EDGE_API_CREDENTIAL_FILE": str(self.credential_file),
+                "HYDROBOX_EDGE_API_REQUEST_TIMEOUT_SECONDS": "5",
+            }
+        )
+        self.api = HttpsCentralApi(self.config, opener=self.opener)
+        await self.api.connect()
+        self.clock = FakeClock(
+            datetime.fromisoformat(NOW_ISO.replace("Z", "+00:00"))
+        )
+        self.store = self._open_store(self.database_path)
+
+    async def asyncTearDown(self):
+        await self.api.close()
+        self.store.close()
+        self.bridge.close()
+        self.directory.cleanup()
+
+    async def test_reconciles_catch_up_retry_restart_duplicates_and_mixed_receipts(self):
+        catch_up = self._catch_up(self.store)
+        first_page = await catch_up.pull_once(now=self.clock.now_utc())
+        self.assertEqual(
+            (first_page.received, first_page.inserted, first_page.duplicates),
+            (2, 2, 0),
+        )
+        self.assertTrue(first_page.cursor_advanced)
+        durable_cursor = self.store.metadata("sync.commands.cursor.v1")
+        self.assertIsInstance(durable_cursor, str)
+        first_idempotency = self.store.outbox_record(1)["idempotency_key"]
+
+        self.store.close()
+        self.store = self._open_store(self.database_path)
+        repeated_page = await self._catch_up(self.store).pull_once(
+            now=self.clock.now_utc()
+        )
+        self.assertEqual(repeated_page, type(repeated_page)(0, 0, 0, False))
+        self.assertEqual(self.store.metadata("sync.commands.cursor.v1"), durable_cursor)
+
+        self.opener.drop_response_after_send = True
+        with self.assertRaises(TransientAdapterError):
+            await self._sync(self.store).flush_once()
+        self.assertEqual(self.bridge.snapshot()["sync_events"], 2)
+        pending = list(self.store.pending_outbox(10))
+        self.assertEqual([item["attempts"] for item in pending], [1, 1])
+
+        self.store.close()
+        self.clock.advance_ms(1_000)
+        self.store = self._open_store(self.database_path)
+        duplicate = await self._sync(self.store).flush_once()
+        self.assertEqual(
+            (duplicate.accepted, duplicate.duplicate, duplicate.rejected),
+            (0, 2, 0),
+        )
+        self.assertEqual(list(self.store.pending_outbox(10)), [])
+
+        replacement = self._open_store(Path(self.directory.name) / "replacement.sqlite3")
+        try:
+            for index in range(2):
+                item_id = replacement.enqueue_outbox(
+                    "health", self._health("ready"), f"placeholder:{index}"
+                )
+                replacement.mark_outbox_sent(item_id)
+            conflict_id = replacement.enqueue_outbox(
+                "health", self._health("degraded"), first_idempotency
+            )
+            accepted_id = replacement.enqueue_outbox(
+                "health", self._health("ready"), "health:new-after-conflict"
+            )
+
+            mixed = await self._sync(replacement).flush_once()
+
+            self.assertEqual(
+                (mixed.accepted, mixed.duplicate, mixed.rejected),
+                (1, 0, 1),
+            )
+            conflict = replacement.outbox_record(conflict_id)
+            accepted = replacement.outbox_record(accepted_id)
+            self.assertEqual(conflict["receipt_status"], "rejected")
+            self.assertEqual(
+                conflict["receipt"]["error"]["code"], "sync.event_payload_conflict"
+            )
+            self.assertEqual(accepted["receipt_status"], "accepted")
+        finally:
+            replacement.close()
+
+        snapshot = self.bridge.snapshot()
+        self.assertEqual(snapshot["sync_batches"], 2)
+        self.assertEqual(snapshot["sync_events"], 3)
+        self.assertEqual(snapshot["sync_receipts"], 3)
+        self.assertEqual(snapshot["command_status"], "sent")
+        self.assertEqual(snapshot["dosing_status"], "pending")
+
+    def _open_store(self, path):
+        store = SQLiteEventStore(path)
+        store.open()
+        return store
+
+    def _catch_up(self, store):
+        return CatchUpCoordinator(
+            store=store,
+            central_api=self.api,
+            ingress=MqttIntentIngress(
+                store=store, site_key=SITE_KEY, device_key=DEVICE_KEY
+            ),
+            site_key=SITE_KEY,
+            device_key=DEVICE_KEY,
+        )
+
+    def _sync(self, store):
+        return SyncCoordinator(
+            store=store,
+            central_api=self.api,
+            mapper=SyncV1EventMapper(
+                store=store, site_key=SITE_KEY, device_key=DEVICE_KEY
+            ),
+            clock=self.clock,
+            random_unit=lambda: 0.5,
+            jitter_ratio=0,
+        )
+
+    @staticmethod
+    def _health(status):
+        return {
+            "status": "ready" if status == "ready" else "degraded_remote",
+            "observed_at": NOW_ISO,
+            "components": [
+                {
+                    "component_key": "remote_api",
+                    "state": "online" if status == "ready" else "degraded",
+                    "detail_code": "ONLINE" if status == "ready" else "RETRYING",
+                    "updated_at": NOW_ISO,
+                }
+            ],
+        }
+
+
+if __name__ == "__main__":
+    unittest.main()
