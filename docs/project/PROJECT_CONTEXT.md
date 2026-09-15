@@ -71,7 +71,9 @@ incluida telemetría compuesta desde muestras durables. El transporte HTTPS Edge
 existe detrás del port y valida TLS, credencial externa, timeouts y respuestas.
 El coordinador aplica receipts terminales y backoff durable; upload y catch-up
 comparten una sesión HTTPS supervisada y fail-closed. La reconciliación
-cross-repo end-to-end y cualquier deployment siguen pendientes.
+cross-repo Edge↔Laravel está validada de forma aislada con SQLite temporal,
+incluidos retry/restart/duplicate/conflict/partial/cursor. Deployment,
+credenciales e infraestructura reales siguen pendientes.
 
 **DISEÑO PUBLICADO / DEPLOYMENT PENDIENTE:** WB-005 define la
 topología del servidor universidad, aislamiento de MariaDB, HTTPS/MQTTS,

@@ -51,12 +51,16 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   deadline de shutdown, backpressure serial y 256 batches acelerados.
 - Tests usan directorios temporales y no conectan servicios reales.
 
-Verificación vigente por defecto: **142 tests Edge** (**139 pass + 3 skipped**)
-y compileall con Python 3.10.11; la regresión adapter/inbox/runtime pasó
-**20/20** y el harness MQTT explícito **1/1**.
+Verificación vigente por defecto: **144 tests Edge** (**140 pass + 4 skipped**)
+y compileall con Python 3.10.11; los harnesses cross-repo MQTT y Sync v1 pasan
+**1/1** cada uno cuando se habilitan explícitamente.
 El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python,
 mapper durable de los nueve eventos y coordinador local de catch-up. El mapper
 compone telemetría desde muestras SQLite y mantiene UUID/secuencia deterministas.
+`scripts/verify-sync-v1-cross-repo.ps1` valida upload+catch-up contra Laravel y
+SQLite temporal: respuesta perdida, retry/restart, duplicate, conflicto, receipts
+mixtos y cursor durable. La operación local está en
+`docs/project/SYNC_OFFLINE_OPERATIONS.md`; no representa un deployment real.
 El adapter HTTPS valida TLS/hostname, bearer desde archivo, timeout, envelopes y
 errores. El coordinador aplica receipts terminales y backoff durable; upload y
 catch-up ya comparten una sesión supervisada en el composition root. Esto no

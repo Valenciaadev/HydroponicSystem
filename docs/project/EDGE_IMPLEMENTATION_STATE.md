@@ -1,6 +1,6 @@
 # HD-007 — Evidencia de cierre y límites
 
-Actualizado: 2026-09-15. **HD-007 COMPLETADO / WB-007 COMPLETADO Y PUBLICADO / HD-012 EN PROCESO / DEPLOYMENT GATED**.
+Actualizado: 2026-09-15. **HD-007, WB-007 Y HD-012 COMPLETADOS LOCALMENTE / DEPLOYMENT GATED**.
 
 ## Bloques verificables
 
@@ -30,6 +30,8 @@ Actualizado: 2026-09-15. **HD-007 COMPLETADO / WB-007 COMPLETADO Y PUBLICADO / H
 | `300ff0d` | Mapper durable de outbox a los nueve eventos Sync v1, incluida composición de telemetría y receipts de recepción MQTT/HTTPS | suite actual 138: 135 pass + 3 skips; compileall |
 | `464f7f3` | Coordinador Sync v1 con receipts terminales atómicos, cobertura de telemetría, retry durable y backoff/Retry-After | suite actual 140: 137 pass + 3 skips; compileall |
 | `ec99d8d` | Composición de sesión HTTPS compartida por upload/catch-up, lifecycle supervisado y backoff de polling | suite actual 142: 139 pass + 3 skips; compileall |
+| `84d83cb` + Web `aab53d0` | Harness Edge↔Laravel real sobre SQLite temporal: catch-up, pérdida de response, retry/restart, duplicate, conflicto, receipts mixtos y cursor durable | harness explícito 1/1; Web 167/167 |
+| `acdce82` | Health/logging operacional para thresholds de retry, receipts rechazados y recuperación | suite actual 144: 140 pass + 4 skips; compileall |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -121,7 +123,9 @@ broker institucional, PKI real, Linux/Jetson ni deployment.
   después de la página completa. La outbox ya produce batches Sync v1
   deterministas y SQLite v4 conserva retry/receipts. `SyncCoordinator` ya aplica
   responses terminales y backoff. Upload/catch-up ya se componen con el adapter
-  HTTPS; falta la matriz cross-repo. El contrato está en `protocol/sync/v1`.
+  HTTPS; la matriz cross-repo está cerrada sin DB persistente ni red externa. El
+  contrato está en `protocol/sync/v1` y la operación en
+  `SYNC_OFFLINE_OPERATIONS.md`.
 - Firmware consolidado continúa en HD-008; ACK/reported state end-to-end en
   HD-009; Desktop retira HardwareThread físico en HD-010.
 

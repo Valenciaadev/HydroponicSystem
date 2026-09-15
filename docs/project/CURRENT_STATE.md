@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `ec99d8d` | Sync v1 Edge compuesto con HTTPS; no desplegado |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `fc9a3ef` | contrato, ingest/proyección y feed catch-up Sync v1 publicados; no desplegados |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `acdce82` | HD-012 completo y publicado; no desplegado |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `aab53d0` | bridge aislado Sync v1 publicado; no desplegado |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -31,8 +31,8 @@ Edge sin fabricar un command central incompleto. Web `18e37bd` publica el
 endpoint batch, la idempotencia y las proyecciones atómicas por evento;
 `fc9a3ef` añade el feed catch-up firmado/scoped de commands+dosing sin mutar
 estado. Edge `a37c903` hace converger ese feed con el inbox MQTT byte-idempotente
-y solo avanza su cursor SQLite después de persistir la página completa. La fase
-actual continúa HD-012 en VERIFICACIÓN CROSS-REPO SYNC V1. `fb78dce` implementa
+y solo avanza su cursor SQLite después de persistir la página completa. HD-012
+está COMPLETADO LOCALMENTE / DEPLOYMENT GATED. `fb78dce` implementa
 el transporte HTTPS estricto y `70383d5` añade SQLite v4 con retry, próxima
 fecha, error y receipt terminal durable. `300ff0d` transforma la outbox interna
 en batches canónicos de los nueve eventos, compone telemetría desde sus muestras
@@ -40,7 +40,10 @@ durables y distingue la recepción MQTT/HTTPS del ACK físico. `464f7f3` aplica
 los receipts terminales a todos sus items cubiertos y persiste backoff/retry del
 batch ante fallos transitorios. `ec99d8d` compone una sesión Central API
 supervisada compartida por upload y catch-up, con backoff y lifecycle cancelable.
-Falta la matriz de reconciliación cross-repo antes de cerrar HD-012.**
+Web `aab53d0` y Edge `84d83cb` validan la matriz cross-repo mediante Laravel real
+y SQLite temporal, sin listener ni red externa; `acdce82` añade health/logging
+seguro para thresholds de retry, receipts rechazados y recuperación. La fase
+actual pasa a Fase 21 / MB-001 — baseline reproducible Mobile.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -184,12 +187,18 @@ Falta la matriz de reconciliación cross-repo antes de cerrar HD-012.**
   lectura no cambia estado ni evidencia. `HYDROBOX_CORE_DEVICE_KEY` restringe
   fail-closed el Core actual al único Edge mientras no exista routing
   multi-device (`DEC-066`).
+- `84d83cb` + Web `aab53d0` cierran la reconciliación HD-012 contra backend
+  Laravel real y SQLite temporal: catch-up, response perdida tras commit remoto,
+  retry/backoff, restart, duplicate, conflicto, receipts mixtos y cursor durable.
+  `acdce82` cumple los thresholds operativos de 10/100 intentos y registra
+  rechazos/recuperación sin payloads ni secretos. Operación:
+  `SYNC_OFFLINE_OPERATIONS.md`.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
 - No existe adapter serial productivo, servicio Jetson, wiring o pinout
-  aceptado. El adapter HTTPS estricto existe pero aún no está compuesto ni se ha
-  conectado a un endpoint desplegado. Los adapters MQTT sí están validados
+  aceptado. El adapter HTTPS estricto está compuesto y validado localmente, pero
+  no se ha conectado a un endpoint desplegado. Los adapters MQTT sí están validados
   localmente contra un broker efímero; esto no acredita el broker institucional.
 
 ## Verificación vigente
@@ -202,10 +211,11 @@ Falta la matriz de reconciliación cross-repo antes de cerrar HD-012.**
   correctos; `mariadb-check` y cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
-- Edge: suite vigente **142 tests** (**139 pass + 3 omitidos por defecto**) y
+- Edge: suite vigente **144 tests** (**140 pass + 4 omitidos por defecto**) y
   compileall; regresión focalizada adapter/inbox/runtime MQTT **20/20** y harness
-  MQTT explícito **1/1**. Los 5 tests Sync v1 validan fixtures/schema. Dos
-  skips son HIL y el tercero es el harness opt-in. El lock Paho se
+  MQTT explícito **1/1**; el harness Sync v1 cross-repo pasa **1/1**. Los 5
+  tests Sync v1 validan fixtures/schema. Dos skips son HIL y los otros dos son
+  harnesses opt-in. El lock Paho se
   instaló offline con hashes en un target temporal; el Python embebido disponible
   no incluye `venv`, por lo que no revalidó la creación completa del venv.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
@@ -218,12 +228,12 @@ Falta la matriz de reconciliación cross-repo antes de cerrar HD-012.**
 
 ## Siguiente acción EXACTA
 
-1. Auditar el harness cross-repo existente y fijar una ejecución aislada
-   Edge↔Web para el contrato Sync v1 sin DB persistente ni red externa.
-2. Verificar upload y catch-up frente al backend real con desconexión/retry,
-   restart, duplicado idempotente, conflicto, receipts mixtos y cursor durable.
-3. Revisar observabilidad/operación y cerrar HD-012 solo si toda la matriz pasa;
-   deployment, secretos e infraestructura institucional permanecen gated.
+1. Entrar a Fase 21 / MB-001: recuperar Git/AGENTS del repo Mobile y auditar
+   Gradle, JDK/Android SDK, variantes, configuración por entorno, tests y
+   contratos API/MQTT legacy sin modificar todavía contratos compartidos.
+2. Diseñar e implementar un baseline Mobile reproducible y sanitizado; después
+   continuar MB-002/MB-003 según dependencias. Deployment, secretos y hardware
+   permanecen gated.
 
 ## Pendientes que NO deben perderse
 
@@ -231,8 +241,9 @@ Falta la matriz de reconciliación cross-repo antes de cerrar HD-012.**
   Desktop.
 - `.env` Desktop solo configura aplicación/Core/cámara/timezone; pins y serial
   productivo pertenecen a Edge/Firmware futuros. Ver `HARDWARE_READINESS.md`.
-- La outbox SQLite Edge, Core `sync_outbox` y futura API central son stores
-  distintos; HD-012 debe definir su relación.
+- La outbox SQLite Edge, Core `sync_outbox` y los stores centrales de ingestión
+  son distintos; su ownership y relación están fijados en Sync v1 y no deben
+  fusionarse.
 - Arduino_junto.ino = CURRENT CANDIDATE / BASELINE; sketch probe sanitizado =
   LEGACY. Wiring, niveles y calibración son TBD/GATED.
 - Web/Mobile conservan riesgos legacy, incluido `passwordPlain` en Mobile.

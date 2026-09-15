@@ -325,8 +325,9 @@ Estado de ejecución al 2026-09-07:
   (1285 assertions). `8c76f22` elimina la última lectura legacy activa de
   Gestión de usuarios y `1df6039` documenta el manifiesto; sólo el retiro legacy
   continúa gated por Mobile y evidencia de cero consumidores;
-- `HD-012`: **AUDIT COMPLETA / DESIGN DESBLOQUEADO** por WB-002; se coordina
-  con la implementación API y mantiene ownership de payloads sync específicos;
+- `HD-012`: **COMPLETADO LOCALMENTE / DEPLOYMENT GATED** en Web `aab53d0` y
+  Desktop `84d83cb` + `acdce82`; contrato, stores, HTTPS, catch-up, retry,
+  receipts, observabilidad y reconciliación cross-repo pasan la matriz aislada;
 - `WB-007`: **COMPLETADO LOCALMENTE / DEPLOYMENT GATED** en Web `1d1129b` y
   Desktop/Edge `eb2a273`; publisher y subscriber reales pasan el harness
   MQTT 3.1.1 mTLS/ACL con persistencia, dedupe y casos negativos. El broker
@@ -335,7 +336,7 @@ Estado de ejecución al 2026-09-07:
   base visual, Automation y
   estados vacíos probados y **CLOSED** como Desktop #33. Responsive/HiDPI
   integral permanece en HD-021;
-- Desktop #17–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #7–#10 y
+- Desktop #18–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #7–#10 y
   Mobile #4–#10 también están **OPEN / PLANNED**. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;
 - los issues permanecen sin assignee por indicación del usuario.

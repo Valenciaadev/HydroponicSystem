@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-09-09
+Actualizado: 2026-09-15
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -99,7 +99,8 @@ schema incompatible, shutdown y backpressure/soak. El adapter Paho usa
 MQTT 3.1.1, sesión persistente, mTLS verificado, topics exactos y ACK manual
 posterior al procesamiento durable. Un harness opt-in ya valida el flujo Web →
 broker efímero mTLS/ACL → Edge → SQLite, incluida redelivery; no acredita un
-broker institucional. No existe todavía acceso físico, API HTTPS real, servicio systemd ni
+broker institucional. El adapter HTTPS Sync v1 existe y está compuesto, pero no
+hay endpoint desplegado. Tampoco existe acceso físico, servicio systemd ni
 instalación validada en Jetson. Los
 topics de outbox son internos, no contratos cross-repo. Su SQLite no reemplaza
 MariaDB Core ni `sync_outbox`. Ver `EDGE_IMPLEMENTATION_STATE.md`. Desktop
@@ -308,9 +309,10 @@ coordinador Edge ya converge esas páginas en el inbox MQTT durable y avanza un
 cursor SQLite solo después de procesar la página completa. SQLite v4 conserva
 retry/receipts y el mapper Edge transforma la outbox en batches canónicos,
 incluida telemetría compuesta. El adapter HTTPS Edge y su seguridad/transporte
-base están compuestos; el coordinador aplica receipts/backoff, pero la
-validación cross-repo end-to-end todavía está pendiente. El diagrama no autoriza
-deployment ni hardware real.
+base están compuestos; el coordinador aplica receipts/backoff y el harness
+Edge↔Laravel valida la reconciliación con SQLite temporal, response perdida,
+restart, duplicate, conflicto, receipts mixtos y cursor durable. El diagrama no
+autoriza deployment ni hardware real.
 
 ### Arquitectura física objetivo aceptada
 
@@ -353,8 +355,8 @@ mutar estado; Edge ya comparte inbox y dedupe con MQTT y conserva el progreso
 del feed en SQLite. SQLite v4 y el mapper ya producen batches con cobertura de
 items y persistencia de receipts/retry; el coordinador ya aplica responses
 terminales y backoff. El adapter HTTPS estricto ya está compuesto bajo una
-sesión supervisada compartida con catch-up. Seguridad operativa y reconciliación
-offline end-to-end siguen pendientes.
+sesión supervisada compartida con catch-up. La reconciliación local cross-repo
+está validada; seguridad y operación productivas siguen pendientes.
 El tramo físico Edge↔Arduino tiene protocolo v1 aceptado.
 
 WB-007 ya audita ese gap y define una solución **IMPLEMENTED LOCALLY / DEPLOYMENT GATED**:

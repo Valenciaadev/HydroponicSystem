@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-09-09
+Actualizado: 2026-09-15
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -93,10 +93,9 @@ routing y reconexión; comandos, SQLite v3/batches/freshness y sync API fake con
 ACK parcial conservan idempotencia y ambigüedad. El composition root simulado
 tiene lock, supervisores, MessageBus fake y shutdown integral. Failure injection,
 backpressure/soak, inversión de ports e ingress Desktop completan **101/101 Edge**.
-La instalación
-DEV Windows aislada/offline fue validada; Linux/Jetson, adapters serial/HTTPS
-reales y servicios desplegados siguen pendientes y no forman parte del cierre
-simulado.
+La instalación DEV Windows aislada/offline fue validada; el adapter HTTPS Sync
+v1 existe y está compuesto localmente. Linux/Jetson, serial real y servicios
+desplegados siguen pendientes y no forman parte del cierre simulado.
 Detalle: `EDGE_IMPLEMENTATION_STATE.md`.
 
 La extensión WB-007 incorpora localmente el adapter MQTT Paho 2.1.0 con
@@ -163,14 +162,14 @@ Responsive/HiDPI multiplataforma.
 
 ## D. Persistencia distribuida
 
-### Fase 17 — Sync / Offline / Outbox — EN PROCESO / DESIGN ACCEPTED
+### Fase 17 — Sync / Offline / Outbox — IMPLEMENTADO LOCALMENTE / DEPLOYMENT GATED
 
 Eventos, reintentos, idempotencia, reconexión, deduplicación, resolución de
 conflictos y tolerancia offline. `SYNC_OFFLINE_AUDIT.md` inventaría los tres
 stores y gaps. El contrato base `WB-002` fue aceptado y publicado; HD-012 ya no
 está bloqueado. `SYNC_OFFLINE_DESIGN.md` fija ownership, catálogo de eventos,
 receipts, cursor, retry y retención; la implementación comienza por contratos y
-stores aislados. No existe transporte productivo ni deployment todavía.
+stores aislados. No existe endpoint desplegado ni operación productiva todavía.
 
 Primer slice IMPLEMENTADO Y PUBLICADO en `e26eeb2` + `42aea37`:
 `protocol/sync/v1` contiene schema, fixtures para los nueve eventos y negativas
@@ -194,8 +193,12 @@ PUBLICADO en `300ff0d`: Edge mapea su outbox a los nueve eventos canónicos,
 compone telemetría durable y conserva identidad/orden por secuencia. Aplicación
 de receipts parciales y backoff quedó IMPLEMENTADA Y PUBLICADA en `464f7f3`.
 La composición HTTPS de upload+catch-up quedó IMPLEMENTADA Y PUBLICADA en
-`ec99d8d`. Seguridad productiva y reconciliación offline cross-repo end-to-end
-continúan PENDIENTES; nada acredita una API desplegada.
+`ec99d8d`. Web `aab53d0` y Edge `84d83cb` añaden el harness aislado contra
+Laravel real y SQLite temporal; valida response perdida, retry/restart,
+duplicate, conflicto, receipts mixtos y cursor durable. `acdce82` expone los
+thresholds de retry y receipts rechazados mediante health/logging seguro. La
+matriz HD-012 está completa; seguridad productiva, credenciales e
+infraestructura siguen PENDIENTES/GATED y nada acredita una API desplegada.
 
 ## E. Backend e infraestructura central
 
