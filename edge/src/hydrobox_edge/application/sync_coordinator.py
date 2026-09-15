@@ -1,26 +1,48 @@
-"""Resume bounded outbox batches after explicit central ingestion ACKs."""
+"""Upload canonical Sync v1 batches and persist every terminal receipt."""
 
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+import random
 
-from ..domain.errors import ProtocolViolation
+from ..domain.errors import ProtocolViolation, RateLimitedError, TransientAdapterError
 from ..ports.central_api import CentralApi
+from ..ports.clock import Clock
 from ..ports.event_store import EventStore
+from .sync_v1_mapper import SyncV1EventMapper
 
 
 @dataclass(frozen=True)
 class SyncBatchResult:
     attempted: int
     accepted: int
-    deferred: int
+    duplicate: int
+    rejected: int
+    covered_items: int
 
 
 class SyncCoordinator:
-    def __init__(self, *, store: EventStore, central_api: CentralApi):
+    def __init__(
+        self,
+        *,
+        store: EventStore,
+        central_api: CentralApi,
+        mapper: SyncV1EventMapper,
+        clock: Clock,
+        random_unit: Callable[[], float] = random.random,
+        jitter_ratio: float = 0.2,
+    ):
+        if not 0.0 <= jitter_ratio <= 1.0:
+            raise ValueError("sync retry jitter ratio must be between 0 and 1")
         self._store = store
         self._central_api = central_api
+        self._mapper = mapper
+        self._clock = clock
+        self._random_unit = random_unit
+        self._jitter_ratio = jitter_ratio
         self._flush_lock = asyncio.Lock()
 
     async def flush_once(self, *, limit: int = 100) -> SyncBatchResult:
@@ -28,31 +50,113 @@ class SyncCoordinator:
             return await self._flush_once(limit)
 
     async def _flush_once(self, limit: int) -> SyncBatchResult:
-        if type(limit) is not int or not 1 <= limit <= 1000:
-            raise ValueError("sync batch limit must be between 1 and 1000")
-        pending = list(self._store.pending_outbox(limit))
-        if not pending:
-            return SyncBatchResult(0, 0, 0)
-        request = [
-            {
-                "idempotency_key": str(item["idempotency_key"]),
-                "topic": str(item["topic"]),
-                "payload": item["payload"],
-                "created_at": str(item["created_at"]),
-            }
-            for item in pending
-        ]
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("sync batch limit must be between 1 and 100")
+        now = self._clock.now_utc()
+        mapped = self._mapper.pending_batch(limit=limit, due_at=_timestamp(now))
+        if mapped is None:
+            return SyncBatchResult(0, 0, 0, 0, 0)
         with self._store.transaction():
-            self._store.record_outbox_attempts([int(item["id"]) for item in pending])
-        response = list(await self._central_api.sync_batch(request))
-        requested = {str(item["idempotency_key"]): int(item["id"]) for item in pending}
-        if (
-            any(not isinstance(key, str) or not key for key in response)
-            or len(set(response)) != len(response)
-            or any(key not in requested for key in response)
-        ):
-            raise ProtocolViolation("central sync ACK does not match the submitted batch")
+            self._store.record_outbox_attempts(mapped.item_ids)
+        try:
+            receipts = list(await self._central_api.ingest_events(mapped.batch))
+        except TransientAdapterError as error:
+            self._defer(mapped.item_ids, now=now, error=error)
+            raise
+        events = list(mapped.batch["events"])
+        _validate_receipts(receipts, events)
+        counts = {"accepted": 0, "duplicate": 0, "rejected": 0}
         with self._store.transaction():
-            for key in response:
-                self._store.mark_outbox_sent(requested[key])
-        return SyncBatchResult(len(pending), len(response), len(pending) - len(response))
+            for receipt in receipts:
+                event_uuid = str(receipt["event_uuid"])
+                for item_id in mapped.item_ids_by_event[event_uuid]:
+                    self._store.record_outbox_receipt(item_id, receipt)
+                counts[str(receipt["status"])] += 1
+        return SyncBatchResult(
+            len(events),
+            counts["accepted"],
+            counts["duplicate"],
+            counts["rejected"],
+            len(mapped.item_ids),
+        )
+
+    def _defer(
+        self, item_ids: Sequence[int], *, now: datetime, error: TransientAdapterError
+    ) -> None:
+        attempts = []
+        for item_id in item_ids:
+            record = self._store.outbox_record(item_id)
+            if record is None:
+                raise ProtocolViolation("attempted sync item disappeared from the outbox")
+            attempts.append(int(record["attempts"]))
+        retry_after = (
+            error.retry_after_seconds if isinstance(error, RateLimitedError) else None
+        )
+        delay = _retry_delay_seconds(
+            max(attempts),
+            retry_after=retry_after,
+            jitter_ratio=self._jitter_ratio,
+            random_unit=self._random_unit,
+        )
+        next_attempt = _timestamp(now + timedelta(seconds=delay))
+        error_code = str(error) or type(error).__name__
+        with self._store.transaction():
+            self._store.defer_outbox(
+                item_ids, next_attempt_at=next_attempt, error_code=error_code
+            )
+
+
+def _validate_receipts(
+    receipts: Sequence[Mapping[str, object]], events: Sequence[Mapping[str, object]]
+) -> None:
+    expected = [str(event["event_uuid"]) for event in events]
+    actual = [
+        str(receipt.get("event_uuid", ""))
+        for receipt in receipts
+        if isinstance(receipt, Mapping)
+    ]
+    if len(actual) != len(receipts) or actual != expected:
+        raise ProtocolViolation(
+            "central sync receipts do not match the submitted events in order"
+        )
+    for receipt in receipts:
+        if frozenset(receipt) != {"event_uuid", "status", "received_at", "error"}:
+            raise ProtocolViolation("central sync receipt shape is invalid")
+        status = receipt.get("status")
+        if status not in {"accepted", "duplicate", "rejected"}:
+            raise ProtocolViolation("central sync receipt status is invalid")
+        received_at = receipt.get("received_at")
+        if not isinstance(received_at, str) or not received_at.endswith("Z"):
+            raise ProtocolViolation("central sync receipt timestamp is invalid")
+        try:
+            datetime.fromisoformat(received_at[:-1] + "+00:00")
+        except ValueError as error:
+            raise ProtocolViolation("central sync receipt timestamp is invalid") from error
+        problem = receipt.get("error")
+        if status == "rejected":
+            if not isinstance(problem, Mapping) or not isinstance(problem.get("code"), str):
+                raise ProtocolViolation("rejected sync receipt requires a coded problem")
+        elif problem is not None:
+            raise ProtocolViolation("accepted sync receipt cannot contain an error")
+
+
+def _retry_delay_seconds(
+    attempts: int,
+    *,
+    retry_after: int | None,
+    jitter_ratio: float,
+    random_unit: Callable[[], float],
+) -> float:
+    if retry_after is not None:
+        return float(min(900, max(0, retry_after)))
+    base = min(300.0, float(2 ** min(max(0, attempts - 1), 31)))
+    unit = min(1.0, max(0.0, random_unit()))
+    return min(300.0, max(0.0, base * (1.0 + jitter_ratio * (2.0 * unit - 1.0))))
+
+
+def _timestamp(value: datetime) -> str:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("sync clock must return a timezone-aware datetime")
+    return value.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace(
+        "+00:00", "Z"
+    )

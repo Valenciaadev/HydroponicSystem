@@ -14,6 +14,7 @@ from hydrobox_edge.application.command_coordinator import CommandCoordinator
 from hydrobox_edge.application.event_router import PhysicalEventRouter
 from hydrobox_edge.application.physical_session import PhysicalSession, SessionPhase
 from hydrobox_edge.application.sync_coordinator import SyncCoordinator
+from hydrobox_edge.application.sync_v1_mapper import SyncV1EventMapper
 from hydrobox_edge.domain.commands import CommandOperation, PhysicalCommand
 from hydrobox_edge.domain.errors import ProtocolViolation, StoreError, TransientAdapterError
 from tests.unit.test_physical_session import activate_session
@@ -348,20 +349,48 @@ class ApplicationFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.store.command_record(COMMAND_UUID)["result"]["basis"], "output_applied")
         self.assertEqual(len(list(self.store.pending_outbox(10))), 1)
 
-    async def test_sync_marks_only_centrally_accepted_events(self) -> None:
-        self.store.enqueue_outbox("telemetry", {"value": 0}, "event-1")
-        self.store.enqueue_outbox("health", {"ready": False}, "event-2")
+    async def test_sync_retries_without_inventing_central_acceptance(self) -> None:
+        self.store.enqueue_outbox(
+            "health",
+            {
+                "status": "ready",
+                "observed_at": "2026-01-01T00:00:00.000Z",
+                "components": [
+                    {
+                        "component_key": "remote_api",
+                        "state": "online",
+                        "detail_code": "ONLINE",
+                        "updated_at": "2026-01-01T00:00:00.000Z",
+                    }
+                ],
+            },
+            "health-1",
+        )
         api = FakeCentralApi()
         await api.connect()
-        sync = SyncCoordinator(store=self.store, central_api=api)
-        api.fail_next_sync = TransientAdapterError("injected")
+        sync = SyncCoordinator(
+            store=self.store,
+            central_api=api,
+            mapper=SyncV1EventMapper(
+                store=self.store, site_key="site_test", device_key="edge_test"
+            ),
+            clock=self.clock,
+            random_unit=lambda: 0.5,
+            jitter_ratio=0,
+        )
+        api.fail_next_ingest = TransientAdapterError("injected")
         with self.assertRaises(TransientAdapterError):
             await sync.flush_once()
-        self.assertEqual(len(list(self.store.pending_outbox(10))), 2)
+        self.assertEqual(len(list(self.store.pending_outbox(10))), 1)
+        self.assertEqual((await sync.flush_once()).attempted, 0)
+        self.clock.advance_ms(1_000)
         result = await sync.flush_once()
-        self.assertEqual((result.attempted, result.accepted, result.deferred), (2, 2, 0))
+        self.assertEqual((result.attempted, result.accepted), (1, 1))
         self.assertEqual(list(self.store.pending_outbox(10)), [])
-        self.assertEqual([item["topic"] for item in api.sync_calls[-1]], ["telemetry", "health"])
+        self.assertEqual(
+            api.ingest_calls[-1]["events"][0]["event_type"],
+            "device.health_reported",
+        )
         await api.close()
 
     async def test_unnegotiated_or_unsafe_command_is_not_persisted_or_sent(self) -> None:

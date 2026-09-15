@@ -42,7 +42,22 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as directory:
             config = config_for(directory)
             resources = bootstrap_resources(config)
-            resources.store.enqueue_outbox("health", {"ready": False}, "health-1")
+            resources.store.enqueue_outbox(
+                "health",
+                {
+                    "status": "starting",
+                    "observed_at": "2026-01-01T00:00:00.000Z",
+                    "components": [
+                        {
+                            "component_key": "remote_api",
+                            "state": "starting",
+                            "detail_code": "STARTING",
+                            "updated_at": "2026-01-01T00:00:00.000Z",
+                        }
+                    ],
+                },
+                "health-1",
+            )
             assembly = compose_simulated_runtime(resources)
             stop = asyncio.Event()
             running = asyncio.create_task(assembly.runtime.run(stop))

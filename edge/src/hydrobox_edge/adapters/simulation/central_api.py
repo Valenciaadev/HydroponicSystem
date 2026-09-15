@@ -24,6 +24,8 @@ class FakeCentralApi:
         self.next_sync_accepted_keys: Sequence[str] | None = None
         self.sync_calls: list[list[Mapping[str, Any]]] = []
         self.ingest_calls: list[Mapping[str, Any]] = []
+        self.fail_next_ingest: Exception | None = None
+        self.next_ingest_receipts: Sequence[Mapping[str, Any]] | None = None
 
     async def connect(self) -> None:
         self.connect_attempts += 1
@@ -81,8 +83,16 @@ class FakeCentralApi:
     ) -> Sequence[Mapping[str, Any]]:
         if not self.connected:
             raise TransientAdapterError("central API is disconnected")
+        if self.fail_next_ingest is not None:
+            failure = self.fail_next_ingest
+            self.fail_next_ingest = None
+            raise failure
         copied = json.loads(json.dumps(batch, allow_nan=False))
         self.ingest_calls.append(copied)
+        configured = self.next_ingest_receipts
+        self.next_ingest_receipts = None
+        if configured is not None:
+            return json.loads(json.dumps(list(configured), allow_nan=False))
         return [
             {
                 "event_uuid": event["event_uuid"],

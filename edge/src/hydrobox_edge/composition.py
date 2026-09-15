@@ -20,6 +20,7 @@ from .application.mqtt_consumer import MqttMessageBusSession
 from .application.mqtt_ingress import MqttIntentIngress
 from .application.physical_session import PhysicalSession
 from .application.sync_coordinator import SyncCoordinator
+from .application.sync_v1_mapper import SyncV1EventMapper
 from .backoff import ExponentialBackoff
 from .bootstrap import EdgeResources
 from .domain.errors import ConfigurationError
@@ -139,7 +140,18 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             backoff=_backoff(resources),
         )
         components["sync"] = SyncWorker(
-            coordinator=SyncCoordinator(store=resources.store, central_api=api), clock=clock
+            coordinator=SyncCoordinator(
+                store=resources.store,
+                central_api=api,
+                mapper=SyncV1EventMapper(
+                    store=resources.store,
+                    site_key=config.site_id,
+                    device_key=config.device_id,
+                ),
+                clock=clock,
+                jitter_ratio=config.retry.jitter_ratio,
+            ),
+            clock=clock,
         )
     return RuntimeAssembly(
         runtime=EdgeRuntime(resources=resources, components=components),
