@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `d0d7681` | HD-012 completo/cerrado; no desplegado |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `3f05c5a` | bridge aislado Sync v1 publicado; no desplegado |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `5fb32e1` | continuidad MB-001 publicada; no desplegado |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `3f5e712` | auth humana v1 completa localmente; push/deployment pendientes |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `f4bb635` | MB-001 completo/cerrado; baseline CI verde |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -45,7 +45,9 @@ y SQLite temporal, sin listener ni red externa; `acdce82` añade health/logging
 seguro para thresholds de retry, receipts rechazados y recuperación. Mobile
 MB-001 quedó COMPLETADO/PUBLICADO en `9e4eef9`–`f4bb635`: configuración inerte
 por entorno, contrato legacy caracterizado y CI Android reproducible. La fase
-actual es Fase 21 / MB-002 — sesión segura sin password persistido.**
+actual es Fase 21 / MB-002 — sesión segura sin password persistido. Su
+dependencia Web quedó implementada localmente en `9ab7ee3`–`3f5e712`: token,
+refresh rotatorio, logout y `me`, sin credenciales ni deployment reales.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -201,6 +203,12 @@ actual es Fase 21 / MB-002 — sesión segura sin password persistido.**
   infraestructura, release fuerza MQTT off y 10 tests caracterizan configuración
   y payloads legacy. CI `35002475731` y `35003103537` pasan unit, lint y assemble
   con JDK 17/SDK 36; Mobile #2 está CLOSED. El host local sigue sin JDK/SDK.
+- Web `9ab7ee3` implementa la frontera humana API v1 que desbloquea MB-002:
+  access opaco de 15 minutos, refresh rotatorio de 30 días, reuse que revoca la
+  familia, logout/`me`, UUID público, scopes y rate limit. Password, rol,
+  suspensión y baja revocan todas las familias; servidor solo persiste hashes.
+  `3f5e712` actualiza su continuidad. Ambos commits son locales, no desplegados,
+  y ninguna migration se ejecutó sobre una DB compartida.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
@@ -228,8 +236,8 @@ actual es Fase 21 / MB-002 — sesión segura sin password persistido.**
   no incluye `venv`, por lo que no revalidó la creación completa del venv.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
-- Web: verificación canónica tras feed Sync v1: **167/167 Pest**
-  (**1754 assertions**; 34 Unit + 133 Feature); Sync endpoints **11/11**,
+- Web: verificación tras auth humana v1: **176/176 Pest**
+  (**1912 assertions**); auth **9/9** (**158 assertions**), Sync endpoints **11/11**,
   contrato focalizado **3/3**, ejemplos OpenAPI **8/8** y Pint correctos. Los
   locks no cambiaron; MQTT sigue opt-in y nada fue desplegado.
 - Mobile: **10/10 unit tests**, `lintDebug` y `assembleDebug` pasan en CI
@@ -238,12 +246,12 @@ actual es Fase 21 / MB-002 — sesión segura sin password persistido.**
 
 ## Siguiente acción EXACTA
 
-1. Ejecutar MB-002: auditar lifecycle de sesión, Room/DataStore y backup; diseñar
-   la eliminación irreversible de `passwordPlain` sin persistir el password en
-   otra ubicación y sin inventar tokens que la API aún no emite.
-2. Implementar migration Room y pruebas de sesión/logout/expiry/error sobre una
-   frontera de token segura; coordinar con WB-002/WB-003. Después continuar
-   MB-003. Deployment, secretos y hardware permanecen gated.
+1. Continuar MB-002 en Mobile contra la frontera Web `9ab7ee3`: auditar
+   lifecycle de sesión, Room/DataStore y backup, y eliminar irreversiblemente
+   `passwordPlain` sin trasladarlo a otra ubicación.
+2. Implementar migration Room, almacenamiento Android Keystore y pruebas de
+   login/refresh/logout/expiry/revocación/error; después continuar MB-003.
+   Deployment, secretos y hardware permanecen gated.
 
 ## Pendientes que NO deben perderse
 
@@ -257,8 +265,9 @@ actual es Fase 21 / MB-002 — sesión segura sin password persistido.**
 - Arduino_junto.ino = CURRENT CANDIDATE / BASELINE; sketch probe sanitizado =
   LEGACY. Wiring, niveles y calibración son TBD/GATED.
 - Web/Mobile conservan riesgos legacy, incluido `passwordPlain` en Mobile.
-- WB-004 no ejecutó migration sobre MariaDB compartida ni desplegó servicios;
-  token issuance/refresh, bootstrap Edge, rate limiting y TLS siguen pendientes.
+- La auth humana Web está implementada solo localmente; su migration no se
+  ejecutó sobre MariaDB compartida. Bootstrap Edge, TLS e infraestructura real
+  siguen pendientes.
 - WB-005 es diseño, no infraestructura operativa: runtime institucional,
   FQDN/DNS/TLS, firewall real, secretos, recursos, RPO/RTO y destino de backup
   deben confirmarse antes de manifests productivos o deployment.

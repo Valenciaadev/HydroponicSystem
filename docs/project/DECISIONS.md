@@ -626,8 +626,10 @@ Details. Mantener `/api/*` legacy en paralelo durante la migración.
 Reason: Mobile, Web y Edge necesitan un contrato común sin romper consumidores
 legacy ni publicar IDs internos.
 
-Consequences: El OpenAPI de Web `a740fc5` y su cierre `c8d7c5b` son diseño
-aceptado, no implementación. No autorizan retirar legacy ni desplegar.
+Consequences: El OpenAPI de Web `a740fc5` y su cierre `c8d7c5b` fijaron el
+diseño. Implementaciones posteriores materializan la superficie por unidades;
+auth humana existe localmente desde `9ab7ee3`. Esto no autoriza retirar legacy
+ni desplegar.
 
 Revisable: Yes
 
@@ -643,7 +645,9 @@ Reason: Edge no debe suplantar usuarios y Mobile no debe persistir passwords.
 
 Consequences: El bootstrap/rotación concreta de Edge se diseña en seguridad del
 servidor; no se introducen secretos provisionales. Logout, cambio de password y
-suspensión revocan las familias humanas correspondientes.
+suspensión revocan las familias humanas correspondientes. Web `9ab7ee3`
+implementa esta frontera humana localmente; migration y deployment reales
+siguen separados.
 
 Revisable: Yes
 

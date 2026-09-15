@@ -13,7 +13,7 @@ flowchart LR
     D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v5)]
     D -. adaptadores/defaults legacy .-> DB1[(hydrophonic_sys<br/>LEGACY)]
     W[Web/Backend<br/>Laravel 12] --> WDB[(Esquema Web legacy)]
-    W -. /api/v1 WB-003/WB-004<br/>publicado, no desplegado .-> DB2
+    W -. /api/v1 + auth humana<br/>implementado, no desplegado .-> DB2
     M[Mobile<br/>Kotlin + Compose] -->|HTTPS configurable<br/>API legacy| W
     W -->|MQTT directo<br/>transicional| B[Broker actual]
     M -->|MQTT directo legacy<br/>off por defecto/release| B
@@ -26,6 +26,11 @@ los repositorios. Web conserva su integración legacy y además publica el prime
 slice de API central; Mobile aún no lo consume. WB-005 publica el diseño de la
 infraestructura objetivo, pero no existen manifests productivos ni evidencia de
 servidor, DNS, TLS, secretos o deployment operativo.
+
+La API v1 Web implementa localmente token humano, refresh rotatorio, logout y
+`me` con Sanctum, familias revocables y hashes server-side. Mobile todavía usa
+su login legacy hasta completar MB-002; no existe una sesión v1 desplegada ni
+credencial real configurada.
 
 Dashboard, Comparación, Notificaciones, Historial/PDF, Landing, Gestión de
 hortalizas y SCADA Web ya están migrados y publicados en WB-006. En particular,
