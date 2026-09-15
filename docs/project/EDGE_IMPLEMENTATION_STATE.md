@@ -29,6 +29,7 @@ Actualizado: 2026-09-15. **HD-007 COMPLETADO / WB-007 COMPLETADO Y PUBLICADO / H
 | `70383d5` | SQLite v4 conserva intentos, próxima fecha, error y receipt terminal inmutable por item de outbox | suite actual 135: 132 pass + 3 skips; compileall |
 | `300ff0d` | Mapper durable de outbox a los nueve eventos Sync v1, incluida composición de telemetría y receipts de recepción MQTT/HTTPS | suite actual 138: 135 pass + 3 skips; compileall |
 | `464f7f3` | Coordinador Sync v1 con receipts terminales atómicos, cobertura de telemetría, retry durable y backoff/Retry-After | suite actual 140: 137 pass + 3 skips; compileall |
+| `ec99d8d` | Composición de sesión HTTPS compartida por upload/catch-up, lifecycle supervisado y backoff de polling | suite actual 142: 139 pass + 3 skips; compileall |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,
@@ -119,8 +120,8 @@ broker institucional, PKI real, Linux/Jetson ni deployment.
 - El feed catch-up ya converge en el inbox MQTT y conserva su cursor SQLite
   después de la página completa. La outbox ya produce batches Sync v1
   deterministas y SQLite v4 conserva retry/receipts. `SyncCoordinator` ya aplica
-  responses terminales y backoff; falta componer upload/catch-up con el adapter
-  HTTPS. El contrato cross-repo está fijado en `protocol/sync/v1`.
+  responses terminales y backoff. Upload/catch-up ya se componen con el adapter
+  HTTPS; falta la matriz cross-repo. El contrato está en `protocol/sync/v1`.
 - Firmware consolidado continúa en HD-008; ACK/reported state end-to-end en
   HD-009; Desktop retira HardwareThread físico en HD-010.
 

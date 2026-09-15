@@ -193,7 +193,8 @@ SQLite v4 conserva retry/receipts desde `70383d5`. Séptimo slice IMPLEMENTADO Y
 PUBLICADO en `300ff0d`: Edge mapea su outbox a los nueve eventos canónicos,
 compone telemetría durable y conserva identidad/orden por secuencia. Aplicación
 de receipts parciales y backoff quedó IMPLEMENTADA Y PUBLICADA en `464f7f3`.
-Composición HTTPS, seguridad productiva y reconciliación offline end-to-end
+La composición HTTPS de upload+catch-up quedó IMPLEMENTADA Y PUBLICADA en
+`ec99d8d`. Seguridad productiva y reconciliación offline cross-repo end-to-end
 continúan PENDIENTES; nada acredita una API desplegada.
 
 ## E. Backend e infraestructura central

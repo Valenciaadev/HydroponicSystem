@@ -69,9 +69,9 @@ el cursor en SQLite solo después de completar la página. SQLite v4 conserva
 retry/receipts y el mapper Edge produce batches de los nueve eventos canónicos,
 incluida telemetría compuesta desde muestras durables. El transporte HTTPS Edge
 existe detrás del port y valida TLS, credencial externa, timeouts y respuestas.
-El coordinador ya aplica receipts terminales y backoff durable, pero el
-transporte permanece fail-closed/sin composición. La reconciliación end-to-end
-sigue pendiente.
+El coordinador aplica receipts terminales y backoff durable; upload y catch-up
+comparten una sesión HTTPS supervisada y fail-closed. La reconciliación
+cross-repo end-to-end y cualquier deployment siguen pendientes.
 
 **DISEÑO PUBLICADO / DEPLOYMENT PENDIENTE:** WB-005 define la
 topología del servidor universidad, aislamiento de MariaDB, HTTPS/MQTTS,
