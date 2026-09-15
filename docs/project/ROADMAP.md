@@ -192,9 +192,9 @@ El transporte HTTPS estricto quedó IMPLEMENTADO Y PUBLICADO en `fb78dce` y
 SQLite v4 conserva retry/receipts desde `70383d5`. Séptimo slice IMPLEMENTADO Y
 PUBLICADO en `300ff0d`: Edge mapea su outbox a los nueve eventos canónicos,
 compone telemetría durable y conserva identidad/orden por secuencia. Aplicación
-de receipts parciales, backoff, composición HTTPS, seguridad productiva y
-reconciliación offline end-to-end continúan PENDIENTES; nada acredita una API
-desplegada.
+de receipts parciales y backoff quedó IMPLEMENTADA Y PUBLICADA en `464f7f3`.
+Composición HTTPS, seguridad productiva y reconciliación offline end-to-end
+continúan PENDIENTES; nada acredita una API desplegada.
 
 ## E. Backend e infraestructura central
 

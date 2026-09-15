@@ -68,9 +68,10 @@ Edge ya hace converger sus páginas en el mismo inbox durable de MQTT y conserva
 el cursor en SQLite solo después de completar la página. SQLite v4 conserva
 retry/receipts y el mapper Edge produce batches de los nueve eventos canónicos,
 incluida telemetría compuesta desde muestras durables. El transporte HTTPS Edge
-existe detrás del port y valida TLS, credencial externa, timeouts y respuestas,
-pero permanece fail-closed/sin composición hasta aplicar receipts parciales y
-backoff. La reconciliación end-to-end sigue pendiente.
+existe detrás del port y valida TLS, credencial externa, timeouts y respuestas.
+El coordinador ya aplica receipts terminales y backoff durable, pero el
+transporte permanece fail-closed/sin composición. La reconciliación end-to-end
+sigue pendiente.
 
 **DISEÑO PUBLICADO / DEPLOYMENT PENDIENTE:** WB-005 define la
 topología del servidor universidad, aislamiento de MariaDB, HTTPS/MQTTS,

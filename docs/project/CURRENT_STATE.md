@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `300ff0d` | mapper Sync v1 Edge y SQLite v4 publicados; HTTPS aún sin composición |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `464f7f3` | mapper, receipts y retry Sync v1 Edge publicados; HTTPS aún sin composición |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `fc9a3ef` | contrato, ingest/proyección y feed catch-up Sync v1 publicados; no desplegados |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `ab4cc19` | limpio, publicado `0/0` |
 
@@ -32,12 +32,13 @@ endpoint batch, la idempotencia y las proyecciones atómicas por evento;
 `fc9a3ef` añade el feed catch-up firmado/scoped de commands+dosing sin mutar
 estado. Edge `a37c903` hace converger ese feed con el inbox MQTT byte-idempotente
 y solo avanza su cursor SQLite después de persistir la página completa. La fase
-actual continúa HD-012 en RECEIPTS Y RETRY SYNC V1 EDGE. `fb78dce` implementa
+actual continúa HD-012 en COMPOSICIÓN HTTPS SYNC V1 EDGE. `fb78dce` implementa
 el transporte HTTPS estricto y `70383d5` añade SQLite v4 con retry, próxima
 fecha, error y receipt terminal durable. `300ff0d` transforma la outbox interna
 en batches canónicos de los nueve eventos, compone telemetría desde sus muestras
-durables y distingue la recepción MQTT/HTTPS del ACK físico. Falta aplicar
-receipts parciales/backoff y componer los workers reales.**
+durables y distingue la recepción MQTT/HTTPS del ACK físico. `464f7f3` aplica
+los receipts terminales a todos sus items cubiertos y persiste backoff/retry del
+batch ante fallos transitorios. Falta componer los workers HTTPS reales.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-011 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -199,7 +200,7 @@ receipts parciales/backoff y componer los workers reales.**
   correctos; `mariadb-check` y cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
-- Edge: suite vigente **138 tests** (**135 pass + 3 omitidos por defecto**) y
+- Edge: suite vigente **140 tests** (**137 pass + 3 omitidos por defecto**) y
   compileall; regresión focalizada adapter/inbox/runtime MQTT **20/20** y harness
   MQTT explícito **1/1**. Los 5 tests Sync v1 validan fixtures/schema. Dos
   skips son HIL y el tercero es el harness opt-in. El lock Paho se
@@ -215,14 +216,12 @@ receipts parciales/backoff y componer los workers reales.**
 
 ## Siguiente acción EXACTA
 
-1. Evolucionar `SyncCoordinator` para enviar `MappedSyncBatch` mediante
-   `CentralApi.ingest_events` y validar exactamente un receipt por evento.
-2. Aplicar cada receipt terminal a todos sus items cubiertos; conservar los
-   `rejected` como dead-letter observable y diferir el batch completo únicamente
-   ante fallo HTTP/timeout mediante backoff+jitter/`Retry-After` acotado, sin
-   saltar secuencias anteriores.
-3. Componer HTTPS upload + catch-up y verificar desconexión, retry, restart,
-   duplicados, conflictos y respuesta parcial cross-repo antes de cerrar HD-012.
+1. Permitir el adapter `https` en el composition root y supervisar una sola
+   sesión central compartida por upload Sync v1 y catch-up de intents.
+2. Componer `SyncCoordinator` + `CatchUpCoordinator` con identidad/configuración
+   Edge, lifecycle cancelable y health fail-closed, sin credenciales reales.
+3. Verificar desconexión, retry, restart, duplicados, conflictos y respuestas
+   mixtas cross-repo antes de cerrar HD-012.
 
 ## Pendientes que NO deben perderse
 

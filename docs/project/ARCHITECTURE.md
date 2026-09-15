@@ -308,9 +308,9 @@ coordinador Edge ya converge esas páginas en el inbox MQTT durable y avanza un
 cursor SQLite solo después de procesar la página completa. SQLite v4 conserva
 retry/receipts y el mapper Edge transforma la outbox en batches canónicos,
 incluida telemetría compuesta. El adapter HTTPS Edge y su seguridad/transporte
-base existen sin composición; aplicación de receipts/backoff y validación
-end-to-end todavía están pendientes. El diagrama no autoriza deployment ni
-hardware real.
+base existen sin composición; el coordinador ya aplica receipts/backoff, pero
+la composición y validación end-to-end todavía están pendientes. El diagrama
+no autoriza deployment ni hardware real.
 
 ### Arquitectura física objetivo aceptada
 
@@ -351,8 +351,8 @@ terminales; Web expone el endpoint autenticado que los valida, persiste y
 proyecta de forma atómica. El feed catch-up Web ya usa orden/cursor durable sin
 mutar estado; Edge ya comparte inbox y dedupe con MQTT y conserva el progreso
 del feed en SQLite. SQLite v4 y el mapper ya producen batches con cobertura de
-items y persistencia de receipts/retry; el adapter HTTPS estricto permanece sin
-composición hasta que el coordinador aplique responses parciales y backoff.
+items y persistencia de receipts/retry; el coordinador ya aplica responses
+terminales y backoff. El adapter HTTPS estricto permanece sin composición.
 Seguridad operativa y reconciliación offline end-to-end siguen pendientes.
 El tramo físico Edge↔Arduino tiene protocolo v1 aceptado.
 
