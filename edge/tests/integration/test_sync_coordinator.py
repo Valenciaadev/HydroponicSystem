@@ -206,12 +206,14 @@ class SyncCoordinatorTests(unittest.IsolatedAsyncioTestCase):
 
         record = self.store.outbox_record(item_id)
         self.assertEqual(record["attempts"], 1)
+        self.assertEqual(self.sync.last_retry_attempts, 1)
         self.assertEqual(record["next_attempt_at"], "2026-09-15T12:00:04.000Z")
         self.assertEqual(record["last_error_code"], "https.rate_limited")
         self.assertEqual((await self.sync.flush_once()).attempted, 0)
         self.clock.advance_ms(4_000)
         result = await self.sync.flush_once()
         self.assertEqual(result.accepted, 1)
+        self.assertEqual(self.sync.last_retry_attempts, 0)
         self.assertEqual(self.store.outbox_record(item_id)["attempts"], 2)
 
     async def test_exponential_retry_is_derived_from_durable_attempt_count(self) -> None:

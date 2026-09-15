@@ -44,6 +44,11 @@ class SyncCoordinator:
         self._random_unit = random_unit
         self._jitter_ratio = jitter_ratio
         self._flush_lock = asyncio.Lock()
+        self._last_retry_attempts = 0
+
+    @property
+    def last_retry_attempts(self) -> int:
+        return self._last_retry_attempts
 
     async def flush_once(self, *, limit: int = 100) -> SyncBatchResult:
         async with self._flush_lock:
@@ -72,6 +77,7 @@ class SyncCoordinator:
                 for item_id in mapped.item_ids_by_event[event_uuid]:
                     self._store.record_outbox_receipt(item_id, receipt)
                 counts[str(receipt["status"])] += 1
+        self._last_retry_attempts = 0
         return SyncBatchResult(
             len(events),
             counts["accepted"],
@@ -89,11 +95,12 @@ class SyncCoordinator:
             if record is None:
                 raise ProtocolViolation("attempted sync item disappeared from the outbox")
             attempts.append(int(record["attempts"]))
+        self._last_retry_attempts = max(attempts)
         retry_after = (
             error.retry_after_seconds if isinstance(error, RateLimitedError) else None
         )
         delay = _retry_delay_seconds(
-            max(attempts),
+            self._last_retry_attempts,
             retry_after=retry_after,
             jitter_ratio=self._jitter_ratio,
             random_unit=self._random_unit,

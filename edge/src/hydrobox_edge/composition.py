@@ -164,6 +164,7 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
                 jitter_ratio=config.retry.jitter_ratio,
             ),
             clock=clock,
+            health=resources.health,
         )
         components["catch-up"] = CatchUpWorker(
             coordinator=CatchUpCoordinator(

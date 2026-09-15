@@ -8,14 +8,15 @@ import unittest
 from hydrobox_edge.adapters.https import HttpsCentralApi
 from hydrobox_edge.adapters.simulation import FakeCentralApi, FakeClock
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
+from hydrobox_edge.application.sync_coordinator import SyncBatchResult
 from hydrobox_edge.backoff import ExponentialBackoff
 from hydrobox_edge.bootstrap import bootstrap_resources
 from hydrobox_edge.composition import compose_simulated_runtime
 from hydrobox_edge.config import EdgeConfig
 from hydrobox_edge.domain.errors import RateLimitedError, StoreError
-from hydrobox_edge.health import RuntimeState
+from hydrobox_edge.health import ComponentState, HealthMonitor, RuntimeState
 from hydrobox_edge.instance_lock import ProcessLock
-from hydrobox_edge.runtime import CatchUpWorker, EdgeRuntime
+from hydrobox_edge.runtime import CatchUpWorker, EdgeRuntime, SyncWorker
 
 
 def config_for(directory: str) -> EdgeConfig:
@@ -41,6 +42,37 @@ async def eventually(predicate, timeout: float = 3.0) -> None:
 
 
 class RuntimeTests(unittest.IsolatedAsyncioTestCase):
+    def test_sync_retry_thresholds_and_rejected_receipts_are_observable(self) -> None:
+        health = HealthMonitor()
+        health.update("central_api", ComponentState.ONLINE, "ONLINE")
+        worker = SyncWorker(
+            coordinator=object(), clock=FakeClock(), health=health
+        )
+
+        worker._observe_retry(9)
+        self.assertEqual(
+            health.snapshot().components["central_api"].state,
+            ComponentState.ONLINE,
+        )
+        with self.assertLogs("hydrobox_edge.sync", level="WARNING") as retry_logs:
+            worker._observe_retry(10)
+            worker._observe_retry(11)
+            worker._observe_retry(100)
+        self.assertEqual(len(retry_logs.output), 2)
+        component = health.snapshot().components["central_api"]
+        self.assertEqual(component.state, ComponentState.FAILED)
+        self.assertEqual(component.detail_code, "SYNC_RETRY_ERROR")
+
+        with self.assertLogs("hydrobox_edge.sync", level="INFO") as result_logs:
+            worker._observe_result(SyncBatchResult(2, 1, 0, 1, 2))
+        self.assertTrue(
+            any("sync.receipts_rejected" in entry for entry in result_logs.output)
+        )
+        self.assertTrue(any("sync.recovered" in entry for entry in result_logs.output))
+        component = health.snapshot().components["central_api"]
+        self.assertEqual(component.state, ComponentState.ONLINE)
+        self.assertEqual(component.detail_code, "ONLINE")
+
     async def test_simulated_runtime_starts_syncs_and_releases_every_owner(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             config = config_for(directory)

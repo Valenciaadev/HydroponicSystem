@@ -4,11 +4,16 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Mapping
+import logging
 from typing import Protocol
 
 from .bootstrap import EdgeResources
 from .domain.errors import EdgeError, RateLimitedError, TransientAdapterError
+from .health import ComponentState, HealthMonitor
 from .ports.clock import Clock
+
+
+_SYNC_LOG = logging.getLogger("hydrobox_edge.sync")
 
 
 class RuntimeFailure(EdgeError):
@@ -105,20 +110,59 @@ class EdgeRuntime:
 
 
 class SyncWorker:
-    def __init__(self, *, coordinator, clock: Clock, interval_ms: int = 250):
+    def __init__(
+        self,
+        *,
+        coordinator,
+        clock: Clock,
+        health: HealthMonitor | None = None,
+        interval_ms: int = 250,
+    ):
         if type(interval_ms) is not int or interval_ms < 10:
             raise ValueError("sync interval must be at least 10 ms")
         self._coordinator = coordinator
         self._clock = clock
+        self._health = health
         self._interval_ms = interval_ms
+        self._retry_band = 0
 
     async def run(self, stop: asyncio.Event) -> None:
         while not stop.is_set():
             try:
-                await self._coordinator.flush_once()
+                result = await self._coordinator.flush_once()
             except TransientAdapterError:
-                pass
+                self._observe_retry(self._coordinator.last_retry_attempts)
+            else:
+                self._observe_result(result)
             await _sleep_or_stop(self._clock, stop, self._interval_ms)
+
+    def _observe_retry(self, attempts: int) -> None:
+        band = 2 if attempts >= 100 else 1 if attempts >= 10 else 0
+        if band == 0:
+            return
+        if self._health is not None:
+            state = ComponentState.FAILED if band == 2 else ComponentState.DEGRADED
+            detail = "SYNC_RETRY_ERROR" if band == 2 else "SYNC_RETRYING"
+            self._health.update("central_api", state, detail)
+        if band > self._retry_band:
+            log = _SYNC_LOG.error if band == 2 else _SYNC_LOG.warning
+            log({"event": "sync.retry_threshold", "attempts": attempts})
+        self._retry_band = max(self._retry_band, band)
+
+    def _observe_result(self, result) -> None:
+        if result.rejected:
+            _SYNC_LOG.warning(
+                {
+                    "event": "sync.receipts_rejected",
+                    "attempted": result.attempted,
+                    "rejected": result.rejected,
+                }
+            )
+        if result.attempted and self._retry_band:
+            if self._health is not None:
+                self._health.update("central_api", ComponentState.ONLINE, "ONLINE")
+            _SYNC_LOG.info({"event": "sync.recovered"})
+            self._retry_band = 0
 
 
 class CatchUpWorker:
