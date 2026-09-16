@@ -214,10 +214,10 @@ commands `pending`, intención durable de dosing y CRUD Automation con ETag
 fuerte sobre Core v4; está publicado y Web #6 quedó cerrado con evidencia. Los
 schemas específicos de eventos sync permanecen bajo ownership de HD-012.
 
-La autenticación humana aceptada quedó implementada localmente en Web
-`9ab7ee3`: token de 15 minutos, refresh rotatorio de 30 días, logout, `me`,
-revocación de familias y rate limit. `3f5e712` actualiza su documentación. Push,
-migration en un entorno real, credenciales y deployment siguen pendientes.
+La autenticación humana aceptada quedó implementada y publicada en Web
+`9ab7ee3`–`2160cd1`: token de 15 minutos, refresh rotatorio de 30 días, logout,
+`me`, revocación de familias y rate limit. Mobile MB-002 verifica su consumo.
+Migration en un entorno real, credenciales y deployment siguen pendientes.
 
 WB-007 está **COMPLETADO LOCALMENTE / DEPLOYMENT GATED**. Define
 MQTT 3.1.1/TLS solo para intents backend→Edge, con topics
@@ -264,7 +264,7 @@ usuarios (`8c76f22`) y dejó el manifiesto de retiro en `1df6039`. WB-006 cumple
 su criterio con adapters temporales explícitos; eliminar legacy queda
 diferido hasta migrar Mobile y comprobar consumidores.
 
-### Fase 21 — Integración/migración Mobile — ACTUAL / MB-002 CI PENDIENTE
+### Fase 21 — Integración/migración Mobile — ACTUAL / MB-003 SIGUIENTE
 
 Consumir API central segura, eliminar contratos directos con infraestructura, manejar permisos, estado, automatizaciones, alertas e historial.
 
@@ -272,11 +272,12 @@ MB-001 quedó implementado, verificado y publicado en Mobile
 `9e4eef9`–`f4bb635`: configuración por entorno con placeholders inertes, MQTT
 legacy deshabilitado por defecto/off en release, inventario completo y CI JDK
 17/SDK 36 con 10/10 unit tests, lint y assemble. Mobile #2 está cerrado. La
-dependencia Web de MB-002 existe localmente en `9ab7ee3`–`3f5e712`. Mobile
-`86b7762`–`e860d7c` implementa localmente migration Room 3→4 sin password,
+dependencia Web de MB-002 está publicada en `9ab7ee3`–`2160cd1`. Mobile
+`86b7762`–`2e6cb0c` implementa y publica migration Room 3→4 sin password,
 Keystore AES-GCM, refresh/logout/expiry/revocación, backup seguro y 19 pruebas
-nuevas. La unidad actual es publicar esos commits y validar los 29 tests totales,
-lint y assemble en CI antes de cerrar Mobile #3 y comenzar MB-003.
+nuevas. Los 29 tests totales, lint y assemble pasan en CI `35036523635`; Mobile
+#3 está cerrado. La unidad actual es MB-003: migrar el cliente de dominio a
+`/api/v1`, DTOs/envelopes versionados y keys canónicas mediante contract tests.
 
 ## G. Distribución Desktop
 

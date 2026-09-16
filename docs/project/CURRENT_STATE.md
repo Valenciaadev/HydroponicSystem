@@ -7,9 +7,9 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `86411f1` | continuidad auth Mobile local; push pendiente |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `3f5e712` | auth humana v1 completa localmente; push/deployment pendientes |
-| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `e860d7c` | MB-002 implementado localmente; CI/push pendientes |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `a358955` + este cierre | continuidad MB-002 cerrada; MB-003 es la siguiente unidad |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `2160cd1` | auth humana v1 y continuidad Mobile publicadas; deployment pendiente |
+| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `2e6cb0c` | MB-002 implementado, verificado, publicado; Mobile #3 cerrado |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
 deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
@@ -45,11 +45,12 @@ y SQLite temporal, sin listener ni red externa; `acdce82` añade health/logging
 seguro para thresholds de retry, receipts rechazados y recuperación. Mobile
 MB-001 quedó COMPLETADO/PUBLICADO en `9e4eef9`–`f4bb635`: configuración inerte
 por entorno, contrato legacy caracterizado y CI Android reproducible. Fase 21 /
-MB-002 está IMPLEMENTADA LOCALMENTE en Mobile `86b7762`–`e860d7c`: Room v4
-elimina el password, la sesión se cifra con Android Keystore y cubre lifecycle,
-refresh, revocación, process death y backup. Falta publicar y confirmar sus 29
-tests/lint/assemble en CI. Su dependencia Web está implementada localmente en
-`9ab7ee3`–`3f5e712`, sin credenciales ni deployment reales.**
+MB-002 está IMPLEMENTADA / VERIFICADA / PUBLICADA en Mobile
+`86b7762`–`2e6cb0c`: Room v4 elimina el password, la sesión se cifra con
+Android Keystore y cubre lifecycle, refresh, revocación, process death y backup.
+La matriz Android completa pasó en CI `35036523635` y Mobile #3 está cerrada.
+Su dependencia Web está publicada en `9ab7ee3`–`2160cd1`, sin credenciales ni
+deployment reales. Fase 21 continúa ahora en MB-003.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -209,14 +210,17 @@ tests/lint/assemble en CI. Su dependencia Web está implementada localmente en
   access opaco de 15 minutos, refresh rotatorio de 30 días, reuse que revoca la
   familia, logout/`me`, UUID público, scopes y rate limit. Password, rol,
   suspensión y baja revocan todas las familias; servidor solo persiste hashes.
-  `3f5e712` actualiza su continuidad. Ambos commits son locales, no desplegados,
-  y ninguna migration se ejecutó sobre una DB compartida.
+  `3f5e712` actualiza su continuidad y `2160cd1` registra el consumidor Mobile.
+  Todo está publicado, pero no desplegado, y ninguna migration se ejecutó sobre
+  una DB compartida.
 - Mobile `86b7762` implementa MB-002 contra esa frontera: migration Room 3→4
   elimina `passwordPlain`, seed y fallback destructivo; AES-GCM/Android Keystore
   protege access/refresh, DataStore deja de representar sesión y las reglas de
   backup excluyen DB/preferencias. Login, `/me`, refresh, revocación, logout,
   fallos transitorios y process death tienen tests sintéticos. `e860d7c`
-  documenta amenazas/rollout. Ambos commits son locales y esperan CI/publicación.
+  documenta amenazas/rollout; `1d410a5` y `54f28c3` corrigen la compilación y
+  aíslan el contrato HTTP de módulos JDK ajenos a Android. `2e6cb0c` cierra la
+  continuidad; todos están publicados y Mobile #3 está CLOSED.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
@@ -250,17 +254,19 @@ tests/lint/assemble en CI. Su dependencia Web está implementada localmente en
   locks no cambiaron; MQTT sigue opt-in y nada fue desplegado.
 - Mobile baseline: **10/10 unit tests**, `lintDebug` y `assembleDebug` pasan en
   CI `35002475731` y `35003103537` con JDK 17/SDK 36. MB-002 eleva el source tree
-  a **29 tests**; XML, búsqueda sensible y `git diff --check` pasan localmente,
-  pero el host sigue sin JDK/SDK y la nueva matriz aún no se ejecutó en CI.
+  a **29 tests**. La matriz `testDebugUnitTest`, `lintDebug` y `assembleDebug`
+  pasó sobre `54f28c3` en CI `35036523635` con JDK 17/SDK 36. El host local
+  sigue sin JDK/SDK.
 
 ## Siguiente acción EXACTA
 
-1. Tras aprobación de push, publicar Web `9ab7ee3`–`3f5e712` y Mobile
-   `86b7762`–`e860d7c`; no desplegar migrations ni infraestructura.
-2. Confirmar `testDebugUnitTest`, `lintDebug` y `assembleDebug` en CI Mobile;
-   corregir cualquier fallo antes de declarar MB-002 verificado/cerrar Mobile #3.
-3. Actualizar continuidad con la evidencia y continuar MB-003: cliente de
-   dominio `/api/v1` con DTOs, envelopes, auth y keys canónicas.
+1. Iniciar MB-003 con AUDIT/DESIGN del cliente de dominio Mobile frente al
+   OpenAPI `/api/v1`, inventariando cada ruta/DTO/ID legacy aún consumido.
+2. Definir adapters y contract tests para envelopes, errores, paginación,
+   timestamps y `crop_key`/sensor/actuator/nutrient keys canónicas, reutilizando
+   la sesión segura de MB-002 sin cambiar contratos compartidos silenciosamente.
+3. Implementar la migración por slices y mantener `/api/*` legacy hasta probar
+   cero consumidores; no desplegar migrations, infraestructura ni credenciales.
 
 ## Pendientes que NO deben perderse
 
@@ -273,11 +279,11 @@ tests/lint/assemble en CI. Su dependencia Web está implementada localmente en
   fusionarse.
 - Arduino_junto.ino = CURRENT CANDIDATE / BASELINE; sketch probe sanitizado =
   LEGACY. Wiring, niveles y calibración son TBD/GATED.
-- Mobile ya elimina `passwordPlain` localmente, pero MB-002 no está verificado ni
-  publicado. Sus endpoints de dominio y MQTT directo siguen legacy.
-- La auth humana Web está implementada solo localmente; su migration no se
-  ejecutó sobre MariaDB compartida. Bootstrap Edge, TLS e infraestructura real
-  siguen pendientes.
+- Mobile ya elimina `passwordPlain`; MB-002 está verificado y publicado. Sus
+  endpoints de dominio y MQTT directo siguen legacy hasta MB-003/MB-004.
+- La auth humana Web está publicada, pero su migration no se ejecutó sobre
+  MariaDB compartida. Bootstrap Edge, TLS e infraestructura real siguen
+  pendientes.
 - WB-005 es diseño, no infraestructura operativa: runtime institucional,
   FQDN/DNS/TLS, firewall real, secretos, recursos, RPO/RTO y destino de backup
   deben confirmarse antes de manifests productivos o deployment.

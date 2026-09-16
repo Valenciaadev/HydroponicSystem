@@ -14,7 +14,7 @@ flowchart LR
     D -. adaptadores/defaults legacy .-> DB1[(hydrophonic_sys<br/>LEGACY)]
     W[Web/Backend<br/>Laravel 12] --> WDB[(Esquema Web legacy)]
     W -. /api/v1 + auth humana<br/>implementado, no desplegado .-> DB2
-    M[Mobile<br/>Kotlin + Compose] -->|HTTPS configurable<br/>API legacy| W
+    M[Mobile<br/>Kotlin + Compose] -->|auth humana v1<br/>dominio API legacy| W
     W -->|MQTT directo<br/>transicional| B[Broker actual]
     M -->|MQTT directo legacy<br/>off por defecto/release| B
     E[hydrobox-edge recuperado]:::legacy -. referencia; no ejecutar .-> B
@@ -22,17 +22,18 @@ flowchart LR
 ```
 
 No se confirmó un despliegue operativo del servidor universitario a partir de
-los repositorios. Web conserva su integración legacy y además publica el primer
-slice de API central; Mobile aún no lo consume. WB-005 publica el diseño de la
-infraestructura objetivo, pero no existen manifests productivos ni evidencia de
-servidor, DNS, TLS, secretos o deployment operativo.
+los repositorios. Web conserva su integración legacy y además publica la API
+central v1; Mobile consume ya su frontera de autenticación, pero no las rutas de
+dominio. WB-005 publica el diseño de la infraestructura objetivo, pero no
+existen manifests productivos ni evidencia de servidor, DNS, TLS, secretos o
+deployment operativo.
 
-La API v1 Web implementa localmente token humano, refresh rotatorio, logout y
-`me` con Sanctum, familias revocables y hashes server-side. Mobile implementa
-localmente MB-002 con ese contrato, Room v4 sin password y tokens cifrados con
-Android Keystore. Ambos lados esperan publicación/verificación y no existe una
-sesión v1 desplegada ni credencial real configurada. Las demás operaciones
-Mobile continúan sobre la API legacy hasta MB-003.
+La API v1 Web implementa y publica token humano, refresh rotatorio, logout y
+`me` con Sanctum, familias revocables y hashes server-side. Mobile MB-002 está
+publicado y verificado contra ese contrato, con Room v4 sin password y tokens
+cifrados mediante Android Keystore. No existe una sesión v1 desplegada ni una
+credencial real configurada. Las demás operaciones Mobile continúan sobre la
+API legacy hasta MB-003.
 
 Dashboard, Comparación, Notificaciones, Historial/PDF, Landing, Gestión de
 hortalizas y SCADA Web ya están migrados y publicados en WB-006. En particular,

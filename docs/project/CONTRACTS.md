@@ -361,13 +361,16 @@ confirmada.
 
 ### 12.5 Seguridad e identidad
 
-- API legacy devuelve identidad sin token de sesión/API.
-- Rutas API visibles no muestran auth middleware.
-- Mobile persiste `passwordPlain` en Room.
+- API legacy devuelve identidad sin token de sesión/API y permanece solo por
+  compatibilidad transicional.
+- API v1 humana implementa token/refresh/logout/`me`, scopes y revocación; está
+  publicada pero no desplegada.
+- Mobile MB-002 ya no persiste `passwordPlain`: Room v4 elimina esa columna y
+  la sesión queda cifrada con Android Keystore y fuera de backups.
 - MQTT directo no muestra TLS ni autorización de dispositivo en Mobile.
 
-Son riesgos registrados para las fases API/Mobile/seguridad. No se corrigen en
-Fase 8A y no deben copiarse al contrato objetivo.
+El riesgo de la API legacy y el de MQTT directo se tratan en MB-003/MB-004 y
+seguridad integral. No deben copiarse al contrato objetivo.
 
 ## 13. Ownership actual y objetivo
 

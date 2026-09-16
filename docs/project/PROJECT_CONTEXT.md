@@ -115,11 +115,16 @@ configuración API/MQTT fuera del código fijo, placeholders inertes y tests de
 caracterización. MQTT directo queda deshabilitado por defecto y forzado off en
 release.
 
-**TRANSITIONAL:** aún consume las rutas API legacy y conserva el cliente MQTT
-directo para debug. La persistencia local actual incluye `passwordPlain`; es el
-riesgo actual de MB-002, no un contrato aceptado.
+**IMPLEMENTADO / MB-002:** autenticación humana API v1 con access/refresh
+rotatorios, Room v4 sin `passwordPlain`, sesión cifrada mediante Android
+Keystore y exclusión de backups; verificada y publicada.
 
-**PENDIENTE:** consumir la API central versionada con autenticación/autorización; nunca acceder directamente a MariaDB.
+**TRANSITIONAL:** las operaciones de dominio aún consumen rutas API legacy y
+conservan el cliente MQTT directo para debug. MB-003/MB-004 retiran esas
+dependencias sin reintroducir credenciales persistidas.
+
+**PENDIENTE:** migrar todas las operaciones de dominio a la API central
+versionada y autorizada; nunca acceder directamente a MariaDB.
 
 ### DB
 

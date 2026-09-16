@@ -256,7 +256,7 @@ Cada issue ejecutable contiene una guía específica con:
 El usuario confirmó que los issues deben permanecer sin assignee hasta que el
 equipo los reparta posteriormente. Esto no bloquea continuar por dependencias.
 
-Estado de ejecución al 2026-09-07:
+Estado de ejecución al 2026-09-15:
 
 - `HD-E01` / Desktop #5: **COMPLETADO / CLOSED / SIMULATION ONLY**; todos los
   hijos #6–#16 están cerrados y la evidencia integrada está publicada en
@@ -339,9 +339,12 @@ Estado de ejecución al 2026-09-07:
   integral permanece en HD-021;
 - `MB-001`: **COMPLETADO / PUBLICADO** en Mobile `9e4eef9`–`f4bb635`; CI
   `35002475731` y `35003103537` pasan 10/10 unit, lint y assemble; Mobile #2
-  está **CLOSED** y MB-002 es la unidad actual;
+  está **CLOSED**;
+- `MB-002`: **COMPLETADO / VERIFICADO / PUBLICADO** en Mobile
+  `86b7762`–`2e6cb0c`; CI `35036523635` pasa 29 tests, lint y assemble; Mobile
+  #3 está **CLOSED** y MB-003 es la unidad actual;
 - Desktop #18–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #7–#10 y
-  Mobile #3–#10 también están **OPEN / PLANNED**. Con lo anterior todas las
+  Mobile #4–#10 también están **OPEN / PLANNED**. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;
 - los issues permanecen sin assignee por indicación del usuario.
 
