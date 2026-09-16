@@ -147,7 +147,7 @@ Invariantes:
 - Desktop usa actualmente `source_key=desktop`;
 - no existe todavía un productor Python operativo de `sync_outbox`.
 
-Mobile MB-005 aplica localmente estas invariantes en presentación: unidad y
+Mobile MB-005 aplica de forma publicada estas invariantes en presentación: unidad y
 rango provienen de catálogos, `0` no se colapsa con missing, las series se
 ordenan por `captured_at` y la zona local solo se aplica al render. El umbral UX
 de antigüedad de 5 minutos es local/injectable y no sustituye health de sensor.

@@ -264,7 +264,7 @@ usuarios (`8c76f22`) y dejó el manifiesto de retiro en `1df6039`. WB-006 cumple
 su criterio con adapters temporales explícitos; eliminar legacy queda
 diferido hasta migrar Mobile y comprobar consumidores.
 
-### Fase 21 — Integración/migración Mobile — ACTUAL / MB-005
+### Fase 21 — Integración/migración Mobile — ACTUAL / MB-006
 
 Consumir API central segura, eliminar contratos directos con infraestructura, manejar permisos, estado, automatizaciones, alertas e historial.
 
@@ -285,9 +285,11 @@ y Mobile #4 está cerrada. MB-004 está implementado, verificado y publicado en
 `2f8907f`–`92c9862`: commands/dosing pasan por API, la UI separa intención,
 lifecycle, disponibilidad y reported state, y se retiraron MQTT/HiveMQ/config.
 CI `35081160677` pasa tests/lint/assemble y Mobile #5 está cerrada. MB-005 está
-implementado localmente en `64d5566`–`950139f`: elimina fallbacks de duración,
-unidades y rangos, modela cero/missing/freshness y presenta UTC en zona local.
-El source suma 46 tests; publicación, CI y cierre de Mobile #6 están pendientes.
+implementado, verificado y publicado en `64d5566`–`1a1c594`: elimina fallbacks
+de duración, unidades y rangos, modela cero/missing/freshness y presenta UTC en
+zona local. CI `35131675188` pasa test/lint/assemble y Mobile #6 está cerrada.
+MB-006 es la unidad actual: cache/offline, freshness, retry, conflicto y estados
+de reconexión explícitos sobre la API central.
 
 ## G. Distribución Desktop
 

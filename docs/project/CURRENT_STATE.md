@@ -7,9 +7,9 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `47817d7` publicado + este checkpoint local | continuidad canónica refleja MB-005 local; publicación pendiente |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `ed886dc` publicado + este checkpoint local | continuidad canónica cierra MB-005 e inicia MB-006 |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `2160cd1` | auth humana v1 y continuidad Mobile publicadas; deployment pendiente |
-| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `0d8a63e` publicado + `64d5566`–`1a1c594` locales | MB-005 implementado localmente; CI/push pendientes |
+| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `1a1c594` | MB-005 verificado/publicado; Mobile #6 cerrada; MB-006 actual |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
 deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
@@ -58,10 +58,11 @@ credenciales ni deployment reales. MB-004 está IMPLEMENTADO / VERIFICADO /
 PUBLICADO en `2f8907f`–`92c9862`: cliente API canónico de commands/dosing, UI con
 desired/reported/availability/lifecycle separados y retiro completo de
 HydroMqtt/HiveMQ/configuración MQTT. CI `35081160677` pasa test/lint/assemble y
-Mobile #5 está cerrada. MB-005 está IMPLEMENTADO LOCALMENTE en
-`64d5566`–`950139f`: catálogo API gobierna unidad/rango/duración, cero y missing
+Mobile #5 está cerrada. MB-005 está IMPLEMENTADO / VERIFICADO / PUBLICADO en
+`64d5566`–`1a1c594`: catálogo API gobierna unidad/rango/duración, cero y missing
 permanecen distintos, `captured_at` se presenta en hora local con freshness y
-se retiraron fallbacks inventados. El source suma 46 tests; CI/push pendientes.**
+se retiraron fallbacks inventados. CI `35131675188` pasa test/lint/assemble y
+Mobile #6 está cerrada. La unidad actual es MB-006: cache/offline y errores.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -242,10 +243,11 @@ se retiraron fallbacks inventados. El source suma 46 tests; CI/push pendientes.*
   usan API v1 idempotente, HTTP `202` no se presenta como ACK, la UI no cambia
   reported state de forma optimista y no quedan cliente/dependencia/config MQTT.
   CI `35081160677` pasa tests/lint/assemble; Mobile #5 está cerrada.
-- Mobile `64d5566`–`950139f` implementa localmente MB-005: modelo puro de
+- Mobile `64d5566`–`1a1c594` completa y publica MB-005: modelo puro de
   unidad/precisión/freshness/series, rechazo de catálogos desconocidos y vistas
   Inicio/Historial/Cultivos sin duraciones/unidades/rangos inventados. Mantiene
-  46 tests en source y Mobile #6 sigue abierta hasta CI.
+  46 tests en source; CI `35131675188` pasa test/lint/assemble y Mobile #6 está
+  cerrada.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
@@ -286,16 +288,16 @@ se retiraron fallbacks inventados. El source suma 46 tests; CI/push pendientes.*
   dominio retirados. MB-004 conserva **40 tests en source**, pasa
   `testDebugUnitTest`, `lintDebug` y `assembleDebug` en CI `35081160677`, y no
   contiene referencias activas a MQTT/HiveMQ/aliases. MB-005 suma **46 tests en
-  source**, pasa escaneos de regresión y `git diff --check`; su CI está pendiente.
+  source**, pasa escaneos de regresión, `git diff --check`, `testDebugUnitTest`,
+  `lintDebug` y `assembleDebug` en CI `35131675188`.
 
 ## Siguiente acción EXACTA
 
-1. Solicitar autorización de push para Mobile `64d5566`, `cbf1b94`, `950139f`,
-   `1a1c594`, más este checkpoint canónico Desktop.
-2. Tras publicar, ejecutar/monitorizar `testDebugUnitTest`, `lintDebug` y
-   `assembleDebug`; corregir fallos relacionados sin cambiar contratos.
-3. Con CI verde, cerrar Mobile #6, marcar MB-005 verificado/publicado y comenzar
-   la auditoría MB-006 de cache/offline y manejo de errores.
+1. Auditar Mobile #7 y el almacenamiento/red actuales: Room, DataStore, sesión
+   cifrada, adapters API, ViewModels y estados visibles de error/offline.
+2. Contrastar MB-006 con HD-012 sin confundir cache del cliente con el sync
+   Edge↔Core; diseñar autoridad, freshness, retry, conflicto e invalidación.
+3. Implementar y probar la unidad MB-006 sin DB/MQTT directos ni datos ficticios.
 
 ## Pendientes que NO deben perderse
 

@@ -131,9 +131,11 @@ CI `35060435836` valida 40/40 tests, lint y assemble.
 API y lifecycle real; se retiraron cliente, configuración y dependencia MQTT
 sin reintroducir credenciales persistidas.
 
-**IMPLEMENTADO LOCALMENTE / MB-005:** presentación de cultivos/telemetría usa
+**IMPLEMENTADO / VERIFICADO / PUBLICADO / MB-005:** presentación de
+cultivos/telemetría usa
 duraciones, unidades y rangos del API, conserva cero/missing y convierte UTC a
-zona local con freshness explícita. CI/publicación permanecen pendientes.
+zona local con freshness explícita. CI `35131675188` está verde y Mobile #6
+está cerrada. MB-006 es la fase Mobile actual.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB
