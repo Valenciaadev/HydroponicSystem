@@ -294,7 +294,10 @@ cancelable, invalidación, restore offline read-only y estados live/cache/stale
 visibles. Las mutaciones físicas no usan cache ni cola offline. Hay 55 tests en
 source; CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada.
 MB-007 es la unidad actual: auditar Automation, alertas, health e historial y
-sus dependencias API antes de diseñar pantallas o aceptar semánticas nuevas.
+sus dependencias API antes de diseñar pantallas o aceptar semánticas nuevas. La
+auditoría separó Automation/historial/availability implementables de alertas
+bloqueadas por HD-016. Mobile `95f4e1a` implementa localmente el cliente
+Automation versionado con tres pruebas; falta CI antes de iniciar la pantalla.
 
 ## G. Distribución Desktop
 

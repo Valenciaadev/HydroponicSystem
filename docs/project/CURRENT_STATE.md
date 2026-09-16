@@ -7,9 +7,9 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `b35f830` publicado + este checkpoint local | continuidad canónica cierra MB-006 e inicia MB-007 |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `b681725` publicado + este checkpoint local | continuidad canónica registra MB-007 Slice A local |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `2160cd1` | auth humana v1 y continuidad Mobile publicadas; deployment pendiente |
-| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `6700725` | MB-006 verificado/publicado; Mobile #7 cerrada; MB-007 actual |
+| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `c3f4fb8` publicado + `95f4e1a` local | MB-007 cliente Automation local; CI pendiente |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
 deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
@@ -68,7 +68,12 @@ usuario/sitio, restore offline read-only, retry/backoff cancelable,
 freshness/max-age, invalidación y estados live/cache/stale visibles. Mutaciones
 físicas nunca usan cache y quedan bloqueadas hasta confirmar una sesión online.
 CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada. La unidad
-actual es MB-007: Automation, alertas, health e historial.**
+actual es MB-007: Automation, alertas, health e historial. La auditoría confirmó
+que Historial contiene eventos demo y Notificaciones es una pantalla demo;
+OpenAPI reserva health/alerts/ACK, pero Web/Core no implementan rutas ni dominio
+durable de alertas. Automation sí está implementado y probado en Web. Mobile
+`95f4e1a` añade localmente el cliente tipado/idempotente/versionado y 3 pruebas;
+push/CI están pendientes antes de construir su UX.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -300,16 +305,19 @@ actual es MB-007: Automation, alertas, health e historial.**
   ejecuta `testDebugUnitTest`, `lintDebug` y `assembleDebug`: `BUILD SUCCESSFUL`
   con 58 tareas. Persisten únicamente avisos no bloqueantes de Actions sobre
   Node 20 y `setup-java@v4`.
+- MB-007 Slice A eleva el source a **58 tests** y `git diff --check` pasa. El
+  host no tiene Java/JDK; compilación, test/lint/assemble quedan pendientes de
+  CI después de publicar `95f4e1a`.
 
 ## Siguiente acción EXACTA
 
-1. Auditar Mobile #8 y el código real de navegación, Automation, historial,
-   health/availability, alertas y estados Compose actuales.
-2. Contrastar sus dependencias `MB-004`, `HD-014` y `HD-016` con OpenAPI/Web y
-   separar verticales implementables de contratos API todavía pendientes.
-3. Diseñar MB-007 con empty/loading/error/offline, permisos y accesibilidad sin
-   inventar alertas, ACK, health ni estado físico; implementar solo después de
-   cerrar cualquier ambigüedad contractual relevante.
+1. Publicar con autorización Mobile `95f4e1a` y este checkpoint Desktop; exigir
+   CI `testDebugUnitTest`, `lintDebug` y `assembleDebug` antes de ampliar UI.
+2. Si CI queda verde, implementar AutomationScreen reducida con permisos,
+   offline/cache, creación deshabilitada y mutaciones `If-Match`.
+3. Retirar eventos/notificaciones demo y mostrar solo ejecuciones/commands,
+   availability/freshness reales; mantener alertas bloqueadas y explícitamente
+   no disponibles hasta completar HD-014–HD-016, sin fabricar ACK ni health.
 
 ## Pendientes que NO deben perderse
 

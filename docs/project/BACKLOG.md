@@ -359,6 +359,9 @@ Estado de ejecución al 2026-09-16:
   retry/invalidation y estados live/cache/stale suman 55 tests en source.
   CI `35138093458` pasa test/lint/assemble y Mobile #7 está **CLOSED**. MB-007
   es la unidad actual y Mobile #8 permanece **OPEN**;
+- `MB-007` Slice A: **IMPLEMENTADO LOCALMENTE / CI PENDIENTE** en `95f4e1a`;
+  cliente Automation con idempotencia, `If-Match`, cache/invalidation y 204.
+  Alertas/ACK siguen bloqueadas por HD-016 y no se sustituyen con fixtures;
 - Desktop #18–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #7–#10 y
   Mobile #8–#10 conservan su estado remoto real. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;
