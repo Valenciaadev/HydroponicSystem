@@ -14,7 +14,7 @@ Este documento conserva contexto relativamente estable. El estado operativo y el
 |---|---|---|---|
 | Desktop | `Desktop/` | `Valenciaadev/HydroponicSystem` | **IMPLEMENTADO / COORDINADOR ACTUAL** — cliente Python/PyQt5 y referencia más madura de DB v2 y contratos de dominio. |
 | Web/Backend | `Web/` | `Luisgabrielmancillas/HydroBoxWeb` | **IMPLEMENTADO PARCIAL / TRANSITIONAL** — Laravel conserva vistas/API/MQTT legacy y añade API v1 publicada para catálogos, ciclos y telemetría. |
-| Mobile | `Mobile/` | `Alexis-Dev3loper/HydroBox` | **IMPLEMENTADO, TRANSITIONAL** — Android Kotlin/Compose; auth y dominio API v1 publicados/verificados; MQTT directo legacy off por defecto. |
+| Mobile | `Mobile/` | `Alexis-Dev3loper/HydroBox` | **IMPLEMENTADO, TRANSITIONAL** — Android Kotlin/Compose; auth/dominio API v1 publicados; commands/dosing API y retiro MQTT implementados localmente, pendientes de CI/push. |
 
 `Firmware/` y `Legacy-Reference/` no son repositorios principales. Se mantienen como evidencia física e histórica.
 
@@ -126,10 +126,9 @@ API v1 con Bearer, `site_key`, Problem Details, UUID/UTC/cursor opaco y keys
 canónicas. Resumen, Sensores, Historial y Cultivos ya no usan IDs/rutas legacy;
 CI `35060435836` valida 40/40 tests, lint y assemble.
 
-**TRANSITIONAL:** conserva el cliente MQTT directo para debug. MB-004 retira
-esa dependencia sin reintroducir credenciales persistidas.
-
-**PENDIENTE / ACTUAL:** migrar control/dosing en MB-004;
+**IMPLEMENTADO LOCALMENTE / MB-004:** control/dosing usa intents API y lifecycle
+real; se retiraron el cliente, configuración y dependencia MQTT sin
+reintroducir credenciales persistidas. CI/publicación continúan pendientes.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB
@@ -293,4 +292,5 @@ La Jetson será el gateway de alto nivel: enlace con Arduino, conectividad, sinc
   v1 y Mobile MB-003 publica su dominio. No existe deployment real.
 - **RESUELTA EN MB-003:** Mobile dejó los IDs 3/4 Rúcula/Acelga y
   usa `crop_key`; la publicación y CI están verificadas.
-- Web/Mobile actualizan estado local tras publicar MQTT sin ACK físico; el Core Desktop separa intención, envío y confirmación.
+- Web legacy aún actualiza estado tras publicar MQTT. Mobile MB-004 separa
+  localmente intención, lifecycle y reported state; todavía falta CI/publicación.

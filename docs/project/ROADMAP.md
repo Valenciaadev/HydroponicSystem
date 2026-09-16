@@ -264,7 +264,7 @@ usuarios (`8c76f22`) y dejó el manifiesto de retiro en `1df6039`. WB-006 cumple
 su criterio con adapters temporales explícitos; eliminar legacy queda
 diferido hasta migrar Mobile y comprobar consumidores.
 
-### Fase 21 — Integración/migración Mobile — ACTUAL / MB-004
+### Fase 21 — Integración/migración Mobile — ACTUAL / MB-004 VERIFICACIÓN PENDIENTE
 
 Consumir API central segura, eliminar contratos directos con infraestructura, manejar permisos, estado, automatizaciones, alertas e historial.
 
@@ -281,8 +281,11 @@ nuevas. Los 29 tests totales, lint y assemble pasan en CI `35036523635`; Mobile
 Bearer/site scoping, Problem Details, UUID/UTC/cursor opaco y cuatro pantallas
 sobre keys canónicas, sin singleton/rutas/IDs legacy. El source tree suma 40
 tests; CI `35060435836` pasa `testDebugUnitTest`, `lintDebug` y `assembleDebug`,
-y Mobile #4 está cerrada. MB-004 es la unidad actual: retirar MQTT directo y
-representar commands/dosing mediante la API y su lifecycle real.
+y Mobile #4 está cerrada. MB-004 está implementado localmente en
+`2f8907f`–`9072966`: commands/dosing pasan por API, la UI separa intención,
+lifecycle, disponibilidad y reported state, y se retiraron MQTT/HiveMQ/config.
+El source mantiene 40 tests y el escaneo estático pasa; publicación, CI y cierre
+de Mobile #5 continúan pendientes.
 
 ## G. Distribución Desktop
 

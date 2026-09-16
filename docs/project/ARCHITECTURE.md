@@ -16,7 +16,7 @@ flowchart LR
     W -. /api/v1 + auth humana<br/>implementado, no desplegado .-> DB2
     M[Mobile<br/>Kotlin + Compose] -->|auth + dominio API v1<br/>publicado/verificado| W
     W -->|MQTT directo<br/>transicional| B[Broker actual]
-    M -->|MQTT directo legacy<br/>off por defecto/release| B
+    M -.->|MQTT directo retirado localmente<br/>MB-004 CI/push pendiente| B
     E[hydrobox-edge recuperado]:::legacy -. referencia; no ejecutar .-> B
     classDef legacy stroke-dasharray: 5 5
 ```
@@ -67,9 +67,10 @@ sitio diferente se oculta con 404. Esto es contención transicional, no una
 implementación multi-tenant. Las pruebas se ejecutaron sobre SQLite aislado;
 no hubo migration, despliegue ni conexión Web contra MariaDB compartida.
 
-El dominio Mobile MB-003 ya identifica cultivos/sensores mediante
-keys y UUIDs; sus actuadores todavía usan aliases MQTT legacy y tratan publish
-como estado local. Los adapters Web de rollback también siguen legacy. La Web
+El dominio Mobile MB-003 ya identifica cultivos/sensores mediante keys y UUIDs.
+MB-004 retira localmente aliases/cliente MQTT y lleva actuadores/dosing a intents
+API con desired/reported/lifecycle separados; CI y publicación siguen pendientes.
+Los adapters Web de rollback continúan legacy. La Web
 Core por defecto usa keys/UUIDs e intents pendientes, pero el
 transporte/evidencia física objetivo aún no existe. El mapeo y las
 incompatibilidades comprobadas están en `CONTRACTS.md`.
@@ -427,7 +428,8 @@ distribuida permanecen **PENDIENTES**.
 
 ## Discrepancias pendientes de decisión
 
-- Existe una API legacy y MQTT directo en Web/Mobile, mientras la API central y el flujo unificado siguen planeados.
+- Web conserva API/MQTT legacy; Mobile ya retiró MQTT directo localmente, pero
+  esa migración aún requiere CI/publicación y la API central no está desplegada.
 - Desktop ya retiró el acceso físico activo; falta decidir/implementar el
   transporte autenticado real hacia Edge y migrar Automation headless.
 - El firmware README nombra un sketch sanitizado diferente al nombre real del archivo.

@@ -283,7 +283,8 @@ reproducible, no evidencia de que la DB esté corrupta.
 
 Mobile MB-003 ya no consume estas rutas de dominio en el source publicado. Se
 mantienen como rollback hasta demostrar cero uso operacional.
-El control de actuadores Mobile no pasa por esta API y sigue en MQTT legacy.
+MB-004 lleva localmente el control de actuadores/dosing a commands e intents API;
+esa migración todavía requiere CI y publicación.
 
 ### 9.1 Dominio Mobile API v1 — IMPLEMENTADO / VERIFICADO / PUBLICADO
 
@@ -388,10 +389,11 @@ fallback; no vuelve a asociar duración por ID.
   publicada pero no desplegada.
 - Mobile MB-002 ya no persiste `passwordPlain`: Room v4 elimina esa columna y
   la sesión queda cifrada con Android Keystore y fuera de backups.
-- MQTT directo no muestra TLS ni autorización de dispositivo en Mobile.
+- **RESUELTO LOCALMENTE EN MB-004:** Mobile ya no contiene MQTT directo ni sus
+  credenciales/configuración; falta verificar/publicar la unidad.
 
-MB-003 retira el API de dominio legacy del cliente publicado; MQTT directo se trata en
-MB-004 y seguridad integral. No deben copiarse al contrato objetivo.
+MB-003 retira el API de dominio legacy del cliente publicado; MB-004 retira
+localmente MQTT directo. No deben copiarse contratos legacy al objetivo.
 
 ## 13. Ownership actual y objetivo
 
@@ -401,7 +403,7 @@ MB-004 y seguridad integral. No deben copiarse al contrato objetivo.
 | Calendario Automation | Desktop | Domain/Automation, nunca hardware |
 | Acceso físico | Desktop sin owner físico activo; Edge/Firmware solo host-simulated | Edge Jetson → Arduino único |
 | API | Laravel legacy + WB-003 v1 publicado para catálogos/ciclos/telemetría | API central completa y desplegada en servidor universidad |
-| Mobile | Auth y dominio v1 publicados/verificados; MQTT directo legacy off por defecto | API central; sin MariaDB/MQTT físico directo por defecto |
+| Mobile | Auth/dominio v1 publicados; commands/dosing API y retiro MQTT locales pendientes de CI/push | API central; sin MariaDB/MQTT físico directo |
 | Web | DB legacy + MQTT directo | backend/API sobre contratos canónicos |
 | Estado físico | ACK/STATE confirmados solo en simulación host | Arduino ACK → Edge → servidor/clientes |
 | Sync/offline | SQLite Edge + API fake; Core outbox sin integración central | Edge/outbox/retry/idempotencia productivos |

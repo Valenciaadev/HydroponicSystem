@@ -346,7 +346,10 @@ Estado de ejecución al 2026-09-16:
 - `MB-003`: **COMPLETADO / VERIFICADO / PUBLICADO** en Mobile
   `b59726b`–`0b7f10c`; CI `35060435836` pasa 40/40 tests, lint y assemble,
   no quedan referencias activas a rutas/IDs de dominio legacy y Mobile #4 está
-  **CLOSED**. MB-004 es la unidad actual;
+  **CLOSED**;
+- `MB-004`: **IMPLEMENTADO LOCALMENTE / CI Y PUBLICACIÓN PENDIENTES** en
+  `2f8907f`–`9072966`; elimina MQTT directo y representa commands/dosing por API
+  sin fake ACK. Mobile #5 permanece **OPEN** hasta verificar la matriz Android;
 - Desktop #18–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #7–#10 y
   Mobile #5–#10 también están **OPEN / PLANNED**. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;
