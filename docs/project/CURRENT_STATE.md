@@ -7,9 +7,9 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `4288de6` publicado + este checkpoint local | continuidad canónica registra MB-006 local pendiente de CI/publicación |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `b35f830` publicado + este checkpoint local | continuidad canónica cierra MB-006 e inicia MB-007 |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `2160cd1` | auth humana v1 y continuidad Mobile publicadas; deployment pendiente |
-| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `1129eba` publicado + `b6e5be7`–`0348994` local | MB-006 implementado localmente; CI, publicación y Mobile #7 pendientes |
+| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `6700725` | MB-006 verificado/publicado; Mobile #7 cerrada; MB-007 actual |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
 deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
@@ -62,12 +62,13 @@ Mobile #5 está cerrada. MB-005 está IMPLEMENTADO / VERIFICADO / PUBLICADO en
 `64d5566`–`1a1c594`: catálogo API gobierna unidad/rango/duración, cero y missing
 permanecen distintos, `captured_at` se presenta en hora local con freshness y
 se retiraron fallbacks inventados. CI `35131675188` pasa test/lint/assemble y
-Mobile #6 está cerrada. MB-006 está IMPLEMENTADO LOCALMENTE en
-`b6e5be7`–`0348994`: cache GET network-first persistente y aislado por
+Mobile #6 está cerrada. MB-006 está IMPLEMENTADO / VERIFICADO / PUBLICADO en
+`b6e5be7`–`6700725`: cache GET network-first persistente y aislado por
 usuario/sitio, restore offline read-only, retry/backoff cancelable,
 freshness/max-age, invalidación y estados live/cache/stale visibles. Mutaciones
 físicas nunca usan cache y quedan bloqueadas hasta confirmar una sesión online.
-La publicación, CI y cierre de Mobile #7 siguen PENDIENTES.**
+CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada. La unidad
+actual es MB-007: Automation, alertas, health e historial.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -295,19 +296,20 @@ La publicación, CI y cierre de Mobile #7 siguen PENDIENTES.**
   contiene referencias activas a MQTT/HiveMQ/aliases. MB-005 suma **46 tests en
   source**, pasa escaneos de regresión, `git diff --check`, `testDebugUnitTest`,
   `lintDebug` y `assembleDebug` en CI `35131675188`. MB-006 eleva el source a
-  **55 tests** y `git diff --check` pasa; el host local sigue sin JDK/SDK, por
-  lo que `testDebugUnitTest`, `lintDebug` y `assembleDebug` quedan pendientes de
-  la CI posterior a la publicación.
+  **55 tests** y `git diff --check` pasa. CI `35138093458`, job `104935431777`,
+  ejecuta `testDebugUnitTest`, `lintDebug` y `assembleDebug`: `BUILD SUCCESSFUL`
+  con 58 tareas. Persisten únicamente avisos no bloqueantes de Actions sobre
+  Node 20 y `setup-java@v4`.
 
 ## Siguiente acción EXACTA
 
-1. Publicar, con autorización, los commits Mobile `b6e5be7`–`0348994` y su
-   checkpoint documental, junto con este checkpoint Desktop.
-2. Vigilar la CI Mobile y exigir `testDebugUnitTest`, `lintDebug` y
-   `assembleDebug`; corregir únicamente fallos relacionados con MB-006.
-3. Si la matriz queda verde, actualizar/cerrar Mobile #7 y documentar MB-006
-   como VERIFICADO/PUBLICADO; después auditar MB-007 sin adelantar contratos de
-   Automation, alertas o health aún no disponibles en API.
+1. Auditar Mobile #8 y el código real de navegación, Automation, historial,
+   health/availability, alertas y estados Compose actuales.
+2. Contrastar sus dependencias `MB-004`, `HD-014` y `HD-016` con OpenAPI/Web y
+   separar verticales implementables de contratos API todavía pendientes.
+3. Diseñar MB-007 con empty/loading/error/offline, permisos y accesibilidad sin
+   inventar alertas, ACK, health ni estado físico; implementar solo después de
+   cerrar cualquier ambigüedad contractual relevante.
 
 ## Pendientes que NO deben perderse
 

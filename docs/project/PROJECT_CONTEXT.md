@@ -137,11 +137,11 @@ duraciones, unidades y rangos del API, conserva cero/missing y convierte UTC a
 zona local con freshness explícita. CI `35131675188` está verde y Mobile #6
 está cerrada.
 
-**IMPLEMENTADO LOCALMENTE / MB-006:** lecturas GET usan cache network-first
+**IMPLEMENTADO / VERIFICADO / PUBLICADO / MB-006:** lecturas GET usan cache network-first
 persistente y aislado por usuario/sitio, con freshness/max-age, retry cancelable,
 invalidación y restore offline read-only. La UI muestra live/cache/stale/no
 disponible; las mutaciones físicas nunca se encolan ni se satisfacen desde cache.
-Publicación y CI Android siguen pendientes.
+CI `35138093458` está verde y Mobile #7 está cerrada. MB-007 es la fase actual.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB

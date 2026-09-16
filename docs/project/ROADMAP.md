@@ -264,7 +264,7 @@ usuarios (`8c76f22`) y dejó el manifiesto de retiro en `1df6039`. WB-006 cumple
 su criterio con adapters temporales explícitos; eliminar legacy queda
 diferido hasta migrar Mobile y comprobar consumidores.
 
-### Fase 21 — Integración/migración Mobile — ACTUAL / MB-006 EN VERIFICACIÓN
+### Fase 21 — Integración/migración Mobile — ACTUAL / MB-007 EN AUDITORÍA
 
 Consumir API central segura, eliminar contratos directos con infraestructura, manejar permisos, estado, automatizaciones, alertas e historial.
 
@@ -288,12 +288,13 @@ CI `35081160677` pasa tests/lint/assemble y Mobile #5 está cerrada. MB-005 est�
 implementado, verificado y publicado en `64d5566`–`1a1c594`: elimina fallbacks
 de duración, unidades y rangos, modela cero/missing/freshness y presenta UTC en
 zona local. CI `35131675188` pasa test/lint/assemble y Mobile #6 está cerrada.
-MB-006 está implementado localmente en `b6e5be7`–`0348994`: cache GET
+MB-006 está implementado, verificado y publicado en `b6e5be7`–`6700725`: cache GET
 network-first persistente y scoped por usuario/sitio, freshness/max-age, retry
 cancelable, invalidación, restore offline read-only y estados live/cache/stale
 visibles. Las mutaciones físicas no usan cache ni cola offline. Hay 55 tests en
-source y el diff local está limpio; publicación, CI Android y cierre de Mobile
-#7 siguen pendientes antes de iniciar MB-007.
+source; CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada.
+MB-007 es la unidad actual: auditar Automation, alertas, health e historial y
+sus dependencias API antes de diseñar pantallas o aceptar semánticas nuevas.
 
 ## G. Distribución Desktop
 
