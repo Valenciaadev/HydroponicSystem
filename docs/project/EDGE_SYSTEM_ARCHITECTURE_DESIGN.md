@@ -24,8 +24,8 @@ mensajes y estados de red permanecen pendientes de HD-006.
 - `sync_outbox` tiene constraints y tests SQL, pero no tiene productor/worker
   Python operativo.
 - Esta evidencia era cierta al cerrar HD-003: Web/Mobile usaban API/MQTT
-  legacy. Desde entonces Web Core fue migrado y Mobile MB-003 implementó
-  localmente dominio API v1; el MQTT directo Mobile sigue legacy hasta MB-004.
+  legacy. Desde entonces Web Core fue migrado y Mobile MB-003 publicó y verificó
+  dominio API v1; el MQTT directo Mobile sigue legacy hasta MB-004.
 
 ### Riesgos que condicionan el diseño
 

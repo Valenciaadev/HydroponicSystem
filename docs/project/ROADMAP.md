@@ -264,7 +264,7 @@ usuarios (`8c76f22`) y dejó el manifiesto de retiro en `1df6039`. WB-006 cumple
 su criterio con adapters temporales explícitos; eliminar legacy queda
 diferido hasta migrar Mobile y comprobar consumidores.
 
-### Fase 21 — Integración/migración Mobile — ACTUAL / MB-003 VERIFICACIÓN PENDIENTE
+### Fase 21 — Integración/migración Mobile — ACTUAL / MB-004
 
 Consumir API central segura, eliminar contratos directos con infraestructura, manejar permisos, estado, automatizaciones, alertas e historial.
 
@@ -276,12 +276,13 @@ dependencia Web de MB-002 está publicada en `9ab7ee3`–`2160cd1`. Mobile
 `86b7762`–`2e6cb0c` implementa y publica migration Room 3→4 sin password,
 Keystore AES-GCM, refresh/logout/expiry/revocación, backup seguro y 19 pruebas
 nuevas. Los 29 tests totales, lint y assemble pasan en CI `35036523635`; Mobile
-#3 está cerrado. MB-003 está implementado localmente en
-`b59726b`–`8506b32`: cliente de dominio `/api/v1`, DTOs/envelopes estrictos,
+#3 está cerrado. MB-003 está implementado, verificado y publicado en
+`b59726b`–`0b7f10c`: cliente de dominio `/api/v1`, DTOs/envelopes estrictos,
 Bearer/site scoping, Problem Details, UUID/UTC/cursor opaco y cuatro pantallas
 sobre keys canónicas, sin singleton/rutas/IDs legacy. El source tree suma 40
-tests; falta push autorizado y CI `testDebugUnitTest`/`lintDebug`/`assembleDebug`
-antes de cerrar Mobile #4 y avanzar a MB-004.
+tests; CI `35060435836` pasa `testDebugUnitTest`, `lintDebug` y `assembleDebug`,
+y Mobile #4 está cerrada. MB-004 es la unidad actual: retirar MQTT directo y
+representar commands/dosing mediante la API y su lifecycle real.
 
 ## G. Distribución Desktop
 

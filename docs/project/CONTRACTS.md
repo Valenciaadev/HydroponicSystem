@@ -1,6 +1,6 @@
 # HydroBox — Contratos canónicos y compatibilidad
 
-Actualizado: **2026-09-08**
+Actualizado: **2026-09-16**
 
 Estado: **FASE 8A — CONSOLIDADO**
 
@@ -13,7 +13,7 @@ Fuentes auditadas:
 - Desktop `feature/db-v2` hasta `8dbd67d`, incluyendo SQL Core v4, repositories,
   services y tests;
 - Web/Backend `feature-valencia` hasta `50e4248`; funcional `b0b2b4a`;
-- Mobile `feature-valencia` en `8506b32` local (`2e6cb0c` publicado);
+- Mobile `feature-valencia` publicado hasta `0b7f10c`;
 - `DECISIONS.md`, `ARCHITECTURE.md` y `AUTOMATION_DESIGN.md`.
 
 ## 1. Clasificación
@@ -281,11 +281,11 @@ Los dos endpoints de mutación llaman stored procedures que no aparecen en las
 migrations versionadas auditadas. Esto es una dependencia de despliegue no
 reproducible, no evidencia de que la DB esté corrupta.
 
-Mobile MB-003 ya no consume estas rutas de dominio en el source local. Se
-mantienen como rollback hasta publicar/verificar Mobile y demostrar cero uso.
+Mobile MB-003 ya no consume estas rutas de dominio en el source publicado. Se
+mantienen como rollback hasta demostrar cero uso operacional.
 El control de actuadores Mobile no pasa por esta API y sigue en MQTT legacy.
 
-### 9.1 Dominio Mobile API v1 — IMPLEMENTADO LOCALMENTE / CI PENDIENTE
+### 9.1 Dominio Mobile API v1 — IMPLEMENTADO / VERIFICADO / PUBLICADO
 
 - catálogos: `catalogs/sensors`, `catalogs/crops` y rangos por `crop_key`;
 - ciclo activo: `cycles?active=true`; transición mediante `PATCH` + `POST`
@@ -298,9 +298,9 @@ El control de actuadores Mobile no pasa por esta API y sigue en MQTT legacy.
   Details sin filtrar tokens/cuerpos;
 - no hay fallback automático a rutas legacy ni IDs autoincrementales.
 
-Evidencia local Mobile: `b59726b`–`8506b32`; 40 tests en source. Gradle/CI y
-publicación siguen pendientes, por lo que este estado no autoriza retirar rutas
-Web todavía.
+Evidencia Mobile: `b59726b`–`0b7f10c`; CI `35060435836` pasa 40/40 tests,
+`lintDebug` y `assembleDebug`. Esto elimina consumidores estáticos conocidos,
+pero no autoriza retirar rutas Web sin evidencia operacional de cero uso.
 
 ## 10. MQTT actual Web/Mobile — LEGACY / TRANSITIONAL
 
@@ -352,7 +352,7 @@ una conversión diseñada.
 ### 12.1 IDs de cultivos
 
 El cliente Mobile previo a MB-003 hardcodeaba 3=Rúcula y 4=Acelga mientras Core
-v3 fresh produciría 3=Acelga y 4=Rúcula. MB-003 lo resuelve localmente mediante
+v3 fresh produciría 3=Acelga y 4=Rúcula. MB-003 lo resuelve mediante
 `crop_key`. Por tanto:
 
 - no existe compatibilidad por ID numérico;
@@ -390,7 +390,7 @@ fallback; no vuelve a asociar duración por ID.
   la sesión queda cifrada con Android Keystore y fuera de backups.
 - MQTT directo no muestra TLS ni autorización de dispositivo en Mobile.
 
-MB-003 retira localmente el API de dominio legacy; MQTT directo se trata en
+MB-003 retira el API de dominio legacy del cliente publicado; MQTT directo se trata en
 MB-004 y seguridad integral. No deben copiarse al contrato objetivo.
 
 ## 13. Ownership actual y objetivo
@@ -401,7 +401,7 @@ MB-004 y seguridad integral. No deben copiarse al contrato objetivo.
 | Calendario Automation | Desktop | Domain/Automation, nunca hardware |
 | Acceso físico | Desktop sin owner físico activo; Edge/Firmware solo host-simulated | Edge Jetson → Arduino único |
 | API | Laravel legacy + WB-003 v1 publicado para catálogos/ciclos/telemetría | API central completa y desplegada en servidor universidad |
-| Mobile | Auth v1 publicada; dominio v1 local pendiente de CI; MQTT directo legacy off por defecto | API central; sin MariaDB/MQTT físico directo por defecto |
+| Mobile | Auth y dominio v1 publicados/verificados; MQTT directo legacy off por defecto | API central; sin MariaDB/MQTT físico directo por defecto |
 | Web | DB legacy + MQTT directo | backend/API sobre contratos canónicos |
 | Estado físico | ACK/STATE confirmados solo en simulación host | Arduino ACK → Edge → servidor/clientes |
 | Sync/offline | SQLite Edge + API fake; Core outbox sin integración central | Edge/outbox/retry/idempotencia productivos |

@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-09-15
+Actualizado: 2026-09-16
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -14,7 +14,7 @@ flowchart LR
     D -. adaptadores/defaults legacy .-> DB1[(hydrophonic_sys<br/>LEGACY)]
     W[Web/Backend<br/>Laravel 12] --> WDB[(Esquema Web legacy)]
     W -. /api/v1 + auth humana<br/>implementado, no desplegado .-> DB2
-    M[Mobile<br/>Kotlin + Compose] -->|auth + dominio API v1<br/>local; CI/push pendiente| W
+    M[Mobile<br/>Kotlin + Compose] -->|auth + dominio API v1<br/>publicado/verificado| W
     W -->|MQTT directo<br/>transicional| B[Broker actual]
     M -->|MQTT directo legacy<br/>off por defecto/release| B
     E[hydrobox-edge recuperado]:::legacy -. referencia; no ejecutar .-> B
@@ -23,8 +23,8 @@ flowchart LR
 
 No se confirmó un despliegue operativo del servidor universitario a partir de
 los repositorios. Web conserva su integración legacy y además publica la API
-central v1; Mobile implementa localmente autenticación y rutas de dominio v1,
-pero MB-003 aún espera CI/publicación. WB-005 publica el diseño de la
+central v1; Mobile publica autenticación y rutas de dominio v1 verificadas en
+CI. WB-005 publica el diseño de la
 infraestructura objetivo, pero no
 existen manifests productivos ni evidencia de servidor, DNS, TLS, secretos o
 deployment operativo.
@@ -34,8 +34,8 @@ La API v1 Web implementa y publica token humano, refresh rotatorio, logout y
 publicado y verificado contra ese contrato, con Room v4 sin password y tokens
 cifrados mediante Android Keystore. No existe una sesión v1 desplegada ni una
 credencial real configurada. Resumen, Sensores, Historial y Cultivos ya usan
-localmente catálogos/ciclos/telemetría por `site_key`, Bearer y keys canónicas;
-la evidencia publicada continúa en MB-002 hasta autorizar el push de MB-003.
+catálogos/ciclos/telemetría por `site_key`, Bearer y keys canónicas. MB-003 está
+publicado hasta `0b7f10c` y verificado en CI `35060435836`.
 
 Dashboard, Comparación, Notificaciones, Historial/PDF, Landing, Gestión de
 hortalizas y SCADA Web ya están migrados y publicados en WB-006. En particular,
@@ -67,7 +67,7 @@ sitio diferente se oculta con 404. Esto es contención transicional, no una
 implementación multi-tenant. Las pruebas se ejecutaron sobre SQLite aislado;
 no hubo migration, despliegue ni conexión Web contra MariaDB compartida.
 
-El dominio Mobile MB-003 ya identifica localmente cultivos/sensores mediante
+El dominio Mobile MB-003 ya identifica cultivos/sensores mediante
 keys y UUIDs; sus actuadores todavía usan aliases MQTT legacy y tratan publish
 como estado local. Los adapters Web de rollback también siguen legacy. La Web
 Core por defecto usa keys/UUIDs e intents pendientes, pero el
