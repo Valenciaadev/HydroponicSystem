@@ -14,7 +14,7 @@ Este documento conserva contexto relativamente estable. El estado operativo y el
 |---|---|---|---|
 | Desktop | `Desktop/` | `Valenciaadev/HydroponicSystem` | **IMPLEMENTADO / COORDINADOR ACTUAL** — cliente Python/PyQt5 y referencia más madura de DB v2 y contratos de dominio. |
 | Web/Backend | `Web/` | `Luisgabrielmancillas/HydroBoxWeb` | **IMPLEMENTADO PARCIAL / TRANSITIONAL** — Laravel conserva vistas/API/MQTT legacy y añade API v1 publicada para catálogos, ciclos y telemetría. |
-| Mobile | `Mobile/` | `Alexis-Dev3loper/HydroBox` | **IMPLEMENTADO, TRANSITIONAL** — aplicación Android Kotlin/Compose que consume la API Web actual y publica MQTT directamente. |
+| Mobile | `Mobile/` | `Alexis-Dev3loper/HydroBox` | **IMPLEMENTADO, TRANSITIONAL** — Android Kotlin/Compose; auth publicada y dominio API v1 implementado localmente; MQTT directo legacy off por defecto. |
 
 `Firmware/` y `Legacy-Reference/` no son repositorios principales. Se mantienen como evidencia física e histórica.
 
@@ -89,8 +89,9 @@ silenciosamente. Historial trabaja con `crop_key`, UTC, paginación estable y
 cero/null. El cambio Web de cultivo transiciona el único ciclo Core activo;
 SCADA lee Core, separa desired/reported/availability y registra commands/dosing
 pendientes por UUID/keys. Web no publica MQTT, no calibra ni fabrica ACK; el
-control anterior queda en rollback `legacy`. Los contratos Mobile legacy y su
-retiro coordinado siguen pendientes.
+control anterior queda en rollback `legacy`. MB-003 retira localmente los
+consumidores Mobile de dominio legacy; publicación, CI y evidencia de cero uso
+siguen pendientes antes de retirar rutas Web.
 
 WB-006 está **IMPLEMENTADO Y PUBLICADO**: su manifiesto
 separa consumidores Mobile confirmados, rutas sin consumidor local demostrado y
@@ -98,9 +99,10 @@ controllers sin ruta. No convierte ausencia estática en autorización de borrad
 
 **TRANSITIONAL/LEGACY:** los modelos y migraciones históricas usan contratos
 como `actuadores`, `sensores`, `config_sensores`, `registro_mediciones` y
-`seleccion_hortalizas`. Esas rutas continúan side-by-side y Mobile todavía las
-consume. El feed/adapters Sync, token lifecycle completo, seguridad operacional
-y despliegue de API v1 siguen pendientes.
+`seleccion_hortalizas`. Esas rutas continúan side-by-side como rollback; el
+source Mobile MB-003 ya no las consume localmente, pero no se eliminan hasta
+publicar/verificar la app y comprobar cero uso. Seguridad operacional y
+despliegue de API v1 siguen pendientes.
 
 **TEMPORAL / FAIL-CLOSED:** Core v5 no es multi-sitio. La conexión API se liga a
 un solo `HYDROBOX_CORE_SITE_KEY` hasta que exista un diseño explícito de tenancy;
@@ -119,12 +121,16 @@ release.
 rotatorios, Room v4 sin `passwordPlain`, sesión cifrada mediante Android
 Keystore y exclusión de backups; verificada y publicada.
 
-**TRANSITIONAL:** las operaciones de dominio aún consumen rutas API legacy y
-conservan el cliente MQTT directo para debug. MB-003/MB-004 retiran esas
-dependencias sin reintroducir credenciales persistidas.
+**IMPLEMENTADO LOCALMENTE / MB-003:** catálogos, ciclos y telemetría consumen
+API v1 con Bearer, `site_key`, Problem Details, UUID/UTC/cursor opaco y keys
+canónicas. Resumen, Sensores, Historial y Cultivos ya no usan IDs/rutas legacy;
+faltan push y CI antes de declarar la fase verificada/publicada.
 
-**PENDIENTE:** migrar todas las operaciones de dominio a la API central
-versionada y autorizada; nunca acceder directamente a MariaDB.
+**TRANSITIONAL:** conserva el cliente MQTT directo para debug. MB-004 retira
+esa dependencia sin reintroducir credenciales persistidas.
+
+**PENDIENTE:** verificar/publicar MB-003 y migrar control/dosing en MB-004;
+Mobile nunca accede directamente a MariaDB.
 
 ### DB
 
@@ -283,6 +289,8 @@ La Jetson será el gateway de alto nivel: enlace con Arduino, conectividad, sinc
 - **RESUELTA EN WB-001:** el README Web histórico y la ausencia de
   `.env.example` fueron corregidos; el baseline sanitizado vive en Web
   `e4e03c2` y los contratos Mobile legacy en `1d42298`.
-- El contexto presenta la API central como futura; el Web ya contiene rutas API y Mobile ya las consume. Esas rutas son una API transicional legacy, no evidencia de que la API central objetivo esté terminada.
-- Mobile asigna IDs numéricos 3/4 a Rúcula/Acelga en orden inverso al que produciría un fresh install Core v3; la integración futura debe usar `crop_key` o un adaptador explícito.
+- El contexto histórico presenta la API central como futura; Web ya publica API
+  v1 y Mobile MB-003 implementa localmente su dominio. No existe deployment real.
+- **RESUELTA LOCALMENTE EN MB-003:** Mobile dejó los IDs 3/4 Rúcula/Acelga y
+  usa `crop_key`; la publicación/CI aún está pendiente.
 - Web/Mobile actualizan estado local tras publicar MQTT sin ACK físico; el Core Desktop separa intención, envío y confirmación.

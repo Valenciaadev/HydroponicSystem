@@ -7,9 +7,9 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `a358955` + este cierre | continuidad MB-002 cerrada; MB-003 es la siguiente unidad |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `d2153c7` + este cierre documental | continuidad canónica alinea MB-003 local |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `2160cd1` | auth humana v1 y continuidad Mobile publicadas; deployment pendiente |
-| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `2e6cb0c` | MB-002 implementado, verificado, publicado; Mobile #3 cerrado |
+| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `8506b32` local; origin `2e6cb0c` | MB-003 implementado localmente; CI/publicación y Mobile #4 pendientes |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
 deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
@@ -48,9 +48,13 @@ por entorno, contrato legacy caracterizado y CI Android reproducible. Fase 21 /
 MB-002 está IMPLEMENTADA / VERIFICADA / PUBLICADA en Mobile
 `86b7762`–`2e6cb0c`: Room v4 elimina el password, la sesión se cifra con
 Android Keystore y cubre lifecycle, refresh, revocación, process death y backup.
-La matriz Android completa pasó en CI `35036523635` y Mobile #3 está cerrada.
-Su dependencia Web está publicada en `9ab7ee3`–`2160cd1`, sin credenciales ni
-deployment reales. Fase 21 continúa ahora en MB-003.**
+La matriz Android MB-002 pasó en CI `35036523635` y Mobile #3 está cerrada.
+MB-003 quedó implementado localmente en `b59726b`–`8506b32`: cliente autenticado
+API v1, DTOs estrictos, catálogos/ciclos/telemetría por `site_key`, UI sobre
+keys canónicas y retirada del singleton/rutas/IDs legacy. El source tree suma
+40 pruebas, pero el host no tiene JDK y la matriz Gradle/CI aún no se ejecutó;
+Mobile #4 permanece abierta y no hubo push. Su dependencia Web está publicada
+en `9ab7ee3`–`2160cd1`, sin credenciales ni deployment reales.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -221,6 +225,12 @@ deployment reales. Fase 21 continúa ahora en MB-003.**
   documenta amenazas/rollout; `1d410a5` y `54f28c3` corrigen la compilación y
   aíslan el contrato HTTP de módulos JDK ajenos a Android. `2e6cb0c` cierra la
   continuidad; todos están publicados y Mobile #3 está CLOSED.
+- Mobile `b59726b`–`8506b32` implementa MB-003 localmente: diseño explícito,
+  `HydroDomainApi`/`HttpHydroDomainApi`, Bearer y site scoping fail-closed,
+  Problem Details, UUID/UTC/cursor opaco y migración de Resumen, Sensores,
+  Historial y Cultivos. Se eliminó `HydroApi.kt`, `remote_id`, IDs/rutas legacy
+  y el fallback de telemetría demo. Los 11 tests nuevos dejan 40 en source;
+  push, CI y cierre de Mobile #4 siguen pendientes.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
@@ -256,17 +266,19 @@ deployment reales. Fase 21 continúa ahora en MB-003.**
   CI `35002475731` y `35003103537` con JDK 17/SDK 36. MB-002 eleva el source tree
   a **29 tests**. La matriz `testDebugUnitTest`, `lintDebug` y `assembleDebug`
   pasó sobre `54f28c3` en CI `35036523635` con JDK 17/SDK 36. El host local
-  sigue sin JDK/SDK.
+  sigue sin JDK/SDK. MB-003 tiene **40 tests en source** y escaneo estático sin
+  rutas/IDs legacy, pero `gradlew` termina antes de configurar porque no existe
+  `JAVA_HOME` ni `java`; CI queda pendiente del push autorizado.
 
 ## Siguiente acción EXACTA
 
-1. Iniciar MB-003 con AUDIT/DESIGN del cliente de dominio Mobile frente al
-   OpenAPI `/api/v1`, inventariando cada ruta/DTO/ID legacy aún consumido.
-2. Definir adapters y contract tests para envelopes, errores, paginación,
-   timestamps y `crop_key`/sensor/actuator/nutrient keys canónicas, reutilizando
-   la sesión segura de MB-002 sin cambiar contratos compartidos silenciosamente.
-3. Implementar la migración por slices y mantener `/api/*` legacy hasta probar
-   cero consumidores; no desplegar migrations, infraestructura ni credenciales.
+1. Con autorización explícita, publicar los cuatro commits Mobile MB-003
+   `b59726b`, `49c85d3`, `a831887` y `8506b32` en `origin/feature-valencia`.
+2. Vigilar la CI `testDebugUnitTest` + `lintDebug` + `assembleDebug`; corregir
+   cualquier fallo antes de declarar MB-003 verificado.
+3. Con CI verde, cerrar Mobile #4, confirmar cero consumidores Mobile de las
+   rutas de dominio `/api/*` legacy y avanzar a MB-004 sin retirar contratos Web
+   antes de esa evidencia.
 
 ## Pendientes que NO deben perderse
 
@@ -279,8 +291,9 @@ deployment reales. Fase 21 continúa ahora en MB-003.**
   fusionarse.
 - Arduino_junto.ino = CURRENT CANDIDATE / BASELINE; sketch probe sanitizado =
   LEGACY. Wiring, niveles y calibración son TBD/GATED.
-- Mobile ya elimina `passwordPlain`; MB-002 está verificado y publicado. Sus
-  endpoints de dominio y MQTT directo siguen legacy hasta MB-003/MB-004.
+- Mobile ya elimina `passwordPlain`; MB-002 está verificado/publicado. MB-003
+  retiró localmente endpoints/IDs legacy del cliente de dominio, pero no cuenta
+  como publicado/verificado hasta CI. MQTT directo sigue legacy hasta MB-004.
 - La auth humana Web está publicada, pero su migration no se ejecutó sobre
   MariaDB compartida. Bootstrap Edge, TLS e infraestructura real siguen
   pendientes.
@@ -290,7 +303,8 @@ deployment reales. Fase 21 continúa ahora en MB-003.**
 - `HYDROBOX_WEB_DOMAIN_SOURCE=core` gobierna Dashboard, Comparación,
   Notificaciones, Historial/PDF, Landing y Gestión de hortalizas. `legacy` es
   rollback manual temporal, no fallback ante errores Core; ambas conexiones
-  siguen necesarias mientras Mobile consuma `/api/*` legacy.
+  siguen necesarias hasta publicar/verificar MB-003 y demostrar cero consumo
+  Mobile de `/api/*` legacy.
 - SCADA Core acepta intents, no ejecución física: commands y dosing permanecen
   `pending`. MQTT/IDs legacy sólo existen bajo rollback; transporte seguro,
   calibración Edge y evidencia real siguen pendientes.

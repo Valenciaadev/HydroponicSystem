@@ -13,7 +13,7 @@ Fuentes auditadas:
 - Desktop `feature/db-v2` hasta `8dbd67d`, incluyendo SQL Core v4, repositories,
   services y tests;
 - Web/Backend `feature-valencia` hasta `50e4248`; funcional `b0b2b4a`;
-- Mobile `feature-valencia` en `2e03121`;
+- Mobile `feature-valencia` en `8506b32` local (`2e6cb0c` publicado);
 - `DECISIONS.md`, `ARCHITECTURE.md` y `AUTOMATION_DESIGN.md`.
 
 ## 1. Clasificación
@@ -281,8 +281,26 @@ Los dos endpoints de mutación llaman stored procedures que no aparecen en las
 migrations versionadas auditadas. Esto es una dependencia de despliegue no
 reproducible, no evidencia de que la DB esté corrupta.
 
-Mobile consume actualmente login, hortaliza actual/cambio, mediciones y sensores.
-El control de actuadores Mobile no pasa por esta API.
+Mobile MB-003 ya no consume estas rutas de dominio en el source local. Se
+mantienen como rollback hasta publicar/verificar Mobile y demostrar cero uso.
+El control de actuadores Mobile no pasa por esta API y sigue en MQTT legacy.
+
+### 9.1 Dominio Mobile API v1 — IMPLEMENTADO LOCALMENTE / CI PENDIENTE
+
+- catálogos: `catalogs/sensors`, `catalogs/crops` y rangos por `crop_key`;
+- ciclo activo: `cycles?active=true`; transición mediante `PATCH` + `POST`
+  idempotente por UUID;
+- telemetría: `telemetry/measurements` con UTC, readings por `sensor_key` y
+  cursor opaco;
+- cada request obtiene Bearer renovable y un único `site_key`; cero/múltiples
+  sitios fallan cerrado;
+- `401` invalida sesión, `403` conserva sesión y los errores usan Problem
+  Details sin filtrar tokens/cuerpos;
+- no hay fallback automático a rutas legacy ni IDs autoincrementales.
+
+Evidencia local Mobile: `b59726b`–`8506b32`; 40 tests en source. Gradle/CI y
+publicación siguen pendientes, por lo que este estado no autoriza retirar rutas
+Web todavía.
 
 ## 10. MQTT actual Web/Mobile — LEGACY / TRANSITIONAL
 
@@ -325,19 +343,21 @@ Mobile cambia estado de UI al publicar. Ninguno demuestra ejecución física.
 | `air_temperature` | `tam_value` / `temp_ambiente` | columna fija legacy |
 | `air_humidity` | `hum_value` / `humedad` | columna fija legacy |
 
-Web usa `fecha` sin contrato de zona visible. Mobile la conserva como string. No
-deben sincronizarse esos timestamps como UTC sin una conversión diseñada.
+Web legacy usa `fecha` sin contrato de zona visible. Mobile MB-003 ya consume
+`captured_at` UTC del API v1; el dato legacy no debe sincronizarse como UTC sin
+una conversión diseñada.
 
 ## 12. Discrepancias cross-repo confirmadas
 
 ### 12.1 IDs de cultivos
 
-Mobile hardcodea IDs remotos. Su catálogo asigna 3=Rúcula y 4=Acelga. El orden
-de inserción de un Core v3 fresh produciría 3=Acelga y 4=Rúcula. Por tanto:
+El cliente Mobile previo a MB-003 hardcodeaba 3=Rúcula y 4=Acelga mientras Core
+v3 fresh produciría 3=Acelga y 4=Rúcula. MB-003 lo resuelve localmente mediante
+`crop_key`. Por tanto:
 
 - no existe compatibilidad por ID numérico;
 - no se debe apuntar Mobile al Core confiando en esos valores;
-- la futura API debe usar `crop_key` y tratar el ID legacy mediante adaptación.
+- la API v1/Mobile usan `crop_key`; el ID legacy solo puede existir en rollback.
 
 ### 12.2 Estado de actuadores
 
@@ -350,14 +370,15 @@ separar solicitud, aceptación y confirmación.
 
 ### 12.3 Rango/unidad de nivel
 
-Core define `water_level` en cm. Mobile presenta rangos estáticos porcentuales.
-La conversión depende de calibración/altura física y no está aceptada.
+Core define la unidad de `water_level`; Mobile MB-003 presenta la unidad/rango
+del catálogo en vez de porcentajes estáticos. Cualquier conversión física sigue
+dependiendo de calibración/altura y no puede inventarse en cliente.
 
 ### 12.4 Duración de cultivos
 
-Core deja `default_cycle_days=NULL` deliberadamente. Mobile contiene duraciones
-distintas incluso entre sus dos catálogos locales. No hay una duración canónica
-confirmada.
+Core puede dejar `default_cycle_days=NULL`. Mobile MB-003 usa la duración del
+ciclo, luego la del catálogo y solo conserva el valor gráfico local como último
+fallback; no vuelve a asociar duración por ID.
 
 ### 12.5 Seguridad e identidad
 
@@ -369,8 +390,8 @@ confirmada.
   la sesión queda cifrada con Android Keystore y fuera de backups.
 - MQTT directo no muestra TLS ni autorización de dispositivo en Mobile.
 
-El riesgo de la API legacy y el de MQTT directo se tratan en MB-003/MB-004 y
-seguridad integral. No deben copiarse al contrato objetivo.
+MB-003 retira localmente el API de dominio legacy; MQTT directo se trata en
+MB-004 y seguridad integral. No deben copiarse al contrato objetivo.
 
 ## 13. Ownership actual y objetivo
 
@@ -380,7 +401,7 @@ seguridad integral. No deben copiarse al contrato objetivo.
 | Calendario Automation | Desktop | Domain/Automation, nunca hardware |
 | Acceso físico | Desktop sin owner físico activo; Edge/Firmware solo host-simulated | Edge Jetson → Arduino único |
 | API | Laravel legacy + WB-003 v1 publicado para catálogos/ciclos/telemetría | API central completa y desplegada en servidor universidad |
-| Mobile | API legacy + MQTT directo | API central; sin MariaDB/MQTT físico directo por defecto |
+| Mobile | Auth v1 publicada; dominio v1 local pendiente de CI; MQTT directo legacy off por defecto | API central; sin MariaDB/MQTT físico directo por defecto |
 | Web | DB legacy + MQTT directo | backend/API sobre contratos canónicos |
 | Estado físico | ACK/STATE confirmados solo en simulación host | Arduino ACK → Edge → servidor/clientes |
 | Sync/offline | SQLite Edge + API fake; Core outbox sin integración central | Edge/outbox/retry/idempotencia productivos |

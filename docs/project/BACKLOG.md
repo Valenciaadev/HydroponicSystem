@@ -343,6 +343,9 @@ Estado de ejecución al 2026-09-15:
 - `MB-002`: **COMPLETADO / VERIFICADO / PUBLICADO** en Mobile
   `86b7762`–`2e6cb0c`; CI `35036523635` pasa 29 tests, lint y assemble; Mobile
   #3 está **CLOSED** y MB-003 es la unidad actual;
+- `MB-003`: **IMPLEMENTADO LOCALMENTE / CI Y PUBLICACIÓN PENDIENTES** en Mobile
+  `b59726b`–`8506b32`; quedan 40 tests en source, cero referencias activas a
+  rutas/IDs de dominio legacy y Mobile #4 permanece **OPEN** hasta CI verde;
 - Desktop #18–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #7–#10 y
   Mobile #4–#10 también están **OPEN / PLANNED**. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;

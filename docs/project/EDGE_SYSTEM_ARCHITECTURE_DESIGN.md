@@ -23,8 +23,9 @@ mensajes y estados de red permanecen pendientes de HD-006.
   confirmación Arduino correlacionada.
 - `sync_outbox` tiene constraints y tests SQL, pero no tiene productor/worker
   Python operativo.
-- Web y Mobile todavía usan API/MQTT legacy; publican intención como si fuera
-  estado y no son contratos objetivo.
+- Esta evidencia era cierta al cerrar HD-003: Web/Mobile usaban API/MQTT
+  legacy. Desde entonces Web Core fue migrado y Mobile MB-003 implementó
+  localmente dominio API v1; el MQTT directo Mobile sigue legacy hasta MB-004.
 
 ### Riesgos que condicionan el diseño
 
