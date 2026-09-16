@@ -400,6 +400,25 @@ fallback; no vuelve a asociar duración por ID.
 MB-003 retira el API de dominio legacy del cliente publicado; MB-004 retira
 MQTT directo. No deben copiarse contratos legacy al objetivo.
 
+### 12.6 Cache/offline Mobile — IMPLEMENTADO LOCALMENTE
+
+MB-006 añade una proyección local de respuestas GET validadas; no crea una
+segunda fuente de verdad ni sustituye Sync v1 Edge↔Core:
+
+- estrategia network-first con fallback solo ante fallos transitorios;
+- scope compuesto por usuario local y `site_key`, sin tokens ni secretos;
+- freshness y max-age explícitos por clase de recurso;
+- estado visible `live`, `cache_fresh`, `cache_stale` o `unavailable`;
+- restore de sesión offline únicamente read-only y dentro de la vigencia del
+  refresh cifrado; una respuesta online autenticada vuelve a verificar sesión;
+- `401` y logout purgan el scope; escrituras aceptadas invalidan lecturas
+  relacionadas;
+- commands, dosing y cambio de cultivo nunca usan fallback/cola offline.
+
+El store JSON atómico en `noBackupFilesDir` es una implementación local Mobile,
+no un contrato API compartido. Sus commits `b6e5be7`–`0348994` y 55 tests están
+locales; CI/publicación todavía están pendientes.
+
 ## 13. Ownership actual y objetivo
 
 | Responsabilidad | Actual | Objetivo aceptado/pendiente |
@@ -408,10 +427,10 @@ MQTT directo. No deben copiarse contratos legacy al objetivo.
 | Calendario Automation | Desktop | Domain/Automation, nunca hardware |
 | Acceso físico | Desktop sin owner físico activo; Edge/Firmware solo host-simulated | Edge Jetson → Arduino único |
 | API | Laravel legacy + WB-003 v1 publicado para catálogos/ciclos/telemetría | API central completa y desplegada en servidor universidad |
-| Mobile | Auth/dominio/commands v1 publicados y verificados; MQTT directo retirado | API central; sin MariaDB/MQTT físico directo |
+| Mobile | Auth/dominio/commands v1 publicados; cache/offline MB-006 local pendiente de CI; MQTT directo retirado | API central; sin MariaDB/MQTT físico directo |
 | Web | DB legacy + MQTT directo | backend/API sobre contratos canónicos |
 | Estado físico | ACK/STATE confirmados solo en simulación host | Arduino ACK → Edge → servidor/clientes |
-| Sync/offline | SQLite Edge + API fake; Core outbox sin integración central | Edge/outbox/retry/idempotencia productivos |
+| Sync/offline | Sync v1 Edge/Core implementado sin deployment; cache Mobile read-only local separado | Edge/outbox/retry/idempotencia productivos y cache cliente acotado |
 
 ## 14. Contrato API aceptado y contratos aún pendientes
 

@@ -7,9 +7,9 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `ed886dc` publicado + este checkpoint local | continuidad canónica cierra MB-005 e inicia MB-006 |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `4288de6` publicado + este checkpoint local | continuidad canónica registra MB-006 local pendiente de CI/publicación |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `2160cd1` | auth humana v1 y continuidad Mobile publicadas; deployment pendiente |
-| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `1a1c594` | MB-005 verificado/publicado; Mobile #6 cerrada; MB-006 actual |
+| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `1129eba` publicado + `b6e5be7`–`0348994` local | MB-006 implementado localmente; CI, publicación y Mobile #7 pendientes |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
 deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
@@ -62,7 +62,12 @@ Mobile #5 está cerrada. MB-005 está IMPLEMENTADO / VERIFICADO / PUBLICADO en
 `64d5566`–`1a1c594`: catálogo API gobierna unidad/rango/duración, cero y missing
 permanecen distintos, `captured_at` se presenta en hora local con freshness y
 se retiraron fallbacks inventados. CI `35131675188` pasa test/lint/assemble y
-Mobile #6 está cerrada. La unidad actual es MB-006: cache/offline y errores.**
+Mobile #6 está cerrada. MB-006 está IMPLEMENTADO LOCALMENTE en
+`b6e5be7`–`0348994`: cache GET network-first persistente y aislado por
+usuario/sitio, restore offline read-only, retry/backoff cancelable,
+freshness/max-age, invalidación y estados live/cache/stale visibles. Mutaciones
+físicas nunca usan cache y quedan bloqueadas hasta confirmar una sesión online.
+La publicación, CI y cierre de Mobile #7 siguen PENDIENTES.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -289,15 +294,20 @@ Mobile #6 está cerrada. La unidad actual es MB-006: cache/offline y errores.**
   `testDebugUnitTest`, `lintDebug` y `assembleDebug` en CI `35081160677`, y no
   contiene referencias activas a MQTT/HiveMQ/aliases. MB-005 suma **46 tests en
   source**, pasa escaneos de regresión, `git diff --check`, `testDebugUnitTest`,
-  `lintDebug` y `assembleDebug` en CI `35131675188`.
+  `lintDebug` y `assembleDebug` en CI `35131675188`. MB-006 eleva el source a
+  **55 tests** y `git diff --check` pasa; el host local sigue sin JDK/SDK, por
+  lo que `testDebugUnitTest`, `lintDebug` y `assembleDebug` quedan pendientes de
+  la CI posterior a la publicación.
 
 ## Siguiente acción EXACTA
 
-1. Auditar Mobile #7 y el almacenamiento/red actuales: Room, DataStore, sesión
-   cifrada, adapters API, ViewModels y estados visibles de error/offline.
-2. Contrastar MB-006 con HD-012 sin confundir cache del cliente con el sync
-   Edge↔Core; diseñar autoridad, freshness, retry, conflicto e invalidación.
-3. Implementar y probar la unidad MB-006 sin DB/MQTT directos ni datos ficticios.
+1. Publicar, con autorización, los commits Mobile `b6e5be7`–`0348994` y su
+   checkpoint documental, junto con este checkpoint Desktop.
+2. Vigilar la CI Mobile y exigir `testDebugUnitTest`, `lintDebug` y
+   `assembleDebug`; corregir únicamente fallos relacionados con MB-006.
+3. Si la matriz queda verde, actualizar/cerrar Mobile #7 y documentar MB-006
+   como VERIFICADO/PUBLICADO; después auditar MB-007 sin adelantar contratos de
+   Automation, alertas o health aún no disponibles en API.
 
 ## Pendientes que NO deben perderse
 

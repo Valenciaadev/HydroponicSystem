@@ -353,9 +353,13 @@ Estado de ejecución al 2026-09-16:
 - `MB-005`: **COMPLETADO / VERIFICADO / PUBLICADO** en
   `64d5566`–`1a1c594`; catálogo API gobierna duración/unidad/rango, cero y
   missing no se colapsan y freshness/hora local tienen tests. CI `35131675188`
-  pasa test/lint/assemble y Mobile #6 está **CLOSED**. MB-006 es la unidad actual;
+  pasa test/lint/assemble y Mobile #6 está **CLOSED**;
+- `MB-006`: **IMPLEMENTADO LOCALMENTE / CI Y PUBLICACIÓN PENDIENTES** en
+  `b6e5be7`–`0348994`; cache network-first scoped, restore offline read-only,
+  retry/invalidation y estados live/cache/stale suman 55 tests en source.
+  Mobile #7 permanece **OPEN** hasta verificar test/lint/assemble en CI;
 - Desktop #18–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #7–#10 y
-  Mobile #7–#10 también están **OPEN / PLANNED**. Con lo anterior todas las
+  Mobile #7–#10 conservan su estado remoto real. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;
 - los issues permanecen sin assignee por indicación del usuario.
 
