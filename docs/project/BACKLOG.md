@@ -350,7 +350,11 @@ Estado de ejecución al 2026-09-16:
 - `MB-004`: **COMPLETADO / VERIFICADO / PUBLICADO** en `2f8907f`–`92c9862`;
   elimina MQTT directo y representa commands/dosing por API sin fake ACK. CI
   `35081160677` pasa tests/lint/assemble y Mobile #5 está **CLOSED**. MB-005 es
-  la unidad actual y Mobile #6 permanece **OPEN**;
+  la unidad actual;
+- `MB-005`: **IMPLEMENTADO LOCALMENTE / CI Y PUBLICACIÓN PENDIENTES** en
+  `64d5566`–`950139f`; catálogo API gobierna duración/unidad/rango, cero y
+  missing no se colapsan y freshness/hora local tienen tests. Mobile #6 está
+  **OPEN** hasta completar la matriz Android;
 - Desktop #18–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #7–#10 y
   Mobile #5–#10 también están **OPEN / PLANNED**. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;

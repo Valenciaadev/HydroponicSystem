@@ -130,6 +130,10 @@ CI `35060435836` valida 40/40 tests, lint y assemble.
 **IMPLEMENTADO / VERIFICADO / PUBLICADO / MB-004:** control/dosing usa intents
 API y lifecycle real; se retiraron cliente, configuración y dependencia MQTT
 sin reintroducir credenciales persistidas.
+
+**IMPLEMENTADO LOCALMENTE / MB-005:** presentación de cultivos/telemetría usa
+duraciones, unidades y rangos del API, conserva cero/missing y convierte UTC a
+zona local con freshness explícita. CI/publicación permanecen pendientes.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB

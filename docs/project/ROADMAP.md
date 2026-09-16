@@ -284,9 +284,10 @@ tests; CI `35060435836` pasa `testDebugUnitTest`, `lintDebug` y `assembleDebug`,
 y Mobile #4 está cerrada. MB-004 está implementado, verificado y publicado en
 `2f8907f`–`92c9862`: commands/dosing pasan por API, la UI separa intención,
 lifecycle, disponibilidad y reported state, y se retiraron MQTT/HiveMQ/config.
-CI `35081160677` pasa tests/lint/assemble y Mobile #5 está cerrada. MB-005 es la
-unidad actual: auditar y cerrar los gaps residuales de cultivos, telemetría,
-unidades, missing/freshness y tiempo sin duplicar la migración MB-003.
+CI `35081160677` pasa tests/lint/assemble y Mobile #5 está cerrada. MB-005 está
+implementado localmente en `64d5566`–`950139f`: elimina fallbacks de duración,
+unidades y rangos, modela cero/missing/freshness y presenta UTC en zona local.
+El source suma 46 tests; publicación, CI y cierre de Mobile #6 están pendientes.
 
 ## G. Distribución Desktop
 

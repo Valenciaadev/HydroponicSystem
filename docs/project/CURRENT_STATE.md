@@ -7,9 +7,9 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `90c2a09` publicado + este cierre local | continuidad canónica cierra MB-004 y abre MB-005 |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `47817d7` publicado + este checkpoint local | continuidad canónica refleja MB-005 local; publicación pendiente |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `2160cd1` | auth humana v1 y continuidad Mobile publicadas; deployment pendiente |
-| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `92c9862` | MB-004 implementado, verificado y publicado; Mobile #5 cerrada |
+| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `0d8a63e` publicado + `64d5566`–`1a1c594` locales | MB-005 implementado localmente; CI/push pendientes |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
 deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
@@ -58,7 +58,10 @@ credenciales ni deployment reales. MB-004 está IMPLEMENTADO / VERIFICADO /
 PUBLICADO en `2f8907f`–`92c9862`: cliente API canónico de commands/dosing, UI con
 desired/reported/availability/lifecycle separados y retiro completo de
 HydroMqtt/HiveMQ/configuración MQTT. CI `35081160677` pasa test/lint/assemble y
-Mobile #5 está cerrada. Fase 21 continúa con MB-005.**
+Mobile #5 está cerrada. MB-005 está IMPLEMENTADO LOCALMENTE en
+`64d5566`–`950139f`: catálogo API gobierna unidad/rango/duración, cero y missing
+permanecen distintos, `captured_at` se presenta en hora local con freshness y
+se retiraron fallbacks inventados. El source suma 46 tests; CI/push pendientes.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -239,6 +242,10 @@ Mobile #5 está cerrada. Fase 21 continúa con MB-005.**
   usan API v1 idempotente, HTTP `202` no se presenta como ACK, la UI no cambia
   reported state de forma optimista y no quedan cliente/dependencia/config MQTT.
   CI `35081160677` pasa tests/lint/assemble; Mobile #5 está cerrada.
+- Mobile `64d5566`–`950139f` implementa localmente MB-005: modelo puro de
+  unidad/precisión/freshness/series, rechazo de catálogos desconocidos y vistas
+  Inicio/Historial/Cultivos sin duraciones/unidades/rangos inventados. Mantiene
+  46 tests en source y Mobile #6 sigue abierta hasta CI.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
@@ -278,16 +285,17 @@ Mobile #5 está cerrada. Fase 21 continúa con MB-005.**
   en CI `35060435836`; el escaneo estático no encuentra las rutas/IDs legacy de
   dominio retirados. MB-004 conserva **40 tests en source**, pasa
   `testDebugUnitTest`, `lintDebug` y `assembleDebug` en CI `35081160677`, y no
-  contiene referencias activas a MQTT/HiveMQ/aliases.
+  contiene referencias activas a MQTT/HiveMQ/aliases. MB-005 suma **46 tests en
+  source**, pasa escaneos de regresión y `git diff --check`; su CI está pendiente.
 
 ## Siguiente acción EXACTA
 
-1. Auditar MB-005 contra el código ya migrado por MB-003: crop mapping,
-   duraciones, unidades, precisión, cero/missing, UTC/local time y freshness.
-2. Delimitar únicamente los gaps reales restantes y diseñar regresiones antes
-   de modificar UI/modelos; no duplicar lo ya resuelto por keys/API v1.
-3. Implementar el primer slice coherente de MB-005, verificarlo y mantener
-   Mobile #6 abierta hasta completar su matriz y criterios de aceptación.
+1. Solicitar autorización de push para Mobile `64d5566`, `cbf1b94`, `950139f`,
+   `1a1c594`, más este checkpoint canónico Desktop.
+2. Tras publicar, ejecutar/monitorizar `testDebugUnitTest`, `lintDebug` y
+   `assembleDebug`; corregir fallos relacionados sin cambiar contratos.
+3. Con CI verde, cerrar Mobile #6, marcar MB-005 verificado/publicado y comenzar
+   la auditoría MB-006 de cache/offline y manejo de errores.
 
 ## Pendientes que NO deben perderse
 
