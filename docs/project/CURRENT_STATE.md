@@ -7,9 +7,9 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `91cd5db` + este checkpoint local | continuidad canónica refleja MB-004 local; publicación pendiente |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `90c2a09` publicado + este cierre local | continuidad canónica cierra MB-004 y abre MB-005 |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `2160cd1` | auth humana v1 y continuidad Mobile publicadas; deployment pendiente |
-| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `fda3581` publicado + `2f8907f`–`92c9862` locales | MB-004 implementado localmente; CI/push pendientes |
+| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `92c9862` | MB-004 implementado, verificado y publicado; Mobile #5 cerrada |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
 deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
@@ -54,11 +54,11 @@ cliente autenticado API v1, DTOs estrictos, catálogos/ciclos/telemetría por
 `site_key`, UI sobre keys canónicas y retirada del singleton/rutas/IDs legacy.
 La CI `35060435836` pasó 40/40 tests, `lintDebug` y `assembleDebug`; Mobile #4
 está cerrada. Su dependencia Web está publicada en `9ab7ee3`–`2160cd1`, sin
-credenciales ni deployment reales. MB-004 está IMPLEMENTADO LOCALMENTE en
-`2f8907f`–`9072966`: cliente API canónico de commands/dosing, UI con
+credenciales ni deployment reales. MB-004 está IMPLEMENTADO / VERIFICADO /
+PUBLICADO en `2f8907f`–`92c9862`: cliente API canónico de commands/dosing, UI con
 desired/reported/availability/lifecycle separados y retiro completo de
-HydroMqtt/HiveMQ/configuración MQTT. El source conserva 40 tests y el escaneo
-estático está limpio; falta publicar y validar test/lint/assemble en CI.**
+HydroMqtt/HiveMQ/configuración MQTT. CI `35081160677` pasa test/lint/assemble y
+Mobile #5 está cerrada. Fase 21 continúa con MB-005.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -235,11 +235,10 @@ estático está limpio; falta publicar y validar test/lint/assemble en CI.**
   Historial y Cultivos. Se eliminó `HydroApi.kt`, `remote_id`, IDs/rutas legacy
   y el fallback de telemetría demo. Los 11 tests nuevos dejan 40 en source;
   CI `35060435836` pasa tests/lint/assemble y Mobile #4 está cerrada.
-- Mobile `2f8907f`–`9072966` implementa localmente MB-004: commands y dosing
+- Mobile `2f8907f`–`92c9862` completa y publica MB-004: commands y dosing
   usan API v1 idempotente, HTTP `202` no se presenta como ACK, la UI no cambia
   reported state de forma optimista y no quedan cliente/dependencia/config MQTT.
-  La rama está cuatro commits delante de origin (incluido el checkpoint
-  documental); Mobile #5 sigue abierta hasta CI.
+  CI `35081160677` pasa tests/lint/assemble; Mobile #5 está cerrada.
 - El roadmap completo está materializado en **56 issues**: Desktop #5–#40, Web
   #1–#10 y Mobile #1–#10. Las 37 nuevas issues tienen guías detalladas y ningún
   assignee; HD-028 quedó cerrado con evidencia, el resto conserva su estado real.
@@ -278,17 +277,17 @@ estático está limpio; falta publicar y validar test/lint/assemble en CI.**
   sigue sin JDK/SDK. MB-003 pasa **40/40 tests**, `lintDebug` y `assembleDebug`
   en CI `35060435836`; el escaneo estático no encuentra las rutas/IDs legacy de
   dominio retirados. MB-004 conserva **40 tests en source**, pasa
-  `git diff --check` y no contiene referencias activas a MQTT/HiveMQ/aliases;
-  el host no tiene JDK/SDK y su matriz CI aún está pendiente.
+  `testDebugUnitTest`, `lintDebug` y `assembleDebug` en CI `35081160677`, y no
+  contiene referencias activas a MQTT/HiveMQ/aliases.
 
 ## Siguiente acción EXACTA
 
-1. Solicitar autorización de push para `2f8907f`, `a74fe1e`, `9072966` y
-   `92c9862`, más el checkpoint canónico Desktop.
-2. Tras publicar Mobile, ejecutar/monitorizar `testDebugUnitTest`, `lintDebug`
-   y `assembleDebug`; corregir cualquier fallo relacionado sin cambiar contrato.
-3. Con CI verde, cerrar Mobile #5, actualizar la evidencia como
-   VERIFICADA/PUBLICADA y continuar con MB-005.
+1. Auditar MB-005 contra el código ya migrado por MB-003: crop mapping,
+   duraciones, unidades, precisión, cero/missing, UTC/local time y freshness.
+2. Delimitar únicamente los gaps reales restantes y diseñar regresiones antes
+   de modificar UI/modelos; no duplicar lo ya resuelto por keys/API v1.
+3. Implementar el primer slice coherente de MB-005, verificarlo y mantener
+   Mobile #6 abierta hasta completar su matriz y criterios de aceptación.
 
 ## Pendientes que NO deben perderse
 
@@ -303,7 +302,8 @@ estático está limpio; falta publicar y validar test/lint/assemble en CI.**
   LEGACY. Wiring, niveles y calibración son TBD/GATED.
 - Mobile ya elimina `passwordPlain`; MB-002 está verificado/publicado. MB-003
   retiró y publicó endpoints/IDs legacy del cliente de dominio con CI verde.
-  MQTT directo ya fue retirado en los commits locales de MB-004; falta CI y push.
+  MQTT directo fue retirado y verificado en MB-004; Web rollback no se elimina
+  todavía sin evidencia operacional de cero consumidores.
 - La auth humana Web está publicada, pero su migration no se ejecutó sobre
   MariaDB compartida. Bootstrap Edge, TLS e infraestructura real siguen
   pendientes.
