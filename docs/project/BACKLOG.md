@@ -368,9 +368,12 @@ Estado de ejecución al 2026-09-23:
   CI `35835803417` valida `.deb` nativo `amd64`/`arm64`, launcher/menú/icono,
   XDG config/logs, lifecycle de paquete y smoke Qt/lock. Desktop #25 y Epic #35
   están **CLOSED**; JetPack/hardware físico no se infieren de CI ARM64;
-- `HD-027`: **AUDIT COMPLETO / DISEÑO ACEPTADO / IMPLEMENTACIÓN PENDIENTE**.
-  `DEC-068` corrige la dependencia circular: el spine depende de HD-012, WB-006
-  y MB-006; MB-009 consume su evidencia durante el hardening posterior;
+- `HD-027`: **SLICES A–C IMPLEMENTADOS / PUBLICADOS; CIERRE GATED**.
+  `DEC-068` corrige la dependencia circular; `5fd918f` compone el harness y la
+  CI. Contratos/Sync/MQTT/serial/Core/Web pasan localmente y Mobile CI
+  `35839253688`/`35840610464` están verdes. Falta un credential read-only
+  cross-repo para
+  ejecutar la CI unificada y cerrar Desktop #32/Epic #36;
 - Desktop #18–#24 y #26–#32, y sus Epics #34 y #36–#40, están **OPEN /
   PLANNED**; Web #7–#10 y
   Mobile #8–#10 conservan su estado remoto real. Con lo anterior todas las

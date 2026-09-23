@@ -321,7 +321,7 @@ validación de JetPack, cámara o hardware real.
 
 ## H. Ecosistema operacional
 
-### Fase 23 — Integración completa del ecosistema — DISEÑO ACEPTADO / IMPLEMENTACIÓN EN PROCESO
+### Fase 23 — Integración completa del ecosistema — IMPLEMENTACIÓN PUBLICADA / CI CROSS-REPO GATED
 
 Desktop, Web, Mobile, servidor, Edge y Arduino sobre contratos compatibles.
 La dependencia histórica HD-027 → MB-009 es circular porque MB-009 depende de
@@ -332,6 +332,12 @@ rebajar sus criterios ni fabricar datos/ACK.
 `DEC-068` resuelve el ciclo: HD-027 depende de HD-012, WB-006 y MB-006; MB-009
 consume la evidencia del spine durante el hardening posterior. El diseño y la
 matriz verificable están en `ECOSYSTEM_INTEGRATION_DESIGN.md`.
+
+Slices A–C están publicados en Desktop `f9aad7e`–`5fd918f`, Web
+`d766204`–`66f1366` y Mobile `71d8043`–`1c54867`. La matriz local pasó cinco
+fronteras y Mobile pasó su CI independiente; el cierre requiere ejecutar el
+workflow unificado con acceso read-only al Web privado y conservar el artefacto
+de evidencia. No hay secret configurado y no se introduce uno sin autorización.
 
 ### Fase 24 — UX hardware — PENDIENTE
 

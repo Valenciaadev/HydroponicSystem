@@ -2,7 +2,7 @@
 
 Actualizado: **2026-09-23**.
 
-Estado: **AUDIT COMPLETO / DISEÑO ACEPTADO / IMPLEMENTACIÓN PENDIENTE**.
+Estado: **SLICES A–C IMPLEMENTADOS / SLICE D GATED POR CI CROSS-REPO**.
 
 ## 1. Objetivo y corrección de alcance
 
@@ -97,17 +97,31 @@ dominios existan; nunca se sustituyen con fixtures presentados como datos reales
 - corregir HD-027 para depender de HD-012, WB-006 y MB-006;
 - actualizar WB-006: Mobile migrado, retiro operacional aún gated.
 
+**COMPLETADO / PUBLICADO** en `f9aad7e`, Web `d766204`–`66f1366` y
+Mobile `71d8043`–`1c54867`.
+
 ### Slice B — Conformance Web ↔ Mobile
 
 - añadir manifiesto machine-readable de operaciones Mobile v1;
 - validar paths/methods/security/OpenAPI desde Web;
 - validar que el cliente Mobile usa exactamente esa superficie y errores.
 
+**COMPLETADO / VERIFICADO**: 24 operaciones, 83 tests Web/1,560 assertions y
+CI Mobile `35839253688` verde tras corregir portabilidad del test JVM; el
+wrapper cross-platform se revalidó en `35840610464`.
+
 ### Slice C — Orquestador cross-repo
 
 - componer verificadores existentes sin duplicar lógica;
 - ejecutar cada frontera con timeout/cleanup y resumen estable;
 - añadir CI coordinada sobre commits/branches explícitos.
+
+**IMPLEMENTADO / PUBLICADO** en `5fd918f`. El harness local pasó contratos,
+Sync HTTPS, MQTT mTLS, simulación Desktop/Edge/Firmware/Core y Web. El paso
+Mobile falló cerrado localmente porque el host no tiene JDK; la misma revisión
+Mobile pasó en su CI. El workflow coordinado está preparado, pero Desktop y Web
+son privados bajo propietarios distintos y Desktop no tiene secrets: requiere
+`HYDROBOX_CROSS_REPO_READ_TOKEN` read-only antes de poder despacharse.
 
 ### Slice D — Cierre
 
@@ -128,6 +142,6 @@ dominios existan; nunca se sustituyen con fixtures presentados como datos reales
 
 ## 8. Siguiente acción exacta
 
-Implementar Slice B: definir el manifiesto versionado de operaciones Mobile v1
-y sus validadores independientes en Web y Mobile. Después componer Slice C
-reutilizando los tres harnesses existentes.
+Configurar mediante HARD GATE un credential read-only cross-repo, despachar la
+CI con los SHAs Web/Mobile revisados, validar su evidencia de seis pasos y cerrar
+Slice D/HD-027 únicamente si el resultado unificado es verde.
