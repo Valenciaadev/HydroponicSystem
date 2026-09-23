@@ -1,0 +1,71 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from scripts.verify_ecosystem_contracts import (
+    ContractVerificationError,
+    MIRRORS,
+    verify_contracts,
+)
+
+
+class EcosystemContractTests(unittest.TestCase):
+    def _workspace(self, root: Path) -> tuple[Path, Path, Path]:
+        roots = {
+            "desktop": root / "Desktop",
+            "web": root / "Web",
+            "mobile": root / "Mobile",
+        }
+        documents = {
+            "Sync v1 golden batches": {"valid": [{"name": "sync"}]},
+            "MQTT v1 golden messages": {"contract_version": 1, "valid": []},
+            "Mobile API v1 operations": {
+                "schema": "hydrobox.mobile-api-consumer.v1",
+                "api_version": "1",
+                "base_path": "/api/v1",
+                "operations": [{"id": "auth.issue_token"}],
+            },
+        }
+        for mirror in MIRRORS:
+            payload = (json.dumps(documents[mirror.name], indent=2) + "\n").encode()
+            for repo, relative in (
+                (mirror.left_repo, mirror.left_path),
+                (mirror.right_repo, mirror.right_path),
+            ):
+                target = roots[repo] / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(payload)
+        return roots["desktop"], roots["web"], roots["mobile"]
+
+    def test_accepts_byte_identical_valid_contracts(self):
+        with TemporaryDirectory() as directory:
+            roots = self._workspace(Path(directory))
+            evidence = verify_contracts(*roots)
+
+        self.assertEqual(4, len(evidence))
+        self.assertIn("operations=1", evidence[-1])
+
+    def test_rejects_format_only_drift(self):
+        with TemporaryDirectory() as directory:
+            desktop, web, mobile = self._workspace(Path(directory))
+            target = web / "docs/mqtt/v1/golden_messages.json"
+            target.write_text(json.dumps(json.loads(target.read_text())), encoding="utf-8")
+
+            with self.assertRaisesRegex(ContractVerificationError, "not byte-identical"):
+                verify_contracts(desktop, web, mobile)
+
+    def test_rejects_semantic_drift(self):
+        with TemporaryDirectory() as directory:
+            desktop, web, mobile = self._workspace(Path(directory))
+            target = mobile / "docs/api/v1/mobile_v1_operations.json"
+            document = json.loads(target.read_text())
+            document["operations"][0]["id"] = "different.operation"
+            target.write_text(json.dumps(document), encoding="utf-8")
+
+            with self.assertRaisesRegex(ContractVerificationError, "differs semantically"):
+                verify_contracts(desktop, web, mobile)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,106 @@
+name: Ecosystem integration
+
+on:
+  workflow_dispatch:
+    inputs:
+      web_ref:
+        description: Web commit, tag or branch to verify
+        required: true
+        default: feature-valencia
+      mobile_ref:
+        description: Mobile commit, tag or branch to verify
+        required: true
+        default: feature-valencia
+
+permissions:
+  contents: read
+
+jobs:
+  verify-spine:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Require read-only access to private Web repository
+        shell: bash
+        env:
+          HYDROBOX_CROSS_REPO_READ_TOKEN: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
+        run: |
+          if [[ -z "$HYDROBOX_CROSS_REPO_READ_TOKEN" ]]; then
+            echo "Configure HYDROBOX_CROSS_REPO_READ_TOKEN with read-only access to HydroBoxWeb." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+        with:
+          path: Desktop
+          persist-credentials: false
+
+      - uses: actions/checkout@v5
+        with:
+          repository: Luisgabrielmancillas/HydroBoxWeb
+          ref: ${{ inputs.web_ref }}
+          token: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
+          path: Web
+          persist-credentials: false
+
+      - uses: actions/checkout@v5
+        with:
+          repository: Alexis-Dev3loper/HydroBox
+          ref: ${{ inputs.mobile_ref }}
+          path: Mobile
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: |
+            Desktop/requirements/base.txt
+            Desktop/edge/requirements/lock-py310-dev.txt
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, sqlite3, pdo_sqlite
+          coverage: none
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install pinned toolchains and repository dependencies
+        shell: bash
+        run: |
+          python -m pip install --disable-pip-version-check -r Desktop/requirements/base.txt
+          python -m pip install --disable-pip-version-check --require-hashes -r Desktop/edge/requirements/lock-py310-dev.txt
+          python -m pip install --disable-pip-version-check --no-deps -e Desktop/edge
+          composer install --working-dir=Web --no-interaction --prefer-dist --no-progress
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          chmod +x Mobile/gradlew
+          docker pull gcc:14.2.0-bookworm
+          docker pull mariadb:10.6.23
+
+      - name: Verify ecosystem integration spine
+        shell: pwsh
+        run: |
+          ./Desktop/scripts/verify-ecosystem-integration.ps1 `
+            -PythonPath "$(Get-Command python).Source" `
+            -WebRoot "$PWD/Web" `
+            -MobileRoot "$PWD/Mobile" `
+            -EvidencePath "$env:RUNNER_TEMP/hydrobox-ecosystem-evidence.json"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hydrobox-ecosystem-integration-evidence
+          path: ${{ runner.temp }}/hydrobox-ecosystem-evidence.json
+          if-no-files-found: warn
+          retention-days: 14

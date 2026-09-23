@@ -2,14 +2,18 @@
 param(
     [string]$PythonPath,
     [string]$PhpPath = 'php',
-    [string]$OpenSslPath = 'openssl'
+    [string]$OpenSslPath = 'openssl',
+    [string]$WebRoot
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$webRoot = (Resolve-Path -LiteralPath (Join-Path $repoRoot '..\Web')).Path
+if (-not $WebRoot) {
+    $WebRoot = Join-Path $repoRoot '..\Web'
+}
+$webRoot = (Resolve-Path -LiteralPath $WebRoot).Path
 
 function Resolve-Executable {
     param([Parameter(Mandatory = $true)][string]$Candidate)
