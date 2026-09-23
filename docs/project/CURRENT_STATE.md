@@ -7,9 +7,9 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `56ac518` publicado + este checkpoint local | continuidad canónica registra cierre implementable MB-007 local |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `ebf8dea` publicado + `3bbc5c3` local + este checkpoint | HD-020 implementado localmente; CI Linux pendiente |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `2160cd1` | auth humana v1 y continuidad Mobile publicadas; deployment pendiente |
-| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `e61abdc` publicado + `47fd766`/`907af45` locales | base UI verificada; editor/historial real pendientes de CI |
+| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `4bf12e6` publicado | corte implementable MB-007 verificado en CI; #8 abierto por dependencias |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
 deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
@@ -67,18 +67,20 @@ Mobile #6 está cerrada. MB-006 está IMPLEMENTADO / VERIFICADO / PUBLICADO en
 usuario/sitio, restore offline read-only, retry/backoff cancelable,
 freshness/max-age, invalidación y estados live/cache/stale visibles. Mutaciones
 físicas nunca usan cache y quedan bloqueadas hasta confirmar una sesión online.
-CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada. La unidad
-actual es MB-007: Automation, alertas, health e historial. La auditoría confirmó
-que Historial contiene eventos demo y Notificaciones es una pantalla demo;
-OpenAPI reserva health/alerts/ACK, pero Web/Core no implementan rutas ni dominio
-durable de alertas. Automation sí está implementado y probado en Web. Mobile
-`95f4e1a`–`16fbf50` publica el cliente tipado/idempotente/versionado y CI
-`35811253177` pasa tests, lint y assemble. La base AutomationScreen
-`4143d75`–`e61abdc` está publicada y CI `35813115448` pasa 62 tests, lint y
-assemble. Localmente `47fd766` completa edición `If-Match` e historial real de
-ejecuciones; `907af45` retira eventos/notificaciones demo y usa commands y
-ejecuciones con scopes. Alertas quedan explícitamente no disponibles hasta
-HD-016. Estos dos commits locales todavía requieren CI.**
+CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada. El corte
+implementable de MB-007 está IMPLEMENTADO / VERIFICADO / PUBLICADO en Mobile
+`95f4e1a`–`4bf12e6`: cliente Automation tipado/idempotente/versionado, pantalla
+de gestión, edición `If-Match`, historial de ejecuciones y eventos derivados
+solo de commands/ejecuciones reales. Se retiraron eventos y notificaciones demo;
+alertas quedan explícitamente no disponibles. CI `35814618710` pasa los **66
+tests** del source, `lintDebug` y `assembleDebug`. Mobile #8 permanece OPEN y
+bloqueado para su cierre integral hasta que HD-014–HD-016 provean health,
+alertas y ACK reales; no se fabricarán sustitutos locales. La unidad actual es
+HD-020 / Fase 22: distribución Linux instalable de Desktop. `3bbc5c3` añade
+paquetes `.deb` nativos `amd64`/`arm64`, launcher/menú/icono, configuración y
+logs XDG, perfiles Desktop/Jetson, lifecycle install→upgrade→remove y smoke Qt
+con lock de segunda instancia. CI construirá ambos paquetes en runners nativos;
+ARM64 no acredita JetPack, cámara o hardware físico.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -314,20 +316,27 @@ HD-016. Estos dos commits locales todavía requieren CI.**
   `testDebugUnitTest`, `lintDebug` y `assembleDebug` sobre `16fbf50`.
 - MB-007 Slice B base eleva el source a **62 tests**; CI `35813115448` pasa
   test/lint/assemble sobre `e61abdc`.
-- Los cierres locales `47fd766` y `907af45` elevan el source a **66 tests**:
-  edición round-trip/versionada, ejecución `dispatched != ACK`, historia solo
-  desde commands/ejecuciones reales y `sent != acknowledged`. `git diff --check`
-  pasa; el host no tiene Java/JDK y requieren CI posterior al push.
+- Los cierres Mobile `47fd766`, `907af45` y `4bf12e6` están publicados y elevan
+  el source a **66 tests**: edición round-trip/versionada, ejecución
+  `dispatched != ACK`, historia solo desde commands/ejecuciones reales y
+  `sent != acknowledged`. CI `35814618710` pasa `testDebugUnitTest`, `lintDebug`
+  y `assembleDebug`; persisten solo avisos no bloqueantes de mantenimiento de
+  GitHub Actions (Node 20, `setup-java@v4` y futura imagen Ubuntu).
+- HD-020 local: scripts Bash pasan `bash -n`; **10/10** tests focalizados de
+  resolución de entorno y empaquetado pasan con `git diff --check`. El host no
+  dispone de Docker CLI/Linux apto para `dpkg`; la workflow versionada exige
+  build/install/smoke nativos en `ubuntu-22.04` `amd64` y `arm64`.
 
 ## Siguiente acción EXACTA
 
-1. Publicar con autorización Mobile `47fd766`, `907af45` y este checkpoint
-   Desktop; exigir CI `testDebugUnitTest`, `lintDebug` y `assembleDebug`.
-2. Si CI queda verde, marcar el corte implementable MB-007 verificado y mantener
-   Mobile #8 abierto/bloqueado solo por alertas/ACK/health dependientes de
-   HD-014–HD-016; no fabricar sustitutos locales.
-3. Reanudar el siguiente trabajo no bloqueado del roadmap sin activar cámara,
-   infraestructura, deployment ni hardware real fuera de sus hard gates.
+1. Publicar con autorización `3bbc5c3` y este checkpoint; exigir los jobs nativos
+   `verify-amd64-deb` y `verify-arm64-deb` de `Linux Desktop package`.
+2. Corregir dentro de HD-020 cualquier fallo de build, instalación, primera o
+   segunda instancia, upgrade/remove, manifest o dependencia observado por CI.
+3. Si ambos jobs quedan verdes, registrar los runs/artefactos, cerrar Desktop
+   #25 y su Epic de Fase 22 si no conserva trabajo real pendiente.
+4. No presentar CI ARM64 como validación de JetPack/hardware; mantener Mobile #8
+   abierto hasta HD-014–HD-016 y no fabricar alertas, health o ACK.
 
 ## Pendientes que NO deben perderse
 

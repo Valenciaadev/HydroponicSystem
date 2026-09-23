@@ -264,7 +264,7 @@ usuarios (`8c76f22`) y dejó el manifiesto de retiro en `1df6039`. WB-006 cumple
 su criterio con adapters temporales explícitos; eliminar legacy queda
 diferido hasta migrar Mobile y comprobar consumidores.
 
-### Fase 21 — Integración/migración Mobile — ACTUAL / MB-007 EN IMPLEMENTACIÓN
+### Fase 21 — Integración/migración Mobile — CORTE IMPLEMENTABLE COMPLETADO / DEPENDENCIAS PENDIENTES
 
 Consumir API central segura, eliminar contratos directos con infraestructura, manejar permisos, estado, automatizaciones, alertas e historial.
 
@@ -293,21 +293,30 @@ network-first persistente y scoped por usuario/sitio, freshness/max-age, retry
 cancelable, invalidación, restore offline read-only y estados live/cache/stale
 visibles. Las mutaciones físicas no usan cache ni cola offline. Hay 55 tests en
 source; CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada.
-MB-007 es la unidad actual. La auditoría separó Automation, historial y señales
+MB-007 separó Automation, historial y señales
 availability/freshness implementables de alertas bloqueadas por HD-016. Mobile
 `95f4e1a`–`16fbf50` publica/verifica el cliente Automation versionado; CI
 `35811253177` queda verde. La base UI `4143d75`–`e61abdc` está publicada y CI
-`35813115448` pasa 62 tests, lint y assemble. `47fd766` completa localmente
+`35813115448` pasa 62 tests, lint y assemble. `47fd766` completa
 edición versionada e historial de ejecuciones; `907af45` retira eventos y
 notificaciones demo, consume commands/ejecuciones autorizados y explicita el
-bloqueo de alertas. El corte implementable suma 66 tests y requiere CI; Mobile
-#8 seguirá abierto mientras HD-014–HD-016 no provean health/alertas/ACK reales.
+bloqueo de alertas. El checkpoint `4bf12e6` cierra la continuidad y CI
+`35814618710` pasa los 66 tests, lint y assemble. El corte implementable está
+verificado/publicado; Mobile #8 seguirá abierto mientras HD-014–HD-016 no
+provean health/alertas/ACK reales.
 
 ## G. Distribución Desktop
 
-### Fase 22 — Desktop Linux instalable — PENDIENTE
+### Fase 22 — Desktop Linux instalable — IMPLEMENTADO LOCAL / CI PENDIENTE
 
 Paquete normal para Ubuntu/Jetson con icono, entrada de menú, `.desktop`, launcher, dependencias, configuración, logs, actualización y desinstalación. El usuario no debe ejecutar Python ni activar un venv manualmente. Evaluar `.deb`/AppImage solo tras validar PyQt, OpenCV y Jetson.
+
+`3bbc5c3` selecciona `.deb` por arquitectura, instala aplicación/dependencias
+privadas bajo `/usr/lib`, launcher y desktop entry globales, y configuración y
+logs XDG por usuario. Incluye perfiles `amd64` Desktop y `arm64` Jetson, pruebas
+install→upgrade→remove y smoke Qt/segunda instancia. La CI nativa de ambas
+arquitecturas está pendiente de publicación; ARM64 no sustituye validación de
+JetPack, cámara o hardware real.
 
 ## H. Ecosistema operacional
 

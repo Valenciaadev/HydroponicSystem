@@ -359,11 +359,15 @@ Estado de ejecución al 2026-09-16:
   retry/invalidation y estados live/cache/stale suman 55 tests en source.
   CI `35138093458` pasa test/lint/assemble y Mobile #7 está **CLOSED**. MB-007
   es la unidad actual y Mobile #8 permanece **OPEN**;
-- `MB-007` cliente/base UI: **IMPLEMENTADO / VERIFICADO / PUBLICADO** en
-  `95f4e1a`–`e61abdc`; CI `35811253177` y `35813115448` están verdes. Editor,
-  historial real y retirada de demos están **IMPLEMENTADOS LOCALMENTE / CI
-  PENDIENTE** en `47fd766`/`907af45`, con 66 tests en source. Alertas/ACK siguen
-  bloqueadas por HD-016 y no se sustituyen con fixtures; Mobile #8 sigue OPEN;
+- `MB-007` corte implementable: **IMPLEMENTADO / VERIFICADO / PUBLICADO** en
+  `95f4e1a`–`4bf12e6`; CI `35811253177`, `35813115448` y `35814618710` están
+  verdes. Editor, historial real y retirada de demos suman 66 tests en source.
+  Alertas/health/ACK siguen bloqueados por HD-014–HD-016 y no se sustituyen con
+  fixtures; Mobile #8 sigue OPEN. HD-020 / Desktop #25 es la unidad actual;
+- `HD-020`: **IMPLEMENTADO LOCALMENTE / CI PENDIENTE** en `3bbc5c3`; `.deb`
+  nativo `amd64`/`arm64`, launcher/menú/icono, XDG config/logs, lifecycle de
+  paquete y smoke Qt están versionados. Desktop #25 permanece OPEN hasta que
+  ambos jobs Linux pasen; JetPack/hardware físico no se infieren de CI ARM64;
 - Desktop #18–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #7–#10 y
   Mobile #8–#10 conservan su estado remoto real. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;

@@ -141,11 +141,15 @@ está cerrada.
 persistente y aislado por usuario/sitio, con freshness/max-age, retry cancelable,
 invalidación y restore offline read-only. La UI muestra live/cache/stale/no
 disponible; las mutaciones físicas nunca se encolan ni se satisfacen desde cache.
-CI `35138093458` está verde y Mobile #7 está cerrada. MB-007 es la fase actual.
-Su Slice A publica y verifica el cliente Automation en CI `35811253177`; la base
-de Slice B pasa CI `35813115448`. Editor versionado e historial sin demos están
-implementados localmente y pendientes de CI. Alertas/ACK continúan bloqueadas
-por HD-016 y Mobile no fabrica datos para sustituirlas.
+CI `35138093458` está verde y Mobile #7 está cerrada. El corte implementable de
+MB-007 está publicado hasta `4bf12e6`: cliente y gestión Automation, editor
+versionado e historial sin demos. CI `35814618710` pasa 66 tests, lint y
+assemble. Alertas/health/ACK continúan bloqueados por HD-014–HD-016 y Mobile no
+fabrica datos para sustituirlos; por ello Mobile #8 permanece abierto. HD-020 /
+distribución Linux Desktop es la fase ejecutable actual. Localmente `3bbc5c3`
+implementa `.deb` nativo `amd64`/`arm64`, integración con menú, XDG config/logs
+y verificadores de instalación, upgrade, desinstalación y segunda instancia;
+requiere CI Linux antes de declararse verificado/publicado.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB
