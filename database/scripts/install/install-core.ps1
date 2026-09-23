@@ -47,15 +47,10 @@ function Invoke-HydroBoxSqlFile {
     Write-Host ""
     Write-Host ">>> Ejecutando: $relativePath"
 
+    $MariaDbCommand = 'if [ -n "$MARIADB_ROOT_PASSWORD" ]; then exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"; else exec mariadb -uroot; fi'
+
     Get-Content $Path -Raw |
-        docker exec -i $ContainerName `
-            sh -lc '
-                if [ -n "$MARIADB_ROOT_PASSWORD" ]; then
-                    mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"
-                else
-                    mariadb -uroot
-                fi
-            '
+        docker exec -i $ContainerName sh -lc $MariaDbCommand
 
     if ($LASTEXITCODE -ne 0) {
         throw "Falló el archivo SQL: $relativePath"
