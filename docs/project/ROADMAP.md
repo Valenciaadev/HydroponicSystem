@@ -321,7 +321,7 @@ validación de JetPack, cámara o hardware real.
 
 ## H. Ecosistema operacional
 
-### Fase 23 — Integración completa del ecosistema — IMPLEMENTACIÓN PUBLICADA / CI CROSS-REPO GATED
+### Fase 23 — Integración completa del ecosistema — COMPLETADA / VERIFICADA / PUBLICADA
 
 Desktop, Web, Mobile, servidor, Edge y Arduino sobre contratos compatibles.
 La dependencia histórica HD-027 → MB-009 es circular porque MB-009 depende de
@@ -333,13 +333,14 @@ rebajar sus criterios ni fabricar datos/ACK.
 consume la evidencia del spine durante el hardening posterior. El diseño y la
 matriz verificable están en `ECOSYSTEM_INTEGRATION_DESIGN.md`.
 
-Slices A–C están publicados en Desktop `f9aad7e`–`5fd918f`, Web
-`d766204`–`66f1366` y Mobile `71d8043`–`1c54867`. La matriz local pasó cinco
-fronteras y Mobile pasó su CI independiente; el cierre requiere ejecutar el
-workflow unificado con acceso read-only al Web privado y conservar el artefacto
-de evidencia. No hay secret configurado y no se introduce uno sin autorización.
+Slices A–D están publicados. CI unificada `35916704220` verifica Desktop
+`0ca56c9`, Web `6f986b8` y Mobile `0fa9ccd` en seis pasos: contratos canónicos,
+Sync HTTPS, MQTT mTLS/ACL, simulación Desktop/Edge/Firmware/Core, 83 tests Web y
+Mobile test/lint/assemble. El artifact de evidencia v1 registra
+`outcome=passed`. Desktop #32 está cerrado; deployment, infraestructura y HIL
+permanecen fuera del alcance y bajo sus gates.
 
-### Fase 24 — UX hardware — PENDIENTE
+### Fase 24 — UX hardware — ACTUAL / AUDIT-DESIGN
 
 Health, online/offline, stale/freshness, estado de comandos/dispositivos y errores comprensibles.
 

@@ -2,7 +2,7 @@
 
 Actualizado: **2026-09-23**.
 
-Estado: **SLICES A–C IMPLEMENTADOS / SLICE D GATED POR CI CROSS-REPO**.
+Estado: **COMPLETADO / VERIFICADO / PUBLICADO / SIN DEPLOYMENT NI HIL**.
 
 ## 1. Objetivo y corrección de alcance
 
@@ -116,18 +116,25 @@ wrapper cross-platform se revalidó en `35840610464`.
 - ejecutar cada frontera con timeout/cleanup y resumen estable;
 - añadir CI coordinada sobre commits/branches explícitos.
 
-**IMPLEMENTADO / PUBLICADO** en `5fd918f`. El harness local pasó contratos,
-Sync HTTPS, MQTT mTLS, simulación Desktop/Edge/Firmware/Core y Web. El paso
-Mobile falló cerrado localmente porque el host no tiene JDK; la misma revisión
-Mobile pasó en su CI. El workflow coordinado está preparado, pero Desktop y Web
-son privados bajo propietarios distintos y Desktop no tiene secrets: requiere
-`HYDROBOX_CROSS_REPO_READ_TOKEN` read-only antes de poder despacharse.
+**COMPLETADO / PUBLICADO** en `5fd918f` y estabilizado para Linux CI en
+`71f45a3`–`0ca56c9`. El harness local pasó contratos, Sync HTTPS, MQTT mTLS,
+simulación Desktop/Edge/Firmware/Core y Web. Mobile pasó primero en CI propia y
+después dentro de la matriz unificada. El workflow usa acceso read-only al Web
+privado sin imprimir ni versionar el credential.
 
 ### Slice D — Cierre
 
 - ejecutar matriz completa;
 - documentar evidencia, gaps y rollback;
 - actualizar continuidad y cerrar HD-027 solo con todos los pasos verdes.
+
+**COMPLETADO / VERIFICADO** en CI `35916704220` sobre Desktop `0ca56c9`, Web
+`6f986b8` y Mobile `0fa9ccd`. Los seis pasos pasaron y el artifact
+`hydrobox-ecosystem-integration-evidence` registró el schema
+`hydrobox.ecosystem-integration-evidence.v1`, `outcome=passed`, refs completas y
+duración por frontera. Evidencia adicional: 114 tests Desktop/Core, 83 tests Web
+con 1,560 assertions y Mobile test/lint/assemble con build exitoso. Desktop #32
+está cerrado; Epic #36 continúa abierto para las fases 24–28.
 
 ## 7. Criterios de aceptación
 
@@ -140,8 +147,9 @@ son privados bajo propietarios distintos y Desktop no tiene secrets: requiere
   spine ya implementable;
 - no hay deployment, hardware real, secretos ni cambios incompatibles.
 
-## 8. Siguiente acción exacta
+## 8. Continuidad
 
-Configurar mediante HARD GATE un credential read-only cross-repo, despachar la
-CI con los SHAs Web/Mobile revisados, validar su evidencia de seis pasos y cerrar
-Slice D/HD-027 únicamente si el resultado unificado es verde.
+La matriz debe conservarse como regresión al cambiar cualquiera de sus
+contratos o verificadores. La siguiente unidad funcional es Fase 24 / HD-014;
+health, freshness y lifecycle se incorporarán al spine solo desde evidencia
+real, sin reabrir HD-027 ni fabricar ACK/estado físico.

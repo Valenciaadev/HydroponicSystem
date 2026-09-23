@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `5fd918f` publicado + este checkpoint | HD-027 Slices A–C implementados; CI unificada gated por acceso read-only al Web privado |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `0ca56c9` publicado + este checkpoint | HD-027 completado; Fase 24 / HD-014 es la unidad actual |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `6f986b8` publicado | manifiesto Mobile v1 y fixtures Sync/MQTT canónicos; deployment pendiente |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `0fa9ccd` publicado | manifiesto Mobile v1 verificado; #8 continúa abierto por dependencias posteriores |
 
@@ -81,15 +81,15 @@ nativos `amd64`/`arm64`, launcher/menú/icono, configuración y logs XDG, perfil
 Desktop/Jetson, lifecycle install→upgrade→remove y smoke Qt con lock de segunda
 instancia. CI `35835803417` pasa ambos jobs y publica artefactos; Desktop #25 y
 Epic #35 están cerrados. ARM64 no acredita JetPack, cámara o hardware físico.
-La unidad actual es Fase 23 / HD-027. `DEC-068` eliminó el ciclo histórico con
-MB-009. Slices A–C están implementados/publicados: manifiesto Web↔Mobile de 24
-operaciones, verificador byte-idéntico de fixtures Sync/MQTT/API, orquestador
-con timeout/evidencia y workflow manual sobre refs explícitas. La ejecución
-local pasó contratos, Sync HTTPS, MQTT mTLS, simulación Desktop/Edge/Firmware/
-Core y 83 tests Web; Mobile pasó aparte test/lint/assemble en CI `35839253688`
-y su wrapper cross-platform volvió a pasar en `35840610464`.
-La CI unificada no puede ejecutarse hasta configurar en Desktop un credential
-de solo lectura para el Web privado; no existe ningún secret en ese repo.**
+Fase 23 / HD-027 está **COMPLETADA / VERIFICADA / PUBLICADA**. `DEC-068`
+eliminó el ciclo histórico con MB-009. La CI unificada `35916704220` validó en
+seis pasos y sobre refs explícitas Desktop `0ca56c9`, Web `6f986b8` y Mobile
+`0fa9ccd`: manifiesto de 24 operaciones, mirrors byte-idénticos, Sync HTTPS,
+MQTT mTLS/ACL, Desktop/Core temporal, Edge/Firmware C++ y Mobile
+test/lint/assemble. El artifact `hydrobox-ecosystem-integration-evidence`
+registra `outcome=passed`; Desktop #32 está cerrado y Epic #36 permanece abierto
+para HD-013–HD-018. La unidad actual es **Fase 24 / HD-014 — UX de health,
+freshness y lifecycle de comandos**.
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -336,20 +336,24 @@ de solo lectura para el Web privado; no existe ningún secret en ese repo.**
   `35835803417` sobre `ubuntu-22.04` `amd64` y `arm64`. `86b9da4` aisló HOME/XDG
   del verificador tras el fallo reproducible de la primera ejecución. Los dos
   artefactos `.deb` fueron publicados por la CI con retención temporal.
+- HD-027: CI unificada `35916704220` pasa los seis pasos acotados. Incluye
+  **114 tests Desktop/Core**, **83 tests Web / 1,560 assertions**, firmware host
+  (15 frames válidos + 7 inválidos y trace de 39 frames), Sync HTTPS, MQTT
+  mTLS/ACL y Mobile `testDebugUnitTest` + `lintDebug` + `assembleDebug`
+  (`BUILD SUCCESSFUL`). Artifact de evidencia schema v1: `outcome=passed`.
 
 ## Siguiente acción EXACTA
 
-1. HARD GATE de seguridad/operación: configurar en el repo Desktop el secret
-   `HYDROBOX_CROSS_REPO_READ_TOKEN` con acceso **solo lectura** al repo Web
-   privado; nunca documentar ni imprimir su valor.
-2. Despachar `ecosystem-integration.yml` con Web
-   `6f986b8b183006047611e329238272c84aa96926` y Mobile
-   `0fa9ccd726978905f01002bf0de2324517bf0875` (o refs posteriores revisadas).
-3. Verificar los seis pasos y el artefacto
-   `hydrobox-ecosystem-integration-evidence`; si todos pasan, completar Slice D,
-   actualizar/cerrar Desktop #32 y Epic #36, y avanzar a Fase 24 / HD-014.
-4. Mantener Mobile #8 abierto hasta HD-014–HD-016 y no presentar CI ARM64 como
-   validación de JetPack/hardware físico.
+1. Iniciar HD-014 con auditoría read-only de los modelos de health/freshness y
+   lifecycle ya expuestos por Desktop, Edge, Web y Mobile; no inventar estado
+   cuando una fuente carece de evidencia.
+2. Diseñar la matriz UX canónica para `unknown/online/offline/stale` y
+   `requested/sent/accepted/completed/failed/expired/reported`, reutilizando el
+   tema Desktop y feedback accesible/no modal.
+3. Identificar las vistas/viewmodels Desktop concretas y los tests de
+   reconexión, timeout, ACK tardío, stale y permisos antes de implementar.
+4. Mantener Mobile #8 abierto hasta HD-014–HD-016 y conservar hardware,
+   deployment, secretos y cambios incompatibles bajo sus HARD GATES.
 
 ## Pendientes que NO deben perderse
 
@@ -383,9 +387,12 @@ de solo lectura para el Web privado; no existe ningún secret en ese repo.**
 - El backup previo a migration 004 está fuera de Git en
   `../.artifacts/db-backups/hydrobox-pre-v4-20260907.sql`; no contiene configuración
   ni debe versionarse. El error `Unknown column 'r.version'` quedó resuelto.
-- `Desktop/.venv` vuelve a ejecutar Python 3.10.11 y contiene las dependencias
-  Desktop más `paho-mqtt==2.1.0` fijado para el harness Edge. El host sigue sin
-  JDK/SDK Android; Mobile se valida en CI.
+- `Desktop/.venv` contiene las dependencias históricas, pero su launcher apunta
+  actualmente a una instalación CPython 3.10 retirada y no puede arrancar. No
+  se reconstruyó durante el cierre HD-027. La CI usa CPython 3.10.21 y pasó la
+  suite; antes de tests locales HD-014 debe repararse/recrearse el venv 3.10 sin
+  tocar configuración o DB del usuario. El host sigue sin JDK/SDK Android;
+  Mobile se valida en CI.
 - Smart Rules es determinista y posterior; ML/IA permanece casi al final tras
   operación real y dataset evaluado/confiable.
 - La DB DEV local `hydrobox` permanece deliberadamente en schema v4; migration
