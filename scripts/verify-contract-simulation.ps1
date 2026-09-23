@@ -161,6 +161,7 @@ try {
         -Arguments @(
             '-NoLogo', '-NoProfile', '-File',
             (Join-Path $repoRoot 'database\scripts\verify\verify-automation-repository.ps1'),
+            '-PythonPath', $PythonPath,
             '-Image', $MariaDbImage
         )
 

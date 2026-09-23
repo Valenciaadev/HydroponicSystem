@@ -11,6 +11,7 @@ on:
       - "scripts/verify-sync-v1-cross-repo.ps1"
       - "scripts/verify-mqtt-v1-transport.ps1"
       - "firmware/scripts/verify-docker.ps1"
+      - "database/scripts/verify/verify-automation-repository.ps1"
       - "tests/test_ecosystem_contracts.py"
       - "protocol/mqtt/v1/**"
       - "protocol/sync/v1/**"
