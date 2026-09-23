@@ -45,7 +45,10 @@ Desktop activo ya no lo importa ni abre hardware físico.
 
 **IMPLEMENTADO:** baseline Desktop local verificable sobre Windows.
 
-**PENDIENTE:** distribución Linux instalable y validación real Linux/Jetson.
+**IMPLEMENTADO / VERIFICADO / PUBLICADO:** distribución `.deb` Linux nativa
+`amd64` y `arm64`, con launcher/menú, configuración/logs XDG, lifecycle y smoke
+Qt/lock validados en CI. La validación JetPack y hardware físico sigue PENDIENTE
+/ GATED.
 
 ### Web/Backend
 
@@ -146,10 +149,11 @@ MB-007 está publicado hasta `4bf12e6`: cliente y gestión Automation, editor
 versionado e historial sin demos. CI `35814618710` pasa 66 tests, lint y
 assemble. Alertas/health/ACK continúan bloqueados por HD-014–HD-016 y Mobile no
 fabrica datos para sustituirlos; por ello Mobile #8 permanece abierto. HD-020 /
-distribución Linux Desktop es la fase ejecutable actual. Localmente `3bbc5c3`
-implementa `.deb` nativo `amd64`/`arm64`, integración con menú, XDG config/logs
-y verificadores de instalación, upgrade, desinstalación y segunda instancia;
-requiere CI Linux antes de declararse verificado/publicado.
+distribución Linux Desktop está publicado en `3bbc5c3`–`86b9da4`; CI
+`35835803417` valida `.deb` nativo `amd64`/`arm64`, integración con menú, XDG
+config/logs, instalación, upgrade, desinstalación, runtime y segunda instancia.
+Desktop #25 y Epic #35 están cerrados. La siguiente unidad es auditar el alcance
+integrable de Fase 23 sin adelantar sus capacidades posteriores.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB

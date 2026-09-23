@@ -256,7 +256,7 @@ Cada issue ejecutable contiene una guía específica con:
 El usuario confirmó que los issues deben permanecer sin assignee hasta que el
 equipo los reparta posteriormente. Esto no bloquea continuar por dependencias.
 
-Estado de ejecución al 2026-09-16:
+Estado de ejecución al 2026-09-23:
 
 - `HD-E01` / Desktop #5: **COMPLETADO / CLOSED / SIMULATION ONLY**; todos los
   hijos #6–#16 están cerrados y la evidencia integrada está publicada en
@@ -363,12 +363,15 @@ Estado de ejecución al 2026-09-16:
   `95f4e1a`–`4bf12e6`; CI `35811253177`, `35813115448` y `35814618710` están
   verdes. Editor, historial real y retirada de demos suman 66 tests en source.
   Alertas/health/ACK siguen bloqueados por HD-014–HD-016 y no se sustituyen con
-  fixtures; Mobile #8 sigue OPEN. HD-020 / Desktop #25 es la unidad actual;
-- `HD-020`: **IMPLEMENTADO LOCALMENTE / CI PENDIENTE** en `3bbc5c3`; `.deb`
-  nativo `amd64`/`arm64`, launcher/menú/icono, XDG config/logs, lifecycle de
-  paquete y smoke Qt están versionados. Desktop #25 permanece OPEN hasta que
-  ambos jobs Linux pasen; JetPack/hardware físico no se infieren de CI ARM64;
-- Desktop #18–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #7–#10 y
+  fixtures; Mobile #8 sigue OPEN;
+- `HD-020`: **COMPLETADO / VERIFICADO / PUBLICADO** en `3bbc5c3`–`86b9da4`;
+  CI `35835803417` valida `.deb` nativo `amd64`/`arm64`, launcher/menú/icono,
+  XDG config/logs, lifecycle de paquete y smoke Qt/lock. Desktop #25 y Epic #35
+  están **CLOSED**; JetPack/hardware físico no se infieren de CI ARM64;
+- `HD-027`: **AUDIT / DESIGN EN PROCESO**. Su dependencia de MB-009 es circular
+  con MB-007/MB-008 y fases 24–28; debe reconciliarse antes de implementación;
+- Desktop #18–#24 y #26–#32, y sus Epics #34 y #36–#40, están **OPEN /
+  PLANNED**; Web #7–#10 y
   Mobile #8–#10 conservan su estado remoto real. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;
 - los issues permanecen sin assignee por indicación del usuario.

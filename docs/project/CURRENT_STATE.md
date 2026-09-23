@@ -1,13 +1,13 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-09-22**. Leer junto con `AGENTS.md`; Git/código tienen
+Actualizado: **2026-09-23**. Leer junto con `AGENTS.md`; Git/código tienen
 prioridad.
 
 ## Git y protección
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `ebf8dea` publicado + `3bbc5c3` local + este checkpoint | HD-020 implementado localmente; CI Linux pendiente |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `86b9da4` publicado + este checkpoint | HD-020 verificado/publicado; Fase 23 en auditoría |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `2160cd1` | auth humana v1 y continuidad Mobile publicadas; deployment pendiente |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `4bf12e6` publicado | corte implementable MB-007 verificado en CI; #8 abierto por dependencias |
 
@@ -75,12 +75,15 @@ solo de commands/ejecuciones reales. Se retiraron eventos y notificaciones demo;
 alertas quedan explícitamente no disponibles. CI `35814618710` pasa los **66
 tests** del source, `lintDebug` y `assembleDebug`. Mobile #8 permanece OPEN y
 bloqueado para su cierre integral hasta que HD-014–HD-016 provean health,
-alertas y ACK reales; no se fabricarán sustitutos locales. La unidad actual es
-HD-020 / Fase 22: distribución Linux instalable de Desktop. `3bbc5c3` añade
-paquetes `.deb` nativos `amd64`/`arm64`, launcher/menú/icono, configuración y
-logs XDG, perfiles Desktop/Jetson, lifecycle install→upgrade→remove y smoke Qt
-con lock de segunda instancia. CI construirá ambos paquetes en runners nativos;
-ARM64 no acredita JetPack, cámara o hardware físico.**
+alertas y ACK reales; no se fabricarán sustitutos locales. HD-020 / Fase 22 está
+COMPLETADO / VERIFICADO / PUBLICADO en `3bbc5c3`–`86b9da4`: paquetes `.deb`
+nativos `amd64`/`arm64`, launcher/menú/icono, configuración y logs XDG, perfiles
+Desktop/Jetson, lifecycle install→upgrade→remove y smoke Qt con lock de segunda
+instancia. CI `35835803417` pasa ambos jobs y publica artefactos; Desktop #25 y
+Epic #35 están cerrados. ARM64 no acredita JetPack, cámara o hardware físico.
+La unidad actual es la auditoría de Fase 23 / HD-027: su dependencia declarada
+de MB-009 forma un ciclo con MB-007/MB-008 y las fases 24–28; debe reconciliarse
+el alcance ejecutable antes de implementar integración adicional.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -322,21 +325,24 @@ ARM64 no acredita JetPack, cámara o hardware físico.**
   `sent != acknowledged`. CI `35814618710` pasa `testDebugUnitTest`, `lintDebug`
   y `assembleDebug`; persisten solo avisos no bloqueantes de mantenimiento de
   GitHub Actions (Node 20, `setup-java@v4` y futura imagen Ubuntu).
-- HD-020 local: scripts Bash pasan `bash -n`; **10/10** tests focalizados de
-  resolución de entorno y empaquetado pasan con `git diff --check`. El host no
-  dispone de Docker CLI/Linux apto para `dpkg`; la workflow versionada exige
-  build/install/smoke nativos en `ubuntu-22.04` `amd64` y `arm64`.
+- HD-020: **10/10** tests focalizados, sintaxis/shellcheck/desktop entry,
+  lifecycle install→upgrade→remove, build completo y runtime/lock pasan en CI
+  `35835803417` sobre `ubuntu-22.04` `amd64` y `arm64`. `86b9da4` aisló HOME/XDG
+  del verificador tras el fallo reproducible de la primera ejecución. Los dos
+  artefactos `.deb` fueron publicados por la CI con retención temporal.
 
 ## Siguiente acción EXACTA
 
-1. Publicar con autorización `3bbc5c3` y este checkpoint; exigir los jobs nativos
-   `verify-amd64-deb` y `verify-arm64-deb` de `Linux Desktop package`.
-2. Corregir dentro de HD-020 cualquier fallo de build, instalación, primera o
-   segunda instancia, upgrade/remove, manifest o dependencia observado por CI.
-3. Si ambos jobs quedan verdes, registrar los runs/artefactos, cerrar Desktop
-   #25 y su Epic de Fase 22 si no conserva trabajo real pendiente.
-4. No presentar CI ARM64 como validación de JetPack/hardware; mantener Mobile #8
-   abierto hasta HD-014–HD-016 y no fabricar alertas, health o ACK.
+1. Auditar y eliminar la dependencia circular de HD-027/Fase 23 sin adelantar
+   MB-007–MB-009 ni declarar implementadas las fases 24–28.
+2. Congelar una matriz de integración Fase 23 basada únicamente en capacidades
+   publicadas: Sync v1/HD-012, retiro controlado WB-006 y Mobile MB-006 más el
+   corte implementable de MB-007.
+3. Diseñar y ejecutar un harness aislado Desktop/Edge ↔ Web/API ↔ Mobile que
+   cubra auth, telemetría, commands/dosing, Automation, offline/catch-up y
+   errores sin deployment, hardware, secretos, adapters implícitos ni fake ACK.
+4. Mantener Mobile #8 abierto hasta HD-014–HD-016 y no presentar CI ARM64 como
+   validación de JetPack/hardware físico.
 
 ## Pendientes que NO deben perderse
 

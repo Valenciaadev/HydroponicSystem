@@ -307,22 +307,27 @@ provean health/alertas/ACK reales.
 
 ## G. Distribución Desktop
 
-### Fase 22 — Desktop Linux instalable — IMPLEMENTADO LOCAL / CI PENDIENTE
+### Fase 22 — Desktop Linux instalable — COMPLETADO / VERIFICADO / PUBLICADO
 
 Paquete normal para Ubuntu/Jetson con icono, entrada de menú, `.desktop`, launcher, dependencias, configuración, logs, actualización y desinstalación. El usuario no debe ejecutar Python ni activar un venv manualmente. Evaluar `.deb`/AppImage solo tras validar PyQt, OpenCV y Jetson.
 
 `3bbc5c3` selecciona `.deb` por arquitectura, instala aplicación/dependencias
 privadas bajo `/usr/lib`, launcher y desktop entry globales, y configuración y
 logs XDG por usuario. Incluye perfiles `amd64` Desktop y `arm64` Jetson, pruebas
-install→upgrade→remove y smoke Qt/segunda instancia. La CI nativa de ambas
-arquitecturas está pendiente de publicación; ARM64 no sustituye validación de
-JetPack, cámara o hardware real.
+install→upgrade→remove y smoke Qt/segunda instancia. `86b9da4` hace determinista
+el aislamiento HOME/XDG del lifecycle. CI `35835803417` valida y publica ambos
+artefactos nativos; Desktop #25 y Epic #35 están cerrados. ARM64 no sustituye
+validación de JetPack, cámara o hardware real.
 
 ## H. Ecosistema operacional
 
-### Fase 23 — Integración completa del ecosistema — PENDIENTE
+### Fase 23 — Integración completa del ecosistema — AUDIT / DESIGN EN PROCESO
 
 Desktop, Web, Mobile, servidor, Edge y Arduino sobre contratos compatibles.
+La dependencia histórica HD-027 → MB-009 es circular porque MB-009 depende de
+MB-007/MB-008 y estas requieren fases 24–28 posteriores. Antes de implementar,
+la auditoría debe separar el spine integrable actual de capacidades futuras sin
+rebajar sus criterios ni fabricar datos/ACK.
 
 ### Fase 24 — UX hardware — PENDIENTE
 
