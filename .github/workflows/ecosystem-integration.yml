@@ -6,9 +6,11 @@ on:
     paths:
       - ".github/workflows/ecosystem-integration.yml"
       - "scripts/verify-ecosystem-integration.ps1"
+      - "scripts/verify-contract-simulation.ps1"
       - "scripts/verify_ecosystem_contracts.py"
       - "scripts/verify-sync-v1-cross-repo.ps1"
       - "scripts/verify-mqtt-v1-transport.ps1"
+      - "firmware/scripts/verify-docker.ps1"
       - "tests/test_ecosystem_contracts.py"
       - "protocol/mqtt/v1/**"
       - "protocol/sync/v1/**"
