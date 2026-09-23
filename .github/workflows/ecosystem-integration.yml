@@ -13,6 +13,7 @@ on:
       - "firmware/scripts/verify-docker.ps1"
       - "database/scripts/install/install-core.ps1"
       - "database/scripts/verify/verify-automation-repository.ps1"
+      - "requirements/**"
       - "tests/test_ecosystem_contracts.py"
       - "protocol/mqtt/v1/**"
       - "protocol/sync/v1/**"
@@ -71,7 +72,7 @@ jobs:
           python-version: "3.10"
           cache: pip
           cache-dependency-path: |
-            Desktop/requirements/base.txt
+            Desktop/requirements/desktop.txt
             Desktop/edge/requirements/lock-py310-dev.txt
 
       - uses: shivammathur/setup-php@v2
@@ -94,7 +95,7 @@ jobs:
       - name: Install pinned toolchains and repository dependencies
         shell: bash
         run: |
-          python -m pip install --disable-pip-version-check -r Desktop/requirements/base.txt
+          python -m pip install --disable-pip-version-check -r Desktop/requirements/desktop.txt
           python -m pip install --disable-pip-version-check --require-hashes -r Desktop/edge/requirements/lock-py310-dev.txt
           python -m pip install --disable-pip-version-check --no-deps -e Desktop/edge
           composer install --working-dir=Web --no-interaction --prefer-dist --no-progress
@@ -105,6 +106,9 @@ jobs:
 
       - name: Verify ecosystem integration spine
         shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+          MPLBACKEND: Agg
         run: |
           ./Desktop/scripts/verify-ecosystem-integration.ps1 `
             -PythonPath "$((Get-Command python).Source)" `
