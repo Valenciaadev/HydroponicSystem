@@ -99,7 +99,7 @@ flowchart LR
 |---|---|---:|---|---|---|---|---|
 | `HD-012` | Diseñar y activar sync/offline/outbox | 17 | P1 | XL | Edge/Desktop/API | `HD-010`, `WB-002` | Ownership, eventos/versiones, retry, idempotencia, orden, conflictos y retención definidos; productor/consumidor probados con desconexiones. |
 | `HD-013` | Calibrar bombas, sensores y nivel | 15 | P1 | L | Hardware/QA | `HD-008`, `HD-009` | Procedimiento, unidades, incertidumbre, persistencia de calibración y criterios de seguridad documentados; ejecución física GATED. |
-| `HD-027` | Integrar Desktop, Web, Mobile, Server y Edge | 23 | P1 | XL | Integration | `HD-012`, `WB-006`, `MB-009` | Contratos compatibles y versionados operan end-to-end; pruebas cubren telemetría, comandos, offline y errores sin adapters implícitos. |
+| `HD-027` | Integrar Desktop, Web, Mobile, Server y Edge | 23 | P1 | XL | Integration | `HD-012`, `WB-006`, `MB-006` | El spine publicado opera sobre contratos compatibles/versionados; pruebas cubren auth, telemetría, comandos, dosing, Automation disponible, offline/sync y errores sin adapters implícitos. |
 | `HD-014` | Implementar UX de health/freshness/comandos | 24 | P1 | L | Desktop/UX | `HD-009`, `HD-010`, `HD-027` | UI distingue unknown/online/offline/stale y desired/sent/ACK/reported con errores comprensibles y tests. |
 | `HD-015` | Unificar auditoría y observabilidad | 25 | P1 | XL | Platform/QA | `HD-010`, `HD-012`, `WB-007` | Correlation IDs, logs estructurados, métricas, health e historiales permiten rastrear sensor/comando extremo a extremo sin secretos. |
 | `HD-016` | Implementar alertas y notificaciones | 26 | P2 | XL | Domain/Clients | `HD-014`, `HD-015` | Casos out-of-range, stale, offline, timeout, dosing y Automation tienen dedupe, severidad, ACK de usuario y tests. |
@@ -368,8 +368,9 @@ Estado de ejecución al 2026-09-23:
   CI `35835803417` valida `.deb` nativo `amd64`/`arm64`, launcher/menú/icono,
   XDG config/logs, lifecycle de paquete y smoke Qt/lock. Desktop #25 y Epic #35
   están **CLOSED**; JetPack/hardware físico no se infieren de CI ARM64;
-- `HD-027`: **AUDIT / DESIGN EN PROCESO**. Su dependencia de MB-009 es circular
-  con MB-007/MB-008 y fases 24–28; debe reconciliarse antes de implementación;
+- `HD-027`: **AUDIT COMPLETO / DISEÑO ACEPTADO / IMPLEMENTACIÓN PENDIENTE**.
+  `DEC-068` corrige la dependencia circular: el spine depende de HD-012, WB-006
+  y MB-006; MB-009 consume su evidencia durante el hardening posterior;
 - Desktop #18–#24 y #26–#32, y sus Epics #34 y #36–#40, están **OPEN /
   PLANNED**; Web #7–#10 y
   Mobile #8–#10 conservan su estado remoto real. Con lo anterior todas las

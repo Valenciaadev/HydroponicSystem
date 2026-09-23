@@ -1032,3 +1032,25 @@ configuración del usuario sobrevive upgrade/remove; firma, repositorio APT,
 deployment y validación física Jetson continúan gated.
 
 Revisable: Yes
+
+## DEC-068 — Fase 23 integra el spine estable y no depende del hardening Mobile final
+
+Status: Accepted
+
+Decision: HD-027 depende de HD-012, WB-006 y MB-006. Integra los contratos ya
+publicados API v1, Sync v1, MQTT v1 y serial v1, incorporando el corte disponible
+de MB-007. MB-009 y las capacidades de fases 24–30 consumen y amplían ese spine;
+no son prerrequisitos para iniciarlo ni se marcan implementadas por esta decisión.
+
+Reason: La dependencia anterior HD-027 → MB-009 creaba un ciclo porque MB-009
+depende de MB-007/MB-008, que requieren HD-014/HD-016/HD-018 posteriores y, en
+parte, el propio HD-027. La secuencia del roadmap exige primero una integración
+reproducible de capacidades existentes y luego UX operacional, alertas,
+seguridad, cámara y hardening.
+
+Consequences: Fase 23 puede validar auth, dominio, Automation disponible,
+commands/dosing, offline/cache, MQTT/Sync y protocolo simulado sin inventar
+health, alertas, cámara o ACK. El cierre integral de producto continúa en
+HD-014–HD-018, MB-007–MB-009 y HD-022. Deployment y hardware siguen gated.
+
+Revisable: Yes
