@@ -7,9 +7,9 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `130d484` publicado + este checkpoint local | continuidad canónica registra MB-007 Slice B local |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `56ac518` publicado + este checkpoint local | continuidad canónica registra cierre implementable MB-007 local |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `2160cd1` | auth humana v1 y continuidad Mobile publicadas; deployment pendiente |
-| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `16fbf50` publicado + `4143d75` local | Slice A verificado; AutomationScreen local pendiente de CI |
+| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `e61abdc` publicado + `47fd766`/`907af45` locales | base UI verificada; editor/historial real pendientes de CI |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
 deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
@@ -73,9 +73,12 @@ que Historial contiene eventos demo y Notificaciones es una pantalla demo;
 OpenAPI reserva health/alerts/ACK, pero Web/Core no implementan rutas ni dominio
 durable de alertas. Automation sí está implementado y probado en Web. Mobile
 `95f4e1a`–`16fbf50` publica el cliente tipado/idempotente/versionado y CI
-`35811253177` pasa tests, lint y assemble. `4143d75` implementa localmente una
-pantalla Automation reducida con permisos, cache offline read-only, creación
-pausada, `If-Match`/412, activar/pausar y borrar; su CI sigue pendiente.**
+`35811253177` pasa tests, lint y assemble. La base AutomationScreen
+`4143d75`–`e61abdc` está publicada y CI `35813115448` pasa 62 tests, lint y
+assemble. Localmente `47fd766` completa edición `If-Match` e historial real de
+ejecuciones; `907af45` retira eventos/notificaciones demo y usa commands y
+ejecuciones con scopes. Alertas quedan explícitamente no disponibles hasta
+HD-016. Estos dos commits locales todavía requieren CI.**
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -309,19 +312,22 @@ pausada, `If-Match`/412, activar/pausar y borrar; su CI sigue pendiente.**
   Node 20 y `setup-java@v4`.
 - MB-007 Slice A eleva el source a **58 tests**; CI `35811253177` pasa
   `testDebugUnitTest`, `lintDebug` y `assembleDebug` sobre `16fbf50`.
-- MB-007 Slice B eleva el source a **62 tests** con cuatro casos puros de draft,
-  timezone, grace y validación. `4143d75` y `git diff --check` están listos; el
-  host no tiene Java/JDK y la matriz completa requiere CI posterior al push.
+- MB-007 Slice B base eleva el source a **62 tests**; CI `35813115448` pasa
+  test/lint/assemble sobre `e61abdc`.
+- Los cierres locales `47fd766` y `907af45` elevan el source a **66 tests**:
+  edición round-trip/versionada, ejecución `dispatched != ACK`, historia solo
+  desde commands/ejecuciones reales y `sent != acknowledged`. `git diff --check`
+  pasa; el host no tiene Java/JDK y requieren CI posterior al push.
 
 ## Siguiente acción EXACTA
 
-1. Publicar con autorización Mobile `4143d75` y este checkpoint Desktop; exigir
-   CI `testDebugUnitTest`, `lintDebug` y `assembleDebug`.
-2. Si CI queda verde, completar edición versionada en AutomationScreen y su
-   historial real de ejecuciones, sin confundir `dispatched` con ACK.
-3. Retirar eventos/notificaciones demo y mostrar solo ejecuciones/commands,
-   availability/freshness reales; mantener alertas bloqueadas y explícitamente
-   no disponibles hasta completar HD-014–HD-016, sin fabricar ACK ni health.
+1. Publicar con autorización Mobile `47fd766`, `907af45` y este checkpoint
+   Desktop; exigir CI `testDebugUnitTest`, `lintDebug` y `assembleDebug`.
+2. Si CI queda verde, marcar el corte implementable MB-007 verificado y mantener
+   Mobile #8 abierto/bloqueado solo por alertas/ACK/health dependientes de
+   HD-014–HD-016; no fabricar sustitutos locales.
+3. Reanudar el siguiente trabajo no bloqueado del roadmap sin activar cámara,
+   infraestructura, deployment ni hardware real fuera de sus hard gates.
 
 ## Pendientes que NO deben perderse
 

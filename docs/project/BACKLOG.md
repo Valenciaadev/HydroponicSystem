@@ -359,9 +359,11 @@ Estado de ejecución al 2026-09-16:
   retry/invalidation y estados live/cache/stale suman 55 tests en source.
   CI `35138093458` pasa test/lint/assemble y Mobile #7 está **CLOSED**. MB-007
   es la unidad actual y Mobile #8 permanece **OPEN**;
-- `MB-007` Slice A: **IMPLEMENTADO LOCALMENTE / CI PENDIENTE** en `95f4e1a`;
-  cliente Automation con idempotencia, `If-Match`, cache/invalidation y 204.
-  Alertas/ACK siguen bloqueadas por HD-016 y no se sustituyen con fixtures;
+- `MB-007` cliente/base UI: **IMPLEMENTADO / VERIFICADO / PUBLICADO** en
+  `95f4e1a`–`e61abdc`; CI `35811253177` y `35813115448` están verdes. Editor,
+  historial real y retirada de demos están **IMPLEMENTADOS LOCALMENTE / CI
+  PENDIENTE** en `47fd766`/`907af45`, con 66 tests en source. Alertas/ACK siguen
+  bloqueadas por HD-016 y no se sustituyen con fixtures; Mobile #8 sigue OPEN;
 - Desktop #18–#32 y sus Epics #34–#40 están **OPEN / PLANNED**; Web #7–#10 y
   Mobile #8–#10 conservan su estado remoto real. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;

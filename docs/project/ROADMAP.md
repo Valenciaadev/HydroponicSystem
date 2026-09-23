@@ -296,9 +296,12 @@ source; CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada.
 MB-007 es la unidad actual. La auditoría separó Automation, historial y señales
 availability/freshness implementables de alertas bloqueadas por HD-016. Mobile
 `95f4e1a`–`16fbf50` publica/verifica el cliente Automation versionado; CI
-`35811253177` queda verde. `4143d75` implementa localmente la primera pantalla
-reducida con lectura scoped/cacheable, creación pausada y mutaciones `If-Match`;
-falta CI, edición versionada e historial real antes de retirar demos.
+`35811253177` queda verde. La base UI `4143d75`–`e61abdc` está publicada y CI
+`35813115448` pasa 62 tests, lint y assemble. `47fd766` completa localmente
+edición versionada e historial de ejecuciones; `907af45` retira eventos y
+notificaciones demo, consume commands/ejecuciones autorizados y explicita el
+bloqueo de alertas. El corte implementable suma 66 tests y requiere CI; Mobile
+#8 seguirá abierto mientras HD-014–HD-016 no provean health/alertas/ACK reales.
 
 ## G. Distribución Desktop
 
