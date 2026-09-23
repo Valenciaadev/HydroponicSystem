@@ -142,6 +142,9 @@ persistente y aislado por usuario/sitio, con freshness/max-age, retry cancelable
 invalidación y restore offline read-only. La UI muestra live/cache/stale/no
 disponible; las mutaciones físicas nunca se encolan ni se satisfacen desde cache.
 CI `35138093458` está verde y Mobile #7 está cerrada. MB-007 es la fase actual.
+Su Slice A publica y verifica el cliente Automation en CI `35811253177`; Slice B
+tiene una pantalla de gestión local pendiente de CI. Alertas/ACK continúan
+bloqueadas por HD-016 y Mobile no fabrica datos para sustituirlas.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB

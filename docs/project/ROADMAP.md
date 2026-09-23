@@ -264,7 +264,7 @@ usuarios (`8c76f22`) y dejó el manifiesto de retiro en `1df6039`. WB-006 cumple
 su criterio con adapters temporales explícitos; eliminar legacy queda
 diferido hasta migrar Mobile y comprobar consumidores.
 
-### Fase 21 — Integración/migración Mobile — ACTUAL / MB-007 EN AUDITORÍA
+### Fase 21 — Integración/migración Mobile — ACTUAL / MB-007 EN IMPLEMENTACIÓN
 
 Consumir API central segura, eliminar contratos directos con infraestructura, manejar permisos, estado, automatizaciones, alertas e historial.
 
@@ -293,11 +293,12 @@ network-first persistente y scoped por usuario/sitio, freshness/max-age, retry
 cancelable, invalidación, restore offline read-only y estados live/cache/stale
 visibles. Las mutaciones físicas no usan cache ni cola offline. Hay 55 tests en
 source; CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada.
-MB-007 es la unidad actual: auditar Automation, alertas, health e historial y
-sus dependencias API antes de diseñar pantallas o aceptar semánticas nuevas. La
-auditoría separó Automation/historial/availability implementables de alertas
-bloqueadas por HD-016. Mobile `95f4e1a` implementa localmente el cliente
-Automation versionado con tres pruebas; falta CI antes de iniciar la pantalla.
+MB-007 es la unidad actual. La auditoría separó Automation, historial y señales
+availability/freshness implementables de alertas bloqueadas por HD-016. Mobile
+`95f4e1a`–`16fbf50` publica/verifica el cliente Automation versionado; CI
+`35811253177` queda verde. `4143d75` implementa localmente la primera pantalla
+reducida con lectura scoped/cacheable, creación pausada y mutaciones `If-Match`;
+falta CI, edición versionada e historial real antes de retirar demos.
 
 ## G. Distribución Desktop
 
