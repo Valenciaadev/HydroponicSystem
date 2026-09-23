@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=HydroBox
+Comment=Monitoreo y operación del sistema hidropónico
+Exec=hydrobox-desktop
+Icon=hydrobox-desktop
+Terminal=false
+Categories=Utility;Science;
+StartupNotify=true

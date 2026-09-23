@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_ROOT="/usr/lib/hydrobox-desktop"
+APP_DIR="$APP_ROOT/app"
+VENDOR_DIR="$APP_ROOT/vendor"
+VERSION_FILE="$APP_ROOT/VERSION"
+
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/hydrobox"
+STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}/hydrobox"
+ENV_FILE="${HYDROBOX_ENV_FILE:-$CONFIG_HOME/desktop.env}"
+ENV_EXAMPLE="/usr/share/doc/hydrobox-desktop/desktop.env.example"
+
+install -d -m 700 "$CONFIG_HOME" "$STATE_HOME/logs"
+if [[ ! -e "$ENV_FILE" ]]; then
+    install -m 600 "$ENV_EXAMPLE" "$ENV_FILE"
+fi
+
+export HYDROBOX_ENV_FILE="$ENV_FILE"
+export HYDROBOX_LOG_DIR="${HYDROBOX_LOG_DIR:-$STATE_HOME/logs}"
+export HYDROBOX_MODE="${HYDROBOX_MODE:-production}"
+export PYTHONPATH="$VENDOR_DIR:$APP_DIR${PYTHONPATH:+:$PYTHONPATH}"
+
+case "${1:-}" in
+    --version)
+        printf 'HydroBox Desktop %s\n' "$(cat "$VERSION_FILE")"
+        exit 0
+        ;;
+    --print-paths)
+        printf 'config=%s\nlogs=%s\napplication=%s\n' \
+            "$ENV_FILE" "$HYDROBOX_LOG_DIR" "$APP_DIR"
+        exit 0
+        ;;
+esac
+
+cd "$APP_DIR"
+exec /usr/bin/python3 main.py "$@"

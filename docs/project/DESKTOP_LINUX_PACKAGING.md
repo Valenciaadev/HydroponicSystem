@@ -1,0 +1,84 @@
+# HydroBox Desktop — empaquetado Linux
+
+Estado: **HD-020 / IMPLEMENTACIÓN EN CURSO**. Este documento describe el
+paquete; no acredita todavía una instalación física Jetson.
+
+## Formato y targets
+
+El formato primario es un paquete Debian `.deb` nativo por arquitectura:
+
+- `desktop` / `amd64`: Ubuntu 22.04, Python 3.10 y dependencias Python privadas
+  instaladas dentro del paquete;
+- `jetson` / `arm64`: Ubuntu/JetPack compatible, dependencias comunes privadas y
+  PyQt/OpenCV/NumPy provistos por el sistema/JetPack.
+
+El paquete Jetson debe construirse nativamente en ARM64. AppImage queda
+pospuesto hasta validar PyQt, OpenCV y JetPack; mantener dos formatos ahora
+duplicaría la matriz sin evidencia operativa.
+
+## Layout instalado
+
+```text
+/usr/bin/hydrobox-desktop
+/usr/lib/hydrobox-desktop/app/
+/usr/lib/hydrobox-desktop/vendor/
+/usr/share/applications/hydrobox-desktop.desktop
+/usr/share/icons/hicolor/512x512/apps/hydrobox-desktop.png
+/usr/share/doc/hydrobox-desktop/desktop.env.example
+~/.config/hydrobox/desktop.env
+~/.local/state/hydrobox/logs/
+```
+
+El launcher cambia al directorio inmutable de la aplicación para conservar los
+assets relativos existentes, carga las dependencias privadas sin pedir activar
+un venv y crea una configuración por usuario con permisos `0600`. Nunca copia un
+`.env` real ni incluye credenciales.
+
+## Construcción
+
+En un host Linux limpio con `python3`, `pip` y `dpkg-deb`:
+
+```bash
+./packaging/linux/build-deb.sh --version 1.0.0 --profile desktop
+```
+
+Para Jetson, únicamente en ARM64:
+
+```bash
+./packaging/linux/build-deb.sh --version 1.0.0 --profile jetson --arch arm64
+```
+
+El modo `--test-package` omite dependencias únicamente para probar layout,
+instalación, upgrade y desinstalación en un contenedor aislado. No produce un
+artefacto publicable.
+
+La CI Linux construye paquetes completos en runners nativos `amd64` y `arm64`,
+valida scripts/desktop entry, inspecciona que no contengan configuración o
+componentes físicos, los instala, arranca Qt offscreen y confirma que una
+segunda instancia sea rechazada. El runner ARM64 valida Ubuntu y el perfil de
+dependencias Jetson, no JetPack ni hardware físico.
+
+## Configuración y operación
+
+Al primer arranque se crea `~/.config/hydrobox/desktop.env`. El operador debe
+completar allí la conexión Core y el access code, sin editar `/usr/lib`. Los
+logs rotativos se escriben bajo XDG State. Estos comandos no muestran secretos:
+
+```bash
+hydrobox-desktop --version
+hydrobox-desktop --print-paths
+```
+
+Upgrade reemplaza exclusivamente archivos administrados por dpkg; configuración
+y logs del usuario se conservan. `dpkg --remove hydrobox-desktop` retira la
+aplicación y conserva esos datos. Su eliminación explícita es una operación del
+usuario y no forma parte del desinstalador automático.
+
+## Límites
+
+- El paquete Desktop no contiene Edge, firmware, GPIO, serial ni PoolKit.
+- Production continúa fail-closed para control físico hasta configurar el
+  transporte Edge productivo en su fase autorizada.
+- La validación `amd64` no acredita `arm64`, JetPack, cámara, wiring ni hardware.
+- La publicación en un repositorio APT, firma de paquetes y actualización
+  remota pertenecen a deployment/release y requieren autorización posterior.

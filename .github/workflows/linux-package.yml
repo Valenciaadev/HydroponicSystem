@@ -1,0 +1,147 @@
+name: Linux Desktop package
+
+on:
+  push:
+    branches: [feature/db-v2]
+    paths:
+      - ".github/workflows/linux-package.yml"
+      - "assets/**"
+      - "config/**"
+      - "controllers/**"
+      - "models/**"
+      - "packaging/linux/**"
+      - "requirements/**"
+      - "services/**"
+      - "tests/test_environment.py"
+      - "tests/test_linux_packaging.py"
+      - "views/**"
+      - "main.py"
+  pull_request:
+    paths:
+      - ".github/workflows/linux-package.yml"
+      - "assets/**"
+      - "config/**"
+      - "controllers/**"
+      - "models/**"
+      - "packaging/linux/**"
+      - "requirements/**"
+      - "services/**"
+      - "tests/test_environment.py"
+      - "tests/test_linux_packaging.py"
+      - "views/**"
+      - "main.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-amd64-deb:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: |
+            requirements/base.txt
+            requirements/linux-package.txt
+
+      - name: Install verification prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes desktop-file-utils dpkg-dev libgl1 libxkbcommon-x11-0 libxcb-xinerama0 shellcheck
+          python -m pip install --disable-pip-version-check python-dotenv==1.2.2
+
+      - name: Verify scripts and focused tests
+        run: |
+          bash -n packaging/linux/build-deb.sh
+          bash -n packaging/linux/hydrobox-desktop
+          bash -n packaging/linux/verify-package-lifecycle.sh
+          bash -n packaging/linux/verify-runtime-smoke.sh
+          shellcheck packaging/linux/*.sh packaging/linux/hydrobox-desktop
+          desktop-file-validate packaging/linux/hydrobox-desktop.desktop
+          python -m unittest -v tests.test_environment tests.test_linux_packaging
+
+      - name: Verify install, upgrade and remove lifecycle
+        run: |
+          bash packaging/linux/build-deb.sh --version 0.0.1+ci1 --test-package --output dist/linux-test
+          bash packaging/linux/build-deb.sh --version 0.0.2+ci2 --test-package --output dist/linux-test
+          sudo bash packaging/linux/verify-package-lifecycle.sh \
+            dist/linux-test/hydrobox-desktop_0.0.1+ci1_amd64.deb \
+            dist/linux-test/hydrobox-desktop_0.0.2+ci2_amd64.deb
+
+      - name: Build full amd64 package
+        run: |
+          bash packaging/linux/build-deb.sh --version 0.1.0+ci --profile desktop --arch amd64
+          dpkg-deb --info dist/linux/hydrobox-desktop_0.1.0+ci_amd64.deb
+          dpkg-deb --contents dist/linux/hydrobox-desktop_0.1.0+ci_amd64.deb
+          dpkg-deb --contents dist/linux/hydrobox-desktop_0.1.0+ci_amd64.deb > dist/linux/package-contents.txt
+          ! grep -E '(^|/)\.env($|\.)|/edge/|/firmware/|hardware_thread\.py' dist/linux/package-contents.txt
+
+      - name: Verify packaged runtime and instance lock
+        run: |
+          sudo dpkg -i dist/linux/hydrobox-desktop_0.1.0+ci_amd64.deb
+          bash packaging/linux/verify-runtime-smoke.sh
+          sudo dpkg --remove hydrobox-desktop
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hydrobox-desktop-amd64-deb
+          path: dist/linux/hydrobox-desktop_0.1.0+ci_amd64.deb
+          if-no-files-found: error
+          retention-days: 7
+
+  verify-arm64-deb:
+    runs-on: ubuntu-22.04-arm
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements/base.txt
+
+      - name: Install Jetson-profile system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes \
+            dpkg-dev \
+            libgl1 \
+            python3-bcrypt \
+            python3-dateutil \
+            python3-matplotlib \
+            python3-numpy \
+            python3-opencv \
+            python3-pyqt5 \
+            python3-reportlab \
+            python3-serial \
+            python3-tz
+
+      - name: Build native arm64 Jetson-profile package
+        run: |
+          test "$(dpkg --print-architecture)" = arm64
+          bash packaging/linux/build-deb.sh --version 0.1.0+ci --profile jetson --arch arm64
+          dpkg-deb --info dist/linux/hydrobox-desktop_0.1.0+ci_arm64.deb
+          dpkg-deb --contents dist/linux/hydrobox-desktop_0.1.0+ci_arm64.deb > dist/linux/package-contents-arm64.txt
+          ! grep -E '(^|/)\.env($|\.)|/edge/|/firmware/|hardware_thread\.py' dist/linux/package-contents-arm64.txt
+
+      - name: Verify native arm64 install and runtime
+        run: |
+          sudo dpkg -i dist/linux/hydrobox-desktop_0.1.0+ci_arm64.deb
+          bash packaging/linux/verify-runtime-smoke.sh
+          sudo dpkg --remove hydrobox-desktop
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hydrobox-desktop-arm64-deb
+          path: dist/linux/hydrobox-desktop_0.1.0+ci_arm64.deb
+          if-no-files-found: error
+          retention-days: 7

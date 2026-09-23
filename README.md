@@ -5,7 +5,7 @@ Cliente local de HydroBox para monitoreo, administración y control del sistema 
 ## Estado real
 
 - HydroBox DB v2 es un fresh restart y usa exclusivamente la base `hydrobox`.
-- Core schema version 4: 22 tablas, una vista y migrations reproducibles.
+- Core schema version 5: 25 tablas, una vista y migrations reproducibles.
 - Domains 1–7 implementados: Telemetry, Crop cycles, Sensors/ranges, Users/authentication, Actuators/commands, Nutrients/dosing y Automation & Scheduling.
 - El scheduler legacy fue retirado. Automation conserva intención/calendario durable y delega comandos lógicos; no escribe serial directamente.
 - `sent` y `dispatched` significan aceptación local, no ACK físico.
@@ -30,6 +30,8 @@ Las dependencias se dividen en:
 
 - `requirements/base.txt`: dependencias Python comunes.
 - `requirements/desktop.txt`: Windows/Linux Desktop sin GPIO ni cámara Jetson.
+- `requirements/linux-package.txt`: runtime `amd64` del paquete Linux, sin
+  serial legacy ni componentes Edge/Firmware.
 - `requirements/jetson.txt`: dependencias comunes instalables por pip; las librerías pesadas/plataforma deben provenir de Ubuntu/JetPack mediante un venv con `--system-site-packages`.
 
 No actualices PyQt5, OpenCV, NumPy ni otras dependencias de plataforma de forma incidental. Requieren una matriz de compatibilidad y regresión separada.
@@ -54,6 +56,18 @@ cp .env.example .env
 cp .env.docker.example .env.docker
 chmod +x run-dev.sh run-production.sh
 ```
+
+La distribución instalable no requiere activar un venv. HD-020 construye un
+`.deb` con launcher, icono, entrada de menú y configuración/logs XDG:
+
+```bash
+./packaging/linux/build-deb.sh --version 1.0.0 --profile desktop
+sudo dpkg -i dist/linux/hydrobox-desktop_1.0.0_amd64.deb
+hydrobox-desktop --print-paths
+```
+
+Consulta [docs/project/DESKTOP_LINUX_PACKAGING.md](docs/project/DESKTOP_LINUX_PACKAGING.md)
+para targets, upgrade, desinstalación y límites de validación Jetson.
 
 ### Jetson (preparación, no validación física)
 
@@ -112,7 +126,7 @@ docker compose --env-file .env.docker ps
 ```
 
 En Linux los comandos son iguales. El volumen `hydrobox_mariadb_dev_data` es
-persistente. El bootstrap instala Core schema v4 únicamente cuando MariaDB
+persistente. El bootstrap instala Core schema v5 únicamente cuando MariaDB
 inicializa un volumen nuevo.
 
 Si el volumen ya existía, **no** ejecutes el instalador fresh sobre él. Consulta
@@ -133,8 +147,16 @@ Get-Content .\database\core\migrations\004_api_control_intents.sql -Raw |
     'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
 ```
 
-Después confirma versión 4, columna `automation_rules.version` y tabla
-`dosing_requests`. Las migrations no deben repetirse y nunca se aplican a
+Para Core v4, aplica después una sola vez 005:
+
+```powershell
+Get-Content .\database\core\migrations\005_sync_v1.sql -Raw |
+  docker exec -i hydrobox-mariadb-dev sh -lc `
+    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+```
+
+Después confirma versión 5, columna `automation_rules.version`, tabla
+`dosing_requests` y las tablas Sync v1. Las migrations no deben repetirse y nunca se aplican a
 `hydrophonic_sys`. Las instalaciones nuevas conservan el flujo normal de
 Compose/fresh install.
 
@@ -198,7 +220,7 @@ El verificador:
 2. ejecuta `pip check`;
 3. compila `config`, `controllers`, `models`, `services`, `views`, `main.py` y tests;
 4. ejecuta `git diff --check` para working tree y staging;
-5. crea MariaDB temporal y valida Core fresh install, 25 tests SQL y upgrades v2→v3→v4;
+5. crea MariaDB temporal y valida Core fresh install, tests SQL y upgrades v2→v3→v4→v5;
 6. crea otra MariaDB temporal y ejecuta toda la suite Python/DB con Qt offscreen;
 7. elimina los contenedores temporales y restaura variables de entorno.
 
@@ -237,7 +259,7 @@ models/database.py       adapters públicos de compatibilidad Desktop
 models/telemetry_compatibility.py
 services/                commands, dosing, Automation y lifecycle
 views/                   interfaz PyQt5
-database/                fuente de verdad Core schema v4
+database/                fuente de verdad Core schema v5
 tests/                   unitarios, UI offscreen e integración DB
 edge/                    runtime Edge moderno, aislado y simulado
 firmware/                core C++17 host-simulated, sin board adapter

@@ -1,0 +1,76 @@
+import re
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGING = ROOT / "packaging" / "linux"
+
+
+class LinuxPackagingTests(unittest.TestCase):
+    def test_launcher_uses_xdg_paths_and_no_manual_venv(self):
+        launcher = (PACKAGING / "hydrobox-desktop").read_text(encoding="utf-8")
+
+        self.assertIn("XDG_CONFIG_HOME", launcher)
+        self.assertIn("XDG_STATE_HOME", launcher)
+        self.assertIn("HYDROBOX_ENV_FILE", launcher)
+        self.assertIn("exec /usr/bin/python3 main.py", launcher)
+        self.assertNotIn(".venv", launcher)
+
+    def test_desktop_entry_targets_installed_launcher_and_icon(self):
+        entry = (PACKAGING / "hydrobox-desktop.desktop").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("Exec=hydrobox-desktop", entry)
+        self.assertIn("Icon=hydrobox-desktop", entry)
+        self.assertIn("Terminal=false", entry)
+
+    def test_installed_template_contains_placeholders_not_secrets(self):
+        template = (PACKAGING / "desktop.env.example").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("HYDROBOX_MODE=production", template)
+        self.assertIn("HYDROBOX_DB_PASSWORD=replace_with_local_password", template)
+        self.assertRegex(template, r"(?m)^HYDROBOX_ADMIN_ACCESS_CODE=$")
+        self.assertNotRegex(template, re.compile(r"(?i)(token|private_key)=\S+"))
+
+    def test_builder_excludes_local_configuration_and_hardware_components(self):
+        builder = (PACKAGING / "build-deb.sh").read_text(encoding="utf-8")
+
+        self.assertNotIn('"$SOURCE_ROOT/.env"', builder)
+        self.assertNotIn('"$SOURCE_ROOT/edge"', builder)
+        self.assertNotIn('"$SOURCE_ROOT/firmware"', builder)
+        self.assertIn("--profile desktop|jetson", builder)
+        self.assertIn('"$PROFILE" == "jetson"', builder)
+        self.assertIn('ARCH" != "arm64"', builder)
+        self.assertIn('HOST_ARCH" != "arm64"', builder)
+        self.assertIn('rm -f -- "$APP_DIR/models/hardware_thread.py"', builder)
+
+        requirements = (ROOT / "requirements" / "linux-package.txt").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("pyserial", requirements)
+
+    def test_lifecycle_verifier_covers_install_upgrade_and_remove(self):
+        verifier = (PACKAGING / "verify-package-lifecycle.sh").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertGreaterEqual(verifier.count("dpkg -i"), 2)
+        self.assertIn("dpkg --remove hydrobox-desktop", verifier)
+        self.assertIn("user-owned-marker", verifier)
+
+    def test_runtime_smoke_requires_live_first_and_rejected_second_instance(self):
+        verifier = (PACKAGING / "verify-runtime-smoke.sh").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn('kill -0 "$APP_PID"', verifier)
+        self.assertIn('SECOND_STATUS" -ne 2', verifier)
+        self.assertIn("QT_QPA_PLATFORM=offscreen", verifier)
+
+
+if __name__ == "__main__":
+    unittest.main()

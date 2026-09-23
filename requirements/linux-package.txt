@@ -1,0 +1,15 @@
+# HydroBox Desktop - paquete Linux amd64
+#
+# Runtime de aplicación únicamente. El módulo serial legacy/inactivo no se
+# distribuye; el I/O físico pertenece a Edge.
+
+-r base.txt
+
+PyQt5==5.15.6
+bcrypt==3.2.0
+python-dateutil==2.8.1
+matplotlib==3.5.1
+reportlab==3.6.8
+opencv-python==4.8.0.76
+numpy==1.23.5
+pytz==2022.1

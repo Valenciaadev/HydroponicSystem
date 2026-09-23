@@ -1009,3 +1009,26 @@ Core. Multi-device real requiere modelar routing explícito y revisar este bindi
 la lectura sigue sin marcar `sent`, accepted o ACK.
 
 Revisable: Yes
+
+## DEC-067 — Distribuir Desktop mediante paquetes Debian nativos por arquitectura
+
+Status: Accepted
+
+Decision: HD-020 usa `.deb` como formato primario. Ubuntu Desktop `amd64`
+incluye dependencias Python privadas bajo `/usr/lib/hydrobox-desktop`; Jetson se
+construye nativamente en `arm64` y consume PyQt/OpenCV/NumPy provistos por
+Ubuntu/JetPack. El launcher fija el directorio de assets, usa configuración y
+logs XDG por usuario y no requiere activar un venv. AppImage queda pospuesto.
+
+Reason: HydroBox necesita instalación, menú, upgrade y desinstalación normales;
+`.deb` integra esas operaciones con Ubuntu y permite separar dependencias
+Desktop de las librerías optimizadas/gestionadas por JetPack. Mantener también
+AppImage antes de validar ARM64 duplicaría una matriz todavía no demostrada.
+
+Consequences: CI construye y prueba cada arquitectura en runners Linux nativos;
+ARM64 no equivale a validación física Jetson/JetPack. El paquete nunca contiene
+`.env`, secretos, Edge ni firmware. La
+configuración del usuario sobrevive upgrade/remove; firma, repositorio APT,
+deployment y validación física Jetson continúan gated.
+
+Revisable: Yes
