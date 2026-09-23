@@ -103,7 +103,7 @@ jobs:
         shell: pwsh
         run: |
           ./Desktop/scripts/verify-ecosystem-integration.ps1 `
-            -PythonPath "$(Get-Command python).Source" `
+            -PythonPath "$((Get-Command python).Source)" `
             -WebRoot "$PWD/Web" `
             -MobileRoot "$PWD/Mobile" `
             -EvidencePath "$env:RUNNER_TEMP/hydrobox-ecosystem-evidence.json"

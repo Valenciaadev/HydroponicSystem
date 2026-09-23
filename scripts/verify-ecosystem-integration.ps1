@@ -40,7 +40,7 @@ function Resolve-Executable {
 function Get-RepositoryHead {
     param([Parameter(Mandatory = $true)][string]$Root)
 
-    $head = & git -C $Root rev-parse HEAD
+    $head = & git -c "safe.directory=$Root" -C $Root rev-parse HEAD
     if ($LASTEXITCODE -ne 0 -or -not $head) {
         throw "No se pudo resolver HEAD en $Root."
     }
@@ -131,34 +131,34 @@ function Invoke-BoundedProcess {
     }
 }
 
-if (-not $PythonPath) {
-    $PythonPath = @(
-        (Join-Path $desktopRoot 'edge\.venv\Scripts\python.exe'),
-        (Join-Path $desktopRoot 'edge\.venv/bin/python'),
-        (Join-Path $desktopRoot '.venv\Scripts\python.exe'),
-        (Join-Path $desktopRoot '.venv/bin/python')
-    ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
-}
-if (-not $PythonPath) { throw 'PythonPath debe identificar un runtime CPython 3.10 de HydroBox.' }
-$python = Resolve-Executable -Candidate $PythonPath
-
-$contractVerifier = Join-Path $PSScriptRoot 'verify_ecosystem_contracts.py'
-$required = @(
-    $contractVerifier,
-    (Join-Path $PSScriptRoot 'verify-sync-v1-cross-repo.ps1'),
-    (Join-Path $PSScriptRoot 'verify-mqtt-v1-transport.ps1'),
-    (Join-Path $PSScriptRoot 'verify-contract-simulation.ps1'),
-    (Join-Path $web 'docs\api\mobile_v1_operations.json'),
-    (Join-Path $mobile 'docs\api\v1\mobile_v1_operations.json')
-)
-foreach ($path in $required) {
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-        throw "Falta un prerequisito del ecosistema: $path"
-    }
-}
-
 $outcome = 'failed'
 try {
+    if (-not $PythonPath) {
+        $PythonPath = @(
+            (Join-Path $desktopRoot 'edge\.venv\Scripts\python.exe'),
+            (Join-Path $desktopRoot 'edge\.venv/bin/python'),
+            (Join-Path $desktopRoot '.venv\Scripts\python.exe'),
+            (Join-Path $desktopRoot '.venv/bin/python')
+        ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    }
+    if (-not $PythonPath) { throw 'PythonPath debe identificar un runtime CPython 3.10 de HydroBox.' }
+    $python = Resolve-Executable -Candidate $PythonPath
+
+    $contractVerifier = Join-Path $PSScriptRoot 'verify_ecosystem_contracts.py'
+    $required = @(
+        $contractVerifier,
+        (Join-Path $PSScriptRoot 'verify-sync-v1-cross-repo.ps1'),
+        (Join-Path $PSScriptRoot 'verify-mqtt-v1-transport.ps1'),
+        (Join-Path $PSScriptRoot 'verify-contract-simulation.ps1'),
+        (Join-Path $web 'docs\api\mobile_v1_operations.json'),
+        (Join-Path $mobile 'docs\api\v1\mobile_v1_operations.json')
+    )
+    foreach ($path in $required) {
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+            throw "Falta un prerequisito del ecosistema: $path"
+        }
+    }
+
     Invoke-BoundedProcess `
         -Name 'Canonical cross-repository contract mirrors' `
         -FilePath $python `
