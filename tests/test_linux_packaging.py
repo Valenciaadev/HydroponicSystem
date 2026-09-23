@@ -61,6 +61,10 @@ class LinuxPackagingTests(unittest.TestCase):
         self.assertGreaterEqual(verifier.count("dpkg -i"), 2)
         self.assertIn("dpkg --remove hydrobox-desktop", verifier)
         self.assertIn("user-owned-marker", verifier)
+        self.assertIn('XDG_CONFIG_HOME="$TEST_CONFIG_HOME"', verifier)
+        self.assertIn('XDG_STATE_HOME="$TEST_STATE_HOME"', verifier)
+        self.assertIn("-u HYDROBOX_ENV_FILE", verifier)
+        self.assertIn("-u HYDROBOX_LOG_DIR", verifier)
 
     def test_runtime_smoke_requires_live_first_and_rejected_second_instance(self):
         verifier = (PACKAGING / "verify-runtime-smoke.sh").read_text(
