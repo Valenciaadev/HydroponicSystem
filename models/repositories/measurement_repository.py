@@ -395,6 +395,38 @@ class MeasurementRepository(RepositoryBase):
 
             connection.close()
 
+    def get_latest_readings(self):
+        """Return the latest non-missing value for every canonical sensor."""
+        connection = self._connect()
+        cursor = None
+        try:
+            cursor = connection.cursor(dictionary=True)
+            readings = {}
+            for sensor_key in SENSOR_KEYS:
+                # sensor_key comes only from the constant allow-list above and
+                # is therefore safe to use as an identifier.
+                cursor.execute(
+                    f"""
+                    SELECT
+                        event_uuid,
+                        captured_at,
+                        `{sensor_key}` AS value
+                    FROM measurement_snapshots
+                    WHERE `{sensor_key}` IS NOT NULL
+                    ORDER BY captured_at DESC, measurement_batch_id DESC
+                    LIMIT 1
+                    """
+                )
+                row = cursor.fetchone()
+                if row is not None:
+                    row["sensor_key"] = sensor_key
+                    readings[sensor_key] = row
+            return readings
+        finally:
+            if cursor is not None:
+                cursor.close()
+            connection.close()
+
     def get_snapshots(
         self,
         *,

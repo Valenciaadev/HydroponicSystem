@@ -263,6 +263,56 @@ QLabel[notice="error"] {{
     padding: 10px 12px;
 }}
 
+QFrame#OperationalStatusBanner {{
+    background-color: {COLORS['surface_alt']};
+    border: 1px solid {COLORS['border']};
+    border-radius: 12px;
+}}
+
+QFrame#OperationalStatusBanner[operationalState="online"] {{
+    border-color: #2F7A59;
+}}
+
+QFrame#OperationalStatusBanner[operationalState="offline"] {{
+    border-color: #8A3C4D;
+}}
+
+QFrame#OperationalStatusBanner[operationalState="stale"] {{
+    border-color: #8A6A22;
+}}
+
+QLabel#OperationalStatusBadge {{
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-weight: 700;
+}}
+
+QLabel#OperationalStatusBadge[operationalState="unknown"] {{
+    color: {COLORS['muted']};
+    background-color: #312D40;
+}}
+
+QLabel#OperationalStatusBadge[operationalState="online"] {{
+    color: {COLORS['success']};
+    background-color: #183C2B;
+}}
+
+QLabel#OperationalStatusBadge[operationalState="offline"] {{
+    color: #FFD6DE;
+    background-color: #482331;
+}}
+
+QLabel#OperationalStatusBadge[operationalState="stale"] {{
+    color: {COLORS['warning']};
+    background-color: #3D3218;
+}}
+
+QLabel[operationalTone="muted"] {{ color: {COLORS['muted']}; }}
+QLabel[operationalTone="info"] {{ color: {COLORS['info']}; }}
+QLabel[operationalTone="success"] {{ color: {COLORS['success']}; }}
+QLabel[operationalTone="warning"] {{ color: {COLORS['warning']}; }}
+QLabel[operationalTone="danger"] {{ color: {COLORS['danger']}; }}
+
 QMessageBox QLabel {{
     color: {COLORS['text']};
     min-width: 260px;

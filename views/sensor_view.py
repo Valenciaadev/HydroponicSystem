@@ -1,4 +1,4 @@
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import QTimer, Qt
 from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import (
     QFrame,
@@ -13,7 +13,10 @@ from PyQt5.QtWidgets import (
 )
 
 from models.database import get_sensors_catalog
+from models.repositories.measurement_repository import MeasurementRepository
+from services.operational_status import OperationalStatusService
 from views.sensor_info_dialog import SensorInfoDialog
+from views.operational_status import OperationalStatusBanner, OperationalStatusLabel
 from views.ui_components import exec_message_box
 
 
@@ -28,12 +31,27 @@ SENSOR_ICONS = {
 
 
 class SensorView(QWidget):
-    def __init__(self, parent_app, embed=False):
+    def __init__(
+        self,
+        parent_app,
+        embed=False,
+        measurement_repository=None,
+        status_service=None,
+    ):
         super().__init__(parent_app)
         self.parent_app = parent_app
         self.sensor_list_layout = None
+        self.measurement_repository = measurement_repository or MeasurementRepository()
+        self.status_service = status_service or OperationalStatusService()
+        self._sensor_widgets = {}
+        self._sensor_units = {}
         self._build_ui()
         self.populate_sensors()
+        self._freshness_timer = QTimer(self)
+        self._freshness_timer.setInterval(5000)
+        self._freshness_timer.timeout.connect(self.refresh_freshness)
+        self._freshness_timer.start()
+        self.refresh_freshness()
 
     def _build_ui(self):
         self.setStyleSheet("""
@@ -87,8 +105,11 @@ class SensorView(QWidget):
         top_layout.addWidget(title_label, alignment=Qt.AlignVCenter)
         top_layout.addStretch()
         sensors_layout.addLayout(top_layout)
-
-        sensors_layout.addSpacing(30)
+        self.telemetry_status_banner = OperationalStatusBanner(
+            "Freshness de telemetría"
+        )
+        sensors_layout.addWidget(self.telemetry_status_banner)
+        sensors_layout.addSpacing(12)
 
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
@@ -131,11 +152,12 @@ class SensorView(QWidget):
             self._add_sensor_card(
                 sensor_key=sensor["key"],
                 name=sensor["name"],
+                unit=sensor.get("unit") or "",
             )
 
-    def _add_sensor_card(self, sensor_key, name):
+    def _add_sensor_card(self, sensor_key, name, unit=""):
         outer_frame = QFrame()
-        outer_frame.setFixedHeight(75)
+        outer_frame.setFixedHeight(106)
         outer_frame.setStyleSheet("""
             QFrame {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
@@ -149,7 +171,7 @@ class SensorView(QWidget):
         sensor_frame.setStyleSheet(
             "background-color: #1f2232; border-radius: 35px;"
         )
-        sensor_frame.setFixedHeight(70)
+        sensor_frame.setFixedHeight(101)
         sensor_layout = QHBoxLayout(sensor_frame)
         sensor_layout.setContentsMargins(20, 10, 20, 10)
 
@@ -167,6 +189,14 @@ class SensorView(QWidget):
         name_label.setStyleSheet(
             "color: white; font-weight: bold; font-size: 16px;"
         )
+        status_layout = QVBoxLayout()
+        status_layout.setContentsMargins(0, 0, 0, 0)
+        status_layout.setSpacing(4)
+        reading_label = OperationalStatusLabel()
+        freshness_label = OperationalStatusLabel("Freshness: ")
+        status_layout.addWidget(name_label)
+        status_layout.addWidget(reading_label)
+        status_layout.addWidget(freshness_label)
 
         features_button = QPushButton("Características")
         features_button.setStyleSheet("""
@@ -187,7 +217,7 @@ class SensorView(QWidget):
         )
 
         sensor_layout.addWidget(icon_label)
-        sensor_layout.addWidget(name_label)
+        sensor_layout.addLayout(status_layout, 1)
         sensor_layout.addStretch()
         sensor_layout.addWidget(features_button)
 
@@ -195,6 +225,61 @@ class SensorView(QWidget):
         outer_layout.setContentsMargins(0, 0, 0, 0)
         outer_layout.addWidget(sensor_frame)
         self.sensor_list_layout.addWidget(outer_frame)
+        self._sensor_units[sensor_key] = unit
+        self._sensor_widgets[sensor_key] = {
+            "reading": reading_label,
+            "freshness": freshness_label,
+        }
+
+    def refresh_freshness(self):
+        try:
+            readings = self.measurement_repository.get_latest_readings()
+        except Exception as error:
+            status = self.status_service.freshness(None)
+            status = type(status)(
+                status.key,
+                "Telemetría no disponible",
+                f"No fue posible consultar Core: {type(error).__name__}.",
+                status.tone,
+            )
+            self.telemetry_status_banner.set_status(status)
+            return
+
+        statuses = []
+        for sensor_key, widgets in self._sensor_widgets.items():
+            reading = readings.get(sensor_key)
+            status = self.status_service.telemetry(reading)
+            statuses.append(status)
+            widgets["freshness"].set_status(status)
+            if reading is None:
+                value_text = "Sin lectura"
+            else:
+                value = reading.get("value")
+                unit = self._sensor_units.get(sensor_key, "")
+                try:
+                    value_text = f"{float(value):.2f}".rstrip("0").rstrip(".")
+                except (TypeError, ValueError):
+                    value_text = "Lectura inválida"
+                if unit and value_text != "Lectura inválida":
+                    value_text = f"{value_text} {unit}"
+            widgets["reading"].set_status(
+                type(status)(
+                    status.key,
+                    value_text,
+                    status.detail,
+                    status.tone,
+                    status.observed_at,
+                    status.age_seconds,
+                )
+            )
+
+        if not statuses or all(item.key == "unknown" for item in statuses):
+            aggregate = self.status_service.freshness(None, subject="telemetría")
+        elif any(item.key == "stale" for item in statuses):
+            aggregate = next(item for item in statuses if item.key == "stale")
+        else:
+            aggregate = next(item for item in statuses if item.key == "online")
+        self.telemetry_status_banner.set_status(aggregate)
 
     def show_sensor_info(self, sensor_key):
         self._active_dialog = None

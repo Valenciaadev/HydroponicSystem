@@ -1,6 +1,7 @@
 import asyncio
 from collections.abc import Mapping
 from copy import deepcopy
+from datetime import datetime, timezone
 import inspect
 from typing import Callable, Protocol
 from uuid import RFC_4122, UUID
@@ -12,6 +13,8 @@ class EdgeCommandGateway(Protocol):
     def start(self) -> None: ...
 
     def is_available(self) -> bool: ...
+
+    def status_snapshot(self) -> Mapping: ...
 
     def submit_command(self, command: Mapping) -> bool: ...
 
@@ -29,6 +32,14 @@ class DisabledEdgeCommandGateway:
     def is_available(self):
         return False
 
+    def status_snapshot(self):
+        return {
+            "connection_state": "offline",
+            "mode": "disabled",
+            "detail_code": "EDGE_NOT_CONFIGURED",
+            "observed_at": None,
+        }
+
     def submit_command(self, command):
         del command
         return False
@@ -44,17 +55,30 @@ class DisabledEdgeCommandGateway:
 class SimulatedEdgeCommandGateway:
     """DEV-only ingress fake; acceptance is not Arduino ACK or reported state."""
 
-    def __init__(self, *, accepting=True):
+    def __init__(self, *, accepting=True, now_utc=None):
         self._accepting = bool(accepting)
         self._running = False
+        self._now_utc = now_utc or (lambda: datetime.now(timezone.utc))
+        self._status_changed_at = None
         self.submitted_commands = []
         self._telemetry_subscribers = []
 
     def start(self):
         self._running = True
+        self._status_changed_at = self._now_utc()
 
     def is_available(self):
         return self._running
+
+    def status_snapshot(self):
+        return {
+            "connection_state": "online" if self._running else "offline",
+            "mode": "simulation",
+            "detail_code": (
+                "SIMULATION_RUNNING" if self._running else "SIMULATION_STOPPED"
+            ),
+            "observed_at": self._status_changed_at,
+        }
 
     def submit_command(self, command):
         if not self._running or not self._accepting:
@@ -93,6 +117,7 @@ class SimulatedEdgeCommandGateway:
 
     def close(self):
         self._running = False
+        self._status_changed_at = self._now_utc()
 
 
 class InProcessSimulatedEdgeGateway(SimulatedEdgeCommandGateway):

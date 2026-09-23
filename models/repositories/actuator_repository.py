@@ -547,6 +547,53 @@ class ActuatorRepository(RepositoryBase):
 
             connection.close()
 
+    def list_latest_commands_by_actuator(self):
+        """Return at most one most-recent durable command per actuator key."""
+        connection = self._connect()
+        cursor = None
+        try:
+            cursor = connection.cursor(dictionary=True)
+            cursor.execute(
+                """
+                SELECT
+                    ac.actuator_command_id,
+                    ac.command_uuid,
+                    a.actuator_key,
+                    ac.command_key,
+                    ac.target_state,
+                    ac.duration_ms,
+                    ac.status_key,
+                    ac.requested_at,
+                    ac.sent_at,
+                    ac.acknowledged_at,
+                    ac.failed_at,
+                    ac.expires_at,
+                    ac.error_message
+                FROM actuator_commands AS ac
+                INNER JOIN actuators AS a
+                    ON a.actuator_id = ac.actuator_id
+                LEFT JOIN actuator_commands AS newer
+                    ON newer.actuator_id = ac.actuator_id
+                   AND (
+                        newer.requested_at > ac.requested_at
+                        OR (
+                            newer.requested_at = ac.requested_at
+                            AND newer.actuator_command_id > ac.actuator_command_id
+                        )
+                   )
+                WHERE newer.actuator_command_id IS NULL
+                ORDER BY a.display_order, a.actuator_id
+                """
+            )
+            return {
+                row["actuator_key"]: row
+                for row in cursor.fetchall()
+            }
+        finally:
+            if cursor is not None:
+                cursor.close()
+            connection.close()
+
     def list_pending_commands(
         self,
         limit=100,

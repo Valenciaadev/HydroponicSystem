@@ -24,6 +24,8 @@ from config.runtime import CAMERA_ENABLED
 
 from models.database import create_line_graph, create_bar_graph
 from models.database import get_crops, get_sensors_data
+from services.operational_status import OperationalStatusService
+from views.operational_status import OperationalStatusLabel
 from views.ui_components import EmptyStateCard
 
 
@@ -68,6 +70,7 @@ class SummaryView(QWidget):
         self.sensor_data = {}
         self.cards = {}
         self.ideal_ranges = {}
+        self.status_service = OperationalStatusService()
 
         # Cámara
         self.camera_capture = None              # Puede ser Picamera2() o cv2.VideoCapture()
@@ -200,6 +203,10 @@ class SummaryView(QWidget):
         self._init_camera()
 
         QTimer.singleShot(0, self.refresh_ideal_ranges_from_db)
+        self.freshness_timer = QTimer(self)
+        self.freshness_timer.setInterval(5000)
+        self.freshness_timer.timeout.connect(self.refresh_card_freshness)
+        self.freshness_timer.start()
 
     @staticmethod
     def _build_graph_panel(widget, title):
@@ -376,7 +383,7 @@ class SummaryView(QWidget):
 
             QLabel { qproperty-alignment: AlignCenter; }
         """)
-        card.setFixedSize(250, 185)
+        card.setFixedSize(250, 205)
 
         # Diccionario de tooltips dinámicos
         if not hasattr(self, "tooltips_dict"):
@@ -434,6 +441,12 @@ class SummaryView(QWidget):
         time_label.setFont(QFont("Arial", 9))
         time_label.setAlignment(Qt.AlignCenter)
 
+        freshness_label = OperationalStatusLabel("Freshness: ")
+        freshness_label.setAlignment(Qt.AlignCenter)
+        freshness_label.set_status(
+            self.status_service.telemetry(None)
+        )
+
         for w in (title_label, value_label, time_label):
             w.setAutoFillBackground(False)
             w.setStyleSheet("background: transparent; color: white;")
@@ -441,7 +454,7 @@ class SummaryView(QWidget):
         # Guardar referencias
         if not hasattr(self, "card_labels"):
             self.card_labels = {}
-        self.card_labels[title] = (value_label, time_label)
+        self.card_labels[title] = (value_label, time_label, freshness_label)
         self.cards[title] = card  # guardar tarjeta
 
         main_layout = QVBoxLayout()
@@ -449,6 +462,7 @@ class SummaryView(QWidget):
         main_layout.addLayout(title_info_layout)
         main_layout.addWidget(value_label)
         main_layout.addWidget(time_label)
+        main_layout.addWidget(freshness_label)
         card.setLayout(main_layout)
 
         # Forzar aplicar el estado inicial
@@ -502,7 +516,7 @@ class SummaryView(QWidget):
 
         for title, (key, unit) in mapping.items():
             if title in self.card_labels:
-                value_label, time_label = self.card_labels[title]
+                value_label, time_label, freshness_label = self.card_labels[title]
                 value = self.sensor_data.get(key)
                 timestamp = self.sensor_data.get("timestamp", "—")
                 if value is not None:
@@ -513,6 +527,14 @@ class SummaryView(QWidget):
                 else:
                     value_label.setText("N/A")
                 time_label.setText(timestamp)
+                freshness_label.set_status(
+                    self.status_service.telemetry(
+                        {
+                            "value": value,
+                            "captured_at": timestamp,
+                        }
+                    )
+                )
                 self._apply_card_state(title, value)
 
         # Gauges
@@ -528,6 +550,24 @@ class SummaryView(QWidget):
             self.gauges["Temp. Aire"].set_value(self.sensor_data["air_temperature"])
         if "air_humidity" in self.sensor_data and "Humedad Aire" in self.gauges:
             self.gauges["Humedad Aire"].set_value(self.sensor_data["air_humidity"])
+
+    def refresh_card_freshness(self):
+        timestamp = self.sensor_data.get("timestamp")
+        for title, key in self.title_to_key.items():
+            labels = self.card_labels.get(title)
+            if labels is None:
+                continue
+            _value_label, _time_label, freshness_label = labels
+            freshness_label.set_status(
+                self.status_service.telemetry(
+                    {
+                        "value": self.sensor_data.get(key),
+                        "captured_at": timestamp,
+                    }
+                    if timestamp is not None
+                    else None
+                )
+            )
 
     def _get_selected_crop_from_db(self):
         try:

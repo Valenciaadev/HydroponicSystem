@@ -183,7 +183,12 @@ class HomeView(QWidget):
         self.stacked_layout = QStackedLayout()
 
         self.summary_widget = SummaryView(self.parent_app, embed=True)
-        self.actuator_widget = ActuatorView(self.parent_app, embed=True, allow_dose_management=self.is_admin)
+        self.actuator_widget = ActuatorView(
+            self.parent_app,
+            embed=True,
+            allow_dose_management=self.is_admin,
+            can_control=self.is_admin,
+        )
         self.sensor_widget = SensorView(self.parent_app, embed=True)
         self.history_widget = HistoryView(self.parent_app, embed=True)
         if self.is_admin:

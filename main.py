@@ -377,6 +377,19 @@ class AuthenticationWindow(QDialog):
         except Exception:
             return False
 
+    def edge_status(self):
+        snapshot = getattr(self.edge_gateway, "status_snapshot", None)
+        if callable(snapshot):
+            try:
+                return snapshot()
+            except Exception:
+                pass
+        return {
+            "connection_state": "online" if self.edge_available() else "unknown",
+            "mode": "unknown",
+            "observed_at": None,
+        }
+
     def show_admin_panel(self):
         if hasattr(self, 'admin_home'):
             _release_home_camera(self.admin_home)

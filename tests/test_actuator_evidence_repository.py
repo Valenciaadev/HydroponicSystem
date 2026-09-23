@@ -113,6 +113,24 @@ class ActuatorEvidenceRepositoryIntegrationTests(unittest.TestCase):
         self.assertEqual(first["status_key"], "expired")
         self.assertEqual(second["status_key"], "expired")
 
+        with self.assertRaisesRegex(ValueError, "pending/sent"):
+            self.repository.mark_acknowledged(command["command_uuid"])
+
+    def test_late_completed_ack_can_finish_a_sent_command(self):
+        command = self._set_state_command()
+        self.repository.mark_sent(command["command_uuid"])
+        evidence_at = datetime.now(timezone.utc) + timedelta(milliseconds=1)
+        completed = self.repository.mark_acknowledged(
+            command["command_uuid"],
+            acknowledged_at=evidence_at,
+        )
+
+        self.assertEqual(completed["status_key"], "acknowledged")
+        self.assertEqual(
+            completed["acknowledged_at"],
+            evidence_at.replace(tzinfo=None),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

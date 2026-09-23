@@ -16,6 +16,11 @@ from views.actuator_info_dialog import ActuatorInfoDialog
 from views.actuator_management_dialog import ActuatorManagementDialog
 from models.repositories.actuator_repository import ActuatorRepository
 from services.actuator_command_service import ActuatorCommandService
+from services.operational_status import OperationalStatusService
+from views.operational_status import (
+    OperationalStatusBanner,
+    OperationalStatusLabel,
+)
 from views.ui_components import exec_message_box
 
 
@@ -30,13 +35,24 @@ ACTUATOR_ICONS = {
 
 
 class ActuatorView(QWidget):
-    def __init__(self, parent_app, embed=False, allow_dose_management=False):
+    def __init__(
+        self,
+        parent_app,
+        embed=False,
+        allow_dose_management=False,
+        can_control=True,
+        actuator_repository=None,
+        status_service=None,
+    ):
         super().__init__(parent_app)
         self.parent_app = parent_app
         self.allow_dose_management = allow_dose_management
+        self.can_control = bool(can_control)
         self._edge_controls = []
+        self._actuator_widgets = {}
 
-        self.actuator_repository = ActuatorRepository()
+        self.actuator_repository = actuator_repository or ActuatorRepository()
+        self.status_service = status_service or OperationalStatusService()
         self.actuator_command_service = ActuatorCommandService(
             self.actuator_repository
         )
@@ -57,6 +73,14 @@ class ActuatorView(QWidget):
         self._edge_refresh_timer.start()
         self._refresh_edge_controls()
 
+        self._operational_refresh_timer = QTimer(self)
+        self._operational_refresh_timer.setInterval(5000)
+        self._operational_refresh_timer.timeout.connect(
+            self.refresh_operational_status
+        )
+        self._operational_refresh_timer.start()
+        self.refresh_operational_status()
+
     def _edge_available(self):
         checker = getattr(
             self.parent_app,
@@ -75,20 +99,25 @@ class ActuatorView(QWidget):
 
     def _refresh_edge_controls(self):
         available = self._edge_available()
+        enabled = available and self.can_control
         valid_controls = []
 
         for widget in self._edge_controls:
             try:
-                widget.setEnabled(available)
+                widget.setEnabled(enabled)
                 widget.setCursor(
                     Qt.PointingHandCursor
-                    if available
+                    if enabled
                     else Qt.ForbiddenCursor
                 )
                 widget.setToolTip(
                     ""
-                    if available
-                    else "Edge no disponible. Control bloqueado."
+                    if enabled
+                    else (
+                        "Tu rol no permite mutaciones físicas."
+                        if not self.can_control
+                        else "Edge no disponible. Control bloqueado."
+                    )
                 )
                 valid_controls.append(widget)
             except RuntimeError:
@@ -167,9 +196,18 @@ class ActuatorView(QWidget):
         scroll_content.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
 
         actuators_layout.addLayout(top_layout)
-        space_between = QWidget()
-        space_between.setFixedHeight(30)
-        actuators_layout.addWidget(space_between)
+        self.edge_status_banner = OperationalStatusBanner(
+            "Conectividad de control"
+        )
+        actuators_layout.addWidget(self.edge_status_banner)
+        if not self.can_control:
+            permission_notice = QLabel(
+                "Modo lectura: el rol Operator no puede iniciar comandos, dosis ni Automation."
+            )
+            permission_notice.setProperty("notice", "info")
+            permission_notice.setWordWrap(True)
+            actuators_layout.addWidget(permission_notice)
+        actuators_layout.addSpacing(12)
         actuators_layout.addWidget(scroll_area)
 
         self.actuators_list_layout = QVBoxLayout(scroll_content)
@@ -191,10 +229,12 @@ class ActuatorView(QWidget):
         name,
         actuator_type,
         desired_state,
+        actuator=None,
+        command=None,
     ):
 
         outer_frame = QFrame()
-        outer_frame.setFixedHeight(75)
+        outer_frame.setFixedHeight(126)
         outer_frame.setStyleSheet("""
             QFrame {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
@@ -206,7 +246,7 @@ class ActuatorView(QWidget):
 
         actuator_frame = QFrame()
         actuator_frame.setStyleSheet("background-color: #1f2232; border-radius: 35px;")
-        actuator_frame.setFixedHeight(70)
+        actuator_frame.setFixedHeight(121)
         actuator_layout = QHBoxLayout(actuator_frame)
         actuator_layout.setContentsMargins(20, 10, 20, 10)
 
@@ -221,6 +261,17 @@ class ActuatorView(QWidget):
 
         name_label = QLabel(name)
         name_label.setStyleSheet("color: white; font-weight: bold; font-size: 16px;")
+
+        status_layout = QVBoxLayout()
+        status_layout.setContentsMargins(0, 0, 0, 0)
+        status_layout.setSpacing(3)
+        availability_label = OperationalStatusLabel("Disponibilidad: ")
+        state_label = OperationalStatusLabel()
+        command_label = OperationalStatusLabel("Comando: ")
+        status_layout.addWidget(name_label)
+        status_layout.addWidget(availability_label)
+        status_layout.addWidget(state_label)
+        status_layout.addWidget(command_label)
 
         features_button = QPushButton("Características")
         features_button.setStyleSheet("""
@@ -266,6 +317,7 @@ class ActuatorView(QWidget):
                             key
                         )
                 )
+                self._register_edge_control(manage_dose_button)
                 buttons_layout.addWidget(manage_dose_button)
 
             buttons_layout.addWidget(features_button)
@@ -385,6 +437,7 @@ class ActuatorView(QWidget):
                         "❌ Cambio de actuador rechazado: "
                         f"{error}"
                     )
+                    self.refresh_operational_status()
                     return
 
                 desired_state_is_on = (
@@ -394,6 +447,7 @@ class ActuatorView(QWidget):
                 update_toggle_style(
                     desired_state_is_on
                 )
+                self.refresh_operational_status()
 
             toggle_button.clicked.connect(
                 toggle_state
@@ -405,7 +459,7 @@ class ActuatorView(QWidget):
             buttons_layout.addWidget(features_button)
 
         actuator_layout.addWidget(icon_label)
-        actuator_layout.addWidget(name_label)
+        actuator_layout.addLayout(status_layout, 1)
         actuator_layout.addStretch()
         actuator_layout.addLayout(buttons_layout)
 
@@ -414,6 +468,20 @@ class ActuatorView(QWidget):
         outer_layout.addWidget(actuator_frame)
 
         self.actuators_list_layout.addWidget(outer_frame)
+        self._actuator_widgets[actuator_key] = {
+            "availability": availability_label,
+            "state": state_label,
+            "command": command_label,
+        }
+        self._apply_actuator_status(
+            actuator_key,
+            actuator or {
+                "desired_state": desired_state,
+                "reported_state": None,
+                "availability_key": "unknown",
+            },
+            command,
+        )
 
     def populate_actuators(self):
         try:
@@ -433,6 +501,11 @@ class ActuatorView(QWidget):
 
             return
 
+        try:
+            commands = self.actuator_repository.list_latest_commands_by_actuator()
+        except Exception:
+            commands = {}
+
         for actuator in actuators:
             self.add_actuator_card(
                 actuator[
@@ -450,7 +523,60 @@ class ActuatorView(QWidget):
                 actuator[
                     "desired_state"
                 ],
+                actuator=actuator,
+                command=commands.get(actuator["actuator_key"]),
             )
+
+    def _gateway_snapshot(self):
+        getter = getattr(self.parent_app, "edge_status", None)
+        if callable(getter):
+            return getter()
+        gateway = getattr(self.parent_app, "edge_gateway", None)
+        getter = getattr(gateway, "status_snapshot", None)
+        return getter() if callable(getter) else None
+
+    def _apply_actuator_status(self, actuator_key, actuator, command):
+        widgets = self._actuator_widgets.get(actuator_key)
+        if widgets is None:
+            return
+        widgets["availability"].set_status(
+            self.status_service.actuator(actuator)
+        )
+        desired = "Encendido" if actuator.get("desired_state") == 1 else "Apagado"
+        reported = self.status_service.reported(actuator)
+        reported = type(reported)(
+            reported.key,
+            f"Solicitado: {desired} · {reported.label}",
+            reported.detail,
+            reported.tone,
+            reported.observed_at,
+            reported.age_seconds,
+        )
+        widgets["state"].set_status(reported)
+        widgets["command"].set_status(
+            self.status_service.command(command)
+        )
+
+    def refresh_operational_status(self):
+        self.edge_status_banner.set_status(
+            self.status_service.gateway(self._gateway_snapshot())
+        )
+        try:
+            actuators = self.actuator_repository.list_actuators(active_only=True)
+            commands = self.actuator_repository.list_latest_commands_by_actuator()
+        except Exception as error:
+            fallback = self.status_service.gateway(None)
+            fallback = type(fallback)(
+                fallback.key,
+                "Estado no disponible",
+                f"No fue posible refrescar Core: {type(error).__name__}.",
+                fallback.tone,
+            )
+            self.edge_status_banner.set_status(fallback)
+            return
+        for actuator in actuators:
+            key = actuator["actuator_key"]
+            self._apply_actuator_status(key, actuator, commands.get(key))
 
     def show_actuator_info(
         self,
