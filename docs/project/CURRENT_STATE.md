@@ -8,8 +8,8 @@ prioridad.
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
 | Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `5fd918f` publicado + este checkpoint | HD-027 Slices A–C implementados; CI unificada gated por acceso read-only al Web privado |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `66f1366` publicado | manifiesto Mobile v1 y fixtures Sync/MQTT canónicos; deployment pendiente |
-| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `1c54867` publicado | manifiesto Mobile v1 verificado; #8 continúa abierto por dependencias posteriores |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `6f986b8` publicado | manifiesto Mobile v1 y fixtures Sync/MQTT canónicos; deployment pendiente |
+| Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `0fa9ccd` publicado | manifiesto Mobile v1 verificado; #8 continúa abierto por dependencias posteriores |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
 deployment, secretos ni DB destructiva. `hydrophonic_sys` no se modifica.
@@ -343,8 +343,8 @@ de solo lectura para el Web privado; no existe ningún secret en ese repo.**
    `HYDROBOX_CROSS_REPO_READ_TOKEN` con acceso **solo lectura** al repo Web
    privado; nunca documentar ni imprimir su valor.
 2. Despachar `ecosystem-integration.yml` con Web
-   `66f1366e09148146529c3336ee396145117ab6b4` y Mobile
-   `1c54867f1db40e3a090c5b340c4b99edd50f57cb` (o refs posteriores revisadas).
+   `6f986b8b183006047611e329238272c84aa96926` y Mobile
+   `0fa9ccd726978905f01002bf0de2324517bf0875` (o refs posteriores revisadas).
 3. Verificar los seis pasos y el artefacto
    `hydrobox-ecosystem-integration-evidence`; si todos pasan, completar Slice D,
    actualizar/cerrar Desktop #32 y Epic #36, y avanzar a Fase 24 / HD-014.
