@@ -1,6 +1,17 @@
 name: Ecosystem integration
 
 on:
+  push:
+    branches: [feature/db-v2]
+    paths:
+      - ".github/workflows/ecosystem-integration.yml"
+      - "scripts/verify-ecosystem-integration.ps1"
+      - "scripts/verify_ecosystem_contracts.py"
+      - "scripts/verify-sync-v1-cross-repo.ps1"
+      - "scripts/verify-mqtt-v1-transport.ps1"
+      - "tests/test_ecosystem_contracts.py"
+      - "protocol/mqtt/v1/**"
+      - "protocol/sync/v1/**"
   workflow_dispatch:
     inputs:
       web_ref:
@@ -39,7 +50,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Luisgabrielmancillas/HydroBoxWeb
-          ref: ${{ inputs.web_ref }}
+          ref: ${{ inputs.web_ref || '6f986b8b183006047611e329238272c84aa96926' }}
           token: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
           path: Web
           persist-credentials: false
@@ -47,7 +58,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Alexis-Dev3loper/HydroBox
-          ref: ${{ inputs.mobile_ref }}
+          ref: ${{ inputs.mobile_ref || '0fa9ccd726978905f01002bf0de2324517bf0875' }}
           path: Mobile
           persist-credentials: false
 
