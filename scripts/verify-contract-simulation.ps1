@@ -142,6 +142,7 @@ try {
         -Arguments @(
             '-NoLogo', '-NoProfile', '-File',
             (Join-Path $repoRoot 'firmware\scripts\verify-docker.ps1'),
+            '-PythonPath', $PythonPath,
             '-DockerPath', $DockerPath,
             '-Image', $FirmwareImage
         )

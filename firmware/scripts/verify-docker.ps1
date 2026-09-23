@@ -1,4 +1,5 @@
 param(
+    [string]$PythonPath,
     [string]$DockerPath = 'docker',
     [string]$Image = 'gcc:14.2.0-bookworm'
 )
@@ -6,13 +7,19 @@ param(
 $ErrorActionPreference = 'Stop'
 $firmwareRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $repoRoot = (Resolve-Path -LiteralPath (Join-Path $firmwareRoot '..')).Path
-$python = Join-Path $repoRoot '.venv\Scripts\python.exe'
-
-if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
-    throw 'Desktop CPython environment was not found.'
+if (-not $PythonPath) {
+    $PythonPath = @(
+        (Join-Path $repoRoot '.venv\Scripts\python.exe'),
+        (Join-Path $repoRoot '.venv/bin/python')
+    ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+        Select-Object -First 1
 }
+if (-not $PythonPath -or -not (Test-Path -LiteralPath $PythonPath -PathType Leaf)) {
+    throw 'PythonPath does not identify the HydroBox Python executable.'
+}
+$PythonPath = (Resolve-Path -LiteralPath $PythonPath).Path
 
-& $python (Join-Path $firmwareRoot 'tests\generate_fixture_header.py') --check
+& $PythonPath (Join-Path $firmwareRoot 'tests\generate_fixture_header.py') --check
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $docker = Get-Command $DockerPath -ErrorAction SilentlyContinue
@@ -35,5 +42,5 @@ if ($env:HYDROBOX_SIMULATION_RUN_ID) {
     sh -lc 'set -eu; mkdir -p firmware/build/linux; COMMON="-std=c++17 -Wall -Wextra -Wpedantic -Werror -Ifirmware/include firmware/src/application.cpp firmware/src/protocol.cpp firmware/src/runtime.cpp"; g++ $COMMON firmware/tests/protocol_tests.cpp -o firmware/build/linux/firmware_protocol_tests; g++ $COMMON firmware/tests/runtime_tests.cpp -o firmware/build/linux/firmware_runtime_tests; g++ $COMMON firmware/tests/application_tests.cpp -o firmware/build/linux/firmware_application_tests; g++ $COMMON firmware/tests/runtime_trace.cpp -o firmware/build/linux/firmware_runtime_trace; firmware/build/linux/firmware_protocol_tests; firmware/build/linux/firmware_runtime_tests; firmware/build/linux/firmware_application_tests; firmware/build/linux/firmware_runtime_trace > firmware/build/runtime_trace.txt'
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-& $python (Join-Path $firmwareRoot 'tests\validate_runtime_trace.py') (Join-Path $firmwareRoot 'build\runtime_trace.txt')
+& $PythonPath (Join-Path $firmwareRoot 'tests\validate_runtime_trace.py') (Join-Path $firmwareRoot 'build\runtime_trace.txt')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
