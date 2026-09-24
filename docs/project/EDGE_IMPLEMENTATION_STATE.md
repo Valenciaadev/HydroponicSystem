@@ -1,6 +1,6 @@
 # HD-007 — Evidencia de cierre y límites
 
-Actualizado: 2026-09-15. **HD-007, WB-007 Y HD-012 COMPLETADOS LOCALMENTE / DEPLOYMENT GATED**.
+Actualizado: 2026-09-23. **HD-007, WB-007, HD-012 Y HD-015 COMPLETADOS LOCALMENTE / DEPLOYMENT GATED**.
 
 ## Bloques verificables
 
@@ -32,6 +32,7 @@ Actualizado: 2026-09-15. **HD-007, WB-007 Y HD-012 COMPLETADOS LOCALMENTE / DEPL
 | `ec99d8d` | Composición de sesión HTTPS compartida por upload/catch-up, lifecycle supervisado y backoff de polling | suite actual 142: 139 pass + 3 skips; compileall |
 | `84d83cb` + Web `aab53d0` | Harness Edge↔Laravel real sobre SQLite temporal: catch-up, pérdida de response, retry/restart, duplicate, conflicto, receipts mixtos y cursor durable | harness explícito 1/1; Web 167/167 |
 | `acdce82` | Health/logging operacional para thresholds de retry, receipts rechazados y recuperación | suite actual 144: 140 pass + 4 skips; compileall |
+| `60e545d` | HD-015: métricas durables, health document y traza de journal acotada/sin payload vía CLI local | suite actual 148: 144 pass + 4 skips; compileall |
 
 La tercera unidad recuperó 15 archivos staged incompletos. La revisión añadió
 regresiones para send incierto, ACK accepted perdido/tardío, errores terminales,

@@ -51,7 +51,7 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   deadline de shutdown, backpressure serial y 256 batches acelerados.
 - Tests usan directorios temporales y no conectan servicios reales.
 
-Verificación vigente por defecto: **144 tests Edge** (**140 pass + 4 skipped**)
+Verificación vigente por defecto: **148 tests Edge** (**144 pass + 4 skipped**)
 y compileall con Python 3.10.11; los harnesses cross-repo MQTT y Sync v1 pasan
 **1/1** cada uno cuando se habilitan explícitamente.
 El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python,

@@ -350,6 +350,26 @@ flowchart LR
 
 Jetson gestiona conectividad, sincronización/offline, cámara, observabilidad y runtime de alto nivel. Arduino gestiona I/O físico, safety de bajo nivel y protocolo. PoolKit/ESP y GPIO directo de Raspberry no se conservan por defecto.
 
+### Observabilidad implementada localmente (HD-015)
+
+La traza usa la identidad durable del dominio y no una segunda fuente de
+verdad: `command_uuid`, `execution_uuid`, `event_uuid` o
+`boot_id/batch_seq/index`. `request_id` solo correlaciona el hop HTTP.
+
+- Desktop registra command, telemetry ingest y Automation en texto/JSON
+  redactado, conservando su rotación local acotada.
+- Web registra lifecycle API v1 por ruta plantilla y publish/retry/reject MQTT
+  con IDs y resultados, nunca headers, bodies o payloads.
+- Edge conserva health por componente, deriva métricas de SQLite y permite
+  consultar metadata acotada del journal con `--diagnostics`/`--trace-id` sin
+  iniciar transports.
+- Core, inbox/journal/outbox y receipts siguen siendo evidencia; logs y métricas
+  son diagnóstico. `sent`, PUBACK y request success no equivalen a ACK físico.
+
+No existe todavía collector, dashboard, retención central desplegada ni
+observabilidad de hardware real. Ver `OBSERVABILITY_DESIGN.md` y
+`OBSERVABILITY_RUNBOOK.md`.
+
 ### Flujo conceptual futuro de comandos
 
 ```mermaid

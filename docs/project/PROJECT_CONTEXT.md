@@ -148,16 +148,18 @@ CI `35138093458` está verde y Mobile #7 está cerrada. El corte implementable d
 MB-007 está publicado hasta `4bf12e6`: cliente y gestión Automation, editor
 versionado e historial sin demos. CI `35814618710` pasa 66 tests, lint y
 assemble. HD-014 ya implementa y publica la presentación Desktop de
-health/freshness y lifecycle sobre evidencia existente, pero no crea endpoints
-centrales, alertas ni ACK de usuario. Esas dependencias continúan en HD-015/016
-y Mobile no fabrica datos para sustituirlas; por ello Mobile #8 permanece
-abierto. `18cceec` + `01019aa` y CI `35944146180` cierran Desktop #19. HD-020 /
+health/freshness y lifecycle sobre evidencia existente. HD-015 está completado
+localmente en Desktop/Edge `60e545d` y Web `4c2e5bc`: correlación por IDs de
+dominio, logs estructurados/redactados, métricas/health Edge y trazas/runbook
+sin payloads. No crea alertas ni ACK de usuario; esas dependencias continúan en
+HD-016 y Mobile no fabrica datos para sustituirlas, por lo que Mobile #8
+permanece abierto. `18cceec` + `01019aa` y CI `35944146180` cierran Desktop #19. HD-020 /
 distribución Linux Desktop está publicado en `3bbc5c3`–`86b9da4`; CI
 `35835803417` valida `.deb` nativo `amd64`/`arm64`, integración con menú, XDG
 config/logs, instalación, upgrade, desinstalación, runtime y segunda instancia.
 Desktop #25 y Epic #35 están cerrados. Fase 23 / HD-027 también está publicada
-con CI unificada; tras publicar/cerrar HD-014, la siguiente unidad es Fase 25 /
-HD-015 de auditoría y observabilidad.
+con CI unificada. Tras publicar y validar HD-015, la siguiente unidad es Fase 26
+/ HD-016 de alertas y notificaciones.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB

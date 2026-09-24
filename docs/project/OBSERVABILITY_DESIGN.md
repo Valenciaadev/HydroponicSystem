@@ -1,6 +1,6 @@
 # HydroBox — diseño de auditoría y observabilidad
 
-Estado: **HD-015 / ACCEPTED FOR IMPLEMENTATION**
+Estado: **HD-015 / IMPLEMENTED AND VERIFIED LOCALLY**
 
 Actualizado: 2026-09-23
 

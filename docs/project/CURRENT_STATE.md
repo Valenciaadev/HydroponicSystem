@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `01019aa` publicado + este checkpoint | HD-014 cerrado; Fase 25 / HD-015 es la unidad actual |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `6f986b8` publicado | manifiesto Mobile v1 y fixtures Sync/MQTT canónicos; deployment pendiente |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `2f3d7ba` publicado; `60e545d` + este checkpoint locales | HD-015 completo localmente; publicación/CI pendientes |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `6f986b8` publicado; `4c2e5bc` local | correlación API/MQTT de HD-015 lista; artefactos Vite locales preservados |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `0fa9ccd` publicado | manifiesto Mobile v1 verificado; #8 continúa abierto por dependencias posteriores |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -90,8 +90,11 @@ test/lint/assemble. El artifact `hydrobox-ecosystem-integration-evidence`
 registra `outcome=passed`; Desktop #32 está cerrado y Epic #36 permanece abierto
 para HD-013–HD-018. **Fase 24 / HD-014 está COMPLETADA / VERIFICADA /
 PUBLICADA**: `18cceec` implementa la UX, `01019aa` cierra su continuidad y CI
-`35944146180` pasa amd64/arm64. Desktop #19 está cerrada. La unidad actual es
-**Fase 25 / HD-015 — historial, auditoría y observabilidad**.
+`35944146180` pasa amd64/arm64. Desktop #19 está cerrada. **Fase 25 / HD-015
+está COMPLETADA / VERIFICADA LOCALMENTE** en Desktop/Edge `60e545d` y Web
+`4c2e5bc`; publicación, CI y cierre de Desktop #20 continúan pendientes del
+gate de push. La siguiente unidad es **Fase 26 / HD-016 — alertas y
+notificaciones**, todavía sin implementar.
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -101,6 +104,13 @@ PUBLICADA**: `18cceec` implementa la UX, `01019aa` cierra su continuidad y CI
   Sensores e Inicio muestran freshness y distinguen cero de missing. Demoras de
   commands se advierten sin fabricar `expired`, ACK o fallo, y Operator queda en
   lectura. Diseño/evidencia: `OPERATIONAL_UX_DESIGN.md` y `DEC-069`.
+- HD-015 reutiliza las identidades durables existentes como correlación
+  (`command_uuid`, `execution_uuid`, `event_uuid`, `boot_id/batch_seq`) y deja
+  `request_id` limitado al hop HTTP. Desktop emite eventos text/JSON acotados y
+  redactados; Edge ofrece `--diagnostics` y `--trace-id` sobre health, métricas
+  y metadata del journal sin payloads ni transports; Web correlaciona requests
+  API v1 y lifecycle MQTT. Diseño y operación:
+  `OBSERVABILITY_DESIGN.md`, `OBSERVABILITY_RUNBOOK.md` y `DEC-070`.
 - `f27581a`: tema global, Automation mediante tarjetas, editor condicional y
   estados vacíos no modales en Inicio/Historial/Automation.
 - `c23950c`: corrige controles de ventana modal, estados vacíos reales y PDF de
@@ -300,7 +310,7 @@ PUBLICADA**: `18cceec` implementa la UX, `01019aa` cierra su continuidad y CI
   correctos; `mariadb-check` y cleanup temporal OK.
 - DB DEV local: schema version 4; `automation_rules` y `dosing_requests` pasan
   `mariadb-check`, conteos preservados y `AutomationRepository.list_due` OK.
-- Edge: suite vigente **144 tests** (**140 pass + 4 omitidos por defecto**) y
+- Edge: suite vigente **148 tests** (**144 pass + 4 omitidos por defecto**) y
   compileall; regresión focalizada adapter/inbox/runtime MQTT **20/20** y harness
   MQTT explícito **1/1**; el harness Sync v1 cross-repo pasa **1/1**. Los 5
   tests Sync v1 validan fixtures/schema. Dos skips son HIL y los otros dos son
@@ -309,9 +319,10 @@ PUBLICADA**: `18cceec` implementa la UX, `01019aa` cierra su continuidad y CI
   no incluye `venv`, por lo que no revalidó la creación completa del venv.
 - Firmware host: golden valid/invalid, soak y sanitizers correctos en última
   ejecución.
-- Web: verificación tras auth humana v1: **176/176 Pest**
-  (**1912 assertions**); auth **9/9** (**158 assertions**), Sync endpoints **11/11**,
-  contrato focalizado **3/3**, ejemplos OpenAPI **8/8** y Pint correctos. Los
+- Web: suite vigente tras HD-015: **182/182 Pest**
+  (**2,173 assertions**); auth **9/9** (**158 assertions**), Sync endpoints **11/11**,
+  contrato focalizado **3/3**, ejemplos OpenAPI **8/8** y Pint focal correcto.
+  Pint global conserva 44 archivos legacy fuera del slice. Los
   locks no cambiaron; MQTT sigue opt-in y nada fue desplegado.
 - Mobile baseline: **10/10 unit tests**, `lintDebug` y `assembleDebug` pasan en
   CI `35002475731` y `35003103537` con JDK 17/SDK 36. MB-002 eleva el source tree
@@ -352,16 +363,25 @@ PUBLICADA**: `18cceec` implementa la UX, `01019aa` cierra su continuidad y CI
   localmente. CI `35944146180` pasa los jobs nativos amd64 y arm64, incluidos
   build de paquete, lifecycle, runtime/lock y artefactos. El aviso de Node 20 en
   `actions/upload-artifact@v4` es no bloqueante; Desktop #19 está **CLOSED**.
+- HD-015 local: **130/130** pruebas Desktop, `pip check` y `compileall`; Edge
+  **148/148** (**144 pass + 4 skips esperados**) mediante su verificador
+  oficial; Web **182/182** (**2,173 assertions**) y Pint focal de cuatro archivos
+  pasan. Pint global detecta 44 archivos legacy ya existentes fuera del slice.
+  No se ejecutó Vite para preservar `public/build`: continúan únicamente el
+  borrado/modificación/archivo nuevo preexistentes y no están en `4c2e5bc`.
 
 ## Siguiente acción EXACTA
 
-1. Publicar este checkpoint documental únicamente con aprobación explícita.
-2. Iniciar Fase 25 / HD-015 con auditoría read-only de correlation IDs, logs,
-   métricas, health e historiales a través de Desktop, Edge, Web y Mobile.
-3. Construir una matriz source→correlation→log/metric/history→consumer y
-   documentar primero los gaps; no instrumentar payloads sensibles.
-4. Mantener Mobile #8 abierto hasta HD-016: HD-014 no crea endpoints de health,
-   alertas ni ACK de usuario. Hardware, deployment y secretos siguen gated.
+1. Publicar con aprobación explícita Desktop `60e545d` + este checkpoint y Web
+   `4c2e5bc`; no incluir los artefactos Vite locales.
+2. Confirmar CI en ambos repositorios y cerrar Desktop #20 solo con evidencia
+   verde; HD-015 no acredita deployment, collector central ni HIL.
+3. Iniciar Fase 26 / HD-016 con auditoría read-only de casos out-of-range,
+   stale/offline, timeout, Automation/dosing y requisitos de dedupe/severidad/
+   ACK de usuario antes de diseñar alertas.
+4. Mantener Mobile #8 abierto hasta que HD-016 provea contratos reales; no
+   fabricar endpoints, alertas ni ACK locales. Hardware, deployment y secretos
+   siguen gated.
 
 ## Pendientes que NO deben perderse
 
@@ -396,7 +416,7 @@ PUBLICADA**: `18cceec` implementa la UX, `01019aa` cierra su continuidad y CI
   `../.artifacts/db-backups/hydrobox-pre-v4-20260907.sql`; no contiene configuración
   ni debe versionarse. El error `Unknown column 'r.version'` quedó resuelto.
 - `Desktop/.venv` fue recreado con el runtime oficial NuGet CPython 3.10.11 y
-  `requirements/desktop.txt`; `pip check`, `compileall` y 126/126 pruebas pasan.
+  `requirements/desktop.txt`; `pip check`, `compileall` y 130/130 pruebas pasan.
   El venv roto se movió de forma recuperable fuera del repo a
   `../.artifacts/venv-backups/`. El host sigue sin JDK/SDK Android; Mobile se
   valida en CI.

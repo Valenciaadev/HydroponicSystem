@@ -351,11 +351,19 @@ Pasan 126/126 pruebas Desktop, `pip check` y compilación. La continuidad está
 publicada en `01019aa`; CI `35944146180` pasa amd64/arm64 y Desktop #19 está
 cerrada.
 
-### Fase 25 — Historial, auditoría y observabilidad — ACTUAL / AUDIT
+### Fase 25 — Historial, auditoría y observabilidad — COMPLETADO / VERIFICADO LOCALMENTE
 
 Logging estructurado, correlation IDs, histories, health, conectividad, rotación y trazabilidad.
 
-### Fase 26 — Alertas/notificaciones — PENDIENTE
+HD-015 reutiliza IDs de dominio en vez de crear correlaciones paralelas.
+Desktop registra command/telemetry/Automation en texto o JSON redactado; Edge
+deriva health y métricas de estado durable y ofrece trazas locales acotadas sin
+payload; Web registra request lifecycle API v1 y publish/retry/reject MQTT. El
+diseño, matriz y runbook viven en `OBSERVABILITY_DESIGN.md` y
+`OBSERVABILITY_RUNBOOK.md`. Desktop/Edge `60e545d` y Web `4c2e5bc` están
+verificados localmente; publicación/CI/cierre de issue siguen pendientes.
+
+### Fase 26 — Alertas/notificaciones — ACTUAL / AUDIT
 
 Fuera de rango, stale, Edge/Arduino offline, timeouts, fallas Automation/dosing y nivel crítico.
 
