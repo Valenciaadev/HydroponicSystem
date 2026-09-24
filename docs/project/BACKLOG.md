@@ -373,12 +373,11 @@ Estado de ejecución al 2026-09-23:
   Desktop `0ca56c9`, Web `6f986b8` y Mobile `0fa9ccd`, y conserva un artifact
   de evidencia v1 con `outcome=passed`. Desktop #32 está **CLOSED**; Epic #36
   sigue **OPEN** para HD-013–HD-018;
-- `HD-014`: **IMPLEMENTADO / VERIFICADO LOCALMENTE / PUBLICACIÓN PENDIENTE**
-  en `18cceec`.
+- `HD-014`: **COMPLETADO / VERIFICADO / PUBLICADO** en `18cceec` + `01019aa`.
   La UX Desktop separa gateway, health/freshness, desired/reported y lifecycle,
   conserva cero/missing, advierte timeout sin inventar terminal y bloquea
-  mutaciones de Operator. Pasan 126/126 pruebas; Desktop #19 sigue **OPEN**
-  hasta publicar y obtener CI verde;
+  mutaciones de Operator. Pasan 126/126 pruebas y CI `35944146180` está verde
+  en amd64/arm64; Desktop #19 está **CLOSED**;
 - Desktop #18, #20–#24 y #26–#31, y sus Epics #34 y #36–#40, están **OPEN /
   PLANNED**; Web #7–#10 y
   Mobile #8–#10 conservan su estado remoto real. Con lo anterior todas las

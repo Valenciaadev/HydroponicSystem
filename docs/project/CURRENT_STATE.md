@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `e3bb59b` publicado + `18cceec` local | HD-014 implementado y verificado; publicación y CI pendientes |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `01019aa` publicado + este checkpoint | HD-014 cerrado; Fase 25 / HD-015 es la unidad actual |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `6f986b8` publicado | manifiesto Mobile v1 y fixtures Sync/MQTT canónicos; deployment pendiente |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `0fa9ccd` publicado | manifiesto Mobile v1 verificado; #8 continúa abierto por dependencias posteriores |
 
@@ -88,11 +88,10 @@ seis pasos y sobre refs explícitas Desktop `0ca56c9`, Web `6f986b8` y Mobile
 MQTT mTLS/ACL, Desktop/Core temporal, Edge/Firmware C++ y Mobile
 test/lint/assemble. El artifact `hydrobox-ecosystem-integration-evidence`
 registra `outcome=passed`; Desktop #32 está cerrado y Epic #36 permanece abierto
-para HD-013–HD-018. **Fase 24 / HD-014 está IMPLEMENTADA Y VERIFICADA
-LOCALMENTE** en `18cceec`; falta publicar sus commits, validar CI y cerrar
-Desktop #19. La
-siguiente unidad, solo después de ese cierre, es **Fase 25 / HD-015 — historial,
-auditoría y observabilidad**.
+para HD-013–HD-018. **Fase 24 / HD-014 está COMPLETADA / VERIFICADA /
+PUBLICADA**: `18cceec` implementa la UX, `01019aa` cierra su continuidad y CI
+`35944146180` pasa amd64/arm64. Desktop #19 está cerrada. La unidad actual es
+**Fase 25 / HD-015 — historial, auditoría y observabilidad**.
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -349,14 +348,18 @@ auditoría y observabilidad**.
   (15 frames válidos + 7 inválidos y trace de 39 frames), Sync HTTPS, MQTT
   mTLS/ACL y Mobile `testDebugUnitTest` + `lintDebug` + `assembleDebug`
   (`BUILD SUCCESSFUL`). Artifact de evidencia schema v1: `outcome=passed`.
+- HD-014: **126/126** pruebas Desktop, `pip check` y `compileall` pasan
+  localmente. CI `35944146180` pasa los jobs nativos amd64 y arm64, incluidos
+  build de paquete, lifecycle, runtime/lock y artefactos. El aviso de Node 20 en
+  `actions/upload-artifact@v4` es no bloqueante; Desktop #19 está **CLOSED**.
 
 ## Siguiente acción EXACTA
 
-1. Publicar los commits locales HD-014 únicamente con aprobación explícita.
-2. Esperar CI Desktop; si queda verde, cerrar Desktop #19 y registrar hashes,
-   ejecución y cierre remoto en este archivo/roadmap/backlog.
-3. Iniciar Fase 25 / HD-015 con auditoría read-only de correlation IDs, logs,
+1. Publicar este checkpoint documental únicamente con aprobación explícita.
+2. Iniciar Fase 25 / HD-015 con auditoría read-only de correlation IDs, logs,
    métricas, health e historiales a través de Desktop, Edge, Web y Mobile.
+3. Construir una matriz source→correlation→log/metric/history→consumer y
+   documentar primero los gaps; no instrumentar payloads sensibles.
 4. Mantener Mobile #8 abierto hasta HD-016: HD-014 no crea endpoints de health,
    alertas ni ACK de usuario. Hardware, deployment y secretos siguen gated.
 

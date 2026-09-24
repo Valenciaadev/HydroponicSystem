@@ -340,17 +340,18 @@ Mobile test/lint/assemble. El artifact de evidencia v1 registra
 `outcome=passed`. Desktop #32 está cerrado; deployment, infraestructura y HIL
 permanecen fuera del alcance y bajo sus gates.
 
-### Fase 24 — UX hardware — IMPLEMENTADO / VERIFICADO LOCALMENTE
+### Fase 24 — UX hardware — COMPLETADO / VERIFICADO / PUBLICADO
 
 Health, online/offline, stale/freshness, estado de comandos/dispositivos y errores comprensibles.
 
-HD-014 (`18cceec` local) materializa un modelo de presentación independiente de PyQt/DB/serial,
+HD-014 (`18cceec`) materializa un modelo de presentación independiente de PyQt/DB/serial,
 banners y estados por tarjeta en Actuadores/Sensores/Inicio, separación de
 desired/reported/lifecycle, timeout no terminal y autorización fail-closed.
-Pasan 126/126 pruebas Desktop, `pip check` y compilación. Publicación, CI y
-cierre de Desktop #19 permanecen pendientes.
+Pasan 126/126 pruebas Desktop, `pip check` y compilación. La continuidad está
+publicada en `01019aa`; CI `35944146180` pasa amd64/arm64 y Desktop #19 está
+cerrada.
 
-### Fase 25 — Historial, auditoría y observabilidad — SIGUIENTE / PENDIENTE
+### Fase 25 — Historial, auditoría y observabilidad — ACTUAL / AUDIT
 
 Logging estructurado, correlation IDs, histories, health, conectividad, rotación y trazabilidad.
 

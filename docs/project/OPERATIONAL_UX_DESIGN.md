@@ -2,7 +2,7 @@
 
 Actualizado: **2026-09-23**.
 
-Estado: **IMPLEMENTADO / VERIFICADO LOCALMENTE / PUBLICACIÓN PENDIENTE**.
+Estado: **COMPLETADO / VERIFICADO / PUBLICADO**.
 
 ## 1. Objetivo
 
@@ -117,3 +117,5 @@ estado conocido; no abren alertas repetitivas.
 - Suite Desktop: **126/126** pruebas, `pip check` y `compileall` satisfactorios
   con Python 3.10.11. Las pruebas focalizadas cubren reconexión, demora/timeout,
   ACK tardío, stale, permisos y separación command/reported.
+- Implementación `18cceec` y continuidad `01019aa` están publicadas. CI Linux
+  Desktop package `35944146180` pasó en amd64 y arm64; Desktop #19 está cerrada.
