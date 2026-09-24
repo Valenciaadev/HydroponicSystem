@@ -373,7 +373,13 @@ Estado de ejecución al 2026-09-23:
   Desktop `0ca56c9`, Web `6f986b8` y Mobile `0fa9ccd`, y conserva un artifact
   de evidencia v1 con `outcome=passed`. Desktop #32 está **CLOSED**; Epic #36
   sigue **OPEN** para HD-013–HD-018;
-- Desktop #18–#24 y #26–#31, y sus Epics #34 y #36–#40, están **OPEN /
+- `HD-014`: **IMPLEMENTADO / VERIFICADO LOCALMENTE / PUBLICACIÓN PENDIENTE**
+  en `18cceec`.
+  La UX Desktop separa gateway, health/freshness, desired/reported y lifecycle,
+  conserva cero/missing, advierte timeout sin inventar terminal y bloquea
+  mutaciones de Operator. Pasan 126/126 pruebas; Desktop #19 sigue **OPEN**
+  hasta publicar y obtener CI verde;
+- Desktop #18, #20–#24 y #26–#31, y sus Epics #34 y #36–#40, están **OPEN /
   PLANNED**; Web #7–#10 y
   Mobile #8–#10 conservan su estado remoto real. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;

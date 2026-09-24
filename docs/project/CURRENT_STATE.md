@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `0ca56c9` publicado + este checkpoint | HD-027 completado; Fase 24 / HD-014 es la unidad actual |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `e3bb59b` publicado + `18cceec` local | HD-014 implementado y verificado; publicación y CI pendientes |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `6f986b8` publicado | manifiesto Mobile v1 y fixtures Sync/MQTT canónicos; deployment pendiente |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `0fa9ccd` publicado | manifiesto Mobile v1 verificado; #8 continúa abierto por dependencias posteriores |
 
@@ -88,12 +88,20 @@ seis pasos y sobre refs explícitas Desktop `0ca56c9`, Web `6f986b8` y Mobile
 MQTT mTLS/ACL, Desktop/Core temporal, Edge/Firmware C++ y Mobile
 test/lint/assemble. El artifact `hydrobox-ecosystem-integration-evidence`
 registra `outcome=passed`; Desktop #32 está cerrado y Epic #36 permanece abierto
-para HD-013–HD-018. La unidad actual es **Fase 24 / HD-014 — UX de health,
-freshness y lifecycle de comandos**.
+para HD-013–HD-018. **Fase 24 / HD-014 está IMPLEMENTADA Y VERIFICADA
+LOCALMENTE** en `18cceec`; falta publicar sus commits, validar CI y cerrar
+Desktop #19. La
+siguiente unidad, solo después de ese cierre, es **Fase 25 / HD-015 — historial,
+auditoría y observabilidad**.
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
   real, board adapter, calibración y HIL siguen pendientes/gated.
+- HD-014 añade una proyección UX pura de evidencia operacional. Actuadores
+  muestran gateway, disponibilidad, desired/reported y último lifecycle;
+  Sensores e Inicio muestran freshness y distinguen cero de missing. Demoras de
+  commands se advierten sin fabricar `expired`, ACK o fallo, y Operator queda en
+  lectura. Diseño/evidencia: `OPERATIONAL_UX_DESIGN.md` y `DEC-069`.
 - `f27581a`: tema global, Automation mediante tarjetas, editor condicional y
   estados vacíos no modales en Inicio/Historial/Automation.
 - `c23950c`: corrige controles de ventana modal, estados vacíos reales y PDF de
@@ -344,16 +352,13 @@ freshness y lifecycle de comandos**.
 
 ## Siguiente acción EXACTA
 
-1. Iniciar HD-014 con auditoría read-only de los modelos de health/freshness y
-   lifecycle ya expuestos por Desktop, Edge, Web y Mobile; no inventar estado
-   cuando una fuente carece de evidencia.
-2. Diseñar la matriz UX canónica para `unknown/online/offline/stale` y
-   `requested/sent/accepted/completed/failed/expired/reported`, reutilizando el
-   tema Desktop y feedback accesible/no modal.
-3. Identificar las vistas/viewmodels Desktop concretas y los tests de
-   reconexión, timeout, ACK tardío, stale y permisos antes de implementar.
-4. Mantener Mobile #8 abierto hasta HD-014–HD-016 y conservar hardware,
-   deployment, secretos y cambios incompatibles bajo sus HARD GATES.
+1. Publicar los commits locales HD-014 únicamente con aprobación explícita.
+2. Esperar CI Desktop; si queda verde, cerrar Desktop #19 y registrar hashes,
+   ejecución y cierre remoto en este archivo/roadmap/backlog.
+3. Iniciar Fase 25 / HD-015 con auditoría read-only de correlation IDs, logs,
+   métricas, health e historiales a través de Desktop, Edge, Web y Mobile.
+4. Mantener Mobile #8 abierto hasta HD-016: HD-014 no crea endpoints de health,
+   alertas ni ACK de usuario. Hardware, deployment y secretos siguen gated.
 
 ## Pendientes que NO deben perderse
 
@@ -387,12 +392,11 @@ freshness y lifecycle de comandos**.
 - El backup previo a migration 004 está fuera de Git en
   `../.artifacts/db-backups/hydrobox-pre-v4-20260907.sql`; no contiene configuración
   ni debe versionarse. El error `Unknown column 'r.version'` quedó resuelto.
-- `Desktop/.venv` contiene las dependencias históricas, pero su launcher apunta
-  actualmente a una instalación CPython 3.10 retirada y no puede arrancar. No
-  se reconstruyó durante el cierre HD-027. La CI usa CPython 3.10.21 y pasó la
-  suite; antes de tests locales HD-014 debe repararse/recrearse el venv 3.10 sin
-  tocar configuración o DB del usuario. El host sigue sin JDK/SDK Android;
-  Mobile se valida en CI.
+- `Desktop/.venv` fue recreado con el runtime oficial NuGet CPython 3.10.11 y
+  `requirements/desktop.txt`; `pip check`, `compileall` y 126/126 pruebas pasan.
+  El venv roto se movió de forma recuperable fuera del repo a
+  `../.artifacts/venv-backups/`. El host sigue sin JDK/SDK Android; Mobile se
+  valida en CI.
 - Smart Rules es determinista y posterior; ML/IA permanece casi al final tras
   operación real y dataset evaluado/confiable.
 - La DB DEV local `hydrobox` permanece deliberadamente en schema v4; migration

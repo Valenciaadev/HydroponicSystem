@@ -132,6 +132,9 @@ flowchart LR
     AE --> CS[Actuator/Dosing Services]
     S --> C[(actuator_commands / DB v2)]
     CS --> C
+    UI --> OPS[OperationalStatusService]
+    OPS --> C
+    OPS --> DB
     S --> EG[EdgeCommandGateway]
     CS --> EG
     EG -. DEV in-process simulado .-> EI[DesktopCommandIngress Edge]
@@ -167,6 +170,15 @@ de Automation, timers ni composición Edge.
 salida de consola, nivel configurable y redacción defensiva de valores
 sensibles. Conexión Core DB, fallos de Automation y rechazo de telemetría Edge
 usan esta frontera; algunos mensajes puramente UI aún usan consola.
+
+**IMPLEMENTADO / EVIDENCE-BASED UX:** `OperationalStatusService` proyecta
+health/freshness y lifecycle sin acceder a serial/MQTT ni mutar Core. La UI
+distingue `unknown/online/offline/stale`, conserva desired y reported separados,
+y solo presenta completed cuando existe timestamp de ACK durable. Un command
+demorado conserva `requested|sent` con tono de advertencia; no se inventan
+`expired`, error físico ni disponibilidad. El gateway DEV declara explícitamente
+SIMULATION. Actuadores, Sensores e Inicio refrescan esta evidencia de forma no
+modal y Operator permanece read-only según `DEC-048`.
 
 **IMPLEMENTADO:** `views/theme.py` aplica una paleta global antes de construir
 Views y tematiza también diálogos Qt. Automation usa tarjetas y un editor

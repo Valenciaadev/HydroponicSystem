@@ -1054,3 +1054,28 @@ health, alertas, cámara o ACK. El cierre integral de producto continúa en
 HD-014–HD-018, MB-007–MB-009 y HD-022. Deployment y hardware siguen gated.
 
 Revisable: Yes
+
+## DEC-069 — La UX operacional presenta evidencia y freshness por separado
+
+Status: Accepted
+
+Decision: Desktop deriva su presentación operacional únicamente de fuentes
+explícitas: disponibilidad del gateway, timestamps de telemetría/estado,
+lifecycle durable del command y estado físico reportado. `unknown`, `online`,
+`offline` y `stale` no se fusionan; `reported` permanece separado del estado
+del command. La política inicial de freshness visual es 5 minutos y puede
+inyectarse para pruebas/evolución.
+
+Reason: Disponibilidad de un adapter, `desired_state`, escritura/publish o
+`sent` no acreditan Arduino online, ACK ni ejecución. A la vez, evidencia
+antigua no demuestra offline: debe verse como stale. Esta separación permite
+operar sin falsos positivos mientras health productivo y HIL siguen pendientes.
+
+Consequences: Core `pending|sent|acknowledged|failed|expired` se presenta como
+`requested|sent|completed|failed|expired`. `accepted` solo aparece con evidencia
+explícita y no se inventa cuando Core conserva `sent`. El gateway simulado se
+identifica como simulación y no confirma hardware. Operator conserva lectura,
+pero `DEC-048` bloquea mutaciones físicas; las vistas dependen de un modelo de
+presentación y nunca de serial/MQTT directos.
+
+Revisable: Yes
