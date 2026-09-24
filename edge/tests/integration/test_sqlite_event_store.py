@@ -38,6 +38,41 @@ class SQLiteEventStoreTests(unittest.TestCase):
                 raise RuntimeError("inject")
         self.assertEqual(list(self.store.journal_events()), [])
 
+    def test_journal_trace_is_filtered_bounded_and_chronological(self) -> None:
+        self.store.open()
+        first = self.store.append_journal(
+            "command.accepted", {"secret_payload": "not-for-diagnostics"}, aggregate_id="command-1"
+        )
+        second = self.store.append_journal(
+            "command.completed", {"state": 1}, aggregate_id="command-1"
+        )
+        self.store.append_journal("command.completed", {"state": 0}, aggregate_id="command-2")
+
+        events = list(self.store.journal_events(aggregate_id="command-1", limit=1))
+        self.assertEqual([event["id"] for event in events], [second])
+        accepted = list(self.store.journal_events(event_type="command.accepted", limit=10))
+        self.assertEqual([event["id"] for event in accepted], [first])
+        with self.assertRaises(ValueError):
+            list(self.store.journal_events(limit=0))
+
+    def test_operational_metrics_are_low_cardinality_and_durable(self) -> None:
+        self.store.open()
+        payload = {"request": {"command_uuid": "one"}, "ttl_ms": 1000, "wire_fields": {}}
+        self.store.register_command("one", payload)
+        self.store.append_journal("command.received", {"safe": True}, aggregate_id="one")
+        item_id = self.store.enqueue_outbox("telemetry", {"event_uuid": "event-1"}, "event-1")
+        self.store.record_outbox_attempts([item_id])
+        self.store.close()
+        self.store.open()
+
+        metrics = self.store.operational_metrics()
+        self.assertEqual(metrics["journal_total"], 1)
+        self.assertEqual(metrics["commands_by_status"], {"received": 1})
+        self.assertEqual(metrics["outbox_by_status"], {"pending": 1})
+        self.assertEqual(metrics["outbox_receipts_by_status"], {})
+        self.assertEqual(metrics["outbox_retrying"], 1)
+        self.assertNotIn("one", str(metrics))
+
     def test_outbox_is_ordered_and_idempotent(self) -> None:
         self.store.open()
         first = self.store.enqueue_outbox("telemetry", {"value": 0}, "event-1")

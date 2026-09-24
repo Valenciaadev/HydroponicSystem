@@ -1,7 +1,8 @@
 from datetime import datetime, timedelta, timezone
+import logging
 from threading import Lock
 
-from config.logging_config import get_logger
+from config.logging_config import get_logger, log_event
 from models.repositories.automation_repository import AutomationRepository
 from services.actuator_command_service import ActuatorCommandService
 from services.automation_service import AutomationService
@@ -97,6 +98,15 @@ class AutomationEngine:
                 summary["claimed"] += 1
                 if execution["status_key"] == "skipped":
                     summary["skipped"] += 1
+                    log_event(
+                        LOGGER,
+                        logging.INFO,
+                        "automation.execution.skipped",
+                        component="automation",
+                        execution_uuid=execution["execution_uuid"],
+                        action_key=rule["action_key"],
+                        outcome="misfire",
+                    )
                     continue
 
                 try:
@@ -107,13 +117,27 @@ class AutomationEngine:
                         finished_at=now,
                     )
                     summary["dispatched"] += 1
+                    log_event(
+                        LOGGER,
+                        logging.INFO,
+                        "automation.execution.dispatched",
+                        component="automation",
+                        execution_uuid=execution["execution_uuid"],
+                        command_uuid=result.get("command_uuid"),
+                        action_key=rule["action_key"],
+                        outcome="dispatched",
+                    )
                 except Exception as error:
                     command_id = getattr(error, "actuator_command_id", None)
-                    LOGGER.warning(
-                        "Falló el dispatch Automation execution=%s action=%s: %s",
-                        execution["execution_uuid"],
-                        rule["action_key"],
-                        error,
+                    log_event(
+                        LOGGER,
+                        logging.WARNING,
+                        "automation.execution.failed",
+                        component="automation",
+                        execution_uuid=execution["execution_uuid"],
+                        action_key=rule["action_key"],
+                        outcome="failed",
+                        exception_type=type(error).__name__,
                     )
                     try:
                         self.automation_repository.mark_failed(
@@ -123,14 +147,31 @@ class AutomationEngine:
                             finished_at=now,
                         )
                     except Exception:
-                        LOGGER.exception(
-                            "No se pudo persistir el fallo Automation execution=%s",
-                            execution["execution_uuid"],
+                        log_event(
+                            LOGGER,
+                            logging.ERROR,
+                            "automation.failure_persistence.failed",
+                            component="automation",
+                            execution_uuid=execution["execution_uuid"],
+                            outcome="failed",
+                            exc_info=True,
                         )
                         raise
                     finally:
                         summary["failed"] += 1
 
+            if summary["claimed"]:
+                log_event(
+                    LOGGER,
+                    logging.INFO,
+                    "automation.tick.completed",
+                    component="automation",
+                    outcome="completed",
+                    claimed=summary["claimed"],
+                    dispatched=summary["dispatched"],
+                    skipped=summary["skipped"],
+                    failed=summary["failed"],
+                )
             return summary
         finally:
             self._tick_lock.release()

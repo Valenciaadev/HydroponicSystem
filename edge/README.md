@@ -120,10 +120,15 @@ Pruebas seguras disponibles:
 ```text
 python -m hydrobox_edge --check-config
 python -m hydrobox_edge --self-test
+python -m hydrobox_edge --diagnostics
+python -m hydrobox_edge --trace-id <command-or-batch-id> --limit 100
 python -m hydrobox_edge --run
 ```
 
 `--self-test` solo abre la base SQLite indicada y la cierra. No inicia adapters.
+`--diagnostics` entrega health y contadores durables de baja cardinalidad;
+`--trace-id` entrega únicamente metadata acotada del journal, nunca payloads.
+Ambos son locales y tampoco inician transports.
 `--run` sólo compone selecciones `fake`/`disabled`; rechaza adapters reales aún
 no implementados y no debe confundirse con un deployment productivo.
 

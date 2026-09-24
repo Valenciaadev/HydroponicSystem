@@ -2,12 +2,18 @@ from collections.abc import Mapping
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 import math
+import logging
 from uuid import RFC_4122, UUID
+
+from config.logging_config import get_logger, log_event
 
 from models.repositories.measurement_repository import (
     MeasurementRepository,
     SENSOR_KEYS,
 )
+
+
+LOGGER = get_logger(__name__)
 
 
 class EdgeTelemetryIngestionService:
@@ -24,7 +30,26 @@ class EdgeTelemetryIngestionService:
             normalized["event_uuid"]
         )
         if existing is not None:
-            _assert_same_snapshot(existing, normalized)
+            try:
+                _assert_same_snapshot(existing, normalized)
+            except ValueError:
+                log_event(
+                    LOGGER,
+                    logging.WARNING,
+                    "telemetry.ingest.conflict",
+                    component="telemetry_ingestion",
+                    event_uuid=normalized["event_uuid"],
+                    outcome="conflict",
+                )
+                raise
+            log_event(
+                LOGGER,
+                logging.INFO,
+                "telemetry.ingest.duplicate",
+                component="telemetry_ingestion",
+                event_uuid=normalized["event_uuid"],
+                outcome="duplicate",
+            )
             return _result("duplicate", existing, normalized)
 
         saved = self.measurement_repository.save_snapshot(
@@ -34,6 +59,14 @@ class EdgeTelemetryIngestionService:
             source_record_key=normalized["source_record_key"],
             event_uuid=normalized["event_uuid"],
             allow_empty=True,
+        )
+        log_event(
+            LOGGER,
+            logging.INFO,
+            "telemetry.ingest.inserted",
+            component="telemetry_ingestion",
+            event_uuid=normalized["event_uuid"],
+            outcome="inserted",
         )
         return _result("inserted", saved, normalized)
 

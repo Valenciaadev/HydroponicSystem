@@ -196,10 +196,44 @@ class SQLiteEventStore:
         )
         return int(cursor.lastrowid)
 
-    def journal_events(self) -> Iterator[Mapping[str, Any]]:
+    def journal_events(
+        self,
+        *,
+        aggregate_id: str | None = None,
+        event_type: str | None = None,
+        limit: int | None = None,
+    ) -> Iterator[Mapping[str, Any]]:
+        if aggregate_id is not None and (
+            not isinstance(aggregate_id, str) or not aggregate_id
+        ):
+            raise ValueError("aggregate_id must be a nonempty string when present")
+        if event_type is not None and (
+            not isinstance(event_type, str) or not event_type
+        ):
+            raise ValueError("event_type must be a nonempty string when present")
+        if limit is not None and (type(limit) is not int or not 1 <= limit <= 1000):
+            raise ValueError("limit must be between 1 and 1000")
+
+        clauses: list[str] = []
+        parameters: list[Any] = []
+        if aggregate_id is not None:
+            clauses.append("aggregate_id = ?")
+            parameters.append(aggregate_id)
+        if event_type is not None:
+            clauses.append("event_type = ?")
+            parameters.append(event_type)
+        where = "" if not clauses else " WHERE " + " AND ".join(clauses)
+        order = " ORDER BY id" if limit is None else " ORDER BY id DESC LIMIT ?"
+        if limit is not None:
+            parameters.append(limit)
         rows = self._execute(
-            "SELECT id, event_type, aggregate_id, payload_json, created_at FROM journal ORDER BY id"
+            "SELECT id, event_type, aggregate_id, payload_json, created_at FROM journal"
+            + where
+            + order,
+            tuple(parameters),
         ).fetchall()
+        if limit is not None:
+            rows = list(reversed(rows))
         for row in rows:
             yield {
                 "id": int(row["id"]),
@@ -208,6 +242,47 @@ class SQLiteEventStore:
                 "payload": json.loads(row["payload_json"]),
                 "created_at": row["created_at"],
             }
+
+    def operational_metrics(self) -> Mapping[str, Any]:
+        """Return bounded, low-cardinality counters derived from durable state."""
+
+        def grouped(table: str, column: str) -> dict[str, int]:
+            rows = self._execute(
+                f"SELECT {column}, COUNT(*) AS item_count FROM {table} "
+                f"WHERE {column} IS NOT NULL GROUP BY {column}"
+            ).fetchall()
+            return {
+                str(row[column]): int(row["item_count"])
+                for row in rows
+            }
+
+        totals = self._execute(
+            "SELECT "
+            "(SELECT COUNT(*) FROM journal) AS journal_total, "
+            "(SELECT COUNT(*) FROM command_inbox) AS commands_total, "
+            "(SELECT COUNT(*) FROM mqtt_inbox) AS mqtt_messages_total, "
+            "(SELECT COUNT(*) FROM telemetry_batches) AS telemetry_batches_total, "
+            "(SELECT COUNT(*) FROM telemetry_samples) AS telemetry_samples_total, "
+            "(SELECT COUNT(*) FROM outbox) AS outbox_total, "
+            "(SELECT COUNT(*) FROM outbox WHERE status = 'pending' AND attempts > 0) "
+            "AS outbox_retrying"
+        ).fetchone()
+        if totals is None:
+            raise StoreError("cannot derive Edge operational metrics")
+        return {
+            "journal_total": int(totals["journal_total"]),
+            "commands_total": int(totals["commands_total"]),
+            "commands_by_status": grouped("command_inbox", "status"),
+            "mqtt_messages_total": int(totals["mqtt_messages_total"]),
+            "mqtt_messages_by_status": grouped("mqtt_inbox", "status"),
+            "telemetry_batches_total": int(totals["telemetry_batches_total"]),
+            "telemetry_batches_by_status": grouped("telemetry_batches", "status"),
+            "telemetry_samples_total": int(totals["telemetry_samples_total"]),
+            "outbox_total": int(totals["outbox_total"]),
+            "outbox_by_status": grouped("outbox", "status"),
+            "outbox_receipts_by_status": grouped("outbox", "receipt_status"),
+            "outbox_retrying": int(totals["outbox_retrying"]),
+        }
 
     def register_command(self, command_uuid: str, payload: Mapping[str, Any]) -> Mapping[str, Any]:
         if not command_uuid:

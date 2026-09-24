@@ -12,6 +12,7 @@ from .bootstrap import bootstrap_resources
 from .composition import compose_simulated_runtime
 from .config import EdgeConfig
 from .domain.errors import EdgeError
+from .observability import diagnostics_document, trace_document
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -20,8 +21,24 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--check-config", action="store_true", help="validate environment without opening I/O")
     mode.add_argument("--self-test", action="store_true", help="validate config and local store only")
     mode.add_argument(
+        "--diagnostics",
+        action="store_true",
+        help="print safe local health and durable counters without opening transports",
+    )
+    mode.add_argument(
+        "--trace-id",
+        metavar="AGGREGATE_ID",
+        help="print bounded journal metadata for one command or batch identity",
+    )
+    mode.add_argument(
         "--run", action="store_true",
         help="run only the currently implemented fake/disabled adapters",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=100,
+        help="maximum trace events (1-1000; only with --trace-id)",
     )
     return parser
 
@@ -29,6 +46,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        if args.trace_id is None and args.limit != 100:
+            raise ValueError("--limit is only valid with --trace-id")
         config = EdgeConfig.from_environment()
         if args.check_config:
             print(json.dumps({"status": "ok", "environment": config.environment.value}))
@@ -40,6 +59,33 @@ def main(argv: list[str] | None = None) -> int:
                 return 130
         resources = bootstrap_resources(config)
         try:
+            if args.diagnostics:
+                print(
+                    json.dumps(
+                        diagnostics_document(
+                            resources.store,
+                            resources.health,
+                            site_id=config.site_id,
+                            device_id=config.device_id,
+                        ),
+                        separators=(",", ":"),
+                        sort_keys=True,
+                    )
+                )
+                return 0
+            if args.trace_id is not None:
+                print(
+                    json.dumps(
+                        trace_document(
+                            resources.store,
+                            args.trace_id,
+                            limit=args.limit,
+                        ),
+                        separators=(",", ":"),
+                        sort_keys=True,
+                    )
+                )
+                return 0
             snapshot = resources.health.snapshot()
             print(
                 json.dumps(
@@ -53,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         finally:
             resources.close()
-    except EdgeError as error:
+    except (EdgeError, ValueError) as error:
         print(f"startup rejected: {type(error).__name__}", file=sys.stderr)
         return 2
 

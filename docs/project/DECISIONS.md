@@ -1079,3 +1079,25 @@ pero `DEC-048` bloquea mutaciones físicas; las vistas dependen de un modelo de
 presentación y nunca de serial/MQTT directos.
 
 Revisable: Yes
+
+## DEC-070 — Correlacionar observabilidad con identidades de dominio
+
+Status: Accepted
+
+Decision: Usar como correlación primaria la identidad durable que ya pertenece
+al flujo: `command_uuid`, `execution_uuid`, `event_uuid` o la identidad física
+`boot_id` + `batch_seq` + `index`. `request_id` queda limitado al hop HTTP. Logs
+y métricas son diagnóstico; Core, journal/inbox/outbox y receipts continúan
+siendo la evidencia autoritativa. Los logs estructurados admiten solo metadata
+acotada y redactada, nunca payloads completos ni secretos.
+
+Reason: Crear IDs paralelos rompería la traza entre contratos ya publicados y
+permitiría confundir observación con ACK. Reutilizar identidades canónicas hace
+posible reconstruir recorridos sin migrations ni cambios incompatibles.
+
+Consequences: MQTT y serial deben conservar la relación con `command_uuid`;
+telemetría usa orden físico antes de obtener su UUID Sync. Métricas no usan IDs
+como labels de alta cardinalidad. Web/Mobile amplían su instrumentación en
+WB-009/MB-009 sin cambiar estas semánticas.
+
+Revisable: Yes

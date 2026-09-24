@@ -1,4 +1,6 @@
-from config.logging_config import get_logger
+import logging
+
+from config.logging_config import get_logger, log_event
 from models.repositories.actuator_repository import ActuatorRepository
 from services.dispatch_error import DispatchError
 
@@ -37,9 +39,14 @@ class ActuatorCommandService:
                 **kwargs,
             )
         except Exception:
-            LOGGER.exception(
-                "No se pudo persistir el fallo del comando actuator=%s",
-                command.get("command_uuid"),
+            log_event(
+                LOGGER,
+                logging.ERROR,
+                "command.failure_persistence.failed",
+                component="actuator_command",
+                command_uuid=command.get("command_uuid"),
+                outcome="failed",
+                exc_info=True,
             )
             return command
 
@@ -62,6 +69,7 @@ class ActuatorCommandService:
             target_state,
             requested_by_user_id=requested_by_user_id,
         )
+        self._log_created(command)
         return self._dispatch(
             command,
             lambda: submitter(command),
@@ -92,6 +100,7 @@ class ActuatorCommandService:
             duration_ms,
             requested_by_user_id=requested_by_user_id,
         )
+        self._log_created(command)
         return self._dispatch(
             command,
             lambda: submitter(command),
@@ -101,6 +110,16 @@ class ActuatorCommandService:
         try:
             accepted = adapter_call()
         except Exception as error:
+            log_event(
+                LOGGER,
+                logging.WARNING,
+                "command.dispatch.failed",
+                component="actuator_command",
+                operation=command.get("command_key"),
+                command_uuid=command.get("command_uuid"),
+                outcome="adapter_exception",
+                exception_type=type(error).__name__,
+            )
             message = f"El adaptador produjo una excepción: {error}"
             failed_command = self._mark_failed(
                 command,
@@ -113,6 +132,15 @@ class ActuatorCommandService:
             ) from error
 
         if accepted is not True:
+            log_event(
+                LOGGER,
+                logging.WARNING,
+                "command.dispatch.rejected",
+                component="actuator_command",
+                operation=command.get("command_key"),
+                command_uuid=command.get("command_uuid"),
+                outcome="rejected",
+            )
             message = "El adaptador rechazó el comando de actuador."
             failed_command = self._mark_failed(
                 command,
@@ -128,10 +156,26 @@ class ActuatorCommandService:
             )
         except Exception as error:
             tracking_error = str(error)
-            LOGGER.exception(
-                "Edge aceptó el comando, pero mark_sent falló command=%s",
-                command["command_uuid"],
+            log_event(
+                LOGGER,
+                logging.ERROR,
+                "command.tracking.failed",
+                component="actuator_command",
+                command_uuid=command["command_uuid"],
+                outcome="failed",
+                exception_type=type(error).__name__,
+                exc_info=True,
             )
+
+        log_event(
+            LOGGER,
+            logging.INFO,
+            "command.dispatch.accepted",
+            component="actuator_command",
+            operation=command.get("command_key"),
+            command_uuid=command["command_uuid"],
+            outcome="accepted",
+        )
 
         return {
             "accepted": True,
@@ -140,3 +184,15 @@ class ActuatorCommandService:
             "actuator_command_id": command["actuator_command_id"],
             "tracking_error": tracking_error,
         }
+
+    @staticmethod
+    def _log_created(command):
+        log_event(
+            LOGGER,
+            logging.INFO,
+            "command.created",
+            component="actuator_command",
+            operation=command.get("command_key"),
+            command_uuid=command.get("command_uuid"),
+            outcome="pending",
+        )

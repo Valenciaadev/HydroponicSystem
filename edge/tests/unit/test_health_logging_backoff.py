@@ -30,11 +30,12 @@ class HealthLoggingBackoffTests(unittest.TestCase):
         redacted = redact({"site_id": "site_a", "password": "unsafe", "nested": {"api_token": "unsafe"}})
         self.assertEqual(redacted["password"], REDACTED)
         self.assertEqual(redacted["nested"]["api_token"], REDACTED)
+        self.assertEqual(redact({"site_key": "site_a"})["site_key"], "site_a")
         self.assertEqual(redact("Authorization: unsafe"), f"Authorization={REDACTED}")
 
         record = logging.LogRecord("edge", logging.ERROR, __file__, 1, {"password": "unsafe"}, (), None)
         rendered = json.loads(JsonFormatter().format(record))
-        self.assertEqual(rendered["message"]["password"], REDACTED)
+        self.assertEqual(rendered["password"], REDACTED)
         self.assertNotIn("unsafe", json.dumps(rendered))
 
     def test_all_configured_remote_components_must_be_online_for_ready(self) -> None:

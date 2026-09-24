@@ -20,6 +20,16 @@ class EventStore(Protocol):
         self, event_type: str, payload: Mapping[str, Any], *, aggregate_id: str | None = None
     ) -> int: ...
 
+    def journal_events(
+        self,
+        *,
+        aggregate_id: str | None = None,
+        event_type: str | None = None,
+        limit: int | None = None,
+    ) -> Iterator[Mapping[str, Any]]: ...
+
+    def operational_metrics(self) -> Mapping[str, Any]: ...
+
     def register_command(self, command_uuid: str, payload: Mapping[str, Any]) -> Mapping[str, Any]: ...
 
     def command_record(self, command_uuid: str) -> Mapping[str, Any] | None: ...

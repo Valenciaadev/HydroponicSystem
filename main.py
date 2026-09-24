@@ -1,4 +1,5 @@
 import atexit
+import logging
 import signal
 import sys
 
@@ -11,7 +12,7 @@ from PyQt5.QtWidgets import (
 )
 
 from config.runtime import DEVELOPMENT_MODE, HYDROBOX_MODE
-from config.logging_config import configure_logging, get_logger
+from config.logging_config import configure_logging, get_logger, log_event
 from models.repositories.actuator_repository import ActuatorRepository
 from services.actuator_command_service import ActuatorCommandService
 from services.application_lifecycle import ApplicationInstanceLock
@@ -192,14 +193,22 @@ class AuthenticationWindow(QDialog):
         try:
             recovered = self.automation_engine.recover_abandoned()
             if recovered:
-                LOGGER.warning(
-                    "Automation recuperó %s ejecución(es) abandonada(s).",
-                    recovered,
+                log_event(
+                    LOGGER,
+                    logging.WARNING,
+                    "automation.recovery.completed",
+                    component="automation",
+                    outcome="recovered",
+                    failed=recovered,
                 )
         except Exception as error:
-            LOGGER.warning(
-                "Automation recovery no disponible: %s",
-                error,
+            log_event(
+                LOGGER,
+                logging.WARNING,
+                "automation.recovery.failed",
+                component="automation",
+                outcome="failed",
+                exception_type=type(error).__name__,
                 exc_info=True,
             )
 
@@ -209,12 +218,14 @@ class AuthenticationWindow(QDialog):
             return
         try:
             summary = self.automation_engine.tick()
-            if summary["claimed"]:
-                LOGGER.info("Automation tick: %s", summary)
         except Exception as error:
-            LOGGER.warning(
-                "Automation tick falló: %s",
-                error,
+            log_event(
+                LOGGER,
+                logging.WARNING,
+                "automation.tick.failed",
+                component="automation",
+                outcome="failed",
+                exception_type=type(error).__name__,
                 exc_info=True,
             )
 

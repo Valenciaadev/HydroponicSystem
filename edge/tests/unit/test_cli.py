@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from hydrobox_edge.__main__ import main
+from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 
 
 class EdgeCliTests(unittest.TestCase):
@@ -49,6 +50,54 @@ class EdgeCliTests(unittest.TestCase):
         with patch.dict("os.environ", values, clear=True), redirect_stderr(error):
             self.assertEqual(main(["--check-config"]), 2)
         self.assertNotIn(unsafe, error.getvalue())
+
+    def test_diagnostics_reports_safe_health_and_durable_counters(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            values = {
+                "HYDROBOX_EDGE_SITE_ID": "site_test",
+                "HYDROBOX_EDGE_DEVICE_ID": "edge_test",
+                "HYDROBOX_EDGE_ENVIRONMENT": "test",
+                "HYDROBOX_EDGE_STATE_DIR": str(Path(directory).resolve()),
+            }
+            output = StringIO()
+            with patch.dict("os.environ", values, clear=True), redirect_stdout(output):
+                self.assertEqual(main(["--diagnostics"]), 0)
+            document = json.loads(output.getvalue())
+            self.assertEqual(document["site_id"], "site_test")
+            self.assertEqual(document["runtime"]["components"]["store"]["state"], "online")
+            self.assertEqual(document["metrics"]["journal_total"], 0)
+            self.assertNotIn("database", output.getvalue().lower())
+
+    def test_trace_reports_metadata_only_and_honors_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            state_dir = Path(directory).resolve()
+            store = SQLiteEventStore(state_dir / "edge.sqlite3")
+            store.open()
+            store.append_journal(
+                "command.accepted",
+                {"password": "must-not-appear", "raw": "payload"},
+                aggregate_id="command-41",
+            )
+            store.append_journal(
+                "command.completed",
+                {"state": 1},
+                aggregate_id="command-41",
+            )
+            store.close()
+            values = {
+                "HYDROBOX_EDGE_SITE_ID": "site_test",
+                "HYDROBOX_EDGE_DEVICE_ID": "edge_test",
+                "HYDROBOX_EDGE_ENVIRONMENT": "test",
+                "HYDROBOX_EDGE_STATE_DIR": str(state_dir),
+            }
+            output = StringIO()
+            with patch.dict("os.environ", values, clear=True), redirect_stdout(output):
+                self.assertEqual(main(["--trace-id", "command-41", "--limit", "1"]), 0)
+            document = json.loads(output.getvalue())
+            self.assertEqual(document["event_count"], 1)
+            self.assertEqual(document["events"][0]["event_type"], "command.completed")
+            self.assertNotIn("must-not-appear", output.getvalue())
+            self.assertNotIn("payload", output.getvalue())
 
     def test_run_rejects_unimplemented_real_adapter_without_leaking_lock(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
