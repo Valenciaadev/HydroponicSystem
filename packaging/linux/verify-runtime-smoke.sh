@@ -34,9 +34,14 @@ for _ in 1 2 3 4 5; do
 done
 
 set +e
-hydrobox-desktop >"$TEST_HOME/second.log" 2>&1
+timeout --signal=KILL 30s hydrobox-desktop >"$TEST_HOME/second.log" 2>&1
 SECOND_STATUS=$?
 set -e
+if [[ "$SECOND_STATUS" -eq 124 || "$SECOND_STATUS" -eq 137 ]]; then
+    cat "$TEST_HOME/second.log" >&2
+    echo "La segunda instancia no fue rechazada dentro de 30 segundos." >&2
+    exit 1
+fi
 if [[ "$SECOND_STATUS" -ne 2 ]]; then
     cat "$TEST_HOME/second.log" >&2
     echo "La segunda instancia devolvió $SECOND_STATUS; se esperaba 2." >&2

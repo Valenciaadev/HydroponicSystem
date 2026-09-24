@@ -108,9 +108,9 @@ fi
 if [[ "$TEST_PACKAGE" -eq 1 ]]; then
     DEPENDS=""
 elif [[ "$PROFILE" == "desktop" ]]; then
-    DEPENDS="python3 (>= 3.10), python3 (<< 3.12), libgl1, libxkbcommon-x11-0, libxcb-xinerama0"
+    DEPENDS="python3 (>= 3.10), python3 (<< 3.12), util-linux, libgl1, libxkbcommon-x11-0, libxcb-xinerama0"
 else
-    DEPENDS="python3 (>= 3.10), python3 (<< 3.12), python3-pyqt5, python3-opencv, python3-numpy, python3-matplotlib, python3-reportlab, python3-bcrypt, python3-serial, python3-dateutil, python3-tz"
+    DEPENDS="python3 (>= 3.10), python3 (<< 3.12), util-linux, python3-pyqt5, python3-opencv, python3-numpy, python3-matplotlib, python3-reportlab, python3-bcrypt, python3-serial, python3-dateutil, python3-tz"
 fi
 
 {

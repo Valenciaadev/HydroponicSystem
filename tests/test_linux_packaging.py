@@ -14,6 +14,9 @@ class LinuxPackagingTests(unittest.TestCase):
         self.assertIn("XDG_CONFIG_HOME", launcher)
         self.assertIn("XDG_STATE_HOME", launcher)
         self.assertIn("HYDROBOX_ENV_FILE", launcher)
+        self.assertIn("XDG_RUNTIME_DIR", launcher)
+        self.assertIn('flock -n "$LOCK_FD"', launcher)
+        self.assertIn("exit 2", launcher)
         self.assertIn("exec /usr/bin/python3 main.py", launcher)
         self.assertNotIn(".venv", launcher)
 
@@ -73,7 +76,13 @@ class LinuxPackagingTests(unittest.TestCase):
 
         self.assertIn('kill -0 "$APP_PID"', verifier)
         self.assertIn('SECOND_STATUS" -ne 2', verifier)
+        self.assertIn("timeout --signal=KILL 30s", verifier)
         self.assertIn("QT_QPA_PLATFORM=offscreen", verifier)
+
+    def test_runtime_dependencies_include_early_launcher_lock_tool(self):
+        builder = (PACKAGING / "build-deb.sh").read_text(encoding="utf-8")
+
+        self.assertGreaterEqual(builder.count("util-linux"), 2)
 
 
 if __name__ == "__main__":

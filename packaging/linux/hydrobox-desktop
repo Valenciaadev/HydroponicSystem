@@ -33,5 +33,21 @@ case "${1:-}" in
         ;;
 esac
 
+# Reject a duplicate installed instance before importing the full Python/Qt
+# application. The in-process QLockFile remains the cross-platform authority;
+# this launcher lock prevents a second Linux process from blocking in imports.
+if [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then
+    LOCK_DIR="$XDG_RUNTIME_DIR/hydrobox"
+else
+    LOCK_DIR="$STATE_HOME"
+fi
+LOCK_FILE="$LOCK_DIR/desktop-launcher.lock"
+install -d -m 700 "$LOCK_DIR"
+exec {LOCK_FD}>"$LOCK_FILE"
+if ! flock -n "$LOCK_FD"; then
+    printf 'HydroBox Desktop ya está ejecutándose para este usuario.\n' >&2
+    exit 2
+fi
+
 cd "$APP_DIR"
 exec /usr/bin/python3 main.py "$@"
