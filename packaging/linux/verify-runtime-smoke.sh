@@ -48,4 +48,6 @@ if [[ "$SECOND_STATUS" -ne 2 ]]; then
     exit 1
 fi
 
-test -s "$TEST_HOME/.local/state/hydrobox/logs/hydrobox-desktop.log"
+grep -F "HydroBox Desktop ya está ejecutándose para este usuario." \
+    "$TEST_HOME/second.log"
+test -f "$TEST_HOME/.local/state/hydrobox/logs/hydrobox-desktop.log"

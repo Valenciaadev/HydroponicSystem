@@ -77,6 +77,18 @@ class LinuxPackagingTests(unittest.TestCase):
         self.assertIn('kill -0 "$APP_PID"', verifier)
         self.assertIn('SECOND_STATUS" -ne 2', verifier)
         self.assertIn("timeout --signal=KILL 30s", verifier)
+        self.assertIn(
+            "HydroBox Desktop ya está ejecutándose para este usuario.",
+            verifier,
+        )
+        self.assertIn(
+            'test -f "$TEST_HOME/.local/state/hydrobox/logs/hydrobox-desktop.log"',
+            verifier,
+        )
+        self.assertNotIn(
+            'test -s "$TEST_HOME/.local/state/hydrobox/logs/hydrobox-desktop.log"',
+            verifier,
+        )
         self.assertIn("QT_QPA_PLATFORM=offscreen", verifier)
 
     def test_runtime_dependencies_include_early_launcher_lock_tool(self):
