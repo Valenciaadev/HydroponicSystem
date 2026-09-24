@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `e744aa7` publicado; `a696753` + este checkpoint locales | HD-015 publicado; revalidación CI del lock Linux pendiente |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `d32eeff` publicado; `0f8119b` + este checkpoint locales | HD-015 publicado; segunda revalidación CI del lock Linux pendiente |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `4c2e5bc` publicado | correlación API/MQTT de HD-015 publicada; artefactos Vite locales preservados |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `0fa9ccd` publicado | manifiesto Mobile v1 verificado; #8 continúa abierto por dependencias posteriores |
 
@@ -96,9 +96,13 @@ está COMPLETADA / VERIFICADA LOCALMENTE** en Desktop/Edge `60e545d` y Web
 bloqueó durante más de diez minutos al iniciar una segunda instancia amd64 y se
 canceló para no consumir el runner hasta su timeout. `a696753` añade al launcher
 instalado un lock temprano por usuario, conserva `QLockFile` como segunda capa
-y acota el smoke test a 30 segundos; su push/revalidación y el cierre de
-Desktop #20 siguen pendientes. La siguiente unidad es **Fase 26 / HD-016 —
-alertas y notificaciones**, todavía sin implementar.
+y acota el smoke test a 30 segundos. CI `36065159449` comprobó en amd64 y arm64
+que el rechazo ya ocurre tras el probe de cinco segundos, pero falló porque la
+aserción legacy exigía contenido que antes escribía la segunda instancia al
+alcanzar Python. `0f8119b` verifica ahora el mensaje explícito del launcher y la
+existencia del archivo de log; su push/revalidación y el cierre de Desktop #20
+siguen pendientes. La siguiente unidad es **Fase 26 / HD-016 — alertas y
+notificaciones**, todavía sin implementar.
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -376,12 +380,18 @@ alertas y notificaciones**, todavía sin implementar.
 - Revalidación de publicación HD-015: CI Linux `35957433997` pasó arm64
   completo, pero amd64 quedó bloqueado en `Verify packaged runtime and instance
   lock` y fue cancelado. La corrección `a696753` pasa **11/11** pruebas
-  focalizadas, sintaxis Bash con Git Bash y `git diff --check`; requiere push y
-  ambos jobs verdes antes de cerrar #20.
+  focalizadas, sintaxis Bash con Git Bash y `git diff --check`; fue publicada
+  en `d32eeff` para revalidación.
+- CI `36065159449` confirmó que el lock temprano elimina el bloqueo en ambos
+  perfiles. Ambos jobs fallaron únicamente en el último `test -s`: el log se
+  crea al configurar logging, pero ya no recibe la advertencia de la segunda
+  instancia porque esta termina en el launcher. `0f8119b` sustituye esa
+  dependencia accidental por `grep` del mensaje de rechazo y `test -f`; las
+  **11/11** pruebas focalizadas, sintaxis Bash y `git diff --check` pasan.
 
 ## Siguiente acción EXACTA
 
-1. Publicar con aprobación explícita Desktop `a696753` + este checkpoint.
+1. Publicar con aprobación explícita Desktop `0f8119b` + este checkpoint.
 2. Confirmar los jobs Linux amd64/arm64 del nuevo HEAD y cerrar Desktop #20 solo
    con evidencia verde. Web no tiene workflow Actions; su evidencia publicada
    es la suite local 182/182. HD-015 no acredita deployment, collector central
