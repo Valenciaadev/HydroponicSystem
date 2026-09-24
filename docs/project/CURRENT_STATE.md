@@ -7,8 +7,8 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `2f3d7ba` publicado; `60e545d` + este checkpoint locales | HD-015 completo localmente; publicación/CI pendientes |
-| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `6f986b8` publicado; `4c2e5bc` local | correlación API/MQTT de HD-015 lista; artefactos Vite locales preservados |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `e744aa7` publicado; `a696753` + este checkpoint locales | HD-015 publicado; revalidación CI del lock Linux pendiente |
+| Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `4c2e5bc` publicado | correlación API/MQTT de HD-015 publicada; artefactos Vite locales preservados |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `0fa9ccd` publicado | manifiesto Mobile v1 verificado; #8 continúa abierto por dependencias posteriores |
 
 `../Firmware/` y `../Legacy-Reference/` siguen READ-ONLY. No hardware, flash,
@@ -92,9 +92,13 @@ para HD-013–HD-018. **Fase 24 / HD-014 está COMPLETADA / VERIFICADA /
 PUBLICADA**: `18cceec` implementa la UX, `01019aa` cierra su continuidad y CI
 `35944146180` pasa amd64/arm64. Desktop #19 está cerrada. **Fase 25 / HD-015
 está COMPLETADA / VERIFICADA LOCALMENTE** en Desktop/Edge `60e545d` y Web
-`4c2e5bc`; publicación, CI y cierre de Desktop #20 continúan pendientes del
-gate de push. La siguiente unidad es **Fase 26 / HD-016 — alertas y
-notificaciones**, todavía sin implementar.
+`4c2e5bc`, ambos publicados. La CI Linux `35957433997` confirmó arm64 pero se
+bloqueó durante más de diez minutos al iniciar una segunda instancia amd64 y se
+canceló para no consumir el runner hasta su timeout. `a696753` añade al launcher
+instalado un lock temprano por usuario, conserva `QLockFile` como segunda capa
+y acota el smoke test a 30 segundos; su push/revalidación y el cierre de
+Desktop #20 siguen pendientes. La siguiente unidad es **Fase 26 / HD-016 —
+alertas y notificaciones**, todavía sin implementar.
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -369,13 +373,19 @@ notificaciones**, todavía sin implementar.
   pasan. Pint global detecta 44 archivos legacy ya existentes fuera del slice.
   No se ejecutó Vite para preservar `public/build`: continúan únicamente el
   borrado/modificación/archivo nuevo preexistentes y no están en `4c2e5bc`.
+- Revalidación de publicación HD-015: CI Linux `35957433997` pasó arm64
+  completo, pero amd64 quedó bloqueado en `Verify packaged runtime and instance
+  lock` y fue cancelado. La corrección `a696753` pasa **11/11** pruebas
+  focalizadas, sintaxis Bash con Git Bash y `git diff --check`; requiere push y
+  ambos jobs verdes antes de cerrar #20.
 
 ## Siguiente acción EXACTA
 
-1. Publicar con aprobación explícita Desktop `60e545d` + este checkpoint y Web
-   `4c2e5bc`; no incluir los artefactos Vite locales.
-2. Confirmar CI en ambos repositorios y cerrar Desktop #20 solo con evidencia
-   verde; HD-015 no acredita deployment, collector central ni HIL.
+1. Publicar con aprobación explícita Desktop `a696753` + este checkpoint.
+2. Confirmar los jobs Linux amd64/arm64 del nuevo HEAD y cerrar Desktop #20 solo
+   con evidencia verde. Web no tiene workflow Actions; su evidencia publicada
+   es la suite local 182/182. HD-015 no acredita deployment, collector central
+   ni HIL.
 3. Iniciar Fase 26 / HD-016 con auditoría read-only de casos out-of-range,
    stale/offline, timeout, Automation/dosing y requisitos de dedupe/severidad/
    ACK de usuario antes de diseñar alertas.
