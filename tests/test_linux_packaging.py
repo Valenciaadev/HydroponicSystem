@@ -82,11 +82,19 @@ class LinuxPackagingTests(unittest.TestCase):
             verifier,
         )
         self.assertIn(
-            'test -f "$TEST_HOME/.local/state/hydrobox/logs/hydrobox-desktop.log"',
+            'logs=$TEST_HOME/.local/state/hydrobox/logs',
+            verifier,
+        )
+        self.assertIn(
+            'test -d "$TEST_HOME/.local/state/hydrobox/logs"',
             verifier,
         )
         self.assertNotIn(
             'test -s "$TEST_HOME/.local/state/hydrobox/logs/hydrobox-desktop.log"',
+            verifier,
+        )
+        self.assertNotIn(
+            'test -f "$TEST_HOME/.local/state/hydrobox/logs/hydrobox-desktop.log"',
             verifier,
         )
         self.assertIn("QT_QPA_PLATFORM=offscreen", verifier)

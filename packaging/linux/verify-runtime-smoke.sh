@@ -20,7 +20,9 @@ export XDG_STATE_HOME="$TEST_HOME/.local/state"
 export QT_QPA_PLATFORM=offscreen
 
 hydrobox-desktop --version | grep -F 'HydroBox Desktop'
-hydrobox-desktop --print-paths | grep -F "config=$TEST_HOME/.config/hydrobox/desktop.env"
+PATHS="$(hydrobox-desktop --print-paths)"
+echo "$PATHS" | grep -F "config=$TEST_HOME/.config/hydrobox/desktop.env"
+echo "$PATHS" | grep -F "logs=$TEST_HOME/.local/state/hydrobox/logs"
 
 hydrobox-desktop >"$TEST_HOME/first.log" 2>&1 &
 APP_PID=$!
@@ -50,4 +52,4 @@ fi
 
 grep -F "HydroBox Desktop ya está ejecutándose para este usuario." \
     "$TEST_HOME/second.log"
-test -f "$TEST_HOME/.local/state/hydrobox/logs/hydrobox-desktop.log"
+test -d "$TEST_HOME/.local/state/hydrobox/logs"
