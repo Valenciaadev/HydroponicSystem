@@ -350,7 +350,7 @@ flowchart LR
 
 Jetson gestiona conectividad, sincronización/offline, cámara, observabilidad y runtime de alto nivel. Arduino gestiona I/O físico, safety de bajo nivel y protocolo. PoolKit/ESP y GPIO directo de Raspberry no se conservan por defecto.
 
-### Observabilidad implementada localmente (HD-015)
+### Observabilidad implementada, verificada y publicada (HD-015)
 
 La traza usa la identidad durable del dominio y no una segunda fuente de
 verdad: `command_uuid`, `execution_uuid`, `event_uuid` o

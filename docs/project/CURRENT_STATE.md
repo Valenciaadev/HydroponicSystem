@@ -1,13 +1,13 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-09-23**. Leer junto con `AGENTS.md`; Git/código tienen
+Actualizado: **2026-09-24**. Leer junto con `AGENTS.md`; Git/código tienen
 prioridad.
 
 ## Git y protección
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `7945fa0` publicado; `8d5ead8` + este checkpoint locales | HD-015 publicado; tercera revalidación CI del lock Linux pendiente |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `2445a75` publicado; este checkpoint local | HD-015 cerrado; HD-016 en audit/design |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `4c2e5bc` publicado | correlación API/MQTT de HD-015 publicada; artefactos Vite locales preservados |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `0fa9ccd` publicado | manifiesto Mobile v1 verificado; #8 continúa abierto por dependencias posteriores |
 
@@ -91,22 +91,11 @@ registra `outcome=passed`; Desktop #32 está cerrado y Epic #36 permanece abiert
 para HD-013–HD-018. **Fase 24 / HD-014 está COMPLETADA / VERIFICADA /
 PUBLICADA**: `18cceec` implementa la UX, `01019aa` cierra su continuidad y CI
 `35944146180` pasa amd64/arm64. Desktop #19 está cerrada. **Fase 25 / HD-015
-está COMPLETADA / VERIFICADA LOCALMENTE** en Desktop/Edge `60e545d` y Web
-`4c2e5bc`, ambos publicados. La CI Linux `35957433997` confirmó arm64 pero se
-bloqueó durante más de diez minutos al iniciar una segunda instancia amd64 y se
-canceló para no consumir el runner hasta su timeout. `a696753` añade al launcher
-instalado un lock temprano por usuario, conserva `QLockFile` como segunda capa
-y acota el smoke test a 30 segundos. CI `36065159449` comprobó en amd64 y arm64
-que el rechazo ya ocurre tras el probe de cinco segundos, pero falló porque la
-aserción legacy exigía contenido que antes escribía la segunda instancia al
-alcanzar Python. `0f8119b` verifica ahora el mensaje explícito del launcher y la
-existencia del archivo de log. CI `36073905801` dejó amd64 completamente verde;
-arm64 confirmó también el rechazo, pero su import más lento aún no había creado
-el archivo de log al terminar el probe. `8d5ead8` valida en su lugar la ruta y
-directorio XDG creados por el launcher; la creación/rotación/redacción del
-archivo sigue cubierta por pruebas unitarias. Su push/revalidación y el cierre
-de Desktop #20 siguen pendientes. La siguiente unidad es **Fase 26 / HD-016 —
-alertas y notificaciones**, todavía sin implementar.
+está COMPLETADA / VERIFICADA / PUBLICADA** en Desktop/Edge `60e545d` y Web
+`4c2e5bc`. El endurecimiento del lock Linux quedó publicado hasta `2445a75`;
+CI `36077207934` pasa amd64/arm64 con build, lifecycle, runtime, rechazo de
+segunda instancia y artefactos. Desktop #20 está cerrada. La fase activa es
+**Fase 26 / HD-016 — alertas y notificaciones**, en audit/design.
 
 - Domains 1–7, scheduler legacy, Hardening, baseline y backlog: completados.
 - HD-001–HD-012 y Epic Desktop #5: cerrados con evidencia; integración física
@@ -375,40 +364,24 @@ alertas y notificaciones**, todavía sin implementar.
   localmente. CI `35944146180` pasa los jobs nativos amd64 y arm64, incluidos
   build de paquete, lifecycle, runtime/lock y artefactos. El aviso de Node 20 en
   `actions/upload-artifact@v4` es no bloqueante; Desktop #19 está **CLOSED**.
-- HD-015 local: **130/130** pruebas Desktop, `pip check` y `compileall`; Edge
+- HD-015: **130/130** pruebas Desktop, `pip check` y `compileall`; Edge
   **148/148** (**144 pass + 4 skips esperados**) mediante su verificador
   oficial; Web **182/182** (**2,173 assertions**) y Pint focal de cuatro archivos
   pasan. Pint global detecta 44 archivos legacy ya existentes fuera del slice.
   No se ejecutó Vite para preservar `public/build`: continúan únicamente el
   borrado/modificación/archivo nuevo preexistentes y no están en `4c2e5bc`.
-- Revalidación de publicación HD-015: CI Linux `35957433997` pasó arm64
-  completo, pero amd64 quedó bloqueado en `Verify packaged runtime and instance
-  lock` y fue cancelado. La corrección `a696753` pasa **11/11** pruebas
-  focalizadas, sintaxis Bash con Git Bash y `git diff --check`; fue publicada
-  en `d32eeff` para revalidación.
-- CI `36065159449` confirmó que el lock temprano elimina el bloqueo en ambos
-  perfiles. Ambos jobs fallaron únicamente en el último `test -s`: el log se
-  crea al configurar logging, pero ya no recibe la advertencia de la segunda
-  instancia porque esta termina en el launcher. `0f8119b` sustituye esa
-  dependencia accidental por `grep` del mensaje de rechazo y `test -f`; las
-  **11/11** pruebas focalizadas, sintaxis Bash y `git diff --check` pasan.
-- CI `36073905801` pasa amd64 completo, incluido artefacto. arm64 confirma el
-  mensaje de rechazo pero falla porque el primer proceso todavía importa cuando
-  se comprueba el archivo de log. `8d5ead8` elimina esa dependencia temporal y
-  verifica ruta/directorio XDG; pasan **18/18** pruebas de packaging, entorno y
-  logging, sintaxis Bash y `git diff --check`.
+- Publicación HD-015: `a696753`–`2445a75` endurecen y hacen determinista el
+  smoke Linux tras detectar un bloqueo de segunda instancia. CI `36077207934`
+  pasa amd64/arm64 completos y publica ambos artefactos; Desktop #20 está
+  **CLOSED**. Persisten solo avisos no bloqueantes de Node 20 en
+  `actions/upload-artifact@v4`.
 
 ## Siguiente acción EXACTA
 
-1. Publicar con aprobación explícita Desktop `8d5ead8` + este checkpoint.
-2. Confirmar los jobs Linux amd64/arm64 del nuevo HEAD y cerrar Desktop #20 solo
-   con evidencia verde. Web no tiene workflow Actions; su evidencia publicada
-   es la suite local 182/182. HD-015 no acredita deployment, collector central
-   ni HIL.
-3. Iniciar Fase 26 / HD-016 con auditoría read-only de casos out-of-range,
+1. Completar Fase 26 / HD-016 con auditoría read-only de casos out-of-range,
    stale/offline, timeout, Automation/dosing y requisitos de dedupe/severidad/
-   ACK de usuario antes de diseñar alertas.
-4. Mantener Mobile #8 abierto hasta que HD-016 provea contratos reales; no
+   ACK de usuario; cerrar el diseño funcional antes de modificar Core/API/UI.
+2. Mantener Mobile #8 abierto hasta que HD-016 provea contratos reales; no
    fabricar endpoints, alertas ni ACK locales. Hardware, deployment y secretos
    siguen gated.
 

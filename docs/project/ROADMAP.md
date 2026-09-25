@@ -351,7 +351,7 @@ Pasan 126/126 pruebas Desktop, `pip check` y compilación. La continuidad está
 publicada en `01019aa`; CI `35944146180` pasa amd64/arm64 y Desktop #19 está
 cerrada.
 
-### Fase 25 — Historial, auditoría y observabilidad — COMPLETADO / VERIFICADO LOCALMENTE
+### Fase 25 — Historial, auditoría y observabilidad — COMPLETADO / VERIFICADO / PUBLICADO
 
 Logging estructurado, correlation IDs, histories, health, conectividad, rotación y trazabilidad.
 
@@ -361,7 +361,8 @@ deriva health y métricas de estado durable y ofrece trazas locales acotadas sin
 payload; Web registra request lifecycle API v1 y publish/retry/reject MQTT. El
 diseño, matriz y runbook viven en `OBSERVABILITY_DESIGN.md` y
 `OBSERVABILITY_RUNBOOK.md`. Desktop/Edge `60e545d` y Web `4c2e5bc` están
-verificados localmente; publicación/CI/cierre de issue siguen pendientes.
+publicados y verificados. El lock del paquete Linux quedó endurecido hasta
+`2445a75`; CI `36077207934` pasa amd64/arm64 y Desktop #20 está cerrada.
 
 ### Fase 26 — Alertas/notificaciones — ACTUAL / AUDIT
 
