@@ -379,9 +379,14 @@ Core 39/39, Desktop 145/145 y Web focal 7/7 pasan. CI Desktop `36112737787`
 valida paquetes/runtime amd64 y arm64; CI Mobile `36112739068` valida los 73
 tests del source, lint y assemble. Desktop #21 y Mobile #8 están cerradas.
 
-### Fase 27 — Seguridad integral — PENDIENTE
+### Fase 27 — Seguridad integral — EN PROCESO
 
 Hardening formal de API, MQTT, dispositivos, DB, cámara, dependencias, permisos, auditoría y backups. La seguridad también es transversal desde fases anteriores.
+
+La auditoría y el threat model están documentados en
+`SECURITY_THREAT_MODEL.md`. La implementación avanza por slices compatibles;
+la exposición de API legacy permanece como riesgo crítico y HARD GATE de
+compatibilidad antes de cerrar esta fase.
 
 ### Fase 28 — Cámara/streaming endurecido — PENDIENTE
 

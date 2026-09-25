@@ -27,7 +27,7 @@ hardware real ni migración sobre DB persistente.
 - Estado: **COMPLETADA / VERIFICADA / PUBLICADA**.
 - Issues cerradas: Desktop #21 y Mobile #8.
 - Fase actual: **Fase 27 / HD-017 — Seguridad integral**.
-- Subfase: **AUDIT / threat model pendiente de iniciar**.
+- Subfase: **DESIGN COMPLETA / IMPLEMENTACIÓN SLICE A WEB EN CURSO**.
 - WB-008 sustituirá posteriormente la UX Web legacy; no bloqueó la API durable
   ni el consumidor Mobile ya publicados.
 
@@ -95,16 +95,21 @@ físico. Email, push del sistema, SMS y escalamiento externo siguen **PLANNED**.
   WB-008 y debe consumir el dominio durable, no recalcularlo.
 - GitHub Actions advierte deprecación de Node 20 y de `setup-java@v4`; es deuda
   de CI no bloqueante que debe resolverse durante hardening.
+- HD-017 confirmó rutas Web legacy `/api/*` y Chatify API sin la frontera de
+  autorización v1. Su retiro/protección puede romper consumidores no
+  inventariados: `SEC-001`/`SEC-002` y `DEC-073` permanecen **HARD GATE**.
+- Web tampoco protege todavía `/notificaciones` y `/traducir`, no aplica los
+  rate limits v1 aceptados ni posee CI propio; son remediaciones compatibles
+  del Slice A.
 - Broker/PKI/servidor universitario/Jetson/HIL/cámara continúan gated.
 
 ## Siguiente acción EXACTA
 
-1. Auditar Desktop #22 (`HD-017`) y las superficies reales de seguridad en los
-   tres repositorios, sin introducir secretos ni desplegar infraestructura.
-2. Construir el threat model y la matriz de trust boundaries para API/auth,
-   MQTT, Edge/serial, DB, cámara, logs, backups, paquetes y clientes.
-3. Contrastar dependencias/configuración/CI y registrar hallazgos priorizados,
-   distinguiendo remediación local de decisiones con HARD GATE.
-4. Diseñar el plan verificable de hardening antes de cambiar contratos. Un
-   cambio incompatible de API/MQTT/serial, secretos reales, deployment o
-   hardware exige decisión explícita.
+1. Implementar Slice A de `SECURITY_THREAT_MODEL.md`: auth/throttling de
+   utilities Web, rate limits API v1, headers y guard productivo con pruebas.
+2. Añadir CI/audits reproducibles sin incluir los tres artefactos Vite locales
+   del usuario.
+3. Continuar con permisos Edge, login Desktop, cleartext Mobile, Dependabot y
+   runbooks de operación.
+4. Detener el cierre de HD-017 ante `SEC-001`/`SEC-002`: retirar o cambiar el
+   contrato legacy requiere decisión explícita y evidencia WB-006.

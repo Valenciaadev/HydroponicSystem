@@ -1,6 +1,6 @@
 # HydroBox — Decision log
 
-Actualizado: 2026-09-08
+Actualizado: 2026-09-25
 
 `Accepted` significa decisión vigente, no necesariamente implementación terminada. `Proposed` requiere cierre explícito de diseño.
 
@@ -1126,5 +1126,47 @@ productor, con persistencia idempotente como defensa ante carreras. La identidad
 del actor del ACK es tipada: `core_user` conserva FK a `Core.users`, mientras
 `api_user` conserva el `api_uuid` de Laravel sin copiar IDs numéricos entre
 namespaces. Esto no sustituye el identity mapping futuro.
+
+Revisable: Yes
+
+## DEC-072 — Baseline productivo de seguridad fail-closed
+
+Status: Accepted
+
+Decision: Cada runtime productivo debe rechazar antes de servir o ejecutar si
+su configuración viola el baseline de su frontera: HTTPS/cookies seguras y
+debug desactivado en Web, identidad/scopes y límites por clase de operación en
+API, mTLS/ACL/topics exactos en MQTT, secretos no legibles por terceros y
+estado local protegido en Edge, cleartext bloqueado en Mobile, y ningún adapter
+fake o acceso físico directo en Desktop. Logs, diagnósticos y CI nunca imprimen
+secretos. Un transporte exitoso no se convierte en ACK físico.
+
+Reason: Una advertencia de configuración permite publicar accidentalmente el
+modo DEV o una credencial expuesta. El sistema controla acciones físicas y debe
+fallar antes de aceptar tráfico cuando no puede demostrar sus invariantes.
+
+Consequences: HD-017 incorpora verificadores de configuración, pruebas
+negativas, rate limits, permisos de archivos, headers, audits de dependencias y
+runbooks. Las credenciales reales y la comprobación de infraestructura se
+realizan solo durante deployment autorizado; tests usan material efímero.
+
+Revisable: Yes
+
+## DEC-073 — Retiro o protección de API legacy requiere gate explícito
+
+Status: Proposed
+
+Decision: Las rutas Web legacy `/api/*` y la API de Chatify no pueden quedar
+anónimas en producción. La opción preferida es deshabilitarlas por defecto y
+conservar un bridge autenticado únicamente durante una ventana de rollback; la
+retirada definitiva exige evidencia WB-006 de cero uso externo.
+
+Reason: La auditoría HD-017 confirmó lecturas y mutaciones legacy sin la
+autorización versionada. Sin embargo, deshabilitarlas silenciosamente podría
+romper un consumidor externo todavía no inventariado.
+
+Consequences: El resto del hardening compatible continúa. SEC-001/SEC-002
+permanecen abiertos y bloquean el cierre de HD-017 hasta que el owner acepte la
+estrategia y su compatibilidad. No se promueven esos endpoints a contrato v1.
 
 Revisable: Yes
