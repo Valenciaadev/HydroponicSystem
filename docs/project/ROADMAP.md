@@ -20,7 +20,7 @@ Código recuperado y sanitizado como referencia. No está modernizado ni despleg
 
 ### Fase 3 — DB v2 Core — IMPLEMENTADO
 
-Core MariaDB con 25 tablas, una vista, versionado 1–5 e integridad base,
+Core MariaDB con 29 tablas, una vista, versionado 1–6 e integridad base,
 incluidos Automation versionado, intenciones durables de dosificación y stores
 de ingestión Sync v1.
 
@@ -294,16 +294,18 @@ cancelable, invalidación, restore offline read-only y estados live/cache/stale
 visibles. Las mutaciones físicas no usan cache ni cola offline. Hay 55 tests en
 source; CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada.
 MB-007 separó Automation, historial y señales
-availability/freshness implementables de alertas bloqueadas por HD-016. Mobile
+availability/freshness de las alertas durables producidas por HD-016. Mobile
 `95f4e1a`–`16fbf50` publica/verifica el cliente Automation versionado; CI
 `35811253177` queda verde. La base UI `4143d75`–`e61abdc` está publicada y CI
 `35813115448` pasa 62 tests, lint y assemble. `47fd766` completa
 edición versionada e historial de ejecuciones; `907af45` retira eventos y
 notificaciones demo, consume commands/ejecuciones autorizados y explicita el
-bloqueo de alertas. El checkpoint `4bf12e6` cierra la continuidad y CI
-`35814618710` pasa los 66 tests, lint y assemble. El corte implementable está
-verificado/publicado; Mobile #8 seguirá abierto mientras HD-014–HD-016 no
-provean health/alertas/ACK reales.
+bloqueo histórico de alertas. El checkpoint `4bf12e6` cierra esa base y CI
+`35814618710` pasa los 66 tests, lint y assemble. HD-016 añade localmente en
+`378818d` listado/filters/cache de alertas y ACK humano solo online; `0c8f450`
+actualiza continuidad. El source suma 73 tests y el manifiesto compartido pasa
+de 24 a 26 operaciones. Mobile #8 permanece abierto únicamente hasta publicar
+y validar test/lint/assemble en CI.
 
 ## G. Distribución Desktop
 
@@ -364,9 +366,17 @@ diseño, matriz y runbook viven en `OBSERVABILITY_DESIGN.md` y
 publicados y verificados. El lock del paquete Linux quedó endurecido hasta
 `2445a75`; CI `36077207934` pasa amd64/arm64 y Desktop #20 está cerrada.
 
-### Fase 26 — Alertas/notificaciones — ACTUAL / AUDIT
+### Fase 26 — Alertas/notificaciones — IMPLEMENTADA LOCALMENTE / CI PENDIENTE
 
 Fuera de rango, stale, Edge/Arduino offline, timeouts, fallas Automation/dosing y nivel crítico.
+
+Core v6 (`0adcd2b`) agrega alertas, eventos, ACK humano e intentos de
+notificación; `6625d55` implementa política/dedupe/cooldown/recuperación y
+`b0545ab` integra productor y UI Desktop. `7ec4818` preserva namespaces de actor
+Core/API. Web `ac90b2b` expone listado/ACK y `285aca9` congela las 26 operaciones
+Mobile. Mobile `378818d` consume el dominio durable con cache GET y ACK online.
+Core 39/39, Desktop 145/145 y Web focal 7/7 pasan. Falta publicar y ejecutar CI
+Android antes de marcar la fase completada y cerrar Desktop #21/Mobile #8.
 
 ### Fase 27 — Seguridad integral — PENDIENTE
 

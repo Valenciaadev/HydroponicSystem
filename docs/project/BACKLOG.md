@@ -362,8 +362,8 @@ Estado de ejecución al 2026-09-23:
 - `MB-007` corte implementable: **IMPLEMENTADO / VERIFICADO / PUBLICADO** en
   `95f4e1a`–`4bf12e6`; CI `35811253177`, `35813115448` y `35814618710` están
   verdes. Editor, historial real y retirada de demos suman 66 tests en source.
-  Alertas/health/ACK siguen bloqueados por HD-014–HD-016 y no se sustituyen con
-  fixtures; Mobile #8 sigue OPEN;
+  HD-016 añade localmente en `378818d` alertas durables/cache y ACK humano
+  online; el source suma 73 tests. Mobile #8 sigue OPEN hasta CI;
 - `HD-020`: **COMPLETADO / VERIFICADO / PUBLICADO** en `3bbc5c3`–`86b9da4`;
   CI `35835803417` valida `.deb` nativo `amd64`/`arm64`, launcher/menú/icono,
   XDG config/logs, lifecycle de paquete y smoke Qt/lock. Desktop #25 y Epic #35
@@ -378,6 +378,10 @@ Estado de ejecución al 2026-09-23:
   conserva cero/missing, advierte timeout sin inventar terminal y bloquea
   mutaciones de Operator. Pasan 126/126 pruebas y CI `35944146180` está verde
   en amd64/arm64; Desktop #19 está **CLOSED**;
+- `HD-016`: **IMPLEMENTADO LOCALMENTE / PUBLICACIÓN Y CI PENDIENTES** en
+  Desktop `0adcd2b`–`7ec4818`, Web `ac90b2b`–`25f7e41` y Mobile
+  `378818d`–`0c8f450`. Core v6 pasa 39/39 integridad, Desktop 145/145 y Web
+  focal 7/7; Desktop #21 y Mobile #8 siguen **OPEN** hasta CI;
 - Desktop #18, #20–#24 y #26–#31, y sus Epics #34 y #36–#40, están **OPEN /
   PLANNED**; Web #7–#10 y
   Mobile #8–#10 conservan su estado remoto real. Con lo anterior todas las

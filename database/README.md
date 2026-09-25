@@ -1,6 +1,6 @@
 # HydroBox Database
 
-Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 5.
+Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 6.
 
 Este directorio contiene la definición reproducible del dominio compartido de HydroBox y constituye la fuente de verdad para el esquema Core de la plataforma.
 
@@ -8,16 +8,16 @@ Este directorio contiene la definición reproducible del dominio compartido de H
 
 HydroBox DB v2 utiliza la base de datos `hydrobox`. “DB v2” identifica
 el fresh restart del proyecto; la versión evolutiva actual del esquema Core
-es 5.
+es 6.
 
 El Core inicial está compuesto por:
 
-- 25 tablas.
+- 29 tablas.
 - 1 vista.
 - 7 archivos de catálogos.
 - 2 seeds de inicialización.
 - 1 test permanente de esquema.
-- 33 tests permanentes de integridad.
+- 39 tests permanentes de integridad.
 
 La instalación y la batería completa de pruebas fueron validadas con MariaDB 10.6.23.
 
@@ -86,6 +86,10 @@ Actualmente definen:
 23. `sync_ingest_batches`
 24. `sync_ingest_events`
 25. `sync_event_receipts`
+26. `alerts`
+27. `alert_events`
+28. `alert_acknowledgements`
+29. `alert_notification_attempts`
 
 La vista `measurement_snapshots` proporciona una representación tabular de cada evento de captura con los valores de los sensores conocidos.
 
@@ -146,9 +150,13 @@ Una instalación nueva debe contener:
 | sync_ingest_batches | 0 |
 | sync_ingest_events | 0 |
 | sync_event_receipts | 0 |
-| schema_versions | 5 |
+| alerts | 0 |
+| alert_events | 0 |
+| alert_acknowledgements | 0 |
+| alert_notification_attempts | 0 |
+| schema_versions | 6 |
 
-Además deben existir 25 tablas base, 1 vista y `current_schema_version = 5`.
+Además deben existir 29 tablas base, 1 vista y `current_schema_version = 6`.
 
 ## Instalación del Core
 
@@ -202,15 +210,16 @@ Este comando:
 
 1. Crea un contenedor MariaDB temporal y aislado.
 2. Espera al servidor MariaDB definitivo.
-3. Instala HydroBox Core schema v5 desde cero.
+3. Instala HydroBox Core schema v6 desde cero.
 4. Ejecuta la verificación de fresh install.
 5. Ejecuta el test permanente de esquema.
-6. Ejecuta los 33 tests permanentes de integridad.
+6. Ejecuta los 39 tests permanentes de integridad.
 7. Verifica nuevamente que la base haya quedado limpia.
 8. Construye un baseline v2 aislado y valida migration 003 a v3.
 9. Construye un baseline v3 aislado, preserva un fixture y valida migration 004 a v4.
 10. Construye un baseline v4, preserva un fixture y valida migration 005 a v5.
-11. Elimina los contenedores temporales.
+11. Construye un baseline v5, preserva un fixture y valida migration 006 a v6.
+12. Elimina los contenedores temporales.
 
 El contenedor de pruebas no publica puertos y no utiliza la base DEV existente.
 
@@ -273,6 +282,15 @@ Los tests ubicados en `core/tests/integrity` cubren actualmente los siguientes c
 - `completed` se rechaza si faltan esas correlaciones físicas.
 - La DB rechaza correlacionar la intención con el actuador incorrecto.
 
+### Alertas y notificaciones
+
+- Workflow válido open → acknowledged → resolved y recurrencia con UUID nuevo.
+- Una sola condición activa por dedupe key.
+- Estados/timestamps contradictorios son rechazados.
+- Un ACK por alerta e idempotencia por actor/key.
+- Eventos de alerta son inmutables.
+- Intentos de notificación validan lifecycle, retry y timestamps.
+
 Los tests positivos utilizan transacciones y `ROLLBACK`.
 
 Los tests negativos deben ser rechazados explícitamente por MariaDB con el código de error y la constraint esperados.
@@ -319,7 +337,7 @@ La versión 4 agrega una versión entera monotónica a las reglas de Automation,
 la intención durable `dosing_requests` y la calidad de evidencia opcional en
 aplicaciones de nutrientes. No incorpora calibración física al Core.
 
-La versión actual es:
+La versión 5 es:
 
 - `version_number = 5`
 - `version_key = core-v5-sync-ingest`
@@ -331,6 +349,15 @@ accepted con su evento. `duplicate` se deriva del receipt original y no es un
 estado durable adicional. También conserva el `command_uuid` calibrado por Edge
 en `dosing_requests`, sin fabricar un `actuator_commands` incompleto.
 `sync_outbox` continúa siendo un store distinto.
+
+La versión actual es:
+
+- `version_number = 6`
+- `version_key = core-v6-alerts-notifications`
+
+La versión 6 agrega alertas durables, eventos inmutables, ACK humano idempotente
+y trazabilidad de intentos de notificación. Mantiene separados ACK humano,
+resolución del incidente y ACK físico de hardware.
 
 Para una instalación existente en versión 1, la actualización se
 encuentra en:
@@ -349,6 +376,10 @@ Para una instalación existente en versión 3, la actualización se encuentra en
 Para una instalación existente en versión 4, la actualización se encuentra en:
 
 `database/core/migrations/005_sync_ingest.sql`
+
+Para una instalación existente en versión 5, la actualización se encuentra en:
+
+`database/core/migrations/006_alerts_notifications.sql`
 
 Sobre el contenedor DEV persistente, confirmar primero la versión real. Si es 2,
 aplicar una sola vez 003:
@@ -378,12 +409,22 @@ Get-Content .\database\core\migrations\005_sync_ingest.sql -Raw |
 ```
 
 Después deben existir `sync_ingest_batches`, `sync_ingest_events`,
-`sync_event_receipts`, el trigger de inmutabilidad y la versión 5. Este flujo no
+`sync_event_receipts`, el trigger de inmutabilidad y la versión 5. Si la versión
+confirmada es 5, aplicar una sola vez 006:
+
+```powershell
+Get-Content .\database\core\migrations\006_alerts_notifications.sql -Raw |
+  docker exec -i hydrobox-mariadb-dev sh -lc `
+    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+```
+
+Después deben existir las cuatro tablas de alertas, sus constraints/triggers y
+la versión 6. Este flujo no
 reinstala Core, no borra datos y nunca debe apuntar a `hydrophonic_sys`.
 
 Una instalación fresca no necesita ejecutar esa migración: el DDL
 actual ya contiene todas las estructuras y el seed registra las versiones
-1, 2, 3, 4 y 5.
+1, 2, 3, 4, 5 y 6.
 
 La ruta aislada de upgrade v2→v3 puede ejecutarse de forma independiente:
 
@@ -396,6 +437,10 @@ La ruta aislada de upgrade v3→v4 es:
 La ruta aislada de upgrade v4→v5 es:
 
     & .\database\scripts\verify\verify-upgrade-v4-to-v5.ps1
+
+La ruta aislada de upgrade v5→v6 es:
+
+    & .\database\scripts\verify\verify-upgrade-v5-to-v6.ps1
 
 Una versión existente no debe actualizarse silenciosamente mediante un seed.
 
@@ -410,8 +455,9 @@ El cambio no debe considerarse válido si la batería completa no finaliza con:
     HydroBox DB v2 - CORE VALIDADO
     Fresh install:   OK
     Schema tests:    OK
-    Integrity tests: 33/33 OK
+    Integrity tests: 39/39 OK
     Final cleanup:   OK
     Upgrade v2->v3:  OK
     Upgrade v3->v4:  OK
     Upgrade v4->v5:  OK
+    Upgrade v5->v6:  OK

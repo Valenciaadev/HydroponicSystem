@@ -59,7 +59,7 @@ once rutas `/api/v1` para catálogos, ciclos y telemetría con keys/UUID/UTC,
 cursor, idempotencia, roles/scopes/sitio y principal Edge separado.
 
 **IMPLEMENTADO Y PUBLICADO:** WB-004 expone commands,
-intenciones de dosis y Automation. Core v5 persiste la intención en ml y la
+intenciones de dosis y Automation. Core v6 persiste la intención en ml y la
 versión fuerte de reglas; Web no calcula calibración ni fabrica ACK. Edge/HD-012
 siguen siendo propietarios de la conversión física y correlación posterior.
 
@@ -107,7 +107,7 @@ source Mobile MB-003 ya no las consume, pero no se eliminan hasta comprobar
 cero uso operacional. Seguridad operacional y
 despliegue de API v1 siguen pendientes.
 
-**TEMPORAL / FAIL-CLOSED:** Core v5 no es multi-sitio. La conexión API se liga a
+**TEMPORAL / FAIL-CLOSED:** Core v6 no es multi-sitio. La conexión API se liga a
 un solo `HYDROBOX_CORE_SITE_KEY` hasta que exista un diseño explícito de tenancy;
 esto evita exponer datos cross-site pero no constituye la solución final.
 
@@ -151,24 +151,24 @@ assemble. HD-014 ya implementa y publica la presentación Desktop de
 health/freshness y lifecycle sobre evidencia existente. HD-015 está completado,
 verificado y publicado en Desktop/Edge `60e545d` y Web `4c2e5bc`: correlación
 por IDs de dominio, logs estructurados/redactados, métricas/health Edge y
-trazas/runbook sin payloads. No crea alertas ni ACK de usuario; esas
-dependencias continúan en HD-016 y Mobile no fabrica datos para sustituirlas,
-por lo que Mobile #8
-permanece abierto. CI Linux `36077207934` pasa amd64/arm64 y Desktop #20 está
+trazas/runbook sin payloads. HD-016 está implementado localmente sobre Core v6:
+productores/dedupe/lifecycle, UI Desktop, API Web y consumidor Mobile con cache
+GET y ACK humano solo online. Mobile #8 permanece abierto hasta CI Android; no
+se fabrican alertas ni ACK físicos. CI Linux `36077207934` pasa amd64/arm64 y Desktop #20 está
 cerrada. `18cceec` + `01019aa` y CI `35944146180` cierran Desktop #19. HD-020 /
 distribución Linux Desktop está publicado en `3bbc5c3`–`86b9da4`; CI
 `35835803417` valida `.deb` nativo `amd64`/`arm64`, integración con menú, XDG
 config/logs, instalación, upgrade, desinstalación, runtime y segunda instancia.
 Desktop #25 y Epic #35 están cerrados. Fase 23 / HD-027 también está publicada
-con CI unificada. La unidad activa es Fase 26 / HD-016 de alertas y
-notificaciones.
+con CI unificada. La unidad activa es publicar y verificar Fase 26 / HD-016 de
+alertas y notificaciones antes de iniciar Seguridad integral.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB
 
 **IMPLEMENTADO:** HydroBox DB v2 usa MariaDB 10.6 y la base canónica `hydrobox`.
-Es un fresh restart. El Core canónico actual contiene 25 tablas, una vista y
-schema version 5. La fuente de verdad está en `Desktop/database/`. La DB DEV
+Es un fresh restart. El Core canónico actual contiene 29 tablas, una vista y
+schema version 6. La fuente de verdad está en `Desktop/database/`. La DB DEV
 persistente puede permanecer en una versión anterior hasta una actualización
 operacional explícita y verificada.
 
@@ -181,7 +181,7 @@ Principios aceptados:
 - `desired_state` no equivale a `reported_state`;
 - `sent` no equivale a ACK;
 - `nutrient_applications` representa aplicaciones reales confirmadas;
-- `sync_outbox` conserva intents backend→Edge; Core v5 añade batches, event log
+- `sync_outbox` conserva intents backend→Edge; Core v6 contiene batches, event log
   y receipts separados para hechos Edge→servidor. Web ya implementa y publica
   el endpoint de ingestión/proyección; su deployment productivo sigue pendiente;
 - `dosing_requests.command_uuid` conserva la correlación con el comando físico

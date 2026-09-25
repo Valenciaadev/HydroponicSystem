@@ -29,8 +29,11 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.
 - MariaDB 10.6; DB v2 canónica `hydrobox`; fuente de verdad SQL en `database/`.
 - Domains 1–7 están implementados sobre DB v2; el Core canónico está en schema
-  version 5. Una DB DEV existente puede permanecer en una versión anterior hasta
+  version 6. Una DB DEV existente puede permanecer en una versión anterior hasta
   aplicar sus migrations de forma explícita y no destructiva.
+- HD-016 añade alertas durables y ACK humano. `open`, `acknowledged` y
+  `resolved` son estados distintos; ACK humano no resuelve ni equivale a ACK
+  físico. Web usa identidad `api_user`/`api_uuid`, no IDs numéricos Core.
 - Domain 7 Automation y la retirada del scheduler legacy terminaron en `04b8eb3`; la fase actual se consulta siempre en `docs/project/CURRENT_STATE.md`.
 - `models/hardware_thread.py` es LEGACY/inactivo: conserva serial, PoolKit/GPIO y
   dosing state machine solo como referencia transicional; `main.py`, Views y

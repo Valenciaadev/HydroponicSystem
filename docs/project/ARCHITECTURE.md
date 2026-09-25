@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-09-16
+Actualizado: 2026-09-25
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -10,7 +10,7 @@ Este documento separa estrictamente lo que existe de la arquitectura objetivo. L
 
 ```mermaid
 flowchart LR
-    D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v5)]
+    D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7 + alertas| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v6)]
     D -. adaptadores/defaults legacy .-> DB1[(hydrophonic_sys<br/>LEGACY)]
     W[Web/Backend<br/>Laravel 12] --> WDB[(Esquema Web legacy)]
     W -. /api/v1 + auth humana<br/>implementado, no desplegado .-> DB2
@@ -61,7 +61,7 @@ usa Sanctum, scopes, roles/membresía humana, principal Edge separado,
 Problem Details, UUID/UTC, cursor firmado e idempotencia durable. Laravel usa
 una conexión `hydrobox_core` aparte y no duplica el DDL de dominio Core.
 
-Core v5 actual carece de dimensión multi-sitio de dominio. Por `DEC-052`, cada conexión se
+Core v6 actual carece de dimensión multi-sitio de dominio. Por `DEC-052`, cada conexión se
 liga a un único `HYDROBOX_CORE_SITE_KEY`: configuración ausente falla 503 y un
 sitio diferente se oculta con 404. Esto es contención transicional, no una
 implementación multi-tenant. Las pruebas se ejecutaron sobre SQLite aislado;
@@ -128,7 +128,7 @@ flowchart LR
     AV --> AS[AutomationService]
     AE[AutomationEngine<br/>timer Desktop] --> AS
     AS --> AR[AutomationRepository]
-    AR --> DB[(Automation Core v5)]
+    AR --> DB[(Automation + Alerts Core v6)]
     AE --> CS[Actuator/Dosing Services]
     S --> C[(actuator_commands / DB v2)]
     CS --> C
@@ -145,7 +145,27 @@ flowchart LR
     TS --> UI
 ```
 
-**IMPLEMENTADO:** repositories DB v2 Domains 1–7, commands
+### Alertas actuales — IMPLEMENTADAS LOCALMENTE / CI PENDIENTE
+
+```mermaid
+flowchart LR
+    EVID[Telemetría, health, commands,<br/>dosing y Automation durables] --> AP[AlertPolicy]
+    AP --> AS[AlertService]
+    AS --> ADB[(Core v6<br/>alerts + events + ACKs)]
+    ADB --> DV[Desktop AlertView]
+    ADB --> WA[Web API v1]
+    WA --> MA[Mobile NotificationScreen]
+    DV -->|ACK core_user| ADB
+    MA -->|ACK api_user/api_uuid| WA
+```
+
+El productor evalúa únicamente evidencia existente; ausencia inicial y estado
+`unknown` no abren incidentes. Dedupe/cooldown/resolución viven en Core y no en
+los clientes. Desktop y Mobile distinguen alerta abierta, ACK humano y
+resolución. Email/push/SMS y la sustitución de la UX Web legacy siguen
+pendientes; ningún cliente convierte ACK humano en ACK físico.
+
+**IMPLEMENTADO:** repositories DB v2 Domains 1–7, alertas durables, commands
 `set_state`/`run_for`, dosificación manual, Automation
 `once/daily/weekdays`, historial durable, misfire/deduplicación y handoff por
 servicios lógicos compartidos al gateway Edge.
@@ -250,7 +270,7 @@ flowchart TB
     Users --> Commands
 ```
 
-Son 25 tablas y una vista, Core schema version 5. Automation conserva
+Son 29 tablas y una vista, Core schema version 6. Automation conserva
 definición, calendario, versión y ejecuciones por separado. `dosing_requests`
 conserva la intención en ml sin calibración y solo enlaza command/aplicación
 cuando Edge y la evidencia física lo permiten; el `command_uuid` físico puede
@@ -326,7 +346,7 @@ flowchart TB
 
 La relación Desktop↔API/MQTT, el source of truth y el ownership están definidos
 en los diseños aceptados. El contrato Sync v1 de nueve eventos ya existe en
-Desktop/Edge y Web; Core v5 persiste batches, eventos y receipts, y Web ya
+Desktop/Edge y Web; Core v6 persiste batches, eventos y receipts, y Web ya
 ingiere y proyecta cada evento atómicamente. Web también entrega commands y
 dosing vigentes mediante el feed catch-up con los mismos envelopes MQTT v1. El
 coordinador Edge ya converge esas páginas en el inbox MQTT durable y avanza un
@@ -392,7 +412,7 @@ sequenceDiagram
 
 **IMPLEMENTADO PARCIALMENTE / NO DESPLEGADO:** MQTT v1 ya fija QoS/topics para
 intents y Sync v1 fija el envelope de nueve eventos, identidad, orden,
-idempotencia y receipts. Core v5 persiste batches, eventos aceptados y receipts
+idempotencia y receipts. Core v6 persiste batches, eventos aceptados y receipts
 terminales; Web expone el endpoint autenticado que los valida, persiste y
 proyecta de forma atómica. El feed catch-up Web ya usa orden/cursor durable sin
 mutar estado; Edge ya comparte inbox y dedupe con MQTT y conserva el progreso

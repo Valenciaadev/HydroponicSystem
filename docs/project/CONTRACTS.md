@@ -419,6 +419,28 @@ El store JSON atómico en `noBackupFilesDir` es una implementación local Mobile
 no un contrato API compartido. Sus commits `b6e5be7`–`6700725` y 55 tests están
 publicados; CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada.
 
+### 12.7 Alertas y ACK humano — IMPLEMENTADO LOCALMENTE
+
+Core v6 es la autoridad de incidentes. El catálogo v1 incluye
+`sensor_out_of_range`, `water_level_critical`, `telemetry_stale`,
+`edge_offline`, `arduino_offline`, `actuator_offline`, `command_timeout`,
+`dosing_failed` y `automation_failed`.
+
+- lifecycle: `open → acknowledged → resolved`; resolver sin ACK previo también
+  es válido, pero ACK no resuelve;
+- una condición activa por `dedupe_key`; recurrir después de resolver crea otro
+  `alert_uuid`;
+- cero es dato, missing no es alarma inicial y `unknown != offline`;
+- Web expone GET paginado/filtrado y POST ACK con `Idempotency-Key` UUID;
+- Desktop usa actor `core_user`; API usa `api_user` + `api_uuid`, sin copiar IDs
+  numéricos entre namespaces;
+- Mobile puede cachear el GET scoped, pero ACK es únicamente online;
+- ACK humano, entrega de transporte, PUBACK y ACK físico son conceptos
+  independientes.
+
+Los schemas HTTP viven en `Web/docs/api/openapi.json`; la semántica completa y
+matriz de casos están en `ALERTS_NOTIFICATIONS_DESIGN.md` y `DEC-071`.
+
 ## 13. Ownership actual y objetivo
 
 | Responsabilidad | Actual | Objetivo aceptado/pendiente |
@@ -427,7 +449,7 @@ publicados; CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada.
 | Calendario Automation | Desktop | Domain/Automation, nunca hardware |
 | Acceso físico | Desktop sin owner físico activo; Edge/Firmware solo host-simulated | Edge Jetson → Arduino único |
 | API | Laravel legacy + WB-003 v1 publicado para catálogos/ciclos/telemetría | API central completa y desplegada en servidor universidad |
-| Mobile | Auth/dominio/commands/cache-offline v1 publicados y verificados; MQTT directo retirado | API central; sin MariaDB/MQTT físico directo |
+| Mobile | Auth/dominio/commands/cache-offline v1 publicados; alertas/ACK localmente implementados; MQTT directo retirado | API central; sin MariaDB/MQTT físico directo |
 | Web | DB legacy + MQTT directo | backend/API sobre contratos canónicos |
 | Estado físico | ACK/STATE confirmados solo en simulación host | Arduino ACK → Edge → servidor/clientes |
 | Sync/offline | Sync v1 Edge/Core implementado sin deployment; cache Mobile read-only local separado | Edge/outbox/retry/idempotencia productivos y cache cliente acotado |
@@ -446,7 +468,7 @@ el gap de dosing mediante `dosing_requests`: la API persiste ml y Edge aplica
 calibración/correlación después. Core v4 añade `automation_rules.version` para
 ETag/`If-Match`; Desktop incrementa la versión en mutaciones propias.
 
-Como Core v4 no contiene dimensión multi-sitio, `DEC-052` liga fail-closed cada
+Como Core v6 no contiene dimensión multi-sitio, `DEC-052` liga fail-closed cada
 conexión `hydrobox_core` a un solo `HYDROBOX_CORE_SITE_KEY`. Es una contención
 de seguridad transicional; multi-tenancy real sigue pendiente de diseño.
 

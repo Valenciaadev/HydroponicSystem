@@ -5,7 +5,7 @@ Cliente local de HydroBox para monitoreo, administración y control del sistema 
 ## Estado real
 
 - HydroBox DB v2 es un fresh restart y usa exclusivamente la base `hydrobox`.
-- Core schema version 5: 25 tablas, una vista y migrations reproducibles.
+- Core schema version 6: 29 tablas, una vista y migrations reproducibles.
 - Domains 1–7 implementados: Telemetry, Crop cycles, Sensors/ranges, Users/authentication, Actuators/commands, Nutrients/dosing y Automation & Scheduling.
 - El scheduler legacy fue retirado. Automation conserva intención/calendario durable y delega comandos lógicos; no escribe serial directamente.
 - `sent` y `dispatched` significan aceptación local, no ACK físico.
@@ -127,7 +127,7 @@ docker compose --env-file .env.docker ps
 ```
 
 En Linux los comandos son iguales. El volumen `hydrobox_mariadb_dev_data` es
-persistente. El bootstrap instala Core schema v5 únicamente cuando MariaDB
+persistente. El bootstrap instala Core schema v6 únicamente cuando MariaDB
 inicializa un volumen nuevo.
 
 Si el volumen ya existía, **no** ejecutes el instalador fresh sobre él. Consulta
@@ -156,8 +156,17 @@ Get-Content .\database\core\migrations\005_sync_v1.sql -Raw |
     'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
 ```
 
-Después confirma versión 5, columna `automation_rules.version`, tabla
-`dosing_requests` y las tablas Sync v1. Las migrations no deben repetirse y nunca se aplican a
+Para Core v5, aplica después una sola vez 006:
+
+```powershell
+Get-Content .\database\core\migrations\006_alerts_notifications.sql -Raw |
+  docker exec -i hydrobox-mariadb-dev sh -lc `
+    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+```
+
+Después confirma versión 6, columna `automation_rules.version`, tabla
+`dosing_requests`, tablas Sync v1 y las cuatro tablas de alertas. Las migrations
+no deben repetirse y nunca se aplican a
 `hydrophonic_sys`. Las instalaciones nuevas conservan el flujo normal de
 Compose/fresh install.
 
@@ -221,7 +230,7 @@ El verificador:
 2. ejecuta `pip check`;
 3. compila `config`, `controllers`, `models`, `services`, `views`, `main.py` y tests;
 4. ejecuta `git diff --check` para working tree y staging;
-5. crea MariaDB temporal y valida Core fresh install, tests SQL y upgrades v2→v3→v4→v5;
+5. crea MariaDB temporal y valida Core fresh install, tests SQL y upgrades v2→v3→v4→v5→v6;
 6. crea otra MariaDB temporal y ejecuta toda la suite Python/DB con Qt offscreen;
 7. elimina los contenedores temporales y restaura variables de entorno.
 
@@ -260,7 +269,7 @@ models/database.py       adapters públicos de compatibilidad Desktop
 models/telemetry_compatibility.py
 services/                commands, dosing, Automation y lifecycle
 views/                   interfaz PyQt5
-database/                fuente de verdad Core schema v5
+database/                fuente de verdad Core schema v6
 tests/                   unitarios, UI offscreen e integración DB
 edge/                    runtime Edge moderno, aislado y simulado
 firmware/                core C++17 host-simulated, sin board adapter

@@ -1,23 +1,26 @@
 # HD-016 — Alertas y notificaciones
 
-Actualizado: **2026-09-24**.
+Actualizado: **2026-09-25**.
 
-Estado: **DESIGN ACCEPTED / IMPLEMENTACIÓN PENDIENTE**. No autoriza deployment,
-credenciales, hardware ni canales externos reales.
+Estado: **IMPLEMENTADO LOCALMENTE / PUBLICACIÓN Y CI PENDIENTES**. No autoriza
+deployment, credenciales, hardware ni canales externos reales.
 
-## 1. Hallazgos de auditoría
+## 1. Hallazgos de auditoría inicial
 
-- Core v5 no contiene tablas de alertas ni ACK humano.
-- OpenAPI Web ya reserva `GET /api/v1/sites/{site_key}/alerts` y
+- En el baseline Core v5 no existían tablas de alertas ni ACK humano.
+- OpenAPI Web reservaba `GET /api/v1/sites/{site_key}/alerts` y
   `POST .../alerts/{alert_uuid}/acknowledgements`, con scopes `alert:read` y
   `alert:acknowledge`, pero no existen rutas, repositories o controllers.
-- Mobile mantiene `NotificationScreen` como estado explícitamente no disponible
+- Mobile mantenía `NotificationScreen` como estado explícitamente no disponible
   y su manifiesto rechaza operaciones de alertas hasta HD-016.
 - Desktop ya distingue freshness, disponibilidad, lifecycle de commands y
   reported state, pero esa presentación no es un incidente durable.
 - Sync v1 conserva health Edge y hechos físicos reales. `sent`, PUBACK, HTTP,
   desired state y ausencia inicial de datos no constituyen alertas ni ACK.
 - La Web legacy calcula mensajes transitorios; no es fuente del nuevo dominio.
+
+Core v6, Desktop, API Web y Mobile materializan ahora el diseño. La evidencia y
+el siguiente paso operativo se mantienen en `CURRENT_STATE.md`.
 
 ## 2. Ownership y semántica
 
