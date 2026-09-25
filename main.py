@@ -17,6 +17,7 @@ from models.repositories.actuator_repository import ActuatorRepository
 from services.actuator_command_service import ActuatorCommandService
 from services.application_lifecycle import ApplicationInstanceLock
 from services.automation_engine import AutomationEngine
+from services.alert_service import AlertService
 from services.edge_command_gateway import (
     DisabledEdgeCommandGateway,
     SimulatedEdgeCommandGateway,
@@ -125,7 +126,7 @@ class AuthenticationWindow(QDialog):
     edge_telemetry_received = pyqtSignal(dict)
     edge_measurement_saved = pyqtSignal(dict)
 
-    def __init__(self, edge_gateway=None, edge_telemetry_service=None):
+    def __init__(self, edge_gateway=None, edge_telemetry_service=None, alert_service=None):
         super().__init__()
 
         self.setWindowTitle("Sistema Hidropónico")
@@ -188,6 +189,13 @@ class AuthenticationWindow(QDialog):
             0,
             self._recover_automation_executions,
         )
+        self.alert_service = alert_service or AlertService()
+        self._alert_runtime_error = None
+        self.alert_timer = QTimer(self)
+        self.alert_timer.setInterval(30000)
+        self.alert_timer.timeout.connect(self._run_alert_tick)
+        self.alert_timer.start()
+        QTimer.singleShot(1000, self._run_alert_tick)
 
     def _recover_automation_executions(self):
         try:
@@ -227,6 +235,34 @@ class AuthenticationWindow(QDialog):
                 outcome="failed",
                 exception_type=type(error).__name__,
                 exc_info=True,
+            )
+
+    def _run_alert_tick(self):
+        try:
+            if not self.alert_service.repository.is_schema_ready():
+                raise RuntimeError("Core v6 de alertas aún no está instalado.")
+            summary = self.alert_service.tick()
+        except Exception as error:
+            signature = (type(error).__name__, str(error))
+            if signature != self._alert_runtime_error:
+                LOGGER.warning(
+                    "Evaluación de alertas suspendida: %s",
+                    error,
+                )
+            self._alert_runtime_error = signature
+            return
+
+        if self._alert_runtime_error is not None:
+            LOGGER.info("Evaluación de alertas reanudada.")
+        self._alert_runtime_error = None
+        if any(summary.values()):
+            log_event(
+                LOGGER,
+                logging.INFO,
+                "alerts.runtime.tick",
+                component="alerts",
+                outcome="completed",
+                **summary,
             )
 
     def set_authenticated_user(

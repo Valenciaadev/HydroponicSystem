@@ -120,6 +120,23 @@ class AlertRepository(RepositoryBase):
                 cursor.close()
             connection.close()
 
+    def is_schema_ready(self):
+        """Return whether Core v6 is explicitly recorded as installed."""
+        connection = self._connect()
+        cursor = None
+        try:
+            cursor = connection.cursor()
+            cursor.execute(
+                "SELECT 1 FROM schema_versions "
+                "WHERE version_number=6 "
+                "AND version_key='core-v6-alerts-notifications' LIMIT 1"
+            )
+            return cursor.fetchone() is not None
+        finally:
+            if cursor is not None:
+                cursor.close()
+            connection.close()
+
     def get_by_uuid(self, alert_uuid):
         alert_uuid = self._uuid(alert_uuid, "alert_uuid")
         connection = self._connect()

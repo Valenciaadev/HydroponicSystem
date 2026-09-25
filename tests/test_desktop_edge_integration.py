@@ -70,6 +70,7 @@ class DesktopEdgeIntegrationTests(unittest.TestCase):
 
         self.addCleanup(window.deleteLater)
         self.addCleanup(window.automation_timer.stop)
+        self.addCleanup(window.alert_timer.stop)
         window.edge_telemetry_received.connect(telemetry.append)
         window.edge_measurement_saved.connect(measurements.append)
 

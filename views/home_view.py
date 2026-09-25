@@ -20,6 +20,7 @@ from views.history_view import HistoryView
 from views.user_management_view import UserManagementView
 from views.crop_management_view import CropManagementView
 from views.automation_view import AutomationView
+from views.alert_view import AlertView
 
 
 class HomeView(QWidget):
@@ -119,6 +120,14 @@ class HomeView(QWidget):
         self.btn_history.setIcon(QIcon("assets/icons/history-white.svg"))
         self.btn_history.setIconSize(QSize(24, 24))
 
+        self.btn_alerts = QPushButton(" Alertas")
+        self.btn_alerts.setCheckable(True)
+        self.btn_alerts.setStyleSheet(button_style)
+        self._alert_index = 7 if self.is_admin else 4
+        self.btn_alerts.clicked.connect(lambda: self.change_view(self._alert_index))
+        self.btn_alerts.setIcon(QIcon("assets/icons/info.svg"))
+        self.btn_alerts.setIconSize(QSize(24, 24))
+
         if self.is_admin:
             self.btn_users = QPushButton(" Gestionar usuarios")
             self.btn_users.setCheckable(True)
@@ -163,6 +172,7 @@ class HomeView(QWidget):
         sidebar.addWidget(self.btn_actuators)
         sidebar.addWidget(self.btn_sensors)
         sidebar.addWidget(self.btn_history)
+        sidebar.addWidget(self.btn_alerts)
         if self.is_admin:
             sidebar.addWidget(self.btn_users)
         sidebar.addItem(spacer)
@@ -191,6 +201,7 @@ class HomeView(QWidget):
         )
         self.sensor_widget = SensorView(self.parent_app, embed=True)
         self.history_widget = HistoryView(self.parent_app, embed=True)
+        self.alert_widget = AlertView(self.parent_app, embed=True)
         if self.is_admin:
             self.user_management_widget = UserManagementView(self.parent_app, embed=True)
             self.crop_management_widget = CropManagementView(self.parent_app, embed=True)
@@ -205,6 +216,7 @@ class HomeView(QWidget):
             self.stacked_layout.addWidget(self.user_management_widget)
             self.stacked_layout.addWidget(self.crop_management_widget)
             self.stacked_layout.addWidget(self.automation_widget)
+        self.stacked_layout.addWidget(self.alert_widget)
         self.stacked_layout.setCurrentIndex(0)
 
         content_widget = QWidget()
@@ -321,6 +333,7 @@ class HomeView(QWidget):
         self.btn_actuators.setChecked(False)
         self.btn_sensors.setChecked(False)
         self.btn_history.setChecked(False)
+        self.btn_alerts.setChecked(False)
 
         if index == 0:
             self.btn_home.setChecked(True)
@@ -337,6 +350,9 @@ class HomeView(QWidget):
         elif self.is_admin and index == 6:
             self.btn_automation.setChecked(True)
             self.automation_widget.refresh()
+        elif index == self._alert_index:
+            self.btn_alerts.setChecked(True)
+            self.alert_widget.refresh()
 
     def closeEvent(self, event):
         # ✅ Seguridad extra: libera cámara al cerrar ventana

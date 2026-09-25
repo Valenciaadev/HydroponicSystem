@@ -41,6 +41,7 @@ class HomeViewSmokeTests(unittest.TestCase):
             "UserManagementView": StubView,
             "CropManagementView": StubCropView,
             "AutomationView": StubView,
+            "AlertView": StubView,
         }
         with (
             patch.multiple(home_view_module, **replacements),
@@ -52,7 +53,7 @@ class HomeViewSmokeTests(unittest.TestCase):
         home = self._build_home(is_admin=True)
         self.addCleanup(home.deleteLater)
 
-        self.assertEqual(home.stacked_layout.count(), 7)
+        self.assertEqual(home.stacked_layout.count(), 8)
         self.assertIs(home.stacked_layout.widget(6), home.automation_widget)
 
         home.change_view(6)
@@ -61,12 +62,20 @@ class HomeViewSmokeTests(unittest.TestCase):
         self.assertTrue(home.btn_automation.isChecked())
         self.assertTrue(home.automation_widget.refreshed)
 
+        home.change_view(7)
+        self.assertTrue(home.btn_alerts.isChecked())
+        self.assertTrue(home.alert_widget.refreshed)
+
     def test_worker_home_keeps_only_operational_views(self):
         home = self._build_home(is_admin=False)
         self.addCleanup(home.deleteLater)
 
-        self.assertEqual(home.stacked_layout.count(), 4)
+        self.assertEqual(home.stacked_layout.count(), 5)
         self.assertFalse(hasattr(home, "btn_automation"))
+
+        home.change_view(4)
+        self.assertTrue(home.btn_alerts.isChecked())
+        self.assertTrue(home.alert_widget.refreshed)
 
 
 if __name__ == "__main__":
