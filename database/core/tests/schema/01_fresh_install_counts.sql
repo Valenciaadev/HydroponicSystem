@@ -15,7 +15,7 @@
 SELECT
     'base_tables' AS metric,
     COUNT(*) AS actual,
-    25 AS expected
+    29 AS expected
 FROM information_schema.TABLES
 WHERE TABLE_SCHEMA = 'hydrobox'
   AND TABLE_TYPE = 'BASE TABLE'
@@ -112,7 +112,7 @@ FROM hydrobox.sync_outbox
 
 UNION ALL
 
-SELECT 'schema_versions', COUNT(*), 5
+SELECT 'schema_versions', COUNT(*), 6
 FROM hydrobox.schema_versions
 
 UNION ALL
@@ -157,8 +157,28 @@ FROM hydrobox.sync_event_receipts
 
 UNION ALL
 
+SELECT 'alerts', COUNT(*), 0
+FROM hydrobox.alerts
+
+UNION ALL
+
+SELECT 'alert_events', COUNT(*), 0
+FROM hydrobox.alert_events
+
+UNION ALL
+
+SELECT 'alert_acknowledgements', COUNT(*), 0
+FROM hydrobox.alert_acknowledgements
+
+UNION ALL
+
+SELECT 'alert_notification_attempts', COUNT(*), 0
+FROM hydrobox.alert_notification_attempts
+
+UNION ALL
+
 SELECT
     'current_schema_version',
     COALESCE(MAX(version_number), 0),
-    5
+    6
 FROM hydrobox.schema_versions;

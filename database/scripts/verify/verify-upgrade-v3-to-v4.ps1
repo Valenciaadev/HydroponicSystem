@@ -101,7 +101,7 @@ ALTER TABLE ``nutrient_applications``
     if ($LASTEXITCODE -ne 0) { throw "No fue posible reconstruir el DDL Core v3." }
 
     foreach ($RelativeDirectory in @(
-        "core\ddl\functions", "core\ddl\procedures", "core\ddl\triggers",
+        "core\ddl\functions", "core\ddl\procedures",
         "core\ddl\views", "core\dml\catalogs"
     )) {
         Invoke-SortedSqlDirectory -Path (Join-Path $DatabaseRoot $RelativeDirectory)

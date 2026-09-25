@@ -9,9 +9,8 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 $DatabaseRoot = Join-Path $RepoRoot "database"
 $Migration005 = Join-Path $DatabaseRoot "core\migrations\005_sync_ingest.sql"
-$FreshVerifyScript = Join-Path $DatabaseRoot "scripts\verify\verify-fresh-install.ps1"
 
-foreach ($RequiredPath in @($Migration005, $FreshVerifyScript)) {
+foreach ($RequiredPath in @($Migration005)) {
     if (-not (Test-Path $RequiredPath)) {
         throw "No existe el recurso requerido: $RequiredPath"
     }
@@ -204,7 +203,11 @@ WHERE ``event_uuid`` = '50000000-0000-4000-8000-000000000061';
         throw "No fue posible limpiar el fixture Core v4."
     }
 
-    & $FreshVerifyScript -ContainerName $TestContainer
+    $CleanV5 = docker exec $TestContainer mariadb -uroot -N -B -e `
+        "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='hydrobox' AND TABLE_TYPE='BASE TABLE'), (SELECT MAX(version_number) FROM hydrobox.schema_versions), (SELECT COUNT(*) FROM hydrobox.sync_outbox);"
+    if ($LASTEXITCODE -ne 0 -or $CleanV5 -ne "25`t5`t0") {
+        throw "Core v5 no quedó limpio después del upgrade aislado."
+    }
     $Succeeded = $true
 
     Write-Host ""

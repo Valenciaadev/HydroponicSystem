@@ -32,6 +32,10 @@ $UpgradeV5VerifyScript = Join-Path `
     $RepoRoot `
     "database\scripts\verify\verify-upgrade-v4-to-v5.ps1"
 
+$UpgradeV6VerifyScript = Join-Path `
+    $RepoRoot `
+    "database\scripts\verify\verify-upgrade-v5-to-v6.ps1"
+
 $SchemaTest = Join-Path `
     $RepoRoot `
     "database\core\tests\schema\01_fresh_install_counts.sql"
@@ -46,6 +50,7 @@ foreach ($RequiredPath in @(
     $UpgradeVerifyScript,
     $UpgradeV4VerifyScript,
     $UpgradeV5VerifyScript,
+    $UpgradeV6VerifyScript,
     $SchemaTest,
     $IntegrityRoot
 )) {
@@ -328,6 +333,48 @@ $IntegrityTests = @(
         ErrorCode  = $null
         Constraint = $null
     }
+    [PSCustomObject]@{
+        File       = "34_alert_valid_workflow.sql"
+        Mode       = "success"
+        PassCount  = 5
+        ErrorCode  = $null
+        Constraint = $null
+    }
+    [PSCustomObject]@{
+        File       = "35_alert_duplicate_active_dedupe.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "1062"
+        Constraint = "alerts_uq_active_dedupe"
+    }
+    [PSCustomObject]@{
+        File       = "36_alert_invalid_lifecycle.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "4025"
+        Constraint = "alerts_ck_lifecycle"
+    }
+    [PSCustomObject]@{
+        File       = "37_alert_duplicate_ack.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "1062"
+        Constraint = "alert_acknowledgements_uq_alert"
+    }
+    [PSCustomObject]@{
+        File       = "38_alert_event_immutable.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "1644"
+        Constraint = "alert_events are immutable"
+    }
+    [PSCustomObject]@{
+        File       = "39_alert_notification_invalid_lifecycle.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "4025"
+        Constraint = "alert_notification_attempts_ck_lifecycle"
+    }
 )
 
 try {
@@ -586,6 +633,14 @@ try {
     Write-Host "OK: upgrade v4 -> v5 validado."
     Write-Host ""
 
+    Write-Host "=== Verificación de upgrade v5 -> v6 ==="
+
+    & $UpgradeV6VerifyScript -Image $Image
+
+    Write-Host ""
+    Write-Host "OK: upgrade v5 -> v6 validado."
+    Write-Host ""
+
     $Succeeded = $true
 
     Write-Host "============================================"
@@ -594,11 +649,12 @@ try {
     Write-Host ""
     Write-Host "Fresh install:   OK"
     Write-Host "Schema tests:    OK"
-    Write-Host "Integrity tests: 33/33 OK"
+    Write-Host "Integrity tests: 39/39 OK"
     Write-Host "Final cleanup:   OK"
     Write-Host "Upgrade v2->v3:  OK"
     Write-Host "Upgrade v3->v4:  OK"
     Write-Host "Upgrade v4->v5:  OK"
+    Write-Host "Upgrade v5->v6:  OK"
     Write-Host ""
 }
 finally {

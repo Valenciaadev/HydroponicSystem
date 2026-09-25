@@ -45,4 +45,9 @@ VALUES
     5,
     'core-v5-sync-ingest',
     'Agrega batches, event log y receipts durables para Sync v1.'
+),
+(
+    6,
+    'core-v6-alerts-notifications',
+    'Agrega incidentes, eventos, ACK humano e intentos de notificación.'
 );

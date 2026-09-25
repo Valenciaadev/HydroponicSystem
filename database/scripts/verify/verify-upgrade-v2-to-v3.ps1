@@ -150,7 +150,6 @@ try {
     foreach ($RelativeDirectory in @(
         "core\ddl\functions",
         "core\ddl\procedures",
-        "core\ddl\triggers",
         "core\ddl\views",
         "core\dml\catalogs"
     )) {

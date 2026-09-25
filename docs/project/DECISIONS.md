@@ -1101,3 +1101,27 @@ como labels de alta cardinalidad. Web/Mobile amplían su instrumentación en
 WB-009/MB-009 sin cambiar estas semánticas.
 
 Revisable: Yes
+
+## DEC-071 — Alertas centrales durables y ACK humano separado
+
+Status: Accepted
+
+Decision: Core será la fuente durable de incidentes de alerta compartidos. Un
+productor determinista abre, deduplica y resuelve condiciones a partir de
+evidencia real; Web/API las expone y Desktop/Web/Mobile solo presentan o
+registran ACK humano autorizado. El ACK humano no resuelve la condición ni
+equivale a ACK físico. HD-016 entrega inicialmente notificación in-app/pull;
+canales push/email reales permanecen pendientes de adapters explícitos.
+
+Reason: Derivar alertas independientemente en cada cliente produciría estados,
+cooldowns y ACK contradictorios. Confundir acuse humano, entrega de transporte o
+ausencia inicial con estado físico generaría alarmas falsas y evidencia
+operacional inválida.
+
+Consequences: Core v6 conserva incidentes, eventos, ACK y resultados de entrega;
+solo una condición activa existe por dedupe key y una recurrencia resuelta crea
+otro UUID. Cero permanece distinto de missing; unknown no es offline; los
+clientes no inventan alertas. Cada entorno configura un único scheduler
+productor, con persistencia idempotente como defensa ante carreras.
+
+Revisable: Yes
