@@ -336,7 +336,7 @@ $IntegrityTests = @(
     [PSCustomObject]@{
         File       = "34_alert_valid_workflow.sql"
         Mode       = "success"
-        PassCount  = 5
+        PassCount  = 7
         ErrorCode  = $null
         Constraint = $null
     }

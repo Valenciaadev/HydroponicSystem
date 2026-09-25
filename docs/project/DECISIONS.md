@@ -1122,6 +1122,9 @@ Consequences: Core v6 conserva incidentes, eventos, ACK y resultados de entrega;
 solo una condición activa existe por dedupe key y una recurrencia resuelta crea
 otro UUID. Cero permanece distinto de missing; unknown no es offline; los
 clientes no inventan alertas. Cada entorno configura un único scheduler
-productor, con persistencia idempotente como defensa ante carreras.
+productor, con persistencia idempotente como defensa ante carreras. La identidad
+del actor del ACK es tipada: `core_user` conserva FK a `Core.users`, mientras
+`api_user` conserva el `api_uuid` de Laravel sin copiar IDs numéricos entre
+namespaces. Esto no sustituye el identity mapping futuro.
 
 Revisable: Yes

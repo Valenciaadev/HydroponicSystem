@@ -68,17 +68,19 @@ class AlertRepository(RepositoryBase):
         return cursor.fetchone()
 
     @staticmethod
-    def _insert_event(cursor, alert, event_key, reason_code, occurred_at, *, actor_user_id=None):
+    def _insert_event(cursor, alert, event_key, reason_code, occurred_at, *,
+                      actor_type=None, actor_key=None, actor_user_id=None):
         event_uuid = str(uuid4())
         cursor.execute(
             """
             INSERT INTO alert_events
                 (event_uuid, alert_id, event_key, severity_key, reason_code,
-                 actor_user_id, correlation_uuid, occurred_at)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                 actor_type, actor_key, actor_user_id, correlation_uuid, occurred_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (event_uuid, alert["alert_id"], event_key, alert["severity_key"],
-             reason_code, actor_user_id, alert.get("correlation_uuid"), occurred_at),
+             reason_code, actor_type, actor_key, actor_user_id,
+             alert.get("correlation_uuid"), occurred_at),
         )
         return {
             "alert_event_id": cursor.lastrowid,
@@ -279,10 +281,11 @@ class AlertRepository(RepositoryBase):
                 SELECT a.alert_uuid
                 FROM alert_acknowledgements aa
                 INNER JOIN alerts a ON a.alert_id=aa.alert_id
-                WHERE aa.acknowledged_by_user_id=%s AND aa.idempotency_key=%s
+                WHERE aa.actor_type='core_user' AND aa.actor_key=%s
+                  AND aa.idempotency_key=%s
                 LIMIT 1
                 """,
-                (user_id, idempotency_key),
+                (str(user_id), idempotency_key),
             )
             replay = cursor.fetchone()
             if replay is not None:
@@ -307,17 +310,23 @@ class AlertRepository(RepositoryBase):
                 """
                 INSERT INTO alert_acknowledgements
                     (acknowledgement_uuid, alert_id, idempotency_key,
-                     acknowledged_by_user_id, acknowledged_at)
-                VALUES (%s,%s,%s,%s,%s)
+                     actor_type, actor_key, acknowledged_by_user_id,
+                     acknowledged_at)
+                VALUES (%s,%s,%s,'core_user',%s,%s,%s)
                 """,
-                (str(uuid4()), alert["alert_id"], idempotency_key, user_id, now),
+                (str(uuid4()), alert["alert_id"], idempotency_key,
+                 str(user_id), user_id, now),
             )
             cursor.execute(
                 "UPDATE alerts SET status_key='acknowledged', acknowledged_at=%s WHERE alert_id=%s",
                 (now, alert["alert_id"]),
             )
             alert = self._fetch_alert(cursor, alert_id=alert["alert_id"])
-            event = self._insert_event(cursor, alert, "acknowledged", "USER_ACKNOWLEDGED", now, actor_user_id=user_id)
+            event = self._insert_event(
+                cursor, alert, "acknowledged", "USER_ACKNOWLEDGED", now,
+                actor_type="core_user", actor_key=str(user_id),
+                actor_user_id=user_id,
+            )
             connection.commit()
             return {"alert": alert, "event": event, "idempotent_replay": False}
         except Exception:

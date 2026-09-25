@@ -48,9 +48,10 @@ evidencia posterior satisfactoria para el mismo sujeto, no al acusarlos.
 - `alerts`: incidente, severidad, sujeto, dedupe activa, resumen seguro,
   timestamps, conteo y lifecycle.
 - `alert_events`: historial append-only `opened|repeated|acknowledged|resolved`
-  con correlation UUID opcional.
-- `alert_acknowledgements`: ACK humano idempotente, usuario y timestamp; uno por
-  incidente.
+  con correlation UUID opcional e identidad tipada para eventos humanos.
+- `alert_acknowledgements`: ACK humano idempotente, actor tipado y timestamp;
+  uno por incidente. `core_user` usa FK real a Core; `api_user` usa el
+  `api_uuid` Laravel y nunca copia un ID Web a una FK Core.
 - `alert_notification_attempts`: resultado acotado de entrega por evento y
   canal, sin direcciones, tokens ni payloads secretos.
 

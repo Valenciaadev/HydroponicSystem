@@ -16,10 +16,10 @@ VALUES ('60000000-0000-4000-8000-000000000031', 'command_timeout', 'warning',
 SET @alert_id = LAST_INSERT_ID();
 INSERT INTO `alert_acknowledgements`
     (`acknowledgement_uuid`, `alert_id`, `idempotency_key`,
-     `acknowledged_by_user_id`, `acknowledged_at`)
+     `actor_type`, `actor_key`, `acknowledged_by_user_id`, `acknowledged_at`)
 VALUES
     ('60000000-0000-4000-8000-000000000032', @alert_id,
-     'alert-ack-test-0002', @user_id, NOW(6)),
+     'alert-ack-test-0002', 'core_user', CAST(@user_id AS CHAR), @user_id, NOW(6)),
     ('60000000-0000-4000-8000-000000000033', @alert_id,
-     'alert-ack-test-0003', @user_id, NOW(6));
+     'alert-ack-test-0003', 'core_user', CAST(@user_id AS CHAR), @user_id, NOW(6));
 ROLLBACK;
