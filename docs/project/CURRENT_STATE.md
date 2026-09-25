@@ -7,7 +7,7 @@ prioridad.
 
 | Repo | Rama | Referencia confirmada | Estado |
 |---|---|---|---|
-| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `2445a75` publicado; este checkpoint local | HD-015 cerrado; HD-016 en audit/design |
+| Desktop — Valenciaadev/HydroponicSystem | `feature/db-v2` | `30da18c` publicado; este checkpoint local | HD-015 cerrado; HD-016 en audit/design |
 | Web — Luisgabrielmancillas/HydroBoxWeb | `feature-valencia` | `4c2e5bc` publicado | correlación API/MQTT de HD-015 publicada; artefactos Vite locales preservados |
 | Mobile — Alexis-Dev3loper/HydroBox | `feature-valencia` | `0fa9ccd` publicado | manifiesto Mobile v1 verificado; #8 continúa abierto por dependencias posteriores |
 
@@ -384,6 +384,10 @@ segunda instancia y artefactos. Desktop #20 está cerrada. La fase activa es
 2. Mantener Mobile #8 abierto hasta que HD-016 provea contratos reales; no
    fabricar endpoints, alertas ni ACK locales. Hardware, deployment y secretos
    siguen gated.
+3. Usar `DEPLOYMENT_READINESS.md` para distinguir el spine técnico ya validado,
+   el checkpoint coordinado Desktop #27 / Web #10 / Mobile #10 y la operación
+   real de Desktop #28; solicitar intervención del servidor/Jetson únicamente
+   en las ventanas y gates allí definidos.
 
 ## Pendientes que NO deben perderse
 

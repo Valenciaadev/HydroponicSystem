@@ -406,11 +406,23 @@ Unit, integración, DB, contratos, hardware-in-the-loop, seguridad y regresión.
 
 Aceptación end-to-end y criterios operativos del ecosistema.
 
+El checkpoint coordinado de software listo para piloto se alcanza al cerrar
+Desktop #27 (`HD-022`), Web #10 (`WB-009`) y Mobile #10 (`MB-009`). La
+integración contractual cerrada en Desktop #32 (`HD-027`) es su baseline, no
+evidencia de infraestructura ni hardware real. Ver
+`DEPLOYMENT_READINESS.md`.
+
 ## K. Operación real y datos
 
 ### Fase 35 — Deployment piloto / operación estable — PENDIENTE
 
 Operar HydroBox en condiciones reales durante un periodo suficiente; medir confiabilidad, incidentes y mantenimiento.
+
+La preparación del runbook ocurre antes de esta fase; el aprovisionamiento real
+del servidor universidad y la instalación/validación de Jetson se ejecutan aquí
+solo con autorización. `HD-013` debe aportar previamente la calibración/HIL
+física necesaria. Ver `DEPLOYMENT_READINESS.md` para componentes, intervención
+del usuario y gates.
 
 ### Fase 36 — Calidad de datos y dataset histórico ML — PENDIENTE
 
