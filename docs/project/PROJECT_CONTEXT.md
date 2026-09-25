@@ -151,17 +151,18 @@ assemble. HD-014 ya implementa y publica la presentación Desktop de
 health/freshness y lifecycle sobre evidencia existente. HD-015 está completado,
 verificado y publicado en Desktop/Edge `60e545d` y Web `4c2e5bc`: correlación
 por IDs de dominio, logs estructurados/redactados, métricas/health Edge y
-trazas/runbook sin payloads. HD-016 está implementado localmente sobre Core v6:
-productores/dedupe/lifecycle, UI Desktop, API Web y consumidor Mobile con cache
-GET y ACK humano solo online. Mobile #8 permanece abierto hasta CI Android; no
+trazas/runbook sin payloads. HD-016 está completado, verificado y publicado
+sobre Core v6: productores/dedupe/lifecycle, UI Desktop, API Web y consumidor
+Mobile con cache GET y ACK humano solo online. CI Desktop `36112737787` y
+Mobile `36112739068` están verdes; Desktop #21 y Mobile #8 están cerradas. No
 se fabrican alertas ni ACK físicos. CI Linux `36077207934` pasa amd64/arm64 y Desktop #20 está
 cerrada. `18cceec` + `01019aa` y CI `35944146180` cierran Desktop #19. HD-020 /
 distribución Linux Desktop está publicado en `3bbc5c3`–`86b9da4`; CI
 `35835803417` valida `.deb` nativo `amd64`/`arm64`, integración con menú, XDG
 config/logs, instalación, upgrade, desinstalación, runtime y segunda instancia.
 Desktop #25 y Epic #35 están cerrados. Fase 23 / HD-027 también está publicada
-con CI unificada. La unidad activa es publicar y verificar Fase 26 / HD-016 de
-alertas y notificaciones antes de iniciar Seguridad integral.
+con CI unificada. La unidad activa es Fase 27 / HD-017 Seguridad integral,
+comenzando por auditoría y threat model cross-repo.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB

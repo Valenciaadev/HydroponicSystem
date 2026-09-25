@@ -2,7 +2,7 @@
 
 Actualizado: **2026-09-25**.
 
-Estado: **IMPLEMENTADO LOCALMENTE / PUBLICACIÓN Y CI PENDIENTES**. No autoriza
+Estado: **COMPLETADO / VERIFICADO / PUBLICADO**. No autoriza
 deployment, credenciales, hardware ni canales externos reales.
 
 ## 1. Hallazgos de auditoría inicial
@@ -142,3 +142,12 @@ se etiqueta como ACK físico.
 - fallo/retry de notificación sin pérdida del incidente;
 - contratos API y consumidores Mobile con fixtures coherentes;
 - suites Desktop/Web/Mobile, diff y ausencia de secretos.
+
+Evidencia de cierre:
+
+- Desktop/Core `0adcd2b`–`7ec4818`, Web `ac90b2b`–`25f7e41` y Mobile
+  `378818d`–`0c8f450` publicados;
+- Core 39/39, Desktop 145/145 y Web focal 7/7;
+- CI Desktop `36112737787` verde en amd64/arm64;
+- CI Mobile `36112739068` verde para tests, lint y assemble;
+- Desktop #21 y Mobile #8 cerradas.

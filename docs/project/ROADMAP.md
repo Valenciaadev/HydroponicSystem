@@ -301,11 +301,11 @@ availability/freshness de las alertas durables producidas por HD-016. Mobile
 edición versionada e historial de ejecuciones; `907af45` retira eventos y
 notificaciones demo, consume commands/ejecuciones autorizados y explicita el
 bloqueo histórico de alertas. El checkpoint `4bf12e6` cierra esa base y CI
-`35814618710` pasa los 66 tests, lint y assemble. HD-016 añade localmente en
+`35814618710` pasa los 66 tests, lint y assemble. HD-016 añade en
 `378818d` listado/filters/cache de alertas y ACK humano solo online; `0c8f450`
 actualiza continuidad. El source suma 73 tests y el manifiesto compartido pasa
-de 24 a 26 operaciones. Mobile #8 permanece abierto únicamente hasta publicar
-y validar test/lint/assemble en CI.
+de 24 a 26 operaciones. CI `36112739068` valida test/lint/assemble y Mobile #8
+está cerrada.
 
 ## G. Distribución Desktop
 
@@ -366,7 +366,7 @@ diseño, matriz y runbook viven en `OBSERVABILITY_DESIGN.md` y
 publicados y verificados. El lock del paquete Linux quedó endurecido hasta
 `2445a75`; CI `36077207934` pasa amd64/arm64 y Desktop #20 está cerrada.
 
-### Fase 26 — Alertas/notificaciones — IMPLEMENTADA LOCALMENTE / CI PENDIENTE
+### Fase 26 — Alertas/notificaciones — COMPLETADA / VERIFICADA / PUBLICADA
 
 Fuera de rango, stale, Edge/Arduino offline, timeouts, fallas Automation/dosing y nivel crítico.
 
@@ -375,8 +375,9 @@ notificación; `6625d55` implementa política/dedupe/cooldown/recuperación y
 `b0545ab` integra productor y UI Desktop. `7ec4818` preserva namespaces de actor
 Core/API. Web `ac90b2b` expone listado/ACK y `285aca9` congela las 26 operaciones
 Mobile. Mobile `378818d` consume el dominio durable con cache GET y ACK online.
-Core 39/39, Desktop 145/145 y Web focal 7/7 pasan. Falta publicar y ejecutar CI
-Android antes de marcar la fase completada y cerrar Desktop #21/Mobile #8.
+Core 39/39, Desktop 145/145 y Web focal 7/7 pasan. CI Desktop `36112737787`
+valida paquetes/runtime amd64 y arm64; CI Mobile `36112739068` valida los 73
+tests del source, lint y assemble. Desktop #21 y Mobile #8 están cerradas.
 
 ### Fase 27 — Seguridad integral — PENDIENTE
 

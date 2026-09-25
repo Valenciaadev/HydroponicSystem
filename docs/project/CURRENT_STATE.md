@@ -5,11 +5,11 @@ tienen prioridad.
 
 ## Repositorios y protección
 
-| Repo | Rama | HEAD/local | Origin confirmado | Estado |
-|---|---|---|---|---|
-| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `7ec4818` + este checkpoint documental | `422529e` | HD-016 implementado localmente |
-| Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `25f7e41` | `4c2e5bc` | API/contrato HD-016 implementados localmente |
-| Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `0c8f450` | `0fa9ccd` | consumidor/pantalla HD-016 implementados; CI Android pendiente |
+| Repo | Rama | Baseline funcional publicado | Estado |
+|---|---|---|---|
+| Desktop — `Valenciaadev/HydroponicSystem` | `feature/db-v2` | `1efe73f` | HD-016 publicado y verificado |
+| Web — `Luisgabrielmancillas/HydroBoxWeb` | `feature-valencia` | `25f7e41` | API/contrato HD-016 publicados; pruebas locales verdes |
+| Mobile — `Alexis-Dev3loper/HydroBox` | `feature-valencia` | `0c8f450` | MB-007/HD-016 publicado y verificado en CI |
 
 Cambios locales que deben preservarse en Web y nunca incluirse por accidente:
 
@@ -17,21 +17,21 @@ Cambios locales que deben preservarse en Web y nunca incluirse por accidente:
 - modificación `public/build/manifest.json`;
 - archivo nuevo `public/build/assets/app-BQgwC3io.css`.
 
-Desktop y Mobile están limpios antes de este checkpoint. `../Firmware/` y
+Desktop y Mobile estaban limpios al iniciar este checkpoint. `../Firmware/` y
 `../Legacy-Reference/` siguen **READ-ONLY**. No hubo deployment, secretos,
 hardware real ni migración sobre DB persistente.
 
 ## Fase y subfase exactas
 
-- Últimas fases publicadas: HD-014 UX hardware y HD-015 observabilidad.
-- Fase actual: **Fase 26 / HD-016 — Alertas y notificaciones**.
-- Estado: **IMPLEMENTACIÓN CROSS-REPO COMPLETA LOCALMENTE / PUBLICACIÓN Y CI
-  PENDIENTES**.
-- Desktop #21 y Mobile #8 permanecen abiertos hasta verificar los commits
-  publicados. WB-008 sustituirá posteriormente la UX Web legacy; no bloquea la
-  API durable ni el consumidor Mobile de HD-016.
+- Última fase cerrada: **Fase 26 / HD-016 — Alertas y notificaciones**.
+- Estado: **COMPLETADA / VERIFICADA / PUBLICADA**.
+- Issues cerradas: Desktop #21 y Mobile #8.
+- Fase actual: **Fase 27 / HD-017 — Seguridad integral**.
+- Subfase: **AUDIT / threat model pendiente de iniciar**.
+- WB-008 sustituirá posteriormente la UX Web legacy; no bloqueó la API durable
+  ni el consumidor Mobile ya publicados.
 
-## Implementado en HD-016
+## Baseline confirmado de HD-016
 
 ### Desktop/Core v6
 
@@ -66,6 +66,8 @@ físico. Email, push del sistema, SMS y escalamiento externo siguen **PLANNED**.
 - `0c8f450`: continuidad MB-007/HD-016 actualizada.
 - Mobile no deriva alertas desde rangos locales ni persiste ACK local.
 - Manifests Web/Mobile: **26 operaciones y bytes idénticos**.
+- Notificación in-app/pull está implementada. Email, push del sistema, SMS y
+  escalamiento externo permanecen **PLANNED**.
 
 ## Verificación confirmada
 
@@ -76,9 +78,11 @@ físico. Email, push del sistema, SMS y escalamiento externo siguen **PLANNED**.
 - Web: suite completa **186 passed / 2,199 assertions** antes del ajuste del
   manifiesto; después, pruebas focales Alert+consumer **7 passed / 266
   assertions** y Pint focal limpio.
-- Mobile: **73 tests** presentes en source, manifest con 26 IDs únicos y
-  `git diff --check` limpio. El host no tiene JDK/SDK, por lo que
-  `testDebugUnitTest`, `lintDebug` y `assembleDebug` requieren CI.
+- Desktop CI [`36112737787`](https://github.com/Valenciaadev/HydroponicSystem/actions/runs/36112737787):
+  success; jobs amd64 y arm64 construyen, instalan y verifican runtime/lock.
+- Mobile CI [`36112739068`](https://github.com/Alexis-Dev3loper/HydroBox/actions/runs/36112739068):
+  success; `testDebugUnitTest`, `lintDebug` y `assembleDebug`; **73 tests** en
+  source y manifest con 26 IDs únicos.
 - No se ejecutó Vite para preservar `public/build` ni se tocó una DB real.
 
 ## Riesgos y pendientes conocidos
@@ -89,20 +93,18 @@ físico. Email, push del sistema, SMS y escalamiento externo siguen **PLANNED**.
   y despliegue futuro deben evitar múltiples schedulers sobre la misma DB.
 - Web aún muestra notificaciones legacy en su UX; su sustitución corresponde a
   WB-008 y debe consumir el dominio durable, no recalcularlo.
-- Android necesita verificación real en CI antes de cerrar HD-016/Mobile #8.
+- GitHub Actions advierte deprecación de Node 20 y de `setup-java@v4`; es deuda
+  de CI no bloqueante que debe resolverse durante hardening.
 - Broker/PKI/servidor universitario/Jetson/HIL/cámara continúan gated.
 
 ## Siguiente acción EXACTA
 
-1. Solicitar/aplicar autorización de push para los commits locales Desktop,
-   Web y Mobile de HD-016.
-2. Esperar CI de los tres repos; en particular Mobile debe pasar
-   `testDebugUnitTest`, `lintDebug` y `assembleDebug`.
-3. Si CI falla, corregir únicamente el fallo del slice, probar, documentar y
-   volver a solicitar push.
-4. Si CI pasa, registrar IDs de runs, marcar Fase 26 como
-   **COMPLETADA / VERIFICADA / PUBLICADA**, cerrar Desktop #21 y Mobile #8 si
-   todos sus criterios están cubiertos, y actualizar este archivo.
-5. Continuar automáticamente con **Fase 27 / HD-017 — Seguridad integral**,
-   comenzando por audit y threat model. Push, deployment, secretos y hardware
-   real siguen siendo HARD GATES.
+1. Auditar Desktop #22 (`HD-017`) y las superficies reales de seguridad en los
+   tres repositorios, sin introducir secretos ni desplegar infraestructura.
+2. Construir el threat model y la matriz de trust boundaries para API/auth,
+   MQTT, Edge/serial, DB, cámara, logs, backups, paquetes y clientes.
+3. Contrastar dependencias/configuración/CI y registrar hallazgos priorizados,
+   distinguiendo remediación local de decisiones con HARD GATE.
+4. Diseñar el plan verificable de hardening antes de cambiar contratos. Un
+   cambio incompatible de API/MQTT/serial, secretos reales, deployment o
+   hardware exige decisión explícita.

@@ -419,7 +419,7 @@ El store JSON atómico en `noBackupFilesDir` es una implementación local Mobile
 no un contrato API compartido. Sus commits `b6e5be7`–`6700725` y 55 tests están
 publicados; CI `35138093458` pasa test/lint/assemble y Mobile #7 está cerrada.
 
-### 12.7 Alertas y ACK humano — IMPLEMENTADO LOCALMENTE
+### 12.7 Alertas y ACK humano — IMPLEMENTADO / VERIFICADO / PUBLICADO
 
 Core v6 es la autoridad de incidentes. El catálogo v1 incluye
 `sensor_out_of_range`, `water_level_critical`, `telemetry_stale`,
@@ -449,7 +449,7 @@ matriz de casos están en `ALERTS_NOTIFICATIONS_DESIGN.md` y `DEC-071`.
 | Calendario Automation | Desktop | Domain/Automation, nunca hardware |
 | Acceso físico | Desktop sin owner físico activo; Edge/Firmware solo host-simulated | Edge Jetson → Arduino único |
 | API | Laravel legacy + WB-003 v1 publicado para catálogos/ciclos/telemetría | API central completa y desplegada en servidor universidad |
-| Mobile | Auth/dominio/commands/cache-offline v1 publicados; alertas/ACK localmente implementados; MQTT directo retirado | API central; sin MariaDB/MQTT físico directo |
+| Mobile | Auth/dominio/commands/cache-offline/alertas v1 publicados; ACK humano online; MQTT directo retirado | API central; sin MariaDB/MQTT físico directo |
 | Web | DB legacy + MQTT directo | backend/API sobre contratos canónicos |
 | Estado físico | ACK/STATE confirmados solo en simulación host | Arduino ACK → Edge → servidor/clientes |
 | Sync/offline | Sync v1 Edge/Core implementado sin deployment; cache Mobile read-only local separado | Edge/outbox/retry/idempotencia productivos y cache cliente acotado |
