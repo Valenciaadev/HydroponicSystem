@@ -1,4 +1,5 @@
 from services.actuator_command_service import ActuatorCommandService
+from services.alert_service import AlertService, InAppAlertNotifier
 from services.application_lifecycle import ApplicationInstanceLock
 from services.automation_engine import AutomationEngine
 from services.automation_service import AutomationService
@@ -19,6 +20,7 @@ from services.schedule_calculator import ScheduleCalculator
 
 __all__ = [
     "ActuatorCommandService",
+    "AlertService",
     "ApplicationInstanceLock",
     "AutomationEngine",
     "AutomationService",
@@ -28,6 +30,7 @@ __all__ = [
     "EdgeCommandGateway",
     "EdgeTelemetryIngestionService",
     "InProcessSimulatedEdgeGateway",
+    "InAppAlertNotifier",
     "PhysicalEvidenceService",
     "ScheduleCalculator",
     "SimulatedEdgeCommandGateway",

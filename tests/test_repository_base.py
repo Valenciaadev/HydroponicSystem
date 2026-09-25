@@ -3,6 +3,7 @@ from unittest.mock import Mock
 
 from models.repositories import (
     ActuatorRepository,
+    AlertRepository,
     AutomationRepository,
     CropRepository,
     MeasurementRepository,
@@ -15,6 +16,7 @@ from models.repositories import (
 
 REPOSITORIES = (
     ActuatorRepository,
+    AlertRepository,
     AutomationRepository,
     CropRepository,
     MeasurementRepository,
@@ -50,6 +52,7 @@ class RepositoryBaseTests(unittest.TestCase):
 
         expected_repositories = {
             "ActuatorRepository",
+            "AlertRepository",
             "AutomationRepository",
             "CropRepository",
             "MeasurementRepository",
@@ -59,6 +62,7 @@ class RepositoryBaseTests(unittest.TestCase):
         }
         expected_services = {
             "ActuatorCommandService",
+            "AlertService",
             "ApplicationInstanceLock",
             "AutomationEngine",
             "AutomationService",
