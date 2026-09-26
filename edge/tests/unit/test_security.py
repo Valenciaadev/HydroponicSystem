@@ -40,8 +40,9 @@ class FileSecurityTests(unittest.TestCase):
                 require_private_file(FakePath(0o600, symlink=True))
 
     def test_non_posix_does_not_emulate_posix_permissions(self):
+        path = Path("not-required-on-this-platform")
         with patch("hydrobox_edge.security.os.name", "nt"):
-            require_private_file(Path("not-required-on-this-platform"))
+            require_private_file(path)
 
 
 if __name__ == "__main__":
