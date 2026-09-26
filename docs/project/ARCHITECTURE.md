@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-09-25
+Actualizado: 2026-09-26
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -478,7 +478,7 @@ distribuida permanecen **PENDIENTES**.
 - Cámara requiere autenticación y lifecycle seguro.
 - Observabilidad y calidad de datos preceden Smart Rules avanzadas y ML.
 
-El baseline HD-017 añade localmente guards fail-closed Web, rate limits por
+El baseline HD-017 publicado añade guards fail-closed Web, rate limits por
 riesgo, bloqueo cleartext Android, throttling Desktop y permisos owner-only para
 bearer/key/SQLite Edge en producción. `SECURITY_OPERATIONS.md` define rotación,
 incidentes y recuperación. Estos controles no acreditan aún servidor, PKI,
@@ -486,7 +486,9 @@ Jetson, backup/restore ni revocación reales. Las rutas Web legacy `/api/*` y la
 API Chatify permanecen fuera de la frontera v1, pero `DEC-073` las deja sin
 registrar por defecto. Dos flags explícitos conservan rollback temporal sin
 afectar `/api/v1` ni Chatify Web autenticado; habilitarlos reabre el riesgo y
-debe limitarse a una ventana operativa documentada.
+debe limitarse a una ventana operativa documentada. La CI transversal
+`36226692936` verificó este baseline junto con los contratos y runtimes
+simulados; no acredita infraestructura ni hardware reales.
 
 ## Discrepancias pendientes de decisión
 

@@ -1,6 +1,6 @@
 # HydroBox — Contexto de proyecto
 
-Actualizado: 2026-09-16
+Actualizado: 2026-09-26
 
 ## Propósito
 
@@ -161,9 +161,10 @@ distribución Linux Desktop está publicado en `3bbc5c3`–`86b9da4`; CI
 `35835803417` valida `.deb` nativo `amd64`/`arm64`, integración con menú, XDG
 config/logs, instalación, upgrade, desinstalación, runtime y segunda instancia.
 Desktop #25 y Epic #35 están cerrados. Fase 23 / HD-027 también está publicada
-con CI unificada. La unidad activa es Fase 27 / HD-017 Seguridad integral: la
-implementación y el gate legacy están completos localmente; publicación y CI
-cross-repo permanecen pendientes antes de pasar a HD-018.
+con CI unificada. Fase 27 / HD-017 Seguridad integral está publicada y
+verificada en los tres repos; CI ecosistema `36226692936` pasa sobre los heads
+publicados. La unidad activa es Fase 28 / HD-018 Cámara/streaming, comenzando
+por auditoría sin ejecutar legado ni abrir un stream real.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB

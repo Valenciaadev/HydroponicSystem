@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-09-15
+Actualizado: 2026-09-26
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -379,24 +379,24 @@ Core 39/39, Desktop 145/145 y Web focal 7/7 pasan. CI Desktop `36112737787`
 valida paquetes/runtime amd64 y arm64; CI Mobile `36112739068` valida los 73
 tests del source, lint y assemble. Desktop #21 y Mobile #8 están cerradas.
 
-### Fase 27 — Seguridad integral — EN PROCESO
+### Fase 27 — Seguridad integral — IMPLEMENTADO / VERIFICADO / PUBLICADO
 
 Hardening formal de API, MQTT, dispositivos, DB, cámara, dependencias, permisos, auditoría y backups. La seguridad también es transversal desde fases anteriores.
 
 La auditoría y el threat model están documentados en
-`SECURITY_THREAT_MODEL.md`. La implementación por slices está completa
-localmente. `DEC-073` resolvió el HARD GATE: API legacy y Chatify API quedan
-default-off con rollback explícito; API v1 y Chatify Web permanecen activos.
+`SECURITY_THREAT_MODEL.md`. `DEC-073` resolvió el HARD GATE: API legacy y
+Chatify API quedan default-off con rollback explícito; API v1 y Chatify Web
+permanecen activos.
 
-Los controles compatibles están implementados localmente: fronteras/rate limits
-Web, guard productivo y headers; bloqueo cleartext Mobile; permisos POSIX Edge,
-throttling Desktop, CI/audits/SHA pins/Dependabot y runbook
-`SECURITY_OPERATIONS.md`. `SEC-001`/`SEC-002` están mitigados localmente en Web
-`0a36aa3`. Falta publicar/verificar CI; infraestructura, restore drill y
-revocación reales siguen
-**DEPLOYMENT GATED**.
+Los controles compatibles están publicados en Desktop `8c78b60`–`29d5421`,
+Web `56e40c0`–`0a36aa3` y Mobile `3f64c67`: fronteras/rate limits Web, guard
+productivo y headers; bloqueo cleartext Mobile; permisos POSIX Edge, throttling
+Desktop, CI/audits/SHA pins/Dependabot y runbook `SECURITY_OPERATIONS.md`.
+`SEC-001`/`SEC-002` están mitigados. CI Web `36226234286`, Mobile
+`36226234133`, Linux `36226228937` y ecosistema `36226692936` están verdes.
+Infraestructura, restore drill y revocación reales siguen **DEPLOYMENT GATED**.
 
-### Fase 28 — Cámara/streaming endurecido — PENDIENTE
+### Fase 28 — Cámara/streaming endurecido — ACTUAL / AUDIT PENDIENTE
 
 Lifecycle, cleanup, autenticación, transporte y consumo Web/Mobile seguro.
 

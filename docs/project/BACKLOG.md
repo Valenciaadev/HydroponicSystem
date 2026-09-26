@@ -1,6 +1,6 @@
 # HydroBox — Backlog maestro y plan de issues
 
-Actualizado: **2026-09-06**
+Actualizado: **2026-09-26**
 
 Estado: **FASE 8C — IMPLEMENTADA / OLA 1 PUBLICADA Y DETALLADA**
 
@@ -256,7 +256,7 @@ Cada issue ejecutable contiene una guía específica con:
 El usuario confirmó que los issues deben permanecer sin assignee hasta que el
 equipo los reparta posteriormente. Esto no bloquea continuar por dependencias.
 
-Estado de ejecución al 2026-09-25:
+Estado de ejecución al 2026-09-26:
 
 - `HD-E01` / Desktop #5: **COMPLETADO / CLOSED / SIMULATION ONLY**; todos los
   hijos #6–#16 están cerrados y la evidencia integrada está publicada en
@@ -383,13 +383,14 @@ Estado de ejecución al 2026-09-25:
   `378818d`–`0c8f450`. Core v6 pasa 39/39 integridad, Desktop 145/145 y Web
   focal 7/7; CI Desktop `36112737787` y Mobile `36112739068` están verdes;
   Desktop #21 y Mobile #8 están **CLOSED**;
-- `HD-017`: **IMPLEMENTADO LOCALMENTE / PUBLICACIÓN Y CI PENDIENTES**.
-  Desktop `8c78b60`…`08eba23`, Web `56e40c0`…`0a36aa3` y Mobile `3f64c67`
+- `HD-017`: **COMPLETADO / VERIFICADO / PUBLICADO**.
+  Desktop `8c78b60`…`29d5421`, Web `56e40c0`…`0a36aa3` y Mobile `3f64c67`
   cubren threat model, guards/rate limits/headers, dependencias, permisos,
   cleartext, supply chain y runbook. `DEC-073` deja `/api/*` y
-  `chatify/api/*` default-off con rollback explícito; Desktop #22 permanece
-  abierta hasta publicar y verificar CI;
-- Desktop #18, #22–#24 y #26–#31, y sus Epics #34 y #36–#40, están **OPEN /
+  `chatify/api/*` default-off con rollback explícito. CI Web `36226234286`,
+  Mobile `36226234133`, Linux `36226228937` y ecosistema `36226692936` pasan;
+  Desktop #22 está **CLOSED**;
+- Desktop #18, #23–#24 y #26–#31, y sus Epics #34 y #36–#40, están **OPEN /
   PLANNED**; Web #7–#10 y
   Mobile #9–#10 conservan su estado remoto real. Con lo anterior todas las
   fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;

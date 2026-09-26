@@ -1,8 +1,8 @@
 # HydroBox — Threat model y plan de hardening HD-017
 
-Actualizado: **2026-09-25**
+Actualizado: **2026-09-26**
 
-Estado: **IMPLEMENTACIÓN COMPLETA LOCALMENTE / PUBLICACIÓN Y CI PENDIENTES**.
+Estado: **IMPLEMENTADO / VERIFICADO / PUBLICADO; OPERACIÓN REAL GATED**.
 
 Este documento describe el baseline de seguridad verificable del ecosistema. No
 autoriza deployment, secretos reales, acceso a hardware ni cambios incompatibles
@@ -87,15 +87,15 @@ evidencia de ejecución.
 
 | ID | Severidad | Hallazgo / amenaza | Estado y tratamiento |
 |---|---|---|---|
-| SEC-001 | Critical | Rutas Web legacy `/api/*` permiten lectura, login y mutaciones sin auth moderna. | **MITIGATED LOCALLY.** `DEC-073`/Web `0a36aa3`: no se registran por defecto; opt-in temporal conserva rollback. Eliminación definitiva espera evidencia de cero uso. |
-| SEC-002 | Critical | Chatify cargaba rutas API con middleware `api` solamente. | **MITIGATED LOCALLY.** Web `0a36aa3`: API separada default-off; `/chatify` conserva auth/active/verified/restricciones y pruebas. |
-| SEC-003 | High | `/notificaciones` y `/traducir` estaban fuera del grupo autenticado; traducción no acotaba volumen. | **MITIGATED LOCALLY.** Web `56e40c0`: auth/active/verified, 30/min y validación acotada; publicación/CI pendientes. |
-| SEC-004 | High | API v1 limitaba auth, pero no lecturas, mutaciones físicas ni lotes Edge según la política aceptada. | **MITIGATED LOCALLY.** Web `56e40c0`: buckets 120/30/10/60 por riesgo y pruebas negativas; publicación/CI pendientes. |
-| SEC-005 | High | Faltaban guard productivo y headers Web para HTTPS/cookies/debug/DB/MQTT. | **MITIGATED LOCALLY.** Web `56e40c0`: bootstrap fail-closed y headers defensivos; deployment real sigue gated. |
-| SEC-006 | High | Edge validaba presencia de credenciales, pero no permisos POSIX de key/token/store. | **MITIGATED LOCALLY.** Desktop `5569b23`: producción exige owner-only, rechaza symlinks y protege SQLite/sidecars; CI Linux pendiente. |
-| SEC-007 | Medium | Mobile exigía HTTPS en código, pero Android no prohibía cleartext a nivel de plataforma. | **MITIGATED LOCALLY.** Mobile `3f64c67`: `usesCleartextTraffic=false` y prueba; CI pendiente. |
-| SEC-008 | Medium | No había CI Web; acciones no estaban inmovilizadas por SHA y Dependabot security alerts estaba deshabilitado. | **PARTIAL / MITIGATED LOCALLY.** CI/audits, SHA pins y Dependabot en los tres repos; falta publicación/CI y habilitar security alerts manualmente. |
-| SEC-009 | Medium | Login Desktop no limitaba intentos y rutas de auth exponían texto de excepción. | **MITIGATED LOCALLY.** Desktop `5569b23`: límite 5/5 min, bloqueo 15 min, IDs hasheados y eventos redactados; pruebas pasan. |
+| SEC-001 | Critical | Rutas Web legacy `/api/*` permiten lectura, login y mutaciones sin auth moderna. | **MITIGATED / PUBLISHED.** `DEC-073`/Web `0a36aa3`: no se registran por defecto; opt-in temporal conserva rollback. Eliminación definitiva espera evidencia de cero uso. |
+| SEC-002 | Critical | Chatify cargaba rutas API con middleware `api` solamente. | **MITIGATED / PUBLISHED.** Web `0a36aa3`: API separada default-off; `/chatify` conserva auth/active/verified/restricciones y pruebas. |
+| SEC-003 | High | `/notificaciones` y `/traducir` estaban fuera del grupo autenticado; traducción no acotaba volumen. | **MITIGATED / PUBLISHED.** Web `56e40c0`: auth/active/verified, 30/min y validación acotada; CI Web y ecosistema verdes. |
+| SEC-004 | High | API v1 limitaba auth, pero no lecturas, mutaciones físicas ni lotes Edge según la política aceptada. | **MITIGATED / PUBLISHED.** Web `56e40c0`: buckets 120/30/10/60 por riesgo y pruebas negativas; CI Web y ecosistema verdes. |
+| SEC-005 | High | Faltaban guard productivo y headers Web para HTTPS/cookies/debug/DB/MQTT. | **MITIGATED / PUBLISHED.** Web `56e40c0`: bootstrap fail-closed y headers defensivos; deployment real sigue gated. |
+| SEC-006 | High | Edge validaba presencia de credenciales, pero no permisos POSIX de key/token/store. | **MITIGATED / PUBLISHED.** Desktop `5569b23`: producción exige owner-only, rechaza symlinks y protege SQLite/sidecars; CI Linux/ecosistema verde. Jetson real sigue gated. |
+| SEC-007 | Medium | Mobile exigía HTTPS en código, pero Android no prohibía cleartext a nivel de plataforma. | **MITIGATED / PUBLISHED.** Mobile `3f64c67`: `usesCleartextTraffic=false` y prueba; CI Mobile/ecosistema verde. |
+| SEC-008 | Medium | No había CI Web; acciones no estaban inmovilizadas por SHA y Dependabot security alerts estaba deshabilitado. | **PARTIAL / MITIGATED.** CI/audits, SHA pins y Dependabot están publicados y verdes en los tres repos; falta habilitar security alerts manualmente y atender el aviso de actions con runtime Node 20. |
+| SEC-009 | Medium | Login Desktop no limitaba intentos y rutas de auth exponían texto de excepción. | **MITIGATED / PUBLISHED.** Desktop `5569b23`: límite 5/5 min, bloqueo 15 min, IDs hasheados y eventos redactados; pruebas pasan. |
 | SEC-010 | High | Cámara futura podría exponer streaming o archivos sin auth/retención. | **PLANNED / BLOCKED BY HD-018.** No abrir puertos ni implementar cámara antes de su threat model específico. |
 | SEC-011 | High | Backups/restores y rotación/revocación no tienen evidencia operativa desplegada. | **DOCUMENTED / DEPLOYMENT GATED.** `SECURITY_OPERATIONS.md` y el runbook Web fijan procedimiento y evidencia; el primer drill real sigue pendiente. |
 | SEC-012 | Medium | Dependencias Desktop antiguas requieren una matriz de compatibilidad; Mobile/Gradle necesita audit en CI. | **PARTIAL.** Web Composer/npm reportan 0; Desktop `pip check` pasa y Dependabot queda configurado. Vulnerability scan Desktop/Mobile y upgrades probados siguen pendientes. |
@@ -126,10 +126,10 @@ evidencia de ejecución.
 - autenticar y limitar utilities Web;
 - aplicar rate limits v1 por clase de riesgo;
 - agregar security headers y validación productiva fail-closed;
-- **COMPLETADO LOCALMENTE:** proteger/deshabilitar Chatify API y demostrar que
+- **COMPLETADO / PUBLICADO:** proteger/deshabilitar Chatify API y demostrar que
   Chatify Web autenticado permanece activo;
 - crear CI con tests, formato, build y audits de locks;
-- **COMPLETADO LOCALMENTE:** resolver SEC-001 mediante gate aceptado default-off
+- **COMPLETADO / PUBLICADO:** resolver SEC-001 mediante gate aceptado default-off
   sin eliminar todavía el rollback WB-006.
 
 ### Slice B — Edge/Desktop

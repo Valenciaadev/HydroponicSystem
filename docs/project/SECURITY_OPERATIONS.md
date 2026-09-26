@@ -1,6 +1,6 @@
 # HydroBox — Operación de seguridad y recuperación
 
-Actualizado: **2026-09-25**.
+Actualizado: **2026-09-26**.
 
 Estado: **RUNBOOK DISEÑADO / EJECUCIÓN REAL PENDIENTE Y GATED**.
 
@@ -109,12 +109,12 @@ que la universidad confirme su política.
 
 | Control | Evidencia mínima | Estado actual |
 |---|---|---|
-| API auth/authz/rate limit | suites negativas + CI | local; CI pendiente |
+| API auth/authz/rate limit | suites negativas + CI | publicado; CI Web/ecosistema verde |
 | HTTPS/cookies/headers | preflight productivo y scan de respuesta | local; servidor pendiente |
 | MQTT mTLS/ACL | harness + rechazo de identidad/topic | harness efímero; broker pendiente |
-| Edge permissions | test Linux de `0700`/`0600` y rechazo inseguro | código local; CI/Jetson pendiente |
-| Mobile transport/session | tests, lint, assemble y network policy | código local; CI pendiente |
-| Dependencias | audits de locks y revisión de updates | Web local 0; Desktop/Mobile parcial |
+| Edge permissions | test Linux de `0700`/`0600` y rechazo inseguro | CI Linux verde; Jetson pendiente |
+| Mobile transport/session | tests, lint, assemble y network policy | CI Mobile/ecosistema verde |
+| Dependencias | audits de locks y revisión de updates | Web 0; Desktop/Mobile parcial y vigilado por Dependabot |
 | Backup/restore | manifiesto, checksum y drill medido | pendiente de infraestructura |
 | Revocación | credencial anterior rechazada | pendiente de infraestructura |
 | Incidente | tabletop con timeline/owner/escalamiento | pendiente |
