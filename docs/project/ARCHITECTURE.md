@@ -88,6 +88,12 @@ flujos directos PoolKit/GPIO/MySQL/cámara. También existe una inversión
 confirmada de `BAON`/`BAOFF` entre gateway y firmware candidate; no debe probarse
 en hardware real hasta diseñar y simular el contrato definitivo.
 
+La auditoría HD-018 confirma además dos caminos de cámara transicionales que no
+forman el target: Desktop abre Picamera2/OpenCV dentro de `SummaryView`, mientras
+Web SCADA consume una IP HTTP fija del MJPEG legacy. Edge moderno y Mobile no
+implementan cámara y Web API no tiene contrato. El inventario y el hard gate de
+transporte están en `CAMERA_STREAMING_DESIGN.md`; `DEC-074` es solo `Proposed`.
+
 ### Edge moderno actual — IMPLEMENTADO / SIMULATION ONLY
 
 `edge/` es un paquete independiente del Desktop: configuración tipada, health,
@@ -343,6 +349,11 @@ flowchart TB
     Edge -. sync/offline .-> DB
     Jetson --> Edge
 ```
+
+La arista Edge↔Camera representa ownership de sitio y proceso aislado, no acceso
+directo de clientes ni un protocolo ya elegido. Desktop/Web/Mobile deben obtener
+una sesión efímera autorizada a través de API; relay, media plane y roles siguen
+pendientes del hard gate HD-018.
 
 La relación Desktop↔API/MQTT, el source of truth y el ownership están definidos
 en los diseños aceptados. El contrato Sync v1 de nueve eventos ya existe en

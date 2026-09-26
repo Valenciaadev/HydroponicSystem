@@ -7,15 +7,14 @@ tienen prioridad.
 
 | Repo / rama | Baseline funcional publicado | Estado local esperado |
 |---|---|---|
-| Desktop `feature/db-v2` | `29d5421` + este checkpoint de cierre | limpio tras el commit |
-| Web `feature-valencia` | `0a36aa3` | solo cambios Vite preexistentes del usuario |
+| Desktop `feature/db-v2` | `3ddc3fb` | documentación HD-018 local durante el diseño |
+| Web `feature-valencia` | `a47a5bc` | limpio |
 | Mobile `feature-valencia` | `3f64c67` | limpio |
 
-Cambios locales del usuario en Web que deben preservarse y nunca incluirse:
-
-- borrado `public/build/assets/app-CBXlD_rK.css`;
-- modificación `public/build/manifest.json`;
-- nuevo `public/build/assets/app-BQgwC3io.css`.
+Los assets Vite Web encontrados localmente se compararon con un build aislado:
+eran un snapshot intermedio no reproducible. Se sustituyeron por el output de
+los locks actuales, se validaron referencias/hashes y se publicaron en
+`a47a5bc`; CI Web `36229016581` pasó.
 
 `../Firmware/` y `../Legacy-Reference/` siguen **READ-ONLY**. No hubo deployment,
 secretos, hardware real ni migración sobre DB persistente.
@@ -24,9 +23,23 @@ secretos, hardware real ni migración sobre DB persistente.
 
 - Última fase cerrada: **Fase 27 / HD-017 — Seguridad integral**.
 - Fase actual: **Fase 28 / HD-018 — Cámara/streaming endurecido**.
-- Subfase: **28.0A AUDIT — PENDIENTE DE INICIO**.
+- Subfase: **28.0A AUDIT — COMPLETA; 28.0B DESIGN — HARD GATE**.
 - Issues coordinadas: Desktop #23, Web #9 (`WB-008`) y Mobile #9 (`MB-008`).
 - No abrir cámara, puertos ni streams reales durante la auditoría.
+
+## Auditoría HD-018 confirmada
+
+- Desktop abre Picamera2/OpenCV desde la GUI; es transicional y contradice el
+  proceso aislado aceptado. `release_camera()` puede omitir cleanup por comprobar
+  un atributo inexistente.
+- Edge moderno aún no implementa cámara. El legacy expone MJPEG en
+  `0.0.0.0:8000` sin auth/TLS/límites/cleanup visibles y permanece read-only.
+- Web SCADA conserva una URL HTTP privada fija a `/stream.mjpg`; la sesión Web
+  no autoriza ese recurso y fallaría como mixed content bajo HTTPS.
+- Web/OpenAPI no tienen contrato de cámara; Mobile no tiene screen/player y
+  excluye cámara de su manifest deliberadamente.
+- `CAMERA_STREAMING_DESIGN.md` contiene inventario, amenazas, contrato neutral,
+  alternativas y recomienda WebRTC relay/SFU/TURN. `DEC-074` sigue **Proposed**.
 
 ## Cierre confirmado de HD-017
 
@@ -68,11 +81,10 @@ secretos, hardware real ni migración sobre DB persistente.
 
 ## Siguiente acción EXACTA
 
-1. Auditar sin ejecutar legado todas las rutas de cámara/stream existentes en
-   Desktop/Edge, Web, Mobile y `../Legacy-Reference/`.
-2. Inventariar ownership, bind/puertos, codecs, lifecycle, reconexión, cleanup,
-   consumidores, auth/autorización, transporte, logs y retención reales.
-3. Contrastar el inventario con Desktop #23, Web #9 y Mobile #9; documentar
-   discrepancias y terminar el diseño HD-018 antes de implementar.
-4. Mantener endpoint público, cámara real, Jetson y deployment fuera de alcance
+1. Resolver el HARD GATE A/F: elegir WebRTC relay/SFU/TURN (recomendado), HLS o
+   MJPEG mediante proxy/túnel; confirmar si Viewer puede acceder o solo
+   Admin/Operator.
+2. Tras la decisión, aceptar o sustituir `DEC-074` y versionar el contrato de
+   sesión `camera:read` antes de implementar adapters/clients.
+3. Mantener endpoint público, cámara real, Jetson y deployment fuera de alcance
    hasta autorización explícita.

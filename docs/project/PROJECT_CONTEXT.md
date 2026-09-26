@@ -163,8 +163,10 @@ config/logs, instalación, upgrade, desinstalación, runtime y segunda instancia
 Desktop #25 y Epic #35 están cerrados. Fase 23 / HD-027 también está publicada
 con CI unificada. Fase 27 / HD-017 Seguridad integral está publicada y
 verificada en los tres repos; CI ecosistema `36226692936` pasa sobre los heads
-publicados. La unidad activa es Fase 28 / HD-018 Cámara/streaming, comenzando
-por auditoría sin ejecutar legado ni abrir un stream real.
+publicados. La unidad activa es Fase 28 / HD-018 Cámara/streaming. Su auditoría
+estática está cerrada en `CAMERA_STREAMING_DESIGN.md`; el diseño espera resolver
+el hard gate de transporte/roles antes de implementar, sin haber ejecutado
+legado ni abierto un stream real.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB
@@ -263,9 +265,19 @@ Nutrientes canónicos: `flora_grow`, `flora_micro`, `flora_bloom`. La dosificaci
 
 ### Cámara
 
-**IMPLEMENTADO PARCIALMENTE:** Desktop puede habilitar/deshabilitar cámara por entorno; Edge legacy contiene un stream basado en cámara.
+**IMPLEMENTADO / TRANSITIONAL:** Desktop puede habilitar/deshabilitar cámara por
+entorno, pero todavía abre Picamera2/OpenCV dentro de la GUI. Web conserva una
+URL HTTP privada fija al MJPEG legacy. Ambos caminos contradicen el target y no
+son el contrato final.
 
-**PENDIENTE:** lifecycle, reconexión, cleanup, autenticación, transporte hacia Web/Mobile y exposición segura.
+**LEGACY:** Edge recuperado contiene Flask MJPEG con bind público y sin
+auth/TLS/cleanup visibles. No debe ejecutarse ni copiarse.
+
+**AUDITED / DESIGN GATED:** `CAMERA_STREAMING_DESIGN.md` inventaría lifecycle,
+consumidores y amenazas. Edge moderno y Mobile aún no implementan cámara; Web
+API no tiene contrato. `DEC-074` propone sesiones efímeras autorizadas y WebRTC
+mediante relay/SFU/TURN universitario, pero permanece `Proposed` hasta elegir
+transporte y roles. Cámara/Jetson/deployment reales continúan gated.
 
 ## Arquitectura física histórica y objetivo
 
