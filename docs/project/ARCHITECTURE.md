@@ -478,6 +478,14 @@ distribuida permanecen **PENDIENTES**.
 - Cámara requiere autenticación y lifecycle seguro.
 - Observabilidad y calidad de datos preceden Smart Rules avanzadas y ML.
 
+El baseline HD-017 añade localmente guards fail-closed Web, rate limits por
+riesgo, bloqueo cleartext Android, throttling Desktop y permisos owner-only para
+bearer/key/SQLite Edge en producción. `SECURITY_OPERATIONS.md` define rotación,
+incidentes y recuperación. Estos controles no acreditan aún servidor, PKI,
+Jetson, backup/restore ni revocación reales. Las rutas Web legacy `/api/*` y la
+API Chatify permanecen fuera de la frontera v1 y bloquean el cierre de HD-017
+hasta una decisión explícita de compatibilidad.
+
 ## Discrepancias pendientes de decisión
 
 - Web conserva API/MQTT legacy; Mobile ya retiró MQTT directo y verificó la

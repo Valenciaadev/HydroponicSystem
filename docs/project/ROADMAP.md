@@ -388,6 +388,13 @@ La auditoría y el threat model están documentados en
 la exposición de API legacy permanece como riesgo crítico y HARD GATE de
 compatibilidad antes de cerrar esta fase.
 
+Los controles compatibles están implementados localmente: fronteras/rate limits
+Web, guard productivo y headers; bloqueo cleartext Mobile; permisos POSIX Edge,
+throttling Desktop, CI/audits/SHA pins/Dependabot y runbook
+`SECURITY_OPERATIONS.md`. Falta publicar/verificar CI y resolver explícitamente
+`SEC-001`/`SEC-002`; infraestructura, restore drill y revocación reales siguen
+**DEPLOYMENT GATED**.
+
 ### Fase 28 — Cámara/streaming endurecido — PENDIENTE
 
 Lifecycle, cleanup, autenticación, transporte y consumo Web/Mobile seguro.

@@ -87,16 +87,16 @@ evidencia de ejecución.
 |---|---|---|---|
 | SEC-001 | Critical | Rutas Web legacy `/api/*` permiten lectura, login y mutaciones sin auth moderna. | **OPEN / HARD GATE.** WB-006 exige evidencia de cero uso y rollback antes de retiro. Decidir entre deshabilitar por defecto o bridge autenticado; no cambiar silenciosamente. |
 | SEC-002 | Critical | Chatify carga rutas API con middleware `api` solamente. | **OPEN.** Proteger o deshabilitar por defecto y demostrar que la UI Web autenticada no depende de esa superficie. |
-| SEC-003 | High | `/notificaciones` y `/traducir` están fuera del grupo autenticado; traducción no acota volumen. | **TO IMPLEMENT.** Auth/active/verified, throttling y validación acotada. |
-| SEC-004 | High | API v1 limita auth, pero no lecturas, mutaciones físicas ni lotes Edge según la política aceptada. | **TO IMPLEMENT.** Buckets separados y pruebas de rechazo/recuperación. |
-| SEC-005 | High | Falta guard productivo y headers Web para HTTPS/cookies/debug/DB/MQTT. | **TO IMPLEMENT.** Verificador fail-closed, headers y pruebas negativas. |
-| SEC-006 | High | Edge valida presencia de credenciales, pero no permisos POSIX de key/token/store. | **TO IMPLEMENT.** Rechazar secretos group/world-readable en producción y proteger estado local. |
-| SEC-007 | Medium | Mobile exige HTTPS en código, pero Android no prohíbe cleartext a nivel de plataforma. | **TO IMPLEMENT.** `usesCleartextTraffic=false` y prueba de manifiesto. |
-| SEC-008 | Medium | No hay CI Web; acciones no están inmovilizadas por SHA y Dependabot security alerts está deshabilitado. | **PARTIAL / TO IMPLEMENT.** CI/audits/Dependabot config; habilitar alerts sigue siendo acción manual de owner. |
-| SEC-009 | Medium | Login Desktop no limita intentos y una ruta imprime texto de excepción. | **TO IMPLEMENT.** Backoff local acotado y logging sin detalles sensibles. |
+| SEC-003 | High | `/notificaciones` y `/traducir` estaban fuera del grupo autenticado; traducción no acotaba volumen. | **MITIGATED LOCALLY.** Web `56e40c0`: auth/active/verified, 30/min y validación acotada; publicación/CI pendientes. |
+| SEC-004 | High | API v1 limitaba auth, pero no lecturas, mutaciones físicas ni lotes Edge según la política aceptada. | **MITIGATED LOCALLY.** Web `56e40c0`: buckets 120/30/10/60 por riesgo y pruebas negativas; publicación/CI pendientes. |
+| SEC-005 | High | Faltaban guard productivo y headers Web para HTTPS/cookies/debug/DB/MQTT. | **MITIGATED LOCALLY.** Web `56e40c0`: bootstrap fail-closed y headers defensivos; deployment real sigue gated. |
+| SEC-006 | High | Edge validaba presencia de credenciales, pero no permisos POSIX de key/token/store. | **MITIGATED LOCALLY.** Desktop `5569b23`: producción exige owner-only, rechaza symlinks y protege SQLite/sidecars; CI Linux pendiente. |
+| SEC-007 | Medium | Mobile exigía HTTPS en código, pero Android no prohibía cleartext a nivel de plataforma. | **MITIGATED LOCALLY.** Mobile `3f64c67`: `usesCleartextTraffic=false` y prueba; CI pendiente. |
+| SEC-008 | Medium | No había CI Web; acciones no estaban inmovilizadas por SHA y Dependabot security alerts estaba deshabilitado. | **PARTIAL / MITIGATED LOCALLY.** CI/audits, SHA pins y Dependabot en los tres repos; falta publicación/CI y habilitar security alerts manualmente. |
+| SEC-009 | Medium | Login Desktop no limitaba intentos y rutas de auth exponían texto de excepción. | **MITIGATED LOCALLY.** Desktop `5569b23`: límite 5/5 min, bloqueo 15 min, IDs hasheados y eventos redactados; pruebas pasan. |
 | SEC-010 | High | Cámara futura podría exponer streaming o archivos sin auth/retención. | **PLANNED / BLOCKED BY HD-018.** No abrir puertos ni implementar cámara antes de su threat model específico. |
-| SEC-011 | High | Backups/restores y rotación/revocación no tienen evidencia operativa desplegada. | **TO DOCUMENT/VERIFY.** Runbook y drills en entorno aislado; deployment permanece gated. |
-| SEC-012 | Medium | Dependencias Desktop antiguas y audits Composer/npm no ejecutables desde el shell actual. | **OPEN.** Auditar en CI, actualizar por PR probado; no hacer upgrades masivos ciegos. |
+| SEC-011 | High | Backups/restores y rotación/revocación no tienen evidencia operativa desplegada. | **DOCUMENTED / DEPLOYMENT GATED.** `SECURITY_OPERATIONS.md` y el runbook Web fijan procedimiento y evidencia; el primer drill real sigue pendiente. |
+| SEC-012 | Medium | Dependencias Desktop antiguas requieren una matriz de compatibilidad; Mobile/Gradle necesita audit en CI. | **PARTIAL.** Web Composer/npm reportan 0; Desktop `pip check` pasa y Dependabot queda configurado. Vulnerability scan Desktop/Mobile y upgrades probados siguen pendientes. |
 
 ## Abuse cases y criterios negativos
 
