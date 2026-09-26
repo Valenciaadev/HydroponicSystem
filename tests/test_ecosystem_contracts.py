@@ -11,6 +11,17 @@ from scripts.verify_ecosystem_contracts import (
 
 
 class EcosystemContractTests(unittest.TestCase):
+    def test_ci_covers_edge_and_boots_web_as_testing(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github"
+            / "workflows"
+            / "ecosystem-integration.yml"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn('      - "edge/**"', workflow)
+        self.assertIn("    env:\n      APP_ENV: testing", workflow)
+
     def _workspace(self, root: Path) -> tuple[Path, Path, Path]:
         roots = {
             "desktop": root / "Desktop",

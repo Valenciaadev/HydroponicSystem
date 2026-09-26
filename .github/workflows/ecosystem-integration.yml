@@ -13,6 +13,7 @@ on:
       - "firmware/scripts/verify-docker.ps1"
       - "database/scripts/install/install-core.ps1"
       - "database/scripts/verify/verify-automation-repository.ps1"
+      - "edge/**"
       - "requirements/**"
       - "tests/test_ecosystem_contracts.py"
       - "protocol/mqtt/v1/**"
@@ -35,6 +36,8 @@ jobs:
   verify-spine:
     runs-on: ubuntu-22.04
     timeout-minutes: 60
+    env:
+      APP_ENV: testing
 
     steps:
       - name: Require read-only access to private Web repository
