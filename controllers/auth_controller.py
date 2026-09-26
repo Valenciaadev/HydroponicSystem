@@ -1,13 +1,18 @@
+import logging
 import re
 
 from PyQt5.QtWidgets import QMessageBox
 
+from config.logging_config import get_logger, log_event
 from config.security import verify_password
 from models.repositories.user_repository import UserRepository
+from services.auth_attempt_limiter import AuthAttemptLimiter
 from views.ui_components import exec_message_box
 
 
 USER_REPOSITORY = UserRepository()
+LOGIN_ATTEMPT_LIMITER = AuthAttemptLimiter()
+LOGGER = get_logger(__name__)
 
 
 ROLE_TO_LEGACY_UI = {
@@ -102,6 +107,16 @@ def login_user(
 
         return None
 
+    decision = LOGIN_ATTEMPT_LIMITER.check(email)
+    if not decision.allowed:
+        show_message(
+            "Acceso temporalmente bloqueado",
+            "Se alcanzó el límite de intentos. Espera antes de volver a intentar.",
+            "warning",
+            parent,
+        )
+        return None
+
     try:
         user = (
             USER_REPOSITORY
@@ -112,12 +127,14 @@ def login_user(
         )
 
         if user is None:
+            LOGIN_ATTEMPT_LIMITER.record_failure(email)
             return None
 
         if not verify_password(
             password,
             user["password"],
         ):
+            LOGIN_ATTEMPT_LIMITER.record_failure(email)
             return None
 
         legacy_role = (
@@ -127,7 +144,10 @@ def login_user(
         )
 
         if legacy_role is None:
+            LOGIN_ATTEMPT_LIMITER.record_failure(email)
             return None
+
+        LOGIN_ATTEMPT_LIMITER.record_success(email)
 
         return {
             "id": user["id"],
@@ -137,9 +157,13 @@ def login_user(
         }
 
     except Exception as error:
-        print(
-            "Error al autenticar usuario "
-            f"en DB v2: {error}"
+        log_event(
+            LOGGER,
+            logging.ERROR,
+            "desktop.auth.lookup.failed",
+            component="authentication",
+            exception_type=type(error).__name__,
+            outcome="failed",
         )
 
         show_message(

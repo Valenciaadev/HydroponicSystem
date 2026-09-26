@@ -2,10 +2,12 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.adapters.sqlite.event_store import _MIGRATION_1
 from hydrobox_edge.domain.errors import StoreError
+from hydrobox_edge.security import InsecurePermissionsError
 
 
 class SQLiteEventStoreTests(unittest.TestCase):
@@ -29,6 +31,14 @@ class SQLiteEventStoreTests(unittest.TestCase):
         events = list(self.store.journal_events())
         self.assertEqual(events[0]["id"], journal_id)
         self.assertEqual(events[0]["payload"], {"safe": True})
+
+    def test_private_store_rejects_insecure_state_before_sqlite_opens(self) -> None:
+        private_store = SQLiteEventStore(self.path, private=True)
+        with patch(
+            "hydrobox_edge.adapters.sqlite.event_store.prepare_private_database",
+            side_effect=InsecurePermissionsError("unsafe"),
+        ), self.assertRaisesRegex(StoreError, "permissions are insecure"):
+            private_store.open()
 
     def test_transaction_rolls_back_every_write(self) -> None:
         self.store.open()

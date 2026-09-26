@@ -1,11 +1,14 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError
 
 from hydrobox_edge.adapters.https import HttpsCentralApi
 from hydrobox_edge.config import EdgeConfig
+from hydrobox_edge.config import Environment
 from hydrobox_edge.domain.errors import (
     AuthenticationError,
     ConflictAdapterError,
@@ -14,6 +17,7 @@ from hydrobox_edge.domain.errors import (
     RateLimitedError,
     TransientAdapterError,
 )
+from hydrobox_edge.security import InsecurePermissionsError
 
 
 FIXTURES = (
@@ -176,6 +180,21 @@ class HttpsCentralApiTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(PermanentAdapterError, "credential_invalid"):
             await adapter.connect()
         self.assertEqual(adapter._credential, None)
+
+    async def test_production_rejects_insecure_credential_permissions(self):
+        config = replace(
+            EdgeConfig.from_environment(self.values),
+            environment=Environment.PRODUCTION,
+        )
+        adapter = HttpsCentralApi(config, opener=FakeOpener())
+
+        with patch(
+            "hydrobox_edge.adapters.https.central_api.require_private_file",
+            side_effect=InsecurePermissionsError("unsafe"),
+        ), self.assertRaisesRegex(
+            PermanentAdapterError, "credential_file_permissions"
+        ):
+            await adapter.connect()
 
 
 def _success(data, *, has_more=None, next_cursor=None):

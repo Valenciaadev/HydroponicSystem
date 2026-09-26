@@ -4,12 +4,14 @@ import os
 import bcrypt
 
 from config.environment import load_project_environment
+from services.auth_attempt_limiter import AuthAttemptLimiter
 
 
 load_project_environment()
 
 
 PASSWORD_MIN_LENGTH = 8
+ADMIN_ACCESS_ATTEMPT_LIMITER = AuthAttemptLimiter()
 
 ADMIN_ACCESS_CODE_ENV = (
     "HYDROBOX_ADMIN_ACCESS_CODE"
@@ -69,10 +71,19 @@ def verify_admin_access_code(
     if not entered_code:
         return False
 
-    return hmac.compare_digest(
+    decision = ADMIN_ACCESS_ATTEMPT_LIMITER.check("administrator-access-gate")
+    if not decision.allowed:
+        return False
+
+    matches = hmac.compare_digest(
         entered_code,
         configured_code,
     )
+    if matches:
+        ADMIN_ACCESS_ATTEMPT_LIMITER.record_success("administrator-access-gate")
+    else:
+        ADMIN_ACCESS_ATTEMPT_LIMITER.record_failure("administrator-access-gate")
+    return matches
 
 
 def hash_password(password):

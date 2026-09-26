@@ -5,10 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .adapters.sqlite import SQLiteEventStore
-from .config import EdgeConfig
+from .config import EdgeConfig, Environment
+from .domain.errors import ConfigurationError
 from .health import ComponentState, HealthMonitor
 from .instance_lock import ProcessLock
 from .logging import configure_logging
+from .security import InsecurePermissionsError, ensure_private_directory
 
 
 @dataclass
@@ -34,11 +36,17 @@ def bootstrap_resources(config: EdgeConfig) -> EdgeResources:
     """Open only the durable store; transports are built by the runtime later."""
 
     configure_logging(config.log_level, config.log_format)
+    private_state = config.environment is Environment.PRODUCTION
+    if private_state:
+        try:
+            ensure_private_directory(config.state_dir)
+        except (OSError, InsecurePermissionsError) as error:
+            raise ConfigurationError("edge state permissions are insecure") from error
     process_lock = ProcessLock(config.state_dir / ".hydrobox-edge.lock")
     process_lock.acquire()
     health = HealthMonitor()
     health.update("store", ComponentState.STARTING, "STORE_STARTING")
-    store = SQLiteEventStore(config.database_path)
+    store = SQLiteEventStore(config.database_path, private=private_state)
     try:
         store.open()
     except BaseException:

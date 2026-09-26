@@ -9,9 +9,10 @@ from typing import Any
 
 import paho.mqtt.client as mqtt
 
-from ...config import EdgeConfig
+from ...config import EdgeConfig, Environment
 from ...domain.errors import ConfigurationError, TransientAdapterError
 from ...ports.message_bus import MessageBusMessage
+from ...security import InsecurePermissionsError, require_private_file
 
 
 _CLOSED = object()
@@ -159,6 +160,13 @@ class PahoMqttMessageBus:
         ):
             if not path.is_file():
                 raise ConfigurationError("mqtt TLS material is unavailable")
+        if self._config.environment is Environment.PRODUCTION:
+            try:
+                require_private_file(self._config.mqtt_key_file)
+            except InsecurePermissionsError as error:
+                raise ConfigurationError(
+                    "mqtt private key permissions are insecure"
+                ) from error
         try:
             context = ssl.create_default_context(
                 ssl.Purpose.SERVER_AUTH,

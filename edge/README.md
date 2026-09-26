@@ -115,6 +115,23 @@ Copiar los nombres de `.env.example` a un mecanismo local no versionado y
 reemplazar `<absolute-state-directory>`. El runtime no carga `.env` desde el
 directorio actual.
 
+En Linux productivo, el directorio de estado debe ser accesible únicamente por
+su usuario propietario (`0700`) y tanto el bearer de API como la clave privada
+MQTT y la SQLite/sidecars deben permanecer owner-only (`0600`). El runtime
+rechaza symlinks, archivos no regulares y permisos de grupo/otros para material
+sensible. Los certificados públicos CA/cliente no se tratan como secretos, pero
+su clave privada sí. Ejemplo de preparación manual, sustituyendo las rutas por
+las aprobadas para la instalación:
+
+```bash
+install -d -m 0700 /var/lib/hydrobox-edge
+chmod 0600 /etc/hydrobox-edge/edge.token /etc/hydrobox-edge/client.key
+```
+
+No se debe copiar ningún valor sensible a este repositorio ni a logs. La
+instalación real, propietario de servicio y rutas `/var`/`/etc` continúan
+**DEPLOYMENT GATED** hasta autorizar la Jetson.
+
 Pruebas seguras disponibles:
 
 ```text

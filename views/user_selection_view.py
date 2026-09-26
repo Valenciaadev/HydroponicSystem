@@ -1,3 +1,5 @@
+import logging
+
 from PyQt5.QtWidgets import (
     QDialog,
     QHBoxLayout,
@@ -11,6 +13,7 @@ from PyQt5.QtCore import QSize, Qt
 from PyQt5.QtGui import QFont, QIcon
 
 from controllers.auth_controller import show_message
+from config.logging_config import get_logger, log_event
 from config.security import (
     is_admin_access_code_configured,
     verify_admin_access_code,
@@ -20,6 +23,7 @@ from views.registration_view import RegistrationView
 from views.title_bar import TitleBar
 
 USER_REPOSITORY = UserRepository()
+LOGGER = get_logger(__name__)
 
 
 class UserSelectionView(QWidget):
@@ -274,12 +278,18 @@ class UserSelectionView(QWidget):
         except Exception as error:
             dialog.reject()
 
+            log_event(
+                LOGGER,
+                logging.ERROR,
+                "desktop.admin_access.failed",
+                component="authentication",
+                exception_type=type(error).__name__,
+                outcome="failed",
+            )
+
             show_message(
                 "Error",
-                (
-                    "Error al verificar "
-                    f"la clave: {error}"
-                ),
+                "No fue posible verificar la clave de acceso.",
                 "error",
                 self,
             )

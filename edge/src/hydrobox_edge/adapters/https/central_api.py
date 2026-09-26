@@ -16,7 +16,7 @@ from urllib.parse import quote, urlencode
 from urllib.request import HTTPSHandler, OpenerDirector, Request, build_opener
 from uuid import RFC_4122, UUID
 
-from ...config import EdgeConfig
+from ...config import EdgeConfig, Environment
 from ...domain.errors import (
     AuthenticationError,
     ConflictAdapterError,
@@ -26,6 +26,7 @@ from ...domain.errors import (
     TransientAdapterError,
 )
 from ...domain.sync_v1 import validate_batch
+from ...security import InsecurePermissionsError, require_private_file
 
 
 _MAX_RESPONSE_BYTES = 1_048_576
@@ -51,7 +52,10 @@ class HttpsCentralApi:
     async def connect(self) -> None:
         if self._opener is not None:
             return
-        credential = _read_credential(self._config.api_credential_file)
+        credential = _read_credential(
+            self._config.api_credential_file,
+            require_private=self._config.environment is Environment.PRODUCTION,
+        )
         opener = self._provided_opener
         if opener is None:
             ca_file = self._config.api_ca_file
@@ -185,9 +189,16 @@ class HttpsCentralApi:
         raise PermanentAdapterError(f"https.http_{status}")
 
 
-def _read_credential(path: Path) -> str:
+def _read_credential(path: Path, *, require_private: bool = False) -> str:
     if not path.is_file():
         raise PermanentAdapterError("https.credential_file_unavailable")
+    if require_private:
+        try:
+            require_private_file(path)
+        except InsecurePermissionsError as error:
+            raise PermanentAdapterError(
+                "https.credential_file_permissions"
+            ) from error
     try:
         credential = path.read_text(encoding="utf-8").strip()
     except (OSError, UnicodeError) as error:

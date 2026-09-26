@@ -1,6 +1,8 @@
 import asyncio
+from dataclasses import replace
 from pathlib import Path
 import ssl
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -8,8 +10,9 @@ from unittest.mock import patch
 import paho.mqtt.client as mqtt
 
 from hydrobox_edge.adapters.mqtt import PahoMqttMessageBus
-from hydrobox_edge.config import EdgeConfig
-from hydrobox_edge.domain.errors import TransientAdapterError
+from hydrobox_edge.config import EdgeConfig, Environment
+from hydrobox_edge.domain.errors import ConfigurationError, TransientAdapterError
+from hydrobox_edge.security import InsecurePermissionsError
 
 
 class FakeTlsContext:
@@ -198,6 +201,27 @@ class PahoMqttMessageBusTests(unittest.IsolatedAsyncioTestCase):
             await bus.close()
 
         self.assertEqual(client.loop_stop_calls, 1)
+
+    def test_production_rejects_insecure_private_key_permissions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            paths = [root / "ca.pem", root / "cert.pem", root / "key.pem"]
+            for path in paths:
+                path.touch()
+            config = replace(
+                mqtt_config(),
+                environment=Environment.PRODUCTION,
+                mqtt_ca_file=paths[0],
+                mqtt_cert_file=paths[1],
+                mqtt_key_file=paths[2],
+            )
+            bus = PahoMqttMessageBus(config)
+
+            with patch(
+                "hydrobox_edge.adapters.mqtt.paho_message_bus.require_private_file",
+                side_effect=InsecurePermissionsError("unsafe"),
+            ), self.assertRaisesRegex(ConfigurationError, "permissions are insecure"):
+                bus._build_tls_context()
 
 
 if __name__ == "__main__":

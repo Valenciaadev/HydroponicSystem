@@ -47,12 +47,12 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           path: Desktop
           persist-credentials: false
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Luisgabrielmancillas/HydroBoxWeb
           ref: ${{ inputs.web_ref || '6f986b8b183006047611e329238272c84aa96926' }}
@@ -60,14 +60,14 @@ jobs:
           path: Web
           persist-credentials: false
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Alexis-Dev3loper/HydroBox
           ref: ${{ inputs.mobile_ref || '0fa9ccd726978905f01002bf0de2324517bf0875' }}
           path: Mobile
           persist-credentials: false
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.10"
           cache: pip
@@ -75,22 +75,22 @@ jobs:
             Desktop/requirements/desktop.txt
             Desktop/edge/requirements/lock-py310-dev.txt
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@bf6b4fbd49ca58e4608c9c89fba0b8d90bd2a39f # 2.35.5
         with:
           php-version: "8.3"
           extensions: mbstring, sqlite3, pdo_sqlite
           coverage: none
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
           packages: platform-tools
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
 
       - name: Install pinned toolchains and repository dependencies
         shell: bash
@@ -116,7 +116,7 @@ jobs:
             -MobileRoot "$PWD/Mobile" `
             -EvidencePath "$env:RUNNER_TEMP/hydrobox-ecosystem-evidence.json"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: hydrobox-ecosystem-integration-evidence

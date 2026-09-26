@@ -13,6 +13,11 @@ from threading import RLock
 from typing import Any
 
 from ...domain.errors import StoreError
+from ...security import (
+    InsecurePermissionsError,
+    prepare_private_database,
+    protect_private_files,
+)
 
 
 SCHEMA_VERSION = 4
@@ -116,8 +121,9 @@ _MIGRATIONS = {1: _MIGRATION_1, 2: _MIGRATION_2, 3: _MIGRATION_3, 4: _MIGRATION_
 
 
 class SQLiteEventStore:
-    def __init__(self, database_path: Path):
+    def __init__(self, database_path: Path, *, private: bool = False):
         self._path = database_path
+        self._private = private
         self._connection: sqlite3.Connection | None = None
         self._lock = RLock()
         self._transaction_depth = 0
@@ -127,7 +133,10 @@ class SQLiteEventStore:
             if self._connection is not None:
                 return
             try:
-                self._path.parent.mkdir(parents=True, exist_ok=True)
+                if self._private:
+                    prepare_private_database(self._path)
+                else:
+                    self._path.parent.mkdir(parents=True, exist_ok=True)
                 connection = sqlite3.connect(self._path, isolation_level=None, timeout=5.0)
                 self._connection = connection
                 connection.row_factory = sqlite3.Row
@@ -137,14 +146,27 @@ class SQLiteEventStore:
                 connection.execute("PRAGMA synchronous = FULL")
                 self._connection = connection
                 self._migrate()
+                if self._private:
+                    protect_private_files(
+                        (
+                            self._path,
+                            Path(f"{self._path}-wal"),
+                            Path(f"{self._path}-shm"),
+                        )
+                    )
                 if not self.integrity_check():
                     raise StoreError("SQLite integrity check failed")
             except StoreError:
                 self.close()
                 raise
-            except (OSError, sqlite3.Error) as error:
+            except (OSError, sqlite3.Error, InsecurePermissionsError) as error:
                 self.close()
-                raise StoreError("cannot initialize Edge store") from error
+                message = (
+                    "Edge store permissions are insecure"
+                    if isinstance(error, InsecurePermissionsError)
+                    else "cannot initialize Edge store"
+                )
+                raise StoreError(message) from error
 
     def close(self) -> None:
         with self._lock:
