@@ -384,15 +384,16 @@ tests del source, lint y assemble. Desktop #21 y Mobile #8 están cerradas.
 Hardening formal de API, MQTT, dispositivos, DB, cámara, dependencias, permisos, auditoría y backups. La seguridad también es transversal desde fases anteriores.
 
 La auditoría y el threat model están documentados en
-`SECURITY_THREAT_MODEL.md`. La implementación avanza por slices compatibles;
-la exposición de API legacy permanece como riesgo crítico y HARD GATE de
-compatibilidad antes de cerrar esta fase.
+`SECURITY_THREAT_MODEL.md`. La implementación por slices está completa
+localmente. `DEC-073` resolvió el HARD GATE: API legacy y Chatify API quedan
+default-off con rollback explícito; API v1 y Chatify Web permanecen activos.
 
 Los controles compatibles están implementados localmente: fronteras/rate limits
 Web, guard productivo y headers; bloqueo cleartext Mobile; permisos POSIX Edge,
 throttling Desktop, CI/audits/SHA pins/Dependabot y runbook
-`SECURITY_OPERATIONS.md`. Falta publicar/verificar CI y resolver explícitamente
-`SEC-001`/`SEC-002`; infraestructura, restore drill y revocación reales siguen
+`SECURITY_OPERATIONS.md`. `SEC-001`/`SEC-002` están mitigados localmente en Web
+`0a36aa3`. Falta publicar/verificar CI; infraestructura, restore drill y
+revocación reales siguen
 **DEPLOYMENT GATED**.
 
 ### Fase 28 — Cámara/streaming endurecido — PENDIENTE

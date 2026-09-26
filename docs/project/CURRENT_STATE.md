@@ -7,8 +7,8 @@ tienen prioridad.
 
 | Repo / rama | Publicado | Último bloque local | Estado local |
 |---|---|---|---|
-| Desktop `feature/db-v2` | `dcf0901` | `2cc1bf3` | HD-017 threat model + Desktop/Edge/runbook listos; continuidad pendiente |
-| Web `feature-valencia` | `9c40e73` | `38ab0af` | Slice A Web + CI/audits listos; CI remota pendiente |
+| Desktop `feature/db-v2` | `dcf0901` | `08eba23` + este checkpoint | HD-017 implementado; publicación/CI pendientes |
+| Web `feature-valencia` | `9c40e73` | `0a36aa3` | Gate legacy default-off probado; CI remota pendiente |
 | Mobile `feature-valencia` | `676112f` | `3f64c67` | cleartext/pins/Dependabot listos; CI remota pendiente |
 
 Cambios locales del usuario en Web que deben preservarse y nunca incluirse:
@@ -25,8 +25,10 @@ HD-017 siguen locales y **NO se hizo push**.
 
 - Última fase cerrada: **Fase 26 / HD-016 — Alertas y notificaciones**, publicada.
 - Fase actual: **Fase 27 / HD-017 — Seguridad integral**.
-- Estado: **SLICES COMPATIBLES IMPLEMENTADOS Y PROBADOS LOCALMENTE / HARD GATE**.
-- Gate: resolver `SEC-001` y `SEC-002` (`DEC-073`) antes de cerrar HD-017.
+- Estado: **IMPLEMENTACIÓN COMPLETA LOCALMENTE / PUBLICACIÓN Y CI PENDIENTES**.
+- Gate `SEC-001`/`SEC-002`: **ACEPTADO Y MITIGADO LOCALMENTE** mediante
+  `DEC-073`; el retiro definitivo del código continúa gated por evidencia de
+  cero consumidores.
 - Fase siguiente tras cierre/publicación/CI: **Fase 28 / HD-018 — Cámara**.
 
 ## HD-017 implementado localmente
@@ -45,7 +47,9 @@ HD-017 siguen locales y **NO se hizo push**.
 - `56e40c0`: utilities autenticadas/acotadas, rate limits v1 por riesgo,
   security headers y baseline productivo fail-closed.
 - `38ab0af`: Composer/npm audit en cero, CI Web, actions por SHA y Dependabot.
-- Los artefactos Vite del usuario quedaron fuera de ambos commits.
+- `0a36aa3`: `/api/*` legacy y `chatify/api/*` quedan default-off con opt-in
+  temporal de rollback; API v1 y Chatify Web autenticado permanecen activos.
+- Los artefactos Vite del usuario quedaron fuera de los tres commits Web.
 
 ### Mobile
 
@@ -54,7 +58,7 @@ HD-017 siguen locales y **NO se hizo push**.
 
 ## Verificación confirmada
 
-- Web: **193 passed / 2,236 assertions**; seguridad **12/12**; Composer audit
+- Web: **195 passed / 2,255 assertions**; gate/rollback **12/12**; Composer audit
   **0 advisories**; npm audit **0 vulnerabilities**; build Vite temporal OK.
 - Edge: **154 tests** (**150 pass + 4 skips explícitos**) y compileall.
 - Desktop seguridad/logging: **12/12**; Edge focal permisos/transports/store:
@@ -70,15 +74,12 @@ HD-017 siguen locales y **NO se hizo push**.
 
 ## Riesgos y pendientes
 
-- `SEC-001` **Critical:** `/api/*` legacy conserva login, lecturas y mutaciones
-  anónimas. Mobile actual usa exclusivamente v1, pero no existe telemetría que
-  descarte clientes externos/versiones antiguas.
-- `SEC-002` **Critical:** Chatify Web usa rutas `web+auth`, pero su API separada
-  continúa registrada solo con middleware `api`; no se encontró consumidor
-  interno activo de esa API.
-- Recomendación pendiente de aceptación: deshabilitar por defecto ambas
-  superficies, mantener un opt-in explícito y temporal de rollback, y conservar
-  Chatify Web autenticado. Es un cambio incompatible y requiere HARD GATE.
+- `SEC-001`/`SEC-002` **MITIGATED LOCALLY:** el arranque normal no registra
+  rutas Mobile legacy ni Chatify API. Los flags de rollback son explícitos y
+  default `false`; no se borró código, tablas ni procedures.
+- Riesgo residual: no existe telemetría operacional que descarte clientes
+  externos/versiones Mobile antiguas. Por ello el código legacy se conserva y
+  su eliminación definitiva no está autorizada todavía.
 - Dependabot security alerts debe habilitarlo manualmente un owner si GitHub no
   lo activa; vulnerability scan Desktop/Mobile y CI Linux/Android siguen
   pendientes de publicación.
@@ -87,11 +88,10 @@ HD-017 siguen locales y **NO se hizo push**.
 
 ## Siguiente acción EXACTA
 
-1. Obtener decisión sobre `SEC-001`/`SEC-002`: aceptar o rechazar el default-off
-   con opt-in de rollback para API legacy y Chatify API.
-2. Si se acepta, implementar flags fail-closed, tests negativos, route-list y
-   actualizar `DEC-073` a Accepted sin retirar código/DB todavía.
-3. Revisar y commitear esta continuidad; solicitar autorización de push para los
-   tres repositorios y verificar CI Web/Mobile/Desktop.
-4. Cerrar HD-017 solo si las superficies Critical quedan mitigadas y la CI pasa;
-   después continuar automáticamente con HD-018.
+1. Revisar y commitear este checkpoint canónico.
+2. Solicitar autorización de push para Desktop (`8c78b60`…checkpoint), Web
+   (`56e40c0`…`0a36aa3`) y Mobile (`3f64c67`).
+3. Verificar CI Web/Mobile/Desktop, corregir solo regresiones propias y registrar
+   runs/hashes finales.
+4. Cerrar Desktop #22 / HD-017 solo cuando la CI pase; después continuar
+   automáticamente con Fase 28 / HD-018 Cámara.

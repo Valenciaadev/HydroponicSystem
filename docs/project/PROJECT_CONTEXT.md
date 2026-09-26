@@ -161,8 +161,9 @@ distribución Linux Desktop está publicado en `3bbc5c3`–`86b9da4`; CI
 `35835803417` valida `.deb` nativo `amd64`/`arm64`, integración con menú, XDG
 config/logs, instalación, upgrade, desinstalación, runtime y segunda instancia.
 Desktop #25 y Epic #35 están cerrados. Fase 23 / HD-027 también está publicada
-con CI unificada. La unidad activa es Fase 27 / HD-017 Seguridad integral,
-comenzando por auditoría y threat model cross-repo.
+con CI unificada. La unidad activa es Fase 27 / HD-017 Seguridad integral: la
+implementación y el gate legacy están completos localmente; publicación y CI
+cross-repo permanecen pendientes antes de pasar a HD-018.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB

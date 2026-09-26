@@ -2,7 +2,7 @@
 
 Actualizado: **2026-09-25**
 
-Estado: **AUDIT COMPLETA / DISEÑO ACEPTADO / IMPLEMENTACIÓN EN CURSO**.
+Estado: **IMPLEMENTACIÓN COMPLETA LOCALMENTE / PUBLICACIÓN Y CI PENDIENTES**.
 
 Este documento describe el baseline de seguridad verificable del ecosistema. No
 autoriza deployment, secretos reales, acceso a hardware ni cambios incompatibles
@@ -78,6 +78,8 @@ evidencia de ejecución.
   redacción defensiva.
 - Core separa desired/reported, envío/ACK, ACK humano/ACK físico y conserva
   identidades durables.
+- Web no registra por defecto `/api/*` legacy ni `chatify/api/*`; conserva
+  opt-ins explícitos de rollback y mantiene `/api/v1` y Chatify Web autenticado.
 - Los repos versionan locks; `.env`, credenciales y configuración local están
   excluidos. La búsqueda de auditoría no encontró una credencial real versionada.
 
@@ -85,8 +87,8 @@ evidencia de ejecución.
 
 | ID | Severidad | Hallazgo / amenaza | Estado y tratamiento |
 |---|---|---|---|
-| SEC-001 | Critical | Rutas Web legacy `/api/*` permiten lectura, login y mutaciones sin auth moderna. | **OPEN / HARD GATE.** WB-006 exige evidencia de cero uso y rollback antes de retiro. Decidir entre deshabilitar por defecto o bridge autenticado; no cambiar silenciosamente. |
-| SEC-002 | Critical | Chatify carga rutas API con middleware `api` solamente. | **OPEN.** Proteger o deshabilitar por defecto y demostrar que la UI Web autenticada no depende de esa superficie. |
+| SEC-001 | Critical | Rutas Web legacy `/api/*` permiten lectura, login y mutaciones sin auth moderna. | **MITIGATED LOCALLY.** `DEC-073`/Web `0a36aa3`: no se registran por defecto; opt-in temporal conserva rollback. Eliminación definitiva espera evidencia de cero uso. |
+| SEC-002 | Critical | Chatify cargaba rutas API con middleware `api` solamente. | **MITIGATED LOCALLY.** Web `0a36aa3`: API separada default-off; `/chatify` conserva auth/active/verified/restricciones y pruebas. |
 | SEC-003 | High | `/notificaciones` y `/traducir` estaban fuera del grupo autenticado; traducción no acotaba volumen. | **MITIGATED LOCALLY.** Web `56e40c0`: auth/active/verified, 30/min y validación acotada; publicación/CI pendientes. |
 | SEC-004 | High | API v1 limitaba auth, pero no lecturas, mutaciones físicas ni lotes Edge según la política aceptada. | **MITIGATED LOCALLY.** Web `56e40c0`: buckets 120/30/10/60 por riesgo y pruebas negativas; publicación/CI pendientes. |
 | SEC-005 | High | Faltaban guard productivo y headers Web para HTTPS/cookies/debug/DB/MQTT. | **MITIGATED LOCALLY.** Web `56e40c0`: bootstrap fail-closed y headers defensivos; deployment real sigue gated. |
@@ -124,9 +126,11 @@ evidencia de ejecución.
 - autenticar y limitar utilities Web;
 - aplicar rate limits v1 por clase de riesgo;
 - agregar security headers y validación productiva fail-closed;
-- proteger/deshabilitar Chatify API tras comprobar su consumidor;
+- **COMPLETADO LOCALMENTE:** proteger/deshabilitar Chatify API y demostrar que
+  Chatify Web autenticado permanece activo;
 - crear CI con tests, formato, build y audits de locks;
-- mantener SEC-001 como gate explícito hasta resolver compatibilidad WB-006.
+- **COMPLETADO LOCALMENTE:** resolver SEC-001 mediante gate aceptado default-off
+  sin eliminar todavía el rollback WB-006.
 
 ### Slice B — Edge/Desktop
 
@@ -144,7 +148,7 @@ evidencia de ejecución.
 
 - runbook de incidentes, revocación, rotación, backup/restore y evidencia;
 - matriz final control→test→estado→owner;
-- registrar riesgos residuales y el gate de SEC-001/infraestructura real;
+- registrar riesgos residuales y los gates de infraestructura real;
 - no marcar HD-017 completa mientras exista una exposición Critical sin
   mitigación aceptada o aceptación explícita del riesgo.
 

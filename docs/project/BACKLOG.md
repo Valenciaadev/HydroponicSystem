@@ -383,6 +383,12 @@ Estado de ejecución al 2026-09-25:
   `378818d`–`0c8f450`. Core v6 pasa 39/39 integridad, Desktop 145/145 y Web
   focal 7/7; CI Desktop `36112737787` y Mobile `36112739068` están verdes;
   Desktop #21 y Mobile #8 están **CLOSED**;
+- `HD-017`: **IMPLEMENTADO LOCALMENTE / PUBLICACIÓN Y CI PENDIENTES**.
+  Desktop `8c78b60`…`08eba23`, Web `56e40c0`…`0a36aa3` y Mobile `3f64c67`
+  cubren threat model, guards/rate limits/headers, dependencias, permisos,
+  cleartext, supply chain y runbook. `DEC-073` deja `/api/*` y
+  `chatify/api/*` default-off con rollback explícito; Desktop #22 permanece
+  abierta hasta publicar y verificar CI;
 - Desktop #18, #22–#24 y #26–#31, y sus Epics #34 y #36–#40, están **OPEN /
   PLANNED**; Web #7–#10 y
   Mobile #9–#10 conservan su estado remoto real. Con lo anterior todas las

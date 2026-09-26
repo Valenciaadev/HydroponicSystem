@@ -1152,21 +1152,24 @@ realizan solo durante deployment autorizado; tests usan material efímero.
 
 Revisable: Yes
 
-## DEC-073 — Retiro o protección de API legacy requiere gate explícito
+## DEC-073 — Superficies API legacy default-off con rollback explícito
 
-Status: Proposed
+Status: Accepted
 
-Decision: Las rutas Web legacy `/api/*` y la API de Chatify no pueden quedar
-anónimas en producción. La opción preferida es deshabilitarlas por defecto y
-conservar un bridge autenticado únicamente durante una ventana de rollback; la
-retirada definitiva exige evidencia WB-006 de cero uso externo.
+Decision: Las rutas Web legacy `/api/*` y la API separada `chatify/api/*` no se
+registran por defecto. Se conserva su código y un opt-in explícito, temporal y
+auditable mediante `HYDROBOX_LEGACY_API_ENABLED=true` y
+`HYDROBOX_CHATIFY_API_ENABLED=true` para rollback. API v1 y Chatify Web
+autenticado en `/chatify` permanecen activos. La retirada definitiva exige
+evidencia WB-006 de cero uso externo.
 
 Reason: La auditoría HD-017 confirmó lecturas y mutaciones legacy sin la
 autorización versionada. Sin embargo, deshabilitarlas silenciosamente podría
 romper un consumidor externo todavía no inventariado.
 
-Consequences: El resto del hardening compatible continúa. SEC-001/SEC-002
-permanecen abiertos y bloquean el cierre de HD-017 hasta que el owner acepte la
-estrategia y su compatibilidad. No se promueven esos endpoints a contrato v1.
+Consequences: `SEC-001`/`SEC-002` quedan mitigados cuando el despliegue conserva
+ambos flags en `false`. Activarlos reabre temporalmente superficies sin bearer
+v1 y exige motivo, ventana y retorno a `false`. No se eliminan controllers,
+models, tablas ni procedures, ni se promueven esos endpoints a contrato v1.
 
 Revisable: Yes

@@ -483,8 +483,10 @@ riesgo, bloqueo cleartext Android, throttling Desktop y permisos owner-only para
 bearer/key/SQLite Edge en producción. `SECURITY_OPERATIONS.md` define rotación,
 incidentes y recuperación. Estos controles no acreditan aún servidor, PKI,
 Jetson, backup/restore ni revocación reales. Las rutas Web legacy `/api/*` y la
-API Chatify permanecen fuera de la frontera v1 y bloquean el cierre de HD-017
-hasta una decisión explícita de compatibilidad.
+API Chatify permanecen fuera de la frontera v1, pero `DEC-073` las deja sin
+registrar por defecto. Dos flags explícitos conservan rollback temporal sin
+afectar `/api/v1` ni Chatify Web autenticado; habilitarlos reabre el riesgo y
+debe limitarse a una ventana operativa documentada.
 
 ## Discrepancias pendientes de decisión
 
