@@ -174,8 +174,8 @@ Mobile nunca accede directamente a MariaDB.
 ### DB
 
 **IMPLEMENTADO:** HydroBox DB v2 usa MariaDB 10.6 y la base canónica `hydrobox`.
-Es un fresh restart. El Core canónico actual contiene 29 tablas, una vista y
-schema version 6. La fuente de verdad está en `Desktop/database/`. La DB DEV
+Es un fresh restart. El Core canónico actual contiene 30 tablas, una vista y
+schema version 7. La fuente de verdad está en `Desktop/database/`. La DB DEV
 persistente puede permanecer en una versión anterior hasta una actualización
 operacional explícita y verificada.
 
@@ -193,6 +193,8 @@ Principios aceptados:
   el endpoint de ingestión/proyección; su deployment productivo sigue pendiente;
 - `dosing_requests.command_uuid` conserva la correlación con el comando físico
   calibrado por Edge sin obligar a Web a fabricar duración o una orden central.
+- `smart_rules` conserva definiciones deterministas versionadas; rechaza
+  dosificación y deja la evaluación/ejecución física a Edge.
 
 **LEGACY:** la base histórica `hydrophonic_sys` no se migra ni se destruye. Puede consultarse únicamente como referencia autorizada y nunca debe ser objetivo de pruebas destructivas.
 

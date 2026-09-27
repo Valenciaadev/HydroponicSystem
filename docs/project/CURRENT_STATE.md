@@ -1,13 +1,13 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-09-26**. Leer junto con `AGENTS.md`; Git y código real
+Actualizado: **2026-09-27**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad.
 
 ## Repositorios y protección
 
 | Repo / rama | Baseline funcional publicado | Estado |
 |---|---|---|
-| Desktop `feature/db-v2` | `55e6a10` | HD-018 publicado; solo continuidad canónica pendiente de commit |
+| Desktop `feature/db-v2` | `55e6a10` | HD-018 publicado; Core v7 de HD-019 implementado localmente |
 | Web `feature-valencia` | `1f38eee` | limpio; WB-008 publicado |
 | Mobile `feature-valencia` | `698dda9` | limpio; MB-008 publicado |
 
@@ -20,7 +20,7 @@ secretos, hardware real ni migración sobre DB persistente.
 
 - Última fase publicada: **Fase 28 / HD-018 — Cámara/streaming endurecido**.
 - Fase actual: **Fase 29 / HD-019 — Smart Rules deterministas**.
-- Estado: **AUDIT EN CURSO; DESIGN/IMPLEMENT PENDIENTES**.
+- Estado: **AUDIT/DESIGN COMPLETOS; CORE V7 IMPLEMENTADO; EDGE EN CURSO**.
 - Issues cerradas: Desktop #23, Web #9 (`WB-008`) y Mobile #9 (`MB-008`).
 - Issues actuales: Desktop #24 (`HD-019`) y Epic #37 (`HD-E05`).
 - `DEC-074` está **Accepted**: WebRTC cifrado, WHIP/WHEP mediante
@@ -42,13 +42,15 @@ secretos, hardware real ni migración sobre DB persistente.
 - **Desktop:** ya no abre Picamera2, OpenCV, V4L2 ni GStreamer. La vista muestra
   estado remoto explícito; OpenCV y el toggle de cámara se retiraron de runtime,
   launchers y paquetes. Desktop aún no contiene un receptor WHEP propio.
+- **Smart Rules/Core:** schema v7 con `smart_rules`, migration v6→v7,
+  Repository/Service con optimistic concurrency y prohibición de dosing.
 
 ## Verificación confirmada
 
 - Edge: verificador canónico **167 tests: 163 pass + 4 skips explícitos** y compileall
   con Python 3.10.11.
-- Desktop: verificador oficial aislado **153/153 Python**, **39/39 SQL**, fresh
-  install Core v6 y upgrades v2→v3→v4→v5→v6; cleanup de contenedores OK.
+- Desktop: verificador oficial aislado **161/161 Python**, **42/42 SQL**, fresh
+  install Core v7 y upgrades v2→v3→v4→v5→v6→v7; cleanup de contenedores OK.
 - Web: suite completa previa al manifest **201 tests / 2,340 assertions**,
   build Vite y contrato manifest focal **3 tests / 230 assertions**.
 - Mobile: manifests Web/Mobile byte-identical
@@ -68,7 +70,7 @@ verificación oficial aislada pasó y no modificó la DB persistente.
   codec acelerado, capacidad, HIL y secretos reales continúan **GATED**.
 - Sin relay real no puede acreditarse media end-to-end ni estados `live` de
   producción. Los tests actuales prueban contratos, auth, lifecycle y fakes.
-- La DB DEV persistente puede seguir por debajo de Core v6; actualizarla es una
+- La DB DEV persistente puede seguir por debajo de Core v7; actualizarla es una
   operación operacional separada, no requisito para los tests aislados.
 - Desktop no reproduce WHEP todavía; esto no reintroduce ownership físico ni
   bloquea los consumers Web/Mobile de HD-018, pero queda como backlog de UX.
@@ -76,8 +78,8 @@ verificación oficial aislada pasó y no modificó la DB persistente.
 ## Siguiente acción EXACTA
 
 1. Auditar código, schema Core v6, Automation/alertas/commands y tests contra
-   Desktop #24, sin implementar todavía durante esa auditoría.
-2. Diseñar el modelo/DSL y la política explícita de hysteresis, debounce,
-   cooldown, freshness, prioridades y conflictos manual/calendario/alerta/regla.
-3. Verificar que Smart Rules emita commands mediante Services/Domain, nunca
-   serial directo, y separar estrictamente esta fase de ML/IA.
+   Desktop #24. **COMPLETADO** en `SMART_RULES_DESIGN.md`.
+2. Core schema version 7, migration v6→v7, integridad SQL y Repository/Service
+   de definiciones Smart Rules. **COMPLETADO Y VERIFICADO**.
+3. Implementar copia durable y `SmartRuleRunner` headless en Edge SQLite v5;
+   después añadir feed Web read-only y UX Desktop, sin cambiar MQTT/Sync v1.

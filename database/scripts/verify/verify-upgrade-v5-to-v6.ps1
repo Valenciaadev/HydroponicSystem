@@ -9,9 +9,8 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 $DatabaseRoot = Join-Path $RepoRoot "database"
 $Migration006 = Join-Path $DatabaseRoot "core\migrations\006_alerts_notifications.sql"
-$FreshVerifyScript = Join-Path $DatabaseRoot "scripts\verify\verify-fresh-install.ps1"
 
-foreach ($RequiredPath in @($Migration006, $FreshVerifyScript)) {
+foreach ($RequiredPath in @($Migration006)) {
     if (-not (Test-Path $RequiredPath)) {
         throw "No existe el recurso requerido: $RequiredPath"
     }
@@ -125,7 +124,11 @@ DELETE FROM ``sync_outbox`` WHERE ``event_uuid`` = '60000000-0000-4000-8000-0000
     $CleanupSql | docker exec -i $TestContainer sh -lc 'mariadb -uroot'
     if ($LASTEXITCODE -ne 0) { throw "No fue posible limpiar el fixture Core v5." }
 
-    & $FreshVerifyScript -ContainerName $TestContainer
+    $CleanV6 = docker exec $TestContainer mariadb -uroot -N -B -e `
+        "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='hydrobox' AND TABLE_TYPE='BASE TABLE'), (SELECT MAX(version_number) FROM hydrobox.schema_versions), (SELECT COUNT(*) FROM hydrobox.sync_outbox), (SELECT COUNT(*) FROM hydrobox.alerts), (SELECT COUNT(*) FROM hydrobox.alert_events), (SELECT COUNT(*) FROM hydrobox.alert_acknowledgements), (SELECT COUNT(*) FROM hydrobox.alert_notification_attempts);"
+    if ($LASTEXITCODE -ne 0 -or $CleanV6 -ne "29`t6`t0`t0`t0`t0`t0") {
+        throw "Core v6 no quedo limpio despues del upgrade aislado."
+    }
     $Succeeded = $true
     Write-Host "Upgrade Core v5 -> v6 validado"
 }

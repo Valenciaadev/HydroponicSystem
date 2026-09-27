@@ -10,6 +10,7 @@ from models.repositories import (
     NutrientRepository,
     RepositoryConnectionError,
     SensorRepository,
+    SmartRuleRepository,
     UserRepository,
 )
 
@@ -22,6 +23,7 @@ REPOSITORIES = (
     MeasurementRepository,
     NutrientRepository,
     SensorRepository,
+    SmartRuleRepository,
     UserRepository,
 )
 
@@ -58,6 +60,7 @@ class RepositoryBaseTests(unittest.TestCase):
             "MeasurementRepository",
             "NutrientRepository",
             "SensorRepository",
+            "SmartRuleRepository",
             "UserRepository",
         }
         expected_services = {
@@ -69,6 +72,7 @@ class RepositoryBaseTests(unittest.TestCase):
             "DispatchError",
             "DosingService",
             "ScheduleCalculator",
+            "SmartRuleService",
         }
 
         self.assertTrue(expected_repositories.issubset(repositories.__all__))

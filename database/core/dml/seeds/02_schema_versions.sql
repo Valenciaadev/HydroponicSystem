@@ -50,4 +50,9 @@ VALUES
     6,
     'core-v6-alerts-notifications',
     'Agrega incidentes, eventos, ACK humano e intentos de notificación.'
+),
+(
+    7,
+    'core-v7-smart-rules',
+    'Agrega definiciones versionadas de Smart Rules deterministas.'
 );

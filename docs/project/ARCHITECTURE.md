@@ -61,7 +61,7 @@ usa Sanctum, scopes, roles/membresía humana, principal Edge separado,
 Problem Details, UUID/UTC, cursor firmado e idempotencia durable. Laravel usa
 una conexión `hydrobox_core` aparte y no duplica el DDL de dominio Core.
 
-Core v6 actual carece de dimensión multi-sitio de dominio. Por `DEC-052`, cada conexión se
+Core v7 actual carece de dimensión multi-sitio de dominio. Por `DEC-052`, cada conexión se
 liga a un único `HYDROBOX_CORE_SITE_KEY`: configuración ausente falla 503 y un
 sitio diferente se oculta con 404. Esto es contención transicional, no una
 implementación multi-tenant. Las pruebas se ejecutaron sobre SQLite aislado;
@@ -135,7 +135,7 @@ flowchart LR
     AV --> AS[AutomationService]
     AE[AutomationEngine<br/>timer Desktop] --> AS
     AS --> AR[AutomationRepository]
-    AR --> DB[(Automation + Alerts Core v6)]
+    AR --> DB[(Automation + Alerts + Smart Rules Core v7)]
     AE --> CS[Actuator/Dosing Services]
     S --> C[(actuator_commands / DB v2)]
     CS --> C
@@ -267,17 +267,20 @@ flowchart TB
     Automation[automation_rules / automation_schedules<br/>automation_schedule_weekdays / automation_executions]
     SyncOut[sync_outbox]
     SyncIn[sync_ingest_batches / sync_ingest_events<br/>sync_event_receipts]
+    SmartRules[smart_rules]
     Version[schema_versions]
     Cycles --> Telemetry
     Catalogs --> Cycles
     Catalogs --> Commands
     Catalogs --> Dosing
     Catalogs --> Automation
+    Catalogs --> SmartRules
     Automation --> Commands
+    SmartRules --> Commands
     Users --> Commands
 ```
 
-Son 29 tablas y una vista, Core schema version 6. Automation conserva
+Son 30 tablas y una vista, Core schema version 7. Automation conserva
 definición, calendario, versión y ejecuciones por separado. `dosing_requests`
 conserva la intención en ml sin calibración y solo enlaza command/aplicación
 cuando Edge y la evidencia física lo permiten; el `command_uuid` físico puede
@@ -285,6 +288,8 @@ quedar correlacionado sin fabricar un `actuator_commands` central incompleto.
 `sync_outbox` transporta intents
 backend→Edge; los tres stores `sync_ingest_*`/receipts conservan hechos
 Edge→Core y no se confunden entre sí.
+`smart_rules` conserva definiciones deterministas versionadas; Edge mantiene y
+ejecuta una copia durable separada, sin serial directo desde Desktop.
 
 ## B. TARGET ARCHITECTURE
 

@@ -5,7 +5,7 @@ Cliente local de HydroBox para monitoreo, administración y control del sistema 
 ## Estado real
 
 - HydroBox DB v2 es un fresh restart y usa exclusivamente la base `hydrobox`.
-- Core schema version 6: 29 tablas, una vista y migrations reproducibles.
+- Core schema version 7: 30 tablas, una vista y migrations reproducibles.
 - Domains 1–7 implementados: Telemetry, Crop cycles, Sensors/ranges, Users/authentication, Actuators/commands, Nutrients/dosing y Automation & Scheduling.
 - El scheduler legacy fue retirado. Automation conserva intención/calendario durable y delega comandos lógicos; no escribe serial directamente.
 - `sent` y `dispatched` significan aceptación local, no ACK físico.
@@ -134,7 +134,7 @@ docker compose --env-file .env.docker ps
 ```
 
 En Linux los comandos son iguales. El volumen `hydrobox_mariadb_dev_data` es
-persistente. El bootstrap instala Core schema v6 únicamente cuando MariaDB
+persistente. El bootstrap instala Core schema v7 únicamente cuando MariaDB
 inicializa un volumen nuevo.
 
 Si el volumen ya existía, **no** ejecutes el instalador fresh sobre él. Consulta
@@ -158,7 +158,7 @@ Get-Content .\database\core\migrations\004_api_control_intents.sql -Raw |
 Para Core v4, aplica después una sola vez 005:
 
 ```powershell
-Get-Content .\database\core\migrations\005_sync_v1.sql -Raw |
+Get-Content .\database\core\migrations\005_sync_ingest.sql -Raw |
   docker exec -i hydrobox-mariadb-dev sh -lc `
     'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
 ```
@@ -172,10 +172,18 @@ Get-Content .\database\core\migrations\006_alerts_notifications.sql -Raw |
 ```
 
 Después confirma versión 6, columna `automation_rules.version`, tabla
-`dosing_requests`, tablas Sync v1 y las cuatro tablas de alertas. Las migrations
-no deben repetirse y nunca se aplican a
-`hydrophonic_sys`. Las instalaciones nuevas conservan el flujo normal de
-Compose/fresh install.
+`dosing_requests`, tablas Sync v1 y las cuatro tablas de alertas. Si la versión
+confirmada es 6, aplica después una sola vez 007:
+
+```powershell
+Get-Content .\database\core\migrations\007_smart_rules.sql -Raw |
+  docker exec -i hydrobox-mariadb-dev sh -lc `
+    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+```
+
+Después confirma versión 7 y la tabla `smart_rules`. Las migrations no deben
+repetirse y nunca se aplican a `hydrophonic_sys`. Las instalaciones nuevas
+conservan el flujo normal de Compose/fresh install.
 
 Para detener sin destruir datos:
 

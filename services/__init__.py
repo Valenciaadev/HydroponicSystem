@@ -16,6 +16,7 @@ from services.edge_telemetry_ingestion_service import (
 )
 from services.physical_evidence_service import PhysicalEvidenceService
 from services.schedule_calculator import ScheduleCalculator
+from services.smart_rule_service import SmartRuleService
 
 
 __all__ = [
@@ -34,4 +35,5 @@ __all__ = [
     "PhysicalEvidenceService",
     "ScheduleCalculator",
     "SimulatedEdgeCommandGateway",
+    "SmartRuleService",
 ]

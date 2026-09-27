@@ -1,6 +1,6 @@
 # HydroBox — Decision log
 
-Actualizado: 2026-09-25
+Actualizado: 2026-09-27
 
 `Accepted` significa decisión vigente, no necesariamente implementación terminada. `Proposed` requiere cierre explícito de diseño.
 
@@ -1196,5 +1196,43 @@ credenciales efímeras, señalización, relay/TURN, límites de recursos y clien
 con lifecycle. HLS o MJPEG no son fallback automático ni contrato v1. El
 contrato y los componentes simulados pueden probarse sin media real; hardware,
 red, PKI, secretos y deployment reales no quedan autorizados.
+
+Revisable: Yes
+
+## DEC-075 — Smart Rules v1 son umbrales reversibles sin dosificación
+
+Status: Accepted
+
+Decision: Modelar Smart Rules v1 como una condición única `above|below` sobre
+telemetría canónica, con hysteresis, debounce, freshness, cooldown y prioridad,
+que solicita exclusivamente `set_state` reversible. Rechazar bombas
+dosificadoras, `run_for`, dosing, scripts, composición AND/OR y ML.
+
+Reason: Entrega reglas verificables y seguras sobre contratos existentes sin
+automatizar ml antes de calibración/HIL ni crear un segundo lenguaje arbitrario.
+
+Consequences: Core conserva definiciones versionadas; Edge ejecuta la copia
+activa headless y genera commands mediante Domain/CommandCoordinator. Ampliar
+acciones o expresividad requiere decisión y tests nuevos.
+
+Revisable: Yes
+
+## DEC-076 — Precedencia conservadora sin romper MQTT v1
+
+Status: Accepted
+
+Decision: Safety físico preempta todo. Un command externo vigente suprime
+Smart Rules del mismo actuador mediante un hold durable y acotado. Alertas son
+evidence-only. Entre reglas gana mayor prioridad; en empate gana OFF y después
+el UUID menor. Mientras MQTT command-request v1 no transporte procedencia,
+manual y calendario se tratan como una sola clase `external`.
+
+Reason: Edge no puede distinguir manual/calendario con evidencia actual. Añadir
+un campo silencioso rompería el contrato estricto; last-write-wins podría
+reactivar actuadores contra intención del usuario.
+
+Consequences: El hold es configurable y auditable. Diferenciar procedencias o
+permitir acciones de alerta exige un contrato versionado aditivo posterior; no
+se fabrica esa distinción dentro de v1.
 
 Revisable: Yes

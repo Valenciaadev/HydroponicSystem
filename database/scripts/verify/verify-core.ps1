@@ -36,6 +36,10 @@ $UpgradeV6VerifyScript = Join-Path `
     $RepoRoot `
     "database\scripts\verify\verify-upgrade-v5-to-v6.ps1"
 
+$UpgradeV7VerifyScript = Join-Path `
+    $RepoRoot `
+    "database\scripts\verify\verify-upgrade-v6-to-v7.ps1"
+
 $SchemaTest = Join-Path `
     $RepoRoot `
     "database\core\tests\schema\01_fresh_install_counts.sql"
@@ -51,6 +55,7 @@ foreach ($RequiredPath in @(
     $UpgradeV4VerifyScript,
     $UpgradeV5VerifyScript,
     $UpgradeV6VerifyScript,
+    $UpgradeV7VerifyScript,
     $SchemaTest,
     $IntegrityRoot
 )) {
@@ -375,6 +380,27 @@ $IntegrityTests = @(
         ErrorCode  = "4025"
         Constraint = "alert_notification_attempts_ck_lifecycle"
     }
+    [PSCustomObject]@{
+        File       = "40_smart_rule_valid.sql"
+        Mode       = "success"
+        PassCount  = 1
+        ErrorCode  = $null
+        Constraint = $null
+    }
+    [PSCustomObject]@{
+        File       = "41_smart_rule_invalid_states.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "4025"
+        Constraint = "smart_rules_ck_states"
+    }
+    [PSCustomObject]@{
+        File       = "42_smart_rule_rejects_dosing.sql"
+        Mode       = "failure"
+        PassCount  = 0
+        ErrorCode  = "4025"
+        Constraint = "smart_rules_ck_actuator_type"
+    }
 )
 
 try {
@@ -641,6 +667,14 @@ try {
     Write-Host "OK: upgrade v5 -> v6 validado."
     Write-Host ""
 
+    Write-Host "=== Verificación de upgrade v6 -> v7 ==="
+
+    & $UpgradeV7VerifyScript -Image $Image
+
+    Write-Host ""
+    Write-Host "OK: upgrade v6 -> v7 validado."
+    Write-Host ""
+
     $Succeeded = $true
 
     Write-Host "============================================"
@@ -649,12 +683,13 @@ try {
     Write-Host ""
     Write-Host "Fresh install:   OK"
     Write-Host "Schema tests:    OK"
-    Write-Host "Integrity tests: 39/39 OK"
+    Write-Host "Integrity tests: 42/42 OK"
     Write-Host "Final cleanup:   OK"
     Write-Host "Upgrade v2->v3:  OK"
     Write-Host "Upgrade v3->v4:  OK"
     Write-Host "Upgrade v4->v5:  OK"
     Write-Host "Upgrade v5->v6:  OK"
+    Write-Host "Upgrade v6->v7:  OK"
     Write-Host ""
 }
 finally {

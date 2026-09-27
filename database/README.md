@@ -1,6 +1,6 @@
 # HydroBox Database
 
-Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 6.
+Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 7.
 
 Este directorio contiene la definición reproducible del dominio compartido de HydroBox y constituye la fuente de verdad para el esquema Core de la plataforma.
 
@@ -8,16 +8,16 @@ Este directorio contiene la definición reproducible del dominio compartido de H
 
 HydroBox DB v2 utiliza la base de datos `hydrobox`. “DB v2” identifica
 el fresh restart del proyecto; la versión evolutiva actual del esquema Core
-es 6.
+es 7.
 
 El Core inicial está compuesto por:
 
-- 29 tablas.
+- 30 tablas.
 - 1 vista.
 - 7 archivos de catálogos.
 - 2 seeds de inicialización.
 - 1 test permanente de esquema.
-- 39 tests permanentes de integridad.
+- 42 tests permanentes de integridad.
 
 La instalación y la batería completa de pruebas fueron validadas con MariaDB 10.6.23.
 
@@ -90,6 +90,7 @@ Actualmente definen:
 27. `alert_events`
 28. `alert_acknowledgements`
 29. `alert_notification_attempts`
+30. `smart_rules`
 
 La vista `measurement_snapshots` proporciona una representación tabular de cada evento de captura con los valores de los sensores conocidos.
 
@@ -154,9 +155,10 @@ Una instalación nueva debe contener:
 | alert_events | 0 |
 | alert_acknowledgements | 0 |
 | alert_notification_attempts | 0 |
-| schema_versions | 6 |
+| smart_rules | 0 |
+| schema_versions | 7 |
 
-Además deben existir 29 tablas base, 1 vista y `current_schema_version = 6`.
+Además deben existir 30 tablas base, 1 vista y `current_schema_version = 7`.
 
 ## Instalación del Core
 
@@ -350,7 +352,7 @@ estado durable adicional. También conserva el `command_uuid` calibrado por Edge
 en `dosing_requests`, sin fabricar un `actuator_commands` incompleto.
 `sync_outbox` continúa siendo un store distinto.
 
-La versión actual es:
+La versión 6 es:
 
 - `version_number = 6`
 - `version_key = core-v6-alerts-notifications`
@@ -358,6 +360,16 @@ La versión actual es:
 La versión 6 agrega alertas durables, eventos inmutables, ACK humano idempotente
 y trazabilidad de intentos de notificación. Mantiene separados ACK humano,
 resolución del incidente y ACK físico de hardware.
+
+La versión actual es:
+
+- `version_number = 7`
+- `version_key = core-v7-smart-rules`
+
+La versión 7 agrega definiciones centrales versionadas de Smart Rules v1. Solo
+admite umbrales reversibles `above|below` sobre sensores canónicos y acciones
+`set_state` sobre actuadores no dosificadores; la ejecución física pertenece a
+Edge y no al esquema SQL.
 
 Para una instalación existente en versión 1, la actualización se
 encuentra en:
@@ -380,6 +392,10 @@ Para una instalación existente en versión 4, la actualización se encuentra en
 Para una instalación existente en versión 5, la actualización se encuentra en:
 
 `database/core/migrations/006_alerts_notifications.sql`
+
+Para una instalación existente en versión 6, la actualización se encuentra en:
+
+`database/core/migrations/007_smart_rules.sql`
 
 Sobre el contenedor DEV persistente, confirmar primero la versión real. Si es 2,
 aplicar una sola vez 003:
@@ -419,12 +435,21 @@ Get-Content .\database\core\migrations\006_alerts_notifications.sql -Raw |
 ```
 
 Después deben existir las cuatro tablas de alertas, sus constraints/triggers y
-la versión 6. Este flujo no
+la versión 6. Si la versión confirmada es 6, aplicar una sola vez 007:
+
+```powershell
+Get-Content .\database\core\migrations\007_smart_rules.sql -Raw |
+  docker exec -i hydrobox-mariadb-dev sh -lc `
+    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+```
+
+Después deben existir `smart_rules`, el índice lógico compuesto requerido en
+`actuators` y la versión 7. Este flujo no
 reinstala Core, no borra datos y nunca debe apuntar a `hydrophonic_sys`.
 
 Una instalación fresca no necesita ejecutar esa migración: el DDL
 actual ya contiene todas las estructuras y el seed registra las versiones
-1, 2, 3, 4, 5 y 6.
+1, 2, 3, 4, 5, 6 y 7.
 
 La ruta aislada de upgrade v2→v3 puede ejecutarse de forma independiente:
 
@@ -442,6 +467,10 @@ La ruta aislada de upgrade v5→v6 es:
 
     & .\database\scripts\verify\verify-upgrade-v5-to-v6.ps1
 
+La ruta aislada de upgrade v6→v7 es:
+
+    & .\database\scripts\verify\verify-upgrade-v6-to-v7.ps1
+
 Una versión existente no debe actualizarse silenciosamente mediante un seed.
 
 ## Regla de desarrollo
@@ -455,9 +484,10 @@ El cambio no debe considerarse válido si la batería completa no finaliza con:
     HydroBox DB v2 - CORE VALIDADO
     Fresh install:   OK
     Schema tests:    OK
-    Integrity tests: 39/39 OK
+    Integrity tests: 42/42 OK
     Final cleanup:   OK
     Upgrade v2->v3:  OK
     Upgrade v3->v4:  OK
     Upgrade v4->v5:  OK
     Upgrade v5->v6:  OK
+    Upgrade v6->v7:  OK

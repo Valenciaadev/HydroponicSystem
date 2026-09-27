@@ -50,6 +50,9 @@ CREATE TABLE `actuators` (
     CONSTRAINT `actuators_uq_display_order`
         UNIQUE (`display_order`),
 
+    CONSTRAINT `actuators_uq_id_type`
+        UNIQUE (`actuator_id`, `actuator_type`),
+
     CONSTRAINT `actuators_ck_safe_state`
         CHECK (`safe_state` IN (0, 1)),
 

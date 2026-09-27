@@ -20,9 +20,10 @@ Código recuperado y sanitizado como referencia. No está modernizado ni despleg
 
 ### Fase 3 — DB v2 Core — IMPLEMENTADO
 
-Core MariaDB con 29 tablas, una vista, versionado 1–6 e integridad base,
+Core MariaDB con 30 tablas, una vista, versionado 1–7 e integridad base,
 incluidos Automation versionado, intenciones durables de dosificación y stores
-de ingestión Sync v1.
+de ingestión Sync v1. Core v7 añade definiciones Smart Rules versionadas; su
+runtime Edge/UI/API se completa en Fase 29.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
 
@@ -413,14 +414,15 @@ como validados.
 
 ## I. Smart Rules deterministas
 
-### Fase 29 — Smart Rules / Rule Engine — ACTUAL / AUDIT EN CURSO
+### Fase 29 — Smart Rules / Rule Engine — ACTUAL / IMPLEMENTACIÓN EN CURSO
 
 Reglas verificables como `temperatura > umbral → ventilador ON`, con hysteresis, debounce, cooldown, prioridad, conflictos y safety. **No es Machine Learning.** Requiere Edge/Arduino, reported state y observabilidad estables.
 
 La unidad ejecutable es Desktop #24 (`HD-019`) coordinada por Epic #37
-(`HD-E05`). Primero se auditan Core v6, Automation, alertas, commands y sus
-tests; el diseño debe fijar DSL/modelo, freshness y precedencia entre manual,
-calendario, alerta y regla antes de modificar schema o runtime.
+(`HD-E05`). Auditoría y diseño están cerrados en `SMART_RULES_DESIGN.md`;
+`DEC-075`/`DEC-076` fijan alcance y precedencia. Core v7, migration, integridad,
+Repository y Service están implementados y verificados. Continúan la copia
+durable y el runner Edge, feed Web read-only y UX Desktop.
 
 ## J. Calidad de producto
 
