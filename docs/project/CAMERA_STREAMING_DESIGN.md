@@ -1,6 +1,6 @@
 # HydroBox — Cámara y streaming seguro
 
-Estado: **AUDIT + DESIGN + IMPLEMENT LOCAL COMPLETOS / CI PENDIENTE**
+Estado: **IMPLEMENTADO / VERIFICADO / PUBLICADO (SOFTWARE); MEDIA REAL GATED**
 Actualizado: **2026-09-26**
 
 Este documento conserva la auditoría y registra la implementación software de
@@ -29,18 +29,18 @@ deployment reales. No se abrió ningún dispositivo, puerto o stream.
 | Desktop packaging | **IMPLEMENTADO.** Se retiraron OpenCV, el toggle y dependencias de cámara del `.deb`, launchers y CI. | El paquete Desktop no configura ni posee cámara. | El runtime media pertenece a Edge, no al cliente Desktop. |
 | Edge moderno `edge/` | **IMPLEMENTADO EN SOFTWARE / MEDIA REAL GATED.** Proceso/CLI separado, contrato v1, config, ports, lifecycle, latest-frame buffer, fakes y demand adapter HTTPS. | Default disabled, grants en memoria, TLS/hostname/CA, timeout, respuesta acotada y errores tipados. | Captura/encoder/publicador WHIP y servicio Jetson reales continúan pendientes. |
 | Edge legacy `camera_stream.py` | **LEGACY / READ-ONLY.** Picamera2 → OpenCV JPEG → Flask MJPEG `/stream.mjpg`, bind `0.0.0.0:8000`. | Inicializa al importar; no se observan auth, TLS, autorización, límites, reconexión o cleanup explícito. Codec JPEG multipart, 640×480; versiones y servicio desplegado no confirmados. | No ejecutar ni copiar. Sirve solo como evidencia de hardware/UX histórica. |
-| Web SCADA | **IMPLEMENTADO LOCALMENTE.** La IP fija se sustituyó por create/close de sesión y receiver WHEP. | Estados/error explícitos; bearer efímero solo en memoria y cleanup al cerrar. | Requiere relay/API desplegados para media real. |
-| Web API/OpenAPI | **IMPLEMENTADO LOCALMENTE.** Sesiones, demand plane Edge, scopes, TTL/límites, revocación, persistencia y OpenAPI v1. | Solo hash del token en servidor; logout/suspensión cierran sesiones; default disabled. | Configuración productiva falla cerrado si relay/key/límites son inseguros. |
-| Mobile | **IMPLEMENTADO LOCALMENTE.** Operaciones v1, pantalla Cámara y receiver WHEP en WebView. | Cleartext/SSL fail-closed; storage/cache desactivados; cierre al salir/expirar. | Unit/lint/assemble esperan CI porque este host no tiene JDK. |
+| Web SCADA | **IMPLEMENTADO / PUBLICADO.** La IP fija se sustituyó por create/close de sesión y receiver WHEP. | Estados/error explícitos; bearer efímero solo en memoria y cleanup al cerrar. | Requiere relay/API desplegados para media real. |
+| Web API/OpenAPI | **IMPLEMENTADO / PUBLICADO.** Sesiones, demand plane Edge, scopes, TTL/límites, revocación, persistencia y OpenAPI v1. | Solo hash del token en servidor; logout/suspensión cierran sesiones; default disabled. | Configuración productiva falla cerrado si relay/key/límites son inseguros. |
+| Mobile | **IMPLEMENTADO / PUBLICADO.** Operaciones v1, pantalla Cámara y receiver WHEP en WebView. | Cleartext/SSL fail-closed; storage/cache desactivados; cierre al salir/expirar. | Unit/lint/assemble confirmados por CI `36290989457`; media real requiere relay. |
 
 No pudo confirmarse qué cámara física, codec acelerado, resolución, FPS, JetPack,
 topología NAT/firewall, ancho de banda o servicio legacy están desplegados.
 
 ## 3. Discrepancias auditadas y resolución
 
-1. Ownership Desktop vs `DEC-036`: **RESUELTO LOCALMENTE** retirando captura y
+1. Ownership Desktop vs `DEC-036`: **RESUELTO Y PUBLICADO** retirando captura y
    dependencias físicas de Desktop.
-2. URL MJPEG fija Web: **RESUELTO LOCALMENTE** mediante sesión API/WHEP.
+2. URL MJPEG fija Web: **RESUELTO Y PUBLICADO** mediante sesión API/WHEP.
 3. Transporte/relay sin decidir: **RESUELTO** por `DEC-074` Accepted.
 4. Implementación física ausente: **PENDIENTE / GATED**; no se presenta la
    simulación como captura o publicación real.
@@ -61,7 +61,7 @@ topología NAT/firewall, ancho de banda o servicio legacy están desplegados.
 
 ## 5. Contrato funcional neutral al transporte
 
-La frontera siguiente es **ACCEPTED / IMPLEMENTADA LOCALMENTE** y permite que el
+La frontera siguiente es **ACCEPTED / IMPLEMENTADA / PUBLICADA** y permite que el
 transporte media evolucione sin exponer IPs o hardware:
 
 1. Cliente autenticado solicita `POST /api/v1/sites/{site_key}/camera-sessions`.
@@ -123,14 +123,13 @@ media, sus certificados, capacidad y networking conserva el HARD GATE G/D/E.
 
 ## 8. Trabajo restante después del checkpoint software
 
-1. Publicar los commits y confirmar CI de los tres repositorios.
-2. Componer capture/encoder/publicador WHIP sobre la Jetson solo después de
+1. Componer capture/encoder/publicador WHIP sobre la Jetson solo después de
    confirmar cámara, JetPack, codec acelerado y recursos.
-3. Provisionar relay/SFU/TURN, PKI, DNS, reverse proxy, credenciales y límites
+2. Provisionar relay/SFU/TURN, PKI, DNS, reverse proxy, credenciales y límites
    en infraestructura autorizada.
-4. Ejecutar pruebas E2E/HIL de pérdida de cámara/red, concurrencia, restart,
+3. Ejecutar pruebas E2E/HIL de pérdida de cámara/red, concurrencia, restart,
    revocación y ausencia de fugas.
-5. Añadir receptor WHEP Desktop si se prioriza esa experiencia; nunca restaurar
+4. Añadir receptor WHEP Desktop si se prioriza esa experiencia; nunca restaurar
    captura local dentro de la GUI.
 
 ## 9. Criterio de salida de HD-018
@@ -144,7 +143,8 @@ media, sus certificados, capacidad y networking conserva el HARD GATE G/D/E.
 - pruebas simuladas pasan y la falta de validación física se declara sin
   convertirla en éxito productivo.
 
-El checkpoint local satisface estos criterios a nivel de software salvo la
-reproducción WHEP propia de Desktop, registrada como backlog. El cierre de las
-issues requiere primero publicación y CI verdes; el cierre productivo requiere
-deployment/HIL posteriores.
+El checkpoint publicado satisface estos criterios a nivel de software salvo la
+reproducción WHEP propia de Desktop, registrada como backlog. CI Web
+`36290575986`, Mobile `36290989457`, Linux `36290572707` y ecosistema
+`36290572717` están verdes; Desktop #23, Web #9 y Mobile #9 están cerradas. El
+cierre productivo requiere deployment/HIL posteriores.

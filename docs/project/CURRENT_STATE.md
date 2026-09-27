@@ -5,29 +5,29 @@ tienen prioridad.
 
 ## Repositorios y protección
 
-| Repo / rama | HEAD funcional local | HEAD publicado | Estado |
-|---|---|---|---|
-| Desktop `feature/db-v2` | `ca28b86` | `ffdd299` | HD-018 local; checkpoint canónico en `HEAD` |
-| Web `feature-valencia` | `1f38eee` | `a47a5bc` | HD-018 local, limpio |
-| Mobile `feature-valencia` | `a301406` | `3f64c67` | HD-018 local, limpio |
+| Repo / rama | Baseline funcional publicado | Estado |
+|---|---|---|
+| Desktop `feature/db-v2` | `55e6a10` | HD-018 publicado; solo continuidad canónica pendiente de commit |
+| Web `feature-valencia` | `1f38eee` | limpio; WB-008 publicado |
+| Mobile `feature-valencia` | `698dda9` | limpio; MB-008 publicado |
 
-Commits locales HD-018: Desktop `3f57e60`, `a91dff8`, `ca28b86`; Web
-`3af4c52`, `1f38eee`; Mobile `a301406`. **NO se han publicado todavía.**
+HD-018 está publicado: Desktop/Edge `3f57e60`–`55e6a10`, Web
+`3af4c52`–`1f38eee` y Mobile `a301406`–`698dda9`.
 `../Firmware/` y `../Legacy-Reference/` siguen **READ-ONLY**. No hubo deployment,
 secretos, hardware real ni migración sobre DB persistente.
 
 ## Fase y subfase exactas
 
-- Última fase publicada: **Fase 27 / HD-017 — Seguridad integral**.
-- Fase actual: **Fase 28 / HD-018 — Cámara/streaming endurecido**.
-- Estado: **AUDIT + DESIGN + IMPLEMENT LOCAL COMPLETOS; CI/PUBLICACIÓN
-  PENDIENTES**.
-- Issues coordinadas: Desktop #23, Web #9 (`WB-008`) y Mobile #9 (`MB-008`).
+- Última fase publicada: **Fase 28 / HD-018 — Cámara/streaming endurecido**.
+- Fase actual: **Fase 29 / HD-019 — Smart Rules deterministas**.
+- Estado: **AUDIT EN CURSO; DESIGN/IMPLEMENT PENDIENTES**.
+- Issues cerradas: Desktop #23, Web #9 (`WB-008`) y Mobile #9 (`MB-008`).
+- Issues actuales: Desktop #24 (`HD-019`) y Epic #37 (`HD-E05`).
 - `DEC-074` está **Accepted**: WebRTC cifrado, WHIP/WHEP mediante
   relay/SFU/TURN universitario, Edge saliente, sesiones efímeras, sin grabación;
   Admin/Operator permitidos y Viewer denegado inicialmente.
 
-## Implementación local confirmada
+## Última implementación confirmada
 
 - **Edge:** proceso de cámara separado, contrato v1, lifecycle cancelable,
   buffer latest-frame acotado, fakes, config fail-closed y adapter HTTPS para
@@ -53,8 +53,10 @@ secretos, hardware real ni migración sobre DB persistente.
   build Vite y contrato manifest focal **3 tests / 230 assertions**.
 - Mobile: manifests Web/Mobile byte-identical
   (`CC8BA8E67EF50B4E5B6CF0733151AC60622E56CAD40AEB61688717E8C69F0CB5`).
-  El host no tiene JDK (`JAVA_HOME`/`java` ausentes), por lo que unit/lint/
-  assemble deben confirmarse en CI después del push.
+  El host no tiene JDK (`JAVA_HOME`/`java` ausentes); CI `36290989457`
+  confirmó unit/lint/assemble sobre `698dda9`.
+- CI adicional: Web `36290575986`, paquete Linux Desktop `36290572707` e
+  integración transversal `36290572717`, todas verdes.
 
 El primer intento directo de la suite Desktop apuntó a la DB DEV desactualizada
 y falló solo por tablas Core v6 ausentes. No es corrupción ni una regresión; la
@@ -73,9 +75,9 @@ verificación oficial aislada pasó y no modificó la DB persistente.
 
 ## Siguiente acción EXACTA
 
-1. Con autorización explícita, publicar los commits locales en Desktop, Web y
-   Mobile.
-2. Confirmar CI Desktop/Web/Mobile/ecosistema; corregir solo regresiones reales.
-3. Si CI queda verde, cerrar HD-018/WB-008/MB-008 con evidencia y avanzar a
-   **Fase 29 — Smart Rules deterministas**, manteniendo deployment/hardware bajo
-   sus hard gates.
+1. Auditar código, schema Core v6, Automation/alertas/commands y tests contra
+   Desktop #24, sin implementar todavía durante esa auditoría.
+2. Diseñar el modelo/DSL y la política explícita de hysteresis, debounce,
+   cooldown, freshness, prioridades y conflictos manual/calendario/alerta/regla.
+3. Verificar que Smart Rules emita commands mediante Services/Domain, nunca
+   serial directo, y separar estrictamente esta fase de ML/IA.

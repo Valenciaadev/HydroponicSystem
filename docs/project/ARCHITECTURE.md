@@ -90,7 +90,7 @@ en hardware real hasta diseñar y simular el contrato definitivo.
 
 La auditoría HD-018 encontró dos caminos de cámara transicionales que no forman
 el target: captura Picamera2/OpenCV dentro de Desktop y una IP HTTP fija al
-MJPEG legacy desde Web. La implementación local ya retiró ambos: Desktop no
+MJPEG legacy desde Web. La implementación publicada ya retiró ambos: Desktop no
 posee hardware, Web y Mobile crean sesiones efímeras WHEP, y el proceso Edge
 aislado obtiene demanda/grants WHIP por HTTPS. `DEC-074` está **Accepted**. El
 relay, captura/publicación física, Jetson y deployment siguen gated.
@@ -152,7 +152,7 @@ flowchart LR
     TS --> UI
 ```
 
-### Alertas actuales — IMPLEMENTADAS LOCALMENTE / CI PENDIENTE
+### Alertas actuales — IMPLEMENTADAS / VERIFICADAS / PUBLICADAS
 
 ```mermaid
 flowchart LR

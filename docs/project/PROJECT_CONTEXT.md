@@ -163,10 +163,12 @@ config/logs, instalación, upgrade, desinstalación, runtime y segunda instancia
 Desktop #25 y Epic #35 están cerrados. Fase 23 / HD-027 también está publicada
 con CI unificada. Fase 27 / HD-017 Seguridad integral está publicada y
 verificada en los tres repos; CI ecosistema `36226692936` pasa sobre los heads
-publicados. La unidad activa es Fase 28 / HD-018 Cámara/streaming. Auditoría y
-diseño están cerrados; `DEC-074` acepta WHIP/WHEP WebRTC y la implementación
-software está local a la espera de publicación/CI. No se ejecutó legado ni se
-abrió un stream, relay, cámara o hardware real.
+publicados. Fase 28 / HD-018 Cámara/streaming también está implementada,
+verificada y publicada en los tres repositorios; CI Web `36290575986`, Mobile
+`36290989457`, Linux `36290572707` y ecosistema `36290572717` están verdes.
+Desktop #23, Web #9 y Mobile #9 están cerradas. La unidad activa es Fase 29 /
+HD-019 Smart Rules deterministas, comenzando por auditoría y diseño; no es ML.
+No se ejecutó legado ni se abrió un stream, relay, cámara o hardware real.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB
@@ -272,7 +274,7 @@ muestra estado remoto explícito y Web/Mobile consumen sesiones API efímeras.
 **LEGACY:** Edge recuperado contiene Flask MJPEG con bind público y sin
 auth/TLS/cleanup visibles. No debe ejecutarse ni copiarse.
 
-**ACCEPTED / IMPLEMENTADO LOCALMENTE:** `DEC-074` fija sesiones efímeras,
+**ACCEPTED / IMPLEMENTADO / VERIFICADO / PUBLICADO:** `DEC-074` fija sesiones efímeras,
 WebRTC cifrado, publicación WHIP, reproducción WHEP y relay/SFU/TURN
 universitario, sin grabación. Edge tiene proceso aislado, lifecycle,
 backpressure y demand adapter HTTPS; Web brokeriza sesiones/demanda y SCADA;

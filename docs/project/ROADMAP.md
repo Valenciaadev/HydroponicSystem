@@ -396,23 +396,31 @@ Desktop, CI/audits/SHA pins/Dependabot y runbook `SECURITY_OPERATIONS.md`.
 `36226234133`, Linux `36226228937` y ecosistema `36226692936` están verdes.
 Infraestructura, restore drill y revocación reales siguen **DEPLOYMENT GATED**.
 
-### Fase 28 — Cámara/streaming endurecido — IMPLEMENTADO LOCAL / CI PENDIENTE
+### Fase 28 — Cámara/streaming endurecido — IMPLEMENTADO / VERIFICADO / PUBLICADO
 
 `DEC-074` acepta WebRTC cifrado con WHIP/WHEP y relay/SFU/TURN universitario,
 sesiones efímeras, Edge saliente, sin grabación y acceso inicial
-Admin/Operator. Localmente existen contrato v1, proceso Edge aislado con
+Admin/Operator. Existen contrato v1, proceso Edge aislado con
 lifecycle/backpressure y demand adapter HTTPS, broker/API/SCADA Web y consumer
 Mobile con cleanup y transporte fail-closed. Desktop dejó de poseer la cámara
-física y presenta un estado remoto explícito. Las pruebas Edge/Desktop/Web y
-contratos pasan; Mobile requiere CI porque el host no tiene JDK. Captura,
-encoder/publicador WHIP, relay, Jetson, PKI, capacidad y deployment reales
-continúan **PENDIENTES / GATED** y no se reportan como validados.
+física y presenta un estado remoto explícito. Está publicado en Desktop/Edge
+`3f57e60`–`55e6a10`, Web `3af4c52`–`1f38eee` y Mobile
+`a301406`–`698dda9`. CI Web `36290575986`, Mobile `36290989457`, Linux
+`36290572707` y ecosistema `36290572717` están verdes; Desktop #23, Web #9 y
+Mobile #9 están cerradas. Captura, encoder/publicador WHIP, relay, Jetson, PKI,
+capacidad y deployment reales continúan **PENDIENTES / GATED** y no se reportan
+como validados.
 
 ## I. Smart Rules deterministas
 
-### Fase 29 — Smart Rules / Rule Engine — PENDIENTE
+### Fase 29 — Smart Rules / Rule Engine — ACTUAL / AUDIT EN CURSO
 
 Reglas verificables como `temperatura > umbral → ventilador ON`, con hysteresis, debounce, cooldown, prioridad, conflictos y safety. **No es Machine Learning.** Requiere Edge/Arduino, reported state y observabilidad estables.
+
+La unidad ejecutable es Desktop #24 (`HD-019`) coordinada por Epic #37
+(`HD-E05`). Primero se auditan Core v6, Automation, alertas, commands y sus
+tests; el diseño debe fijar DSL/modelo, freshness y precedencia entre manual,
+calendario, alerta y regla antes de modificar schema o runtime.
 
 ## J. Calidad de producto
 

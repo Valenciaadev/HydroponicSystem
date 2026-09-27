@@ -390,10 +390,15 @@ Estado de ejecución al 2026-09-26:
   `chatify/api/*` default-off con rollback explícito. CI Web `36226234286`,
   Mobile `36226234133`, Linux `36226228937` y ecosistema `36226692936` pasan;
   Desktop #22 está **CLOSED**;
-- Desktop #18, #23–#24 y #26–#31, y sus Epics #34 y #36–#40, están **OPEN /
-  PLANNED**; Web #7–#10 y
-  Mobile #9–#10 conservan su estado remoto real. Con lo anterior todas las
-  fases del roadmap poseen al menos una issue ejecutable y un tracker por repo;
+- `HD-018` / `WB-008` / `MB-008`: **COMPLETADO / VERIFICADO / PUBLICADO** en
+  Desktop/Edge `3f57e60`–`55e6a10`, Web `3af4c52`–`1f38eee` y Mobile
+  `a301406`–`698dda9`. CI Web `36290575986`, Mobile `36290989457`, Linux
+  `36290572707` y ecosistema `36290572717` pasan; Desktop #23, Web #9 y Mobile
+  #9 están **CLOSED**. Media real, relay y Jetson continúan gated;
+- Desktop #18, #24 y #26–#31, y sus Epics #34 y #36–#40, están **OPEN /
+  PLANNED**; Web #7–#8 y #10, y Mobile #10 conservan su estado remoto real. Con
+  lo anterior todas las fases del roadmap poseen al menos una issue ejecutable
+  y un tracker por repo;
 - los issues permanecen sin assignee por indicación del usuario.
 
 Cada issue remoto debe incluir:
