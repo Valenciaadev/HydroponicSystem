@@ -1,6 +1,6 @@
 # HydroBox — Backlog maestro y plan de issues
 
-Actualizado: **2026-09-26**
+Actualizado: **2026-09-27**
 
 Estado: **FASE 8C — IMPLEMENTADA / OLA 1 PUBLICADA Y DETALLADA**
 
@@ -256,7 +256,7 @@ Cada issue ejecutable contiene una guía específica con:
 El usuario confirmó que los issues deben permanecer sin assignee hasta que el
 equipo los reparta posteriormente. Esto no bloquea continuar por dependencias.
 
-Estado de ejecución al 2026-09-26:
+Estado de ejecución al 2026-09-27:
 
 - `HD-E01` / Desktop #5: **COMPLETADO / CLOSED / SIMULATION ONLY**; todos los
   hijos #6–#16 están cerrados y la evidencia integrada está publicada en
@@ -395,7 +395,11 @@ Estado de ejecución al 2026-09-26:
   `a301406`–`698dda9`. CI Web `36290575986`, Mobile `36290989457`, Linux
   `36290572707` y ecosistema `36290572717` pasan; Desktop #23, Web #9 y Mobile
   #9 están **CLOSED**. Media real, relay y Jetson continúan gated;
-- Desktop #18, #24 y #26–#31, y sus Epics #34 y #36–#40, están **OPEN /
+- `HD-019`: **COMPLETADO / VERIFICADO / PUBLICADO** en Desktop/Core/Edge
+  `8850f26`–`9c3db2a` y Web `be7e19b`. CI Web `36348998650`, Linux
+  `36348998846` e integración transversal `36349505082` pasan; Desktop #24 y
+  Epic #37 están **CLOSED**;
+- Desktop #18 y #26–#31, y sus Epics #34, #36 y #38–#40, están **OPEN /
   PLANNED**; Web #7–#8 y #10, y Mobile #10 conservan su estado remoto real. Con
   lo anterior todas las fases del roadmap poseen al menos una issue ejecutable
   y un tracker por repo;

@@ -1,6 +1,6 @@
 # HydroBox — Contexto de proyecto
 
-Actualizado: 2026-09-26
+Actualizado: 2026-09-27
 
 ## Propósito
 
@@ -166,10 +166,13 @@ verificada en los tres repos; CI ecosistema `36226692936` pasa sobre los heads
 publicados. Fase 28 / HD-018 Cámara/streaming también está implementada,
 verificada y publicada en los tres repositorios; CI Web `36290575986`, Mobile
 `36290989457`, Linux `36290572707` y ecosistema `36290572717` están verdes.
-Desktop #23, Web #9 y Mobile #9 están cerradas. La unidad activa es Fase 29 /
-HD-019 Smart Rules deterministas está implementado y verificado localmente:
-Core v7, Edge SQLite v5/runner/pull HTTPS, feed Web y UX Desktop administrativa.
-Publicación, CI y cierre de issues siguen pendientes. No es ML.
+Desktop #23, Web #9 y Mobile #9 están cerradas. Fase 29 / HD-019 Smart Rules
+deterministas está implementada, verificada y publicada: Core v7, Edge SQLite
+v5/runner/pull HTTPS, feed Web y UX Desktop administrativa. CI Web
+`36348998650`, Linux `36348998846` e integración transversal `36349505082`
+están verdes; Desktop #24 y Epic #37 están cerradas. La unidad activa es Fase
+30 / HD-021 Responsive/HiDPI (Desktop #26), todavía en auditoría. Smart Rules
+no es ML.
 No se ejecutó legado ni se abrió un stream, relay, cámara o hardware real.
 Mobile nunca accede directamente a MariaDB.
 

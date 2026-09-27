@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-09-26
+Actualizado: 2026-09-27
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -414,7 +414,7 @@ como validados.
 
 ## I. Smart Rules deterministas
 
-### Fase 29 — Smart Rules / Rule Engine — IMPLEMENTADO / VERIFICADO LOCALMENTE
+### Fase 29 — Smart Rules / Rule Engine — IMPLEMENTADO / VERIFICADO / PUBLICADO
 
 Reglas verificables como `temperatura > umbral → ventilador ON`, con hysteresis, debounce, cooldown, prioridad, conflictos y safety. **No es Machine Learning.** Requiere Edge/Arduino, reported state y observabilidad estables.
 
@@ -425,16 +425,20 @@ Repository y Service están implementados y verificados. Edge SQLite v5, runner
 headless y pull HTTPS transaccional están implementados en `bd28534`/`da9bddf`
 con 183 tests. Web `be7e19b` publica el snapshot scoped/revisionado y Desktop
 `42d45f8` aporta la UX administrativa. Desktop 166/166 + 42/42 SQL y Web
-205/205 + build pasan. Publicación, CI y cierre de Desktop #24/Epic #37 siguen
-pendientes; no existe validación física ni deployment.
+205/205 + build pasan. El checkpoint `8496ac7` y el fix de harness `9c3db2a`
+están publicados. CI Web `36348998650`, Linux amd64/arm64 `36348998846` e
+integración transversal `36349505082` están verdes; Desktop #24 y Epic #37
+están cerradas. No existe validación física ni deployment.
 
 ## J. Calidad de producto
 
-### Fase 30 — Responsive / HiDPI — SIGUIENTE / PENDIENTE
+### Fase 30 — Responsive / HiDPI — ACTUAL / AUDIT PENDIENTE
 
 Validar 1366×768, 1080p, 2K, 4K y escalas 100–200 % en Windows, Linux y Jetson.
 La base visual adelantada de Fase 16A no constituye esta validación
-multiplataforma.
+multiplataforma. La unidad ejecutable es Desktop #26 (`HD-021`); debe producir
+una matriz reproducible y distinguir evidencia automatizada/offscreen de
+validación visual real en Windows, Linux y Jetson.
 
 ### Fase 31 — Pulido técnico — PENDIENTE
 

@@ -7,8 +7,8 @@ tienen prioridad.
 
 | Repo / rama | Baseline funcional publicado | Estado |
 |---|---|---|
-| Desktop `feature/db-v2` | `55e6a10` | HD-019 completo localmente hasta `42d45f8`; publicación/CI pendiente |
-| Web `feature-valencia` | `1f38eee` | feed HD-019 completo localmente en `be7e19b`; publicación/CI pendiente |
+| Desktop `feature/db-v2` | `9c3db2a` | HD-019 publicado, verificado y cerrado; limpio |
+| Web `feature-valencia` | `be7e19b` | feed HD-019 publicado y CI verde; limpio |
 | Mobile `feature-valencia` | `698dda9` | limpio; MB-008 publicado |
 
 HD-018 está publicado: Desktop/Edge `3f57e60`–`55e6a10`, Web
@@ -18,11 +18,11 @@ secretos, hardware real ni migración sobre DB persistente.
 
 ## Fase y subfase exactas
 
-- Última fase publicada: **Fase 28 / HD-018 — Cámara/streaming endurecido**.
-- Fase actual: **Fase 29 / HD-019 — Smart Rules deterministas**.
-- Estado: **IMPLEMENTADO Y VERIFICADO LOCALMENTE; PUSH/CI/CIERRE DE ISSUE PENDIENTES**.
-- Issues cerradas: Desktop #23, Web #9 (`WB-008`) y Mobile #9 (`MB-008`).
-- Issues actuales: Desktop #24 (`HD-019`) y Epic #37 (`HD-E05`).
+- Última fase publicada: **Fase 29 / HD-019 — Smart Rules deterministas**.
+- Fase actual: **Fase 30 / HD-021 — Responsive / HiDPI multiplataforma**.
+- Estado: **AUDIT PENDIENTE; NO afirmar compatibilidad sin evidencia visual real**.
+- Issues recién cerradas: Desktop #24 (`HD-019`) y Epic #37 (`HD-E05`).
+- Issue actual: Desktop #26 (`HD-021`).
 - `DEC-074` está **Accepted**: WebRTC cifrado, WHIP/WHEP mediante
   relay/SFU/TURN universitario, Edge saliente, sesiones efímeras, sin grabación;
   Admin/Operator permitidos y Viewer denegado inicialmente.
@@ -65,8 +65,11 @@ secretos, hardware real ni migración sobre DB persistente.
   (`CC8BA8E67EF50B4E5B6CF0733151AC60622E56CAD40AEB61688717E8C69F0CB5`).
   El host no tiene JDK (`JAVA_HOME`/`java` ausentes); CI `36290989457`
   confirmó unit/lint/assemble sobre `698dda9`.
-- CI adicional: Web `36290575986`, paquete Linux Desktop `36290572707` e
-  integración transversal `36290572717`, todas verdes.
+- Publicación HD-019: Web CI `36348998650`, paquete Linux Desktop
+  `36348998846` (`amd64` y `arm64`) e integración transversal completa
+  `36349505082`, todas verdes. Esta última valida contratos, Sync/HTTPS, MQTT
+  mTLS/ACL, simulación Desktop–Edge–Firmware–Core, Web y Mobile sobre
+  Desktop `9c3db2a`, Web `be7e19b` y Mobile `698dda9`.
 
 El primer intento directo de la suite Desktop apuntó a la DB DEV desactualizada
 y falló solo por tablas Core v6 ausentes. No es corrupción ni una regresión; la
@@ -82,11 +85,18 @@ verificación oficial aislada pasó y no modificó la DB persistente.
   operación operacional separada, no requisito para los tests aislados.
 - Desktop no reproduce WHEP todavía; esto no reintroduce ownership físico ni
   bloquea los consumers Web/Mobile de HD-018, pero queda como backlog de UX.
+- El harness MQTT explícito pasa en CI Ubuntu. Su ejecución manual en este host
+  Windows/Herd llega al publisher PHP pero termina en `mqtt.broker_unavailable`;
+  no invalida la CI canónica y queda como observación de portabilidad local, sin
+  datos persistentes ni secretos implicados.
 
 ## Siguiente acción EXACTA
 
-1. Publicar los commits Desktop `7de38e9`–`42d45f8` y Web `be7e19b` solo con
-   aprobación explícita; ejecutar CI de ambos repositorios.
-2. Si CI queda verde, cerrar Desktop #24 y Epic #37 como HD-019 completado.
-3. Comenzar Fase 30 / Responsive–HiDPI con auditoría de resoluciones, escalas y
-   plataformas; no afirmar compatibilidad sin evidencia visual real.
+1. Auditar Desktop #26 (`HD-021`) contra resoluciones 1366×768, 1080p, 2K y 4K,
+   escalas 100–200 %, Windows/Linux/Jetson, layouts/modales/tablas/gráficas y
+   configuración Qt actual.
+2. Diseñar una matriz reproducible de evidencia visual y criterios por
+   plataforma; separar verificaciones automatizables de las que requieren
+   equipo físico o sesión gráfica real.
+3. Implementar solo después de cerrar auditoría/diseño; no confundir render
+   offscreen o simulación con validación visual multiplataforma.
