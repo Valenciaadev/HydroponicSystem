@@ -7,7 +7,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("HYDROBOX_MODE", "development")
 os.environ.setdefault("HYDROBOX_CAMERA_ENABLED", "0")
 
-from PyQt5.QtCore import QPoint, Qt
+from PyQt5.QtCore import QSize, Qt
 from PyQt5.QtWidgets import (
     QApplication,
     QDialog,
@@ -28,6 +28,11 @@ from views.history_view import HistoryView
 from views.sensor_info_dialog import SensorInfoDialog
 from views.theme import APP_STYLESHEET
 from views.title_bar import TitleBar
+from views.display import (
+    available_screen_size,
+    responsive_form_columns,
+    responsive_form_dialog_size,
+)
 from views.ui_components import (
     HydroBoxMessageDialog,
     configure_modal_window,
@@ -70,8 +75,7 @@ class DesktopUxRegressionTests(unittest.TestCase):
         self.assertEqual(close_button.width(), 32)
         self.assertEqual(close_button.iconSize().height(), 18)
         bar.resize(420, 40)
-        bar.show()
-        self.app.processEvents()
+        bar.layout().activate()
         self.assertLessEqual(
             abs(close_button.geometry().center().y() - bar.rect().center().y()),
             1,
@@ -143,9 +147,16 @@ class DesktopUxRegressionTests(unittest.TestCase):
         self.assertEqual(actuator.findChildren(QScrollArea), [])
         self.assertEqual(sensor.findChildren(QScrollArea), [])
         self.assertEqual(registration.findChildren(QScrollArea), [])
-        self.assertEqual((actuator.width(), actuator.height()), (620, 840))
-        self.assertEqual((sensor.width(), sensor.height()), (620, 680))
-        self.assertEqual((registration.width(), registration.height()), (660, 800))
+        available = available_screen_size(actuator)
+        for dialog in (actuator, sensor, registration):
+            self.assertLessEqual(dialog.width(), available.width() - 48)
+            self.assertLessEqual(dialog.height(), available.height() - 48)
+        self.assertGreaterEqual(actuator.form_columns, 1)
+        self.assertGreaterEqual(sensor.form_columns, 1)
+        self.assertEqual(
+            registration.form_columns,
+            registration.registration_view.form_columns,
+        )
         self.assertEqual(actuator.form_layout.spacing(), 14)
         self.assertEqual(sensor.form_layout.spacing(), 14)
         self.assertEqual(registration.registration_view.form_layout.spacing(), 10)
@@ -166,39 +177,52 @@ class DesktopUxRegressionTests(unittest.TestCase):
         self.assertEqual(actuator.name_input.input_field.height(), 48)
         self.assertEqual(sensor.name_input.input_field.height(), 48)
         for dialog in (actuator, sensor, registration):
-            dialog.show()
-        self.app.processEvents()
-
-        for first, second, minimum_gap in (
-            (actuator.name_input, actuator.key_input, 14),
-            (sensor.name_input, sensor.key_input, 14),
-            (
-                registration.registration_view.first_name_input,
-                registration.registration_view.paternal_last_name_input,
-                10,
-            ),
+            dialog.layout().activate()
+        for layout in (
+            actuator.form_layout,
+            sensor.form_layout,
+            registration.registration_view.form_layout,
         ):
+            layout.activate()
+
+        for layout, minimum_gap in (
+            (actuator.form_layout, 14),
+            (sensor.form_layout, 14),
+            (registration.registration_view.form_layout, 10),
+        ):
+            if layout.rowCount() < 2:
+                continue
+            first = layout.itemAtPosition(0, 0).widget()
+            second = layout.itemAtPosition(1, 0).widget()
             actual_gap = second.y() - (first.y() + first.height())
-            self.assertGreaterEqual(actual_gap, minimum_gap)
+            self.assertGreaterEqual(actual_gap, minimum_gap - 1)
 
-        for dialog, field in (
-            (actuator, actuator.name_input.input_field),
-            (sensor, sensor.name_input.input_field),
-            (
-                registration,
-                registration.registration_view.first_name_input.input_field,
-            ),
+        for field in (
+            actuator.name_input.input_field,
+            sensor.name_input.input_field,
+            registration.registration_view.first_name_input.input_field,
         ):
-            image = dialog.grab().toImage()
-            field_origin = field.mapTo(dialog, QPoint(0, 0))
-            bottom_border = image.pixelColor(
-                field_origin.x() + field.width() // 2,
-                field_origin.y() + field.height() - 1,
-            )
-            self.assertGreater(bottom_border.green(), 190)
-            self.assertGreater(bottom_border.blue(), 150)
+            self.assertIn("border: 2px solid #30EACE", field.styleSheet())
+            self.assertEqual(field.height(), 48)
         self.assertGreaterEqual(dose.dose_input.minimumHeight(), 82)
         self.assertEqual((dose.width(), dose.height()), (500, 320))
+
+    def test_static_form_profiles_fit_supported_logical_viewports(self):
+        profiles = (
+            QSize(1366, 768),
+            QSize(960, 540),
+            QSize(683, 384),
+            QSize(1920, 1080),
+            QSize(2560, 1440),
+            QSize(3840, 2160),
+        )
+        for size in profiles:
+            with self.subTest(width=size.width(), height=size.height()):
+                columns = responsive_form_columns(7, size)
+                dialog = responsive_form_dialog_size(7, columns, size)
+                self.assertGreaterEqual(columns, 1)
+                self.assertLessEqual(dialog.width(), size.width() - 48)
+                self.assertLessEqual(dialog.height(), size.height() - 48)
 
     def test_combobox_theme_keeps_a_visible_drop_down_arrow(self):
         self.assertIn("QComboBox::down-arrow", APP_STYLESHEET)

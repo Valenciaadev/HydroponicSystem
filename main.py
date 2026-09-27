@@ -31,6 +31,7 @@ from views.worker_login_view import WorkerLoginView
 from views.home_view import HomeView
 from views.title_bar import TitleBar
 from views.theme import apply_application_theme
+from views.display import center_on_available_screen, configure_high_dpi
 
 
 LOGGER = get_logger(__name__)
@@ -130,7 +131,7 @@ class AuthenticationWindow(QDialog):
         super().__init__()
 
         self.setWindowTitle("Sistema Hidropónico")
-        self.setGeometry(660, 200, 500, 500)
+        self.resize(500, 500)
         self.setStyleSheet("background-color: #1E1B2E;")
         self.setWindowFlags(Qt.FramelessWindowHint)
 
@@ -162,6 +163,7 @@ class AuthenticationWindow(QDialog):
         layout.setContentsMargins(0, 0, 0, 0)
         self.setLayout(layout)
         self.stack.setCurrentWidget(self.user_selection_view)
+        center_on_available_screen(self)
 
         self.edge_gateway = (
             edge_gateway
@@ -548,6 +550,7 @@ def run_desktop_application(
 ):
     """Run one guarded Desktop instance and return its exit code."""
     logging_configurator()
+    configure_high_dpi()
     app = application_factory(sys.argv if argv is None else argv)
     app.setOrganizationName("HydroBox")
     app.setApplicationName("HydroBox Desktop")

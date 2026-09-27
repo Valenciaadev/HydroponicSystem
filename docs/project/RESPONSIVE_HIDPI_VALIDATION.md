@@ -1,0 +1,93 @@
+# HydroBox Desktop — Validación Responsive / HiDPI
+
+Actualizado: **2026-09-27**. Este documento define la evidencia de HD-021;
+no convierte una simulación offscreen en validación física.
+
+## Alcance y criterio
+
+HydroBox usa **píxeles lógicos de Qt**. La escala del sistema se aplica antes de
+crear `QApplication`; la aplicación no fuerza un DPI ni sustituye la preferencia
+del sistema operativo.
+
+Una combinación se acepta cuando:
+
+- navegación, texto, controles y acciones permanecen accesibles;
+- no hay superposición ni recorte de labels, inputs, botones o tablas;
+- los formularios de características y registro muestran todo su contenido sin
+  scroll interno;
+- Inicio reorganiza tarjetas y paneles según el ancho lógico disponible;
+- el contenido principal y la barra lateral conservan una ruta de scroll cuando
+  la altura disponible no basta;
+- foco de teclado, estados hover/pressed y textos en español siguen visibles;
+- la evidencia identifica plataforma, resolución física, escala y viewport
+  lógico, sin presentar offscreen como sesión gráfica real.
+
+## Matriz canónica
+
+| Perfil | Resolución física | Escala | Viewport lógico de referencia | Evidencia automatizada | Evidencia gráfica real |
+|---|---:|---:|---:|---|---|
+| Compacto | 1366×768 | 100 % | 1366×768 | Windows local: PASS | Windows: PENDIENTE tras este cambio |
+| Full HD | 1920×1080 | 125 % | 1536×864 | Windows local: PASS | Windows/Linux: PENDIENTE |
+| 2K | 2560×1440 | 150 % | 1707×960 | Windows local: PASS | Windows/Linux: PENDIENTE |
+| 4K | 3840×2160 | 200 % | 1920×1080 | Windows local: PASS | Windows/Linux: PENDIENTE |
+| Jetson | pantalla real por inventariar | escala real por inventariar | no asumir | arm64 package CI: PENDIENTE | **HARDWARE GATE / PENDIENTE** |
+
+`PASS` automatizado significa geometría/estructura comprobada; no acredita la
+calidad tipográfica de un monitor real. La matriz no combina 1366×768 con 200 %
+como perfil normal de producto, aunque las pruebas de estrés también acotan el
+formulario a ese viewport lógico extremo.
+
+## Diseño implementado
+
+- `views/display.py` configura HiDPI antes de `QApplication`, calcula geometría
+  lógica disponible, centra ventanas y elige columnas/tamaño de formularios.
+- Características de actuador, características de sensor y registro distribuyen
+  campos en una cuadrícula estática según la altura disponible; no usan
+  `QScrollArea`.
+- Inicio ya no fuerza un logo de 462 px ni una única fila de seis tarjetas. Las
+  tarjetas usan 1/2/3/6 columnas y los paneles usan 1/2/3 columnas según el
+  ancho lógico detectado al construir la sesión fullscreen.
+- La cámara remota, gráficas y tarjetas usan mínimos flexibles. La barra lateral
+  y el contenido principal tienen contenedores desplazables para alturas
+  reducidas y textos localizados largos.
+- Login se centra en la pantalla disponible; Home toma la pantalla de la sesión
+  de autenticación cuando Qt la expone.
+
+## Reproducción automatizada
+
+Desde el repo Desktop en Windows:
+
+```powershell
+$env:QT_QPA_PLATFORM = "offscreen"
+& .\.venv\Scripts\python.exe -m unittest -v `
+  tests.test_desktop_ux_regressions `
+  tests.test_home_view_smoke `
+  tests.test_responsive_hidpi
+
+& .\.venv\Scripts\python.exe scripts\render-desktop-ux.py `
+  "$env:TEMP\hydrobox-responsive-matrix" responsive
+```
+
+El renderer genera PNG y `responsive-matrix.json`, todos clasificados
+`AUTOMATED_OFFSCREEN`. En este host Windows el plugin Qt offscreen no rasteriza
+texto, aunque sí geometría, bordes y controles; por eso sus PNG no son evidencia
+tipográfica. La CI Linux genera y publica el mismo artifact para inspección.
+
+## Checklist manual antes de cerrar Desktop #26
+
+En cada plataforma real:
+
+1. registrar SO, backend (`Windows`, `X11` o `Wayland`), resolución y escala;
+2. abrir login Admin y Operator; comprobar error, foco, cierre y centrado;
+3. abrir Inicio, Actuadores, Sensores, Historial, Usuarios, Hortalizas,
+   Automatización, Smart Rules y Alertas;
+4. abrir características de actuador/sensor, gestionar dosis, agregar usuario,
+   nueva automatización, nueva Smart Rule y alertas de validación;
+5. recorrer acciones con teclado y comprobar hover/pressed con puntero;
+6. usar datos vacíos y registros con textos largos; verificar tabla/gráfica;
+7. guardar capturas sin datos sensibles y anotar cualquier excepción.
+
+Linux offscreen y un runner arm64 **no equivalen** a Jetson con monitor real.
+Desktop #26 solo puede cerrarse cuando Windows y Linux reales estén revisados y
+la validación Jetson se ejecute durante una sesión autorizada de hardware, o la
+aceptación del issue se modifique explícitamente.

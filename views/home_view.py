@@ -3,6 +3,7 @@ from PyQt5.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QScrollArea,
     QSizePolicy,
     QSpacerItem,
     QStackedLayout,
@@ -10,7 +11,7 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 from PyQt5.QtCore import QSize, Qt
-from PyQt5.QtGui import QFont, QIcon, QPixmap
+from PyQt5.QtGui import QFont, QIcon, QPixmap, QScreen
 
 from views.title_bar import TitleBar
 from views.summary_view import SummaryView
@@ -30,6 +31,9 @@ class HomeView(QWidget):
         self.parent_app = parent_app
         self.is_admin = bool(is_admin)
         self.setWindowTitle("Panel Principal")
+        parent_screen = parent_app.screen() if parent_app is not None else None
+        if isinstance(parent_screen, QScreen):
+            self.setGeometry(parent_screen.availableGeometry())
         self.showFullScreen()
 
         main_layout = QHBoxLayout()
@@ -38,16 +42,18 @@ class HomeView(QWidget):
 
         # Contenedor para logo + sidebar
         left_container = QVBoxLayout()
-        left_container.setContentsMargins(10, 50, 0, 20)
+        left_container.setContentsMargins(10, 16, 0, 16)
         left_container.setSpacing(0)
 
         # Añade espacio antes del logo
-        left_container.addSpacerItem(QSpacerItem(20, 30, QSizePolicy.Minimum, QSizePolicy.Fixed))
+        left_container.addSpacerItem(QSpacerItem(20, 8, QSizePolicy.Minimum, QSizePolicy.Fixed))
 
         # Logo
         logo_label = QLabel()
         logo_pixmap = QPixmap("assets/img/logo.png")
-        logo_label.setPixmap(logo_pixmap.scaled(462, 168, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        logo_label.setPixmap(
+            logo_pixmap.scaled(180, 72, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        )
         logo_label.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         logo_label.setStyleSheet("padding: 10px; margin-bottom: 20px;")
         left_container.addWidget(logo_label)
@@ -191,12 +197,26 @@ class HomeView(QWidget):
             sidebar.addWidget(self.btn_smart_rules)
         sidebar.addWidget(logout_button)
 
-        sidebar_container.addSpacing(50)
+        sidebar_container.addSpacing(12)
         sidebar_container.addWidget(sidebar_widget)
         sidebar_container.addStretch(0)
 
         left_container.addLayout(sidebar_container)
-        main_layout.addLayout(left_container)
+        left_panel = QWidget()
+        left_panel.setLayout(left_container)
+        left_panel.setMinimumWidth(212)
+
+        self.sidebar_scroll = QScrollArea()
+        self.sidebar_scroll.setObjectName("SidebarScroll")
+        self.sidebar_scroll.setWidgetResizable(True)
+        self.sidebar_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.sidebar_scroll.setFrameShape(QScrollArea.NoFrame)
+        self.sidebar_scroll.setFixedWidth(228)
+        self.sidebar_scroll.setWidget(left_panel)
+        self.sidebar_scroll.setStyleSheet(
+            "QScrollArea#SidebarScroll { background: transparent; border: none; }"
+        )
+        main_layout.addWidget(self.sidebar_scroll)
 
         # Stacked layout
         self.stacked_layout = QStackedLayout()
@@ -232,7 +252,15 @@ class HomeView(QWidget):
 
         content_widget = QWidget()
         content_widget.setLayout(self.stacked_layout)
-        main_layout.addWidget(content_widget)
+        self.content_scroll = QScrollArea()
+        self.content_scroll.setObjectName("ContentScroll")
+        self.content_scroll.setWidgetResizable(True)
+        self.content_scroll.setFrameShape(QScrollArea.NoFrame)
+        self.content_scroll.setWidget(content_widget)
+        self.content_scroll.setStyleSheet(
+            "QScrollArea#ContentScroll { background: transparent; border: none; }"
+        )
+        main_layout.addWidget(self.content_scroll, 1)
 
         self.setLayout(main_layout)
 

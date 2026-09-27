@@ -26,6 +26,11 @@ from models.repositories.user_repository import UserRepository
 from views.registration_view import RegistrationView
 from views.title_bar import TitleBar
 from views.ui_components import exec_message_box
+from views.display import (
+    available_screen_size,
+    responsive_form_columns,
+    responsive_form_dialog_size,
+)
 
 
 USER_REPOSITORY = UserRepository()
@@ -563,7 +568,15 @@ class RegistrationDialog(QDialog):
         super().__init__(parent)
         self.setObjectName("RegistrationDialog")
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
-        self.setFixedSize(660, 800)
+        screen_size = available_screen_size(self)
+        self.form_columns = responsive_form_columns(7, screen_size)
+        dialog_size = responsive_form_dialog_size(
+            7,
+            self.form_columns,
+            screen_size,
+            minimum_width=660,
+        )
+        self.setFixedSize(dialog_size)
         self.setStyleSheet(
             "QDialog#RegistrationDialog { background-color: #1E1B2E; }"
         )
@@ -577,7 +590,10 @@ class RegistrationDialog(QDialog):
 
         # El formulario completo permanece estático y visible; no se comprime
         # ni requiere scroll.
-        self.registration_view = RegistrationView(self.close_dialog)
+        self.registration_view = RegistrationView(
+            self.close_dialog,
+            form_columns=self.form_columns,
+        )
         layout.addWidget(self.registration_view)
 
         self.setLayout(layout)

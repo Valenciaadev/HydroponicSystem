@@ -1,5 +1,6 @@
 from PyQt5.QtWidgets import (
     QComboBox,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -38,11 +39,13 @@ class RegistrationView(QWidget):
         self,
         on_cancel,
         fixed_role_key=None,
+        form_columns=1,
     ):
         super().__init__()
 
         self.on_cancel = on_cancel
         self.fixed_role_key = fixed_role_key
+        self.form_columns = max(1, int(form_columns))
 
         if (
             self.fixed_role_key is not None
@@ -64,18 +67,15 @@ class RegistrationView(QWidget):
         title_label.setStyleSheet("color: white; padding-bottom: 8px; font: bold;")
         layout.addWidget(title_label)
 
-        self.form_layout = QVBoxLayout()
+        self.form_layout = QGridLayout()
         self.form_layout.setContentsMargins(0, 0, 0, 0)
         self.form_layout.setSpacing(10)
 
         self.first_name_input = self.create_labeled_input("Nombre", "Ej. Juan")
-        self.form_layout.addWidget(self.first_name_input)
 
         self.paternal_last_name_input = self.create_labeled_input("Apellido Paterno", "Ej. Pérez")
-        self.form_layout.addWidget(self.paternal_last_name_input)
 
         self.maternal_last_name_input = self.create_labeled_input("Apellido Materno", "Ej. Gómez")
-        self.form_layout.addWidget(self.maternal_last_name_input)
 
         # Selector de rol
         self.role_combo = QComboBox()
@@ -157,17 +157,28 @@ class RegistrationView(QWidget):
         role_layout.addWidget(self.role_combo)
 
         role_container.label = role_label
-        self.form_layout.addWidget(role_container)
-
         self.email_input = self.create_labeled_input("Correo electrónico", "Ej. correo@dominio.com")
-        self.form_layout.addWidget(self.email_input)
 
         self.phone_input = self.create_labeled_input("Teléfono", "Ej. 1234567890")
-        self.form_layout.addWidget(self.phone_input)
 
         self.password_input = self.create_labeled_input("Contraseña")
         self.password_input.input_field.setEchoMode(QLineEdit.Password)
-        self.form_layout.addWidget(self.password_input)
+
+        fields = (
+            self.first_name_input,
+            self.paternal_last_name_input,
+            self.maternal_last_name_input,
+            role_container,
+            self.email_input,
+            self.phone_input,
+            self.password_input,
+        )
+        for index, widget in enumerate(fields):
+            self.form_layout.addWidget(
+                widget,
+                index // self.form_columns,
+                index % self.form_columns,
+            )
 
         layout.addLayout(self.form_layout)
         layout.addSpacing(6)

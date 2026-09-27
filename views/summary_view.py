@@ -1,8 +1,10 @@
 from PyQt5.QtWidgets import (
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QSizePolicy,
     QToolTip,
     QVBoxLayout,
     QWidget,
@@ -23,6 +25,7 @@ from models.database import get_crops, get_sensors_data
 from services.operational_status import OperationalStatusService
 from views.operational_status import OperationalStatusLabel
 from views.ui_components import EmptyStateCard
+from views.display import available_screen_size
 
 
 import math
@@ -63,8 +66,23 @@ class SummaryView(QWidget):
         layout = main_layout
 
         # 1. Tarjetas superiores
-        top_cards_layout = QHBoxLayout()
+        top_cards_layout = QGridLayout()
         top_cards_layout.setSpacing(20)
+        content_width = max(
+            440,
+            available_screen_size(parent_app or self).width() - 228,
+        )
+        if content_width >= 1500:
+            card_columns = 6
+        elif content_width >= 900:
+            card_columns = 3
+        elif content_width >= 560:
+            card_columns = 2
+        else:
+            card_columns = 1
+        self.responsive_content_width = content_width
+        self.responsive_card_columns = card_columns
+        self.top_cards_layout = top_cards_layout
 
         card_definitions = [
             (
@@ -106,16 +124,24 @@ class SummaryView(QWidget):
             ),
         ]
 
-        for title, value, timestamp, tooltip in card_definitions:
+        for index, (title, value, timestamp, tooltip) in enumerate(card_definitions):
             card = self.create_card(title, value, timestamp, tooltip)
-            top_cards_layout.addWidget(card)
+            top_cards_layout.addWidget(
+                card,
+                index // card_columns,
+                index % card_columns,
+            )
+        for column in range(card_columns):
+            top_cards_layout.setColumnStretch(column, 1)
         layout.addLayout(top_cards_layout)
 
         # 2. Segunda sección: 3 gauges verticales + gráfica + vista cámara
-        middle_layout = QHBoxLayout()
+        dashboard_layout = QGridLayout()
+        dashboard_layout.setSpacing(16)
+        self.dashboard_layout = dashboard_layout
 
         # 2.1 Gauges izquierdos
-        middle_layout.addLayout(self.create_gauge_column(["PH Agua", "Temp. Agua", "ORP"]))
+        water_gauges = self.create_gauge_column(["PH Agua", "Temp. Agua", "ORP"])
 
         # 2.2 INICIO DE LA GRÁFICA DE BARRAS //////////////////////
         self.graph_canvas_top = create_bar_graph()
@@ -123,14 +149,13 @@ class SummaryView(QWidget):
             self.graph_canvas_top,
             "Promedio de mediciones",
         )
-        graph_panel.setMinimumWidth(620)
-        graph_panel.setMinimumHeight(400)
-        middle_layout.addWidget(graph_panel, 1)
+        graph_panel.setMinimumHeight(320)
         # FIN DE LA GRÁFICA DE BARRAS //////////////////////
 
         # 2.3 RECUADRO PARA LA CÁMARA //////////////////////
         camera_frame = QFrame()
-        camera_frame.setFixedSize(405, 405)
+        camera_frame.setMinimumSize(260, 300)
+        camera_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         camera_frame.setStyleSheet("""
             background-color: #1f2232;
             border: 2px solid #444444;
@@ -149,22 +174,40 @@ class SummaryView(QWidget):
         self.camera_label.setStyleSheet(
             "color: #cbd5e1; background-color: #111827; padding: 28px;"
         )
-        self.camera_label.setFixedSize(400, 400)
+        self.camera_label.setMinimumSize(0, 260)
+        self.camera_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         camera_layout.addWidget(self.camera_label)
-        middle_layout.addWidget(camera_frame)
-
-        layout.addLayout(middle_layout)
 
         self.graph_canvas_bottom = create_line_graph()
-        bottom_layout = QHBoxLayout()
         recent_panel = self._build_graph_panel(
             self.graph_canvas_bottom,
             "Mediciones recientes",
         )
-        recent_panel.setMinimumHeight(400)
-        bottom_layout.addWidget(recent_panel, 1)
-        bottom_layout.addLayout(self.create_gauge_column(["Humedad Aire", "Temp. Aire", "Nivel Agua"]))
-        layout.addLayout(bottom_layout)
+        recent_panel.setMinimumHeight(320)
+        air_gauges = self.create_gauge_column(
+            ["Humedad Aire", "Temp. Aire", "Nivel Agua"]
+        )
+
+        if content_width >= 1180:
+            dashboard_layout.addWidget(water_gauges, 0, 0)
+            dashboard_layout.addWidget(graph_panel, 0, 1)
+            dashboard_layout.addWidget(camera_frame, 0, 2)
+            dashboard_layout.addWidget(recent_panel, 1, 0, 1, 2)
+            dashboard_layout.addWidget(air_gauges, 1, 2)
+            dashboard_layout.setColumnStretch(1, 1)
+        elif content_width >= 700:
+            dashboard_layout.addWidget(water_gauges, 0, 0)
+            dashboard_layout.addWidget(graph_panel, 0, 1)
+            dashboard_layout.addWidget(recent_panel, 1, 0, 1, 2)
+            dashboard_layout.addWidget(air_gauges, 2, 0)
+            dashboard_layout.addWidget(camera_frame, 2, 1)
+            dashboard_layout.setColumnStretch(1, 1)
+        else:
+            for row, widget in enumerate(
+                (water_gauges, graph_panel, camera_frame, recent_panel, air_gauges)
+            ):
+                dashboard_layout.addWidget(widget, row, 0)
+        layout.addLayout(dashboard_layout)
 
         QTimer.singleShot(0, self.refresh_ideal_ranges_from_db)
         self.freshness_timer = QTimer(self)
@@ -183,6 +226,8 @@ class SummaryView(QWidget):
 
         panel = QFrame()
         panel.setProperty("uiCard", True)
+        panel.setMinimumWidth(0)
+        panel.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         layout = QVBoxLayout(panel)
         layout.setContentsMargins(14, 12, 14, 12)
         heading = QLabel(title)
@@ -236,7 +281,9 @@ class SummaryView(QWidget):
 
             QLabel { qproperty-alignment: AlignCenter; }
         """)
-        card.setFixedSize(250, 205)
+        card.setMinimumSize(190, 180)
+        card.setMaximumHeight(215)
+        card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
         # Diccionario de tooltips dinámicos
         if not hasattr(self, "tooltips_dict"):
@@ -621,16 +668,15 @@ class SummaryView(QWidget):
         self.refresh_ideal_ranges_from_db(crop_id=crop_id)
 
     def create_gauge_column(self, titles):
-        gauges_layout = QVBoxLayout()
         gauge_frame = QFrame()
-        gauge_frame.setFixedWidth(150)
+        gauge_frame.setMinimumWidth(150)
+        gauge_frame.setMaximumWidth(190)
         gauge_frame.setStyleSheet("background-color: #1f2232; border-radius: 20px;")
         gauge_frame_layout = QVBoxLayout()
         for title in titles:
             gauge_frame_layout.addWidget(self.create_circular_gauge(title))
         gauge_frame.setLayout(gauge_frame_layout)
-        gauges_layout.addWidget(gauge_frame)
-        return gauges_layout
+        return gauge_frame
 
     def create_circular_gauge(self, title="Gauge"):
         class CircularGauge(QWidget):

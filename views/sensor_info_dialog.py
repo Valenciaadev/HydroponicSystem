@@ -1,5 +1,6 @@
 from PyQt5.QtWidgets import (
     QDialog,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -14,6 +15,11 @@ from PyQt5.QtGui import QFont, QIcon
 
 from models.database import get_sensor_info
 from views.title_bar import TitleBar
+from views.display import (
+    available_screen_size,
+    responsive_form_columns,
+    responsive_form_dialog_size,
+)
 
 
 class SensorInfoDialog(QDialog):
@@ -38,7 +44,14 @@ class SensorInfoDialog(QDialog):
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setWindowModality(Qt.WindowModal)
 
-        self.setFixedSize(620, 680)
+        screen_size = available_screen_size(self)
+        self.form_columns = responsive_form_columns(5, screen_size)
+        dialog_size = responsive_form_dialog_size(
+            5,
+            self.form_columns,
+            screen_size,
+        )
+        self.setFixedSize(dialog_size)
 
         layout = QVBoxLayout()
 
@@ -82,7 +95,7 @@ class SensorInfoDialog(QDialog):
             title_label
         )
 
-        self.form_layout = QVBoxLayout()
+        self.form_layout = QGridLayout()
         self.form_layout.setContentsMargins(28, 12, 28, 16)
         self.form_layout.setSpacing(14)
 
@@ -92,15 +105,11 @@ class SensorInfoDialog(QDialog):
             )
         )
 
-        self.form_layout.addWidget(self.name_input)
-
         self.key_input = (
             self.create_labeled_input(
                 "Clave lógica"
             )
         )
-
-        self.form_layout.addWidget(self.key_input)
 
         self.unit_input = (
             self.create_labeled_input(
@@ -108,15 +117,11 @@ class SensorInfoDialog(QDialog):
             )
         )
 
-        self.form_layout.addWidget(self.unit_input)
-
         self.description_input = (
             self.create_labeled_input(
                 "Descripción"
             )
         )
-
-        self.form_layout.addWidget(self.description_input)
 
         self.status_input = (
             self.create_labeled_input(
@@ -124,7 +129,19 @@ class SensorInfoDialog(QDialog):
             )
         )
 
-        self.form_layout.addWidget(self.status_input)
+        fields = (
+            self.name_input,
+            self.key_input,
+            self.unit_input,
+            self.description_input,
+            self.status_input,
+        )
+        for index, widget in enumerate(fields):
+            self.form_layout.addWidget(
+                widget,
+                index // self.form_columns,
+                index % self.form_columns,
+            )
 
         form_widget = QWidget()
         form_widget.setLayout(

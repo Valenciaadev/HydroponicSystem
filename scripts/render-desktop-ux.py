@@ -2,6 +2,7 @@
 
 import os
 import sys
+import json
 from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
@@ -14,6 +15,7 @@ os.environ.setdefault("HYDROBOX_CAMERA_ENABLED", "0")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from PyQt5.QtCore import QSize, QTimer
 from PyQt5.QtWidgets import QApplication, QDialog, QHBoxLayout, QMessageBox, QWidget
 
 from views.actuator_info_dialog import ActuatorInfoDialog
@@ -146,6 +148,8 @@ def save_widget(widget, output_path, width, height):
     QApplication.processEvents()
     if not widget.grab().save(str(output_path)):
         raise RuntimeError(f"No se pudo guardar {output_path}")
+    for timer in widget.findChildren(QTimer):
+        timer.stop()
     widget.close()
 
 
@@ -338,6 +342,95 @@ def main():
         with patch.object(users_module, "USER_REPOSITORY", UserPreviewRepository()):
             users_view = UserManagementView(None)
         save_widget(users_view, output_dir / "user-management.png", 1400, 850)
+
+    if mode in ("all", "responsive"):
+        profiles = (
+            {
+                "name": "1366x768-100",
+                "physical": [1366, 768],
+                "scale_percent": 100,
+                "logical": [1366, 768],
+            },
+            {
+                "name": "1920x1080-125",
+                "physical": [1920, 1080],
+                "scale_percent": 125,
+                "logical": [1536, 864],
+            },
+            {
+                "name": "2560x1440-150",
+                "physical": [2560, 1440],
+                "scale_percent": 150,
+                "logical": [1707, 960],
+            },
+            {
+                "name": "3840x2160-200",
+                "physical": [3840, 2160],
+                "scale_percent": 200,
+                "logical": [1920, 1080],
+            },
+        )
+        evidence = {
+            "classification": "AUTOMATED_OFFSCREEN",
+            "platform": sys.platform,
+            "qt_platform": os.environ.get("QT_QPA_PLATFORM", ""),
+            "profiles": [],
+        }
+        actuator = {
+            "actuator_key": "fan",
+            "name": "Ventilador",
+            "actuator_type": "fan",
+            "safe_state": 0,
+            "desired_state": 1,
+            "reported_state": None,
+            "availability_key": "unknown",
+        }
+        for profile in profiles:
+            logical = QSize(*profile["logical"])
+            with (
+                patch(
+                    "views.actuator_info_dialog.available_screen_size",
+                    return_value=logical,
+                ),
+                patch(
+                    "views.actuator_info_dialog.ActuatorRepository.get_by_key",
+                    return_value=actuator,
+                ),
+            ):
+                dialog = ActuatorInfoDialog(None, "fan")
+                save_widget(
+                    dialog,
+                    output_dir / f"actuator-dialog-{profile['name']}.png",
+                    dialog.width(),
+                    dialog.height(),
+                )
+
+            with patch(
+                "views.user_management_view.available_screen_size",
+                return_value=logical,
+            ):
+                dialog = RegistrationDialog()
+                save_widget(
+                    dialog,
+                    output_dir / f"registration-dialog-{profile['name']}.png",
+                    dialog.width(),
+                    dialog.height(),
+                )
+
+            evidence["profiles"].append(
+                {
+                    **profile,
+                    "summary_check": "tests.test_responsive_hidpi",
+                    "artifacts": [
+                        f"actuator-dialog-{profile['name']}.png",
+                        f"registration-dialog-{profile['name']}.png",
+                    ],
+                }
+            )
+        (output_dir / "responsive-matrix.json").write_text(
+            json.dumps(evidence, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
 
     print(output_dir.resolve())
     return 0

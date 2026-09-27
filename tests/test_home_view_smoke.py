@@ -4,7 +4,7 @@ from unittest.mock import Mock, patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PyQt5.QtCore import pyqtSignal
+from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import QApplication, QWidget
 
 import views.home_view as home_view_module
@@ -56,6 +56,12 @@ class HomeViewSmokeTests(unittest.TestCase):
 
         self.assertEqual(home.stacked_layout.count(), 9)
         self.assertIs(home.stacked_layout.widget(6), home.automation_widget)
+        self.assertTrue(home.content_scroll.widgetResizable())
+        self.assertTrue(home.sidebar_scroll.widgetResizable())
+        self.assertEqual(
+            home.sidebar_scroll.horizontalScrollBarPolicy(),
+            Qt.ScrollBarAlwaysOff,
+        )
 
         home.change_view(6)
 

@@ -1,5 +1,6 @@
 from PyQt5.QtWidgets import (
     QDialog,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -14,6 +15,11 @@ from PyQt5.QtGui import QFont, QIcon
 
 from models.repositories.actuator_repository import ActuatorRepository
 from views.title_bar import TitleBar
+from views.display import (
+    available_screen_size,
+    responsive_form_columns,
+    responsive_form_dialog_size,
+)
 
 
 ACTUATOR_TYPE_LABELS = {
@@ -61,7 +67,14 @@ class ActuatorInfoDialog(QDialog):
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setWindowModality(Qt.WindowModal)
 
-        self.setFixedSize(620, 840)
+        screen_size = available_screen_size(self)
+        self.form_columns = responsive_form_columns(7, screen_size)
+        dialog_size = responsive_form_dialog_size(
+            7,
+            self.form_columns,
+            screen_size,
+        )
+        self.setFixedSize(dialog_size)
 
         layout = QVBoxLayout()
 
@@ -109,7 +122,7 @@ class ActuatorInfoDialog(QDialog):
         )
 
 
-        self.form_layout = QVBoxLayout()
+        self.form_layout = QGridLayout()
         self.form_layout.setContentsMargins(28, 12, 28, 16)
         self.form_layout.setSpacing(14)
 
@@ -157,7 +170,7 @@ class ActuatorInfoDialog(QDialog):
         )
 
 
-        for widget in (
+        fields = (
             self.name_input,
             self.key_input,
             self.type_input,
@@ -165,8 +178,13 @@ class ActuatorInfoDialog(QDialog):
             self.desired_state_input,
             self.reported_state_input,
             self.availability_input,
-        ):
-            self.form_layout.addWidget(widget)
+        )
+        for index, widget in enumerate(fields):
+            self.form_layout.addWidget(
+                widget,
+                index // self.form_columns,
+                index % self.form_columns,
+            )
 
 
         form_widget = QWidget()

@@ -12,8 +12,12 @@ on:
       - "packaging/linux/**"
       - "requirements/**"
       - "services/**"
+      - "scripts/render-desktop-ux.py"
       - "tests/test_environment.py"
+      - "tests/test_desktop_ux_regressions.py"
+      - "tests/test_home_view_smoke.py"
       - "tests/test_linux_packaging.py"
+      - "tests/test_responsive_hidpi.py"
       - "views/**"
       - "main.py"
   pull_request:
@@ -26,8 +30,12 @@ on:
       - "packaging/linux/**"
       - "requirements/**"
       - "services/**"
+      - "scripts/render-desktop-ux.py"
       - "tests/test_environment.py"
+      - "tests/test_desktop_ux_regressions.py"
+      - "tests/test_home_view_smoke.py"
       - "tests/test_linux_packaging.py"
+      - "tests/test_responsive_hidpi.py"
       - "views/**"
       - "main.py"
   workflow_dispatch:
@@ -87,7 +95,27 @@ jobs:
         run: |
           sudo dpkg -i dist/linux/hydrobox-desktop_0.1.0+ci_amd64.deb
           bash packaging/linux/verify-runtime-smoke.sh
+          QT_QPA_PLATFORM=offscreen \
+          MPLBACKEND=Agg \
+          PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \
+            python -m unittest -v \
+              tests.test_desktop_ux_regressions \
+              tests.test_home_view_smoke \
+              tests.test_responsive_hidpi
+          QT_QPA_PLATFORM=offscreen \
+          MPLBACKEND=Agg \
+          PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \
+            python scripts/render-desktop-ux.py \
+              "$RUNNER_TEMP/hydrobox-responsive-matrix" responsive
           sudo dpkg --remove hydrobox-desktop
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: hydrobox-responsive-matrix-linux-amd64
+          path: ${{ runner.temp }}/hydrobox-responsive-matrix
+          if-no-files-found: warn
+          retention-days: 14
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
