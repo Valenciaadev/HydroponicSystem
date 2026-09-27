@@ -171,8 +171,9 @@ deterministas está implementada, verificada y publicada: Core v7, Edge SQLite
 v5/runner/pull HTTPS, feed Web y UX Desktop administrativa. CI Web
 `36348998650`, Linux `36348998846` e integración transversal `36349505082`
 están verdes; Desktop #24 y Epic #37 están cerradas. La unidad activa es Fase
-30 / HD-021 Responsive/HiDPI (Desktop #26), todavía en auditoría. Smart Rules
-no es ML.
+30 / HD-021 Responsive/HiDPI (Desktop #26). Su baseline software está validado
+localmente en `880d745`, pero CI publicada y evidencia gráfica real
+Windows/Linux/Jetson siguen pendientes; Smart Rules no es ML.
 No se ejecutó legado ni se abrió un stream, relay, cámara o hardware real.
 Mobile nunca accede directamente a MariaDB.
 
@@ -224,7 +225,7 @@ owner serial Edge, transporte MQTT seguro/no-retained y Automation headless en
 el sitio (`DEC-032`–`DEC-035`). `EDGE_RUNTIME_DESIGN.md` define un proceso core
 owner del serial, cámara aislada, SQLite durable local y runtime CPython 3.10
 reproducible (`DEC-036`–`DEC-038`). **IMPLEMENTADO EN SIMULACIÓN:** `edge/`
-contiene paquete moderno, SQLite durable v3, codec v1 tras un port,
+contiene paquete moderno, SQLite durable v5, codec v1 tras un port,
 coordinadores, composition root, MessageBus/API/Arduino fakes,
 health/reconexión y failure injection. El transporte MQTT v1 ya dispone de
 contrato compartido, outbox/worker/publisher Web e inbox/consumer/subscriber

@@ -284,7 +284,7 @@ models/database.py       adapters públicos de compatibilidad Desktop
 models/telemetry_compatibility.py
 services/                commands, dosing, Automation y lifecycle
 views/                   interfaz PyQt5
-database/                fuente de verdad Core schema v6
+database/                fuente de verdad Core schema v7
 tests/                   unitarios, UI offscreen e integración DB
 edge/                    runtime Edge moderno, aislado y simulado
 firmware/                core C++17 host-simulated, sin board adapter

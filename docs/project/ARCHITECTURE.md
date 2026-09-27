@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-09-26
+Actualizado: 2026-09-27
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -10,7 +10,7 @@ Este documento separa estrictamente lo que existe de la arquitectura objetivo. L
 
 ```mermaid
 flowchart LR
-    D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7 + alertas| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v6)]
+    D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7 + alertas + Smart Rules| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v7)]
     D -. adaptadores/defaults legacy .-> DB1[(hydrophonic_sys<br/>LEGACY)]
     W[Web/Backend<br/>Laravel 12] --> WDB[(Esquema Web legacy)]
     W -. /api/v1 + auth humana<br/>implementado, no desplegado .-> DB2
@@ -98,8 +98,8 @@ relay, captura/publicación física, Jetson y deployment siguen gated.
 ### Edge moderno actual — IMPLEMENTADO / SIMULATION ONLY
 
 `edge/` es un paquete independiente del Desktop: configuración tipada, health,
-SQLite v3 journal/inbox MQTT+commands/outbox/batches y codec v1 propio contra
-golden fixtures.
+SQLite v5 journal/inbox MQTT+commands/outbox/batches/Smart Rules y codec v1
+propio contra golden fixtures.
 Los coordinadores de sesión, comandos, ACK/ERROR, reported state, telemetría y
 sync se prueban con fakes. `PhysicalLink` ya compone un único reader serial,
 framing incremental, handshake/capabilities, heartbeat armado, routing, writes

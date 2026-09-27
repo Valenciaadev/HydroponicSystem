@@ -7,7 +7,7 @@ tienen prioridad.
 
 | Repo / rama | Baseline funcional publicado | Estado |
 |---|---|---|
-| Desktop `feature/db-v2` | `9c3db2a` | HD-019 publicado, verificado y cerrado; limpio |
+| Desktop `feature/db-v2` | `b948353` publicado / `880d745` local | HD-021 baseline software validado localmente; push/CI y validación gráfica real pendientes |
 | Web `feature-valencia` | `be7e19b` | feed HD-019 publicado y CI verde; limpio |
 | Mobile `feature-valencia` | `698dda9` | limpio; MB-008 publicado |
 
@@ -20,7 +20,9 @@ secretos, hardware real ni migración sobre DB persistente.
 
 - Última fase publicada: **Fase 29 / HD-019 — Smart Rules deterministas**.
 - Fase actual: **Fase 30 / HD-021 — Responsive / HiDPI multiplataforma**.
-- Estado: **AUDIT PENDIENTE; NO afirmar compatibilidad sin evidencia visual real**.
+- Estado: **AUDIT/DESIGN/IMPLEMENT/TEST locales completos; VALIDACIÓN
+  MULTIPLATAFORMA EN PROCESO. No afirmar compatibilidad final sin evidencia
+  gráfica real**.
 - Issues recién cerradas: Desktop #24 (`HD-019`) y Epic #37 (`HD-E05`).
 - Issue actual: Desktop #26 (`HD-021`).
 - `DEC-074` está **Accepted**: WebRTC cifrado, WHIP/WHEP mediante
@@ -53,12 +55,16 @@ secretos, hardware real ni migración sobre DB persistente.
 - **Smart Rules/Desktop:** vista administrativa separada, CRUD con optimistic
   concurrency, formulario básico compacto, ajustes avanzados plegados, estados
   vacíos/error y exclusión explícita de bombas dosificadoras.
+- **Responsive/HiDPI local:** `880d745` configura píxeles lógicos antes de
+  `QApplication`, centra login, adapta sin scroll los formularios largos,
+  reorganiza Inicio y añade scroll de seguridad a navegación/contenido. La
+  matriz y sus límites viven en `RESPONSIVE_HIDPI_VALIDATION.md`.
 
 ## Verificación confirmada
 
 - Edge: verificador canónico **183 tests: 179 pass + 4 skips explícitos** y compileall
   con Python 3.10.11.
-- Desktop: verificador oficial aislado **166/166 Python**, **42/42 SQL**, fresh
+- Desktop: verificador oficial aislado **170/170 Python**, **42/42 SQL**, fresh
   install Core v7 y upgrades v2→v3→v4→v5→v6→v7; cleanup de contenedores OK.
 - Web: suite completa **205 tests / 2,396 assertions** y build Vite.
 - Mobile: manifests Web/Mobile byte-identical
@@ -89,14 +95,18 @@ verificación oficial aislada pasó y no modificó la DB persistente.
   Windows/Herd llega al publisher PHP pero termina en `mqtt.broker_unavailable`;
   no invalida la CI canónica y queda como observación de portabilidad local, sin
   datos persistentes ni secretos implicados.
+- HD-021 aún requiere CI Linux después del push y revisión gráfica real en
+  Windows/Linux/Jetson. El renderer Windows offscreen genera geometría y
+  manifiesto, pero su plugin no rasteriza texto; no cuenta como evidencia
+  tipográfica. Jetson permanece **HARDWARE GATED**.
 
 ## Siguiente acción EXACTA
 
-1. Auditar Desktop #26 (`HD-021`) contra resoluciones 1366×768, 1080p, 2K y 4K,
-   escalas 100–200 %, Windows/Linux/Jetson, layouts/modales/tablas/gráficas y
-   configuración Qt actual.
-2. Diseñar una matriz reproducible de evidencia visual y criterios por
-   plataforma; separar verificaciones automatizables de las que requieren
-   equipo físico o sesión gráfica real.
-3. Implementar solo después de cerrar auditoría/diseño; no confundir render
-   offscreen o simulación con validación visual multiplataforma.
+1. Autorizar y publicar `880d745`; observar `Linux Desktop package` y descargar
+   `hydrobox-responsive-matrix-linux-amd64`.
+2. Ejecutar el checklist de `RESPONSIVE_HIDPI_VALIDATION.md` en Windows y Linux
+   gráficos reales, registrando resolución, escala, backend y capturas.
+3. Durante una sesión de hardware autorizada, inventariar pantalla/escala de la
+   Jetson y ejecutar el mismo checklist; hasta entonces no cerrar Desktop #26.
+4. Corregir cualquier defecto reproducible, repetir 170/170 + 42/42 y cerrar
+   HD-021 solo cuando la matriz real satisfaga los criterios del issue.

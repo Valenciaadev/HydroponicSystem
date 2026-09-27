@@ -432,13 +432,19 @@ están cerradas. No existe validación física ni deployment.
 
 ## J. Calidad de producto
 
-### Fase 30 — Responsive / HiDPI — ACTUAL / AUDIT PENDIENTE
+### Fase 30 — Responsive / HiDPI — ACTUAL / VALIDACIÓN EN PROCESO
 
 Validar 1366×768, 1080p, 2K, 4K y escalas 100–200 % en Windows, Linux y Jetson.
 La base visual adelantada de Fase 16A no constituye esta validación
 multiplataforma. La unidad ejecutable es Desktop #26 (`HD-021`); debe producir
 una matriz reproducible y distinguir evidencia automatizada/offscreen de
 validación visual real en Windows, Linux y Jetson.
+
+El baseline software local `880d745` ya habilita HiDPI antes de `QApplication`,
+acota formularios sin scroll, refluye Inicio y añade evidencia automatizada para
+los cuatro perfiles. Pasa 170/170 Python y 42/42 SQL. Permanece **PENDIENTE** el
+push/CI Linux y la matriz gráfica real Windows/Linux/Jetson; un runner arm64 no
+sustituye una Jetson con monitor. Ver `RESPONSIVE_HIDPI_VALIDATION.md`.
 
 ### Fase 31 — Pulido técnico — PENDIENTE
 
