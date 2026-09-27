@@ -24,6 +24,7 @@ class CameraConfig:
     site_id: str
     device_id: str
     poll_seconds: float
+    api_request_timeout_seconds: float
     api_base_url: str | None
     api_ca_file: Path | None
     api_credential_file: Path | None
@@ -42,6 +43,9 @@ class CameraConfig:
         site_id = source.get(f"{PREFIX}SITE_ID", "").strip()
         device_id = source.get(f"{PREFIX}DEVICE_ID", "").strip()
         poll_seconds = _floating(source, "POLL_SECONDS", 2.0, 0.1, 60.0)
+        api_request_timeout_seconds = _floating(
+            source, "API_REQUEST_TIMEOUT_SECONDS", 5.0, 0.1, 30.0
+        )
         api_base_url = source.get(f"{PREFIX}API_BASE_URL", "").strip() or None
         api_ca_file = _path(source, "API_CA_FILE")
         api_credential_file = _path(source, "API_CREDENTIAL_FILE")
@@ -71,6 +75,7 @@ class CameraConfig:
             site_id=site_id,
             device_id=device_id,
             poll_seconds=poll_seconds,
+            api_request_timeout_seconds=api_request_timeout_seconds,
             api_base_url=api_base_url,
             api_ca_file=api_ca_file,
             api_credential_file=api_credential_file,

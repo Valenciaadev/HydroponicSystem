@@ -29,6 +29,10 @@ class TransientCameraError(CameraError):
     pass
 
 
+class PermanentCameraError(CameraError):
+    pass
+
+
 @dataclass(frozen=True)
 class CameraDemand:
     active_sessions: int
