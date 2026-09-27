@@ -7,8 +7,8 @@ tienen prioridad.
 
 | Repo / rama | Baseline funcional publicado | Estado |
 |---|---|---|
-| Desktop `feature/db-v2` | `55e6a10` | HD-018 publicado; Core v7 de HD-019 implementado localmente |
-| Web `feature-valencia` | `1f38eee` | limpio; WB-008 publicado |
+| Desktop `feature/db-v2` | `55e6a10` | HD-019 completo localmente hasta `42d45f8`; publicación/CI pendiente |
+| Web `feature-valencia` | `1f38eee` | feed HD-019 completo localmente en `be7e19b`; publicación/CI pendiente |
 | Mobile `feature-valencia` | `698dda9` | limpio; MB-008 publicado |
 
 HD-018 está publicado: Desktop/Edge `3f57e60`–`55e6a10`, Web
@@ -20,7 +20,7 @@ secretos, hardware real ni migración sobre DB persistente.
 
 - Última fase publicada: **Fase 28 / HD-018 — Cámara/streaming endurecido**.
 - Fase actual: **Fase 29 / HD-019 — Smart Rules deterministas**.
-- Estado: **AUDIT/DESIGN COMPLETOS; CORE V7 IMPLEMENTADO; EDGE EN CURSO**.
+- Estado: **IMPLEMENTADO Y VERIFICADO LOCALMENTE; PUSH/CI/CIERRE DE ISSUE PENDIENTES**.
 - Issues cerradas: Desktop #23, Web #9 (`WB-008`) y Mobile #9 (`MB-008`).
 - Issues actuales: Desktop #24 (`HD-019`) y Epic #37 (`HD-E05`).
 - `DEC-074` está **Accepted**: WebRTC cifrado, WHIP/WHEP mediante
@@ -44,15 +44,23 @@ secretos, hardware real ni migración sobre DB persistente.
   launchers y paquetes. Desktop aún no contiene un receptor WHEP propio.
 - **Smart Rules/Core:** schema v7 con `smart_rules`, migration v6→v7,
   Repository/Service con optimistic concurrency y prohibición de dosing.
+- **Smart Rules/Edge:** SQLite v5 conserva snapshot, runtime, reported state,
+  intents y hold externo; `SmartRuleRunner` headless aplica hysteresis,
+  debounce, freshness, cooldown y prioridad mediante `CommandCoordinator`, sin
+  serial directo ni cambios incompatibles en MQTT/Sync v1.
+- **Smart Rules/Web:** feed Edge read-only con scope/site/device, cursor firmado,
+  revisión SHA-256, ETag/304 y snapshot inmutable durante paginación.
+- **Smart Rules/Desktop:** vista administrativa separada, CRUD con optimistic
+  concurrency, formulario básico compacto, ajustes avanzados plegados, estados
+  vacíos/error y exclusión explícita de bombas dosificadoras.
 
 ## Verificación confirmada
 
-- Edge: verificador canónico **167 tests: 163 pass + 4 skips explícitos** y compileall
+- Edge: verificador canónico **183 tests: 179 pass + 4 skips explícitos** y compileall
   con Python 3.10.11.
-- Desktop: verificador oficial aislado **161/161 Python**, **42/42 SQL**, fresh
+- Desktop: verificador oficial aislado **166/166 Python**, **42/42 SQL**, fresh
   install Core v7 y upgrades v2→v3→v4→v5→v6→v7; cleanup de contenedores OK.
-- Web: suite completa previa al manifest **201 tests / 2,340 assertions**,
-  build Vite y contrato manifest focal **3 tests / 230 assertions**.
+- Web: suite completa **205 tests / 2,396 assertions** y build Vite.
 - Mobile: manifests Web/Mobile byte-identical
   (`CC8BA8E67EF50B4E5B6CF0733151AC60622E56CAD40AEB61688717E8C69F0CB5`).
   El host no tiene JDK (`JAVA_HOME`/`java` ausentes); CI `36290989457`
@@ -77,9 +85,8 @@ verificación oficial aislada pasó y no modificó la DB persistente.
 
 ## Siguiente acción EXACTA
 
-1. Auditar código, schema Core v6, Automation/alertas/commands y tests contra
-   Desktop #24. **COMPLETADO** en `SMART_RULES_DESIGN.md`.
-2. Core schema version 7, migration v6→v7, integridad SQL y Repository/Service
-   de definiciones Smart Rules. **COMPLETADO Y VERIFICADO**.
-3. Implementar copia durable y `SmartRuleRunner` headless en Edge SQLite v5;
-   después añadir feed Web read-only y UX Desktop, sin cambiar MQTT/Sync v1.
+1. Publicar los commits Desktop `7de38e9`–`42d45f8` y Web `be7e19b` solo con
+   aprobación explícita; ejecutar CI de ambos repositorios.
+2. Si CI queda verde, cerrar Desktop #24 y Epic #37 como HD-019 completado.
+3. Comenzar Fase 30 / Responsive–HiDPI con auditoría de resoluciones, escalas y
+   plataformas; no afirmar compatibilidad sin evidencia visual real.

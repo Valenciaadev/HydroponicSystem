@@ -302,6 +302,9 @@ docs/project/            continuidad, decisiones, roadmap y arquitectura
 - La arquitectura objetivo mueve sensores, actuadores y ultrasónico a un Arduino único bajo un Edge Jetson de alto nivel.
 - ACK/reported state y el protocolo físico v1 están implementados en host/simulación.
   Sync/offline, API, MQTT productivo y servidor universitario siguen pendientes.
-- Smart Rules será un motor determinista posterior. Machine Learning/IA predictiva queda casi al final, después de operación real, observabilidad, calidad e históricos suficientes.
+- Smart Rules ya es un motor determinista separado de Automation y sin ML; su
+  operación productiva sigue gated. Machine Learning/IA predictiva queda casi
+  al final, después de operación real, observabilidad, calidad e históricos
+  suficientes.
 
 No afirmes como implementado lo que la documentación canónica marque `PLANNED`, `PROPOSED`, `TEMPORARY` o `LEGACY`.

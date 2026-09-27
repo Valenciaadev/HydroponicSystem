@@ -59,7 +59,7 @@ once rutas `/api/v1` para catálogos, ciclos y telemetría con keys/UUID/UTC,
 cursor, idempotencia, roles/scopes/sitio y principal Edge separado.
 
 **IMPLEMENTADO Y PUBLICADO:** WB-004 expone commands,
-intenciones de dosis y Automation. Core v6 persiste la intención en ml y la
+intenciones de dosis y Automation. Core v7 persiste la intención en ml y la
 versión fuerte de reglas; Web no calcula calibración ni fabrica ACK. Edge/HD-012
 siguen siendo propietarios de la conversión física y correlación posterior.
 
@@ -68,8 +68,8 @@ los nueve eventos Sync v1 y un feed catch-up combinado de commands+dosing. El
 feed reutiliza los envelopes MQTT v1, cursor HMAC scoped y un binding
 fail-closed `HYDROBOX_CORE_DEVICE_KEY`; leerlo no cambia estado ni evidencia.
 Edge ya hace converger sus páginas en el mismo inbox durable de MQTT y conserva
-el cursor en SQLite solo después de completar la página. SQLite v4 conserva
-retry/receipts y el mapper Edge produce batches de los nueve eventos canónicos,
+el cursor en SQLite solo después de completar la página. SQLite v5 conserva
+retry/receipts, copia/runtime de Smart Rules y el mapper Edge produce batches de los nueve eventos canónicos,
 incluida telemetría compuesta desde muestras durables. El transporte HTTPS Edge
 existe detrás del port y valida TLS, credencial externa, timeouts y respuestas.
 El coordinador aplica receipts terminales y backoff durable; upload y catch-up
@@ -107,7 +107,7 @@ source Mobile MB-003 ya no las consume, pero no se eliminan hasta comprobar
 cero uso operacional. Seguridad operacional y
 despliegue de API v1 siguen pendientes.
 
-**TEMPORAL / FAIL-CLOSED:** Core v6 no es multi-sitio. La conexión API se liga a
+**TEMPORAL / FAIL-CLOSED:** Core v7 no es multi-sitio. La conexión API se liga a
 un solo `HYDROBOX_CORE_SITE_KEY` hasta que exista un diseño explícito de tenancy;
 esto evita exponer datos cross-site pero no constituye la solución final.
 
@@ -152,7 +152,7 @@ health/freshness y lifecycle sobre evidencia existente. HD-015 está completado,
 verificado y publicado en Desktop/Edge `60e545d` y Web `4c2e5bc`: correlación
 por IDs de dominio, logs estructurados/redactados, métricas/health Edge y
 trazas/runbook sin payloads. HD-016 está completado, verificado y publicado
-sobre Core v6: productores/dedupe/lifecycle, UI Desktop, API Web y consumidor
+sobre Core v7: productores/dedupe/lifecycle, UI Desktop, API Web y consumidor
 Mobile con cache GET y ACK humano solo online. CI Desktop `36112737787` y
 Mobile `36112739068` están verdes; Desktop #21 y Mobile #8 están cerradas. No
 se fabrican alertas ni ACK físicos. CI Linux `36077207934` pasa amd64/arm64 y Desktop #20 está
@@ -167,7 +167,9 @@ publicados. Fase 28 / HD-018 Cámara/streaming también está implementada,
 verificada y publicada en los tres repositorios; CI Web `36290575986`, Mobile
 `36290989457`, Linux `36290572707` y ecosistema `36290572717` están verdes.
 Desktop #23, Web #9 y Mobile #9 están cerradas. La unidad activa es Fase 29 /
-HD-019 Smart Rules deterministas, comenzando por auditoría y diseño; no es ML.
+HD-019 Smart Rules deterministas está implementado y verificado localmente:
+Core v7, Edge SQLite v5/runner/pull HTTPS, feed Web y UX Desktop administrativa.
+Publicación, CI y cierre de issues siguen pendientes. No es ML.
 No se ejecutó legado ni se abrió un stream, relay, cámara o hardware real.
 Mobile nunca accede directamente a MariaDB.
 
@@ -188,7 +190,7 @@ Principios aceptados:
 - `desired_state` no equivale a `reported_state`;
 - `sent` no equivale a ACK;
 - `nutrient_applications` representa aplicaciones reales confirmadas;
-- `sync_outbox` conserva intents backend→Edge; Core v6 contiene batches, event log
+- `sync_outbox` conserva intents backend→Edge; Core v7 contiene batches, event log
   y receipts separados para hechos Edge→servidor. Web ya implementa y publica
   el endpoint de ingestión/proyección; su deployment productivo sigue pendiente;
 - `dosing_requests.command_uuid` conserva la correlación con el comando físico

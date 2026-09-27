@@ -1,6 +1,6 @@
 # HydroBox — Smart Rules deterministas
 
-Estado: **AUDIT/DESIGN COMPLETOS / CORE V7 IMPLEMENTADO / EDGE PENDIENTE**
+Estado: **IMPLEMENTADO Y VERIFICADO LOCALMENTE / PUBLICACIÓN Y CI PENDIENTES**
 Actualizado: **2026-09-27**
 
 Este documento define HD-019. Smart Rules no es Machine Learning: evalúa
@@ -19,8 +19,8 @@ GPIO, pines o calibraciones.
   prioridad. Automation se correlaciona mediante `automation_executions`.
 - `AlertService` abre, deduplica, reconoce y resuelve incidentes. No emite
   commands y no debe transformarse implícitamente en un Rule Engine.
-- Edge SQLite v4 persiste telemetría, commands, journal y outbox, pero no reglas
-  ni estado de evaluación. El runtime tampoco tiene `AutomationRunner`.
+- Antes de HD-019, Edge SQLite v4 persistía telemetría, commands, journal y
+  outbox, pero no reglas ni estado de evaluación. Ese gap queda cerrado en v5.
 - MQTT command-request v1 y Sync v1 son estrictos. No distinguen comando manual
   de calendario y no se cambiarán incompatiblemente dentro de HD-019.
 - El protocolo físico v1 ya ofrece snapshot `STATE`, commands idempotentes,
@@ -103,18 +103,23 @@ Entre Smart Rules del mismo actuador gana mayor `priority`; en empate gana OFF
 y después el `rule_uuid` lexicográficamente menor. La selección y las reglas
 suprimidas quedan en journal. Nunca se usa last-write-wins por reloj de cliente.
 
-## 5. Persistencia y ejecución objetivo
+## 5. Persistencia y ejecución
 
 - Core v7 es la autoridad de definiciones versionadas y habilitación global.
 - Desktop ya administra definiciones mediante Repository/Service; la UI no conoce
   SQL ni hardware.
-- Web expone a la identidad Edge un feed read-only, versionado y acotado de
-  reglas publicadas. Es una ruta aditiva; no modifica MQTT/Sync v1.
-- Edge SQLite v5 conserva copia activa, hash canónico, runtime state, hold
-  externo y journal local.
-- `SmartRuleRunner` headless vive dentro de `hydrobox-edge-core`, evalúa
+- Web **IMPLEMENTADO** expone a la identidad Edge un feed read-only, scoped,
+  versionado y acotado con cursor firmado, revisión SHA-256 y ETag/304. Es una
+  ruta aditiva; no modifica MQTT/Sync v1.
+- Edge SQLite v5 **IMPLEMENTADO** conserva copia activa, hash canónico, runtime
+  state, hold externo, reported state, intents y journal local.
+- `SmartRuleRunner` headless **IMPLEMENTADO** vive dentro de
+  `hydrobox-edge-core`, evalúa
   telemetría durable y entrega `PhysicalCommand(set_state)` al
   `CommandCoordinator`.
+- `SmartRuleFeedCoordinator` **IMPLEMENTADO** valida todas las páginas antes de
+  reemplazar snapshot+revisión en una transacción SQLite; 409/fallo/revisión
+  inconsistente conserva el último snapshot bueno.
 - Cada transición usa `evaluation_uuid`, `rule_uuid`, versión, identidad de la
   lectura y `command_uuid`. El journal local es evidencia autoritativa durante
   offline. La proyección central de estas ejecuciones será aditiva y no hará que
@@ -122,6 +127,13 @@ suprimidas quedan en journal. Nunca se usa last-write-wins por reloj de cliente.
 
 El engine Desktop de Automation por calendario permanece transicional; Smart
 Rules nuevas no se ejecutan desde una `QTimer` de la GUI.
+
+Desktop **IMPLEMENTADO** ofrece una vista administrativa propia: CRUD
+versionado, enable/disable, formulario básico corto, ajustes avanzados plegados,
+estado vacío/error y exclusión de dosing. La evidencia actual es
+host/simulación: Edge 183 tests (179 pass + 4 skips), Desktop 166/166 Python +
+42/42 SQL y Web 205 tests/2,396 aserciones + build Vite. No acredita Jetson,
+serial, firmware, servidor ni hardware real.
 
 ## 6. Casos de prueba obligatorios
 

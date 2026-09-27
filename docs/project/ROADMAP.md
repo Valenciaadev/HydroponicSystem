@@ -414,19 +414,23 @@ como validados.
 
 ## I. Smart Rules deterministas
 
-### Fase 29 — Smart Rules / Rule Engine — ACTUAL / IMPLEMENTACIÓN EN CURSO
+### Fase 29 — Smart Rules / Rule Engine — IMPLEMENTADO / VERIFICADO LOCALMENTE
 
 Reglas verificables como `temperatura > umbral → ventilador ON`, con hysteresis, debounce, cooldown, prioridad, conflictos y safety. **No es Machine Learning.** Requiere Edge/Arduino, reported state y observabilidad estables.
 
 La unidad ejecutable es Desktop #24 (`HD-019`) coordinada por Epic #37
 (`HD-E05`). Auditoría y diseño están cerrados en `SMART_RULES_DESIGN.md`;
 `DEC-075`/`DEC-076` fijan alcance y precedencia. Core v7, migration, integridad,
-Repository y Service están implementados y verificados. Continúan la copia
-durable y el runner Edge, feed Web read-only y UX Desktop.
+Repository y Service están implementados y verificados. Edge SQLite v5, runner
+headless y pull HTTPS transaccional están implementados en `bd28534`/`da9bddf`
+con 183 tests. Web `be7e19b` publica el snapshot scoped/revisionado y Desktop
+`42d45f8` aporta la UX administrativa. Desktop 166/166 + 42/42 SQL y Web
+205/205 + build pasan. Publicación, CI y cierre de Desktop #24/Epic #37 siguen
+pendientes; no existe validación física ni deployment.
 
 ## J. Calidad de producto
 
-### Fase 30 — Responsive / HiDPI — POSPUESTO
+### Fase 30 — Responsive / HiDPI — SIGUIENTE / PENDIENTE
 
 Validar 1366×768, 1080p, 2K, 4K y escalas 100–200 % en Windows, Linux y Jetson.
 La base visual adelantada de Fase 16A no constituye esta validación

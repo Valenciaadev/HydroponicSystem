@@ -158,7 +158,7 @@ flowchart LR
 flowchart LR
     EVID[Telemetría, health, commands,<br/>dosing y Automation durables] --> AP[AlertPolicy]
     AP --> AS[AlertService]
-    AS --> ADB[(Core v6<br/>alerts + events + ACKs)]
+    AS --> ADB[(Core v7<br/>alerts + events + ACKs + Smart Rules)]
     ADB --> DV[Desktop AlertView]
     ADB --> WA[Web API v1]
     WA --> MA[Mobile NotificationScreen]
@@ -289,7 +289,10 @@ quedar correlacionado sin fabricar un `actuator_commands` central incompleto.
 backend→Edge; los tres stores `sync_ingest_*`/receipts conservan hechos
 Edge→Core y no se confunden entre sí.
 `smart_rules` conserva definiciones deterministas versionadas; Edge mantiene y
-ejecuta una copia durable separada, sin serial directo desde Desktop.
+ejecuta una copia durable separada, sin serial directo desde Desktop. Web expone
+el snapshot habilitado mediante HTTPS scoped con revisión/ETag y Edge solo lo
+reemplaza tras validar todas las páginas; una descarga parcial no borra la copia
+anterior.
 
 ## B. TARGET ARCHITECTURE
 
@@ -370,12 +373,12 @@ objetivo; relay, PKI, captura/codec, Jetson y media real no están desplegados.
 
 La relación Desktop↔API/MQTT, el source of truth y el ownership están definidos
 en los diseños aceptados. El contrato Sync v1 de nueve eventos ya existe en
-Desktop/Edge y Web; Core v6 persiste batches, eventos y receipts, y Web ya
+Desktop/Edge y Web; Core v7 persiste batches, eventos y receipts, y Web ya
 ingiere y proyecta cada evento atómicamente. Web también entrega commands y
 dosing vigentes mediante el feed catch-up con los mismos envelopes MQTT v1. El
 coordinador Edge ya converge esas páginas en el inbox MQTT durable y avanza un
-cursor SQLite solo después de procesar la página completa. SQLite v4 conserva
-retry/receipts y el mapper Edge transforma la outbox en batches canónicos,
+cursor SQLite solo después de procesar la página completa. SQLite v5 conserva
+retry/receipts, Smart Rules y su runtime; el mapper Edge transforma la outbox en batches canónicos,
 incluida telemetría compuesta. El adapter HTTPS Edge y su seguridad/transporte
 base están compuestos; el coordinador aplica receipts/backoff y el harness
 Edge↔Laravel valida la reconciliación con SQLite temporal, response perdida,
@@ -436,11 +439,11 @@ sequenceDiagram
 
 **IMPLEMENTADO PARCIALMENTE / NO DESPLEGADO:** MQTT v1 ya fija QoS/topics para
 intents y Sync v1 fija el envelope de nueve eventos, identidad, orden,
-idempotencia y receipts. Core v6 persiste batches, eventos aceptados y receipts
+idempotencia y receipts. Core v7 persiste batches, eventos aceptados y receipts
 terminales; Web expone el endpoint autenticado que los valida, persiste y
 proyecta de forma atómica. El feed catch-up Web ya usa orden/cursor durable sin
 mutar estado; Edge ya comparte inbox y dedupe con MQTT y conserva el progreso
-del feed en SQLite. SQLite v4 y el mapper ya producen batches con cobertura de
+del feed en SQLite. SQLite v5 y el mapper ya producen batches con cobertura de
 items y persistencia de receipts/retry; el coordinador ya aplica responses
 terminales y backoff. El adapter HTTPS estricto ya está compuesto bajo una
 sesión supervisada compartida con catch-up. La reconciliación local cross-repo
