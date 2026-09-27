@@ -11,7 +11,7 @@ from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.application.command_coordinator import CommandCoordinator
 from hydrobox_edge.application.physical_session import PhysicalSession
 from hydrobox_edge.domain.commands import CommandOperation, PhysicalCommand
-from tests.support import FirmwareProcessSerialTransport
+from ..support import FirmwareProcessSerialTransport
 
 
 HOST_PEER = os.environ.get("HYDROBOX_FIRMWARE_HOST_PEER")
