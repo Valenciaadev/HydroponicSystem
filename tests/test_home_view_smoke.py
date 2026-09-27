@@ -41,6 +41,7 @@ class HomeViewSmokeTests(unittest.TestCase):
             "UserManagementView": StubView,
             "CropManagementView": StubCropView,
             "AutomationView": StubView,
+            "SmartRuleView": StubView,
             "AlertView": StubView,
         }
         with (
@@ -53,7 +54,7 @@ class HomeViewSmokeTests(unittest.TestCase):
         home = self._build_home(is_admin=True)
         self.addCleanup(home.deleteLater)
 
-        self.assertEqual(home.stacked_layout.count(), 8)
+        self.assertEqual(home.stacked_layout.count(), 9)
         self.assertIs(home.stacked_layout.widget(6), home.automation_widget)
 
         home.change_view(6)
@@ -63,6 +64,10 @@ class HomeViewSmokeTests(unittest.TestCase):
         self.assertTrue(home.automation_widget.refreshed)
 
         home.change_view(7)
+        self.assertTrue(home.btn_smart_rules.isChecked())
+        self.assertTrue(home.smart_rule_widget.refreshed)
+
+        home.change_view(8)
         self.assertTrue(home.btn_alerts.isChecked())
         self.assertTrue(home.alert_widget.refreshed)
 

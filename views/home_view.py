@@ -20,6 +20,7 @@ from views.history_view import HistoryView
 from views.user_management_view import UserManagementView
 from views.crop_management_view import CropManagementView
 from views.automation_view import AutomationView
+from views.smart_rule_view import SmartRuleView
 from views.alert_view import AlertView
 
 
@@ -123,7 +124,7 @@ class HomeView(QWidget):
         self.btn_alerts = QPushButton(" Alertas")
         self.btn_alerts.setCheckable(True)
         self.btn_alerts.setStyleSheet(button_style)
-        self._alert_index = 7 if self.is_admin else 4
+        self._alert_index = 8 if self.is_admin else 4
         self.btn_alerts.clicked.connect(lambda: self.change_view(self._alert_index))
         self.btn_alerts.setIcon(QIcon("assets/icons/info.svg"))
         self.btn_alerts.setIconSize(QSize(24, 24))
@@ -149,6 +150,13 @@ class HomeView(QWidget):
             self.btn_automation.clicked.connect(lambda: self.change_view(6))
             self.btn_automation.setIcon(QIcon("assets/icons/actuators-white.svg"))
             self.btn_automation.setIconSize(QSize(24, 24))
+
+            self.btn_smart_rules = QPushButton(" Reglas inteligentes")
+            self.btn_smart_rules.setCheckable(True)
+            self.btn_smart_rules.setStyleSheet(button_style)
+            self.btn_smart_rules.clicked.connect(lambda: self.change_view(7))
+            self.btn_smart_rules.setIcon(QIcon("assets/icons/sensors-white.svg"))
+            self.btn_smart_rules.setIconSize(QSize(24, 24))
 
         spacer = QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
 
@@ -180,6 +188,7 @@ class HomeView(QWidget):
         if self.is_admin:
             sidebar.addWidget(self.crop_button)
             sidebar.addWidget(self.btn_automation)
+            sidebar.addWidget(self.btn_smart_rules)
         sidebar.addWidget(logout_button)
 
         sidebar_container.addSpacing(50)
@@ -207,6 +216,7 @@ class HomeView(QWidget):
             self.crop_management_widget = CropManagementView(self.parent_app, embed=True)
             self.crop_management_widget.crop_changed.connect(self.summary_widget.on_crop_changed)
             self.automation_widget = AutomationView(self.parent_app, embed=True)
+            self.smart_rule_widget = SmartRuleView(self.parent_app, embed=True)
 
         self.stacked_layout.addWidget(self.summary_widget)
         self.stacked_layout.addWidget(self.actuator_widget)
@@ -216,6 +226,7 @@ class HomeView(QWidget):
             self.stacked_layout.addWidget(self.user_management_widget)
             self.stacked_layout.addWidget(self.crop_management_widget)
             self.stacked_layout.addWidget(self.automation_widget)
+            self.stacked_layout.addWidget(self.smart_rule_widget)
         self.stacked_layout.addWidget(self.alert_widget)
         self.stacked_layout.setCurrentIndex(0)
 
@@ -329,6 +340,7 @@ class HomeView(QWidget):
             self.crop_button.setChecked(False)
             self.btn_users.setChecked(False)
             self.btn_automation.setChecked(False)
+            self.btn_smart_rules.setChecked(False)
         self.btn_home.setChecked(False)
         self.btn_actuators.setChecked(False)
         self.btn_sensors.setChecked(False)
@@ -350,6 +362,9 @@ class HomeView(QWidget):
         elif self.is_admin and index == 6:
             self.btn_automation.setChecked(True)
             self.automation_widget.refresh()
+        elif self.is_admin and index == 7:
+            self.btn_smart_rules.setChecked(True)
+            self.smart_rule_widget.refresh()
         elif index == self._alert_index:
             self.btn_alerts.setChecked(True)
             self.alert_widget.refresh()
