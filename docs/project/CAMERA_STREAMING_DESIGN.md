@@ -1,11 +1,11 @@
 # HydroBox — Cámara y streaming seguro
 
-Estado: **28.0A AUDIT COMPLETA / 28.0B DISEÑO EN HARD GATE**
+Estado: **AUDIT + DESIGN + IMPLEMENT LOCAL COMPLETOS / CI PENDIENTE**
 Actualizado: **2026-09-26**
 
-Este documento consolida la auditoría estática de HD-018, WB-008 y MB-008. No
-acredita cámara, Jetson, red, servidor ni deployment reales. Durante la auditoría
-no se abrió ningún dispositivo, puerto o stream.
+Este documento conserva la auditoría y registra la implementación software de
+HD-018, WB-008 y MB-008. No acredita cámara, Jetson, relay, red institucional ni
+deployment reales. No se abrió ningún dispositivo, puerto o stream.
 
 ## 1. Alcance e invariantes ya aceptadas
 
@@ -25,27 +25,25 @@ no se abrió ningún dispositivo, puerto o stream.
 
 | Superficie | Estado real | Lifecycle / seguridad | Conclusión |
 |---|---|---|---|
-| Desktop `views/summary_view.py` | **IMPLEMENTADO / TRANSITIONAL.** Abre Picamera2 o OpenCV V4L2/GStreamer dentro del proceso GUI y refresca cada 30 ms. | `HYDROBOX_CAMERA_ENABLED` controla el arranque. No hay auth porque la captura es local. Existe un bug: `release_camera()` comprueba un atributo `picam` inexistente y puede retornar antes de liberar `camera_capture`. No hay reconexión/backpressure ni tests de lifecycle. | Contradice el aislamiento objetivo; debe migrar a un consumer de sesión, no conservar ownership físico. |
-| Desktop packaging | **IMPLEMENTADO PARCIALMENTE.** `.deb` incluye `python3-opencv`; no declara Picamera2 ni un runtime de cámara aislado. | ARM64 compilado no equivale a JetPack/cámara validada. | El runtime media necesita manifiesto/lock y servicio propios después de elegir transporte. |
-| Edge moderno `edge/` | **NO IMPLEMENTADO.** No contiene paquete, port, adapter, CLI ni servicio de cámara. | `hydrobox-edge-core` es independiente de cámara y usa `NullCamera` solo como frontera conceptual documentada. | Buena frontera de fallo, pero HD-018 debe crear el proceso aislado. |
+| Desktop `views/summary_view.py` | **IMPLEMENTADO.** Ya no importa ni abre Picamera2/OpenCV/V4L2/GStreamer. | Presenta estado remoto sin afirmar vídeo vivo; `release_camera()` queda como hook no-op compatible. | Ownership físico eliminado; receptor WHEP Desktop queda como backlog UX. |
+| Desktop packaging | **IMPLEMENTADO.** Se retiraron OpenCV, el toggle y dependencias de cámara del `.deb`, launchers y CI. | El paquete Desktop no configura ni posee cámara. | El runtime media pertenece a Edge, no al cliente Desktop. |
+| Edge moderno `edge/` | **IMPLEMENTADO EN SOFTWARE / MEDIA REAL GATED.** Proceso/CLI separado, contrato v1, config, ports, lifecycle, latest-frame buffer, fakes y demand adapter HTTPS. | Default disabled, grants en memoria, TLS/hostname/CA, timeout, respuesta acotada y errores tipados. | Captura/encoder/publicador WHIP y servicio Jetson reales continúan pendientes. |
 | Edge legacy `camera_stream.py` | **LEGACY / READ-ONLY.** Picamera2 → OpenCV JPEG → Flask MJPEG `/stream.mjpg`, bind `0.0.0.0:8000`. | Inicializa al importar; no se observan auth, TLS, autorización, límites, reconexión o cleanup explícito. Codec JPEG multipart, 640×480; versiones y servicio desplegado no confirmados. | No ejecutar ni copiar. Sirve solo como evidencia de hardware/UX histórica. |
-| Web SCADA | **IMPLEMENTADO / LEGACY INSEGURO.** `<img>` apunta directamente a una IP privada fija por HTTP y abre esa URL en otra pestaña. | La página exige sesión Web, pero el stream no recibe autorización API; mixed content fallará bajo HTTPS y el endpoint puede quedar accesible fuera de Laravel. `load/error` se usa como supuesto estado online. | Debe eliminarse el endpoint fijo y consumir una sesión autorizada. |
-| Web API/OpenAPI | **NO IMPLEMENTADO.** No hay rutas, scopes, persistence ni contrato de cámara. | Los headers Web bloquean acceso a cámara/micrófono del navegador; eso no protege un `<img>` remoto. | Debe brokerizar autorización/sesión sin transportar secretos fijos al HTML. |
-| Mobile | **NO IMPLEMENTADO.** No existe pantalla, ruta, player o dependencia de vídeo. | Solo declara `INTERNET`, bloquea cleartext y el manifest de operaciones excluye cámara deliberadamente. `CameraAlt` corresponde a foto de perfil. | Debe consumir el mismo contrato de sesión y respetar foreground/background/cleanup. |
+| Web SCADA | **IMPLEMENTADO LOCALMENTE.** La IP fija se sustituyó por create/close de sesión y receiver WHEP. | Estados/error explícitos; bearer efímero solo en memoria y cleanup al cerrar. | Requiere relay/API desplegados para media real. |
+| Web API/OpenAPI | **IMPLEMENTADO LOCALMENTE.** Sesiones, demand plane Edge, scopes, TTL/límites, revocación, persistencia y OpenAPI v1. | Solo hash del token en servidor; logout/suspensión cierran sesiones; default disabled. | Configuración productiva falla cerrado si relay/key/límites son inseguros. |
+| Mobile | **IMPLEMENTADO LOCALMENTE.** Operaciones v1, pantalla Cámara y receiver WHEP en WebView. | Cleartext/SSL fail-closed; storage/cache desactivados; cierre al salir/expirar. | Unit/lint/assemble esperan CI porque este host no tiene JDK. |
 
 No pudo confirmarse qué cámara física, codec acelerado, resolución, FPS, JetPack,
 topología NAT/firewall, ancho de banda o servicio legacy están desplegados.
 
-## 3. Discrepancias que no deben resolverse silenciosamente
+## 3. Discrepancias auditadas y resolución
 
-1. `DEC-036` exige cámara Edge aislada, pero Desktop todavía posee el dispositivo.
-2. La arquitectura prohíbe stream público directo, pero Web conserva una URL
-   HTTP privada fija sin sesión de media.
-3. El contexto histórico dice “decidir streaming hacia Web/Mobile”; el código no
-   contiene una decisión posterior que seleccione transporte o relay.
-4. El Desktop pretende habilitar cámara automáticamente en producción Jetson,
-   mientras el target separa Desktop y `hydrobox-edge-camera`. Mantener ambos
-   owners podría causar exclusión del dispositivo.
+1. Ownership Desktop vs `DEC-036`: **RESUELTO LOCALMENTE** retirando captura y
+   dependencias físicas de Desktop.
+2. URL MJPEG fija Web: **RESUELTO LOCALMENTE** mediante sesión API/WHEP.
+3. Transporte/relay sin decidir: **RESUELTO** por `DEC-074` Accepted.
+4. Implementación física ausente: **PENDIENTE / GATED**; no se presenta la
+   simulación como captura o publicación real.
 
 ## 4. Amenazas y requisitos
 
@@ -63,8 +61,8 @@ topología NAT/firewall, ancho de banda o servicio legacy están desplegados.
 
 ## 5. Contrato funcional neutral al transporte
 
-La frontera siguiente es **PROPOSED**; no es API aceptada hasta resolver el hard
-gate. Permite que el transporte media evolucione sin exponer IPs o hardware:
+La frontera siguiente es **ACCEPTED / IMPLEMENTADA LOCALMENTE** y permite que el
+transporte media evolucione sin exponer IPs o hardware:
 
 1. Cliente autenticado solicita `POST /api/v1/sites/{site_key}/camera-sessions`.
 2. API verifica usuario, `camera:read`, sitio, disponibilidad y límites.
@@ -87,9 +85,9 @@ requested → connecting → live → reconnecting → live
 Un HTTP 2xx al crear sesión no significa que exista vídeo; solo `live` con
 evidencia del media plane lo confirma.
 
-## 6. Hard gate de transporte
+## 6. Transporte aceptado
 
-### Opción A — WebRTC con relay/SFU en infraestructura universidad — RECOMENDADA
+### WebRTC con relay/SFU/TURN en infraestructura universidad — ACCEPTED
 
 - Edge inicia conectividad saliente; señalización/autorización pasan por API.
 - Media usa DTLS-SRTP y TURN cuando NAT/firewall lo requiera.
@@ -111,33 +109,29 @@ evidencia del media plane lo confirma.
   a mantener conexiones largas mediante un proxy/túnel. No debe ejecutarse desde
   Laravel como URL directa ni considerarse solución final por defecto.
 
-La selección cambia infraestructura, dependencias, operación y experiencia de
-producto. Conforme a los HARD GATES A/F no se elige silenciosamente.
+La selección fue aceptada explícitamente. El deployment real del componente
+media, sus certificados, capacidad y networking conserva el HARD GATE G/D/E.
 
-## 7. Autorización y límites propuestos
+## 7. Autorización y límites aceptados
 
 - Scope nuevo `camera:read`; negación por defecto y site scope obligatorio.
-- Recomendación inicial: Admin y Operator pueden ver; Viewer queda denegado
-  hasta confirmar la política de privacidad del sitio.
+- Admin y Operator pueden ver; Viewer queda denegado inicialmente.
 - TTL, FPS/resolución y concurrencia se configuran y se validan con capacidad
   real; no se fijan números “definitivos” desde simulación.
 - Una sesión se revoca en logout, suspensión de usuario, pérdida de site access
   o cierre explícito. El proceso no escribe imágenes a disco.
 
-## 8. Plan de implementación después del gate
+## 8. Trabajo restante después del checkpoint software
 
-1. Aceptar transporte, roles y ubicación del relay; registrar ADR.
-2. Definir OpenAPI de sesión/health y manifest Mobile, compatible y versionado.
-3. Implementar `hydrobox-edge-camera` con ports de capture/encoder/session,
-   adapter fake y lifecycle determinista; luego el adapter elegido.
-4. Sustituir captura directa Desktop por consumer; corregir cleanup y estados.
-5. Sustituir URL Web fija por sesión API y estados loading/offline/error/retry.
-6. Añadir Mobile screen/player con cleanup en background/rotation/logout y
-   cache de media deshabilitada.
-7. Probar acceso no autorizado, token vencido/replay, pérdida de cámara/red,
-   cliente lento, múltiples clientes, restart y ausencia de resource leaks.
-8. Ejecutar integración simulada cross-repo. Jetson/cámara/relay reales siguen
-   bajo gates de hardware y deployment.
+1. Publicar los commits y confirmar CI de los tres repositorios.
+2. Componer capture/encoder/publicador WHIP sobre la Jetson solo después de
+   confirmar cámara, JetPack, codec acelerado y recursos.
+3. Provisionar relay/SFU/TURN, PKI, DNS, reverse proxy, credenciales y límites
+   en infraestructura autorizada.
+4. Ejecutar pruebas E2E/HIL de pérdida de cámara/red, concurrencia, restart,
+   revocación y ausencia de fugas.
+5. Añadir receptor WHEP Desktop si se prioriza esa experiencia; nunca restaurar
+   captura local dentro de la GUI.
 
 ## 9. Criterio de salida de HD-018
 
@@ -149,3 +143,8 @@ producto. Conforme a los HARD GATES A/F no se elige silenciosamente.
   persistido/logueado;
 - pruebas simuladas pasan y la falta de validación física se declara sin
   convertirla en éxito productivo.
+
+El checkpoint local satisface estos criterios a nivel de software salvo la
+reproducción WHEP propia de Desktop, registrada como backlog. El cierre de las
+issues requiere primero publicación y CI verdes; el cierre productivo requiere
+deployment/HIL posteriores.

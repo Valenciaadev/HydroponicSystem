@@ -88,11 +88,12 @@ flujos directos PoolKit/GPIO/MySQL/cámara. También existe una inversión
 confirmada de `BAON`/`BAOFF` entre gateway y firmware candidate; no debe probarse
 en hardware real hasta diseñar y simular el contrato definitivo.
 
-La auditoría HD-018 confirma además dos caminos de cámara transicionales que no
-forman el target: Desktop abre Picamera2/OpenCV dentro de `SummaryView`, mientras
-Web SCADA consume una IP HTTP fija del MJPEG legacy. Edge moderno y Mobile no
-implementan cámara y Web API no tiene contrato. El inventario y el hard gate de
-transporte están en `CAMERA_STREAMING_DESIGN.md`; `DEC-074` es solo `Proposed`.
+La auditoría HD-018 encontró dos caminos de cámara transicionales que no forman
+el target: captura Picamera2/OpenCV dentro de Desktop y una IP HTTP fija al
+MJPEG legacy desde Web. La implementación local ya retiró ambos: Desktop no
+posee hardware, Web y Mobile crean sesiones efímeras WHEP, y el proceso Edge
+aislado obtiene demanda/grants WHIP por HTTPS. `DEC-074` está **Accepted**. El
+relay, captura/publicación física, Jetson y deployment siguen gated.
 
 ### Edge moderno actual — IMPLEMENTADO / SIMULATION ONLY
 
@@ -323,6 +324,7 @@ flowchart TB
         API[API central versionada]
         DB[(MariaDB central)]
         MQTT[MQTT broker]
+        Media[Relay / SFU / TURN<br/>WHIP + WHEP]
         Ops[Reverse proxy / TLS / backups / logs]
     end
 
@@ -341,19 +343,25 @@ flowchart TB
     WebBackend --> API
     API --> DB
     API <--> MQTT
+    API -. sesiones efímeras .-> Media
     MQTT <--> Edge
     Edge <--> Arduino
     Arduino <--> Sensors
     Arduino --> Actuators
-    Edge <--> Camera
+    Camera --> Edge
+    Edge -. WHIP saliente .-> Media
+    Media -. WHEP cifrado .-> Desktop
+    Media -. WHEP cifrado .-> WebClient
+    Media -. WHEP cifrado .-> Mobile
     Edge -. sync/offline .-> DB
     Jetson --> Edge
 ```
 
-La arista Edge↔Camera representa ownership de sitio y proceso aislado, no acceso
-directo de clientes ni un protocolo ya elegido. Desktop/Web/Mobile deben obtener
-una sesión efímera autorizada a través de API; relay, media plane y roles siguen
-pendientes del hard gate HD-018.
+La cámara pertenece al proceso opcional `hydrobox-edge-camera`, nunca a los
+clientes ni al Edge core. `DEC-074` fija WHIP/WHEP sobre WebRTC cifrado:
+Desktop/Web/Mobile deben obtener una sesión efímera autorizada por API y Edge
+solo establece conectividad saliente al relay. El diagrama es arquitectura
+objetivo; relay, PKI, captura/codec, Jetson y media real no están desplegados.
 
 La relación Desktop↔API/MQTT, el source of truth y el ownership están definidos
 en los diseños aceptados. El contrato Sync v1 de nueve eventos ya existe en

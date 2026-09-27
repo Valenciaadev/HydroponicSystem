@@ -163,10 +163,10 @@ config/logs, instalación, upgrade, desinstalación, runtime y segunda instancia
 Desktop #25 y Epic #35 están cerrados. Fase 23 / HD-027 también está publicada
 con CI unificada. Fase 27 / HD-017 Seguridad integral está publicada y
 verificada en los tres repos; CI ecosistema `36226692936` pasa sobre los heads
-publicados. La unidad activa es Fase 28 / HD-018 Cámara/streaming. Su auditoría
-estática está cerrada en `CAMERA_STREAMING_DESIGN.md`; el diseño espera resolver
-el hard gate de transporte/roles antes de implementar, sin haber ejecutado
-legado ni abierto un stream real.
+publicados. La unidad activa es Fase 28 / HD-018 Cámara/streaming. Auditoría y
+diseño están cerrados; `DEC-074` acepta WHIP/WHEP WebRTC y la implementación
+software está local a la espera de publicación/CI. No se ejecutó legado ni se
+abrió un stream, relay, cámara o hardware real.
 Mobile nunca accede directamente a MariaDB.
 
 ### DB
@@ -265,19 +265,20 @@ Nutrientes canónicos: `flora_grow`, `flora_micro`, `flora_bloom`. La dosificaci
 
 ### Cámara
 
-**IMPLEMENTADO / TRANSITIONAL:** Desktop puede habilitar/deshabilitar cámara por
-entorno, pero todavía abre Picamera2/OpenCV dentro de la GUI. Web conserva una
-URL HTTP privada fija al MJPEG legacy. Ambos caminos contradicen el target y no
-son el contrato final.
+**RETIRADO DEL CAMINO ACTIVO:** Desktop ya no abre Picamera2/OpenCV/V4L2 ni
+configura cámara física; Web ya no usa una IP HTTP fija al MJPEG legacy. Desktop
+muestra estado remoto explícito y Web/Mobile consumen sesiones API efímeras.
 
 **LEGACY:** Edge recuperado contiene Flask MJPEG con bind público y sin
 auth/TLS/cleanup visibles. No debe ejecutarse ni copiarse.
 
-**AUDITED / DESIGN GATED:** `CAMERA_STREAMING_DESIGN.md` inventaría lifecycle,
-consumidores y amenazas. Edge moderno y Mobile aún no implementan cámara; Web
-API no tiene contrato. `DEC-074` propone sesiones efímeras autorizadas y WebRTC
-mediante relay/SFU/TURN universitario, pero permanece `Proposed` hasta elegir
-transporte y roles. Cámara/Jetson/deployment reales continúan gated.
+**ACCEPTED / IMPLEMENTADO LOCALMENTE:** `DEC-074` fija sesiones efímeras,
+WebRTC cifrado, publicación WHIP, reproducción WHEP y relay/SFU/TURN
+universitario, sin grabación. Edge tiene proceso aislado, lifecycle,
+backpressure y demand adapter HTTPS; Web brokeriza sesiones/demanda y SCADA;
+Mobile tiene pantalla/receptor con cleanup. Admin/Operator pueden solicitar
+sesión y Viewer se deniega inicialmente. Captura/encoder/publicador físicos,
+relay, Jetson, PKI, capacidad, secretos y deployment reales continúan gated.
 
 ## Arquitectura física histórica y objetivo
 

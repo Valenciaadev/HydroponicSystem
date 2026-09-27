@@ -1176,22 +1176,25 @@ Revisable: Yes
 
 ## DEC-074 — Transporte de cámara mediante sesión efímera y relay WebRTC
 
-Status: Proposed
+Status: Accepted
 
 Decision: Mantener `hydrobox-edge-camera` como proceso aislado y hacer que
 Desktop, Web y Mobile soliciten una sesión efímera autorizada por API. Usar
-WebRTC cifrado con relay/SFU/TURN operado en infraestructura universidad para
-que Edge establezca conectividad saliente y ningún cliente acceda a una IP fija
-o puerto público de la Jetson. No grabar ni retener media por defecto.
+WebRTC cifrado con publicación WHIP y reproducción WHEP mediante relay/SFU/TURN
+operado en infraestructura universidad, para que Edge establezca conectividad
+saliente y ningún cliente acceda a una IP fija o puerto público de la Jetson.
+No grabar ni retener media por defecto. La política inicial permite
+`camera:read` a Admin/Operator y lo deniega a Viewer.
 
 Reason: El legacy MJPEG público no autentica, escala mal y no funciona de forma
 segura desde Web HTTPS/Mobile fuera de la LAN. WebRTC ofrece baja latencia,
-cifrado y manejo de redes móviles/NAT, pero agrega infraestructura media y por
-ello requiere aceptación explícita antes de implementarse.
+cifrado y manejo de redes móviles/NAT. La decisión fue aceptada explícitamente
+antes de iniciar la implementación; no autoriza deployment ni hardware real.
 
 Consequences: Se requiere un contrato API de sesión, scope `camera:read`,
 credenciales efímeras, señalización, relay/TURN, límites de recursos y clients
-con lifecycle. HLS o MJPEG mediante proxy/túnel siguen como alternativas hasta
-resolver el hard gate. Hardware, red y deployment reales no quedan autorizados.
+con lifecycle. HLS o MJPEG no son fallback automático ni contrato v1. El
+contrato y los componentes simulados pueden probarse sin media real; hardware,
+red, PKI, secretos y deployment reales no quedan autorizados.
 
 Revisable: Yes

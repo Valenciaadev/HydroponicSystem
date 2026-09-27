@@ -396,16 +396,17 @@ Desktop, CI/audits/SHA pins/Dependabot y runbook `SECURITY_OPERATIONS.md`.
 `36226234133`, Linux `36226228937` y ecosistema `36226692936` están verdes.
 Infraestructura, restore drill y revocación reales siguen **DEPLOYMENT GATED**.
 
-### Fase 28 — Cámara/streaming endurecido — ACTUAL / DESIGN HARD GATE
+### Fase 28 — Cámara/streaming endurecido — IMPLEMENTADO LOCAL / CI PENDIENTE
 
-Lifecycle, cleanup, autenticación, transporte y consumo Web/Mobile seguro.
-Auditoría estática completada en `CAMERA_STREAMING_DESIGN.md`: Desktop posee la
-cámara de forma transicional, Edge moderno no la implementa, el legacy expone
-MJPEG público y Web conserva una URL HTTP fija; Mobile no tiene consumer. El
-contrato de sesión es transport-neutral y la recomendación WebRTC con
-relay/SFU/TURN está `Proposed` en `DEC-074`. Implementación espera selección
-explícita de transporte y política de roles; cámara/Jetson/deployment reales
-continúan gated.
+`DEC-074` acepta WebRTC cifrado con WHIP/WHEP y relay/SFU/TURN universitario,
+sesiones efímeras, Edge saliente, sin grabación y acceso inicial
+Admin/Operator. Localmente existen contrato v1, proceso Edge aislado con
+lifecycle/backpressure y demand adapter HTTPS, broker/API/SCADA Web y consumer
+Mobile con cleanup y transporte fail-closed. Desktop dejó de poseer la cámara
+física y presenta un estado remoto explícito. Las pruebas Edge/Desktop/Web y
+contratos pasan; Mobile requiere CI porque el host no tiene JDK. Captura,
+encoder/publicador WHIP, relay, Jetson, PKI, capacidad y deployment reales
+continúan **PENDIENTES / GATED** y no se reportan como validados.
 
 ## I. Smart Rules deterministas
 

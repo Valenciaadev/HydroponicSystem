@@ -1,6 +1,6 @@
 # HydroBox Edge
 
-Estado: **HD-007 COMPLETADO / WB-007 COMPLETADO LOCALMENTE / DEPLOYMENT GATED**
+Estado: **HD-007 COMPLETADO / HD-018 MEDIA PARCIAL / DEPLOYMENT GATED**
 
 Runtime Edge moderno y aislado para Jetson y desarrollo local. Esta carpeta no
 reutiliza el Edge legacy, no contiene secretos y no abre serial, MQTT, API ni
@@ -50,8 +50,12 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Failure injection cubre store read-only/lleno, schema futuro incompatible,
   deadline de shutdown, backpressure serial y 256 batches acelerados.
 - Tests usan directorios temporales y no conectan servicios reales.
+- `hydrobox-edge-camera` es un proceso opcional separado: config fail-closed,
+  control de demanda HTTPS autenticado, grants WHIP efímeros, buffer latest-frame
+  acotado y lifecycle cancelable están implementados. Captura/encoder/publicador
+  WHIP físicos siguen pendientes de Jetson/cámara/relay reales.
 
-Verificación vigente por defecto: **154 tests Edge** (**150 pass + 4 skipped**)
+Verificación vigente por defecto: **167 tests Edge** (**163 pass + 4 skipped**)
 y compileall con Python 3.10.11; los harnesses cross-repo MQTT y Sync v1 pasan
 **1/1** cada uno cuando se habilitan explícitamente.
 El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python,
@@ -115,6 +119,12 @@ Copiar los nombres de `.env.example` a un mecanismo local no versionado y
 reemplazar `<absolute-state-directory>`. El runtime no carga `.env` desde el
 directorio actual.
 
+El proceso aislado de cámara usa el inventario separado
+`camera.env.example`. Su default permanece deshabilitado; el bearer se entrega
+mediante archivo privado y solo se lee en memoria al conectar. No copiar estos
+valores al `.env` de Desktop ni habilitar `whip` hasta disponer del relay/API,
+CA, credencial y hardware autorizados.
+
 En Linux productivo, el directorio de estado debe ser accesible únicamente por
 su usuario propietario (`0700`) y tanto el bearer de API como la clave privada
 MQTT y la SQLite/sidecars deben permanecer owner-only (`0600`). El runtime
@@ -140,6 +150,8 @@ python -m hydrobox_edge --self-test
 python -m hydrobox_edge --diagnostics
 python -m hydrobox_edge --trace-id <command-or-batch-id> --limit 100
 python -m hydrobox_edge --run
+hydrobox-edge-camera --check-config
+hydrobox-edge-camera --self-test
 ```
 
 `--self-test` solo abre la base SQLite indicada y la cierra. No inicia adapters.
@@ -148,6 +160,9 @@ python -m hydrobox_edge --run
 Ambos son locales y tampoco inician transports.
 `--run` sólo compone selecciones `fake`/`disabled`; rechaza adapters reales aún
 no implementados y no debe confundirse con un deployment productivo.
+Los comandos de cámara no abren media: validan configuración o ejecutan un
+self-test sin dispositivo. El adapter HTTPS está probado por inyección; no
+acredita API, relay, Jetson ni cámara reales.
 
 ## Límites vigentes
 
