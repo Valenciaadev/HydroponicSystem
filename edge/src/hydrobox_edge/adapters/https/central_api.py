@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from http.client import HTTPException
 import json
@@ -26,11 +27,20 @@ from ...domain.errors import (
     TransientAdapterError,
 )
 from ...domain.sync_v1 import validate_batch
+from ...domain.smart_rules import SmartRuleDefinition
+from ...ports.central_api import SmartRulePage
 from ...security import InsecurePermissionsError, require_private_file
 
 
 _MAX_RESPONSE_BYTES = 1_048_576
 _TRANSIENT_HTTP = frozenset({408, 425, 500, 502, 503, 504})
+
+
+@dataclass(frozen=True)
+class _JsonResponse:
+    status: int
+    body: Mapping[str, Any] | None
+    headers: Mapping[str, str]
 
 
 class HttpsCentralApi:
@@ -118,6 +128,46 @@ class HttpsCentralApi:
         next_cursor = meta["next_cursor"]
         return [dict(item) for item in data], next_cursor
 
+    async def fetch_smart_rules(
+        self, cursor: str | None, revision: str | None
+    ) -> SmartRulePage:
+        query: dict[str, str | int] = {"limit": 100}
+        if cursor is not None:
+            if not isinstance(cursor, str) or not cursor:
+                raise ValueError("Smart Rule cursor must be nonempty when present")
+            query["cursor"] = cursor
+        headers: dict[str, str] = {}
+        if cursor is None and revision is not None:
+            if not _is_sha256(revision):
+                raise ValueError("Smart Rule revision must be lowercase SHA-256")
+            headers["If-None-Match"] = f'"{revision}"'
+        try:
+            response = await self._request_response(
+                "GET",
+                self._site_path("sync/smart-rules") + "?" + urlencode(query),
+                headers=headers,
+                allow_not_modified=True,
+            )
+        except ConflictAdapterError as error:
+            raise TransientAdapterError("https.smart_rule_snapshot_changed") from error
+        if response.status == 304:
+            if revision is None:
+                raise ProtocolViolation("Smart Rule 304 requires a known revision")
+            return SmartRulePage((), None, revision, not_modified=True)
+        if response.body is None:
+            raise ProtocolViolation("Smart Rule response body is absent")
+        data, meta = _smart_rule_envelope(response.body)
+        etag = _header(response.headers, "etag")
+        if etag != f'"{meta["revision"]}"':
+            raise ProtocolViolation("Smart Rule ETag does not match snapshot revision")
+        rules: list[Mapping[str, Any]] = []
+        for item in data:
+            rule = SmartRuleDefinition.from_mapping(item)
+            if not rule.is_enabled:
+                raise ProtocolViolation("Smart Rule feed cannot contain disabled definitions")
+            rules.append(rule.to_payload())
+        return SmartRulePage(rules, meta["next_cursor"], meta["revision"])
+
     def _site_path(self, suffix: str) -> str:
         return f"/api/v1/sites/{quote(self._config.site_id, safe='')}/{suffix}"
 
@@ -129,6 +179,22 @@ class HttpsCentralApi:
         body: bytes | None = None,
         headers: Mapping[str, str] | None = None,
     ) -> Mapping[str, Any]:
+        response = await self._request_response(
+            method, path, body=body, headers=headers
+        )
+        if response.body is None:
+            raise ProtocolViolation("central API response body is absent")
+        return response.body
+
+    async def _request_response(
+        self,
+        method: str,
+        path: str,
+        *,
+        body: bytes | None = None,
+        headers: Mapping[str, str] | None = None,
+        allow_not_modified: bool = False,
+    ) -> _JsonResponse:
         async with self._request_lock:
             if self._opener is None or self._credential is None:
                 raise TransientAdapterError("https.not_connected")
@@ -144,15 +210,22 @@ class HttpsCentralApi:
                 headers=request_headers,
                 method=method,
             )
-            return await asyncio.to_thread(self._request_blocking, request)
+            return await asyncio.to_thread(
+                self._request_blocking, request, allow_not_modified
+            )
 
-    def _request_blocking(self, request: Request) -> Mapping[str, Any]:
+    def _request_blocking(
+        self, request: Request, allow_not_modified: bool = False
+    ) -> _JsonResponse:
         opener = self._opener
         if opener is None:
             raise TransientAdapterError("https.not_connected")
         try:
             with opener.open(request, timeout=self._config.api_request_timeout_seconds) as response:
                 status = int(response.getcode())
+                response_headers = dict(response.headers.items())
+                if status == 304 and allow_not_modified:
+                    return _JsonResponse(status, None, response_headers)
                 if not 200 <= status < 300:
                     raise PermanentAdapterError("https.unexpected_status")
                 content_type = str(response.headers.get("Content-Type", "")).lower()
@@ -160,6 +233,10 @@ class HttpsCentralApi:
                     raise ProtocolViolation("central API response is not JSON")
                 raw = response.read(_MAX_RESPONSE_BYTES + 1)
         except HTTPError as error:
+            if error.code == 304 and allow_not_modified:
+                return _JsonResponse(
+                    304, None, {} if error.headers is None else dict(error.headers.items())
+                )
             retry_after = None if error.headers is None else error.headers.get("Retry-After")
             self._raise_http(error.code, retry_after)
         except (TimeoutError, socket.timeout, HTTPException, URLError, OSError) as error:
@@ -172,7 +249,7 @@ class HttpsCentralApi:
             raise ProtocolViolation("central API response contains invalid JSON") from error
         if not isinstance(value, Mapping):
             raise ProtocolViolation("central API response must be an object")
-        return dict(value)
+        return _JsonResponse(status, dict(value), response_headers)
 
     @staticmethod
     def _raise_http(status: int, retry_after: str | None) -> None:
@@ -238,6 +315,39 @@ def _success_envelope(
     return body["data"], meta
 
 
+def _smart_rule_envelope(
+    body: Mapping[str, Any],
+) -> tuple[list[Mapping[str, Any]], Mapping[str, Any]]:
+    if frozenset(body) != {"data", "meta"} or not isinstance(body["meta"], Mapping):
+        raise ProtocolViolation("Smart Rule success envelope is invalid")
+    data = body["data"]
+    meta = body["meta"]
+    if not isinstance(data, list) or any(not isinstance(item, Mapping) for item in data):
+        raise ProtocolViolation("Smart Rule response data must be an array of objects")
+    if frozenset(meta) != {
+        "api_version",
+        "request_id",
+        "has_more",
+        "next_cursor",
+        "revision",
+    }:
+        raise ProtocolViolation("Smart Rule response metadata is invalid")
+    if meta.get("api_version") != "1" or not _is_uuid(meta.get("request_id")):
+        raise ProtocolViolation("Smart Rule response metadata is invalid")
+    has_more = meta.get("has_more")
+    next_cursor = meta.get("next_cursor")
+    if type(has_more) is not bool or (
+        next_cursor is not None
+        and (not isinstance(next_cursor, str) or not next_cursor)
+    ):
+        raise ProtocolViolation("Smart Rule pagination metadata is invalid")
+    if has_more != (next_cursor is not None):
+        raise ProtocolViolation("Smart Rule continuation metadata is inconsistent")
+    if not _is_sha256(meta.get("revision")):
+        raise ProtocolViolation("Smart Rule snapshot revision is invalid")
+    return [dict(item) for item in data], meta
+
+
 def _receipts(value: Any) -> list[Mapping[str, Any]]:
     if not isinstance(value, list) or not value:
         raise ProtocolViolation("sync response must contain receipts")
@@ -267,6 +377,22 @@ def _is_uuid(value: object) -> bool:
     except ValueError:
         return False
     return str(parsed) == value and parsed.variant == RFC_4122 and parsed.version in {1, 2, 3, 4, 5}
+
+
+def _is_sha256(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(character in "0123456789abcdef" for character in value)
+    )
+
+
+def _header(headers: Mapping[str, str], name: str) -> str | None:
+    expected = name.casefold()
+    for key, value in headers.items():
+        if key.casefold() == expected:
+            return value
+    return None
 
 
 def _is_utc_timestamp(value: object) -> bool:

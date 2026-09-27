@@ -174,7 +174,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNotNone(assembly.mqtt_ingress)
                 self.assertEqual(
                     set(assembly.runtime._components),
-                    {"central-api", "sync", "catch-up"},
+                    {"central-api", "sync", "catch-up", "smart-rule-feed"},
                 )
             finally:
                 resources.close()

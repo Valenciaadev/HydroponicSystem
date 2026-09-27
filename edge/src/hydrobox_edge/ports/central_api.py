@@ -3,7 +3,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any, Protocol
+
+
+@dataclass(frozen=True)
+class SmartRulePage:
+    items: Sequence[Mapping[str, Any]]
+    next_cursor: str | None
+    revision: str
+    not_modified: bool = False
 
 
 class CentralApi(Protocol):
@@ -18,5 +27,9 @@ class CentralApi(Protocol):
     ) -> Sequence[Mapping[str, Any]]: ...
 
     async def fetch_commands(self, cursor: str | None) -> tuple[Sequence[Mapping[str, Any]], str | None]: ...
+
+    async def fetch_smart_rules(
+        self, cursor: str | None, revision: str | None
+    ) -> SmartRulePage: ...
 
     async def close(self) -> None: ...

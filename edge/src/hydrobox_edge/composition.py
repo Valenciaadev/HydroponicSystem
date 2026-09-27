@@ -21,6 +21,7 @@ from .application.mqtt_consumer import MqttMessageBusSession
 from .application.mqtt_ingress import MqttIntentIngress
 from .application.physical_session import PhysicalSession
 from .application.smart_rule_runner import SmartRuleRunner
+from .application.smart_rule_feed import SmartRuleFeedCoordinator
 from .application.sync_coordinator import SyncCoordinator
 from .application.sync_v1_mapper import SyncV1EventMapper
 from .backoff import ExponentialBackoff
@@ -186,6 +187,15 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             ),
             clock=clock,
             backoff=_sync_backoff(resources),
+        )
+        components["smart-rule-feed"] = CatchUpWorker(
+            coordinator=SmartRuleFeedCoordinator(
+                store=resources.store,
+                central_api=api,
+            ),
+            clock=clock,
+            backoff=_sync_backoff(resources),
+            interval_ms=10_000,
         )
     return RuntimeAssembly(
         runtime=EdgeRuntime(resources=resources, components=components),

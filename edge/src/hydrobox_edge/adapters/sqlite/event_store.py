@@ -738,11 +738,21 @@ class SQLiteEventStore:
         }
 
     def replace_smart_rules(
-        self, definitions: Sequence[Mapping[str, Any]], *, updated_at: str
+        self,
+        definitions: Sequence[Mapping[str, Any]],
+        *,
+        updated_at: str,
+        revision: str | None = None,
     ) -> None:
         """Atomically replace the read-only Core snapshot used by Edge."""
         if not isinstance(updated_at, str) or not updated_at:
             raise ValueError("Smart Rule snapshot timestamp is required")
+        if revision is not None and (
+            not isinstance(revision, str)
+            or len(revision) != 64
+            or any(character not in "0123456789abcdef" for character in revision)
+        ):
+            raise ValueError("Smart Rule snapshot revision must be lowercase SHA-256")
         prepared: list[tuple[str, int, str, str, int, str]] = []
         seen: set[str] = set()
         for definition in definitions:
@@ -793,6 +803,8 @@ class SQLiteEventStore:
                 "(SELECT version FROM smart_rules_local WHERE "
                 "smart_rules_local.rule_uuid = smart_rule_intents.rule_uuid)"
             )
+            if revision is not None:
+                self.set_metadata("sync.smart_rules.revision.v1", revision)
 
     def smart_rules(self, *, enabled_only: bool = True) -> Iterator[Mapping[str, Any]]:
         clause = " WHERE is_enabled = 1" if enabled_only else ""

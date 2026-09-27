@@ -245,7 +245,7 @@ El verificador:
 2. ejecuta `pip check`;
 3. compila `config`, `controllers`, `models`, `services`, `views`, `main.py` y tests;
 4. ejecuta `git diff --check` para working tree y staging;
-5. crea MariaDB temporal y valida Core fresh install, tests SQL y upgrades v2→v3→v4→v5→v6;
+5. crea MariaDB temporal y valida Core fresh install, tests SQL y upgrades v2→v3→v4→v5→v6→v7;
 6. crea otra MariaDB temporal y ejecuta toda la suite Python/DB con Qt offscreen;
 7. elimina los contenedores temporales y restaura variables de entorno.
 

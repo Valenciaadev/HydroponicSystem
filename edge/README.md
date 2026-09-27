@@ -40,6 +40,9 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   reanudación; no confunde publish MQTT con persistencia central.
 - Catch-up de commands+dosing reutiliza el inbox MQTT byte-idempotente y conserva
   su cursor en SQLite solo después de procesar la página completa.
+- El feed HTTPS de Smart Rules usa identidad Edge, ETag/revisión fuerte y cursor
+  opaco; valida todas las páginas antes de reemplazar atómicamente la copia
+  SQLite y conserva el último snapshot bueno ante fallos o cambios concurrentes.
 - Composition root simulado con lock por state dir, supervisores, workers,
   lifecycle journalizado y shutdown acotado. Adapters reales fallan cerrados.
 - El MessageBus fake seleccionado participa en composition, health y reconexión;
@@ -59,7 +62,7 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   acotado y lifecycle cancelable están implementados. Captura/encoder/publicador
   WHIP físicos siguen pendientes de Jetson/cámara/relay reales.
 
-Verificación vigente por defecto: **176 tests Edge** (**172 pass + 4 skipped**)
+Verificación vigente por defecto: **183 tests Edge** (**179 pass + 4 skipped**)
 y compileall con Python 3.10.11; los harnesses cross-repo MQTT y Sync v1 pasan
 **1/1** cada uno cuando se habilitan explícitamente.
 El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python,
@@ -162,8 +165,9 @@ hydrobox-edge-camera --self-test
 `--diagnostics` entrega health y contadores durables de baja cardinalidad;
 `--trace-id` entrega únicamente metadata acotada del journal, nunca payloads.
 Ambos son locales y tampoco inician transports.
-`--run` sólo compone selecciones `fake`/`disabled`; rechaza adapters reales aún
-no implementados y no debe confundirse con un deployment productivo.
+`--run` compone MQTT/HTTPS reales únicamente cuando su configuración segura está
+completa; el serial físico aún no existe y producción falla cerrada. No debe
+confundirse con un deployment productivo.
 Los comandos de cámara no abren media: validan configuración o ejecutan un
 self-test sin dispositivo. El adapter HTTPS está probado por inyección; no
 acredita API, relay, Jetson ni cámara reales.

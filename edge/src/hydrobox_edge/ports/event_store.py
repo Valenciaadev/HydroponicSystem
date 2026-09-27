@@ -77,7 +77,11 @@ class EventStore(Protocol):
     ) -> Mapping[str, Any] | None: ...
 
     def replace_smart_rules(
-        self, definitions: Sequence[Mapping[str, Any]], *, updated_at: str
+        self,
+        definitions: Sequence[Mapping[str, Any]],
+        *,
+        updated_at: str,
+        revision: str | None = None,
     ) -> None: ...
 
     def smart_rules(self, *, enabled_only: bool = True) -> Iterator[Mapping[str, Any]]: ...

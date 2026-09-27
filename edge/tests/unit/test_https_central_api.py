@@ -32,10 +32,12 @@ REQUEST_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 
 
 class FakeResponse:
-    def __init__(self, body, *, status=200, content_type="application/json"):
+    def __init__(
+        self, body, *, status=200, content_type="application/json", headers=None
+    ):
         self.body = body if isinstance(body, bytes) else json.dumps(body).encode("utf-8")
         self.status = status
-        self.headers = {"Content-Type": content_type}
+        self.headers = {"Content-Type": content_type, **(headers or {})}
 
     def __enter__(self):
         return self
@@ -132,6 +134,71 @@ class HttpsCentralApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("limit=100", request.full_url)
         self.assertIn("cursor=opaque%2B%2Fcursor%3D%3D", request.full_url)
 
+    async def test_fetches_and_validates_a_versioned_smart_rule_snapshot(self):
+        revision = "a" * 64
+        rule = _smart_rule()
+        opener = FakeOpener(
+            FakeResponse(
+                _smart_rule_success([rule], revision=revision, next_cursor="opaque+/next=="),
+                headers={"ETag": f'"{revision}"'},
+            ),
+            FakeResponse(
+                _smart_rule_success([], revision=revision, next_cursor=None),
+                headers={"ETag": f'"{revision}"'},
+            ),
+        )
+        adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+        await adapter.connect()
+
+        first = await adapter.fetch_smart_rules(None, None)
+        second = await adapter.fetch_smart_rules(first.next_cursor, None)
+
+        self.assertEqual(first.items, [rule])
+        self.assertEqual(first.revision, revision)
+        self.assertEqual(second.items, [])
+        self.assertIsNone(second.next_cursor)
+        self.assertIn("cursor=opaque%2B%2Fnext%3D%3D", opener.requests[1][0].full_url)
+
+    async def test_uses_revision_etag_and_accepts_not_modified_without_json(self):
+        revision = "b" * 64
+        opener = FakeOpener(FakeResponse(b"", status=304, content_type="text/plain"))
+        adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+        await adapter.connect()
+
+        page = await adapter.fetch_smart_rules(None, revision)
+
+        self.assertTrue(page.not_modified)
+        self.assertEqual(page.revision, revision)
+        self.assertEqual(
+            opener.requests[0][0].get_header("If-none-match"), f'"{revision}"'
+        )
+
+    async def test_rejects_invalid_smart_rule_snapshot_metadata_and_etag(self):
+        revision = "c" * 64
+        opener = FakeOpener(
+            FakeResponse(
+                _smart_rule_success([_smart_rule()], revision=revision, next_cursor=None),
+                headers={"ETag": '"' + "d" * 64 + '"'},
+            )
+        )
+        adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+        await adapter.connect()
+
+        with self.assertRaisesRegex(ProtocolViolation, "ETag"):
+            await adapter.fetch_smart_rules(None, None)
+
+    async def test_retries_a_smart_rule_snapshot_that_changed_during_pagination(self):
+        error = HTTPError(
+            "https://api.example.invalid", 409, "snapshot changed", {}, None
+        )
+        adapter = HttpsCentralApi(
+            EdgeConfig.from_environment(self.values), opener=FakeOpener(error)
+        )
+        await adapter.connect()
+
+        with self.assertRaisesRegex(TransientAdapterError, "snapshot_changed"):
+            await adapter.fetch_smart_rules("opaque-cursor", None)
+
     async def test_classifies_http_failures_without_exposing_response_bodies(self):
         cases = [
             (401, AuthenticationError),
@@ -202,6 +269,39 @@ def _success(data, *, has_more=None, next_cursor=None):
     if has_more is not None:
         meta.update({"has_more": has_more, "next_cursor": next_cursor})
     return {"data": data, "meta": meta}
+
+
+def _smart_rule_success(data, *, revision, next_cursor):
+    return {
+        "data": data,
+        "meta": {
+            "api_version": "1",
+            "request_id": REQUEST_ID,
+            "has_more": next_cursor is not None,
+            "next_cursor": next_cursor,
+            "revision": revision,
+        },
+    }
+
+
+def _smart_rule():
+    return {
+        "rule_uuid": "11111111-1111-4111-8111-111111111111",
+        "version": 1,
+        "sensor_key": "air_temperature",
+        "direction": "above",
+        "threshold": 30.0,
+        "hysteresis": 2.0,
+        "debounce_seconds": 30,
+        "cooldown_seconds": 300,
+        "freshness_seconds": 60,
+        "priority": 50,
+        "actuator_key": "ventilation_fan",
+        "actuator_type": "fan",
+        "active_state": 1,
+        "inactive_state": 0,
+        "is_enabled": True,
+    }
 
 
 if __name__ == "__main__":
