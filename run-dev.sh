@@ -36,7 +36,6 @@ export HYDROBOX_MODE=development
 
 echo "🚀 Launcher: development"
 echo "🖥️ Plataforma: $HYDROBOX_PLATFORM"
-echo "📷 Cámara: ${HYDROBOX_CAMERA_ENABLED:-auto}"
-echo "🔧 Hardware físico: no disponible desde Desktop; usar Edge"
+echo "🔧 Cámara/hardware físico: no disponible desde Desktop; usar Edge"
 
 exec "$PYTHON" main.py

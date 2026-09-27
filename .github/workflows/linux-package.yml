@@ -119,7 +119,6 @@ jobs:
             python3-dateutil \
             python3-matplotlib \
             python3-numpy \
-            python3-opencv \
             python3-pyqt5 \
             python3-reportlab \
             python3-serial \

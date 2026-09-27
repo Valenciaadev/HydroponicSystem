@@ -28,7 +28,6 @@ su acceso a Core:
 
 ```text
 HYDROBOX_MODE=development|production
-HYDROBOX_CAMERA_ENABLED=0|1
 HYDROBOX_TIMEZONE=America/Mexico_City
 HYDROBOX_DB_HOST=127.0.0.1
 HYDROBOX_DB_PORT=3306
@@ -40,6 +39,10 @@ HYDROBOX_LOG_DIR=<optional-local-path>
 ```
 
 Este archivo no lleva puerto Arduino, pinout, dirección I²C ni calibración.
+Tampoco configura cámara: Desktop ya no abre Picamera2, OpenCV, V4L2 ni
+GStreamer. El inventario de nombres del proceso aislado está en
+`Desktop/edge/camera.env.example`; sus valores reales siguen sujetos a los
+gates de deployment y hardware.
 
 ### `Desktop/.env.docker`
 

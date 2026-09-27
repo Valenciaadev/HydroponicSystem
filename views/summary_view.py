@@ -14,13 +14,9 @@ from PyQt5.QtGui import (
     QConicalGradient,
     QFont,
     QIcon,
-    QImage,
     QPainter,
     QPen,
-    QPixmap,
 )
-
-from config.runtime import CAMERA_ENABLED
 
 from models.database import create_line_graph, create_bar_graph
 from models.database import get_crops, get_sensors_data
@@ -29,38 +25,7 @@ from views.operational_status import OperationalStatusLabel
 from views.ui_components import EmptyStateCard
 
 
-import cv2
-
 import math
-
-# Picamera2 solo se carga cuando la cámara está habilitada.
-Picamera2 = None
-HAS_PICAM2 = False
-
-if CAMERA_ENABLED:
-    try:
-        from picamera2 import Picamera2
-        HAS_PICAM2 = True
-    except Exception:
-        HAS_PICAM2 = False
-
-
-def gstreamer_pipeline(
-    capture_width=1280, capture_height=720,
-    display_width=640, display_height=480,
-    framerate=30, flip_method=0
-):
-    """
-    Pipeline típico para CSI en Jetson (nvarguscamerasrc).
-    Si no tienes CSI, caerá al intento V4L2 (USB).
-    """
-    return (
-        f"nvarguscamerasrc ! video/x-raw(memory:NVMM), "
-        f"width={capture_width}, height={capture_height}, format=NV12, framerate={framerate}/1 ! "
-        f"nvvidconv flip-method={flip_method} ! "
-        f"video/x-raw, width={display_width}, height={display_height}, format=BGRx ! "
-        f"videoconvert ! video/x-raw, format=BGR ! appsink drop=1"
-    )
 
 
 class SummaryView(QWidget):
@@ -71,11 +36,6 @@ class SummaryView(QWidget):
         self.cards = {}
         self.ideal_ranges = {}
         self.status_service = OperationalStatusService()
-
-        # Cámara
-        self.camera_capture = None              # Puede ser Picamera2() o cv2.VideoCapture()
-        self.camera_backend = None     # "picamera2" | "opencv" | None
-        self.timer = None
 
         # ⬇️ MAPEOS NECESARIOS PARA REPINTAR TARJETAS
         self.title_to_key = {
@@ -179,9 +139,16 @@ class SummaryView(QWidget):
         camera_layout = QVBoxLayout(camera_frame)
         camera_layout.setContentsMargins(0, 0, 0, 0)
 
-        self.camera_label = QLabel("Cargando cámara...")
+        self.camera_label = QLabel(
+            "Cámara remota\n\n"
+            "Sin sesión segura activa.\n"
+            "HydroBox no abre hardware desde Desktop."
+        )
         self.camera_label.setAlignment(Qt.AlignCenter)
-        self.camera_label.setStyleSheet("color: white; background-color: black;")
+        self.camera_label.setWordWrap(True)
+        self.camera_label.setStyleSheet(
+            "color: #cbd5e1; background-color: #111827; padding: 28px;"
+        )
         self.camera_label.setFixedSize(400, 400)
         camera_layout.addWidget(self.camera_label)
         middle_layout.addWidget(camera_frame)
@@ -198,9 +165,6 @@ class SummaryView(QWidget):
         bottom_layout.addWidget(recent_panel, 1)
         bottom_layout.addLayout(self.create_gauge_column(["Humedad Aire", "Temp. Aire", "Nivel Agua"]))
         layout.addLayout(bottom_layout)
-
-        # --- Inicializar cámara de forma compatible (Jetson/RPi/USB) ---
-        self._init_camera()
 
         QTimer.singleShot(0, self.refresh_ideal_ranges_from_db)
         self.freshness_timer = QTimer(self)
@@ -227,120 +191,9 @@ class SummaryView(QWidget):
         layout.addWidget(widget, 1)
         return panel
 
-    # -------------------------
-    # CÁMARA (COMPATIBLE)
-    # -------------------------
-    def _init_camera(self):
-        """
-        Inicializa cámara:
-        - Picamera2 (si existe)
-        - OpenCV V4L2 (/dev/video0)
-        - OpenCV GStreamer (CSI Jetson)
-        """
-        self.camera_capture = None
-        self.camera_backend = None
-
-        if not CAMERA_ENABLED:
-            self.camera_label.setText("Cámara deshabilitada")
-            print("[CAM] Cámara deshabilitada por configuración.")
-            return
-
-        # 1) Picamera2 (Raspberry)
-        if HAS_PICAM2:
-            try:
-                self.camera_capture = Picamera2()
-                config = self.camera_capture.create_preview_configuration(main={"size": (640, 480)})
-                self.camera_capture.configure(config)
-                self.camera_capture.start()
-                self.camera_backend = "picamera2"
-                self.camera_label.setText("")
-                print("[CAM] Picamera2 iniciado.")
-            except Exception as e:
-                print(f"[CAM] Falló Picamera2, fallback a OpenCV. Error: {e}")
-                self.camera_capture = None
-                self.camera_backend = None
-
-        # 2) OpenCV (Jetson/USB)
-        if self.camera_capture is None:
-            video_capture = cv2.VideoCapture(0, cv2.CAP_V4L2)  # USB /dev/video0
-            if not video_capture.isOpened():
-                video_capture = cv2.VideoCapture(gstreamer_pipeline(), cv2.CAP_GSTREAMER)  # CSI Jetson
-
-            if not video_capture.isOpened():
-                print("[CAM] No se pudo abrir cámara. Se desactiva preview.")
-                self.camera_capture = None
-                self.camera_backend = None
-                self.camera_label.setText("Cámara no disponible")
-                return
-            else:
-                self.camera_capture = video_capture
-                self.camera_backend = "opencv"
-                self.camera_label.setText("")
-                print("[CAM] OpenCV iniciado.")
-
-        # Timer de refresco
-        self.timer = QTimer(self)
-        self.timer.timeout.connect(self.update_camera_frame)
-        self.timer.start(30)
-
-    def _get_frame_bgr(self):
-        """
-        Devuelve frame en BGR (OpenCV) o None si falla.
-        """
-        if self.camera_backend == "picamera2":
-            try:
-                frame = self.camera_capture.capture_array()  # suele venir RGB
-                frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
-                return frame
-            except Exception as e:
-                print("[CAM] Error capturando con Picamera2:", e)
-                return None
-
-        if self.camera_backend == "opencv":
-            ok, frame = self.camera_capture.read()
-            return frame if ok else None
-
-        return None
-
-    def update_camera_frame(self):
-        frame = self._get_frame_bgr()
-        if frame is None:
-            if self.camera_label.pixmap() is None:
-                self.camera_label.setText("Sin señal de cámara")
-            return
-
-        frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        h, w, ch = frame_rgb.shape
-        bytes_per_line = ch * w
-        qt_image = QImage(frame_rgb.data, w, h, bytes_per_line, QImage.Format_RGB888)
-        pixmap = QPixmap.fromImage(qt_image).scaled(400, 400, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        self.camera_label.setPixmap(pixmap)
-
     def release_camera(self):
-        if hasattr(self, "timer") and self.timer:
-            try:
-                self.timer.stop()
-            except Exception:
-                pass
-
-        if not hasattr(self, "picam") or self.camera_capture is None:
-            return
-
-        try:
-            if self.camera_backend == "picamera2":
-                if hasattr(self.camera_capture, "stop"):
-                    self.camera_capture.stop()
-                if hasattr(self.camera_capture, "close"):
-                    self.camera_capture.close()
-            elif self.camera_backend == "opencv":
-                self.camera_capture.release()
-
-            print("📷 Cámara liberada correctamente.")
-        except Exception as e:
-            print("⚠️ Error al liberar la cámara:", e)
-        finally:
-            self.camera_capture = None
-            self.camera_backend = None
+        """Compatibility hook; Desktop no longer owns a capture device."""
+        return None
 
     def create_card(self, title, value, timestamp, tooltip_text):
         card = QFrame()

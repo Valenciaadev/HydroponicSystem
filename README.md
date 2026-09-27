@@ -90,7 +90,6 @@ Antes de habilitar hardware en Jetson deben verificarse versión de JetPack/Ubun
 
 ```text
 HYDROBOX_MODE=development|production
-HYDROBOX_CAMERA_ENABLED=0|1
 HYDROBOX_TIMEZONE=America/Mexico_City
 HYDROBOX_DB_HOST=127.0.0.1
 HYDROBOX_DB_PORT=3306
@@ -101,6 +100,11 @@ HYDROBOX_LOG_LEVEL=INFO
 HYDROBOX_LOG_FORMAT=text|json
 HYDROBOX_LOG_DIR=<optional-local-path>
 ```
+
+Desktop no configura ni abre la cámara física. La cámara objetivo pertenece al
+proceso aislado `hydrobox-edge-camera`; sus variables `HYDROBOX_CAMERA_*`,
+credenciales y parámetros media se provisionarán en Edge durante el deployment
+autorizado, nunca en el `.env` de Desktop.
 
 `.env.docker` configura exclusivamente MariaDB DEV:
 

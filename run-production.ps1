@@ -34,14 +34,7 @@ try {
     Write-Host "Launcher: production"
     Write-Host "Plataforma: windows"
 
-    if ($null -eq $env:HYDROBOX_CAMERA_ENABLED) {
-        Write-Host "Camara: auto"
-    }
-    else {
-        Write-Host "Camara: $env:HYDROBOX_CAMERA_ENABLED"
-    }
-
-    Write-Host "Hardware fisico: no disponible desde Desktop; usar Edge"
+    Write-Host "Camara/hardware fisico: no disponible desde Desktop; usar Edge"
 
     & $Python "main.py"
     $ExitCode = $LASTEXITCODE
