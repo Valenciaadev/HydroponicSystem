@@ -1,6 +1,6 @@
 # HydroBox Edge
 
-Estado: **HD-007 COMPLETADO / HD-018 MEDIA PARCIAL / DEPLOYMENT GATED**
+Estado: **HD-007 COMPLETADO / HD-019 SMART RULES EDGE IMPLEMENTADO / DEPLOYMENT GATED**
 
 Runtime Edge moderno y aislado para Jetson y desarrollo local. Esta carpeta no
 reutiliza el Edge legacy, no contiene secretos y no abre serial, MQTT, API ni
@@ -14,8 +14,8 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
-- SQLite local con WAL, schema v4, journal, inbox MQTT/commands, batches, outbox
-  idempotente, retry y receipts terminales.
+- SQLite local con WAL, schema v5, journal, inbox MQTT/commands, batches, outbox
+  idempotente, retry, receipts terminales y copia/runtime durable de Smart Rules.
 - Health separa storage, hardware y conectividad remota.
 - Logging JSON/texto redacta campos sensibles.
 - Codec Edge independiente validado contra todos los fixtures físicos v1.
@@ -31,6 +31,10 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   temporizados, recovery durable y replay entre sesiones están protegidos.
 - ACK, errores, reported state y telemetría alimentan journal/outbox durable;
   zero y missing permanecen distintos.
+- `SmartRuleRunner` headless evalúa únicamente umbrales v1 reversibles sobre
+  telemetría durable, con hysteresis, debounce, freshness, cooldown, prioridad,
+  hold de autoridad externa y commands `set_state` idempotentes. No admite
+  dosing, no escribe serial directamente y no cambia MQTT/Sync v1.
 - Fake API modela idempotencia, conflictos, rate limit y command cursors.
 - Sync por API fake exige ACK de ingestión explícito y soporta respuesta parcial/
   reanudación; no confunde publish MQTT con persistencia central.
@@ -55,7 +59,7 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   acotado y lifecycle cancelable están implementados. Captura/encoder/publicador
   WHIP físicos siguen pendientes de Jetson/cámara/relay reales.
 
-Verificación vigente por defecto: **167 tests Edge** (**163 pass + 4 skipped**)
+Verificación vigente por defecto: **176 tests Edge** (**172 pass + 4 skipped**)
 y compileall con Python 3.10.11; los harnesses cross-repo MQTT y Sync v1 pasan
 **1/1** cada uno cuando se habilitan explícitamente.
 El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python,

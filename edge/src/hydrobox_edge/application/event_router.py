@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timezone
 from typing import Any, Mapping
 
 from ..domain.errors import ProtocolViolation
@@ -150,7 +151,15 @@ class PhysicalEventRouter:
         }
         if "command_uuid" in frame.fields:
             payload["command_uuid"] = frame.fields["command_uuid"]
-        self._store.enqueue_outbox("reported_state", payload, self._event_key(frame))
+        observed_at = (
+            self._session.clock.now_utc()
+            .astimezone(timezone.utc)
+            .isoformat(timespec="milliseconds")
+            .replace("+00:00", "Z")
+        )
+        with self._store.transaction():
+            self._store.record_reported_state(payload, observed_at=observed_at)
+            self._store.enqueue_outbox("reported_state", payload, self._event_key(frame))
 
     def _handle_telemetry(self, frame: ProtocolFrame) -> None:
         self._session.verify_active_frame(frame)

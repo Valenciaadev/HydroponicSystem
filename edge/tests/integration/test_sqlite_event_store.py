@@ -23,7 +23,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
     def test_open_migrates_wal_store_and_survives_restart(self) -> None:
         self.store.open()
         self.assertTrue(self.store.integrity_check())
-        self.assertEqual(self.store.schema_version, 4)
+        self.assertEqual(self.store.schema_version, 5)
         journal_id = self.store.append_journal("runtime.started", {"safe": True})
         self.store.close()
 
@@ -168,7 +168,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
             "query_count": 1, "last_query_uptime_ms": 20,
         })
 
-    def test_existing_schema_v1_upgrades_to_v4_without_losing_journal(self) -> None:
+    def test_existing_schema_v1_upgrades_to_v5_without_losing_journal(self) -> None:
         self.path.parent.mkdir(parents=True)
         connection = sqlite3.connect(self.path)
         connection.executescript(_MIGRATION_1)
@@ -185,9 +185,77 @@ class SQLiteEventStoreTests(unittest.TestCase):
 
         self.store.open()
 
-        self.assertEqual(self.store.schema_version, 4)
+        self.assertEqual(self.store.schema_version, 5)
         self.assertEqual(list(self.store.journal_events())[0]["event_type"], "before.upgrade")
         self.assertEqual(list(self.store.open_telemetry_batches(10)), [])
+
+    def test_smart_rule_snapshot_runtime_holds_and_intents_survive_restart(self) -> None:
+        self.store.open()
+        rule = {
+            "rule_uuid": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "version": 1,
+            "sensor_key": "air_temperature",
+            "direction": "above",
+            "threshold": 30.0,
+            "hysteresis": 2.0,
+            "debounce_seconds": 0,
+            "cooldown_seconds": 60,
+            "freshness_seconds": 30,
+            "priority": 50,
+            "actuator_key": "fan",
+            "actuator_type": "fan",
+            "active_state": 1,
+            "inactive_state": 0,
+            "is_enabled": True,
+        }
+        now = "2026-09-27T12:00:00.000Z"
+        self.store.replace_smart_rules([rule], updated_at=now)
+        runtime = self.store.smart_rule_runtime(rule["rule_uuid"], 1, updated_at=now)
+        self.assertFalse(runtime["is_active"])
+        self.store.save_smart_rule_runtime(
+            rule["rule_uuid"],
+            1,
+            is_active=True,
+            evidence_key="telemetry:boot:1:0",
+            last_activated_at=now,
+            updated_at=now,
+        )
+        self.store.record_external_hold(
+            "fan",
+            "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+            hold_until="2026-09-27T12:05:00.000Z",
+            updated_at=now,
+        )
+        self.store.record_smart_rule_intent(
+            "fan",
+            1,
+            "cccccccc-cccc-5ccc-8ccc-cccccccccccc",
+            rule["rule_uuid"],
+            1,
+            "telemetry:boot:1:0",
+            requested_at=now,
+        )
+        self.store.close()
+        self.store.open()
+
+        self.assertEqual(list(self.store.smart_rules()), [rule])
+        self.assertTrue(
+            self.store.smart_rule_runtime(rule["rule_uuid"], 1, updated_at=now)[
+                "is_active"
+            ]
+        )
+        self.assertIsNotNone(
+            self.store.active_external_hold("fan", now="2026-09-27T12:04:59.000Z")
+        )
+        self.assertIsNone(
+            self.store.active_external_hold("fan", now="2026-09-27T12:05:00.000Z")
+        )
+        self.assertEqual(self.store.smart_rule_intent("fan")["target_state"], 1)
+
+        changed = {**rule, "version": 2, "threshold": 31.0}
+        self.store.replace_smart_rules([changed], updated_at=now)
+        reset = self.store.smart_rule_runtime(rule["rule_uuid"], 2, updated_at=now)
+        self.assertFalse(reset["is_active"])
 
     def test_mqtt_inbox_is_byte_idempotent_and_survives_restart(self) -> None:
         self.store.open()

@@ -20,6 +20,7 @@ from .application.desktop_command_ingress import DesktopCommandIngress
 from .application.mqtt_consumer import MqttMessageBusSession
 from .application.mqtt_ingress import MqttIntentIngress
 from .application.physical_session import PhysicalSession
+from .application.smart_rule_runner import SmartRuleRunner
 from .application.sync_coordinator import SyncCoordinator
 from .application.sync_v1_mapper import SyncV1EventMapper
 from .backoff import ExponentialBackoff
@@ -35,6 +36,7 @@ from .runtime import (
     EdgeRuntime,
     MqttRecoveryWorker,
     RuntimeComponent,
+    SmartRuleWorker,
     SyncWorker,
 )
 
@@ -94,6 +96,14 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
         command_ingress = DesktopCommandIngress(coordinator)
         components["command-recovery"] = CommandRecoveryWorker(
             coordinator=coordinator, link=link, clock=clock
+        )
+        components["smart-rules"] = SmartRuleWorker(
+            runner=SmartRuleRunner(
+                store=resources.store,
+                coordinator=coordinator,
+                clock=clock,
+            ),
+            clock=clock,
         )
     else:
         resources.health.update("serial", ComponentState.OFFLINE, "SERIAL_DISABLED")

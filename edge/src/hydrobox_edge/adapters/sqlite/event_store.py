@@ -20,7 +20,7 @@ from ...security import (
 )
 
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -117,7 +117,66 @@ CREATE INDEX IF NOT EXISTS idx_outbox_due
     ON outbox(status, next_attempt_at, id);
 """
 
-_MIGRATIONS = {1: _MIGRATION_1, 2: _MIGRATION_2, 3: _MIGRATION_3, 4: _MIGRATION_4}
+_MIGRATION_5 = """
+ALTER TABLE command_inbox ADD COLUMN origin TEXT NOT NULL DEFAULT 'external'
+    CHECK (origin IN ('external', 'smart_rule'));
+ALTER TABLE command_inbox ADD COLUMN actuator_key TEXT;
+
+CREATE TABLE smart_rules_local (
+    rule_uuid TEXT PRIMARY KEY,
+    version INTEGER NOT NULL CHECK (version > 0),
+    definition_hash TEXT NOT NULL,
+    definition_json TEXT NOT NULL,
+    is_enabled INTEGER NOT NULL CHECK (is_enabled IN (0, 1)),
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX idx_smart_rules_local_enabled
+    ON smart_rules_local(is_enabled, rule_uuid);
+
+CREATE TABLE smart_rule_runtime (
+    rule_uuid TEXT PRIMARY KEY,
+    rule_version INTEGER NOT NULL CHECK (rule_version > 0),
+    is_active INTEGER NOT NULL DEFAULT 0 CHECK (is_active IN (0, 1)),
+    last_evidence_key TEXT,
+    last_activated_at TEXT,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (rule_uuid) REFERENCES smart_rules_local(rule_uuid) ON DELETE CASCADE
+);
+
+CREATE TABLE actuator_authority_holds (
+    actuator_key TEXT PRIMARY KEY,
+    command_uuid TEXT NOT NULL,
+    hold_until TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE reported_states (
+    actuator_key TEXT PRIMARY KEY,
+    state INTEGER NOT NULL CHECK (state IN (0, 1)),
+    basis TEXT NOT NULL,
+    observed_at TEXT NOT NULL,
+    command_uuid TEXT
+);
+
+CREATE TABLE smart_rule_intents (
+    actuator_key TEXT PRIMARY KEY,
+    target_state INTEGER NOT NULL CHECK (target_state IN (0, 1)),
+    command_uuid TEXT NOT NULL UNIQUE,
+    rule_uuid TEXT NOT NULL,
+    rule_version INTEGER NOT NULL CHECK (rule_version > 0),
+    evidence_key TEXT NOT NULL,
+    requested_at TEXT NOT NULL,
+    FOREIGN KEY (rule_uuid) REFERENCES smart_rules_local(rule_uuid) ON DELETE CASCADE
+);
+"""
+
+_MIGRATIONS = {
+    1: _MIGRATION_1,
+    2: _MIGRATION_2,
+    3: _MIGRATION_3,
+    4: _MIGRATION_4,
+    5: _MIGRATION_5,
+}
 
 
 class SQLiteEventStore:
@@ -306,28 +365,47 @@ class SQLiteEventStore:
             "outbox_retrying": int(totals["outbox_retrying"]),
         }
 
-    def register_command(self, command_uuid: str, payload: Mapping[str, Any]) -> Mapping[str, Any]:
+    def register_command(
+        self,
+        command_uuid: str,
+        payload: Mapping[str, Any],
+        *,
+        origin: str = "external",
+        actuator_key: str | None = None,
+    ) -> Mapping[str, Any]:
         if not command_uuid:
             raise ValueError("command_uuid is required")
+        if origin not in {"external", "smart_rule"}:
+            raise ValueError("unsupported command origin")
+        if actuator_key is not None and (
+            not isinstance(actuator_key, str) or not actuator_key
+        ):
+            raise ValueError("actuator_key must be a nonempty string when present")
         payload_json = _canonical_json(payload)
         payload_hash = hashlib.sha256(payload_json.encode("ascii")).hexdigest()
         try:
             self._execute(
-                "INSERT INTO command_inbox(command_uuid, payload_hash, payload_json, status, received_at) "
-                "VALUES (?, ?, ?, 'received', ?)",
-                (command_uuid, payload_hash, payload_json, _utc_now()),
+                "INSERT INTO command_inbox(command_uuid, payload_hash, payload_json, status, "
+                "received_at, origin, actuator_key) VALUES (?, ?, ?, 'received', ?, ?, ?)",
+                (command_uuid, payload_hash, payload_json, _utc_now(), origin, actuator_key),
                 allow_integrity_error=True,
             )
         except sqlite3.IntegrityError:
             pass
         row = self._execute(
-            "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at "
+            "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at, "
+            "origin, actuator_key "
             "FROM command_inbox WHERE command_uuid = ?",
             (command_uuid,),
         ).fetchone()
         if row is None:
             raise StoreError("command registration failed")
-        if row["payload_hash"] != payload_hash or row["payload_json"] != payload_json:
+        if (
+            row["payload_hash"] != payload_hash
+            or row["payload_json"] != payload_json
+            or row["origin"] != origin
+            or row["actuator_key"] != actuator_key
+        ):
             raise StoreError("command idempotency conflict")
         return _command_row(row)
 
@@ -362,7 +440,8 @@ class SQLiteEventStore:
 
     def command_record(self, command_uuid: str) -> Mapping[str, Any] | None:
         row = self._execute(
-            "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at "
+            "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at, "
+            "origin, actuator_key "
             "FROM command_inbox WHERE command_uuid = ?",
             (command_uuid,),
         ).fetchone()
@@ -395,7 +474,8 @@ class SQLiteEventStore:
         if limit < 1 or limit > 1000:
             raise ValueError("limit must be between 1 and 1000")
         rows = self._execute(
-            "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at "
+            "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at, "
+            "origin, actuator_key "
             "FROM command_inbox WHERE status IN ('received', 'accepted') ORDER BY received_at, command_uuid LIMIT ?",
             (limit,),
         ).fetchall()
@@ -657,6 +737,245 @@ class SQLiteEventStore:
             "readings": [json.loads(sample["payload_json"]) for sample in samples],
         }
 
+    def replace_smart_rules(
+        self, definitions: Sequence[Mapping[str, Any]], *, updated_at: str
+    ) -> None:
+        """Atomically replace the read-only Core snapshot used by Edge."""
+        if not isinstance(updated_at, str) or not updated_at:
+            raise ValueError("Smart Rule snapshot timestamp is required")
+        prepared: list[tuple[str, int, str, str, int, str]] = []
+        seen: set[str] = set()
+        for definition in definitions:
+            rule_uuid = definition.get("rule_uuid")
+            version = definition.get("version")
+            enabled = definition.get("is_enabled", True)
+            if not isinstance(rule_uuid, str) or not rule_uuid or rule_uuid in seen:
+                raise ValueError("Smart Rule snapshot contains an invalid or duplicate UUID")
+            if type(version) is not int or version < 1 or type(enabled) is not bool:
+                raise ValueError("Smart Rule snapshot contains invalid metadata")
+            payload_json = _canonical_json(definition)
+            prepared.append(
+                (
+                    rule_uuid,
+                    version,
+                    hashlib.sha256(payload_json.encode("ascii")).hexdigest(),
+                    payload_json,
+                    int(enabled),
+                    updated_at,
+                )
+            )
+            seen.add(rule_uuid)
+        with self.transaction():
+            for item in prepared:
+                self._execute(
+                    "INSERT INTO smart_rules_local(rule_uuid, version, definition_hash, "
+                    "definition_json, is_enabled, updated_at) VALUES (?, ?, ?, ?, ?, ?) "
+                    "ON CONFLICT(rule_uuid) DO UPDATE SET version = excluded.version, "
+                    "definition_hash = excluded.definition_hash, definition_json = excluded.definition_json, "
+                    "is_enabled = excluded.is_enabled, updated_at = excluded.updated_at",
+                    item,
+                )
+            if seen:
+                placeholders = ",".join("?" for _ in seen)
+                self._execute(
+                    f"DELETE FROM smart_rules_local WHERE rule_uuid NOT IN ({placeholders})",
+                    tuple(sorted(seen)),
+                )
+            else:
+                self._execute("DELETE FROM smart_rules_local")
+            self._execute(
+                "DELETE FROM smart_rule_runtime WHERE rule_version <> "
+                "(SELECT version FROM smart_rules_local WHERE "
+                "smart_rules_local.rule_uuid = smart_rule_runtime.rule_uuid)"
+            )
+            self._execute(
+                "DELETE FROM smart_rule_intents WHERE rule_version <> "
+                "(SELECT version FROM smart_rules_local WHERE "
+                "smart_rules_local.rule_uuid = smart_rule_intents.rule_uuid)"
+            )
+
+    def smart_rules(self, *, enabled_only: bool = True) -> Iterator[Mapping[str, Any]]:
+        clause = " WHERE is_enabled = 1" if enabled_only else ""
+        rows = self._execute(
+            "SELECT definition_json FROM smart_rules_local"
+            + clause
+            + " ORDER BY rule_uuid"
+        ).fetchall()
+        for row in rows:
+            yield json.loads(row["definition_json"])
+
+    def smart_rule_runtime(
+        self, rule_uuid: str, rule_version: int, *, updated_at: str
+    ) -> Mapping[str, Any]:
+        self._execute(
+            "INSERT INTO smart_rule_runtime(rule_uuid, rule_version, is_active, updated_at) "
+            "VALUES (?, ?, 0, ?) ON CONFLICT(rule_uuid) DO NOTHING",
+            (rule_uuid, rule_version, updated_at),
+        )
+        row = self._execute(
+            "SELECT rule_version, is_active, last_evidence_key, last_activated_at, updated_at "
+            "FROM smart_rule_runtime WHERE rule_uuid = ?",
+            (rule_uuid,),
+        ).fetchone()
+        if row is None or int(row["rule_version"]) != rule_version:
+            raise StoreError("Smart Rule runtime version is inconsistent")
+        return {
+            "rule_uuid": rule_uuid,
+            "rule_version": int(row["rule_version"]),
+            "is_active": bool(row["is_active"]),
+            "last_evidence_key": row["last_evidence_key"],
+            "last_activated_at": row["last_activated_at"],
+            "updated_at": row["updated_at"],
+        }
+
+    def save_smart_rule_runtime(
+        self,
+        rule_uuid: str,
+        rule_version: int,
+        *,
+        is_active: bool,
+        evidence_key: str,
+        last_activated_at: str | None,
+        updated_at: str,
+    ) -> None:
+        cursor = self._execute(
+            "UPDATE smart_rule_runtime SET is_active = ?, last_evidence_key = ?, "
+            "last_activated_at = ?, updated_at = ? WHERE rule_uuid = ? AND rule_version = ?",
+            (
+                int(is_active),
+                evidence_key,
+                last_activated_at,
+                updated_at,
+                rule_uuid,
+                rule_version,
+            ),
+        )
+        if cursor.rowcount != 1:
+            raise StoreError("unknown or stale Smart Rule runtime")
+
+    def latest_telemetry(self, sensor_key: str) -> Mapping[str, Any] | None:
+        row = self._execute(
+            "SELECT boot_id, batch_seq, sample_index, payload_json, observed_at "
+            "FROM telemetry_samples WHERE sensor_key = ? "
+            "ORDER BY observed_at DESC, boot_id DESC, batch_seq DESC, sample_index DESC LIMIT 1",
+            (sensor_key,),
+        ).fetchone()
+        if row is None:
+            return None
+        return {
+            "evidence_key": (
+                f"telemetry:{row['boot_id']}:{int(row['batch_seq'])}:"
+                f"{int(row['sample_index'])}"
+            ),
+            "payload": json.loads(row["payload_json"]),
+            "observed_at": row["observed_at"],
+        }
+
+    def record_external_hold(
+        self, actuator_key: str, command_uuid: str, *, hold_until: str, updated_at: str
+    ) -> None:
+        if not all(
+            isinstance(value, str) and value
+            for value in (actuator_key, command_uuid, hold_until, updated_at)
+        ):
+            raise ValueError("external authority hold fields are required")
+        self._execute(
+            "INSERT INTO actuator_authority_holds(actuator_key, command_uuid, hold_until, updated_at) "
+            "VALUES (?, ?, ?, ?) ON CONFLICT(actuator_key) DO UPDATE SET "
+            "command_uuid = excluded.command_uuid, hold_until = excluded.hold_until, "
+            "updated_at = excluded.updated_at "
+            "WHERE excluded.hold_until > actuator_authority_holds.hold_until",
+            (actuator_key, command_uuid, hold_until, updated_at),
+        )
+
+    def active_external_hold(
+        self, actuator_key: str, *, now: str
+    ) -> Mapping[str, Any] | None:
+        row = self._execute(
+            "SELECT actuator_key, command_uuid, hold_until, updated_at "
+            "FROM actuator_authority_holds WHERE actuator_key IN (?, '*') "
+            "AND hold_until > ? ORDER BY hold_until DESC LIMIT 1",
+            (actuator_key, now),
+        ).fetchone()
+        return None if row is None else dict(row)
+
+    def record_reported_state(
+        self, payload: Mapping[str, Any], *, observed_at: str
+    ) -> None:
+        actuator_key = payload.get("actuator_key")
+        state = payload.get("state")
+        basis = payload.get("basis")
+        if (
+            not isinstance(actuator_key, str)
+            or not actuator_key
+            or type(state) is not int
+            or state not in (0, 1)
+            or not isinstance(basis, str)
+            or not basis
+        ):
+            raise ValueError("invalid reported state")
+        self._execute(
+            "INSERT INTO reported_states(actuator_key, state, basis, observed_at, command_uuid) "
+            "VALUES (?, ?, ?, ?, ?) ON CONFLICT(actuator_key) DO UPDATE SET "
+            "state = excluded.state, basis = excluded.basis, observed_at = excluded.observed_at, "
+            "command_uuid = excluded.command_uuid",
+            (actuator_key, state, basis, observed_at, payload.get("command_uuid")),
+        )
+
+    def reported_state(self, actuator_key: str) -> Mapping[str, Any] | None:
+        row = self._execute(
+            "SELECT actuator_key, state, basis, observed_at, command_uuid "
+            "FROM reported_states WHERE actuator_key = ?",
+            (actuator_key,),
+        ).fetchone()
+        if row is None:
+            return None
+        result = dict(row)
+        result["state"] = int(result["state"])
+        return result
+
+    def record_smart_rule_intent(
+        self,
+        actuator_key: str,
+        target_state: int,
+        command_uuid: str,
+        rule_uuid: str,
+        rule_version: int,
+        evidence_key: str,
+        *,
+        requested_at: str,
+    ) -> None:
+        self._execute(
+            "INSERT INTO smart_rule_intents(actuator_key, target_state, command_uuid, rule_uuid, "
+            "rule_version, evidence_key, requested_at) VALUES (?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(actuator_key) DO UPDATE SET target_state = excluded.target_state, "
+            "command_uuid = excluded.command_uuid, rule_uuid = excluded.rule_uuid, "
+            "rule_version = excluded.rule_version, evidence_key = excluded.evidence_key, "
+            "requested_at = excluded.requested_at",
+            (
+                actuator_key,
+                target_state,
+                command_uuid,
+                rule_uuid,
+                rule_version,
+                evidence_key,
+                requested_at,
+            ),
+        )
+
+    def smart_rule_intent(self, actuator_key: str) -> Mapping[str, Any] | None:
+        row = self._execute(
+            "SELECT actuator_key, target_state, command_uuid, rule_uuid, rule_version, "
+            "evidence_key, requested_at FROM smart_rule_intents WHERE actuator_key = ?",
+            (actuator_key,),
+        ).fetchone()
+        if row is None:
+            return None
+        result = dict(row)
+        result["target_state"] = int(result["target_state"])
+        result["rule_version"] = int(result["rule_version"])
+        return result
+
     def enqueue_outbox(self, topic: str, payload: Mapping[str, Any], idempotency_key: str) -> int:
         if not topic or not idempotency_key:
             raise ValueError("topic and idempotency_key are required")
@@ -894,6 +1213,8 @@ def _command_row(row: sqlite3.Row) -> Mapping[str, Any]:
         "status": row["status"],
         "result": None if row["result_json"] is None else json.loads(row["result_json"]),
         "received_at": row["received_at"],
+        "origin": row["origin"],
+        "actuator_key": row["actuator_key"],
     }
 
 

@@ -30,7 +30,14 @@ class EventStore(Protocol):
 
     def operational_metrics(self) -> Mapping[str, Any]: ...
 
-    def register_command(self, command_uuid: str, payload: Mapping[str, Any]) -> Mapping[str, Any]: ...
+    def register_command(
+        self,
+        command_uuid: str,
+        payload: Mapping[str, Any],
+        *,
+        origin: str = "external",
+        actuator_key: str | None = None,
+    ) -> Mapping[str, Any]: ...
 
     def command_record(self, command_uuid: str) -> Mapping[str, Any] | None: ...
 
@@ -68,6 +75,57 @@ class EventStore(Protocol):
     def telemetry_batch_record(
         self, boot_id: str, batch_seq: int
     ) -> Mapping[str, Any] | None: ...
+
+    def replace_smart_rules(
+        self, definitions: Sequence[Mapping[str, Any]], *, updated_at: str
+    ) -> None: ...
+
+    def smart_rules(self, *, enabled_only: bool = True) -> Iterator[Mapping[str, Any]]: ...
+
+    def smart_rule_runtime(
+        self, rule_uuid: str, rule_version: int, *, updated_at: str
+    ) -> Mapping[str, Any]: ...
+
+    def save_smart_rule_runtime(
+        self,
+        rule_uuid: str,
+        rule_version: int,
+        *,
+        is_active: bool,
+        evidence_key: str,
+        last_activated_at: str | None,
+        updated_at: str,
+    ) -> None: ...
+
+    def latest_telemetry(self, sensor_key: str) -> Mapping[str, Any] | None: ...
+
+    def record_external_hold(
+        self, actuator_key: str, command_uuid: str, *, hold_until: str, updated_at: str
+    ) -> None: ...
+
+    def active_external_hold(
+        self, actuator_key: str, *, now: str
+    ) -> Mapping[str, Any] | None: ...
+
+    def record_reported_state(
+        self, payload: Mapping[str, Any], *, observed_at: str
+    ) -> None: ...
+
+    def reported_state(self, actuator_key: str) -> Mapping[str, Any] | None: ...
+
+    def record_smart_rule_intent(
+        self,
+        actuator_key: str,
+        target_state: int,
+        command_uuid: str,
+        rule_uuid: str,
+        rule_version: int,
+        evidence_key: str,
+        *,
+        requested_at: str,
+    ) -> None: ...
+
+    def smart_rule_intent(self, actuator_key: str) -> Mapping[str, Any] | None: ...
 
     def transition_command(
         self, command_uuid: str, status: str, result: Mapping[str, Any] | None = None

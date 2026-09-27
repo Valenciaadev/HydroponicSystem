@@ -229,6 +229,23 @@ class MqttRecoveryWorker:
             await _sleep_or_stop(self._clock, stop, self._interval_ms)
 
 
+class SmartRuleWorker:
+    def __init__(self, *, runner, clock: Clock, interval_ms: int = 1_000):
+        if type(interval_ms) is not int or interval_ms < 100:
+            raise ValueError("Smart Rule interval must be at least 100 ms")
+        self._runner = runner
+        self._clock = clock
+        self._interval_ms = interval_ms
+
+    async def run(self, stop: asyncio.Event) -> None:
+        while not stop.is_set():
+            try:
+                await self._runner.tick()
+            except TransientAdapterError:
+                pass
+            await _sleep_or_stop(self._clock, stop, self._interval_ms)
+
+
 async def _sleep_or_stop(clock: Clock, stop: asyncio.Event, milliseconds: int) -> None:
     sleeping = asyncio.create_task(clock.sleep(milliseconds / 1000.0))
     stopping = asyncio.create_task(stop.wait())

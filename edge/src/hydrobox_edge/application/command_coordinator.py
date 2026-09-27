@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from datetime import timedelta, timezone
 from typing import Any
 
 from ..domain.commands import CommandOperation, PhysicalCommand
@@ -29,6 +30,7 @@ class CommandCoordinator:
         maximum_ttl_ms: int = 60_000,
         retry_after_ms: int = 750,
         query_after_ms: int = 2_000,
+        external_hold_seconds: int = 300,
     ):
         if any(
             type(value) is not int or value < 1
@@ -37,17 +39,28 @@ class CommandCoordinator:
             raise ValueError("command timing policies must be positive integers")
         if maximum_ttl_ms < 100:
             raise ValueError("maximum command TTL must allow the protocol minimum")
+        if type(external_hold_seconds) is not int or not 1 <= external_hold_seconds <= 3_600:
+            raise ValueError("external command hold must be between 1 and 3600 seconds")
         self._serial = serial
         self._store = store
         self._session = session
         self._maximum_ttl_ms = maximum_ttl_ms
         self._retry_after_ms = retry_after_ms
         self._query_after_ms = query_after_ms
+        self._external_hold_seconds = external_hold_seconds
 
-    async def submit(self, command: PhysicalCommand, *, ttl_ms: int) -> CommandDispatch:
+    async def submit(
+        self,
+        command: PhysicalCommand,
+        *,
+        ttl_ms: int,
+        origin: str = "external",
+    ) -> CommandDispatch:
         command.validate()
         if type(ttl_ms) is not int or not 100 <= ttl_ms <= self._maximum_ttl_ms:
             raise ValueError("command TTL is outside configured policy")
+        if origin not in {"external", "smart_rule"}:
+            raise ValueError("unsupported command origin")
 
         request = _request_payload(command)
         existing = self._store.command_record(command.command_uuid)
@@ -56,11 +69,31 @@ class CommandCoordinator:
             wire_fields = self._session.command_envelope(ttl_ms)
             wire_fields.update(_wire_request(command))
             payload: dict[str, Any] = {"request": request, "ttl_ms": ttl_ms, "wire_fields": wire_fields}
-            record = self._store.register_command(command.command_uuid, payload)
+            with self._store.transaction():
+                record = self._store.register_command(
+                    command.command_uuid,
+                    payload,
+                    origin=origin,
+                    actuator_key=command.actuator_key,
+                )
+                if origin == "external":
+                    now = self._session.clock.now_utc().astimezone(timezone.utc)
+                    self._store.record_external_hold(
+                        command.actuator_key or "*",
+                        command.command_uuid,
+                        hold_until=_timestamp(
+                            now + timedelta(seconds=self._external_hold_seconds)
+                        ),
+                        updated_at=_timestamp(now),
+                    )
         else:
             record = existing
             payload = record["payload"]
-            if payload.get("request") != request or payload.get("ttl_ms") != ttl_ms:
+            if (
+                payload.get("request") != request
+                or payload.get("ttl_ms") != ttl_ms
+                or record.get("origin") != origin
+            ):
                 raise CommandHandoffBlocked("command idempotency conflict")
             wire_fields = dict(payload["wire_fields"])
 
@@ -167,7 +200,13 @@ class CommandCoordinator:
                 # ambiguous and syncable, but is never replayed automatically.
                 results.append(CommandDispatch(command.command_uuid, str(record["status"]), False))
                 continue
-            results.append(await self.submit(command, ttl_ms=int(payload["ttl_ms"])))
+            results.append(
+                await self.submit(
+                    command,
+                    ttl_ms=int(payload["ttl_ms"]),
+                    origin=str(record.get("origin", "external")),
+                )
+            )
         return results
 
 
@@ -195,3 +234,7 @@ def _deadline_reached(now_ms: int, deadline_ms: int) -> bool:
 def _elapsed(now_ms: int, then_ms: int, interval_ms: int) -> bool:
     elapsed = (now_ms - then_ms) & 0xFFFFFFFF
     return elapsed < 0x80000000 and elapsed >= interval_ms
+
+
+def _timestamp(value) -> str:
+    return value.isoformat(timespec="milliseconds").replace("+00:00", "Z")

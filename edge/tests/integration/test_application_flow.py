@@ -427,6 +427,9 @@ class ApplicationFlowTests(unittest.IsolatedAsyncioTestCase):
         items = list(self.store.pending_outbox(10))
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["payload"]["boot_id"], BOOT_ID)
+        reported = self.store.reported_state("fan")
+        self.assertEqual(reported["state"], 0)
+        self.assertEqual(reported["command_uuid"], COMMAND_UUID)
 
 
 if __name__ == "__main__":

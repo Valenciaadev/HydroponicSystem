@@ -14,7 +14,7 @@ from hydrobox_edge.application.mqtt_consumer import MqttMessageBusSession
 from hydrobox_edge.application.mqtt_ingress import MqttIntentIngress
 from hydrobox_edge.config import EdgeConfig
 
-from edge.tests.support.mqtt_test_broker import (
+from tests.support.mqtt_test_broker import (
     MqttTestBroker,
     mqtt_connect,
     mqtt_publish,
