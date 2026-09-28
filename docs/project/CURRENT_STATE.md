@@ -7,7 +7,7 @@ tienen prioridad.
 
 | Repo / rama | Baseline funcional publicado | Estado |
 |---|---|---|
-| Desktop `feature/db-v2` | `b948353` publicado / `880d745` local | HD-021 baseline software validado localmente; push/CI y validación gráfica real pendientes |
+| Desktop `feature/db-v2` | `a735074` publicado / `9f3620d` local | HD-021 baseline publicado; corrección del test Linux lista para push y CI; validación gráfica real pendiente |
 | Web `feature-valencia` | `be7e19b` | feed HD-019 publicado y CI verde; limpio |
 | Mobile `feature-valencia` | `698dda9` | limpio; MB-008 publicado |
 
@@ -59,6 +59,9 @@ secretos, hardware real ni migración sobre DB persistente.
   `QApplication`, centra login, adapta sin scroll los formularios largos,
   reorganiza Inicio y añade scroll de seguridad a navegación/contenido. La
   matriz y sus límites viven en `RESPONSIVE_HIDPI_VALIDATION.md`.
+- **Responsive/HiDPI CI:** `9f3620d` mantiene el fake de usuarios durante toda
+  la prueba de recarga y valida separación positiva sin depender del redondeo
+  geométrico interno de cada plataforma Qt.
 
 ## Verificación confirmada
 
@@ -66,6 +69,9 @@ secretos, hardware real ni migración sobre DB persistente.
   con Python 3.10.11.
 - Desktop: verificador oficial aislado **170/170 Python**, **42/42 SQL**, fresh
   install Core v7 y upgrades v2→v3→v4→v5→v6→v7; cleanup de contenedores OK.
+- UI focalizada: **16/16 en Windows** y **16/16 en Linux amd64 efímero**;
+  renderer Linux generó 8 PNG y el manifiesto de los 4 perfiles. El contenedor
+  temporal se eliminó después de la prueba.
 - Web: suite completa **205 tests / 2,396 assertions** y build Vite.
 - Mobile: manifests Web/Mobile byte-identical
   (`CC8BA8E67EF50B4E5B6CF0733151AC60622E56CAD40AEB61688717E8C69F0CB5`).
@@ -99,11 +105,16 @@ verificación oficial aislada pasó y no modificó la DB persistente.
   Windows/Linux/Jetson. El renderer Windows offscreen genera geometría y
   manifiesto, pero su plugin no rasteriza texto; no cuenta como evidencia
   tipográfica. Jetson permanece **HARDWARE GATED**.
+- La ejecución Linux `36373229643` confirmó arm64, build amd64 y smoke de
+  runtime, pero se canceló al quedar bloqueado el test de usuarios: el fake se
+  liberaba antes de la segunda carga y CI abría un modal al intentar una DB
+  inexistente. `9f3620d` corrige únicamente el test y está validado en Linux;
+  falta publicarlo y obtener una ejecución oficial verde.
 
 ## Siguiente acción EXACTA
 
-1. Autorizar y publicar `880d745`; observar `Linux Desktop package` y descargar
-   `hydrobox-responsive-matrix-linux-amd64`.
+1. Autorizar y publicar `9f3620d`; observar `Linux Desktop package` y descargar
+   `hydrobox-responsive-matrix-linux-amd64` de la nueva ejecución verde.
 2. Ejecutar el checklist de `RESPONSIVE_HIDPI_VALIDATION.md` en Windows y Linux
    gráficos reales, registrando resolución, escala, backend y capturas.
 3. Durante una sesión de hardware autorizada, inventariar pantalla/escala de la
