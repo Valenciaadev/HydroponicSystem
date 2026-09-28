@@ -440,10 +440,11 @@ multiplataforma. La unidad ejecutable es Desktop #26 (`HD-021`); debe producir
 una matriz reproducible y distinguir evidencia automatizada/offscreen de
 validación visual real en Windows, Linux y Jetson.
 
-El baseline software local `880d745` ya habilita HiDPI antes de `QApplication`,
+El baseline software publicado `880d745` ya habilita HiDPI antes de `QApplication`,
 acota formularios sin scroll, refluye Inicio y añade evidencia automatizada para
-los cuatro perfiles. Pasa 170/170 Python y 42/42 SQL. Permanece **PENDIENTE** el
-push/CI Linux y la matriz gráfica real Windows/Linux/Jetson; un runner arm64 no
+los cuatro perfiles. Pasa 170/170 Python y 42/42 SQL. La CI Linux
+`36376725105` es verde en amd64/arm64 y publicó la matriz offscreen. Permanece
+**PENDIENTE** la matriz gráfica real Windows/Linux/Jetson; un runner arm64 no
 sustituye una Jetson con monitor. Ver `RESPONSIVE_HIDPI_VALIDATION.md`.
 
 ### Fase 31 — Pulido técnico — PENDIENTE

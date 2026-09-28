@@ -7,7 +7,7 @@ tienen prioridad.
 
 | Repo / rama | Baseline funcional publicado | Estado |
 |---|---|---|
-| Desktop `feature/db-v2` | `a735074` publicado / `9f3620d` local | HD-021 baseline publicado; corrección del test Linux lista para push y CI; validación gráfica real pendiente |
+| Desktop `feature/db-v2` | `24d5607` | HD-021 baseline y corrección Linux publicados; CI verde; validación gráfica real pendiente |
 | Web `feature-valencia` | `be7e19b` | feed HD-019 publicado y CI verde; limpio |
 | Mobile `feature-valencia` | `698dda9` | limpio; MB-008 publicado |
 
@@ -72,6 +72,10 @@ secretos, hardware real ni migración sobre DB persistente.
 - UI focalizada: **16/16 en Windows** y **16/16 en Linux amd64 efímero**;
   renderer Linux generó 8 PNG y el manifiesto de los 4 perfiles. El contenedor
   temporal se eliminó después de la prueba.
+- CI oficial `36376725105`: paquete/runtime **amd64 y arm64 PASS**; los 16 tests
+  UI pasan dentro del paquete amd64 y el artifact
+  `hydrobox-responsive-matrix-linux-amd64` contiene 8 PNG legibles más su
+  manifiesto. Revisión offscreen sin cortes ni superposiciones.
 - Web: suite completa **205 tests / 2,396 assertions** y build Vite.
 - Mobile: manifests Web/Mobile byte-identical
   (`CC8BA8E67EF50B4E5B6CF0733151AC60622E56CAD40AEB61688717E8C69F0CB5`).
@@ -101,23 +105,21 @@ verificación oficial aislada pasó y no modificó la DB persistente.
   Windows/Herd llega al publisher PHP pero termina en `mqtt.broker_unavailable`;
   no invalida la CI canónica y queda como observación de portabilidad local, sin
   datos persistentes ni secretos implicados.
-- HD-021 aún requiere CI Linux después del push y revisión gráfica real en
-  Windows/Linux/Jetson. El renderer Windows offscreen genera geometría y
+- HD-021 aún requiere revisión gráfica real en Windows/Linux/Jetson. El
+  renderer Windows offscreen genera geometría y
   manifiesto, pero su plugin no rasteriza texto; no cuenta como evidencia
   tipográfica. Jetson permanece **HARDWARE GATED**.
 - La ejecución Linux `36373229643` confirmó arm64, build amd64 y smoke de
   runtime, pero se canceló al quedar bloqueado el test de usuarios: el fake se
   liberaba antes de la segunda carga y CI abría un modal al intentar una DB
   inexistente. `9f3620d` corrige únicamente el test y está validado en Linux;
-  falta publicarlo y obtener una ejecución oficial verde.
+  la ejecución sucesora `36376725105` confirmó la corrección y quedó verde.
 
 ## Siguiente acción EXACTA
 
-1. Autorizar y publicar `9f3620d`; observar `Linux Desktop package` y descargar
-   `hydrobox-responsive-matrix-linux-amd64` de la nueva ejecución verde.
-2. Ejecutar el checklist de `RESPONSIVE_HIDPI_VALIDATION.md` en Windows y Linux
+1. Ejecutar el checklist de `RESPONSIVE_HIDPI_VALIDATION.md` en Windows y Linux
    gráficos reales, registrando resolución, escala, backend y capturas.
-3. Durante una sesión de hardware autorizada, inventariar pantalla/escala de la
+2. Durante una sesión de hardware autorizada, inventariar pantalla/escala de la
    Jetson y ejecutar el mismo checklist; hasta entonces no cerrar Desktop #26.
-4. Corregir cualquier defecto reproducible, repetir 170/170 + 42/42 y cerrar
+3. Corregir cualquier defecto reproducible, repetir 170/170 + 42/42 y cerrar
    HD-021 solo cuando la matriz real satisfaga los criterios del issue.

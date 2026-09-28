@@ -26,11 +26,11 @@ Una combinación se acepta cuando:
 
 | Perfil | Resolución física | Escala | Viewport lógico de referencia | Evidencia automatizada | Evidencia gráfica real |
 |---|---:|---:|---:|---|---|
-| Compacto | 1366×768 | 100 % | 1366×768 | Windows local: PASS | Windows: PENDIENTE tras este cambio |
-| Full HD | 1920×1080 | 125 % | 1536×864 | Windows local: PASS | Windows/Linux: PENDIENTE |
-| 2K | 2560×1440 | 150 % | 1707×960 | Windows local: PASS | Windows/Linux: PENDIENTE |
-| 4K | 3840×2160 | 200 % | 1920×1080 | Windows local: PASS | Windows/Linux: PENDIENTE |
-| Jetson | pantalla real por inventariar | escala real por inventariar | no asumir | arm64 package CI: PENDIENTE | **HARDWARE GATE / PENDIENTE** |
+| Compacto | 1366×768 | 100 % | 1366×768 | Windows local + Linux CI: PASS | Windows/Linux: PENDIENTE |
+| Full HD | 1920×1080 | 125 % | 1536×864 | Windows local + Linux CI: PASS | Windows/Linux: PENDIENTE |
+| 2K | 2560×1440 | 150 % | 1707×960 | Windows local + Linux CI: PASS | Windows/Linux: PENDIENTE |
+| 4K | 3840×2160 | 200 % | 1920×1080 | Windows local + Linux CI: PASS | Windows/Linux: PENDIENTE |
+| Jetson | pantalla real por inventariar | escala real por inventariar | no asumir | arm64 package CI: PASS | **HARDWARE GATE / PENDIENTE** |
 
 `PASS` automatizado significa geometría/estructura comprobada; no acredita la
 calidad tipográfica de un monitor real. La matriz no combina 1366×768 con 200 %
@@ -72,6 +72,13 @@ El renderer genera PNG y `responsive-matrix.json`, todos clasificados
 `AUTOMATED_OFFSCREEN`. En este host Windows el plugin Qt offscreen no rasteriza
 texto, aunque sí geometría, bordes y controles; por eso sus PNG no son evidencia
 tipográfica. La CI Linux genera y publica el mismo artifact para inspección.
+
+La ejecución oficial Linux `36376725105` sobre Desktop `24d5607` pasó los jobs
+amd64 y arm64. En amd64 ejecutó los 16 tests UI contra el paquete instalado y
+publicó `hydrobox-responsive-matrix-linux-amd64`: ocho PNG y el manifiesto de
+los cuatro perfiles. La inspección offscreen confirmó texto legible, contenido
+completo, separación positiva y ausencia de cortes/superposiciones. Esta
+evidencia automatizada no acredita compositor, monitor ni escala física real.
 
 ## Checklist manual antes de cerrar Desktop #26
 

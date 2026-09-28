@@ -337,10 +337,11 @@ Estado de ejecución al 2026-09-27:
   base visual, Automation y
   estados vacíos probados y **CLOSED** como Desktop #33. Responsive/HiDPI
   integral permanece en HD-021;
-- `HD-021`: **BASELINE SOFTWARE COMPLETADO LOCALMENTE / VALIDACIÓN REAL
-  PENDIENTE** en `880d745`; HiDPI Qt, formularios responsive sin scroll, Inicio
-  adaptable, renderer/manifiesto y 170/170 tests están listos. Push/CI y matriz
-  gráfica Windows/Linux/Jetson siguen abiertas; ver
+- `HD-021`: **BASELINE SOFTWARE PUBLICADO / CI VERDE / VALIDACIÓN REAL
+  PENDIENTE** en `880d745`–`24d5607`; HiDPI Qt, formularios responsive sin
+  scroll, Inicio adaptable, renderer/manifiesto, 170/170 tests y CI Linux
+  `36376725105` amd64/arm64 están validados. La matriz gráfica real
+  Windows/Linux/Jetson sigue abierta; ver
   `RESPONSIVE_HIDPI_VALIDATION.md`;
 - `MB-001`: **COMPLETADO / PUBLICADO** en Mobile `9e4eef9`–`f4bb635`; CI
   `35002475731` y `35003103537` pasan 10/10 unit, lint y assemble; Mobile #2
