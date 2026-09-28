@@ -94,6 +94,12 @@ En cada plataforma real:
 6. usar datos vacíos y registros con textos largos; verificar tabla/gráfica;
 7. guardar capturas sin datos sensibles y anotar cualquier excepción.
 
+Checkpoint operativo del 2026-09-27: el usuario realizará esta matriz en los
+equipos reales y entregará un `.txt` con hallazgos más evidencia visual. El
+desarrollo queda pausado hasta recibirlos. Para esta revisión de interfaz no es
+necesario conectar Arduino, sensores, actuadores ni cámara, y no debe iniciarse
+el runtime Edge que controla hardware físico.
+
 Linux offscreen y un runner arm64 **no equivalen** a Jetson con monitor real.
 Desktop #26 solo puede cerrarse cuando Windows y Linux reales estén revisados y
 la validación Jetson se ejecute durante una sesión autorizada de hardware, o la

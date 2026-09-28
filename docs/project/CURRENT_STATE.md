@@ -7,14 +7,16 @@ tienen prioridad.
 
 | Repo / rama | Baseline funcional publicado | Estado |
 |---|---|---|
-| Desktop `feature/db-v2` | `24d5607` | HD-021 baseline y corrección Linux publicados; CI verde; validación gráfica real pendiente |
+| Desktop `feature/db-v2` | `64ee095` | HD-021 baseline y matriz Linux verde; publicación del checkpoint y validación gráfica real pendientes de este cierre |
 | Web `feature-valencia` | `be7e19b` | feed HD-019 publicado y CI verde; limpio |
 | Mobile `feature-valencia` | `698dda9` | limpio; MB-008 publicado |
 
 HD-018 está publicado: Desktop/Edge `3f57e60`–`55e6a10`, Web
 `3af4c52`–`1f38eee` y Mobile `a301406`–`698dda9`.
 `../Firmware/` y `../Legacy-Reference/` siguen **READ-ONLY**. No hubo deployment,
-secretos, hardware real ni migración sobre DB persistente.
+secretos ni operación de hardware real. La DB DEV local fue actualizada de Core
+v4 a Core v7 mediante las migraciones incrementales 005, 006 y 007, después de
+crear un respaldo comprimido recuperable fuera del repositorio.
 
 ## Fase y subfase exactas
 
@@ -22,7 +24,8 @@ secretos, hardware real ni migración sobre DB persistente.
 - Fase actual: **Fase 30 / HD-021 — Responsive / HiDPI multiplataforma**.
 - Estado: **AUDIT/DESIGN/IMPLEMENT/TEST locales completos; VALIDACIÓN
   MULTIPLATAFORMA EN PROCESO. No afirmar compatibilidad final sin evidencia
-  gráfica real**.
+  gráfica real. Desarrollo pausado por solicitud del usuario mientras reúne la
+  matriz Windows/Linux/Jetson, un `.txt` de hallazgos y capturas**.
 - Issues recién cerradas: Desktop #24 (`HD-019`) y Epic #37 (`HD-E05`).
 - Issue actual: Desktop #26 (`HD-021`).
 - `DEC-074` está **Accepted**: WebRTC cifrado, WHIP/WHEP mediante
@@ -76,6 +79,12 @@ secretos, hardware real ni migración sobre DB persistente.
   UI pasan dentro del paquete amd64 y el artifact
   `hydrobox-responsive-matrix-linux-amd64` contiene 8 PNG legibles más su
   manifiesto. Revisión offscreen sin cortes ni superposiciones.
+- DB DEV local: upgrade incremental **v4→v5→v6→v7** completado sobre
+  `hydrobox-mariadb-dev`; se confirmaron versiones 1–7, 30 tablas, 1 vista,
+  dominios Sync/Alerts/Smart Rules y conexión real de Desktop. Respaldo previo:
+  `%TEMP%\hydrobox-core-pre-v5-20260927-224945.sql.gz` (30,150 bytes).
+- Configuración DB Desktop: **10/10** pruebas focalizadas y `compileall` sin
+  errores después del upgrade operacional.
 - Web: suite completa **205 tests / 2,396 assertions** y build Vite.
 - Mobile: manifests Web/Mobile byte-identical
   (`CC8BA8E67EF50B4E5B6CF0733151AC60622E56CAD40AEB61688717E8C69F0CB5`).
@@ -87,9 +96,9 @@ secretos, hardware real ni migración sobre DB persistente.
   mTLS/ACL, simulación Desktop–Edge–Firmware–Core, Web y Mobile sobre
   Desktop `9c3db2a`, Web `be7e19b` y Mobile `698dda9`.
 
-El primer intento directo de la suite Desktop apuntó a la DB DEV desactualizada
-y falló solo por tablas Core v6 ausentes. No es corrupción ni una regresión; la
-verificación oficial aislada pasó y no modificó la DB persistente.
+El primer intento directo de la suite Desktop había apuntado a la DB DEV
+desactualizada y falló solo por tablas Core v6 ausentes. No era corrupción ni
+una regresión; la DB persistente ya está en Core v7 y Desktop confirmó conexión.
 
 ## Riesgos y pendientes
 
@@ -97,8 +106,9 @@ verificación oficial aislada pasó y no modificó la DB persistente.
   codec acelerado, capacidad, HIL y secretos reales continúan **GATED**.
 - Sin relay real no puede acreditarse media end-to-end ni estados `live` de
   producción. Los tests actuales prueban contratos, auth, lifecycle y fakes.
-- La DB DEV persistente puede seguir por debajo de Core v7; actualizarla es una
-  operación operacional separada, no requisito para los tests aislados.
+- El respaldo pre-upgrade de la DB DEV queda retenido temporalmente hasta que el
+  usuario confirme el arranque y la revisión visual; no contiene código ni está
+  versionado.
 - Desktop no reproduce WHEP todavía; esto no reintroduce ownership físico ni
   bloquea los consumers Web/Mobile de HD-018, pero queda como backlog de UX.
 - El harness MQTT explícito pasa en CI Ubuntu. Su ejecución manual en este host
@@ -117,9 +127,10 @@ verificación oficial aislada pasó y no modificó la DB persistente.
 
 ## Siguiente acción EXACTA
 
-1. Ejecutar el checklist de `RESPONSIVE_HIDPI_VALIDATION.md` en Windows y Linux
-   gráficos reales, registrando resolución, escala, backend y capturas.
-2. Durante una sesión de hardware autorizada, inventariar pantalla/escala de la
-   Jetson y ejecutar el mismo checklist; hasta entonces no cerrar Desktop #26.
-3. Corregir cualquier defecto reproducible, repetir 170/170 + 42/42 y cerrar
-   HD-021 solo cuando la matriz real satisfaga los criterios del issue.
+1. **Esperar** el `.txt` y las capturas del usuario; no iniciar otra fase mientras
+   se completa la revisión Windows/Linux/Jetson solicitada.
+2. Al recibirlos, clasificar cada hallazgo contra el checklist de
+   `RESPONSIVE_HIDPI_VALIDATION.md`, reproducirlo y corregirlo sin mezclar scopes.
+3. Repetir 170/170 + 42/42, actualizar la matriz real y cerrar Desktop #26 solo
+   cuando sus criterios se satisfagan. No conectar, flashear ni accionar hardware
+   para pruebas puramente visuales.
