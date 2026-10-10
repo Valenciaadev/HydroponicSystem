@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-10**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-Siguiente unidad: HD-022 / Desktop #27.**
+HD-022 / Desktop #27: ajuste visual local previo al inventario de deuda.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `76f3302` | CI `38085836723` SUCCESS; #26 CLOSED |
+| Desktop `feature/db-v2` | código `76f3302`, docs `cb20cc5` | local `911fb7f`: hortalizas/sidebar; sin push |
 | Web `feature-valencia` | `be7e19b` | sin cambios en esta etapa |
 | Mobile `feature-valencia` | `698dda9` | sin cambios en esta etapa |
 
@@ -22,7 +22,9 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Preferencias completas y verificadas**, más aceptación visual del
+- Subfase: **correcciones locales de hortalizas/sidebar listas para revisión**;
+  inventario HD-022 aún no iniciado. Ver `DESKTOP_CROP_SIDEBAR_FOLLOWUP.md`.
+  Preferencias completas y verificadas, más aceptación visual del
   usuario en sus perfiles de uso. DEC-079 excluye 1366×768 y 4K de aceptación
   física; Linux fue aceptado por reporte del usuario. CI final SUCCESS y cierre confirmado; no fabricar evidencia física/JetPack/HIL.
 - Fuentes recibidas: `Correcciones e Imágenes de la interfaz.docx` completo y
@@ -74,7 +76,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
 
 ## Verificación
 
-- **200/200 Python** contra MariaDB temporal en la última ejecución, fresh
+- **200/200 Python** contra MariaDB temporal en la última suite integral (#26), fresh
   Core v7 y cleanup OK.
 - **42/42 SQL** y upgrades v2→v3→v4→v5→v6→v7 en la validación anterior;
   no se modificó SQL en esta revisión.
@@ -84,8 +86,8 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   los cuatro perfiles; Windows Qt windows y Linux offscreen revisados.
   El manifiesto registra viewport/DPR efectivo y clasificación; no equivale a
   aceptación sobre monitor/compositor/JetPack físico.
-- CI Linux ampliada para tests/renders; **no ejecutada remotamente** en esta
-  iteración porque no hubo push.
+- CI Linux ampliada para tests/renders; las iteraciones iniciales no se
+  publicaron hasta la aceptación. El cierre #26 tiene CI verde abajo.
 - Segunda revisión: **21/21 focales Linux**, regressions de ambos roles y
   fuentes 90/100/110/120 %. Benchmark UI simulado Qt Windows: mediana 14.81 ms
   Admin / 19.23 ms Trabajador; máximo 33.53 / 27.67 ms. No mide DB/red/Jetson
@@ -104,6 +106,9 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   `DESKTOP_PREFERENCES.md`. Confirmación de sesión, errores/rollback y reintento.
 - DB DEV local fue actualizada v4→v7 el 2026-09-27; no se volvió a modificar
   durante esta tarea. No usar `hydrophonic_sys` para pruebas.
+- Corte actual `911fb7f`: **35/35 focales Windows/offscreen**, compilación y
+  diff check. Renders Windows de ambos roles; tests de colores en tres paletas.
+  Sin nuevas pruebas DB/Linux ni CI remota en este corte, aún no publicado.
 
 ## Contexto de ecosistema que sigue vigente
 
@@ -125,9 +130,9 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-1. HD-021 ya publicado/verificado/cerrado. CI corresponde al último SHA
-   funcional `76f3302`; este checkpoint solo cambia documentación.
-2. Empezar AUDIT de HD-022 / Desktop #27: inventariar deuda por severidad,
+1. Revisar/publicar el ajuste `911fb7f` con autorización. No hacer push de esta
+   nueva unidad automáticamente. #26 conserva su cierre histórico.
+2. Después empezar AUDIT de HD-022 / Desktop #27: inventariar deuda por severidad,
    responsabilidad y evidencia antes de elegir el primer slice de pulido.
 3. Mantener WHEP Desktop, servidor, JetPack/HIL y hardware como pendientes
    reales en sus gates; el cierre visual no los marca implementados.
