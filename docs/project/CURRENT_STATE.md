@@ -1,7 +1,8 @@
 # HydroBox — Estado actual
 
 Actualizado: **2026-10-10**. Leer junto con `AGENTS.md`; Git y código real
-tienen prioridad. **Detenido para revisión general del usuario.**
+tienen prioridad. **Última corrección visual aceptada; cierre de HD-021 aún
+pendiente de completar/verificar alcance y evidencia.**
 
 ## Repositorios y Git
 
@@ -21,8 +22,9 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase publicada completa: **Fase 29 / HD-019 — Smart Rules**.
 - Actual: **Fase 30 / HD-021 — Responsive / HiDPI**, Desktop #26 sigue abierto.
-- Subfase: **correcciones del reporte real IMPLEMENTADAS y PROBADAS; aceptación
-  visual general PENDIENTE**. El usuario pidió detenerse al terminar.
+- Subfase: **correcciones visuales aceptadas por el usuario**, quien autorizó
+  continuar y publicar/cerrar solo después de comprobar completitud. La auditoría
+  del documento reentregado y de GitHub #26 confirmó pendientes abajo.
 - Fuentes recibidas: `Correcciones e Imágenes de la interfaz.docx` completo y
   43 capturas de `Evidencia Windows y Linux.zip`. El usuario reporta similitud
   Linux/Windows; las imágenes entregadas son Windows.
@@ -110,12 +112,21 @@ reales permanecen bajo sus gates. ML sigue después de operación/dataset fiable
 
 ## Siguiente acción EXACTA
 
-1. **Esperar la revisión general del usuario** sobre `22bc594`: tamaño de
-   cámara y tarjetas de Inicio, ambos roles. Las correcciones de fondos y
-   Avisos/Preferencias de `e92020e` permanecen. Mantener también
-   la revisión de diálogos/fuente y respuesta en Jetson. No iniciar otra fase.
-2. Si reporta defectos, reproducirlos, corregirlos y repetir pruebas pertinentes;
-   volver a detenerse para revisión.
-3. Después de aceptación, publicar únicamente con autorización y comprobar CI.
-   Cerrar HD-021 solo con su evidencia/criterios completos; después retomar el
-   orden de `ROADMAP.md`.
+1. Informar el resultado de la auditoría: la recomendación adicional del DOCX
+   sobre Configuración está parcial. Tamaño/contraste/consulta de cuenta y
+   exclusión del usuario propio existen; selector de paletas y edición propia
+   no. El DOCX no define inequívocamente campos editables ni exige edición de
+   credenciales: acordar ese alcance, no presentarlo como ya implementado.
+2. Registrar/completar aceptación de la matriz #26: el usuario reportó revisión
+   Windows/Linux de sus perfiles habituales y ahora acepta la última corrección.
+   Eso no acredita los perfiles físicos 1366×768/100 % y 4K/200 % ni un registro
+   reproducible de Jetson completo. No sustituirlos por offscreen/runner arm64;
+   admitir excepciones solo mediante aceptación explícita de alcance.
+3. #26 sigue OPEN, confirmado vía GitHub el 2026-10-10. La nueva autorización
+   de push/cierre está condicionada a estar todo listo; no se ejecutó push ni
+   cierre en la auditoría. Hay ocho commits locales anteriores de implementación/
+   docs hasta `cc5aa7d`, más este checkpoint de auditoría. Sin nuevos cambios de
+   aplicación; Web y Mobile permanecen limpios.
+4. Una vez resueltos alcance/evidencia, verificar la unidad final, publicar con
+   la autorización aplicable, comprobar CI y cerrar #26 solo si cumple sus
+   criterios. Después retomar el orden de `ROADMAP.md`.
