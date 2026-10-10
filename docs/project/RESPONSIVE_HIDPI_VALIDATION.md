@@ -90,6 +90,11 @@ la aceptación de la versión corregida. Pruebas actuales: 178/178 Python,
 42/42 SQL, 43 focales Windows y 22 Linux, con renders revisados.
 El usuario pidió detenerse ahora para una revisión general del nuevo bloque.
 
+La segunda revisión queda en `0f9c026` y `DESKTOP_VISUAL_FOLLOWUP.md`: regresiones
+de las 13 imágenes, prueba común Admin/Trabajador, fuentes 90–120 %, retorno de
+cámara fullscreen, centrado y consultas UI en segundo plano. Suite actual
+185/185 Python; revisión física del usuario sigue pendiente.
+
 En cada plataforma real:
 
 1. registrar SO, backend (`Windows`, `X11` o `Wayland`), resolución y escala;

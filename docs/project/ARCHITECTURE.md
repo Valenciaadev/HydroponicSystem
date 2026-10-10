@@ -177,6 +177,12 @@ una acción «Ya la revisé». Configuración guarda únicamente preferencias lo
 de texto/contraste mediante QSettings y consulta la cuenta autenticada en
 lectura. No crea una autoridad nueva ni modifica permisos, servicios o Core.
 
+`0f9c026` mantiene este ownership y añade BackgroundCall para lecturas UI: jobs
+sin widgets en QThreadPool, resultado queued en el hilo Qt y una lectura por
+frontera. Los services/repositories mantienen sus transacciones y validaciones;
+no se traslada scheduling ni control físico. El preview puede ampliarse a
+fullscreen, pero Desktop aún no integra reproducción WHEP.
+
 **IMPLEMENTADO:** repositories DB v2 Domains 1–7, alertas durables, commands
 `set_state`/`run_for`, dosificación manual, Automation
 `once/daily/weekdays`, historial durable, misfire/deduplicación y handoff por

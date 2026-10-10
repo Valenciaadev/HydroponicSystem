@@ -455,6 +455,12 @@ Pasa 178/178 Python y 42/42 SQL; ver `DESKTOP_VISUAL_REVIEW_20261010.md`.
 **DETENIDO PARA REVISIÓN GENERAL**, sin push ni cierre de Desktop #26; no
 avanzar a la siguiente fase hasta aceptación/evidencia.
 
+La segunda revisión `0f9c026` atiende 13 regresiones nuevas, ambos roles,
+presentación de cámara fullscreen y capacidad de respuesta con lecturas fuera
+de UI; 185/185 Python y 21/21 focales Linux. El benchmark sintético no valida
+latencia de DB/Jetson real. Se mantiene la pausa para revisión del usuario;
+detalle en `DESKTOP_VISUAL_FOLLOWUP.md`.
+
 ### Fase 31 — Pulido técnico — PENDIENTE
 
 Consistencia, rendimiento, accesibilidad, manejo de errores y deuda residual.

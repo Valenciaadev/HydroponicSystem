@@ -7,7 +7,7 @@ tienen prioridad. **Detenido para revisión general del usuario.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `1fd6f79` | `89bdb2d`: correcciones visuales y funcionales HD-021 |
+| Desktop `feature/db-v2` | `1fd6f79` | `0f9c026`: segunda revisión visual, diálogos y capacidad de respuesta |
 | Web `feature-valencia` | `be7e19b` | sin cambios en esta etapa |
 | Mobile `feature-valencia` | `698dda9` | sin cambios en esta etapa |
 
@@ -30,11 +30,12 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
-Mapa de cada hallazgo y límites:
-`DESKTOP_VISUAL_REVIEW_20261010.md`.
+Mapa inicial: `DESKTOP_VISUAL_REVIEW_20261010.md`. Segunda revisión (13 imágenes,
+ambos roles, cámara fullscreen y optimización): `DESKTOP_VISUAL_FOLLOWUP.md`.
 
-- Inicio reestructurado: seis tarjetas en perfiles entregados; dos gráficas con
-  indicadores horizontales; cámara cuadrada; reflujo al cambiar ancho.
+- Inicio reestructurado de nuevo: seis tarjetas arriba, cámara más grande a la
+  izquierda y dos gráficas apiladas a la derecha. Clic amplía la sesión remota
+  actual; Volver/Esc/X regresan. Sin streaming real ni captura Desktop.
 - Cada vista posee su scroll; Automation ya no tiene wrapper exterior/doble
   scroll. Sidebar compacto, con ancho según fuente y texto.
 - Avisos abre panel de notificaciones con tarjetas, instrucciones claras,
@@ -48,12 +49,20 @@ Mapa de cada hallazgo y límites:
   historial Automation en español/hora local.
 - Navegación Automation reutiliza lectura reciente 10 s; Actualizar y
   mutaciones recargan inmediatamente. No se cambió scheduling ni SQL.
+- Avisos se reutiliza y vuelve a mostrar contenido después de cambios de fuente.
+  Modales centrados en la pantalla del propietario, bordes scoped, tarjetas
+  recuperadas, logo 112 px, grupo sidebar/logo centrado y hover explícito.
+- BackgroundCall mueve lecturas de listas, cuenta, características/contexto de
+  dosis y actualización periódica sensores/actuadores fuera de UI; un job por
+  frontera, resultados queued y entrega descartada al destruir la vista.
+  Guardar preferencias pinta «Aplicando cambios…» antes de aplicar; el tema no
+  reinicializa Fusion/paleta/locale ni repule estados sin cambios.
 
 ## Verificación
 
-- **178/178 Python** contra MariaDB temporal en la última ejecución.
+- **185/185 Python** contra MariaDB temporal en la última ejecución.
 - **42/42 SQL**, fresh Core v7 y upgrades v2→v3→v4→v5→v6→v7; cleanup OK.
-- **43 pruebas focales Windows** y **22 Linux**; último ajuste sidebar:
+- Primera revisión: **43 pruebas focales Windows** y **22 Linux**; ajuste sidebar:
   **10/10 Windows y Linux**. Compilación, pip check y diff check correctos.
 - Renders de páginas reales con repositorios simulados, registros y modales en
   los cuatro perfiles; Windows Qt windows y Linux offscreen revisados.
@@ -61,6 +70,10 @@ Mapa de cada hallazgo y límites:
   aceptación sobre monitor/compositor/JetPack físico.
 - CI Linux ampliada para tests/renders; **no ejecutada remotamente** en esta
   iteración porque no hubo push.
+- Segunda revisión: **21/21 focales Linux**, regressions de ambos roles y
+  fuentes 90/100/110/120 %. Benchmark UI simulado Qt Windows: mediana 14.81 ms
+  Admin / 19.23 ms Trabajador; máximo 33.53 / 27.67 ms. No mide DB/red/Jetson
+  reales ni significa que todos los flujos sean asíncronos.
 - DB DEV local fue actualizada v4→v7 el 2026-09-27; no se volvió a modificar
   durante esta tarea. No usar `hydrophonic_sys` para pruebas.
 
@@ -76,8 +89,9 @@ reales permanecen bajo sus gates. ML sigue después de operación/dataset fiable
 
 ## Siguiente acción EXACTA
 
-1. **Esperar la revisión general del usuario** sobre `89bdb2d`, especialmente
-   Inicio, notificaciones y 1080p/125 % Jetson. No iniciar Web ni otra fase.
+1. **Esperar la revisión general del usuario** sobre `0f9c026`, especialmente
+   ambos roles, Avisos después de cambiar fuente, Inicio/cámara fullscreen,
+   modales/bordes/hover y respuesta al clic en Jetson. No iniciar Web ni otra fase.
 2. Si reporta defectos, reproducirlos, corregirlos y repetir pruebas pertinentes;
    volver a detenerse para revisión.
 3. Después de aceptación, publicar únicamente con autorización y comprobar CI.

@@ -4,6 +4,11 @@ Estado: **IMPLEMENTADO LOCALMENTE / REVISIÓN DEL USUARIO PENDIENTE**.
 Corresponde a HD-021 / Desktop #26. No avanzar de fase ni cerrar el issue hasta
 la revisión general solicitada. No publicar esta iteración antes de esa revisión.
 
+Segunda revisión: `0f9c026` corrige las 13 imágenes adicionales y sustituye la
+distribución de Inicio descrita aquí. Estado y evidencia actuales en
+`DESKTOP_VISUAL_FOLLOWUP.md` (185/185 Python). Este documento conserva la
+trazabilidad de la primera entrega; no implica aceptación del usuario.
+
 ## Evidencia y alcance
 
 Se leyó completo `Correcciones e Imágenes de la interfaz.docx` y se inspeccionaron
