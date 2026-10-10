@@ -22,8 +22,9 @@ Capturas Qt Windows 1080p/125 %, ambos roles, con rangos sintéticos; manifiesto
 en `../.hydrobox-review-20261010/crop-sidebar-windows/`, fuera de Git.
 
 No se repitió la suite MariaDB ni la CI/Linux en este cambio de presentación.
-No se modificó DB, SQL, services, hardware, Web ni Mobile. No hay push de este
-corte: listo para revisión/publicación con autorización; #26 permanece cerrado.
+No se modificó DB, SQL, services, hardware, Web ni Mobile. El usuario aceptó el
+corte y autorizó commit/push antes del siguiente issue. Publicación y CI se
+registrarán en CURRENT_STATE; #26 permanece cerrado.
 
 Desktop #27 / HD-022 no es exclusivo de cámara: incluye pulido, documentación,
 tests y aceptación integral antes del piloto. WHEP Desktop sigue como deuda que

@@ -22,8 +22,9 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **correcciones locales de hortalizas/sidebar listas para revisión**;
-  inventario HD-022 aún no iniciado. Ver `DESKTOP_CROP_SIDEBAR_FOLLOWUP.md`.
+- Subfase: **correcciones de hortalizas/sidebar aceptadas**, con commit/push
+  autorizados antes del siguiente issue. Inventario HD-022 aún no iniciado.
+  Ver `DESKTOP_CROP_SIDEBAR_FOLLOWUP.md`.
   Preferencias completas y verificadas, más aceptación visual del
   usuario en sus perfiles de uso. DEC-079 excluye 1366×768 y 4K de aceptación
   física; Linux fue aceptado por reporte del usuario. CI final SUCCESS y cierre confirmado; no fabricar evidencia física/JetPack/HIL.
@@ -130,8 +131,8 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-1. Revisar/publicar el ajuste `911fb7f` con autorización. No hacer push de esta
-   nueva unidad automáticamente. #26 conserva su cierre histórico.
+1. Publicar el ajuste aceptado `911fb7f` y checkpoints con la autorización
+   recibida, comprobar CI del SHA publicado. #26 conserva su cierre histórico.
 2. Después empezar AUDIT de HD-022 / Desktop #27: inventariar deuda por severidad,
    responsabilidad y evidencia antes de elegir el primer slice de pulido.
 3. Mantener WHEP Desktop, servidor, JetPack/HIL y hardware como pendientes
