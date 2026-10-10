@@ -9,7 +9,8 @@ from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from PyQt5.QtCore import QSize
+from PyQt5.QtCore import QSize, QThreadPool
+from PyQt5.QtTest import QTest
 from PyQt5.QtWidgets import QApplication, QDialog
 from tests.test_visual_review import ACTUATORS, SENSORS, build_home
 from views.actuator_info_dialog import ActuatorInfoDialog
@@ -41,9 +42,36 @@ def main():
 
     def save(widget, name):
         widget.show()
+        QThreadPool.globalInstance().waitForDone(3000)
         app.processEvents()
+        QTest.qWait(20)
         widget.grab().save(str(output / f"{name}-{profile}.png"))
         manifest["pages"][name] = {"width": widget.width(), "height": widget.height(), "device_pixel_ratio": widget.devicePixelRatioF()}
+
+    if "--worker" in sys.argv[3:]:
+        with build_home(size, is_admin=False) as home:
+            for index, name in enumerate(("inicio", "actuadores", "sensores", "historial")):
+                home.change_view(index)
+                save(home, f"worker-{name}")
+            preferences = SettingsDialog(home, home.parent_app.current_user)
+            save(preferences, "worker-preferencias")
+            preferences.close()
+            preferences.deleteLater()
+            def capture(dialog):
+                save(dialog, "worker-notificaciones")
+                dialog.close()
+                return QDialog.Rejected
+            with patch.object(QDialog, "exec_", new=capture):
+                home.open_notifications()
+            def capture_camera(dialog):
+                save(dialog, "worker-camara-completa")
+                dialog.reject()
+                return QDialog.Rejected
+            with patch.object(QDialog, "exec_", new=capture_camera):
+                home.summary_widget.camera_frame.click()
+        (output / f"worker-manifest-{profile}.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        screens.close()
+        return
 
     with build_home(size) as home:
         for index, name in enumerate(("inicio", "actuadores", "sensores", "historial", "usuarios", "hortalizas", "automatizaciones", "reglas")):

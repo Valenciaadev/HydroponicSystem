@@ -180,6 +180,7 @@ class UserManagementView(QWidget):
                 padding: 15px;
                 border-radius: 10px;
                 background-color: #1E1B2E;
+                border: 1px solid #403A59;
             }
         """)
         search_frame_layout = QHBoxLayout(search_frame)
@@ -267,6 +268,7 @@ class UserManagementView(QWidget):
         dialog = RegistrationDialog(self)
         if dialog.exec_() == QDialog.Accepted:
             self.refresh_data()
+        dialog.deleteLater()
 
     def create_gradient_input(self, placeholder_text=""):
         """Crea un input con el marco degradado como los actuadores"""

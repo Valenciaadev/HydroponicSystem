@@ -5,6 +5,7 @@ from PyQt5.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton,
 from services.alert_service import AlertService
 from views.presentation_text import local_time, notification_text
 from views.ui_components import EmptyStateCard
+from views.background import BackgroundCall
 
 STATUS_LABELS = {"open": "Pendiente de revisar", "acknowledged": "Ya revisada; el problema continúa", "resolved": "Problema resuelto"}
 SEVERITY_LABELS = {"critical": "Atención urgente", "warning": "Requiere atención", "info": "Información"}
@@ -17,6 +18,7 @@ class AlertView(QWidget):
         self.repository = self.service.repository
         self.alerts = []
         self.action_buttons = {}
+        self._reader = BackgroundCall(self)
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 12, 16, 16)
         root.setSpacing(12)
@@ -25,7 +27,7 @@ class AlertView(QWidget):
         title.setProperty("uiRole", "pageTitle")
         header.addWidget(title, 1)
         self.refresh_button = QPushButton("Actualizar")
-        self.refresh_button.clicked.connect(self.refresh)
+        self.refresh_button.clicked.connect(self.refresh_async)
         header.addWidget(self.refresh_button)
         root.addLayout(header)
         hint = QLabel("Revisa lo que necesita atención. ‘Ya la revisé’ registra que viste el aviso; el problema se cerrará cuando el sistema confirme su recuperación.")
@@ -126,14 +128,34 @@ class AlertView(QWidget):
             body.addLayout(actions)
             self.cards_layout.addWidget(card)
 
+    def _read_alerts(self):
+        if not self.repository.is_schema_ready():
+            raise RuntimeError("schema no disponible")
+        return self.repository.list_alerts(limit=200)
+
+    def refresh_async(self):
+        if self._reader.running:
+            return
+        self.refresh_button.setText("Cargando…")
+        self.refresh_button.setEnabled(False)
+        self._reader.start(self._read_alerts, self._loaded, self._failed)
+
+    def _loaded(self, alerts):
+        self.refresh_button.setText("Actualizar")
+        self.refresh_button.setEnabled(True)
+        self.alerts = alerts
+        self._show_notice()
+        self.render_notifications()
+
+    def _failed(self, error):
+        self.refresh_button.setText("Actualizar")
+        self.refresh_button.setEnabled(True)
+        self.alerts = []
+        self._show_notice("Las notificaciones no están disponibles. Comprueba la conexión y la versión de la base de datos.", error=True)
+        self.render_notifications()
+
     def refresh(self):
         try:
-            if not self.repository.is_schema_ready():
-                raise RuntimeError("schema no disponible")
-            self.alerts = self.repository.list_alerts(limit=200)
-        except Exception:
-            self.alerts = []
-            self._show_notice("Las notificaciones no están disponibles. Comprueba la conexión y la versión de la base de datos.", error=True)
-        else:
-            self._show_notice()
-        self.render_notifications()
+            self._loaded(self._read_alerts())
+        except Exception as error:
+            self._failed(error)

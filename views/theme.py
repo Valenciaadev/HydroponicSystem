@@ -373,9 +373,13 @@ def ui_preferences():
 
 def _adapt_stylesheet(style, preferences):
     # Legacy views now share the same surface tokens, including local sheets.
-    surfaces = {"#28243c", "#27243a", "#1f2232", "#1e2233", "#1e1b2e", "#1e1e2e", "#2b2642", "#2b2e3f", "#2c3e50"}
+    surfaces = {"#28243c": "surface", "#27243a": "surface",
+                "#1e1b2e": "background", "#1e1e2e": "background",
+                "#1f2232": "surface_alt", "#1e2233": "surface_alt",
+                "#2b2642": "surface_alt", "#2b2e3f": "surface_hover",
+                "#2c3e50": "surface_alt"}
     style = re.sub(r"#[0-9a-fA-F]{6}",
-                   lambda m: COLORS["surface"] if m.group().lower() in surfaces else m.group(), style)
+                   lambda m: COLORS[surfaces[m.group().lower()]] if m.group().lower() in surfaces else m.group(), style)
     scale = preferences["font_percent"] / 100
     style = re.sub(r"font-size:\s*(\d+)px", lambda m: f"font-size: {round(int(m[1]) * scale)}px", style)
     if preferences["contrast"]:
@@ -389,6 +393,8 @@ class ThemeFilter(QObject):
     def __init__(self, parent):
         super().__init__(parent)
         self.preferences = ui_preferences()
+        self._sequence = 0
+        self._styling = False
 
     def style_widget(self, widget, *, force=False):
         if widget.property("themeNormalized") and not force:
@@ -398,8 +404,23 @@ class ThemeFilter(QObject):
             original = widget.styleSheet()
             widget.setProperty("themeOriginalStyle", original)
         style = _adapt_stylesheet(original, self.preferences)
+        if not widget.objectName():
+            self._sequence += 1
+            widget.setObjectName(f"HydroBoxStyled{self._sequence}")
+        selector = f"#{widget.objectName()}"
+        # A bare widget sheet also paints every descendant. Scope it to the
+        # owner so labels remain transparent and borders outline one window.
+        if style.strip() and "{" not in style:
+            style = f"{selector} {{ {style} }}"
         if isinstance(widget, QDialog) and widget.isWindow():
-            style += f"\nQDialog {{ background-color: {COLORS['background']}; border: 1px solid white; border-radius: 0; }}"
+            style += f"\nQDialog{selector} {{ background-color: {COLORS['background']}; border: 1px solid white; border-radius: 0; }}"
+        if isinstance(widget, QPushButton) and widget.objectName() != "TitleBarWindowButton":
+            primary = widget.property("variant") == "primary"
+            hover = COLORS["primary_hover"] if primary else COLORS["surface_hover"]
+            border = COLORS["danger"] if widget.property("variant") == "danger" else COLORS["primary"]
+            style += (f"\nQPushButton{selector}:hover {{ background-color: {hover}; border: 1px solid {border}; }}"
+                      f"\nQPushButton{selector}:pressed {{ border: 1px solid white; }}"
+                      f"\nQPushButton{selector}:disabled:hover {{ background-color: {COLORS['surface_alt']}; border: 1px solid {COLORS['muted']}; }}")
         if isinstance(widget, QScrollArea):
             widget.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
             widget.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
@@ -407,21 +428,38 @@ class ThemeFilter(QObject):
             style = re.sub(r"QScrollBar[^}]*\}", "", style)
         widget.setProperty("themeNormalized", True)
         if style != widget.styleSheet():
-            widget.setStyleSheet(style)
+            self._styling = True
+            try:
+                widget.setStyleSheet(style)
+            finally:
+                self._styling = False
         widget.setProperty("themeAppliedStyle", style)
+        widget.setProperty("themeObjectName", widget.objectName())
+        widget.setProperty("themeVariant", widget.property("variant"))
         if isinstance(widget, QPushButton):
             widget.setCursor(Qt.PointingHandCursor if widget.isEnabled() else Qt.ForbiddenCursor)
 
     def eventFilter(self, watched, event):
-        if isinstance(watched, QWidget) and event.type() == QEvent.Show:
-            self.style_widget(watched)
+        if isinstance(watched, QWidget) and not self._styling:
+            if event.type() == QEvent.Polish:
+                self.style_widget(watched)
+            elif event.type() == QEvent.Show:
+                changed = (watched.styleSheet() != watched.property("themeAppliedStyle") or
+                           watched.objectName() != watched.property("themeObjectName") or
+                           watched.property("variant") != watched.property("themeVariant"))
+                self.style_widget(watched, force=changed)
+                if isinstance(watched, QDialog) and not watched.isFullScreen():
+                    from views.display import center_on_available_screen
+                    center_on_available_screen(watched)
         return False
 
 
 def apply_application_theme(application):
     """Apply one palette and stylesheet before any Desktop view is built."""
-    application.setStyle("Fusion")
-    QLocale.setDefault(QLocale("es_MX"))
+    first = not hasattr(application, "hydrobox_theme_filter")
+    if first:
+        application.setStyle("Fusion")
+        QLocale.setDefault(QLocale("es_MX"))
 
     palette = QPalette()
     palette.setColor(QPalette.Window, QColor(COLORS["background"]))
@@ -433,11 +471,16 @@ def apply_application_theme(application):
     palette.setColor(QPalette.ButtonText, QColor(COLORS["text"]))
     palette.setColor(QPalette.Highlight, QColor(COLORS["primary"]))
     palette.setColor(QPalette.HighlightedText, QColor("#111018"))
-    application.setPalette(palette)
+    if first:
+        application.setPalette(palette)
     application.setStyleSheet(_adapt_stylesheet(APP_STYLESHEET, ui_preferences()))
-    if not hasattr(application, "hydrobox_theme_filter"):
+    if first:
         application.hydrobox_theme_filter = ThemeFilter(application)
         application.installEventFilter(application.hydrobox_theme_filter)
     application.hydrobox_theme_filter.preferences = ui_preferences()
-    for widget in application.allWidgets():
-        application.hydrobox_theme_filter.style_widget(widget, force=True)
+    if not first:
+        for widget in application.allWidgets():
+            # Inherited global styles already scale plain widgets. Revisit only
+            # widgets with a local sheet, not every label in every hidden page.
+            if widget.styleSheet():
+                application.hydrobox_theme_filter.style_widget(widget, force=True)

@@ -18,6 +18,7 @@ from services.operational_status import OperationalStatusService
 from views.sensor_info_dialog import SensorInfoDialog
 from views.operational_status import OperationalStatusBanner, OperationalStatusLabel
 from views.display import sharp_pixmap
+from views.background import BackgroundCall
 from views.ui_components import exec_message_box
 
 
@@ -46,11 +47,12 @@ class SensorView(QWidget):
         self.status_service = status_service or OperationalStatusService()
         self._sensor_widgets = {}
         self._sensor_units = {}
+        self._status_reader = BackgroundCall(self)
         self._build_ui()
         self.populate_sensors()
         self._freshness_timer = QTimer(self)
         self._freshness_timer.setInterval(5000)
-        self._freshness_timer.timeout.connect(self.refresh_freshness)
+        self._freshness_timer.timeout.connect(self.refresh_freshness_async)
         self._freshness_timer.start()
         self.refresh_freshness()
 
@@ -232,6 +234,14 @@ class SensorView(QWidget):
             "freshness": freshness_label,
         }
 
+    def refresh_freshness_async(self):
+        self._status_reader.start(self.measurement_repository.get_latest_readings,
+                                  self._apply_readings, self._readings_unavailable)
+
+    def _readings_unavailable(self, error):
+        status = self.status_service.freshness(None)
+        self.telemetry_status_banner.set_status(type(status)(status.key, "Mediciones no disponibles", "No fue posible actualizar las mediciones.", status.tone))
+
     def refresh_freshness(self):
         try:
             readings = self.measurement_repository.get_latest_readings()
@@ -246,6 +256,9 @@ class SensorView(QWidget):
             self.telemetry_status_banner.set_status(status)
             return
 
+        self._apply_readings(readings)
+
+    def _apply_readings(self, readings):
         statuses = []
         for sensor_key, widgets in self._sensor_widgets.items():
             reading = readings.get(sensor_key)
@@ -288,6 +301,7 @@ class SensorView(QWidget):
             self._active_dialog = SensorInfoDialog(
                 self,
                 sensor_key,
+                defer_load=True,
             )
             self._active_dialog.exec_()
         except Exception as error:

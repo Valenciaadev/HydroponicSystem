@@ -1,6 +1,7 @@
 """Regressions from the real Windows/Linux review delivered 2026-10-10."""
 import os
 import unittest
+from time import monotonic
 from contextlib import contextmanager, ExitStack
 from datetime import datetime
 from unittest.mock import patch
@@ -8,6 +9,7 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PyQt5.QtCore import QSize, QTimer, Qt
+from PyQt5.QtTest import QTest
 from PyQt5.QtWidgets import QApplication, QDialog, QLabel, QMessageBox, QScrollArea, QVBoxLayout, QWidget, QLineEdit, QPushButton
 from views.home_view import HomeView
 from views.smart_rule_view import SmartRuleDialog
@@ -50,7 +52,7 @@ class Parent(QWidget):
 
 
 @contextmanager
-def build_home(size):
+def build_home(size, *, is_admin=True):
     """Use real views with isolated repository boundaries, never a persistent DB."""
     with ExitStack() as stack:
         changes = {
@@ -80,7 +82,9 @@ def build_home(size):
         stack.enter_context(patch("views.summary_view.create_bar_graph", side_effect=lambda: QLabel("Sin datos")))
         stack.enter_context(patch("views.summary_view.create_line_graph", side_effect=lambda: QLabel("Sin datos")))
         parent = Parent()
-        home = HomeView(parent, is_admin=True)
+        if not is_admin:
+            parent.current_user = {**parent.current_user, "role_key": "operator"}
+        home = HomeView(parent, is_admin=is_admin)
         home.resize(size)
         home.show()
         QApplication.processEvents()
@@ -100,6 +104,12 @@ class VisualReviewTests(unittest.TestCase):
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
         apply_application_theme(cls.app)
+
+    def wait_until(self, predicate, timeout=2):
+        deadline = monotonic() + timeout
+        while not predicate() and monotonic() < deadline:
+            QTest.qWait(5)
+        self.assertTrue(predicate(), "La operación no terminó dentro del tiempo de prueba")
 
     def test_real_pages_fit_normal_review_profiles_without_nested_scroll(self):
         for size in (QSize(1920, 1080), QSize(1536, 864), QSize(2048, 1152), QSize(1707, 960)):
@@ -151,6 +161,7 @@ class VisualReviewTests(unittest.TestCase):
                 home.change_view(6)
                 query.assert_not_called()
                 home.automation_widget.refresh_button.click()
+                self.wait_until(lambda: not home.automation_widget._reader.running)
                 query.assert_called_once()
 
     def test_smart_rule_advanced_controls_remain_on_screen(self):
@@ -212,6 +223,9 @@ class VisualReviewTests(unittest.TestCase):
             dialog.font_size.setCurrentIndex(3)
             dialog.contrast.setChecked(True)
             dialog.save_preferences()
+            self.assertEqual(dialog.save_button.text(), "Aplicando cambios…")
+            self.assertFalse(dialog.save_button.isEnabled())
+            self.wait_until(lambda: settings.return_value.sync.called)
             settings.return_value.setValue.assert_any_call("font_percent", 120)
             settings.return_value.setValue.assert_any_call("contrast", True)
             settings.return_value.sync.assert_called_once()

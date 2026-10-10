@@ -22,6 +22,7 @@ from views.operational_status import (
     OperationalStatusLabel,
 )
 from views.display import sharp_pixmap
+from views.background import BackgroundCall
 from views.ui_components import exec_message_box
 
 
@@ -51,6 +52,7 @@ class ActuatorView(QWidget):
         self.can_control = bool(can_control)
         self._edge_controls = []
         self._actuator_widgets = {}
+        self._status_reader = BackgroundCall(self)
 
         self.actuator_repository = actuator_repository or ActuatorRepository()
         self.status_service = status_service or OperationalStatusService()
@@ -77,7 +79,7 @@ class ActuatorView(QWidget):
         self._operational_refresh_timer = QTimer(self)
         self._operational_refresh_timer.setInterval(5000)
         self._operational_refresh_timer.timeout.connect(
-            self.refresh_operational_status
+            self.refresh_operational_status_async
         )
         self._operational_refresh_timer.start()
         self.refresh_operational_status()
@@ -560,6 +562,23 @@ class ActuatorView(QWidget):
         )
         widgets["command"].setVisible(command is not None)
 
+    def refresh_operational_status_async(self):
+        actuators = self.actuator_repository.list_actuators
+        commands = self.actuator_repository.list_latest_commands_by_actuator
+        self._status_reader.start(lambda: (actuators(active_only=True), commands()),
+                                  lambda value: self._apply_operational_data(*value),
+                                  self._operational_unavailable)
+
+    def _apply_operational_data(self, actuators, commands):
+        self.edge_status_banner.set_status(self.status_service.gateway(self._gateway_snapshot()))
+        for actuator in actuators:
+            key = actuator["actuator_key"]
+            self._apply_actuator_status(key, actuator, commands.get(key))
+
+    def _operational_unavailable(self, error):
+        fallback = self.status_service.gateway(None)
+        self.edge_status_banner.set_status(type(fallback)(fallback.key, "Estado no disponible", "No fue posible actualizar el estado del equipo.", fallback.tone))
+
     def refresh_operational_status(self):
         self.edge_status_banner.set_status(
             self.status_service.gateway(self._gateway_snapshot())
@@ -607,6 +626,7 @@ class ActuatorView(QWidget):
             self._active_dialog = dialog_type(
                 self,
                 actuator_key,
+                defer_load=True,
             )
             self._active_dialog.exec_()
         except Exception as error:

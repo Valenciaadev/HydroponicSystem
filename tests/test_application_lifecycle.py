@@ -78,6 +78,7 @@ class DesktopBootstrapTests(unittest.TestCase):
             patch.object(main, "_shutdown_safely") as shutdown,
             patch.object(main.atexit, "register"),
             patch.object(main.signal, "signal"),
+            patch.object(main, "apply_application_theme") as theme,
             patch("builtins.print"),
         ):
             result = main.run_desktop_application(
@@ -89,9 +90,7 @@ class DesktopBootstrapTests(unittest.TestCase):
             )
 
         self.assertEqual(result, 17)
-        application.setStyle.assert_called_once_with("Fusion")
-        application.setPalette.assert_called_once()
-        application.setStyleSheet.assert_called_once()
+        theme.assert_called_once_with(application)
         window.show_admin_panel.assert_called_once_with()
         shutdown.assert_called_once_with(window, reason="finally")
         lock.release.assert_called_once_with()
@@ -103,7 +102,7 @@ class DesktopBootstrapTests(unittest.TestCase):
         lock = Mock()
         lock.acquire.return_value = True
 
-        with self.assertRaisesRegex(RuntimeError, "startup failed"):
+        with self.assertRaisesRegex(RuntimeError, "startup failed"), patch.object(main, "apply_application_theme"):
             main.run_desktop_application(
                 [],
                 application_factory=Mock(return_value=application),

@@ -418,19 +418,22 @@ class CropManagementView(QWidget):
         sensors_container = QWidget()
         sensors_layout = QHBoxLayout(sensors_container)
         sensors_layout.setContentsMargins(0, 0, 0, 0)
-        sensors_layout.setSpacing(15)
+        sensors_layout.setSpacing(12)
 
         for sensor in sensors_data:
             sensor_card = QFrame()
             sensor_card.setStyleSheet("""
                 QFrame {
-                    background-color: #27243A;
+                    background-color: #29253D;
+                    border: 1px solid #403A59;
                     border-radius: 15px;
-                    padding: 15px;
-                    min-width: 180px;
+                    padding: 10px;
+                    min-width: 160px;
                 }
                 QLabel {
                     color: white;
+                    background: transparent;
+                    border: none;
                 }
                 QLabel#sensor_name {
                     font-weight: bold;
@@ -452,6 +455,7 @@ class CropManagementView(QWidget):
             card_layout.setSpacing(0)
 
             name_label = QLabel(sensor.get('name', 'Sensor'))
+            name_label.setWordWrap(True)
             name_label.setObjectName("sensor_name")
             name_label.setAlignment(Qt.AlignCenter)
             card_layout.addWidget(name_label)

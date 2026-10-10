@@ -81,7 +81,8 @@ def responsive_form_dialog_size(
 
 def center_on_available_screen(widget):
     """Center a top-level widget without assuming a particular desktop size."""
-    screen = widget.screen() or QGuiApplication.primaryScreen()
+    parent = widget.parentWidget()
+    screen = (parent.screen() if parent is not None else widget.screen()) or QGuiApplication.primaryScreen()
     if screen is None:
         return
     available = screen.availableGeometry()

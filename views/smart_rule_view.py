@@ -27,6 +27,7 @@ from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.ui_components import EmptyStateCard, configure_modal_window, exec_message_box
 from views.display import available_screen_size
+from views.background import BackgroundCall
 
 
 _ALLOWED_ACTUATOR_TYPES = {"water_pump", "light", "fan"}
@@ -256,6 +257,7 @@ class SmartRuleView(QWidget):
         self.sensor_repository = sensor_repository or SensorRepository()
         self.actuator_repository = actuator_repository or ActuatorRepository()
         self.rules = []
+        self._reader = BackgroundCall(self)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(9, 9, 9, 9)
@@ -286,7 +288,8 @@ class SmartRuleView(QWidget):
         heading.addWidget(subtitle)
         header.addLayout(heading, 1)
         refresh = QPushButton("Actualizar")
-        refresh.clicked.connect(self.refresh)
+        self.refresh_button = refresh
+        refresh.clicked.connect(self.refresh_async)
         create = QPushButton("Nueva regla")
         create.setProperty("variant", "primary")
         create.clicked.connect(self.create_rule)
@@ -363,6 +366,28 @@ class SmartRuleView(QWidget):
         for rule in self.rules:
             self.rules_layout.addWidget(self._rule_card(rule))
 
+    def refresh_async(self):
+        if self._reader.running:
+            return
+        self.refresh_button.setText("Cargando…")
+        self.refresh_button.setEnabled(False)
+        self._reader.start(self.service.list_rules, self._loaded_rules, self._failed_rules)
+
+    def _loaded_rules(self, rules):
+        self.refresh_button.setText("Actualizar")
+        self.refresh_button.setEnabled(True)
+        self._clear()
+        self.rules = rules
+        self._notice()
+        if not rules:
+            self.rules_layout.addWidget(EmptyStateCard("Aún no hay reglas inteligentes", "Crea una regla; se guardará pausada hasta que decidas activarla."))
+        for rule in rules:
+            self.rules_layout.addWidget(self._rule_card(rule))
+
+    def _failed_rules(self, error):
+        self._loaded_rules([])
+        self._notice("No fue posible cargar las reglas. Comprueba la conexión y vuelve a intentar.", error=True)
+
     def _rule_card(self, rule):
         card = QFrame()
         card.setProperty("uiCard", True)
@@ -426,9 +451,10 @@ class SmartRuleView(QWidget):
             self.actuator_repository.list_actuators(active_only=True),
             rule,
         )
-        if dialog.exec_() != QDialog.Accepted:
-            return None
-        return dialog.definition(self._user_id())
+        result = dialog.exec_()
+        definition = dialog.definition(self._user_id()) if result == QDialog.Accepted else None
+        dialog.deleteLater()
+        return definition
 
     def create_rule(self):
         try:

@@ -27,6 +27,7 @@ from views.settings_dialog import SettingsDialog
 from views.ui_components import configure_modal_window
 from views.theme import ui_preferences
 from models.repositories.user_repository import UserRepository
+from views.background import BackgroundCall
 
 
 class HomeView(QWidget):
@@ -56,7 +57,7 @@ class HomeView(QWidget):
         logo_label = QLabel()
         logo_pixmap = QPixmap("assets/img/logo.png")
         dpr = self.devicePixelRatioF()
-        logo_pixmap = logo_pixmap.scaled(round(64*dpr), round(64*dpr), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        logo_pixmap = logo_pixmap.scaled(round(112*dpr), round(112*dpr), Qt.KeepAspectRatio, Qt.SmoothTransformation)
         logo_pixmap.setDevicePixelRatio(dpr)
         logo_label.setPixmap(logo_pixmap)
         logo_label.setAlignment(Qt.AlignHCenter | Qt.AlignVCenter)
@@ -138,7 +139,7 @@ class HomeView(QWidget):
         self.btn_alerts.setToolTip("Notificaciones del sistema")
         self.btn_alerts.setIcon(QIcon("assets/icons/notifications.svg"))
         self.btn_alerts.setIconSize(QSize(20, 20))
-        self.btn_settings = QPushButton("")
+        self.btn_settings = QPushButton(" Preferencias")
         self.btn_settings.setIcon(QIcon("assets/icons/settings.svg"))
         self.btn_settings.setIconSize(QSize(20, 20))
         self.btn_settings.setToolTip("Configuración y mi cuenta")
@@ -185,6 +186,7 @@ class HomeView(QWidget):
 
         sidebar_widget = QWidget()
         self.sidebar_widget = sidebar_widget
+        sidebar_widget.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
         sidebar_widget.setLayout(sidebar)
         sidebar_widget.setFixedWidth(200)
         sidebar_widget.setStyleSheet("""
@@ -206,17 +208,16 @@ class HomeView(QWidget):
             sidebar.addWidget(self.crop_button)
             sidebar.addWidget(self.btn_automation)
             sidebar.addWidget(self.btn_smart_rules)
-        tools = QHBoxLayout()
-        tools.addWidget(self.btn_alerts, 1)
-        tools.addWidget(self.btn_settings)
-        sidebar.addLayout(tools)
+        sidebar.addWidget(self.btn_alerts)
+        sidebar.addWidget(self.btn_settings)
         sidebar.addWidget(logout_button)
 
         sidebar_container.addSpacing(12)
         sidebar_container.addWidget(sidebar_widget)
-        sidebar_container.addStretch(0)
 
+        left_container.insertStretch(0, 1)
         left_container.addLayout(sidebar_container)
+        left_container.addStretch(1)
         left_panel = QWidget()
         self.left_panel = left_panel
         left_panel.setLayout(left_container)
@@ -296,30 +297,36 @@ class HomeView(QWidget):
 
     def open_settings(self):
         session = getattr(self.parent_app, "current_user", None)
-        account = {}
+        dialog = SettingsDialog(self, session)
         if isinstance(session, dict) and session.get("id"):
-            try:
-                row = UserRepository().get_by_id(session["id"])
-                if row is not None:
-                    account = {key: row.get(key) for key in ("name", "email", "phone")}
-            except Exception:
-                account = {"unavailable": True}
-        SettingsDialog(self, session, account=account).exec_()
+            dialog.account_status.setText("Cargando datos de tu cuenta…")
+            reader = BackgroundCall(dialog)
+            repository = UserRepository()
+            user_id = session["id"]
+            def read_account():
+                row = repository.get_by_id(user_id) or {}
+                return {key: row.get(key) for key in ("name", "email", "phone")}
+            reader.start(read_account,
+                         lambda row: dialog.set_account(row or {}),
+                         lambda error: dialog.set_account({"unavailable": True}))
+        dialog.exec_()
         self._apply_sidebar_size()
+        dialog.deleteLater()
 
     def open_notifications(self):
-        dialog = QDialog(self)
-        configure_modal_window(dialog)
-        dialog.setWindowTitle("Notificaciones")
-        available = self.screen().availableGeometry()
-        dialog.resize(min(760, available.width()-48), min(700, available.height()-48))
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(TitleBar(dialog))
-        layout.addWidget(self.alert_widget, 1)
-        self.alert_widget.refresh()
+        dialog = getattr(self, "_notifications_dialog", None)
+        if dialog is None:
+            dialog = self._notifications_dialog = QDialog(self)
+            configure_modal_window(dialog)
+            dialog.setWindowTitle("Notificaciones")
+            available = self.screen().availableGeometry()
+            dialog.resize(min(760, available.width()-48), min(700, available.height()-48))
+            layout = QVBoxLayout(dialog)
+            layout.addWidget(TitleBar(dialog))
+            layout.addWidget(self.alert_widget, 1)
+        self.alert_widget.show()
+        self.alert_widget.refresh_async()
         dialog.exec_()
-        self.alert_widget.setParent(self)
-        self.alert_widget.hide()
 
 
     def log_out(self):
@@ -449,7 +456,7 @@ class HomeView(QWidget):
             self.automation_widget.refresh_if_needed()
         elif self.is_admin and index == 7:
             self.btn_smart_rules.setChecked(True)
-            self.smart_rule_widget.refresh()
+            self.smart_rule_widget.refresh_async()
 
     def closeEvent(self, event):
         # ✅ Seguridad extra: libera cámara al cerrar ventana

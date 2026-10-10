@@ -15,6 +15,7 @@ from PyQt5.QtGui import QFont, QIcon
 
 from models.repositories.actuator_repository import ActuatorRepository
 from views.title_bar import TitleBar
+from views.background import BackgroundCall
 from views.display import (
     available_screen_size,
     responsive_form_columns,
@@ -53,6 +54,7 @@ class ActuatorInfoDialog(QDialog):
         self,
         parent_app,
         actuator_key=None,
+        *, defer_load=False,
     ):
         super().__init__(parent_app)
         self.setObjectName("ActuatorInfoDialog")
@@ -278,7 +280,15 @@ class ActuatorInfoDialog(QDialog):
 
 
         if self.actuator_key is not None:
-            self.load_actuator_data()
+            if defer_load:
+                self.name_input.input_field.setPlaceholderText("Cargando…")
+                self._reader = BackgroundCall(self)
+                query = self.actuator_repository.get_by_key
+                key = self.actuator_key
+                self._reader.start(lambda: query(key), self._apply_actuator_data,
+                                   lambda error: self.name_input.input_field.setPlaceholderText("No fue posible cargar los datos"))
+            else:
+                self.load_actuator_data()
 
 
     def create_labeled_input(
@@ -405,6 +415,12 @@ class ActuatorInfoDialog(QDialog):
             return
 
 
+        self._apply_actuator_data(row)
+
+    def _apply_actuator_data(self, row):
+        if row is None:
+            self.name_input.input_field.setPlaceholderText("Actuador no disponible")
+            return
         actuator_type = (
             ACTUATOR_TYPE_LABELS.get(
                 row["actuator_type"],

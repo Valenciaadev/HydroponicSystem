@@ -1,5 +1,6 @@
 from PyQt5.QtWidgets import (
     QFrame,
+    QDialog,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -27,7 +28,8 @@ from views.operational_status import OperationalStatusLabel
 from views.ui_components import EmptyStateCard
 from views.display import available_screen_size
 from config.logging_config import get_logger
-from views.theme import COLORS
+from views.title_bar import TitleBar
+from views.ui_components import configure_modal_window
 
 LOGGER = get_logger(__name__)
 
@@ -69,6 +71,9 @@ class SummaryView(QWidget):
 
         layout = main_layout
 
+        heading = QLabel("Monitoreo del cultivo")
+        heading.setProperty("uiRole", "sectionTitle")
+        layout.addWidget(heading)
         # 1. Tarjetas superiores
         top_cards_layout = QGridLayout()
         top_cards_layout.setSpacing(10)
@@ -158,7 +163,10 @@ class SummaryView(QWidget):
         # FIN DE LA GRÁFICA DE BARRAS //////////////////////
 
         # 2.3 RECUADRO PARA LA CÁMARA //////////////////////
-        camera_frame = QFrame()
+        camera_frame = QPushButton()
+        camera_frame.clicked.connect(self.show_camera_fullscreen)
+        camera_frame.setAccessibleName("Ampliar cámara del cultivo")
+        camera_frame.setToolTip("Pulsa para ver la cámara en pantalla completa. Esc permite volver.")
         camera_frame.setMinimumSize(220, 260)
         camera_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         camera_frame.setStyleSheet("""
@@ -175,6 +183,7 @@ class SummaryView(QWidget):
             "La imagen aparecerá cuando la cámara esté disponible."
         )
         self.camera_label.setAlignment(Qt.AlignCenter)
+        self.camera_label.setAttribute(Qt.WA_TransparentForMouseEvents)
         self.camera_label.setWordWrap(True)
         self.camera_label.setStyleSheet(
             "color: #cbd5e1; background-color: #111827; padding: 28px;"
@@ -182,6 +191,10 @@ class SummaryView(QWidget):
         self.camera_label.setMinimumSize(0, 220)
         self.camera_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         camera_layout.addWidget(self.camera_label)
+        enlarge_hint = QLabel("Abrir en pantalla completa ↗")
+        enlarge_hint.setAlignment(Qt.AlignCenter)
+        enlarge_hint.setAttribute(Qt.WA_TransparentForMouseEvents)
+        camera_layout.addWidget(enlarge_hint)
 
         self.graph_canvas_bottom = create_line_graph()
         recent_panel = self._build_graph_panel(
@@ -249,10 +262,12 @@ class SummaryView(QWidget):
             self.dashboard_layout.setColumnStretch(column, 0)
         graph, recent, camera = self._dashboard_panels
         if width >= 1080:
-            for column, panel in enumerate((graph, recent, camera)):
-                self.dashboard_layout.addWidget(panel, 0, column, Qt.AlignTop if panel is camera else Qt.Alignment())
-                self.dashboard_layout.setColumnStretch(column, 1)
-            side = min(360, (width - 32) // 3)
+            self.dashboard_layout.addWidget(camera, 0, 0, 2, 1, Qt.AlignCenter)
+            self.dashboard_layout.addWidget(graph, 0, 1)
+            self.dashboard_layout.addWidget(recent, 1, 1)
+            self.dashboard_layout.setColumnStretch(0, 3)
+            self.dashboard_layout.setColumnStretch(1, 4)
+            side = min(480, (width - 16) * 3 // 7)
         elif width >= 700:
             self.dashboard_layout.addWidget(graph, 0, 0)
             self.dashboard_layout.addWidget(recent, 0, 1)
@@ -289,7 +304,29 @@ class SummaryView(QWidget):
 
     def release_camera(self):
         """Compatibility hook; Desktop no longer owns a capture device."""
-        return None
+        dialog = getattr(self, "_camera_fullscreen", None)
+        if dialog is not None:
+            dialog.close()
+
+    def show_camera_fullscreen(self):
+        dialog = self._camera_fullscreen = QDialog(self.window())
+        configure_modal_window(dialog)
+        dialog.setWindowTitle("Cámara del cultivo")
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(TitleBar(dialog))
+        preview = QLabel(self.camera_label.text())
+        preview.setAlignment(Qt.AlignCenter)
+        preview.setWordWrap(True)
+        preview.setProperty("uiRole", "sectionTitle")
+        layout.addWidget(preview, 1)
+        back = QPushButton("Volver al inicio · Esc")
+        back.setProperty("variant", "outline")
+        back.clicked.connect(dialog.reject)
+        layout.addWidget(back, 0, Qt.AlignRight)
+        dialog.showFullScreen()
+        dialog.exec_()
+        dialog.deleteLater()
+        self._camera_fullscreen = None
 
     def create_card(self, title, value, timestamp, tooltip_text):
         card = QFrame()
@@ -333,7 +370,7 @@ class SummaryView(QWidget):
             QLabel { qproperty-alignment: AlignCenter; }
         """)
         card.setMinimumSize(150, 140)
-        card.setMaximumHeight(160)
+        card.setMaximumHeight(190)
         card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
         # Diccionario de tooltips dinámicos
@@ -349,7 +386,7 @@ class SummaryView(QWidget):
         info_button.setFixedSize(24, 24)
         info_button.setIconSize(QSize(20, 20))
         info_button.setStyleSheet("""
-            QPushButton { background-color: transparent; border: none; margin-left: 6px; }
+            QPushButton { min-height: 0; padding: 0; background-color: transparent; border: none; margin: 0; }
             QPushButton:hover { background-color: #444; border-radius: 12px; }
         """)
 
@@ -374,13 +411,17 @@ class SummaryView(QWidget):
 
         # Título + ícono
         title_label = QLabel(title)
+        title_label.setAlignment(Qt.AlignVCenter)
+        title_label.setWordWrap(True)
+        title_label.setMinimumWidth(0)
+        title_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         title_label.setFont(QFont("Arial", 10, QFont.Bold))
 
         title_info_layout = QHBoxLayout()
         title_info_layout.setAlignment(Qt.AlignHCenter)
         title_info_layout.setSpacing(4)
-        title_info_layout.addWidget(title_label)
-        title_info_layout.addWidget(info_button)
+        title_info_layout.addWidget(title_label, 1, Qt.AlignVCenter)
+        title_info_layout.addWidget(info_button, 0, Qt.AlignVCenter)
 
         # Centro
         value_label = QLabel(value)
@@ -409,6 +450,8 @@ class SummaryView(QWidget):
         self.cards[title] = card  # guardar tarjeta
 
         main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(8, 8, 8, 8)
+        main_layout.setSpacing(4)
         main_layout.setAlignment(Qt.AlignCenter)
         main_layout.addLayout(title_info_layout)
         main_layout.addWidget(value_label)
@@ -753,10 +796,6 @@ class SummaryView(QWidget):
                 rect = self.rect()
                 center = rect.center()
                 radius = min(rect.width(), rect.height()) / 2 - 10
-
-                painter.setBrush(QColor(COLORS["surface"]))
-                painter.setPen(Qt.NoPen)
-                painter.drawRect(rect)
 
                 painter.setPen(Qt.white)
                 font = QFont("Candara", 8)

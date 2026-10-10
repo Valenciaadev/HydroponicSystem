@@ -25,6 +25,9 @@ class StubView(QWidget):
     def refresh_if_needed(self):
         self.refresh()
 
+    def refresh_async(self):
+        self.refresh()
+
 
 class StubCropView(StubView):
     crop_changed = pyqtSignal()

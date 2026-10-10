@@ -15,6 +15,7 @@ from PyQt5.QtGui import QFont, QIcon
 
 from models.database import get_sensor_info
 from views.title_bar import TitleBar
+from views.background import BackgroundCall
 from views.display import (
     available_screen_size,
     responsive_form_columns,
@@ -34,6 +35,7 @@ class SensorInfoDialog(QDialog):
         self,
         parent_app,
         sensor_key=None,
+        *, defer_load=False,
     ):
         super().__init__(parent_app)
         self.setObjectName("SensorInfoDialog")
@@ -223,7 +225,15 @@ class SensorInfoDialog(QDialog):
         )
 
         if self.sensor_key is not None:
-            self.load_sensor_data()
+            if defer_load:
+                self.name_input.input_field.setPlaceholderText("Cargando…")
+                self._reader = BackgroundCall(self)
+                query = get_sensor_info
+                key = self.sensor_key
+                self._reader.start(lambda: query(key), self._apply_sensor_data,
+                                   lambda error: self.name_input.input_field.setPlaceholderText("No fue posible cargar los datos"))
+            else:
+                self.load_sensor_data()
 
     def create_labeled_input(
         self,
@@ -336,6 +346,12 @@ class SensorInfoDialog(QDialog):
             )
             return
 
+        self._apply_sensor_data(sensor)
+
+    def _apply_sensor_data(self, sensor):
+        if sensor is None:
+            self.name_input.input_field.setPlaceholderText("Sensor no disponible")
+            return
         self.name_input.input_field.setText(
             sensor.get(
                 "name",

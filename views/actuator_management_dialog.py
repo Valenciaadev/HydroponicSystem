@@ -15,6 +15,7 @@ from PyQt5.QtGui import QFont
 from controllers.auth_controller import show_message
 from services.dosing_service import DosingService
 from views.title_bar import TitleBar
+from views.background import BackgroundCall
 
 
 RECOMMENDED_DOSE_BY_NUTRIENT_KEY = {
@@ -37,6 +38,7 @@ class ActuatorManagementDialog(QDialog):
         self,
         parent_app,
         actuator_key=None,
+        *, defer_load=False,
     ):
         super().__init__(parent_app)
 
@@ -46,6 +48,10 @@ class ActuatorManagementDialog(QDialog):
 
         self.parent_app = parent_app
         self.dosing_service = DosingService()
+        self._defer_load = defer_load
+        self._context_loaded = False
+        self._nutrient_context = None
+        self._reader = BackgroundCall(self)
 
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setWindowModality(Qt.WindowModal)
@@ -253,7 +259,10 @@ class ActuatorManagementDialog(QDialog):
         )
         self._edge_refresh_timer.start()
 
-        self._refresh_nutrient_context()
+        if not defer_load:
+            self._refresh_nutrient_context()
+        else:
+            self.nutrient_name_label.setText("Cargando nutriente…")
         self._refresh_edge_controls()
 
     def _edge_available(self):
@@ -273,9 +282,7 @@ class ActuatorManagementDialog(QDialog):
             return False
 
     def _refresh_edge_controls(self):
-        available = (
-            self._edge_available()
-        )
+        available = self._edge_available() and self._context_loaded and self._nutrient_context is not None
 
         self.supply_button.setEnabled(
             available
@@ -304,7 +311,12 @@ class ActuatorManagementDialog(QDialog):
             event
         )
 
-        self._refresh_nutrient_context()
+        if self._defer_load and not self._context_loaded:
+            query = self.dosing_service.get_nutrient_for_actuator
+            key = self.actuator_key
+            self._reader.start(lambda: query(key), self._context_ready, lambda error: self._context_ready(None))
+        else:
+            self._refresh_nutrient_context()
         self._refresh_edge_controls()
 
     def create_labeled_input(
@@ -585,16 +597,25 @@ class ActuatorManagementDialog(QDialog):
         return user_id
 
     def _current_nutrient(self):
+        if self._context_loaded:
+            return self._nutrient_context
+        self._context_loaded = True
         try:
-            return (
+            self._nutrient_context = (
                 self.dosing_service
                 .get_nutrient_for_actuator(
                     self.actuator_key
                 )
             )
-
         except Exception:
-            return None
+            self._nutrient_context = None
+        return self._nutrient_context
+
+    def _context_ready(self, nutrient):
+        self._context_loaded = True
+        self._nutrient_context = nutrient
+        self._refresh_nutrient_context()
+        self._refresh_edge_controls()
 
     @staticmethod
     def _recommended_ml_text(

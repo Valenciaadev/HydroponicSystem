@@ -102,7 +102,8 @@ jobs:
               tests.test_desktop_ux_regressions \
               tests.test_home_view_smoke \
               tests.test_responsive_hidpi \
-              tests.test_visual_review
+              tests.test_visual_review \
+              tests.test_visual_followup
           QT_QPA_PLATFORM=offscreen \
           MPLBACKEND=Agg \
           PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \

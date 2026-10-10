@@ -44,6 +44,9 @@ class OperationalStatusBanner(QFrame):
     def set_status(self, status):
         if not isinstance(status, StatusPresentation):
             raise TypeError("status debe ser StatusPresentation.")
+        if getattr(self, "_last_status", None) == status:
+            return
+        self._last_status = status
         self.setProperty("operationalState", status.key)
         self.state_label.setProperty("operationalState", status.key)
         self.state_label.setText(status.label)
@@ -63,6 +66,9 @@ class OperationalStatusLabel(QLabel):
     def set_status(self, status):
         if not isinstance(status, StatusPresentation):
             raise TypeError("status debe ser StatusPresentation.")
+        if getattr(self, "_last_status", None) == status:
+            return
+        self._last_status = status
         self.setProperty("operationalTone", status.tone)
         self.setText(f"{self.prefix}{status.label}")
         self.setToolTip(status.detail)

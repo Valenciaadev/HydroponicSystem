@@ -39,6 +39,7 @@ from services.automation_service import (
 from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.presentation_text import local_time, execution_action, execution_result
+from views.background import BackgroundCall
 from views.ui_components import (
     EmptyStateCard,
     configure_modal_window,
@@ -444,6 +445,7 @@ class AutomationView(QWidget):
         self.nutrient_repository = nutrient_repository or NutrientRepository()
         self.rules = []
         self._last_refresh = None
+        self._reader = BackgroundCall(self)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(9, 9, 9, 9)
@@ -491,7 +493,7 @@ class AutomationView(QWidget):
         history_button = QPushButton("Ver historial")
         history_button.clicked.connect(lambda: self.show_history())
         self.refresh_button = QPushButton("Actualizar")
-        self.refresh_button.clicked.connect(self.refresh)
+        self.refresh_button.clicked.connect(self.refresh_async)
         create_button = QPushButton("Nueva automatización")
         create_button.setProperty("variant", "primary")
         create_button.clicked.connect(self.create_rule)
@@ -715,7 +717,31 @@ class AutomationView(QWidget):
 
     def refresh_if_needed(self):
         if self._last_refresh is None or monotonic() - self._last_refresh >= 10:
-            self.refresh()
+            self.refresh_async()
+
+    def refresh_async(self):
+        if self._reader.running:
+            return
+        self.refresh_button.setText("Cargando…")
+        self.refresh_button.setEnabled(False)
+        self._reader.start(self.service.list_automations, self._loaded_rules, self._failed_rules)
+
+    def _loaded_rules(self, rules):
+        self.refresh_button.setText("Actualizar")
+        self.refresh_button.setEnabled(True)
+        self._last_refresh = monotonic()
+        self._clear_rules()
+        self.rules = rules
+        self._show_notice()
+        self._update_stats()
+        if not self.rules:
+            self.rules_layout.addWidget(EmptyStateCard("Aún no hay automatizaciones", "Crea la primera regla. Se guardará pausada hasta que decidas activarla."))
+        for rule in self.rules:
+            self.rules_layout.addWidget(self._rule_card(rule))
+
+    def _failed_rules(self, error):
+        self._loaded_rules([])
+        self._show_notice("No fue posible cargar las automatizaciones. Comprueba la conexión y vuelve a intentar.", error=True)
 
     def refresh(self):
         self._last_refresh = monotonic()
@@ -758,9 +784,10 @@ class AutomationView(QWidget):
             self.nutrient_repository.list_nutrients(active_only=True),
             rule,
         )
-        if dialog.exec_() != QDialog.Accepted:
-            return None
-        return dialog.definition(self._user_id())
+        result = dialog.exec_()
+        definition = dialog.definition(self._user_id()) if result == QDialog.Accepted else None
+        dialog.deleteLater()
+        return definition
 
     def create_rule(self):
         try:
@@ -886,3 +913,4 @@ class AutomationView(QWidget):
         body.addWidget(close_button, alignment=Qt.AlignRight)
         layout.addLayout(body)
         dialog.exec_()
+        dialog.deleteLater()
