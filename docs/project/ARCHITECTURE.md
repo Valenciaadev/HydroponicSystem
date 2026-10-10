@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-09-27
+Actualizado: 2026-10-10
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -159,7 +159,7 @@ flowchart LR
     EVID[Telemetría, health, commands,<br/>dosing y Automation durables] --> AP[AlertPolicy]
     AP --> AS[AlertService]
     AS --> ADB[(Core v7<br/>alerts + events + ACKs + Smart Rules)]
-    ADB --> DV[Desktop AlertView]
+    ADB --> DV[Desktop panel de notificaciones]
     ADB --> WA[Web API v1]
     WA --> MA[Mobile NotificationScreen]
     DV -->|ACK core_user| ADB
@@ -171,6 +171,11 @@ El productor evalúa únicamente evidencia existente; ausencia inicial y estado
 los clientes. Desktop y Mobile distinguen alerta abierta, ACK humano y
 resolución. Email/push/SMS y la sustitución de la UX Web legacy siguen
 pendientes; ningún cliente convierte ACK humano en ACK físico.
+
+Desde `89bdb2d`, Desktop abre esta UI desde Avisos en el sidebar, con tarjetas y
+una acción «Ya la revisé». Configuración guarda únicamente preferencias locales
+de texto/contraste mediante QSettings y consulta la cuenta autenticada en
+lectura. No crea una autoridad nueva ni modifica permisos, servicios o Core.
 
 **IMPLEMENTADO:** repositories DB v2 Domains 1–7, alertas durables, commands
 `set_state`/`run_for`, dosificación manual, Automation

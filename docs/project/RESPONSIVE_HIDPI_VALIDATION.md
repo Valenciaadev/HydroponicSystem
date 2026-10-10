@@ -1,6 +1,6 @@
 # HydroBox Desktop — Validación Responsive / HiDPI
 
-Actualizado: **2026-09-27**. Este documento define la evidencia de HD-021;
+Actualizado: **2026-10-10**. Este documento define la evidencia de HD-021;
 no convierte una simulación offscreen en validación física.
 
 ## Alcance y criterio
@@ -82,6 +82,14 @@ evidencia automatizada no acredita compositor, monitor ni escala física real.
 
 ## Checklist manual antes de cerrar Desktop #26
 
+El reporte real del 2026-10-10 y sus correcciones locales en `89bdb2d` se trazan
+en `DESKTOP_VISUAL_REVIEW_20261010.md`. Los perfiles recibidos agregan 1080p
+100 % y 2K 125 % a la revisión. La matriz original conserva el resto como
+criterios pendientes: las capturas anteriores describen defectos, no acreditan
+la aceptación de la versión corregida. Pruebas actuales: 178/178 Python,
+42/42 SQL, 43 focales Windows y 22 Linux, con renders revisados.
+El usuario pidió detenerse ahora para una revisión general del nuevo bloque.
+
 En cada plataforma real:
 
 1. registrar SO, backend (`Windows`, `X11` o `Wayland`), resolución y escala;
@@ -94,9 +102,9 @@ En cada plataforma real:
 6. usar datos vacíos y registros con textos largos; verificar tabla/gráfica;
 7. guardar capturas sin datos sensibles y anotar cualquier excepción.
 
-Checkpoint operativo del 2026-09-27: el usuario realizará esta matriz en los
-equipos reales y entregará un `.txt` con hallazgos más evidencia visual. El
-desarrollo queda pausado hasta recibirlos. Para esta revisión de interfaz no es
+Checkpoint operativo del 2026-10-10: se recibió el `.docx` y el zip de evidencia;
+las correcciones están listas localmente. El desarrollo queda detenido para la
+revisión general del usuario. Para esta revisión de interfaz no es
 necesario conectar Arduino, sensores, actuadores ni cámara, y no debe iniciarse
 el runtime Edge que controla hardware físico.
 

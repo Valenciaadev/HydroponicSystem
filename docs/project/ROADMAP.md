@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-09-27
+Actualizado: 2026-10-10
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -446,6 +446,14 @@ los cuatro perfiles. Pasa 170/170 Python y 42/42 SQL. La CI Linux
 `36376725105` es verde en amd64/arm64 y publicó la matriz offscreen. Permanece
 **PENDIENTE** la matriz gráfica real Windows/Linux/Jetson; un runner arm64 no
 sustituye una Jetson con monitor. Ver `RESPONSIVE_HIDPI_VALIDATION.md`.
+
+El usuario entregó el 2026-10-10 un reporte y 43 capturas de 1080p 100/125 % y
+2K 125/150 %. `89bdb2d` implementa las correcciones: scroll por página,
+Inicio reorganizado, sidebar según fuentes, notificaciones comprensibles,
+accesibilidad local y regresiones de modales/login/Historial/Automation.
+Pasa 178/178 Python y 42/42 SQL; ver `DESKTOP_VISUAL_REVIEW_20261010.md`.
+**DETENIDO PARA REVISIÓN GENERAL**, sin push ni cierre de Desktop #26; no
+avanzar a la siguiente fase hasta aceptación/evidencia.
 
 ### Fase 31 — Pulido técnico — PENDIENTE
 

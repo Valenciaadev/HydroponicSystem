@@ -343,6 +343,11 @@ Estado de ejecución al 2026-09-27:
   `36376725105` amd64/arm64 están validados. La matriz gráfica real
   Windows/Linux/Jetson sigue abierta; ver
   `RESPONSIVE_HIDPI_VALIDATION.md`;
+- `HD-021`, revisión 2026-10-10: `89bdb2d` corrige el reporte real de 43
+  capturas, con 178/178 Python, 42/42 SQL y renders Windows/Linux. El bloque
+  permanece **LOCAL / REVISIÓN GENERAL PENDIENTE**, sin push/cierre; se detiene
+  el avance hasta que el usuario revise. Trazabilidad:
+  `DESKTOP_VISUAL_REVIEW_20261010.md`;
 - `MB-001`: **COMPLETADO / PUBLICADO** en Mobile `9e4eef9`–`f4bb635`; CI
   `35002475731` y `35003103537` pasan 10/10 unit, lint y assemble; Mobile #2
   está **CLOSED**;

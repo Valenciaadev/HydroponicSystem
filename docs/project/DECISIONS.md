@@ -1,6 +1,6 @@
 # HydroBox — Decision log
 
-Actualizado: 2026-09-27
+Actualizado: 2026-10-10
 
 `Accepted` significa decisión vigente, no necesariamente implementación terminada. `Proposed` requiere cierre explícito de diseño.
 
@@ -1234,5 +1234,27 @@ reactivar actuadores contra intención del usuario.
 Consequences: El hold es configurable y auditable. Diferenciar procedencias o
 permitir acciones de alerta exige un contrato versionado aditivo posterior; no
 se fabrica esa distinción dentro de v1.
+
+Revisable: Yes
+
+## DEC-077 — UX Desktop comprensible y accesibilidad local
+
+Status: Accepted
+
+Decision: El reporte visual del usuario dirige este corte: Avisos abre un panel
+de notificaciones con una acción de revisión humana; UI presenta términos en
+español y separa envío/confirmación/recuperación. Configuración conserva
+preferencias locales de tamaño de texto y contraste, y muestra la cuenta propia
+en lectura; Gestión de usuarios excluye la identidad actual.
+
+Reason: La revisión real confirmó exceso de scroll y estados técnicos difíciles
+de interpretar; configuración visual no debe cambiar dominio ni contratos.
+
+Consequences: QSettings solo guarda preferencias de presentación. No se
+introducen nuevos roles/permisos ni edición de credenciales. ACK humano no
+resuelve una alerta; enviado no confirma ejecución. Inicio fue reorganizado y
+esta implementación necesita aceptación visual general antes de cerrar HD-021.
+Edición de perfil/paletas arbitrarias quedan pendientes, no aceptadas como
+implementación completa por este corte.
 
 Revisable: Yes

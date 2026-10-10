@@ -19,6 +19,13 @@ Cliente local de HydroBox para monitoreo, administración y control del sistema 
 
 La continuidad operativa está en [docs/project/CURRENT_STATE.md](docs/project/CURRENT_STATE.md). Antes de trabajar, lee también [AGENTS.md](AGENTS.md), [docs/project/DECISIONS.md](docs/project/DECISIONS.md), [docs/project/ROADMAP.md](docs/project/ROADMAP.md) y [docs/project/ARCHITECTURE.md](docs/project/ARCHITECTURE.md).
 
+La revisión visual del 2026-10-10 está implementada localmente y pendiente de
+aceptación: [mapa de correcciones](docs/project/DESKTOP_VISUAL_REVIEW_20261010.md).
+Avisos en el sidebar abre las notificaciones; «Ya la revisé» registra revisión,
+sin resolver el problema. El botón de Configuración contiguo permite ajustar
+texto/contraste y consultar la cuenta propia. Las preferencias se guardan
+localmente, sin modificar la base de datos.
+
 La auditoría y el diseño pendiente de cámara/streaming viven en
 [docs/project/CAMERA_STREAMING_DESIGN.md](docs/project/CAMERA_STREAMING_DESIGN.md).
 
