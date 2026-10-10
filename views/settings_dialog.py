@@ -1,27 +1,37 @@
-"""Local accessibility preferences and safe session identity presentation."""
-
-from PyQt5.QtCore import QSettings, QTimer
-from PyQt5.QtWidgets import QApplication, QCheckBox, QComboBox, QDialog, QFormLayout, QLabel, QPushButton, QVBoxLayout
-
+"""Local appearance and session-bound own profile editing."""
+from PyQt5.QtCore import QSettings, QTimer, pyqtSignal
+from PyQt5.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog,
+    QFormLayout, QLabel, QLineEdit, QPushButton, QTabWidget, QVBoxLayout, QWidget)
+from services.profile_service import ProfileService
+from views.background import BackgroundCall
 from views.title_bar import TitleBar
-from views.theme import apply_application_theme, ui_preferences
+from views.theme import PALETTES, apply_application_theme, ui_preferences
 from views.ui_components import configure_modal_window
 
 
 class SettingsDialog(QDialog):
-    def __init__(self, parent, session=None, *, account=None):
+    profile_saved = pyqtSignal(object)
+
+    def __init__(self, parent, session=None, *, account=None, profile_service=None):
         super().__init__(parent)
         configure_modal_window(self)
-        self.setWindowTitle("Configuración")
+        self.setWindowTitle("Preferencias")
         self.setMinimumWidth(560)
+        self._service = profile_service
+        self._writer = BackgroundCall(self)
+        self._account_ready = False
         root = QVBoxLayout(self)
         root.addWidget(TitleBar(self))
-        body = QVBoxLayout()
+        title = QLabel("Preferencias")
+        title.setProperty("uiRole", "pageTitle")
+        root.addWidget(title)
+        self.tabs = QTabWidget()
+        root.addWidget(self.tabs)
+        appearance = QWidget()
+        body = QVBoxLayout(appearance)
         body.setContentsMargins(20, 16, 20, 20)
         body.setSpacing(16)
-        title = QLabel("Configuración")
-        title.setProperty("uiRole", "pageTitle")
-        body.addWidget(title)
+        self.tabs.addTab(appearance, "Apariencia")
         form = QFormLayout()
         form.setSpacing(14)
         self.font_size = QComboBox()
@@ -30,57 +40,143 @@ class SettingsDialog(QDialog):
         preferences = ui_preferences()
         self.font_size.setCurrentIndex(max(0, self.font_size.findData(preferences["font_percent"])))
         form.addRow("Tamaño de texto", self.font_size)
+        self.palette_choice = QComboBox()
+        for key, (caption, _) in PALETTES.items():
+            self.palette_choice.addItem(caption, key)
+        self.palette_choice.setCurrentIndex(max(0, self.palette_choice.findData(preferences.get("palette", "hydrobox"))))
+        form.addRow("Paleta de colores", self.palette_choice)
         self.contrast = QCheckBox("Mayor contraste en textos y bordes")
         self.contrast.setChecked(preferences["contrast"])
-        form.addRow("Colores", self.contrast)
+        form.addRow("Contraste", self.contrast)
         body.addLayout(form)
-        user = session if isinstance(session, dict) else {}
-        account = account or {}
-        identity = QLabel("Mi cuenta\n" + str(user.get("name") or "Sesión de desarrollo") + "\n" +
-                          {"administrator": "Administrador", "operator": "Trabajador"}.get(user.get("role_key"), "Sin usuario autenticado"))
-        identity.setWordWrap(True)
-        body.addWidget(identity)
-        self.account_status = QLabel()
-        self.account_status.setWordWrap(True)
-        body.addWidget(self.account_status)
-        self.set_account(account)
-        hint = QLabel("Estos ajustes se guardan en este equipo. El tamaño de las ventanas sigue la escala de tu sistema.")
+        hint = QLabel("La apariencia se guarda en este equipo. La escala de las ventanas sigue la de tu sistema.")
         hint.setWordWrap(True)
         hint.setProperty("uiRole", "muted")
         body.addWidget(hint)
-        save = QPushButton("Guardar y cerrar")
-        self.save_button = save
-        save.setProperty("variant", "primary")
-        save.clicked.connect(self.save_preferences)
-        body.addWidget(save)
-        root.addLayout(body)
+        self.save_button = QPushButton("Guardar preferencias y cerrar")
+        self.save_button.setProperty("variant", "primary")
+        self.save_button.clicked.connect(self.save_preferences)
+        body.addWidget(self.save_button)
+        profile = QWidget()
+        self.tabs.addTab(profile, "Mi cuenta")
+        account_layout = QVBoxLayout(profile)
+        account_layout.setContentsMargins(20, 16, 20, 20)
+        account_layout.setSpacing(14)
+        user = session if isinstance(session, dict) else {}
+        identity = QLabel({"administrator": "Administrador", "operator": "Trabajador"}.get(user.get("role_key"), "Sin usuario autenticado"))
+        account_layout.addWidget(identity)
+        profile_form = QFormLayout()
+        profile_form.setSpacing(14)
+        self.first_name, self.email, self.phone = QLineEdit(), QLineEdit(), QLineEdit()
+        self.first_name.setMaxLength(80)
+        self.email.setMaxLength(255)
+        self.phone.setMaxLength(20)
+        for caption, field in (("Nombre", self.first_name), ("Correo electrónico", self.email), ("Teléfono", self.phone)):
+            field.setAccessibleName(caption)
+            profile_form.addRow(caption, field)
+        account_layout.addLayout(profile_form)
+        note = QLabel("Se conservan tus apellidos, rol y contraseña. El correo se usará en tu próximo inicio de sesión. El teléfono es opcional.")
+        note.setWordWrap(True)
+        note.setProperty("uiRole", "muted")
+        account_layout.addWidget(note)
+        self.account_status = QLabel()
+        self.account_status.setWordWrap(True)
+        account_layout.addWidget(self.account_status)
+        self.profile_button = QPushButton("Guardar mis datos")
+        self.profile_button.setProperty("variant", "primary")
+        self.profile_button.clicked.connect(self.save_profile)
+        account_layout.addWidget(self.profile_button)
+        self.set_account(account or {})
         self._save_timer = QTimer(self)
         self._save_timer.setSingleShot(True)
         self._save_timer.timeout.connect(self._apply_preferences)
+
+    def _enable_profile(self, enabled):
+        for widget in (self.first_name, self.email, self.phone, self.profile_button):
+            widget.setEnabled(enabled)
+
+    def set_account(self, account):
+        self._account_ready = bool(account.get("id")) and self._service is not None and not account.get("unavailable")
+        self._enable_profile(self._account_ready)
+        self.first_name.setText(str(account.get("first_name") or ""))
+        self.email.setText(str(account.get("email") or ""))
+        self.phone.setText(str(account.get("phone") or ""))
+        if account.get("unavailable"):
+            self.account_status.setText("No se pudieron consultar los datos de tu cuenta. Cierra y vuelve a abrir Preferencias para reintentar.")
+        elif not self._account_ready:
+            self.account_status.setText("Inicia sesión para editar tu cuenta.")
+        else:
+            self.account_status.setText("Los datos de tu cuenta se guardan con este botón, por separado de la apariencia.")
+
+    def save_profile(self):
+        if not self._account_ready or self._writer.running:
+            return
+        try:
+            fields = ProfileService.validate(self.first_name.text(), self.email.text(), self.phone.text())
+        except ValueError as error:
+            self.account_status.setText(str(error))
+            return
+        self._enable_profile(False)
+        self.save_button.setEnabled(False)
+        self.profile_button.setText("Guardando datos…")
+        self.account_status.setText("Guardando tu perfil…")
+        service = self._service
+        self._writer.start(lambda: service.update(**fields), self._profile_saved, self._profile_failed)
+
+    def _profile_saved(self, row):
+        self.set_account(row)
+        self.profile_button.setText("Guardar mis datos")
+        self.save_button.setEnabled(True)
+        self.account_status.setText("Tus datos se guardaron correctamente.")
+        self.profile_saved.emit(row)
+
+    def _profile_failed(self, error):
+        self._enable_profile(True)
+        self.profile_button.setText("Guardar mis datos")
+        self.save_button.setEnabled(True)
+        self.account_status.setText(str(error) if isinstance(error, ValueError) else "No se pudieron guardar tus datos. Comprueba la conexión y vuelve a intentar.")
 
     def save_preferences(self):
         if not self.save_button.isEnabled():
             return
         self.save_button.setEnabled(False)
         self.save_button.setText("Aplicando cambios…")
-        # Let Qt paint the busy state before propagating font/palette changes.
         self._save_timer.start(50)
-
-    def set_account(self, account):
-        if account.get("unavailable"):
-            self.account_status.setText("No se pudieron consultar los datos de tu cuenta. Comprueba la conexión.")
-            return
-        fields = []
-        if account.get("email"):
-            fields.append("Correo: " + str(account["email"]))
-        if account.get("phone"):
-            fields.append("Teléfono: " + str(account["phone"]))
-        self.account_status.setText("\n".join(fields))
 
     def _apply_preferences(self):
         settings = QSettings("HydroBox", "DesktopAccessibility")
         settings.setValue("font_percent", self.font_size.currentData())
         settings.setValue("contrast", self.contrast.isChecked())
+        settings.setValue("palette", self.palette_choice.currentData())
         settings.sync()
+        if settings.status() == QSettings.AccessError or settings.status() == QSettings.FormatError:
+            self.save_button.setText("Reintentar guardar preferencias")
+            self.save_button.setEnabled(True)
+            self.account_status.setText("No se pudo guardar la apariencia en este equipo.")
+            self.tabs.setCurrentIndex(1)
+            return
         apply_application_theme(QApplication.instance())
         self.accept()
+
+    def reject(self):
+        if not self._writer.running:
+            super().reject()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        # Font/palette polish can raise the form's minimum after Qt chose its
+        # initial size. Recompute it before painting either tab's fields.
+        page_width = max(480, self.tabs.width() - 4)
+        heights = [self.tabs.widget(index).layout().totalHeightForWidth(page_width)
+                   for index in range(self.tabs.count())]
+        self.tabs.setMinimumHeight(max(heights) + self.tabs.tabBar().sizeHint().height() + 4)
+        self.setMinimumHeight(self.layout().minimumSize().height())
+        self.layout().activate()
+        from views.display import center_on_available_screen
+        center_on_available_screen(self)
+
+    def closeEvent(self, event):
+        if self._writer.running:
+            event.ignore()
+        else:
+            super().closeEvent(event)

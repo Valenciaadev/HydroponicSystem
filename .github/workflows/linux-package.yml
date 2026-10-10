@@ -103,7 +103,8 @@ jobs:
               tests.test_home_view_smoke \
               tests.test_responsive_hidpi \
               tests.test_visual_review \
-              tests.test_visual_followup
+              tests.test_visual_followup \
+              tests.test_preferences
           QT_QPA_PLATFORM=offscreen \
           MPLBACKEND=Agg \
           PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \
@@ -119,6 +120,15 @@ jobs:
               PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \
               python scripts/render-visual-review.py \
                 "$RUNNER_TEMP/hydrobox-responsive-matrix/review" "$profile"
+          done
+          for role in admin worker; do
+            extra=""
+            if [ "$role" = worker ]; then extra="--worker"; fi
+            QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=1.25 MPLBACKEND=Agg \
+              PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \
+              python scripts/render-visual-review.py \
+                "$RUNNER_TEMP/hydrobox-responsive-matrix/preferences" 1080-125 \
+                --preferences-only $extra
           done
           sudo dpkg --remove hydrobox-desktop
 

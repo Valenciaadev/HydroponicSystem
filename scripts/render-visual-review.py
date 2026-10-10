@@ -5,7 +5,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 from contextlib import ExitStack
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -20,7 +20,7 @@ from views.automation_view import AutomationDialog
 from views.smart_rule_view import SmartRuleDialog
 from views.settings_dialog import SettingsDialog
 from views.ui_components import HydroBoxMessageDialog
-from views.theme import apply_application_theme
+from views.theme import PALETTES, apply_application_theme
 from views.display import configure_high_dpi
 
 PROFILES = {"1080-100": (1920, 1080), "1080-125": (1536, 864), "2k-125": (2048, 1152), "2k-150": (1707, 960)}
@@ -49,6 +49,25 @@ def main():
         manifest["pages"][name] = {"width": widget.width(), "height": widget.height(), "device_pixel_ratio": widget.devicePixelRatioF()}
 
     worker = "--worker" in sys.argv[3:]
+    if "--preferences-only" in sys.argv[3:]:
+        with build_home(size, is_admin=not worker) as home:
+            prefix = "worker-" if worker else ""
+            for key in PALETTES:
+                prefs = {"font_percent": 120, "contrast": False, "palette": key}
+                with patch("views.theme.ui_preferences", return_value=prefs), patch("views.settings_dialog.ui_preferences", return_value=prefs), patch("views.home_view.ui_preferences", return_value=prefs):
+                    apply_application_theme(app)
+                    home._apply_sidebar_size()
+                    dialog = SettingsDialog(home, home.parent_app.current_user, profile_service=Mock(), account={
+                        "id": 7, "name": "Usuario de prueba", "first_name": "Usuario", "email": "usuario@example.invalid", "phone": "+52 1234567890"})
+                    for tab, label in ((0, "apariencia"), (1, "cuenta")):
+                        dialog.tabs.setCurrentIndex(tab)
+                        save(dialog, f"{prefix}{key}-{label}")
+                    save(home, f"{prefix}{key}-inicio")
+                    dialog.close()
+                    dialog.deleteLater()
+        (output / f"{prefix}manifest-preferencias-{profile}.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        screens.close()
+        return
     if "--home-only" in sys.argv[3:]:
         with build_home(size, is_admin=not worker) as home:
             save(home, "worker-inicio" if worker else "inicio")

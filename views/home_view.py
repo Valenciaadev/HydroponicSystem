@@ -26,8 +26,8 @@ from views.alert_view import AlertView
 from views.settings_dialog import SettingsDialog
 from views.ui_components import configure_modal_window
 from views.theme import ui_preferences
-from models.repositories.user_repository import UserRepository
 from views.background import BackgroundCall
+from services.profile_service import ProfileService
 
 
 class HomeView(QWidget):
@@ -314,16 +314,17 @@ class HomeView(QWidget):
 
     def open_settings(self):
         session = getattr(self.parent_app, "current_user", None)
-        dialog = SettingsDialog(self, session)
+        service = ProfileService(session)
+        dialog = SettingsDialog(self, session, profile_service=service)
+        def update_session(row):
+            current = getattr(self.parent_app, "current_user", None)
+            if isinstance(current, dict) and current.get("id") == row.get("id"):
+                current["name"] = row["name"]
+        dialog.profile_saved.connect(update_session)
         if isinstance(session, dict) and session.get("id"):
             dialog.account_status.setText("Cargando datos de tu cuenta…")
             reader = BackgroundCall(dialog)
-            repository = UserRepository()
-            user_id = session["id"]
-            def read_account():
-                row = repository.get_by_id(user_id) or {}
-                return {key: row.get(key) for key in ("name", "email", "phone")}
-            reader.start(read_account,
+            reader.start(service.read,
                          lambda row: dialog.set_account(row or {}),
                          lambda error: dialog.set_account({"unavailable": True}))
         dialog.exec_()

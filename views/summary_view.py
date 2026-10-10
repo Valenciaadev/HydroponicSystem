@@ -415,6 +415,7 @@ class SummaryView(QWidget):
 
         # Título + ícono
         title_label = QLabel(title)
+        title_label.setProperty("uiRole", "sensorTitle")
         title_label.setAlignment(Qt.AlignVCenter)
         title_label.setWordWrap(True)
         title_label.setMinimumWidth(0)

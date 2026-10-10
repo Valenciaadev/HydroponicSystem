@@ -18,11 +18,30 @@ COLORS = {
     "primary_pressed": "#49BFA4",
     "text": "#F5F3FA",
     "muted": "#AAA5BA",
+    "selection": "#546A7B",
     "success": "#4ADE80",
     "warning": "#FBBF24",
     "danger": "#FB7185",
     "info": "#60A5FA",
 }
+
+# Only presentation tokens vary. Warning/danger/success keep their meanings.
+PALETTES = {
+    "hydrobox": ("HydroBox", {}),
+    "oceano": ("Océano", {"background": "#101B2B", "surface": "#19283D",
+        "surface_alt": "#23354E", "surface_hover": "#2E4562", "border": "#4A6381",
+        "primary": "#83B8FF", "primary_hover": "#A9CFFF", "primary_pressed": "#639BE5",
+        "muted": "#B0BFD3", "selection": "#355579"}),
+    "grafito": ("Grafito", {"background": "#181A1E", "surface": "#24272D",
+        "surface_alt": "#30353D", "surface_hover": "#3B424B", "border": "#59636F",
+        "primary": "#EEC078", "primary_hover": "#F5D6A0", "primary_pressed": "#D8A55D",
+        "muted": "#B8BEC8", "selection": "#575148"}),
+}
+
+
+def palette_colors(preferences):
+    key = preferences.get("palette", "hydrobox")
+    return {**COLORS, **PALETTES.get(key, PALETTES["hydrobox"])[1]}
 
 
 APP_STYLESHEET = f"""
@@ -178,6 +197,11 @@ QScrollArea {{
     background: transparent;
     border: none;
 }}
+
+QTabWidget::pane {{ border: 1px solid {COLORS['border']}; background: {COLORS['surface']}; }}
+QTabBar::tab {{ background: {COLORS['surface_alt']}; color: {COLORS['text']}; padding: 10px 16px; }}
+QTabBar::tab:selected {{ border-bottom: 2px solid {COLORS['primary']}; }}
+QTabBar::tab:hover {{ background: {COLORS['surface_hover']}; }}
 
 QWidget[scrollSurface="true"] {{ background: transparent; }}
 
@@ -369,23 +393,30 @@ def ui_preferences():
         font_percent = int(settings.value("font_percent", 100))
     except (TypeError, ValueError):
         font_percent = 100
+    palette = str(settings.value("palette", "hydrobox"))
     return {"font_percent": max(90, min(font_percent, 120)),
+            "palette": palette if palette in PALETTES else "hydrobox",
             "contrast": settings.value("contrast", False, type=bool)}
 
 
 def _adapt_stylesheet(style, preferences):
+    colors = palette_colors(preferences)
     # Legacy views now share the same surface tokens, including local sheets.
     surfaces = {"#28243c": "surface", "#27243a": "surface",
                 "#1e1b2e": "background", "#1e1e2e": "background",
                 "#1f2232": "surface_alt", "#1e2233": "surface_alt",
                 "#2b2642": "surface_alt", "#2b2e3f": "surface_hover",
-                "#2c3e50": "surface_alt"}
+                "#2c3e50": "surface_alt", "#7fd1b9": "primary",
+                "#2a3a4a": "selection"}
+    tokens = {COLORS[key].lower(): key for key in ("background", "surface", "surface_alt",
+              "surface_hover", "border", "primary", "primary_hover", "primary_pressed", "muted", "text", "selection")}
+    tokens.update(surfaces)
     style = re.sub(r"#[0-9a-fA-F]{6}",
-                   lambda m: COLORS[surfaces[m.group().lower()]] if m.group().lower() in surfaces else m.group(), style)
+                   lambda m: colors[tokens[m.group().lower()]] if m.group().lower() in tokens else m.group(), style)
     scale = preferences["font_percent"] / 100
     style = re.sub(r"font-size:\s*(\d+)px", lambda m: f"font-size: {round(int(m[1]) * scale)}px", style)
     if preferences["contrast"]:
-        style = style.replace(COLORS["muted"], "#E4E0ED").replace(COLORS["border"], "#AAA5BA")
+        style = style.replace(colors["muted"], "#E4E0ED").replace(colors["border"], "#AAA5BA")
     return style
 
 
@@ -415,6 +446,7 @@ class ThemeFilter(QObject):
             original = widget.styleSheet()
             widget.setProperty("themeOriginalStyle", original)
         style = _adapt_stylesheet(original, self.preferences)
+        colors = palette_colors(self.preferences)
         if not widget.objectName():
             self._sequence += 1
             widget.setObjectName(f"HydroBoxStyled{self._sequence}")
@@ -428,15 +460,15 @@ class ThemeFilter(QObject):
             # paint the card's gradient/border on its labels or nested frames.
             style = re.sub(r"(?<![\w#])QFrame\s*\{", f"QFrame{selector} {{", style)
         if isinstance(widget, QDialog) and widget.isWindow():
-            style += f"\nQDialog{selector} {{ background-color: {COLORS['background']}; border: 1px solid white; border-radius: 0; }}"
+            style += f"\nQDialog{selector} {{ background-color: {colors['background']}; border: 1px solid white; border-radius: 0; }}"
         if (isinstance(widget, QPushButton) and widget.objectName() != "TitleBarWindowButton"
                 and not widget.property("cameraPreview")):
             primary = widget.property("variant") == "primary"
-            hover = COLORS["primary_hover"] if primary else COLORS["surface_hover"]
-            border = COLORS["danger"] if widget.property("variant") == "danger" else COLORS["primary"]
+            hover = colors["primary_hover"] if primary else colors["surface_hover"]
+            border = colors["danger"] if widget.property("variant") == "danger" else colors["primary"]
             style += (f"\nQPushButton{selector}:hover {{ background-color: {hover}; border: 1px solid {border}; }}"
                       f"\nQPushButton{selector}:pressed {{ border: 1px solid white; }}"
-                      f"\nQPushButton{selector}:disabled:hover {{ background-color: {COLORS['surface_alt']}; border: 1px solid {COLORS['muted']}; }}")
+                      f"\nQPushButton{selector}:disabled:hover {{ background-color: {colors['surface_alt']}; border: 1px solid {colors['muted']}; }}")
         if isinstance(widget, QScrollArea):
             widget.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
             widget.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
@@ -452,6 +484,8 @@ class ThemeFilter(QObject):
         widget.setProperty("themeAppliedStyle", style)
         widget.setProperty("themeObjectName", widget.objectName())
         widget.setProperty("themeVariant", widget.property("variant"))
+        if isinstance(widget, QLabel) and widget.property("uiRole") == "sensorTitle":
+            widget.setMinimumHeight(widget.fontMetrics().lineSpacing() * 2 + 4)
         if isinstance(widget, QPushButton):
             widget.setCursor(Qt.PointingHandCursor if widget.isEnabled() else Qt.ForbiddenCursor)
 
@@ -477,23 +511,26 @@ def apply_application_theme(application):
         application.setStyle("Fusion")
         QLocale.setDefault(QLocale("es_MX"))
 
+    preferences = ui_preferences()
+    colors = palette_colors(preferences)
     palette = QPalette()
-    palette.setColor(QPalette.Window, QColor(COLORS["background"]))
-    palette.setColor(QPalette.WindowText, QColor(COLORS["text"]))
-    palette.setColor(QPalette.Base, QColor(COLORS["surface"]))
-    palette.setColor(QPalette.AlternateBase, QColor(COLORS["surface_alt"]))
-    palette.setColor(QPalette.Text, QColor(COLORS["text"]))
-    palette.setColor(QPalette.Button, QColor(COLORS["surface_alt"]))
-    palette.setColor(QPalette.ButtonText, QColor(COLORS["text"]))
-    palette.setColor(QPalette.Highlight, QColor(COLORS["primary"]))
+    palette.setColor(QPalette.Window, QColor(colors["background"]))
+    palette.setColor(QPalette.WindowText, QColor(colors["text"]))
+    palette.setColor(QPalette.Base, QColor(colors["surface"]))
+    palette.setColor(QPalette.AlternateBase, QColor(colors["surface_alt"]))
+    palette.setColor(QPalette.Text, QColor(colors["text"]))
+    palette.setColor(QPalette.Button, QColor(colors["surface_alt"]))
+    palette.setColor(QPalette.ButtonText, QColor(colors["text"]))
+    palette.setColor(QPalette.Highlight, QColor(colors["primary"]))
     palette.setColor(QPalette.HighlightedText, QColor("#111018"))
-    if first:
+    if first or getattr(application, "hydrobox_palette_key", None) != preferences.get("palette", "hydrobox"):
         application.setPalette(palette)
-    application.setStyleSheet(_adapt_stylesheet(APP_STYLESHEET, ui_preferences()))
+    application.hydrobox_palette_key = preferences.get("palette", "hydrobox")
+    application.setStyleSheet(_adapt_stylesheet(APP_STYLESHEET, preferences))
     if first:
         application.hydrobox_theme_filter = ThemeFilter(application)
         application.installEventFilter(application.hydrobox_theme_filter)
-    application.hydrobox_theme_filter.preferences = ui_preferences()
+    application.hydrobox_theme_filter.preferences = preferences
     if not first:
         for widget in application.allWidgets():
             # Inherited global styles already scale plain widgets. Revisit only

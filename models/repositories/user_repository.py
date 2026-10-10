@@ -767,6 +767,51 @@ class UserRepository(RepositoryBase):
 
             connection.close()
 
+    def update_own_profile(self, user_id, *, first_name, email, phone):
+        """Only personal fields; preserve surnames, role, status and password."""
+        user_id = self._validate_user_id(user_id)
+        email = self._normalize_email(email)
+        now = self._utc_now_naive()
+        connection, cursor = self._connect(), None
+        try:
+            connection.start_transaction()
+            cursor = connection.cursor(dictionary=True)
+            cursor.execute("""
+                SELECT u.id, r.role_key, us.status_key,
+                       up.paternal_last_name, up.maternal_last_name
+                FROM users u
+                JOIN roles r ON r.role_id = u.role_id
+                JOIN user_statuses us ON us.user_status_id = u.user_status_id
+                LEFT JOIN user_profiles up ON up.user_id = u.id
+                WHERE u.id = %s FOR UPDATE
+            """, (user_id,))
+            row = cursor.fetchone()
+            if not row or row["status_key"] != "active" or row["role_key"] not in {"administrator", "operator"}:
+                raise ValueError("Tu cuenta no está disponible para editar.")
+            name = self._display_name(first_name, row["paternal_last_name"], row["maternal_last_name"])
+            cursor.execute("""
+                UPDATE users SET name = %s,
+                    email_verified_at = IF(email = %s, email_verified_at, NULL),
+                    email = %s, updated_at = %s WHERE id = %s
+            """, (name, email, email, now, user_id))
+            cursor.execute("""
+                INSERT INTO user_profiles (user_id, first_name, phone, created_at, updated_at)
+                VALUES (%s, %s, %s, %s, %s)
+                ON DUPLICATE KEY UPDATE first_name = VALUES(first_name),
+                    phone = VALUES(phone), updated_at = VALUES(updated_at)
+            """, (user_id, first_name, phone or None, now, now))
+            connection.commit()
+            return {"id": user_id, "name": name, "first_name": first_name,
+                    "paternal_last_name": row["paternal_last_name"],
+                    "maternal_last_name": row["maternal_last_name"], "email": email, "phone": phone}
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            if cursor is not None:
+                cursor.close()
+            connection.close()
+
     def update_password(
         self,
         user_id,
