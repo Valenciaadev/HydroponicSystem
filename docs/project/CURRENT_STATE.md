@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-10**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: auditoría inicial y primer corte de hardening locales.**
+HD-022 / Desktop #27: hardening y primer módulo de sesión cámara locales.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `0dc2fd1`, CI `38088172455` SUCCESS | local `a01b578`: errores de usuarios seguros; sin push |
+| Desktop `feature/db-v2` | `0dc2fd1`, CI `38088172455` SUCCESS | `a01b578` + `25f02d0` + `f80b1ee` locales; sin push |
 | Web `feature-valencia` | `be7e19b` | sin cambios en esta etapa |
 | Mobile `feature-valencia` | `698dda9` | sin cambios en esta etapa |
 
@@ -16,16 +16,23 @@ El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
 mención documental obsoleta de «publicación pendiente». Las correcciones y
 Preferencias del 10 de octubre ya se publicaron con autorización del usuario.
 No hubo cambios locales previos del usuario al iniciar este bloque.
+HEAD funcional confirmado: `f80b1ee`; el checkpoint posterior solo actualiza
+este archivo. CAM-01 fue aceptado explícitamente; **no se interpreta esa
+decisión como autorización nueva para push**. La publicación es el siguiente
+HARD GATE y deberá incluir los commits locales anteriores no publicados.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **AUDIT inicial completado y ERR-01 implementado localmente**.
-  Inventario en `RELEASE_DEBT_INVENTORY.md`; #27 permanece OPEN. Antes de iniciar
-  cámara se requiere decisión CAM-01 sobre sesión API vs login local. No crear
-  tokens ficticios ni mapear un ID/email Core a principal API implícitamente.
+- Subfase: **CAM-01 Accepted / primer módulo implementado y probado localmente**.
+  DEC-080 mantiene Core login y acepta sesión humana API separada solo para
+  cámara. `f80b1ee` añade config, adapter HTTPS y lifecycle en memoria, 39 tests,
+  CI preparada y documentación. **Todavía sin import en main/Home/Summary,
+  diálogo API, timer UI ni receptor WHEP.** Ver `DESKTOP_CAMERA_SESSION.md` e
+  inventario `RELEASE_DEBT_INVENTORY.md`; #27 permanece OPEN. No crear tokens
+  ficticios ni mapear ID/email Core a principal API implícitamente.
   Preferencias completas y verificadas, más aceptación visual del
   usuario en sus perfiles de uso. DEC-079 excluye 1366×768 y 4K de aceptación
   física; Linux fue aceptado por reporte del usuario. CI final SUCCESS y cierre confirmado; no fabricar evidencia física/JetPack/HIL.
@@ -78,6 +85,12 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
 
 ## Verificación
 
+- **246/246 Python** del corte cámara: suite oficial con MariaDB temporal,
+  fresh Core v7 y cleanup confirmado. **67/67** focales UI/API; revalidación
+  final de API/frontera física **41/41**, compilación, pip check y diff check OK.
+  Incluye 39 tests nuevos; el cross-repo OpenAPI pasa en este workspace y tiene
+  skip explícito en checkout Desktop aislado. No equivale a API/TLS/relay ni
+  vídeo reales. CI preparada amd64/arm64, no ejecutada para `f80b1ee` sin push.
 - **207/207 Python** contra MariaDB temporal en el corte local HD-022, fresh
   Core v7 y cleanup OK.
 - **42/42 SQL** y upgrades v2→v3→v4→v5→v6→v7 en la validación anterior;
@@ -123,7 +136,10 @@ Core v7; Edge moderno y firmware host simulado; serial/GPIO/PoolKit/cámara fís
 retirados del Desktop. `desired != reported`, `sent != ACK`; ninguna
 dosificación se registra aplicada por un clic. Web/Mobile usan los contratos
 versionados ya publicados. `DEC-074` mantiene WebRTC WHIP/WHEP con sesiones
-efímeras y relay universitario. Desktop aún no reproduce WHEP.
+efímeras y relay universitario. Desktop aún no reproduce WHEP; el nuevo módulo
+de sesión no se conectó a UI. Core login/offline no cambió. No se instalaron
+dependencias media ni se migró Qt. Evaluación inicial QtWebEngine y alternativa
+WebRTC nativa compatible con Qt5 documentadas, no acreditan matriz/JetPack.
 Captura/encoder, relay/TURN, servidor, PKI, wiring/calibración/HIL y deployment
 reales permanecen bajo sus gates. ML sigue después de operación/dataset fiable.
 
@@ -139,13 +155,14 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 1. El commit/push previo solicitado está cumplido: `911fb7f`, `bc6cc9e` y
    `0dc2fd1` en origin, CI verde. #26 conserva su cierre histórico.
-2. Resolver HARD GATE CAM-01: propuesta acotada de sesión API humana explícita
-   solo para cámara, tokens en memoria y login Core sin cambios; alternativa
-   es migrar login/Desktop a API, que afecta offline/perfil/identidad. Propuesta
-   NO aceptada aún, documentada en RELEASE_DEBT_INVENTORY.md.
-3. Tras decisión, diseñar cliente de sesión y renderer WHEP (runtime/matriz),
-   con pruebas y sin capturar dispositivo local. Inventario también registra
-   transporte productivo, cleanup Web/Media, latencia, docs y gates físicos.
-4. ERR-01 y DOC-01 están cerrados localmente; publicar el nuevo corte solo con
-   autorización. Web/Mobile se leyeron pero permanecen limpios/sin cambios.
-   No cerrar #27, merge, provisioning, hardware ni deployment por esta auditoría.
+2. Solicitar autorización de push del corte local: `a01b578`, `25f02d0`,
+   `f80b1ee` y checkpoint de continuidad, a `origin/feature/db-v2`. Tras
+   publicarlo verificar CI amd64/arm64; no repetir la pregunta CAM-01, ya aceptada.
+3. Siguiente unidad CAM-02: evaluar receptor nativo recvonly que conserve Qt5,
+   versiones/wheels/ABI Windows/Linux amd64/arm64 y H.264/VP8. Después integrar
+   diálogo API explícito, owner/generación, timer expiry, preview/fullscreen y
+   cleanup. Todas las operaciones HTTPS en worker; no importar captura local,
+   grabar frames ni confundir requested/HTTP 201 con recepción de vídeo.
+4. CAM-03, CTRL-01, PERF-01 y ERR-02 siguen en inventario. Web/Mobile están
+   limpios y sin commits nuevos de este corte. No cerrar #27, cambiar framework
+   sin decisión, merge, provisioning, hardware o deployment por estos tests.
