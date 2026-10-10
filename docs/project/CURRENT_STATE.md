@@ -1,31 +1,30 @@
 # HydroBox — Estado actual
 
 Actualizado: **2026-10-10**. Leer junto con `AGENTS.md`; Git y código real
-tienen prioridad. **Última corrección visual aceptada; cierre de HD-021 aún
-listo para publicación y CI con el alcance operativo aceptado.**
+tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
+Siguiente unidad: HD-022 / Desktop #27.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `1fd6f79` | `f61704e`: paletas y edición segura de cuenta propia |
+| Desktop `feature/db-v2` | `76f3302` | CI `38085836723` SUCCESS; #26 CLOSED |
 | Web `feature-valencia` | `be7e19b` | sin cambios en esta etapa |
 | Mobile `feature-valencia` | `698dda9` | sin cambios en esta etapa |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
-mención documental obsoleta de «publicación pendiente». La iteración del
-10 de octubre queda local con su checkpoint documental; **sin push** hasta
-revisión. No hay cambios locales previos del usuario al iniciar este bloque.
+mención documental obsoleta de «publicación pendiente». Las correcciones y
+Preferencias del 10 de octubre ya se publicaron con autorización del usuario.
+No hubo cambios locales previos del usuario al iniciar este bloque.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
-- Última fase publicada completa: **Fase 29 / HD-019 — Smart Rules**.
-- Actual: **Fase 30 / HD-021 — Responsive / HiDPI**, Desktop #26 sigue abierto.
+- Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
+- Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
 - Subfase: **Preferencias completas y verificadas**, más aceptación visual del
   usuario en sus perfiles de uso. DEC-079 excluye 1366×768 y 4K de aceptación
-  física; Linux fue aceptado por reporte del usuario. Publicar y comprobar CI
-  antes de cerrar #26; no fabricar evidencia física/JetPack/HIL.
+  física; Linux fue aceptado por reporte del usuario. CI final SUCCESS y cierre confirmado; no fabricar evidencia física/JetPack/HIL.
 - Fuentes recibidas: `Correcciones e Imágenes de la interfaz.docx` completo y
   43 capturas de `Evidencia Windows y Linux.zip`. El usuario reporta similitud
   Linux/Windows; las imágenes entregadas son Windows.
@@ -75,7 +74,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
 
 ## Verificación
 
-- **199/199 Python** contra MariaDB temporal en la última ejecución, fresh
+- **200/200 Python** contra MariaDB temporal en la última ejecución, fresh
   Core v7 y cleanup OK.
 - **42/42 SQL** y upgrades v2→v3→v4→v5→v6→v7 en la validación anterior;
   no se modificó SQL en esta revisión.
@@ -116,15 +115,21 @@ efímeras y relay universitario. Desktop aún no reproduce WHEP.
 Captura/encoder, relay/TURN, servidor, PKI, wiring/calibración/HIL y deployment
 reales permanecen bajo sus gates. ML sigue después de operación/dataset fiable.
 
+## Cierre confirmado
+
+`76f3302` publicado y CI `38085836723` SUCCESS en amd64/arm64. El paquete
+amd64 pasó 43/43 tests UI y 11 de scripts/entorno; instalación/upgrade/remove,
+runtime y artifacts verificados. Suite Python local: 200/200 con MariaDB
+temporal aislada y cleanup. #26 CLOSED / COMPLETED en GitHub, con DEC-079.
+El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
+
 ## Siguiente acción EXACTA
 
-1. Publicar los commits validados en `origin/feature/db-v2`: el usuario autorizó
-   commit/push/cierre tras completar Preferencias y explícitamente ajustó el
-   alcance de resolución en DEC-079. No pedir de nuevo esa misma autorización.
-2. Comprobar CI del último SHA, especialmente suite Desktop y Linux packages;
-   corregir fallos propios antes del cierre. #26 aún OPEN en este checkpoint.
-3. Registrar en #26 las excepciones 1366/4K, aceptación Windows/Linux reportada,
-   hashes y evidencia automatizada. Cerrar solo como entrega visual operativa;
-   no afirmar nueva prueba física Jetson, HIL ni streaming.
-4. Después actualizar continuidad/roadmap al cierre y dejar como siguiente
-   unidad Fase 31 — Pulido técnico. Web/Mobile no cambiaron en esta etapa.
+1. HD-021 ya publicado/verificado/cerrado. CI corresponde al último SHA
+   funcional `76f3302`; este checkpoint solo cambia documentación.
+2. Empezar AUDIT de HD-022 / Desktop #27: inventariar deuda por severidad,
+   responsabilidad y evidencia antes de elegir el primer slice de pulido.
+3. Mantener WHEP Desktop, servidor, JetPack/HIL y hardware como pendientes
+   reales en sus gates; el cierre visual no los marca implementados.
+4. Web/Mobile siguen limpios. No merge ni deployment; siguientes pushes y
+   decisiones importantes conservan sus gates.

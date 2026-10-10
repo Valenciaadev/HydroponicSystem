@@ -432,9 +432,12 @@ están cerradas. No existe validación física ni deployment.
 
 ## J. Calidad de producto
 
-### Fase 30 — Responsive / HiDPI — ACTUAL / VALIDACIÓN EN PROCESO
+### Fase 30 — Responsive / HiDPI — COMPLETADA EN ALCANCE OPERATIVO
 
-Validar 1366×768, 1080p, 2K, 4K y escalas 100–200 % en Windows, Linux y Jetson.
+La matriz original propuso 1366×768–4K. DEC-079 acepta 1080p 100/125 % y
+2K 125/150 % de uso, con revisión Windows/Linux reportada. 1366/4K físicos
+quedan fuera de esta entrega; no se afirma HIL/JetPack ni soporte físico de
+perfiles excluidos.
 La base visual adelantada de Fase 16A no constituye esta validación
 multiplataforma. La unidad ejecutable es Desktop #26 (`HD-021`); debe producir
 una matriz reproducible y distinguir evidencia automatizada/offscreen de
@@ -472,13 +475,17 @@ mínimos y sensores a 160 px mínimos; **23/23 focales Windows** y ocho renders
 de Inicio (ambos roles). Mantener revisión del usuario; no implica nueva
 ejecución Linux/DB ni cierre de fase.
 
-### Fase 31 — Pulido técnico — PENDIENTE
+### Fase 31 — Pulido técnico — ACTUAL / AUDITORÍA PENDIENTE
 
-Checkpoint anterior al cierre: `f61704e` completa Preferencias, 199/199 Python
+Checkpoint final: `f61704e` completa Preferencias; `76f3302` corrige fuente
+grande. 200/200 Python
 y 31/31 focales Windows/Linux. DEC-078 define cuenta propia; DEC-079 ajusta la
 aceptación a 1080p/2K de uso, excluyendo 1366/4K físicos por decisión del usuario.
 Su confirmación Linux queda como reporte, no captura/JetPack inventados.
-Publicación y CI del SHA final deben confirmarse antes de cerrar #26.
+Publicación y CI `38085836723` confirmadas SUCCESS amd64/arm64; 43/43 UI
+contra paquete instalado. Desktop #26 CLOSED / COMPLETED con las excepciones
+registradas. La siguiente unidad HD-022 / Desktop #27 comienza por inventario
+de deuda, no por deployment ni hardware.
 
 Consistencia, rendimiento, accesibilidad, manejo de errores y deuda residual.
 

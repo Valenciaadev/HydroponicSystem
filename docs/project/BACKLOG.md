@@ -337,17 +337,22 @@ Estado de ejecución al 2026-09-27:
   base visual, Automation y
   estados vacíos probados y **CLOSED** como Desktop #33. Responsive/HiDPI
   integral permanece en HD-021;
-- `HD-021`: **BASELINE SOFTWARE PUBLICADO / CI VERDE / VALIDACIÓN REAL
+- `HD-021`, baseline histórico: **BASELINE SOFTWARE PUBLICADO / CI VERDE / VALIDACIÓN REAL
   PENDIENTE** en `880d745`–`24d5607`; HiDPI Qt, formularios responsive sin
   scroll, Inicio adaptable, renderer/manifiesto, 170/170 tests y CI Linux
   `36376725105` amd64/arm64 están validados. La matriz gráfica real
   Windows/Linux/Jetson sigue abierta; ver
   `RESPONSIVE_HIDPI_VALIDATION.md`;
-- `HD-021`, revisión 2026-10-10: `89bdb2d` corrige el reporte real de 43
+- `HD-021`, primera revisión histórica 2026-10-10: `89bdb2d` corrige el reporte real de 43
   capturas, con 178/178 Python, 42/42 SQL y renders Windows/Linux. El bloque
   permanece **LOCAL / REVISIÓN GENERAL PENDIENTE**, sin push/cierre; se detiene
   el avance hasta que el usuario revise. Trazabilidad:
   `DESKTOP_VISUAL_REVIEW_20261010.md`;
+- `HD-021`, cierre 2026-10-10: **COMPLETADO / PUBLICADO / VERIFICADO**.
+  #26 CLOSED; `f61704e` / `76f3302`, 200/200 Python y CI `38085836723`
+  verde amd64/arm64 (43/43 UI instalada). DEC-079 acepta perfiles de uso
+  1080p/2K y revisión Windows/Linux reportada; 1366/4K físicos excluidos.
+  Hardware/HIL/JetPack/streaming no se atribuyen como validados por este cierre.
 - `MB-001`: **COMPLETADO / PUBLICADO** en Mobile `9e4eef9`–`f4bb635`; CI
   `35002475731` y `35003103537` pasan 10/10 unit, lint y assemble; Mobile #2
   está **CLOSED**;
@@ -410,7 +415,7 @@ Estado de ejecución al 2026-09-27:
   `8850f26`–`9c3db2a` y Web `be7e19b`. CI Web `36348998650`, Linux
   `36348998846` e integración transversal `36349505082` pasan; Desktop #24 y
   Epic #37 están **CLOSED**;
-- Desktop #18 y #26–#31, y sus Epics #34, #36 y #38–#40, están **OPEN /
+- Desktop #18 y #27–#31, y sus Epics #34, #36 y #38–#40, están **OPEN /
   PLANNED**; Web #7–#8 y #10, y Mobile #10 conservan su estado remoto real. Con
   lo anterior todas las fases del roadmap poseen al menos una issue ejecutable
   y un tracker por repo;

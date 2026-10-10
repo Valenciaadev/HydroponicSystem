@@ -126,4 +126,7 @@ se usa su revisión visual Windows/Linux de los perfiles operativos y evidencia
 automatizada, sin cerrar gates de hardware ni afirmar HIL/JetPack productivos.
 `f61704e` completa las Preferencias autorizadas (199/199 Python, 31/31 focales
 Windows/Linux); `DESKTOP_PREFERENCES.md` detalla límites y reproducción.
-Antes del cierre falta confirmar publicación y CI del SHA final.
+`76f3302` publicado y CI `38085836723` SUCCESS en amd64/arm64;
+43/43 UI del paquete instalado y runtime arm64. 200/200 Python local en DB
+temporal. Desktop #26 CLOSED / COMPLETED; HIL/JetPack y perfiles físicos
+excluidos quedan fuera de este cierre.

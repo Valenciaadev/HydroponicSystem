@@ -31,11 +31,13 @@ Sin sesión o con fallo de lectura los campos permanecen deshabilitados.
 
 ## Evidencia
 
-199/199 Python contra MariaDB temporal; fresh Core v7 y cleanup confirmado.
+200/200 Python contra MariaDB temporal; fresh Core v7 y cleanup confirmado.
 31/31 focales Windows y Linux offscreen. Tres tests nuevos de repository
 prueban ambos roles, rollback por duplicado y revocación por cuenta inactiva;
-ocho tests de servicio/UI cubren límites, whitelist pública, ID propio,
+nueve tests de servicio/UI cubren límites, whitelist pública, ID propio,
 idempotencia de tema, persistencia local, errores/reintento y geometría 120 %.
+`76f3302` añade wrapping de fechas/lectura y regresión de overflow horizontal
+en Inicio al usar fuente muy grande. CI final: `38085836723`.
 Compilación, pip check y diff check correctos. No se modificó SQL ni DB local.
 
 Renderer: `scripts/render-visual-review.py <salida> 1080-125 --preferences-only`
@@ -51,3 +53,7 @@ exclusión explícita de 1366×768 y 4K; se aceptan perfiles habituales 1080p
 100/125 % y 2K 125/150 % con revisión Windows/Linux reportada por el usuario.
 Esto no acredita pruebas físicas realizadas por el agente, nuevo JetPack,
 wiring, HIL ni streaming. Hardware/deployment mantienen sus gates.
+
+CI `38085836723` final SUCCESS amd64/arm64; 43/43 UI instalada incluyen
+la regresión de fuente grande. Desktop #26 CLOSED / COMPLETED en el alcance
+operativo aceptado. Siguiente unidad: HD-022 / Desktop #27.
