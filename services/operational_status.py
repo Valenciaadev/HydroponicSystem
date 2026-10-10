@@ -46,8 +46,8 @@ class OperationalStatusService:
         if observed is None:
             return _health(
                 "unknown",
-                "Sin evidencia",
-                f"No existe {subject} con timestamp verificable.",
+                "Sin lecturas todavía",
+                f"Todavía no hay una fecha verificable para {subject}.",
             )
 
         now = _utc_datetime(self._now_utc())
@@ -73,7 +73,7 @@ class OperationalStatusService:
             )
         return _health(
             "online",
-            "Evidencia reciente",
+            "Actualizada",
             f"Última {subject}: {_age_text(age_seconds)}.",
             observed,
             age_seconds,
@@ -84,7 +84,7 @@ class OperationalStatusService:
             return _health(
                 "unknown",
                 "Edge desconocido",
-                "El gateway no ofrece un reporte de estado.",
+                "El equipo no ofrece un reporte de estado.",
             )
 
         state = str(snapshot.get("connection_state") or "unknown")
@@ -94,21 +94,20 @@ class OperationalStatusService:
         observed_at = _utc_datetime(snapshot.get("observed_at"))
         if mode == "simulation":
             detail = (
-                "Adapter local de simulación activo; no confirma Edge, "
-                "Arduino ni hardware físico."
+                "Modo de prueba: las órdenes están simuladas y el estado del equipo real no está confirmado."
                 if state == "online"
-                else "La simulación local no está activa; hardware sin confirmar."
+                else "La simulación no está activa; el estado del equipo no está confirmado."
             )
         elif state == "offline":
-            detail = "Gateway Edge no disponible; las mutaciones están bloqueadas."
+            detail = "No hay conexión de control. Las acciones están deshabilitadas."
         elif state == "online":
-            detail = "Gateway Edge disponible; espera evidencia física para confirmar ejecución."
+            detail = "Conexión disponible. Cada orden necesita confirmación del equipo."
         else:
-            detail = "No existe evidencia suficiente del gateway Edge."
+            detail = "Todavía no se conoce el estado de la conexión."
         labels = {
-            "online": "Gateway disponible",
-            "offline": "Gateway fuera de línea",
-            "unknown": "Gateway desconocido",
+            "online": "Conexión disponible",
+            "offline": "Sin conexión",
+            "unknown": "Por comprobar",
         }
         return _health(state, labels[state], detail, observed_at)
 
@@ -148,7 +147,7 @@ class OperationalStatusService:
             return _health(
                 "unknown",
                 "Sin lectura",
-                "No existe una medición para este sensor; cero no se interpreta como missing.",
+                "Todavía no hay una medición para este sensor.",
             )
         return self.freshness(
             reading.get("captured_at"), subject="lectura del sensor"
@@ -158,7 +157,7 @@ class OperationalStatusService:
         if not isinstance(command, Mapping):
             return _command(
                 "unknown",
-                "Sin comando reciente",
+                "Sin órdenes recientes",
                 "No existe una intención reciente para este actuador.",
             )
         status = str(command.get("status_key") or "unknown")
@@ -189,22 +188,22 @@ class OperationalStatusService:
             if delayed:
                 return _command(
                     "sent",
-                    "Enviado · ACK demorado",
+                    "Esperando confirmación más de lo habitual",
                     delayed,
                     _utc_datetime(command.get("sent_at") or command.get("requested_at")),
                     tone="warning",
                 )
             return _command(
                 "sent",
-                "Enviado al Edge · sin ACK",
-                "El handoff no confirma aceptación ni ejecución física.",
+                "Enviada; esperando confirmación",
+                "El envío de la orden no confirma que el equipo la haya aceptado o ejecutado.",
                 _utc_datetime(command.get("sent_at") or command.get("requested_at")),
             )
         if status == "accepted":
             return _command(
                 "accepted",
-                "Arduino aceptó · pendiente",
-                "Existe ACK accepted explícito; todavía falta resultado terminal.",
+                "Aceptada; ejecución pendiente",
+                "El controlador aceptó la orden, pero todavía no confirmó su ejecución.",
                 _utc_datetime(command.get("accepted_at")),
             )
         if status in {"acknowledged", "completed"}:
@@ -215,19 +214,19 @@ class OperationalStatusService:
                 return _command(
                     "unknown",
                     "Confirmación incompleta",
-                    "El estado terminal carece de timestamp de evidencia.",
+                    "Falta la fecha que permita verificar el resultado.",
                 )
             return _command(
                 "completed",
                 "Ejecución confirmada",
-                "Existe ACK completed con evidencia física validada.",
+                "El controlador confirmó la ejecución de la orden.",
                 observed_at,
             )
         if status == "failed":
             return _command(
                 "failed",
                 "La ejecución falló",
-                "El command terminó con fallo; revisa el detalle operacional.",
+                "No se pudo ejecutar la orden. Revisa las notificaciones del sistema.",
                 _utc_datetime(command.get("failed_at")),
             )
         if status == "expired":
@@ -240,7 +239,7 @@ class OperationalStatusService:
         return _command(
             "unknown",
             "Estado desconocido",
-            "El lifecycle recibido no pertenece al contrato conocido.",
+            "No se reconoce el estado de esta orden.",
         )
 
     def _command_delay(self, observed_at, expires_at):
@@ -251,13 +250,13 @@ class OperationalStatusService:
         expiry = _utc_datetime(expires_at)
         if expiry is not None and now > expiry:
             return (
-                "La vigencia terminó sin estado terminal durable; "
-                "no se infiere expired ni fallo físico."
+                "La orden superó su tiempo de espera. "
+                "Todavía no se sabe si se ejecutó."
             )
         if now - observed > self.stale_after:
             return (
-                "No llegó evidencia nueva dentro del tiempo esperado; "
-                "el command conserva su estado durable."
+                "No llegó una confirmación dentro del tiempo esperado. "
+                "La orden sigue pendiente de verificar."
             )
         return None
 
@@ -266,8 +265,8 @@ class OperationalStatusService:
         if not isinstance(actuator, Mapping) or actuator.get("reported_state") is None:
             return StatusPresentation(
                 "unknown",
-                "Sin estado reportado",
-                "Todavía no existe STATE físico confirmado.",
+                "Estado del equipo sin confirmar",
+                "El equipo todavía no ha confirmado si está encendido o apagado.",
                 "muted",
             )
         value = actuator.get("reported_state")
@@ -280,11 +279,11 @@ class OperationalStatusService:
                 "La evidencia no contiene un estado binario válido.",
                 "warning",
             )
-        label = "Reportado: encendido" if value == 1 else "Reportado: apagado"
+        label = "Equipo encendido" if value == 1 else "Equipo apagado"
         return StatusPresentation(
             "reported",
             label,
-            "Último estado físico reportado; no se atribuye al command reciente sin correlación.",
+            "Último estado confirmado por el equipo; puede ser anterior a la orden más reciente.",
             "info",
             _utc_datetime(actuator.get("reported_at")),
         )

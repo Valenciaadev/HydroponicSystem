@@ -24,6 +24,7 @@ from controllers.auth_controller import (
 )
 from models.repositories.user_repository import UserRepository
 from views.registration_view import RegistrationView
+from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.ui_components import exec_message_box
 from views.display import (
@@ -124,7 +125,7 @@ class UserManagementView(QWidget):
         icon_pixmap = QPixmap(icon_path)
 
         # Escalar sin recortar
-        icon_label.setPixmap(icon_pixmap.scaledToHeight(28, Qt.SmoothTransformation))
+        icon_label.setPixmap(sharp_pixmap(icon_path, 28, self))
         icon_label.setContentsMargins(20, 0, 0, 0)
         icon_label.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Minimum)
         icon_label.setAlignment(Qt.AlignCenter)
@@ -298,7 +299,8 @@ class UserManagementView(QWidget):
                 border: none;
                 color: white;
                 font-size: 14px;
-                padding: 5px;
+                min-height: 0;
+                padding: 0;
             }
             QLineEdit::placeholder {
                 color: #f1f1f1;  /* Color del texto */
@@ -317,6 +319,10 @@ class UserManagementView(QWidget):
 
         return outer_frame
 
+    def _current_user_id(self):
+        getter = getattr(self.parent_app, "get_authenticated_user_id", None)
+        return getter() if callable(getter) else None
+
     def load_data(self):
         """
         Load active HydroBox DB v2 users and preserve the
@@ -333,6 +339,7 @@ class UserManagementView(QWidget):
             self.all_users = [
                 _to_legacy_user(row)
                 for row in rows
+                if row["id"] != self._current_user_id()
             ]
 
             self.clear_user_list()

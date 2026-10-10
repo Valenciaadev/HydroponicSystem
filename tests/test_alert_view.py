@@ -5,6 +5,7 @@ from datetime import datetime
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PyQt5.QtWidgets import QApplication
+from views.ui_components import EmptyStateCard
 
 from views.alert_view import AlertView
 
@@ -47,6 +48,7 @@ def _alert():
         "summary": "Edge sin health reciente",
         "last_occurred_at": datetime(2026, 9, 24, 12, 0),
         "occurrence_count": 2,
+        "alert_key": "edge_offline",
     }
 
 
@@ -64,10 +66,10 @@ class AlertViewTests(unittest.TestCase):
         self.addCleanup(empty.deleteLater)
         self.addCleanup(missing.deleteLater)
 
-        self.assertIs(empty.content.currentWidget(), empty.empty_state)
+        self.assertIsInstance(empty.cards_layout.itemAt(0).widget(), EmptyStateCard)
         self.assertFalse(empty.notice.isVisibleTo(empty))
-        self.assertIs(missing.content.currentWidget(), missing.empty_state)
-        self.assertIn("no está disponible", missing.notice.text())
+        self.assertIsInstance(missing.cards_layout.itemAt(0).widget(), EmptyStateCard)
+        self.assertIn("no están disponibles", missing.notice.text())
 
     def test_open_alert_can_be_acknowledged_without_resolving_it(self):
         repository = FakeRepository([_alert()])
@@ -75,15 +77,17 @@ class AlertViewTests(unittest.TestCase):
         view = AlertView(Parent(), embed=True, service=service)
         self.addCleanup(view.deleteLater)
 
-        self.assertIs(view.content.currentWidget(), view.table)
-        self.assertEqual(view.table.rowCount(), 1)
-        self.assertEqual(view.critical_stat.value_label.text(), "1")
+        self.assertEqual(view.cards_layout.count(), 1)
+        self.assertIn("1 problemas actuales", view.count_label.text())
 
-        view.table.cellWidget(0, 6).click()
+        view.action_buttons[_alert()["alert_uuid"]].click()
 
         self.assertEqual(service.acknowledged[0][:2], (_alert()["alert_uuid"], 7))
         self.assertTrue(service.acknowledged[0][2].startswith("desktop-alert-ack-"))
-        self.assertEqual(view.table.item(0, 3).text(), "Reconocida")
+        self.assertEqual(repository.alerts[0]["status_key"], "acknowledged")
+        self.assertFalse(view.action_buttons[_alert()["alert_uuid"]].isEnabled())
+        view.filter_combo.setCurrentIndex(1)
+        self.assertIsInstance(view.cards_layout.itemAt(0).widget(), EmptyStateCard)
 
 
 if __name__ == "__main__":

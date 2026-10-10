@@ -13,6 +13,7 @@ from PyQt5.QtCore import QSize, QTimer, Qt, pyqtSignal
 from PyQt5.QtGui import QIcon, QPixmap
 
 from models.database import get_crops, update_crop_selection, get_sensors_data
+from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.ui_components import configure_modal_window
 
@@ -95,7 +96,7 @@ class CropManagementView(QWidget):
         icon_label = QLabel()
         icon_pixmap = QPixmap("assets/icons/crop.svg")
         if not icon_pixmap.isNull():
-            icon_label.setPixmap(icon_pixmap.scaledToHeight(28, Qt.SmoothTransformation))
+            icon_label.setPixmap(sharp_pixmap("assets/icons/crop.svg", 28, self))
         icon_label.setContentsMargins(10, 0, 0, 0)
         icon_label.setAlignment(Qt.AlignCenter)
 

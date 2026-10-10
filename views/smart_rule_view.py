@@ -23,8 +23,10 @@ from PyQt5.QtWidgets import (
 from models.repositories.actuator_repository import ActuatorRepository
 from models.repositories.sensor_repository import SensorRepository
 from services.smart_rule_service import SmartRuleService
+from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.ui_components import EmptyStateCard, configure_modal_window, exec_message_box
+from views.display import available_screen_size
 
 
 _ALLOWED_ACTUATOR_TYPES = {"water_pump", "light", "fan"}
@@ -103,7 +105,10 @@ class SmartRuleDialog(QDialog):
         self.active_state.addItem("Encender", 1)
         self.active_state.addItem("Apagar", 0)
         form.addRow("Cuando se cumpla", self.active_state)
-        body.addWidget(card)
+        self.form_pair = QHBoxLayout()
+        self.form_pair.setSpacing(16)
+        self.form_pair.addWidget(card, 1)
+        body.addLayout(self.form_pair)
 
         self.advanced_button = QPushButton("Mostrar ajustes avanzados")
         self.advanced_button.setProperty("variant", "outline")
@@ -133,7 +138,7 @@ class SmartRuleDialog(QDialog):
         self.priority.setValue(50)
         advanced.addRow("Prioridad", self.priority)
         self.advanced_card.hide()
-        body.addWidget(self.advanced_card)
+        self.form_pair.addWidget(self.advanced_card, 1)
 
         self.validation_message = QLabel()
         self.validation_message.setProperty("notice", "error")
@@ -191,6 +196,9 @@ class SmartRuleDialog(QDialog):
 
     def _toggle_advanced(self):
         visible = self.advanced_card.isHidden()
+        width = available_screen_size(self).width() - 48
+        self.setMinimumWidth(min(1100 if visible else 660, width))
+        self.setMaximumWidth(min(1200 if visible else 760, width))
         self.advanced_card.setVisible(visible)
         self.advanced_button.setText(
             "Ocultar ajustes avanzados" if visible else "Mostrar ajustes avanzados"
@@ -264,7 +272,7 @@ class SmartRuleView(QWidget):
         icon = QLabel()
         pixmap = QPixmap("assets/icons/sensors-white.svg")
         if not pixmap.isNull():
-            icon.setPixmap(pixmap.scaledToHeight(28, Qt.SmoothTransformation))
+            icon.setPixmap(sharp_pixmap("assets/icons/sensors-white.svg", 28, self))
         icon.setFixedSize(38, 32)
         title = QLabel("Reglas inteligentes")
         title.setProperty("uiRole", "pageTitle")
@@ -272,9 +280,8 @@ class SmartRuleView(QWidget):
         title_row.addWidget(title)
         title_row.addStretch()
         heading.addLayout(title_row)
-        subtitle = QLabel(
-            "Respuestas deterministas a sensores. No usan IA ni dosificación automática."
-        )
+        subtitle = QLabel("Enciende o apaga un equipo cuando una medición alcance el valor que elijas.")
+        subtitle.setWordWrap(True)
         subtitle.setProperty("uiRole", "muted")
         heading.addWidget(subtitle)
         header.addLayout(heading, 1)
@@ -456,7 +463,7 @@ class SmartRuleView(QWidget):
         answer = exec_message_box(
             self,
             "Eliminar regla inteligente",
-            f"¿Eliminar ‘{rule['name']}’? Edge dejará de recibirla en el siguiente snapshot.",
+            f"¿Eliminar ‘{rule['name']}’? El equipo dejará de usarla cuando reciba la siguiente actualización.",
             icon=QMessageBox.Question,
             buttons=QMessageBox.Yes | QMessageBox.No,
             default_button=QMessageBox.No,

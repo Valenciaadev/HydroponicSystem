@@ -1,6 +1,10 @@
 """Shared visual language for the HydroBox Desktop application."""
 
+import re
+
+from PyQt5.QtCore import QObject, QEvent, QSettings, Qt, QLocale
 from PyQt5.QtGui import QColor, QPalette
+from PyQt5.QtWidgets import QDialog, QWidget, QScrollArea, QPushButton
 
 
 COLORS = {
@@ -33,7 +37,7 @@ QDialog, QMainWindow, QMessageBox {{
 }}
 
 QDialog#HydroBoxMessageDialog {{
-    border: none;
+    border: 1px solid white;
     border-radius: 0;
 }}
 
@@ -186,6 +190,35 @@ QScrollBar::handle:vertical {{
     background: #514A69;
     border-radius: 5px;
 }}
+QScrollBar::handle:vertical:hover {{ background: {COLORS['primary']}; }}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
+QScrollBar:horizontal {{ height: 8px; background: transparent; margin: 0; }}
+QScrollBar::handle:horizontal {{ min-width: 28px; background: #514A69; border-radius: 4px; }}
+QScrollBar::handle:horizontal:hover {{ background: {COLORS['primary']}; }}
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{ width: 0; }}
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{ background: transparent; }}
+
+QSpinBox::up-button, QDoubleSpinBox::up-button, QTimeEdit::up-button, QDateTimeEdit::up-button {{
+    subcontrol-origin: border; subcontrol-position: top right; width: 26px;
+    background: {COLORS['surface_alt']}; border-left: 1px solid {COLORS['border']};
+}}
+QSpinBox::down-button, QDoubleSpinBox::down-button, QTimeEdit::down-button, QDateTimeEdit::down-button {{
+    subcontrol-origin: border; subcontrol-position: bottom right; width: 26px;
+    background: {COLORS['surface_alt']}; border-left: 1px solid {COLORS['border']};
+}}
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow, QTimeEdit::up-arrow, QDateTimeEdit::up-arrow {{
+    image: url(assets/icons/arrow-up.svg); width: 12px; height: 12px;
+}}
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow, QTimeEdit::down-arrow, QDateTimeEdit::down-arrow {{
+    image: url(assets/icons/arrow-down.svg); width: 12px; height: 12px;
+}}
+QCalendarWidget QWidget {{ background: {COLORS['surface']}; color: {COLORS['text']}; }}
+QCalendarWidget QToolButton {{ color: {COLORS['text']}; background: {COLORS['surface_alt']}; padding: 6px; }}
+QCalendarWidget QAbstractItemView {{
+    selection-background-color: {COLORS['primary']}; selection-color: #111018;
+    background: {COLORS['surface']}; color: {COLORS['text']};
+}}
 
 QTableWidget {{
     color: {COLORS['text']};
@@ -328,9 +361,67 @@ QPushButton[automationAction="true"]:pressed {{
 """
 
 
+def ui_preferences():
+    settings = QSettings("HydroBox", "DesktopAccessibility")
+    try:
+        font_percent = int(settings.value("font_percent", 100))
+    except (TypeError, ValueError):
+        font_percent = 100
+    return {"font_percent": max(90, min(font_percent, 120)),
+            "contrast": settings.value("contrast", False, type=bool)}
+
+
+def _adapt_stylesheet(style, preferences):
+    # Legacy views now share the same surface tokens, including local sheets.
+    surfaces = {"#28243c", "#27243a", "#1f2232", "#1e2233", "#1e1b2e", "#1e1e2e", "#2b2642", "#2b2e3f", "#2c3e50"}
+    style = re.sub(r"#[0-9a-fA-F]{6}",
+                   lambda m: COLORS["surface"] if m.group().lower() in surfaces else m.group(), style)
+    scale = preferences["font_percent"] / 100
+    style = re.sub(r"font-size:\s*(\d+)px", lambda m: f"font-size: {round(int(m[1]) * scale)}px", style)
+    if preferences["contrast"]:
+        style = style.replace(COLORS["muted"], "#E4E0ED").replace(COLORS["border"], "#AAA5BA")
+    return style
+
+
+class ThemeFilter(QObject):
+    """Normalize dynamically built views and keep top-level dialogs distinct."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.preferences = ui_preferences()
+
+    def style_widget(self, widget, *, force=False):
+        if widget.property("themeNormalized") and not force:
+            return
+        original = widget.property("themeOriginalStyle")
+        if original is None or (force and widget.styleSheet() != widget.property("themeAppliedStyle")):
+            original = widget.styleSheet()
+            widget.setProperty("themeOriginalStyle", original)
+        style = _adapt_stylesheet(original, self.preferences)
+        if isinstance(widget, QDialog) and widget.isWindow():
+            style += f"\nQDialog {{ background-color: {COLORS['background']}; border: 1px solid white; border-radius: 0; }}"
+        if isinstance(widget, QScrollArea):
+            widget.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+            widget.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+            # Local legacy sheets must not paint a solid rail or native arrows.
+            style = re.sub(r"QScrollBar[^}]*\}", "", style)
+        widget.setProperty("themeNormalized", True)
+        if style != widget.styleSheet():
+            widget.setStyleSheet(style)
+        widget.setProperty("themeAppliedStyle", style)
+        if isinstance(widget, QPushButton):
+            widget.setCursor(Qt.PointingHandCursor if widget.isEnabled() else Qt.ForbiddenCursor)
+
+    def eventFilter(self, watched, event):
+        if isinstance(watched, QWidget) and event.type() == QEvent.Show:
+            self.style_widget(watched)
+        return False
+
+
 def apply_application_theme(application):
     """Apply one palette and stylesheet before any Desktop view is built."""
     application.setStyle("Fusion")
+    QLocale.setDefault(QLocale("es_MX"))
 
     palette = QPalette()
     palette.setColor(QPalette.Window, QColor(COLORS["background"]))
@@ -343,4 +434,10 @@ def apply_application_theme(application):
     palette.setColor(QPalette.Highlight, QColor(COLORS["primary"]))
     palette.setColor(QPalette.HighlightedText, QColor("#111018"))
     application.setPalette(palette)
-    application.setStyleSheet(APP_STYLESHEET)
+    application.setStyleSheet(_adapt_stylesheet(APP_STYLESHEET, ui_preferences()))
+    if not hasattr(application, "hydrobox_theme_filter"):
+        application.hydrobox_theme_filter = ThemeFilter(application)
+        application.installEventFilter(application.hydrobox_theme_filter)
+    application.hydrobox_theme_filter.preferences = ui_preferences()
+    for widget in application.allWidgets():
+        application.hydrobox_theme_filter.style_widget(widget, force=True)

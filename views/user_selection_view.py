@@ -187,8 +187,10 @@ class UserSelectionView(QWidget):
 
         access_code_input = QLineEdit()
         access_code_input.setEchoMode(QLineEdit.Password)
-        access_code_input.setStyleSheet("background-color: white; color: black; padding: 5px; border-radius: 5px; width:70%")
+        access_code_input.setMinimumHeight(40)
+        access_code_input.setStyleSheet("")
         content_layout.addWidget(access_code_input)
+        content_layout.setSpacing(16)
 
         submit_button = QPushButton(" Aceptar")
         submit_button.setIcon(QIcon("assets/icons/accept-white.svg"))
@@ -212,6 +214,7 @@ class UserSelectionView(QWidget):
 
         main_layout.addLayout(content_layout)
         dialog.setLayout(main_layout)
+        dialog.setMinimumHeight(dialog.sizeHint().height())
 
         # Asegurarse de que se muestre correctamente
         dialog.show()

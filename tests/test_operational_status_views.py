@@ -98,13 +98,13 @@ class OperationalStatusViewTests(unittest.TestCase):
         self.addCleanup(parent.deleteLater)
         self.addCleanup(view.deleteLater)
 
-        self.assertEqual(view.edge_status_banner.state_label.text(), "Gateway disponible")
+        self.assertEqual(view.edge_status_banner.state_label.text(), "Conexión disponible")
         self.assertIn(
-            "Enviado al Edge",
+            "Enviada; esperando confirmación",
             view._actuator_widgets["fan"]["command"].text(),
         )
         self.assertIn(
-            "Reportado: apagado",
+            "Equipo apagado",
             view._actuator_widgets["fan"]["state"].text(),
         )
         self.assertTrue(view._edge_controls)
@@ -129,13 +129,13 @@ class OperationalStatusViewTests(unittest.TestCase):
         view._refresh_edge_controls()
         view.refresh_operational_status()
         self.assertTrue(all(not widget.isEnabled() for widget in view._edge_controls))
-        self.assertEqual(view.edge_status_banner.state_label.text(), "Gateway fuera de línea")
+        self.assertEqual(view.edge_status_banner.state_label.text(), "Sin conexión")
 
         parent.snapshot["connection_state"] = "online"
         view._refresh_edge_controls()
         view.refresh_operational_status()
         self.assertTrue(all(widget.isEnabled() for widget in view._edge_controls))
-        self.assertEqual(view.edge_status_banner.state_label.text(), "Gateway disponible")
+        self.assertEqual(view.edge_status_banner.state_label.text(), "Conexión disponible")
 
     def test_sensor_view_presents_zero_and_stale_without_alerts(self):
         parent = Parent()
@@ -154,7 +154,7 @@ class OperationalStatusViewTests(unittest.TestCase):
 
         self.assertEqual(view._sensor_widgets["ph"]["reading"].text(), "0 pH")
         self.assertIn(
-            "Evidencia reciente",
+            "Actualizada",
             view._sensor_widgets["ph"]["freshness"].text(),
         )
 
@@ -184,7 +184,7 @@ class OperationalStatusViewTests(unittest.TestCase):
             }
         )
         self.assertIn(
-            "Evidencia reciente",
+            "Actualizada",
             view.card_labels["Nivel pH del agua"][2].text(),
         )
 

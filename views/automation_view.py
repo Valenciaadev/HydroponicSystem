@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from time import monotonic
 
 import pytz
 from PyQt5.QtCore import QDateTime, QTime, Qt
@@ -35,7 +36,9 @@ from services.automation_service import (
     DEFAULT_TIMEZONE,
     AutomationService,
 )
+from views.display import sharp_pixmap
 from views.title_bar import TitleBar
+from views.presentation_text import local_time, execution_action, execution_result
 from views.ui_components import (
     EmptyStateCard,
     configure_modal_window,
@@ -176,6 +179,8 @@ class AutomationDialog(QDialog):
 
         self.once_at = QDateTimeEdit(self._initial_local_datetime())
         self.once_at.setCalendarPopup(True)
+        self.once_at.calendarWidget().setFirstDayOfWeek(Qt.Monday)
+        self.once_at.calendarWidget().setVerticalHeaderFormat(0)
         self.once_at.setDisplayFormat("dd/MM/yyyy  HH:mm")
         self.schedule_form.addRow("Fecha y hora", self.once_at)
 
@@ -196,8 +201,7 @@ class AutomationDialog(QDialog):
         schedule_layout.addLayout(self.schedule_form)
 
         timezone_hint = QLabel(
-            f"Hora local del sistema: {self._timezone_name}. La zona horaria, "
-            "tolerancia ante retrasos y reintentos se gestionan internamente."
+            "El horario corresponde a la hora local de este sistema."
         )
         timezone_hint.setProperty("notice", "info")
         timezone_hint.setWordWrap(True)
@@ -439,6 +443,7 @@ class AutomationView(QWidget):
         self.actuator_repository = actuator_repository or ActuatorRepository()
         self.nutrient_repository = nutrient_repository or NutrientRepository()
         self.rules = []
+        self._last_refresh = None
 
         root = QVBoxLayout(self)
         root.setContentsMargins(9, 9, 9, 9)
@@ -465,7 +470,7 @@ class AutomationView(QWidget):
         icon.setObjectName("AutomationTitleIcon")
         icon_pixmap = QPixmap("assets/icons/actuators-white.svg")
         if not icon_pixmap.isNull():
-            icon.setPixmap(icon_pixmap.scaledToHeight(28, Qt.SmoothTransformation))
+            icon.setPixmap(sharp_pixmap("assets/icons/actuators-white.svg", 28, self))
         icon.setFixedSize(38, 32)
         icon.setAlignment(Qt.AlignCenter)
         title = QLabel("Automatizaciones")
@@ -578,7 +583,7 @@ class AutomationView(QWidget):
         if rule["schedule_type"] == "once":
             value = rule.get("once_at_utc")
             if isinstance(value, datetime):
-                value = value.strftime("%d/%m/%Y %H:%M UTC")
+                value = local_time(value, rule.get("timezone_name") or DEFAULT_TIMEZONE)
             return f"Una vez · {value or 'sin fecha'}"
 
         value = rule.get("time_of_day")
@@ -617,7 +622,7 @@ class AutomationView(QWidget):
         if not value:
             return "Sin ejecución pendiente"
         if isinstance(value, datetime):
-            return value.strftime("%d/%m/%Y %H:%M UTC")
+            return local_time(value)
         return str(value)
 
     def _clear_rules(self):
@@ -703,12 +708,17 @@ class AutomationView(QWidget):
         if next_values:
             next_value = min(next_values)
             if isinstance(next_value, datetime):
-                next_value = next_value.strftime("%d/%m/%Y %H:%M UTC")
+                next_value = local_time(next_value)
             self.next_stat.value_label.setText(str(next_value))
         else:
             self.next_stat.value_label.setText("Sin programar")
 
+    def refresh_if_needed(self):
+        if self._last_refresh is None or monotonic() - self._last_refresh >= 10:
+            self.refresh()
+
     def refresh(self):
+        self._last_refresh = monotonic()
         self._clear_rules()
         try:
             self.rules = self.service.list_automations()
@@ -837,30 +847,30 @@ class AutomationView(QWidget):
         body.addWidget(title)
 
         if rows:
-            table = QTableWidget(len(rows), 6)
+            table = QTableWidget(len(rows), 4)
             table.setHorizontalHeaderLabels(
                 (
                     "Programada",
                     "Regla",
                     "Acción",
-                    "Actuador",
-                    "Estado",
-                    "Command",
+                    "Resultado",
                 )
             )
             table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
             table.setEditTriggers(QTableWidget.NoEditTriggers)
             for row_index, execution in enumerate(rows):
                 values = (
-                    execution["scheduled_for"],
+                    local_time(execution["scheduled_for"]),
                     execution["rule_name"],
-                    execution["action_key"],
-                    execution["actuator_name"],
-                    execution["status_key"],
-                    execution["command_uuid"] or "—",
+                    execution_action(execution),
+                    execution_result(execution),
                 )
                 for column, value in enumerate(values):
-                    table.setItem(row_index, column, QTableWidgetItem(str(value)))
+                    item = QTableWidgetItem(str(value))
+                    item.setToolTip("Orden enviada no significa ejecución confirmada." if column == 3 and execution["status_key"] == "dispatched" else str(value))
+                    table.setItem(row_index, column, item)
+            table.verticalHeader().hide()
+            table.resizeRowsToContents()
             body.addWidget(table)
         else:
             body.addWidget(

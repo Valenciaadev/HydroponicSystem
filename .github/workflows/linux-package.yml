@@ -101,12 +101,24 @@ jobs:
             python -m unittest -v \
               tests.test_desktop_ux_regressions \
               tests.test_home_view_smoke \
-              tests.test_responsive_hidpi
+              tests.test_responsive_hidpi \
+              tests.test_visual_review
           QT_QPA_PLATFORM=offscreen \
           MPLBACKEND=Agg \
           PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \
             python scripts/render-desktop-ux.py \
               "$RUNNER_TEMP/hydrobox-responsive-matrix" responsive
+          for profile in 1080-100 1080-125 2k-125 2k-150; do
+            case "$profile" in
+              *100) scale=1 ;;
+              *125) scale=1.25 ;;
+              *150) scale=1.5 ;;
+            esac
+            QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR="$scale" MPLBACKEND=Agg \
+              PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \
+              python scripts/render-visual-review.py \
+                "$RUNNER_TEMP/hydrobox-responsive-matrix/review" "$profile"
+          done
           sudo dpkg --remove hydrobox-desktop
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

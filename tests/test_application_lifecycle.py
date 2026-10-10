@@ -41,6 +41,7 @@ class DesktopBootstrapTests(unittest.TestCase):
         application.aboutToQuit = Mock()
         application.aboutToQuit.connect = Mock()
         application.exec_.return_value = 17
+        application.allWidgets.return_value = []
         return application
 
     def test_second_instance_returns_before_window_creation(self):

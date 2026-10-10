@@ -18,7 +18,7 @@ class DesktopCameraBoundaryTests(unittest.TestCase):
             "camera_capture",
         ):
             self.assertNotIn(forbidden, source)
-        self.assertIn("HydroBox no abre hardware desde Desktop", source)
+        self.assertIn("Sin sesión segura activa", source)
 
     def test_desktop_runtime_and_package_do_not_expose_a_camera_toggle(self):
         paths = (

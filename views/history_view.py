@@ -39,6 +39,7 @@ from reportlab.platypus import Table, TableStyle
 from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 
+from views.display import sharp_pixmap
 from views.ui_components import EmptyStateCard
 
 class HistoryView(QWidget):
@@ -121,7 +122,7 @@ class HistoryView(QWidget):
             print(f"⚠️ No se pudo cargar el ícono: {icon_path}")
 
         # Escalar sin recortar
-        icon_label.setPixmap(icon_pixmap.scaledToHeight(28, Qt.SmoothTransformation))
+        icon_label.setPixmap(sharp_pixmap(icon_path, 28, self))
         icon_label.setContentsMargins(10, 0, 0, 0)
         icon_label.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Minimum)
         icon_label.setAlignment(Qt.AlignCenter)
@@ -134,24 +135,29 @@ class HistoryView(QWidget):
 
         top_buttons_layout = QHBoxLayout()
 
-        self.pdf_button = QPushButton()
-        icon = QIcon("assets/icons/file-pdf.svg")
-        pixmap = icon.pixmap(QSize(34, 34)) # Obtener un QPixmap escalado del QIcon
-        self.pdf_button.setIcon(QIcon(pixmap)) # Establecer el QIcon creado a partir del QPixmap escalado
-        self.pdf_button.setFixedSize(46, 46)
-        self.pdf_button.setIconSize(QSize(46, 46))
+        self.pdf_button = QPushButton("Exportar PDF")
+        self.pdf_button.setIcon(QIcon("assets/icons/export-pdf.svg"))
+        self.pdf_button.setIconSize(QSize(20, 20))
+        self.pdf_button.setCursor(Qt.PointingHandCursor)
+        self.pdf_button.setAttribute(Qt.WA_AlwaysShowToolTips)
         self.pdf_button.setToolTip("Exportar el periodo visible a PDF")
         self.pdf_button.setEnabled(False)
         self.pdf_button.setStyleSheet("""
             QPushButton {
-                background-color: transparent;
-                border: none;
-                margin-right: 5px;
+                background-color: #29253D;
+                border: 1px solid #AAA5BA;
+                border-radius: 8px;
+                color: white;
             }
 
             QPushButton:hover {
                 background-color: #444;
                 border-radius: 20px;
+            }
+            QPushButton:disabled {
+                color: #AAA5BA;
+                background-color: #171522;
+                border-color: #403A59;
             }
         """)
 
@@ -422,14 +428,14 @@ class HistoryView(QWidget):
                 info_icon = QIcon("assets/icons/info.svg")
                 pixmap = info_icon.pixmap(QSize(28, 28))
                 info_button.setIcon(QIcon(pixmap))
-                info_button.setFixedSize(46,46)
-                info_button.setIconSize(QSize(46, 46))
+                info_button.setFixedSize(30, 30)
+                info_button.setIconSize(QSize(18, 18))
                 info_button.setStyleSheet("""
                     QPushButton {
                         background-color: transparent;
                         border: none;
-                        margin-right: 15px;
-                        margin-top: 15px;
+                        min-height: 0;
+                        padding: 0;
                     }
                     QPushButton:hover {
                         background-color: #444;
@@ -846,6 +852,8 @@ class HistoryView(QWidget):
         self.current_page = 0
         self.show_page()
         self.pdf_button.setEnabled(bool(self.all_data))
+        self.pdf_button.setCursor(Qt.PointingHandCursor if self.all_data else Qt.ForbiddenCursor)
+        self.pdf_button.setToolTip("Exportar el periodo visible a PDF" if self.all_data else "No hay mediciones en este periodo. Selecciona otro periodo para exportar un PDF.")
 
         # Solo actualizar gráficas si hay datos
         if self.all_data:

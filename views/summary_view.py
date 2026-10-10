@@ -26,6 +26,10 @@ from services.operational_status import OperationalStatusService
 from views.operational_status import OperationalStatusLabel
 from views.ui_components import EmptyStateCard
 from views.display import available_screen_size
+from config.logging_config import get_logger
+from views.theme import COLORS
+
+LOGGER = get_logger(__name__)
 
 
 import math
@@ -67,12 +71,12 @@ class SummaryView(QWidget):
 
         # 1. Tarjetas superiores
         top_cards_layout = QGridLayout()
-        top_cards_layout.setSpacing(20)
+        top_cards_layout.setSpacing(10)
         content_width = max(
             440,
             available_screen_size(parent_app or self).width() - 228,
         )
-        if content_width >= 1500:
+        if content_width >= 1080:
             card_columns = 6
         elif content_width >= 900:
             card_columns = 3
@@ -125,7 +129,7 @@ class SummaryView(QWidget):
         ]
 
         for index, (title, value, timestamp, tooltip) in enumerate(card_definitions):
-            card = self.create_card(title, value, timestamp, tooltip)
+            card = self.create_card(title, "—", "Sin mediciones", tooltip)
             top_cards_layout.addWidget(
                 card,
                 index // card_columns,
@@ -149,12 +153,13 @@ class SummaryView(QWidget):
             self.graph_canvas_top,
             "Promedio de mediciones",
         )
-        graph_panel.setMinimumHeight(320)
+        graph_panel.setMinimumHeight(280)
+        graph_panel.layout().addWidget(water_gauges)
         # FIN DE LA GRÁFICA DE BARRAS //////////////////////
 
         # 2.3 RECUADRO PARA LA CÁMARA //////////////////////
         camera_frame = QFrame()
-        camera_frame.setMinimumSize(260, 300)
+        camera_frame.setMinimumSize(220, 260)
         camera_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         camera_frame.setStyleSheet("""
             background-color: #1f2232;
@@ -167,14 +172,14 @@ class SummaryView(QWidget):
         self.camera_label = QLabel(
             "Cámara remota\n\n"
             "Sin sesión segura activa.\n"
-            "HydroBox no abre hardware desde Desktop."
+            "La imagen aparecerá cuando la cámara esté disponible."
         )
         self.camera_label.setAlignment(Qt.AlignCenter)
         self.camera_label.setWordWrap(True)
         self.camera_label.setStyleSheet(
             "color: #cbd5e1; background-color: #111827; padding: 28px;"
         )
-        self.camera_label.setMinimumSize(0, 260)
+        self.camera_label.setMinimumSize(0, 220)
         self.camera_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         camera_layout.addWidget(self.camera_label)
 
@@ -183,37 +188,83 @@ class SummaryView(QWidget):
             self.graph_canvas_bottom,
             "Mediciones recientes",
         )
-        recent_panel.setMinimumHeight(320)
+        recent_panel.setMinimumHeight(280)
         air_gauges = self.create_gauge_column(
             ["Humedad Aire", "Temp. Aire", "Nivel Agua"]
         )
+        recent_panel.layout().addWidget(air_gauges)
 
-        if content_width >= 1180:
-            dashboard_layout.addWidget(water_gauges, 0, 0)
-            dashboard_layout.addWidget(graph_panel, 0, 1)
+        if content_width >= 1080:
+            dashboard_layout.addWidget(graph_panel, 0, 0)
+            dashboard_layout.addWidget(recent_panel, 0, 1)
             dashboard_layout.addWidget(camera_frame, 0, 2)
-            dashboard_layout.addWidget(recent_panel, 1, 0, 1, 2)
-            dashboard_layout.addWidget(air_gauges, 1, 2)
+            dashboard_layout.setColumnStretch(0, 1)
             dashboard_layout.setColumnStretch(1, 1)
+            dashboard_layout.setColumnStretch(2, 1)
         elif content_width >= 700:
-            dashboard_layout.addWidget(water_gauges, 0, 0)
-            dashboard_layout.addWidget(graph_panel, 0, 1)
-            dashboard_layout.addWidget(recent_panel, 1, 0, 1, 2)
-            dashboard_layout.addWidget(air_gauges, 2, 0)
-            dashboard_layout.addWidget(camera_frame, 2, 1)
+            dashboard_layout.addWidget(graph_panel, 0, 0)
+            dashboard_layout.addWidget(recent_panel, 0, 1)
+            dashboard_layout.addWidget(camera_frame, 1, 0, 1, 2)
+            dashboard_layout.setColumnStretch(0, 1)
             dashboard_layout.setColumnStretch(1, 1)
         else:
             for row, widget in enumerate(
-                (water_gauges, graph_panel, camera_frame, recent_panel, air_gauges)
+                (graph_panel, recent_panel, camera_frame)
             ):
                 dashboard_layout.addWidget(widget, row, 0)
-        layout.addLayout(dashboard_layout)
+        layout.addLayout(dashboard_layout, 1)
+        self._dashboard_panels = (graph_panel, recent_panel, camera_frame)
+        self.camera_frame = camera_frame
+        self._layout_width = None
 
         QTimer.singleShot(0, self.refresh_ideal_ranges_from_db)
         self.freshness_timer = QTimer(self)
         self.freshness_timer.setInterval(5000)
         self.freshness_timer.timeout.connect(self.refresh_card_freshness)
         self.freshness_timer.start()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if not hasattr(self, "_dashboard_panels"):
+            return
+        width = max(320, self.width() - 52)
+        columns = 6 if width >= 1080 else 3 if width >= 700 else 2 if width >= 430 else 1
+        if width == self._layout_width:
+            return
+        self._layout_width = width
+        self.responsive_card_columns = columns
+        self.responsive_content_width = width
+        cards = list(self.cards.values())
+        while self.top_cards_layout.count():
+            self.top_cards_layout.takeAt(0)
+        for column in range(6):
+            self.top_cards_layout.setColumnStretch(column, 0)
+        for index, card in enumerate(cards):
+            self.top_cards_layout.addWidget(card, index // columns, index % columns)
+        for column in range(columns):
+            self.top_cards_layout.setColumnStretch(column, 1)
+        while self.dashboard_layout.count():
+            self.dashboard_layout.takeAt(0)
+        for column in range(3):
+            self.dashboard_layout.setColumnStretch(column, 0)
+        graph, recent, camera = self._dashboard_panels
+        if width >= 1080:
+            for column, panel in enumerate((graph, recent, camera)):
+                self.dashboard_layout.addWidget(panel, 0, column, Qt.AlignTop if panel is camera else Qt.Alignment())
+                self.dashboard_layout.setColumnStretch(column, 1)
+            side = min(360, (width - 32) // 3)
+        elif width >= 700:
+            self.dashboard_layout.addWidget(graph, 0, 0)
+            self.dashboard_layout.addWidget(recent, 0, 1)
+            self.dashboard_layout.addWidget(camera, 1, 0, 1, 2, Qt.AlignHCenter)
+            self.dashboard_layout.setColumnStretch(0, 1)
+            self.dashboard_layout.setColumnStretch(1, 1)
+            side = min(320, width)
+        else:
+            for row, panel in enumerate((graph, recent, camera)):
+                self.dashboard_layout.addWidget(panel, row, 0)
+            side = min(300, width)
+        camera.setFixedSize(side, side)
 
     @staticmethod
     def _build_graph_panel(widget, title):
@@ -281,8 +332,8 @@ class SummaryView(QWidget):
 
             QLabel { qproperty-alignment: AlignCenter; }
         """)
-        card.setMinimumSize(190, 180)
-        card.setMaximumHeight(215)
+        card.setMinimumSize(150, 140)
+        card.setMaximumHeight(160)
         card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
         # Diccionario de tooltips dinámicos
@@ -341,7 +392,7 @@ class SummaryView(QWidget):
         time_label.setFont(QFont("Arial", 9))
         time_label.setAlignment(Qt.AlignCenter)
 
-        freshness_label = OperationalStatusLabel("Freshness: ")
+        freshness_label = OperationalStatusLabel("Lectura: ")
         freshness_label.setAlignment(Qt.AlignCenter)
         freshness_label.set_status(
             self.status_service.telemetry(None)
@@ -647,7 +698,7 @@ class SummaryView(QWidget):
                 print("⚠️ Error consultando nombre de hortaliza:", e)
 
         if not crop_id:
-            print("⚠️ No hay hortaliza seleccionada.")
+            LOGGER.info("No hay hortaliza seleccionada.")
             return
 
         try:
@@ -669,12 +720,13 @@ class SummaryView(QWidget):
 
     def create_gauge_column(self, titles):
         gauge_frame = QFrame()
-        gauge_frame.setMinimumWidth(150)
-        gauge_frame.setMaximumWidth(190)
+        gauge_frame.setMinimumWidth(0)
         gauge_frame.setStyleSheet("background-color: #1f2232; border-radius: 20px;")
-        gauge_frame_layout = QVBoxLayout()
+        gauge_frame_layout = QHBoxLayout()
+        gauge_frame_layout.setContentsMargins(0, 0, 0, 0)
+        gauge_frame_layout.setSpacing(4)
         for title in titles:
-            gauge_frame_layout.addWidget(self.create_circular_gauge(title))
+            gauge_frame_layout.addWidget(self.create_circular_gauge(title), 1, Qt.AlignCenter)
         gauge_frame.setLayout(gauge_frame_layout)
         return gauge_frame
 
@@ -683,8 +735,9 @@ class SummaryView(QWidget):
             def __init__(self, title="Gauge"):
                 super().__init__()
                 self.value = 0.0
+                self.valid = False
                 self.title = title
-                self.setFixedSize(125, 125)
+                self.setFixedSize(94, 94)
                 self.timer = QTimer(self)
                 self.timer.timeout.connect(self.update)
                 self.timer.start(1000)
@@ -701,14 +754,14 @@ class SummaryView(QWidget):
                 center = rect.center()
                 radius = min(rect.width(), rect.height()) / 2 - 10
 
-                painter.setBrush(QColor("#1f2232"))
+                painter.setBrush(QColor(COLORS["surface"]))
                 painter.setPen(Qt.NoPen)
                 painter.drawRect(rect)
 
                 painter.setPen(Qt.white)
                 font = QFont("Candara", 8)
                 painter.setFont(font)
-                painter.drawText(0, 35, rect.width(), 20, Qt.AlignCenter, self.title)
+                painter.drawText(0, int(center.y()) - 12, rect.width(), 18, Qt.AlignCenter, self.title)
 
                 gradient = QConicalGradient(center, -90)
                 gradient.setColorAt(0.0, QColor("#FF8800"))
@@ -724,7 +777,7 @@ class SummaryView(QWidget):
                     int(2 * radius), int(2 * radius)
                 )
 
-                painter.setPen(QPen(QBrush(gradient), 12))
+                painter.setPen(QPen(QBrush(gradient), 8))
                 painter.drawArc(arc_rect, 225 * 16, -270 * 16)
 
                 if getattr(self, "valid", True):
@@ -735,15 +788,15 @@ class SummaryView(QWidget):
                     needle_x = center.x() + needle_length * math.cos(angle_rad)
                     needle_y = center.y() - needle_length * math.sin(angle_rad)
                     painter.setPen(QPen(Qt.white, 2))
-                    painter.drawLine(center, QPointF(needle_x, needle_y))
+                    painter.drawLine(QPointF(center), QPointF(needle_x, needle_y))
 
-                font.setPointSize(10)
+                font.setPointSize(8)
                 painter.setFont(font)
                 painter.drawText(
-                    0, int(center.y() + radius / 2),
-                    rect.width(), 40,
+                    0, int(center.y()) + 8,
+                    rect.width(), 18,
                     Qt.AlignCenter,
-                    f"{self.value:.1f}"
+                    f"{self.value:.1f}" if self.valid else "—"
                 )
 
         gauge = CircularGauge(title)

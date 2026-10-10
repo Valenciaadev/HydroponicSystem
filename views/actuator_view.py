@@ -21,6 +21,7 @@ from views.operational_status import (
     OperationalStatusBanner,
     OperationalStatusLabel,
 )
+from views.display import sharp_pixmap
 from views.ui_components import exec_message_box
 
 
@@ -116,7 +117,7 @@ class ActuatorView(QWidget):
                     else (
                         "Tu rol no permite mutaciones físicas."
                         if not self.can_control
-                        else "Edge no disponible. Control bloqueado."
+                        else "No hay conexión con el equipo. Control deshabilitado."
                     )
                 )
                 valid_controls.append(widget)
@@ -156,14 +157,14 @@ class ActuatorView(QWidget):
         actuators_frame = QFrame()
         actuators_frame.setStyleSheet("background-color: #28243C; border-radius: 15px;")
         actuators_layout = QVBoxLayout(actuators_frame)
-        actuators_layout.setContentsMargins(20, 40, 20, 20)
+        actuators_layout.setContentsMargins(20, 20, 20, 20)
 
         icon_path = "assets/icons/actuators-white.svg"
         icon_label = QLabel()
         icon_pixmap = QPixmap(icon_path)
         if icon_pixmap.isNull():
             print(f"⚠️ No se pudo cargar el ícono: {icon_path}")
-        icon_label.setPixmap(icon_pixmap.scaledToHeight(28, Qt.SmoothTransformation))
+        icon_label.setPixmap(sharp_pixmap(icon_path, 28, self))
         icon_label.setContentsMargins(10, 0, 0, 0)
         icon_label.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Minimum)
         icon_label.setAlignment(Qt.AlignCenter)
@@ -202,7 +203,7 @@ class ActuatorView(QWidget):
         actuators_layout.addWidget(self.edge_status_banner)
         if not self.can_control:
             permission_notice = QLabel(
-                "Modo lectura: el rol Operator no puede iniciar comandos, dosis ni Automation."
+                "Modo lectura: tu cuenta puede consultar el sistema. Solo un administrador puede realizar cambios."
             )
             permission_notice.setProperty("notice", "info")
             permission_notice.setWordWrap(True)
@@ -214,7 +215,7 @@ class ActuatorView(QWidget):
         scroll_content.setContentsMargins(0, 0, 0, 0)
         scroll_area.setContentsMargins(0, 0, 0, 0)
         self.actuators_list_layout.setContentsMargins(10, 10, 10, 10)
-        self.actuators_list_layout.setSpacing(30)
+        self.actuators_list_layout.setSpacing(10)
 
         scroll_area.setWidget(scroll_content)
         actuators_layout.addWidget(scroll_area)
@@ -234,7 +235,7 @@ class ActuatorView(QWidget):
     ):
 
         outer_frame = QFrame()
-        outer_frame.setFixedHeight(126)
+        outer_frame.setFixedHeight(94)
         outer_frame.setStyleSheet("""
             QFrame {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
@@ -246,7 +247,7 @@ class ActuatorView(QWidget):
 
         actuator_frame = QFrame()
         actuator_frame.setStyleSheet("background-color: #1f2232; border-radius: 35px;")
-        actuator_frame.setFixedHeight(121)
+        actuator_frame.setFixedHeight(90)
         actuator_layout = QHBoxLayout(actuator_frame)
         actuator_layout.setContentsMargins(20, 10, 20, 10)
 
@@ -255,7 +256,7 @@ class ActuatorView(QWidget):
         icon_pixmap = QPixmap(icon_path)
         if icon_pixmap.isNull():
             print(f"⚠️ No se pudo cargar el ícono: {icon_path}")
-        icon_label.setPixmap(icon_pixmap.scaledToHeight(32, Qt.SmoothTransformation))
+        icon_label.setPixmap(sharp_pixmap(icon_path, 32, self))
         icon_label.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Minimum)
         icon_label.setAlignment(Qt.AlignCenter)
 
@@ -265,9 +266,10 @@ class ActuatorView(QWidget):
         status_layout = QVBoxLayout()
         status_layout.setContentsMargins(0, 0, 0, 0)
         status_layout.setSpacing(3)
-        availability_label = OperationalStatusLabel("Disponibilidad: ")
+        availability_label = OperationalStatusLabel("Conexión: ")
         state_label = OperationalStatusLabel()
-        command_label = OperationalStatusLabel("Comando: ")
+        command_label = OperationalStatusLabel("Última orden: ")
+        availability_label.hide()
         status_layout.addWidget(name_label)
         status_layout.addWidget(availability_label)
         status_layout.addWidget(state_label)
@@ -546,8 +548,8 @@ class ActuatorView(QWidget):
         reported = self.status_service.reported(actuator)
         reported = type(reported)(
             reported.key,
-            f"Solicitado: {desired} · {reported.label}",
-            reported.detail,
+            reported.label,
+            f"Última solicitud: {desired}. {reported.detail}",
             reported.tone,
             reported.observed_at,
             reported.age_seconds,
@@ -556,6 +558,7 @@ class ActuatorView(QWidget):
         widgets["command"].set_status(
             self.status_service.command(command)
         )
+        widgets["command"].setVisible(command is not None)
 
     def refresh_operational_status(self):
         self.edge_status_banner.set_status(

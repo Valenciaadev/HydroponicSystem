@@ -3,11 +3,23 @@
 from math import ceil
 
 from PyQt5.QtCore import QSize, Qt
-from PyQt5.QtGui import QGuiApplication
+from PyQt5.QtGui import QGuiApplication, QPixmap
 from PyQt5.QtWidgets import QApplication
 
 
 SCREEN_MARGIN = 24
+
+
+def sharp_pixmap(path, height, widget=None):
+    """Rasterize assets at physical density, keeping the requested logical size."""
+    screen = widget.screen() if widget is not None else QGuiApplication.primaryScreen()
+    ratio = screen.devicePixelRatio() if screen is not None else 1.0
+    pixmap = QPixmap(path)
+    if pixmap.isNull():
+        return pixmap
+    pixmap = pixmap.scaledToHeight(round(height * ratio), Qt.SmoothTransformation)
+    pixmap.setDevicePixelRatio(ratio)
+    return pixmap
 
 
 def configure_high_dpi():

@@ -23,6 +23,10 @@ from views.crop_management_view import CropManagementView
 from views.automation_view import AutomationView
 from views.smart_rule_view import SmartRuleView
 from views.alert_view import AlertView
+from views.settings_dialog import SettingsDialog
+from views.ui_components import configure_modal_window
+from views.theme import ui_preferences
+from models.repositories.user_repository import UserRepository
 
 
 class HomeView(QWidget):
@@ -42,7 +46,7 @@ class HomeView(QWidget):
 
         # Contenedor para logo + sidebar
         left_container = QVBoxLayout()
-        left_container.setContentsMargins(10, 16, 0, 16)
+        left_container.setContentsMargins(8, 8, 8, 8)
         left_container.setSpacing(0)
 
         # Añade espacio antes del logo
@@ -51,11 +55,12 @@ class HomeView(QWidget):
         # Logo
         logo_label = QLabel()
         logo_pixmap = QPixmap("assets/img/logo.png")
-        logo_label.setPixmap(
-            logo_pixmap.scaled(180, 72, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        )
-        logo_label.setAlignment(Qt.AlignLeft | Qt.AlignTop)
-        logo_label.setStyleSheet("padding: 10px; margin-bottom: 20px;")
+        dpr = self.devicePixelRatioF()
+        logo_pixmap = logo_pixmap.scaled(round(64*dpr), round(64*dpr), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        logo_pixmap.setDevicePixelRatio(dpr)
+        logo_label.setPixmap(logo_pixmap)
+        logo_label.setAlignment(Qt.AlignHCenter | Qt.AlignVCenter)
+        logo_label.setStyleSheet("padding: 0; margin-bottom: 10px;")
         left_container.addWidget(logo_label)
 
         # Sidebar
@@ -64,8 +69,8 @@ class HomeView(QWidget):
         sidebar_container.setSpacing(0)
 
         sidebar = QVBoxLayout()
-        sidebar.setContentsMargins(10, 20, 10, 20)
-        sidebar.setSpacing(15)
+        sidebar.setContentsMargins(8, 12, 8, 12)
+        sidebar.setSpacing(7)
 
         button_style = """
             QPushButton {
@@ -73,7 +78,7 @@ class HomeView(QWidget):
                 color: white;
                 border: none;
                 border-radius: 10px;
-                padding: 10px;
+                padding: 0 8px;
                 font-size: 14px;
                 font: bold;
                 text-align: left;
@@ -127,13 +132,19 @@ class HomeView(QWidget):
         self.btn_history.setIcon(QIcon("assets/icons/history-white.svg"))
         self.btn_history.setIconSize(QSize(24, 24))
 
-        self.btn_alerts = QPushButton(" Alertas")
-        self.btn_alerts.setCheckable(True)
+        self.btn_alerts = QPushButton(" Avisos")
         self.btn_alerts.setStyleSheet(button_style)
-        self._alert_index = 8 if self.is_admin else 4
-        self.btn_alerts.clicked.connect(lambda: self.change_view(self._alert_index))
-        self.btn_alerts.setIcon(QIcon("assets/icons/info.svg"))
-        self.btn_alerts.setIconSize(QSize(24, 24))
+        self.btn_alerts.clicked.connect(self.open_notifications)
+        self.btn_alerts.setToolTip("Notificaciones del sistema")
+        self.btn_alerts.setIcon(QIcon("assets/icons/notifications.svg"))
+        self.btn_alerts.setIconSize(QSize(20, 20))
+        self.btn_settings = QPushButton("")
+        self.btn_settings.setIcon(QIcon("assets/icons/settings.svg"))
+        self.btn_settings.setIconSize(QSize(20, 20))
+        self.btn_settings.setToolTip("Configuración y mi cuenta")
+        self.btn_settings.setAccessibleName("Configuración y mi cuenta")
+        self.btn_settings.setStyleSheet(button_style)
+        self.btn_settings.clicked.connect(self.open_settings)
 
         if self.is_admin:
             self.btn_users = QPushButton(" Gestionar usuarios")
@@ -173,6 +184,7 @@ class HomeView(QWidget):
         logout_button.clicked.connect(self.log_out)
 
         sidebar_widget = QWidget()
+        self.sidebar_widget = sidebar_widget
         sidebar_widget.setLayout(sidebar)
         sidebar_widget.setFixedWidth(200)
         sidebar_widget.setStyleSheet("""
@@ -186,7 +198,6 @@ class HomeView(QWidget):
         sidebar.addWidget(self.btn_actuators)
         sidebar.addWidget(self.btn_sensors)
         sidebar.addWidget(self.btn_history)
-        sidebar.addWidget(self.btn_alerts)
         if self.is_admin:
             sidebar.addWidget(self.btn_users)
         sidebar.addItem(spacer)
@@ -195,6 +206,10 @@ class HomeView(QWidget):
             sidebar.addWidget(self.crop_button)
             sidebar.addWidget(self.btn_automation)
             sidebar.addWidget(self.btn_smart_rules)
+        tools = QHBoxLayout()
+        tools.addWidget(self.btn_alerts, 1)
+        tools.addWidget(self.btn_settings)
+        sidebar.addLayout(tools)
         sidebar.addWidget(logout_button)
 
         sidebar_container.addSpacing(12)
@@ -203,6 +218,7 @@ class HomeView(QWidget):
 
         left_container.addLayout(sidebar_container)
         left_panel = QWidget()
+        self.left_panel = left_panel
         left_panel.setLayout(left_container)
         left_panel.setMinimumWidth(212)
 
@@ -211,7 +227,7 @@ class HomeView(QWidget):
         self.sidebar_scroll.setWidgetResizable(True)
         self.sidebar_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.sidebar_scroll.setFrameShape(QScrollArea.NoFrame)
-        self.sidebar_scroll.setFixedWidth(228)
+        self.sidebar_scroll.setFixedWidth(218)
         self.sidebar_scroll.setWidget(left_panel)
         self.sidebar_scroll.setStyleSheet(
             "QScrollArea#SidebarScroll { background: transparent; border: none; }"
@@ -238,31 +254,72 @@ class HomeView(QWidget):
             self.automation_widget = AutomationView(self.parent_app, embed=True)
             self.smart_rule_widget = SmartRuleView(self.parent_app, embed=True)
 
-        self.stacked_layout.addWidget(self.summary_widget)
+        self.content_scroll = self._scroll_page(self.summary_widget)
+        self.stacked_layout.addWidget(self.content_scroll)
         self.stacked_layout.addWidget(self.actuator_widget)
         self.stacked_layout.addWidget(self.sensor_widget)
-        self.stacked_layout.addWidget(self.history_widget)
+        self.stacked_layout.addWidget(self._scroll_page(self.history_widget))
         if self.is_admin:
             self.stacked_layout.addWidget(self.user_management_widget)
             self.stacked_layout.addWidget(self.crop_management_widget)
             self.stacked_layout.addWidget(self.automation_widget)
             self.stacked_layout.addWidget(self.smart_rule_widget)
-        self.stacked_layout.addWidget(self.alert_widget)
         self.stacked_layout.setCurrentIndex(0)
 
         content_widget = QWidget()
         content_widget.setLayout(self.stacked_layout)
-        self.content_scroll = QScrollArea()
-        self.content_scroll.setObjectName("ContentScroll")
-        self.content_scroll.setWidgetResizable(True)
-        self.content_scroll.setFrameShape(QScrollArea.NoFrame)
-        self.content_scroll.setWidget(content_widget)
-        self.content_scroll.setStyleSheet(
-            "QScrollArea#ContentScroll { background: transparent; border: none; }"
-        )
-        main_layout.addWidget(self.content_scroll, 1)
+        main_layout.addWidget(content_widget, 1)
 
         self.setLayout(main_layout)
+        self._apply_sidebar_size()
+
+    def _apply_sidebar_size(self):
+        extra = max(0, ui_preferences()["font_percent"] - 100) * 2
+        navigation = [self.btn_home, self.btn_actuators, self.btn_sensors, self.btn_history]
+        if self.is_admin:
+            navigation += [self.btn_users, self.crop_button, self.btn_automation, self.btn_smart_rules]
+        for button in navigation:
+            button.ensurePolished()
+        width = max(200 + extra, max(button.sizeHint().width() for button in navigation) + 20)
+        self.sidebar_widget.setFixedWidth(width)
+        self.left_panel.setMinimumWidth(width + 12)
+        self.sidebar_scroll.setFixedWidth(width + 18)
+
+    @staticmethod
+    def _scroll_page(view):
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setFrameShape(QScrollArea.NoFrame)
+        scroll.setWidget(view)
+        return scroll
+
+    def open_settings(self):
+        session = getattr(self.parent_app, "current_user", None)
+        account = {}
+        if isinstance(session, dict) and session.get("id"):
+            try:
+                row = UserRepository().get_by_id(session["id"])
+                if row is not None:
+                    account = {key: row.get(key) for key in ("name", "email", "phone")}
+            except Exception:
+                account = {"unavailable": True}
+        SettingsDialog(self, session, account=account).exec_()
+        self._apply_sidebar_size()
+
+    def open_notifications(self):
+        dialog = QDialog(self)
+        configure_modal_window(dialog)
+        dialog.setWindowTitle("Notificaciones")
+        available = self.screen().availableGeometry()
+        dialog.resize(min(760, available.width()-48), min(700, available.height()-48))
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(TitleBar(dialog))
+        layout.addWidget(self.alert_widget, 1)
+        self.alert_widget.refresh()
+        dialog.exec_()
+        self.alert_widget.setParent(self)
+        self.alert_widget.hide()
 
 
     def log_out(self):
@@ -389,13 +446,10 @@ class HomeView(QWidget):
             self.crop_button.setChecked(True)
         elif self.is_admin and index == 6:
             self.btn_automation.setChecked(True)
-            self.automation_widget.refresh()
+            self.automation_widget.refresh_if_needed()
         elif self.is_admin and index == 7:
             self.btn_smart_rules.setChecked(True)
             self.smart_rule_widget.refresh()
-        elif index == self._alert_index:
-            self.btn_alerts.setChecked(True)
-            self.alert_widget.refresh()
 
     def closeEvent(self, event):
         # ✅ Seguridad extra: libera cámara al cerrar ventana

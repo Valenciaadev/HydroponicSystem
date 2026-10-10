@@ -21,7 +21,7 @@ MODAL_WINDOW_FLAGS = (
 )
 
 MODAL_SURFACE_STYLE = (
-    "QDialog { background-color: #171522; border: none; border-radius: 0; }"
+    "QDialog { background-color: #171522; border: 1px solid white; border-radius: 0; }"
 )
 
 
@@ -53,7 +53,13 @@ def exec_message_box(
         buttons=buttons,
         default_button=default_button,
     )
-    return box.exec_()
+    owner = box.parentWidget()
+    result = box.exec_()
+    if owner is not None and owner.isVisible():
+        owner.setWindowState(owner.windowState() & ~Qt.WindowMinimized)
+        owner.raise_()
+        owner.activateWindow()
+    return result
 
 
 class HydroBoxMessageDialog(QDialog):
@@ -84,7 +90,9 @@ class HydroBoxMessageDialog(QDialog):
         buttons=QMessageBox.Ok,
         default_button=QMessageBox.NoButton,
     ):
-        super().__init__(parent)
+        # Qt window modality must target the top-level login/dialog, not its
+        # embedded form. Otherwise dismissing a nested alert can hide the owner.
+        super().__init__(parent.window() if parent is not None else None)
         self.setObjectName("HydroBoxMessageDialog")
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setWindowModality(

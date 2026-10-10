@@ -22,6 +22,9 @@ class StubView(QWidget):
     def refresh(self):
         self.refreshed = True
 
+    def refresh_if_needed(self):
+        self.refresh()
+
 
 class StubCropView(StubView):
     crop_changed = pyqtSignal()
@@ -54,7 +57,7 @@ class HomeViewSmokeTests(unittest.TestCase):
         home = self._build_home(is_admin=True)
         self.addCleanup(home.deleteLater)
 
-        self.assertEqual(home.stacked_layout.count(), 9)
+        self.assertEqual(home.stacked_layout.count(), 8)
         self.assertIs(home.stacked_layout.widget(6), home.automation_widget)
         self.assertTrue(home.content_scroll.widgetResizable())
         self.assertTrue(home.sidebar_scroll.widgetResizable())
@@ -73,20 +76,17 @@ class HomeViewSmokeTests(unittest.TestCase):
         self.assertTrue(home.btn_smart_rules.isChecked())
         self.assertTrue(home.smart_rule_widget.refreshed)
 
-        home.change_view(8)
-        self.assertTrue(home.btn_alerts.isChecked())
-        self.assertTrue(home.alert_widget.refreshed)
+        self.assertFalse(home.btn_alerts.isCheckable())
+        self.assertEqual(home.btn_settings.accessibleName(), "Configuración y mi cuenta")
 
     def test_worker_home_keeps_only_operational_views(self):
         home = self._build_home(is_admin=False)
         self.addCleanup(home.deleteLater)
 
-        self.assertEqual(home.stacked_layout.count(), 5)
+        self.assertEqual(home.stacked_layout.count(), 4)
         self.assertFalse(hasattr(home, "btn_automation"))
 
-        home.change_view(4)
-        self.assertTrue(home.btn_alerts.isChecked())
-        self.assertTrue(home.alert_widget.refreshed)
+        self.assertFalse(home.btn_alerts.isCheckable())
 
 
 if __name__ == "__main__":

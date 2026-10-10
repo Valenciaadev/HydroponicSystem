@@ -17,6 +17,7 @@ from models.repositories.measurement_repository import MeasurementRepository
 from services.operational_status import OperationalStatusService
 from views.sensor_info_dialog import SensorInfoDialog
 from views.operational_status import OperationalStatusBanner, OperationalStatusLabel
+from views.display import sharp_pixmap
 from views.ui_components import exec_message_box
 
 
@@ -85,13 +86,13 @@ class SensorView(QWidget):
             "background-color: #28243C; border-radius: 15px;"
         )
         sensors_layout = QVBoxLayout(sensors_frame)
-        sensors_layout.setContentsMargins(20, 40, 20, 20)
+        sensors_layout.setContentsMargins(20, 20, 20, 20)
 
         icon_label = QLabel()
         icon_pixmap = QPixmap("assets/icons/sensors-white.svg")
         if not icon_pixmap.isNull():
             icon_label.setPixmap(
-                icon_pixmap.scaledToHeight(28, Qt.SmoothTransformation)
+                sharp_pixmap("assets/icons/sensors-white.svg", 28, self)
             )
         icon_label.setContentsMargins(10, 0, 0, 0)
         icon_label.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Minimum)
@@ -106,7 +107,7 @@ class SensorView(QWidget):
         top_layout.addStretch()
         sensors_layout.addLayout(top_layout)
         self.telemetry_status_banner = OperationalStatusBanner(
-            "Freshness de telemetría"
+            "Actualización de mediciones"
         )
         sensors_layout.addWidget(self.telemetry_status_banner)
         sensors_layout.addSpacing(12)
@@ -132,7 +133,7 @@ class SensorView(QWidget):
         scroll_content.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
         self.sensor_list_layout = QVBoxLayout(scroll_content)
         self.sensor_list_layout.setContentsMargins(10, 10, 10, 10)
-        self.sensor_list_layout.setSpacing(30)
+        self.sensor_list_layout.setSpacing(10)
         scroll_area.setWidget(scroll_content)
 
         sensors_layout.addWidget(scroll_area)
@@ -157,7 +158,7 @@ class SensorView(QWidget):
 
     def _add_sensor_card(self, sensor_key, name, unit=""):
         outer_frame = QFrame()
-        outer_frame.setFixedHeight(106)
+        outer_frame.setFixedHeight(90)
         outer_frame.setStyleSheet("""
             QFrame {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
@@ -171,7 +172,7 @@ class SensorView(QWidget):
         sensor_frame.setStyleSheet(
             "background-color: #1f2232; border-radius: 35px;"
         )
-        sensor_frame.setFixedHeight(101)
+        sensor_frame.setFixedHeight(86)
         sensor_layout = QHBoxLayout(sensor_frame)
         sensor_layout.setContentsMargins(20, 10, 20, 10)
 
@@ -180,7 +181,7 @@ class SensorView(QWidget):
         icon_pixmap = QPixmap(icon_path)
         if not icon_pixmap.isNull():
             icon_label.setPixmap(
-                icon_pixmap.scaledToHeight(32, Qt.SmoothTransformation)
+                sharp_pixmap(icon_path, 32, self)
             )
         icon_label.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Minimum)
         icon_label.setAlignment(Qt.AlignCenter)
@@ -193,7 +194,7 @@ class SensorView(QWidget):
         status_layout.setContentsMargins(0, 0, 0, 0)
         status_layout.setSpacing(4)
         reading_label = OperationalStatusLabel()
-        freshness_label = OperationalStatusLabel("Freshness: ")
+        freshness_label = OperationalStatusLabel("Lectura: ")
         status_layout.addWidget(name_label)
         status_layout.addWidget(reading_label)
         status_layout.addWidget(freshness_label)

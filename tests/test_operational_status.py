@@ -102,8 +102,8 @@ class OperationalStatusTests(unittest.TestCase):
 
         self.assertEqual(delayed.key, "sent")
         self.assertEqual(delayed.tone, "warning")
-        self.assertIn("ACK demorado", delayed.label)
-        self.assertIn("no se infiere expired", delayed.detail)
+        self.assertIn("Esperando confirmación", delayed.label)
+        self.assertIn("Todavía no se sabe si se ejecutó", delayed.detail)
 
     def test_reported_state_is_separate_from_command_lifecycle(self):
         reported = self.service.reported(
@@ -125,7 +125,7 @@ class OperationalStatusTests(unittest.TestCase):
         gateway.start()
         online = self.service.gateway(gateway.status_snapshot())
         self.assertEqual(online.key, "online")
-        self.assertIn("simulación", online.detail)
+        self.assertIn("simuladas", online.detail)
         gateway.close()
         self.assertEqual(
             self.service.gateway(gateway.status_snapshot()).key,

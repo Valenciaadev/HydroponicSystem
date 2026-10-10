@@ -291,7 +291,7 @@ class ActuatorManagementDialog(QDialog):
             ""
             if available
             else (
-                "Edge no disponible. "
+                "Sin conexión con el equipo. "
                 "Dosificación bloqueada."
             )
         )
@@ -415,9 +415,9 @@ class ActuatorManagementDialog(QDialog):
     def supply_doses(self):
         if not self._edge_available():
             show_message(
-                "Edge no disponible",
+                "Sin conexión con el equipo",
                 (
-                    "El gateway Edge no está listo. "
+                    "El sistema de control no está disponible. "
                     "No se enviará ninguna dosis."
                 ),
                 message_type="error",
@@ -434,7 +434,7 @@ class ActuatorManagementDialog(QDialog):
         if edge_gateway is None:
             show_message(
                 "Dosificador no disponible",
-                "No existe un gateway Edge configurado.",
+                "No hay una conexión de control configurada.",
                 message_type="error",
                 parent=self,
             )
@@ -528,7 +528,7 @@ class ActuatorManagementDialog(QDialog):
                 (
                     f"La solicitud de {ml:.2f} ml de "
                     f"{result['nutrient_name']} fue "
-                    "aceptada por el adaptador de hardware, "
+                    "registrada en el sistema, "
                     "pero no fue posible actualizar "
                     "correctamente su seguimiento en DB v2.\n\n"
                     f"Detalle: {tracking_error}"
@@ -545,9 +545,9 @@ class ActuatorManagementDialog(QDialog):
                 f"Se solicitó {ml:.2f} ml de "
                 f"{result['nutrient_name']}.\n\n"
                 "La solicitud fue aceptada por el "
-                "adaptador de hardware. La aplicación "
+                "sistema de control. La aplicación "
                 "física todavía no se considera "
-                "confirmada hasta disponer de ACK real."
+                "confirmada hasta que el equipo la confirme."
             ),
             message_type="success",
             parent=self,
