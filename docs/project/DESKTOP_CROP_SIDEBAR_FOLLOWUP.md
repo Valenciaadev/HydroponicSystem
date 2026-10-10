@@ -24,7 +24,8 @@ en `../.hydrobox-review-20261010/crop-sidebar-windows/`, fuera de Git.
 No se repitió la suite MariaDB ni la CI/Linux en este cambio de presentación.
 No se modificó DB, SQL, services, hardware, Web ni Mobile. El usuario aceptó el
 corte y autorizó commit/push antes del siguiente issue. Publicación y CI se
-registrarán en CURRENT_STATE; #26 permanece cerrado.
+registran en CURRENT_STATE; #26 permanece cerrado. Publicado en `0dc2fd1`:
+CI `38088172455` SUCCESS amd64/arm64, 46/46 UI contra paquete instalado.
 
 Desktop #27 / HD-022 no es exclusivo de cámara: incluye pulido, documentación,
 tests y aceptación integral antes del piloto. WHEP Desktop sigue como deuda que

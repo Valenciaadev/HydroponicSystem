@@ -1,6 +1,6 @@
 # HydroBox Desktop — empaquetado Linux
 
-Estado: **HD-020 / IMPLEMENTACIÓN EN CURSO**. Este documento describe el
+Estado: **HD-020 / PUBLICADO Y VERIFICADO EN CI**. Este documento describe el
 paquete; no acredita todavía una instalación física Jetson.
 
 ## Formato y targets
@@ -9,12 +9,15 @@ El formato primario es un paquete Debian `.deb` nativo por arquitectura:
 
 - `desktop` / `amd64`: Ubuntu 22.04, Python 3.10 y dependencias Python privadas
   instaladas dentro del paquete;
-- `jetson` / `arm64`: Ubuntu/JetPack compatible, dependencias comunes privadas y
-  PyQt/OpenCV/NumPy provistos por el sistema/JetPack.
+- `jetson` / `arm64`: Ubuntu compatible con Python 3.10–<3.12, dependencias
+  comunes privadas y PyQt/NumPy/Matplotlib provistos por el sistema. El runner
+  ARM64 no confirma compatibilidad con una versión real de JetPack.
 
 El paquete Jetson debe construirse nativamente en ARM64. AppImage queda
-pospuesto hasta validar PyQt, OpenCV y JetPack; mantener dos formatos ahora
+pospuesto hasta validar Qt y la plataforma real; mantener dos formatos ahora
 duplicaría la matriz sin evidencia operativa.
+Desktop no incluye OpenCV ni captura de cámara: media pertenece al proceso
+Edge separado. Añadir un receptor WHEP no autoriza abrir un dispositivo local.
 
 ## Layout instalado
 

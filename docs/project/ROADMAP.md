@@ -489,6 +489,13 @@ de deuda, no por deployment ni hardware.
 
 Consistencia, rendimiento, accesibilidad, manejo de errores y deuda residual.
 
+Inicio HD-022: correcciones visuales aceptadas publicadas en `0dc2fd1`, CI
+`38088172455` verde. `RELEASE_DEBT_INVENTORY.md` registra deuda inicial por
+frontera/criterio, no una auditoría completa ni release listo. Primer slice
+local `a01b578` oculta diagnósticos crudos de gestión de usuarios: 207/207 Python
+en DB temporal. Sesión API humana para cámara (CAM-01) requiere decisión antes
+de cambiar autenticación; renderer Desktop y transporte productivo pendientes.
+
 ### Fase 32 — Documentación final — PENDIENTE
 
 Usuario, instalación, operación, mantenimiento, recuperación, contratos y hardware.

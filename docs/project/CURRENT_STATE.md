@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-10**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: ajuste visual local previo al inventario de deuda.**
+HD-022 / Desktop #27: auditoría inicial y primer corte de hardening locales.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | código `76f3302`, docs `cb20cc5` | local `911fb7f`: hortalizas/sidebar; sin push |
+| Desktop `feature/db-v2` | `0dc2fd1`, CI `38088172455` SUCCESS | local `a01b578`: errores de usuarios seguros; sin push |
 | Web `feature-valencia` | `be7e19b` | sin cambios en esta etapa |
 | Mobile `feature-valencia` | `698dda9` | sin cambios en esta etapa |
 
@@ -22,9 +22,10 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **correcciones de hortalizas/sidebar aceptadas**, con commit/push
-  autorizados antes del siguiente issue. Inventario HD-022 aún no iniciado.
-  Ver `DESKTOP_CROP_SIDEBAR_FOLLOWUP.md`.
+- Subfase: **AUDIT inicial completado y ERR-01 implementado localmente**.
+  Inventario en `RELEASE_DEBT_INVENTORY.md`; #27 permanece OPEN. Antes de iniciar
+  cámara se requiere decisión CAM-01 sobre sesión API vs login local. No crear
+  tokens ficticios ni mapear un ID/email Core a principal API implícitamente.
   Preferencias completas y verificadas, más aceptación visual del
   usuario en sus perfiles de uso. DEC-079 excluye 1366×768 y 4K de aceptación
   física; Linux fue aceptado por reporte del usuario. CI final SUCCESS y cierre confirmado; no fabricar evidencia física/JetPack/HIL.
@@ -77,7 +78,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
 
 ## Verificación
 
-- **200/200 Python** contra MariaDB temporal en la última suite integral (#26), fresh
+- **207/207 Python** contra MariaDB temporal en el corte local HD-022, fresh
   Core v7 y cleanup OK.
 - **42/42 SQL** y upgrades v2→v3→v4→v5→v6→v7 en la validación anterior;
   no se modificó SQL en esta revisión.
@@ -107,9 +108,14 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   `DESKTOP_PREFERENCES.md`. Confirmación de sesión, errores/rollback y reintento.
 - DB DEV local fue actualizada v4→v7 el 2026-09-27; no se volvió a modificar
   durante esta tarea. No usar `hydrophonic_sys` para pruebas.
-- Corte actual `911fb7f`: **35/35 focales Windows/offscreen**, compilación y
+- Corte visual aceptado `911fb7f`: **35/35 focales Windows/offscreen**, compilación y
   diff check. Renders Windows de ambos roles; tests de colores en tres paletas.
-  Sin nuevas pruebas DB/Linux ni CI remota en este corte, aún no publicado.
+  Publicado junto con checkpoints en `0dc2fd1`; CI `38088172455` SUCCESS amd64/
+  arm64, 46/46 UI del paquete instalado y 11 de scripts/entorno. No es prueba
+  física Jetson ni deployment.
+- ERR-01 `a01b578`: 4 regresiones de diagnóstico seguro; suite total 207/207,
+  compileall, pip check y diff check OK. No se cambió SQL/DB persistente ni se
+  ejecutó CI remota del nuevo corte, todavía local.
 
 ## Contexto de ecosistema que sigue vigente
 
@@ -131,11 +137,15 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-1. Publicar el ajuste aceptado `911fb7f` y checkpoints con la autorización
-   recibida, comprobar CI del SHA publicado. #26 conserva su cierre histórico.
-2. Después empezar AUDIT de HD-022 / Desktop #27: inventariar deuda por severidad,
-   responsabilidad y evidencia antes de elegir el primer slice de pulido.
-3. Mantener WHEP Desktop, servidor, JetPack/HIL y hardware como pendientes
-   reales en sus gates; el cierre visual no los marca implementados.
-4. Web/Mobile siguen limpios. No merge ni deployment; siguientes pushes y
-   decisiones importantes conservan sus gates.
+1. El commit/push previo solicitado está cumplido: `911fb7f`, `bc6cc9e` y
+   `0dc2fd1` en origin, CI verde. #26 conserva su cierre histórico.
+2. Resolver HARD GATE CAM-01: propuesta acotada de sesión API humana explícita
+   solo para cámara, tokens en memoria y login Core sin cambios; alternativa
+   es migrar login/Desktop a API, que afecta offline/perfil/identidad. Propuesta
+   NO aceptada aún, documentada en RELEASE_DEBT_INVENTORY.md.
+3. Tras decisión, diseñar cliente de sesión y renderer WHEP (runtime/matriz),
+   con pruebas y sin capturar dispositivo local. Inventario también registra
+   transporte productivo, cleanup Web/Media, latencia, docs y gates físicos.
+4. ERR-01 y DOC-01 están cerrados localmente; publicar el nuevo corte solo con
+   autorización. Web/Mobile se leyeron pero permanecen limpios/sin cambios.
+   No cerrar #27, merge, provisioning, hardware ni deployment por esta auditoría.
