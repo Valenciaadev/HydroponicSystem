@@ -134,7 +134,7 @@ class HomeView(QWidget):
         self.btn_history.setIconSize(QSize(24, 24))
 
         self.btn_alerts = QPushButton(" Avisos")
-        self.btn_alerts.setStyleSheet(button_style)
+        self.btn_alerts.setProperty("variant", "outline")
         self.btn_alerts.clicked.connect(self.open_notifications)
         self.btn_alerts.setToolTip("Notificaciones del sistema")
         self.btn_alerts.setIcon(QIcon("assets/icons/notifications.svg"))
@@ -144,7 +144,7 @@ class HomeView(QWidget):
         self.btn_settings.setIconSize(QSize(20, 20))
         self.btn_settings.setToolTip("Configuración y mi cuenta")
         self.btn_settings.setAccessibleName("Configuración y mi cuenta")
-        self.btn_settings.setStyleSheet(button_style)
+        self.btn_settings.setProperty("variant", "outline")
         self.btn_settings.clicked.connect(self.open_settings)
 
         if self.is_admin:
@@ -208,8 +208,6 @@ class HomeView(QWidget):
             sidebar.addWidget(self.crop_button)
             sidebar.addWidget(self.btn_automation)
             sidebar.addWidget(self.btn_smart_rules)
-        sidebar.addWidget(self.btn_alerts)
-        sidebar.addWidget(self.btn_settings)
         sidebar.addWidget(logout_button)
 
         sidebar_container.addSpacing(12)
@@ -233,7 +231,21 @@ class HomeView(QWidget):
         self.sidebar_scroll.setStyleSheet(
             "QScrollArea#SidebarScroll { background: transparent; border: none; }"
         )
-        main_layout.addWidget(self.sidebar_scroll)
+        # Utilities are outside navigation and stay at the bottom left.
+        self.left_column = QWidget()
+        column_layout = QVBoxLayout(self.left_column)
+        column_layout.setContentsMargins(0, 0, 0, 8)
+        column_layout.setSpacing(8)
+        column_layout.addWidget(self.sidebar_scroll, 1)
+        self.utility_bar = QWidget()
+        utilities = QHBoxLayout(self.utility_bar)
+        utilities.setContentsMargins(8, 0, 8, 0)
+        utilities.setSpacing(6)
+        for button in (self.btn_alerts, self.btn_settings):
+            button.setStyleSheet("padding: 0 6px; font-size: 12px;")
+            utilities.addWidget(button, 1)
+        column_layout.addWidget(self.utility_bar)
+        main_layout.addWidget(self.left_column)
 
         # Stacked layout
         self.stacked_layout = QStackedLayout()
@@ -281,10 +293,15 @@ class HomeView(QWidget):
             navigation += [self.btn_users, self.crop_button, self.btn_automation, self.btn_smart_rules]
         for button in navigation:
             button.ensurePolished()
-        width = max(200 + extra, max(button.sizeHint().width() for button in navigation) + 20)
+        for button in (self.btn_alerts, self.btn_settings):
+            button.ensurePolished()
+        utility_width = self.btn_alerts.sizeHint().width() + self.btn_settings.sizeHint().width() + 22
+        width = max(200 + extra, max(button.sizeHint().width() for button in navigation) + 20,
+                    utility_width - 18)
         self.sidebar_widget.setFixedWidth(width)
         self.left_panel.setMinimumWidth(width + 12)
         self.sidebar_scroll.setFixedWidth(width + 18)
+        self.left_column.setFixedWidth(width + 18)
 
     @staticmethod
     def _scroll_page(view):

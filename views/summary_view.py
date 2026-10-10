@@ -144,13 +144,10 @@ class SummaryView(QWidget):
             top_cards_layout.setColumnStretch(column, 1)
         layout.addLayout(top_cards_layout)
 
-        # 2. Segunda sección: 3 gauges verticales + gráfica + vista cámara
+        # Graphs on the left; camera and individual gauge cards on the right.
         dashboard_layout = QGridLayout()
         dashboard_layout.setSpacing(16)
         self.dashboard_layout = dashboard_layout
-
-        # 2.1 Gauges izquierdos
-        water_gauges = self.create_gauge_column(["PH Agua", "Temp. Agua", "ORP"])
 
         # 2.2 INICIO DE LA GRÁFICA DE BARRAS //////////////////////
         self.graph_canvas_top = create_bar_graph()
@@ -158,24 +155,29 @@ class SummaryView(QWidget):
             self.graph_canvas_top,
             "Promedio de mediciones",
         )
-        graph_panel.setMinimumHeight(280)
-        graph_panel.layout().addWidget(water_gauges)
+        graph_panel.setMinimumHeight(240)
         # FIN DE LA GRÁFICA DE BARRAS //////////////////////
 
         # 2.3 RECUADRO PARA LA CÁMARA //////////////////////
         camera_frame = QPushButton()
+        camera_frame.setProperty("cameraPreview", True)
         camera_frame.clicked.connect(self.show_camera_fullscreen)
         camera_frame.setAccessibleName("Ampliar cámara del cultivo")
         camera_frame.setToolTip("Pulsa para ver la cámara en pantalla completa. Esc permite volver.")
-        camera_frame.setMinimumSize(220, 260)
+        camera_frame.setMinimumSize(220, 220)
         camera_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         camera_frame.setStyleSheet("""
-            background-color: #1f2232;
-            border: 2px solid #444444;
-            border-radius: 20px;
+            QPushButton {
+                background-color: #111827;
+                border: 1px solid white;
+                border-radius: 0;
+                padding: 0;
+            }
+            QPushButton:hover { background-color: #192334; border: 1px solid white; }
+            QPushButton:pressed { background-color: #211E31; border: 1px solid white; }
         """)
         camera_layout = QVBoxLayout(camera_frame)
-        camera_layout.setContentsMargins(0, 0, 0, 0)
+        camera_layout.setContentsMargins(2, 2, 2, 2)
 
         self.camera_label = QLabel(
             "Cámara remota\n\n"
@@ -186,47 +188,53 @@ class SummaryView(QWidget):
         self.camera_label.setAttribute(Qt.WA_TransparentForMouseEvents)
         self.camera_label.setWordWrap(True)
         self.camera_label.setStyleSheet(
-            "color: #cbd5e1; background-color: #111827; padding: 28px;"
+            "color: #cbd5e1; background: transparent; border: none; padding: 16px;"
         )
-        self.camera_label.setMinimumSize(0, 220)
+        self.camera_label.setMinimumSize(0, 180)
         self.camera_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         camera_layout.addWidget(self.camera_label)
-        enlarge_hint = QLabel("Abrir en pantalla completa ↗")
-        enlarge_hint.setAlignment(Qt.AlignCenter)
-        enlarge_hint.setAttribute(Qt.WA_TransparentForMouseEvents)
-        camera_layout.addWidget(enlarge_hint)
 
         self.graph_canvas_bottom = create_line_graph()
         recent_panel = self._build_graph_panel(
             self.graph_canvas_bottom,
             "Mediciones recientes",
         )
-        recent_panel.setMinimumHeight(280)
-        air_gauges = self.create_gauge_column(
-            ["Humedad Aire", "Temp. Aire", "Nivel Agua"]
-        )
-        recent_panel.layout().addWidget(air_gauges)
-
-        if content_width >= 1080:
-            dashboard_layout.addWidget(graph_panel, 0, 0)
-            dashboard_layout.addWidget(recent_panel, 0, 1)
-            dashboard_layout.addWidget(camera_frame, 0, 2)
-            dashboard_layout.setColumnStretch(0, 1)
-            dashboard_layout.setColumnStretch(1, 1)
-            dashboard_layout.setColumnStretch(2, 1)
-        elif content_width >= 700:
-            dashboard_layout.addWidget(graph_panel, 0, 0)
-            dashboard_layout.addWidget(recent_panel, 0, 1)
-            dashboard_layout.addWidget(camera_frame, 1, 0, 1, 2)
-            dashboard_layout.setColumnStretch(0, 1)
-            dashboard_layout.setColumnStretch(1, 1)
+        recent_panel.setMinimumHeight(240)
+        self.graphs_panel = QWidget()
+        graphs_layout = QVBoxLayout(self.graphs_panel)
+        graphs_layout.setContentsMargins(0, 0, 0, 0)
+        graphs_layout.setSpacing(12)
+        graphs_layout.addWidget(graph_panel, 1)
+        graphs_layout.addWidget(recent_panel, 1)
+        self.monitor_panel = QWidget()
+        monitor_layout = QVBoxLayout(self.monitor_panel)
+        monitor_layout.setContentsMargins(0, 0, 0, 0)
+        monitor_layout.setSpacing(12)
+        monitor_layout.addWidget(camera_frame, 1, Qt.AlignCenter)
+        self.gauge_cards = {}
+        self.gauges_layout = QGridLayout()
+        self.gauges_layout.setSpacing(10)
+        for index, title in enumerate(("PH Agua", "Temp. Agua", "ORP", "Humedad Aire", "Temp. Aire", "Nivel Agua")):
+            card = QFrame()
+            card.setProperty("uiCard", True)
+            card.setMinimumWidth(0)
+            card.setStyleSheet("background-color: #29253D; border: 1px solid #403A59; border-radius: 12px;")
+            gauge_layout = QVBoxLayout(card)
+            gauge_layout.setContentsMargins(6, 6, 6, 6)
+            gauge_layout.addWidget(self.create_circular_gauge(title), 0, Qt.AlignCenter)
+            self.gauge_cards[title] = card
+            self.gauges_layout.addWidget(card, index // 3, index % 3)
+        monitor_layout.addLayout(self.gauges_layout)
+        self._dashboard_panels = (self.graphs_panel, self.monitor_panel)
+        if content_width >= 700:
+            dashboard_layout.addWidget(self.graphs_panel, 0, 0)
+            dashboard_layout.addWidget(self.monitor_panel, 0, 1)
+            dashboard_layout.setColumnStretch(0, 3)
+            dashboard_layout.setColumnStretch(1, 2)
         else:
-            for row, widget in enumerate(
-                (graph_panel, recent_panel, camera_frame)
-            ):
+            for row, widget in enumerate(self._dashboard_panels):
                 dashboard_layout.addWidget(widget, row, 0)
         layout.addLayout(dashboard_layout, 1)
-        self._dashboard_panels = (graph_panel, recent_panel, camera_frame)
         self.camera_frame = camera_frame
         self._layout_width = None
 
@@ -242,9 +250,10 @@ class SummaryView(QWidget):
             return
         width = max(320, self.width() - 52)
         columns = 6 if width >= 1080 else 3 if width >= 700 else 2 if width >= 430 else 1
-        if width == self._layout_width:
+        layout_size = (width, self.height())
+        if layout_size == self._layout_width:
             return
-        self._layout_width = width
+        self._layout_width = layout_size
         self.responsive_card_columns = columns
         self.responsive_content_width = width
         cards = list(self.cards.values())
@@ -260,26 +269,27 @@ class SummaryView(QWidget):
             self.dashboard_layout.takeAt(0)
         for column in range(3):
             self.dashboard_layout.setColumnStretch(column, 0)
-        graph, recent, camera = self._dashboard_panels
-        if width >= 1080:
-            self.dashboard_layout.addWidget(camera, 0, 0, 2, 1, Qt.AlignCenter)
-            self.dashboard_layout.addWidget(graph, 0, 1)
-            self.dashboard_layout.addWidget(recent, 1, 1)
+        if width >= 700:
+            self.dashboard_layout.addWidget(self.graphs_panel, 0, 0)
+            self.dashboard_layout.addWidget(self.monitor_panel, 0, 1)
             self.dashboard_layout.setColumnStretch(0, 3)
-            self.dashboard_layout.setColumnStretch(1, 4)
-            side = min(480, (width - 16) * 3 // 7)
-        elif width >= 700:
-            self.dashboard_layout.addWidget(graph, 0, 0)
-            self.dashboard_layout.addWidget(recent, 0, 1)
-            self.dashboard_layout.addWidget(camera, 1, 0, 1, 2, Qt.AlignHCenter)
-            self.dashboard_layout.setColumnStretch(0, 1)
-            self.dashboard_layout.setColumnStretch(1, 1)
-            side = min(320, width)
+            self.dashboard_layout.setColumnStretch(1, 2)
+            right_width = (width - 16) * 2 // 5
+            # Reserve the top sensor row and two rows of gauges; no forced
+            # page scroll at the normal Windows/Linux review resolutions.
+            viewport_height = min(self.height(), self.parentWidget().height()) if self.parentWidget() else self.height()
+            available_height = viewport_height - self.top_cards_layout.sizeHint().height() - 350
+            side = min(440, right_width, max(220, available_height))
         else:
-            for row, panel in enumerate((graph, recent, camera)):
+            for row, panel in enumerate(self._dashboard_panels):
                 self.dashboard_layout.addWidget(panel, row, 0)
             side = min(300, width)
-        camera.setFixedSize(side, side)
+        gauge_columns = 3 if width >= 360 else 2
+        while self.gauges_layout.count():
+            self.gauges_layout.takeAt(0)
+        for index, card in enumerate(self.gauge_cards.values()):
+            self.gauges_layout.addWidget(card, index // gauge_columns, index % gauge_columns)
+        self.camera_frame.setFixedSize(side, side)
 
     @staticmethod
     def _build_graph_panel(widget, title):
@@ -760,18 +770,6 @@ class SummaryView(QWidget):
     @pyqtSlot(int)
     def on_crop_changed(self, crop_id):
         self.refresh_ideal_ranges_from_db(crop_id=crop_id)
-
-    def create_gauge_column(self, titles):
-        gauge_frame = QFrame()
-        gauge_frame.setMinimumWidth(0)
-        gauge_frame.setStyleSheet("background-color: #1f2232; border-radius: 20px;")
-        gauge_frame_layout = QHBoxLayout()
-        gauge_frame_layout.setContentsMargins(0, 0, 0, 0)
-        gauge_frame_layout.setSpacing(4)
-        for title in titles:
-            gauge_frame_layout.addWidget(self.create_circular_gauge(title), 1, Qt.AlignCenter)
-        gauge_frame.setLayout(gauge_frame_layout)
-        return gauge_frame
 
     def create_circular_gauge(self, title="Gauge"):
         class CircularGauge(QWidget):

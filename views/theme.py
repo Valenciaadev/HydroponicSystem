@@ -4,7 +4,7 @@ import re
 
 from PyQt5.QtCore import QObject, QEvent, QSettings, Qt, QLocale
 from PyQt5.QtGui import QColor, QPalette
-from PyQt5.QtWidgets import QDialog, QWidget, QScrollArea, QPushButton
+from PyQt5.QtWidgets import QDialog, QWidget, QScrollArea, QPushButton, QFrame, QLabel
 
 
 COLORS = {
@@ -178,6 +178,8 @@ QScrollArea {{
     background: transparent;
     border: none;
 }}
+
+QWidget[scrollSurface="true"] {{ background: transparent; }}
 
 QScrollBar:vertical {{
     width: 10px;
@@ -397,6 +399,15 @@ class ThemeFilter(QObject):
         self._styling = False
 
     def style_widget(self, widget, *, force=False):
+        if isinstance(widget, QScrollArea):
+            # setWidget enables autofill again; also revisit after it is shown.
+            for surface in (widget.viewport(), widget.widget()):
+                if surface is not None:
+                    surface.setAutoFillBackground(False)
+                    if not surface.property("scrollSurface"):
+                        surface.setProperty("scrollSurface", True)
+                        surface.style().unpolish(surface)
+                        surface.style().polish(surface)
         if widget.property("themeNormalized") and not force:
             return
         original = widget.property("themeOriginalStyle")
@@ -412,9 +423,14 @@ class ThemeFilter(QObject):
         # owner so labels remain transparent and borders outline one window.
         if style.strip() and "{" not in style:
             style = f"{selector} {{ {style} }}"
+        if isinstance(widget, QFrame) and not isinstance(widget, QLabel):
+            # QLabel inherits QFrame. A plain QFrame rule on a card must not
+            # paint the card's gradient/border on its labels or nested frames.
+            style = re.sub(r"(?<![\w#])QFrame\s*\{", f"QFrame{selector} {{", style)
         if isinstance(widget, QDialog) and widget.isWindow():
             style += f"\nQDialog{selector} {{ background-color: {COLORS['background']}; border: 1px solid white; border-radius: 0; }}"
-        if isinstance(widget, QPushButton) and widget.objectName() != "TitleBarWindowButton":
+        if (isinstance(widget, QPushButton) and widget.objectName() != "TitleBarWindowButton"
+                and not widget.property("cameraPreview")):
             primary = widget.property("variant") == "primary"
             hover = COLORS["primary_hover"] if primary else COLORS["surface_hover"]
             border = COLORS["danger"] if widget.property("variant") == "danger" else COLORS["primary"]

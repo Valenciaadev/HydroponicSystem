@@ -8,7 +8,7 @@ from unittest.mock import patch, Mock
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PyQt5.QtCore import QSize, Qt, QThreadPool, QCoreApplication, QEvent
 from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QWidget
+from PyQt5.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QWidget, QFrame, QVBoxLayout, QScrollArea
 from views.background import BackgroundCall
 from views.settings_dialog import SettingsDialog
 from views.theme import apply_application_theme
@@ -27,6 +27,70 @@ class VisualFollowupTests(unittest.TestCase):
         while not predicate() and monotonic() < end:
             QTest.qWait(5)
         self.assertTrue(predicate())
+
+    def test_dashboard_has_graphs_left_camera_right_and_six_individual_gauge_cards(self):
+        for admin in (False, True):
+            with build_home(QSize(1536, 864), is_admin=admin) as home:
+                view = home.summary_widget
+                self.assertEqual(view.dashboard_layout.getItemPosition(0)[1], 0)
+                self.assertEqual(view.dashboard_layout.getItemPosition(1)[1], 1)
+                self.assertLess(view.graphs_panel.x(), view.monitor_panel.x())
+                self.assertEqual(len(view.gauge_cards), 6)
+                self.assertEqual(len(set(view.gauge_cards.values())), 6)
+                for title, card in view.gauge_cards.items():
+                    self.assertIs(view.gauges[title].parentWidget(), card)
+                    self.assertFalse(view.gauges[title].valid)
+                    top = card.mapTo(view, card.rect().topLeft()).y()
+                    bottom = view.camera_frame.mapTo(view, view.camera_frame.rect().bottomLeft()).y()
+                    self.assertGreater(top, bottom)
+                self.assertIn("border: 1px solid white", view.camera_frame.styleSheet())
+                self.assertFalse(any("Abrir en pantalla" in label.text() for label in view.findChildren(QLabel)))
+                self.assertEqual(home.content_scroll.verticalScrollBar().maximum(), 0)
+
+    def test_utilities_are_outside_navigation_and_anchored_bottom_left_for_both_roles(self):
+        for admin in (False, True):
+            with build_home(QSize(1536, 864), is_admin=admin) as home:
+                for button in (home.btn_alerts, home.btn_settings):
+                    self.assertFalse(home.sidebar_widget.isAncestorOf(button))
+                    self.assertTrue(home.utility_bar.isAncestorOf(button))
+                    self.assertFalse(button.isCheckable())
+                    self.assertEqual(button.property("variant"), "outline")
+                    self.assertGreaterEqual(button.width(), button.sizeHint().width())
+                    self.assertIn(":hover", button.styleSheet())
+                bottom = home.utility_bar.mapTo(home, home.utility_bar.rect().bottomLeft()).y()
+                self.assertLess(home.height() - bottom, 20)
+
+    def test_frame_gradient_does_not_paint_label_background_and_scroll_surfaces_are_transparent(self):
+        border = QFrame()
+        border.setStyleSheet("QFrame { background: qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #60D4B8,stop:1 #29253D); }")
+        layout = QVBoxLayout(border)
+        inner = QFrame()
+        inner.setStyleSheet("background: #29253D;")
+        inside = QVBoxLayout(inner)
+        label = QLabel("Texto")
+        inside.addWidget(label)
+        layout.addWidget(inner)
+        border.resize(300, 100)
+        border.show()
+        self.app.processEvents()
+        sample = label.mapTo(border, label.rect().topLeft()) + label.rect().topLeft()
+        self.assertEqual(border.grab().toImage().pixelColor(sample).name().lower(), "#29253d")
+        self.assertNotIn("QFrame {", border.styleSheet())
+        border.close()
+        border.deleteLater()
+        with build_home(QSize(1536, 864)) as home:
+            home.change_view(5)
+            crops = home.crop_management_widget
+            crops.toggle_details(1)
+            self.app.processEvents()
+            self.assertIn("background: transparent", crops.details_frames[1].styleSheet())
+            for scroll in crops.findChildren(QScrollArea):
+                for surface in (scroll.widget(), scroll.viewport()):
+                    self.assertFalse(surface.autoFillBackground())
+                    self.assertTrue(surface.property("scrollSurface"))
+            for page in (home.actuator_widget, home.sensor_widget, home.history_widget):
+                for frame in page.findChildren(QFrame):
+                    self.assertNotIn("QFrame {", frame.styleSheet())
 
     def test_notifications_reopen_after_every_font_preference_for_both_roles(self):
         for admin in (False, True):

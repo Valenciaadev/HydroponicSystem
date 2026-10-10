@@ -400,7 +400,7 @@ class CropManagementView(QWidget):
 
         # --- Frame de detalles ---
         details_frame = QFrame()
-        details_frame.setStyleSheet("background-color: #1f2232; border-radius: 10px;")
+        details_frame.setStyleSheet("background: transparent; border: none;")
         details_frame.setContentsMargins(10, 0, 10, 0)
         details_frame.setVisible(False)
         details_frame.setFixedHeight(250)

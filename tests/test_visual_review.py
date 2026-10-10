@@ -32,6 +32,7 @@ SENSORS = [{"key": key, "sensor_key": key, "name": name, "unit": "", "unit_symbo
            for key, name in (("ph", "pH del agua"), ("orp", "Potencial del agua"),
                              ("water_temperature", "Temperatura del agua"), ("water_level", "Nivel del agua"),
                              ("air_temperature", "Temperatura del aire"), ("air_humidity", "Humedad del aire"))]
+CROP_RANGES = [{**sensor, "min": 6, "max": 7} for sensor in SENSORS]
 RULES = [{"rule_uuid": f"00000000-0000-4000-8000-{i:012d}", "name": f"Ventilación de la mañana {i}",
           "action_key": "set_state", "actuator_key": "fan", "actuator_name": "Ventilador", "target_state": 1,
           "schedule_type": "daily", "time_of_day": "08:00", "is_enabled": False, "next_run_at": None}
@@ -59,12 +60,15 @@ def build_home(size, *, is_admin=True):
             "views.home_view.HomeView.showFullScreen": None,
             "views.summary_view.available_screen_size": size,
             "views.summary_view.get_crops": [],
-            "views.crop_management_view.get_crops": [{"id": 1, "name": "Lechuga", "selected": 1}],
-            "views.crop_management_view.get_sensors_data": [],
+            "views.crop_management_view.get_crops": [
+                {"id": index + 1, "name": name, "selected": int(index == 0)}
+                for index, name in enumerate(("Lechuga", "Espinaca", "Acelga", "Rúcula", "Albahaca", "Mostaza"))],
+            "views.crop_management_view.get_sensors_data": CROP_RANGES,
             "views.sensor_view.get_sensors_catalog": SENSORS,
             "views.sensor_view.MeasurementRepository.get_latest_readings": {},
             "views.actuator_view.ActuatorRepository.list_actuators": ACTUATORS,
-            "views.actuator_view.ActuatorRepository.list_latest_commands_by_actuator": {},
+            "views.actuator_view.ActuatorRepository.list_latest_commands_by_actuator": {
+                row["actuator_key"]: {"status_key": "sent"} for row in ACTUATORS},
             "views.automation_view.AutomationService.list_automations": RULES,
             "views.smart_rule_view.SmartRuleService.list_rules": [],
             "views.user_management_view.USER_REPOSITORY.list_users": [

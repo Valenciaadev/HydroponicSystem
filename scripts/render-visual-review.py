@@ -78,6 +78,9 @@ def main():
             home.change_view(index)
             app.processEvents()
             save(home, name)
+        home.change_view(5)
+        home.crop_management_widget.toggle_details(1)
+        save(home, "hortalizas-detalle")
         home.change_view(3)
         home.history_widget.toggle_content_frame(
             home.history_widget.content_frames["Datos con tabla"],
