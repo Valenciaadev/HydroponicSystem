@@ -56,6 +56,26 @@ con monitor. CI remota requiere push autorizado.
 
 ## Continuidad
 
+### Ajuste final de tamaños — `22bc594`
+
+La última captura del usuario pidió ampliar cámara, gauges y tarjetas de
+sensores sin reorganizar las vistas. Inicio ahora reparte el ancho 1:1 entre
+gráficas y monitor. La cámara llena la columna derecha y su altura ocupa el
+espacio restante, sin el límite cuadrado de 440 px que dejaba grandes vacíos.
+Conserva borde blanco, clic/teclado y retorno fullscreen.
+
+Las tarjetas de gauges ganan ancho y tienen altura mínima de 132 px lógicos;
+las de sensores pasan de 140 a 160 px mínimos (máximo 210). Las pruebas ya no
+exigen cámara cuadrada: comprueban que llene su columna, dimensiones ampliadas,
+gauges separados y ausencia de scroll extra en los perfiles normales.
+
+Verificación nueva: **23/23 focales Windows/offscreen**, compilación y diff
+check. Ocho capturas Qt Windows de Inicio en los cuatro viewports, ambos roles,
+en `.hydrobox-review-20261010/home-sizing-windows/`. El renderer admite
+`--home-only` junto con `--worker` para revisar solo esta vista. No se repitió
+Linux ni MariaDB: 23/23 Linux y 188/188 Python arriba corresponden al corte
+anterior. Los cambios siguen limitados a presentación; no hay SQL/contratos.
+
 Detenerse para revisión del usuario; sin push ni cierre de HD-021/Desktop #26.
 No iniciar otra fase. Edición de perfil y paletas arbitrarias siguen pendientes,
 fuera de estas correcciones visuales.

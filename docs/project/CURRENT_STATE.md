@@ -7,7 +7,7 @@ tienen prioridad. **Detenido para revisión general del usuario.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `1fd6f79` | `e92020e`: tercera revisión visual, Inicio y fondos aislados |
+| Desktop `feature/db-v2` | `1fd6f79` | `22bc594`: cámara y tarjetas de Inicio ampliadas |
 | Web `feature-valencia` | `be7e19b` | sin cambios en esta etapa |
 | Mobile `feature-valencia` | `698dda9` | sin cambios en esta etapa |
 
@@ -34,10 +34,14 @@ Mapa inicial: `DESKTOP_VISUAL_REVIEW_20261010.md`. Segunda revisión (13 imágen
 ambos roles, cámara fullscreen y optimización): `DESKTOP_VISUAL_FOLLOWUP.md`.
 Tercera revisión (nueve imágenes): `DESKTOP_VISUAL_ROUND3.md`, que reemplaza la
 distribución de Inicio y ubicación de utilidades de las anteriores.
+El ajuste posterior `22bc594` amplía cámara y tarjetas según la última captura;
+ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
 
 - Inicio: seis tarjetas arriba, dos gráficas apiladas a la izquierda, cámara a
   la derecha y seis gauges en tarjetas individuales debajo. Clic amplía el estado remoto
   actual; Volver/Esc/X regresan. Sin streaming real ni captura Desktop.
+  Cámara sin límite cuadrado fijo: ocupa todo el ancho de la columna derecha;
+  columnas 1:1, gauges con altura mínima 132 px y sensores 160 px lógicos.
 - Cada vista posee su scroll; Automation ya no tiene wrapper exterior/doble
   scroll. Sidebar compacto, con ancho según fuente y texto.
 - Avisos abre panel de notificaciones con tarjetas, instrucciones claras,
@@ -87,6 +91,10 @@ distribución de Inicio y ubicación de utilidades de las anteriores.
   1.25 del host; Linux contenedor: ambos roles, viewport 1536×864 y escala 1.25.
   Fixtures con seis hortalizas/rangos, detalles abiertos y órdenes sent sin ACK.
   Ver manifiestos locales y límites en `DESKTOP_VISUAL_ROUND3.md`.
+- Ajuste de tamaños: **23/23 focales Windows/offscreen** y ocho capturas Qt
+  Windows de Inicio (cuatro viewports, ambos roles). Sin scroll extra en los
+  perfiles normales. No se repitió la suite DB ni Linux en este cambio de layout;
+  sus resultados anteriores permanecen históricos, no evidencia nueva.
 - DB DEV local fue actualizada v4→v7 el 2026-09-27; no se volvió a modificar
   durante esta tarea. No usar `hydrophonic_sys` para pruebas.
 
@@ -102,9 +110,9 @@ reales permanecen bajo sus gates. ML sigue después de operación/dataset fiable
 
 ## Siguiente acción EXACTA
 
-1. **Esperar la revisión general del usuario** sobre `e92020e`: distribución
-   de Inicio, cámara/gauges, fondos de Actuadores/Sensores/Historial/Hortalizas
-   y Avisos/Preferencias abajo a la izquierda, ambos roles. Mantener también
+1. **Esperar la revisión general del usuario** sobre `22bc594`: tamaño de
+   cámara y tarjetas de Inicio, ambos roles. Las correcciones de fondos y
+   Avisos/Preferencias de `e92020e` permanecen. Mantener también
    la revisión de diálogos/fuente y respuesta en Jetson. No iniciar otra fase.
 2. Si reporta defectos, reproducirlos, corregirlos y repetir pruebas pertinentes;
    volver a detenerse para revisión.

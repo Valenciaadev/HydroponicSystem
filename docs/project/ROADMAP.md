@@ -467,6 +467,11 @@ hortalizas sin dobles fondos y utilidades fuera de navegación. **188/188 Python
 y **23/23 focales Linux**; ambos roles. Ver `DESKTOP_VISUAL_ROUND3.md`.
 Se conserva la pausa para aceptación, sin push ni cierre de HD-021.
 
+`22bc594` amplía la cámara al ancho completo de su columna, gauges a 132 px
+mínimos y sensores a 160 px mínimos; **23/23 focales Windows** y ocho renders
+de Inicio (ambos roles). Mantener revisión del usuario; no implica nueva
+ejecución Linux/DB ni cierre de fase.
+
 ### Fase 31 — Pulido técnico — PENDIENTE
 
 Consistencia, rendimiento, accesibilidad, manejo de errores y deuda residual.
