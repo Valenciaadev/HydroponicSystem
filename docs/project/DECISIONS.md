@@ -1299,3 +1299,25 @@ cierre visual no cierra wiring, HIL, JetPack, streaming ni deployment físicos,
 que permanecen en sus gates/fases. Registrar estas excepciones en #26.
 
 Revisable: Yes
+
+## DEC-080 — Sesión humana API separada para la cámara Desktop
+
+Status: Accepted
+
+Decision: El usuario aceptó explícitamente mantener el login Core local y
+añadir una sesión humana API acotada a cámara, con tokens exclusivamente en
+memoria y lifecycle del contrato v1 existente. No se migra todo el login a API.
+
+Reason: La cámara exige Sanctum, identidad UUID, estado activo, rol, scope y
+membresía de sitio. Un usuario Core autenticado no acredita esa autorización.
+
+Consequences: Inicio API adicional explícito, identidad/sitio visibles y
+separados del perfil Core; no equivalencia por ID numérico ni correo. Ninguna
+contraseña/token se escribe en QSettings/.env/DB/log. Refresh es rotatorio y
+no se reintenta automáticamente tras timeout/reuse. Cierre, expiración y logout
+desprenden secretos locales y hacen cleanup remoto best-effort, sin fingir
+revocación si la API no responde. El primer módulo probado no está conectado
+a la UI: receptor, diálogo y timer siguen pendientes. No autoriza migración
+Qt5→Qt6, captura, servidor, certificados, secretos reales ni deployment.
+
+Revisable: Yes

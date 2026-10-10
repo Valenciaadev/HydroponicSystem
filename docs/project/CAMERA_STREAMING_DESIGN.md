@@ -3,6 +3,11 @@
 Estado: **IMPLEMENTADO / VERIFICADO / PUBLICADO (SOFTWARE); MEDIA REAL GATED**
 Actualizado: **2026-09-26**
 
+Seguimiento 2026-10-10 / HD-022: DEC-080 acepta sesión humana API separada para
+cámara Desktop, manteniendo Core login. Adapter/lifecycle local probado en
+`DESKTOP_CAMERA_SESSION.md`, **sin conexión UI ni reproducción todavía**. No
+altera el checkpoint publicado de HD-018 ni acredita media física.
+
 Este documento conserva la auditoría y registra la implementación software de
 HD-018, WB-008 y MB-008. No acredita cámara, Jetson, relay, red institucional ni
 deployment reales. No se abrió ningún dispositivo, puerto o stream.
@@ -69,8 +74,10 @@ transporte media evolucione sin exponer IPs o hardware:
 3. API crea una sesión efímera y devuelve `session_uuid`, `transport`, datos de
    negociación, `expires_at` y estado; nunca una credencial fija del dispositivo.
 4. El cliente negocia media cifrada y mantiene la credencial solo en memoria.
-5. Renovación explícita extiende una sesión viva; background/logout/timeout
-   ejecutan cierre idempotente.
+5. El contrato implementado ofrece create/close, **no renew**. Una nueva sesión
+   requiere nueva creación autorizada; refresh humano no extiende TTL de media.
+   Background/logout/timeout ejecutan cierre idempotente. La extensión in-place
+   de una sesión era objetivo de diseño, no una ruta implementada.
 6. Edge camera adquiere el dispositivo solo cuando corresponde, limita buffers,
    publica health y libera recursos al quedar sin sesiones o al apagarse.
 

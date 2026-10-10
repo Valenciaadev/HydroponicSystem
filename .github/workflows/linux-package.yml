@@ -105,7 +105,9 @@ jobs:
               tests.test_visual_review \
               tests.test_visual_followup \
               tests.test_preferences \
-              tests.test_user_error_boundary
+              tests.test_user_error_boundary \
+              tests.test_camera_api \
+              tests.test_desktop_camera_boundary
           QT_QPA_PLATFORM=offscreen \
           MPLBACKEND=Agg \
           PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \
@@ -188,6 +190,8 @@ jobs:
         run: |
           sudo dpkg -i dist/linux/hydrobox-desktop_0.1.0+ci_arm64.deb
           bash packaging/linux/verify-runtime-smoke.sh
+          PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \
+            python3 -m unittest -v tests.test_camera_api tests.test_desktop_camera_boundary
           sudo dpkg --remove hydrobox-desktop
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

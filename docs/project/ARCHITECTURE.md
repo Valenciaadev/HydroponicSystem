@@ -54,6 +54,12 @@ existe bajo rollback `legacy`.
 
 ### API Web v1 actual — IMPLEMENTADA Y PUBLICADA / NO DESPLEGADA
 
+Desktop conserva login Core local. DEC-080 acepta una sesión humana API separada
+solo para cámara, sin mapping por ID/email y con tokens en memoria. El primer
+adapter/lifecycle está implementado localmente pero no conectado a UI ni
+receptor: `DESKTOP_CAMERA_SESSION.md`. No cambia scopes/contratos ni demuestra
+streaming real o infraestructura desplegada.
+
 WB-003 añade once rutas Laravel para catálogos, ciclos y telemetría, publicadas
 en `659f5a4` + `d69ba23`. WB-004 añade commands, intención durable de dosing,
 aplicaciones confirmadas y Automation versionada en `b0b2b4a`. La frontera
