@@ -55,6 +55,7 @@ class HomeView(QWidget):
 
         # Logo
         logo_label = QLabel()
+        self.logo_label = logo_label
         logo_pixmap = QPixmap("assets/img/logo.png")
         dpr = self.devicePixelRatioF()
         logo_pixmap = logo_pixmap.scaled(round(112*dpr), round(112*dpr), Qt.KeepAspectRatio, Qt.SmoothTransformation)
@@ -211,7 +212,7 @@ class HomeView(QWidget):
         sidebar.addWidget(logout_button)
 
         sidebar_container.addSpacing(12)
-        sidebar_container.addWidget(sidebar_widget)
+        sidebar_container.addWidget(sidebar_widget, 0, Qt.AlignHCenter)
 
         left_container.insertStretch(0, 1)
         left_container.addLayout(sidebar_container)
@@ -234,7 +235,9 @@ class HomeView(QWidget):
         # Utilities are outside navigation and stay at the bottom left.
         self.left_column = QWidget()
         column_layout = QVBoxLayout(self.left_column)
-        column_layout.setContentsMargins(0, 0, 0, 8)
+        # Balance the pages' leading 9/10 px gutter: the logo/navigation are
+        # centered in the visible space up to the main cards, not offset left.
+        column_layout.setContentsMargins(10, 0, 0, 8)
         column_layout.setSpacing(8)
         column_layout.addWidget(self.sidebar_scroll, 1)
         self.utility_bar = QWidget()
@@ -249,6 +252,9 @@ class HomeView(QWidget):
 
         # Stacked layout
         self.stacked_layout = QStackedLayout()
+        # Each page supplies its own margins; an additional inset here made
+        # the sidebar's surrounding horizontal space appear asymmetric.
+        self.stacked_layout.setContentsMargins(0, 0, 0, 0)
 
         self.summary_widget = SummaryView(self.parent_app, embed=True)
         self.actuator_widget = ActuatorView(
@@ -297,11 +303,11 @@ class HomeView(QWidget):
             button.ensurePolished()
         utility_width = self.btn_alerts.sizeHint().width() + self.btn_settings.sizeHint().width() + 22
         width = max(200 + extra, max(button.sizeHint().width() for button in navigation) + 20,
-                    utility_width - 18)
+                    utility_width - 16)
         self.sidebar_widget.setFixedWidth(width)
-        self.left_panel.setMinimumWidth(width + 12)
-        self.sidebar_scroll.setFixedWidth(width + 18)
-        self.left_column.setFixedWidth(width + 18)
+        self.left_panel.setMinimumWidth(width + 16)
+        self.sidebar_scroll.setFixedWidth(width + 16)
+        self.left_column.setFixedWidth(width + 26)
 
     @staticmethod
     def _scroll_page(view):

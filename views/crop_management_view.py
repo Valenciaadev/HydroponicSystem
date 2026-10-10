@@ -276,12 +276,13 @@ class CropManagementView(QWidget):
         for index in range(self.crops_layout.count()):
             item = self.crops_layout.itemAt(index)
             if item.widget() and hasattr(item.widget(), 'crop_id'):
-                frame = item.widget().findChild(QFrame)
+                frame = item.widget().header_frame
                 if frame:
                     selected = (item.widget().crop_id == crop_id)
                     frame.setProperty("selected", "true" if selected else "false")
                     frame.style().unpolish(frame)
                     frame.style().polish(frame)
+                    item.widget().selection_badge.setVisible(selected)
 
         # Actualizar texto del botón principal
         self.select_crop_button.setText("Cambiar de cultivo")
@@ -339,15 +340,17 @@ class CropManagementView(QWidget):
 
         # --- Interior de la tarjeta ---
         inner_frame = QFrame()
-        inner_frame.setStyleSheet("""
-            QFrame {
+        header_name = f"CropHeader{int(crop_id)}"
+        inner_frame.setObjectName(header_name)
+        inner_frame.setStyleSheet(f"""
+            QFrame#{header_name} {{
                 background-color: #1f2232;
                 border-radius: 35px;
-            }
-            QFrame[selected="true"] {
-                background-color: #2a3a4a;
+            }}
+            QFrame#{header_name}[selected="true"] {{
+                background-color: #546A7B;
                 border: 2px solid #60D4B8;
-            }
+            }}
         """)
         inner_frame.setProperty("selected", "true" if selected else "false")
         inner_frame.setFixedHeight(70)
@@ -395,8 +398,15 @@ class CropManagementView(QWidget):
         inner_layout.addWidget(icon_label)
         inner_layout.addWidget(name_label)
         inner_layout.addStretch()
+        selection_badge = QLabel("✓ Cultivo actual")
+        selection_badge.setAlignment(Qt.AlignCenter)
+        selection_badge.setStyleSheet("background: #60D4B8; color: #111018; border: none; border-radius: 10px; padding: 4px 10px; font-size: 13px; font-weight: bold;")
+        inner_layout.addWidget(selection_badge)
+        selection_badge.setVisible(bool(selected))
         inner_layout.addWidget(arrow_button, alignment=Qt.AlignVCenter)
         card_layout.addWidget(inner_frame)
+        card_frame.header_frame = inner_frame
+        card_frame.selection_badge = selection_badge
 
         # --- Frame de detalles ---
         details_frame = QFrame()
@@ -427,7 +437,7 @@ class CropManagementView(QWidget):
                     background-color: #29253D;
                     border: 1px solid #403A59;
                     border-radius: 15px;
-                    padding: 10px;
+                    padding: 0;
                     min-width: 160px;
                 }
                 QLabel {
@@ -438,11 +448,9 @@ class CropManagementView(QWidget):
                 QLabel#sensor_name {
                     font-weight: bold;
                     font-size: 18px;
-                    margin-bottom: 5px;
                 }
                 QLabel#range_label {
                     font-size: 16px;
-                    margin-bottom: 3px;
                 }
                 QLabel#range_values {
                     font-size: 16px;
@@ -451,8 +459,9 @@ class CropManagementView(QWidget):
             sensor_card.setFixedHeight(210)
 
             card_layout = QVBoxLayout(sensor_card)
-            card_layout.setContentsMargins(0, 0, 0, 0)
-            card_layout.setSpacing(0)
+            card_layout.setContentsMargins(12, 12, 12, 12)
+            card_layout.setSpacing(8)
+            card_layout.addStretch(1)
 
             name_label = QLabel(sensor.get('name', 'Sensor'))
             name_label.setWordWrap(True)
@@ -476,7 +485,7 @@ class CropManagementView(QWidget):
             values_label.setAlignment(Qt.AlignCenter)
             card_layout.addWidget(values_label)
 
-            card_layout.addStretch()
+            card_layout.addStretch(1)
             sensors_layout.addWidget(sensor_card)
 
         scroll_area = QScrollArea()

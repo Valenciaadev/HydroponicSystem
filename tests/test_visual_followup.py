@@ -11,7 +11,7 @@ from PyQt5.QtTest import QTest
 from PyQt5.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QWidget, QFrame, QVBoxLayout, QScrollArea
 from views.background import BackgroundCall
 from views.settings_dialog import SettingsDialog
-from views.theme import apply_application_theme
+from views.theme import PALETTES, palette_colors, apply_application_theme
 from tests.test_visual_review import build_home
 
 
@@ -27,6 +27,70 @@ class VisualFollowupTests(unittest.TestCase):
         while not predicate() and monotonic() < end:
             QTest.qWait(5)
         self.assertTrue(predicate())
+
+    def test_crop_range_content_is_centered_on_each_card(self):
+        with build_home(QSize(1536, 864)) as home:
+            home.change_view(5)
+            crops = home.crop_management_widget
+            crops.toggle_details(1)
+            QTest.qWait(20)
+            names = crops.details_frames[1].findChildren(QLabel, "sensor_name")
+            self.assertEqual(len(names), 6)
+            for name in names:
+                card = name.parentWidget()
+                labels = [name, card.findChild(QLabel, "range_label"), card.findChild(QLabel, "range_values")]
+                top, bottom = labels[0].y(), labels[-1].y() + labels[-1].height()
+                self.assertLessEqual(abs((top + bottom) / 2 - card.height() / 2), 2)
+                for label in labels:
+                    self.assertLessEqual(abs(label.x() + label.width()/2 - card.width()/2), 2)
+                    self.assertEqual(label.alignment(), Qt.AlignCenter)
+
+    def test_current_crop_badge_and_background_follow_selection_in_all_palettes(self):
+        with build_home(QSize(1536, 864)) as home:
+            home.change_view(5)
+            crops = home.crop_management_widget
+            cards = [crops.crops_layout.itemAt(i).widget() for i in range(crops.crops_layout.count())
+                     if hasattr(crops.crops_layout.itemAt(i).widget(), "crop_id")]
+            for key in PALETTES:
+                prefs = {"font_percent": 100, "contrast": False, "palette": key}
+                with patch("views.theme.ui_preferences", return_value=prefs):
+                    apply_application_theme(self.app)
+                    for selected_id in (1, 2):
+                        crops.update_ui_for_selection(selected_id)
+                        QTest.qWait(20)
+                        self.assertEqual([card.crop_id for card in cards if card.selection_badge.isVisible()], [selected_id])
+                        for card in cards:
+                            header = card.header_frame
+                            selected = card.crop_id == selected_id
+                            self.assertEqual(header.property("selected"), "true" if selected else "false")
+                            capture = header.grab().toImage()
+                            color = capture.pixelColor(capture.width()//2, capture.height()//2).name().lower()
+                            expected = palette_colors(prefs)["selection" if selected else "surface_alt"]
+                            self.assertEqual(color, expected.lower())
+                # The active crop is not the expanded crop.
+                crops.toggle_details(3)
+                self.assertTrue(next(card for card in cards if card.crop_id == 2).selection_badge.isVisible())
+            with patch("views.theme.ui_preferences", return_value={"font_percent": 100, "contrast": False}):
+                apply_application_theme(self.app)
+
+    def test_sidebar_and_logo_are_horizontally_centered_for_both_roles(self):
+        for admin in (False, True):
+            with build_home(QSize(1536, 864), is_admin=admin) as home:
+                for font in (100, 120):
+                    prefs = {"font_percent": font, "contrast": False, "palette": "grafito"}
+                    with patch("views.theme.ui_preferences", return_value=prefs), patch("views.home_view.ui_preferences", return_value=prefs):
+                        apply_application_theme(self.app)
+                        home._apply_sidebar_size()
+                        QTest.qWait(20)
+                        main_card = home.summary_widget.layout().itemAt(0).widget()
+                        visible_space = main_card.mapTo(home, main_card.rect().topLeft()).x()
+                        for widget in (home.sidebar_widget, home.logo_label):
+                            center = widget.mapTo(home, widget.rect().center()).x()
+                            self.assertLessEqual(abs(center - visible_space/2), 1)
+                        self.assertEqual(home.stacked_layout.contentsMargins().left(), 0)
+                        self.assertEqual(home.sidebar_scroll.horizontalScrollBar().maximum(), 0)
+            with patch("views.theme.ui_preferences", return_value={"font_percent": 100, "contrast": False}):
+                apply_application_theme(self.app)
 
     def test_dashboard_has_graphs_left_camera_right_and_six_individual_gauge_cards(self):
         for admin in (False, True):
