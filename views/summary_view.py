@@ -210,7 +210,8 @@ class SummaryView(QWidget):
         monitor_layout = QVBoxLayout(self.monitor_panel)
         monitor_layout.setContentsMargins(0, 0, 0, 0)
         monitor_layout.setSpacing(12)
-        monitor_layout.addWidget(camera_frame, 1, Qt.AlignCenter)
+        # Fill the right column instead of centering a small fixed square.
+        monitor_layout.addWidget(camera_frame, 1)
         self.gauge_cards = {}
         self.gauges_layout = QGridLayout()
         self.gauges_layout.setSpacing(10)
@@ -218,6 +219,7 @@ class SummaryView(QWidget):
             card = QFrame()
             card.setProperty("uiCard", True)
             card.setMinimumWidth(0)
+            card.setMinimumHeight(132)
             card.setStyleSheet("background-color: #29253D; border: 1px solid #403A59; border-radius: 12px;")
             gauge_layout = QVBoxLayout(card)
             gauge_layout.setContentsMargins(6, 6, 6, 6)
@@ -229,8 +231,8 @@ class SummaryView(QWidget):
         if content_width >= 700:
             dashboard_layout.addWidget(self.graphs_panel, 0, 0)
             dashboard_layout.addWidget(self.monitor_panel, 0, 1)
-            dashboard_layout.setColumnStretch(0, 3)
-            dashboard_layout.setColumnStretch(1, 2)
+            dashboard_layout.setColumnStretch(0, 1)
+            dashboard_layout.setColumnStretch(1, 1)
         else:
             for row, widget in enumerate(self._dashboard_panels):
                 dashboard_layout.addWidget(widget, row, 0)
@@ -272,24 +274,16 @@ class SummaryView(QWidget):
         if width >= 700:
             self.dashboard_layout.addWidget(self.graphs_panel, 0, 0)
             self.dashboard_layout.addWidget(self.monitor_panel, 0, 1)
-            self.dashboard_layout.setColumnStretch(0, 3)
-            self.dashboard_layout.setColumnStretch(1, 2)
-            right_width = (width - 16) * 2 // 5
-            # Reserve the top sensor row and two rows of gauges; no forced
-            # page scroll at the normal Windows/Linux review resolutions.
-            viewport_height = min(self.height(), self.parentWidget().height()) if self.parentWidget() else self.height()
-            available_height = viewport_height - self.top_cards_layout.sizeHint().height() - 350
-            side = min(440, right_width, max(220, available_height))
+            self.dashboard_layout.setColumnStretch(0, 1)
+            self.dashboard_layout.setColumnStretch(1, 1)
         else:
             for row, panel in enumerate(self._dashboard_panels):
                 self.dashboard_layout.addWidget(panel, row, 0)
-            side = min(300, width)
         gauge_columns = 3 if width >= 360 else 2
         while self.gauges_layout.count():
             self.gauges_layout.takeAt(0)
         for index, card in enumerate(self.gauge_cards.values()):
             self.gauges_layout.addWidget(card, index // gauge_columns, index % gauge_columns)
-        self.camera_frame.setFixedSize(side, side)
 
     @staticmethod
     def _build_graph_panel(widget, title):
@@ -379,8 +373,8 @@ class SummaryView(QWidget):
 
             QLabel { qproperty-alignment: AlignCenter; }
         """)
-        card.setMinimumSize(150, 140)
-        card.setMaximumHeight(190)
+        card.setMinimumSize(150, 160)
+        card.setMaximumHeight(210)
         card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
         # Diccionario de tooltips dinámicos

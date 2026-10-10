@@ -35,9 +35,14 @@ class VisualFollowupTests(unittest.TestCase):
                 self.assertEqual(view.dashboard_layout.getItemPosition(0)[1], 0)
                 self.assertEqual(view.dashboard_layout.getItemPosition(1)[1], 1)
                 self.assertLess(view.graphs_panel.x(), view.monitor_panel.x())
+                self.assertGreaterEqual(view.camera_frame.width(), 520)
+                self.assertEqual(view.camera_frame.width(), view.monitor_panel.width())
+                for sensor_card in view.cards.values():
+                    self.assertGreaterEqual(sensor_card.height(), 160)
                 self.assertEqual(len(view.gauge_cards), 6)
                 self.assertEqual(len(set(view.gauge_cards.values())), 6)
                 for title, card in view.gauge_cards.items():
+                    self.assertGreaterEqual(card.height(), 132)
                     self.assertIs(view.gauges[title].parentWidget(), card)
                     self.assertFalse(view.gauges[title].valid)
                     top = card.mapTo(view, card.rect().topLeft()).y()

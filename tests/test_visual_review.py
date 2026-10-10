@@ -123,7 +123,7 @@ class VisualReviewTests(unittest.TestCase):
                     self.assertGreaterEqual(button.width(), button.sizeHint().width())
                 self.assertEqual(home.content_scroll.verticalScrollBar().maximum(), 0)
                 self.assertEqual(home.summary_widget.responsive_card_columns, 6)
-                self.assertEqual(home.summary_widget.camera_frame.width(), home.summary_widget.camera_frame.height())
+                self.assertEqual(home.summary_widget.camera_frame.width(), home.summary_widget.monitor_panel.width())
                 self.assertEqual([user["id"] for user in home.user_management_widget.all_users], [8])
                 for index in (1, 2, 6, 7):
                     home.change_view(index)

@@ -48,7 +48,16 @@ def main():
         widget.grab().save(str(output / f"{name}-{profile}.png"))
         manifest["pages"][name] = {"width": widget.width(), "height": widget.height(), "device_pixel_ratio": widget.devicePixelRatioF()}
 
-    if "--worker" in sys.argv[3:]:
+    worker = "--worker" in sys.argv[3:]
+    if "--home-only" in sys.argv[3:]:
+        with build_home(size, is_admin=not worker) as home:
+            save(home, "worker-inicio" if worker else "inicio")
+        prefix = "worker-" if worker else ""
+        (output / f"{prefix}manifest-{profile}.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        screens.close()
+        return
+
+    if worker:
         with build_home(size, is_admin=False) as home:
             for index, name in enumerate(("inicio", "actuadores", "sensores", "historial")):
                 home.change_view(index)
