@@ -52,6 +52,7 @@ Consequences: `crop_cycles.active_guard` + UNIQUE en schema version 2.
 
 Revisable: Yes
 
+
 ## DEC-005 — Identidad por keys lógicas
 
 Status: Accepted
@@ -1256,5 +1257,45 @@ resuelve una alerta; enviado no confirma ejecución. Inicio fue reorganizado y
 esta implementación necesita aceptación visual general antes de cerrar HD-021.
 Edición de perfil/paletas arbitrarias quedan pendientes, no aceptadas como
 implementación completa por este corte.
+
+Revisable: Yes
+
+## DEC-078 — Preferencias locales y edición de la cuenta propia
+
+Status: Accepted
+
+Decision: El usuario autorizó completar Apariencia y Mi cuenta: paletas
+predefinidas HydroBox/Océano/Grafito, tamaño/contraste locales y edición de
+nombre, correo y teléfono del usuario Core autenticado en Desktop.
+
+Reason: Completar la recomendación del reporte visual sin convertir Gestión
+de usuarios en editor de la identidad propia ni exponer secretos.
+
+Consequences: ProfileService obtiene el ID de la sesión, no de campos editables.
+Repository bloquea la fila, comprueba cuenta activa y guarda nombre/correo y
+teléfono atómicamente. Conserva apellidos, rol, estado y contraseña; cambiar
+correo limpia email_verified_at y no fabrica verificación. No modifica la
+identidad API Web ni credenciales; esa frontera permanece separada. Paletas
+usan QSettings y mantienen tonos de warning/danger/success. No se admiten
+paletas arbitrarias. Actualiza el alcance read-only de DEC-077.
+
+Revisable: Yes
+
+## DEC-079 — Aceptación visual centrada en los perfiles de uso
+
+Status: Accepted
+
+Decision: Para el cierre de HD-021 el usuario excluyó expresamente 1366×768
+(no se usará) y 4K (sin monitor). El alcance operativo queda en 1080p 100/125 %
+y 2K 125/150 %. Confirmó que Linux se ve prácticamente igual y sin problemas;
+su aceptación reportada se conserva sin inventar capturas ni backend.
+
+Reason: No exigir equipamiento inexistente ni un perfil ajeno al producto.
+
+Consequences: 1366/4K siguen como regresión automatizada, no aceptación física
+ni perfiles soportados por esta entrega. La revisión Windows/Linux proviene
+del usuario; renders y runners arm64 no equivalen a prueba en Jetson. Este
+cierre visual no cierra wiring, HIL, JetPack, streaming ni deployment físicos,
+que permanecen en sus gates/fases. Registrar estas excepciones en #26.
 
 Revisable: Yes

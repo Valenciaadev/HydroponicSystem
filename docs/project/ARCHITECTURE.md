@@ -174,8 +174,10 @@ pendientes; ningún cliente convierte ACK humano en ACK físico.
 
 Desde `89bdb2d`, Desktop abre esta UI desde Avisos, con tarjetas y
 una acción «Ya la revisé». Configuración guarda únicamente preferencias locales
-de texto/contraste mediante QSettings y consulta la cuenta autenticada en
-lectura. No crea una autoridad nueva ni modifica permisos, servicios o Core.
+de texto/contraste mediante QSettings. `f61704e` completa paletas predefinidas
+y ProfileService para editar nombre/correo/teléfono de la propia sesión Core.
+La transacción conserva apellidos, rol, estado y contraseña; cambiar correo
+no crea verificación. No modifica identidad API Web ni autoridad de permisos.
 Desde `e92020e`, Avisos y Preferencias están fuera de la navegación, en la
 esquina inferior izquierda; esto cambia su ubicación, no su ownership.
 

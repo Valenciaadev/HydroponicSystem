@@ -5,6 +5,13 @@ no convierte una simulación offscreen en validación física.
 
 ## Alcance y criterio
 
+**Cambio de alcance aceptado el 2026-10-10 (DEC-079):** el usuario excluye
+1366×768 porque no se usará y 4K porque no tiene monitor. La aceptación de esta
+entrega se centra en 1080p 100/125 % y 2K 125/150 %, y su revisión Windows/Linux
+reportada. Conservamos abajo la matriz original como referencia/regresión;
+1366/4K no son perfiles físicamente validados ni soportados por este cierre.
+No afirmar backend/JetPack o sesiones hardware nuevas a partir de offscreen.
+
 HydroBox usa **píxeles lógicos de Qt**. La escala del sistema se aplica antes de
 crear `QApplication`; la aplicación no fuerza un DPI ni sustituye la preferencia
 del sistema operativo.
@@ -114,6 +121,9 @@ necesario conectar Arduino, sensores, actuadores ni cámara, y no debe iniciarse
 el runtime Edge que controla hardware físico.
 
 Linux offscreen y un runner arm64 **no equivalen** a Jetson con monitor real.
-Desktop #26 solo puede cerrarse cuando Windows y Linux reales estén revisados y
-la validación Jetson se ejecute durante una sesión autorizada de hardware, o la
-aceptación del issue se modifique explícitamente.
+La aceptación de #26 fue modificada explícitamente por el usuario en DEC-079:
+se usa su revisión visual Windows/Linux de los perfiles operativos y evidencia
+automatizada, sin cerrar gates de hardware ni afirmar HIL/JetPack productivos.
+`f61704e` completa las Preferencias autorizadas (199/199 Python, 31/31 focales
+Windows/Linux); `DESKTOP_PREFERENCES.md` detalla límites y reproducción.
+Antes del cierre falta confirmar publicación y CI del SHA final.

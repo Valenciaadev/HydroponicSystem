@@ -474,6 +474,12 @@ ejecución Linux/DB ni cierre de fase.
 
 ### Fase 31 — Pulido técnico — PENDIENTE
 
+Checkpoint anterior al cierre: `f61704e` completa Preferencias, 199/199 Python
+y 31/31 focales Windows/Linux. DEC-078 define cuenta propia; DEC-079 ajusta la
+aceptación a 1080p/2K de uso, excluyendo 1366/4K físicos por decisión del usuario.
+Su confirmación Linux queda como reporte, no captura/JetPack inventados.
+Publicación y CI del SHA final deben confirmarse antes de cerrar #26.
+
 Consistencia, rendimiento, accesibilidad, manejo de errores y deuda residual.
 
 ### Fase 32 — Documentación final — PENDIENTE
