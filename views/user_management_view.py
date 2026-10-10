@@ -1,3 +1,5 @@
+import logging
+
 from PyQt5.QtWidgets import (
     QComboBox,
     QDialog,
@@ -18,6 +20,7 @@ from PyQt5.QtCore import QSize, Qt, pyqtSignal
 from PyQt5.QtGui import QFont, QIcon, QPixmap
 
 from config.security import PASSWORD_MIN_LENGTH, hash_password
+from config.logging_config import get_logger, log_event
 from controllers.auth_controller import (
     is_valid_email,
     show_message,
@@ -35,6 +38,31 @@ from views.display import (
 
 
 USER_REPOSITORY = UserRepository()
+LOGGER = get_logger(__name__)
+
+SAFE_USER_ERRORS = frozenset({
+    "El nombre es obligatorio.", "El correo electrónico es obligatorio.",
+    "El usuario no existe.", "El usuario no existe o no cambió.",
+    "No se puede desactivar el último administrador activo.",
+    f"La contraseña debe tener al menos {PASSWORD_MIN_LENGTH} caracteres.",
+})
+
+
+def _public_user_error(error, fallback):
+    # A generic ValueError is not necessarily a safe validation message.
+    # Only fixed domain messages and a known conflict receive specific text.
+    if isinstance(error, ValueError) and str(error) in SAFE_USER_ERRORS:
+        return str(error)
+    if getattr(error, "errno", None) == 1062:
+        return "El correo electrónico ya está registrado. Usa uno diferente."
+    return fallback
+
+
+def _report_user_error(parent, error, fallback, operation):
+    log_event(LOGGER, logging.ERROR, "desktop.users.operation.failed",
+              component="user_management", operation=operation,
+              exception_type=type(error).__name__, outcome="failed")
+    show_message("Error", _public_user_error(error, fallback), "error", parent)
 
 
 ROLE_TO_LEGACY_UI = {
@@ -354,20 +382,8 @@ class UserManagementView(QWidget):
                 self.show_no_results_message()
 
         except Exception as error:
-            print(
-                "❌ Error al cargar usuarios "
-                f"desde DB v2: {error}"
-            )
-
-            exec_message_box(
-                self,
-                "Error",
-                (
-                    "No se pudieron cargar "
-                    f"los usuarios:\n{error}"
-                ),
-                icon=QMessageBox.Critical,
-            )
+            _report_user_error(self, error,
+                "No se pudieron cargar los usuarios. Comprueba la conexión e intenta de nuevo.", "list")
 
             self.all_users = []
             self.clear_user_list()
@@ -793,24 +809,9 @@ class DeletionConfirmationDialog(QDialog):
             self.user_deleted.emit()
             self.close()
 
-        except ValueError as error:
-            show_message(
-                "Error",
-                str(error),
-                "error",
-                self,
-            )
-
         except Exception as error:
-            show_message(
-                "Error",
-                (
-                    "No se pudo desactivar "
-                    f"el usuario:\n{error}"
-                ),
-                "error",
-                self,
-            )
+            _report_user_error(self, error,
+                "No se pudo desactivar el usuario. Comprueba la conexión e intenta de nuevo.", "deactivate")
 
 
 class EditDialog(QDialog):
@@ -1323,21 +1324,6 @@ class EditDialog(QDialog):
             self.data_updated.emit()
             self.close()
 
-        except ValueError as error:
-            show_message(
-                "Error",
-                str(error),
-                "error",
-                self,
-            )
-
         except Exception as error:
-            show_message(
-                "Error",
-                (
-                    "No se pudieron guardar "
-                    f"los cambios:\n{error}"
-                ),
-                "error",
-                self,
-            )
+            _report_user_error(self, error,
+                "No se pudieron guardar los cambios. Comprueba la conexión e intenta de nuevo.", "update")
