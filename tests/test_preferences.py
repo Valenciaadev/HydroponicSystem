@@ -10,6 +10,7 @@ from PyQt5.QtWidgets import QApplication, QFrame
 from services.profile_service import ProfileService
 from views.settings_dialog import SettingsDialog
 from views.theme import PALETTES, COLORS, _adapt_stylesheet, apply_application_theme, ui_preferences
+from tests.test_visual_review import build_home
 
 SESSION = {"id": 7, "name": "Ana Pérez", "role_key": "operator"}
 ACCOUNT = {"id": 7, "name": "Ana Pérez", "first_name": "Ana", "email": "ana@example.invalid", "phone": "12345", "status_key": "active"}
@@ -144,3 +145,15 @@ class PreferencesTests(unittest.TestCase):
                     self.assertGreater(dialog.email.y(), dialog.first_name.y()+dialog.first_name.height())
                     dialog.close()
                     dialog.deleteLater()
+
+    def test_large_font_does_not_force_horizontal_overflow_in_home(self):
+        with build_home(QSize(1536, 864)) as home:
+            for key in PALETTES:
+                prefs = {"font_percent": 120, "contrast": False, "palette": key}
+                with patch("views.theme.ui_preferences", return_value=prefs), patch("views.home_view.ui_preferences", return_value=prefs):
+                    apply_application_theme(self.app)
+                    home._apply_sidebar_size()
+                    for _, timestamp, _ in home.summary_widget.card_labels.values():
+                        timestamp.setText("2026-10-10 12:44:07")
+                    QTest.qWait(20)
+                    self.assertEqual(home.content_scroll.horizontalScrollBar().maximum(), 0)

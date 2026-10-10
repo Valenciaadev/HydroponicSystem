@@ -435,10 +435,14 @@ class SummaryView(QWidget):
         value_label.setAlignment(Qt.AlignCenter)
 
         time_label = QLabel(timestamp)
+        time_label.setWordWrap(True)
+        time_label.setMinimumWidth(0)
         time_label.setFont(QFont("Arial", 9))
         time_label.setAlignment(Qt.AlignCenter)
 
         freshness_label = OperationalStatusLabel("Lectura: ")
+        freshness_label.setWordWrap(True)
+        freshness_label.setMinimumWidth(0)
         freshness_label.setAlignment(Qt.AlignCenter)
         freshness_label.set_status(
             self.status_service.telemetry(None)
