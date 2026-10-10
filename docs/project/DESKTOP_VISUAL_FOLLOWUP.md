@@ -5,6 +5,10 @@ Esta iteración prioriza las 13 imágenes nuevas del usuario, Inicio y capacidad
 de respuesta, para Administrador y Trabajador. Mantener HD-021 abierto y
 detenerse para revisión general; no avanzar a otro módulo ni hacer push.
 
+La tercera revisión `e92020e`, trazada en `DESKTOP_VISUAL_ROUND3.md`, reemplaza
+la distribución de Inicio y mueve Avisos/Preferencias fuera de navegación.
+Los apartados siguientes describen el corte anterior, no esa ubicación actual.
+
 ## Hallazgos de las imágenes y solución
 
 | Imagen / problema | Corrección |

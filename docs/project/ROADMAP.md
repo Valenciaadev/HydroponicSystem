@@ -461,6 +461,12 @@ de UI; 185/185 Python y 21/21 focales Linux. El benchmark sintético no valida
 latencia de DB/Jetson real. Se mantiene la pausa para revisión del usuario;
 detalle en `DESKTOP_VISUAL_FOLLOWUP.md`.
 
+La tercera revisión `e92020e` responde a nueve capturas: gráficas a la izquierda,
+cámara/gauges individuales a la derecha, textos sin gradientes heredados,
+hortalizas sin dobles fondos y utilidades fuera de navegación. **188/188 Python**
+y **23/23 focales Linux**; ambos roles. Ver `DESKTOP_VISUAL_ROUND3.md`.
+Se conserva la pausa para aceptación, sin push ni cierre de HD-021.
+
 ### Fase 31 — Pulido técnico — PENDIENTE
 
 Consistencia, rendimiento, accesibilidad, manejo de errores y deuda residual.
