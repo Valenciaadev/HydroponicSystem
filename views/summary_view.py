@@ -607,7 +607,7 @@ class SummaryView(QWidget):
 
     def _get_selected_crop_from_db(self):
         try:
-            crops = get_crops() or []
+            crops = get_crops(strict=True) or []
             for crop in crops:
                 if crop.get('selected') == 1:
                     return crop.get('id'), crop.get('name')
@@ -783,7 +783,7 @@ class SummaryView(QWidget):
             crop_id, crop_name = self._get_selected_crop_from_db()
         else:
             try:
-                crops = get_crops() or []
+                crops = get_crops(strict=True) or []
                 for crop in crops:
                     if crop.get('id') == crop_id:
                         crop_name = crop.get('name')
@@ -801,7 +801,7 @@ class SummaryView(QWidget):
             return
 
         try:
-            sensors_data = get_sensors_data(crop_id) or []
+            sensors_data = get_sensors_data(crop_id, strict=True) or []
         except Exception as error:
             log_event(LOGGER, logging.ERROR, "desktop.summary.ranges.failed",
                       component="summary", operation="load_ranges",

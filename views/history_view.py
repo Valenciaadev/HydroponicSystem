@@ -644,7 +644,7 @@ class HistoryView(QWidget):
         try:
             if filter_name == "Todo":
                 # Obtener promedios generales
-                averages = get_all_averages()
+                averages = get_all_averages(strict=True)
                 if averages and all(p is not None for p in averages):
                     avg_ph, avg_orp, avg_water_temperature, avg_water_level, avg_air_temperature, avg_air_humidity = averages
 
@@ -691,7 +691,7 @@ class HistoryView(QWidget):
                         self.ax3.text(i, val, f"{val:.2f}", ha='center', va='bottom', color='white')
 
             elif filter_name == "Mes anterior":
-                weeks_data = get_weekly_averages()
+                weeks_data = get_weekly_averages(strict=True)
                 if weeks_data and len(weeks_data) > 0 and all(all(v is not None for v in s) for s in weeks_data):
                     week_labels = get_date_ranges(weeks=True)  # Formato "May 17 - Abr 21"
                     ph_values = [s[0] for s in weeks_data]
@@ -747,7 +747,7 @@ class HistoryView(QWidget):
 
             elif filter_name in ["Último trimestre", "Último semestre", "Último año"]:
                 months = 3 if filter_name == "Último trimestre" else 6 if filter_name == "Último semestre" else 12
-                months_data = get_monthly_averages(months)
+                months_data = get_monthly_averages(months, strict=True)
                 if months_data and len(months_data) > 0 and all(all(v is not None for v in m) for m in months_data):
                     month_labels = get_date_ranges(months=months)  # Formato "May - Abr"
                     ph_values = [s[0] for s in months_data]
@@ -852,7 +852,7 @@ class HistoryView(QWidget):
         failed = False
         try:
             fn = actions.get(filter_name)
-            self.all_data = (fn() if fn else []) or []
+            self.all_data = (fn(strict=True) if fn else []) or []
         except Exception as error:
             log_event(LOGGER, logging.ERROR, "desktop.history.load.failed",
                       component="history", operation="load_measurements",

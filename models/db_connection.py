@@ -21,7 +21,7 @@ def connect_v2_db():
     try:
         settings = read_database_settings()
     except DatabaseConfigurationError as error:
-        LOGGER.error("Configuración de Core DB inválida: %s", error)
+        LOGGER.error("Configuración de Core DB inválida (%s).", type(error).__name__)
         return None
 
     try:
@@ -35,7 +35,7 @@ def connect_v2_db():
             connection_timeout=5,
         )
     except mysql.connector.Error as error:
-        LOGGER.error("No fue posible conectar a HydroBox Core: %s", error)
+        LOGGER.error("No fue posible conectar a HydroBox Core (%s).", type(error).__name__)
         return None
 
     cursor = None
@@ -47,8 +47,8 @@ def connect_v2_db():
 
     except mysql.connector.Error as error:
         LOGGER.error(
-            "No fue posible configurar la sesión UTC de Core DB: %s",
-            error,
+            "No fue posible configurar la sesión UTC de Core DB (%s).",
+            type(error).__name__,
         )
         connection.close()
         return None

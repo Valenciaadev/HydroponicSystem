@@ -424,7 +424,7 @@ class CropManagementView(QWidget):
         details_layout.setSpacing(15)
 
         try:
-            sensors_data = get_sensors_data(crop_id) or []
+            sensors_data = get_sensors_data(crop_id, strict=True) or []
         except Exception as error:
             log_event(LOGGER, logging.ERROR, "desktop.crops.ranges.failed",
                       component="crop_management", operation="load_ranges",

@@ -2,7 +2,7 @@
 import io
 import os
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -15,6 +15,7 @@ from PyQt5.QtWidgets import QApplication, QLabel
 from views.crop_management_view import CropManagementView
 from views.history_view import HistoryView
 from views.summary_view import SummaryView
+from models import database
 
 
 DIAGNOSTIC = "SELECT private_field; private@example.invalid; password=synthetic-private"
@@ -180,6 +181,74 @@ class PresentationErrorBoundaryTests(unittest.TestCase):
         self.assertFalse(view.table.isHidden())
         self.assertFalse(view.graphics_container.isHidden())
         self.assertTrue(view.pdf_button.isEnabled())
+
+    def test_real_adapters_keep_fallback_default_but_raise_safe_strict_errors(self):
+        readers = ((database.get_crops, ()), (database.get_sensors_data, (7,)),
+                   (database.get_all_averages, ()), (database.get_weekly_averages, (1,)),
+                   (database.get_monthly_averages, (1,)), (database.get_all_measurements, ()),
+                   (database.get_measurements_by_month, ()), (database.get_measurements_by_quarter, ()),
+                   (database.get_measurements_by_semester, ()), (database.get_measurements_by_year, ()))
+        output = io.StringIO()
+        with ExitStack() as stack:
+            for repository, method in ((database.CROP_REPOSITORY, "list_crops"),
+                                       (database.SENSOR_REPOSITORY, "get_crop_ranges"),
+                                       (database.MEASUREMENT_REPOSITORY, "get_averages"),
+                                       (database.MEASUREMENT_REPOSITORY, "get_snapshots")):
+                stack.enter_context(patch.object(repository, method, side_effect=RuntimeError(DIAGNOSTIC)))
+            log = stack.enter_context(patch("models.database.log_event"))
+            stack.enter_context(redirect_stdout(output))
+            for reader, args in readers:
+                with self.subTest(reader=reader.__name__):
+                    self.assertEqual(reader(*args), [])
+                    with self.assertRaises(database.DesktopReadError) as caught:
+                        reader(*args, strict=True)
+                    self.assert_private_absent(str(caught.exception))
+                    self.assertTrue(caught.exception.__suppress_context__)
+        self.assert_private_absent(log.call_args_list, output.getvalue())
+
+    def test_history_repository_failure_reaches_ui_instead_of_becoming_empty(self):
+        owner = self.history_owner()
+        output = io.StringIO()
+        with patch.object(database.MEASUREMENT_REPOSITORY, "get_snapshots", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
+            HistoryView.populate_table(owner)
+        owner.empty_table_state.title_label.setText.assert_called_with("No se pudo cargar el historial")
+        self.assertEqual(owner.all_data, [])
+        self.assert_private_absent(logs.output, output.getvalue())
+
+    def test_summary_repository_failure_reaches_ui_and_invalidates_ranges(self):
+        owner = self.summary_owner()
+        output = io.StringIO()
+        with patch.object(database.SENSOR_REPOSITORY, "get_crop_ranges", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
+            SummaryView.refresh_ideal_ranges_from_db(owner)
+        self.assertEqual(owner.ideal_ranges, {})
+        owner._build_tooltips_from_sensors_data.assert_not_called()
+        self.assert_private_absent(logs.output, owner.tooltips_dict, output.getvalue())
+
+    def test_connection_and_utc_errors_never_log_private_connector_messages(self):
+        import mysql.connector
+        from models.db_connection import connect_v2_db
+        from config.database import DatabaseSettings, DatabaseConfigurationError
+        settings = DatabaseSettings(host="db.local", port=3306, user="test", password="unit-test-only")
+        with patch("models.db_connection.read_database_settings", return_value=settings) as read, \
+             patch("models.db_connection.mysql.connector.connect") as connect:
+            read.side_effect = DatabaseConfigurationError(DIAGNOSTIC)
+            with self.assertLogs("hydrobox", level="ERROR") as logs:
+                self.assertIsNone(connect_v2_db())
+            self.assert_private_absent(logs.output)
+            read.side_effect = None
+            connect.side_effect = mysql.connector.Error(DIAGNOSTIC)
+            with self.assertLogs("hydrobox", level="ERROR") as logs:
+                self.assertIsNone(connect_v2_db())
+            self.assert_private_absent(logs.output)
+            connect.side_effect = None
+            connection = connect.return_value
+            connection.cursor.return_value.execute.side_effect = mysql.connector.Error(DIAGNOSTIC)
+            with self.assertLogs("hydrobox", level="ERROR") as logs:
+                self.assertIsNone(connect_v2_db())
+            self.assert_private_absent(logs.output)
+            connection.close.assert_called_once()
 
 
 if __name__ == "__main__":

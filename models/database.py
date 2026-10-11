@@ -1,8 +1,10 @@
+import logging
 from datetime import datetime
 
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from PyQt5.QtWidgets import QLabel
+from config.logging_config import get_logger, log_event
 
 from models.repositories.crop_repository import CropRepository
 from models.repositories.measurement_repository import MeasurementRepository
@@ -23,6 +25,21 @@ from models.telemetry_compatibility import (
 CROP_REPOSITORY = CropRepository()
 MEASUREMENT_REPOSITORY = MeasurementRepository()
 SENSOR_REPOSITORY = SensorRepository()
+LOGGER = get_logger(__name__)
+
+
+class DesktopReadError(RuntimeError):
+    """A failed read is not an empty dataset; the message is always public-safe."""
+
+
+def _read_failed(error, operation, strict):
+    # Compatibility callers keep their fallback; UI reads can distinguish
+    # unavailability from an empty result without exposing the cause.
+    log_event(LOGGER, logging.ERROR, "desktop.compatibility.read.failed",
+              component="database_adapter", operation=operation,
+              exception_type=type(error).__name__, outcome="failed")
+    if strict:
+        raise DesktopReadError("No se pudo completar la lectura de Core.") from None
 
 
 def update_crop_selection(crop_id):
@@ -47,7 +64,7 @@ def update_crop_selection(crop_id):
         return False
 
 
-def get_sensors_data(crop_id):
+def get_sensors_data(crop_id, *, strict=False):
     """
     Preserve the Desktop sensor-range contract using DB v2.
 
@@ -85,10 +102,7 @@ def get_sensors_data(crop_id):
         ]
 
     except Exception as error:
-        print(
-            "Error al obtener sensores/rangos "
-            f"desde DB v2: {error}"
-        )
+        _read_failed(error, "crop_ranges", strict)
 
         return []
 
@@ -161,7 +175,7 @@ def get_sensor_info(sensor_key):
         return None
 
 
-def get_crops():
+def get_crops(*, strict=False):
     """
     Return the legacy crop dictionary contract backed by
     HydroBox DB v2.
@@ -186,15 +200,12 @@ def get_crops():
         ]
 
     except Exception as error:
-        print(
-            "Error al obtener cultivos "
-            f"desde DB v2: {error}"
-        )
+        _read_failed(error, "crops", strict)
 
         return []
 
 
-def get_all_averages():
+def get_all_averages(*, strict=False):
     """Return DB v2 averages using the legacy six-value tuple contract."""
     try:
         row = MEASUREMENT_REPOSITORY.get_averages()
@@ -205,10 +216,7 @@ def get_all_averages():
         )
 
     except Exception as error:
-        print(
-            "Error al obtener promedios generales "
-            f"desde DB v2: {error}"
-        )
+        _read_failed(error, "averages", strict)
         return []
 
 
@@ -218,7 +226,7 @@ def get_date_ranges(weeks=False, months=False):
 
 
 
-def get_weekly_averages(weeks=4):
+def get_weekly_averages(weeks=4, *, strict=False):
     """
     Return recent seven-day averages in chronological order.
 
@@ -249,15 +257,12 @@ def get_weekly_averages(weeks=4):
         return results
 
     except Exception as error:
-        print(
-            "Error al obtener promedios por semanas "
-            f"desde DB v2: {error}"
-        )
+        _read_failed(error, "weekly_averages", strict)
         return []
 
 
 
-def get_monthly_averages(months):
+def get_monthly_averages(months, *, strict=False):
     """
     Return month-sized averages in chronological order.
 
@@ -289,10 +294,7 @@ def get_monthly_averages(months):
         return results
 
     except Exception as error:
-        print(
-            "Error al obtener promedios por meses "
-            f"desde DB v2: {error}"
-        )
+        _read_failed(error, "monthly_averages", strict)
         return []
 
 
@@ -628,7 +630,7 @@ def create_bar_graph():
     )
 
 
-def _get_measurements(start_at=None):
+def _get_measurements(start_at=None, *, strict=False):
     """
     Return DB v2 telemetry using the tuple contract expected by
     the current HistoryView.
@@ -647,38 +649,35 @@ def _get_measurements(start_at=None):
         ]
 
     except Exception as error:
-        print(
-            "Error al obtener historial de mediciones "
-            f"desde DB v2: {error}"
-        )
+        _read_failed(error, "measurements", strict)
         return []
 
 
-def get_all_measurements():
-    return _get_measurements()
+def get_all_measurements(*, strict=False):
+    return _get_measurements(strict=strict)
 
 
-def get_measurements_by_month():
+def get_measurements_by_month(*, strict=False):
     return _get_measurements(
-        start_at=_local_period_start_utc(1)
+        start_at=_local_period_start_utc(1), strict=strict
     )
 
 
-def get_measurements_by_quarter():
+def get_measurements_by_quarter(*, strict=False):
     return _get_measurements(
-        start_at=_local_period_start_utc(3)
+        start_at=_local_period_start_utc(3), strict=strict
     )
 
 
-def get_measurements_by_semester():
+def get_measurements_by_semester(*, strict=False):
     return _get_measurements(
-        start_at=_local_period_start_utc(6)
+        start_at=_local_period_start_utc(6), strict=strict
     )
 
 
-def get_measurements_by_year():
+def get_measurements_by_year(*, strict=False):
     return _get_measurements(
-        start_at=_local_period_start_utc(12)
+        start_at=_local_period_start_utc(12), strict=strict
     )
 
 
