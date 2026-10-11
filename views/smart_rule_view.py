@@ -25,6 +25,7 @@ from models.repositories.sensor_repository import SensorRepository
 from services.smart_rule_service import SmartRuleService
 from views.display import sharp_pixmap
 from views.title_bar import TitleBar
+from views.rule_errors import public_rule_error, report_rule_failure
 from views.ui_components import EmptyStateCard, configure_modal_window, exec_message_box
 from views.display import available_screen_size
 from views.background import BackgroundCall
@@ -323,6 +324,7 @@ class SmartRuleView(QWidget):
         while self.rules_layout.count():
             item = self.rules_layout.takeAt(0)
             if item.widget() is not None:
+                item.widget().hide()
                 item.widget().deleteLater()
 
     def _notice(self, text=None, *, error=False):
@@ -336,35 +338,17 @@ class SmartRuleView(QWidget):
         self.notice.show()
 
     @staticmethod
-    def _error(parent, error):
-        exec_message_box(parent, "Reglas inteligentes", str(error), icon=QMessageBox.Critical)
+    def _error(parent, error, operation="mutation"):
+        report_rule_failure(error, "smart_rules", operation)
+        exec_message_box(parent, "Reglas inteligentes", public_rule_error(error, "smart_rules", operation), icon=QMessageBox.Critical)
 
     def refresh(self):
-        self._clear()
         try:
-            self.rules = self.service.list_rules()
+            rules = self.service.list_rules()
         except Exception as error:
-            self.rules = []
-            self._notice(
-                "No fue posible cargar las reglas. Verifica que Core v7 esté "
-                f"instalado y vuelve a intentar. Detalle: {error}",
-                error=True,
-            )
-            self.rules_layout.addWidget(
-                EmptyStateCard("Reglas no disponibles", "La pantalla permanece accesible para reintentar.")
-            )
+            self._failed_rules(error)
             return
-        self._notice()
-        if not self.rules:
-            self.rules_layout.addWidget(
-                EmptyStateCard(
-                    "Aún no hay reglas inteligentes",
-                    "Crea una regla; se guardará pausada hasta que decidas activarla.",
-                )
-            )
-            return
-        for rule in self.rules:
-            self.rules_layout.addWidget(self._rule_card(rule))
+        self._loaded_rules(rules)
 
     def refresh_async(self):
         if self._reader.running:
@@ -376,6 +360,12 @@ class SmartRuleView(QWidget):
     def _loaded_rules(self, rules):
         self.refresh_button.setText("Actualizar")
         self.refresh_button.setEnabled(True)
+        try:
+            self._render_rules(rules)
+        except Exception as error:
+            self._failed_rules(error)
+
+    def _render_rules(self, rules):
         self._clear()
         self.rules = rules
         self._notice()
@@ -385,8 +375,13 @@ class SmartRuleView(QWidget):
             self.rules_layout.addWidget(self._rule_card(rule))
 
     def _failed_rules(self, error):
-        self._loaded_rules([])
-        self._notice("No fue posible cargar las reglas. Comprueba la conexión y vuelve a intentar.", error=True)
+        report_rule_failure(error, "smart_rules", "refresh")
+        self.refresh_button.setText("Actualizar")
+        self.refresh_button.setEnabled(True)
+        self._clear()
+        self.rules = []
+        self.rules_layout.addWidget(EmptyStateCard("Reglas no disponibles", "Reintenta con Actualizar; no se ha confirmado una lista vacía."))
+        self._notice("No fue posible cargar las reglas. Comprueba la conexión y Core v7, y vuelve a intentar.", error=True)
 
     def _rule_card(self, rule):
         card = QFrame()
@@ -451,10 +446,11 @@ class SmartRuleView(QWidget):
             self.actuator_repository.list_actuators(active_only=True),
             rule,
         )
-        result = dialog.exec_()
-        definition = dialog.definition(self._user_id()) if result == QDialog.Accepted else None
-        dialog.deleteLater()
-        return definition
+        try:
+            result = dialog.exec_()
+            return dialog.definition(self._user_id()) if result == QDialog.Accepted else None
+        finally:
+            dialog.deleteLater()
 
     def create_rule(self):
         try:
@@ -463,7 +459,7 @@ class SmartRuleView(QWidget):
                 self.service.create_rule(**definition)
                 self.refresh()
         except Exception as error:
-            self._error(self, error)
+            self._error(self, error, "create")
 
     def edit_rule(self, rule):
         try:
@@ -474,7 +470,7 @@ class SmartRuleView(QWidget):
                 )
                 self.refresh()
         except Exception as error:
-            self._error(self, error)
+            self._error(self, error, "edit")
 
     def toggle_rule(self, rule):
         try:
@@ -483,7 +479,7 @@ class SmartRuleView(QWidget):
             )
             self.refresh()
         except Exception as error:
-            self._error(self, error)
+            self._error(self, error, "toggle")
 
     def delete_rule(self, rule):
         answer = exec_message_box(
@@ -500,4 +496,4 @@ class SmartRuleView(QWidget):
             self.service.delete(rule["rule_uuid"], expected_version=rule["version"])
             self.refresh()
         except Exception as error:
-            self._error(self, error)
+            self._error(self, error, "delete")

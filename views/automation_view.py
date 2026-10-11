@@ -40,6 +40,7 @@ from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.presentation_text import local_time, execution_action, execution_result
 from views.background import BackgroundCall
+from views.rule_errors import DST_ERROR, public_rule_error, report_rule_failure
 from views.ui_components import (
     EmptyStateCard,
     configure_modal_window,
@@ -370,8 +371,12 @@ class AutomationDialog(QDialog):
         try:
             if self.schedule_type.currentData() == "once":
                 self._once_at_utc()
-        except ValueError as error:
-            self.validation_message.setText(str(error))
+        except Exception as error:
+            report_rule_failure(error, "automation", "dialog_validation")
+            self.validation_message.setText(
+                DST_ERROR if isinstance(error, ValueError) and str(error) == DST_ERROR
+                else "No fue posible validar la fecha. Revisa el calendario y vuelve a intentar."
+            )
             self.validation_message.show()
             return
 
@@ -572,11 +577,12 @@ class AutomationView(QWidget):
         self.notice.show()
 
     @staticmethod
-    def _error(parent, error):
+    def _error(parent, error, operation="mutation"):
+        report_rule_failure(error, "automation", operation)
         exec_message_box(
             parent,
             "Automatizaciones",
-            str(error),
+            public_rule_error(error, "automation", operation),
             icon=QMessageBox.Critical,
         )
 
@@ -632,6 +638,7 @@ class AutomationView(QWidget):
             item = self.rules_layout.takeAt(0)
             widget = item.widget()
             if widget is not None:
+                widget.hide()
                 widget.deleteLater()
 
     def _rule_card(self, rule):
@@ -729,7 +736,13 @@ class AutomationView(QWidget):
     def _loaded_rules(self, rules):
         self.refresh_button.setText("Actualizar")
         self.refresh_button.setEnabled(True)
-        self._last_refresh = monotonic()
+        try:
+            self._render_rules(rules)
+            self._last_refresh = monotonic()
+        except Exception as error:
+            self._failed_rules(error)
+
+    def _render_rules(self, rules):
         self._clear_rules()
         self.rules = rules
         self._show_notice()
@@ -740,42 +753,27 @@ class AutomationView(QWidget):
             self.rules_layout.addWidget(self._rule_card(rule))
 
     def _failed_rules(self, error):
-        self._loaded_rules([])
+        report_rule_failure(error, "automation", "refresh")
+        self.refresh_button.setText("Actualizar")
+        self.refresh_button.setEnabled(True)
+        self._last_refresh = None
+        self._clear_rules()
+        self.rules = []
+        self.total_stat.value_label.setText("—")
+        self.enabled_stat.value_label.setText("—")
+        self.next_stat.value_label.setText("No disponible")
+        self.rules_layout.addWidget(EmptyStateCard(
+            "Automatizaciones no disponibles", "Reintenta con Actualizar; no se ha confirmado una lista vacía.",
+        ))
         self._show_notice("No fue posible cargar las automatizaciones. Comprueba la conexión y vuelve a intentar.", error=True)
 
     def refresh(self):
-        self._last_refresh = monotonic()
-        self._clear_rules()
         try:
-            self.rules = self.service.list_automations()
+            rules = self.service.list_automations()
         except Exception as error:
-            self.rules = []
-            self._update_stats()
-            self._show_notice(
-                "No fue posible cargar las automatizaciones. Revisa la conexión "
-                f"con la base de datos. Detalle: {error}",
-                error=True,
-            )
-            self.rules_layout.addWidget(
-                EmptyStateCard(
-                    "Automatizaciones no disponibles",
-                    "La pantalla seguirá accesible y podrás reintentar con Actualizar.",
-                )
-            )
+            self._failed_rules(error)
             return
-
-        self._show_notice()
-        self._update_stats()
-        if not self.rules:
-            self.rules_layout.addWidget(
-                EmptyStateCard(
-                    "Aún no hay automatizaciones",
-                    "Crea la primera regla. Se guardará pausada hasta que decidas activarla.",
-                )
-            )
-            return
-        for rule in self.rules:
-            self.rules_layout.addWidget(self._rule_card(rule))
+        self._loaded_rules(rules)
 
     def _dialog_data(self, rule=None):
         dialog = AutomationDialog(
@@ -784,10 +782,11 @@ class AutomationView(QWidget):
             self.nutrient_repository.list_nutrients(active_only=True),
             rule,
         )
-        result = dialog.exec_()
-        definition = dialog.definition(self._user_id()) if result == QDialog.Accepted else None
-        dialog.deleteLater()
-        return definition
+        try:
+            result = dialog.exec_()
+            return dialog.definition(self._user_id()) if result == QDialog.Accepted else None
+        finally:
+            dialog.deleteLater()
 
     def create_rule(self):
         try:
@@ -796,7 +795,7 @@ class AutomationView(QWidget):
                 self.service.create_automation(**definition)
                 self.refresh()
         except Exception as error:
-            self._error(self, error)
+            self._error(self, error, "create")
 
     def edit_rule(self, rule):
         try:
@@ -805,21 +804,21 @@ class AutomationView(QWidget):
                 self.service.update_automation(rule["rule_uuid"], **definition)
                 self.refresh()
         except Exception as error:
-            self._error(self, error)
+            self._error(self, error, "edit")
 
     def toggle_rule(self, rule):
         try:
             self.service.set_enabled(rule["rule_uuid"], not rule["is_enabled"])
             self.refresh()
         except Exception as error:
-            self._error(self, error)
+            self._error(self, error, "toggle")
 
     def duplicate_rule(self, rule):
         try:
             self.service.duplicate(rule["rule_uuid"])
             self.refresh()
         except Exception as error:
-            self._error(self, error)
+            self._error(self, error, "duplicate")
 
     def delete_rule(self, rule):
         answer = exec_message_box(
@@ -836,19 +835,26 @@ class AutomationView(QWidget):
             self.service.delete(rule["rule_uuid"])
             self.refresh()
         except Exception as error:
-            self._error(self, error)
+            self._error(self, error, "delete")
 
     def show_history(self, rule=None):
+        self._history_dialog = None
         try:
-            rows = self.service.list_history(
-                rule_uuid=rule["rule_uuid"] if rule else None,
-                limit=200,
-            )
+            self._show_history(rule)
         except Exception as error:
-            self._error(self, error)
-            return
+            self._error(self, error, "history")
+        finally:
+            if self._history_dialog is not None:
+                self._history_dialog.deleteLater()
+            self._history_dialog = None
+
+    def _show_history(self, rule):
+        rows = self.service.list_history(
+            rule_uuid=rule["rule_uuid"] if rule else None, limit=200,
+        )
 
         dialog = QDialog(self)
+        self._history_dialog = dialog
         configure_modal_window(dialog)
         dialog.setWindowTitle(
             f"Historial · {rule['name']}"
@@ -913,4 +919,3 @@ class AutomationView(QWidget):
         body.addWidget(close_button, alignment=Qt.AlignRight)
         layout.addLayout(body)
         dialog.exec_()
-        dialog.deleteLater()

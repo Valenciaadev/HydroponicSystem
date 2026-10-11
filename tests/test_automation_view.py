@@ -199,7 +199,9 @@ class AutomationViewTests(unittest.TestCase):
         self.addCleanup(view.deleteLater)
 
         self.assertFalse(view.notice.isHidden())
-        self.assertIn("DB unavailable", view.notice.text())
+        self.assertIn("No fue posible cargar", view.notice.text())
+        self.assertNotIn("DB unavailable", view.notice.text())
+        self.assertEqual(view.total_stat.value_label.text(), "—")
         self.assertEqual(len(view.findChildren(EmptyStateCard)), 1)
 
 
