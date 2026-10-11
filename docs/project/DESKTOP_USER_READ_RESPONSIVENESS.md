@@ -1,6 +1,7 @@
 # PERF-01 — Lecturas de Gestión de usuarios
 
-2026-10-11. HD-022 / Desktop #27 abierto. Slice local, CI propia pendiente.
+2026-10-11. HD-022 / Desktop #27 abierto. Publicado `087d16d`/`0a8d90c`;
+CI `38178177732` global RED por renderer amd64, ARM64 SUCCESS.
 
 ## Alcance
 
@@ -52,14 +53,18 @@ sin convertir esa espera de QA en un bloqueo de producción.
 Regresiones existentes Windows: 36/36 PASS; nuevas 8/8 PASS, compile/pip/diff
 check correctos. **387/387 Python oficiales** con MariaDB temporal/fresh Core
 v7 y cleanup confirmado; **98/98 focales Linux** sin red/.env y render responsive
-PASS. No SQL ni DB persistente modificados; CI propia requiere publicar.
+PASS. No SQL ni DB persistente modificados. Publicado: CI `38178177732`
+pasa 235 UI/API amd64 (1 skip), incluidos Usuarios, pero falla al finalizar
+renderer; ARM64 SUCCESS. No declarar toda CI verde; ver CI-02 y fix local en
+DESKTOP_RENDERER_LIFECYCLE.md.
 Evidencia fuera de Git `.hydrobox-review-20261011/perf01-users/`.
 
 ## Pendiente
 
-PERF-01 sigue abierto: inicialización de otros catálogos/cultivos, cambio de
+PERF-01 sigue abierto: Cultivos tiene otro slice local documentado en
+DESKTOP_CROP_READ_RESPONSIVENESS.md; otros catálogos, escrituras de cambio de
 cultivo, Historial/PDF y renders grandes, gen/ownership de otros readers durante
 mutation/logout. Lecturas UserManagement legacy síncronas y escrituras siguen
 síncronas. No interrupción del SQL en vuelo, cancelación física, paging nuevo,
 marco UI nuevo, Docker/OS/infraestructura real ni aceptación visual física.
-CI-02 conserva diagnóstico de SIGSEGV anterior; no atribuir fix a este slice.
+CI-02 conserva ambos SIGSEGV; corrección renderer independiente, CI pendiente.

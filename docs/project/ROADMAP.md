@@ -577,15 +577,26 @@ writer real/QA 4 páginas/50 filas. **16 nuevas regresiones, 66 focales Windows,
 `835d59a`, `38176226791` SUCCESS ambos jobs primer intento: 227/167 UI/API
 (1 skip OpenAPI cada uno), 16 cierre/PDF + writer real y 27 media/controller por
 arquitectura, renders/runtime/artifacts. Ver DESKTOP_EXIT_EXPORT_ERROR_BOUNDARY.md.
-PERF-01 Usuarios `087d16d` local: Home admin carga con worker/queued, identidad
+PERF-01 Usuarios `087d16d` publicado con `0a8d90c`: Home admin carga con worker/queued, identidad
 snapshot y exclusión propia/filtros actuales; cancel_delivery descarta entrega,
 no SQL ni mutación, no libera slot temprano; relectura coalesced y hide/show.
 **8 nuevas regresiones**, event loop activo durante espera y threads separados,
-387/387 Python con DB temporal/cleanup, 98 Linux + render; push/CI propia
-pendientes. No métricas DB/Jetson reales ni PERF global cerrado. Ver
-DESKTOP_USER_READ_RESPONSIVENESS.md. Siguiente Cultivos/ownership/Historial/PDF.
+387/387 Python con DB temporal/cleanup, 98 Linux + render. `38178177732`
+falla amd64 al salir del renderer tras 235 UI/API OK (1 skip); ARM64 SUCCESS.
+No métricas DB/Jetson reales ni PERF global cerrado. Ver
+DESKTOP_USER_READ_RESPONSIVENESS.md. Cultivos `a2dd80c` local: catálogo/rangos,
+selector y relectura postwrite en worker, identity/dialog ownership, coalescing,
+guardia de selección y sin retry/rollback ficticio. Escritura sigue síncrona.
+16 regresiones nuevas; 405/405 Python DB temporal/cleanup, 95 focales Windows/
+Linux + render. Ver DESKTOP_CROP_READ_RESPONSIVENESS.md. CI del nuevo código
+pendiente; siguiente ownership de otros readers/Historial/PDF.
 No redacción universal.
-CI-02 no reaparece en nuevo corte, causa sigue abierta. Otras lecturas/draw siguen síncronos:
+CI-02 reaparece en `38178177732`, fase de salida localizada; sonda confirma
+11 widgets nativos sobrevivientes a close/main. Fix `219a8a9` local mantiene
+QApplication hasta cleanup DeferredDelete, 2 regresiones Windows/Linux y 10
+renders Linux exit 0; causalidad SIGSEGV/CI nueva aún pendientes, sin rerun
+silencioso ni cambio Qt/OS. Ver DESKTOP_RENDERER_LIFECYCLE.md.
+Otras lecturas/draw siguen síncronos:
 PERF-01 no queda resuelto. No cambio de contratos/SQL,
 hardware o UI de éxito ni saneamiento universal. Ver
 `DESKTOP_PRESENTATION_ERROR_BOUNDARY.md`; PERF-01 sigue pendiente.
