@@ -17,6 +17,8 @@ from views.crop_management_view import CropManagementView
 from views.history_view import HistoryView
 from views.summary_view import SummaryView
 from models import database
+from views.sensor_view import SensorView
+from views.sensor_info_dialog import SensorInfoDialog
 
 
 DIAGNOSTIC = "SELECT private_field; private@example.invalid; password=synthetic-private"
@@ -364,6 +366,230 @@ class PresentationErrorBoundaryTests(unittest.TestCase):
         self.assertTrue(all("No se pudo cargar" in message for message in messages))
         self.assertTrue(all("reciba mediciones" not in message for message in messages))
         self.assert_private_absent(messages, logs.output, output.getvalue())
+
+    def sensor_row(self):
+        return {"sensor_id": 1, "sensor_key": "ph", "name": "pH del agua",
+                "unit_symbol": "pH", "description": "Información", "display_order": 1, "is_active": 1}
+
+    def make_sensor_view(self):
+        repository = Mock()
+        repository.get_latest_readings.return_value = {}
+        view = SensorView(None, measurement_repository=repository)
+        self.addCleanup(view.deleteLater)
+        return view
+
+    def make_crop_view(self, crops=None):
+        with patch("views.crop_management_view.get_crops", return_value=crops if crops is not None else [CROP]), \
+             patch("views.crop_management_view.get_sensors_data", return_value=[]):
+            view = CropManagementView(None)
+        self.addCleanup(view.deleteLater)
+        return view
+
+    def test_sensor_adapters_keep_defaults_but_opt_in_to_safe_errors(self):
+        output = io.StringIO()
+        with patch.object(database.SENSOR_REPOSITORY, "list_sensors", side_effect=RuntimeError(DIAGNOSTIC)), \
+             patch.object(database.SENSOR_REPOSITORY, "get_sensor_by_key", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
+            self.assertEqual(database.get_sensors_catalog(), [])
+            self.assertIsNone(database.get_sensor_info("ph"))
+            for reader, args in ((database.get_sensors_catalog, ()), (database.get_sensor_info, ("ph",))):
+                with self.assertRaises(database.DesktopReadError) as caught:
+                    reader(*args, strict=True)
+                self.assertTrue(caught.exception.__suppress_context__)
+                self.assert_private_absent(str(caught.exception))
+        self.assert_private_absent(logs.output, output.getvalue())
+
+    def test_real_sensor_catalog_failure_clears_stale_cards_and_recovers_without_duplicates(self):
+        with patch.object(database.SENSOR_REPOSITORY, "list_sensors", return_value=[self.sensor_row()]):
+            view = self.make_sensor_view()
+        self.assertEqual(set(view._sensor_widgets), {"ph"})
+        output = io.StringIO()
+        with patch.object(database.SENSOR_REPOSITORY, "list_sensors", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
+            view.populate_sensors()
+        self.assertEqual(view._sensor_widgets, {})
+        self.assertEqual(view._sensor_units, {})
+        state = view.sensor_list_layout.itemAt(0).widget()
+        self.assertEqual(state.title_label.text(), "No se pudo cargar el catálogo")
+        self.assert_private_absent(logs.output, output.getvalue(), state.message_label.text())
+        with patch.object(database.SENSOR_REPOSITORY, "list_sensors", return_value=[]):
+            view.populate_sensors()
+        self.assertEqual(view.sensor_list_layout.itemAt(0).widget().title_label.text(), "No hay sensores disponibles")
+        with patch.object(database.SENSOR_REPOSITORY, "list_sensors", return_value=[self.sensor_row()]):
+            view.populate_sensors()
+            view.populate_sensors()
+        self.assertEqual(view.sensor_list_layout.count(), 1)
+        self.assertEqual(set(view._sensor_widgets), {"ph"})
+
+    def test_sensor_info_sync_failure_and_absence_are_distinct_and_clear_fields(self):
+        output = io.StringIO()
+        with patch.object(database.SENSOR_REPOSITORY, "get_sensor_by_key", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
+            dialog = SensorInfoDialog(None, "ph")
+        self.addCleanup(dialog.deleteLater)
+        self.assertEqual(dialog.name_input.input_field.placeholderText(), "No fue posible cargar los datos")
+        self.assert_private_absent(logs.output, output.getvalue())
+        with patch.object(database.SENSOR_REPOSITORY, "get_sensor_by_key", return_value=self.sensor_row()):
+            dialog.load_sensor_data()
+        self.assertEqual(dialog.name_input.input_field.text(), "pH del agua")
+        self.assertEqual(dialog.status_input.input_field.text(), "Activo")
+        with patch.object(database.SENSOR_REPOSITORY, "get_sensor_by_key", return_value=None):
+            dialog.load_sensor_data()
+        self.assertEqual(dialog.name_input.input_field.placeholderText(), "Sensor no disponible")
+        for name in ("name_input", "key_input", "unit_input", "description_input", "status_input"):
+            self.assertEqual(getattr(dialog, name).input_field.text(), "")
+
+    def test_sensor_info_deferred_failure_uses_real_queued_delivery(self):
+        import time
+        from PyQt5.QtTest import QTest
+        output = io.StringIO()
+        with patch.object(database.SENSOR_REPOSITORY, "get_sensor_by_key", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
+            dialog = SensorInfoDialog(None, "ph", defer_load=True)
+            self.addCleanup(dialog.deleteLater)
+            deadline = time.monotonic() + 3
+            while dialog._reader.running and time.monotonic() < deadline:
+                QTest.qWait(10)
+            self.assertFalse(dialog._reader.running)
+        self.assertEqual(dialog.name_input.input_field.placeholderText(), "No fue posible cargar los datos")
+        self.assert_private_absent(logs.output, output.getvalue())
+
+    def test_sensor_info_partial_metadata_failure_clears_every_field(self):
+        dialog = SensorInfoDialog(None)
+        self.addCleanup(dialog.deleteLater)
+        output = io.StringIO()
+        with self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
+            dialog._apply_sensor_data({"name": "Nombre", "key": "ph", "unit": "pH", "description": object()})
+        for name in ("name_input", "key_input", "unit_input", "description_input", "status_input"):
+            self.assertEqual(getattr(dialog, name).input_field.text(), "")
+        self.assertEqual(dialog.name_input.input_field.placeholderText(), "No fue posible cargar los datos")
+        self.assert_private_absent(logs.output, output.getvalue())
+
+    def test_sensor_info_window_failure_never_displays_private_exception(self):
+        with patch.object(database.SENSOR_REPOSITORY, "list_sensors", return_value=[]):
+            view = self.make_sensor_view()
+        with patch("views.sensor_view.SensorInfoDialog", side_effect=RuntimeError(DIAGNOSTIC)), \
+             patch("views.sensor_view.exec_message_box") as message, \
+             self.assertLogs("hydrobox", level="ERROR") as logs:
+            view.show_sensor_info("ph")
+        self.assertIsNone(view._active_dialog)
+        self.assertIn("Vuelve a intentarlo", message.call_args.args[2])
+        self.assert_private_absent(logs.output, message.call_args)
+
+    def test_crop_catalog_failure_is_not_empty_and_discards_stale_selection(self):
+        view = self.make_crop_view()
+        self.assertEqual(set(view.details_frames), {7})
+        output = io.StringIO()
+        with patch.object(database.CROP_REPOSITORY, "list_crops", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
+            view.load_crops()
+            view.update_button_text()
+        self.assertIsNone(view._loaded_crops)
+        self.assertEqual(view.details_frames, {})
+        self.assertEqual(view.arrow_buttons, {})
+        self.assertEqual(view.select_crop_button.text(), "Cultivos no disponibles")
+        self.assertEqual(view.crops_layout.itemAt(0).widget().title_label.text(), "No se pudo cargar el catálogo")
+        self.assert_private_absent(logs.output, output.getvalue())
+        with patch.object(database.CROP_REPOSITORY, "list_crops", return_value=[]):
+            view.load_crops()
+        self.assertEqual(view._loaded_crops, [])
+        self.assertEqual(view.crops_layout.itemAt(0).widget().title_label.text(), "No hay cultivos disponibles")
+
+    def test_crop_selector_failure_can_retry_without_mutation_or_duplicate_spacers(self):
+        view = self.make_crop_view()
+        with patch("views.crop_management_view.QDialog.exec_", return_value=0), \
+             patch.object(database.CROP_REPOSITORY, "list_crops", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs("hydrobox", level="ERROR") as logs:
+            view.show_crop_selection_dialog()
+        self.addCleanup(view.dialog.deleteLater)
+        self.assertEqual(view.scroll_layout_dialog.itemAt(0).widget().title_label.text(), "No se pudo cargar el catálogo")
+        with patch("views.crop_management_view.get_crops", return_value=[CROP]), \
+             patch("views.crop_management_view.update_crop_selection") as write:
+            view.load_crop_buttons()
+            view.load_crop_buttons()
+        self.assertEqual(view.scroll_layout_dialog.count(), 2)
+        write.assert_not_called()
+        self.assert_private_absent(logs.output)
+
+    def test_crop_button_text_uses_the_loaded_snapshot_without_extra_query(self):
+        with patch("views.crop_management_view.get_crops", return_value=[CROP]) as read, \
+             patch("views.crop_management_view.get_sensors_data", return_value=[]):
+            view = CropManagementView(None)
+            self.addCleanup(view.deleteLater)
+            view.update_button_text()
+            view.update_button_text()
+        read.assert_called_once_with(strict=True)
+        self.assertEqual(view.select_crop_button.text(), "Cambiar de cultivo")
+
+    def test_crop_mutation_bool_contract_preserved_with_bounded_failure(self):
+        output = io.StringIO()
+        with patch.object(database.CROP_REPOSITORY, "select_crop", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
+            self.assertFalse(database.update_crop_selection(8))
+        self.assert_private_absent(logs.output, output.getvalue())
+        with patch.object(database.CROP_REPOSITORY, "select_crop", return_value={"crop_id": 8}) as write:
+            self.assertTrue(database.update_crop_selection(8))
+        write.assert_called_once_with(crop_id=8, source="desktop")
+
+    def test_unconfirmed_crop_change_does_not_mark_selected_emit_or_retry(self):
+        from PyQt5.QtTest import QSignalSpy
+        crops = [CROP, {"id": 8, "name": "Espinaca", "selected": False}]
+        view = self.make_crop_view(crops)
+        spy = QSignalSpy(view.crop_changed)
+        with patch("views.crop_management_view.QTimer.singleShot") as queue, \
+             patch.object(view, "update_ui_for_selection") as optimistic:
+            view.handle_crop_selection(8)
+            view.handle_crop_selection(8)
+        queue.assert_called_once()
+        optimistic.assert_not_called()
+        self.assertFalse(view.select_crop_button.isEnabled())
+        self.assertEqual(view.select_crop_button.text(), "Guardando…")
+        self.assertEqual(view._loaded_crops, crops)
+        output = io.StringIO()
+        with patch.object(database.CROP_REPOSITORY, "select_crop", side_effect=RuntimeError(DIAGNOSTIC)) as write, \
+             patch("views.crop_management_view.get_crops", return_value=crops), \
+             patch("views.crop_management_view.get_sensors_data", return_value=[]), \
+             self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
+            queue.call_args.args[1]()
+        write.assert_called_once()
+        self.assertEqual(len(spy), 0)
+        self.assertTrue(view.select_crop_button.isEnabled())
+        self.assertFalse(view._selection_pending)
+        self.assertIn("No se pudo confirmar", view.selection_notice.text())
+        self.assert_private_absent(logs.output, output.getvalue(), view.selection_notice.text())
+
+    def test_confirmed_crop_change_emits_only_after_write_and_reloads_selection(self):
+        from PyQt5.QtTest import QSignalSpy
+        view = self.make_crop_view()
+        spy = QSignalSpy(view.crop_changed)
+        selected = [{"id": 8, "name": "Espinaca", "selected": True}]
+        def write(crop_id):
+            self.assertEqual(crop_id, 8)
+            self.assertEqual(len(spy), 0)
+            return True
+        with patch("views.crop_management_view.update_crop_selection", side_effect=write), \
+             patch("views.crop_management_view.get_crops", return_value=selected), \
+             patch("views.crop_management_view.get_sensors_data", return_value=[]):
+            view.finalize_db_update(8)
+        self.assertEqual(list(spy), [[8]])
+        self.assertEqual(view._loaded_crops, selected)
+        self.assertTrue(view.selection_notice.isHidden())
+        self.assertTrue(view.select_crop_button.isEnabled())
+
+    def test_confirmed_write_failed_refresh_does_not_claim_rollback(self):
+        from PyQt5.QtTest import QSignalSpy
+        view = self.make_crop_view()
+        spy = QSignalSpy(view.crop_changed)
+        with patch("views.crop_management_view.update_crop_selection", return_value=True), \
+             patch.object(database.CROP_REPOSITORY, "list_crops", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs("hydrobox", level="ERROR") as logs:
+            view.finalize_db_update(8)
+        self.assertEqual(list(spy), [[8]])
+        self.assertIsNone(view._loaded_crops)
+        self.assertIn("se guardó", view.selection_notice.text())
+        self.assertNotIn("revert", view.selection_notice.text())
+        self.assertTrue(view.select_crop_button.isEnabled())
+        self.assert_private_absent(logs.output, view.selection_notice.text())
 
 
 if __name__ == "__main__":

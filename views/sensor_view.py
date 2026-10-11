@@ -1,3 +1,5 @@
+import logging
+
 from PyQt5.QtCore import QTimer, Qt
 from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import (
@@ -13,13 +15,16 @@ from PyQt5.QtWidgets import (
 )
 
 from models.database import get_sensors_catalog
+from config.logging_config import get_logger, log_event
 from models.repositories.measurement_repository import MeasurementRepository
 from services.operational_status import OperationalStatusService
 from views.sensor_info_dialog import SensorInfoDialog
 from views.operational_status import OperationalStatusBanner, OperationalStatusLabel
 from views.display import sharp_pixmap
 from views.background import BackgroundCall
-from views.ui_components import exec_message_box
+from views.ui_components import EmptyStateCard, exec_message_box
+
+LOGGER = get_logger(__name__)
 
 
 SENSOR_ICONS = {
@@ -142,13 +147,29 @@ class SensorView(QWidget):
         main_layout.addWidget(sensors_frame)
 
     def populate_sensors(self):
-        sensors = get_sensors_catalog() or []
-
+        # Discard stale metadata on failure and avoid duplicated cards on retry.
+        while self.sensor_list_layout.count():
+            widget = self.sensor_list_layout.takeAt(0).widget()
+            if widget is not None:
+                widget.hide()
+                widget.deleteLater()
+        self._sensor_widgets.clear()
+        self._sensor_units.clear()
+        try:
+            sensors = get_sensors_catalog(strict=True)
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.sensor.catalog.failed",
+                      component="sensor_view", operation="catalog",
+                      exception_type=type(error).__name__, outcome="failed")
+            self.sensor_list_layout.addWidget(EmptyStateCard(
+                "No se pudo cargar el catálogo",
+                "Vuelve a abrir la aplicación para reintentar.",
+            ))
+            return
         if not sensors:
-            print(
-                "No se encontraron sensores "
-                "lógicos activos en DB v2."
-            )
+            self.sensor_list_layout.addWidget(EmptyStateCard(
+                "No hay sensores disponibles", "El catálogo no contiene sensores.",
+            ))
             return
 
         for sensor in sensors:
@@ -305,11 +326,13 @@ class SensorView(QWidget):
             )
             self._active_dialog.exec_()
         except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.sensor.dialog.failed",
+                      component="sensor_view", operation="open_info",
+                      exception_type=type(error).__name__, outcome="failed")
             exec_message_box(
                 self,
                 "No fue posible abrir la ventana",
-                "Ocurrió un error al abrir las características del sensor."
-                f"\n\nDetalle: {error}",
+                "No fue posible abrir las características del sensor. Vuelve a intentarlo.",
                 icon=QMessageBox.Critical,
             )
         finally:

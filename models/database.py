@@ -56,10 +56,9 @@ def update_crop_selection(crop_id):
         return True
 
     except Exception as error:
-        print(
-            "Error al actualizar el cultivo "
-            f"seleccionado en DB v2: {error}"
-        )
+        log_event(LOGGER, logging.ERROR, "desktop.compatibility.write.failed",
+                  component="database_adapter", operation="crop_selection",
+                  exception_type=type(error).__name__, outcome="failed")
 
         return False
 
@@ -107,7 +106,7 @@ def get_sensors_data(crop_id, *, strict=False):
         return []
 
 
-def get_sensors_catalog():
+def get_sensors_catalog(*, strict=False):
     """
     Return the logical DB v2 sensor catalog for Desktop UI.
     """
@@ -133,15 +132,12 @@ def get_sensors_catalog():
         ]
 
     except Exception as error:
-        print(
-            "Error al obtener catálogo de sensores "
-            f"desde DB v2: {error}"
-        )
+        _read_failed(error, "sensor_catalog", strict)
 
         return []
 
 
-def get_sensor_info(sensor_key):
+def get_sensor_info(sensor_key, *, strict=False):
     """
     Return one logical sensor using its stable sensor_key.
     """
@@ -167,10 +163,7 @@ def get_sensor_info(sensor_key):
         }
 
     except Exception as error:
-        print(
-            "Error al obtener información del sensor "
-            f"desde DB v2: {error}"
-        )
+        _read_failed(error, "sensor_info", strict)
 
         return None
 

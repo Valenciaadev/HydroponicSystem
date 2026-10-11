@@ -18,7 +18,7 @@ from models.database import get_crops, update_crop_selection, get_sensors_data
 from config.logging_config import get_logger, log_event
 from views.display import sharp_pixmap
 from views.title_bar import TitleBar
-from views.ui_components import configure_modal_window
+from views.ui_components import EmptyStateCard, configure_modal_window
 
 LOGGER = get_logger(__name__)
 
@@ -41,6 +41,8 @@ class CropManagementView(QWidget):
         self.arrow_buttons = {}
         self.details_frames = {}
         self.dialog = None  # Referencia al diálogo de selección
+        self._loaded_crops = None
+        self._selection_pending = False
         self.init_ui()
 
 
@@ -146,6 +148,10 @@ class CropManagementView(QWidget):
 
         title_filter_layout.addWidget(self.select_crop_frame)
         frame_layout.addLayout(title_filter_layout)
+        self.selection_notice = QLabel()
+        self.selection_notice.setWordWrap(True)
+        self.selection_notice.hide()
+        frame_layout.addWidget(self.selection_notice)
 
         # --- Scroll Area para las hortalizas ---
         scroll_area = QScrollArea()
@@ -230,13 +236,19 @@ class CropManagementView(QWidget):
         self.dialog.exec_()
 
     def load_crop_buttons(self):
-        # Limpiar layout primero
-        for index in reversed(range(self.scroll_layout_dialog.count())):
-            widget = self.scroll_layout_dialog.itemAt(index).widget()
-            if widget:
-                widget.deleteLater()
-
-        crops = get_crops()
+        self.clear_layout(self.scroll_layout_dialog)
+        crops = self._read_crops("selector")
+        if crops is None:
+            self.scroll_layout_dialog.addWidget(EmptyStateCard(
+                "No se pudo cargar el catálogo",
+                "Cierra y vuelve a abrir el selector para reintentar.",
+            ))
+            return
+        if not crops:
+            self.scroll_layout_dialog.addWidget(EmptyStateCard(
+                "No hay cultivos disponibles", "El catálogo no contiene cultivos.",
+            ))
+            return
 
         for crop in crops:
             btn = QPushButton(crop['name'])
@@ -266,14 +278,18 @@ class CropManagementView(QWidget):
         self.scroll_layout_dialog.addStretch()
 
     def handle_crop_selection(self, crop_id):
+        if self._selection_pending:
+            return
+        self._selection_pending = True
         # Cerrar diálogo principal
         if self.dialog:
             self.dialog.close()
 
-        # Actualizar UI inmediatamente
-        self.update_ui_for_selection(crop_id)
-
-        # Actualizar BD en segundo plano
+        # Do not present an unconfirmed selection as saved. QTimer defers the
+        # synchronous write; moving persistence off-thread belongs to PERF-01.
+        self.selection_notice.hide()
+        self.select_crop_button.setText("Guardando…")
+        self.select_crop_button.setEnabled(False)
         QTimer.singleShot(0, lambda: self.finalize_db_update(crop_id))
 
     def update_ui_for_selection(self, crop_id):
@@ -294,30 +310,72 @@ class CropManagementView(QWidget):
         self.update()
 
     def finalize_db_update(self, crop_id):
-        success = update_crop_selection(crop_id)
-        if success:
-            # Actualiza lista y botón
+        try:
+            try:
+                success = update_crop_selection(crop_id)
+            except Exception as error:
+                log_event(LOGGER, logging.ERROR, "desktop.crop.selection.failed",
+                          component="crop_management_view", operation="selection",
+                          exception_type=type(error).__name__, outcome="failed")
+                success = False
+            # Re-read instead of inventing rollback or success after an ambiguous
+            # write failure. Never retry a mutation automatically.
             self.load_crops()
-            self.update_button_text()
-            # Notifica a la vista de inicio para refrescar tooltips
-            self.crop_changed.emit(crop_id)
-        else:
-            # Revertir cambios si falla la BD
-            self.load_crops()
+            if success:
+                self.selection_notice.setText(
+                    "El cambio se guardó, pero no se pudo actualizar la vista."
+                    if self._loaded_crops is None else ""
+                )
+                self.selection_notice.setVisible(self._loaded_crops is None)
+                self.crop_changed.emit(crop_id)
+            else:
+                self.selection_notice.setText(
+                    "No se pudo confirmar el cambio de cultivo. "
+                    "Revisa la selección actual antes de volver a intentarlo."
+                )
+                self.selection_notice.show()
+        finally:
+            self._selection_pending = False
+            self.select_crop_button.setEnabled(True)
             self.update_button_text()
 
 
     def update_button_text(self):
-        crops = get_crops()
+        crops = self._loaded_crops
+        if crops is None:
+            self.select_crop_button.setText("Cultivos no disponibles")
+            return
         selected = any(h['selected'] == 1 for h in crops)
         self.select_crop_button.setText("Cambiar de cultivo" if selected else "Selecciona tu cultivo")
 
     def load_crops(self):
         self.clear_layout(self.crops_layout)
-
-        crops = get_crops()
+        self.arrow_buttons.clear()
+        self.details_frames.clear()
+        self.current_expanded = None
+        crops = self._loaded_crops = self._read_crops("catalog")
+        if crops is None:
+            self.crops_layout.addWidget(EmptyStateCard(
+                "No se pudo cargar el catálogo",
+                "Vuelve a abrir la aplicación para reintentar.",
+            ))
+            return
+        if not crops:
+            self.crops_layout.addWidget(EmptyStateCard(
+                "No hay cultivos disponibles", "El catálogo no contiene cultivos.",
+            ))
+            return
         for crop in crops:
             self.add_crop_card(crop['id'], crop['name'], crop['selected'])
+
+    def _read_crops(self, operation):
+        try:
+            return get_crops(strict=True)
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.crop.catalog.failed",
+                      component="crop_management_view", operation=operation,
+                      exception_type=type(error).__name__, outcome="failed")
+            return None
 
     def add_crop_card(self, crop_id, name, selected, details_height=250):
         crop_icons = {
@@ -537,6 +595,7 @@ class CropManagementView(QWidget):
         while layout.count():
             child = layout.takeAt(0)
             if child.widget():
+                child.widget().hide()
                 child.widget().deleteLater()
             elif child.layout():
                 self.clear_layout(child.layout())

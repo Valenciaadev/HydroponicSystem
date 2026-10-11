@@ -1,8 +1,9 @@
 # ERR-02 — Slice de lecturas y diagnósticos seguros en presentación
 
 2026-10-11. Primer slice `6def269`/`626cdbb` publicado con el checkpoint
-`8640143`; seguimiento de las gráficas iniciales verificado localmente,
-pendiente de su propia publicación/CI. Forma parte de HD-022 / Desktop #27,
+`8640143`; seguimiento de gráficas `e56dae9` publicado con `88874c7`, CI
+`38119646178` SUCCESS amd64/ARM64. Catálogos y cambio de cultivo verificados
+localmente, pendientes de publicación/CI propia. Forma parte de HD-022 / Desktop #27,
 que permanece abierto.
 
 ## Alcance y comportamiento
@@ -41,9 +42,9 @@ Los adapters afectados y connect_v2_db tampoco registran str(error); configuraci
 conexión y UTC conservan cleanup/None pero solo registran tipo y operación.
 No se cambia la conexión, SQL, transacción, periodos/UTC, orden ni zero/missing.
 
-El seguimiento de Inicio protege los adapters de gráficos iniciales, descrito
-abajo. Quedan fuera mutaciones y otras lecturas de compatibilidad con prints
-crudos. ERR-02 no es
+El seguimiento de Inicio protege los adapters de gráficos iniciales; el último
+slice trata catálogos/info sensores y lectura/cambio de cultivo, descritos abajo.
+Restan logout/Home, escritura/cleanup PDF y adapters inactivos. ERR-02 no es
 redacción universal ni está cerrado globalmente; inventariar/tratar esas rutas
 residuales antes del cierre #27. No se amplían permisos del Trabajador.
 
@@ -89,17 +90,59 @@ normal empty, éxito y propagación hasta las tarjetas de Inicio. Comprueban aus
 de SQL/PII/secreto en UI/log/stdout y que no se añaden figures globales. **49/49
 focales Windows/offscreen; 62/62 Linux/offscreen** en contenedor efímero sin red.
 Suite oficial **299/299 Python** sobre MariaDB temporal, fresh Core v7 y cleanup
-confirmado; compilación, pip check y diff check PASS. No nueva aceptación física
-ni CI de este seguimiento aún. CI Linux ya ejecuta este mismo módulo en ambos jobs;
+confirmado; compilación, pip check y diff check PASS. No aceptación física nueva.
+CI `38119646178` sobre `88874c7` ya confirma
+114 UI/API amd64 y 64 ARM64 (1 skip OpenAPI por runner), 27 media/controller
+por arquitectura y runtime/artifacts. CI Linux ejecuta este mismo módulo en ambos jobs;
 no requiere ampliar ni omitir checks del workflow.
 
 La lectura y el primer draw siguen síncronos; este corte no declara resuelto
 PERF-01 ni protege futuros redraws nativos ajenos a la construcción inicial.
-Persisten get_sensors_catalog/get_sensor_info, lecturas del selector de cultivo,
-update_crop_selection y prints de logout/Home, además de escritura/cleanup PDF.
+El slice siguiente trata get_sensors_catalog/get_sensor_info y lectura/cambio
+de cultivo. Persisten prints de logout/Home y escritura/cleanup PDF.
 save_measurements_every_6h conserva deuda en el adapter del hardware_thread
 inactivo: no se ejecuta desde el Desktop activo ni se reactiva en este corte.
 
-Continuidad: completar el push/CI del seguimiento; seguir ERR-02 residual y PERF-01 por fronteras con
+## Seguimiento: catálogos, características y selección de cultivo
+
+get_sensors_catalog/get_sensor_info añaden strict keyword-only opt-in. Sus
+retornos legacy [], None y los datasets válidos no cambian por defecto; con
+strict propagan un error público fijo, con logs solo de operación/tipo/outcome.
+SensorView y SensorInfoDialog lo usan, incluyendo la lectura existente en
+BackgroundCall. Fallo de catálogo distingue unavailable de empty y elimina
+tarjetas/mapas anteriores; recargar no duplica tarjetas. Características limpia
+todos los campos al fallar o faltar el sensor, también tras una presentación
+parcial inválida. Apertura de diálogo no muestra str(error) ni imprime la key.
+
+Hortalizas y selector usan lecturas strict y mensajes inline distintos de
+catálogo vacío. Al recargar se limpian referencias, tarjetas y detalles previos;
+el selector elimina también spacers, sin acumularlos al reabrir. El texto del
+botón se deriva del snapshot cargado, sin otra consulta SQL para dibujar el label.
+Reabrir selector reintenta una lectura, nunca una mutación automáticamente.
+
+La selección no cambia badges optimistamente. Muestra Guardando… y bloquea
+envíos repetidos pendientes. Tras la escritura se relee Core; solo bool True
+del adapter de escritura permite emitir crop_changed. Bool False conserva el contrato pero
+usa log seguro y mensaje de **no confirmación**, no promete rollback ni ausencia
+de escritura ante un fallo ambiguo. Éxito de escritura y fallo posterior de
+lectura se presentan por separado. Finalmente se libera el botón/slot. No SQL,
+transacción, validación de dominio, permisos o ruta de Trabajador modificados:
+Gestión de Hortalizas sigue administrativa; Sensores/Características compartidos.
+
+Trece regresiones nuevas (35 en el módulo), con repositorios/Qt y fixtures
+sintéticos: strict/default, error frente a empty/ausencia, invalidación/retry,
+callbacks queued reales, no éxito/doble envío/retry de mutación, éxito con fallo
+posterior de refresh y ausencia de SQL/PII/secreto. **62/62 focales Windows,
+75/75 Linux sin red y 312/312 Python** oficiales con MariaDB temporal, fresh
+Core v7 y cleanup; compilación, pip check y diff check PASS. No DB persistente,
+secretos/hardware ni aceptación física nueva. CI propia pendiente de push;
+`38119646178` precede este slice y no lo acredita.
+
+Carga/escritura de cultivo y catálogo inicial aún síncronos. QTimer difiere
+la mutación pero no la mueve de hilo; no se afirma spinner pintado antes de SQL
+ni latencia real de DB/Jetson. La lectura deferred de Características ya existente
+permanece queued. PERF-01, PDF y logout no se declaran resueltos por este corte.
+
+Continuidad: completar el push/CI de catálogos; seguir ERR-02 residual y PERF-01 por fronteras con
 snapshots, ownership de figures/PDF, demoras inyectadas y entrega queued.
 CTRL-01 exige diseño de transporte real; OPS-01 continúa bajo gates físicos.

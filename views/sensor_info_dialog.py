@@ -1,3 +1,5 @@
+import logging
+
 from PyQt5.QtWidgets import (
     QDialog,
     QGridLayout,
@@ -14,6 +16,7 @@ from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QFont, QIcon
 
 from models.database import get_sensor_info
+from config.logging_config import get_logger, log_event
 from views.title_bar import TitleBar
 from views.background import BackgroundCall
 from views.display import (
@@ -21,6 +24,8 @@ from views.display import (
     responsive_form_columns,
     responsive_form_dialog_size,
 )
+
+LOGGER = get_logger(__name__)
 
 
 class SensorInfoDialog(QDialog):
@@ -230,8 +235,8 @@ class SensorInfoDialog(QDialog):
                 self._reader = BackgroundCall(self)
                 query = get_sensor_info
                 key = self.sensor_key
-                self._reader.start(lambda: query(key), self._apply_sensor_data,
-                                   lambda error: self.name_input.input_field.setPlaceholderText("No fue posible cargar los datos"))
+                self._reader.start(lambda: query(key, strict=True), self._apply_sensor_data,
+                                   self._sensor_unavailable)
             else:
                 self.load_sensor_data()
 
@@ -330,28 +335,41 @@ class SensorInfoDialog(QDialog):
     def load_sensor_data(self):
         try:
             sensor = get_sensor_info(
-                self.sensor_key
+                self.sensor_key, strict=True
             )
         except Exception as error:
-            print(
-                "No se pudo cargar el sensor DB v2: "
-                f"{error}"
-            )
-            return
-
-        if sensor is None:
-            print(
-                "No se encontró información "
-                f"del sensor '{self.sensor_key}'."
-            )
+            self._sensor_unavailable(error)
             return
 
         self._apply_sensor_data(sensor)
 
     def _apply_sensor_data(self, sensor):
         if sensor is None:
-            self.name_input.input_field.setPlaceholderText("Sensor no disponible")
+            self._sensor_unavailable()
             return
+        try:
+            self._clear_sensor_fields()
+            self._set_sensor_fields(sensor)
+        except Exception as error:
+            self._sensor_unavailable(error)
+
+    def _clear_sensor_fields(self):
+        for container in (self.name_input, self.key_input, self.unit_input,
+                          self.description_input, self.status_input):
+            container.input_field.clear()
+            container.input_field.setPlaceholderText("")
+
+    def _sensor_unavailable(self, error=None):
+        self._clear_sensor_fields()
+        self.name_input.input_field.setPlaceholderText(
+            "No fue posible cargar los datos" if error is not None else "Sensor no disponible"
+        )
+        if error is not None:
+            log_event(LOGGER, logging.ERROR, "desktop.sensor.info.failed",
+                      component="sensor_info_dialog", operation="metadata",
+                      exception_type=type(error).__name__, outcome="failed")
+
+    def _set_sensor_fields(self, sensor):
         self.name_input.input_field.setText(
             sensor.get(
                 "name",
