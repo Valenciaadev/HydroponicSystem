@@ -13,8 +13,8 @@ P3 es mantenimiento. «Pendiente» no equivale a bug reproducido ni a compromiso
 |---|---|---|---|
 | CAM-01 | P1, Desktop/auth | DEC-080 Accepted; sesión y UI humana separada publicadas hasta `dda4fd1`, sin mapping Core↔API, incluida cancelación de trabajo aún en cola. | **PUBLICADO / CI LINUX Y SPINE VERIFICADAS**. `a87724a` actualiza pins; `38105257873` SUCCESS. No presentar usuario local como principal API. Ver DESKTOP_CAMERA_RECEIVER.md. |
 | CAM-02 | P1, Desktop/media | Receiver WHEP recvonly aiortc conectado a preview/fullscreen Qt5; extra opcional, sin captura. H.264/VP8 sintéticos pasaron en Windows y runners Linux amd64/ARM64. | **PUBLICADO / SOFTWARE VERIFICADO; MEDIA REAL GATED**. CI `38104538905` verde en ambas arquitecturas. No equivale a JetPack/HIL, capacidad ni relay físico. Ver DESKTOP_CAMERA_RECEIVER.md. |
-| CAM-03 | P1, Web/media; P2 Mobile/defensa | Web `4f24b43` publicado confina URLs media/Location, CSP SCADA, límites/TTL y cleanup. Mobile `7edf927` publicado añade guardas equivalentes conservando CSP, policy nativa/parser y JSON seguro. | **WEB BACKEND CI VERDE / FRONTEND BLOQUEADO SEC-WEB-01; MOBILE CI `38107521544` SUCCESS**. Web 223 Laravel + 13 Node/build locales; Mobile 12 Node, JVM/lint/APK pasan CI. No explotación ni media física demostradas. Ver docs WB_009/MB_009_CAMERA_MEDIA_HARDENING en sus repos. |
-| SEC-WEB-01 | P1, Web/CI build | DEC-081 Accepted; Web `c5c7b8d` local retira compiler v3, conserva paleta/Figtree/cascada y UI. El run publicado anterior `38113463970` sigue audit rojo, no ejecuta el módulo nuevo. | **IMPLEMENTADO LOCAL / PUSH Y CI PENDIENTES**. npm ci/audit 0/build/verificador PASS, 223 Laravel + 20 Node; 40 pares UI sintéticos coinciden en métricas declaradas. Cadena vulnerable ausente; sin force/omitir audit. No aceptar píxel perfecto ni browser/hardware físicos. Ver Web/docs/FRONTEND_TAILWIND4_IMPLEMENTATION.md. |
+| CAM-03 | P1, Web/media; P2 Mobile/defensa | Web `4f24b43` publicado confina URLs media/Location, CSP SCADA, límites/TTL y cleanup. Mobile `7edf927` publicado añade guardas equivalentes conservando CSP, policy nativa/parser y JSON seguro. | **CI PROPIETARIAS SUCCESS / NUEVA TRANSVERSAL PENDIENTE**. Web `38115890458` sobre `c5c7b8d`: 223 Laravel + 13 Node cámara/build; Mobile `38107521544`: 12 Node, JVM/lint/APK. No explotación ni media física demostradas. Ver docs WB_009/MB_009_CAMERA_MEDIA_HARDENING en sus repos. |
+| SEC-WEB-01 | P1, Web/CI build | DEC-081 Accepted; Web `c5c7b8d` publicado retira compiler v3, conserva paleta/Figtree/cascada y UI. Run `38115890458` backend/frontend SUCCESS. | **RESUELTO A NIVEL BUILD/CI DE ESTE COMMIT**. Composer audit sin avisos, npm audit 0/build, 223 Laravel + 20 Node; 40 pares UI sintéticos locales coinciden en métricas declaradas. Cadena vulnerable ausente; sin force/omitir audit. Nueva transversal pendiente; no garantía futura/integral ni browser/hardware físicos. Ver Web/docs/FRONTEND_TAILWIND4_IMPLEMENTATION.md. |
 | CTRL-01 | P1, Desktop/producción | `main.py:_create_default_edge_gateway` devuelve Disabled en producción; el bridge in-process está marcado simulado. | Transporte real autenticado y journal/receipts correlacionados. No habilitar fake ni convertir publish en ACK. **PENDIENTE**, requiere diseño/frontera con Edge/API. |
 | ERR-01 | P1, Desktop/identidad | Carga/edición/desactivación de usuarios exponían `str(error)` y el lector imprimía diagnóstico completo. Regresiones nuevas reprodujeron la exposición con error sintético. | Mensajes públicos allowlist/generales, duplicado legible, log solo operación/tipo/outcome. **PUBLICADO** `a01b578`, 4 regresiones; no cambia permisos ni CRUD. |
 | ERR-02 | P2, Desktop/presentación | Otros prints crudos permanecen en rangos de cultivos y refrescos/gráficas de Historial. | Migrar por frontera y probar errores sin SQL/PII ni traceback en UI/log. No afirmar redacción universal por ERR-01. **PENDIENTE**. |
@@ -63,11 +63,13 @@ Ver `DESKTOP_CAMERA_RECEIVER.md`. Captura/relay reales siguen en OPS-01.
 
 1. Publicación receptor/fix/pins cumplida; ambos runners y spine
    `38105257873` verdes. Web `4f24b43` y checkpoint `dee0148` publicados.
-   Web CI backend verde/frontend audit bloqueado; no actualizar pins aún.
+   Su bloqueo frontend fue histórico; el baseline siguiente ya tiene CI verde.
    No confundir codecs sintéticos/wheels con cámara/JetPack reales.
-2. DEC-081 aceptada; checkpoints publicados. Publicar Web `c5c7b8d` y
-   checkpoint Desktop solo con nueva autorización; verificar CI propietaria
-   antes de actualizar pins/spine. La evidencia local no es CI remota verde.
+2. DEC-081 aceptada; Web `c5c7b8d` y checkpoint Desktop `b9fbeca` publicados
+   con autorización. Web CI `38115890458` SUCCESS permite preparar pins nuevos
+   Web/Mobile `c5c7b8d`/`7edf927`; 6/6 tests de contratos y mirrors PASS.
+   Publicar el workflow solo con nueva autorización y repetir spine; todavía
+   no se ejecutó esa transversal ni se usa su verde histórico como evidencia.
 3. Tratar CTRL-01, PERF-01 y ERR-02 en slices con criterio y tests propios.
 4. Completar manuales/checklist/trazabilidad de HD-022, WB-009 y MB-009.
 5. Ejecutar hardware/deployment únicamente al llegar a sus gates; #27 no se

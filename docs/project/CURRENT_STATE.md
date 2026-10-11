@@ -2,14 +2,14 @@
 
 Actualizado: **2026-10-10**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: DEC-081 aceptada; Tailwind 4 verificado localmente / push y CI pendientes.**
+HD-022 / Desktop #27: Web/Mobile hardening con CI propietaria verde; pins nuevos locales / spine pendiente.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `2d7e7bc`; spine histórico `38105257873` SUCCESS; Linux `38104538905` SUCCESS | checkpoint documental de este corte + DEC-081 Accepted; sin nuevo push |
-| Web `feature-valencia` | `b690726`; CI `38113463970` backend SUCCESS / frontend FAILURE (código v3 previo) | `c5c7b8d`: Tailwind 4/compatibilidad UI, local verificado / CI pendiente |
+| Desktop `feature/db-v2` | `b9fbeca`; spine histórico `38105257873` SUCCESS; Linux `38104538905` SUCCESS | pins Web `c5c7b8d` / Mobile `7edf927`, regresión + checkpoint de este corte; push pendiente |
+| Web `feature-valencia` | `c5c7b8d`; CI `38115890458` backend/frontend SUCCESS | `248985d`: documentación de CI y comparación Linux/Windows; push pendiente |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
@@ -32,16 +32,20 @@ y `76ea870` Desktop. CI Mobile `38107521544` terminó SUCCESS. Web `38107523680`
 confirma backend verde/frontend audit failure con 5 high/2 moderate restantes.
 El usuario aceptó DEC-081 y autorizó publicar `b690726` Web, `468dd11` Mobile
 y `2d7e7bc` Desktop: push cumplido. Run Web `38113463970` conserva el bloqueo
-del compiler v3 anterior. El nuevo módulo Web `c5c7b8d` está solo local con
-audit 0, tests/build/verificador y QA sintética verdes; su publicación requiere
-nueva autorización. No se omitió audit ni se adelantaron pins transversales.
+del compiler v3 anterior. El usuario autorizó y se publicaron Web `c5c7b8d` y
+Desktop `b9fbeca`. Web `38115890458` SUCCESS confirma audits, 223 Laravel,
+build y 20 Node. Solo después de esa evidencia se actualizan localmente los
+pins Web/Mobile a `c5c7b8d`/`7edf927`, ambos publicados/verificados. Nueva
+regresión lee los dos manifests desde los propios SHA y exige igualdad de bytes.
+Pins/workflow nuevos todavía sin publicar: no reutilizar el verde histórico
+como evidencia de este corte. No se omitió audit ni se adelantó este gate.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **SEC-WEB-01 implementado local / CAM-03 Mobile verde / push-CI Web pendientes**.
+- Subfase: **SEC-WEB-01 y CAM-03 CI propietaria verde / pins locales / nueva transversal pendiente**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -116,7 +120,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Desktop 276 (2 skips de codecs opcionales), Web 84 focales (1617 assertions),
   Android build y ecosistema (6 pasos). Los codecs los verifica la CI Linux
   separada; no convertir skips del spine ni simulación en vídeo físico.
-- **CAM-03 Web `4f24b43`, PUBLICADO / BACKEND CI VERDE, FRONTEND AUDIT FAILURE**: verificador
+- **HISTÓRICO CAM-03 Web `4f24b43`, BACKEND CI VERDE / FRONTEND AUDIT FAILURE**: verificador
   `scripts/verify-web.ps1 -SkipInstall` PASS, sintaxis 302 archivos PHP,
   **223/223 Laravel (2440 assertions)** con SQLite en memoria, **13/13 Node**,
   Vite build y locks sin cambios. Guarda HTTPS/mismo origen para POST/DELETE,
@@ -135,14 +139,14 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   físico. Avisos de Actions Node20 y próximo runner Ubuntu quedan en CI-01. Ver
   `Mobile/docs/MB_009_CAMERA_MEDIA_HARDENING.md`. Mirrors canónicos PASS (28
   operaciones), sin cambio de API/SQL ni credenciales/hardware.
-- **SEC-WEB-01 / Web `20f6f97`, PUBLICADO / CI AUDIT BLOQUEADO**: lock reproducible con npm ci, build
+- **HISTÓRICO SEC-WEB-01 / Web `20f6f97`, CI AUDIT BLOQUEADO**: lock reproducible con npm ci, build
   y 13/13 Node verdes; assets idénticos. Parche concurrently 9.2.5 → shell-quote
   1.12.0 y source-map-js 1.2.2 elimina esos dos avisos, sin upgrade mayor.
   Audit aún falla con 7 entradas (5 high, 2 moderate), cadena Tailwind 3/braces
   sin parche + selector-parser antiguo. No aplicar audit fix --force (Tailwind
   4) ni overrides mayores ciegos; requiere corte propietario de diseño/decisión
   y regresión visual. Ver `Web/docs/FRONTEND_DEPENDENCY_AUDIT_20261010.md`.
-- **DEC-081 Accepted / Web `c5c7b8d` LOCAL / PUSH Y CI PENDIENTES**: Tailwind
+- **DEC-081 Accepted / Web `c5c7b8d` PUBLICADO / CI `38115890458` SUCCESS**: Tailwind
   4.3.3 + plugin Vite/forms 0.5.11, solo Web. Preserva paleta v3, Figtree,
   selector .dark, controles y cascada especificidad/orden con adaptador build.
   27 templates solo equivalencias de clases + leading responsive de landing;
@@ -159,6 +163,18 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   activos, píxel perfecto integral, Firefox/Safari físicos ni hardware probados.
   Ver `Web/docs/FRONTEND_TAILWIND4_IMPLEMENTATION.md`. Mínimos Web aceptados
   Chrome/Chromium 111+, Firefox 128+, Safari 16.4+; API/DB/Desktop/Mobile intactos.
+- **Corte propietario remoto confirmado**: Web `38115890458` backend/frontend
+  SUCCESS, Composer audit sin avisos, 223 Laravel/2440 assertions, npm audit 0,
+  Vite y 13 Node cámara + 7 estilos. Mobile `38107521544` mantiene su SUCCESS.
+  **6/6 tests de contratos/pins locales**, incluida comparación byte a byte
+  de manifests extraídos de los SHA nuevos; harness `-ContractsOnly` PASS con
+  cuatro comprobaciones canónicas/28 operaciones y evidencia fuera de Git.
+  No suite DB repetida, build Android local ni spine completo nuevo ejecutados.
+- Diferencia CSS CI/local investigada con tres builds efímeros Linux/Node 22:
+  frontend CI sin Composer omite seis utilities vendor no usadas por Blade/JS,
+  sin cambios de declaraciones compartidas. Con vistas vendor iguales, CSS
+  Linux/Windows byte-idéntico; no regresión ni motivo para rediseño. Ver Web
+  `FRONTEND_TAILWIND4_IMPLEMENTATION.md`. Contenedores terminados/removidos.
 - **275/275 Python** finales con MariaDB temporal, Core v7 y cleanup, con fuentes
   Windows disponibles. **75/75** focales Windows tras mover construcción/TLS del
   receptor al worker. Linux amd64 aislado sin red externa: 77 ejecutadas,
@@ -256,14 +272,17 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 1. El commit/push previo solicitado está cumplido: `911fb7f`, `bc6cc9e` y
    `0dc2fd1` en origin, CI verde. #26 conserva su cierre histórico.
-2. DEC-081 aceptada y checkpoints `b690726`, `468dd11`, `2d7e7bc` publicados.
-   Solicitar autorización para Web `c5c7b8d` a `origin/feature-valencia` y el
-   checkpoint Desktop a `origin/feature/db-v2`; ejecutar/verificar CI Web nueva.
-3. Si backend/frontend audit/build/20 Node pasan, actualizar pins Web/Mobile
-   publicados/verificados y repetir spine en su corte propio; no mezclar el
-   run rojo anterior con la evidencia del módulo nuevo ni omitir audit. No
+2. Publicación autorizada Web `c5c7b8d` / Desktop `b9fbeca` cumplida y Web CI
+   `38115890458` backend/frontend SUCCESS. Solicitar push del nuevo módulo
+   Desktop (pins + regresión + continuidad) a `origin/feature/db-v2` y del
+   checkpoint documental Web a `origin/feature-valencia`.
+3. Ese push Desktop debe activar la transversal con SHA completos nuevos:
+   Web `c5c7b8d8d075475720056ea35e9263bb27b86c73`, Mobile
+   `7edf927acb14156d0e6e8127186dedaebd571511` (código con CI propietaria verde,
+   no el checkpoint documental posterior). Inspeccionar resultado/evidencia;
+   no mezclar el spine histórico con este corte ni omitir checks. No
    cerrar #27 ni pedir credenciales/instalar OS para «mostrar vídeo» por ahora.
    Una prueba real requiere resolver OPS-01 y sus gates de infraestructura/HIL.
-4. CAM-03 conserva evidencia Android verde, frontend CI aún pendiente; SEC-WEB-01,
+4. CAM-03/SEC-WEB-01 tienen CI propietaria verde, transversal nueva pendiente;
    CTRL-01, PERF-01 y ERR-02 siguen en inventario. No cerrar #27, cambiar framework
    sin decisión, merge, provisioning, hardware o deployment por estos tests.

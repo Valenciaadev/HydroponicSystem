@@ -509,11 +509,14 @@ publicado aplica solo parches compatibles y mantiene build/assets/13 Node; audit
 sigue bloqueado, no autoriza Tailwind 4 incidental ni desactivar el gate.
 Mobile `7edf927` publicado con CSP preservada: CI `38107521544` SUCCESS
 Node/JVM/lint/APK, incluidos tests nuevos; host sigue sin JDK/SDK. DEC-081 fue
-aceptada; Web `c5c7b8d` implementa localmente Tailwind 4 + compatibilidad UI:
+aceptada; Web `c5c7b8d` publicado implementa Tailwind 4 + compatibilidad UI:
 audit 0, 223 Laravel, 20 Node, verificador/build y 40 pares UI sintéticos verdes.
-No son acceptance física ni CI remota; autorización de push y CI nueva pendientes.
-Ver Web/docs/FRONTEND_TAILWIND4_IMPLEMENTATION.md. No adelantar pins hasta evidencia verde
-propietaria ni cerrar CAM-03/#27 sin completar la frontera Web.
+CI propietaria `38115890458` backend/frontend SUCCESS confirma audits, build,
+223 Laravel y 20 Node; no es acceptance física. Ver Web/docs/FRONTEND_TAILWIND4_IMPLEMENTATION.md.
+Después de ese verde se prepararon pins inmutables Web `c5c7b8d`/Mobile `7edf927`
+y una regresión que compara sus manifests desde Git, 6/6 tests + mirrors PASS.
+Publicación del workflow y repetición transversal aún pendientes; no atribuirle
+el SUCCESS histórico ni cerrar #27 por la CI propietaria de CAM-03/SEC-WEB-01.
 Cámara/relay/HIL y transporte físico
 productivo permanecen pendientes; no se cierra #27 por este módulo.
 

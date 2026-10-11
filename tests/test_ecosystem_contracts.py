@@ -13,6 +13,25 @@ from scripts.verify_ecosystem_contracts import (
 
 
 class EcosystemContractTests(unittest.TestCase):
+    def test_default_mobile_ci_pin_matches_the_pinned_web_consumer_contract(self):
+        desktop = Path(__file__).resolve().parents[1]
+        workflow = (desktop / ".github/workflows/ecosystem-integration.yml").read_text(encoding="utf-8")
+        contracts = []
+        for repo, path in (("web", "docs/api/mobile_v1_operations.json"),
+                           ("mobile", "docs/api/v1/mobile_v1_operations.json")):
+            match = re.search(r"inputs\." + repo + r"_ref\s*\|\|\s*'([0-9a-f]{40})'", workflow)
+            self.assertIsNotNone(match, repo + " CI must keep an explicit immutable commit pin.")
+            checkout = desktop.parent / repo.capitalize()
+            if not (checkout / path).is_file():
+                self.skipTest("Pinned consumer contract check requires both sibling checkouts.")
+            result = subprocess.run(
+                ["git", "-C", str(checkout), "show", match.group(1) + ":" + path],
+                capture_output=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, "The pinned " + repo + " contract must be available.")
+            contracts.append(result.stdout)
+        self.assertEqual(contracts[0], contracts[1], "Pinned Mobile and Web must agree byte for byte.")
+
     def test_default_web_ci_pin_contains_the_camera_contract(self):
         desktop = Path(__file__).resolve().parents[1]
         workflow = (desktop / ".github/workflows/ecosystem-integration.yml").read_text(encoding="utf-8")

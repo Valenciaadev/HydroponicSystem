@@ -125,9 +125,11 @@ sistema y sus dependencias; no se le añade un wheel Qt x86 ni captura.
 API/relay/SFU/TURN, publisher/capture/encoder Jetson, certificados, red,
 capacidad y E2E/HIL reales: OPS-01/gates. CAM-03 Web `4f24b43` ya confina
 Location/cleanup con 223 Laravel + 13 Node y build/verificador locales verdes;
-publicado, backend CI `38106924831` verde/frontend bloqueado por npm audit
-(SEC-WEB-01). Mobile `7edf927` publicado añade defensa equivalente con CSP
+publicado; bloqueo audit histórico `38106924831` resuelto por SEC-WEB-01 en
+`c5c7b8d`. Mobile `7edf927` publicado añade defensa equivalente con CSP
 relay-only; CI `38107521544` SUCCESS Node/JVM/lint/APK. DEC-081 aceptada y Web
-`c5c7b8d` local con Tailwind 4/audit 0/tests/QA sintética verdes, push y CI nueva
-pendientes. #27 sigue OPEN y no se
+`c5c7b8d` publicado con Tailwind 4/audit 0/tests/QA sintética verdes; CI Web
+`38115890458` backend/frontend SUCCESS. Pins Web/Mobile actualizados solo
+localmente después de ambos verdes; publicación y nueva transversal pendientes.
+#27 sigue OPEN y no se
 declara el piloto listo por los tests locales del receptor.
