@@ -15,7 +15,7 @@ os.environ.setdefault("HYDROBOX_CAMERA_ENABLED", "0")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from PyQt5.QtCore import QSize, QTimer
+from PyQt5.QtCore import QCoreApplication, QEvent, QSize, QTimer
 from PyQt5.QtWidgets import QApplication, QDialog, QHBoxLayout, QMessageBox, QWidget
 
 from views.actuator_info_dialog import ActuatorInfoDialog
@@ -153,12 +153,37 @@ def save_widget(widget, output_path, width, height):
     widget.close()
 
 
+def dispose_previews(app):
+    """Destroy native widgets while QApplication still owns Qt/style resources.
+
+    close() only hides previews; Python cycles (for example a title bar and its
+    parent) can keep them alive until after a locally held application dies.
+    Never leave that ordering to interpreter finalization.
+    """
+    for widget in list(app.topLevelWidgets()):
+        for timer in widget.findChildren(QTimer):
+            timer.stop()
+        widget.close()
+        widget.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    app.processEvents()
+    if app.topLevelWidgets():
+        raise RuntimeError("Los previews Qt no se cerraron completamente.")
+
+
 def main():
+    app = QApplication.instance() or QApplication([])
+    try:
+        return render_previews(app)
+    finally:
+        dispose_previews(app)
+
+
+def render_previews(app):
     output_dir = Path(sys.argv[1] if len(sys.argv) > 1 else ".ux-preview")
     mode = sys.argv[2] if len(sys.argv) > 2 else "all"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    app = QApplication.instance() or QApplication([])
     apply_application_theme(app)
 
     if mode in ("all", "automation"):
