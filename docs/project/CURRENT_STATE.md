@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-11**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: reglas con CI SUCCESS; cierre/PDF verificados localmente; PERF-01 pendiente.**
+HD-022 / Desktop #27: cierre/PDF con CI SUCCESS; primer slice PERF-01 Usuarios local.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `a8b24cb`; Linux `38174275713` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `aa0c326` cierre/PDF ERR-02 + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `835d59a`; Linux `38176226791` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `087d16d` PERF-01 Usuarios + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -57,15 +57,17 @@ amd64 tras 176 tests verdes; ARM64 SUCCESS. Rerun solo amd64, intento 2 SUCCESS,
 incluidos renders/codecs/artifacts, sin cambiar SHA. Causa no demostrada (CI-02).
 El usuario autorizó y se publicaron `fd2bc51`/`a8b24cb`: Linux `38174275713`
 SUCCESS ambos jobs en primer intento. No reaparición CI-02 en ese corte ni
-causa/fix demostrado del incidente anterior. `aa0c326` local sin CI propia;
-Web/Mobile sin cambios. Los tres repos estaban limpios al iniciar.
+causa/fix demostrado del incidente anterior. El usuario autorizó y se publicaron
+`aa0c326`/`835d59a`: `38176226791` SUCCESS ambos jobs primer intento.
+`087d16d` local sin CI propia; Web/Mobile sin cambios. Los tres repos estaban
+limpios al iniciar; ninguna acción Jetson/hardware/DB persistente.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **ERR-02 reglas publicado/CI verde; cierre/PDF local; PERF-01 y CI-02 abiertos**.
+- Subfase: **ERR-02 cierre/PDF publicado/CI verde; PERF-01 Usuarios local; PERF-01 y CI-02 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -274,7 +276,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   runner), incluidos 13 tests reglas/vistas; ambos pasan 27 media/controller,
   runtime/artifacts. Renders responsive/review/preferencias y lifecycle amd64
   verdes, paquete nativo ARM64 verde. Sin reaparición CI-02; no cerrar su causa.
-- **ERR-02 cierre/PDF `aa0c326` LOCAL / PUSH Y CI PENDIENTES**: Core identity
+- **ERR-02 cierre/PDF `aa0c326` PUBLICADO / CI LINUX SUCCESS**: Core identity
   inválida antes de cleanup/I/O, selector antes de cerrar Homes, timers y Homes
   independientes ante fallos, sin fallback que muestre pila autenticada. Cámara
   invalida sesión antes de stop receptor; fallo no conserva principal ni salta
@@ -292,7 +294,29 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Ver DESKTOP_EXIT_EXPORT_ERROR_BOUNDARY.md. Writer sigue síncrono y figuras
   UI-owned, no promesa de paint/latencia; cleanup si OS lo impide/lectores en
   vuelo/ownership restante requieren auditoría. No saneamiento universal.
-  CI anterior no cubre `aa0c326`. PERF-01/CTRL-01/CI-02 y gates siguen abiertos.
+  CI propia `38176226791` sobre `835d59a` SUCCESS primer intento: amd64
+  12 scripts/entorno + 227 UI/API, ARM64 167 UI/API (1 skip OpenAPI por runner),
+  incluidos 16 tests cierre/PDF y writer ReportLab real; ambos además pasan 27
+  media/controller, runtime/artifacts. Renders/lifecycle amd64 y paquete nativo
+  ARM64 verdes. Sin reaparición CI-02 ni causa/fix del incidente demostrado.
+- **PERF-01 Usuarios `087d16d` LOCAL / PUSH Y CI PENDIENTES**: Home admin usa
+  defer_load; list_users fuera del constructor UI, snapshots de identidad en
+  Qt y resultado queued. Actualizar/Cargando y error inline/retry, filtros
+  actuales/exclusión propia intactos. BackgroundCall.cancel_delivery descarta
+  entrega sin cancelar SQL ni liberar slot antes de terminar; señal finished
+  en UI. Refresh durante lectura invalida resultado y coalesce una relectura,
+  sin retry de mutación. Hide limpia/desprende filas; show carga nuevo snapshot;
+  sesión distinta descarta entrega. API load_data sync de compat conservada;
+  escrituras/SQL/transacciones/roles sin cambios, Worker no tiene esta página.
+  **8 nuevas regresiones**, query bloqueada por Event, timer Qt avanza durante
+  80 ms y construcción <500 ms en fixture, worker/UI threads separados. No SLA
+  real de DB/Jetson/clicks. **387/387 Python oficiales** con MariaDB temporal/
+  fresh Core v7/cleanup; **98/98 Linux sin red + render**; 36 existentes Windows
+  + 8 nuevas PASS, compilación/pip/diff PASS. Fixture visual espera resultado
+  solo en QA. Ver DESKTOP_USER_READ_RESPONSIVENESS.md, evidencia fuera de Git
+  `perf01-users/`. CI anterior no acredita `087d16d`; siguiente Cultivos y
+  ownership de otros readers. PDF async/escrituras/renders grandes/CTRL-01/
+  CI-02/HIL/deployment siguen pendientes; no cerrar PERF-01 ni #27 globalmente.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -473,14 +497,16 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    Push autorizado `f261f39`/`769080b` cumplido: Linux `38172760558` intento 2
    SUCCESS; primer SIGSEGV de renderer se conserva como CI-02, no fix demostrado.
    Push autorizado `fd2bc51`/`a8b24cb` cumplido, `38174275713` SUCCESS ambos
-   jobs primer intento. Pedir autorización para publicar Desktop `aa0c326` y
-   el checkpoint documental de este corte a `origin/feature/db-v2`.
-   Web/Mobile sin cambios nuevos. Verificar ambos jobs con 16 tests cierre/PDF,
-   controller y renders completos; PYTHONFAULTHANDLER dará stack si reaparece
+   jobs primer intento. Push autorizado `aa0c326`/`835d59a` cumplido:
+   `38176226791` SUCCESS ambos jobs, primer intento. Pedir autorización para
+   publicar Desktop `087d16d` y el checkpoint documental de este corte a
+   `origin/feature/db-v2`. Web/Mobile sin cambios nuevos. Verificar ambos jobs
+   con 8 tests de Usuarios async y renders completos;
+   PYTHONFAULTHANDLER dará stack si reaparece
    CI-02. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
-4. Identidad/control/reglas publicados/CI verde; cierre/PDF local verificado.
-   No rehacerlos. Tras CI propia, comenzar PERF-01 por fronteras y auditar
+4. Identidad/control/reglas/cierre/PDF publicados/CI verde; PERF-01 Usuarios
+   local verificado. No rehacerlos. Tras CI propia, seguir Cultivos y auditar
    ownership/generaciones de lecturas ya en vuelo durante mutación/logout.
    Preservar desired/reported,
    sent/ACK y resultado ambiguo sin rollback/retry físico fingido.
