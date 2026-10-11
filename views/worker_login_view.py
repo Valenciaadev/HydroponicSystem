@@ -13,6 +13,7 @@ from PyQt5.QtGui import QFont, QIcon
 
 from controllers.auth_controller import login_user
 from controllers.auth_controller import show_message
+from views.identity_errors import report_identity_failure
 
 class WorkerLoginView(QWidget):
     def __init__(self, parent_app=None):
@@ -106,7 +107,14 @@ class WorkerLoginView(QWidget):
         email = self.email_input.text()
         password = self.password_input.text()
 
-        user_data = login_user(email, password, parent=self)
+        try:
+            user_data = login_user(email, password, parent=self)
+        except Exception as error:
+            report_identity_failure(error, "operator_login")
+            show_message(
+                "Error de acceso", "No fue posible iniciar sesión.", "error", self,
+            )
+            return
         
         if user_data:
             if user_data["role"] == "trabajador":
@@ -116,11 +124,12 @@ class WorkerLoginView(QWidget):
                     )
 
                 except Exception as error:
+                    report_identity_failure(error, "operator_session")
                     show_message(
                         "Error de sesión",
                         (
                             "No fue posible establecer "
-                            f"la sesión del usuario: {error}"
+                            "la sesión del usuario."
                         ),
                         "error",
                         self,

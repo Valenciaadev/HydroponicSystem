@@ -19,6 +19,10 @@ from controllers.auth_controller import (
     show_message,
 )
 from models.repositories.user_repository import UserRepository
+from views.identity_errors import (
+    registration_failure_message,
+    report_identity_failure,
+)
 
 
 USER_REPOSITORY = UserRepository()
@@ -467,21 +471,11 @@ class RegistrationView(QWidget):
 
             self.on_cancel()
 
-        except ValueError as error:
-            show_message(
-                "Error",
-                str(error),
-                "error",
-                self,
-            )
-
         except Exception as error:
+            report_identity_failure(error, "registration")
             show_message(
                 "Error",
-                (
-                    "Fallo al registrar usuario: "
-                    f"{error}"
-                ),
+                registration_failure_message(error),
                 "error",
                 self,
             )

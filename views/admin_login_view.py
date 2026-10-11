@@ -20,6 +20,10 @@ from config.security import PASSWORD_MIN_LENGTH, hash_password
 from models.repositories.user_repository import UserRepository
 from views.title_bar import TitleBar
 from views.ui_components import configure_modal_window, exec_message_box
+from views.identity_errors import (
+    password_failure_message,
+    report_identity_failure,
+)
 
 
 USER_REPOSITORY = UserRepository()
@@ -261,12 +265,13 @@ class AdminLoginView(QWidget):
             self.show_new_password_dialog()
 
         except Exception as error:
+            report_identity_failure(error, "recovery_lookup")
             exec_message_box(
                 self,
                 "Error",
                 (
                     "No fue posible verificar "
-                    f"el correo:\n{error}"
+                    "el correo. Intenta de nuevo más tarde."
                 ),
                 icon=QMessageBox.Critical,
             )
@@ -397,30 +402,30 @@ class AdminLoginView(QWidget):
 
             self.password_dialog.close()
 
-        except ValueError as error:
-            exec_message_box(
-                self,
-                "Error",
-                str(error),
-                icon=QMessageBox.Warning,
-            )
-
         except Exception as error:
+            report_identity_failure(error, "password_update")
             exec_message_box(
                 self,
                 "Error",
-                (
-                    "No fue posible cambiar "
-                    f"la contraseña:\n{error}"
+                password_failure_message(error),
+                icon=(
+                    QMessageBox.Warning if isinstance(error, ValueError)
+                    else QMessageBox.Critical
                 ),
-                icon=QMessageBox.Critical,
             )
 
     def login_action(self):
         email = self.email_input.text()
         password = self.password_input.text()
 
-        user_data = login_user(email, password, parent=self)
+        try:
+            user_data = login_user(email, password, parent=self)
+        except Exception as error:
+            report_identity_failure(error, "administrator_login")
+            show_message(
+                "Error de acceso", "No fue posible iniciar sesión.", "error", self,
+            )
+            return
         
         if user_data:
             if user_data["role"] == "administrador":
@@ -430,11 +435,12 @@ class AdminLoginView(QWidget):
                     )
 
                 except Exception as error:
+                    report_identity_failure(error, "administrator_session")
                     show_message(
                         "Error de sesión",
                         (
                             "No fue posible establecer "
-                            f"la sesión del usuario: {error}"
+                            "la sesión del usuario."
                         ),
                         "error",
                         self,
