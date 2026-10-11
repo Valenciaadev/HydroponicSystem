@@ -508,10 +508,11 @@ audit FAILURE; SEC-WEB-01 documenta cadena vulnerable Tailwind 3. Web `20f6f97`
 publicado aplica solo parches compatibles y mantiene build/assets/13 Node; audit
 sigue bloqueado, no autoriza Tailwind 4 incidental ni desactivar el gate.
 Mobile `7edf927` publicado con CSP preservada: CI `38107521544` SUCCESS
-Node/JVM/lint/APK, incluidos tests nuevos; host sigue sin JDK/SDK. DEC-081
-propone migración solo Web a Tailwind 4 con UI equivalente/navegadores modernos;
-probe lock-only aislado sin avisos, implementación no aceptada aún. Ver diseño
-Web/docs/FRONTEND_TAILWIND4_MIGRATION_DESIGN.md. No adelantar pins hasta evidencia verde
+Node/JVM/lint/APK, incluidos tests nuevos; host sigue sin JDK/SDK. DEC-081 fue
+aceptada; Web `c5c7b8d` implementa localmente Tailwind 4 + compatibilidad UI:
+audit 0, 223 Laravel, 20 Node, verificador/build y 40 pares UI sintéticos verdes.
+No son acceptance física ni CI remota; autorización de push y CI nueva pendientes.
+Ver Web/docs/FRONTEND_TAILWIND4_IMPLEMENTATION.md. No adelantar pins hasta evidencia verde
 propietaria ni cerrar CAM-03/#27 sin completar la frontera Web.
 Cámara/relay/HIL y transporte físico
 productivo permanecen pendientes; no se cierra #27 por este módulo.

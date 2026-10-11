@@ -2,15 +2,15 @@
 
 Actualizado: **2026-10-10**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: CAM-03 Mobile CI verde; Web audit bloqueado / DEC-081 Proposed.**
+HD-022 / Desktop #27: DEC-081 aceptada; Tailwind 4 verificado localmente / push y CI pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `76ea870`; spine histórico `38105257873` SUCCESS; Linux `38104538905` SUCCESS | checkpoint documental de este corte + DEC-081 Proposed; sin nuevo push |
-| Web `feature-valencia` | `20f6f97`; CI `38107523680` backend SUCCESS / frontend audit FAILURE | `b690726`: propuesta Tailwind 4 + probe aislado, solo docs |
-| Mobile `feature-valencia` | `7edf927`; CI `38107521544` SUCCESS Node/JVM/lint/APK | `468dd11`: evidencia documental, no código nuevo |
+| Desktop `feature/db-v2` | `2d7e7bc`; spine histórico `38105257873` SUCCESS; Linux `38104538905` SUCCESS | checkpoint documental de este corte + DEC-081 Accepted; sin nuevo push |
+| Web `feature-valencia` | `b690726`; CI `38113463970` backend SUCCESS / frontend FAILURE (código v3 previo) | `c5c7b8d`: Tailwind 4/compatibilidad UI, local verificado / CI pendiente |
+| Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
 mención documental obsoleta de «publicación pendiente». Las correcciones y
@@ -30,15 +30,18 @@ No avanzar pins transversales ni declarar el hardening completo por la CI verde
 histórica. El usuario autorizó y se publicaron `20f6f97` Web, `7edf927` Mobile
 y `76ea870` Desktop. CI Mobile `38107521544` terminó SUCCESS. Web `38107523680`
 confirma backend verde/frontend audit failure con 5 high/2 moderate restantes.
-No deshabilitar el gate audit. Nuevos commits `b690726` Web y `468dd11` Mobile
-solo actualizan docs; pendiente aceptación de DEC-081 y push documental.
+El usuario aceptó DEC-081 y autorizó publicar `b690726` Web, `468dd11` Mobile
+y `2d7e7bc` Desktop: push cumplido. Run Web `38113463970` conserva el bloqueo
+del compiler v3 anterior. El nuevo módulo Web `c5c7b8d` está solo local con
+audit 0, tests/build/verificador y QA sintética verdes; su publicación requiere
+nueva autorización. No se omitió audit ni se adelantaron pins transversales.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **CAM-03 Mobile verde / SEC-WEB-01 Web diseño propuesto, no aceptado**.
+- Subfase: **SEC-WEB-01 implementado local / CAM-03 Mobile verde / push-CI Web pendientes**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -139,13 +142,23 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   sin parche + selector-parser antiguo. No aplicar audit fix --force (Tailwind
   4) ni overrides mayores ciegos; requiere corte propietario de diseño/decisión
   y regresión visual. Ver `Web/docs/FRONTEND_DEPENDENCY_AUDIT_20261010.md`.
-- **DEC-081 Proposed / Web docs `b690726`**: migrar solo Tailwind a 4.3.3 +
-  plugin Vite/forms 0.5.11, preservar UI/tema/Figtree/forms y aceptar mínimos
-  Web modernos Chrome/Chromium 111+, Firefox 128+, Safari 16.4+. Probe lock-only
-  aislado fuera de repos: **0 avisos** y ausencia de cadena vulnerable; no
-  instalación node_modules, scripts, UI migrada ni aceptación visual. Diseño
-  `Web/docs/FRONTEND_TAILWIND4_MIGRATION_DESIGN.md`. No aplicar upgrade mayor
-  antes de aceptación explícita; API/DB/Desktop/Mobile/hardware quedan fuera.
+- **DEC-081 Accepted / Web `c5c7b8d` LOCAL / PUSH Y CI PENDIENTES**: Tailwind
+  4.3.3 + plugin Vite/forms 0.5.11, solo Web. Preserva paleta v3, Figtree,
+  selector .dark, controles y cascada especificidad/orden con adaptador build.
+  27 templates solo equivalencias de clases + leading responsive de landing;
+  auditoría de contenido completo confirma sin lógica PHP/JS/rutas/permisos
+  cambiados. JS bundle igual; CSS v3 sustituido por v4 + manifest coherente.
+  **npm ci/audit 0/build PASS; 223 Laravel (2440 assertions), 13 Node cámara y
+  7 Node estilos PASS**. Verificador canónico completo PASS, 305 PHP válidos,
+  locks sin mutar durante ejecución. Mirrors canónicos PASS (28 operaciones).
+  40 pares UI sintéticos, 10 Blade × claro/oscuro × 1280×800/390×844: colores,
+  fuentes, headings/geometría redondeada/overflow coinciden 40/40. Regresión
+  inicial de precedencia CSS fue reproducida y corregida, no aceptada por build.
+  Screenshots/JSON fuera de Git en `.hydrobox-review-20261010/web-tailwind4/`;
+  server estático temporal cerrado. No charts interactivos, modales/Chatify
+  activos, píxel perfecto integral, Firefox/Safari físicos ni hardware probados.
+  Ver `Web/docs/FRONTEND_TAILWIND4_IMPLEMENTATION.md`. Mínimos Web aceptados
+  Chrome/Chromium 111+, Firefox 128+, Safari 16.4+; API/DB/Desktop/Mobile intactos.
 - **275/275 Python** finales con MariaDB temporal, Core v7 y cleanup, con fuentes
   Windows disponibles. **75/75** focales Windows tras mover construcción/TLS del
   receptor al worker. Linux amd64 aislado sin red externa: 77 ejecutadas,
@@ -243,15 +256,12 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 1. El commit/push previo solicitado está cumplido: `911fb7f`, `bc6cc9e` y
    `0dc2fd1` en origin, CI verde. #26 conserva su cierre histórico.
-2. Push autorizado de Mobile `7edf927`, Web `20f6f97` y Desktop `76ea870`
-   cumplido. Mobile CI verde, Web audit bloqueado. Solicitar aceptación de
-   DEC-081 (migración Web acotada + mínimos de navegador) y autorización de
-   publicación de Web `b690726`, Mobile `468dd11` y checkpoint Desktop a sus
-   ramas actuales. La aprobación del upgrade no equivale a autorizar push de
-   código futuro: respetar el gate de publicación del módulo implementado.
-3. Solo tras aceptación, implementar el diseño SEC-WEB-01 en Web, probar
-   cadena/audit/build/Node/Laravel y regresión visual antes de nueva CI/spine.
-   No omitir audit ni adelantar pins transversales mientras Web siga rojo. No
+2. DEC-081 aceptada y checkpoints `b690726`, `468dd11`, `2d7e7bc` publicados.
+   Solicitar autorización para Web `c5c7b8d` a `origin/feature-valencia` y el
+   checkpoint Desktop a `origin/feature/db-v2`; ejecutar/verificar CI Web nueva.
+3. Si backend/frontend audit/build/20 Node pasan, actualizar pins Web/Mobile
+   publicados/verificados y repetir spine en su corte propio; no mezclar el
+   run rojo anterior con la evidencia del módulo nuevo ni omitir audit. No
    cerrar #27 ni pedir credenciales/instalar OS para «mostrar vídeo» por ahora.
    Una prueba real requiere resolver OPS-01 y sus gates de infraestructura/HIL.
 4. CAM-03 conserva evidencia Android verde, frontend CI aún pendiente; SEC-WEB-01,
