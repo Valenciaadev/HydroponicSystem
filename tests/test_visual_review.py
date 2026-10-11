@@ -92,12 +92,7 @@ def build_home(size, *, is_admin=True):
         home.resize(size)
         home.show()
         QApplication.processEvents()
-        if is_admin:
-            deadline = monotonic() + 3
-            readers = (home.user_management_widget._reader, home.crop_management_widget._reader)
-            while any(reader.running for reader in readers) and monotonic() < deadline:
-                QTest.qWait(5)
-            assert not any(reader.running for reader in readers)
+        wait_for_home_reads(home)
         try:
             yield home
         finally:
@@ -107,6 +102,18 @@ def build_home(size, *, is_admin=True):
             home.deleteLater()
             parent.deleteLater()
             QApplication.processEvents()
+
+
+def wait_for_home_reads(home):
+    """QA only: drain queued delivery before checking/capturing page content."""
+    readers = [home.summary_widget._range_reader]
+    if home.is_admin:
+        readers.extend((home.user_management_widget._reader, home.crop_management_widget._reader))
+    deadline = monotonic() + 3
+    while any(reader.running for reader in readers) and monotonic() < deadline:
+        QTest.qWait(5)
+    assert not any(reader.running for reader in readers)
+    QApplication.processEvents()
 
 
 class VisualReviewTests(unittest.TestCase):

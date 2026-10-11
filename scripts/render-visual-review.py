@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from PyQt5.QtCore import QSize, QThreadPool
 from PyQt5.QtTest import QTest
 from PyQt5.QtWidgets import QApplication, QDialog
-from tests.test_visual_review import ACTUATORS, SENSORS, build_home
+from tests.test_visual_review import ACTUATORS, SENSORS, build_home, wait_for_home_reads
 from views.actuator_info_dialog import ActuatorInfoDialog
 from views.sensor_info_dialog import SensorInfoDialog
 from views.user_management_view import RegistrationDialog
@@ -107,7 +107,9 @@ def main():
             app.processEvents()
             save(home, name)
         home.change_view(5)
+        wait_for_home_reads(home)
         home.crop_management_widget.toggle_details(1)
+        assert home.crop_management_widget.current_expanded == 1, "La captura requiere el detalle del cultivo abierto"
         save(home, "hortalizas-detalle")
         home.change_view(3)
         home.history_widget.toggle_content_frame(

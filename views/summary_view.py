@@ -33,6 +33,7 @@ from config.logging_config import get_logger, log_event
 from views.title_bar import TitleBar
 from views.ui_components import configure_modal_window
 from views.camera_controller import CameraController
+from views.background import BackgroundCall
 
 LOGGER = get_logger(__name__)
 
@@ -41,8 +42,17 @@ import math
 
 
 class SummaryView(QWidget):
-    def __init__(self, parent_app, embed=False):
+    def __init__(self, parent_app, embed=False, *, defer_load=False):
         super().__init__()
+        self.parent_app = parent_app
+        self._defer_ranges = defer_load
+        self._range_reader = BackgroundCall(self)
+        self._range_reader.finished.connect(self._range_read_finished)
+        self._range_generation = 0
+        self._range_accept = True
+        self._range_pending = False
+        self._range_crop_id = None
+        self._range_status = "idle"
         self.gauges = {}
         self.sensor_data = {}
         self.cards = {}
@@ -76,7 +86,14 @@ class SummaryView(QWidget):
 
         heading = QLabel("Monitoreo del cultivo")
         heading.setProperty("uiRole", "sectionTitle")
-        layout.addWidget(heading)
+        header = QHBoxLayout()
+        header.addWidget(heading, 1)
+        self.range_refresh_button = QPushButton("Actualizar rangos", self)
+        self.range_refresh_button.setProperty("variant", "outline")
+        self.range_refresh_button.setVisible(defer_load)
+        self.range_refresh_button.clicked.connect(lambda: self.refresh_ranges_async())
+        header.addWidget(self.range_refresh_button)
+        layout.addLayout(header)
         # 1. Tarjetas superiores
         top_cards_layout = QGridLayout()
         top_cards_layout.setSpacing(10)
@@ -244,7 +261,10 @@ class SummaryView(QWidget):
         self.camera_frame = camera_frame
         self._layout_width = None
 
-        QTimer.singleShot(0, self.refresh_ideal_ranges_from_db)
+        if defer_load:
+            self.refresh_ranges_async()
+        else:
+            QTimer.singleShot(0, self.refresh_ideal_ranges_from_db)
         self.freshness_timer = QTimer(self)
         self.freshness_timer.setInterval(5000)
         self.freshness_timer.timeout.connect(self.refresh_card_freshness)
@@ -367,9 +387,21 @@ class SummaryView(QWidget):
         self._camera_fullscreen = None
 
     def hideEvent(self, event):
+        if self._defer_ranges:
+            self._stop_range_reads_safely()
         if hasattr(self, "camera_controller"):
             self.camera_controller.stop()
         super().hideEvent(event)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._range_accept = True
+        if self._defer_ranges and self._range_status == "idle":
+            self.refresh_ranges_async()
+
+    def closeEvent(self, event):
+        self._stop_range_reads_safely()
+        super().closeEvent(event)
 
     def create_card(self, title, value, timestamp, tooltip_text):
         card = QFrame()
@@ -623,11 +655,11 @@ class SummaryView(QWidget):
                       exception_type=type(error).__name__, outcome="failed")
         return None, None
 
-    def _clear_crop_ranges(self):
+    def _clear_crop_ranges(self, message=None):
         self.ideal_ranges = {}
         for title in ("Nivel pH del agua", "Temperatura del aire",
                       "Temperatura del agua", "Humedad del aire", "Nivel ORP"):
-            self.tooltips_dict[title] = "Rangos de cultivo no disponibles. Vuelve a abrir la aplicación para reintentar."
+            self.tooltips_dict[title] = message or "Rangos de cultivo no disponibles. Vuelve a abrir la aplicación para reintentar."
         self._recompute_all_card_states()
 
     def _build_tooltips_from_sensors_data(
@@ -783,6 +815,10 @@ class SummaryView(QWidget):
 
     @pyqtSlot()
     def refresh_ideal_ranges_from_db(self, crop_id=None):
+        if hasattr(self, "_range_reader"):
+            self._range_generation += 1
+            self._range_pending = False
+            self._range_reader.cancel_delivery()
         crop_name = None
 
         if crop_id is None:
@@ -825,7 +861,115 @@ class SummaryView(QWidget):
 
     @pyqtSlot(int)
     def on_crop_changed(self, crop_id):
-        self.refresh_ideal_ranges_from_db(crop_id=crop_id)
+        if self._defer_ranges:
+            self.refresh_ranges_async(crop_id)
+        else:
+            self.refresh_ideal_ranges_from_db(crop_id=crop_id)
+
+    def _range_identity(self):
+        getter = getattr(self.parent_app, "get_authenticated_user_id", None)
+        return getter() if callable(getter) else None
+
+    def _owns_range_result(self, generation, user_id):
+        if not self._range_accept or generation != self._range_generation:
+            return False
+        try:
+            return user_id == self._range_identity()
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.summary.identity.failed",
+                      component="summary", operation="delivery",
+                      exception_type=type(error).__name__, outcome="failed")
+            return False
+
+    def stop_range_reads(self):
+        """Detach delivery only; a DB read in flight is not cancelled."""
+        self._range_accept = False
+        self._range_generation += 1
+        self._range_pending = False
+        self._range_reader.cancel_delivery()
+        self._range_status = "idle"
+        self._clear_crop_ranges()
+
+    def _stop_range_reads_safely(self):
+        try:
+            self.stop_range_reads()
+        except Exception as error:
+            log_event(LOGGER, logging.WARNING, "desktop.summary.cleanup.failed",
+                      component="summary", operation="stop_range_reads",
+                      exception_type=type(error).__name__, outcome="unconfirmed")
+
+    def refresh_ranges_async(self, crop_id=None):
+        self._range_generation += 1
+        self._range_crop_id = crop_id
+        self._range_pending = True
+        self._range_reader.cancel_delivery()
+        self._clear_crop_ranges("Rangos de cultivo no disponibles. Usa Actualizar rangos para reintentar.")
+        if not self._range_accept:
+            self._range_status = "idle"
+            return False
+        self._range_status = "loading"
+        self.range_refresh_button.setText("Cargando rangos…")
+        self.range_refresh_button.setEnabled(False)
+        if self._range_reader.running:
+            return False
+        return self._start_range_read()
+
+    def _start_range_read(self):
+        self._range_pending = False
+        generation, crop_id = self._range_generation, self._range_crop_id
+        try:
+            user_id = self._range_identity()
+            query, range_query = get_crops, get_sensors_data
+            def snapshot():
+                catalog = query(strict=True) or []
+                crop = next((item for item in catalog if
+                             (item.get("selected") == 1 if crop_id is None else item.get("id") == crop_id)), None)
+                if crop is None:
+                    return None
+                return crop.get("name") or "esta hortaliza", range_query(crop["id"], strict=True) or []
+            def loaded(value):
+                if not self._owns_range_result(generation, user_id):
+                    self._range_status = "idle"
+                    return
+                try:
+                    if value is None:
+                        self._range_status = "empty"
+                        return
+                    self._build_tooltips_from_sensors_data(*value)
+                    self._recompute_all_card_states()
+                    self._range_status = "ready"
+                except Exception as error:
+                    self._ranges_failed(error)
+            def failed(error):
+                if self._owns_range_result(generation, user_id):
+                    self._ranges_failed(error)
+                else:
+                    self._range_status = "idle"
+            return self._range_reader.start(snapshot, loaded, failed)
+        except Exception as error:
+            self._ranges_failed(error)
+            self._range_read_finished()
+            return False
+
+    def _ranges_failed(self, error):
+        log_event(LOGGER, logging.ERROR, "desktop.summary.ranges.failed",
+                  component="summary", operation="load_ranges",
+                  exception_type=type(error).__name__, outcome="failed")
+        self._clear_crop_ranges("Rangos de cultivo no disponibles. Usa Actualizar rangos para reintentar.")
+        self._range_status = "error"
+
+    def _range_read_finished(self):
+        if self._range_reader.running:
+            return
+        if self._range_pending and self._range_accept:
+            self._start_range_read()
+            return
+        self.range_refresh_button.setText("Actualizar rangos")
+        self.range_refresh_button.setEnabled(True)
+        self.range_refresh_button.setToolTip(
+            "Rangos no disponibles. Pulsa para reintentar."
+            if self._range_status == "error" else "Consultar los rangos del cultivo actual."
+        )
 
     def create_circular_gauge(self, title="Gauge"):
         class CircularGauge(QWidget):

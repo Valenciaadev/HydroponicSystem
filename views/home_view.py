@@ -267,7 +267,7 @@ class HomeView(QWidget):
         # the sidebar's surrounding horizontal space appear asymmetric.
         self.stacked_layout.setContentsMargins(0, 0, 0, 0)
 
-        self.summary_widget = SummaryView(self.parent_app, embed=True)
+        self.summary_widget = SummaryView(self.parent_app, embed=True, defer_load=True)
         self.actuator_widget = ActuatorView(
             self.parent_app,
             embed=True,
@@ -498,6 +498,12 @@ class HomeView(QWidget):
             self.smart_rule_widget.refresh_async()
 
     def closeEvent(self, event):
+        stop_reads = getattr(getattr(self, "summary_widget", None), "stop_range_reads", None)
+        try:
+            if callable(stop_reads):
+                stop_reads()
+        except Exception as error:
+            _logout_failed(error, "stop_range_reads")
         # ✅ Seguridad extra: libera cámara al cerrar ventana
         try:
             if hasattr(self, "summary_widget") and hasattr(self.summary_widget, "release_camera"):
