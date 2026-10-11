@@ -22,6 +22,8 @@ class _Work(QRunnable):
 
 class BackgroundCall(QObject):
     """Reads never overlap; deleting the view disconnects delivery automatically."""
+    finished = pyqtSignal()
+
     def __init__(self, parent):
         super().__init__(parent)
         self.running = False
@@ -37,6 +39,14 @@ class BackgroundCall(QObject):
         QThreadPool.globalInstance().start(self._job)
         return True
 
+    def cancel_delivery(self):
+        """Discard this result, not the operation. Keep the slot until it ends.
+
+        A database/network call may already be running. Never imply rollback,
+        interrupt a transaction, or allow overlapping jobs by releasing early.
+        """
+        self._success = self._failure = None
+
     @pyqtSlot(object)
     def _complete(self, result):
         self.running = False
@@ -44,4 +54,8 @@ class BackgroundCall(QObject):
         success, value = result
         callback = self._success if success else self._failure
         self._success = self._failure = None
-        callback(value)
+        try:
+            if callback is not None:
+                callback(value)
+        finally:
+            self.finished.emit()

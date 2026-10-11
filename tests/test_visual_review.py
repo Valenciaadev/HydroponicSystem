@@ -92,6 +92,11 @@ def build_home(size, *, is_admin=True):
         home.resize(size)
         home.show()
         QApplication.processEvents()
+        if is_admin:
+            deadline = monotonic() + 3
+            while home.user_management_widget._reader.running and monotonic() < deadline:
+                QTest.qWait(5)
+            assert not home.user_management_widget._reader.running
         try:
             yield home
         finally:

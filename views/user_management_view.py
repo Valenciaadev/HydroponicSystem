@@ -27,6 +27,7 @@ from controllers.auth_controller import (
 )
 from models.repositories.user_repository import UserRepository
 from views.registration_view import RegistrationView
+from views.background import BackgroundCall
 from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.ui_components import exec_message_box
@@ -109,11 +110,17 @@ def _to_legacy_user(row):
 
 
 class UserManagementView(QWidget):
-    def __init__(self, parent_app, embed=False):
+    def __init__(self, parent_app, embed=False, *, defer_load=False):
         super().__init__(parent_app)
         self.parent_app = parent_app
         self.offset = None
         self.selected_user = None
+        self._defer_load = defer_load
+        self._reader = BackgroundCall(self)
+        self._reader.finished.connect(self._read_finished)
+        self._accept_reads = True
+        self._load_again = False
+        self._load_status = "idle"
         self.init_ui()
 
     def init_ui(self):
@@ -197,6 +204,10 @@ class UserManagementView(QWidget):
         top_layout.addWidget(icon_label)
         top_layout.addWidget(title_label, alignment=Qt.AlignVCenter)
         top_layout.addStretch()
+        self.refresh_button = QPushButton("Actualizar")
+        self.refresh_button.setCursor(Qt.PointingHandCursor)
+        self.refresh_button.clicked.connect(self.load_data_async)
+        top_layout.addWidget(self.refresh_button)
         top_layout.addWidget(self.add_user_frame)
 
         # Buscador
@@ -256,6 +267,11 @@ class UserManagementView(QWidget):
         search_frame_layout.addWidget(self.role_filter_combo)
 
         container_layout.addLayout(top_layout)
+        self.load_notice = QLabel()
+        self.load_notice.setWordWrap(True)
+        self.load_notice.setProperty("uiRole", "muted")
+        self.load_notice.hide()
+        container_layout.addWidget(self.load_notice)
         container_layout.addSpacing(35)
         container_layout.addWidget(search_frame)
 
@@ -290,7 +306,10 @@ class UserManagementView(QWidget):
 
         main_layout.addWidget(container_frame)
         self.all_users = []
-        self.load_data()
+        if self._defer_load:
+            self.load_data_async()
+        else:
+            self.load_data()
         
     def open_registration_dialog(self):
         dialog = RegistrationDialog(self)
@@ -359,6 +378,10 @@ class UserManagementView(QWidget):
         existing UI dictionary contract.
         """
         try:
+            reader = getattr(self, "_reader", None)
+            if reader is not None:
+                reader.cancel_delivery()
+                self._load_again = False
             rows = (
                 USER_REPOSITORY
                 .list_users(
@@ -371,6 +394,8 @@ class UserManagementView(QWidget):
                 for row in rows
                 if row["id"] != self._current_user_id()
             ]
+            self._load_status = "ready"
+            self.load_notice.hide()
 
             self.clear_user_list()
 
@@ -388,8 +413,97 @@ class UserManagementView(QWidget):
             self.all_users = []
             self.clear_user_list()
 
+    def _loading_users(self):
+        self._load_status = "loading"
+        self.all_users = []
+        self.clear_user_list()
+        self.load_notice.setText("Cargando usuarios…")
+        self.load_notice.show()
+        self.refresh_button.setText("Cargando…")
+        self.refresh_button.setEnabled(False)
+
+    def load_data_async(self):
+        if not self._accept_reads:
+            self._load_again = True
+            return False
+        if self._reader.running:
+            self._load_again = True
+            self._reader.cancel_delivery()
+            self._loading_users()
+            return False
+        try:
+            user_id = self._current_user_id()  # UI snapshot, never call Qt in worker.
+            query = USER_REPOSITORY.list_users
+            self._load_again = False
+            self._loading_users()
+            return self._reader.start(
+                lambda: query(active_only=True),
+                lambda rows: self._apply_user_snapshot(rows, user_id),
+                self._users_unavailable,
+            )
+        except Exception as error:
+            self._users_unavailable(error)
+            self._read_finished()
+            return False
+
+    def _apply_user_snapshot(self, rows, requested_user_id):
+        try:
+            if not self._accept_reads or requested_user_id != self._current_user_id():
+                self.all_users = []
+                self.clear_user_list()
+                self._load_status = "idle"
+                self.load_notice.setText("La sesión cambió. Actualiza la lista para continuar.")
+                self.load_notice.show()
+                return
+            self.all_users = [_to_legacy_user(row) for row in rows if row["id"] != requested_user_id]
+            self._load_status = "ready"
+            self.load_notice.hide()
+            if not self.all_users and not self.input_field.input_field.text().strip() and self.role_filter_combo.currentIndex() == 0:
+                self.clear_user_list()
+                self.show_no_results_message()
+            else:
+                self.filter_users()  # Apply the current search/role, not old values.
+        except Exception as error:
+            self._users_unavailable(error)
+
+    def _users_unavailable(self, error):
+        log_event(LOGGER, logging.ERROR, "desktop.users.read.failed",
+                  component="user_management", operation="list",
+                  exception_type=type(error).__name__, outcome="failed")
+        self.all_users = []
+        self._load_status = "error"
+        self.clear_user_list()
+        self.load_notice.setText("No se pudieron cargar los usuarios. Comprueba la conexión y pulsa Actualizar.")
+        self.load_notice.show()
+
+    def _read_finished(self):
+        if self._reader.running:
+            return
+        self.refresh_button.setText("Actualizar")
+        self.refresh_button.setEnabled(True)
+        if self._load_again and self._accept_reads:
+            self._load_again = False
+            self.load_data_async()
+
+    def hideEvent(self, event):
+        self._accept_reads = False
+        self._load_again = False
+        self._reader.cancel_delivery()
+        self.all_users = []
+        self._load_status = "idle"
+        self.clear_user_list()
+        super().hideEvent(event)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._accept_reads = True
+        if self._load_status == "idle":
+            self.load_data_async()
+
     def filter_users(self):
         """Filtra usuarios por texto de búsqueda y tipo de usuario"""
+        if self._load_status != "ready":
+            return
         search_text = self.input_field.input_field.text().strip().lower()
         role_filter_label = self.role_filter_combo.currentText().lower()
 
@@ -437,6 +551,7 @@ class UserManagementView(QWidget):
             item = self.scroll_layout.takeAt(0)
             widget = item.widget()
             if widget:
+                widget.hide()
                 widget.deleteLater()
 
     def show_all_users(self):
@@ -586,7 +701,7 @@ class UserManagementView(QWidget):
         self.delete_dialog.show()
 
     def refresh_data(self):
-        self.load_data()
+        self.load_data_async()
 
 class RegistrationDialog(QDialog):
     def __init__(self, parent=None):

@@ -1,0 +1,65 @@
+# PERF-01 — Lecturas de Gestión de usuarios
+
+2026-10-11. HD-022 / Desktop #27 abierto. Slice local, CI propia pendiente.
+
+## Alcance
+
+Home administrativo crea UserManagementView con defer_load=True: consulta
+list_users(active_only=True) en BackgroundCall, no dentro del constructor UI.
+La función worker captura únicamente el método del repository; identidad se
+lee en el hilo Qt antes de arrancar. El resultado vuelve queued al mismo hilo
+Qt, se convierte al DTO legacy y excluye la cuenta propia como antes.
+Actualización tras CRUD usa esa misma lectura async, sin mover escrituras.
+
+Actualizar/Cargando y aviso inline distinguen carga/error/vacío. Error no
+abre modal ni filtra diagnóstico privado; botón permite retry explícito.
+Al recibir snapshot se aplican búsqueda/rol actuales, no filtros antiguos.
+Payloads, validaciones, SQL, roles, transacciones y mutaciones no cambian.
+La vista sigue siendo administrativa; no se añade a Home del trabajador.
+
+## Ownership y resultados obsoletos
+
+- BackgroundCall.cancel_delivery descarta callbacks, no cancela ni revierte
+  la operación. running permanece True hasta terminar. No permite queries
+  superpuestos; finished se emite en el hilo UI tras completar/desprender resultados.
+- Un refresh tras mutation mientras hay lectura en vuelo descarta ese resultado
+  y acumula una sola relectura, después de que termine la anterior. No se
+  reintenta la mutación ni se comparte conexión/cursor Qt con el worker.
+- Hide limpia filas y descarta entrega; show solicita snapshot nuevo. Una
+  identidad diferente al recibir resultado impide aplicar filas de otra sesión.
+  El slot se libera y no se restaura la lista antigua.
+- load_data síncrono mantiene compatibilidad para callers/fixtures y también
+  descarta entrega antigua; no representa una ruta async por sí mismo.
+
+El helper agrega una señal finished; consumers previos conservan start/running
+y callbacks salvo que pidan cancel_delivery explícitamente. No se traslada
+ownership del scheduler, transporte, cámara, escritura de usuario o figuras.
+
+## Evidencia
+
+8 regresiones nuevas en test_user_read_responsiveness. Event bloquea consulta
+con timeout de seguridad 2 s; timer Qt avanza durante 80 ms de espera; el
+constructor no espera esa consulta y termina <500 ms en fixture. Se comprueban
+thread worker distinto y aplicación de widgets en UI, cancelación de entrega
+de éxito/fallo sin liberar slot temprano, coalescing de tres refresh, sesión
+cambiada, hide/show, error/retry/filtros vigentes, partial render y vacío normal.
+No son mediciones de DB/red/Jetson reales ni SLA de todos los clicks.
+
+Primer fixture hide/show falló porque su padre Qt nunca estaba visible; se
+ajustó a una jerarquía visible real y el caso pasa. La fixture de revisión
+visual espera explicitamente el resultado antes de comprobar geometría/datos,
+sin convertir esa espera de QA en un bloqueo de producción.
+Regresiones existentes Windows: 36/36 PASS; nuevas 8/8 PASS, compile/pip/diff
+check correctos. **387/387 Python oficiales** con MariaDB temporal/fresh Core
+v7 y cleanup confirmado; **98/98 focales Linux** sin red/.env y render responsive
+PASS. No SQL ni DB persistente modificados; CI propia requiere publicar.
+Evidencia fuera de Git `.hydrobox-review-20261011/perf01-users/`.
+
+## Pendiente
+
+PERF-01 sigue abierto: inicialización de otros catálogos/cultivos, cambio de
+cultivo, Historial/PDF y renders grandes, gen/ownership de otros readers durante
+mutation/logout. Lecturas UserManagement legacy síncronas y escrituras siguen
+síncronas. No interrupción del SQL en vuelo, cancelación física, paging nuevo,
+marco UI nuevo, Docker/OS/infraestructura real ni aceptación visual física.
+CI-02 conserva diagnóstico de SIGSEGV anterior; no atribuir fix a este slice.
