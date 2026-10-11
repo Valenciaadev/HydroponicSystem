@@ -2,14 +2,14 @@
 
 Actualizado: **2026-10-11**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: nuevo spine SUCCESS; ERR-02 slice de lecturas implementado localmente.**
+HD-022 / Desktop #27: spine y primer ERR-02 en CI SUCCESS; seguimiento de gráficas local.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `1fa25e6`; spine `38116391101` SUCCESS; Linux histórico `38104538905` SUCCESS | `6def269` + `626cdbb` ERR-02 y checkpoint de este corte; push pendiente |
-| Web `feature-valencia` | `248985d`; CI `38116395335` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | `04ea933` checkpoint documental del spine verde; push pendiente |
+| Desktop `feature/db-v2` | `8640143`; Linux `38118120722` SUCCESS amd64/ARM64; spine anterior `38116391101` SUCCESS | `e56dae9` seguimiento de gráficas ERR-02 + checkpoint de este corte; push pendiente |
+| Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
@@ -41,13 +41,17 @@ El usuario autorizó y se publicaron exactamente Desktop `1fa25e6` y Web
 `248985d`. Spine `38116391101` SUCCESS sobre los SHA nuevos; artifact descargado
 confirma refs/outcome y seis fronteras verdes. Web `38116395335` confirma
 backend/frontend SUCCESS en el checkpoint documental. No se omitió audit.
+El usuario autorizó y se publicaron Desktop `6def269`, `626cdbb`, `8640143` y
+Web `04ea933`. Linux `38118120722` SUCCESS en ambos jobs y Web `38118123216`
+SUCCESS backend/frontend. Son evidencia del primer slice, no del seguimiento
+local de gráficas `e56dae9`. Mobile se conserva limpio, sin cambios por costumbre.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **SEC-WEB-01/CAM-03 nuevo spine verde / ERR-02 slice local**.
+- Subfase: **ERR-02 primer slice publicado/CI verde; seguimiento de gráficas local**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -119,7 +123,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   SUCCESSFUL en 9m10s. Codecs cubiertos por Linux histórico separado; no HIL.
   Evidencia local fuera de Git `.hydrobox-review-20261011/spine-38116391101/`.
   Este run precede los cambios locales ERR-02 y no los acredita.
-- **ERR-02 slice `6def269` + `626cdbb` LOCAL / PUSH Y CI PENDIENTES**: rangos Hortalizas/Inicio,
+- **ERR-02 slice `6def269` + `626cdbb` PUBLICADO / CI LINUX SUCCESS**: rangos Hortalizas/Inicio,
   lectura/gráficas Historial usan logs estructurados sin str(error)/SQL/PII.
   Fallos invalidan límites/tooltips antiguos y gráficas parciales; historial
   distingue error de vacío y permite retry sin cachear el fallo. PDF bloqueado
@@ -133,10 +137,32 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   fresh Core v7 y cleanup confirmado. **8/8 empaquetado**, compilación y pip/diff
   check PASS. CI Linux añade regresión a ambos runners; no ARM64/JetPack físico
   ejecutado para este módulo. Aviso correcto: reabrir app, no navegar por vistas
-  reutilizadas. Los adapters de gráficos iniciales/otras lecturas y mutaciones
-  de compatibilidad siguen con deuda: ERR-02 no se cierra globalmente.
+  reutilizadas. Ese slice dejó gráficos iniciales/otras lecturas y mutaciones
+  con deuda; el seguimiento local de abajo atiende las gráficas. ERR-02 no se cierra globalmente.
   Ver `DESKTOP_PRESENTATION_ERROR_BOUNDARY.md`; no saneamiento universal ni
   solución de PERF-01/PDF async/errores de escritura por este corte.
+- **CI del primer slice `38118120722` SUCCESS** sobre `8640143`: amd64
+  12 scripts/entorno + 106 UI/API (1 skip OpenAPI sin checkout Web), ARM64
+  56 UI/API (1 mismo skip), incluidos 14 tests de ERR-02 y la propagación
+  repository→adapter→vista. Ambos jobs verifican además 27 media/controller con
+  H.264/VP8 sintéticos, runtime y artifacts. Instalación/upgrade/remove amd64
+  y runtime nativo ARM64 verdes. No JetPack/HIL ni nueva CI transversal.
+  Web `38118123216` sobre `04ea933` SUCCESS: Composer audit sin avisos,
+  223 Laravel/2440 assertions, npm audit 0, Vite, 13 Node cámara + 7 estilos.
+- **ERR-02 seguimiento `e56dae9` LOCAL / PUSH Y CI PENDIENTES**: frontera de
+  lectura/conversión/construcción/primer draw de gráficas iniciales. Inicio
+  distingue error de vacío con aviso fijo, no muestra canvas parcial ni imprime
+  diagnóstico SQL/PII/secreto. Figure sin manager global pyplot y deleteLater
+  del canvas que falla. Conserva valores, missing/zero, límite/UTC/orden/estilos
+  y layout aceptado; lecturas/draw aún síncronos, PERF-01 no resuelto. **8 pruebas
+  nuevas (22 en módulo); 49/49 focales Windows, 62/62 Linux sin red; 299/299
+  Python con MariaDB temporal/Core v7 y cleanup confirmado**, compilación/pip/
+  diff check PASS. Evidencia Linux fuera de Git en
+  `.hydrobox-review-20261011/err02-charts/`. No CI ni aceptación física de este
+  seguimiento todavía. Residuales: catálogo/info sensores, lecturas del selector
+  de cultivo, update_crop_selection, prints logout/Home y escritura/cleanup PDF.
+  Helper save_measurements_every_6h sigue ligado al hardware_thread inactivo;
+  no se reactiva. Ver alcance/límites en DESKTOP_PRESENTATION_ERROR_BOUNDARY.md.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -310,13 +336,14 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    no mezclar el spine histórico con este corte ni omitir checks. No
    cerrar #27 ni pedir credenciales/instalar OS para «mostrar vídeo» por ahora.
    Una prueba real requiere resolver OPS-01 y sus gates de infraestructura/HIL.
-3. ERR-02 slice `6def269`/`626cdbb` probado localmente; pedir autorización para
-   publicarlos junto con el checkpoint Desktop a `origin/feature/db-v2`, más
-   Web `04ea933` a `origin/feature-valencia`. Verificar ambos jobs Linux, incluidos
-   los nuevos tests contra runtime del paquete. No atribuirle el resultado
-   de `38116391101`, cuyo checkout Desktop precede ERR-02.
-4. Auditar/tratar ERR-02 residual (adapters de gráficos iniciales de Inicio,
-   mutaciones y otras lecturas de compatibilidad) sin redacción universal falsa.
+3. Push autorizado de esos cuatro commits cumplido; Linux `38118120722` y Web
+   `38118123216` SUCCESS, logs y regresiones inspeccionados. Pedir autorización
+   para publicar Desktop `e56dae9` y el checkpoint documental de este corte
+   a `origin/feature/db-v2`. Web/Mobile no tienen cambios nuevos. Verificar ambos
+   jobs Linux con las 22 regresiones del módulo; no atribuirles CI de `8640143`.
+4. Tratar ERR-02 residual: catálogo/info sensores, lecturas/cambio de cultivo,
+   logout/Home y PDF; sin redacción universal falsa. Gráficas iniciales ya
+   están en el seguimiento local probado, no rehacerlas desde cero.
    Después PERF-01 por fronteras: lecturas/snapshots queued y PDF con ownership
    seguro de figuras, demoras inyectadas y retry visible. CTRL-01 requiere
    diseño de transporte real. No cerrar #27, cambiar framework

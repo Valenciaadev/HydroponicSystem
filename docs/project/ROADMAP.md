@@ -519,15 +519,25 @@ Workflow publicado en `1fa25e6` y checkpoint Web `248985d` con autorización;
 spine `38116391101` SUCCESS y artifact confirma las tres refs/seis fronteras.
 Desktop 277 (2 skips de codecs), Web focal 84/1617 assertions, Edge 183 (4 skips),
 Firmware peer 2 y Android Node/JVM/lint/APK verdes; no hardware ni cierre #27.
-ERR-02 `6def269` implementado localmente: logs acotados de cultivos/rangos y
+ERR-02 `6def269` implementado y publicado: logs acotados de cultivos/rangos y
 Historial, límites/tooltips inválidos eliminados, error frente a vacío, retry y
 PDF bloqueado tras fallo de gráfica. Diez regresiones; 44/44 focales Windows y
 Linux, 287/287 Python con MariaDB temporal y cleanup. CI Linux añade tests en
 ambos runners. Seguimiento `626cdbb`: lectura strict opt-in/error seguro en
 adapters reales y conexión/UTC, sin cambiar default legacy; 14 regresiones,
 41 focales Windows/54 Linux y 291/291 Python finales con DB temporal/cleanup.
-Publicación/CI propia pendientes. Gráficos iniciales/otros adapters y mutaciones
-permanecen como residual ERR-02, no redacción universal. No cambio de contratos/SQL,
+Publicación autorizada con `8640143` cumplida: Linux `38118120722` SUCCESS
+amd64/ARM64, 106/56 UI/API ejecutadas (1 skip OpenAPI en cada runner), 27
+media/controller por arquitectura y runtime/artifacts. Web `04ea933` publicado,
+CI `38118123216` backend/frontend SUCCESS; no cambia su código ni Mobile.
+Seguimiento local `e56dae9` trata las gráficas iniciales: errores de lectura,
+conversión, construcción/draw distinguidos de empty, mensaje público fijo y
+figures sin manager global pyplot. **8 regresiones nuevas (22 en módulo), 49
+focales Windows/62 Linux y 299/299 Python** con MariaDB temporal y cleanup.
+Push/CI de este seguimiento pendientes; la CI verde de `8640143` no lo acredita.
+Catálogo/info sensores, selector/cambio de cultivo, logout/Home y PDF siguen
+como residual ERR-02, no redacción universal. Lecturas/draw siguen síncronos:
+PERF-01 no queda resuelto. No cambio de contratos/SQL,
 hardware o UI de éxito ni saneamiento universal. Ver
 `DESKTOP_PRESENTATION_ERROR_BOUNDARY.md`; PERF-01 sigue pendiente.
 Cámara/relay/HIL y transporte físico
