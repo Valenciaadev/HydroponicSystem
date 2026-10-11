@@ -1,6 +1,7 @@
 # CI-02 — Finalización del renderer Qt
 
-2026-10-11. Corrección local 219a8a9; CI del nuevo código pendiente.
+2026-10-11. Corrección 219a8a9 publicada con 03d6d1b;
+CI 38179656840 SUCCESS ambos jobs, primer intento.
 
 ## Evidencia y límites del diagnóstico
 
@@ -44,7 +45,11 @@ PNGs y manifest. Diez ejecuciones Linux consecutivas del programa completo
 terminan 0. Además incluido en 95 focales Windows/Linux y 405 Python oficiales.
 Workflow incorpora ambas pruebas en amd64 y ARM64 con sus Python nativos.
 
-Validación local no equivale a CI nueva verde. Mantener CI-02 abierto hasta
-publicar 219a8a9 junto al siguiente bloque y examinar ambos jobs sin retry
-silencioso. Si reaparece, conservar salida nativa y ampliar diagnóstico; no
+El usuario autorizó y se publicaron 219a8a9/a2dd80c/03d6d1b. 38179656840
+SUCCESS amd64/ARM64 en primer intento: 253/193 UI/API (1 skip OpenAPI por
+runner), incluidos 2 lifecycle + 16 Cultivos; ambos también 27 media/controller,
+runtime/artifacts y amd64 renders/upgrade/remove. No hubo rerun.
+Defecto de ownership corregido y verificado en CI; el mecanismo exacto del
+SIGSEGV histórico no queda demostrado ni se garantiza ausencia futura.
+Conservar ambos fallos/vigilancia. Si reaparece, ampliar diagnóstico; no
 atribuirlo a DB, hardware, OS o dependencias sin evidencia.

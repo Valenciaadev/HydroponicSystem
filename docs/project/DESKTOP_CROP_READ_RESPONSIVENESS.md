@@ -1,6 +1,7 @@
 # PERF-01 — Lecturas de Gestión de hortalizas
 
-2026-10-11. HD-022 / Desktop #27 abierto. Código local; CI propia pendiente.
+2026-10-11. HD-022 / Desktop #27 abierto. a2dd80c publicado con 03d6d1b;
+CI 38179656840 SUCCESS amd64/ARM64, primer intento.
 
 ## Alcance
 
@@ -58,8 +59,10 @@ QA; no añade una espera bloqueante a Home de producción.
 
 ## Pendiente
 
-Publicar con autorización y comprobar CI Linux amd64/ARM64 del nuevo SHA.
+Push autorizado de a2dd80c/219a8a9/03d6d1b cumplido. CI 38179656840 SUCCESS:
+253/193 UI/API (1 skip por runner), 16 Cultivos + 2 lifecycle, ambos 27 media/
+controller, runtime/artifacts; amd64 también renders/upgrade/remove.
 PERF-01 global sigue abierto: escrituras, otros catálogos/lecturas iniciales,
-Summary al cambiar de cultivo, Historial/PDF y renders grandes. No se trasladó
+Summary tiene nuevo slice local separado; Historial/PDF y renders grandes. No se trasladó
 Matplotlib/figuras, transporte físico ni cámara. No DB persistente, Jetson,
 hardware, OS, secretos ni deployment modificados; #27 permanece abierto.

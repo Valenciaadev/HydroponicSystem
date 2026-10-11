@@ -584,18 +584,28 @@ no SQL ni mutación, no libera slot temprano; relectura coalesced y hide/show.
 387/387 Python con DB temporal/cleanup, 98 Linux + render. `38178177732`
 falla amd64 al salir del renderer tras 235 UI/API OK (1 skip); ARM64 SUCCESS.
 No métricas DB/Jetson reales ni PERF global cerrado. Ver
-DESKTOP_USER_READ_RESPONSIVENESS.md. Cultivos `a2dd80c` local: catálogo/rangos,
+DESKTOP_USER_READ_RESPONSIVENESS.md. Cultivos `a2dd80c` publicado: catálogo/rangos,
 selector y relectura postwrite en worker, identity/dialog ownership, coalescing,
 guardia de selección y sin retry/rollback ficticio. Escritura sigue síncrona.
 16 regresiones nuevas; 405/405 Python DB temporal/cleanup, 95 focales Windows/
-Linux + render. Ver DESKTOP_CROP_READ_RESPONSIVENESS.md. CI del nuevo código
-pendiente; siguiente ownership de otros readers/Historial/PDF.
+Linux + render. Publicado con `03d6d1b`, CI `38179656840` SUCCESS amd64/ARM64,
+253/193 UI/API (1 skip por runner), 16 Cultivos/2 lifecycle, 27 media/controller
+por arquitectura, renders/runtime/artifacts. Ver DESKTOP_CROP_READ_RESPONSIVENESS.md.
+Inicio `5d4319b` local: rangos/catálogo worker, generation/identidad y relectura
+última petición coalesced para ambos roles; hide/show/close y cleanup fallido
+protegidos. QA espera delivery antes de expandir Hortalizas, no UI productiva.
+13 regresiones nuevas; 418 Python con DB temporal/cleanup, 103 focales Windows/
+Linux + renders; captura Qt Windows trabajador y Linux admin inspeccionadas.
+Gráficas/draw siguen sync. Ver DESKTOP_SUMMARY_READ_RESPONSIVENESS.md.
+CI del nuevo código pendiente; siguiente otros readers/Historial/PDF.
 No redacción universal.
 CI-02 reaparece en `38178177732`, fase de salida localizada; sonda confirma
-11 widgets nativos sobrevivientes a close/main. Fix `219a8a9` local mantiene
+11 widgets nativos sobrevivientes a close/main. Fix `219a8a9` mantiene
 QApplication hasta cleanup DeferredDelete, 2 regresiones Windows/Linux y 10
-renders Linux exit 0; causalidad SIGSEGV/CI nueva aún pendientes, sin rerun
-silencioso ni cambio Qt/OS. Ver DESKTOP_RENDERER_LIFECYCLE.md.
+renders Linux exit 0. Publicado con `03d6d1b`: `38179656840` SUCCESS ambos jobs
+primer intento; ownership fix verificado, mecanismo exacto SIGSEGV no probado,
+conservar ambos fallos/vigilancia. Sin rerun silencioso ni cambio Qt/OS.
+Ver DESKTOP_RENDERER_LIFECYCLE.md.
 Otras lecturas/draw siguen síncronos:
 PERF-01 no queda resuelto. No cambio de contratos/SQL,
 hardware o UI de éxito ni saneamiento universal. Ver
