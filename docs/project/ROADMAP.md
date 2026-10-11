@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-10-10
+Actualizado: 2026-10-11
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -515,8 +515,21 @@ CI propietaria `38115890458` backend/frontend SUCCESS confirma audits, build,
 223 Laravel y 20 Node; no es acceptance física. Ver Web/docs/FRONTEND_TAILWIND4_IMPLEMENTATION.md.
 Después de ese verde se prepararon pins inmutables Web `c5c7b8d`/Mobile `7edf927`
 y una regresión que compara sus manifests desde Git, 6/6 tests + mirrors PASS.
-Publicación del workflow y repetición transversal aún pendientes; no atribuirle
-el SUCCESS histórico ni cerrar #27 por la CI propietaria de CAM-03/SEC-WEB-01.
+Workflow publicado en `1fa25e6` y checkpoint Web `248985d` con autorización;
+spine `38116391101` SUCCESS y artifact confirma las tres refs/seis fronteras.
+Desktop 277 (2 skips de codecs), Web focal 84/1617 assertions, Edge 183 (4 skips),
+Firmware peer 2 y Android Node/JVM/lint/APK verdes; no hardware ni cierre #27.
+ERR-02 `6def269` implementado localmente: logs acotados de cultivos/rangos y
+Historial, límites/tooltips inválidos eliminados, error frente a vacío, retry y
+PDF bloqueado tras fallo de gráfica. Diez regresiones; 44/44 focales Windows y
+Linux, 287/287 Python con MariaDB temporal y cleanup. CI Linux añade tests en
+ambos runners. Seguimiento `626cdbb`: lectura strict opt-in/error seguro en
+adapters reales y conexión/UTC, sin cambiar default legacy; 14 regresiones,
+41 focales Windows/54 Linux y 291/291 Python finales con DB temporal/cleanup.
+Publicación/CI propia pendientes. Gráficos iniciales/otros adapters y mutaciones
+permanecen como residual ERR-02, no redacción universal. No cambio de contratos/SQL,
+hardware o UI de éxito ni saneamiento universal. Ver
+`DESKTOP_PRESENTATION_ERROR_BOUNDARY.md`; PERF-01 sigue pendiente.
 Cámara/relay/HIL y transporte físico
 productivo permanecen pendientes; no se cierra #27 por este módulo.
 

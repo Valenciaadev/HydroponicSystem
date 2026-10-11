@@ -1,15 +1,15 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-10-10**. Leer junto con `AGENTS.md`; Git y código real
+Actualizado: **2026-10-11**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: Web/Mobile hardening con CI propietaria verde; pins nuevos locales / spine pendiente.**
+HD-022 / Desktop #27: nuevo spine SUCCESS; ERR-02 slice de lecturas implementado localmente.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `b9fbeca`; spine histórico `38105257873` SUCCESS; Linux `38104538905` SUCCESS | pins Web `c5c7b8d` / Mobile `7edf927`, regresión + checkpoint de este corte; push pendiente |
-| Web `feature-valencia` | `c5c7b8d`; CI `38115890458` backend/frontend SUCCESS | `248985d`: documentación de CI y comparación Linux/Windows; push pendiente |
+| Desktop `feature/db-v2` | `1fa25e6`; spine `38116391101` SUCCESS; Linux histórico `38104538905` SUCCESS | `6def269` + `626cdbb` ERR-02 y checkpoint de este corte; push pendiente |
+| Web `feature-valencia` | `248985d`; CI `38116395335` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | `04ea933` checkpoint documental del spine verde; push pendiente |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
@@ -37,15 +37,17 @@ Desktop `b9fbeca`. Web `38115890458` SUCCESS confirma audits, 223 Laravel,
 build y 20 Node. Solo después de esa evidencia se actualizan localmente los
 pins Web/Mobile a `c5c7b8d`/`7edf927`, ambos publicados/verificados. Nueva
 regresión lee los dos manifests desde los propios SHA y exige igualdad de bytes.
-Pins/workflow nuevos todavía sin publicar: no reutilizar el verde histórico
-como evidencia de este corte. No se omitió audit ni se adelantó este gate.
+El usuario autorizó y se publicaron exactamente Desktop `1fa25e6` y Web
+`248985d`. Spine `38116391101` SUCCESS sobre los SHA nuevos; artifact descargado
+confirma refs/outcome y seis fronteras verdes. Web `38116395335` confirma
+backend/frontend SUCCESS en el checkpoint documental. No se omitió audit.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **SEC-WEB-01 y CAM-03 CI propietaria verde / pins locales / nueva transversal pendiente**.
+- Subfase: **SEC-WEB-01/CAM-03 nuevo spine verde / ERR-02 slice local**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -108,6 +110,33 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
 
 ## Verificación
 
+- **Spine `38116391101` SUCCESS** sobre Desktop `1fa25e6`, Web `c5c7b8d`,
+  Mobile `7edf927`: artifact `hydrobox.ecosystem-integration-evidence.v1`,
+  outcome=passed y seis pasos. Mirrors, Sync HTTPS/SQLite, MQTT mTLS efímero,
+  simulación Desktop/Edge/Firmware/Core, Web focal y Android completos.
+  Edge 183 (4 skips), Firmware peer 2, Desktop 277 (2 skips de codecs
+  opcionales), Web 84/1617 assertions; Android Node/JVM/lint/APK y build
+  SUCCESSFUL en 9m10s. Codecs cubiertos por Linux histórico separado; no HIL.
+  Evidencia local fuera de Git `.hydrobox-review-20261011/spine-38116391101/`.
+  Este run precede los cambios locales ERR-02 y no los acredita.
+- **ERR-02 slice `6def269` + `626cdbb` LOCAL / PUSH Y CI PENDIENTES**: rangos Hortalizas/Inicio,
+  lectura/gráficas Historial usan logs estructurados sin str(error)/SQL/PII.
+  Fallos invalidan límites/tooltips antiguos y gráficas parciales; historial
+  distingue error de vacío y permite retry sin cachear el fallo. PDF bloqueado
+  tras fallo de gráfica, también por llamada directa; éxito sin ruta en log.
+  Primer corte 10 regresiones/44 focales Windows y Linux/287 Python. La revisión
+  de adapters reales detectó que devolvían [] antes de entrar a la vista:
+  `626cdbb` añade strict keyword-only opt-in, error público fijo y logs acotados
+  también en conexión/UTC. Retornos legacy por defecto, SQL/periodos/UTC y datos
+  válidos preservados. **14 regresiones nuevas; 41/41 focales Windows y 54/54
+  Linux** aislado sin red; **291/291 Python finales** con MariaDB temporal,
+  fresh Core v7 y cleanup confirmado. **8/8 empaquetado**, compilación y pip/diff
+  check PASS. CI Linux añade regresión a ambos runners; no ARM64/JetPack físico
+  ejecutado para este módulo. Aviso correcto: reabrir app, no navegar por vistas
+  reutilizadas. Los adapters de gráficos iniciales/otras lecturas y mutaciones
+  de compatibilidad siguen con deuda: ERR-02 no se cierra globalmente.
+  Ver `DESKTOP_PRESENTATION_ERROR_BOUNDARY.md`; no saneamiento universal ni
+  solución de PERF-01/PDF async/errores de escritura por este corte.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -272,17 +301,23 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 1. El commit/push previo solicitado está cumplido: `911fb7f`, `bc6cc9e` y
    `0dc2fd1` en origin, CI verde. #26 conserva su cierre histórico.
-2. Publicación autorizada Web `c5c7b8d` / Desktop `b9fbeca` cumplida y Web CI
-   `38115890458` backend/frontend SUCCESS. Solicitar push del nuevo módulo
-   Desktop (pins + regresión + continuidad) a `origin/feature/db-v2` y del
-   checkpoint documental Web a `origin/feature-valencia`.
-3. Ese push Desktop debe activar la transversal con SHA completos nuevos:
+2. Publicaciones autorizadas Web `c5c7b8d`/`248985d` y Desktop
+   `b9fbeca`/`1fa25e6` cumplidas. Web `38115890458` y `38116395335` SUCCESS.
+   Run conjunto `38116391101` SUCCESS y artifact inspeccionado. Verifica refs:
    Web `c5c7b8d8d075475720056ea35e9263bb27b86c73`, Mobile
    `7edf927acb14156d0e6e8127186dedaebd571511` (código con CI propietaria verde,
    no el checkpoint documental posterior). Inspeccionar resultado/evidencia;
    no mezclar el spine histórico con este corte ni omitir checks. No
    cerrar #27 ni pedir credenciales/instalar OS para «mostrar vídeo» por ahora.
    Una prueba real requiere resolver OPS-01 y sus gates de infraestructura/HIL.
-4. CAM-03/SEC-WEB-01 tienen CI propietaria verde, transversal nueva pendiente;
-   CTRL-01, PERF-01 y ERR-02 siguen en inventario. No cerrar #27, cambiar framework
+3. ERR-02 slice `6def269`/`626cdbb` probado localmente; pedir autorización para
+   publicarlos junto con el checkpoint Desktop a `origin/feature/db-v2`, más
+   Web `04ea933` a `origin/feature-valencia`. Verificar ambos jobs Linux, incluidos
+   los nuevos tests contra runtime del paquete. No atribuirle el resultado
+   de `38116391101`, cuyo checkout Desktop precede ERR-02.
+4. Auditar/tratar ERR-02 residual (adapters de gráficos iniciales de Inicio,
+   mutaciones y otras lecturas de compatibilidad) sin redacción universal falsa.
+   Después PERF-01 por fronteras: lecturas/snapshots queued y PDF con ownership
+   seguro de figuras, demoras inyectadas y retry visible. CTRL-01 requiere
+   diseño de transporte real. No cerrar #27, cambiar framework
    sin decisión, merge, provisioning, hardware o deployment por estos tests.

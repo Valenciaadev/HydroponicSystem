@@ -129,7 +129,9 @@ publicado; bloqueo audit histórico `38106924831` resuelto por SEC-WEB-01 en
 `c5c7b8d`. Mobile `7edf927` publicado añade defensa equivalente con CSP
 relay-only; CI `38107521544` SUCCESS Node/JVM/lint/APK. DEC-081 aceptada y Web
 `c5c7b8d` publicado con Tailwind 4/audit 0/tests/QA sintética verdes; CI Web
-`38115890458` backend/frontend SUCCESS. Pins Web/Mobile actualizados solo
-localmente después de ambos verdes; publicación y nueva transversal pendientes.
+`38115890458` backend/frontend SUCCESS. Pins Web/Mobile publicados en Desktop
+`1fa25e6` después de ambos verdes; nueva transversal `38116391101` SUCCESS.
+Artifact confirma Desktop `1fa25e6`/Web `c5c7b8d`/Mobile `7edf927`, seis pasos,
+Desktop 277 (2 skips de codecs), Web focal 84, Edge/Firmware y Android verdes.
 #27 sigue OPEN y no se
 declara el piloto listo por los tests locales del receptor.
