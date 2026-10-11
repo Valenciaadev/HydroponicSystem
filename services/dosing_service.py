@@ -1,6 +1,7 @@
+import logging
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
-from config.logging_config import get_logger
+from config.logging_config import get_logger, log_event
 from models.repositories.actuator_repository import ActuatorRepository
 from models.repositories.nutrient_repository import NutrientRepository
 from services.dispatch_error import DispatchError
@@ -261,12 +262,13 @@ class DosingService:
                 error_message,
             )
 
-        except Exception:
+        except Exception as error:
             # No ocultar el error operativo original si el
             # seguimiento DB también falla.
-            LOGGER.exception(
-                "No se pudo persistir el fallo de dosing command=%s",
-                command_uuid,
+            log_event(
+                LOGGER, logging.ERROR, "dosing.failure_persistence.failed",
+                component="dosing", command_uuid=command_uuid,
+                exception_type=type(error).__name__, outcome="failed",
             )
 
     def request_manual_dose(
@@ -382,12 +384,17 @@ class DosingService:
             accepted = submitter(command)
 
         except Exception as error:
+            log_event(
+                LOGGER, logging.WARNING, "dosing.dispatch.failed",
+                component="dosing", command_uuid=command_uuid,
+                exception_type=type(error).__name__, outcome="adapter_exception",
+            )
             self._mark_failed_best_effort(
                 command_uuid,
                 (
                     "El gateway Edge "
                     "produjo una excepción al "
-                    f"aceptar la dosis: {error}"
+                    "aceptar la dosis."
                 ),
             )
 
@@ -424,14 +431,13 @@ class DosingService:
             )
 
         except Exception as error:
-            # La dosis ya fue aceptada por hardware.
+            # La dosis ya fue aceptada por el gateway, no confirmada físicamente.
             # No debemos fingir que el handoff no ocurrió.
-            tracking_error = str(
-                error
-            )
-            LOGGER.exception(
-                "Edge aceptó dosing, pero mark_sent falló command=%s",
-                command_uuid,
+            tracking_error = "No fue posible actualizar el seguimiento de la dosis."
+            log_event(
+                LOGGER, logging.ERROR, "dosing.tracking.failed",
+                component="dosing", command_uuid=command_uuid,
+                exception_type=type(error).__name__, outcome="failed",
             )
 
         return {

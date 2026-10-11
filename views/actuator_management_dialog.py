@@ -16,6 +16,7 @@ from controllers.auth_controller import show_message
 from services.dosing_service import DosingService
 from views.title_bar import TitleBar
 from views.background import BackgroundCall
+from views.control_errors import dosing_failure_message, report_control_failure
 
 
 RECOMMENDED_DOSE_BY_NUTRIENT_KEY = {
@@ -38,7 +39,7 @@ class ActuatorManagementDialog(QDialog):
         self,
         parent_app,
         actuator_key=None,
-        *, defer_load=False,
+        *, defer_load=False, control_owner=None, can_control=True,
     ):
         super().__init__(parent_app)
 
@@ -47,10 +48,15 @@ class ActuatorManagementDialog(QDialog):
         ).strip()
 
         self.parent_app = parent_app
+        # The Qt/modal owner may be an ActuatorView, not the application that
+        # owns the gateway and authenticated identity. Keep them separate.
+        self.control_owner = parent_app if control_owner is None else control_owner
+        self.can_control = bool(can_control)
         self.dosing_service = DosingService()
         self._defer_load = defer_load
         self._context_loaded = False
         self._nutrient_context = None
+        self._context_failed = False
         self._reader = BackgroundCall(self)
 
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
@@ -266,8 +272,10 @@ class ActuatorManagementDialog(QDialog):
         self._refresh_edge_controls()
 
     def _edge_available(self):
+        if not self.can_control:
+            return False
         checker = getattr(
-            self.parent_app,
+            self.control_owner,
             "edge_available",
             None,
         )
@@ -314,7 +322,7 @@ class ActuatorManagementDialog(QDialog):
         if self._defer_load and not self._context_loaded:
             query = self.dosing_service.get_nutrient_for_actuator
             key = self.actuator_key
-            self._reader.start(lambda: query(key), self._context_ready, lambda error: self._context_ready(None))
+            self._reader.start(lambda: query(key), self._context_ready, self._context_unavailable)
         else:
             self._refresh_nutrient_context()
         self._refresh_edge_controls()
@@ -399,7 +407,15 @@ class ActuatorManagementDialog(QDialog):
         nutrient = (
             self._current_nutrient()
         )
+        if self._context_failed:
+            return
 
+        try:
+            self._apply_nutrient_context(nutrient)
+        except Exception as error:
+            self._context_unavailable(error)
+
+    def _apply_nutrient_context(self, nutrient):
         if nutrient is None:
             self.nutrient_name_label.setText(
                 "Nutriente no disponible"
@@ -438,7 +454,7 @@ class ActuatorManagementDialog(QDialog):
             return
 
         edge_gateway = getattr(
-            self.parent_app,
+            self.control_owner,
             "edge_gateway",
             None,
         )
@@ -458,8 +474,9 @@ class ActuatorManagementDialog(QDialog):
 
         if nutrient is None:
             show_message(
-                "Nutriente desconocido",
-                (
+                "Datos no disponibles" if self._context_failed else "Nutriente desconocido",
+                ("No fue posible consultar el nutriente. No se enviará una dosis."
+                 if self._context_failed else
                     "No existe un nutriente activo "
                     "asociado a este actuador."
                 ),
@@ -520,11 +537,10 @@ class ActuatorManagementDialog(QDialog):
             )
 
         except Exception as error:
+            report_control_failure(error, "dose_request")
             show_message(
-                "Dosificación no aceptada",
-                str(
-                    error
-                ),
+                "Resultado no confirmado",
+                dosing_failure_message(error),
                 message_type="error",
                 parent=self,
             )
@@ -535,6 +551,7 @@ class ActuatorManagementDialog(QDialog):
         ]
 
         if tracking_error:
+            report_control_failure(tracking_error, "dose_tracking")
             show_message(
                 "Dosis aceptada con advertencia",
                 (
@@ -542,8 +559,8 @@ class ActuatorManagementDialog(QDialog):
                     f"{result['nutrient_name']} fue "
                     "registrada en el sistema, "
                     "pero no fue posible actualizar "
-                    "correctamente su seguimiento en DB v2.\n\n"
-                    f"Detalle: {tracking_error}"
+                    "correctamente su seguimiento. La aplicación física no está "
+                    "confirmada. Revisa su estado antes de repetirla."
                 ),
                 message_type="warning",
                 parent=self,
@@ -573,7 +590,7 @@ class ActuatorManagementDialog(QDialog):
         a valid authenticated requester.
         """
         getter = getattr(
-            self.parent_app,
+            self.control_owner,
             "get_authenticated_user_id",
             None,
         )
@@ -599,7 +616,6 @@ class ActuatorManagementDialog(QDialog):
     def _current_nutrient(self):
         if self._context_loaded:
             return self._nutrient_context
-        self._context_loaded = True
         try:
             self._nutrient_context = (
                 self.dosing_service
@@ -607,11 +623,23 @@ class ActuatorManagementDialog(QDialog):
                     self.actuator_key
                 )
             )
-        except Exception:
-            self._nutrient_context = None
+            self._context_loaded = True
+            self._context_failed = False
+        except Exception as error:
+            self._context_unavailable(error)
         return self._nutrient_context
 
+    def _context_unavailable(self, error):
+        report_control_failure(error, "nutrient_context")
+        self._context_loaded = False
+        self._context_failed = True
+        self._nutrient_context = None
+        self.nutrient_name_label.setText("No fue posible cargar el nutriente")
+        self.dose_hint_label.setText("Cierra y vuelve a abrir la ventana para intentarlo de nuevo.")
+        self._refresh_edge_controls()
+
     def _context_ready(self, nutrient):
+        self._context_failed = False
         self._context_loaded = True
         self._nutrient_context = nutrient
         self._refresh_nutrient_context()

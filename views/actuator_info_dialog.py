@@ -16,6 +16,7 @@ from PyQt5.QtGui import QFont, QIcon
 from models.repositories.actuator_repository import ActuatorRepository
 from views.title_bar import TitleBar
 from views.background import BackgroundCall
+from views.control_errors import report_control_failure
 from views.display import (
     available_screen_size,
     responsive_form_columns,
@@ -286,7 +287,7 @@ class ActuatorInfoDialog(QDialog):
                 query = self.actuator_repository.get_by_key
                 key = self.actuator_key
                 self._reader.start(lambda: query(key), self._apply_actuator_data,
-                                   lambda error: self.name_input.input_field.setPlaceholderText("No fue posible cargar los datos"))
+                                   self._actuator_unavailable)
             else:
                 self.load_actuator_data()
 
@@ -397,27 +398,33 @@ class ActuatorInfoDialog(QDialog):
             )
 
         except Exception as error:
-            print(
-                "No se pudo cargar "
-                "el actuador DB v2: "
-                f"{error}"
-            )
-
-            return
-
-
-        if row is None:
-            print(
-                "No se encontró el actuador: "
-                f"{self.actuator_key}"
-            )
-
+            self._actuator_unavailable(error)
             return
 
 
         self._apply_actuator_data(row)
 
+    def _clear_actuator_fields(self):
+        for name in (
+            "name", "key", "type", "safe_state", "desired_state", "reported_state", "availability",
+        ):
+            field = getattr(self, name + "_input").input_field
+            field.clear()
+            field.setPlaceholderText("")
+
+    def _actuator_unavailable(self, error):
+        report_control_failure(error, "actuator_metadata")
+        self._clear_actuator_fields()
+        self.name_input.input_field.setPlaceholderText("No fue posible cargar los datos")
+
     def _apply_actuator_data(self, row):
+        try:
+            self._clear_actuator_fields()
+            self._set_actuator_data(row)
+        except Exception as error:
+            self._actuator_unavailable(error)
+
+    def _set_actuator_data(self, row):
         if row is None:
             self.name_input.input_field.setPlaceholderText("Actuador no disponible")
             return

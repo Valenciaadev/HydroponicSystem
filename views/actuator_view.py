@@ -16,14 +16,15 @@ from views.actuator_info_dialog import ActuatorInfoDialog
 from views.actuator_management_dialog import ActuatorManagementDialog
 from models.repositories.actuator_repository import ActuatorRepository
 from services.actuator_command_service import ActuatorCommandService
-from services.operational_status import OperationalStatusService
+from services.operational_status import OperationalStatusService, StatusPresentation
 from views.operational_status import (
     OperationalStatusBanner,
     OperationalStatusLabel,
 )
 from views.display import sharp_pixmap
 from views.background import BackgroundCall
-from views.ui_components import exec_message_box
+from views.ui_components import EmptyStateCard, exec_message_box
+from views.control_errors import report_control_failure
 
 
 ACTUATOR_ICONS = {
@@ -426,9 +427,12 @@ class ActuatorView(QWidget):
                         ),
                     )
                     if result["tracking_error"]:
-                        print(
-                            "⚠️ El comando fue aceptado, pero no pudo "
-                            f"marcarse sent: {result['tracking_error']}"
+                        report_control_failure(result["tracking_error"], "command_tracking")
+                        exec_message_box(
+                            self, "Orden aceptada con advertencia",
+                            "El sistema de control aceptó la solicitud, pero no se pudo actualizar "
+                            "su seguimiento. La ejecución física no está confirmada. "
+                            "Revisa su estado antes de repetirla.", icon=QMessageBox.Warning,
                         )
                 except Exception as error:
                     toggle_button.setChecked(
@@ -437,9 +441,12 @@ class ActuatorView(QWidget):
                     update_toggle_style(
                         previous_state
                     )
-                    print(
-                        "❌ Cambio de actuador rechazado: "
-                        f"{error}"
+                    report_control_failure(error, "command_request")
+                    exec_message_box(
+                        self, "Resultado no confirmado",
+                        "No se pudo confirmar el resultado de la solicitud. "
+                        "Revisa el estado antes de volver a intentarlo; no se ha reintentado automáticamente.",
+                        icon=QMessageBox.Critical,
                     )
                     self.refresh_operational_status()
                     return
@@ -489,6 +496,30 @@ class ActuatorView(QWidget):
 
     def populate_actuators(self):
         try:
+            self._populate_actuators()
+        except Exception as error:
+            self._clear_actuator_cards()
+            self._catalog_unavailable(error)
+
+    def _catalog_unavailable(self, error):
+        report_control_failure(error, "actuator_catalog")
+        self.actuators_list_layout.addWidget(EmptyStateCard(
+            "No se pudo cargar el catálogo",
+            "Cierra y vuelve a abrir la aplicación para intentarlo de nuevo.",
+        ))
+
+    def _clear_actuator_cards(self):
+        while self.actuators_list_layout.count():
+            widget = self.actuators_list_layout.takeAt(0).widget()
+            if widget is not None:
+                widget.hide()
+                widget.deleteLater()
+        self._edge_controls.clear()
+        self._actuator_widgets.clear()
+
+    def _populate_actuators(self):
+        self._clear_actuator_cards()
+        try:
             actuators = (
                 self.actuator_repository
                 .list_actuators(
@@ -497,17 +528,19 @@ class ActuatorView(QWidget):
             )
 
         except Exception as error:
-            print(
-                "No se pudieron cargar "
-                "los actuadores DB v2: "
-                f"{error}"
-            )
-
+            self._catalog_unavailable(error)
             return
 
+        if not actuators:
+            self.actuators_list_layout.addWidget(EmptyStateCard(
+                "No hay actuadores disponibles", "Todavía no existen actuadores activos para mostrar.",
+            ))
+            return
+        command_error = None
         try:
             commands = self.actuator_repository.list_latest_commands_by_actuator()
-        except Exception:
+        except Exception as error:
+            command_error = error
             commands = {}
 
         for actuator in actuators:
@@ -530,6 +563,8 @@ class ActuatorView(QWidget):
                 actuator=actuator,
                 command=commands.get(actuator["actuator_key"]),
             )
+        if command_error is not None:
+            self._operational_unavailable(command_error)
 
     def _gateway_snapshot(self):
         getter = getattr(self.parent_app, "edge_status", None)
@@ -570,35 +605,34 @@ class ActuatorView(QWidget):
                                   self._operational_unavailable)
 
     def _apply_operational_data(self, actuators, commands):
+        try:
+            self._set_operational_data(actuators, commands)
+        except Exception as error:
+            self._operational_unavailable(error)
+
+    def _set_operational_data(self, actuators, commands):
         self.edge_status_banner.set_status(self.status_service.gateway(self._gateway_snapshot()))
         for actuator in actuators:
             key = actuator["actuator_key"]
             self._apply_actuator_status(key, actuator, commands.get(key))
 
     def _operational_unavailable(self, error):
-        fallback = self.status_service.gateway(None)
-        self.edge_status_banner.set_status(type(fallback)(fallback.key, "Estado no disponible", "No fue posible actualizar el estado del equipo.", fallback.tone))
+        report_control_failure(error, "actuator_status")
+        fallback = StatusPresentation("unknown", "Estado no disponible", "No fue posible actualizar el estado del equipo.", "muted")
+        self.edge_status_banner.set_status(fallback)
+        for widgets in self._actuator_widgets.values():
+            for widget in widgets.values():
+                widget.set_status(fallback)
+            widgets["command"].setVisible(True)
 
     def refresh_operational_status(self):
-        self.edge_status_banner.set_status(
-            self.status_service.gateway(self._gateway_snapshot())
-        )
         try:
             actuators = self.actuator_repository.list_actuators(active_only=True)
             commands = self.actuator_repository.list_latest_commands_by_actuator()
         except Exception as error:
-            fallback = self.status_service.gateway(None)
-            fallback = type(fallback)(
-                fallback.key,
-                "Estado no disponible",
-                f"No fue posible refrescar Core: {type(error).__name__}.",
-                fallback.tone,
-            )
-            self.edge_status_banner.set_status(fallback)
+            self._operational_unavailable(error)
             return
-        for actuator in actuators:
-            key = actuator["actuator_key"]
-            self._apply_actuator_status(key, actuator, commands.get(key))
+        self._apply_operational_data(actuators, commands)
 
     def show_actuator_info(
         self,
@@ -623,17 +657,24 @@ class ActuatorView(QWidget):
     def _open_dialog(self, dialog_type, actuator_key, label):
         self._active_dialog = None
         try:
+            options = {"defer_load": True}
+            if dialog_type is ActuatorManagementDialog:
+                options.update(
+                    control_owner=self.parent_app,
+                    can_control=self.can_control and self.allow_dose_management,
+                )
             self._active_dialog = dialog_type(
                 self,
                 actuator_key,
-                defer_load=True,
+                **options,
             )
             self._active_dialog.exec_()
         except Exception as error:
+            report_control_failure(error, "actuator_dialog")
             exec_message_box(
                 self,
                 "No fue posible abrir la ventana",
-                f"Ocurrió un error al abrir {label}.\n\nDetalle: {error}",
+                f"Ocurrió un error al abrir {label}. Puedes volver a intentarlo.",
                 icon=QMessageBox.Critical,
             )
         finally:

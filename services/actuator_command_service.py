@@ -38,7 +38,7 @@ class ActuatorCommandService:
                 message,
                 **kwargs,
             )
-        except Exception:
+        except Exception as error:
             log_event(
                 LOGGER,
                 logging.ERROR,
@@ -46,7 +46,7 @@ class ActuatorCommandService:
                 component="actuator_command",
                 command_uuid=command.get("command_uuid"),
                 outcome="failed",
-                exc_info=True,
+                exception_type=type(error).__name__,
             )
             return command
 
@@ -120,7 +120,7 @@ class ActuatorCommandService:
                 outcome="adapter_exception",
                 exception_type=type(error).__name__,
             )
-            message = f"El adaptador produjo una excepción: {error}"
+            message = "El adaptador produjo una excepción al recibir el comando."
             failed_command = self._mark_failed(
                 command,
                 message,
@@ -155,7 +155,7 @@ class ActuatorCommandService:
                 command["command_uuid"]
             )
         except Exception as error:
-            tracking_error = str(error)
+            tracking_error = "No fue posible actualizar el seguimiento del comando."
             log_event(
                 LOGGER,
                 logging.ERROR,
@@ -164,7 +164,6 @@ class ActuatorCommandService:
                 command_uuid=command["command_uuid"],
                 outcome="failed",
                 exception_type=type(error).__name__,
-                exc_info=True,
             )
 
         log_event(
