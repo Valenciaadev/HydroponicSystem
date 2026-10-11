@@ -1,0 +1,15 @@
+# Optional recvonly Desktop media runtime; Python 3.10, Linux glibc >=2.34.
+# No camera/device capture dependencies. Qt/Core requirements remain unchanged.
+aiortc==1.15.0
+av==16.1.0
+aioice==0.10.2
+cryptography==50.0.2
+google-crc32c==1.9.0
+pyee==13.0.1
+pylibsrtp==1.0.0
+pyOpenSSL==26.4.0
+ifaddr==0.2.0
+dnspython==2.8.0
+typing_extensions==4.16.0
+cffi==2.1.1
+pycparser==3.11

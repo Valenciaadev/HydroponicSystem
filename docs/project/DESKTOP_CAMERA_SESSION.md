@@ -4,6 +4,11 @@
 módulo; NO integrado a UI ni receptor WHEP.** Mantiene Core login y perfiles
 sin cambios. No es una declaración de streaming operativo.
 
+Seguimiento: el módulo siguiente **ya conecta UI + receptor nativo local**,
+sin modificar el login Core. Estado/evidencia vigentes en
+`DESKTOP_CAMERA_RECEIVER.md`; los apartados siguientes conservan el alcance
+histórico del primer módulo publicado hasta `d697c7d`.
+
 ## Fronteras implementadas
 
 - `config/camera_api.py`: configuración explícita de base `/api/v1`, sitio y

@@ -11,11 +11,11 @@ P3 es mantenimiento. «Pendiente» no equivale a bug reproducido ni a compromiso
 
 | ID | Prioridad / frontera | Evidencia actual | Salida verificable / estado |
 |---|---|---|---|
-| CAM-01 | P1, Desktop/auth | Core login sigue local. El usuario aceptó DEC-080: sesión humana API separada y solo en memoria. Adapter/lifecycle nuevo no mapea ID/email Core. | **DECISIÓN RESUELTA, PRIMER MÓDULO LOCAL** con 39 tests. UI/owner/timer aún pendientes; no presentar sesión operativa o vídeo por ese módulo. Ver DESKTOP_CAMERA_SESSION.md. |
-| CAM-02 | P1, Desktop/media | Summary solo QLabel/fullscreen; `tests/test_desktop_camera_boundary.py` confirma ausencia de captura. `requirements/desktop.txt` no declara renderer WebRTC; QtWebEngine no está instalado en este venv. | Cliente create/close, receptor WHEP, errores/expiración/logout y transporte HTTPS fail-closed, con matriz Windows/Linux/ARM. No copiar captura dentro de UI. **PENDIENTE**, depende de CAM-01 y diseño/runtime. |
+| CAM-01 | P1, Desktop/auth | DEC-080 Accepted; adapter/lifecycle publicado hasta `d697c7d`. UI humana separada integrada localmente, sin mapping Core↔API, incluida cancelación de trabajo aún en cola. | **IMPLEMENTADO LOCALMENTE**, CI nueva pendiente. No presentar usuario local como principal API. Ver DESKTOP_CAMERA_RECEIVER.md. |
+| CAM-02 | P1, Desktop/media | Receiver WHEP recvonly nativo aiortc conectado a preview/fullscreen Qt5; extra opcional, sin captura. H.264/VP8 probados con peers sintéticos loopback Windows/Linux. | **IMPLEMENTADO LOCALMENTE / MATRIZ ARM64 Y MEDIA REAL PENDIENTES**. TLS/origen/Location, TTL, mailbox de un frame, errores/cierre probados. Wheels ARM64 resueltos, no equivalen a JetPack/HIL. Ver DESKTOP_CAMERA_RECEIVER.md. |
 | CAM-03 | P1, Web/media; P2 Mobile/defensa | Web SCADA interpreta `Location` WHEP como URL arbitraria y la usa para DELETE con bearer; `SecurityHeaders` no restringe connect-src. Mobile hace resolución similar, pero su CSP limita connect-src al relay. | Probar Location adversarial y confinar cleanup a HTTPS/origen autorizado, sin credenciales o redirects arbitrarios. Es riesgo de frontera por análisis estático, **NO explotación real demostrada**. No eliminar la defensa CSP Mobile. **PENDIENTE**. |
 | CTRL-01 | P1, Desktop/producción | `main.py:_create_default_edge_gateway` devuelve Disabled en producción; el bridge in-process está marcado simulado. | Transporte real autenticado y journal/receipts correlacionados. No habilitar fake ni convertir publish en ACK. **PENDIENTE**, requiere diseño/frontera con Edge/API. |
-| ERR-01 | P1, Desktop/identidad | Carga/edición/desactivación de usuarios exponían `str(error)` y el lector imprimía diagnóstico completo. Regresiones nuevas reprodujeron la exposición con error sintético. | Mensajes públicos allowlist/generales, duplicado legible, log solo operación/tipo/outcome. **CORREGIDO LOCALMENTE**, 4 regresiones; no cambia permisos ni CRUD. |
+| ERR-01 | P1, Desktop/identidad | Carga/edición/desactivación de usuarios exponían `str(error)` y el lector imprimía diagnóstico completo. Regresiones nuevas reprodujeron la exposición con error sintético. | Mensajes públicos allowlist/generales, duplicado legible, log solo operación/tipo/outcome. **PUBLICADO** `a01b578`, 4 regresiones; no cambia permisos ni CRUD. |
 | ERR-02 | P2, Desktop/presentación | Otros prints crudos permanecen en rangos de cultivos y refrescos/gráficas de Historial. | Migrar por frontera y probar errores sin SQL/PII ni traceback en UI/log. No afirmar redacción universal por ERR-01. **PENDIENTE**. |
 | PERF-01 | P2, Desktop/UX | Carga inicial de usuarios/cultivos, cambio de cultivo, refresco Historial y PDF aún realizan trabajo síncrono. QTimer difiere, pero no mueve SQL a otro hilo. | Snapshots y entrega Qt queued; exportación con ownership seguro de figuras, límites y limpieza. Inyectar demora y demostrar que el event loop responde. No atribuir ms reales de DB/Jetson a mocks. **PENDIENTE**. |
 | DOC-01 | P2, operación | `DESKTOP_LINUX_PACKAGING.md` aún decía implementación en curso y OpenCV para Desktop, contradiciendo manifests y CI. | Corregir guía con baseline publicado, Python/Qt y sin captura Desktop. **CORREGIDO EN ESTE CORTE DOCUMENTAL**; manuales completos de fases 32–34 siguen pendientes. |
@@ -24,7 +24,7 @@ P3 es mantenimiento. «Pendiente» no equivale a bug reproducido ni a compromiso
 
 ## Primer corte implementado
 
-ERR-01 (`a01b578`, local): se preservan únicamente mensajes ValueError fijos conocidos y conflicto
+ERR-01 (`a01b578`, publicado): se preservan únicamente mensajes ValueError fijos conocidos y conflicto
 1062 de correo; el resto recibe un mensaje español genérico y recuperable. No
 se pasa la excepción completa ni datos personales al logger, y se mantiene la
 ventana tras un fallo sin emitir señales de éxito. CI Linux incluye las nuevas
@@ -50,17 +50,18 @@ mapping/migración y no se implementa incidentalmente como parte de cámara.
 Esa alternativa no fue aceptada. CAM-01 ya no es gate pendiente; sustituir todo
 el login o framework continúa requiriendo una decisión distinta.
 
-Adapter HTTPS + lifecycle de sesión implementados localmente en tres módulos,
-con 39 pruebas sintéticas. Sin imports en main/Home/Summary ni nuevos paquetes;
-la UI conserva su estado remoto sin playback. El renderer/matriz se evalúan
-antes de agregar dependencias. `DESKTOP_CAMERA_SESSION.md` registra el contraste
-QtWebEngine y alternativa nativa WebRTC manteniendo Qt5, aún no seleccionada ni
-instalada. Captura/relay reales siguen en OPS-01.
+Adapter HTTPS + lifecycle publicados en `d697c7d`; seguimiento local ya conecta
+UI/owner/timer y receiver nativo opcional, sin migrar Qt. El análisis de runtime
+condujo a aiortc y PyAV, con versions/wheels completos resueltos en Windows y
+Linux amd64/arm64. Codecs/UI locales Windows/Linux y audit del extra pasan;
+ARM64 runtime/HIL quedan pendientes. CI `38099983599` pasó amd64, falló ARM64
+por seleccionar Python Actions sin Qt apt: fix local usa `/usr/bin/python3`.
+Ver `DESKTOP_CAMERA_RECEIVER.md`. Captura/relay reales siguen en OPS-01.
 
 ## Orden siguiente
 
-1. Publicar el primer módulo CAM-01 solo con autorización; evaluar receptor
-   nativo Qt5/CAM-02 y conectar UI/owner/timer con pruebas, sin fake LIVE.
+1. Publicar receptor + fix CI solo con nueva autorización y verificar ambos
+   runners; no confundir codecs sintéticos/wheels con cámara/JetPack reales.
 2. Corregir guardas CAM-03 con tests adversariales en el track propietario,
    preservando contratos/scopes y sincronizando evidencia Web/Mobile.
 3. Tratar CTRL-01, PERF-01 y ERR-02 en slices con criterio y tests propios.

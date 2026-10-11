@@ -19,6 +19,12 @@ duplicaría la matriz sin evidencia operativa.
 Desktop no incluye OpenCV ni captura de cámara: media pertenece al proceso
 Edge separado. Añadir un receptor WHEP no autoriza abrir un dispositivo local.
 
+HD-022 añade receiver nativo **opcional** y UI local, manteniendo Qt5. Manifest
+extra empaquetado como documentación, no instalado silenciosamente en el host;
+Linux media exige glibc >=2.34. Ver `DESKTOP_CAMERA_RECEIVER.md` antes de habilitar
+en Jetson: wheels ARM64 no confirman compatibilidad JetPack real. Descriptor
+amd64 ahora declara también GLib, Fontconfig y FreeType, requeridos por Qt.
+
 ## Layout instalado
 
 ```text
@@ -28,6 +34,7 @@ Edge separado. Añadir un receptor WHEP no autoriza abrir un dispositivo local.
 /usr/share/applications/hydrobox-desktop.desktop
 /usr/share/icons/hicolor/512x512/apps/hydrobox-desktop.png
 /usr/share/doc/hydrobox-desktop/desktop.env.example
+/usr/share/doc/hydrobox-desktop/camera-receiver.txt
 ~/.config/hydrobox/desktop.env
 ~/.local/state/hydrobox/logs/
 ```

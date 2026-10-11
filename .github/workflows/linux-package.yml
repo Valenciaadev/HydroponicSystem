@@ -62,7 +62,7 @@ jobs:
       - name: Install verification prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install --yes desktop-file-utils dpkg-dev libgl1 libxkbcommon-x11-0 libxcb-xinerama0 shellcheck
+          sudo apt-get install --yes desktop-file-utils dpkg-dev libgl1 libglib2.0-0 libfontconfig1 libfreetype6 libxkbcommon-x11-0 libxcb-xinerama0 shellcheck
           python -m pip install --disable-pip-version-check python-dotenv==1.2.2
 
       - name: Verify scripts and focused tests
@@ -143,6 +143,17 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Verify optional recvonly camera runtime
+        run: |
+          sudo dpkg -i dist/linux/hydrobox-desktop_0.1.0+ci_amd64.deb
+          python -m pip install --only-binary=:all: \
+            --target "$RUNNER_TEMP/hydrobox-camera-runtime" \
+            --requirement requirements/camera-receiver.txt
+          QT_QPA_PLATFORM=offscreen \
+          PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor" \
+            python -m unittest -v tests.test_camera_media tests.test_camera_controller
+          sudo dpkg --remove hydrobox-desktop
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: hydrobox-desktop-amd64-deb
@@ -191,7 +202,13 @@ jobs:
           sudo dpkg -i dist/linux/hydrobox-desktop_0.1.0+ci_arm64.deb
           bash packaging/linux/verify-runtime-smoke.sh
           PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \
-            python3 -m unittest -v tests.test_camera_api tests.test_desktop_camera_boundary
+            /usr/bin/python3 -m unittest -v tests.test_camera_api tests.test_desktop_camera_boundary
+          python -m pip install --only-binary=:all: \
+            --target "$RUNNER_TEMP/hydrobox-camera-runtime" \
+            --requirement requirements/camera-receiver.txt
+          QT_QPA_PLATFORM=offscreen \
+          PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor" \
+            /usr/bin/python3 -m unittest -v tests.test_camera_media tests.test_camera_controller
           sudo dpkg --remove hydrobox-desktop
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -36,6 +36,10 @@ class CameraSession:
         with self._state:
             return self._generation
 
+    @property
+    def generation(self):
+        return self._version()
+
     def _check(self, generation):
         with self._state:
             if generation != self._generation:
@@ -76,8 +80,8 @@ class CameraSession:
             succeeded = False
         return succeeded
 
-    def sign_in(self, email, password):
-        generation = self._version()
+    def sign_in(self, email, password, expected_generation=None):
+        generation = self._version() if expected_generation is None else expected_generation
         with self._operation:
             self._check(generation)
             with self._state:
@@ -98,8 +102,8 @@ class CameraSession:
                 self.cleanup(CleanupTicket(pair, None))
                 raise
 
-    def open_camera(self):
-        generation = self._version()
+    def open_camera(self, expected_generation=None):
+        generation = self._version() if expected_generation is None else expected_generation
         with self._operation:
             self._check(generation)
             with self._state:

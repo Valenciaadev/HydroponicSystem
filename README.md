@@ -19,15 +19,17 @@ Cliente local de HydroBox para monitoreo, administración y control del sistema 
 
 La continuidad operativa está en [docs/project/CURRENT_STATE.md](docs/project/CURRENT_STATE.md). Antes de trabajar, lee también [AGENTS.md](AGENTS.md), [docs/project/DECISIONS.md](docs/project/DECISIONS.md), [docs/project/ROADMAP.md](docs/project/ROADMAP.md) y [docs/project/ARCHITECTURE.md](docs/project/ARCHITECTURE.md).
 
-La revisión visual del 2026-10-10 está implementada localmente y pendiente de
-aceptación: [mapa de correcciones](docs/project/DESKTOP_VISUAL_REVIEW_20261010.md).
-Avisos en el sidebar abre las notificaciones; «Ya la revisé» registra revisión,
-sin resolver el problema. El botón de Configuración contiguo permite ajustar
-texto/contraste y consultar la cuenta propia. Las preferencias se guardan
-localmente, sin modificar la base de datos.
+La revisión visual del 2026-10-10 fue aceptada y publicada; #26 está cerrado
+en los perfiles acordados. Avisos y Preferencias están fuera de navegación,
+abajo a la izquierda; «Ya la revisé» no resuelve una alerta. Apariencia guarda
+paleta/texto/contraste locales. Mi cuenta permite editar nombre/correo/teléfono
+propios en Core, preservando rol/estado/contraseña y sin cambiar identidad API.
 
 La auditoría y el diseño pendiente de cámara/streaming viven en
 [docs/project/CAMERA_STREAMING_DESIGN.md](docs/project/CAMERA_STREAMING_DESIGN.md).
+El receptor Desktop nativo y su sesión API separada están implementados
+localmente en HD-022: [estado y límites](docs/project/DESKTOP_CAMERA_RECEIVER.md).
+No hay evidencia de cámara/relay/servidor reales funcionando por este cambio.
 
 ## Requisitos
 
@@ -43,6 +45,8 @@ Las dependencias se dividen en:
 - `requirements/linux-package.txt`: runtime `amd64` del paquete Linux, sin
   serial legacy ni componentes Edge/Firmware.
 - `requirements/jetson.txt`: dependencias comunes instalables por pip; las librerías pesadas/plataforma deben provenir de Ubuntu/JetPack mediante un venv con `--system-site-packages`.
+- `requirements/camera-receiver.txt`: extra opcional recvonly, versiones fijadas;
+  Python 3.10 y Linux glibc >=2.34. No se instala por defecto ni acredita JetPack.
 
 No actualices PyQt5, OpenCV, NumPy ni otras dependencias de plataforma de forma incidental. Requieren una matriz de compatibilidad y regresión separada.
 
@@ -109,9 +113,13 @@ HYDROBOX_LOG_DIR=<optional-local-path>
 ```
 
 Desktop no configura ni abre la cámara física. La cámara objetivo pertenece al
-proceso aislado `hydrobox-edge-camera`; sus variables `HYDROBOX_CAMERA_*`,
+proceso aislado `hydrobox-edge-camera`; sus variables de captura/publicación,
 credenciales y parámetros media se provisionarán en Edge durante el deployment
 autorizado, nunca en el `.env` de Desktop.
+Desktop solo admite las tres opciones no secretas de cliente
+`HYDROBOX_CAMERA_API_BASE_URL`, `HYDROBOX_CAMERA_SITE_KEY` y
+`HYDROBOX_CAMERA_RELAY_ORIGIN`; la cuenta API se introduce explícitamente en UI
+y sus tokens no se persisten. Ver la guía del receptor antes de configurar.
 
 `.env.docker` configura exclusivamente MariaDB DEV:
 

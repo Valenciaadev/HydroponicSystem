@@ -8,6 +8,10 @@ PACKAGING = ROOT / "packaging" / "linux"
 
 
 class LinuxPackagingTests(unittest.TestCase):
+    def test_arm64_unit_tests_use_the_same_system_python_as_the_launcher(self):
+        workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
+        self.assertIn("/usr/bin/python3 -m unittest -v tests.test_camera_api", workflow)
+
     def test_launcher_uses_xdg_paths_and_no_manual_venv(self):
         launcher = (PACKAGING / "hydrobox-desktop").read_text(encoding="utf-8")
 
@@ -103,6 +107,9 @@ class LinuxPackagingTests(unittest.TestCase):
         builder = (PACKAGING / "build-deb.sh").read_text(encoding="utf-8")
 
         self.assertGreaterEqual(builder.count("util-linux"), 2)
+        self.assertIn("libglib2.0-0", builder)
+        self.assertIn("libfontconfig1", builder)
+        self.assertIn("libfreetype6", builder)
 
 
 if __name__ == "__main__":

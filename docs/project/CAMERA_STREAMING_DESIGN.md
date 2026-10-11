@@ -5,7 +5,8 @@ Actualizado: **2026-09-26**
 
 Seguimiento 2026-10-10 / HD-022: DEC-080 acepta sesión humana API separada para
 cámara Desktop, manteniendo Core login. Adapter/lifecycle local probado en
-`DESKTOP_CAMERA_SESSION.md`, **sin conexión UI ni reproducción todavía**. No
+`DESKTOP_CAMERA_SESSION.md`; el seguimiento local conecta UI + receiver WHEP
+nativo opcional, ver `DESKTOP_CAMERA_RECEIVER.md`. No
 altera el checkpoint publicado de HD-018 ni acredita media física.
 
 Este documento conserva la auditoría y registra la implementación software de
@@ -30,7 +31,7 @@ deployment reales. No se abrió ningún dispositivo, puerto o stream.
 
 | Superficie | Estado real | Lifecycle / seguridad | Conclusión |
 |---|---|---|---|
-| Desktop `views/summary_view.py` | **IMPLEMENTADO.** Ya no importa ni abre Picamera2/OpenCV/V4L2/GStreamer. | Presenta estado remoto sin afirmar vídeo vivo; `release_camera()` queda como hook no-op compatible. | Ownership físico eliminado; receptor WHEP Desktop queda como backlog UX. |
+| Desktop `views/summary_view.py` | **RECEPTOR IMPLEMENTADO LOCALMENTE.** No abre Picamera2/OpenCV/V4L2/GStreamer. | Sesión API humana explícita, peer recvonly, frames Qt en memoria, TTL/cleanup; LIVE solo con frame. | Ownership físico sigue en Edge. CI nueva/compatibilidad Jetson y media real pendientes; ver DESKTOP_CAMERA_RECEIVER.md. |
 | Desktop packaging | **IMPLEMENTADO.** Se retiraron OpenCV, el toggle y dependencias de cámara del `.deb`, launchers y CI. | El paquete Desktop no configura ni posee cámara. | El runtime media pertenece a Edge, no al cliente Desktop. |
 | Edge moderno `edge/` | **IMPLEMENTADO EN SOFTWARE / MEDIA REAL GATED.** Proceso/CLI separado, contrato v1, config, ports, lifecycle, latest-frame buffer, fakes y demand adapter HTTPS. | Default disabled, grants en memoria, TLS/hostname/CA, timeout, respuesta acotada y errores tipados. | Captura/encoder/publicador WHIP y servicio Jetson reales continúan pendientes. |
 | Edge legacy `camera_stream.py` | **LEGACY / READ-ONLY.** Picamera2 → OpenCV JPEG → Flask MJPEG `/stream.mjpg`, bind `0.0.0.0:8000`. | Inicializa al importar; no se observan auth, TLS, autorización, límites, reconexión o cleanup explícito. Codec JPEG multipart, 640×480; versiones y servicio desplegado no confirmados. | No ejecutar ni copiar. Sirve solo como evidencia de hardware/UX histórica. |
@@ -136,8 +137,8 @@ media, sus certificados, capacidad y networking conserva el HARD GATE G/D/E.
    en infraestructura autorizada.
 3. Ejecutar pruebas E2E/HIL de pérdida de cámara/red, concurrencia, restart,
    revocación y ausencia de fugas.
-4. Añadir receptor WHEP Desktop si se prioriza esa experiencia; nunca restaurar
-   captura local dentro de la GUI.
+4. Publicar/validar el receptor WHEP Desktop local, extra de runtime/matriz y
+   compatibilidad del equipo real; nunca restaurar captura local dentro de GUI.
 
 ## 9. Criterio de salida de HD-018
 
@@ -151,7 +152,8 @@ media, sus certificados, capacidad y networking conserva el HARD GATE G/D/E.
   convertirla en éxito productivo.
 
 El checkpoint publicado satisface estos criterios a nivel de software salvo la
-reproducción WHEP propia de Desktop, registrada como backlog. CI Web
+reproducción WHEP propia de Desktop en aquel corte. El seguimiento HD-022 ya
+tiene receptor local software, no media real. CI Web
 `36290575986`, Mobile `36290989457`, Linux `36290572707` y ecosistema
 `36290572717` están verdes; Desktop #23, Web #9 y Mobile #9 están cerradas. El
 cierre productivo requiere deployment/HIL posteriores.

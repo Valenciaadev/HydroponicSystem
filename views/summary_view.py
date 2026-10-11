@@ -30,6 +30,7 @@ from views.display import available_screen_size
 from config.logging_config import get_logger
 from views.title_bar import TitleBar
 from views.ui_components import configure_modal_window
+from views.camera_controller import CameraController
 
 LOGGER = get_logger(__name__)
 
@@ -191,8 +192,9 @@ class SummaryView(QWidget):
             "color: #cbd5e1; background: transparent; border: none; padding: 16px;"
         )
         self.camera_label.setMinimumSize(0, 180)
-        self.camera_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.camera_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
         camera_layout.addWidget(self.camera_label)
+        self.camera_controller = CameraController(self)
 
         self.graph_canvas_bottom = create_line_graph()
         recent_panel = self._build_graph_panel(
@@ -307,7 +309,8 @@ class SummaryView(QWidget):
         return panel
 
     def release_camera(self):
-        """Compatibility hook; Desktop no longer owns a capture device."""
+        """Stop remote playback/API session; Desktop never owns a capture device."""
+        self.camera_controller.stop()
         dialog = getattr(self, "_camera_fullscreen", None)
         if dialog is not None:
             dialog.close()
@@ -322,15 +325,43 @@ class SummaryView(QWidget):
         preview.setAlignment(Qt.AlignCenter)
         preview.setWordWrap(True)
         preview.setProperty("uiRole", "sectionTitle")
+        preview.setMinimumSize(0, 0)
+        preview.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
         layout.addWidget(preview, 1)
+        identity = QLabel()
+        identity.setTextFormat(Qt.PlainText)
+        identity.setWordWrap(True)
+        layout.addWidget(identity)
+        connect = QPushButton("Conectar cámara")
+        def refresh_controls():
+            identity.setText(self.camera_controller.identity_text)
+            connect.setText("Desconectar cámara" if self.camera_controller.receiver else "Conectar cámara")
+            connect.setEnabled(not self.camera_controller.busy)
+        def toggle_connection():
+            if self.camera_controller.receiver:
+                self.camera_controller.stop()
+            else:
+                self.camera_controller.open_login(dialog)
+        connect.clicked.connect(toggle_connection)
+        self.camera_controller.changed.connect(refresh_controls)
+        self.camera_controller.attach_preview(preview)
+        refresh_controls()
+        layout.addWidget(connect, 0, Qt.AlignRight)
         back = QPushButton("Volver al inicio · Esc")
         back.setProperty("variant", "outline")
         back.clicked.connect(dialog.reject)
         layout.addWidget(back, 0, Qt.AlignRight)
         dialog.showFullScreen()
         dialog.exec_()
+        self.camera_controller.changed.disconnect(refresh_controls)
+        self.camera_controller.detach_preview()
         dialog.deleteLater()
         self._camera_fullscreen = None
+
+    def hideEvent(self, event):
+        if hasattr(self, "camera_controller"):
+            self.camera_controller.stop()
+        super().hideEvent(event)
 
     def create_card(self, title, value, timestamp, tooltip_text):
         card = QFrame()

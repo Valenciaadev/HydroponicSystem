@@ -1,0 +1,249 @@
+"""Qt presentation for the explicitly separate camera identity.
+
+All signalling/auth/decoding stays off the UI thread. Poll one latest frame,
+never enqueue a signal per frame or write video/passwords/tokens to settings.
+"""
+import importlib.util
+import os
+
+from PyQt5.QtCore import QObject, QTimer, Qt, pyqtSignal
+from PyQt5.QtGui import QImage, QPixmap
+from PyQt5.QtWidgets import QDialog, QLabel, QLineEdit, QPushButton, QVBoxLayout
+
+from config.camera_api import CameraAPIConfig
+from services.camera_api import CameraAPI, CameraAPIError
+from services.camera_media import CameraReceiver
+from services.camera_session import CameraSession
+from views.background import BackgroundCall
+from views.display import available_screen_size, center_on_available_screen
+from views.title_bar import TitleBar
+from views.ui_components import configure_modal_window
+
+
+_ENVIRONMENT = object()
+
+
+class CameraLoginDialog(QDialog):
+    def __init__(self, controller, parent):
+        super().__init__(parent)
+        configure_modal_window(self)
+        self.setWindowTitle("Sesión API para cámara")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 12, 20, 20)
+        layout.addWidget(TitleBar(self))
+        notice = QLabel("Acceso adicional solo para cámara. No cambia tu sesión local.\n"
+                        "No se guardarán contraseña ni tokens en este equipo.\n"
+                        "Al desconectar, la API cierra las cámaras de esta cuenta, incluso en otros clientes.\n"
+                        "API: " + controller.config.base_url + "\nSitio: " + controller.config.site_key)
+        notice.setTextFormat(Qt.PlainText)
+        notice.setWordWrap(True)
+        layout.addWidget(notice)
+        self.email = QLineEdit()
+        self.email.setPlaceholderText("Correo de tu cuenta API")
+        self.email.setMaxLength(256)
+        self.password = QLineEdit()
+        self.password.setPlaceholderText("Contraseña de tu cuenta API")
+        self.password.setEchoMode(QLineEdit.Password)
+        self.password.setMaxLength(4096)
+        self.password.setAttribute(Qt.WA_InputMethodEnabled, False)
+        layout.addWidget(self.email)
+        layout.addWidget(self.password)
+        self.feedback = QLabel("")
+        self.feedback.setTextFormat(Qt.PlainText)
+        self.feedback.setWordWrap(True)
+        layout.addWidget(self.feedback)
+        self.submit = QPushButton("Conectar cámara")
+        self.submit.clicked.connect(lambda: controller.submit_login(self))
+        self.password.returnPressed.connect(self.submit.click)
+        layout.addWidget(self.submit)
+        cancel = QPushButton("Cancelar")
+        cancel.clicked.connect(self.reject)
+        layout.addWidget(cancel)
+        size = available_screen_size(parent)
+        self.resize(min(560, size.width() - 40), min(440, size.height() - 40))
+
+    def reject(self):
+        self.password.clear()
+        super().reject()
+
+
+class CameraController(QObject):
+    changed = pyqtSignal()
+
+    def __init__(self, summary, configuration=_ENVIRONMENT, session=None,
+                 receiver_factory=CameraReceiver):
+        super().__init__(summary)
+        self.summary = summary
+        self.config = None
+        self._configuration_error = False
+        try:
+            self.config = (CameraAPIConfig.from_environment(os.environ)
+                           if configuration is _ENVIRONMENT else configuration)
+        except ValueError:
+            self._configuration_error = True
+        self.session = session or (CameraSession(CameraAPI(self.config)) if self.config else None)
+        self._receiver_factory = receiver_factory
+        self.receiver = None
+        self._generation = 0
+        self._preview = None
+        self._login = None
+        self._pixmap = None
+        self.message = summary.camera_label.text()
+        self._reader = BackgroundCall(self)
+        self._cleaner = BackgroundCall(self)
+        self._timer = QTimer(self)
+        self._timer.setInterval(66)
+        self._timer.timeout.connect(self.poll)
+        summary.destroyed.connect(lambda: self.stop())
+
+    def attach_preview(self, label):
+        self._preview = label
+        self._paint()
+
+    def detach_preview(self):
+        self._preview = None
+
+    def _set_message(self, text):
+        self.message = text
+        self._pixmap = None
+        self._paint()
+        self.changed.emit()
+
+    def _paint(self):
+        for label in (self.summary.camera_label, self._preview):
+            if label is None:
+                continue
+            if self._pixmap is None:
+                if label.text() != self.message:
+                    label.clear()
+                    label.setText(self.message)
+                label.setProperty("cameraFrameKey", None)
+            else:
+                # The label's existing size owns layout; frames never set size hints.
+                size = label.size()
+                key = (self._pixmap.cacheKey(), size.width(), size.height())
+                if label.property("cameraFrameKey") != key:
+                    label.setPixmap(self._pixmap.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+                    label.setProperty("cameraFrameKey", key)
+
+    @property
+    def busy(self):
+        return self._reader.running or self._cleaner.running
+
+    @property
+    def identity_text(self):
+        principal = self.session.principal if self.session else None
+        return ("Cuenta API: " + principal.email + " · Sitio: " + self.config.site_key
+                if principal and self.config else "Sin cuenta API conectada")
+
+    def open_login(self, parent):
+        if self.busy:
+            return
+        if self.config is None:
+            self._set_message("Cámara remota\n\nFalta configurar la API HTTPS, el sitio y el relay."
+                              if not self._configuration_error else
+                              "Cámara remota\n\nLa configuración API no es válida. No se conectará.")
+            return
+        if importlib.util.find_spec("aiortc") is None:
+            self._set_message("Cámara remota\n\nFalta instalar el receptor opcional de vídeo.\n"
+                              "Consulta requirements/camera-receiver.txt.")
+            return
+        dialog = self._login = CameraLoginDialog(self, parent)
+        dialog.show()
+        center_on_available_screen(dialog)
+        dialog.exec_()
+        if dialog.result() != QDialog.Accepted:
+            self.stop()
+        dialog.password.clear()
+        self._login = None
+        dialog.deleteLater()
+
+    def submit_login(self, dialog):
+        if self.busy or self.session is None:
+            return
+        email, password = dialog.email.text().strip(), dialog.password.text()
+        dialog.password.clear()
+        if not email or not password:
+            dialog.feedback.setText("Introduce el correo y la contraseña de tu cuenta API.")
+            return
+        dialog.submit.setEnabled(False)
+        dialog.submit.setText("Conectando…")
+        dialog.feedback.setText("Autenticando y solicitando sesión de cámara…")
+        generation, session = self._generation, self.session
+        session_generation = session.generation
+        receiver_factory, relay_origin = self._receiver_factory, self.config.relay_origin
+        self._set_message("Cámara remota\n\nConectando de forma segura…")
+
+        def connect():
+            session.sign_in(email, password, expected_generation=session_generation)
+            grant = session.open_camera(expected_generation=session_generation)
+            # TLS trust-store loading belongs off UI too, not in ready().
+            return receiver_factory(grant, relay_origin)
+
+        def ready(receiver):
+            if generation != self._generation:
+                receiver.stop()
+                self.changed.emit()
+                return
+            try:
+                self.receiver = receiver
+                self.receiver.start()
+                self._timer.start()
+                self._set_message("Cámara remota\n\nEsperando vídeo del relay…")
+                dialog.accept()
+            except Exception:
+                failed(CameraAPIError())
+
+        def failed(error):
+            if generation != self._generation:
+                self.changed.emit()
+                return
+            self.stop()
+            text = str(error) if isinstance(error, CameraAPIError) else str(CameraAPIError())
+            dialog.feedback.setText(text)
+            dialog.submit.setText("Conectar cámara")
+            dialog.submit.setEnabled(True)
+            self._set_message("Cámara remota\n\n" + text)
+
+        self._reader.start(connect, ready, failed)
+        self.changed.emit()
+
+    def poll(self):
+        if self.receiver is None:
+            return
+        ticket = self.session.expire_if_due()
+        if ticket is not None:
+            self.stop(ticket)
+            self._set_message("Cámara remota\n\nLa sesión expiró. Conecta de nuevo para ver vídeo.")
+            return
+        frame, state = self.receiver.frames.take()
+        if state in ("unavailable", "closed", "expired"):
+            self.stop()
+            self._set_message("Cámara remota\n\nEl vídeo terminó o no está disponible. Puedes reconectar.")
+            return
+        if frame is not None:
+            image = QImage(frame.pixels, frame.width, frame.height, frame.stride, QImage.Format_RGB888).copy()
+            self._pixmap = QPixmap.fromImage(image)
+            self.message = "Cámara remota · Vídeo recibido"
+        self._paint()
+
+    def stop(self, ticket=None):
+        self._generation += 1
+        self._timer.stop()
+        if self.receiver is not None:
+            self.receiver.stop()
+            self.receiver = None
+        self._pixmap = None
+        self.message = "Cámara remota\n\nSin sesión segura activa.\nConecta para ver vídeo."
+        if self.session is not None:
+            ticket = self.session.invalidate() if ticket is None else ticket
+            if ticket.pair is not None:
+                session = self.session
+                def finished(ok):
+                    if not ok:
+                        self._set_message("Cámara remota\n\nDesconectada en este equipo.\n"
+                                          "No se pudo confirmar el cierre remoto.")
+                    self.changed.emit()
+                self._cleaner.start(lambda: session.cleanup(ticket), finished, lambda error: finished(False))
+        self._paint()
+        self.changed.emit()

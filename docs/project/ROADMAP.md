@@ -494,10 +494,12 @@ Inicio HD-022: correcciones visuales aceptadas publicadas en `0dc2fd1`, CI
 frontera/criterio, no una auditoría completa ni release listo. Primer slice
 local `a01b578` oculta diagnósticos crudos de gestión de usuarios: 207/207 Python
 en DB temporal. CAM-01 fue aceptado por el usuario en DEC-080: sesión humana API
-separada solo para cámara, login Core sin cambios. Primer módulo adapter/lifecycle
-local con 39 tests, aún sin UI/receiver ni CI de este corte; ver
-`DESKTOP_CAMERA_SESSION.md`. Renderer Qt5 nativo y matriz se evalúan antes de
-agregar dependencias; transporte productivo y gates físicos siguen pendientes.
+separada solo para cámara, login Core sin cambios. Adapter/lifecycle publicado
+hasta `d697c7d`; CI `38099983599` amd64 SUCCESS, ARM64 falla por intérprete Qt.
+Seguimiento local: UI + WHEP recvonly aiortc, 275/275 Python y pruebas locales
+Windows/Linux de H.264/VP8; corrección CI y matriz opcional preparadas para nuevo
+push. Ver `DESKTOP_CAMERA_RECEIVER.md`. Cámara/relay/HIL y transporte físico
+productivo permanecen pendientes; no se cierra #27 por este módulo.
 
 ### Fase 32 — Documentación final — PENDIENTE
 

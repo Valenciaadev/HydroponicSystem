@@ -277,7 +277,9 @@ Nutrientes canónicos: `flora_grow`, `flora_micro`, `flora_bloom`. La dosificaci
 
 **RETIRADO DEL CAMINO ACTIVO:** Desktop ya no abre Picamera2/OpenCV/V4L2 ni
 configura cámara física; Web ya no usa una IP HTTP fija al MJPEG legacy. Desktop
-muestra estado remoto explícito y Web/Mobile consumen sesiones API efímeras.
+integra localmente un receptor WHEP recvonly opcional y sesión API humana
+separada (DEC-080), sin cambiar Core login. Web/Mobile consumen sesiones API
+efímeras. Ver `DESKTOP_CAMERA_RECEIVER.md`: CI nueva y media física pendientes.
 
 **LEGACY:** Edge recuperado contiene Flask MJPEG con bind público y sin
 auth/TLS/cleanup visibles. No debe ejecutarse ni copiarse.

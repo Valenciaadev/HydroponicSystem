@@ -440,6 +440,16 @@ class CameraSessionTests(unittest.TestCase):
             self.sign_in()
         self.api.issue.assert_called_once()
 
+    def test_cancel_before_worker_starts_cannot_issue_a_new_pair_or_grant(self):
+        generation = self.session.generation
+        self.session.invalidate()
+        with self.assertRaises(CameraAPIError):
+            self.session.sign_in("api@example.invalid", "synthetic", expected_generation=generation)
+        with self.assertRaises(CameraAPIError):
+            self.session.open_camera(expected_generation=generation)
+        self.api.issue.assert_not_called()
+        self.api.create.assert_not_called()
+
     def test_expired_refresh_requires_explicit_reauthentication(self):
         self.sign_in()
         self.now = 10000

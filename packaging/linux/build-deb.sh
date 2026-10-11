@@ -90,6 +90,7 @@ install -m 0644 "$SOURCE_ROOT/assets/img/logo.png" \
     "$STAGE/usr/share/icons/hicolor/512x512/apps/hydrobox-desktop.png"
 install -m 0644 "$SCRIPT_DIR/desktop.env.example" "$DOC_DIR/desktop.env.example"
 install -m 0644 "$SOURCE_ROOT/README.md" "$DOC_DIR/README.md"
+install -m 0644 "$SOURCE_ROOT/requirements/camera-receiver.txt" "$DOC_DIR/camera-receiver.txt"
 printf '%s\n' "$VERSION" > "$APP_ROOT/VERSION"
 
 if [[ "$TEST_PACKAGE" -eq 0 ]]; then
@@ -108,7 +109,7 @@ fi
 if [[ "$TEST_PACKAGE" -eq 1 ]]; then
     DEPENDS=""
 elif [[ "$PROFILE" == "desktop" ]]; then
-    DEPENDS="python3 (>= 3.10), python3 (<< 3.12), util-linux, libgl1, libxkbcommon-x11-0, libxcb-xinerama0"
+    DEPENDS="python3 (>= 3.10), python3 (<< 3.12), util-linux, libgl1, libglib2.0-0, libfontconfig1, libfreetype6, libxkbcommon-x11-0, libxcb-xinerama0"
 else
     DEPENDS="python3 (>= 3.10), python3 (<< 3.12), util-linux, python3-pyqt5, python3-numpy, python3-matplotlib, python3-reportlab, python3-bcrypt, python3-serial, python3-dateutil, python3-tz"
 fi
