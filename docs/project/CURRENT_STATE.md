@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-10**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: sesión publicada y receptor nativo conectado localmente.**
+HD-022 / Desktop #27: receptor publicado y CI Linux verde; spine requiere pins actuales.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `d697c7d`; CI `38099983599` amd64 SUCCESS / ARM64 FAILURE | `2fc94b8`: UI + receiver nativo y fix CI, sin push |
+| Desktop `feature/db-v2` | `dda4fd1`; CI Linux `38104538905` SUCCESS amd64/ARM64 | `a87724a`: fix local de pins CI transversal; sin nuevo push |
 | Web `feature-valencia` | `be7e19b` | sin cambios en esta etapa |
 | Mobile `feature-valencia` | `698dda9` | sin cambios en esta etapa |
 
@@ -17,18 +17,19 @@ mención documental obsoleta de «publicación pendiente». Las correcciones y
 Preferencias del 10 de octubre ya se publicaron con autorización del usuario.
 No hubo cambios locales previos del usuario al iniciar este bloque.
 El usuario autorizó y se publicaron exactamente `a01b578`, `25f02d0`, `f80b1ee`
-y `d697c7d`. HEAD funcional local: `2fc94b8`; checkpoint posterior solo actualiza
-continuidad. La autorización de esos cuatro commits **no se extiende al nuevo
-receptor**. Su push es el siguiente HARD GATE. El fallo ARM64 publicado no es
-de codec: usa Python Actions sin Qt apt; el fix local selecciona el intérprete
-del sistema que ya usa el launcher, sin migrar Qt ni cambiar el OS de Jetson.
+y `d697c7d`; después autorizó y se publicaron `2fc94b8` y `dda4fd1`. Ambos jobs
+Linux ya pasaron. La CI transversal `38104538873` falló por el pin Web anterior
+a cámara, no por vídeo/hardware: OpenAPI no contenía `/camera-sessions`.
+Fix local mantiene SHA inmutables pero usa los publicados Web `be7e19b` y Mobile
+`698dda9`, con prueba que lee el contrato del propio pin Web. No se debilita ni
+omite la comprobación fallida. Publicar ese fix requiere nueva autorización.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **CAM-01/CAM-02 conectados en software local / nueva CI pendiente**.
+- Subfase: **CAM-01/CAM-02 publicados / Linux verificado / spine en reparación**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -91,6 +92,14 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
 
 ## Verificación
 
+- **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
+  OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
+  + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
+- Transversal `38104538873` FAILURE: 275 pruebas Desktop, 1 error porque el
+  checkout Web fijo era anterior a las rutas cámara; Edge 183 (4 skips) y peer
+  Firmware 2 sin errores antes. El fix `a87724a` pasa **13/13 focales**, incluyendo el contrato
+  leído desde el SHA pinneado, y los mirrors pasan byte a byte (28 operaciones
+  Mobile). No se repitió suite DB ni se afirma spine verde hasta nueva CI.
 - **275/275 Python** finales con MariaDB temporal, Core v7 y cleanup, con fuentes
   Windows disponibles. **75/75** focales Windows tras mover construcción/TLS del
   receptor al worker. Linux amd64 aislado sin red externa: 77 ejecutadas,
@@ -106,7 +115,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   comprueba que existan fuentes; no aceptar renders sin texto como QA.
 - CI publicada `38099983599` acabó FAILURE solo por ARM64/Python sin Qt apt;
   amd64 SUCCESS. Fix y tests opcionales nuevos preparados en ambos jobs;
-  **CI remota de `2fc94b8` no ejecutada todavía**. No declarar release listo.
+  corregido y confirmado en `38104538905`. No declarar release listo.
 - **246/246 Python** del corte cámara: suite oficial con MariaDB temporal,
   fresh Core v7 y cleanup confirmado. **67/67** focales UI/API; revalidación
   final de API/frontera física **41/41**, compilación, pip check y diff check OK.
@@ -154,6 +163,15 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
 
 ## Contexto de ecosistema que sigue vigente
 
+El usuario prepara una computadora propia como alternativa de servidor,
+aproximadamente para evaluar en una semana, **no elegida ni desplegada aún**.
+Si no resulta adecuada se conserva el servidor universitario. Ver nueva sección
+`DEPLOYMENT_READINESS.md`: CPU/RAM/disco/OS/red/capacidad por confirmar; TLS,
+ACL, relay, backups y gates se mantienen. La disponibilidad de red externa
+no se presume por probar en LAN. No hay automatización ni deployment programado.
+Cuando haga falta intervenir Jetson, entregar al usuario pasos concretos con
+preflight/salida esperada/rollback; no necesita actuar en ella en este corte.
+
 Core v7; Edge moderno y firmware host simulado; serial/GPIO/PoolKit/cámara física
 retirados del Desktop. `desired != reported`, `sent != ACK`; ninguna
 dosificación se registra aplicada por un clic. Web/Mobile usan los contratos
@@ -179,10 +197,10 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 1. El commit/push previo solicitado está cumplido: `911fb7f`, `bc6cc9e` y
    `0dc2fd1` en origin, CI verde. #26 conserva su cierre histórico.
-2. Push previo autorizado cumplido hasta `d697c7d`; no volver a pedirlo.
-   Solicitar nueva autorización para `2fc94b8` + checkpoint de continuidad,
-   a `origin/feature/db-v2`, y verificar CI amd64/arm64 con fix del intérprete.
-3. Después de CI verde, continuar CAM-03 (Location/cleanup Web y defensa Mobile)
+2. Push solicitado cumplido hasta `dda4fd1`, ambos jobs Linux verdes. Solicitar
+   nueva autorización para `a87724a` + checkpoint de continuidad,
+   a `origin/feature/db-v2`; verificar spine con Web/Mobile publicados actuales.
+3. Después de spine verde, continuar CAM-03 (Location/cleanup Web y defensa Mobile)
    en slices propietarios con tests adversariales y sin cambiar contrato. No
    cerrar #27 ni pedir credenciales/instalar OS para «mostrar vídeo» por ahora.
    Una prueba real requiere resolver OPS-01 y sus gates de infraestructura/HIL.

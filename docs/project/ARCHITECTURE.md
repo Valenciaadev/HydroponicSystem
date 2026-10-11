@@ -57,7 +57,8 @@ existe bajo rollback `legacy`.
 Desktop conserva login Core local. DEC-080 acepta una sesión humana API separada
 solo para cámara, sin mapping por ID/email y con tokens en memoria. Adapter/
 lifecycle publicado hasta `d697c7d`; UI + receptor WHEP recvonly nativo aiortc
-integrados localmente, Qt5 conservado: `DESKTOP_CAMERA_RECEIVER.md`. Extra media
+publicados hasta `dda4fd1`, CI Linux amd64/ARM64 verde, Qt5 conservado:
+`DESKTOP_CAMERA_RECEIVER.md`. Extra media
 opcional; no cambia scopes/contratos ni demuestra cámara/infraestructura reales.
 
 WB-003 añade once rutas Laravel para catálogos, ciclos y telemetría, publicadas

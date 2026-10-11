@@ -27,8 +27,8 @@ propios en Core, preservando rol/estado/contraseña y sin cambiar identidad API.
 
 La auditoría y el diseño pendiente de cámara/streaming viven en
 [docs/project/CAMERA_STREAMING_DESIGN.md](docs/project/CAMERA_STREAMING_DESIGN.md).
-El receptor Desktop nativo y su sesión API separada están implementados
-localmente en HD-022: [estado y límites](docs/project/DESKTOP_CAMERA_RECEIVER.md).
+El receptor Desktop nativo y su sesión API separada están publicados y
+verificados en CI Linux amd64/ARM64: [estado y límites](docs/project/DESKTOP_CAMERA_RECEIVER.md).
 No hay evidencia de cámara/relay/servidor reales funcionando por este cambio.
 
 ## Requisitos

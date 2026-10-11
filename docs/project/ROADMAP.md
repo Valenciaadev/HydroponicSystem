@@ -496,9 +496,11 @@ local `a01b578` oculta diagnósticos crudos de gestión de usuarios: 207/207 Pyt
 en DB temporal. CAM-01 fue aceptado por el usuario en DEC-080: sesión humana API
 separada solo para cámara, login Core sin cambios. Adapter/lifecycle publicado
 hasta `d697c7d`; CI `38099983599` amd64 SUCCESS, ARM64 falla por intérprete Qt.
-Seguimiento local: UI + WHEP recvonly aiortc, 275/275 Python y pruebas locales
-Windows/Linux de H.264/VP8; corrección CI y matriz opcional preparadas para nuevo
-push. Ver `DESKTOP_CAMERA_RECEIVER.md`. Cámara/relay/HIL y transporte físico
+UI + WHEP recvonly aiortc ya publicados hasta `dda4fd1`, 275/275 Python locales
+y CI Linux `38104538905` SUCCESS amd64/ARM64, con codecs sintéticos en ambos.
+La transversal `38104538873` detectó pins Web/Mobile anteriores a cámara; fix
+local y regresión listos, pendiente nuevo push. Ver `DESKTOP_CAMERA_RECEIVER.md`.
+Cámara/relay/HIL y transporte físico
 productivo permanecen pendientes; no se cierra #27 por este módulo.
 
 ### Fase 32 — Documentación final — PENDIENTE

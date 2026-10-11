@@ -1,7 +1,7 @@
 # Receptor de cámara Desktop — módulo software local
 
 2026-10-10 — HD-022 / Desktop #27. DEC-074 + DEC-080, Qt5 conservado.
-**Implementado y probado localmente; CI ARM64 nueva pendiente de publicación.**
+**Implementado, publicado y verificado en CI Linux amd64/ARM64.**
 No equivale a cámara/relay/servidor funcionando en producción.
 
 ## Qué está conectado
@@ -105,10 +105,17 @@ sistema y sus dependencias; no se le añade un wheel Qt x86 ni captura.
   sintéticos revisados. Windows/offscreen requiere directorio de fuentes; el
   renderer nuevo falla si no hay fuentes, no acepta capturas con texto ausente.
   Artefactos finales locales: `.hydrobox-review-20261010/camera-receiver-ui-final/`.
-- CI `38099983599` del corte publicado `d697c7d`: amd64 SUCCESS, ARM64 FAILURE
+- CI histórica `38099983599` del corte publicado `d697c7d`: amd64 SUCCESS, ARM64 FAILURE
   por usar Python setup-actions sin Qt apt. La corrección local selecciona
   `/usr/bin/python3`, como el launcher, y añade codec/controller tests en ambos
-  runners. **No ejecutada remotamente todavía; requiere nuevo push autorizado.**
+  runners. La siguiente CI `38104538905` del publicado `dda4fd1` terminó
+  **SUCCESS en ambos jobs**: amd64 ejecutó 92 pruebas UI/API (1 skip OpenAPI sin
+  Web) y 27 de media/controller; ARM64 ejecutó 42 API/frontera (1 mismo skip)
+  y las 27 media/controller, incluidos H.264/VP8 sintéticos. No es JetPack/HIL.
+- La transversal `38104538873` de ese corte falló por usar pins Web/Mobile
+  anteriores a la cámara. Se ajustan localmente a los commits publicados
+  `be7e19b` / `698dda9`, con regresión de presencia del contrato en el pin Web,
+  13 pruebas focales y mirrors byte a byte OK. Su nuevo push/CI siguen pendientes.
 
 ## Pendientes fuera de este módulo
 

@@ -1,6 +1,6 @@
 # HydroBox — Readiness de ecosistema y despliegue
 
-Actualizado: **2026-09-24**.
+Actualizado: **2026-10-10**.
 
 Este documento distingue la integración comprobable en desarrollo, la
 preparación del producto para un piloto y la operación real. No autoriza
@@ -44,6 +44,25 @@ operación real confiables.
 
 ## 2. Ventana de intervención del servidor universitario
 
+### Alternativa de servidor propio — en evaluación, no desplegada
+
+El usuario está preparando/mejorando una computadora antigua y estima poder
+evaluarla aproximadamente en una semana. Si resulta adecuada, desea usarla
+como alternativa al servidor universitario para el piloto; si no, se conserva
+el plan universitario. Es una posibilidad comunicada, **no una selección final
+de infraestructura, fecha garantizada ni autorización de deployment**.
+
+Antes de elegir se solicitarán datos no secretos: CPU/arquitectura, RAM,
+almacenamiento y estado del disco, OS, disponibilidad/energía y red. La ubicación
+de Jetson y los clientes también importa: un ensayo en la misma LAN no demuestra
+acceso Mobile desde otra red. IP pública/CGNAT, DNS/TLS y conectividad se deberán
+comprobar, no asumir que desaparecen todos los problemas de red/firewall.
+
+El cambio de host no elimina API/Web, MariaDB privada, MQTT TLS/ACL, relay de
+vídeo, backups/restauración, logs ni supervisión. Se mantienen arquitectura y
+gates existentes; no abrir DB/broker/SSH a Internet por defecto ni provisionar
+ahora. Este documento será parametrizado para el host que finalmente se acepte.
+
 Web #4 (`WB-005`) terminó el **diseño** de infraestructura; no instaló ni
 configuró infraestructura real.
 
@@ -78,8 +97,16 @@ necesita durante `HD-013` y de nuevo en `HD-023`; la cámara añade trabajo en
 `HD-018`.
 
 Antes de actuar sobre la Jetson se entregará un runbook con inventario,
-preflight, comandos, resultado esperado, diagnóstico y rollback. Como mínimo se
-deberá confirmar/configurar:
+preflight, comandos, resultado esperado, diagnóstico y rollback.
+
+El usuario confirmó que realizará los pasos manualmente cuando sean necesarios.
+Avisar antes de cada intervención con qué se hará, comandos concretos, salida
+esperada y cómo regresar al estado anterior. No pedir cambios físicos ni
+instalaciones preventivas mientras solo se valide software/CI. El receiver
+Desktop opcional requiere verificar OS/Python/glibc de esa Jetson antes de
+instalarlo; resolver wheels ARM64 no acredita compatibilidad JetPack.
+
+Como mínimo se deberá confirmar/configurar:
 
 - modelo, arquitectura, JetPack/Ubuntu y recursos disponibles;
 - usuario de servicio y permisos mínimos;
