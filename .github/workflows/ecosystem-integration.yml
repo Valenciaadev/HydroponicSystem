@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Luisgabrielmancillas/HydroBoxWeb
-          ref: ${{ inputs.web_ref || '6f986b8b183006047611e329238272c84aa96926' }}
+          ref: ${{ inputs.web_ref || 'be7e19b1f251c1e20de648baf9df5acbc5b69c95' }}
           token: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
           path: Web
           persist-credentials: false
@@ -66,7 +66,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Alexis-Dev3loper/HydroBox
-          ref: ${{ inputs.mobile_ref || '0fa9ccd726978905f01002bf0de2324517bf0875' }}
+          ref: ${{ inputs.mobile_ref || '698dda909697598dcd2da88d8518db620a207ca1' }}
           path: Mobile
           persist-credentials: false
 

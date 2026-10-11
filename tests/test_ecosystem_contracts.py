@@ -1,4 +1,6 @@
 import json
+import re
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -11,6 +13,26 @@ from scripts.verify_ecosystem_contracts import (
 
 
 class EcosystemContractTests(unittest.TestCase):
+    def test_default_web_ci_pin_contains_the_camera_contract(self):
+        desktop = Path(__file__).resolve().parents[1]
+        workflow = (desktop / ".github/workflows/ecosystem-integration.yml").read_text(encoding="utf-8")
+        match = re.search(r"inputs\.web_ref\s*\|\|\s*'([0-9a-f]{40})'", workflow)
+        self.assertIsNotNone(match, "Web CI must keep an explicit immutable commit pin.")
+        web = desktop.parent / "Web"
+        if not (web / "docs/api/openapi.json").is_file():
+            self.skipTest("Pinned Web manifest check requires the sibling Web checkout.")
+        result = subprocess.run(
+            ["git", "-C", str(web), "show", match.group(1) + ":docs/api/openapi.json"],
+            capture_output=True, text=True, encoding="utf-8", timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, "The pinned Web contract must be available in the checkout.")
+        manifest = json.loads(result.stdout)
+        for path, method in (("/api/v1/sites/{site_key}/camera-sessions", "post"),
+                             ("/api/v1/sites/{site_key}/camera-sessions/{session_uuid}", "delete")):
+            self.assertIn(path, manifest["paths"], "Pinned Web predates the Desktop camera consumer.")
+            self.assertIn(method, manifest["paths"][path])
+        self.assertIn("CameraSession", manifest["components"]["schemas"])
+
     def test_ci_covers_edge_and_boots_web_as_testing(self):
         workflow = (
             Path(__file__).resolve().parents[1]
