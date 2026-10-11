@@ -1321,3 +1321,25 @@ a la UI: receptor, diálogo y timer siguen pendientes. No autoriza migración
 Qt5→Qt6, captura, servidor, certificados, secretos reales ni deployment.
 
 Revisable: Yes
+
+## DEC-081 — Retirada de la cadena vulnerable del build Web
+
+Status: Proposed
+
+Decision: Se propone migrar únicamente Tailwind 3 a Tailwind 4 + plugin Vite,
+preservando diseño/funciones, Figtree, tema manual y forms. Navegadores Web
+mínimos propuestos: Chrome/Chromium 111+, Firefox 128+, Safari 16.4+.
+La aceptación de alcance y compatibilidad aún debe venir del usuario.
+
+Reason: SEC-WEB-01 bloquea npm audit; los parches compatibles ya publicados
+no retiran braces/selector-parser. Un probe lock-only aislado con Tailwind
+4.3.3 y forms 0.5.11 resuelve sin avisos ni esa cadena, sin modificar Web.
+
+Consequences: No implementar upgrade mayor antes de aceptación. Migración
+con diff local, assets/manifest coherentes, tests y revisión visual light/dark,
+roles y tamaños; npm audit conserva su umbral. No API, DB, auth, contratos,
+captura, hardware, deployment ni frameworks Desktop/Mobile. Un audit candidato
+verde no demuestra UI correcta. Diseño:
+Web/docs/FRONTEND_TAILWIND4_MIGRATION_DESIGN.md.
+
+Revisable: Yes

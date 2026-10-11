@@ -126,6 +126,7 @@ API/relay/SFU/TURN, publisher/capture/encoder Jetson, certificados, red,
 capacidad y E2E/HIL reales: OPS-01/gates. CAM-03 Web `4f24b43` ya confina
 Location/cleanup con 223 Laravel + 13 Node y build/verificador locales verdes;
 publicado, backend CI `38106924831` verde/frontend bloqueado por npm audit
-(SEC-WEB-01). Mobile `7edf927` local añade defensa equivalente con CSP relay-only
-y 12 Node verdes; JVM/lint/APK aún pendientes de push/CI. #27 sigue OPEN y no se
+(SEC-WEB-01). Mobile `7edf927` publicado añade defensa equivalente con CSP
+relay-only; CI `38107521544` SUCCESS Node/JVM/lint/APK. Web propone Tailwind 4
+en DEC-081, aún no aceptado/implementado. #27 sigue OPEN y no se
 declara el piloto listo por los tests locales del receptor.

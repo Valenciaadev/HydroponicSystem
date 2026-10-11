@@ -13,8 +13,8 @@ P3 es mantenimiento. «Pendiente» no equivale a bug reproducido ni a compromiso
 |---|---|---|---|
 | CAM-01 | P1, Desktop/auth | DEC-080 Accepted; sesión y UI humana separada publicadas hasta `dda4fd1`, sin mapping Core↔API, incluida cancelación de trabajo aún en cola. | **PUBLICADO / CI LINUX Y SPINE VERIFICADAS**. `a87724a` actualiza pins; `38105257873` SUCCESS. No presentar usuario local como principal API. Ver DESKTOP_CAMERA_RECEIVER.md. |
 | CAM-02 | P1, Desktop/media | Receiver WHEP recvonly aiortc conectado a preview/fullscreen Qt5; extra opcional, sin captura. H.264/VP8 sintéticos pasaron en Windows y runners Linux amd64/ARM64. | **PUBLICADO / SOFTWARE VERIFICADO; MEDIA REAL GATED**. CI `38104538905` verde en ambas arquitecturas. No equivale a JetPack/HIL, capacidad ni relay físico. Ver DESKTOP_CAMERA_RECEIVER.md. |
-| CAM-03 | P1, Web/media; P2 Mobile/defensa | Web `4f24b43` publicado confina URLs media/Location, CSP SCADA, límites/TTL y cleanup. Mobile `7edf927` local añade guardas equivalentes conservando CSP, policy nativa/parser y JSON seguro. | **WEB BACKEND CI VERDE / FRONTEND BLOQUEADO SEC-WEB-01; MOBILE LOCAL / CI ANDROID PENDIENTE**. Web 223 Laravel + 13 Node/build; Mobile 12 Node del script real, 6 JVM nuevos aún no ejecutados. No explotación ni media física demostradas. Ver docs WB_009/MB_009_CAMERA_MEDIA_HARDENING en sus repos. |
-| SEC-WEB-01 | P1, Web/CI build | CI `38106924831` falla npm audit antes de build/Node. `20f6f97` local corrige shell-quote/source-map-js con lock compatible; quedan 7 entradas (5 high, 2 moderate) en Tailwind 3/braces y selector-parser. | **PARCIAL / BLOQUEO AUDIT ABIERTO**. npm ci/build/13 Node PASS, assets idénticos. Diseñar retirada/migración mayor con regresión visual y decisión explícita; no audit fix --force, omitir dev/audit ni override mayor ciego. No explotación HydroBox demostrada. Ver Web/docs/FRONTEND_DEPENDENCY_AUDIT_20261010.md. |
+| CAM-03 | P1, Web/media; P2 Mobile/defensa | Web `4f24b43` publicado confina URLs media/Location, CSP SCADA, límites/TTL y cleanup. Mobile `7edf927` publicado añade guardas equivalentes conservando CSP, policy nativa/parser y JSON seguro. | **WEB BACKEND CI VERDE / FRONTEND BLOQUEADO SEC-WEB-01; MOBILE CI `38107521544` SUCCESS**. Web 223 Laravel + 13 Node/build locales; Mobile 12 Node, JVM/lint/APK pasan CI. No explotación ni media física demostradas. Ver docs WB_009/MB_009_CAMERA_MEDIA_HARDENING en sus repos. |
+| SEC-WEB-01 | P1, Web/CI build | CI `38107523680` confirma bloqueo audit sobre `20f6f97` publicado; quedan 7 entradas (5 high, 2 moderate) en Tailwind 3/braces y selector-parser. | **DEC-081 PROPOSED / BLOQUEO AUDIT ABIERTO**. Probe Tailwind 4.3.3/forms 0.5.11 lock-only aislado tiene 0 avisos y cadena ausente, no build/UI migrados. Diseño en Web/docs/FRONTEND_TAILWIND4_MIGRATION_DESIGN.md; aceptar alcance/navegadores antes de implementar. Sin audit fix --force, omitir audit ni override mayor ciego. No explotación HydroBox demostrada. |
 | CTRL-01 | P1, Desktop/producción | `main.py:_create_default_edge_gateway` devuelve Disabled en producción; el bridge in-process está marcado simulado. | Transporte real autenticado y journal/receipts correlacionados. No habilitar fake ni convertir publish en ACK. **PENDIENTE**, requiere diseño/frontera con Edge/API. |
 | ERR-01 | P1, Desktop/identidad | Carga/edición/desactivación de usuarios exponían `str(error)` y el lector imprimía diagnóstico completo. Regresiones nuevas reprodujeron la exposición con error sintético. | Mensajes públicos allowlist/generales, duplicado legible, log solo operación/tipo/outcome. **PUBLICADO** `a01b578`, 4 regresiones; no cambia permisos ni CRUD. |
 | ERR-02 | P2, Desktop/presentación | Otros prints crudos permanecen en rangos de cultivos y refrescos/gráficas de Historial. | Migrar por frontera y probar errores sin SQL/PII ni traceback en UI/log. No afirmar redacción universal por ERR-01. **PENDIENTE**. |
@@ -65,10 +65,10 @@ Ver `DESKTOP_CAMERA_RECEIVER.md`. Captura/relay reales siguen en OPS-01.
    `38105257873` verdes. Web `4f24b43` y checkpoint `dee0148` publicados.
    Web CI backend verde/frontend audit bloqueado; no actualizar pins aún.
    No confundir codecs sintéticos/wheels con cámara/JetPack reales.
-2. Publicar solo con nueva autorización Mobile `7edf927`, Web `20f6f97` y
-   checkpoint Desktop; verificar Android y conservar contratos/scopes/CSP.
-   Diseñar SEC-WEB-01 como corte independiente y confirmar upgrade mayor antes
-   de aplicarlo; el parche compatible no basta para hacer verde npm audit.
+2. Mobile `7edf927`, Web `20f6f97` y Desktop `76ea870` publicados con
+   autorización; Android verde. Confirmar DEC-081 antes de implementar
+   SEC-WEB-01; nuevo push de checkpoints/módulo solo con autorización propia.
+   El probe sin avisos no acredita compatibilidad visual ni CI Web verde.
 3. Tratar CTRL-01, PERF-01 y ERR-02 en slices con criterio y tests propios.
 4. Completar manuales/checklist/trazabilidad de HD-022, WB-009 y MB-009.
 5. Ejecutar hardware/deployment únicamente al llegar a sus gates; #27 no se

@@ -505,12 +505,14 @@ CAM-03 Web `4f24b43` publicado y verificado localmente: origen media/cleanup
 confinado, CSP SCADA, límites/TTL y lifecycle; 223 Laravel (2440 assertions),
 13 Node y verificador/build PASS. CI `38106924831` backend SUCCESS pero frontend
 audit FAILURE; SEC-WEB-01 documenta cadena vulnerable Tailwind 3. Web `20f6f97`
-local aplica solo parches compatibles y mantiene build/assets/13 Node; audit
+publicado aplica solo parches compatibles y mantiene build/assets/13 Node; audit
 sigue bloqueado, no autoriza Tailwind 4 incidental ni desactivar el gate.
-Mobile `7edf927` implementa guardas equivalentes con CSP preservada y 12 Node
-verdes; 6 tests JVM nuevos aún no ejecutados (host sin JDK/SDK). Autorización de
-push y CI Android pendientes. No adelantar pins transversales hasta evidencia verde
-propietaria ni cerrar CAM-03/#27 por pruebas JavaScript sin APK.
+Mobile `7edf927` publicado con CSP preservada: CI `38107521544` SUCCESS
+Node/JVM/lint/APK, incluidos tests nuevos; host sigue sin JDK/SDK. DEC-081
+propone migración solo Web a Tailwind 4 con UI equivalente/navegadores modernos;
+probe lock-only aislado sin avisos, implementación no aceptada aún. Ver diseño
+Web/docs/FRONTEND_TAILWIND4_MIGRATION_DESIGN.md. No adelantar pins hasta evidencia verde
+propietaria ni cerrar CAM-03/#27 sin completar la frontera Web.
 Cámara/relay/HIL y transporte físico
 productivo permanecen pendientes; no se cierra #27 por este módulo.
 
