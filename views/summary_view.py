@@ -1,3 +1,5 @@
+import logging
+
 from PyQt5.QtWidgets import (
     QFrame,
     QDialog,
@@ -27,7 +29,7 @@ from services.operational_status import OperationalStatusService
 from views.operational_status import OperationalStatusLabel
 from views.ui_components import EmptyStateCard
 from views.display import available_screen_size
-from config.logging_config import get_logger
+from config.logging_config import get_logger, log_event
 from views.title_bar import TitleBar
 from views.ui_components import configure_modal_window
 from views.camera_controller import CameraController
@@ -609,9 +611,18 @@ class SummaryView(QWidget):
             for crop in crops:
                 if crop.get('selected') == 1:
                     return crop.get('id'), crop.get('name')
-        except Exception as e:
-            print("⚠️ Error consultando hortaliza seleccionada:", e)
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.summary.crop.failed",
+                      component="summary", operation="selected_crop",
+                      exception_type=type(error).__name__, outcome="failed")
         return None, None
+
+    def _clear_crop_ranges(self):
+        self.ideal_ranges = {}
+        for title in ("Nivel pH del agua", "Temperatura del aire",
+                      "Temperatura del agua", "Humedad del aire", "Nivel ORP"):
+            self.tooltips_dict[title] = "Rangos de cultivo no disponibles. Vuelve a abrir la aplicación para reintentar."
+        self._recompute_all_card_states()
 
     def _build_tooltips_from_sensors_data(
         self,
@@ -777,24 +788,33 @@ class SummaryView(QWidget):
                     if crop.get('id') == crop_id:
                         crop_name = crop.get('name')
                         break
-            except Exception as e:
-                print("⚠️ Error consultando nombre de hortaliza:", e)
+            except Exception as error:
+                log_event(LOGGER, logging.ERROR, "desktop.summary.crop.failed",
+                          component="summary", operation="crop_name",
+                          exception_type=type(error).__name__, outcome="failed")
+                self._clear_crop_ranges()
+                return
 
         if not crop_id:
-            LOGGER.info("No hay hortaliza seleccionada.")
+            self._clear_crop_ranges()
+            LOGGER.info("No hay rangos de cultivo disponibles.")
             return
 
         try:
             sensors_data = get_sensors_data(crop_id) or []
-        except Exception as e:
-            print("⚠️ Error obteniendo rangos de sensores:", e)
-            sensors_data = []
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.summary.ranges.failed",
+                      component="summary", operation="load_ranges",
+                      exception_type=type(error).__name__, outcome="failed")
+            self._clear_crop_ranges()
+            return
 
         if not crop_name:
             crop_name = "esta hortaliza"
 
         self._build_tooltips_from_sensors_data(crop_name, sensors_data)
-        print(f"ℹ️ Rangos ideales actualizados para {crop_name} (id={crop_id}).")
+        log_event(LOGGER, logging.INFO, "desktop.summary.ranges.loaded",
+                  component="summary", operation="load_ranges", outcome="loaded")
         self._recompute_all_card_states()
 
     @pyqtSlot(int)

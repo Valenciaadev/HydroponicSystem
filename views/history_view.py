@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 from PyQt5.QtWidgets import (
     QAbstractItemView,
@@ -41,6 +42,9 @@ from reportlab.pdfgen import canvas
 
 from views.display import sharp_pixmap
 from views.ui_components import EmptyStateCard
+from config.logging_config import get_logger, log_event
+
+LOGGER = get_logger(__name__)
 
 class HistoryView(QWidget):
     def __init__(self, parent_app, embed=None):
@@ -797,12 +801,15 @@ class HistoryView(QWidget):
                             self.ax3.text(i, humidity, f"{humidity:.2f}", ha='center', va='bottom', color='white')
                             self.ax3.text(i, water_level, f"{water_level:.2f}", ha='center', va='bottom', color='white')
 
-        except Exception as e:
-            print(f"Error al actualizar gráficas: {e}")
-            for ax in [self.ax1, self.ax2, self.ax3]:
-                ax.text(0.5, 0.5, 'Datos no disponibles',
-                    ha='center', va='center', color='white')
-                ax.set_facecolor('#1f2232')
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.history.graphs.failed",
+                      component="history", operation="update_graphs",
+                      exception_type=type(error).__name__, outcome="failed")
+            self.current_filter = None
+            self.pdf_button.setEnabled(False)
+            self.pdf_button.setToolTip("No se pudo preparar el PDF. Cambia de periodo para reintentar.")
+            self.show_error_message("No se pudieron actualizar las gráficas. Cambia de periodo para reintentar.")
+            return
 
         # Configuración común para todas las gráficas
         for ax in [self.ax1, self.ax2, self.ax3]:
@@ -842,11 +849,16 @@ class HistoryView(QWidget):
             "Último año": get_measurements_by_year,
         }
 
+        failed = False
         try:
             fn = actions.get(filter_name)
             self.all_data = (fn() if fn else []) or []
-        except Exception as e:
-            print(f"Error al obtener datos: {e}")
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.history.load.failed",
+                      component="history", operation="load_measurements",
+                      exception_type=type(error).__name__, outcome="failed")
+            failed = True
+            self.current_filter = None
             self.all_data = []
 
         self.current_page = 0
@@ -854,9 +866,17 @@ class HistoryView(QWidget):
         self.pdf_button.setEnabled(bool(self.all_data))
         self.pdf_button.setCursor(Qt.PointingHandCursor if self.all_data else Qt.ForbiddenCursor)
         self.pdf_button.setToolTip("Exportar el periodo visible a PDF" if self.all_data else "No hay mediciones en este periodo. Selecciona otro periodo para exportar un PDF.")
+        self.empty_table_state.title_label.setText("No se pudo cargar el historial" if failed else "No hay mediciones en este periodo")
+        self.empty_table_state.message_label.setText(
+            "Cambia de periodo para reintentar." if failed else
+            "Los registros aparecerán aquí cuando HydroBox reciba datos para el filtro seleccionado."
+        )
 
         # Solo actualizar gráficas si hay datos
-        if self.all_data:
+        if failed:
+            self.pdf_button.setToolTip("No se pudo cargar el historial. Cambia de periodo para reintentar.")
+            self.show_error_message("No se pudo cargar el historial. Cambia de periodo para reintentar.")
+        elif self.all_data:
             self.update_graphs(self.all_data)
         else:
             self.show_error_message(f"No hay datos disponibles para el filtro: {filter_name}")
@@ -893,7 +913,7 @@ class HistoryView(QWidget):
 
     def generate_pdf(self):
         """Genera un PDF con gráficas y datos del filtro seleccionado"""
-        if not self.all_data:
+        if not self.all_data or not self.pdf_button.isEnabled():
             return
         options = QFileDialog.Options()
         file_path, _ = QFileDialog.getSaveFileName(
@@ -1019,7 +1039,8 @@ class HistoryView(QWidget):
                 c.showPage()
 
         c.save()
-        print(f"PDF guardado en: {file_path}")
+        log_event(LOGGER, logging.INFO, "desktop.history.pdf.saved",
+                  component="history", operation="export_pdf", outcome="saved")
 
         # Limpiar archivos temporales
         import os

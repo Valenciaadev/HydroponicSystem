@@ -1,3 +1,5 @@
+import logging
+
 from PyQt5.QtWidgets import (
     QDialog,
     QFrame,
@@ -13,9 +15,12 @@ from PyQt5.QtCore import QSize, QTimer, Qt, pyqtSignal
 from PyQt5.QtGui import QIcon, QPixmap
 
 from models.database import get_crops, update_crop_selection, get_sensors_data
+from config.logging_config import get_logger, log_event
 from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.ui_components import configure_modal_window
+
+LOGGER = get_logger(__name__)
 
 
 def format_range_value(value):
@@ -420,9 +425,15 @@ class CropManagementView(QWidget):
 
         try:
             sensors_data = get_sensors_data(crop_id) or []
-        except Exception as e:
-            print(f"Error al obtener sensores: {e}")
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.crops.ranges.failed",
+                      component="crop_management", operation="load_ranges",
+                      exception_type=type(error).__name__, outcome="failed")
             sensors_data = []
+            unavailable = QLabel("No se pudieron cargar los rangos. Vuelve a abrir la aplicación para reintentar.")
+            unavailable.setWordWrap(True)
+            unavailable.setAlignment(Qt.AlignCenter)
+            details_layout.addWidget(unavailable)
 
         # Contenedor para sensores
         sensors_container = QWidget()
