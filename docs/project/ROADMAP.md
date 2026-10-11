@@ -530,13 +530,20 @@ Publicación autorizada con `8640143` cumplida: Linux `38118120722` SUCCESS
 amd64/ARM64, 106/56 UI/API ejecutadas (1 skip OpenAPI en cada runner), 27
 media/controller por arquitectura y runtime/artifacts. Web `04ea933` publicado,
 CI `38118123216` backend/frontend SUCCESS; no cambia su código ni Mobile.
-Seguimiento local `e56dae9` trata las gráficas iniciales: errores de lectura,
+Seguimiento `e56dae9` trata las gráficas iniciales: errores de lectura,
 conversión, construcción/draw distinguidos de empty, mensaje público fijo y
 figures sin manager global pyplot. **8 regresiones nuevas (22 en módulo), 49
 focales Windows/62 Linux y 299/299 Python** con MariaDB temporal y cleanup.
-Push/CI de este seguimiento pendientes; la CI verde de `8640143` no lo acredita.
-Catálogo/info sensores, selector/cambio de cultivo, logout/Home y PDF siguen
-como residual ERR-02, no redacción universal. Lecturas/draw siguen síncronos:
+Publicado con `88874c7`; CI `38119646178` SUCCESS amd64/ARM64, 114/64 UI/API
+ejecutadas (1 skip OpenAPI por runner) + 27 media/controller por arquitectura.
+Slice local siguiente `614b6a6`: catálogos/info sensores, lectura Hortalizas/
+selector y cambio de cultivo confirmado, sin selección optimista ni retry/
+rollback fingido. **13 regresiones nuevas (35 en módulo), 62 focales Windows,
+75 Linux y 312/312 Python** con MariaDB temporal/cleanup. Push/CI propios
+pendientes; CI de `88874c7` no acredita este slice posterior. Auditoría estática
+ampliada identifica ERR-03 de login/recuperación/registro: tratar con tests sin
+cambiar policies. Actuadores/info/dosing, Automation/Smart Rules, logout/Home y
+PDF siguen como residual ERR-02, no redacción universal. Lecturas/draw siguen síncronos:
 PERF-01 no queda resuelto. No cambio de contratos/SQL,
 hardware o UI de éxito ni saneamiento universal. Ver
 `DESKTOP_PRESENTATION_ERROR_BOUNDARY.md`; PERF-01 sigue pendiente.

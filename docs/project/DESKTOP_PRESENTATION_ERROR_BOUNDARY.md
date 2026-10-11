@@ -44,7 +44,11 @@ No se cambia la conexión, SQL, transacción, periodos/UTC, orden ni zero/missin
 
 El seguimiento de Inicio protege los adapters de gráficos iniciales; el último
 slice trata catálogos/info sensores y lectura/cambio de cultivo, descritos abajo.
-Restan logout/Home, escritura/cleanup PDF y adapters inactivos. ERR-02 no es
+La auditoría residual incluye actuadores/info/dosing (tracking_error), refresh
+Automation/Smart Rules, logout/Home, escritura/cleanup PDF y adapters inactivos.
+Login/recuperación/registro se inventarían aparte como ERR-03: los mensajes de
+Gestión de usuarios no cubren toda identidad. Hallazgos estáticos, no explotación
+demostrada; requieren regressions y frontera segura antes del cierre. ERR-02 no es
 redacción universal ni está cerrado globalmente; inventariar/tratar esas rutas
 residuales antes del cierre #27. No se amplían permisos del Trabajador.
 

@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-11**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: spine y primer ERR-02 en CI SUCCESS; seguimiento de gráficas local.**
+HD-022 / Desktop #27: gráficas con CI SUCCESS; catálogos/selección verificados localmente.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `8640143`; Linux `38118120722` SUCCESS amd64/ARM64; spine anterior `38116391101` SUCCESS | `e56dae9` seguimiento de gráficas ERR-02 + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `88874c7`; Linux `38119646178` SUCCESS amd64/ARM64; spine anterior `38116391101` SUCCESS | `614b6a6` catálogos/selección ERR-02 + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -45,13 +45,17 @@ El usuario autorizó y se publicaron Desktop `6def269`, `626cdbb`, `8640143` y
 Web `04ea933`. Linux `38118120722` SUCCESS en ambos jobs y Web `38118123216`
 SUCCESS backend/frontend. Son evidencia del primer slice, no del seguimiento
 local de gráficas `e56dae9`. Mobile se conserva limpio, sin cambios por costumbre.
+El usuario autorizó y se publicaron `e56dae9` y `88874c7`. Linux `38119646178`
+SUCCESS en ambos jobs, incluidas 22 regresiones de presentación. Nuevo slice
+local `614b6a6` todavía no está publicado ni cubierto por esa CI. Los tres
+repos estaban limpios al iniciar este bloque; Web/Mobile permanecen sin cambios.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **ERR-02 primer slice publicado/CI verde; seguimiento de gráficas local**.
+- Subfase: **ERR-02 gráficas publicadas/CI verde; catálogos/selección local; ERR-03 identificado**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -149,7 +153,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   y runtime nativo ARM64 verdes. No JetPack/HIL ni nueva CI transversal.
   Web `38118123216` sobre `04ea933` SUCCESS: Composer audit sin avisos,
   223 Laravel/2440 assertions, npm audit 0, Vite, 13 Node cámara + 7 estilos.
-- **ERR-02 seguimiento `e56dae9` LOCAL / PUSH Y CI PENDIENTES**: frontera de
+- **ERR-02 seguimiento `e56dae9` PUBLICADO / CI LINUX SUCCESS**: frontera de
   lectura/conversión/construcción/primer draw de gráficas iniciales. Inicio
   distingue error de vacío con aviso fijo, no muestra canvas parcial ni imprime
   diagnóstico SQL/PII/secreto. Figure sin manager global pyplot y deleteLater
@@ -159,10 +163,38 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Python con MariaDB temporal/Core v7 y cleanup confirmado**, compilación/pip/
   diff check PASS. Evidencia Linux fuera de Git en
   `.hydrobox-review-20261011/err02-charts/`. No CI ni aceptación física de este
-  seguimiento todavía. Residuales: catálogo/info sensores, lecturas del selector
-  de cultivo, update_crop_selection, prints logout/Home y escritura/cleanup PDF.
+  seguimiento en el corte local; CI nueva confirmada abajo. Ese corte dejó
+  catálogo/info sensores y selector/cambio de cultivo, tratados ahora por
+  `614b6a6`; logout/Home y escritura/cleanup PDF siguen pendientes.
   Helper save_measurements_every_6h sigue ligado al hardware_thread inactivo;
   no se reactiva. Ver alcance/límites en DESKTOP_PRESENTATION_ERROR_BOUNDARY.md.
+- **CI `38119646178` SUCCESS** sobre `88874c7`: amd64 12 scripts/entorno +
+  114 UI/API; ARM64 64 UI/API (1 skip OpenAPI en cada runner por Web ausente).
+  Incluye 22 regresiones ERR-02 y fallos de gráfica hasta Qt real. Ambos jobs
+  además pasan 27 media/controller y runtime/artifacts, H.264/VP8 sintéticos.
+  No JetPack/HIL ni cobertura del slice local posterior.
+- **ERR-02 catálogos/selección `614b6a6` LOCAL / PUSH Y CI PENDIENTES**:
+  strict opt-in en catálogo/info sensores, mensajes seguros y limpieza de datos
+  anteriores; sync/deferred y apertura de diálogo sin diagnóstico crudo.
+  Hortalizas/selector distinguen error de empty, limpian referencias/spacers;
+  label del botón usa snapshot sin query extra. Guardando… + guard pendiente;
+  no selección optimista, éxito solo tras escritura confirmada, relectura sin
+  retry automático ni rollback fingido ante resultado ambiguo. **13 regresiones
+  nuevas (35 en módulo), 62/62 focales Windows, 75/75 Linux sin red; 312/312
+  Python oficiales con MariaDB temporal/Core v7, cleanup confirmado**.
+  Compilación/pip/diff check PASS. Sin SQL/transacción/roles/contratos nuevos;
+  Hortalizas sigue admin-only, Sensores/Características compartidos. Lectura/
+  escritura inicial aún síncrona; QTimer difiere, no mueve de hilo ni acredita
+  paint/latencia real. Evidencia fuera de Git `err02-catalog/`; no CI propia aún.
+- **Auditoría residual ampliada (estática, no explotación demostrada)**:
+  login/registro exponen excepciones arbitrarias en recuperación/sesión/alta:
+  `admin_login_view`, `worker_login_view`, `registration_view` (**ERR-03**).
+  Gestión de usuarios ERR-01 fue acotada, no un saneamiento de toda identidad.
+  ERR-02 también conserva actuator_view/info/dosing (tracking_error), refresh
+  Automation/Smart Rules, logout/Home y escritura/cleanup PDF. No cerrarlo
+  globalmente ni confundir mensajes ValueError de dominio con diagnóstico seguro
+  sin allowlist. Inventario actualizado; auth requiere tests adversariales antes
+  de avanzar rendimiento, sin rediseñar recuperación ni permisos incidentalmente.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -336,14 +368,15 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    no mezclar el spine histórico con este corte ni omitir checks. No
    cerrar #27 ni pedir credenciales/instalar OS para «mostrar vídeo» por ahora.
    Una prueba real requiere resolver OPS-01 y sus gates de infraestructura/HIL.
-3. Push autorizado de esos cuatro commits cumplido; Linux `38118120722` y Web
-   `38118123216` SUCCESS, logs y regresiones inspeccionados. Pedir autorización
-   para publicar Desktop `e56dae9` y el checkpoint documental de este corte
-   a `origin/feature/db-v2`. Web/Mobile no tienen cambios nuevos. Verificar ambos
-   jobs Linux con las 22 regresiones del módulo; no atribuirles CI de `8640143`.
-4. Tratar ERR-02 residual: catálogo/info sensores, lecturas/cambio de cultivo,
-   logout/Home y PDF; sin redacción universal falsa. Gráficas iniciales ya
-   están en el seguimiento local probado, no rehacerlas desde cero.
+3. Push autorizado `e56dae9`/`88874c7` cumplido, Linux `38119646178` SUCCESS.
+   Pedir autorización para publicar Desktop `614b6a6` y el checkpoint documental
+   de este corte a `origin/feature/db-v2`. Web/Mobile no tienen cambios nuevos.
+   Verificar ambos jobs Linux con 35 regresiones del módulo; no atribuirles CI
+   anterior cuyo checkout precede catálogos/selección.
+4. Tratar ERR-03 login/registro antes de PERF-01: diagnóstico seguro con pruebas
+   adversariales; conservar policy/permisos y no rediseñar recuperación. Luego
+   ERR-02 residual de actuadores/info/dosing, Automation/Smart Rules, logout y
+   PDF. Catálogos/selección ya están probados localmente, no rehacerlos desde cero.
    Después PERF-01 por fronteras: lecturas/snapshots queued y PDF con ownership
    seguro de figuras, demoras inyectadas y retry visible. CTRL-01 requiere
    diseño de transporte real. No cerrar #27, cambiar framework
