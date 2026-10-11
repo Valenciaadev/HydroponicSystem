@@ -279,7 +279,7 @@ class HomeView(QWidget):
         self.alert_widget = AlertView(self.parent_app, embed=True)
         if self.is_admin:
             self.user_management_widget = UserManagementView(self.parent_app, embed=True, defer_load=True)
-            self.crop_management_widget = CropManagementView(self.parent_app, embed=True)
+            self.crop_management_widget = CropManagementView(self.parent_app, embed=True, defer_load=True)
             self.crop_management_widget.crop_changed.connect(self.summary_widget.on_crop_changed)
             self.automation_widget = AutomationView(self.parent_app, embed=True)
             self.smart_rule_widget = SmartRuleView(self.parent_app, embed=True)

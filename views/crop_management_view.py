@@ -18,6 +18,7 @@ from models.database import get_crops, update_crop_selection, get_sensors_data
 from config.logging_config import get_logger, log_event
 from views.display import sharp_pixmap
 from views.title_bar import TitleBar
+from views.background import BackgroundCall
 from views.ui_components import EmptyStateCard, configure_modal_window
 
 LOGGER = get_logger(__name__)
@@ -34,7 +35,7 @@ def format_range_value(value):
 
 class CropManagementView(QWidget):
     crop_changed = pyqtSignal(int)
-    def __init__(self, parent_app, embed=None):
+    def __init__(self, parent_app, embed=None, *, defer_load=False):
         super().__init__(parent_app)
         self.parent_app = parent_app
         self.current_expanded = None
@@ -43,6 +44,15 @@ class CropManagementView(QWidget):
         self.dialog = None  # Referencia al diálogo de selección
         self._loaded_crops = None
         self._selection_pending = False
+        self._defer_load = defer_load
+        self._reader = BackgroundCall(self)
+        self._reader.finished.connect(self._catalog_finished)
+        self._accept_reads = True
+        self._catalog_again = False
+        self._catalog_status = "idle"
+        self._range_snapshots = None
+        self._selection_refresh = None
+        self._queued_selection_owner = None
         self.init_ui()
 
 
@@ -112,6 +122,9 @@ class CropManagementView(QWidget):
         title_filter_layout.addWidget(icon_label)
         title_filter_layout.addWidget(title_label)
         title_filter_layout.addStretch()
+        self.refresh_button = QPushButton("Actualizar")
+        self.refresh_button.clicked.connect(self.load_crops_async)
+        title_filter_layout.addWidget(self.refresh_button)
 
         # Botón para seleccionar cultivo
         self.select_crop_frame = QFrame()
@@ -183,7 +196,10 @@ class CropManagementView(QWidget):
         layout.addWidget(main_frame)
 
         # Cargar datos
-        self.load_crops()
+        if self._defer_load:
+            self.load_crops_async()
+        else:
+            self.load_crops()
         self.update_button_text()
 
     def show_crop_selection_dialog(self):
@@ -227,7 +243,10 @@ class CropManagementView(QWidget):
         self.scroll_layout_dialog.setContentsMargins(5, 5, 5, 5)
         self.scroll_layout_dialog.setSpacing(10)
 
-        self.load_crop_buttons()
+        if self._defer_load:
+            self.load_crop_buttons_async()
+        else:
+            self.load_crop_buttons()
 
         scroll_area.setWidget(self.scroll_content_dialog)
         body.addWidget(scroll_area)
@@ -238,14 +257,51 @@ class CropManagementView(QWidget):
     def load_crop_buttons(self):
         self.clear_layout(self.scroll_layout_dialog)
         crops = self._read_crops("selector")
+        self._render_crop_buttons(crops, self.scroll_layout_dialog)
+
+    def load_crop_buttons_async(self):
+        dialog = self.dialog
+        target_layout = self.scroll_layout_dialog
+        self.clear_layout(target_layout)
+        target_layout.addWidget(EmptyStateCard("Cargando cultivos", "Espera mientras se consulta el catálogo."))
+        reader = dialog._crop_reader = BackgroundCall(dialog)
+        dialog.finished.connect(lambda _: reader.cancel_delivery())
+        query = get_crops
+        user_id = None
+        def loaded(crops):
+            if self.dialog is not dialog or not self._read_owner_matches(user_id):
+                return
+            try:
+                self.clear_layout(target_layout)
+                self._render_crop_buttons(crops, target_layout)
+            except Exception as error:
+                failed(error)
+        def failed(error):
+            log_event(LOGGER, logging.ERROR, "desktop.crop.selector.failed",
+                      component="crop_management_view", operation="selector",
+                      exception_type=type(error).__name__, outcome="failed")
+            if self.dialog is dialog and self._read_owner_matches(user_id):
+                self.clear_layout(target_layout)
+                self._render_crop_buttons(None, target_layout)
+        try:
+            user_id = self._current_user_id()
+            reader.start(lambda: query(strict=True), loaded, failed)
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.crop.selector.failed",
+                      component="crop_management_view", operation="selector",
+                      exception_type=type(error).__name__, outcome="failed")
+            self.clear_layout(target_layout)
+            self._render_crop_buttons(None, target_layout)
+
+    def _render_crop_buttons(self, crops, target_layout):
         if crops is None:
-            self.scroll_layout_dialog.addWidget(EmptyStateCard(
+            target_layout.addWidget(EmptyStateCard(
                 "No se pudo cargar el catálogo",
                 "Cierra y vuelve a abrir el selector para reintentar.",
             ))
             return
         if not crops:
-            self.scroll_layout_dialog.addWidget(EmptyStateCard(
+            target_layout.addWidget(EmptyStateCard(
                 "No hay cultivos disponibles", "El catálogo no contiene cultivos.",
             ))
             return
@@ -273,14 +329,22 @@ class CropManagementView(QWidget):
                 }
             """)
             btn.clicked.connect(lambda _, item_crop_id=crop['id']: self.handle_crop_selection(item_crop_id))
-            self.scroll_layout_dialog.addWidget(btn)
+            target_layout.addWidget(btn)
 
-        self.scroll_layout_dialog.addStretch()
+        target_layout.addStretch()
 
     def handle_crop_selection(self, crop_id):
         if self._selection_pending:
             return
+        if self._defer_load:
+            try:
+                self._queued_selection_owner = (self._current_user_id(),)
+            except Exception as error:
+                self._catalog_unavailable(error)
+                return
         self._selection_pending = True
+        self._reader.cancel_delivery()
+        self._catalog_again = False
         # Cerrar diálogo principal
         if self.dialog:
             self.dialog.close()
@@ -311,6 +375,12 @@ class CropManagementView(QWidget):
 
     def finalize_db_update(self, crop_id):
         try:
+            user_id = self._current_user_id() if self._defer_load else None
+            if self._defer_load and (
+                not self._accept_reads or
+                (self._queued_selection_owner is not None and user_id != self._queued_selection_owner[0])
+            ):
+                return  # A queued mutation must not execute for a different session.
             try:
                 success = update_crop_selection(crop_id)
             except Exception as error:
@@ -320,6 +390,10 @@ class CropManagementView(QWidget):
                 success = False
             # Re-read instead of inventing rollback or success after an ambiguous
             # write failure. Never retry a mutation automatically.
+            if self._defer_load:
+                self._selection_refresh = (crop_id, success, user_id)
+                self.load_crops_async()
+                return
             self.load_crops()
             if success:
                 self.selection_notice.setText(
@@ -334,13 +408,23 @@ class CropManagementView(QWidget):
                     "Revisa la selección actual antes de volver a intentarlo."
                 )
                 self.selection_notice.show()
+        except Exception as error:
+            self._catalog_unavailable(error)
         finally:
-            self._selection_pending = False
-            self.select_crop_button.setEnabled(True)
-            self.update_button_text()
+            self._queued_selection_owner = None
+            if self._selection_refresh is None:
+                self._selection_pending = False
+                self.select_crop_button.setEnabled(True)
+                self.update_button_text()
 
 
     def update_button_text(self):
+        if self._selection_pending:
+            self.select_crop_button.setText("Guardando…")
+            return
+        if self._catalog_status == "loading":
+            self.select_crop_button.setText("Cargando…")
+            return
         crops = self._loaded_crops
         if crops is None:
             self.select_crop_button.setText("Cultivos no disponibles")
@@ -349,12 +433,17 @@ class CropManagementView(QWidget):
         self.select_crop_button.setText("Cambiar de cultivo" if selected else "Selecciona tu cultivo")
 
     def load_crops(self):
+        self._reader.cancel_delivery()
+        self._catalog_again = False
+        self._range_snapshots = None  # Compatibility path retains synchronous reads.
+        self._catalog_status = "ready"
         self.clear_layout(self.crops_layout)
         self.arrow_buttons.clear()
         self.details_frames.clear()
         self.current_expanded = None
         crops = self._loaded_crops = self._read_crops("catalog")
         if crops is None:
+            self._catalog_status = "error"
             self.crops_layout.addWidget(EmptyStateCard(
                 "No se pudo cargar el catálogo",
                 "Vuelve a abrir la aplicación para reintentar.",
@@ -376,6 +465,140 @@ class CropManagementView(QWidget):
                       component="crop_management_view", operation=operation,
                       exception_type=type(error).__name__, outcome="failed")
             return None
+
+    def _current_user_id(self):
+        getter = getattr(self.parent_app, "get_authenticated_user_id", None)
+        return getter() if callable(getter) else None
+
+    def _read_owner_matches(self, user_id):
+        try:
+            return self._accept_reads and user_id == self._current_user_id()
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.crop.identity.failed",
+                      component="crop_management_view", operation="delivery",
+                      exception_type=type(error).__name__, outcome="failed")
+            return False
+
+    def _clear_catalog(self):
+        self.clear_layout(self.crops_layout)
+        self.arrow_buttons.clear()
+        self.details_frames.clear()
+        self.current_expanded = None
+
+    def load_crops_async(self):
+        if not self._accept_reads:
+            self._catalog_again = True
+            return False
+        self._catalog_status = "loading"
+        self._loaded_crops = None
+        self._clear_catalog()
+        self.crops_layout.addWidget(EmptyStateCard("Cargando cultivos", "Espera mientras se consultan el catálogo y los rangos."))
+        self.refresh_button.setEnabled(False)
+        self.select_crop_button.setEnabled(False)
+        self.update_button_text()
+        if self._reader.running:
+            self._catalog_again = True
+            self._reader.cancel_delivery()
+            return False
+        try:
+            user_id = self._current_user_id()
+            query, range_query = get_crops, get_sensors_data
+            self._catalog_again = False
+            def snapshot():
+                crops = query(strict=True)
+                ranges = {}
+                for crop in crops:
+                    try:
+                        ranges[crop["id"]] = range_query(crop["id"], strict=True) or []
+                    except Exception as error:
+                        log_event(LOGGER, logging.ERROR, "desktop.crops.ranges.failed",
+                                  component="crop_management", operation="load_ranges",
+                                  exception_type=type(error).__name__, outcome="failed")
+                        ranges[crop["id"]] = None
+                return crops, ranges
+            def failed(error):
+                if self._read_owner_matches(user_id):
+                    self._catalog_unavailable(error)
+                else:
+                    self._catalog_status = "idle"
+            return self._reader.start(snapshot, lambda value: self._catalog_loaded(value, user_id), failed)
+        except Exception as error:
+            self._catalog_unavailable(error)
+            self._catalog_finished()
+            return False
+
+    def _catalog_loaded(self, snapshot, user_id):
+        try:
+            if not self._read_owner_matches(user_id):
+                self._clear_catalog()
+                self._loaded_crops = None
+                self._catalog_status = "idle"
+                return
+            crops, ranges = snapshot
+            self._clear_catalog()
+            self._loaded_crops, self._range_snapshots = crops, ranges
+            self._catalog_status = "ready"
+            if not crops:
+                self.crops_layout.addWidget(EmptyStateCard("No hay cultivos disponibles", "El catálogo no contiene cultivos."))
+            for crop in crops:
+                self.add_crop_card(crop["id"], crop["name"], crop["selected"])
+        except Exception as error:
+            self._catalog_unavailable(error)
+
+    def _catalog_unavailable(self, error):
+        log_event(LOGGER, logging.ERROR, "desktop.crop.catalog.failed",
+                  component="crop_management_view", operation="catalog",
+                  exception_type=type(error).__name__, outcome="failed")
+        self._loaded_crops = self._range_snapshots = None
+        self._catalog_status = "error"
+        self._clear_catalog()
+        self.crops_layout.addWidget(EmptyStateCard("No se pudo cargar el catálogo", "Pulsa Actualizar para reintentar."))
+
+    def _catalog_finished(self):
+        if self._reader.running:
+            return
+        if self._selection_pending and self._selection_refresh is None:
+            return  # A discarded old read cannot release a queued write's guard.
+        if self._catalog_again and self._accept_reads:
+            self._catalog_again = False
+            self.load_crops_async()
+            return
+        pending, self._selection_refresh = self._selection_refresh, None
+        self._selection_pending = False
+        self.refresh_button.setEnabled(True)
+        self.select_crop_button.setEnabled(True)
+        self.update_button_text()
+        if pending is not None:
+            crop_id, success, user_id = pending
+            if not self._read_owner_matches(user_id):
+                return  # The write is not rolled back; this view no longer owns presentation.
+            if success:
+                self.selection_notice.setText("El cambio se guardó, pero no se pudo actualizar la vista." if self._loaded_crops is None else "")
+                self.selection_notice.setVisible(self._loaded_crops is None)
+                self.crop_changed.emit(crop_id)
+            else:
+                self.selection_notice.setText("No se pudo confirmar el cambio de cultivo. Revisa la selección actual antes de volver a intentarlo.")
+                self.selection_notice.show()
+
+    def hideEvent(self, event):
+        self._accept_reads = False
+        self._catalog_again = False
+        self._reader.cancel_delivery()
+        if self.dialog is not None:
+            reader = getattr(self.dialog, "_crop_reader", None)
+            if reader is not None:
+                reader.cancel_delivery()
+            self.dialog.close()
+        self._loaded_crops = self._range_snapshots = None
+        self._catalog_status = "idle"
+        self._clear_catalog()
+        super().hideEvent(event)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._accept_reads = True
+        if self._defer_load and self._catalog_status == "idle":
+            self.load_crops_async()
 
     def add_crop_card(self, crop_id, name, selected, details_height=250):
         crop_icons = {
@@ -482,7 +705,9 @@ class CropManagementView(QWidget):
         details_layout.setSpacing(15)
 
         try:
-            sensors_data = get_sensors_data(crop_id, strict=True) or []
+            sensors_data = (get_sensors_data(crop_id, strict=True) or []) if self._range_snapshots is None else self._range_snapshots[crop_id]
+            if sensors_data is None:
+                raise RuntimeError("Rangos no disponibles.")
         except Exception as error:
             log_event(LOGGER, logging.ERROR, "desktop.crops.ranges.failed",
                       component="crop_management", operation="load_ranges",

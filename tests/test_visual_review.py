@@ -94,9 +94,10 @@ def build_home(size, *, is_admin=True):
         QApplication.processEvents()
         if is_admin:
             deadline = monotonic() + 3
-            while home.user_management_widget._reader.running and monotonic() < deadline:
+            readers = (home.user_management_widget._reader, home.crop_management_widget._reader)
+            while any(reader.running for reader in readers) and monotonic() < deadline:
                 QTest.qWait(5)
-            assert not home.user_management_widget._reader.running
+            assert not any(reader.running for reader in readers)
         try:
             yield home
         finally:
