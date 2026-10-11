@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-11**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: control con CI SUCCESS tras rerun; reglas verificadas localmente; CI-02 abierto.**
+HD-022 / Desktop #27: reglas con CI SUCCESS; cierre/PDF verificados localmente; PERF-01 pendiente.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `769080b`; Linux `38172760558` intento 2 SUCCESS (amd64 rerun, ARM64 verde retenido); spine anterior `38116391101` SUCCESS | `fd2bc51` reglas ERR-02/diagnóstico CI-02 + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `a8b24cb`; Linux `38174275713` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `aa0c326` cierre/PDF ERR-02 + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -55,15 +55,17 @@ Linux `38170104376` SUCCESS ambos jobs. El usuario autorizó y se publicaron
 `f261f39`/`769080b`: Linux `38172760558` intento 1 falla solo en render nativo
 amd64 tras 176 tests verdes; ARM64 SUCCESS. Rerun solo amd64, intento 2 SUCCESS,
 incluidos renders/codecs/artifacts, sin cambiar SHA. Causa no demostrada (CI-02).
-Nuevo `fd2bc51` local sin CI propia; Web/Mobile permanecen sin cambios. Los
-tres repos estaban limpios al iniciar. No atribuir rerun verde al código local.
+El usuario autorizó y se publicaron `fd2bc51`/`a8b24cb`: Linux `38174275713`
+SUCCESS ambos jobs en primer intento. No reaparición CI-02 en ese corte ni
+causa/fix demostrado del incidente anterior. `aa0c326` local sin CI propia;
+Web/Mobile sin cambios. Los tres repos estaban limpios al iniciar.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **ERR-02 control publicado/CI verde en rerun; reglas local; residual y CI-02 abiertos**.
+- Subfase: **ERR-02 reglas publicado/CI verde; cierre/PDF local; PERF-01 y CI-02 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -254,7 +256,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Rerun verde no prueba fix ni igualdad de deps/runner; conservar incidente.
   `fd2bc51` añade PYTHONFAULTHANDLER a CI, no omite renders ni modifica Qt/OS.
   No atribuir el fallo a este módulo posterior, DB ni hardware sin evidencia.
-- **ERR-02 reglas `fd2bc51` LOCAL / PUSH Y CI PENDIENTES**: Automation/Smart
+- **ERR-02 reglas `fd2bc51` PUBLICADO / CI LINUX SUCCESS**: Automation/Smart
   Rules sync/queued distinguen error de vacío, limpian tarjetas anteriores/
   parciales y liberan Actualizar. Contadores desconocidos y cache inválida ante
   fallo, no éxito vacío reciente. CRUD/toggle/duplicate con fallback/allowlist y
@@ -267,8 +269,30 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Compilación/pip/diff PASS; no hardware/DB persistente ni aceptación visual
   nueva. Workflow añade módulo/vistas a ambos jobs y diagnóstico CI-02.
   Ver `DESKTOP_RULE_ERROR_BOUNDARY.md`, evidencia fuera de Git `err02-rules/`.
-  CI `38172760558` no acredita este commit posterior; logout/Home, PDF y
-  PERF-01 (incluida concurrencia lectura async/mutación) siguen pendientes.
+  CI propia `38174275713` sobre `a8b24cb` SUCCESS ambos jobs, primer intento:
+  amd64 12 scripts/entorno + 201 UI/API, ARM64 151 UI/API (1 skip OpenAPI por
+  runner), incluidos 13 tests reglas/vistas; ambos pasan 27 media/controller,
+  runtime/artifacts. Renders responsive/review/preferencias y lifecycle amd64
+  verdes, paquete nativo ARM64 verde. Sin reaparición CI-02; no cerrar su causa.
+- **ERR-02 cierre/PDF `aa0c326` LOCAL / PUSH Y CI PENDIENTES**: Core identity
+  inválida antes de cleanup/I/O, selector antes de cerrar Homes, timers y Homes
+  independientes ante fallos, sin fallback que muestre pila autenticada. Cámara
+  invalida sesión antes de stop receptor; fallo no conserva principal ni salta
+  cleanup remoto best-effort. Logs lifecycle/shutdown/OFF acotados; seis OFF y
+  restore=False intactos, no retry/ACK ficticio. PDF staging sibling + reemplazo
+  atómico solo tras writer/cleanup, temporales protegidos, guard reentrada y
+  error seguro. QA real detectó TypeError por `col_widths` en Table: corregido
+  a `colWidths`, con regresión writer real. **16 regresiones nuevas, 66 focales
+  Windows, 101 Linux sin red + render, 379/379 Python oficiales** con MariaDB
+  temporal/fresh Core v7/cleanup. Compilación/pip/diff PASS. Guía PDF aplicada:
+  fixture 50 filas/zero/missing, cuatro páginas renderizadas e inspeccionadas;
+  pypdf verifica 50 filas/3 cabeceras/4 pies. Fuentes Poppler warning no afecta
+  resultado observado; no OS/fonts cambiados. Evidencia fuera de Git
+  `err02-exit-export/`. No SQL/DB persistente/hardware ni aceptación física nueva.
+  Ver DESKTOP_EXIT_EXPORT_ERROR_BOUNDARY.md. Writer sigue síncrono y figuras
+  UI-owned, no promesa de paint/latencia; cleanup si OS lo impide/lectores en
+  vuelo/ownership restante requieren auditoría. No saneamiento universal.
+  CI anterior no cubre `aa0c326`. PERF-01/CTRL-01/CI-02 y gates siguen abiertos.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -448,13 +472,16 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    Linux `38170104376` SUCCESS con identidad en ambos runners.
    Push autorizado `f261f39`/`769080b` cumplido: Linux `38172760558` intento 2
    SUCCESS; primer SIGSEGV de renderer se conserva como CI-02, no fix demostrado.
-   Pedir autorización para publicar Desktop `fd2bc51` y el checkpoint documental
-   de este corte a `origin/feature/db-v2`. Web/Mobile sin cambios nuevos.
-   Verificar ambos jobs con 13 tests reglas/vistas y renders completos;
-   PYTHONFAULTHANDLER permitirá stack si reaparece CI-02. No usar retries para
+   Push autorizado `fd2bc51`/`a8b24cb` cumplido, `38174275713` SUCCESS ambos
+   jobs primer intento. Pedir autorización para publicar Desktop `aa0c326` y
+   el checkpoint documental de este corte a `origin/feature/db-v2`.
+   Web/Mobile sin cambios nuevos. Verificar ambos jobs con 16 tests cierre/PDF,
+   controller y renders completos; PYTHONFAULTHANDLER dará stack si reaparece
+   CI-02. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
-4. Identidad/control publicados/CI verde; reglas implementadas/probadas
-   localmente. No rehacerlos. Tras CI propia, tratar logout/Home y PDF residual.
+4. Identidad/control/reglas publicados/CI verde; cierre/PDF local verificado.
+   No rehacerlos. Tras CI propia, comenzar PERF-01 por fronteras y auditar
+   ownership/generaciones de lecturas ya en vuelo durante mutación/logout.
    Preservar desired/reported,
    sent/ACK y resultado ambiguo sin rollback/retry físico fingido.
    Después PERF-01 por fronteras: lecturas/snapshots queued y PDF con ownership

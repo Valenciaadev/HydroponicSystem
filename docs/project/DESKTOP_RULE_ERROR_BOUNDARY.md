@@ -1,7 +1,7 @@
 # ERR-02 — Automatización y Reglas inteligentes
 
-2026-10-11. HD-022 / Desktop #27 abierto. Implementado localmente; CI propia
-requiere publicación separada del baseline de Actuadores/dosificación.
+2026-10-11. HD-022 / Desktop #27 abierto. Publicado con CI propia verde;
+no acredita el módulo posterior local de cierre/PDF.
 
 ## Cambios y contratos preservados
 
@@ -76,3 +76,10 @@ Resultado intento 2 **SUCCESS**: amd64 repite 12 scripts/entorno + 176 UI/API
 runtime y artifacts. ARM64 conserva SUCCESS del intento 1, no rerun: 126 UI/API
 (1 skip) + 27 media/controller. SHA confirmado `769080b`; no acredita este
 slice local ni su nuevo diagnóstico, ni JetPack/HIL/deployment.
+
+Publicación autorizada `fd2bc51`/`a8b24cb`: CI `38174275713` SUCCESS en primer
+intento, amd64 12 scripts/entorno + 201 UI/API y ARM64 151 UI/API (1 skip
+OpenAPI por runner), incluidos 13 tests reglas y vistas. Ambos pasan 27 media/
+controller/runtime/artifacts; renders responsive/review/preferencias y
+lifecycle amd64 verdes. PYTHONFAULTHANDLER ya publicado, no reaparición de
+CI-02 en este corte ni causa/fix demostrados del incidente anterior.

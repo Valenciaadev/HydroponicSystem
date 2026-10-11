@@ -560,15 +560,22 @@ Windows/121 Linux, 350/350 Python** con DB temporal/cleanup. Publicado con
 (1 skip OpenAPI por runner), 27 media/controller por arquitectura. Primer
 renderer amd64 exit 139 tras tests verdes se conserva como CI-02, causa no
 demostrada; ARM64 no se repitió. Ver DESKTOP_CONTROL_ERROR_BOUNDARY.md.
-Reglas `fd2bc51` local: lectura/presentación sync/queued y CRUD/historial seguros,
+Reglas `fd2bc51`: lectura/presentación sync/queued y CRUD/historial seguros,
 error vs vacío, cache inválida y contadores desconocidos ante fallos; cleanup,
 allowlists y conflicto tipado sin cambio de versiones/scheduling ni retry.
 **13 nuevas regresiones, 109 focales Windows/131 Linux + render responsive,
-363/363 Python** con DB temporal/cleanup. Push/CI propia pendientes.
+363/363 Python** con DB temporal/cleanup. Publicado con `a8b24cb`, CI
+`38174275713` SUCCESS ambos jobs primer intento: 201/151 UI/API (1 skip por
+runner) + 27 media/controller por arquitectura, renders/runtime/artifacts.
 CI añade módulo/vistas y PYTHONFAULTHANDLER; no omite renderer ni declara fix
 del primer SIGSEGV, no reproducido en 11 runs fuente publicada Linux local.
-Ver DESKTOP_RULE_ERROR_BOUNDARY.md. Logout/Home y
-PDF siguen como residual ERR-02, no redacción universal. Lecturas/draw siguen síncronos:
+Ver DESKTOP_RULE_ERROR_BOUNDARY.md. Cierre/PDF `aa0c326` local invalida
+identidades antes de cleanup, mantiene OFF sin retry/ACK y protege sesión ante
+fallo receptor. PDF staging/replace/cleanup y bug ReportLab colWidths corregido,
+writer real/QA 4 páginas/50 filas. **16 nuevas regresiones, 66 focales Windows,
+101 Linux + render, 379/379 Python** con DB temporal/cleanup. Push/CI propia
+pendientes; ver DESKTOP_EXIT_EXPORT_ERROR_BOUNDARY.md. No redacción universal.
+CI-02 no reaparece en nuevo corte, causa sigue abierta. Lecturas/draw siguen síncronos:
 PERF-01 no queda resuelto. No cambio de contratos/SQL,
 hardware o UI de éxito ni saneamiento universal. Ver
 `DESKTOP_PRESENTATION_ERROR_BOUNDARY.md`; PERF-01 sigue pendiente.
