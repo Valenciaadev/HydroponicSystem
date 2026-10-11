@@ -22,6 +22,7 @@ on:
       - "tests/test_identity_error_boundary.py"
       - "tests/test_control_error_boundary.py"
       - "tests/test_rule_error_boundary.py"
+      - "tests/test_exit_export_error_boundary.py"
       - "views/**"
       - "main.py"
   pull_request:
@@ -44,6 +45,7 @@ on:
       - "tests/test_identity_error_boundary.py"
       - "tests/test_control_error_boundary.py"
       - "tests/test_rule_error_boundary.py"
+      - "tests/test_exit_export_error_boundary.py"
       - "views/**"
       - "main.py"
   workflow_dispatch:
@@ -122,6 +124,8 @@ jobs:
               tests.test_identity_error_boundary \
               tests.test_control_error_boundary \
               tests.test_rule_error_boundary \
+              tests.test_exit_export_error_boundary \
+              tests.test_camera_controller \
               tests.test_automation_view \
               tests.test_smart_rule_view \
               tests.test_actuator_command_service \
@@ -224,7 +228,7 @@ jobs:
           bash packaging/linux/verify-runtime-smoke.sh
           QT_QPA_PLATFORM=offscreen \
           PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \
-            /usr/bin/python3 -m unittest -v tests.test_camera_api tests.test_desktop_camera_boundary tests.test_presentation_error_boundary tests.test_auth_security tests.test_identity_error_boundary tests.test_control_error_boundary tests.test_actuator_command_service tests.test_dosing_service_compatibility tests.test_rule_error_boundary tests.test_automation_view tests.test_smart_rule_view
+            /usr/bin/python3 -m unittest -v tests.test_camera_api tests.test_desktop_camera_boundary tests.test_presentation_error_boundary tests.test_auth_security tests.test_identity_error_boundary tests.test_control_error_boundary tests.test_actuator_command_service tests.test_dosing_service_compatibility tests.test_rule_error_boundary tests.test_automation_view tests.test_smart_rule_view tests.test_exit_export_error_boundary
           python -m pip install --only-binary=:all: \
             --target "$RUNNER_TEMP/hydrobox-camera-runtime" \
             --requirement requirements/camera-receiver.txt

@@ -80,13 +80,7 @@ def request_safe_off(edge_gateway, reason="salida"):
             )
         except Exception as error:
             all_accepted = False
-            LOGGER.warning(
-                "No se pudo solicitar OFF para %s (%s): %s",
-                actuator_key,
-                reason,
-                error,
-                exc_info=True,
-            )
+            _log_lifecycle_failure(error, actuator_key)
 
     return all_accepted
 
@@ -120,7 +114,13 @@ def _release_home_camera(home_view):
     try:
         summary_view.release_camera()
     except Exception as error:
-        print(f"⚠️ Error liberando cámara: {error}")
+        _log_lifecycle_failure(error, "release_camera")
+
+
+def _log_lifecycle_failure(error, operation):
+    log_event(LOGGER, logging.WARNING, "desktop.lifecycle.operation.failed",
+              component="application_lifecycle", operation=operation,
+              exception_type=type(error).__name__, outcome="unconfirmed")
 
 class AuthenticationWindow(QDialog):
     edge_ready = pyqtSignal(object)
@@ -470,31 +470,45 @@ class AuthenticationWindow(QDialog):
         self.stack.setCurrentWidget(self.worker_login_view)
 
     def switch_to_user_selection(self):
-        # ✅ Cerrar cámaras y ventanas abiertas (admin/worker)
+        # Local identity is invalid before any best-effort media/control I/O.
+        self.clear_authenticated_user()
+        navigation_failed = False
         try:
-            if hasattr(self, "admin_home"):
-                _release_home_camera(self.admin_home)
-                self.admin_home.close()
-                del self.admin_home
-            if hasattr(self, "worker_home"):
-                _release_home_camera(self.worker_home)
-                self.worker_home.close()
-                del self.worker_home
-        except Exception as e:
-            print("⚠️ Error cerrando vistas principales/cámara en logout:", e)
+            self.stack.setCurrentWidget(self.user_selection_view)
+            self.show()
+        except Exception as error:
+            navigation_failed = True
+            _log_lifecycle_failure(error, "logout_navigation")
+        for name in ("admin_home", "worker_home"):
+            home = getattr(self, name, None)
+            if home is None:
+                continue
+            _release_home_camera(home)
+            try:
+                home.hide()
+            except Exception as error:
+                _log_lifecycle_failure(error, "hide_home")
+            try:
+                for timer in home.findChildren(QTimer):
+                    timer.stop()
+            except Exception as error:
+                _log_lifecycle_failure(error, "stop_home_timers")
+            try:
+                home.close()
+            except Exception as error:
+                _log_lifecycle_failure(error, "close_home")
+            finally:
+                delattr(self, name)
 
         try:
             request_safe_off(
                 self.edge_gateway,
                 reason="cerrar_sesion",
             )
-        except Exception as e:
-            print("⚠️ Error apagando al cerrar sesión:", e)
-
-        # La identidad del usuario no debe sobrevivir al logout.
-        self.clear_authenticated_user()
-
-        self.stack.setCurrentWidget(self.user_selection_view)
+        except Exception as error:
+            _log_lifecycle_failure(error, "logout_safe_off")
+        if navigation_failed:
+            raise RuntimeError("No fue posible volver al selector de usuario.") from None
 
 
 def _shutdown_safely(
@@ -514,30 +528,26 @@ def _shutdown_safely(
         if hasattr(window, "worker_home"):
             _release_home_camera(window.worker_home)
     except Exception as error:
-        LOGGER.warning("Error liberando cámara: %s", error, exc_info=True)
+        _log_lifecycle_failure(error, "shutdown_camera")
 
     edge_gateway = getattr(window, "edge_gateway", None)
     try:
         request_safe_off(edge_gateway, reason=reason)
     except Exception as error:
-        LOGGER.warning(
-            "Problema solicitando estado seguro: %s",
-            error,
-            exc_info=True,
-        )
+        _log_lifecycle_failure(error, "shutdown_safe_off")
 
     for unsubscribe in getattr(window, "_edge_unsubscribers", ()):
         try:
             unsubscribe()
-        except Exception:
-            LOGGER.debug("No se pudo retirar un subscriber Edge.", exc_info=True)
+        except Exception as error:
+            _log_lifecycle_failure(error, "unsubscribe_edge")
 
     closer = getattr(edge_gateway, "close", None)
     if callable(closer):
         try:
             closer()
         except Exception as error:
-            LOGGER.warning("Error cerrando gateway Edge: %s", error, exc_info=True)
+            _log_lifecycle_failure(error, "close_gateway")
 
 
 def run_desktop_application(

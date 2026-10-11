@@ -1,4 +1,7 @@
 import logging
+import os
+import tempfile
+from pathlib import Path
 from datetime import datetime
 from PyQt5.QtWidgets import (
     QAbstractItemView,
@@ -41,7 +44,7 @@ from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 
 from views.display import sharp_pixmap
-from views.ui_components import EmptyStateCard
+from views.ui_components import EmptyStateCard, exec_message_box
 from config.logging_config import get_logger, log_event
 
 LOGGER = get_logger(__name__)
@@ -913,32 +916,73 @@ class HistoryView(QWidget):
 
     def generate_pdf(self):
         """Genera un PDF con gráficas y datos del filtro seleccionado"""
-        if not self.all_data or not self.pdf_button.isEnabled():
+        if not self.all_data or not self.pdf_button.isEnabled() or getattr(self, "_pdf_exporting", False):
             return
-        options = QFileDialog.Options()
-        file_path, _ = QFileDialog.getSaveFileName(
-            self, "Guardar PDF", "", "Archivos PDF (*.pdf)", options=options
-        )
+        staged_path = None
+        busy = False
+        try:
+            options = QFileDialog.Options()
+            file_path, _ = QFileDialog.getSaveFileName(
+                self, "Guardar PDF", "", "Archivos PDF (*.pdf)", options=options
+            )
+            if not file_path or not self.all_data or not self.pdf_button.isEnabled():
+                return
+            destination = Path(file_path)
+            # Snapshot on the UI thread after the native file dialog: it can
+            # process incoming measurements while open. Figures stay UI-owned.
+            rows = list(self.all_data)
+            filter_name = self.filter_combo.currentText()
+            figures = (self.fig1, self.fig2, self.fig3)
+            self._pdf_exporting = busy = True
+            self.pdf_button.setText("Exportando…")
+            self.pdf_button.setEnabled(False)
+            with tempfile.NamedTemporaryFile(
+                prefix=".hydrobox-export-", suffix=".pdf", dir=destination.parent, delete=False,
+            ) as staged:
+                staged_path = Path(staged.name)
+            with tempfile.TemporaryDirectory(prefix="hydrobox-pdf-") as temp_dir:
+                self._write_pdf(staged_path, temp_dir, rows, filter_name, figures)
+            # Commit only a completely saved document, on the same filesystem.
+            os.replace(staged_path, destination)
+            staged_path = None
+            log_event(LOGGER, logging.INFO, "desktop.history.pdf.saved",
+                      component="history", operation="export_pdf", outcome="saved")
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.history.pdf.failed",
+                      component="history", operation="export_pdf",
+                      exception_type=type(error).__name__, outcome="unconfirmed")
+            exec_message_box(
+                self, "No fue posible exportar el PDF",
+                "No se pudo confirmar el guardado. Comprueba los permisos y vuelve a intentar.",
+                icon=QMessageBox.Critical,
+            )
+        finally:
+            if staged_path is not None:
+                try:
+                    staged_path.unlink(missing_ok=True)
+                except OSError as error:
+                    log_event(LOGGER, logging.WARNING, "desktop.history.pdf.cleanup.failed",
+                              component="history", operation="export_pdf_cleanup",
+                              exception_type=type(error).__name__, outcome="failed")
+            if busy:
+                self._pdf_exporting = False
+                self.pdf_button.setText("Exportar PDF")
+                self.pdf_button.setEnabled(bool(self.all_data))
 
-        if not file_path:
-            return
-
-        # Crear imágenes temporales de las gráficas
-        import tempfile
-        temp_dir = tempfile.mkdtemp()
+    def _write_pdf(self, file_path, temp_dir, rows, filter_name, figures):
+        """Synchronous rendering; do not pass live Qt/Matplotlib figures to workers."""
         graph1_path = f"{temp_dir}/graph1.png"
         graph2_path = f"{temp_dir}/graph2.png"
         graph3_path = f"{temp_dir}/graph3.png"
 
         # Guardar las gráficas con fondo transparente
-        self.fig1.savefig(graph1_path, facecolor='#1f2232', bbox_inches='tight', dpi=150)
-        self.fig2.savefig(graph2_path, facecolor='#1f2232', bbox_inches='tight', dpi=150)
-        self.fig3.savefig(graph3_path, facecolor='#1f2232', bbox_inches='tight', dpi=150)
+        figures[0].savefig(graph1_path, facecolor='#1f2232', bbox_inches='tight', dpi=150)
+        figures[1].savefig(graph2_path, facecolor='#1f2232', bbox_inches='tight', dpi=150)
+        figures[2].savefig(graph3_path, facecolor='#1f2232', bbox_inches='tight', dpi=150)
 
         # Crear el PDF
-        c = canvas.Canvas(file_path, pagesize=landscape(letter))
+        c = canvas.Canvas(str(file_path), pagesize=landscape(letter))
         width, height = landscape(letter)
-        filter_name = self.filter_combo.currentText()
 
         # --- PRIMERA PÁGINA (GRÁFICAS) ---
         # Fondo blanco para toda la página
@@ -985,7 +1029,7 @@ class HistoryView(QWidget):
 
         # --- SEGUNDA PÁGINA EN ADELANTE (DATOS EN TABLA) ---
         headers = ["PH", "ORP", "Temp. Agua", "Nivel Agua", "Temp. Ambiente", "Humedad", "Fecha y Hora"]
-        data = [headers] + self.all_data
+        data = [headers] + rows
 
         # Configurar estilo de tabla mejorado
         table_style = TableStyle([
@@ -1024,7 +1068,7 @@ class HistoryView(QWidget):
 
             page_data = [headers] + data[current_row: current_row + max_rows_per_page]
             col_widths = [80, 80, 90, 80, 110, 80, 160]
-            table = Table(page_data, col_widths=col_widths)
+            table = Table(page_data, colWidths=col_widths)
             table.setStyle(table_style)
 
             table_width, table_height = table.wrap(0, 0)
@@ -1039,12 +1083,3 @@ class HistoryView(QWidget):
                 c.showPage()
 
         c.save()
-        log_event(LOGGER, logging.INFO, "desktop.history.pdf.saved",
-                  component="history", operation="export_pdf", outcome="saved")
-
-        # Limpiar archivos temporales
-        import os
-        os.remove(graph1_path)
-        os.remove(graph2_path)
-        os.remove(graph3_path)
-        os.rmdir(temp_dir)

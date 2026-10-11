@@ -4,6 +4,7 @@ All signalling/auth/decoding stays off the UI thread. Poll one latest frame,
 never enqueue a signal per frame or write video/passwords/tokens to settings.
 """
 import importlib.util
+import logging
 import os
 
 from PyQt5.QtCore import QObject, QTimer, Qt, pyqtSignal
@@ -11,6 +12,7 @@ from PyQt5.QtGui import QImage, QPixmap
 from PyQt5.QtWidgets import QDialog, QLabel, QLineEdit, QPushButton, QVBoxLayout
 
 from config.camera_api import CameraAPIConfig
+from config.logging_config import get_logger, log_event
 from services.camera_api import CameraAPI, CameraAPIError
 from services.camera_media import CameraReceiver
 from services.camera_session import CameraSession
@@ -21,6 +23,7 @@ from views.ui_components import configure_modal_window
 
 
 _ENVIRONMENT = object()
+LOGGER = get_logger(__name__)
 
 
 class CameraLoginDialog(QDialog):
@@ -230,13 +233,19 @@ class CameraController(QObject):
     def stop(self, ticket=None):
         self._generation += 1
         self._timer.stop()
-        if self.receiver is not None:
-            self.receiver.stop()
-            self.receiver = None
+        if self.session is not None:
+            ticket = self.session.invalidate() if ticket is None else ticket
+        receiver, self.receiver = self.receiver, None
+        if receiver is not None:
+            try:
+                receiver.stop()
+            except Exception as error:
+                log_event(LOGGER, logging.WARNING, "camera.receiver.stop.failed",
+                          component="camera_controller", operation="stop_receiver",
+                          exception_type=type(error).__name__, outcome="failed")
         self._pixmap = None
         self.message = "Cámara remota\n\nSin sesión segura activa.\nConecta para ver vídeo."
         if self.session is not None:
-            ticket = self.session.invalidate() if ticket is None else ticket
             if ticket.pair is not None:
                 session = self.session
                 def finished(ok):

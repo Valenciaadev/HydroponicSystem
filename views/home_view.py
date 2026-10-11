@@ -28,6 +28,17 @@ from views.ui_components import configure_modal_window
 from views.theme import ui_preferences
 from views.background import BackgroundCall
 from services.profile_service import ProfileService
+import logging
+from config.logging_config import get_logger, log_event
+
+
+LOGGER = get_logger(__name__)
+
+
+def _logout_failed(error, operation):
+    log_event(LOGGER, logging.WARNING, "desktop.home.logout.failed",
+              component="home", operation=operation,
+              exception_type=type(error).__name__, outcome="unconfirmed")
 
 
 class HomeView(QWidget):
@@ -428,26 +439,30 @@ class HomeView(QWidget):
 
     def confirm_logout(self, dialog):
         dialog.accept()
-
-        # ✅ Liberar cámara del summary antes de salir
+        self.hide()
         try:
-            if hasattr(self, "summary_widget") and hasattr(self.summary_widget, "release_camera"):
-                self.summary_widget.release_camera()
-        except Exception as e:
-            print("⚠️ Error liberando cámara:", e)
-
-        # ✅ Flujo centralizado (main.py): apaga actuadores, detiene hilo, cierra ventanas y vuelve al selector
+            self.parent_app.clear_authenticated_user()
+        except Exception as error:
+            _logout_failed(error, "clear_identity")
+            self.parent_app.current_user = None
+        # The controller owns media cleanup/OFF and returning to the selector.
+        # Do not stop the same camera twice or show a stale authenticated stack.
         try:
-            if hasattr(self.parent_app, "switch_to_user_selection"):
-                self.parent_app.switch_to_user_selection()
-        except Exception as e:
-            print("⚠️ Error regresando a selección de usuario:", e)
-            # fallback
+            self.parent_app.switch_to_user_selection()
+        except Exception as error:
+            _logout_failed(error, "return_to_selector")
             try:
-                self.parent_app.show()
-            except Exception:
-                pass
-            self.close()
+                self.summary_widget.release_camera()
+            except Exception as camera_error:
+                _logout_failed(camera_error, "release_camera")
+            try:
+                self.parent_app.hide()
+            except Exception as hide_error:
+                _logout_failed(hide_error, "hide_controller")
+            try:
+                self.close()
+            except Exception as close_error:
+                _logout_failed(close_error, "close_home")
 
     def change_view(self, index):
         self.stacked_layout.setCurrentIndex(index)
