@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-10**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: hardening y primer módulo de sesión cámara locales.**
+HD-022 / Desktop #27: sesión publicada y receptor nativo conectado localmente.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `0dc2fd1`, CI `38088172455` SUCCESS | `a01b578` + `25f02d0` + `f80b1ee` locales; sin push |
+| Desktop `feature/db-v2` | `d697c7d`; CI `38099983599` amd64 SUCCESS / ARM64 FAILURE | `2fc94b8`: UI + receiver nativo y fix CI, sin push |
 | Web `feature-valencia` | `be7e19b` | sin cambios en esta etapa |
 | Mobile `feature-valencia` | `698dda9` | sin cambios en esta etapa |
 
@@ -16,21 +16,25 @@ El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
 mención documental obsoleta de «publicación pendiente». Las correcciones y
 Preferencias del 10 de octubre ya se publicaron con autorización del usuario.
 No hubo cambios locales previos del usuario al iniciar este bloque.
-HEAD funcional confirmado: `f80b1ee`; el checkpoint posterior solo actualiza
-este archivo. CAM-01 fue aceptado explícitamente; **no se interpreta esa
-decisión como autorización nueva para push**. La publicación es el siguiente
-HARD GATE y deberá incluir los commits locales anteriores no publicados.
+El usuario autorizó y se publicaron exactamente `a01b578`, `25f02d0`, `f80b1ee`
+y `d697c7d`. HEAD funcional local: `2fc94b8`; checkpoint posterior solo actualiza
+continuidad. La autorización de esos cuatro commits **no se extiende al nuevo
+receptor**. Su push es el siguiente HARD GATE. El fallo ARM64 publicado no es
+de codec: usa Python Actions sin Qt apt; el fix local selecciona el intérprete
+del sistema que ya usa el launcher, sin migrar Qt ni cambiar el OS de Jetson.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **CAM-01 Accepted / primer módulo implementado y probado localmente**.
+- Subfase: **CAM-01/CAM-02 conectados en software local / nueva CI pendiente**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
-  cámara. `f80b1ee` añade config, adapter HTTPS y lifecycle en memoria, 39 tests,
-  CI preparada y documentación. **Todavía sin import en main/Home/Summary,
-  diálogo API, timer UI ni receptor WHEP.** Ver `DESKTOP_CAMERA_SESSION.md` e
+  cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
+  owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
+  recvonly aiortc/PyAV opcional. **No cámara ni relay reales.** Runtime Qt5/Core
+  preservado; Linux extra exige glibc >=2.34 y no se instala por defecto en `.deb`.
+  Ver `DESKTOP_CAMERA_RECEIVER.md`, `DESKTOP_CAMERA_SESSION.md` e
   inventario `RELEASE_DEBT_INVENTORY.md`; #27 permanece OPEN. No crear tokens
   ficticios ni mapear ID/email Core a principal API implícitamente.
   Preferencias completas y verificadas, más aceptación visual del
@@ -51,8 +55,10 @@ El ajuste posterior `22bc594` amplía cámara y tarjetas según la última captu
 ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
 
 - Inicio: seis tarjetas arriba, dos gráficas apiladas a la izquierda, cámara a
-  la derecha y seis gauges en tarjetas individuales debajo. Clic amplía el estado remoto
-  actual; Volver/Esc/X regresan. Sin streaming real ni captura Desktop.
+  la derecha y seis gauges en tarjetas individuales debajo. Clic abre fullscreen
+  y permite conexión API explícita; Volver/Esc/X conservan preview y un único
+  peer. Salir de Inicio/logout/expiración/fallo detiene sesión. Sin captura Desktop
+  ni streaming físico probado: vídeo solo sintético en tests.
   Cámara sin límite cuadrado fijo: ocupa todo el ancho de la columna derecha;
   columnas 1:1, gauges con altura mínima 132 px y sensores 160 px lógicos.
 - Cada vista posee su scroll; Automation ya no tiene wrapper exterior/doble
@@ -85,12 +91,28 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
 
 ## Verificación
 
+- **275/275 Python** finales con MariaDB temporal, Core v7 y cleanup, con fuentes
+  Windows disponibles. **75/75** focales Windows tras mover construcción/TLS del
+  receptor al worker. Linux amd64 aislado sin red externa: 77 ejecutadas,
+  **76 correctas + 1 skip** OpenAPI sin Web montado. H.264 y VP8 cifrados entre
+  peers loopback sintéticos, sin dispositivo/API/relay reales.
+- Extra media: 13 dependencias fijadas, resolución binary-only Windows/Linux
+  amd64/ARM64 OK, instalación venv Windows + pip check correctos, pip-audit sin
+  vulnerabilidades conocidas. No garantiza seguridad integral de codec/OS ni
+  rendimiento Jetson. GLib/Fontconfig/FreeType faltantes en Linux mínimo quedaron
+  declarados para `.deb` amd64; no se modificó el OS/paquetes del host.
+- Login/preview/fullscreen sintéticos de ambos roles revisados en
+  `.hydrobox-review-20261010/camera-receiver-ui-final/`, fuera de Git. El script
+  comprueba que existan fuentes; no aceptar renders sin texto como QA.
+- CI publicada `38099983599` acabó FAILURE solo por ARM64/Python sin Qt apt;
+  amd64 SUCCESS. Fix y tests opcionales nuevos preparados en ambos jobs;
+  **CI remota de `2fc94b8` no ejecutada todavía**. No declarar release listo.
 - **246/246 Python** del corte cámara: suite oficial con MariaDB temporal,
   fresh Core v7 y cleanup confirmado. **67/67** focales UI/API; revalidación
   final de API/frontera física **41/41**, compilación, pip check y diff check OK.
   Incluye 39 tests nuevos; el cross-repo OpenAPI pasa en este workspace y tiene
   skip explícito en checkout Desktop aislado. No equivale a API/TLS/relay ni
-  vídeo reales. CI preparada amd64/arm64, no ejecutada para `f80b1ee` sin push.
+  vídeo reales. Publicado hasta `d697c7d`; resultado CI actualizado arriba.
 - **207/207 Python** contra MariaDB temporal en el corte local HD-022, fresh
   Core v7 y cleanup OK.
 - **42/42 SQL** y upgrades v2→v3→v4→v5→v6→v7 en la validación anterior;
@@ -128,7 +150,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   física Jetson ni deployment.
 - ERR-01 `a01b578`: 4 regresiones de diagnóstico seguro; suite total 207/207,
   compileall, pip check y diff check OK. No se cambió SQL/DB persistente ni se
-  ejecutó CI remota del nuevo corte, todavía local.
+  ejecutó SQL nuevo. Ya publicado hasta `d697c7d`; CI del corte arriba.
 
 ## Contexto de ecosistema que sigue vigente
 
@@ -136,10 +158,12 @@ Core v7; Edge moderno y firmware host simulado; serial/GPIO/PoolKit/cámara fís
 retirados del Desktop. `desired != reported`, `sent != ACK`; ninguna
 dosificación se registra aplicada por un clic. Web/Mobile usan los contratos
 versionados ya publicados. `DEC-074` mantiene WebRTC WHIP/WHEP con sesiones
-efímeras y relay universitario. Desktop aún no reproduce WHEP; el nuevo módulo
-de sesión no se conectó a UI. Core login/offline no cambió. No se instalaron
-dependencias media ni se migró Qt. Evaluación inicial QtWebEngine y alternativa
-WebRTC nativa compatible con Qt5 documentadas, no acreditan matriz/JetPack.
+efímeras y relay universitario. Desktop ya tiene receiver WHEP opcional local,
+conectado a UI. Core login/offline no cambió, Qt5 conservado; extra media instalado
+solo en venv/test container y resuelto para tres targets. No acredita JetPack,
+relay físico, NAT/TURN ni captura. El bearer humano conserva scopes generales
+del rol API; el cliente limita sus operaciones a cámara/auth/me, no fabrica un
+token server-side solo cámara. Grant media separado y sin persistencia.
 Captura/encoder, relay/TURN, servidor, PKI, wiring/calibración/HIL y deployment
 reales permanecen bajo sus gates. ML sigue después de operación/dataset fiable.
 
@@ -155,14 +179,13 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 1. El commit/push previo solicitado está cumplido: `911fb7f`, `bc6cc9e` y
    `0dc2fd1` en origin, CI verde. #26 conserva su cierre histórico.
-2. Solicitar autorización de push del corte local: `a01b578`, `25f02d0`,
-   `f80b1ee` y checkpoint de continuidad, a `origin/feature/db-v2`. Tras
-   publicarlo verificar CI amd64/arm64; no repetir la pregunta CAM-01, ya aceptada.
-3. Siguiente unidad CAM-02: evaluar receptor nativo recvonly que conserve Qt5,
-   versiones/wheels/ABI Windows/Linux amd64/arm64 y H.264/VP8. Después integrar
-   diálogo API explícito, owner/generación, timer expiry, preview/fullscreen y
-   cleanup. Todas las operaciones HTTPS en worker; no importar captura local,
-   grabar frames ni confundir requested/HTTP 201 con recepción de vídeo.
+2. Push previo autorizado cumplido hasta `d697c7d`; no volver a pedirlo.
+   Solicitar nueva autorización para `2fc94b8` + checkpoint de continuidad,
+   a `origin/feature/db-v2`, y verificar CI amd64/arm64 con fix del intérprete.
+3. Después de CI verde, continuar CAM-03 (Location/cleanup Web y defensa Mobile)
+   en slices propietarios con tests adversariales y sin cambiar contrato. No
+   cerrar #27 ni pedir credenciales/instalar OS para «mostrar vídeo» por ahora.
+   Una prueba real requiere resolver OPS-01 y sus gates de infraestructura/HIL.
 4. CAM-03, CTRL-01, PERF-01 y ERR-02 siguen en inventario. Web/Mobile están
    limpios y sin commits nuevos de este corte. No cerrar #27, cambiar framework
    sin decisión, merge, provisioning, hardware o deployment por estos tests.
