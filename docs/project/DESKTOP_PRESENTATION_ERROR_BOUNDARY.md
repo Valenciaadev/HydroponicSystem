@@ -47,8 +47,9 @@ slice trata catálogos/info sensores y lectura/cambio de cultivo, descritos abaj
 La auditoría residual incluye actuadores/info/dosing (tracking_error), refresh
 Automation/Smart Rules, logout/Home, escritura/cleanup PDF y adapters inactivos.
 Login/recuperación/registro se inventarían aparte como ERR-03: los mensajes de
-Gestión de usuarios no cubren toda identidad. Hallazgos estáticos, no explotación
-demostrada; requieren regressions y frontera segura antes del cierre. ERR-02 no es
+Gestión de usuarios no cubren toda identidad. `411918b` lo trata localmente con
+16 regresiones; publicación/CI propias pendientes. Ver
+DESKTOP_IDENTITY_ERROR_BOUNDARY.md; no certifica recuperación/entrypoint. ERR-02 no es
 redacción universal ni está cerrado globalmente; inventariar/tratar esas rutas
 residuales antes del cierre #27. No se amplían permisos del Trabajador.
 
@@ -139,14 +140,16 @@ callbacks queued reales, no éxito/doble envío/retry de mutación, éxito con f
 posterior de refresh y ausencia de SQL/PII/secreto. **62/62 focales Windows,
 75/75 Linux sin red y 312/312 Python** oficiales con MariaDB temporal, fresh
 Core v7 y cleanup; compilación, pip check y diff check PASS. No DB persistente,
-secretos/hardware ni aceptación física nueva. CI propia pendiente de push;
-`38119646178` precede este slice y no lo acredita.
+secretos/hardware ni aceptación física nueva. Publicado `614b6a6`/`88a2533`:
+CI `38121107833` SUCCESS amd64/ARM64, incluidos 35 tests del módulo, 127/77
+UI/API (1 skip OpenAPI en cada runner por Web ausente), 27 media/controller
+por arquitectura y runtime/artifacts. No JetPack/HIL ni cobertura de ERR-03 local.
 
 Carga/escritura de cultivo y catálogo inicial aún síncronos. QTimer difiere
 la mutación pero no la mueve de hilo; no se afirma spinner pintado antes de SQL
 ni latencia real de DB/Jetson. La lectura deferred de Características ya existente
 permanece queued. PERF-01, PDF y logout no se declaran resueltos por este corte.
 
-Continuidad: completar el push/CI de catálogos; seguir ERR-02 residual y PERF-01 por fronteras con
+Continuidad: publicar/verificar ERR-03 local; seguir ERR-02 residual y PERF-01 por fronteras con
 snapshots, ownership de figures/PDF, demoras inyectadas y entrega queued.
 CTRL-01 exige diseño de transporte real; OPS-01 continúa bajo gates físicos.

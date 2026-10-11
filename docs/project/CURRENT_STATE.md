@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-11**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: gráficas con CI SUCCESS; catálogos/selección verificados localmente.**
+HD-022 / Desktop #27: catálogos/selección con CI SUCCESS; identidad verificada localmente.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `88874c7`; Linux `38119646178` SUCCESS amd64/ARM64; spine anterior `38116391101` SUCCESS | `614b6a6` catálogos/selección ERR-02 + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `88a2533`; Linux `38121107833` SUCCESS amd64/ARM64; spine anterior `38116391101` SUCCESS | `411918b` identidad ERR-03 + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -47,8 +47,11 @@ SUCCESS backend/frontend. Son evidencia del primer slice, no del seguimiento
 local de gráficas `e56dae9`. Mobile se conserva limpio, sin cambios por costumbre.
 El usuario autorizó y se publicaron `e56dae9` y `88874c7`. Linux `38119646178`
 SUCCESS en ambos jobs, incluidas 22 regresiones de presentación. Nuevo slice
-local `614b6a6` todavía no está publicado ni cubierto por esa CI. Los tres
-repos estaban limpios al iniciar este bloque; Web/Mobile permanecen sin cambios.
+`614b6a6` no estaba cubierto por esa CI anterior. El usuario autorizó y se
+publicaron `614b6a6`/`88a2533`: Linux `38121107833` SUCCESS en ambos jobs,
+incluidas las 35 regresiones de presentación. Los tres repos estaban limpios al
+iniciar este bloque. `411918b` es nuevo local, aún sin push/CI propia;
+Web/Mobile permanecen sin cambios.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
@@ -173,7 +176,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Incluye 22 regresiones ERR-02 y fallos de gráfica hasta Qt real. Ambos jobs
   además pasan 27 media/controller y runtime/artifacts, H.264/VP8 sintéticos.
   No JetPack/HIL ni cobertura del slice local posterior.
-- **ERR-02 catálogos/selección `614b6a6` LOCAL / PUSH Y CI PENDIENTES**:
+- **ERR-02 catálogos/selección `614b6a6` PUBLICADO / CI LINUX SUCCESS**:
   strict opt-in en catálogo/info sensores, mensajes seguros y limpieza de datos
   anteriores; sync/deferred y apertura de diálogo sin diagnóstico crudo.
   Hortalizas/selector distinguen error de empty, limpian referencias/spacers;
@@ -185,7 +188,12 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Compilación/pip/diff check PASS. Sin SQL/transacción/roles/contratos nuevos;
   Hortalizas sigue admin-only, Sensores/Características compartidos. Lectura/
   escritura inicial aún síncrona; QTimer difiere, no mueve de hilo ni acredita
-  paint/latencia real. Evidencia fuera de Git `err02-catalog/`; no CI propia aún.
+  paint/latencia real. Evidencia fuera de Git `err02-catalog/`. CI propia
+  `38121107833` sobre `88a2533` SUCCESS: amd64 12 scripts/entorno + 127 UI/API,
+  ARM64 77 UI/API (1 skip OpenAPI en cada runner por Web ausente); incluye 35
+  regresiones del módulo. Ambos jobs además pasan 27 media/controller,
+  runtime y artifacts; lifecycle amd64 y paquete/runtime ARM64 nativo verdes.
+  No JetPack/HIL ni nuevo spine; este run precede ERR-03 local.
 - **Auditoría residual ampliada (estática, no explotación demostrada)**:
   login/registro exponen excepciones arbitrarias en recuperación/sesión/alta:
   `admin_login_view`, `worker_login_view`, `registration_view` (**ERR-03**).
@@ -193,8 +201,22 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   ERR-02 también conserva actuator_view/info/dosing (tracking_error), refresh
   Automation/Smart Rules, logout/Home y escritura/cleanup PDF. No cerrarlo
   globalmente ni confundir mensajes ValueError de dominio con diagnóstico seguro
-  sin allowlist. Inventario actualizado; auth requiere tests adversariales antes
-  de avanzar rendimiento, sin rediseñar recuperación ni permisos incidentalmente.
+  sin allowlist. La identidad del siguiente bloque se trata debajo; ERR-02
+  residual permanece abierto, sin rediseñar recuperación ni permisos.
+- **ERR-03 `411918b` LOCAL / PUSH Y CI PENDIENTES**: mensajes allowlist/fijos
+  y logs acotados sin traceback/SQL/PII/password en login de ambos roles,
+  establecimiento de sesión, recuperación/password y registro normal/bootstrap.
+  Rechaza ValueError arbitrario; conserva validaciones locales y conflicto 1062.
+  Escritura incierta no afirma rollback ni reintenta; fallo no muestra éxito/
+  cierre/navegación. SQL, bcrypt, throttling, filtros admin activo, roles y
+  políticas de recuperación/sesión intactos. No saneamiento universal ni
+  aprobación de seguridad de la recuperación existente. **16 nuevas regresiones,
+  71/71 focales Windows, 80/80 Linux sin red, 328/328 Python oficiales** con
+  MariaDB temporal/fresh Core v7 y cleanup confirmado; compilación/pip/diff
+  check PASS. Workflow añade identidad/auth security a ambos jobs Linux.
+  No DB persistente, hardware ni nueva aceptación visual; lecturas/escrituras
+  aún síncronas. Ver `DESKTOP_IDENTITY_ERROR_BOUNDARY.md`. Evidencia fuera de
+  Git `err03-identity/`; CI `38121107833` no acredita este commit posterior.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -369,14 +391,15 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    cerrar #27 ni pedir credenciales/instalar OS para «mostrar vídeo» por ahora.
    Una prueba real requiere resolver OPS-01 y sus gates de infraestructura/HIL.
 3. Push autorizado `e56dae9`/`88874c7` cumplido, Linux `38119646178` SUCCESS.
-   Pedir autorización para publicar Desktop `614b6a6` y el checkpoint documental
-   de este corte a `origin/feature/db-v2`. Web/Mobile no tienen cambios nuevos.
-   Verificar ambos jobs Linux con 35 regresiones del módulo; no atribuirles CI
-   anterior cuyo checkout precede catálogos/selección.
-4. Tratar ERR-03 login/registro antes de PERF-01: diagnóstico seguro con pruebas
-   adversariales; conservar policy/permisos y no rediseñar recuperación. Luego
-   ERR-02 residual de actuadores/info/dosing, Automation/Smart Rules, logout y
-   PDF. Catálogos/selección ya están probados localmente, no rehacerlos desde cero.
+   Push autorizado `614b6a6`/`88a2533` cumplido: `38121107833` SUCCESS ambos
+   jobs con 35 regresiones. Pedir autorización para publicar Desktop `411918b`
+   y el checkpoint documental de este corte a `origin/feature/db-v2`.
+   Web/Mobile no tienen cambios nuevos. Verificar ambos jobs Linux con los 16
+   tests de identidad y auth security, sin atribuirles CI anterior.
+4. ERR-03 login/registro implementado/probado localmente sin cambiar policy;
+   no rehacerlo. Después de su CI, tratar ERR-02 residual de actuadores/info/
+   dosing, Automation/Smart Rules, logout y PDF. Preservar desired/reported,
+   sent/ACK y resultado ambiguo sin rollback/retry físico fingido.
    Después PERF-01 por fronteras: lecturas/snapshots queued y PDF con ownership
    seguro de figuras, demoras inyectadas y retry visible. CTRL-01 requiere
    diseño de transporte real. No cerrar #27, cambiar framework
