@@ -1,7 +1,7 @@
 import logging
 from datetime import datetime
 
-import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from PyQt5.QtWidgets import QLabel
 from config.logging_config import get_logger, log_event
@@ -299,82 +299,64 @@ def get_monthly_averages(months, *, strict=False):
 
 
 def create_line_graph():
+    return _create_chart(_create_line_graph, "recent_chart")
+
+
+def create_bar_graph():
+    return _create_chart(_create_bar_graph, "average_chart")
+
+
+def _create_chart(builder, operation):
+    """Keep the QWidget contract, but distinguish failed from empty charts."""
+    widget = None
+    try:
+        widget = builder()
+        if isinstance(widget, FigureCanvas):
+            # Catch initial rendering failures before exposing a partial chart.
+            widget.draw()
+        return widget
+    except Exception as error:
+        if isinstance(widget, FigureCanvas):
+            widget.deleteLater()
+        _read_failed(error, operation, False)
+        widget = QLabel("No se pudo cargar la gráfica")
+        widget.setProperty("presentationFailed", True)
+        return widget
+
+
+def _create_line_graph():
     """
     Create the recent-measurements chart using HydroBox DB v2.
     """
-    try:
-        rows = (
-            MEASUREMENT_REPOSITORY
-            .get_recent_snapshots(limit=10)
-        )
-
-    except Exception as error:
-        print(
-            "Error en la consulta DB v2 para "
-            f"la gráfica de líneas: {error}"
-        )
-        return QLabel(
-            "Error al cargar la gráfica"
-        )
+    rows = MEASUREMENT_REPOSITORY.get_recent_snapshots(limit=10)
 
     if not rows:
         return QLabel(
             "Sin datos para mostrar"
         )
 
-    try:
-        chronological_rows = list(
-            reversed(rows)
-        )
+    chronological_rows = list(reversed(rows))
+    dates = [
+        _utc_naive_to_local(row["captured_at"]).strftime("%d/%m %H:%M")
+        for row in chronological_rows
+    ]
 
-        dates = [
-            _utc_naive_to_local(
-                row["captured_at"]
-            ).strftime("%d/%m %H:%M")
+    def values_for(key):
+        return [
+            float(row[key]) if row[key] is not None else None
             for row in chronological_rows
         ]
 
-        def values_for(key):
-            return [
-                (
-                    float(row[key])
-                    if row[key] is not None
-                    else None
-                )
-                for row in chronological_rows
-            ]
+    ph_values = values_for("ph")
+    orp_values = values_for("orp")
+    water_temperatures = values_for("water_temperature")
+    water_levels = values_for("water_level")
+    air_temperatures = values_for("air_temperature")
+    air_humidities = values_for("air_humidity")
 
-        ph_values = values_for("ph")
-        orp_values = values_for("orp")
-
-        water_temperatures = values_for(
-            "water_temperature"
-        )
-
-        water_levels = values_for(
-            "water_level"
-        )
-
-        air_temperatures = values_for(
-            "air_temperature"
-        )
-
-        air_humidities = values_for(
-            "air_humidity"
-        )
-
-    except Exception as error:
-        print(
-            "Error al procesar datos DB v2 "
-            f"de la gráfica: {error}"
-        )
-        return QLabel(
-            "Error al procesar los datos"
-        )
-
-    figure, axes = plt.subplots(
-        figsize=(7, 4)
-    )
+    # No pyplot global manager: a failed construction must not retain figures.
+    figure = Figure(figsize=(7, 4))
+    axes = figure.subplots()
 
     figure.patch.set_facecolor(
         "#1f2232"
@@ -479,7 +461,7 @@ def create_line_graph():
             "white"
         )
 
-    plt.tight_layout()
+    figure.tight_layout()
 
     return FigureCanvas(
         figure
@@ -487,24 +469,11 @@ def create_line_graph():
 
 
 
-def create_bar_graph():
+def _create_bar_graph():
     """
     Create the aggregate-measurements chart using HydroBox DB v2.
     """
-    try:
-        row = (
-            MEASUREMENT_REPOSITORY
-            .get_averages()
-        )
-
-    except Exception as error:
-        print(
-            "Error en la consulta DB v2 para "
-            f"la gráfica de barras: {error}"
-        )
-        return QLabel(
-            "Error al cargar la gráfica de barras"
-        )
+    row = MEASUREMENT_REPOSITORY.get_averages()
 
     if (
         not row
@@ -535,7 +504,7 @@ def create_bar_graph():
         for key in _MEASUREMENT_KEYS
     ]
 
-    figure = plt.figure(
+    figure = Figure(
         figsize=(10, 4)
     )
 
@@ -623,7 +592,7 @@ def create_bar_graph():
             1.5
         )
 
-    plt.tight_layout()
+    figure.tight_layout()
 
     return FigureCanvas(
         figure

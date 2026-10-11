@@ -3,6 +3,7 @@ import io
 import os
 import unittest
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -249,6 +250,120 @@ class PresentationErrorBoundaryTests(unittest.TestCase):
                 self.assertIsNone(connect_v2_db())
             self.assert_private_absent(logs.output)
             connection.close.assert_called_once()
+
+    def chart_rows(self):
+        row = {key: 0 for key in database._MEASUREMENT_KEYS}
+        row["water_temperature"] = None
+        row["captured_at"] = datetime(2026, 10, 11, 12)
+        older = dict(row, captured_at=row["captured_at"] - timedelta(minutes=1), ph=6.2)
+        return [row, older]
+
+    def assert_chart_failure(self, builder):
+        output = io.StringIO()
+        with self.assertLogs("hydrobox", level="ERROR") as logs, \
+             redirect_stdout(output), redirect_stderr(output):
+            widget = builder()
+        self.addCleanup(widget.deleteLater)
+        self.assertIsInstance(widget, QLabel)
+        self.assertTrue(widget.property("presentationFailed"))
+        panel = SummaryView._build_graph_panel(widget, "Mediciones")
+        self.addCleanup(panel.deleteLater)
+        self.assertIn("No se pudo cargar", panel.message_label.text())
+        self.assertIn("Vuelve a abrir la aplicación", panel.message_label.text())
+        self.assertNotIn("reciba mediciones", panel.message_label.text())
+        self.assert_private_absent(widget.text(), panel.message_label.text(), logs.output, output.getvalue())
+
+    def test_initial_chart_repository_errors_are_not_empty_or_private(self):
+        for builder, method in ((database.create_bar_graph, "get_averages"),
+                                (database.create_line_graph, "get_recent_snapshots")):
+            with self.subTest(chart=builder.__name__), \
+                 patch.object(database.MEASUREMENT_REPOSITORY, method, side_effect=RuntimeError(DIAGNOSTIC)):
+                self.assert_chart_failure(builder)
+
+    def test_initial_chart_bad_numeric_data_is_bounded(self):
+        row = dict(self.chart_rows()[0], ph=DIAGNOSTIC)
+        with patch.object(database.MEASUREMENT_REPOSITORY, "get_averages", return_value=row):
+            self.assert_chart_failure(database.create_bar_graph)
+        with patch.object(database.MEASUREMENT_REPOSITORY, "get_recent_snapshots", return_value=[row]):
+            self.assert_chart_failure(database.create_line_graph)
+
+    def test_initial_chart_bad_timestamp_is_bounded(self):
+        row = dict(self.chart_rows()[0], captured_at=DIAGNOSTIC)
+        with patch.object(database.MEASUREMENT_REPOSITORY, "get_recent_snapshots", return_value=[row]):
+            self.assert_chart_failure(database.create_line_graph)
+
+    def test_initial_chart_partial_plot_failures_are_bounded_without_global_figures(self):
+        from matplotlib import pyplot
+        managers = pyplot.get_fignums()
+        for builder in (database.create_bar_graph, database.create_line_graph):
+            with self.subTest(chart=builder.__name__), \
+                 patch.object(database.MEASUREMENT_REPOSITORY, "get_averages", return_value=self.chart_rows()[0]), \
+                 patch.object(database.MEASUREMENT_REPOSITORY, "get_recent_snapshots", return_value=self.chart_rows()), \
+                 patch.object(database.Figure, "tight_layout", side_effect=RuntimeError(DIAGNOSTIC)):
+                self.assert_chart_failure(builder)
+            self.assertEqual(pyplot.get_fignums(), managers)
+
+    def test_initial_canvas_render_failure_is_bounded_without_partial_widget(self):
+        for builder in (database.create_bar_graph, database.create_line_graph):
+            with self.subTest(chart=builder.__name__), \
+                 patch.object(database.MEASUREMENT_REPOSITORY, "get_averages", return_value=self.chart_rows()[0]), \
+                 patch.object(database.MEASUREMENT_REPOSITORY, "get_recent_snapshots", return_value=self.chart_rows()), \
+                 patch.object(database.FigureCanvas, "draw", side_effect=RuntimeError(DIAGNOSTIC)), \
+                 patch.object(database.FigureCanvas, "deleteLater") as dispose:
+                self.assert_chart_failure(builder)
+                dispose.assert_called_once()
+
+    def test_initial_chart_empty_remains_normal_and_not_failure(self):
+        for value in (None, {key: None for key in database._MEASUREMENT_KEYS}):
+            with patch.object(database.MEASUREMENT_REPOSITORY, "get_averages", return_value=value), \
+                 patch("models.database.log_event") as log:
+                widget = database.create_bar_graph()
+                self.addCleanup(widget.deleteLater)
+                self.assertFalse(widget.property("presentationFailed"))
+                log.assert_not_called()
+        with patch.object(database.MEASUREMENT_REPOSITORY, "get_recent_snapshots", return_value=[]):
+            widget = database.create_line_graph()
+        self.addCleanup(widget.deleteLater)
+        self.assertFalse(widget.property("presentationFailed"))
+        panel = SummaryView._build_graph_panel(widget, "Mediciones")
+        self.addCleanup(panel.deleteLater)
+        self.assertIn("reciba mediciones", panel.message_label.text())
+
+    def test_successful_initial_charts_keep_values_chronology_and_no_global_figures(self):
+        from matplotlib import pyplot
+        managers = pyplot.get_fignums()
+        with patch.object(database.MEASUREMENT_REPOSITORY, "get_averages", return_value=self.chart_rows()[0]), \
+             patch.object(database.MEASUREMENT_REPOSITORY, "get_recent_snapshots", return_value=self.chart_rows()) as read:
+            bar = database.create_bar_graph()
+            line = database.create_line_graph()
+        self.addCleanup(bar.deleteLater)
+        self.addCleanup(line.deleteLater)
+        self.assertIsInstance(bar, database.FigureCanvas)
+        self.assertIsInstance(line, database.FigureCanvas)
+        self.assertEqual([patch.get_height() for patch in bar.figure.axes[0].patches], [0] * 6)
+        self.assertEqual(list(line.figure.axes[0].lines[0].get_ydata()), [6.2, 0])
+        self.assertEqual(list(line.figure.axes[0].lines[2].get_ydata()), [None, None])
+        dates = [database._utc_naive_to_local(row["captured_at"]).strftime("%d/%m %H:%M")
+                 for row in reversed(self.chart_rows())]
+        self.assertEqual(list(line.figure.axes[0].lines[0].get_xdata()), dates)
+        read.assert_called_once_with(limit=10)
+        self.assertEqual(pyplot.get_fignums(), managers)
+
+    def test_real_summary_chart_repository_failure_stays_visible(self):
+        from views.ui_components import EmptyStateCard
+        output = io.StringIO()
+        with patch.object(database.MEASUREMENT_REPOSITORY, "get_averages", side_effect=RuntimeError(DIAGNOSTIC)), \
+             patch.object(database.MEASUREMENT_REPOSITORY, "get_recent_snapshots", side_effect=RuntimeError(DIAGNOSTIC)), \
+             patch("views.summary_view.get_crops", return_value=[]), \
+             patch.object(SummaryView, "create_circular_gauge", side_effect=lambda title: QLabel(title)), \
+             self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
+            view = SummaryView(None)
+        self.addCleanup(view.deleteLater)
+        messages = [card.message_label.text() for card in view.findChildren(EmptyStateCard)]
+        self.assertEqual(len(messages), 2)
+        self.assertTrue(all("No se pudo cargar" in message for message in messages))
+        self.assertTrue(all("reciba mediciones" not in message for message in messages))
+        self.assert_private_absent(messages, logs.output, output.getvalue())
 
 
 if __name__ == "__main__":

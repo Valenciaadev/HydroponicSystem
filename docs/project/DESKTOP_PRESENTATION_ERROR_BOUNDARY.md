@@ -1,7 +1,9 @@
 # ERR-02 — Slice de lecturas y diagnósticos seguros en presentación
 
-2026-10-11. Implementado y verificado localmente; publicación/CI del módulo
-pendientes. Forma parte de HD-022 / Desktop #27, que permanece abierto.
+2026-10-11. Primer slice `6def269`/`626cdbb` publicado con el checkpoint
+`8640143`; seguimiento de las gráficas iniciales verificado localmente,
+pendiente de su propia publicación/CI. Forma parte de HD-022 / Desktop #27,
+que permanece abierto.
 
 ## Alcance y comportamiento
 
@@ -39,8 +41,9 @@ Los adapters afectados y connect_v2_db tampoco registran str(error); configuraci
 conexión y UTC conservan cleanup/None pero solo registran tipo y operación.
 No se cambia la conexión, SQL, transacción, periodos/UTC, orden ni zero/missing.
 
-Quedan fuera de este slice los adapters de gráficos iniciales de Inicio,
-mutaciones y otras lecturas de compatibilidad con prints crudos. ERR-02 no es
+El seguimiento de Inicio protege los adapters de gráficos iniciales, descrito
+abajo. Quedan fuera mutaciones y otras lecturas de compatibilidad con prints
+crudos. ERR-02 no es
 redacción universal ni está cerrado globalmente; inventariar/tratar esas rutas
 residuales antes del cierre #27. No se amplían permisos del Trabajador.
 
@@ -60,10 +63,43 @@ El UI de éxito y la distribución visual aceptada no se rediseñan.
 - Suite oficial final: 291/291 Python contra MariaDB temporal, fresh Core v7 y cleanup
   confirmado. No DB persistente ni .env del usuario usados como base de pruebas.
 - Compilación, pip check y diff check PASS; 8/8 tests de empaquetado.
-- CI Linux amd64/ARM64 incorpora el nuevo módulo de tests y su path de trigger.
-  La ejecución remota queda pendiente de push autorizado; el resultado del
-  spine publicado anterior no se atribuye a estos cambios nuevos.
+- CI Linux amd64/ARM64 incorpora el módulo de tests y su path de trigger.
+  La publicación autorizada del primer slice ejecuta `38118120722` sobre
+  `8640143`; su resultado se registra en CURRENT_STATE. El spine anterior
+  `38116391101` precede estos cambios y no los acredita.
 
-Continuidad: completar el push/CI propio; seguir ERR-02 residual y PERF-01 por fronteras con
+## Seguimiento: gráficas iniciales de Inicio
+
+Los dos adapters conservan su contrato QWidget. La frontera compartida captura
+fallos de lectura, conversión, construcción y primer draw del canvas. Solo
+registra operación/tipo/outcome; devuelve un QLabel con propiedad de fallo y
+texto fijo. Inicio interpreta esa propiedad para mostrar un aviso de error,
+no el mensaje normal que promete una gráfica al recibir mediciones. El aviso
+indica reabrir la aplicación: no se promete retry automático en una vista cacheada.
+
+Una consulta vacía sigue siendo ausencia de mediciones, no error. Valores válidos,
+ceros, missing, orden cronológico, conversión UTC/local, límite de diez snapshots,
+estilos y distribución aprobada permanecen iguales. Figures creadas directamente
+no se registran en el manager global de pyplot; un canvas cuyo draw falla recibe
+deleteLater y no se expone como gráfica parcial. No implica captura ni datos reales.
+
+Ocho regresiones nuevas (22 en el módulo), con repositorios y Qt reales frente a
+fixtures sintéticos: lectura, número/fecha inválidos, construcción parcial, draw,
+normal empty, éxito y propagación hasta las tarjetas de Inicio. Comprueban ausencia
+de SQL/PII/secreto en UI/log/stdout y que no se añaden figures globales. **49/49
+focales Windows/offscreen; 62/62 Linux/offscreen** en contenedor efímero sin red.
+Suite oficial **299/299 Python** sobre MariaDB temporal, fresh Core v7 y cleanup
+confirmado; compilación, pip check y diff check PASS. No nueva aceptación física
+ni CI de este seguimiento aún. CI Linux ya ejecuta este mismo módulo en ambos jobs;
+no requiere ampliar ni omitir checks del workflow.
+
+La lectura y el primer draw siguen síncronos; este corte no declara resuelto
+PERF-01 ni protege futuros redraws nativos ajenos a la construcción inicial.
+Persisten get_sensors_catalog/get_sensor_info, lecturas del selector de cultivo,
+update_crop_selection y prints de logout/Home, además de escritura/cleanup PDF.
+save_measurements_every_6h conserva deuda en el adapter del hardware_thread
+inactivo: no se ejecuta desde el Desktop activo ni se reactiva en este corte.
+
+Continuidad: completar el push/CI del seguimiento; seguir ERR-02 residual y PERF-01 por fronteras con
 snapshots, ownership de figures/PDF, demoras inyectadas y entrega queued.
 CTRL-01 exige diseño de transporte real; OPS-01 continúa bajo gates físicos.

@@ -292,6 +292,12 @@ class SummaryView(QWidget):
     @staticmethod
     def _build_graph_panel(widget, title):
         if isinstance(widget, QLabel):
+            if widget.property("presentationFailed"):
+                return EmptyStateCard(
+                    title,
+                    "No se pudo cargar la gráfica. "
+                    "Vuelve a abrir la aplicación para reintentar.",
+                )
             message = widget.text().strip() or "No hay datos para mostrar"
             return EmptyStateCard(
                 title,
