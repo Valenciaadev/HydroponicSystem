@@ -2,14 +2,14 @@
 
 Actualizado: **2026-10-10**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: receptor publicado y CI Linux verde; spine requiere pins actuales.**
+HD-022 / Desktop #27: receptor y spine verificados; CAM-03 Web listo localmente.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `dda4fd1`; CI Linux `38104538905` SUCCESS amd64/ARM64 | `a87724a`: fix local de pins CI transversal; sin nuevo push |
-| Web `feature-valencia` | `be7e19b` | sin cambios en esta etapa |
+| Desktop `feature/db-v2` | `b1242db`; spine `38105257873` SUCCESS; Linux `38104538905` SUCCESS | checkpoint documental de este corte; sin nuevo push |
+| Web `feature-valencia` | `be7e19b` | `4f24b43`: CAM-03 Web verificado y commiteado, pendiente push autorizado |
 | Mobile `feature-valencia` | `698dda9` | sin cambios en esta etapa |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
@@ -20,16 +20,19 @@ El usuario autorizó y se publicaron exactamente `a01b578`, `25f02d0`, `f80b1ee`
 y `d697c7d`; después autorizó y se publicaron `2fc94b8` y `dda4fd1`. Ambos jobs
 Linux ya pasaron. La CI transversal `38104538873` falló por el pin Web anterior
 a cámara, no por vídeo/hardware: OpenAPI no contenía `/camera-sessions`.
-Fix local mantiene SHA inmutables pero usa los publicados Web `be7e19b` y Mobile
+Fix `a87724a` mantiene SHA inmutables pero usa los publicados Web `be7e19b` y Mobile
 `698dda9`, con prueba que lee el contrato del propio pin Web. No se debilita ni
-omite la comprobación fallida. Publicar ese fix requiere nueva autorización.
+omite la comprobación fallida. El usuario autorizó y se publicaron `a87724a` y
+`b1242db`; la repetición transversal `38105257873` terminó SUCCESS.
+El nuevo corte Web `4f24b43` solo está local: no avanzar el pin transversal a
+ese SHA hasta publicarlo con autorización y verificar su CI propietaria.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **CAM-01/CAM-02 publicados / Linux verificado / spine en reparación**.
+- Subfase: **CAM-01/CAM-02 y spine verdes / CAM-03 Web local / Mobile pendiente**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -99,7 +102,19 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   checkout Web fijo era anterior a las rutas cámara; Edge 183 (4 skips) y peer
   Firmware 2 sin errores antes. El fix `a87724a` pasa **13/13 focales**, incluyendo el contrato
   leído desde el SHA pinneado, y los mirrors pasan byte a byte (28 operaciones
-  Mobile). No se repitió suite DB ni se afirma spine verde hasta nueva CI.
+  Mobile). La repetición **38105257873 SUCCESS**, sobre `b1242db`, confirma
+  mirrors, simulación contractual (7 pasos), Edge 183 (4 skips), Firmware peer 2,
+  Desktop 276 (2 skips de codecs opcionales), Web 84 focales (1617 assertions),
+  Android build y ecosistema (6 pasos). Los codecs los verifica la CI Linux
+  separada; no convertir skips del spine ni simulación en vídeo físico.
+- **CAM-03 Web `4f24b43`, LOCAL / CI PROPIETARIA PENDIENTE**: verificador
+  `scripts/verify-web.ps1 -SkipInstall` PASS, sintaxis 302 archivos PHP,
+  **223/223 Laravel (2440 assertions)** con SQLite en memoria, **13/13 Node**,
+  Vite build y locks sin cambios. Guarda HTTPS/mismo origen para POST/DELETE,
+  Location adversarial, sin redirects/cookies/referrer, SDP acotado y timeout,
+  CSP solo SCADA, generación/TTL/cleanup tardío y LIVE solo al reproducir.
+  Ver `Web/docs/WB_009_CAMERA_MEDIA_HARDENING.md`. No API/SQL/scope incompatible
+  ni DB persistente modificados. Mobile aún requiere su guarda equivalente.
 - **275/275 Python** finales con MariaDB temporal, Core v7 y cleanup, con fuentes
   Windows disponibles. **75/75** focales Windows tras mover construcción/TLS del
   receptor al worker. Linux amd64 aislado sin red externa: 77 ejecutadas,
@@ -197,13 +212,14 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 1. El commit/push previo solicitado está cumplido: `911fb7f`, `bc6cc9e` y
    `0dc2fd1` en origin, CI verde. #26 conserva su cierre histórico.
-2. Push solicitado cumplido hasta `dda4fd1`, ambos jobs Linux verdes. Solicitar
-   nueva autorización para `a87724a` + checkpoint de continuidad,
-   a `origin/feature/db-v2`; verificar spine con Web/Mobile publicados actuales.
-3. Después de spine verde, continuar CAM-03 (Location/cleanup Web y defensa Mobile)
-   en slices propietarios con tests adversariales y sin cambiar contrato. No
+2. Push autorizado de `a87724a` + `b1242db` cumplido; spine `38105257873` SUCCESS.
+   CAM-03 Web `4f24b43` está commiteado/verificado solo localmente. Solicitar
+   autorización para ese commit a Web `origin/feature-valencia` y el checkpoint
+   documental a Desktop `origin/feature/db-v2`; después verificar CI Web.
+3. Continuar CAM-03 Mobile (Location/redirect/cleanup) en su slice propietario
+   con tests adversariales, conservando CSP y sin cambiar contrato. No
    cerrar #27 ni pedir credenciales/instalar OS para «mostrar vídeo» por ahora.
    Una prueba real requiere resolver OPS-01 y sus gates de infraestructura/HIL.
-4. CAM-03, CTRL-01, PERF-01 y ERR-02 siguen en inventario. Web/Mobile están
-   limpios y sin commits nuevos de este corte. No cerrar #27, cambiar framework
+4. CAM-03 sigue parcial; CTRL-01, PERF-01 y ERR-02 siguen en inventario. Web
+   tiene un commit nuevo local; Mobile no cambió. No cerrar #27, cambiar framework
    sin decisión, merge, provisioning, hardware o deployment por estos tests.

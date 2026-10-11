@@ -11,9 +11,9 @@ P3 es mantenimiento. «Pendiente» no equivale a bug reproducido ni a compromiso
 
 | ID | Prioridad / frontera | Evidencia actual | Salida verificable / estado |
 |---|---|---|---|
-| CAM-01 | P1, Desktop/auth | DEC-080 Accepted; sesión y UI humana separada publicadas hasta `dda4fd1`, sin mapping Core↔API, incluida cancelación de trabajo aún en cola. | **PUBLICADO / CI LINUX VERIFICADA**. La transversal requiere actualizar pins consumidores; no presentar usuario local como principal API. Ver DESKTOP_CAMERA_RECEIVER.md. |
+| CAM-01 | P1, Desktop/auth | DEC-080 Accepted; sesión y UI humana separada publicadas hasta `dda4fd1`, sin mapping Core↔API, incluida cancelación de trabajo aún en cola. | **PUBLICADO / CI LINUX Y SPINE VERIFICADAS**. `a87724a` actualiza pins; `38105257873` SUCCESS. No presentar usuario local como principal API. Ver DESKTOP_CAMERA_RECEIVER.md. |
 | CAM-02 | P1, Desktop/media | Receiver WHEP recvonly aiortc conectado a preview/fullscreen Qt5; extra opcional, sin captura. H.264/VP8 sintéticos pasaron en Windows y runners Linux amd64/ARM64. | **PUBLICADO / SOFTWARE VERIFICADO; MEDIA REAL GATED**. CI `38104538905` verde en ambas arquitecturas. No equivale a JetPack/HIL, capacidad ni relay físico. Ver DESKTOP_CAMERA_RECEIVER.md. |
-| CAM-03 | P1, Web/media; P2 Mobile/defensa | Web SCADA interpreta `Location` WHEP como URL arbitraria y la usa para DELETE con bearer; `SecurityHeaders` no restringe connect-src. Mobile hace resolución similar, pero su CSP limita connect-src al relay. | Probar Location adversarial y confinar cleanup a HTTPS/origen autorizado, sin credenciales o redirects arbitrarios. Es riesgo de frontera por análisis estático, **NO explotación real demostrada**. No eliminar la defensa CSP Mobile. **PENDIENTE**. |
+| CAM-03 | P1, Web/media; P2 Mobile/defensa | Web `4f24b43` confina URLs media/Location a HTTPS y origen configurado, bloquea redirects/cookies/referrer y añade CSP SCADA, límites SDP, TTL y cleanup tardío. Mobile aún hace resolución similar, con CSP relay-only previa. | **WEB VERIFICADO LOCAL / PUSH Y CI PENDIENTES; MOBILE PENDIENTE**. 223 Laravel + 13 Node (incluido script SCADA real con adversarial Location/lifecycle), build/verificador PASS. No explotación real ni media física demostradas. No eliminar CSP Mobile. Ver Web/docs/WB_009_CAMERA_MEDIA_HARDENING.md. |
 | CTRL-01 | P1, Desktop/producción | `main.py:_create_default_edge_gateway` devuelve Disabled en producción; el bridge in-process está marcado simulado. | Transporte real autenticado y journal/receipts correlacionados. No habilitar fake ni convertir publish en ACK. **PENDIENTE**, requiere diseño/frontera con Edge/API. |
 | ERR-01 | P1, Desktop/identidad | Carga/edición/desactivación de usuarios exponían `str(error)` y el lector imprimía diagnóstico completo. Regresiones nuevas reprodujeron la exposición con error sintético. | Mensajes públicos allowlist/generales, duplicado legible, log solo operación/tipo/outcome. **PUBLICADO** `a01b578`, 4 regresiones; no cambia permisos ni CRUD. |
 | ERR-02 | P2, Desktop/presentación | Otros prints crudos permanecen en rangos de cultivos y refrescos/gráficas de Historial. | Migrar por frontera y probar errores sin SQL/PII ni traceback en UI/log. No afirmar redacción universal por ERR-01. **PENDIENTE**. |
@@ -60,11 +60,12 @@ Ver `DESKTOP_CAMERA_RECEIVER.md`. Captura/relay reales siguen en OPS-01.
 
 ## Orden siguiente
 
-1. Publicación receptor/fix cumplida; ambos runners verdes. Publicar el fix de
-   pins CI transversal solo con nueva autorización y verificar spine actual.
+1. Publicación receptor/fix/pins cumplida; ambos runners y spine
+   `38105257873` verdes. Publicar Web `4f24b43` y checkpoint Desktop solo con
+   nueva autorización; verificar CI Web antes de actualizar el pin transversal.
    No confundir codecs sintéticos/wheels con cámara/JetPack reales.
-2. Corregir guardas CAM-03 con tests adversariales en el track propietario,
-   preservando contratos/scopes y sincronizando evidencia Web/Mobile.
+2. Completar guardas CAM-03 Mobile con tests adversariales en su track,
+   preservando contratos/scopes/CSP y sincronizando evidencia con Web.
 3. Tratar CTRL-01, PERF-01 y ERR-02 en slices con criterio y tests propios.
 4. Completar manuales/checklist/trazabilidad de HD-022, WB-009 y MB-009.
 5. Ejecutar hardware/deployment únicamente al llegar a sus gates; #27 no se

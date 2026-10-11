@@ -499,7 +499,13 @@ hasta `d697c7d`; CI `38099983599` amd64 SUCCESS, ARM64 falla por intérprete Qt.
 UI + WHEP recvonly aiortc ya publicados hasta `dda4fd1`, 275/275 Python locales
 y CI Linux `38104538905` SUCCESS amd64/ARM64, con codecs sintéticos en ambos.
 La transversal `38104538873` detectó pins Web/Mobile anteriores a cámara; fix
-local y regresión listos, pendiente nuevo push. Ver `DESKTOP_CAMERA_RECEIVER.md`.
+`a87724a` y checkpoint `b1242db` publicados con autorización, repetición
+`38105257873` SUCCESS. Ver `DESKTOP_CAMERA_RECEIVER.md`.
+CAM-03 Web `4f24b43` implementado y verificado localmente: origen media/cleanup
+confinado, CSP SCADA, límites/TTL y lifecycle; 223 Laravel (2440 assertions),
+13 Node y verificador/build PASS. Push y CI Web pendientes de autorización;
+Mobile conserva su CSP previa y aún requiere la guarda equivalente. No se
+adelanta el pin transversal a un SHA Web sin publicar/verificar.
 Cámara/relay/HIL y transporte físico
 productivo permanecen pendientes; no se cierra #27 por este módulo.
 

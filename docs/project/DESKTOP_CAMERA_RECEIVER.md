@@ -113,13 +113,18 @@ sistema y sus dependencias; no se le añade un wheel Qt x86 ni captura.
   Web) y 27 de media/controller; ARM64 ejecutó 42 API/frontera (1 mismo skip)
   y las 27 media/controller, incluidos H.264/VP8 sintéticos. No es JetPack/HIL.
 - La transversal `38104538873` de ese corte falló por usar pins Web/Mobile
-  anteriores a la cámara. Se ajustan localmente a los commits publicados
+  anteriores a la cámara. `a87724a` los ajusta a los commits publicados
   `be7e19b` / `698dda9`, con regresión de presencia del contrato en el pin Web,
-  13 pruebas focales y mirrors byte a byte OK. Su nuevo push/CI siguen pendientes.
+  13 pruebas focales y mirrors byte a byte OK. Publicado con autorización hasta
+  `b1242db`; repetición `38105257873` SUCCESS: Desktop 276 (2 skips de codecs
+  opcionales), contratos, Web focal, Android y ecosistema sin errores. Codecs
+  cifrados sintéticos cubiertos por los dos jobs Linux separados, no por HIL.
 
 ## Pendientes fuera de este módulo
 
 API/relay/SFU/TURN, publisher/capture/encoder Jetson, certificados, red,
-capacidad y E2E/HIL reales: OPS-01/gates. CAM-03 de Web/Mobile aún necesita
-confinamiento de Location/cleanup en sus propietarios. #27 sigue OPEN y no se
+capacidad y E2E/HIL reales: OPS-01/gates. CAM-03 Web `4f24b43` ya confina
+Location/cleanup con 223 Laravel + 13 Node y build/verificador locales verdes;
+push/CI propietaria pendientes. Mobile aún necesita su defensa equivalente,
+conservando CSP relay-only. #27 sigue OPEN y no se
 declara el piloto listo por los tests locales del receptor.
