@@ -2,15 +2,15 @@
 
 Actualizado: **2026-10-10**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: receptor y spine verificados; CAM-03 Web listo localmente.**
+HD-022 / Desktop #27: CAM-03 Web publicado / Mobile local; CI Web audit bloqueado.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `b1242db`; spine `38105257873` SUCCESS; Linux `38104538905` SUCCESS | checkpoint documental de este corte; sin nuevo push |
-| Web `feature-valencia` | `be7e19b` | `4f24b43`: CAM-03 Web verificado y commiteado, pendiente push autorizado |
-| Mobile `feature-valencia` | `698dda9` | sin cambios en esta etapa |
+| Desktop `feature/db-v2` | `dee0148`; spine histórico `38105257873` SUCCESS; Linux `38104538905` SUCCESS | checkpoint documental de este corte; sin nuevo push |
+| Web `feature-valencia` | `4f24b43`; CI `38106924831` backend SUCCESS / frontend audit FAILURE | `20f6f97`: parche compatible del lock + evidencia; audit sigue bloqueado |
+| Mobile `feature-valencia` | `698dda9` | `7edf927`: CAM-03, 12 Node verdes / JVM-lint-APK pendientes de CI |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
 mención documental obsoleta de «publicación pendiente». Las correcciones y
@@ -24,15 +24,18 @@ Fix `a87724a` mantiene SHA inmutables pero usa los publicados Web `be7e19b` y Mo
 `698dda9`, con prueba que lee el contrato del propio pin Web. No se debilita ni
 omite la comprobación fallida. El usuario autorizó y se publicaron `a87724a` y
 `b1242db`; la repetición transversal `38105257873` terminó SUCCESS.
-El nuevo corte Web `4f24b43` solo está local: no avanzar el pin transversal a
-ese SHA hasta publicarlo con autorización y verificar su CI propietaria.
+El usuario autorizó y se publicaron Web `4f24b43` y Desktop `dee0148`. CI Web
+`38106924831` pasa backend pero falla frontend en npm audit antes de build/Node.
+No avanzar pins transversales ni declarar el hardening completo por la CI verde
+histórica. `20f6f97` Web y `7edf927` Mobile son commits nuevos solo locales,
+pendientes de autorización de push. No deshabilitar el gate audit para promoverlos.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **CAM-01/CAM-02 y spine verdes / CAM-03 Web local / Mobile pendiente**.
+- Subfase: **CAM-03 Web publicado / Mobile local / SEC-WEB-01 bloquea frontend CI**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -107,14 +110,31 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Desktop 276 (2 skips de codecs opcionales), Web 84 focales (1617 assertions),
   Android build y ecosistema (6 pasos). Los codecs los verifica la CI Linux
   separada; no convertir skips del spine ni simulación en vídeo físico.
-- **CAM-03 Web `4f24b43`, LOCAL / CI PROPIETARIA PENDIENTE**: verificador
+- **CAM-03 Web `4f24b43`, PUBLICADO / BACKEND CI VERDE, FRONTEND AUDIT FAILURE**: verificador
   `scripts/verify-web.ps1 -SkipInstall` PASS, sintaxis 302 archivos PHP,
   **223/223 Laravel (2440 assertions)** con SQLite en memoria, **13/13 Node**,
   Vite build y locks sin cambios. Guarda HTTPS/mismo origen para POST/DELETE,
   Location adversarial, sin redirects/cookies/referrer, SDP acotado y timeout,
   CSP solo SCADA, generación/TTL/cleanup tardío y LIVE solo al reproducir.
   Ver `Web/docs/WB_009_CAMERA_MEDIA_HARDENING.md`. No API/SQL/scope incompatible
-  ni DB persistente modificados. Mobile aún requiere su guarda equivalente.
+  ni DB persistente modificados. CI `38106924831` no ejecutó build/Node por audit.
+- **CAM-03 Mobile `7edf927`, LOCAL / CI ANDROID PENDIENTE**: **12/12 Node**
+  ejecutan el script exacto de la plantilla Kotlin con DOM/peer/fetch/timers
+  sintéticos. HTTPS/origen/Location confinado, sin redirects/cookies/referrer,
+  SDP/timeout, generación/TTL/teardown tardío y playing, conservando CSP.
+  Policy nativa y parser API rechazan URL/token inválidos antes de Compose;
+  JSON embebido escapa delimitadores HTML. Se añaden 6 JVM (82 @Test en source),
+  **no ejecutados**: verificador pasa Node y se detiene por JDK ausente. JVM,
+  lint/APK requieren push/CI; no WebView físico. Ver
+  `Mobile/docs/MB_009_CAMERA_MEDIA_HARDENING.md`. Mirrors canónicos PASS (28
+  operaciones), sin cambio de API/SQL ni credenciales/hardware.
+- **SEC-WEB-01 / Web `20f6f97`, LOCAL**: lock reproducible con npm ci, build
+  y 13/13 Node verdes; assets idénticos. Parche concurrently 9.2.5 → shell-quote
+  1.12.0 y source-map-js 1.2.2 elimina esos dos avisos, sin upgrade mayor.
+  Audit aún falla con 7 entradas (5 high, 2 moderate), cadena Tailwind 3/braces
+  sin parche + selector-parser antiguo. No aplicar audit fix --force (Tailwind
+  4) ni overrides mayores ciegos; requiere corte propietario de diseño/decisión
+  y regresión visual. Ver `Web/docs/FRONTEND_DEPENDENCY_AUDIT_20261010.md`.
 - **275/275 Python** finales con MariaDB temporal, Core v7 y cleanup, con fuentes
   Windows disponibles. **75/75** focales Windows tras mover construcción/TLS del
   receptor al worker. Linux amd64 aislado sin red externa: 77 ejecutadas,
@@ -212,14 +232,16 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 1. El commit/push previo solicitado está cumplido: `911fb7f`, `bc6cc9e` y
    `0dc2fd1` en origin, CI verde. #26 conserva su cierre histórico.
-2. Push autorizado de `a87724a` + `b1242db` cumplido; spine `38105257873` SUCCESS.
-   CAM-03 Web `4f24b43` está commiteado/verificado solo localmente. Solicitar
-   autorización para ese commit a Web `origin/feature-valencia` y el checkpoint
-   documental a Desktop `origin/feature/db-v2`; después verificar CI Web.
-3. Continuar CAM-03 Mobile (Location/redirect/cleanup) en su slice propietario
-   con tests adversariales, conservando CSP y sin cambiar contrato. No
+2. Push de Web `4f24b43` + Desktop `dee0148` cumplido. Solicitar autorización
+   para Mobile `7edf927` y Web `20f6f97` a sus `origin/feature-valencia`, más el
+   checkpoint Desktop a `origin/feature/db-v2`. Verificar Node/JVM/lint/APK de
+   Mobile y corregir fallos antes de promover evidencia; no prometer que este
+   parche Web hará verde frontend mientras SEC-WEB-01 siga abierto.
+3. Auditar/diseñar SEC-WEB-01 en Web (retirada de cadena vulnerable o migración
+   Tailwind 4); confirmar alcance del upgrade mayor antes de implementarlo.
+   No omitir audit ni adelantar pins de la CI transversal. No
    cerrar #27 ni pedir credenciales/instalar OS para «mostrar vídeo» por ahora.
    Una prueba real requiere resolver OPS-01 y sus gates de infraestructura/HIL.
-4. CAM-03 sigue parcial; CTRL-01, PERF-01 y ERR-02 siguen en inventario. Web
-   tiene un commit nuevo local; Mobile no cambió. No cerrar #27, cambiar framework
+4. CAM-03 sigue pendiente de evidencia Android/frontend CI; SEC-WEB-01,
+   CTRL-01, PERF-01 y ERR-02 siguen en inventario. No cerrar #27, cambiar framework
    sin decisión, merge, provisioning, hardware o deployment por estos tests.

@@ -501,11 +501,16 @@ y CI Linux `38104538905` SUCCESS amd64/ARM64, con codecs sintéticos en ambos.
 La transversal `38104538873` detectó pins Web/Mobile anteriores a cámara; fix
 `a87724a` y checkpoint `b1242db` publicados con autorización, repetición
 `38105257873` SUCCESS. Ver `DESKTOP_CAMERA_RECEIVER.md`.
-CAM-03 Web `4f24b43` implementado y verificado localmente: origen media/cleanup
+CAM-03 Web `4f24b43` publicado y verificado localmente: origen media/cleanup
 confinado, CSP SCADA, límites/TTL y lifecycle; 223 Laravel (2440 assertions),
-13 Node y verificador/build PASS. Push y CI Web pendientes de autorización;
-Mobile conserva su CSP previa y aún requiere la guarda equivalente. No se
-adelanta el pin transversal a un SHA Web sin publicar/verificar.
+13 Node y verificador/build PASS. CI `38106924831` backend SUCCESS pero frontend
+audit FAILURE; SEC-WEB-01 documenta cadena vulnerable Tailwind 3. Web `20f6f97`
+local aplica solo parches compatibles y mantiene build/assets/13 Node; audit
+sigue bloqueado, no autoriza Tailwind 4 incidental ni desactivar el gate.
+Mobile `7edf927` implementa guardas equivalentes con CSP preservada y 12 Node
+verdes; 6 tests JVM nuevos aún no ejecutados (host sin JDK/SDK). Autorización de
+push y CI Android pendientes. No adelantar pins transversales hasta evidencia verde
+propietaria ni cerrar CAM-03/#27 por pruebas JavaScript sin APK.
 Cámara/relay/HIL y transporte físico
 productivo permanecen pendientes; no se cierra #27 por este módulo.
 
