@@ -71,3 +71,8 @@ y manifest; otras diez son efímeras. No equivale al runner/deps exactos ni
 demuestra fix. Se relanzó únicamente el job fallido (intento 2), sin modificar
 el SHA ni publicar fuente nueva. Registrar resultado, conservar primer fallo
 y deuda de diagnóstico CI-02; un rerun verde no demuestra causa ni corrección.
+Resultado intento 2 **SUCCESS**: amd64 repite 12 scripts/entorno + 176 UI/API
+(1 skip), render responsive/review/preferencias, 27 media/controller, lifecycle/
+runtime y artifacts. ARM64 conserva SUCCESS del intento 1, no rerun: 126 UI/API
+(1 skip) + 27 media/controller. SHA confirmado `769080b`; no acredita este
+slice local ni su nuevo diagnóstico, ni JetPack/HIL/deployment.

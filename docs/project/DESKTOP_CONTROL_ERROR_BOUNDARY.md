@@ -1,6 +1,7 @@
 # ERR-02 — Actuadores, Características y dosificación
 
-2026-10-11. HD-022 / Desktop #27 abierto. Módulo local; push/CI propios pendientes.
+2026-10-11. HD-022 / Desktop #27 abierto. Módulo publicado, CI verde tras rerun;
+primer incidente nativo conserva deuda de diagnóstico CI-02.
 
 ## Alcance
 
@@ -72,4 +73,10 @@ no acreditan la fuente final. Repetición final: **121/121 Linux** y
 confirmado. No DB persistente ni SQL modificados. Compilación final PASS.
 Linux usa tar versionado + siete archivos read-only, contenedor efímero sin red
 ni `.env`; evidencia fuera de Git `.hydrobox-review-20261011/err02-control/`.
-CI añade módulo/services compat a amd64 y ARM64, pendiente de publicación.
+Publicado `f261f39`/`769080b`: `38172760558` intento 2 SUCCESS. amd64
+176 UI/API y ARM64 126 UI/API (1 skip OpenAPI por runner), incluidos 22 tests
+control y services compat. Ambos pasan además 27 media/controller/runtime y
+artifacts; amd64 renders/lifecycle verdes en rerun. ARM64 conserva su SUCCESS
+del intento 1. Primer amd64 exit 139 en renderer tras tests verdes sigue
+CI-02, no causa/fix demostrado; 11 renders fuente publicada Linux local pasan.
+Este run no acredita el nuevo módulo local de reglas; ver su documento.

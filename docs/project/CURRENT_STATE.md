@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-11**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: identidad con CI SUCCESS; Actuadores/dosificación verificados localmente.**
+HD-022 / Desktop #27: control con CI SUCCESS tras rerun; reglas verificadas localmente; CI-02 abierto.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `12c45ea`; Linux `38170104376` SUCCESS amd64/ARM64; spine anterior `38116391101` SUCCESS | `f261f39` control/dosificación ERR-02 + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `769080b`; Linux `38172760558` intento 2 SUCCESS (amd64 rerun, ARM64 verde retenido); spine anterior `38116391101` SUCCESS | `fd2bc51` reglas ERR-02/diagnóstico CI-02 + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -51,15 +51,19 @@ SUCCESS en ambos jobs, incluidas 22 regresiones de presentación. Nuevo slice
 publicaron `614b6a6`/`88a2533`: Linux `38121107833` SUCCESS en ambos jobs,
 incluidas las 35 regresiones de presentación. Los tres repos estaban limpios al
 iniciar ese bloque. El usuario autorizó y se publicaron `411918b`/`12c45ea`;
-Linux `38170104376` SUCCESS ambos jobs. Nuevo `f261f39` local aún sin CI propia;
-Web/Mobile permanecen sin cambios. Los tres repos estaban limpios al iniciar.
+Linux `38170104376` SUCCESS ambos jobs. El usuario autorizó y se publicaron
+`f261f39`/`769080b`: Linux `38172760558` intento 1 falla solo en render nativo
+amd64 tras 176 tests verdes; ARM64 SUCCESS. Rerun solo amd64, intento 2 SUCCESS,
+incluidos renders/codecs/artifacts, sin cambiar SHA. Causa no demostrada (CI-02).
+Nuevo `fd2bc51` local sin CI propia; Web/Mobile permanecen sin cambios. Los
+tres repos estaban limpios al iniciar. No atribuir rerun verde al código local.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **ERR-03 publicado/CI verde; ERR-02 Actuadores/dosificación local; residual abierto**.
+- Subfase: **ERR-02 control publicado/CI verde en rerun; reglas local; residual y CI-02 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -222,7 +226,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   runner sin checkout Web), incluidos 16 tests identidad y auth security.
   Ambos jobs además pasan 27 media/controller, runtime y artifacts; lifecycle
   amd64 y paquete nativo ARM64 verdes. No JetPack/HIL ni nuevo spine.
-- **ERR-02 control/dosificación `f261f39` LOCAL / PUSH Y CI PENDIENTES**:
+- **ERR-02 control/dosificación `f261f39` PUBLICADO / CI SUCCESS EN RERUN**:
   catálogo/info/refresco Actuadores seguros, error vs vacío y eliminación de
   datos/cards/controles antiguos o parciales. Sync/deferred; contexto nutriente
   fallido no se cachea como éxito vacío y bloquea dosis. Mutación/tracking con
@@ -239,9 +243,32 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   no acreditan fuente final. Primer focal detenido tras identificar procesos;
   repetición diagnosticada pasó, no se atribuye ese bloqueo al producto.
   Workflow añade control y services compat a ambos jobs. Evidencia fuera de
-  Git `err02-control/`; ver `DESKTOP_CONTROL_ERROR_BOUNDARY.md`. CI anterior
-  `38170104376` no cubre este nuevo commit. Automation/Smart Rules, logout/Home,
-  PDF y PERF-01 siguen pendientes; no saneamiento global/aceptación física nueva.
+  Git `err02-control/`; ver `DESKTOP_CONTROL_ERROR_BOUNDARY.md`. CI
+  `38172760558` sobre `769080b`, intento 2 SUCCESS: amd64 12 scripts/entorno +
+  176 UI/API, ARM64 retenido del intento 1 con 126 UI/API (1 skip OpenAPI por
+  runner); incluye 22 control/services compat. Ambos además pasan 27 media/
+  controller, runtime y artifacts; renders amd64 del rerun verdes. El primer
+  intento amd64 terminó exit 139 en render, no en tests; causa no demostrada.
+- **CI-02 diagnóstico abierto**: primer SIGSEGV sin stack en renderer
+  responsive de CI; no reproducido en 11 renders fuente publicada Linux local.
+  Rerun verde no prueba fix ni igualdad de deps/runner; conservar incidente.
+  `fd2bc51` añade PYTHONFAULTHANDLER a CI, no omite renders ni modifica Qt/OS.
+  No atribuir el fallo a este módulo posterior, DB ni hardware sin evidencia.
+- **ERR-02 reglas `fd2bc51` LOCAL / PUSH Y CI PENDIENTES**: Automation/Smart
+  Rules sync/queued distinguen error de vacío, limpian tarjetas anteriores/
+  parciales y liberan Actualizar. Contadores desconocidos y cache inválida ante
+  fallo, no éxito vacío reciente. CRUD/toggle/duplicate con fallback/allowlist y
+  conflicto/not-found tipado seguros; argumentos/versiones intactos, no retry/
+  rollback fingido. Editor/historial cleanup incluso al fallar construcción/
+  exec/definition; DST inline fijo, dispatched != ejecución. Services/engine/
+  SQL/schedulers/permisos intactos. **13 regresiones nuevas, 109/109 focales
+  Windows, 131/131 Linux sin red + render responsive final, 363/363 Python
+  oficiales** con MariaDB temporal/fresh Core v7 y cleanup confirmado.
+  Compilación/pip/diff PASS; no hardware/DB persistente ni aceptación visual
+  nueva. Workflow añade módulo/vistas a ambos jobs y diagnóstico CI-02.
+  Ver `DESKTOP_RULE_ERROR_BOUNDARY.md`, evidencia fuera de Git `err02-rules/`.
+  CI `38172760558` no acredita este commit posterior; logout/Home, PDF y
+  PERF-01 (incluida concurrencia lectura async/mutación) siguen pendientes.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -419,13 +446,16 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    Push autorizado `614b6a6`/`88a2533` cumplido: `38121107833` SUCCESS ambos
    jobs con 35 regresiones. Push autorizado `411918b`/`12c45ea` cumplido,
    Linux `38170104376` SUCCESS con identidad en ambos runners.
-   Pedir autorización para publicar Desktop `f261f39` y el checkpoint documental
-   de este corte a `origin/feature/db-v2`. Web/Mobile no tienen cambios nuevos.
-   Verificar ambos jobs Linux con 22 tests control + services compat, sin
-   atribuirles CI anterior cuyo checkout precede Actuadores/dosificación.
-4. ERR-03 publicado/CI verde; Actuadores/dosificación implementados/probados
-   localmente. No rehacerlos. Después de su CI, tratar ERR-02 residual de
-   Automation/Smart Rules, logout/Home y PDF. Preservar desired/reported,
+   Push autorizado `f261f39`/`769080b` cumplido: Linux `38172760558` intento 2
+   SUCCESS; primer SIGSEGV de renderer se conserva como CI-02, no fix demostrado.
+   Pedir autorización para publicar Desktop `fd2bc51` y el checkpoint documental
+   de este corte a `origin/feature/db-v2`. Web/Mobile sin cambios nuevos.
+   Verificar ambos jobs con 13 tests reglas/vistas y renders completos;
+   PYTHONFAULTHANDLER permitirá stack si reaparece CI-02. No usar retries para
+   ocultarlo ni declarar Qt/OS culpable sin evidencia.
+4. Identidad/control publicados/CI verde; reglas implementadas/probadas
+   localmente. No rehacerlos. Tras CI propia, tratar logout/Home y PDF residual.
+   Preservar desired/reported,
    sent/ACK y resultado ambiguo sin rollback/retry físico fingido.
    Después PERF-01 por fronteras: lecturas/snapshots queued y PDF con ownership
    seguro de figuras, demoras inyectadas y retry visible. CTRL-01 requiere

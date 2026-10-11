@@ -549,15 +549,25 @@ MariaDB temporal/cleanup. Publicado con `12c45ea`, CI `38170104376` SUCCESS
 amd64/ARM64: 148/98 UI/API (1 skip OpenAPI por runner), 16 tests identidad/auth,
 27 media/controller por arquitectura; no certifica recuperación/entrypoint/HIL.
 Ver `DESKTOP_IDENTITY_ERROR_BOUNDARY.md`.
-Control/dosificación `f261f39` local: Actuadores catálogo/info/status y contexto
+Control/dosificación `f261f39`: Actuadores catálogo/info/status y contexto
 nutriente sin diagnóstico crudo/datos antiguos; mutation/tracking preserva
 accepted/UUID sin retry/ACK/rollback fingido. Services mantienen flujo/estados,
 tracking_error fijo y logs/persistencia de error acotados. Bug de propietario
 modal corregido: padre Qt separado de gateway/ID app, capacidad administrativa
 conservada, ruta real de ambos roles probada. **22 nuevas regresiones, 99 focales
-Windows/121 Linux, 350/350 Python** con DB temporal/cleanup. Push/CI propia
-pendientes. Ver `DESKTOP_CONTROL_ERROR_BOUNDARY.md`.
-Automation/Smart Rules, logout/Home y
+Windows/121 Linux, 350/350 Python** con DB temporal/cleanup. Publicado con
+`769080b`: CI `38172760558` intento 2 SUCCESS, amd64 176/ARM64 126 UI/API
+(1 skip OpenAPI por runner), 27 media/controller por arquitectura. Primer
+renderer amd64 exit 139 tras tests verdes se conserva como CI-02, causa no
+demostrada; ARM64 no se repitió. Ver DESKTOP_CONTROL_ERROR_BOUNDARY.md.
+Reglas `fd2bc51` local: lectura/presentación sync/queued y CRUD/historial seguros,
+error vs vacío, cache inválida y contadores desconocidos ante fallos; cleanup,
+allowlists y conflicto tipado sin cambio de versiones/scheduling ni retry.
+**13 nuevas regresiones, 109 focales Windows/131 Linux + render responsive,
+363/363 Python** con DB temporal/cleanup. Push/CI propia pendientes.
+CI añade módulo/vistas y PYTHONFAULTHANDLER; no omite renderer ni declara fix
+del primer SIGSEGV, no reproducido en 11 runs fuente publicada Linux local.
+Ver DESKTOP_RULE_ERROR_BOUNDARY.md. Logout/Home y
 PDF siguen como residual ERR-02, no redacción universal. Lecturas/draw siguen síncronos:
 PERF-01 no queda resuelto. No cambio de contratos/SQL,
 hardware o UI de éxito ni saneamiento universal. Ver
