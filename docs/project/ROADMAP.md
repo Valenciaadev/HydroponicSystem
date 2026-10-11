@@ -542,12 +542,22 @@ rollback fingido. **13 regresiones nuevas (35 en módulo), 62 focales Windows,
 75 Linux y 312/312 Python** con MariaDB temporal/cleanup. Publicado con
 `88a2533`: CI `38121107833` SUCCESS ambos jobs, 127/77 UI/API (1 skip OpenAPI
 por runner), 35 regresiones y 27 media/controller por arquitectura. No HIL.
-ERR-03 `411918b` local trata login/recuperación/registro con allowlists/logs
+ERR-03 `411918b` trata login/recuperación/registro con allowlists/logs
 acotados, sin cambiar policies ni afirmar rollback/retry de escritura incierta.
 **16 regresiones nuevas, 71 focales Windows/80 Linux, 328/328 Python** con
-MariaDB temporal/cleanup. Push/CI propia pendientes; no certifica recuperación
-ni todo el entrypoint. Ver `DESKTOP_IDENTITY_ERROR_BOUNDARY.md`.
-Actuadores/info/dosing, Automation/Smart Rules, logout/Home y
+MariaDB temporal/cleanup. Publicado con `12c45ea`, CI `38170104376` SUCCESS
+amd64/ARM64: 148/98 UI/API (1 skip OpenAPI por runner), 16 tests identidad/auth,
+27 media/controller por arquitectura; no certifica recuperación/entrypoint/HIL.
+Ver `DESKTOP_IDENTITY_ERROR_BOUNDARY.md`.
+Control/dosificación `f261f39` local: Actuadores catálogo/info/status y contexto
+nutriente sin diagnóstico crudo/datos antiguos; mutation/tracking preserva
+accepted/UUID sin retry/ACK/rollback fingido. Services mantienen flujo/estados,
+tracking_error fijo y logs/persistencia de error acotados. Bug de propietario
+modal corregido: padre Qt separado de gateway/ID app, capacidad administrativa
+conservada, ruta real de ambos roles probada. **22 nuevas regresiones, 99 focales
+Windows/121 Linux, 350/350 Python** con DB temporal/cleanup. Push/CI propia
+pendientes. Ver `DESKTOP_CONTROL_ERROR_BOUNDARY.md`.
+Automation/Smart Rules, logout/Home y
 PDF siguen como residual ERR-02, no redacción universal. Lecturas/draw siguen síncronos:
 PERF-01 no queda resuelto. No cambio de contratos/SQL,
 hardware o UI de éxito ni saneamiento universal. Ver

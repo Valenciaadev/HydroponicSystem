@@ -44,11 +44,13 @@ No se cambia la conexión, SQL, transacción, periodos/UTC, orden ni zero/missin
 
 El seguimiento de Inicio protege los adapters de gráficos iniciales; el último
 slice trata catálogos/info sensores y lectura/cambio de cultivo, descritos abajo.
-La auditoría residual incluye actuadores/info/dosing (tracking_error), refresh
-Automation/Smart Rules, logout/Home, escritura/cleanup PDF y adapters inactivos.
+Actuadores/info/dosing (tracking_error) se tratan localmente en `f261f39`, con
+22 pruebas nuevas; ver DESKTOP_CONTROL_ERROR_BOUNDARY.md. Publicación/CI propia
+pendientes. La auditoría residual incluye refresh Automation/Smart Rules,
+logout/Home, escritura/cleanup PDF y adapters inactivos.
 Login/recuperación/registro se inventarían aparte como ERR-03: los mensajes de
-Gestión de usuarios no cubren toda identidad. `411918b` lo trata localmente con
-16 regresiones; publicación/CI propias pendientes. Ver
+Gestión de usuarios no cubren toda identidad. `411918b` publicado con `12c45ea`,
+CI `38170104376` SUCCESS ambos jobs con 16 regresiones. Ver
 DESKTOP_IDENTITY_ERROR_BOUNDARY.md; no certifica recuperación/entrypoint. ERR-02 no es
 redacción universal ni está cerrado globalmente; inventariar/tratar esas rutas
 residuales antes del cierre #27. No se amplían permisos del Trabajador.
@@ -150,6 +152,7 @@ la mutación pero no la mueve de hilo; no se afirma spinner pintado antes de SQL
 ni latencia real de DB/Jetson. La lectura deferred de Características ya existente
 permanece queued. PERF-01, PDF y logout no se declaran resueltos por este corte.
 
-Continuidad: publicar/verificar ERR-03 local; seguir ERR-02 residual y PERF-01 por fronteras con
+Continuidad: publicar/verificar control/dosificación local; seguir ERR-02 residual
+y PERF-01 por fronteras con
 snapshots, ownership de figures/PDF, demoras inyectadas y entrega queued.
 CTRL-01 exige diseño de transporte real; OPS-01 continúa bajo gates físicos.

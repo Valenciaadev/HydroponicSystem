@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-11**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: catálogos/selección con CI SUCCESS; identidad verificada localmente.**
+HD-022 / Desktop #27: identidad con CI SUCCESS; Actuadores/dosificación verificados localmente.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `88a2533`; Linux `38121107833` SUCCESS amd64/ARM64; spine anterior `38116391101` SUCCESS | `411918b` identidad ERR-03 + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `12c45ea`; Linux `38170104376` SUCCESS amd64/ARM64; spine anterior `38116391101` SUCCESS | `f261f39` control/dosificación ERR-02 + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -50,15 +50,16 @@ SUCCESS en ambos jobs, incluidas 22 regresiones de presentación. Nuevo slice
 `614b6a6` no estaba cubierto por esa CI anterior. El usuario autorizó y se
 publicaron `614b6a6`/`88a2533`: Linux `38121107833` SUCCESS en ambos jobs,
 incluidas las 35 regresiones de presentación. Los tres repos estaban limpios al
-iniciar este bloque. `411918b` es nuevo local, aún sin push/CI propia;
-Web/Mobile permanecen sin cambios.
+iniciar ese bloque. El usuario autorizó y se publicaron `411918b`/`12c45ea`;
+Linux `38170104376` SUCCESS ambos jobs. Nuevo `f261f39` local aún sin CI propia;
+Web/Mobile permanecen sin cambios. Los tres repos estaban limpios al iniciar.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Fase y subfase exactas
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **ERR-02 gráficas publicadas/CI verde; catálogos/selección local; ERR-03 identificado**.
+- Subfase: **ERR-03 publicado/CI verde; ERR-02 Actuadores/dosificación local; residual abierto**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -203,7 +204,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   globalmente ni confundir mensajes ValueError de dominio con diagnóstico seguro
   sin allowlist. La identidad del siguiente bloque se trata debajo; ERR-02
   residual permanece abierto, sin rediseñar recuperación ni permisos.
-- **ERR-03 `411918b` LOCAL / PUSH Y CI PENDIENTES**: mensajes allowlist/fijos
+- **ERR-03 `411918b` PUBLICADO / CI LINUX SUCCESS**: mensajes allowlist/fijos
   y logs acotados sin traceback/SQL/PII/password en login de ambos roles,
   establecimiento de sesión, recuperación/password y registro normal/bootstrap.
   Rechaza ValueError arbitrario; conserva validaciones locales y conflicto 1062.
@@ -216,7 +217,31 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   check PASS. Workflow añade identidad/auth security a ambos jobs Linux.
   No DB persistente, hardware ni nueva aceptación visual; lecturas/escrituras
   aún síncronas. Ver `DESKTOP_IDENTITY_ERROR_BOUNDARY.md`. Evidencia fuera de
-  Git `err03-identity/`; CI `38121107833` no acredita este commit posterior.
+  Git `err03-identity/`. CI propia `38170104376` sobre `12c45ea` SUCCESS:
+  amd64 12 scripts/entorno + 148 UI/API, ARM64 98 UI/API (1 skip OpenAPI por
+  runner sin checkout Web), incluidos 16 tests identidad y auth security.
+  Ambos jobs además pasan 27 media/controller, runtime y artifacts; lifecycle
+  amd64 y paquete nativo ARM64 verdes. No JetPack/HIL ni nuevo spine.
+- **ERR-02 control/dosificación `f261f39` LOCAL / PUSH Y CI PENDIENTES**:
+  catálogo/info/refresco Actuadores seguros, error vs vacío y eliminación de
+  datos/cards/controles antiguos o parciales. Sync/deferred; contexto nutriente
+  fallido no se cachea como éxito vacío y bloquea dosis. Mutación/tracking con
+  avisos fijos/allowlist, sin rollback/retry/ACK fingidos. Services mantienen
+  UUID/estados/flujo/retornos; tracking_error None|string fijo y persistencia
+  de error/log sin diagnóstico crudo/traceback. Bug real: modal recibía padre
+  Qt ActuatorView, no gateway/sesión de app; control_owner explícito ahora
+  separa ambos, preserva ID/gateway y can_control&&allow_dose_management.
+  Ruta real admin/trabajador probada; no habilita gateway productivo ni
+  crea nutrient_applications. **22 regresiones nuevas, 99/99 focales Windows,
+  121/121 Linux sin red, 350/350 Python oficiales** con MariaDB temporal/fresh
+  Core v7 y cleanup confirmado. Compilación/pip/diff PASS; no SQL ni DB
+  persistente/hardware. Cortes 120 Linux/349 Python preceden fix de propietario,
+  no acreditan fuente final. Primer focal detenido tras identificar procesos;
+  repetición diagnosticada pasó, no se atribuye ese bloqueo al producto.
+  Workflow añade control y services compat a ambos jobs. Evidencia fuera de
+  Git `err02-control/`; ver `DESKTOP_CONTROL_ERROR_BOUNDARY.md`. CI anterior
+  `38170104376` no cubre este nuevo commit. Automation/Smart Rules, logout/Home,
+  PDF y PERF-01 siguen pendientes; no saneamiento global/aceptación física nueva.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -392,13 +417,15 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    Una prueba real requiere resolver OPS-01 y sus gates de infraestructura/HIL.
 3. Push autorizado `e56dae9`/`88874c7` cumplido, Linux `38119646178` SUCCESS.
    Push autorizado `614b6a6`/`88a2533` cumplido: `38121107833` SUCCESS ambos
-   jobs con 35 regresiones. Pedir autorización para publicar Desktop `411918b`
-   y el checkpoint documental de este corte a `origin/feature/db-v2`.
-   Web/Mobile no tienen cambios nuevos. Verificar ambos jobs Linux con los 16
-   tests de identidad y auth security, sin atribuirles CI anterior.
-4. ERR-03 login/registro implementado/probado localmente sin cambiar policy;
-   no rehacerlo. Después de su CI, tratar ERR-02 residual de actuadores/info/
-   dosing, Automation/Smart Rules, logout y PDF. Preservar desired/reported,
+   jobs con 35 regresiones. Push autorizado `411918b`/`12c45ea` cumplido,
+   Linux `38170104376` SUCCESS con identidad en ambos runners.
+   Pedir autorización para publicar Desktop `f261f39` y el checkpoint documental
+   de este corte a `origin/feature/db-v2`. Web/Mobile no tienen cambios nuevos.
+   Verificar ambos jobs Linux con 22 tests control + services compat, sin
+   atribuirles CI anterior cuyo checkout precede Actuadores/dosificación.
+4. ERR-03 publicado/CI verde; Actuadores/dosificación implementados/probados
+   localmente. No rehacerlos. Después de su CI, tratar ERR-02 residual de
+   Automation/Smart Rules, logout/Home y PDF. Preservar desired/reported,
    sent/ACK y resultado ambiguo sin rollback/retry físico fingido.
    Después PERF-01 por fronteras: lecturas/snapshots queued y PDF con ownership
    seguro de figuras, demoras inyectadas y retry visible. CTRL-01 requiere

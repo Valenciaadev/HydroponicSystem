@@ -2,7 +2,7 @@
 
 Actualizado: 2026-10-11. HD-022 / Desktop #27 permanece abierto.
 
-## Alcance implementado localmente
+## Alcance publicado
 
 - `admin_login_view`: errores de consulta de correo de recuperación, hash/
   actualización de contraseña, llamada de login y establecimiento de sesión.
@@ -62,6 +62,9 @@ read-only; sin `.env`, DB persistente ni hardware. Evidencia fuera de Git en
 **328/328 Python oficiales** con MariaDB temporal, fresh Core v7 y cleanup
 confirmado; no SQL modificado ni DB persistente tocada. Avisos Qt/matplotlib
 no bloqueantes. Sin nueva aceptación visual ni prueba física de identidad.
-La CI del módulo requiere publicar este commit: no atribuirle la de un
-checkout anterior. El workflow añade estas regresiones y
-auth security a amd64 y ARM64; no demuestra JetPack ni HIL físico.
+Publicado `411918b`/`12c45ea`; CI `38170104376` SUCCESS amd64/ARM64.
+Logs confirman 148/98 UI/API (1 skip OpenAPI por runner sin checkout Web),
+incluidos los 16 tests identidad y auth security. Ambos jobs además pasan 27
+media/controller, runtime/artifacts; lifecycle amd64 y paquete ARM64 nativo
+verdes. No JetPack/HIL ni nueva CI transversal. Este run precede el módulo
+local posterior de Actuadores/dosificación y no lo acredita.
