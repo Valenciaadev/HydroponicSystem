@@ -1,6 +1,9 @@
+import os
 from datetime import datetime, timedelta, timezone
 
 from dateutil.relativedelta import relativedelta
+from dateutil import tz
+import pytz
 
 
 MEASUREMENT_KEYS = (
@@ -18,6 +21,35 @@ def to_utc_naive(value):
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError("Se requiere un datetime con zona horaria.")
     return value.astimezone(timezone.utc).replace(tzinfo=None)
+
+
+def _system_timezone():
+    """Keep the OS-local policy, but retain rules rather than today's offset."""
+    zone = tz.tzwinlocal() if os.name == "nt" else tz.gettz()
+    if zone is None:
+        raise ValueError("No se pudo determinar la zona horaria local.")
+    return zone
+
+
+def _local_now(now):
+    value = datetime.now(_system_timezone()) if now is None else now
+    if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("now debe incluir una zona horaria.")
+    return value
+
+
+def _civil_boundary(wall_value, zone):
+    """Resolve each calendar endpoint; never guess an ambiguous/missing time."""
+    localize = getattr(zone, "localize", None)
+    if callable(localize):
+        try:
+            return localize(wall_value, is_dst=None)
+        except pytz.InvalidTimeError as error:
+            raise ValueError("El límite horario local es ambiguo o inexistente.") from error
+    value = wall_value.replace(tzinfo=zone, fold=0)
+    if not tz.datetime_exists(value) or tz.datetime_ambiguous(value):
+        raise ValueError("El límite horario local es ambiguo o inexistente.")
+    return value
 
 
 def utc_naive_to_local(value, target_timezone=None):
@@ -60,46 +92,45 @@ def snapshot_to_legacy_tuple(row, target_timezone=None):
 
 def local_period_start_utc(months, now=None):
     """Return local-midnight rolling boundary in Core UTC form."""
-    local_now = now or datetime.now().astimezone()
-    if local_now.tzinfo is None or local_now.utcoffset() is None:
-        raise ValueError("now debe incluir una zona horaria.")
+    local_now = _local_now(now)
     local_midnight = local_now.replace(
+        tzinfo=None,
         hour=0,
         minute=0,
         second=0,
         microsecond=0,
     )
-    return to_utc_naive(local_midnight - relativedelta(months=months))
+    boundary = _civil_boundary(
+        local_midnight - relativedelta(months=months), local_now.tzinfo
+    )
+    return to_utc_naive(boundary)
 
 
 def recent_week_periods(weeks=4, now=None):
     """Build oldest-to-newest rolling seven-day local periods."""
     if weeks <= 0:
         return []
-    end_local = now or datetime.now().astimezone()
-    start_local = end_local - timedelta(days=7 * weeks)
-    return [
-        (
-            start_local + timedelta(days=7 * offset),
-            start_local + timedelta(days=7 * (offset + 1)),
-        )
-        for offset in range(weeks)
-    ]
+    end_local = _local_now(now)
+    wall_end = end_local.replace(tzinfo=None)
+    boundaries = [
+        _civil_boundary(wall_end - timedelta(days=7 * offset), end_local.tzinfo)
+        for offset in range(weeks, 0, -1)
+    ] + [end_local]
+    return list(zip(boundaries, boundaries[1:]))
 
 
 def recent_month_periods(months, now=None):
     """Build oldest-to-newest rolling month-sized local periods."""
     if months <= 0:
         return []
-    end_local = now or datetime.now().astimezone()
-    start_local = end_local - relativedelta(months=months)
-    return [
-        (
-            start_local + relativedelta(months=offset),
-            start_local + relativedelta(months=offset + 1),
-        )
-        for offset in range(months)
-    ]
+    end_local = _local_now(now)
+    wall_end = end_local.replace(tzinfo=None)
+    # Anchor every boundary to the original end, not a clipped February date.
+    boundaries = [
+        _civil_boundary(wall_end - relativedelta(months=offset), end_local.tzinfo)
+        for offset in range(months, 0, -1)
+    ] + [end_local]
+    return list(zip(boundaries, boundaries[1:]))
 
 
 def date_range_labels(*, weeks=False, months=False, now=None):
