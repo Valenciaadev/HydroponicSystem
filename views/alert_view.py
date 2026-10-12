@@ -1,17 +1,21 @@
 """Human-readable notifications over the existing durable incident service."""
 from uuid import uuid4
+import logging
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 from services.alert_service import AlertService
 from views.presentation_text import local_time, notification_text
 from views.ui_components import EmptyStateCard
 from views.background import BackgroundCall
+from config.logging_config import get_logger, log_event
+
+LOGGER = get_logger(__name__)
 
 STATUS_LABELS = {"open": "Pendiente de revisar", "acknowledged": "Ya revisada; el problema continúa", "resolved": "Problema resuelto"}
 SEVERITY_LABELS = {"critical": "Atención urgente", "warning": "Requiere atención", "info": "Información"}
 
 class AlertView(QWidget):
-    def __init__(self, parent_app, embed=False, *, service=None):
+    def __init__(self, parent_app, embed=False, *, service=None, defer_load=False):
         super().__init__(parent_app if not embed else None)
         self.parent_app = parent_app
         self.service = service or AlertService()
@@ -19,6 +23,15 @@ class AlertView(QWidget):
         self.alerts = []
         self.action_buttons = {}
         self._reader = BackgroundCall(self)
+        self._reader.finished.connect(self._read_finished)
+        self._defer_load = defer_load
+        self._load_status = "idle"
+        self._read_generation = 0
+        self._accept_reads = True
+        self._load_again = False
+        self._snapshot_user_id = None
+        self._ack_pending = False
+        self._ack_result = None
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 12, 16, 16)
         root.setSpacing(12)
@@ -54,7 +67,10 @@ class AlertView(QWidget):
         self.cards_layout.setAlignment(Qt.AlignTop)
         self.scroll.setWidget(container)
         root.addWidget(self.scroll, 1)
-        self.refresh()
+        if defer_load:
+            self.render_notifications()  # No DB read until the panel is shown.
+        else:
+            self.refresh()
 
     def _user_id(self):
         getter = getattr(self.parent_app, "get_authenticated_user_id", None)
@@ -69,16 +85,39 @@ class AlertView(QWidget):
             self.notice.style().polish(self.notice)
 
     def _acknowledge(self, alert):
-        user_id = self._user_id()
+        if self._ack_pending:
+            return
+        try:
+            user_id = self._user_id()
+        except Exception as error:
+            self._failed(error)
+            return
         if user_id is None:
             self._show_notice("Inicia sesión para registrar que revisaste esta notificación.", error=True)
             return
+        if user_id != self._snapshot_user_id or not self._accept_reads:
+            self.refresh_async()
+            return  # Never acknowledge an old card for a different session.
+        self._ack_pending = True
+        self._reader.cancel_delivery()
+        for button in self.action_buttons.values():
+            button.setEnabled(False)
+            button.setText("Guardando…")
         try:
             self.service.acknowledge(alert["alert_uuid"], user_id, f"desktop-alert-ack-{uuid4()}")
-        except Exception:
-            self._show_notice("No se pudo guardar tu revisión. Comprueba la conexión y vuelve a intentarlo.", error=True)
-            return
-        self.refresh()
+            confirmed = True
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.alert.ack.failed",
+                      component="alert_view", operation="acknowledge",
+                      exception_type=type(error).__name__, outcome="unconfirmed")
+            confirmed = False
+        self._ack_result = confirmed, user_id
+        # Re-read the durable status, never retry an ambiguous write or invent
+        # resolution. The write remains synchronous; only its refresh is async.
+        if self._defer_load:
+            self.refresh_async()
+        else:
+            self.refresh()
 
     def render_notifications(self):
         while self.cards_layout.count():
@@ -87,6 +126,14 @@ class AlertView(QWidget):
                 widget.hide()
                 widget.deleteLater()
         self.action_buttons = {}
+        if self._load_status != "ready":
+            self.count_label.setText("Cargando avisos…" if self._load_status == "loading" else "Conteo no disponible")
+            title, detail = {
+                "loading": ("Cargando notificaciones", "Espera mientras se consultan los avisos."),
+                "error": ("No se pudieron cargar las notificaciones", "Pulsa Actualizar para reintentar."),
+            }.get(self._load_status, ("Actualiza las notificaciones", "El panel consultará los avisos al abrirse."))
+            self.cards_layout.addWidget(EmptyStateCard(title, detail))
+            return
         active = sum(item["status_key"] != "resolved" for item in self.alerts)
         pending = sum(item["status_key"] == "open" for item in self.alerts)
         self.count_label.setText(f"{active} problemas actuales · {pending} pendientes de revisar")
@@ -120,7 +167,8 @@ class AlertView(QWidget):
             actions.addWidget(when, 1)
             button = QPushButton("Ya la revisé" if alert["status_key"] == "open" else "Revisada" if alert["status_key"] == "acknowledged" else "Resuelta")
             button.setProperty("variant", "outline")
-            button.setEnabled(alert["status_key"] == "open" and self._user_id() is not None)
+            button.setProperty("reviewable", alert["status_key"] == "open")
+            button.setEnabled(alert["status_key"] == "open" and self._snapshot_user_id is not None and not self._ack_pending)
             button.setToolTip("Registra tu revisión; no confirma la recuperación del equipo.")
             button.clicked.connect(lambda _checked=False, current=alert: self._acknowledge(current))
             self.action_buttons[alert["alert_uuid"]] = button
@@ -134,28 +182,146 @@ class AlertView(QWidget):
         return self.repository.list_alerts(limit=200)
 
     def refresh_async(self):
-        if self._reader.running:
-            return
+        self._read_generation += 1
+        self._reader.cancel_delivery()
+        self._load_again = True
+        self.alerts = []
+        self._snapshot_user_id = None
+        self._show_notice()
+        if not self._accept_reads:
+            self._load_status = "idle"
+            self.render_notifications()
+            return False
+        self._load_status = "loading"
+        self.render_notifications()
         self.refresh_button.setText("Cargando…")
         self.refresh_button.setEnabled(False)
-        self._reader.start(self._read_alerts, self._loaded, self._failed)
+        if self._reader.running:
+            return False
+        return self._start_read()
+
+    def _owns_result(self, generation, user_id):
+        if not self._accept_reads or generation != self._read_generation:
+            return False
+        try:
+            return user_id == self._user_id()
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.alert.identity.failed",
+                      component="alert_view", operation="delivery",
+                      exception_type=type(error).__name__, outcome="failed")
+            return False
+
+    def _start_read(self):
+        self._load_again = False
+        generation = self._read_generation
+        try:
+            user_id = self._user_id()
+            ready, query = self.repository.is_schema_ready, self.repository.list_alerts
+            def read():
+                if not ready():
+                    raise RuntimeError("Schema de avisos no disponible.")
+                return query(limit=200)
+            def loaded(rows):
+                if not self._owns_result(generation, user_id):
+                    self._load_status = "idle"
+                    self.render_notifications()
+                    return
+                try:
+                    self._snapshot_user_id = user_id
+                    self._loaded(rows)
+                except Exception as error:
+                    self._failed(error)
+            def failed(error):
+                if self._owns_result(generation, user_id):
+                    self._failed(error)
+                else:
+                    self._load_status = "idle"
+                    self.render_notifications()
+            return self._reader.start(read, loaded, failed)
+        except Exception as error:
+            self._failed(error)
+            self._read_finished()
+            return False
 
     def _loaded(self, alerts):
-        self.refresh_button.setText("Actualizar")
-        self.refresh_button.setEnabled(True)
+        self._load_status = "ready"
         self.alerts = alerts
         self._show_notice()
         self.render_notifications()
 
     def _failed(self, error):
-        self.refresh_button.setText("Actualizar")
-        self.refresh_button.setEnabled(True)
+        log_event(LOGGER, logging.ERROR, "desktop.alert.read.failed",
+                  component="alert_view", operation="list_alerts",
+                  exception_type=type(error).__name__, outcome="failed")
+        self._load_status = "error"
+        self._snapshot_user_id = None
         self.alerts = []
         self._show_notice("Las notificaciones no están disponibles. Comprueba la conexión y la versión de la base de datos.", error=True)
         self.render_notifications()
 
     def refresh(self):
+        self._read_generation += 1
+        self._load_again = False
+        self._reader.cancel_delivery()
         try:
+            self._snapshot_user_id = self._user_id()
             self._loaded(self._read_alerts())
         except Exception as error:
             self._failed(error)
+        finally:
+            self._read_finished()
+
+    def _read_finished(self):
+        if self._reader.running:
+            return
+        if self._load_again and self._accept_reads:
+            self._start_read()
+            return
+        self.refresh_button.setText("Actualizar")
+        self.refresh_button.setEnabled(True)
+        result, self._ack_result = self._ack_result, None
+        was_ack_pending, self._ack_pending = self._ack_pending, False
+        if was_ack_pending and self._load_status == "ready":
+            try:
+                for button in self.action_buttons.values():
+                    button.setEnabled(bool(button.property("reviewable")) and self._snapshot_user_id is not None)
+            except Exception as error:
+                self._failed(error)
+        if result is not None and self._owns_result(self._read_generation, result[1]):
+            if result[0] and self._load_status != "ready":
+                self._show_notice("Tu revisión se guardó, pero no se pudo actualizar el panel.", error=True)
+            elif not result[0]:
+                self._show_notice("No se pudo confirmar tu revisión. Comprueba el estado actual antes de volver a intentarlo.", error=True)
+
+    def stop_reads(self):
+        self._accept_reads = False
+        self._read_generation += 1
+        self._load_again = False
+        self._reader.cancel_delivery()
+        self._snapshot_user_id = None
+        self.alerts = []
+        self._load_status = "idle"
+        self._show_notice()
+        self.render_notifications()
+
+    def _stop_reads_safely(self):
+        try:
+            self.stop_reads()
+        except Exception as error:
+            log_event(LOGGER, logging.WARNING, "desktop.alert.cleanup.failed",
+                      component="alert_view", operation="stop_reads",
+                      exception_type=type(error).__name__, outcome="unconfirmed")
+
+    def hideEvent(self, event):
+        self._stop_reads_safely()
+        super().hideEvent(event)
+
+    def closeEvent(self, event):
+        self._stop_reads_safely()
+        super().closeEvent(event)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._accept_reads = True
+        if self._defer_load or self._load_status == "idle":
+            self.refresh_async()

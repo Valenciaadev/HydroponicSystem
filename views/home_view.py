@@ -276,7 +276,7 @@ class HomeView(QWidget):
         )
         self.sensor_widget = SensorView(self.parent_app, embed=True)
         self.history_widget = HistoryView(self.parent_app, embed=True)
-        self.alert_widget = AlertView(self.parent_app, embed=True)
+        self.alert_widget = AlertView(self.parent_app, embed=True, defer_load=True)
         if self.is_admin:
             self.user_management_widget = UserManagementView(self.parent_app, embed=True, defer_load=True)
             self.crop_management_widget = CropManagementView(self.parent_app, embed=True, defer_load=True)
@@ -360,8 +360,10 @@ class HomeView(QWidget):
             layout.addWidget(TitleBar(dialog))
             layout.addWidget(self.alert_widget, 1)
         self.alert_widget.show()
-        self.alert_widget.refresh_async()
-        dialog.exec_()
+        try:
+            dialog.exec_()
+        finally:
+            self.alert_widget._stop_reads_safely()
 
 
     def log_out(self):
@@ -498,6 +500,12 @@ class HomeView(QWidget):
             self.smart_rule_widget.refresh_async()
 
     def closeEvent(self, event):
+        stop_alerts = getattr(getattr(self, "alert_widget", None), "stop_reads", None)
+        try:
+            if callable(stop_alerts):
+                stop_alerts()
+        except Exception as error:
+            _logout_failed(error, "stop_alert_reads")
         stop_reads = getattr(getattr(self, "summary_widget", None), "stop_range_reads", None)
         try:
             if callable(stop_reads):
