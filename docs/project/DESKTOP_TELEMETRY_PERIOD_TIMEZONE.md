@@ -74,6 +74,10 @@ PDF e Inicio incluidas en pruebas, sin producir un nuevo PDF ni aceptación visu
 QA fuera de Git `.hydrobox-review-20261012/tz02/`: fuente 34e3bf9 + archivos
 explícitos/wheel, Linux sin red/.env. Linux local amd64, no Jetson físico.
 CI añade el módulo a ambos paquetes; requiere su propio push/run.
+Seguimiento: 1e526d8/3cfc6a6 publicados con autorización, 38292151664 SUCCESS
+ambos jobs intento 1: 443/383 UI/API (1 skip OpenAPI por runner), 27 periodos,
+ambos 27 media/controller/renders/runtime/upgrade/remove/artifacts. No verifica
+el siguiente Historial async local 66bc6b0; ver DESKTOP_HISTORY_READ_RESPONSIVENESS.md.
 TZ-01 8a6e596/34e3bf9 fue publicado con autorización y CI 38284259117 SUCCESS
 ambos jobs primer intento: 416/356 UI/API (1 skip OpenAPI por runner), 21
 horarios y 6 calendario, ambos 27 media/controller, import vendor/renders/

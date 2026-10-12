@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-12**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: TZ-01 publicado/CI verde; TZ-02 periodos corregidos localmente. Rendimiento de Historial siguiente.**
+HD-022 / Desktop #27: TZ-02 publicado/CI verde; READ async de Historial general local. Figuras/PDF siguientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `34e3bf9` (TZ-01 `8a6e596`); Linux `38284259117` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `1e526d8` TZ-02 + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `3cfc6a6` (TZ-02 `1e526d8`); Linux `38292151664` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `66bc6b0` Historial async + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -91,7 +91,12 @@ runtime/renders/upgrade/remove/artifacts. Después el usuario autorizó y se
 publicaron `8a6e596`/`34e3bf9`: `38284259117` SUCCESS ambos jobs primer intento,
 416/356 UI/API (1 skip por runner), 21 horarios/6 calendario/import vendor,
 ambos 27 media/controller, runtime/renders/upgrade/remove/artifacts. No cubre
-TZ-02 local `1e526d8`.
+TZ-02 de ese corte. Recuperación posterior: HEAD `3cfc6a6`, Git limpio, dos
+commits completos/validados (A), sin procesos ni contenedores temporales
+pendientes. No se reimplementó ni repitió TZ-02. Push autorizado
+`1e526d8`/`3cfc6a6` cumplido; `38292151664` SUCCESS ambos jobs intento 1,
+443/383 UI/API (1 skip por runner), 27 periodos y ambos 27 media/controller,
+runtime/renders/upgrade/remove/artifacts. No cubre Historial local `66bc6b0`.
 Respuesta a consulta de avance/pendientes #27 persistida en
 DESKTOP_ISSUE27_PROGRESS.md; fase 31 activa, fases 32–34 no completadas.
 Web/Mobile sin cambios.
@@ -103,7 +108,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **TZ-01 publicado/CI verde; TZ-02 periodos corregidos localmente/push pendiente. READ async Historial general siguiente; PERF-01/#27 abiertos**.
+- Subfase: **TZ-01/TZ-02 publicados/CI verde; READ async Historial general local/push pendiente. Figuras/PDF/escrituras siguientes; PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -573,7 +578,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   amd64 14 scripts/entorno + 416 UI/API, ARM64 356 UI/API (1 skip OpenAPI por
   runner), 21 horarios/6 calendario/import bajo vendor, ambos 27 media/controller,
   runtime/artifacts y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
-- **TZ-02 periodos CORREGIDOS LOCAL `1e526d8` / PUSH Y CI PENDIENTES**:
+- **TZ-02 periodos `1e526d8` PUBLICADO / CI VERDE**:
   endpoints civiles relocalizados en su fecha (pytz/dateutil), no offset viejo;
   meses anclados al final original sin perder días por clipping febrero.
   Default OS rule-bearing Windows registry/POSIX, sin UTC fallback ni lectura
@@ -587,7 +592,28 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Ver DESKTOP_TELEMETRY_PERIOD_TIMEZONE.md; QA tz02/ sin red/.env. No nueva
   dependencia/layout/SQL/DB persistente/hardware ni exactitud OS histórica universal.
   Alinear zona OS/sitio/calendarios viejos sigue siendo revisión operativa gated.
-  CI añade 27 ambos jobs; Historial general/figuras/PDF/escrituras siguen sync.
+  Publicado con `3cfc6a6`; `38292151664` SUCCESS ambos jobs intento 1: amd64
+  14 entorno/scripts + 443 UI/API, ARM64 383 UI/API (1 skip OpenAPI cada uno),
+  27 periodos y ambos 27 media, runtime/artifacts/amd64 renders/upgrade/remove.
+  Sin rerun ni SIGSEGV nuevo. No cubre Historial nuevo.
+- **PERF-01 Historial general `66bc6b0` LOCAL / PUSH Y CI PENDIENTES**:
+  Home admin/trabajador lazy sin DB al construir; ports/filtro capturados,
+  worker registros/agregados/labels validados y Qt presenta sin nuevas queries.
+  Single-flight/generación/Core ID/filtro/hide/close/Home, coalescing/reopen/
+  timer debounce propio; cache/tabla/plots/PDF invalidados antes de READ.
+  Error/None/malformado vs empty, retry explícito, render parcial limpiado sin
+  volver a invocar renderer fallido. PDF revalida contexto tras diálogo nativo;
+  figuras/write PDF siguen síncronos/Qt-owned. Default sync preservado.
+  22 nuevas regresiones; **606 oficiales** Core v7/DB temporal/cleanup PASS
+  antes del último ajuste aislado de ancho (tabla fills tarjeta sin AlignCenter).
+  Ese ajuste + regresión nueva: **131/131 focales finales Windows**, **131/131
+  Linux vendor + otros 131/131 venv tipo Jetson**, compile/pip/diff PASS.
+  Review Linux ambos roles/1080-100 y loading/table/graphs/error/empty Linux/
+  Windows nativo PASS; tabla/progreso/error inspeccionados, no aceptación humana
+  nueva. QA fuera Git perf01-history/, sin red/.env/DB persistente. CI añade
+  módulo ambos jobs. Guía DESKTOP_HISTORY_READ_RESPONSIVENESS.md. Volumen/memoria,
+  clocks/conexiones independientes (no snapshot DB atómico), draw/canvases/PDF/
+  escrituras siguen por auditar. No cerrar PERF-01/#27.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -798,17 +824,20 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    27 media/controller/renders/runtime/artifacts. Push autorizado `8a6e596`/
    `34e3bf9` cumplido: `38284259117` SUCCESS ambos jobs primer intento, 416/356
    UI/API (1 skip cada uno), 21 horarios/6 calendario/import vendor y ambos
-   27 media/renders/runtime/artifacts. Pedir autorización para publicar
-   `1e526d8` + checkpoint a Desktop `origin/feature/db-v2`. Web/Mobile sin
-   cambios nuevos. Verificar ambos jobs con 27 periodos/adapters/OS/DST nuevos;
+   27 media/renders/runtime/artifacts. Push autorizado `1e526d8`/`3cfc6a6`
+   cumplido: `38292151664` SUCCESS ambos jobs intento 1, 443/383 UI/API
+   (1 skip cada uno), 27 periodos y ambos 27 media/renders/runtime/artifacts.
+   Pedir autorización para publicar `66bc6b0` + checkpoint a Desktop
+   `origin/feature/db-v2`. Web/Mobile sin cambios nuevos. Verificar ambos jobs
+   con 22 Historial nuevas, cierres/errores/PDF y renders;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
 4. Identidad/control/reglas/cierre/PDF publicados/CI verde histórica; Usuarios
    Cultivos/Inicio/Avisos/Sensores/Características publicados/CI verde;
    lectores/guardas/catálogos/historial Reglas y TZ-01 publicados/CI verde.
-   TZ-02 periodos corregidos localmente `1e526d8`, no rehacerlos ni unificar
-   política OS/IANA incidentalmente. Tras CI propia, READ async Historial
-   general; luego figuras/PDF con ownership seguro. No cambiar
+   TZ-02 publicado/CI verde, READ async Historial general local `66bc6b0`.
+   No rehacerlos ni unificar política OS/IANA incidentalmente. Tras CI propia,
+   rendimiento de figuras/PDF con ownership seguro y escrituras. No cambiar
    timestamps UTC persistidos ni mover WRITE incidentalmente.
    Preservar desired/reported,
    sent/ACK y resultado ambiguo sin rollback/retry físico fingido.

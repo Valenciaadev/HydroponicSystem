@@ -33,16 +33,19 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   ambos jobs primer intento, 389/329 UI/API (1 skip cada uno), 27 media ambos.
 - TZ-01 8a6e596/34e3bf9 publicado, CI 38284259117 SUCCESS ambos jobs primer
   intento (416/356 UI/API, 1 skip cada uno, import vendor/21 horarios/6 calendario).
-- TZ-02 periodos/clipping corregidos localmente 1e526d8: 27 nuevas regresiones,
-  585 Python y 120 focales Windows/Linux vendor/venv tipo Jetson. Push/CI propios
-  pendientes. OS-local preservado; sin timestamps/calendarios persistidos tocados
-  ni #27 cerrada. Ver DESKTOP_TELEMETRY_PERIOD_TIMEZONE.md.
+- TZ-02 1e526d8/3cfc6a6 publicado: 38292151664 SUCCESS ambos jobs intento 1,
+  443/383 UI/API (1 skip cada uno), 27 periodos y ambos 27 media/renders/runtime.
+- Historial general READ async local 66bc6b0: 22 nuevas regresiones, 606 oficiales
+  antes del ajuste aislado de ancho y 131 focales finales Windows/Linux.
+  Home ambos roles, coalescing/identidad/cierre/errores/PDF guardados;
+  push/CI propios pendientes. Guía DESKTOP_HISTORY_READ_RESPONSIVENESS.md.
+  No timestamps/calendarios persistidos tocados ni #27 cerrada.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar TZ-02, revisar/alinear zona
+1. **Deuda técnica restante:** publicar/verificar Historial async, revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
-   READ async de Historial general/figuras/PDF y
+   figuras/PDF, inicialización/canvases/volumen de Historial y
    escrituras. Auditar los demás entrypoints antes de dar por completa la
    matriz de errores/compatibilidad/accesibilidad y mantenimiento CI-01.
 2. **Transporte/operación:** CTRL-01 aún deja control productivo deshabilitado;

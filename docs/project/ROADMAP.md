@@ -676,12 +676,21 @@ cleanup y 53 focales Windows/Linux vendor/venv tipo Jetson. Publicado con
 34e3bf9, 38284259117 SUCCESS ambos jobs primer intento; 416/356 UI/API (1 skip
 cada uno), 21 horarios/6 calendario/import vendor, ambos 27 media/renders/runtime/artifacts;
 no reescribir UTC persistidos ni offset fijo global. Guía DESKTOP_TIMEZONE_DATA.md.
-TZ-02 corregido local 1e526d8: endpoints civiles relocalizados, clipping mensual
+TZ-02 1e526d8: endpoints civiles relocalizados, clipping mensual
 anclado al final, fuente OS de reglas Windows/POSIX preservada. Gap/fold calculado
 falla READ, no adivina. 27 nuevas regresiones, 585 Python/DB temporal/cleanup,
-120 focales Windows y Linux vendor/venv tipo Jetson. Push/CI propios pendientes.
-Ver DESKTOP_TELEMETRY_PERIOD_TIMEZONE.md. Luego READ async Historial general/
-PDF/figuras/escrituras. OS-local vs Automation/IANA no unificado silenciosamente.
+120 focales Windows y Linux vendor/venv tipo Jetson. Publicado con 3cfc6a6,
+38292151664 SUCCESS ambos jobs intento 1: 443/383 UI/API (1 skip cada uno),
+27 periodos y ambos 27 media/renders/runtime/artifacts. Ver DESKTOP_TELEMETRY_PERIOD_TIMEZONE.md.
+Historial general async local 66bc6b0: Home ambos roles lazy, worker ports/
+registros/agregados/labels, Qt render sin READ, identidad/generación/filtro/
+coalescing/hide/close/Home, debounce propio; error/None vs empty/retry y PDF
+contexto tras diálogo. 22 regresiones nuevas, 606 oficiales/DB temporal/cleanup
+antes del ajuste aislado de ancho y 131 focales finales Windows/Linux vendor/
+venv tipo Jetson; QA ambos roles/estados inspeccionada. Push/CI propios pendientes.
+Guía DESKTOP_HISTORY_READ_RESPONSIVENESS.md. Figuras/PDF/escrituras/volumen/canvases
+siguen pendientes; no worker de figuras vivas ni snapshot DB atómico fingido.
+OS-local vs Automation/IANA no unificado silenciosamente.
 Calendarios persistidos antiguos y alineación OS/sitio requieren revisión
 explícita antes de operación real; el pin no corrige automáticamente cursors.
 #27/PERF-01 abiertos, no HIL/servidor/framework/contratos nuevos.
