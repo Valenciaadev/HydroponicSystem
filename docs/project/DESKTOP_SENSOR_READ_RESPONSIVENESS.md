@@ -1,6 +1,7 @@
 # PERF-01 — Catálogo y telemetría de Sensores
 
-2026-10-11. HD-022 / Desktop #27 abierto. Slice local, CI propia pendiente.
+2026-10-11. HD-022 / Desktop #27 abierto. bb67569 publicado con a7537d3;
+CI 38202311514 SUCCESS amd64/ARM64, primer intento.
 
 ## Auditoría y alcance
 
@@ -47,8 +48,8 @@ Logs solo operación/tipo/outcome; botón permite retry y muestra Cargando.
 
 No cambian SQL, servicios, transacciones, permisos, protocol/keys ni la UI de
 control. No se introducen sensores fake en producción ni transporte físico.
-Características ya tiene reader async previo, pero su ownership/lifecycle es
-una frontera separada pendiente; este slice no la certifica.
+Características tiene nuevo slice local separado, documentado en
+DESKTOP_SENSOR_INFO_LIFECYCLE.md; este slice no lo certifica con su CI anterior.
 
 ## Evidencia
 
@@ -74,7 +75,10 @@ no aceptación física adicional en Jetson/monitores.
 
 ## Siguiente
 
-Solicitar push de este slice, verificar CI y seguir ownership de Características,
-lectores de Reglas y demás fronteras PERF-01 (Historial/figuras/PDF/escrituras).
+Push autorizado bb67569/a7537d3 cumplido: 38202311514 SUCCESS ambos jobs,
+304/244 UI/API (1 skip por runner), 16 Sensores/4 OperationalStatusView, ambos
+27 media/controller, runtime/artifacts y amd64 renders/upgrade/remove. Sin rerun.
+Publicar Características con autorización y seguir lectores de Reglas y demás
+fronteras PERF-01 (Historial/figuras/PDF/escrituras).
 No cerrar #27 ni modificar OS/framework, DB persistente, secretos, servidor,
 Jetson, wiring o hardware por estas pruebas.

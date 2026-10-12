@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-11**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: Avisos publicado/CI verde; PERF-01 catálogo/telemetría Sensores local.**
+HD-022 / Desktop #27: Sensores publicado/CI verde; Características lifecycle local.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `cd13bbc` (Avisos `e49a67c`); Linux `38200350594` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `bb67569` PERF-01 Sensores + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `a7537d3` (Sensores `bb67569`); Linux `38202311514` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `394f17b` lifecycle Características + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -72,7 +72,10 @@ reaparición SIGSEGV en ese corte; conservar su historial y límites de diagnós
 El usuario autorizó y se publicaron `e49a67c`/`cd13bbc`: `38200350594` SUCCESS
 amd64/ARM64, primer intento, incluidas 16 regresiones Avisos y 2 legacy/renders/
 codecs/runtime/artifacts. Sin rerun ni SIGSEGV nuevo en ese corte.
-Sensores `bb67569` local, no cubierto por esa CI anterior. Web/Mobile sin cambios.
+El usuario autorizó y se publicaron `bb67569`/`a7537d3`: `38202311514` SUCCESS
+amd64/ARM64 en primer intento; 16 Sensores y 4 OperationalStatusView/renders/
+runtime/codecs/artifacts. Sin rerun ni SIGSEGV nuevo. Características `394f17b`
+local, no cubierto por esa CI anterior. Web/Mobile sin cambios.
 Los tres repos estaban
 limpios al iniciar; ninguna acción Jetson/hardware/DB persistente.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
@@ -81,7 +84,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **PERF-01 Usuarios/Cultivos/Inicio/Avisos publicados y CI verde; Sensores local. PERF-01 y #27 abiertos**.
+- Subfase: **PERF-01 Usuarios/Cultivos/Inicio/Avisos/Sensores publicados/CI verde; Características local. PERF-01 y #27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -404,7 +407,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   amd64 12 scripts/entorno + 284 UI/API, ARM64 224 UI/API (1 skip OpenAPI cada
   uno), 16 Avisos + 2 legacy incluidos; ambos 27 media/controller, runtime/
   artifacts; amd64 renders/lifecycle paquete. Sin rerun ni SIGSEGV nuevo.
-- **PERF-01 Sensores `bb67569` LOCAL / PUSH Y CI PENDIENTES**: ambos roles
+- **PERF-01 Sensores `bb67569` PUBLICADO / CI LINUX SUCCESS**: ambos roles
   crean página lazy sin catálogo/telemetría ni timer al construir Home. Show
   consulta snapshot en worker; métodos repository capturados sin widgets,
   generation/identidad y delivery queued. Manual refresh coalesced prioriza
@@ -424,6 +427,29 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Características ya async pero ownership/lifecycle sigue separado/pendiente;
   Regla/Historial/figuras/PDF/escrituras y #27 global abiertos. Sin DB persistente,
   Jetson, hardware, servidor, framework o contratos modificados.
+  Publicado con `a7537d3`: `38202311514` SUCCESS amd64/ARM64 primer intento,
+  amd64 12 scripts/entorno + 304 UI/API, ARM64 244 UI/API (1 skip OpenAPI cada
+  uno), 16 Sensores + 4 OperationalStatusView incluidos; ambos 27 media/
+  controller, runtime/artifacts y amd64 renders/lifecycle paquete. Sin rerun.
+- **Características sensor `394f17b` LOCAL / PUSH Y CI PENDIENTES**: repro fake
+  en a7537d3: diálogo cerrado recibía pH antiguo al terminar la consulta. Ahora
+  generation/key/sesión Core explícita/permisos de delivery guardan metadata,
+  sin widgets en worker ni autorización API/DB nueva. Reject/finished/hide/
+  close limpian y cancelan delivery, no SQL; reopen en vuelo coalesce lectura
+  nueva. Actualizar/retry, error frente a ausencia, key equivocada/formatos
+  inválidos y campos parciales seguros. SensorView conserva diálogo exacto/
+  sin reentrada, lo cierra al hide/Home y hace detach antes de deleteLater.
+  **12 nuevas regresiones**; primera fixture sustituía el propio handler Qt
+  protegido y produjo exit 1, corregida sin omitir cleanup fallido. Primer full
+  462 tuvo 2 fallos en >=3 ticks/80 ms (Info/Inicio), no de producción demostrado:
+  ahora exige actividad UI mientras Event confirma consulta aún bloqueada,
+  sin convertir cadence Qt en SLA. **462/462 Python finales** con MariaDB
+  temporal/fresh Core v7/cleanup; **115/115 focales Windows/Linux**, **25/25 de
+  revalidación timing final por plataforma**, render responsive/review ambos
+  roles PASS. Qt Windows lectura/error y Linux diálogo inspeccionados. Compile/
+  pip/diff PASS. Ver DESKTOP_SENSOR_INFO_LIFECYCLE.md, evidencia `perf01-sensor-info/`
+  fuera de Git. Constructor/lectura sync compat conservados; sin DB persistente,
+  hardware/servidor/Jetson/contratos/framework. Reglas/figuras/PDF/escrituras/#27 abiertos.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -615,15 +641,18 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    por arquitectura/renders/runtime/artifacts. Push autorizado
    `e49a67c`/`cd13bbc` cumplido: `38200350594` SUCCESS ambos jobs primer intento,
    284/224 UI/API (1 skip por runner), 16 Avisos + 2 legacy, 27 media por
+   arquitectura/renders/runtime/artifacts. Push autorizado `bb67569`/`a7537d3`
+   cumplido: `38202311514` SUCCESS ambos jobs primer intento, 304/244 UI/API
+   (1 skip por runner), 16 Sensores/4 OperationalStatusView, 27 media por
    arquitectura/renders/runtime/artifacts. Pedir autorización para publicar
-   Desktop `bb67569` y checkpoint de este corte a `origin/feature/db-v2`.
-   Web/Mobile sin cambios nuevos. Verificar ambos jobs con 16 Sensores y
-   regressions OperationalStatusView, incluyendo renders completos;
+   Desktop `394f17b` y checkpoint de este corte a `origin/feature/db-v2`.
+   Web/Mobile sin cambios nuevos. Verificar ambos jobs con 12 Características y
+   aserción de actividad Qt correlacionada de Inicio, incluyendo renders completos;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
 4. Identidad/control/reglas/cierre/PDF publicados/CI verde histórica; Usuarios
-   Cultivos/Inicio/Avisos publicados/CI verde; Sensores local verificado. No rehacerlos.
-   Tras CI propia, auditar Características de sensor (ownership/lifecycle), Reglas y
+   Cultivos/Inicio/Avisos/Sensores publicados/CI verde; Características local verificado.
+   No rehacerlos. Tras CI propia, auditar Reglas y
    ownership/generaciones de lecturas ya en vuelo durante mutación/logout.
    Preservar desired/reported,
    sent/ACK y resultado ambiguo sin rollback/retry físico fingido.

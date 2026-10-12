@@ -610,14 +610,22 @@ renders ambos roles, Linux y Qt Windows estados error/revisado inspeccionados.
 Ver DESKTOP_ALERT_READ_RESPONSIVENESS.md. Publicado con `cd13bbc`, CI
 `38200350594` SUCCESS amd64/ARM64 primer intento: 284/224 UI/API (1 skip por
 runner), 16 Avisos + 2 legacy y ambos 27 media/controller, renders/runtime/artifacts.
-Sensores `bb67569` local: catálogo/telemetría lazy worker, generation/identidad,
+Sensores `bb67569` publicado: catálogo/telemetría lazy worker, generation/identidad,
 refresh coalesced/ticks sin backlog, hide/close sin sondeo y sin lecturas previas
 Actualizada tras fallo. Compat sync conservada; zero/UTC/keys/policy intacta,
 retry y cleanup protegido. 16 nuevas regresiones, 450 Python/DB temporal/cleanup,
 123 focales Windows/Linux y renders ambos roles; Qt Windows cero/fallo y Linux
-worker inspeccionados. Ver DESKTOP_SENSOR_READ_RESPONSIVENESS.md. CI propia
-pendiente; siguiente Características ownership/lifecycle, Reglas y
-Historial/PDF/figuras/escrituras.
+worker inspeccionados. Ver DESKTOP_SENSOR_READ_RESPONSIVENESS.md. Publicado con
+`a7537d3`, `38202311514` SUCCESS ambos jobs primer intento: 304/244 UI/API
+(1 skip por runner), 16 Sensores/4 OperationalStatusView y ambos 27 media/
+controller, renders/runtime/artifacts. Características `394f17b` local: sesión
+UI explícita/key/generation, descarte al cierre/última petición/reopen, retry y
+owner modal sin reentrada/detach antes de deleteLater. 12 regresiones nuevas,
+462 Python finales/DB temporal/cleanup, 115 focales Windows/Linux y 25 timing
+finales por plataforma; renders/diálogo Qt Windows/Linux inspeccionados.
+Primer full falló 2 aserciones >=3 ticks/80 ms; cambiadas a actividad UI durante
+consulta aún bloqueada, no garantía cadence/SLA. Ver DESKTOP_SENSOR_INFO_LIFECYCLE.md.
+CI propia pendiente; siguiente Reglas y Historial/PDF/figuras/escrituras.
 No redacción universal.
 CI-02 reaparece en `38178177732`, fase de salida localizada; sonda confirma
 11 widgets nativos sobrevivientes a close/main. Fix `219a8a9` mantiene
