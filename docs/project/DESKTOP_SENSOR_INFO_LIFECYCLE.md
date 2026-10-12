@@ -1,6 +1,6 @@
 # PERF-01 — Ownership de Características del sensor
 
-2026-10-11. HD-022 / Desktop #27 abierto. Código local, CI propia pendiente.
+2026-10-11. HD-022 / Desktop #27 abierto. 394f17b publicado, CI propia verde.
 
 ## Defecto y alcance
 
@@ -55,7 +55,11 @@ para ocultar fallo ni se convierte en SLA real de rendimiento.
 Repetición final **462/462 Python oficiales** con MariaDB temporal/fresh Core
 v7/cleanup. **115/115 focales Windows y Linux** con producción final, y **25/25
 Windows/Linux** de revalidación final de las dos aserciones de timing. Compile/
-pip/diff PASS. Workflow agrega nuevo módulo a ambos jobs; CI propia pendiente.
+pip/diff PASS. Workflow agrega nuevo módulo a ambos jobs. Publicado con
+dc15548: 38207086514 SUCCESS ambos jobs, primer intento; amd64 316 UI/API y
+ARM64 256 (1 skip OpenAPI por runner), 12 Características incluidas, ambos 27
+media/controller, runtime/artifacts y amd64 renders/upgrade/remove. Sin rerun
+ni SIGSEGV nuevo; conservar límites/historia CI-02.
 
 Renders responsive y revisión de páginas Linux ambos roles PASS; diálogo
 Características admin inspeccionado. Qt Windows lectura/error inspeccionados
@@ -65,6 +69,8 @@ garantía de latencia real/JetPack; «Activo» es configuración, no health fís
 
 ## Siguiente
 
-Solicitar autorización para publicar, comprobar CI y continuar lectores de
-Reglas/ownership en vuelo, Historial/figuras/PDF/escrituras. PERF-01 y #27 siguen
+Publicación/CI cumplidas. Lectores de Reglas be21198 locales verificados,
+push/CI propios pendientes; ver DESKTOP_RULE_READ_RESPONSIVENESS.md. Seguir
+modales/catálogos/ownership WRITE de Reglas e historial, después Historial/
+figuras/PDF/escrituras. PERF-01 y #27 siguen
 abiertos; no activar hardware, servidor, secretos, DB persistente ni deployment.

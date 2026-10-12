@@ -62,7 +62,7 @@ compat sync invalidando delivery y Home/cierre fallido para ambos roles.
 450/450 Python oficiales con MariaDB temporal, fresh Core v7 y cleanup.
 123/123 focales Windows y 123/123 Linux sin red/.env. Compilación/pip/diff PASS.
 CI incluye módulo nuevo y regressions de OperationalStatusView en ambos jobs;
-todavía necesita publicación autorizada y CI propia.
+publicación autorizada y CI propia confirmadas en el bloque final de esta guía.
 
 Render responsive y páginas reales Linux de ambos roles PASS; Sensores worker
 inspeccionado con seis tarjetas. Qt Windows: cero/fallo con fixtures
@@ -78,7 +78,9 @@ no aceptación física adicional en Jetson/monitores.
 Push autorizado bb67569/a7537d3 cumplido: 38202311514 SUCCESS ambos jobs,
 304/244 UI/API (1 skip por runner), 16 Sensores/4 OperationalStatusView, ambos
 27 media/controller, runtime/artifacts y amd64 renders/upgrade/remove. Sin rerun.
-Publicar Características con autorización y seguir lectores de Reglas y demás
-fronteras PERF-01 (Historial/figuras/PDF/escrituras).
+Características 394f17b/dc15548 publicado con autorización; 38207086514 SUCCESS
+ambos jobs, 12 regresiones incluidas. Lectores de Reglas be21198 locales, push/
+CI propios pendientes; seguir modales/catálogos/identity WRITE de Reglas y
+después fronteras PERF-01 (Historial/figuras/PDF/escrituras).
 No cerrar #27 ni modificar OS/framework, DB persistente, secretos, servidor,
 Jetson, wiring o hardware por estas pruebas.

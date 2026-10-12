@@ -618,14 +618,28 @@ retry y cleanup protegido. 16 nuevas regresiones, 450 Python/DB temporal/cleanup
 worker inspeccionados. Ver DESKTOP_SENSOR_READ_RESPONSIVENESS.md. Publicado con
 `a7537d3`, `38202311514` SUCCESS ambos jobs primer intento: 304/244 UI/API
 (1 skip por runner), 16 Sensores/4 OperationalStatusView y ambos 27 media/
-controller, renders/runtime/artifacts. Características `394f17b` local: sesión
+controller, renders/runtime/artifacts. Características `394f17b` publicado: sesión
 UI explícita/key/generation, descarte al cierre/última petición/reopen, retry y
 owner modal sin reentrada/detach antes de deleteLater. 12 regresiones nuevas,
 462 Python finales/DB temporal/cleanup, 115 focales Windows/Linux y 25 timing
 finales por plataforma; renders/diálogo Qt Windows/Linux inspeccionados.
 Primer full falló 2 aserciones >=3 ticks/80 ms; cambiadas a actividad UI durante
 consulta aún bloqueada, no garantía cadence/SLA. Ver DESKTOP_SENSOR_INFO_LIFECYCLE.md.
-CI propia pendiente; siguiente Reglas y Historial/PDF/figuras/escrituras.
+Publicado con `dc15548`, `38207086514` SUCCESS ambos jobs primer intento:
+316/256 UI/API (1 skip por runner), 12 Características, ambos 27 media/controller,
+runtime/artifacts y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
+Lectores Reglas `be21198` local: Home admin lazy, service query en worker sin UI,
+generation/Core owner/hidden guards, single-flight/coalescing/cache invalidada,
+contadores desconocidos y retry, None inválido no empty. Guard pre-interacción
+descarta snapshot anterior y bloquea reentrada; WRITE sigue sync/versiones
+intactas; READ posterior también al cancelar/fallar, nunca retry WRITE o rollback
+fingido. Compat sync conservada, no SLA/single-flight atribuida a esa ruta.
+19 regresiones nuevas, 481 Python/DB temporal/cleanup; 151 focales intermedios
+Windows/Linux y 70 finales por plataforma, renders responsive/review ambos roles
+y loading/ready/error Qt Windows/Linux inspeccionados. Compile/pip/diff PASS.
+Ver DESKTOP_RULE_READ_RESPONSIVENESS.md. Push/CI propia pendientes; seguir
+modales/catálogos de Reglas e historial de ejecuciones, ownership/identity WRITE
+antes de async; luego Historial/PDF/figuras/escrituras. #27/PERF-01 abiertos.
 No redacción universal.
 CI-02 reaparece en `38178177732`, fase de salida localizada; sonda confirma
 11 widgets nativos sobrevivientes a close/main. Fix `219a8a9` mantiene
