@@ -600,15 +600,24 @@ Gráficas/draw siguen sync. Ver DESKTOP_SUMMARY_READ_RESPONSIVENESS.md.
 Publicado con `14b8dbb`, `38195887145` SUCCESS ambos jobs primer intento:
 266/206 UI/API (1 skip por runner), 13 Inicio y 27 media/controller por
 arquitectura, renders/runtime/artifacts. No nuevo SIGSEGV ni rerun.
-Avisos `e49a67c` local: constructor lazy, lectura worker al abrir ambos roles,
+Avisos `e49a67c` publicado: constructor lazy, lectura worker al abrir ambos roles,
 generation/identidad/coalescing/hide/reapertura, error frente a vacío y revisión
 humana con guardia/postwrite async sin retry/rollback/resolución física fingidos.
 Race viejo open después de acknowledged reproducido con fakes; compat sync
 descarta delivery viejo. finished libera controles sin construir tarjetas dos
 veces. 16 regresiones, 434 Python/DB temporal/cleanup y 94 focales Windows/Linux;
 renders ambos roles, Linux y Qt Windows estados error/revisado inspeccionados.
-Ver DESKTOP_ALERT_READ_RESPONSIVENESS.md. CI propia pendiente;
-siguiente lectores Sensores/Reglas y Historial/PDF/figuras/escrituras.
+Ver DESKTOP_ALERT_READ_RESPONSIVENESS.md. Publicado con `cd13bbc`, CI
+`38200350594` SUCCESS amd64/ARM64 primer intento: 284/224 UI/API (1 skip por
+runner), 16 Avisos + 2 legacy y ambos 27 media/controller, renders/runtime/artifacts.
+Sensores `bb67569` local: catálogo/telemetría lazy worker, generation/identidad,
+refresh coalesced/ticks sin backlog, hide/close sin sondeo y sin lecturas previas
+Actualizada tras fallo. Compat sync conservada; zero/UTC/keys/policy intacta,
+retry y cleanup protegido. 16 nuevas regresiones, 450 Python/DB temporal/cleanup,
+123 focales Windows/Linux y renders ambos roles; Qt Windows cero/fallo y Linux
+worker inspeccionados. Ver DESKTOP_SENSOR_READ_RESPONSIVENESS.md. CI propia
+pendiente; siguiente Características ownership/lifecycle, Reglas y
+Historial/PDF/figuras/escrituras.
 No redacción universal.
 CI-02 reaparece en `38178177732`, fase de salida localizada; sonda confirma
 11 widgets nativos sobrevivientes a close/main. Fix `219a8a9` mantiene

@@ -1,6 +1,7 @@
 # PERF-01 — Lecturas de Avisos y revisión humana
 
-2026-10-11. HD-022 / Desktop #27 abierto. Slice local, CI propia pendiente.
+2026-10-11. HD-022 / Desktop #27 abierto. e49a67c publicado con cd13bbc;
+CI 38200350594 SUCCESS amd64/ARM64, primer intento.
 
 ## Defecto reproducido y alcance
 
@@ -67,7 +68,10 @@ los clicks <1 s. Escritura/pintado/otros catálogos/Historial/PDF siguen pendien
 
 ## Siguiente
 
-Solicitar autorización para publicar este slice y verificar su CI propia.
-Después continuar otros readers/ownership (Sensores/Reglas), Historial/figuras/
+Push autorizado e49a67c/cd13bbc cumplido: 38200350594 SUCCESS ambos jobs,
+284/224 UI/API (1 skip por runner), 16 Avisos + 2 legacy; ambos 27 media/
+controller, runtime/artifacts; amd64 también renders/upgrade/remove. Sin rerun.
+Sensores tiene nuevo slice local separado. Continuar readers/ownership, Regla,
+Características de sensor, Historial/figuras/
 PDF y escrituras en PERF-01. No cerrar #27, cambiar contratos/framework/OS,
 DB persistente, secretos, servidor, Jetson ni hardware por estas pruebas.
