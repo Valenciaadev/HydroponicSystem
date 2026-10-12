@@ -76,6 +76,10 @@ La restricción `UNIQUE (automation_rule_id, scheduled_for)` evita duplicar una 
 - El cálculo usa `pytz` y produce `next_run_at` UTC.
 - Horas inexistentes por DST avanzan hasta la primera hora local válida; horas ambiguas eligen la ocurrencia estándar de forma determinista.
 - El timezone default de aplicación es `HYDROBOX_TIMEZONE` o `America/Mexico_City` mientras no exista configuración UI global.
+- TZ-01 actualiza únicamente los datos `pytz` comunes; no migra `once_at_utc`,
+  `next_run_at` ni ejecuciones existentes. Antes de operación física se debe
+  revisar el cursor de recurrencias creado con datos antiguos. Ver
+  `DESKTOP_TIMEZONE_DATA.md`; el gate de control físico sigue vigente.
 
 ## Concurrencia, crash y deduplicación
 

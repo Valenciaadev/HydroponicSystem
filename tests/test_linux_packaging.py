@@ -8,6 +8,19 @@ PACKAGING = ROOT / "packaging" / "linux"
 
 
 class LinuxPackagingTests(unittest.TestCase):
+    def test_timezone_data_is_private_in_both_profiles_not_apt_dependent(self):
+        builder = (PACKAGING / "build-deb.sh").read_text(encoding="utf-8")
+        self.assertNotIn("python3-tz", builder)
+        self.assertIn('"$VENDOR_DIR"', builder)
+        launcher = (PACKAGING / "hydrobox-desktop").read_text(encoding="utf-8")
+        self.assertIn('PYTHONPATH="$VENDOR_DIR:$APP_DIR', launcher)
+
+    def test_both_ci_runtimes_check_vendor_origin_and_civil_time(self):
+        workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
+        self.assertEqual(workflow.count('pytz.__file__).resolve().is_relative_to'), 2)
+        for module in ("tests.test_timezone_data", "tests.test_schedule_calculator"):
+            self.assertEqual(workflow.count(module), 2)
+
     def test_arm64_unit_tests_use_the_same_system_python_as_the_launcher(self):
         workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
         self.assertIn("/usr/bin/python3 -m unittest -v tests.test_camera_api", workflow)

@@ -15,10 +15,12 @@
 # - reportlab
 # - OpenCV
 # - NumPy
-# - pytz
 # - Jetson.GPIO / RPi.GPIO
 #
 # pip se utiliza únicamente para las dependencias comunes
 # que no proporciona nuestro entorno del sistema.
+# Excepción intencional: pytz es Python/datos IANA puros y se fija en base.txt
+# para no heredar reglas horarias antiguas de Ubuntu/JetPack. El venv y el
+# vendor del paquete tienen prioridad sobre system-site-packages.
 
 -r base.txt

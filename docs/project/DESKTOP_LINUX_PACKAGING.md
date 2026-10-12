@@ -13,6 +13,13 @@ El formato primario es un paquete Debian `.deb` nativo por arquitectura:
   comunes privadas y PyQt/NumPy/Matplotlib provistos por el sistema. El runner
   ARM64 no confirma compatibilidad con una versión real de JetPack.
 
+TZ-01 fija `pytz==2026.5` (IANA 2026e) en las dependencias comunes privadas de
+ambos perfiles. Es Python/datos puros, no un reemplazo de Qt/NumPy de apt;
+el descriptor Jetson ya no depende de `python3-tz`. El launcher da prioridad
+al vendor, y ambos jobs comprueban el origen importado y conversiones civiles.
+Los nuevos paquetes aún requieren su propio push/CI. Ver
+`DESKTOP_TIMEZONE_DATA.md` para calendarios existentes y hora del OS.
+
 El paquete Jetson debe construirse nativamente en ARM64. AppImage queda
 pospuesto hasta validar Qt y la plataforma real; mantener dos formatos ahora
 duplicaría la matriz sin evidencia operativa.

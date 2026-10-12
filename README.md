@@ -50,6 +50,12 @@ Las dependencias se dividen en:
 
 No actualices PyQt5, OpenCV, NumPy ni otras dependencias de plataforma de forma incidental. Requieren una matriz de compatibilidad y regresión separada.
 
+La excepción horaria TZ-01 fija `pytz` (Python/datos IANA puros) en
+`requirements/base.txt`, también para Jetson. No depende de `python3-tz` de apt.
+Ver [datos horarios y límites operativos](docs/project/DESKTOP_TIMEZONE_DATA.md):
+actualizar la dependencia no recalcula calendarios UTC ya persistidos ni cambia
+la zona/datos horarios del sistema operativo.
+
 ## Instalación local
 
 ### Windows
