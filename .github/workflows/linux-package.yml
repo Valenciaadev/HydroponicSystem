@@ -33,6 +33,7 @@ on:
       - "tests/test_rule_read_responsiveness.py"
       - "tests/test_rule_modal_lifecycle.py"
       - "tests/test_rule_catalog_responsiveness.py"
+      - "tests/test_rule_execution_history_responsiveness.py"
       - "tests/test_operational_status_views.py"
       - "tests/test_alert_view.py"
       - "tests/test_renderer_lifecycle.py"
@@ -69,6 +70,7 @@ on:
       - "tests/test_rule_read_responsiveness.py"
       - "tests/test_rule_modal_lifecycle.py"
       - "tests/test_rule_catalog_responsiveness.py"
+      - "tests/test_rule_execution_history_responsiveness.py"
       - "tests/test_operational_status_views.py"
       - "tests/test_alert_view.py"
       - "tests/test_renderer_lifecycle.py"
@@ -160,6 +162,7 @@ jobs:
               tests.test_rule_read_responsiveness \
               tests.test_rule_modal_lifecycle \
               tests.test_rule_catalog_responsiveness \
+              tests.test_rule_execution_history_responsiveness \
               tests.test_operational_status_views \
               tests.test_alert_view \
               tests.test_renderer_lifecycle \
@@ -266,7 +269,7 @@ jobs:
           bash packaging/linux/verify-runtime-smoke.sh
           QT_QPA_PLATFORM=offscreen \
           PYTHONPATH=/usr/lib/hydrobox-desktop/vendor \
-            /usr/bin/python3 -m unittest -v tests.test_camera_api tests.test_desktop_camera_boundary tests.test_presentation_error_boundary tests.test_auth_security tests.test_identity_error_boundary tests.test_control_error_boundary tests.test_actuator_command_service tests.test_dosing_service_compatibility tests.test_rule_error_boundary tests.test_automation_view tests.test_smart_rule_view tests.test_rule_read_responsiveness tests.test_rule_modal_lifecycle tests.test_rule_catalog_responsiveness tests.test_exit_export_error_boundary tests.test_user_read_responsiveness tests.test_crop_read_responsiveness tests.test_summary_read_responsiveness tests.test_alert_read_responsiveness tests.test_sensor_read_responsiveness tests.test_sensor_info_lifecycle tests.test_operational_status_views tests.test_alert_view tests.test_renderer_lifecycle
+            /usr/bin/python3 -m unittest -v tests.test_camera_api tests.test_desktop_camera_boundary tests.test_presentation_error_boundary tests.test_auth_security tests.test_identity_error_boundary tests.test_control_error_boundary tests.test_actuator_command_service tests.test_dosing_service_compatibility tests.test_rule_error_boundary tests.test_automation_view tests.test_smart_rule_view tests.test_rule_read_responsiveness tests.test_rule_modal_lifecycle tests.test_rule_catalog_responsiveness tests.test_rule_execution_history_responsiveness tests.test_exit_export_error_boundary tests.test_user_read_responsiveness tests.test_crop_read_responsiveness tests.test_summary_read_responsiveness tests.test_alert_read_responsiveness tests.test_sensor_read_responsiveness tests.test_sensor_info_lifecycle tests.test_operational_status_views tests.test_alert_view tests.test_renderer_lifecycle
           python -m pip install --only-binary=:all: \
             --target "$RUNNER_TEMP/hydrobox-camera-runtime" \
             --requirement requirements/camera-receiver.txt

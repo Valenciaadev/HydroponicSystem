@@ -110,7 +110,8 @@ def wait_for_home_reads(home):
     if home.is_admin:
         readers.extend((home.user_management_widget._reader, home.crop_management_widget._reader,
                         home.automation_widget._reader, home.smart_rule_widget._reader,
-                        home.automation_widget._editor_catalog_reader, home.smart_rule_widget._editor_catalog_reader))
+                        home.automation_widget._editor_catalog_reader, home.smart_rule_widget._editor_catalog_reader,
+                        home.automation_widget._execution_history_reader, home.smart_rule_widget._execution_history_reader))
     deadline = monotonic() + 3
     while any(reader.running for reader in readers) and monotonic() < deadline:
         QTest.qWait(5)

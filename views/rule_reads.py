@@ -69,6 +69,9 @@ class RuleReadLifecycle:
         self._editor_catalog_reader = BackgroundCall(self)
         self._editor_catalog_reader.finished.connect(self._editor_catalog_finished)
         self._editor_catalog_request = None
+        self._execution_history_reader = BackgroundCall(self)
+        self._execution_history_reader.finished.connect(self._execution_history_finished)
+        self._execution_history_request = None
 
     def _invalidate_rule_reads(self):
         self._read_generation += 1
@@ -174,6 +177,7 @@ class RuleReadLifecycle:
         self._interaction_epoch += 1
         self._invalidate_rule_reads()
         self.cancel_editor_catalogs()
+        self.cancel_execution_history()
         self._close_rule_dialogs()
         self._read_owner = None
         self._read_status = "idle"
@@ -211,6 +215,7 @@ class RuleReadLifecycle:
 
     def _cleanup_rule_dialog(self, dialog, *, delete=False):
         self.cancel_editor_catalogs(dialog)
+        self.cancel_execution_history(dialog)
         # Independent actions: reject failure must not skip deferred destruction.
         try:
             dialog.reject()
@@ -352,6 +357,70 @@ class RuleReadLifecycle:
             if request is not None and self._catalog_request_is_current(request):
                 self.cancel_editor_catalogs(request[0])
                 report_rule_failure(error, self._rule_component, "catalog")
+                request[0].set_failed()
+
+    def cancel_execution_history(self, dialog=None):
+        request = self._execution_history_request
+        if request is not None and (dialog is None or request[0] is dialog):
+            self._execution_history_request = None
+            self._execution_history_reader.cancel_delivery()
+
+    def request_execution_history(self, dialog, query, context):
+        self.cancel_execution_history()
+        self._execution_history_request = (dialog, query, context)
+        self._start_execution_history()
+
+    def _history_request_is_current(self, request):
+        if self._execution_history_request is not request:
+            return False
+        dialog, query, context = request
+        if self._active_rule_dialog is not dialog:
+            self.cancel_execution_history(dialog)
+            return False
+        try:
+            self._require_rule_context(context)
+        except RuleInteractionExpired as error:
+            self._notify_rule_context_expired(error)
+            if self._accept_reads:
+                self._show_notice("La sesión o la vista cambió. Vuelve a abrir el historial.", error=True)
+            self._cleanup_rule_dialog(dialog)
+            return False
+        return True
+
+    def _start_execution_history(self):
+        request = self._execution_history_request
+        if request is None or self._execution_history_reader.running:
+            return
+        if not self._history_request_is_current(request):
+            return
+        dialog, query, context = request
+
+        def loaded(rows):
+            if not self._history_request_is_current(request):
+                return
+            self.cancel_execution_history(dialog)
+            try:
+                dialog.set_rows(rows)
+            except Exception as error:
+                report_rule_failure(error, self._rule_component, "history")
+                dialog.set_failed()
+
+        def failed(error):
+            if self._history_request_is_current(request):
+                self.cancel_execution_history(dialog)
+                report_rule_failure(error, self._rule_component, "history")
+                dialog.set_failed()
+
+        self._execution_history_reader.start(query, loaded, failed)
+
+    def _execution_history_finished(self):
+        try:
+            self._start_execution_history()
+        except Exception as error:
+            request = self._execution_history_request
+            if request is not None and self._history_request_is_current(request):
+                self.cancel_execution_history(request[0])
+                report_rule_failure(error, self._rule_component, "history")
                 request[0].set_failed()
 
     def _stop_rule_reads_safely(self):

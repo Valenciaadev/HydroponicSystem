@@ -40,6 +40,7 @@ from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.presentation_text import local_time, execution_action, execution_result
 from views.rule_reads import RuleReadLifecycle, rule_list_mutation
+from views.rule_history import RuleExecutionHistoryDialog
 from views.rule_errors import DST_ERROR, RuleInteractionExpired, public_rule_error, report_rule_failure
 from views.ui_components import (
     EmptyStateCard,
@@ -867,6 +868,15 @@ class AutomationView(RuleReadLifecycle, QWidget):
             self._history_dialog = None
 
     def _show_history(self, rule, context):
+        if self._defer_load:
+            query = self.service.list_history
+            rule_uuid = rule["rule_uuid"] if rule else None
+            dialog = self._make_rule_dialog(lambda: RuleExecutionHistoryDialog(
+                self, lambda: query(rule_uuid=rule_uuid, limit=200), context, rule,
+            ))
+            self._history_dialog = dialog
+            self._run_rule_dialog(dialog, context)
+            return
         rows = self.service.list_history(
             rule_uuid=rule["rule_uuid"] if rule else None, limit=200,
         )
