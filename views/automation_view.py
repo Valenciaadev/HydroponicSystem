@@ -780,10 +780,17 @@ class AutomationView(RuleReadLifecycle, QWidget):
 
     def _dialog_data(self, rule=None):
         context = self._interaction_context or self._capture_rule_context()
+        list_actuators = self.actuator_repository.list_actuators
+        list_nutrients = self.nutrient_repository.list_nutrients
+        catalogs = self._load_editor_catalogs(
+            lambda: (list_actuators(active_only=True), list_nutrients(active_only=True)), context,
+        )
+        if catalogs is None:
+            return None
+        self._require_rule_context(context)
         dialog = self._make_rule_dialog(lambda: AutomationDialog(
             self,
-            self.actuator_repository.list_actuators(active_only=True),
-            self.nutrient_repository.list_nutrients(active_only=True),
+            *catalogs,
             rule,
         ))
         return self._run_rule_dialog(dialog, context, dialog.definition)

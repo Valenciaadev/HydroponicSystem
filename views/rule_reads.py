@@ -5,6 +5,7 @@ from functools import wraps
 from PyQt5.QtWidgets import QDialog
 
 from views.background import BackgroundCall
+from views.rule_catalogs import RuleCatalogDialog
 from views.rule_errors import RuleInteractionExpired, public_rule_error, report_rule_failure
 from views.ui_components import EmptyStateCard
 
@@ -65,6 +66,9 @@ class RuleReadLifecycle:
         self._history_dialog = None
         self._reader = BackgroundCall(self)
         self._reader.finished.connect(self._rule_read_finished)
+        self._editor_catalog_reader = BackgroundCall(self)
+        self._editor_catalog_reader.finished.connect(self._editor_catalog_finished)
+        self._editor_catalog_request = None
 
     def _invalidate_rule_reads(self):
         self._read_generation += 1
@@ -169,6 +173,7 @@ class RuleReadLifecycle:
         self._accept_reads = False
         self._interaction_epoch += 1
         self._invalidate_rule_reads()
+        self.cancel_editor_catalogs()
         self._close_rule_dialogs()
         self._read_owner = None
         self._read_status = "idle"
@@ -205,6 +210,7 @@ class RuleReadLifecycle:
             self._show_notice(public_rule_error(error, self._rule_component, "session"), error=True)
 
     def _cleanup_rule_dialog(self, dialog, *, delete=False):
+        self.cancel_editor_catalogs(dialog)
         # Independent actions: reject failure must not skip deferred destruction.
         try:
             dialog.reject()
@@ -270,6 +276,83 @@ class RuleReadLifecycle:
                     observed = None
 
         return execute(*args, **kwargs, dialog_observer=observe)
+
+    def _load_editor_catalogs(self, query, context):
+        if not self._defer_load:
+            return query()  # Legacy constructor/refresh compatibility.
+        dialog = self._make_rule_dialog(lambda: RuleCatalogDialog(self, query, context))
+        return self._run_rule_dialog(dialog, context, lambda owner: dialog.catalogs)
+
+    def cancel_editor_catalogs(self, dialog=None):
+        request = self._editor_catalog_request
+        if request is not None and (dialog is None or request[0] is dialog):
+            self._editor_catalog_request = None
+            self._editor_catalog_reader.cancel_delivery()  # Keep the SQL slot until finished.
+
+    def request_editor_catalogs(self, dialog, query, context):
+        self.cancel_editor_catalogs()
+        self._editor_catalog_request = (dialog, query, context)
+        self._start_editor_catalogs()
+
+    def _catalog_request_is_current(self, request):
+        if self._editor_catalog_request is not request:
+            return False
+        dialog, query, context = request
+        if self._active_rule_dialog is not dialog:
+            self.cancel_editor_catalogs(dialog)
+            return False
+        try:
+            self._require_rule_context(context)
+        except RuleInteractionExpired as error:
+            self._notify_rule_context_expired(error)
+            self._cleanup_rule_dialog(dialog)
+            return False
+        return True
+
+    def _start_editor_catalogs(self):
+        request = self._editor_catalog_request
+        if request is None or self._editor_catalog_reader.running:
+            return
+        if not self._catalog_request_is_current(request):
+            return
+        dialog, query, context = request
+
+        def loaded(value):
+            if not self._catalog_request_is_current(request):
+                return
+            try:
+                if (not isinstance(value, tuple) or len(value) != 2 or
+                        any(not isinstance(rows, (list, tuple)) for rows in value)):
+                    raise ValueError("Invalid catalog snapshot")
+            except Exception as error:
+                failed(error)
+                return
+            self.cancel_editor_catalogs(dialog)
+            dialog.catalogs = value
+            try:
+                dialog.accept()
+            except Exception as error:
+                report_rule_failure(error, self._rule_component, "catalog")
+                dialog.set_failed()
+
+        def failed(error):
+            if self._catalog_request_is_current(request):
+                self.cancel_editor_catalogs(dialog)
+                report_rule_failure(error, self._rule_component, "catalog")
+                dialog.set_failed()
+
+        self._editor_catalog_reader.start(query, loaded, failed)
+
+    def _editor_catalog_finished(self):
+        # Old delivery is cancelled; a reopened dialog may be waiting for its slot.
+        try:
+            self._start_editor_catalogs()
+        except Exception as error:
+            request = self._editor_catalog_request
+            if request is not None and self._catalog_request_is_current(request):
+                self.cancel_editor_catalogs(request[0])
+                report_rule_failure(error, self._rule_component, "catalog")
+                request[0].set_failed()
 
     def _stop_rule_reads_safely(self):
         try:
