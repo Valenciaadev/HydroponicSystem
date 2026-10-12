@@ -11,9 +11,11 @@ from decimal import Decimal
 from pathlib import Path
 from threading import Event
 from time import monotonic
+from PyQt5.QtCore import QObject, Qt, pyqtSignal
 
 from views.background import BackgroundCall
 from config.logging_config import log_event
+from views.history_pdf_staging import PDFStageReceipt, prepare_history_pdf
 
 
 LOGGER = logging.getLogger("hydrobox.history_pdf")
@@ -104,7 +106,7 @@ def compute_history_pdf(snapshot, cancelled):
 
 
 def commit_history_pdf(document, destination):
-    """Same-filesystem staging; never replace an existing target on failure."""
+    """Sync compatibility helper; Home uses worker-owned staging instead."""
     stage = None
     try:
         with tempfile.NamedTemporaryFile(prefix=".hydrobox-export-", suffix=".pdf",
@@ -123,6 +125,10 @@ def commit_history_pdf(document, destination):
                           exception_type=type(error).__name__, outcome="failed")
 
 
+class _PDFStageSignals(QObject):
+    ready = pyqtSignal(object)
+
+
 class HistoryPDFLifecycle:
     def _init_pdf_export(self):
         self._pdf_reader = BackgroundCall(self)
@@ -131,6 +137,10 @@ class HistoryPDFLifecycle:
         self._pdf_exporting = False
         self._pdf_dialog_open = False
         self._pdf_cancelled = None
+        self._pdf_receipt = None
+        self._pdf_destroy_cancel = None
+        self._pdf_stage_signals = _PDFStageSignals(self)
+        self._pdf_stage_signals.ready.connect(self._commit_pdf_stage, Qt.QueuedConnection)
 
     def _invalidate_pdf_export(self):
         self._pdf_export_request = None
@@ -165,12 +175,17 @@ class HistoryPDFLifecycle:
             request = (owner, generation, snapshot["filter"], Path(destination))
             self._pdf_export_request = request
             cancelled = self._pdf_cancelled = Event()
+            receipt = self._pdf_receipt = PDFStageReceipt(cancelled)
+            # This plain Event callback remains safe during QObject destruction.
+            self._pdf_destroy_cancel = lambda _owner=None: cancelled.set()
+            self.destroyed.connect(self._pdf_destroy_cancel)
             self._pdf_exporting = True
             self.pdf_button.setText("Exportando…")
             self.pdf_button.setEnabled(False)
-            operation = compute_history_pdf  # plain function, never bind self.
-            self._pdf_reader.start(lambda: operation(snapshot, cancelled),
-                lambda result: self._commit_pdf_result(result, request),
+            operation, render = prepare_history_pdf, compute_history_pdf
+            parent_directory, offer = request[3].parent, self._pdf_stage_signals.ready.emit
+            self._pdf_reader.start(lambda: operation(snapshot, parent_directory, receipt, offer, render),
+                None,
                 lambda error: self._pdf_export_failed(error, request))
         except Exception as error:
             self._pdf_export_failed(error, self._pdf_export_request)
@@ -185,15 +200,23 @@ class HistoryPDFLifecycle:
                 and self.current_filter == request[2]
                 and self._can_export_history_snapshot())
 
-    def _commit_pdf_result(self, document, request):
+    def _commit_pdf_stage(self, receipt):
+        request = self._pdf_export_request
         try:
-            if not self._pdf_request_current(request):
+            if receipt is not self._pdf_receipt or not self._pdf_request_current(request):
                 return
-            commit_history_pdf(document, request[3])
+            stage = receipt.claim()
+            if stage is None:
+                return
+            # Payload writes/close/unlink are worker-owned. Only the final
+            # same-filesystem rename stays here, after the current-session guard.
+            os.replace(stage, request[3])
             log_event(LOGGER, logging.INFO, "desktop.history.pdf.saved",
                       component="history", operation="export_pdf", outcome="saved")
         except Exception as error:
             self._pdf_export_failed(error, request)
+        finally:
+            receipt.acknowledge()
 
     def _pdf_export_failed(self, error, request):
         if not self._accept_reads:
@@ -214,6 +237,10 @@ class HistoryPDFLifecycle:
         self._pdf_exporting = False
         self._pdf_export_request = None
         self._pdf_cancelled = None
+        self._pdf_receipt = None
+        if self._pdf_destroy_cancel is not None:
+            self.destroyed.disconnect(self._pdf_destroy_cancel)
+            self._pdf_destroy_cancel = None
         if not self._accept_reads:
             return
         self.pdf_button.setText("Exportar PDF")
