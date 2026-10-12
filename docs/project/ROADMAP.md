@@ -641,15 +641,26 @@ Ver DESKTOP_RULE_READ_RESPONSIVENESS.md. Publicado con `b69ee14`,
 `38211588255` SUCCESS ambos jobs primer intento: 335/275 UI/API (1 skip por
 runner), 19 lectores incluidas y ambos 27 media/controller, runtime/artifacts
 y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
-Guardas modal/WRITE `912b7c0` local: owner Core capturado + epoch de página,
+Guardas modal/WRITE `912b7c0` publicado: owner Core capturado + epoch de página,
 confirmación vieja no envía service tras cambio de sesión/hide/reopen; un modal
 activo editor/confirmación/historial, cleanup/factory parcial/reentrada seguros.
 Aviso expirado/unknown y READ explícita sin retry WRITE/rollback/ACK fingido.
 19 nuevas regresiones; 500 Python/DB temporal/cleanup, 185 focales Windows/Linux
 y renders de ambos roles/modales/aviso inspeccionados. Compile/pip/diff PASS.
-Ver DESKTOP_RULE_MODAL_LIFECYCLE.md. Publicación/CI propia pendientes; catálogos
-editor e historial de ejecuciones aún sync. Seguir esas READ async preservando
-guardas y después Historial/PDF/figuras/escrituras. #27/PERF-01 abiertos.
+Ver DESKTOP_RULE_MODAL_LIFECYCLE.md. Publicado con 262a3af, 38217592720 SUCCESS
+ambos jobs primer intento: 354/294 UI/API (1 skip por runner), 19 modales y
+ambos 27 media/controller, runtime/artifacts y amd64 renders/upgrade/remove.
+Catálogos editor async d686ebb local: preparación centrada/progreso/cancelar,
+ports worker y formulario Qt solo con ambas listas actuales; guards ID/epoch/
+petición/modal, single-flight/coalescing/reapertura, error/None vs empty y
+retry READ explícito. No cambios de WRITE/versiones/roles/SQL ni snapshot
+DB atómico fingido. 17 nuevas regresiones; 517 Python/DB temporal/cleanup,
+202 focales Windows/Linux y renders de ambos roles/preparación/error/handoff
+inspeccionados. QA inicial falló cleanup Mock.side_effect; script de captura
+corregido y solo captura repetida PASS, sin cambiar producción/omitir tests.
+Ver DESKTOP_RULE_CATALOG_RESPONSIVENESS.md. Push/CI propios pendientes;
+seguir READ async historial de ejecuciones, luego Historial/PDF/figuras/
+escrituras. #27/PERF-01 abiertos, no HIL/servidor/framework/contratos nuevos.
 DESKTOP_ISSUE27_PROGRESS.md distingue este punto Fase 31 de manuales/validación/
 aceptación pendientes de fases 32–34; no porcentaje ni piloto operativo fingido.
 No redacción universal.

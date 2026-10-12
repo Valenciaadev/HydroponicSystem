@@ -52,7 +52,9 @@ la UI presenta lista no disponible, no éxito de refresh ni ACK físico.
 
 No se trasladan catálogos del editor/historial de ejecuciones a workers en este
 slice. Ownership/cierre y guardas de identidad WRITE se implementaron en el
-seguimiento local 912b7c0, CI propia pendiente: DESKTOP_RULE_MODAL_LIFECYCLE.md.
+seguimiento 912b7c0/262a3af publicado, CI 38217592720 SUCCESS ambos jobs:
+DESKTOP_RULE_MODAL_LIFECYCLE.md. Catálogos async d686ebb locales, push/CI propios
+pendientes: DESKTOP_RULE_CATALOG_RESPONSIVENESS.md.
 No se afirma que ocultar una página cancele o revierta una operación ya enviada.
 
 ## Verificación

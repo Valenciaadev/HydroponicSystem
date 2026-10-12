@@ -70,9 +70,9 @@ garantía de latencia real/JetPack; «Activo» es configuración, no health fís
 ## Siguiente
 
 Publicación/CI cumplidas. Lectores de Reglas be21198/b69ee14 publicados,
-38211588255 SUCCESS ambos jobs; guardas modal/WRITE 912b7c0 locales, push/CI
-propios pendientes. Ver DESKTOP_RULE_READ_RESPONSIVENESS.md y
-DESKTOP_RULE_MODAL_LIFECYCLE.md. Seguir READ async de catálogos/historial,
+38211588255 SUCCESS ambos jobs; guardas modal/WRITE 912b7c0/262a3af publicadas,
+38217592720 SUCCESS ambos jobs. Catálogos async d686ebb locales, push/CI propios
+pendientes. Ver DESKTOP_RULE_CATALOG_RESPONSIVENESS.md. Seguir READ async historial,
 después Historial/
 figuras/PDF/escrituras. PERF-01 y #27 siguen
 abiertos; no activar hardware, servidor, secretos, DB persistente ni deployment.

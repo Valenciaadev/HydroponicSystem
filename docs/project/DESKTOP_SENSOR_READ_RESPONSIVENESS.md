@@ -80,8 +80,9 @@ Push autorizado bb67569/a7537d3 cumplido: 38202311514 SUCCESS ambos jobs,
 27 media/controller, runtime/artifacts y amd64 renders/upgrade/remove. Sin rerun.
 Características 394f17b/dc15548 publicado con autorización; 38207086514 SUCCESS
 ambos jobs, 12 regresiones incluidas. Lectores Reglas be21198/b69ee14 publicados,
-38211588255 SUCCESS ambos jobs; guardas modal/WRITE 912b7c0 locales, push/CI
-propios pendientes. Seguir READ async de catálogos/historial de Reglas y
+38211588255 SUCCESS ambos jobs; guardas modal/WRITE 912b7c0/262a3af publicadas,
+38217592720 SUCCESS ambos jobs. Catálogos async d686ebb locales, push/CI propios
+pendientes. Seguir READ async historial de Reglas y
 después fronteras PERF-01 (Historial/figuras/PDF/escrituras).
 No cerrar #27 ni modificar OS/framework, DB persistente, secretos, servidor,
 Jetson, wiring o hardware por estas pruebas.

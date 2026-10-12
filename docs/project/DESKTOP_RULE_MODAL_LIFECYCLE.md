@@ -1,7 +1,7 @@
 # Reglas — ownership modal y guardas antes de WRITE
 
-2026-10-12. Fase 31 / HD-022 / Desktop #27 abierto. Slice local; push/CI propia
-pendientes. Complementa DESKTOP_RULE_READ_RESPONSIVENESS.md, no lo reemplaza.
+2026-10-12. Fase 31 / HD-022 / Desktop #27 abierto. 912b7c0/262a3af publicados;
+CI 38217592720 SUCCESS ambos jobs. Complementa DESKTOP_RULE_READ_RESPONSIVENESS.md.
 
 ## Defecto reproducido
 
@@ -59,7 +59,7 @@ el aviso: Actualizar consulta para la sesión actual explícitamente. Oculta,
 solo se descarta/loguea. Cancelación/fallo ordinario mantiene el READ posterior
 del slice anterior; jamás retry WRITE ni rollback/ACK fingido.
 
-Las queries de catálogos de editor y las escrituras continúan síncronas. No se
+En este slice las queries de catálogos de editor y las escrituras eran síncronas. No se
 les atribuye SLA ni una mejora de latencia de un segundo por estas guardas.
 Primero se hace seguro el ownership; luego se podrá mover solo la lectura
 a workers sin entregar un formulario viejo a otra sesión.
@@ -80,8 +80,11 @@ PASS; formulario Automatizaciones/Smart y aviso inline de sesión inspeccionados
 Qt Windows nativo renderiza ambas confirmaciones/editores/avisos; confirmación
 Smart y aviso de sesión inspeccionados con texto y sin recortes. No aceptación
 física nueva ni prueba de datos/cámara/hardware reales.
-CI incluye el módulo en amd64/ARM64; CI verde de las listas b69ee14 no acredita
-este slice nuevo. Evidencia QA fuera de Git: perf01-rule-modals/.
-Siguiente: lectura async de catálogos de editor y de historial de ejecuciones;
+CI 38217592720 sobre 262a3af SUCCESS ambos jobs, primer intento: 354/294 UI/API
+(1 skip OpenAPI por runner), 19 modales incluidas, ambos 27 media/controller,
+runtime/artifacts y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
+Evidencia QA fuera de Git: perf01-rule-modals/. Catálogos editor async d686ebb
+locales verificados, push/CI propios pendientes: DESKTOP_RULE_CATALOG_RESPONSIVENESS.md.
+Siguiente: READ async historial de ejecuciones;
 después Historial/figuras/PDF/escrituras y auditoría final/manuales/aceptación.
 No DB persistente, SQL, contratos, framework, secretos, Jetson/servidor ni HIL.

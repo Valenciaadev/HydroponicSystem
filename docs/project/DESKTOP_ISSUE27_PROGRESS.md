@@ -27,12 +27,15 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   autorización: CI 38211588255 SUCCESS ambos jobs, primer intento.
 - Ownership nativo del renderer corregido/verificado; se conservan los dos
   fallos históricos SIGSEGV y sus límites causales, sin retries silenciosos.
+- Guardas modal/WRITE Reglas 912b7c0/262a3af publicadas; CI 38217592720 SUCCESS
+  ambos jobs. Catálogos editor async d686ebb locales verificados con 517 Python
+  y 202 focales Windows/Linux, push/CI propios pendientes. No se cierra #27.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** ownership de interacciones Reglas (slice local
-   actual; ver DESKTOP_RULE_MODAL_LIFECYCLE.md), catálogos de editores e
-   historial de ejecuciones async, rendimiento de Historial/figuras/PDF y
+1. **Deuda técnica restante:** publicar/verificar catálogos editor async
+   (DESKTOP_RULE_CATALOG_RESPONSIVENESS.md), luego historial de ejecuciones
+   async, rendimiento de Historial/figuras/PDF y
    escrituras. Auditar los demás entrypoints antes de dar por completa la
    matriz de errores/compatibilidad/accesibilidad y mantenimiento CI-01.
 2. **Transporte/operación:** CTRL-01 aún deja control productivo deshabilitado;
