@@ -2,7 +2,10 @@
 import logging
 from functools import wraps
 
+from PyQt5.QtWidgets import QDialog
+
 from views.background import BackgroundCall
+from views.rule_errors import RuleInteractionExpired, public_rule_error, report_rule_failure
 from views.ui_components import EmptyStateCard
 
 
@@ -13,9 +16,16 @@ def rule_list_mutation(operation):
     """Invalidate pre-write reads, without retrying or moving the write to a worker."""
     @wraps(operation)
     def guarded(self, *args, **kwargs):
-        if self._mutation_active:
+        if self._mutation_active or self._active_rule_dialog is not None:
+            return
+        try:
+            context = self._capture_rule_context()
+        except RuleInteractionExpired as error:
+            self._notify_rule_context_expired(error)
             return
         self._mutation_active = True
+        self._interaction_context = context
+        self._interaction_expired = False
         try:
             self._invalidate_rule_reads()
             self._read_status = "idle"
@@ -23,9 +33,10 @@ def rule_list_mutation(operation):
             return operation(self, *args, **kwargs)
         finally:
             self._mutation_active = False
+            self._interaction_context = None
             # A cancelled/failed interaction also invalidated the old snapshot.
             # Reread current state, never retry the write or claim rollback.
-            if self._defer_load and self._accept_reads:
+            if self._defer_load and self._accept_reads and not self._interaction_expired:
                 self._read_again = True
             if self._read_again and self._accept_reads and not self._reader.running:
                 self.refresh_async()
@@ -47,6 +58,11 @@ class RuleReadLifecycle:
         self._read_status = "idle"
         self._read_owner = None
         self._mutation_active = False
+        self._interaction_context = None
+        self._interaction_expired = False
+        self._interaction_epoch = 0
+        self._active_rule_dialog = None
+        self._history_dialog = None
         self._reader = BackgroundCall(self)
         self._reader.finished.connect(self._rule_read_finished)
 
@@ -151,10 +167,109 @@ class RuleReadLifecycle:
 
     def stop_reads(self):
         self._accept_reads = False
+        self._interaction_epoch += 1
         self._invalidate_rule_reads()
+        self._close_rule_dialogs()
         self._read_owner = None
         self._read_status = "idle"
         self._pending_rules(loading=False)
+
+    def _capture_rule_context(self):
+        try:
+            owner = self._user_id()
+        except Exception:
+            raise RuleInteractionExpired() from None
+        if not self._accept_reads or self._read_owner != owner:
+            raise RuleInteractionExpired()
+        return owner, self._interaction_epoch
+
+    def _require_rule_context(self, context=None):
+        context = context if context is not None else self._interaction_context
+        if context is None:
+            raise RuleInteractionExpired()
+        try:
+            current_owner = self._user_id()
+        except Exception:
+            raise RuleInteractionExpired() from None
+        if (not self._accept_reads or context != (current_owner, self._interaction_epoch)):
+            raise RuleInteractionExpired()
+        return context[0]
+
+    def _notify_rule_context_expired(self, error):
+        report_rule_failure(error, self._rule_component, "session")
+        self._interaction_expired = True
+        self._invalidate_rule_reads()
+        if self._accept_reads:
+            self._read_status = "idle"
+            self._pending_rules(loading=False)
+            self._show_notice(public_rule_error(error, self._rule_component, "session"), error=True)
+
+    def _cleanup_rule_dialog(self, dialog, *, delete=False):
+        # Independent actions: reject failure must not skip deferred destruction.
+        try:
+            dialog.reject()
+        except Exception as error:
+            LOGGER.warning("desktop.rules.cleanup.failed component=%s operation=reject exception_type=%s",
+                           self._rule_component, type(error).__name__)
+        if delete:
+            try:
+                dialog.deleteLater()
+            except Exception as error:
+                LOGGER.warning("desktop.rules.cleanup.failed component=%s operation=delete exception_type=%s",
+                               self._rule_component, type(error).__name__)
+
+    def _close_rule_dialogs(self):
+        dialog = self._active_rule_dialog
+        self._active_rule_dialog = None  # Detach before reject enters any Qt callbacks.
+        if dialog is not None:
+            self._cleanup_rule_dialog(dialog)
+
+    def _make_rule_dialog(self, factory):
+        children = set(self.findChildren(QDialog))
+        try:
+            return factory()
+        except Exception:
+            # Qt may retain a partially built dialog after its Python constructor fails.
+            for dialog in set(self.findChildren(QDialog)) - children:
+                self._cleanup_rule_dialog(dialog, delete=True)
+            raise
+
+    def _run_rule_dialog(self, dialog, context, definition=None):
+        if self._active_rule_dialog is not None:
+            self._cleanup_rule_dialog(dialog, delete=True)
+            return None
+        self._active_rule_dialog = dialog
+        try:
+            self._require_rule_context(context)
+            result = dialog.exec_()
+            if result == QDialog.Accepted and definition is not None:
+                owner = self._require_rule_context(context)
+                return definition(owner)
+            return None
+        finally:
+            if self._active_rule_dialog is dialog:
+                self._active_rule_dialog = None
+            if self._history_dialog is dialog:
+                self._history_dialog = None
+            self._cleanup_rule_dialog(dialog, delete=True)
+
+    def _run_rule_confirmation(self, execute, *args, **kwargs):
+        observed = None
+
+        def observe(dialog):
+            nonlocal observed
+            if dialog is not None:
+                observed = dialog
+                self._require_rule_context()
+                self._active_rule_dialog = dialog
+            else:
+                if self._active_rule_dialog is observed:
+                    self._active_rule_dialog = None
+                if observed is not None:
+                    self._cleanup_rule_dialog(observed, delete=True)
+                    observed = None
+
+        return execute(*args, **kwargs, dialog_observer=observe)
 
     def _stop_rule_reads_safely(self):
         try:

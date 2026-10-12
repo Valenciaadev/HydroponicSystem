@@ -40,7 +40,7 @@ from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.presentation_text import local_time, execution_action, execution_result
 from views.rule_reads import RuleReadLifecycle, rule_list_mutation
-from views.rule_errors import DST_ERROR, public_rule_error, report_rule_failure
+from views.rule_errors import DST_ERROR, RuleInteractionExpired, public_rule_error, report_rule_failure
 from views.ui_components import (
     EmptyStateCard,
     configure_modal_window,
@@ -585,6 +585,9 @@ class AutomationView(RuleReadLifecycle, QWidget):
 
     @staticmethod
     def _error(parent, error, operation="mutation"):
+        if isinstance(error, RuleInteractionExpired):
+            parent._notify_rule_context_expired(error)
+            return
         report_rule_failure(error, "automation", operation)
         exec_message_box(
             parent,
@@ -776,23 +779,21 @@ class AutomationView(RuleReadLifecycle, QWidget):
         self._show_notice("No fue posible cargar las automatizaciones. Comprueba la conexión y vuelve a intentar.", error=True)
 
     def _dialog_data(self, rule=None):
-        dialog = AutomationDialog(
+        context = self._interaction_context or self._capture_rule_context()
+        dialog = self._make_rule_dialog(lambda: AutomationDialog(
             self,
             self.actuator_repository.list_actuators(active_only=True),
             self.nutrient_repository.list_nutrients(active_only=True),
             rule,
-        )
-        try:
-            result = dialog.exec_()
-            return dialog.definition(self._user_id()) if result == QDialog.Accepted else None
-        finally:
-            dialog.deleteLater()
+        ))
+        return self._run_rule_dialog(dialog, context, dialog.definition)
 
     @rule_list_mutation
     def create_rule(self):
         try:
             definition = self._dialog_data()
             if definition is not None:
+                self._require_rule_context()
                 self.service.create_automation(**definition)
                 self.refresh()
         except Exception as error:
@@ -803,6 +804,7 @@ class AutomationView(RuleReadLifecycle, QWidget):
         try:
             definition = self._dialog_data(rule)
             if definition is not None:
+                self._require_rule_context()
                 self.service.update_automation(rule["rule_uuid"], **definition)
                 self.refresh()
         except Exception as error:
@@ -811,6 +813,7 @@ class AutomationView(RuleReadLifecycle, QWidget):
     @rule_list_mutation
     def toggle_rule(self, rule):
         try:
+            self._require_rule_context()
             self.service.set_enabled(rule["rule_uuid"], not rule["is_enabled"])
             self.refresh()
         except Exception as error:
@@ -819,6 +822,7 @@ class AutomationView(RuleReadLifecycle, QWidget):
     @rule_list_mutation
     def duplicate_rule(self, rule):
         try:
+            self._require_rule_context()
             self.service.duplicate(rule["rule_uuid"])
             self.refresh()
         except Exception as error:
@@ -826,37 +830,41 @@ class AutomationView(RuleReadLifecycle, QWidget):
 
     @rule_list_mutation
     def delete_rule(self, rule):
-        answer = exec_message_box(
-            self,
-            "Eliminar automatización",
-            f"¿Eliminar ‘{rule['name']}’? El historial se conservará.",
-            icon=QMessageBox.Question,
-            buttons=QMessageBox.Yes | QMessageBox.No,
-            default_button=QMessageBox.No,
-        )
-        if answer != QMessageBox.Yes:
-            return
         try:
+            answer = self._run_rule_confirmation(
+                exec_message_box, self, "Eliminar automatización",
+                f"¿Eliminar ‘{rule['name']}’? El historial se conservará.",
+                icon=QMessageBox.Question, buttons=QMessageBox.Yes | QMessageBox.No,
+                default_button=QMessageBox.No,
+            )
+            if answer != QMessageBox.Yes:
+                return
+            self._require_rule_context()
             self.service.delete(rule["rule_uuid"])
             self.refresh()
         except Exception as error:
             self._error(self, error, "delete")
 
     def show_history(self, rule=None):
+        if self._active_rule_dialog is not None or self._mutation_active:
+            return
         self._history_dialog = None
         try:
-            self._show_history(rule)
+            context = self._capture_rule_context()
+            self._show_history(rule, context)
         except Exception as error:
             self._error(self, error, "history")
         finally:
             if self._history_dialog is not None:
-                self._history_dialog.deleteLater()
+                self._cleanup_rule_dialog(self._history_dialog, delete=True)
             self._history_dialog = None
 
-    def _show_history(self, rule):
+    def _show_history(self, rule, context):
         rows = self.service.list_history(
             rule_uuid=rule["rule_uuid"] if rule else None, limit=200,
         )
+
+        self._require_rule_context(context)
 
         dialog = QDialog(self)
         self._history_dialog = dialog
@@ -923,4 +931,4 @@ class AutomationView(RuleReadLifecycle, QWidget):
         close_button.clicked.connect(dialog.accept)
         body.addWidget(close_button, alignment=Qt.AlignRight)
         layout.addLayout(body)
-        dialog.exec_()
+        self._run_rule_dialog(dialog, context)

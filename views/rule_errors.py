@@ -9,6 +9,12 @@ from models.repositories.smart_rule_repository import (
 
 
 LOGGER = get_logger(__name__)
+
+
+class RuleInteractionExpired(Exception):
+    """A view/session changed before a write was handed to the service."""
+
+
 DST_ERROR = (
     "La hora seleccionada no existe por el cambio de horario. "
     "Elige una hora posterior."
@@ -44,6 +50,8 @@ def report_rule_failure(error, component, operation):
 
 
 def public_rule_error(error, component, operation):
+    if isinstance(error, RuleInteractionExpired):
+        return "La sesión o la vista cambió. No se envió esta operación. Actualiza la lista y vuelve a abrirla."
     if operation == "history":
         return "No fue posible cargar el historial. Comprueba la conexión y vuelve a intentar."
     if component == "smart_rules":

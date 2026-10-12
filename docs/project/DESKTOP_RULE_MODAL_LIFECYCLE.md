@@ -1,0 +1,87 @@
+# Reglas — ownership modal y guardas antes de WRITE
+
+2026-10-12. Fase 31 / HD-022 / Desktop #27 abierto. Slice local; push/CI propia
+pendientes. Complementa DESKTOP_RULE_READ_RESPONSIVENESS.md, no lo reemplaza.
+
+## Defecto reproducido
+
+En b69ee14 una confirmación fake cambiaba ID Core 7→8 y devolvía Yes: ambas
+vistas llamaban delete una vez para la regla anterior. Los lectores ya tenían
+generation/owner, pero el WRITE tras exec_ carecía de la misma frontera. Repro
+solo con Mock; ningún dato persistente ni equipo físico fue afectado.
+
+## Contexto de interacción
+
+El guard captura ID Core y epoch de página en Qt antes de la interacción. Debe
+coincidir con el owner del snapshot de la lista; al cambiar sesión se requiere
+Actualización explícita antes de otra acción. stop/hide/close incrementan epoch:
+volver al mismo ID o reabrir la página no valida una confirmación anterior.
+
+Se comprueba nuevamente después de aceptar el editor y justo antes de cada
+service CREATE/EDIT/toggle/duplicate/delete. La definición usa el ID capturado,
+no un getter tardío. Un provider que falla se trata fail-closed. La excepción
+interna RuleInteractionExpired produce texto fijo y logs sin IDs, campos,
+diagnósticos ni SQL. Solo se usa antes del handoff al service, por lo que «No
+se envió esta operación» no afirma rollback de una operación ya enviada.
+
+No es nueva autorización DB, mapping API/Core, control de roles ni garantía de
+revocación distribuida. La ruta de desarrollo/compatibilidad conserva owner
+None si coincide; la cuenta autenticada/rol siguen siendo responsabilidad del
+flujo de acceso actual. Smart Rules conserva expected_version; servicios,
+repositorios, payloads, scheduling/DST y protocolos permanecen iguales.
+
+## Ownership de los diálogos
+
+- Cada página guarda un solo diálogo activo: editor, confirmación o historial
+  de ejecuciones. Mientras esté abierto se rechaza reentrada en otro editor,
+  WRITE o historial. No se pierde el owner por reemplazar la referencia.
+- stop/hide/close/Home close desprenden la referencia antes de reject. Los
+  finally de la interacción hacen reject/deleteLater independientes incluso
+  si exec/definition falla. Un reject que falla no salta deleteLater; logs solo
+  incluyen operación y tipo de excepción. No se destruye el diálogo en mitad
+  de exec: la destrucción diferida ocurre al regresar.
+- El constructor de editor fallido limpia solo los nuevos QDialog hijos de
+  esa fábrica. Conserva hijos anteriores; no hay barrido de ventanas ajenas.
+- exec_message_box admite observer opcional para registrar la confirmación
+  real, cuyo padre Qt sigue siendo la ventana superior. El observer se libera
+  en finally, incluso si exec falla. Sin observer mantiene su comportamiento
+  anterior; no se cambia la UI/semántica de todos los avisos incidentalmente.
+- Historial de ejecuciones verifica contexto después de su query antes de
+  construir/mostrar filas, bloquea reentrada y se cierra con la página. Sigue
+  leyendo síncronamente; enviado no equivale a ejecución física confirmada.
+
+## Resultado expirado y relectura
+
+Una interacción expirada limpia snapshot/cache, deja contadores desconocidos y
+un aviso inline recuperable si la página aún está activa. No abre un error
+modal sobre un Home ya cerrado. No arranca el reread automático que borraría
+el aviso: Actualizar consulta para la sesión actual explícitamente. Oculta,
+solo se descarta/loguea. Cancelación/fallo ordinario mantiene el READ posterior
+del slice anterior; jamás retry WRITE ni rollback/ACK fingido.
+
+Las queries de catálogos de editor y las escrituras continúan síncronas. No se
+les atribuye SLA ni una mejora de latencia de un segundo por estas guardas.
+Primero se hace seguro el ownership; luego se podrá mover solo la lectura
+a workers sin entregar un formulario viejo a otra sesión.
+
+## Verificación y siguiente frontera
+
+19 regresiones nuevas: sesión cambiada antes/durante/después del modal,
+provider fallido, hide/reopen mismo ID, definición capturada y segundo check
+pre-service, tarjeta vieja, reentrada, editor/confirmación/historial Qt reales,
+fallo de constructor parcial/exec/definition/reject y Home close con otro
+cleanup fallido. Los callbacks QTimer de fixtures capturan errores para que
+una aserción no escape a Qt ni oculte la regresión como crash nativo.
+
+**500/500 Python oficiales**, MariaDB temporal/fresh Core v7/cleanup PASS.
+**185/185 focales Windows y Linux**; 19 regresiones nuevas incluidas, compilación/
+pip/diff PASS. Responsive/review Linux ambos roles y modales reales con fixtures
+PASS; formulario Automatizaciones/Smart y aviso inline de sesión inspeccionados.
+Qt Windows nativo renderiza ambas confirmaciones/editores/avisos; confirmación
+Smart y aviso de sesión inspeccionados con texto y sin recortes. No aceptación
+física nueva ni prueba de datos/cámara/hardware reales.
+CI incluye el módulo en amd64/ARM64; CI verde de las listas b69ee14 no acredita
+este slice nuevo. Evidencia QA fuera de Git: perf01-rule-modals/.
+Siguiente: lectura async de catálogos de editor y de historial de ejecuciones;
+después Historial/figuras/PDF/escrituras y auditoría final/manuales/aceptación.
+No DB persistente, SQL, contratos, framework, secretos, Jetson/servidor ni HIL.

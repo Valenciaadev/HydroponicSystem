@@ -43,6 +43,7 @@ def exec_message_box(
     icon=QMessageBox.Information,
     buttons=QMessageBox.Ok,
     default_button=QMessageBox.NoButton,
+    dialog_observer=None,
 ):
     """Run an icon-free HydroBox alert with explicit, centered actions."""
     box = HydroBoxMessageDialog(
@@ -53,13 +54,19 @@ def exec_message_box(
         buttons=buttons,
         default_button=default_button,
     )
-    owner = box.parentWidget()
-    result = box.exec_()
-    if owner is not None and owner.isVisible():
-        owner.setWindowState(owner.windowState() & ~Qt.WindowMinimized)
-        owner.raise_()
-        owner.activateWindow()
-    return result
+    try:
+        if dialog_observer is not None:
+            dialog_observer(box)
+        owner = box.parentWidget()
+        result = box.exec_()
+        if owner is not None and owner.isVisible():
+            owner.setWindowState(owner.windowState() & ~Qt.WindowMinimized)
+            owner.raise_()
+            owner.activateWindow()
+        return result
+    finally:
+        if dialog_observer is not None:
+            dialog_observer(None)
 
 
 class HydroBoxMessageDialog(QDialog):
