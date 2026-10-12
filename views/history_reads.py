@@ -16,8 +16,9 @@ def read_history_snapshot(filter_name, query, aggregate, labels, months):
         not isinstance(row, (list, tuple)) or len(row) != 7 for row in rows
     ):
         raise ValueError("Invalid history rows")
-    rows = [tuple(row) for row in rows]
-    values, ranges = [], []
+    # Freeze sequence containers in the READ worker, not at the PDF click.
+    rows = tuple(tuple(row) for row in rows)
+    values, ranges = (), ()
     if rows:
         values = aggregate(months, strict=True) if months else aggregate(strict=True)
         if not isinstance(values, (tuple, list)):
@@ -29,12 +30,12 @@ def read_history_snapshot(filter_name, query, aggregate, labels, months):
         else:
             if any(not isinstance(row, (tuple, list)) or len(row) != 6 for row in values):
                 raise ValueError("Invalid history aggregate rows")
-            values = [tuple(row) for row in values]
+            values = tuple(tuple(row) for row in values)
             if values:
                 ranges = labels(months=months) if months else labels(weeks=True)
                 if not isinstance(ranges, (list, tuple)) or len(ranges) != len(values):
                     raise ValueError("Invalid history labels")
-                ranges = list(ranges)
+                ranges = tuple(ranges)
     return {"filter": filter_name, "rows": rows, "values": values, "labels": ranges}
 
 

@@ -124,7 +124,7 @@ class HistoryReadResponsivenessTests(unittest.TestCase):
         self.wait(lambda: view._load_status == "ready")
         self.assertNotEqual(threads, [get_ident()])
         self.assertEqual(rendered, [get_ident()])
-        self.assertEqual(view.all_data, [ROW])
+        self.assertEqual(view.all_data, (ROW,))
 
     def test_aggregate_and_labels_run_in_worker_without_sql_in_renderer(self):
         threads = []
@@ -153,7 +153,7 @@ class HistoryReadResponsivenessTests(unittest.TestCase):
         self.queries["get_measurements_by_year"].assert_called_once_with(strict=True)
         self.months.assert_called_once_with(12, strict=True)
         self.assertEqual(view.current_filter, "Último año")
-        self.assertEqual(view.all_data, [ROW])
+        self.assertEqual(view.all_data, (ROW,))
         self.assertNotIn("99", view.table.item(0, 0).text())
 
     def test_refresh_invalidates_rows_figures_and_pdf_until_current_read_finishes(self):
@@ -241,7 +241,7 @@ class HistoryReadResponsivenessTests(unittest.TestCase):
         view.show()
         release.set()
         self.wait(lambda: view._load_status == "ready")
-        self.assertEqual(view.all_data, [ROW])
+        self.assertEqual(view.all_data, (ROW,))
 
     def test_close_cancels_owned_debounce_and_ignores_hidden_notifications(self):
         view = self.view()

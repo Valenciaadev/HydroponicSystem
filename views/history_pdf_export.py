@@ -1,4 +1,5 @@
 """UI ownership for isolated PDF computation and an atomic local commit."""
+import io
 import json
 import os
 import subprocess
@@ -16,6 +17,7 @@ from config.logging_config import log_event
 
 
 LOGGER = logging.getLogger("hydrobox.history_pdf")
+PDF_JSON_ROW_BATCH_SIZE = 512
 
 
 def _plain_cell(value):
@@ -28,18 +30,42 @@ def _plain_cell(value):
     raise ValueError("Unsupported report cell")
 
 
-def compute_history_pdf(snapshot, cancelled):
-    """Run a pure renderer with the application's interpreter/vendor, no Qt."""
+def serialize_history_pdf(snapshot, cancelled):
+    """Bound transient JSON copies to 512 rows, retaining every row in order."""
     if cancelled.is_set():
         raise RuntimeError("Report rendering cancelled")
     values = snapshot["values"]
     numeric = lambda value: float(value)
     normalized = ([numeric(v) for v in values] if snapshot["filter"] == "Todo"
                   else [[numeric(v) for v in row] for row in values])
-    payload = {"filter": snapshot["filter"], "values": normalized,
-               "labels": list(snapshot["labels"]), "year": snapshot["year"],
-               "rows": [[_plain_cell(value) for value in row] for row in snapshot["rows"]]}
-    data = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    metadata = {"filter": snapshot["filter"], "values": normalized,
+                "labels": list(snapshot["labels"]), "year": snapshot["year"]}
+    rows = snapshot['rows']
+    with io.BytesIO() as buffer:
+        # The child protocol remains one JSON object on stdin, not JSON Lines.
+        buffer.write(json.dumps(metadata, ensure_ascii=False, allow_nan=False).encode('utf-8')[:-1])
+        buffer.write(b', "rows": [')
+        for start in range(0, len(rows), PDF_JSON_ROW_BATCH_SIZE):
+            if cancelled.is_set():
+                raise RuntimeError("Report rendering cancelled")
+            batch = [[_plain_cell(value) for value in row]
+                     for row in rows[start:start + PDF_JSON_ROW_BATCH_SIZE]]
+            encoded = json.dumps(batch, ensure_ascii=False, allow_nan=False).encode('utf-8')
+            if cancelled.is_set():
+                raise RuntimeError("Report rendering cancelled")
+            if start:
+                buffer.write(b', ')
+            buffer.write(encoded[1:-1])
+            del batch, encoded
+        buffer.write(b']}')
+        if cancelled.is_set():
+            raise RuntimeError("Report rendering cancelled")
+        return buffer.getvalue()
+
+
+def compute_history_pdf(snapshot, cancelled):
+    """Run a pure renderer with the application's interpreter/vendor, no Qt."""
+    data = serialize_history_pdf(snapshot, cancelled)
     # Preserve only interpreter/font/temp/runtime paths. Never pass Core/API env.
     allowed = ("PATH", "PYTHONPATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP",
                "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "LANG", "LC_ALL")
@@ -130,10 +156,11 @@ class HistoryPDFLifecycle:
                 self._history_expired()
                 return
             original = self._history_snapshot
-            snapshot = {"rows": tuple(tuple(row) for row in original["rows"]),
-                        "filter": original["filter"], "labels": tuple(original["labels"]),
-                        "values": tuple(original["values"]) if original["filter"] == "Todo"
-                        else tuple(tuple(row) for row in original["values"]),
+            # READ freezes these containers in its worker; capture references
+            # after the chooser without scanning/copying the full period on Qt.
+            snapshot = {"rows": original["rows"],
+                        "filter": original["filter"], "labels": original["labels"],
+                        "values": original["values"],
                         "year": datetime.now().year}
             request = (owner, generation, snapshot["filter"], Path(destination))
             self._pdf_export_request = request
