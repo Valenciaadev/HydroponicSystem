@@ -76,9 +76,12 @@ posterior b692c06 implementa PDF aislado: DESKTOP_HISTORY_PDF_RESPONSIVENESS.md.
 Los límites de writer/figuras sync anteriores describen este corte READ;
 no volver a implementar la exportación diferida ya aplicada en el sucesor.
 
-Siguiente: publicar/verificar CI propia; después rendimiento de figuras/PDF y
-escrituras. READ completa aún carga todas las filas del filtro: volumen/memoria,
-draw/inicialización de canvases y SQL paging siguen por auditar, no se declara
+Seguimiento: PDF b692c06/761c33d publicado y 38303472107 SUCCESS ambos jobs
+intento 1. Gráficas a demanda locales 54aaea8, no trabajo GUI cerrado; nueva
+guarda de exportación incompleta y evidencia en DESKTOP_HISTORY_GRAPH_DEMAND.md.
+No rehacer los lectores ni PDF; publicar/verificar CI propia del sucesor.
+Después volumen/escrituras: READ completa aún carga todas las filas del filtro;
+volumen/memoria, draw visible y SQL paging siguen por auditar, no se declara
 rendimiento global resuelto. TZ-01/TZ-02 no reescriben timestamps/calendarios
 existentes; alineación OS/sitio y revisión previa al uso físico siguen gated.
 #27/PERF-01/CTRL-01/OPS-01 abiertos; Web/Mobile sin cambios. No DB persistente,

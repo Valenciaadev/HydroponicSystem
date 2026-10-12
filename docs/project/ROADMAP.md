@@ -690,13 +690,23 @@ antes del ajuste aislado de ancho y 131 focales finales Windows/Linux vendor/
 venv tipo Jetson; QA ambos roles/estados inspeccionada. Publicado con 3eb2b02:
 38297903083 SUCCESS ambos jobs intento 1, 465/405 UI/API (1 skip cada uno),
 22 READ y ambos 27 media/renders/runtime/artifacts. Guía DESKTOP_HISTORY_READ_RESPONSIVENESS.md.
-PDF aislado local b692c06: captura datos/ID/generación/filtro, renderer Agg+
+PDF aislado b692c06: captura datos/ID/generación/filtro, renderer Agg+
 ReportLab sin Qt/Core/secretos/destino, plantilla de ejes compartida; cancel/
 timeout/child drain/reentrada/contexto y commit staging/replace actual seguros.
 15 propias, 622 oficiales sin duplicados/DB temporal/cleanup, 98 focales finales
 Windows/Linux vendor/venv tipo Jetson; QA PDF semanal/anual/pies/numeración y
-review ambos roles. Push/CI propios pendientes. DESKTOP_HISTORY_PDF_RESPONSIVENESS.md.
-Draw/constructor GUI/volumen/commit a disco/escrituras siguen por auditar;
+review ambos roles. Publicado con 761c33d, 38303472107 SUCCESS ambos jobs
+intento 1: 480/420 UI/API (1 skip cada uno), 15 PDF y ambos 27 media/renders/
+runtime/upgrade/remove/artifacts. DESKTOP_HISTORY_PDF_RESPONSIVENESS.md.
+Gráficas a demanda locales 54aaea8: Home ambos roles crea/dibuja solo al abrir
+con snapshot suficiente, reutiliza sin READ; contexto/sesión/error parcial/
+cleanup/rc_context y sync compat conservados. 15 nuevas + 1 guarda PDF evita
+finished cancelado habilitando datos incompletos. 637 oficiales/DB temporal/
+cleanup antes de la guarda aislada; final 116 Windows y Linux vendor/venv
+115 previos + 53 finales cada uno. QA tabla/gráficas/error ambos roles revisada.
+Muestra sintética cerrada 3/3 canvases/draw→0/0; no SLA ni volumen real.
+Push/CI propios pendientes; DESKTOP_HISTORY_GRAPH_DEMAND.md.
+Draw visible/volumen/commit a disco/escrituras siguen por auditar;
 no figuras Qt vivas en worker ni snapshot DB atómico/SLA global fingidos.
 OS-local vs Automation/IANA no unificado silenciosamente.
 Calendarios persistidos antiguos y alineación OS/sitio requieren revisión

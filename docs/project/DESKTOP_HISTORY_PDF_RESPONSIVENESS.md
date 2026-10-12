@@ -78,8 +78,14 @@ ambos jobs intento 1, SHA exacto 3eb2b02. 465/405 UI/API (1 skip OpenAPI cada
 uno), 22 READ historial y ambos 27 media/controller, renders/runtime/upgrade/
 remove/artifacts. Ese run NO cubre este PDF nuevo. CI añade el módulo ambos jobs.
 
-Siguiente: publicar/verificar CI propia; después auditar draw/creación de
-canvases/volumen de Historial y escrituras restantes. UI draw/constructor y
+Seguimiento: b692c06/761c33d publicados con autorización; CI propia
+38303472107 SUCCESS ambos jobs intento 1, SHA 761c33d. 480/420 UI/API
+(1 skip cada uno), 15 PDF y ambos 27 media/renders/runtime/upgrade/remove/
+artifacts. Gráficas a demanda locales 54aaea8 y guarda de finished PDF frente
+a promedios incompletos: DESKTOP_HISTORY_GRAPH_DEMAND.md. No rehacer PDF.
+
+Siguiente: publicar/verificar ese sucesor; después auditar volumen de
+Historial y escrituras restantes. UI draw visible y
 commit de bytes a disco aún síncronos; no SLA global/Jetson/archivo en red
 certificado. #27/PERF-01/CTRL-01/OPS-01 abiertos; Web/Mobile sin cambios. No
 DB persistente, timestamps/calendarios, secretos, servidor/Jetson, GPIO ni ACK.

@@ -37,17 +37,25 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   443/383 UI/API (1 skip cada uno), 27 periodos y ambos 27 media/renders/runtime.
 - Historial general READ 66bc6b0/3eb2b02 publicado: 38297903083 SUCCESS ambos
   jobs intento 1, 465/405 UI/API (1 skip cada uno), 22 READ y ambos 27 media.
-- PDF aislado local b692c06: 15 nuevas propias, 622 oficiales sin duplicados
+- PDF aislado b692c06: 15 nuevas propias, 622 oficiales sin duplicados
   y 98 focales finales Windows/Linux. Home ambos roles, datos puros/renderer
   sin Qt/Core, cancel/contexto/commit guardados y QA PDF revisada.
-  Push/CI propios pendientes; guía DESKTOP_HISTORY_PDF_RESPONSIVENESS.md.
+  Publicado con 761c33d: 38303472107 SUCCESS ambos jobs intento 1, 480/420
+  UI/API (1 skip cada uno), 15 PDF y ambos 27 media/renders/runtime/artifacts.
+  Guía DESKTOP_HISTORY_PDF_RESPONSIVENESS.md.
   No timestamps/calendarios persistidos tocados ni #27 cerrada.
+- Gráficas Historial a demanda locales 54aaea8, Home ambos roles, sin trabajo
+  GUI cerrado; reutilización/contexto/cleanup/error/rc_context/sync compat.
+  15 nuevas + 1 guarda de PDF cancelado/incompleto. 637 oficiales/cleanup antes
+  de esa guarda; 116 focales finales Windows y 115 Linux previos + 53 finales
+  en cada perfil. Capturas tabla/gráficas/error inspeccionadas; no SLA global.
+  Push/CI propios pendientes; guía DESKTOP_HISTORY_GRAPH_DEMAND.md.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar PDF aislado, revisar/alinear zona
+1. **Deuda técnica restante:** publicar/verificar gráficas a demanda, revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
-   draw/inicialización/canvases/volumen de Historial, commit a disco y
+   draw visible/volumen de Historial, commit a disco y
    escrituras. Auditar los demás entrypoints antes de dar por completa la
    matriz de errores/compatibilidad/accesibilidad y mantenimiento CI-01.
 2. **Transporte/operación:** CTRL-01 aún deja control productivo deshabilitado;
