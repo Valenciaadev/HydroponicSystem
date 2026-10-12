@@ -37,7 +37,7 @@ from models.database import (
 )
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
-from matplotlib import rcParams
+from matplotlib import rc_context
 from reportlab.lib.pagesizes import landscape, letter
 from reportlab.platypus import Table, TableStyle
 from reportlab.lib import colors
@@ -59,6 +59,9 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
         self.current_filter = None
         self._init_pdf_export()
         self._init_history_reads(defer_load)
+        for name in ('fig1', 'fig2', 'fig3', 'canvas1', 'canvas2', 'canvas3',
+                     'ax1', 'ax1_orp', 'ax2', 'ax3'):
+            setattr(self, name, None)
         self.init_ui()
         measurement_signal = getattr(
             self.parent_app,
@@ -514,53 +517,13 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
                 )
                 self.graphics_empty_state.hide()
 
-                # Configurar estilo de matplotlib
-                rcParams['axes.facecolor'] = '#1f2232'
-                rcParams['axes.edgecolor'] = 'white'
-                rcParams['axes.labelcolor'] = 'white'
-                rcParams['xtick.color'] = 'white'
-                rcParams['ytick.color'] = 'white'
-                rcParams['text.color'] = 'white'
-
-                # Gráfica 1: pH y ORP
-                fig1 = Figure(figsize=(10, 4), facecolor='#1f2232')
-                canvas1 = FigureCanvas(fig1)
-                ax1 = fig1.add_subplot(111)
-                ax1_orp = ax1.twinx()
-                ax1.set_title('Variación de pH y ORP', color='white')
-                ax1.set_xlabel('Muestras')
-                ax1.set_ylabel('pH')
-                ax1_orp.set_ylabel('ORP (mV)', color='#4A90E2')
-                ax1.grid(True, color='#444')
-
-                # Gráfica 2: Temperaturas
-                fig2 = Figure(figsize=(10, 4), facecolor='#1f2232')
-                canvas2 = FigureCanvas(fig2)
-                ax2 = fig2.add_subplot(111)
-                ax2.set_title('Temperaturas (Agua y Ambiente)', color='white')
-                ax2.set_xlabel('Muestras')
-                ax2.set_ylabel('°C')
-                ax2.grid(True, color='#444')
-
-                # Gráfica 3: Humedad y Nivel de agua
-                fig3 = Figure(figsize=(10, 4), facecolor='#1f2232')
-                canvas3 = FigureCanvas(fig3)
-                ax3 = fig3.add_subplot(111)
-                ax3.set_title('Humedad y Nivel de agua', color='white')
-                ax3.set_xlabel('Muestras')
-                ax3.set_ylabel('Valores')
-                ax3.grid(True, color='#444')
-
-                # Añadir las gráficas al layout
-                graphics_layout.addWidget(canvas1)
-                graphics_layout.addWidget(canvas2)
-                graphics_layout.addWidget(canvas3)
-
                 # Añadir el contenedor al layout principal
                 content_layout.addWidget(header_widget)
                 content_layout.addWidget(self.graphics_empty_state)
                 content_layout.addWidget(graphics_container)
                 self.graphics_container = graphics_container
+                if not self._defer_load:
+                    self._ensure_history_canvases()
 
                 self.content_frames[name] = content_frame
                 arrow_button.clicked.connect(lambda checked, frame=content_frame, button=arrow_button, mode=name:
@@ -569,17 +532,6 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
                 self.history_sections_layout.addWidget(content_frame)
                 content_frame.hide()
 
-                # Guardar referencias para actualizar datos
-                self.fig1 = fig1
-                self.ax1 = ax1
-                self.ax1_orp = ax1_orp
-                self.canvas1 = canvas1
-                self.fig2 = fig2
-                self.ax2 = ax2
-                self.canvas2 = canvas2
-                self.fig3 = fig3
-                self.ax3 = ax3
-                self.canvas3 = canvas3
             else: # nombre == "Datos con tabla"
                 table_content_frame = QFrame()
                 table_content_frame.setObjectName("table_content")
@@ -626,6 +578,60 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
             # Luego mostramos el frame actual
             current_frame.show()
             current_button.setIcon(QIcon("assets/icons/arrow-up.svg"))
+            if current_name == "Datos con gráficas" and self._defer_load:
+                self._show_current_history_graphs()
+
+    @staticmethod
+    def _history_chart_style():
+        return {'axes.facecolor': '#1f2232', 'axes.edgecolor': 'white',
+                'axes.labelcolor': 'white', 'xtick.color': 'white',
+                'ytick.color': 'white', 'text.color': 'white'}
+
+    def _ensure_history_canvases(self):
+        """Create Qt-owned canvases only on demand; roll back partial factories."""
+        if self.canvas1 is not None:
+            return
+        figures, canvases, axes = [], [], []
+        try:
+            with rc_context(self._history_chart_style()):
+                for _ in range(3):
+                    figure = Figure(figsize=(10, 4), facecolor='#1f2232')
+                    figures.append(figure)
+                    widget = FigureCanvas(figure)
+                    canvases.append(widget)
+                    widget.setParent(self.graphics_container)
+                    axes.append(figure.add_subplot(111))
+                orp = axes[0].twinx()
+            for widget in canvases:
+                self.graphics_container.layout().addWidget(widget)
+            self.fig1, self.fig2, self.fig3 = figures
+            self.canvas1, self.canvas2, self.canvas3 = canvases
+            self.ax1, self.ax2, self.ax3 = axes
+            self.ax1_orp = orp
+        except Exception:
+            for widget in canvases:
+                self.graphics_container.layout().removeWidget(widget)
+                widget.hide()
+                widget.deleteLater()
+            raise
+
+    def _show_current_history_graphs(self):
+        snapshot = self._history_snapshot
+        if snapshot is None:
+            return
+        try:
+            if not self._history_context_current(self._read_owner, self._read_generation):
+                self._history_expired()
+                return
+            if snapshot['filter'] != self.filter_combo.currentText().strip():
+                self._history_expired()
+                return
+            if self._load_status == 'ready' and self._history_graph_ready:
+                self.update_graphs(self.all_data, snapshot=snapshot)
+                if self.current_filter is None:
+                    raise ValueError('History rendering failed')
+        except Exception as error:
+            self._history_unavailable(error)
 
     def show_error_message(self, message):
         self.graphics_container.hide()
@@ -634,15 +640,18 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
 
         # Limpiar datos previos sin representar tres gráficas vacías.
         for ax in [self.ax1, self.ax2, self.ax3]:
-            ax.clear()
-            ax.set_facecolor('#1f2232')
-        if hasattr(self, "ax1_orp"):
+            if ax is not None:
+                ax.clear()
+                ax.set_facecolor('#1f2232')
+        if getattr(self, 'ax1_orp', None) is not None:
             self.ax1_orp.clear()
             self.ax1_orp.set_facecolor('#1f2232')
 
-        self.canvas1.draw()
-        self.canvas2.draw()
-        self.canvas3.draw()
+        self._drawn_history_snapshot = None
+        if getattr(self, '_defer_load', False) is not True:
+            for widget in (self.canvas1, self.canvas2, self.canvas3):
+                if widget is not None:
+                    widget.draw()
 
         # Un conjunto vacío es un estado normal; no interrumpir al usuario
         # con un modal durante la construcción inicial de HomeView.
@@ -651,6 +660,11 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
         """Read legacy ports only in sync mode; render shared axes on Qt."""
         if not data:
             return
+        if getattr(self, '_defer_load', False) is True:
+            if self.content_frames['Datos con gráficas'].isHidden() or not self._accept_reads:
+                return
+            if snapshot is self._drawn_history_snapshot and snapshot is not None:
+                return
         self.graphics_empty_state.hide()
         self.graphics_container.show()
         filter_name = snapshot["filter"] if snapshot is not None else self.filter_combo.currentText()
@@ -664,9 +678,12 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
             else:
                 months = {"Último trimestre": 3, "Último semestre": 6, "Último año": 12}[filter_name]
                 values, labels = get_monthly_averages(months, strict=True), get_date_ranges(months=months)
-            draw_history_graphs(self, filter_name, values, labels)
-            for canvas_widget in (self.canvas1, self.canvas2, self.canvas3):
-                canvas_widget.draw()
+            self._ensure_history_canvases()
+            with rc_context(self._history_chart_style()):
+                draw_history_graphs(self, filter_name, values, labels)
+                for canvas_widget in (self.canvas1, self.canvas2, self.canvas3):
+                    canvas_widget.draw()
+            self._drawn_history_snapshot = snapshot
         except Exception as error:
             log_event(LOGGER, logging.ERROR, "desktop.history.graphs.failed",
                       component="history", operation="update_graphs",

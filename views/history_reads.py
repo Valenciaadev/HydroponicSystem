@@ -46,7 +46,9 @@ class HistoryReadLifecycle:
         self._read_again = False
         self._load_status = "idle"
         self._read_owner = None
+        self._history_graph_ready = False
         self._history_snapshot = None
+        self._drawn_history_snapshot = None
         self._reader = BackgroundCall(self)
         self._reader.finished.connect(self._history_read_finished)
         self._refresh_timer = QTimer(self)
@@ -65,6 +67,8 @@ class HistoryReadLifecycle:
         self.current_page = 0
         self.current_filter = None
         self._history_snapshot = None
+        self._history_graph_ready = False
+        self._drawn_history_snapshot = None
         self._read_owner = None
         self.pdf_button.setEnabled(False)
         self.pdf_button.setCursor(Qt.ForbiddenCursor)
@@ -77,6 +81,8 @@ class HistoryReadLifecycle:
         self.next_button.hide()
         self.graphics_container.hide()
         for axis in (self.ax1, self.ax1_orp, self.ax2, self.ax3):
+            if axis is None:
+                continue
             try:
                 axis.clear()
             except Exception as error:
@@ -148,6 +154,7 @@ class HistoryReadLifecycle:
                 all(value is not None for value in values) if snapshot["filter"] == "Todo"
                 else all(all(value is not None for value in row) for row in values)
             )
+            self._history_graph_ready = graph_ready
             if graph_ready:
                 self.update_graphs(self.all_data, snapshot=snapshot)
                 if self.current_filter is None:
@@ -196,6 +203,7 @@ class HistoryReadLifecycle:
     def _can_export_history_snapshot(self):
         try:
             return (self._accept_reads and self._load_status == "ready" and not self._reader.running
+                    and self._history_graph_ready
                     and self._history_snapshot is not None
                     and self._read_owner == self._history_user_id()
                     and self.current_filter == self.filter_combo.currentText().strip())

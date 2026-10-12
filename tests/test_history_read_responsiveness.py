@@ -158,6 +158,9 @@ class HistoryReadResponsivenessTests(unittest.TestCase):
 
     def test_refresh_invalidates_rows_figures_and_pdf_until_current_read_finishes(self):
         view = self.view()
+        view.toggle_content_frame(view.content_frames["Datos con gráficas"],
+                                  view.arrow_buttons["Datos con gráficas"], "Datos con gráficas")
+        self.assertGreater(len(view.ax1.lines), 0)
         entered, release, _ = self.block(self.queries["get_measurements_by_month"])
         view.populate_table(force=True)
         self.assertTrue(entered.wait(1))

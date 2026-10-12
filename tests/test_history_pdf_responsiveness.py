@@ -91,6 +91,24 @@ class HistoryPDFResponsivenessTests(unittest.TestCase):
         self.assertNotIn(PRIVATE, str(log.call_args_list))
         self.assertTrue(view.pdf_button.isEnabled())
 
+    def test_cancelled_export_finished_cannot_enable_incomplete_new_snapshot(self):
+        view = self.view()
+        operation, entered, release, _, _, _ = self.delayed()
+        with tempfile.TemporaryDirectory(prefix="hydrobox-pdf-test-") as directory:
+            target = Path(directory) / "report.pdf"
+            self.export(view, target, operation)
+            self.assertTrue(entered.wait(1))
+            self.weeks.return_value = [(None,) * 6] * 4
+            view.populate_table(force=True)
+            self.wait(lambda: not view._reader.running)
+            self.assertEqual(view._load_status, 'ready')
+            self.assertFalse(view._can_export_history_snapshot())
+            release.set()
+            self.wait(lambda: not view._pdf_reader.running)
+            self.assertFalse(view.pdf_button.isEnabled())
+            self.assertFalse(target.exists())
+            view._show_pdf_error.assert_not_called()
+
     def test_filter_refresh_hide_close_and_session_changes_never_commit_stale_export(self):
         for change in ("filter", "refresh", "hide", "close", "session", "provider"):
             with self.subTest(change=change), tempfile.TemporaryDirectory(prefix="hydrobox-pdf-test-") as directory:
