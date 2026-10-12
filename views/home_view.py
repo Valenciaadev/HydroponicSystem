@@ -281,8 +281,8 @@ class HomeView(QWidget):
             self.user_management_widget = UserManagementView(self.parent_app, embed=True, defer_load=True)
             self.crop_management_widget = CropManagementView(self.parent_app, embed=True, defer_load=True)
             self.crop_management_widget.crop_changed.connect(self.summary_widget.on_crop_changed)
-            self.automation_widget = AutomationView(self.parent_app, embed=True)
-            self.smart_rule_widget = SmartRuleView(self.parent_app, embed=True)
+            self.automation_widget = AutomationView(self.parent_app, embed=True, defer_load=True)
+            self.smart_rule_widget = SmartRuleView(self.parent_app, embed=True, defer_load=True)
 
         self.content_scroll = self._scroll_page(self.summary_widget)
         self.stacked_layout.addWidget(self.content_scroll)
@@ -494,12 +494,17 @@ class HomeView(QWidget):
             self.crop_button.setChecked(True)
         elif self.is_admin and index == 6:
             self.btn_automation.setChecked(True)
-            self.automation_widget.refresh_if_needed()
         elif self.is_admin and index == 7:
             self.btn_smart_rules.setChecked(True)
-            self.smart_rule_widget.refresh_async()
 
     def closeEvent(self, event):
+        for name in ("automation_widget", "smart_rule_widget"):
+            stop_rules = getattr(getattr(self, name, None), "stop_reads", None)
+            try:
+                if callable(stop_rules):
+                    stop_rules()
+            except Exception as error:
+                _logout_failed(error, "stop_rule_reads")
         stop_sensors = getattr(getattr(self, "sensor_widget", None), "stop_reads", None)
         try:
             if callable(stop_sensors):

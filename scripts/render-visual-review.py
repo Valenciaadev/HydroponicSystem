@@ -105,6 +105,7 @@ def main():
         for index, name in enumerate(("inicio", "actuadores", "sensores", "historial", "usuarios", "hortalizas", "automatizaciones", "reglas")):
             home.change_view(index)
             app.processEvents()
+            wait_for_home_reads(home)
             save(home, name)
         home.change_view(5)
         wait_for_home_reads(home)

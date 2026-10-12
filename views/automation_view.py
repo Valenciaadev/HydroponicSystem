@@ -39,7 +39,7 @@ from services.automation_service import (
 from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.presentation_text import local_time, execution_action, execution_result
-from views.background import BackgroundCall
+from views.rule_reads import RuleReadLifecycle, rule_list_mutation
 from views.rule_errors import DST_ERROR, public_rule_error, report_rule_failure
 from views.ui_components import (
     EmptyStateCard,
@@ -432,7 +432,10 @@ class AutomationDialog(QDialog):
         }
 
 
-class AutomationView(QWidget):
+class AutomationView(RuleReadLifecycle, QWidget):
+    _rule_query_name = "list_automations"
+    _rule_component = "automation"
+
     def __init__(
         self,
         parent_app,
@@ -441,6 +444,7 @@ class AutomationView(QWidget):
         service=None,
         actuator_repository=None,
         nutrient_repository=None,
+        defer_load=False,
     ):
         super().__init__(parent_app if not embed else None)
         self.setObjectName("AutomationPage")
@@ -450,7 +454,7 @@ class AutomationView(QWidget):
         self.nutrient_repository = nutrient_repository or NutrientRepository()
         self.rules = []
         self._last_refresh = None
-        self._reader = BackgroundCall(self)
+        self._init_rule_reads(defer_load)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(9, 9, 9, 9)
@@ -540,7 +544,10 @@ class AutomationView(QWidget):
         self.scroll.setWidget(self.rules_container)
         page.addWidget(self.scroll, 1)
 
-        self.refresh()
+        if defer_load:
+            self._pending_rules(loading=False)
+        else:
+            self.refresh()
 
     @staticmethod
     def _stat_card(label, value):
@@ -723,17 +730,15 @@ class AutomationView(QWidget):
             self.next_stat.value_label.setText("Sin programar")
 
     def refresh_if_needed(self):
-        if self._last_refresh is None or monotonic() - self._last_refresh >= 10:
+        try:
+            same_owner = self._read_owner == self._user_id()
+        except Exception:
+            same_owner = False
+        if not same_owner or self._last_refresh is None or monotonic() - self._last_refresh >= 10:
             self.refresh_async()
 
-    def refresh_async(self):
-        if self._reader.running:
-            return
-        self.refresh_button.setText("Cargando…")
-        self.refresh_button.setEnabled(False)
-        self._reader.start(self.service.list_automations, self._loaded_rules, self._failed_rules)
-
     def _loaded_rules(self, rules):
+        self._read_status = "ready"
         self.refresh_button.setText("Actualizar")
         self.refresh_button.setEnabled(True)
         try:
@@ -743,8 +748,10 @@ class AutomationView(QWidget):
             self._failed_rules(error)
 
     def _render_rules(self, rules):
+        if not isinstance(rules, (list, tuple)):
+            raise ValueError("Invalid rule list format")
         self._clear_rules()
-        self.rules = rules
+        self.rules = list(rules)
         self._show_notice()
         self._update_stats()
         if not self.rules:
@@ -753,6 +760,7 @@ class AutomationView(QWidget):
             self.rules_layout.addWidget(self._rule_card(rule))
 
     def _failed_rules(self, error):
+        self._read_status = "error"
         report_rule_failure(error, "automation", "refresh")
         self.refresh_button.setText("Actualizar")
         self.refresh_button.setEnabled(True)
@@ -767,14 +775,6 @@ class AutomationView(QWidget):
         ))
         self._show_notice("No fue posible cargar las automatizaciones. Comprueba la conexión y vuelve a intentar.", error=True)
 
-    def refresh(self):
-        try:
-            rules = self.service.list_automations()
-        except Exception as error:
-            self._failed_rules(error)
-            return
-        self._loaded_rules(rules)
-
     def _dialog_data(self, rule=None):
         dialog = AutomationDialog(
             self,
@@ -788,6 +788,7 @@ class AutomationView(QWidget):
         finally:
             dialog.deleteLater()
 
+    @rule_list_mutation
     def create_rule(self):
         try:
             definition = self._dialog_data()
@@ -797,6 +798,7 @@ class AutomationView(QWidget):
         except Exception as error:
             self._error(self, error, "create")
 
+    @rule_list_mutation
     def edit_rule(self, rule):
         try:
             definition = self._dialog_data(rule)
@@ -806,6 +808,7 @@ class AutomationView(QWidget):
         except Exception as error:
             self._error(self, error, "edit")
 
+    @rule_list_mutation
     def toggle_rule(self, rule):
         try:
             self.service.set_enabled(rule["rule_uuid"], not rule["is_enabled"])
@@ -813,6 +816,7 @@ class AutomationView(QWidget):
         except Exception as error:
             self._error(self, error, "toggle")
 
+    @rule_list_mutation
     def duplicate_rule(self, rule):
         try:
             self.service.duplicate(rule["rule_uuid"])
@@ -820,6 +824,7 @@ class AutomationView(QWidget):
         except Exception as error:
             self._error(self, error, "duplicate")
 
+    @rule_list_mutation
     def delete_rule(self, rule):
         answer = exec_message_box(
             self,

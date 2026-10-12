@@ -1,0 +1,82 @@
+# PERF-01 — Lectores de Automatizaciones y Reglas inteligentes
+
+2026-10-11. HD-022 / Desktop #27 abierto. Slice local; CI propia pendiente.
+
+## Defecto reproducido y alcance
+
+En dc15548, ambas vistas consultaban una vez durante su construcción y una
+consulta fake demorada escribía una tarjeta después de hide. Repro aislado,
+sin DB persistente. La frontera ERR-02 ya contenía errores públicos; no daba
+ownership a las lecturas ni quitaba el coste SQL del constructor.
+
+Home admin ahora usa defer_load=True: ninguna consulta de esas listas al
+construirse o mientras están ocultas. showEvent inicia una lectura, no Home
+change_view además de showEvent. Worker no recibe páginas/admin permisos nuevos.
+Se comparte únicamente el lifecycle de presentación en views/rule_reads.py;
+services, repositories, SQL, scheduling/DST/versiones y payloads no cambian.
+
+## Ownership y single-flight
+
+- Se captura en Qt el ID Core y un método de service no-Qt. Solo el método
+  consulta en worker; widgets/provider de sesión se consultan y pintan en Qt.
+  El ID sirve como ownership UI, no autorización DB ni sesión API/cámara.
+- Generation/ID/permiso de entrega deben seguir vigentes. hide/close/Home close
+  invalidan delivery y descartan tarjetas/cache/contadores. Reabrir mientras
+  SQL antiguo sigue pendiente espera y agrupa una lectura de la sesión actual.
+- Actualizar muestra Cargando y agrupa peticiones repetidas en una consulta
+  posterior. Cancel delivery no cancela SQL, una transacción ni libera el slot
+  antes de que termine. No hay queries solapadas en el lector async por vista.
+- Cache de diez segundos de Automatizaciones solo aplica en la misma página
+  visible y con el mismo owner; navegar fuera la invalida. show vuelve a leer.
+- Pendiente/fallo no son cero reglas: contadores desconocidos; formato None
+  es fallo, lista vacía real es el empty normal. Fallo de render parcial limpia
+  todas las tarjetas. Errores/logs públicos siguen acotados por ERR-02.
+- Constructor sin defer_load y refresh síncrono se conservan para compatibilidad;
+  descartan delivery anterior. Esa ruta puede bloquear Qt/solapar una consulta
+  antigua por compatibilidad: no se le atribuye la garantía async single-flight.
+
+## Interacción con escrituras
+
+Crear/editar/activar/duplicar/eliminar conservan las escrituras síncronas y
+expected_version originales; el guard solo bloquea reentrada e invalida
+lecturas anteriores antes de abrir formularios, confirmar o guardar. Un error
+que abre un loop modal tampoco permite aplicar el snapshot pre-escritura.
+Un refresco solicitado durante esa interacción espera hasta que termine.
+
+Home deferred relee al salir de la interacción, también si se canceló o falló:
+es una READ nueva, no retry automático de WRITE ni rollback/éxito asumido.
+Así cancelar no deja la lista vacía esperando otra acción del usuario. Si la
+página se ocultó/cerró entretanto, no arranca esa lectura. Una escritura
+confirmada seguida de error de lectura permanece confirmada en persistencia;
+la UI presenta lista no disponible, no éxito de refresh ni ACK físico.
+
+No se trasladan catálogos del editor/historial de ejecuciones a workers en este
+slice. Ownership/cierre de esos modales y guardas de identidad de WRITE entre
+confirmación y service siguen por auditar antes de una futura escritura async.
+No se afirma que ocultar una página cancele o revierta una operación ya enviada.
+
+## Verificación
+
+Regresiones con fixtures de ambas vistas: constructor lazy, UI activa durante
+query realmente bloqueada, thread de query y render, refresh coalesced, hide/
+close/sesión/reopen, compat sync, fallo/ausencia/render parcial/retry, invalidación
+pre-mutation/error modal y reentrada, post-mutation READ sin retry WRITE,
+cancelar sin delete, provider roto y Home admin/worker/cleanup independiente.
+No se mide una SLA física con demoras sintéticas.
+
+**19 regresiones nuevas; 481/481 Python oficiales**, MariaDB temporal/fresh
+Core v7/cleanup PASS. 151/151 focales Windows y Linux en el corte intermedio;
+tras añadir validación de None/cancelación y reread de interacción fallida,
+**70/70 focales finales en ambas plataformas**. Compile/pip/diff PASS.
+Workflow incluye el módulo nuevo en amd64/ARM64; CI propia aún pendiente.
+
+QA de geometría espera los lectores nuevos antes de verificar/capturar tarjetas;
+ese wait es solo fixture/render y no bloquea la navegación productiva. Render
+responsive y review Linux ambos roles PASS; Automatizaciones y empty de Reglas
+inspeccionados. Seis estados loading/ready/error por plataforma final renderizados
+con fixtures: Qt Windows y Linux, con texto/contadores/botones sin recortes.
+Lectura/error Windows y tarjeta Smart/errores Linux inspeccionados visualmente.
+Evidencia fuera de Git: .hydrobox-review-20261011/perf01-rule-reads/.
+
+Historial/figuras/PDF/escrituras y PERF-01 global siguen abiertos. No cambiar
+framework, contratos ni DB persistente; no Jetson/servidor/hardware/deployment.

@@ -108,7 +108,8 @@ def wait_for_home_reads(home):
     """QA only: drain queued delivery before checking/capturing page content."""
     readers = [home.summary_widget._range_reader, home.sensor_widget._status_reader]
     if home.is_admin:
-        readers.extend((home.user_management_widget._reader, home.crop_management_widget._reader))
+        readers.extend((home.user_management_widget._reader, home.crop_management_widget._reader,
+                        home.automation_widget._reader, home.smart_rule_widget._reader))
     deadline = monotonic() + 3
     while any(reader.running for reader in readers) and monotonic() < deadline:
         QTest.qWait(5)
@@ -172,16 +173,21 @@ class VisualReviewTests(unittest.TestCase):
         window.close()
         window.deleteLater()
 
-    def test_automation_navigation_reuses_recent_data_but_explicit_refresh_queries(self):
+    def test_automation_current_page_reuses_recent_data_but_hidden_page_reloads(self):
         with build_home(QSize(1536, 864)) as home:
             with patch.object(home.automation_widget.service, "list_automations", return_value=RULES) as query:
                 home.change_view(6)
+                wait_for_home_reads(home)
+                query.assert_called_once()
+                home.automation_widget.refresh_if_needed()
+                self.assertEqual(query.call_count, 1)
                 home.change_view(0)
                 home.change_view(6)
-                query.assert_not_called()
+                wait_for_home_reads(home)
+                self.assertEqual(query.call_count, 2)
                 home.automation_widget.refresh_button.click()
                 self.wait_until(lambda: not home.automation_widget._reader.running)
-                query.assert_called_once()
+                self.assertEqual(query.call_count, 3)
 
     def test_smart_rule_advanced_controls_remain_on_screen(self):
         with patch("views.smart_rule_view.available_screen_size", return_value=QSize(1536, 864)):

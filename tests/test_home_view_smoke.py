@@ -73,11 +73,12 @@ class HomeViewSmokeTests(unittest.TestCase):
 
         self.assertEqual(home.stacked_layout.currentIndex(), 6)
         self.assertTrue(home.btn_automation.isChecked())
-        self.assertTrue(home.automation_widget.refreshed)
+        # Home only selects the page: real view.showEvent owns its lazy read.
+        self.assertFalse(home.automation_widget.refreshed)
 
         home.change_view(7)
         self.assertTrue(home.btn_smart_rules.isChecked())
-        self.assertTrue(home.smart_rule_widget.refreshed)
+        self.assertFalse(home.smart_rule_widget.refreshed)
 
         self.assertFalse(home.btn_alerts.isCheckable())
         self.assertEqual(home.btn_settings.accessibleName(), "Configuración y mi cuenta")
