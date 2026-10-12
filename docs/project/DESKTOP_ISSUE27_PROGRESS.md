@@ -1,0 +1,59 @@
+# Desktop #27 — punto actual y pendientes
+
+2026-10-12. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
+CURRENT_STATE y Git conservan el estado exacto de commits/CI.
+
+## Punto actual
+
+**Fase 31: cierre de deuda técnica y matriz de errores/rendimiento.** No hemos
+terminado documentación final ni aceptación integral. El inventario ya existe;
+se corrigen bloques acotados con evidencia, no se considera cerrada la issue
+por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
+
+## Ya aplicado y verificado en software
+
+- Responsive/HiDPI y correcciones visuales aceptadas de HD-021/#26; perfiles
+  humanos 1080p 100/125 % y 2K 125/150 %. 4K/1366 son regresión automatizada,
+  no aceptación física requerida por el usuario (DEC-079).
+- Varias fronteras de errores: identidad/usuarios, control/dosing, Reglas,
+  cierre/cámara y PDF. No saneamiento universal; no cambiar sent por ACK.
+- Sesión API humana separada para cámara y receiver Desktop/WHEP con codecs
+  sintéticos Windows/Linux amd64/ARM64; Web/Mobile con hardening y spine
+  verificados. No cámara/relay/JetPack reales.
+- Lecturas async de Usuarios, Cultivos, rangos de Inicio, Avisos, Sensores,
+  Características y listas de Reglas. Gráficas/draw y escrituras no pasan
+  automáticamente a async. Listas Reglas be21198/b69ee14 publicadas con
+  autorización: CI 38211588255 SUCCESS ambos jobs, primer intento.
+- Ownership nativo del renderer corregido/verificado; se conservan los dos
+  fallos históricos SIGSEGV y sus límites causales, sin retries silenciosos.
+
+## Falta para poder cerrar #27
+
+1. **Deuda técnica restante:** ownership de interacciones Reglas (slice local
+   actual; ver DESKTOP_RULE_MODAL_LIFECYCLE.md), catálogos de editores e
+   historial de ejecuciones async, rendimiento de Historial/figuras/PDF y
+   escrituras. Auditar los demás entrypoints antes de dar por completa la
+   matriz de errores/compatibilidad/accesibilidad y mantenimiento CI-01.
+2. **Transporte/operación:** CTRL-01 aún deja control productivo deshabilitado;
+   falta diseño/implementación del transporte real autenticado. OPS-01:
+   captura/encoder/publicador Jetson, relay/TURN, red/PKI y deployment físico.
+   Simulación no demuestra funcionamiento real de las tres aplicaciones.
+3. **Manuales completos (fase 32):** usuario, instalación, operación,
+   mantenimiento y recuperación. Las guías técnicas actuales son evidencia
+   parcial, no toda la documentación final.
+4. **Testing consolidado (fase 33):** unir evidencia unit/integration/contract/
+   security/visual/rendimiento, casos offline/restart y HIL acordados, con
+   trazabilidad requisito → test → evidencia y excepciones documentadas.
+5. **Aceptación integral antes del piloto (fase 34):** checklist y evidencia
+   end-to-end en entorno acordado. Deuda crítica aceptada para release cerrada,
+   no solo todos los tests de host verdes.
+
+## Orden y gates
+
+Seguimos primero las fronteras locales seguras de Fase 31; después manuales,
+consolidación y aceptación. La necesidad de infraestructura/hardware se
+comunicará con pasos concretos antes de esas sesiones; no se requiere ninguna
+acción en Jetson/servidor por el slice actual. El posible servidor propio no
+está seleccionado ni desplegado. Push adicional, transporte arquitectónico,
+secretos, deployment y hardware conservan sus gates. No se cierra #27 ahora.

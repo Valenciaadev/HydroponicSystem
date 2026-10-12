@@ -628,7 +628,7 @@ consulta aún bloqueada, no garantía cadence/SLA. Ver DESKTOP_SENSOR_INFO_LIFEC
 Publicado con `dc15548`, `38207086514` SUCCESS ambos jobs primer intento:
 316/256 UI/API (1 skip por runner), 12 Características, ambos 27 media/controller,
 runtime/artifacts y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
-Lectores Reglas `be21198` local: Home admin lazy, service query en worker sin UI,
+Lectores Reglas `be21198` publicado: Home admin lazy, service query en worker sin UI,
 generation/Core owner/hidden guards, single-flight/coalescing/cache invalidada,
 contadores desconocidos y retry, None inválido no empty. Guard pre-interacción
 descarta snapshot anterior y bloquea reentrada; WRITE sigue sync/versiones
@@ -637,9 +637,21 @@ fingido. Compat sync conservada, no SLA/single-flight atribuida a esa ruta.
 19 regresiones nuevas, 481 Python/DB temporal/cleanup; 151 focales intermedios
 Windows/Linux y 70 finales por plataforma, renders responsive/review ambos roles
 y loading/ready/error Qt Windows/Linux inspeccionados. Compile/pip/diff PASS.
-Ver DESKTOP_RULE_READ_RESPONSIVENESS.md. Push/CI propia pendientes; seguir
-modales/catálogos de Reglas e historial de ejecuciones, ownership/identity WRITE
-antes de async; luego Historial/PDF/figuras/escrituras. #27/PERF-01 abiertos.
+Ver DESKTOP_RULE_READ_RESPONSIVENESS.md. Publicado con `b69ee14`,
+`38211588255` SUCCESS ambos jobs primer intento: 335/275 UI/API (1 skip por
+runner), 19 lectores incluidas y ambos 27 media/controller, runtime/artifacts
+y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
+Guardas modal/WRITE `912b7c0` local: owner Core capturado + epoch de página,
+confirmación vieja no envía service tras cambio de sesión/hide/reopen; un modal
+activo editor/confirmación/historial, cleanup/factory parcial/reentrada seguros.
+Aviso expirado/unknown y READ explícita sin retry WRITE/rollback/ACK fingido.
+19 nuevas regresiones; 500 Python/DB temporal/cleanup, 185 focales Windows/Linux
+y renders de ambos roles/modales/aviso inspeccionados. Compile/pip/diff PASS.
+Ver DESKTOP_RULE_MODAL_LIFECYCLE.md. Publicación/CI propia pendientes; catálogos
+editor e historial de ejecuciones aún sync. Seguir esas READ async preservando
+guardas y después Historial/PDF/figuras/escrituras. #27/PERF-01 abiertos.
+DESKTOP_ISSUE27_PROGRESS.md distingue este punto Fase 31 de manuales/validación/
+aceptación pendientes de fases 32–34; no porcentaje ni piloto operativo fingido.
 No redacción universal.
 CI-02 reaparece en `38178177732`, fase de salida localizada; sonda confirma
 11 widgets nativos sobrevivientes a close/main. Fix `219a8a9` mantiene

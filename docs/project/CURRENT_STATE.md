@@ -1,14 +1,14 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-10-11**. Leer junto con `AGENTS.md`; Git y código real
+Actualizado: **2026-10-12**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: Características publicado/CI verde; lectores de Reglas local.**
+HD-022 / Desktop #27: listas de Reglas publicadas/CI verde; ownership modal y WRITE local.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `dc15548` (Características `394f17b`); Linux `38207086514` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `be21198` lectores de Reglas + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `b69ee14` (lectores Reglas `be21198`); Linux `38211588255` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `912b7c0` ownership modal/guardas WRITE + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -77,7 +77,12 @@ amd64/ARM64 en primer intento; 16 Sensores y 4 OperationalStatusView/renders/
 runtime/codecs/artifacts. Sin rerun ni SIGSEGV nuevo. El usuario autorizó y se
 publicaron `394f17b`/`dc15548`: `38207086514` SUCCESS amd64/ARM64 en primer
 intento; 12 Características/renders/runtime/codecs/artifacts. Ese run no cubre
-lectores de Reglas `be21198` locales. Web/Mobile sin cambios.
+lectores de Reglas `be21198`. El usuario autorizó y se publicaron
+`be21198`/`b69ee14`: `38211588255` SUCCESS ambos jobs primer intento;
+19 lectores/renders/runtime/codecs/artifacts. No cubre el nuevo slice local
+`912b7c0`. Respuesta a consulta de avance/pendientes #27 persistida en
+DESKTOP_ISSUE27_PROGRESS.md; fase 31 activa, fases 32–34 no completadas.
+Web/Mobile sin cambios.
 Los tres repos estaban
 limpios al iniciar; ninguna acción Jetson/hardware/DB persistente.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
@@ -86,7 +91,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **PERF-01 Usuarios/Cultivos/Inicio/Avisos/Sensores/Características publicados/CI verde; lectores de Reglas local. PERF-01 y #27 abiertos**.
+- Subfase: **PERF-01 lectores hasta Reglas publicados/CI verde; modales/WRITE Reglas local. PERF-01 y #27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -456,7 +461,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   amd64 12 scripts/entorno + 316 UI/API, ARM64 256 UI/API (1 skip OpenAPI por
   runner), 12 Características incluidas, ambos 27 media/controller; runtime/
   artifacts y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
-- **Lectores de Reglas `be21198` LOCAL / PUSH Y CI PENDIENTES**: repro fake en
+- **Lectores de Reglas `be21198` PUBLICADOS / CI LINUX SUCCESS**: repro fake en
   dc15548 confirma query en constructor y tarjeta tardía tras hide en ambas
   vistas. Home admin deferred; worker sin páginas/permisos nuevos. Mixin UI
   captura service query no-Qt y sesión en Qt; generation/owner/accept, una
@@ -473,10 +478,29 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   por plataforma**; responsive/review Linux ambos roles, estados loading/ready/
   error Qt Windows/Linux PASS e inspeccionados. Compile/pip/diff PASS. Evidence
   fuera de Git `perf01-rule-reads/`; ver DESKTOP_RULE_READ_RESPONSIVENESS.md.
-  CI incluye nuevo módulo en ambas arquitecturas; no cubierta por run previo.
-  Pendiente ownership/cierre/catálogos de editores e historial de ejecuciones,
-  guardas de identidad WRITE entre modal y service; después Historial/figuras/
-  PDF/escrituras. No SQL/contratos/framework/hardware/DB persistente/Jetson.
+  Publicado con `b69ee14`: `38211588255` SUCCESS ambos jobs primer intento;
+  amd64 12 scripts/entorno + 335 UI/API, ARM64 275 UI/API (1 skip OpenAPI por
+  runner), 19 lectores incluidas, ambos 27 media/controller, runtime/artifacts
+  y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo. Ownership modal/
+  guardas WRITE siguen en slice sucesor local, no cubierto por esa CI.
+- **Reglas modales/WRITE `912b7c0` LOCAL / PUSH Y CI PENDIENTES**: repro en
+  b69ee14 cambiaba Core ID 7→8 dentro de confirmación Yes y ambos delete se
+  invocaban una vez (solo Mock). Ahora ID de snapshot + epoch página guardan
+  interacción, definición con creator capturado y segundo check justo antes
+  de service. Hide/reopen mismo ID también invalida; provider roto fail-closed.
+  Un único editor/confirmación/historial activo por página, cierre/reentrada/
+  finally independientes y construcción parcial limpia sin destruir hijos
+  anteriores. Observer opcional de confirmación conserva padre Qt superior.
+  Expiración queda inline/unknown con retry READ explícito, no modal sobre
+  Home cerrado ni reread que borre el aviso. Services/versiones/DST/roles/SQL
+  intactos; no nueva autorización DB ni aborto/rollback tras handoff a WRITE.
+  **19 regresiones nuevas; 500/500 Python oficiales**, MariaDB temporal/fresh
+  Core v7/cleanup; **185/185 focales Windows/Linux**, responsive/review ambos
+  roles Linux y modales/aviso Qt Windows/Linux renderizados e inspeccionados.
+  Compile/pip/diff PASS. Ver DESKTOP_RULE_MODAL_LIFECYCLE.md; QA fuera de Git
+  `perf01-rule-modals/`. Catálogos de editor, historial de ejecuciones y WRITE
+  aún sync: próximo async de esas READ, luego Historial/figuras/PDF/escrituras.
+  No SQL/contratos/framework/hardware/DB persistente/Jetson; #27 sigue OPEN.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -674,16 +698,20 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    arquitectura/renders/runtime/artifacts. Push autorizado `394f17b`/`dc15548`
    cumplido: `38207086514` SUCCESS ambos jobs, primer intento, 316/256 UI/API
    (1 skip por runner), 12 Características y ambos 27 media/renders/runtime/artifacts.
-   Pedir autorización para publicar Desktop `be21198` y checkpoint de este
-   corte a `origin/feature/db-v2`. Web/Mobile sin cambios nuevos. Verificar
-   ambos jobs con 19 regresiones de lectores de Reglas y renders completos;
+   Push autorizado `be21198`/`b69ee14` cumplido: `38211588255` SUCCESS ambos
+   jobs primer intento, 335/275 UI/API (1 skip por runner), 19 lectores y ambos
+   27 media/controller, renders/runtime/artifacts. Pedir autorización para
+   publicar Desktop `912b7c0` + checkpoint a `origin/feature/db-v2`.
+   Web/Mobile sin cambios nuevos. Verificar ambos jobs con 19 modales/WRITE
+   nuevas, 19 lectores y renders completos;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
 4. Identidad/control/reglas/cierre/PDF publicados/CI verde histórica; Usuarios
    Cultivos/Inicio/Avisos/Sensores/Características publicados/CI verde;
-   lectores de Reglas locales verificados. No rehacerlos. Tras CI propia,
-   auditar modales/catálogos de editores de Reglas e historial de ejecuciones,
-   ownership/cierre y guardas de identidad WRITE entre confirmación y service.
+   lectores de Reglas publicados/CI verde, guardas modales/WRITE locales
+   verificadas. No rehacerlos. Tras CI propia, mover a async la READ de
+   catálogos de editores y del historial de ejecuciones, preservando contexto/
+   closure/modal/errores y guardas pre-service; no mover WRITE incidentalmente.
    Preservar desired/reported,
    sent/ACK y resultado ambiguo sin rollback/retry físico fingido.
    Después PERF-01 por fronteras: lecturas/snapshots queued y PDF con ownership

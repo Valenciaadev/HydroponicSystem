@@ -1,6 +1,6 @@
 # PERF-01 — Lectores de Automatizaciones y Reglas inteligentes
 
-2026-10-11. HD-022 / Desktop #27 abierto. Slice local; CI propia pendiente.
+2026-10-11; actualizado 2026-10-12. HD-022 / Desktop #27 abierto. Publicado y CI verde.
 
 ## Defecto reproducido y alcance
 
@@ -51,8 +51,8 @@ confirmada seguida de error de lectura permanece confirmada en persistencia;
 la UI presenta lista no disponible, no éxito de refresh ni ACK físico.
 
 No se trasladan catálogos del editor/historial de ejecuciones a workers en este
-slice. Ownership/cierre de esos modales y guardas de identidad de WRITE entre
-confirmación y service siguen por auditar antes de una futura escritura async.
+slice. Ownership/cierre y guardas de identidad WRITE se implementaron en el
+seguimiento local 912b7c0, CI propia pendiente: DESKTOP_RULE_MODAL_LIFECYCLE.md.
 No se afirma que ocultar una página cancele o revierta una operación ya enviada.
 
 ## Verificación
@@ -68,7 +68,10 @@ No se mide una SLA física con demoras sintéticas.
 Core v7/cleanup PASS. 151/151 focales Windows y Linux en el corte intermedio;
 tras añadir validación de None/cancelación y reread de interacción fallida,
 **70/70 focales finales en ambas plataformas**. Compile/pip/diff PASS.
-Workflow incluye el módulo nuevo en amd64/ARM64; CI propia aún pendiente.
+Workflow incluye el módulo en amd64/ARM64. Publicado be21198/b69ee14:
+38211588255 SUCCESS ambos jobs, primer intento; 335/275 UI/API (1 skip OpenAPI
+por runner), 19 lectores incluidas, ambos 27 media/controller, runtime/artifacts
+y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
 
 QA de geometría espera los lectores nuevos antes de verificar/capturar tarjetas;
 ese wait es solo fixture/render y no bloquea la navegación productiva. Render
