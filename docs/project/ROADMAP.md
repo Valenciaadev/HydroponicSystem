@@ -661,18 +661,23 @@ corregido y solo captura repetida PASS, sin cambiar producción/omitir tests.
 Ver DESKTOP_RULE_CATALOG_RESPONSIVENESS.md. Publicado con aab4834:
 38222219355 SUCCESS ambos jobs primer intento: 371/311 UI/API (1 skip por
 runner), 17 catálogos y ambos 27 media/controller, renders/runtime/artifacts.
-Historial ejecuciones ce582e6 local: ventana inmediata/loading/cerrar, query
+Historial ejecuciones ce582e6 publicado: ventana inmediata/loading/cerrar, query
 worker con UUID capturado/limit=200, tabla read-only Qt/orden/helpers anteriores,
 request/Core ID/epoch/modal y descarte/refresh/coalescing/reopen seguros;
 fallo/None/render parcial vs empty y retry READ explícito. 18 nuevas regresiones,
 535 Python/DB temporal/cleanup, 220 focales Windows/Linux y renders de ambos
 roles/loading/table/empty/error inspeccionados. Compile/pip/diff PASS.
-Ver DESKTOP_RULE_EXECUTION_HISTORY_RESPONSIVENESS.md. Push/CI propios pendientes.
-TZ-01: pytz 2022.1 convierte México central octubre 2026 con DST obsoleto,
-hallazgo previo de helper/conversión/calendario, no causado/corregido por async.
-Corregir datos horarios en slice propio con pruebas por plataforma/periodos/
-DST/calendario antes de operación real, sin reescribir UTC persistidos ni
-offset fijo global. Después Historial general/PDF/figuras/escrituras.
+Ver DESKTOP_RULE_EXECUTION_HISTORY_RESPONSIVENESS.md. Publicado con 81ce1ba,
+38225873712 SUCCESS ambos jobs primer intento; 389/329 UI/API (1 skip cada uno),
+18 historial y ambos 27 media/runtime/artifacts/renders.
+TZ-01 datos locales 8a6e596: pin común pytz 2026.5/IANA2026e en tres perfiles,
+sin apt fallback; 21 horarios + 2 packaging nuevos, 558 Python/DB temporal/
+cleanup y 53 focales Windows/Linux vendor/venv tipo Jetson. Push/CI pendientes;
+no reescribir UTC persistidos ni offset fijo global. Guía DESKTOP_TIMEZONE_DATA.md.
+TZ-02 nuevo confirmado: rolling conserva offset al cruzar DST y fuente OS
+difiere de Automation configurada; auditar/fijar antes de Historial general/
+PDF/figuras/escrituras. Calendarios persistidos antiguos requieren revisión
+explícita antes de operación real; el pin no corrige automáticamente cursors.
 #27/PERF-01 abiertos, no HIL/servidor/framework/contratos nuevos.
 DESKTOP_ISSUE27_PROGRESS.md distingue este punto Fase 31 de manuales/validación/
 aceptación pendientes de fases 32–34; no porcentaje ni piloto operativo fingido.

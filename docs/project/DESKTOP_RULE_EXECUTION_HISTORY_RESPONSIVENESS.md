@@ -66,6 +66,13 @@ solo antes de comprobar/capturar, no en navegación productiva.
 CI añade el módulo a amd64/ARM64; el run publicado de catálogos no verifica
 este código nuevo.
 
+Seguimiento: ce582e6/81ce1ba publicados con autorización, 38225873712 SUCCESS
+ambos jobs primer intento (389/329 UI/API, 1 skip por runner, ambos 27 media;
+renders/runtime/artifacts/upgrade/remove verdes). El siguiente slice local
+8a6e596 corrige los datos TZ-01, con evidencia/límites en DESKTOP_TIMEZONE_DATA.md.
+La sonda obsoleta siguiente se conserva como evidencia histórica del hallazgo,
+no como estado del venv después de actualizar la dependencia.
+
 La revisión conserva, no certifica, las reglas de zona del helper existente.
 Sonda del venv: pytz 2022.1, America/Mexico_City convierte 2026-10-12T12:00Z
 a 07:00/-05. Es una deuda previa de datos horarios, no causada por async ni

@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-12**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: catálogos editor publicados/CI verde; historial de ejecuciones async local. TZ-01 pendiente.**
+HD-022 / Desktop #27: historial ejecuciones publicado/CI verde; TZ-01 datos horarios corregido local. TZ-02/Historial pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `aab4834` (catálogos `d686ebb`); Linux `38222219355` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `ce582e6` historial ejecuciones async + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `81ce1ba` (historial `ce582e6`); Linux `38225873712` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `8a6e596` TZ-01 + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -84,7 +84,10 @@ lectores de Reglas `be21198`. El usuario autorizó y se publicaron
 `38217592720` SUCCESS ambos jobs primer intento, 19 modales/WRITE incluidas,
 renders/runtime/codecs/artifacts. El usuario autorizó y se publicaron
 `d686ebb`/`aab4834`: `38222219355` SUCCESS ambos jobs primer intento,
-17 catálogos/renders/runtime/codecs/artifacts. No cubre historial local `ce582e6`.
+17 catálogos/renders/runtime/codecs/artifacts. Después, el usuario autorizó y
+se publicaron `ce582e6`/`81ce1ba`: `38225873712` SUCCESS ambos jobs primer
+intento, 389/329 UI/API (1 skip por runner), 18 historial, ambos 27 media,
+runtime/renders/upgrade/remove/artifacts. No cubre TZ-01 local `8a6e596`.
 Respuesta a consulta de avance/pendientes #27 persistida en
 DESKTOP_ISSUE27_PROGRESS.md; fase 31 activa, fases 32–34 no completadas.
 Web/Mobile sin cambios.
@@ -96,7 +99,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **PERF-01 catálogos editor publicados/CI verde; historial de ejecuciones async local. TZ-01 datos horarios pendiente; PERF-01 y #27 abiertos**.
+- Subfase: **PERF-01 historial ejecuciones publicado/CI verde; TZ-01 datos horarios corregido local/push pendiente. TZ-02 periodos/OS y Historial siguientes; PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -533,7 +536,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   amd64 12 scripts/entorno + 371 UI/API, ARM64 311 UI/API (1 skip OpenAPI por
   runner), 17 catálogos incluidas, ambos 27 media/controller, runtime/artifacts
   y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
-- **Historial ejecuciones `ce582e6` LOCAL / PUSH Y CI PENDIENTES**: Home admin
+- **Historial ejecuciones `ce582e6` PUBLICADO / CI VERDE**: Home admin
   abre ventana inmediata/loading/cerrar; captura query service y UUID opcional
   en Qt, worker limit=200, tabla Qt read-only con orden/columnas/helpers actuales.
   Reader por página, petición/modal/Core ID/epoch, coalescing/reopen con datos
@@ -546,15 +549,28 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Core v7/cleanup; **220/220 focales Windows/Linux**, responsive/review ambos
   roles Linux y loading/table/empty/error Qt Windows/Linux PASS/inspeccionados.
   Compile/pip/diff PASS; ver DESKTOP_RULE_EXECUTION_HISTORY_RESPONSIVENESS.md.
-  QA fuera de Git `perf01-rule-execution-history/`. CI propia pendiente.
-- **TZ-01 pendiente / hallazgo anterior al slice**: venv pytz 2022.1 y default
-  America/Mexico_City convierten 2026-10-12T12:00Z→07:00/-05. IANA tzdb 2022f
-  retiró DST de México central tras 2022: para esa sonda corresponde 06:00/-06.
-  Async preserva el helper, no corrige/certifica timezone. Auditar datos horarios
-  en Windows/Linux/paquetes/calendario/periodos antes de operación real; no
-  reescribir timestamps UTC guardados ni actualizar dependencias incidentalmente.
-  Evidencia primaria/sonda en guía de historial e inventario. No DB persistente
-  ni horario/calibración/hardware reales modificados por esta auditoría.
+  QA fuera de Git `perf01-rule-execution-history/`. Publicado con `81ce1ba`:
+  `38225873712` SUCCESS ambos jobs primer intento; amd64 12 entorno/scripts +
+  389 UI/API, ARM64 329 UI/API (1 skip OpenAPI por runner), ambos 27 media,
+  runtime/artifacts y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
+- **TZ-01 datos corregidos LOCAL `8a6e596` / PUSH Y CI PENDIENTES**: venv y
+  vendor Linux viejo pytz 2022.1/IANA2022a daban 07:00/-05 en México central
+  2026-10-12T12:00Z. Pin común pytz 2026.5/IANA2026e ahora da 06:00/-06;
+  Desktop/Linux/Jetson comparten datos pip puros, sin fallback apt. Qt5/
+  dependencias nativas/políticas DST/contratos UTC intactos. 21 horarios + 2
+  packaging nuevos, **558/558 oficiales** fresh Core v7/MariaDB temporal/cleanup,
+  **53/53 focales Windows**, **53/53 Linux vendor y otros 53/53 venv tipo Jetson**
+  con prioridad real sobre librería vieja externa. Compile/pip/Bash/diff PASS.
+  Guía DESKTOP_TIMEZONE_DATA.md, QA fuera de Git tz01/. No hardware/JetPack
+  real ni DB persistente. CI nueva exige import bajo vendor y tests ambos jobs.
+  No recalcula next_run_at/once/históricos persistidos; revisión operativa
+  explícita antes de calendario físico, CTRL-01/OPS-01 siguen gated.
+- **TZ-02 pendiente / causa identificada de periodos**: Telemetría/Historial
+  usa zona OS; Automation HYDROBOX_TIMEZONE. Periodos rolling con datetime pytz
+  conservan offset al cruzar DST: New York now 2026-11-12 12:00, filtro mes
+  devuelve 2026-10-12 05:00 UTC en vez de 04:00. No corregido por el pin.
+  Auditar/fijar fuente/aritmética y pruebas DST antes de rendimiento Historial;
+  no unificar silenciosamente configuración OS/IANA ni reescribir UTC.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -760,16 +776,18 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    renders/runtime/artifacts. Push autorizado `d686ebb`/`aab4834` cumplido:
    `38222219355` SUCCESS ambos jobs primer intento, 371/311 UI/API (1 skip por
    runner), 17 catálogos y ambos 27 media/controller/renders/runtime/artifacts.
-   Pedir autorización para publicar `ce582e6` + checkpoint a Desktop
-   `origin/feature/db-v2`. Web/Mobile sin cambios nuevos. Verificar ambos jobs
-   con 18 historial nuevas, guardas/lectores/catálogos y renders;
+   Push autorizado `ce582e6`/`81ce1ba` cumplido: `38225873712` SUCCESS ambos
+   jobs primer intento; 389/329 UI/API (1 skip cada uno), 18 historial y ambos
+   27 media/controller/renders/runtime/artifacts. Pedir autorización para
+   publicar `8a6e596` + checkpoint a Desktop `origin/feature/db-v2`.
+   Web/Mobile sin cambios nuevos. Verificar ambos jobs con TZ/vendor/calendarios;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
 4. Identidad/control/reglas/cierre/PDF publicados/CI verde histórica; Usuarios
    Cultivos/Inicio/Avisos/Sensores/Características publicados/CI verde;
-   lectores/guardas/catálogos Reglas publicados/CI verde, historial ejecuciones
-   local verificado. No rehacerlos. Tras CI propia, auditar/corregir TZ-01 en
-   slice acotado de datos horarios/dependencia y verificación por plataforma;
+   lectores/guardas/catálogos/historial Reglas publicados/CI verde. TZ-01 datos
+   corregidos localmente `8a6e596`, no rehacerlos. Tras CI propia, auditar TZ-02
+   fuente OS/IANA y aritmética de periodos con DST, corregir en slice acotado;
    después Historial general/figuras/PDF con ownership seguro. No cambiar
    timestamps UTC persistidos ni mover WRITE incidentalmente.
    Preservar desired/reported,

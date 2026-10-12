@@ -29,14 +29,17 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   fallos históricos SIGSEGV y sus límites causales, sin retries silenciosos.
 - Guardas modal/WRITE Reglas 912b7c0/262a3af publicadas; CI 38217592720 SUCCESS
   ambos jobs. Catálogos d686ebb/aab4834 publicados, CI 38222219355 SUCCESS.
-  Historial ejecuciones async ce582e6 local: 535 Python y 220 focales
-  Windows/Linux, push/CI propios pendientes. No se cierra #27.
+  Historial ejecuciones async ce582e6/81ce1ba publicado: 38225873712 SUCCESS
+  ambos jobs primer intento, 389/329 UI/API (1 skip cada uno), 27 media ambos.
+- TZ-01 datos horarios corregidos localmente 8a6e596: pin común pytz 2026.5,
+  558 Python y 53 focales Windows/Linux vendor/venv tipo Jetson. Push/CI propios
+  pendientes. No timestamps/calendarios persistidos tocados ni #27 cerrada.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar historial ejecuciones async
-   (DESKTOP_RULE_EXECUTION_HISTORY_RESPONSIVENESS.md), corregir TZ-01 (datos
-   horarios previos al cambio de DST de México), rendimiento de Historial/figuras/PDF y
+1. **Deuda técnica restante:** publicar/verificar TZ-01 (DESKTOP_TIMEZONE_DATA.md),
+   corregir TZ-02 (fuente OS/IANA y offsets rolling al cruzar DST), revisar
+   calendarios existentes antes de operación real, rendimiento de Historial/figuras/PDF y
    escrituras. Auditar los demás entrypoints antes de dar por completa la
    matriz de errores/compatibilidad/accesibilidad y mantenimiento CI-01.
 2. **Transporte/operación:** CTRL-01 aún deja control productivo deshabilitado;
