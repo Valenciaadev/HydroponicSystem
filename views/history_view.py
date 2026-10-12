@@ -13,6 +13,7 @@ from PyQt5.QtWidgets import (
     QLabel,
     QMessageBox,
     QPushButton,
+    QProgressBar,
     QSizePolicy,
     QTableWidget,
     QTableWidgetItem,
@@ -20,7 +21,7 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from PyQt5.QtCore import QPoint, QRect, QSize, QTimer, Qt
+from PyQt5.QtCore import QPoint, QRect, QSize, Qt
 from PyQt5.QtGui import QIcon, QPixmap
 
 from models.database import (
@@ -46,14 +47,16 @@ from reportlab.pdfgen import canvas
 from views.display import sharp_pixmap
 from views.ui_components import EmptyStateCard, exec_message_box
 from config.logging_config import get_logger, log_event
+from views.history_reads import HistoryReadLifecycle
 
 LOGGER = get_logger(__name__)
 
-class HistoryView(QWidget):
-    def __init__(self, parent_app, embed=None):
+class HistoryView(HistoryReadLifecycle, QWidget):
+    def __init__(self, parent_app, embed=None, *, defer_load=False):
         super().__init__(parent_app)
         self.parent_app = parent_app
         self.current_filter = None
+        self._init_history_reads(defer_load)
         self.init_ui()
         measurement_signal = getattr(
             self.parent_app,
@@ -207,6 +210,10 @@ class HistoryView(QWidget):
             "Todo", "Mes anterior", "Último trimestre", "Último semestre", "Último año"
         ])
 
+        self.history_refresh_button = QPushButton("Actualizar")
+        self.history_refresh_button.clicked.connect(lambda: self.populate_table(force=True))
+        self.history_refresh_button.setCursor(Qt.PointingHandCursor)
+        top_buttons_layout.addWidget(self.history_refresh_button)
         top_buttons_layout.addWidget(self.pdf_button)
         top_buttons_layout.addWidget(self.filter_combo)
 
@@ -222,6 +229,12 @@ class HistoryView(QWidget):
         self.create_table_frame()
 
         self.history_layout.addLayout(title_buttons_layout) # Añadir el layout combinado al historial_layout
+        self.read_progress = QProgressBar()
+        self.read_progress.setRange(0, 0)
+        self.read_progress.setTextVisible(False)
+        self.read_progress.setMaximumHeight(4)
+        self.read_progress.hide()
+        self.history_layout.addWidget(self.read_progress)
         self.history_layout.addLayout(self.history_sections_layout)
         self.history_layout.addStretch(1)
 
@@ -233,13 +246,17 @@ class HistoryView(QWidget):
         self.populate_table()
 
     def on_new_measurement(self, payload: dict):
+        if self._defer_load and not self._accept_reads:
+            return
         if getattr(self, "_refresh_pending", False):
             return
         self._refresh_pending = True
-        QTimer.singleShot(300, self._do_refresh_history)
+        self._refresh_timer.start()
 
     def _do_refresh_history(self):
         try:
+            if self._defer_load and not self._accept_reads:
+                return
             self.populate_table(force=True)
         finally:
             self._refresh_pending = False
@@ -299,7 +316,7 @@ class HistoryView(QWidget):
         )
         self.empty_table_state.hide()
         record_layout.addWidget(self.empty_table_state, 1)
-        record_layout.addWidget(self.table, 1, alignment=Qt.AlignCenter)
+        record_layout.addWidget(self.table, 1)
 
         self.pagination_layout = QHBoxLayout()
         self.pagination_layout.setAlignment(Qt.AlignCenter)
@@ -628,7 +645,7 @@ class HistoryView(QWidget):
         # Un conjunto vacío es un estado normal; no interrumpir al usuario
         # con un modal durante la construcción inicial de HomeView.
 
-    def update_graphs(self, data):
+    def update_graphs(self, data, *, snapshot=None):
         """Actualiza las gráficas con los datos proporcionados"""
         if not data:
             return
@@ -636,7 +653,7 @@ class HistoryView(QWidget):
         self.graphics_empty_state.hide()
         self.graphics_container.show()
 
-        filter_name = self.filter_combo.currentText()
+        filter_name = snapshot["filter"] if snapshot is not None else self.filter_combo.currentText()
 
         # Configuración inicial de ejes Y para todas las gráficas
         self.ax1.clear()
@@ -647,7 +664,7 @@ class HistoryView(QWidget):
         try:
             if filter_name == "Todo":
                 # Obtener promedios generales
-                averages = get_all_averages(strict=True)
+                averages = snapshot["values"] if snapshot is not None else get_all_averages(strict=True)
                 if averages and all(p is not None for p in averages):
                     avg_ph, avg_orp, avg_water_temperature, avg_water_level, avg_air_temperature, avg_air_humidity = averages
 
@@ -694,9 +711,9 @@ class HistoryView(QWidget):
                         self.ax3.text(i, val, f"{val:.2f}", ha='center', va='bottom', color='white')
 
             elif filter_name == "Mes anterior":
-                weeks_data = get_weekly_averages(strict=True)
+                weeks_data = snapshot["values"] if snapshot is not None else get_weekly_averages(strict=True)
                 if weeks_data and len(weeks_data) > 0 and all(all(v is not None for v in s) for s in weeks_data):
-                    week_labels = get_date_ranges(weeks=True)  # Formato "May 17 - Abr 21"
+                    week_labels = snapshot["labels"] if snapshot is not None else get_date_ranges(weeks=True)
                     ph_values = [s[0] for s in weeks_data]
                     orp_values = [s[1] for s in weeks_data]
                     water_temperature_values = [s[2] for s in weeks_data]
@@ -750,9 +767,9 @@ class HistoryView(QWidget):
 
             elif filter_name in ["Último trimestre", "Último semestre", "Último año"]:
                 months = 3 if filter_name == "Último trimestre" else 6 if filter_name == "Último semestre" else 12
-                months_data = get_monthly_averages(months, strict=True)
+                months_data = snapshot["values"] if snapshot is not None else get_monthly_averages(months, strict=True)
                 if months_data and len(months_data) > 0 and all(all(v is not None for v in m) for m in months_data):
-                    month_labels = get_date_ranges(months=months)  # Formato "May - Abr"
+                    month_labels = snapshot["labels"] if snapshot is not None else get_date_ranges(months=months)
                     ph_values = [s[0] for s in months_data]
                     orp_values = [s[1] for s in months_data]
                     water_temperature_values = [s[2] for s in months_data]
@@ -838,6 +855,8 @@ class HistoryView(QWidget):
         self.ax1.legend(handles_left + handles_right, labels_left + labels_right)
 
     def populate_table(self, *_unused, force=False):
+        if getattr(self, "_defer_load", False) is True:
+            return self.load_history_async(force=force)
         filter_name = (self.filter_combo.currentText() or "").strip()
 
         if (not force) and getattr(self, "current_filter", None) == filter_name:
@@ -884,6 +903,16 @@ class HistoryView(QWidget):
         else:
             self.show_error_message(f"No hay datos disponibles para el filtro: {filter_name}")
 
+    def _history_read_ports(self, filter_name):
+        actions = {"Todo": get_all_measurements, "Mes anterior": get_measurements_by_month,
+                   "Último trimestre": get_measurements_by_quarter,
+                   "Último semestre": get_measurements_by_semester, "Último año": get_measurements_by_year}
+        if filter_name not in actions:
+            raise ValueError("Unsupported history filter")
+        months = {"Último trimestre": 3, "Último semestre": 6, "Último año": 12}.get(filter_name)
+        aggregate = get_all_averages if filter_name == "Todo" else get_monthly_averages if months else get_weekly_averages
+        return actions[filter_name], aggregate, get_date_ranges, months
+
     def show_page(self):
         start_index = self.current_page * self.records_per_page
         end_index = start_index + self.records_per_page
@@ -916,6 +945,9 @@ class HistoryView(QWidget):
 
     def generate_pdf(self):
         """Genera un PDF con gráficas y datos del filtro seleccionado"""
+        if getattr(self, "_defer_load", False) is True and not self._can_export_history_snapshot():
+            self._history_expired()
+            return
         if not self.all_data or not self.pdf_button.isEnabled() or getattr(self, "_pdf_exporting", False):
             return
         staged_path = None
@@ -926,6 +958,9 @@ class HistoryView(QWidget):
                 self, "Guardar PDF", "", "Archivos PDF (*.pdf)", options=options
             )
             if not file_path or not self.all_data or not self.pdf_button.isEnabled():
+                return
+            if getattr(self, "_defer_load", False) is True and not self._can_export_history_snapshot():
+                self._history_expired()
                 return
             destination = Path(file_path)
             # Snapshot on the UI thread after the native file dialog: it can
@@ -968,6 +1003,8 @@ class HistoryView(QWidget):
                 self._pdf_exporting = False
                 self.pdf_button.setText("Exportar PDF")
                 self.pdf_button.setEnabled(bool(self.all_data))
+                if getattr(self, "_defer_load", False) is True:
+                    self.pdf_button.setEnabled(bool(self.all_data) and self._can_export_history_snapshot())
 
     def _write_pdf(self, file_path, temp_dir, rows, filter_name, figures):
         """Synchronous rendering; do not pass live Qt/Matplotlib figures to workers."""

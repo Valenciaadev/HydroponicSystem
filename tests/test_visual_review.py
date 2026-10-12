@@ -106,7 +106,7 @@ def build_home(size, *, is_admin=True):
 
 def wait_for_home_reads(home):
     """QA only: drain queued delivery before checking/capturing page content."""
-    readers = [home.summary_widget._range_reader, home.sensor_widget._status_reader]
+    readers = [home.summary_widget._range_reader, home.sensor_widget._status_reader, home.history_widget._reader]
     if home.is_admin:
         readers.extend((home.user_management_widget._reader, home.crop_management_widget._reader,
                         home.automation_widget._reader, home.smart_rule_widget._reader,

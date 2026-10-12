@@ -275,7 +275,7 @@ class HomeView(QWidget):
             can_control=self.is_admin,
         )
         self.sensor_widget = SensorView(self.parent_app, embed=True, defer_load=True)
-        self.history_widget = HistoryView(self.parent_app, embed=True)
+        self.history_widget = HistoryView(self.parent_app, embed=True, defer_load=True)
         self.alert_widget = AlertView(self.parent_app, embed=True, defer_load=True)
         if self.is_admin:
             self.user_management_widget = UserManagementView(self.parent_app, embed=True, defer_load=True)
@@ -498,6 +498,12 @@ class HomeView(QWidget):
             self.btn_smart_rules.setChecked(True)
 
     def closeEvent(self, event):
+        stop_history = getattr(getattr(self, "history_widget", None), "stop_reads", None)
+        try:
+            if callable(stop_history):
+                stop_history()
+        except Exception as error:
+            _logout_failed(error, "stop_history_reads")
         for name in ("automation_widget", "smart_rule_widget"):
             stop_rules = getattr(getattr(self, name, None), "stop_reads", None)
             try:
