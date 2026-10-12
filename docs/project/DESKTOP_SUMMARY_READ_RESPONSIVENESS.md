@@ -1,6 +1,7 @@
 # PERF-01 — Rangos del cultivo en Inicio
 
-2026-10-11. HD-022 / Desktop #27 abierto. Slice local, CI propia pendiente.
+2026-10-11. HD-022 / Desktop #27 abierto. 5d4319b publicado con 14b8dbb;
+CI 38195887145 SUCCESS amd64/ARM64, primer intento.
 
 ## Alcance
 
@@ -63,8 +64,10 @@ tras corregir el fallo de cierre inyectado. Compilación/pip/diff PASS.
 
 ## Pendiente
 
-Solicitar autorización para publicar este slice y verificar su CI propia.
-PERF-01 permanece abierto: otras
-lecturas iniciales/readers (Avisos/Sensores/Reglas), gráficas, Historial/PDF y
+Push autorizado 5d4319b/14b8dbb cumplido: 38195887145 SUCCESS ambos jobs,
+266/206 UI/API (1 skip por runner), 13 Inicio; ambos 27 media/controller,
+runtime/artifacts, amd64 renders/upgrade/remove. No rerun ni nuevo SIGSEGV.
+PERF-01 permanece abierto: Avisos tiene nuevo slice local separado, otras
+lecturas iniciales/readers (Sensores/Reglas), gráficas, Historial/PDF y
 escrituras/ownership aún pendientes. No Qt/OS/dependencias/contratos nuevos,
 DB persistente, hardware, Jetson, secretos ni deployment; #27 no se cierra.

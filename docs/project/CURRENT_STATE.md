@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-11**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: Cultivos/renderer publicados con CI verde; PERF-01 Inicio local.**
+HD-022 / Desktop #27: Inicio publicado/CI verde; PERF-01 Avisos local.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `03d6d1b` (renderer `219a8a9`, Cultivos `a2dd80c`); Linux `38179656840` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `5d4319b` PERF-01 Inicio + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `14b8dbb` (Inicio `5d4319b`); Linux `38195887145` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `e49a67c` PERF-01 Avisos + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -65,8 +65,12 @@ Sin rerun: stack nativo y defecto de previews todavía vivos documentados en
 DESKTOP_RENDERER_LIFECYCLE.md. El usuario autorizó y se publicaron exactamente
 `219a8a9`, `a2dd80c` y `03d6d1b`: CI `38179656840` SUCCESS amd64/ARM64 en
 primer intento, sin rerun. Ambos verifican lifecycle/Cultivos y codecs;
-amd64 también renders y upgrade/remove. Inicio `5d4319b` local, no cubierto
-por esa CI anterior. Web/Mobile sin cambios. Los tres repos estaban
+amd64 también renders y upgrade/remove. El usuario autorizó y se publicaron
+`5d4319b`/`14b8dbb`: CI `38195887145` SUCCESS ambos jobs, primer intento,
+incluidas 13 regresiones Inicio/renders/codecs/runtime/artifacts. Sin rerun ni
+reaparición SIGSEGV en ese corte; conservar su historial y límites de diagnóstico.
+Avisos `e49a67c` local, no cubierto por esa CI anterior. Web/Mobile sin cambios.
+Los tres repos estaban
 limpios al iniciar; ninguna acción Jetson/hardware/DB persistente.
 No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
@@ -74,7 +78,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **PERF-01 Usuarios/Cultivos publicados, renderer CI verde; Inicio local. PERF-01 y #27 abiertos**.
+- Subfase: **PERF-01 Usuarios/Cultivos/Inicio publicados y CI verde; Avisos local. PERF-01 y #27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -354,7 +358,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   runner), incluidos 16 Cultivos + 2 renderer lifecycle. Ambos pasan 27 media/
   controller, runtime/artifacts; renders y paquete lifecycle amd64 verdes.
   Ver DESKTOP_CROP_READ_RESPONSIVENESS.md. #27 permanece OPEN.
-- **PERF-01 Inicio `5d4319b` LOCAL / PUSH Y CI PENDIENTES**: ambos roles usan
+- **PERF-01 Inicio `5d4319b` PUBLICADO / CI LINUX SUCCESS**: ambos roles usan
   catálogo/rangos en worker; generation/identidad/permiso de delivery descartan
   datos antiguos. Una lectura en vuelo, última petición coalesced; hide/cierre
   limpian, show lee selección vigente, cambio oculto no inicia trabajo extra.
@@ -370,6 +374,29 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Hortalizas detalle inspeccionados. Compilación/pip/diff PASS. Ver
   DESKTOP_SUMMARY_READ_RESPONSIVENESS.md, evidencia fuera de Git `perf01-summary/`.
   Figuras/draw/escrituras siguen síncronos; no SLA real ni #27 cerrado.
+  Publicado con `14b8dbb`: CI `38195887145` SUCCESS amd64/ARM64, primer intento.
+  amd64 12 scripts/entorno + 266 UI/API, ARM64 206 UI/API (1 skip OpenAPI cada
+  uno), incluidos 13 Inicio; ambos pasan 27 media/controller, runtime/artifacts,
+  y amd64 renders/lifecycle de paquete. No reaparición SIGSEGV ni rerun.
+- **PERF-01 Avisos `e49a67c` LOCAL / PUSH Y CI PENDIENTES**: Home ambos roles
+  crea panel lazy sin consulta inicial; show lee schema/listado en worker con
+  métodos capturados, sin widgets. Generation/identidad/hide/cierre invalidan
+  filas y delivery, una lectura en vuelo/relectura coalesced; cada reapertura
+  una query, sin refresh duplicado de Home. Conteo desconocido al cargar/error,
+  cero solo en vacío exitoso; filtros actuales y error parcial limpio.
+  Repro previo fake: lectura vieja devolvía open tras refresh acknowledged.
+  Compat sync ahora cancela delivery antiguo; postwrite async no puede restaurarlo.
+  Revisión humana sigue síncrona, guardada contra reentrada/otra identidad, UUID
+  una vez/acción, sin retry/rollback/resolución/ACK físico fingidos. Confirmada
+  + refresh fallido explica ambos resultados; no presenta outcome a otra sesión.
+  Una construcción de tarjetas por snapshot; finished libera botones existentes.
+  Cleanup protegido/finally modal, sin saneamiento universal de exec. **16 nuevas
+  regresiones, 434/434 Python oficiales** con MariaDB temporal/fresh Core v7/
+  cleanup; **94/94 focales Windows y Linux**, render responsive/review ambos
+  roles PASS. Linux admin aviso/worker vacío y Qt Windows error/revisado
+  inspeccionados con texto. Compile/pip/diff PASS. Ver
+  DESKTOP_ALERT_READ_RESPONSIVENESS.md, evidencia `perf01-alerts/` fuera de Git.
+  No DB persistente/Jetson/hardware/servidor; otros readers/draw/escrituras pendientes.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -556,14 +583,17 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    renderer, ARM64 SUCCESS, stack conservado. No rerun. Push autorizado
    `219a8a9`/`a2dd80c`/`03d6d1b` cumplido: `38179656840` SUCCESS ambos jobs,
    primer intento, 16 Cultivos/2 lifecycle/renders/codecs/artifacts verificados.
-   Pedir autorización para publicar Desktop `5d4319b` y checkpoint de este
-   corte a `origin/feature/db-v2`. Web/Mobile sin cambios nuevos. Verificar
-   ambos jobs con 13 regresiones Inicio y renders completos;
+   Push autorizado `5d4319b`/`14b8dbb` cumplido: `38195887145` SUCCESS ambos
+   jobs primer intento, 266/206 UI/API (1 skip por runner), 13 Inicio, 27 media
+   por arquitectura/renders/runtime/artifacts. Pedir autorización para publicar
+   Desktop `e49a67c` y checkpoint de este corte a `origin/feature/db-v2`.
+   Web/Mobile sin cambios nuevos. Verificar ambos jobs con las 16 regresiones
+   Avisos y 2 legacy Avisos, incluyendo renders completos;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
 4. Identidad/control/reglas/cierre/PDF publicados/CI verde histórica; Usuarios
-   y Cultivos publicados/CI verde; Inicio local verificado. No rehacerlos.
-   Tras CI propia, auditar otros lectores (Avisos/Sensores/Reglas) y
+   Cultivos/Inicio publicados/CI verde; Avisos local verificado. No rehacerlos.
+   Tras CI propia, auditar otros lectores (Sensores/Reglas) y
    ownership/generaciones de lecturas ya en vuelo durante mutación/logout.
    Preservar desired/reported,
    sent/ACK y resultado ambiguo sin rollback/retry físico fingido.

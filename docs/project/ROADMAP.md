@@ -591,13 +591,24 @@ guardia de selección y sin retry/rollback ficticio. Escritura sigue síncrona.
 Linux + render. Publicado con `03d6d1b`, CI `38179656840` SUCCESS amd64/ARM64,
 253/193 UI/API (1 skip por runner), 16 Cultivos/2 lifecycle, 27 media/controller
 por arquitectura, renders/runtime/artifacts. Ver DESKTOP_CROP_READ_RESPONSIVENESS.md.
-Inicio `5d4319b` local: rangos/catálogo worker, generation/identidad y relectura
+Inicio `5d4319b` publicado: rangos/catálogo worker, generation/identidad y relectura
 última petición coalesced para ambos roles; hide/show/close y cleanup fallido
 protegidos. QA espera delivery antes de expandir Hortalizas, no UI productiva.
 13 regresiones nuevas; 418 Python con DB temporal/cleanup, 103 focales Windows/
 Linux + renders; captura Qt Windows trabajador y Linux admin inspeccionadas.
 Gráficas/draw siguen sync. Ver DESKTOP_SUMMARY_READ_RESPONSIVENESS.md.
-CI del nuevo código pendiente; siguiente otros readers/Historial/PDF.
+Publicado con `14b8dbb`, `38195887145` SUCCESS ambos jobs primer intento:
+266/206 UI/API (1 skip por runner), 13 Inicio y 27 media/controller por
+arquitectura, renders/runtime/artifacts. No nuevo SIGSEGV ni rerun.
+Avisos `e49a67c` local: constructor lazy, lectura worker al abrir ambos roles,
+generation/identidad/coalescing/hide/reapertura, error frente a vacío y revisión
+humana con guardia/postwrite async sin retry/rollback/resolución física fingidos.
+Race viejo open después de acknowledged reproducido con fakes; compat sync
+descarta delivery viejo. finished libera controles sin construir tarjetas dos
+veces. 16 regresiones, 434 Python/DB temporal/cleanup y 94 focales Windows/Linux;
+renders ambos roles, Linux y Qt Windows estados error/revisado inspeccionados.
+Ver DESKTOP_ALERT_READ_RESPONSIVENESS.md. CI propia pendiente;
+siguiente lectores Sensores/Reglas y Historial/PDF/figuras/escrituras.
 No redacción universal.
 CI-02 reaparece en `38178177732`, fase de salida localizada; sonda confirma
 11 widgets nativos sobrevivientes a close/main. Fix `219a8a9` mantiene
