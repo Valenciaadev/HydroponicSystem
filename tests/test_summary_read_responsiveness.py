@@ -74,10 +74,14 @@ class SummaryReadResponsivenessTests(unittest.TestCase):
     def test_delayed_constructor_reads_run_in_worker_and_deliver_to_ui(self):
         caller, workers = get_ident(), []
         read, entered, release = self.delayed(CATALOG)
+        query_finished = Event()
         def query(**kwargs):
             self.assertEqual(kwargs, {"strict": True})
             workers.append(get_ident())
-            return read()
+            try:
+                return read()
+            finally:
+                query_finished.set()
         def ranges(crop_id, **kwargs):
             self.assertEqual(crop_id, 7)
             self.assertEqual(kwargs, {"strict": True})
@@ -94,12 +98,13 @@ class SummaryReadResponsivenessTests(unittest.TestCase):
             self.assertIn("no disponibles", view.tooltips_dict["Nivel pH del agua"])
             ticks = []
             timer = QTimer()
-            timer.timeout.connect(lambda: ticks.append(get_ident()))
+            timer.timeout.connect(lambda: ticks.append((get_ident(), not query_finished.is_set())))
             timer.start(5)
             QTest.qWait(80)
             timer.stop()
-            self.assertGreaterEqual(len(ticks), 3)
-            self.assertEqual(set(ticks), {caller})
+            self.assertTrue(any(thread == caller and blocked for thread, blocked in ticks),
+                            "Qt debe procesar un evento mientras la consulta sigue bloqueada")
+            self.assertEqual({thread for thread, _ in ticks}, {caller})
             applied, original = [], view._build_tooltips_from_sensors_data
             view._build_tooltips_from_sensors_data = lambda *args: (applied.append(get_ident()), original(*args))
             release.set()

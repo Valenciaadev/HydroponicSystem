@@ -413,6 +413,7 @@ class SensorView(QWidget):
     def stop_reads(self):
         self._accept_reads = False
         self._invalidate_delivery()
+        self._close_sensor_info()
         self._freshness_timer.stop()
         self._catalog_ready = False
         self._clear_catalog()
@@ -480,14 +481,17 @@ class SensorView(QWidget):
         self.telemetry_status_banner.set_status(aggregate)
 
     def show_sensor_info(self, sensor_key):
-        self._active_dialog = None
+        if getattr(self, "_active_dialog", None) is not None:
+            return
+        dialog = None
         try:
-            self._active_dialog = SensorInfoDialog(
+            dialog = self._active_dialog = SensorInfoDialog(
                 self,
                 sensor_key,
                 defer_load=True,
+                session_provider=self._user_id,
             )
-            self._active_dialog.exec_()
+            dialog.exec_()
         except Exception as error:
             log_event(LOGGER, logging.ERROR, "desktop.sensor.dialog.failed",
                       component="sensor_view", operation="open_info",
@@ -499,6 +503,31 @@ class SensorView(QWidget):
                 icon=QMessageBox.Critical,
             )
         finally:
-            if self._active_dialog is not None:
-                self._active_dialog.deleteLater()
-            self._active_dialog = None
+            try:
+                if dialog is not None:
+                    dialog._stop_reads_safely()
+                    dialog.deleteLater()
+            except Exception as error:
+                log_event(LOGGER, logging.WARNING, "desktop.sensor.dialog.cleanup.failed",
+                          component="sensor_view", operation="dispose_info",
+                          exception_type=type(error).__name__, outcome="unconfirmed")
+            finally:
+                if getattr(self, "_active_dialog", None) is dialog:
+                    self._active_dialog = None
+
+    def _close_sensor_info(self):
+        dialog = getattr(self, "_active_dialog", None)
+        if dialog is None:
+            return
+        try:
+            dialog._stop_reads_safely()
+        except Exception as error:
+            log_event(LOGGER, logging.WARNING, "desktop.sensor.dialog.cleanup.failed",
+                      component="sensor_view", operation="stop_info",
+                      exception_type=type(error).__name__, outcome="unconfirmed")
+        try:
+            dialog.reject()
+        except Exception as error:
+            log_event(LOGGER, logging.WARNING, "desktop.sensor.dialog.cleanup.failed",
+                      component="sensor_view", operation="close_info",
+                      exception_type=type(error).__name__, outcome="unconfirmed")

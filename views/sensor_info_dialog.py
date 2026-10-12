@@ -40,13 +40,21 @@ class SensorInfoDialog(QDialog):
         self,
         parent_app,
         sensor_key=None,
-        *, defer_load=False,
+        *, defer_load=False, session_provider=None,
     ):
         super().__init__(parent_app)
         self.setObjectName("SensorInfoDialog")
 
         self.sensor_key = sensor_key
         self.parent_app = parent_app
+        self._defer_load = defer_load
+        self._session_provider = session_provider or getattr(parent_app, "get_authenticated_user_id", None)
+        self._reader = BackgroundCall(self)
+        self._reader.finished.connect(self._read_finished)
+        self._read_generation = 0
+        self._accept_results = True
+        self._read_again = False
+        self._metadata_status = "idle"
 
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setWindowModality(Qt.WindowModal)
@@ -198,6 +206,11 @@ class SensorInfoDialog(QDialog):
         button_layout = QHBoxLayout()
         button_layout.addStretch(1)
         button_layout.setSpacing(10)
+        self.retry_button = QPushButton("Actualizar")
+        self.retry_button.setProperty("variant", "outline")
+        self.retry_button.clicked.connect(self.load_sensor_data_async)
+        self.retry_button.setEnabled(self.sensor_key is not None)
+        button_layout.addWidget(self.retry_button)
 
         button_layout.addWidget(
             back_button
@@ -228,15 +241,11 @@ class SensorInfoDialog(QDialog):
         self.setLayout(
             layout
         )
+        self.finished.connect(lambda _result: self._stop_reads_safely())
 
         if self.sensor_key is not None:
             if defer_load:
-                self.name_input.input_field.setPlaceholderText("Cargando…")
-                self._reader = BackgroundCall(self)
-                query = get_sensor_info
-                key = self.sensor_key
-                self._reader.start(lambda: query(key, strict=True), self._apply_sensor_data,
-                                   self._sensor_unavailable)
+                self.load_sensor_data_async()
             else:
                 self.load_sensor_data()
 
@@ -333,15 +342,123 @@ class SensorInfoDialog(QDialog):
         return container
 
     def load_sensor_data(self):
+        self._invalidate_delivery()
         try:
             sensor = get_sensor_info(
                 self.sensor_key, strict=True
             )
+            self._apply_sensor_data(sensor)
         except Exception as error:
             self._sensor_unavailable(error)
-            return
+        finally:
+            self._read_finished()
 
-        self._apply_sensor_data(sensor)
+    def _invalidate_delivery(self):
+        self._read_generation += 1
+        self._read_again = False
+        self._reader.cancel_delivery()
+
+    def _session_id(self):
+        return self._session_provider() if callable(self._session_provider) else None
+
+    def _owns_result(self, generation, key, session_id):
+        if not self._accept_results or generation != self._read_generation or key != self.sensor_key:
+            return False
+        try:
+            return session_id == self._session_id()
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.sensor.info.identity.failed",
+                      component="sensor_info_dialog", operation="delivery",
+                      exception_type=type(error).__name__, outcome="failed")
+            return False
+
+    def _stale_result(self):
+        self._clear_sensor_fields()
+        self._metadata_status = "idle"
+        self.name_input.input_field.setPlaceholderText("Datos pendientes. Pulsa Actualizar.")
+
+    def load_sensor_data_async(self):
+        self._read_generation += 1
+        self._read_again = True
+        self._reader.cancel_delivery()
+        if not self._accept_results:
+            return False
+        self._clear_sensor_fields()
+        self._metadata_status = "loading"
+        self.name_input.input_field.setPlaceholderText("Cargando…")
+        self.retry_button.setText("Cargando…")
+        self.retry_button.setEnabled(False)
+        if self._reader.running:
+            return False
+        return self._start_read()
+
+    def _start_read(self):
+        self._read_again = False
+        generation, key = self._read_generation, self.sensor_key
+        if key is None:
+            self._sensor_unavailable()
+            self._read_finished()
+            return False
+        try:
+            session_id = self._session_id()
+            query = get_sensor_info
+            def loaded(sensor):
+                if not self._owns_result(generation, key, session_id):
+                    self._stale_result()
+                    return
+                try:
+                    if sensor is not None and sensor.get("key") != key:
+                        raise ValueError("Metadata del sensor no corresponde a la consulta.")
+                    self._apply_sensor_data(sensor)
+                except Exception as error:
+                    self._sensor_unavailable(error)
+            def failed(error):
+                if self._owns_result(generation, key, session_id):
+                    self._sensor_unavailable(error)
+                else:
+                    self._stale_result()
+            return self._reader.start(lambda: query(key, strict=True), loaded, failed)
+        except Exception as error:
+            self._sensor_unavailable(error)
+            self._read_finished()
+            return False
+
+    def _read_finished(self):
+        if self._reader.running:
+            return
+        if self._read_again and self._accept_results:
+            self._start_read()
+            return
+        self.retry_button.setText("Actualizar")
+        self.retry_button.setEnabled(self.sensor_key is not None)
+
+    def stop_reads(self):
+        self._accept_results = False
+        self._invalidate_delivery()
+        self._metadata_status = "idle"
+        self._clear_sensor_fields()
+
+    def _stop_reads_safely(self):
+        try:
+            self.stop_reads()
+        except Exception as error:
+            log_event(LOGGER, logging.WARNING, "desktop.sensor.info.cleanup.failed",
+                      component="sensor_info_dialog", operation="stop_reads",
+                      exception_type=type(error).__name__, outcome="unconfirmed")
+
+    def hideEvent(self, event):
+        self._stop_reads_safely()
+        super().hideEvent(event)
+
+    def closeEvent(self, event):
+        self._stop_reads_safely()
+        super().closeEvent(event)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._accept_results = True
+        if self._metadata_status == "idle" and self.sensor_key is not None:
+            self.load_sensor_data_async()
 
     def _apply_sensor_data(self, sensor):
         if sensor is None:
@@ -350,6 +467,7 @@ class SensorInfoDialog(QDialog):
         try:
             self._clear_sensor_fields()
             self._set_sensor_fields(sensor)
+            self._metadata_status = "ready"
         except Exception as error:
             self._sensor_unavailable(error)
 
@@ -360,6 +478,7 @@ class SensorInfoDialog(QDialog):
             container.input_field.setPlaceholderText("")
 
     def _sensor_unavailable(self, error=None):
+        self._metadata_status = "error" if error is not None else "absent"
         self._clear_sensor_fields()
         self.name_input.input_field.setPlaceholderText(
             "No fue posible cargar los datos" if error is not None else "Sensor no disponible"
