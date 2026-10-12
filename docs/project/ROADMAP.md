@@ -698,15 +698,23 @@ Windows/Linux vendor/venv tipo Jetson; QA PDF semanal/anual/pies/numeración y
 review ambos roles. Publicado con 761c33d, 38303472107 SUCCESS ambos jobs
 intento 1: 480/420 UI/API (1 skip cada uno), 15 PDF y ambos 27 media/renders/
 runtime/upgrade/remove/artifacts. DESKTOP_HISTORY_PDF_RESPONSIVENESS.md.
-Gráficas a demanda locales 54aaea8: Home ambos roles crea/dibuja solo al abrir
+Gráficas a demanda 54aaea8: Home ambos roles crea/dibuja solo al abrir
 con snapshot suficiente, reutiliza sin READ; contexto/sesión/error parcial/
 cleanup/rc_context y sync compat conservados. 15 nuevas + 1 guarda PDF evita
 finished cancelado habilitando datos incompletos. 637 oficiales/DB temporal/
 cleanup antes de la guarda aislada; final 116 Windows y Linux vendor/venv
 115 previos + 53 finales cada uno. QA tabla/gráficas/error ambos roles revisada.
 Muestra sintética cerrada 3/3 canvases/draw→0/0; no SLA ni volumen real.
-Push/CI propios pendientes; DESKTOP_HISTORY_GRAPH_DEMAND.md.
-Draw visible/volumen/commit a disco/escrituras siguen por auditar;
+Publicado con be71f56, 38320960352 SUCCESS ambos jobs intento 1, 496/436 UI/API
+(1 skip cada uno), 15 demand/16 PDF y ambos 27 media/renders/runtime/artifacts.
+DESKTOP_HISTORY_GRAPH_DEMAND.md. Copias/JSON locales 7aa6a55: worker READ freeze
+tuples, captura referencias PDF sin scan Qt, batches 512 cancelables/BytesIO,
+protocolo/contenido sin truncar; sync lists/renderer intactos. 14 nuevas, 651
+oficiales/cleanup antes del test extra child, 130 finales Windows y cada perfil
+Linux, incluido proceso real 513 filas/24 páginas. Peak sintético padre 80k
+22.81→4.69 MiB, no RSS/Jetson/SLA. Push/CI propios pendientes;
+DESKTOP_HISTORY_SNAPSHOT_VOLUME.md. READ/JSON/PDF completos siguen en memoria.
+Draw visible/volumen total/SQL paging/commit a disco/escrituras por auditar;
 no figuras Qt vivas en worker ni snapshot DB atómico/SLA global fingidos.
 OS-local vs Automation/IANA no unificado silenciosamente.
 Calendarios persistidos antiguos y alineación OS/sitio requieren revisión

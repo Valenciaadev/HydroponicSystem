@@ -81,8 +81,11 @@ remove/artifacts. Ese run NO cubre este PDF nuevo. CI añade el módulo ambos jo
 Seguimiento: b692c06/761c33d publicados con autorización; CI propia
 38303472107 SUCCESS ambos jobs intento 1, SHA 761c33d. 480/420 UI/API
 (1 skip cada uno), 15 PDF y ambos 27 media/renders/runtime/upgrade/remove/
-artifacts. Gráficas a demanda locales 54aaea8 y guarda de finished PDF frente
-a promedios incompletos: DESKTOP_HISTORY_GRAPH_DEMAND.md. No rehacer PDF.
+artifacts. Gráficas a demanda 54aaea8 y guarda de finished PDF frente
+a promedios incompletos publicadas con be71f56: 38320960352 SUCCESS ambos
+jobs intento 1; DESKTOP_HISTORY_GRAPH_DEMAND.md. Copias/JSON locales 7aa6a55
+con referencias congeladas y bloques: DESKTOP_HISTORY_SNAPSHOT_VOLUME.md.
+No rehacer PDF ni atribuirle al bloque local la CI anterior.
 
 Siguiente: publicar/verificar ese sucesor; después auditar volumen de
 Historial y escrituras restantes. UI draw visible y

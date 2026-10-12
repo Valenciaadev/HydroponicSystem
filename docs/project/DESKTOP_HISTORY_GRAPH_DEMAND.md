@@ -74,8 +74,14 @@ PDF anteriores y ambos 27 media/controller, runtime/renders/upgrade/remove/
 artifacts. Esa evidencia no cubre este slice nuevo, cuya propia CI requiere
 push autorizado. Módulo nuevo añadido a triggers y ambos jobs Linux.
 
-Siguiente: publicar/verificar este bloque; después auditar volumen/memoria/
-serialización/commit a disco y escrituras restantes. No SQL paging, renderer
+Seguimiento: 54aaea8/be71f56 publicados con autorización; CI propia
+38320960352 SUCCESS ambos jobs intento 1, SHA be71f56. 496/436 UI/API
+(1 skip cada uno), 15 demand/16 PDF y ambos 27 media/renders/runtime/artifacts.
+Copias/JSON locales 7aa6a55: DESKTOP_HISTORY_SNAPSHOT_VOLUME.md. No rehacer
+las gráficas a demanda; el nuevo bloque tiene su propio gate/evidencia.
+
+Siguiente: publicar/verificar ese sucesor; después auditar volumen total/
+SQL paging/commit a disco y escrituras restantes. No SQL paging, renderer
 visible async, snapshots DB atómicos o SLA global implementados por este
 slice. #27/PERF-01/CTRL-01/OPS-01 abiertos; no DB persistente, hardware,
 secretos, Jetson/servidor, deployment ni cambios Web/Mobile.

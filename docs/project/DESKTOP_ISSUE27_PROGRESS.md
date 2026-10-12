@@ -44,18 +44,26 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   UI/API (1 skip cada uno), 15 PDF y ambos 27 media/renders/runtime/artifacts.
   Guía DESKTOP_HISTORY_PDF_RESPONSIVENESS.md.
   No timestamps/calendarios persistidos tocados ni #27 cerrada.
-- Gráficas Historial a demanda locales 54aaea8, Home ambos roles, sin trabajo
+- Gráficas Historial a demanda 54aaea8, Home ambos roles, sin trabajo
   GUI cerrado; reutilización/contexto/cleanup/error/rc_context/sync compat.
   15 nuevas + 1 guarda de PDF cancelado/incompleto. 637 oficiales/cleanup antes
   de esa guarda; 116 focales finales Windows y 115 Linux previos + 53 finales
   en cada perfil. Capturas tabla/gráficas/error inspeccionadas; no SLA global.
-  Push/CI propios pendientes; guía DESKTOP_HISTORY_GRAPH_DEMAND.md.
+  Publicado con be71f56; 38320960352 SUCCESS ambos jobs intento 1,
+  496/436 UI/API (1 skip cada uno), 15 demand/16 PDF y ambos 27 media/artifacts.
+  Guía DESKTOP_HISTORY_GRAPH_DEMAND.md.
+- Copias/JSON Historial locales 7aa6a55: worker READ freeze tuples, captura
+  PDF compartida sin scan Qt, batches 512/cancel sin truncar/renderer nuevo.
+  14 nuevas, 651 oficiales/cleanup antes del test extra child, 130 finales
+  Windows/Linux cada perfil; child real 513 filas/24 páginas. Peak sintético
+  padre 80k 22.81→4.69 MiB, no SLA/Jetson/RSS. Push/CI propios pendientes;
+  DESKTOP_HISTORY_SNAPSHOT_VOLUME.md. Datos/JSON/PDF completos siguen en memoria.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar gráficas a demanda, revisar/alinear zona
+1. **Deuda técnica restante:** publicar/verificar copias/JSON, revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
-   draw visible/volumen de Historial, commit a disco y
+   draw visible/volumen total/SQL paging de Historial, commit a disco y
    escrituras. Auditar los demás entrypoints antes de dar por completa la
    matriz de errores/compatibilidad/accesibilidad y mantenimiento CI-01.
 2. **Transporte/operación:** CTRL-01 aún deja control productivo deshabilitado;

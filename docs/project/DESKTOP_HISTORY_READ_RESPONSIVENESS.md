@@ -77,8 +77,12 @@ Los límites de writer/figuras sync anteriores describen este corte READ;
 no volver a implementar la exportación diferida ya aplicada en el sucesor.
 
 Seguimiento: PDF b692c06/761c33d publicado y 38303472107 SUCCESS ambos jobs
-intento 1. Gráficas a demanda locales 54aaea8, no trabajo GUI cerrado; nueva
-guarda de exportación incompleta y evidencia en DESKTOP_HISTORY_GRAPH_DEMAND.md.
+intento 1. Gráficas a demanda 54aaea8, no trabajo GUI cerrado; nueva
+guarda de exportación incompleta y evidencia en DESKTOP_HISTORY_GRAPH_DEMAND.md;
+publicadas con be71f56/38320960352 SUCCESS ambos jobs intento 1. Copias/JSON
+locales 7aa6a55 congelan containers en worker y PDF captura referencias;
+DESKTOP_HISTORY_SNAPSHOT_VOLUME.md documenta cambio interno list→tuple diferido,
+compat sync conservada y volumen total todavía pendiente.
 No rehacer los lectores ni PDF; publicar/verificar CI propia del sucesor.
 Después volumen/escrituras: READ completa aún carga todas las filas del filtro;
 volumen/memoria, draw visible y SQL paging siguen por auditar, no se declara
