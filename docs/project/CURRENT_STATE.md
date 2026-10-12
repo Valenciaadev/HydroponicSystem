@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-12**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: guardas modales Reglas publicadas/CI verde; catálogos editor async locales.**
+HD-022 / Desktop #27: catálogos editor publicados/CI verde; historial de ejecuciones async local. TZ-01 pendiente.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `262a3af` (guardas modales `912b7c0`); Linux `38217592720` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `d686ebb` catálogos editor async + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `aab4834` (catálogos `d686ebb`); Linux `38222219355` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `ce582e6` historial ejecuciones async + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -82,7 +82,9 @@ lectores de Reglas `be21198`. El usuario autorizó y se publicaron
 19 lectores/renders/runtime/codecs/artifacts. No cubre el nuevo slice local
 `912b7c0`. El usuario autorizó y se publicaron `912b7c0`/`262a3af`:
 `38217592720` SUCCESS ambos jobs primer intento, 19 modales/WRITE incluidas,
-renders/runtime/codecs/artifacts. No cubre catálogos async locales `d686ebb`.
+renders/runtime/codecs/artifacts. El usuario autorizó y se publicaron
+`d686ebb`/`aab4834`: `38222219355` SUCCESS ambos jobs primer intento,
+17 catálogos/renders/runtime/codecs/artifacts. No cubre historial local `ce582e6`.
 Respuesta a consulta de avance/pendientes #27 persistida en
 DESKTOP_ISSUE27_PROGRESS.md; fase 31 activa, fases 32–34 no completadas.
 Web/Mobile sin cambios.
@@ -94,7 +96,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **PERF-01 lectores/guardas hasta Reglas publicados/CI verde; catálogos editor async local. PERF-01 y #27 abiertos**.
+- Subfase: **PERF-01 catálogos editor publicados/CI verde; historial de ejecuciones async local. TZ-01 datos horarios pendiente; PERF-01 y #27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -508,7 +510,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   amd64 12 scripts/entorno + 354 UI/API, ARM64 294 UI/API (1 skip OpenAPI por
   runner), 19 modales incluidas, ambos 27 media/controller, runtime/artifacts
   y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
-- **Catálogos de editores Reglas `d686ebb` LOCAL / PUSH Y CI PENDIENTES**:
+- **Catálogos de editores Reglas `d686ebb` PUBLICADOS / CI LINUX SUCCESS**:
   Home admin muestra preparación centrada/cancelable con progreso indeterminado;
   captura métodos no-Qt y consulta ambos catálogos active_only=True en worker.
   Solo snapshot completo/current ID/epoch/petición/modal abre el formulario
@@ -527,6 +529,32 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   CI nueva incluye módulo ambos jobs, no cubierto por run de guardas anterior.
   Siguiente READ async historial de ejecuciones; luego Historial/figuras/PDF/
   escrituras. No DB persistente, hardware, Jetson/servidor, contratos/framework.
+  Publicado con `aab4834`: `38222219355` SUCCESS ambos jobs primer intento;
+  amd64 12 scripts/entorno + 371 UI/API, ARM64 311 UI/API (1 skip OpenAPI por
+  runner), 17 catálogos incluidas, ambos 27 media/controller, runtime/artifacts
+  y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
+- **Historial ejecuciones `ce582e6` LOCAL / PUSH Y CI PENDIENTES**: Home admin
+  abre ventana inmediata/loading/cerrar; captura query service y UUID opcional
+  en Qt, worker limit=200, tabla Qt read-only con orden/columnas/helpers actuales.
+  Reader por página, petición/modal/Core ID/epoch, coalescing/reopen con datos
+  actuales y slot SQL retenido al cancelar. Hide/close limpia filas y descarta
+  delivery. Refresh elimina filas anteriores; fallo/None/render parcial vs empty
+  y retry READ explícito sin auto-retry. Sesión/provider invalidan con aviso de
+  lectura (no «no se envió» después de READ). Reentrada/WRITE bloqueados durante
+  modal; compat sync preservada. No WRITE/ACK/SQL/roles/contratos nuevos.
+  **18 regresiones nuevas, 535/535 Python oficiales**, MariaDB temporal/fresh
+  Core v7/cleanup; **220/220 focales Windows/Linux**, responsive/review ambos
+  roles Linux y loading/table/empty/error Qt Windows/Linux PASS/inspeccionados.
+  Compile/pip/diff PASS; ver DESKTOP_RULE_EXECUTION_HISTORY_RESPONSIVENESS.md.
+  QA fuera de Git `perf01-rule-execution-history/`. CI propia pendiente.
+- **TZ-01 pendiente / hallazgo anterior al slice**: venv pytz 2022.1 y default
+  America/Mexico_City convierten 2026-10-12T12:00Z→07:00/-05. IANA tzdb 2022f
+  retiró DST de México central tras 2022: para esa sonda corresponde 06:00/-06.
+  Async preserva el helper, no corrige/certifica timezone. Auditar datos horarios
+  en Windows/Linux/paquetes/calendario/periodos antes de operación real; no
+  reescribir timestamps UTC guardados ni actualizar dependencias incidentalmente.
+  Evidencia primaria/sonda en guía de historial e inventario. No DB persistente
+  ni horario/calibración/hardware reales modificados por esta auditoría.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -729,17 +757,21 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    27 media/controller, renders/runtime/artifacts. Push autorizado
    `912b7c0`/`262a3af` cumplido: `38217592720` SUCCESS ambos jobs primer intento,
    354/294 UI/API (1 skip por runner), 19 modales y ambos 27 media/controller,
-   renders/runtime/artifacts. Pedir autorización para publicar `d686ebb` +
-   checkpoint a Desktop `origin/feature/db-v2`. Web/Mobile sin cambios nuevos.
-   Verificar ambos jobs con 17 catálogos nuevos, guardas/lectores y renders;
+   renders/runtime/artifacts. Push autorizado `d686ebb`/`aab4834` cumplido:
+   `38222219355` SUCCESS ambos jobs primer intento, 371/311 UI/API (1 skip por
+   runner), 17 catálogos y ambos 27 media/controller/renders/runtime/artifacts.
+   Pedir autorización para publicar `ce582e6` + checkpoint a Desktop
+   `origin/feature/db-v2`. Web/Mobile sin cambios nuevos. Verificar ambos jobs
+   con 18 historial nuevas, guardas/lectores/catálogos y renders;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
 4. Identidad/control/reglas/cierre/PDF publicados/CI verde histórica; Usuarios
    Cultivos/Inicio/Avisos/Sensores/Características publicados/CI verde;
-   lectores y guardas modales/WRITE Reglas publicados/CI verde, catálogos async
-   locales verificados. No rehacerlos. Tras CI propia, mover a async la READ
-   del historial de ejecuciones, preservando contexto/
-   closure/modal/errores y guardas pre-service; no mover WRITE incidentalmente.
+   lectores/guardas/catálogos Reglas publicados/CI verde, historial ejecuciones
+   local verificado. No rehacerlos. Tras CI propia, auditar/corregir TZ-01 en
+   slice acotado de datos horarios/dependencia y verificación por plataforma;
+   después Historial general/figuras/PDF con ownership seguro. No cambiar
+   timestamps UTC persistidos ni mover WRITE incidentalmente.
    Preservar desired/reported,
    sent/ACK y resultado ambiguo sin rollback/retry físico fingido.
    Después PERF-01 por fronteras: lecturas/snapshots queued y PDF con ownership

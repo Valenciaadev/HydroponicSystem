@@ -650,7 +650,7 @@ y renders de ambos roles/modales/aviso inspeccionados. Compile/pip/diff PASS.
 Ver DESKTOP_RULE_MODAL_LIFECYCLE.md. Publicado con 262a3af, 38217592720 SUCCESS
 ambos jobs primer intento: 354/294 UI/API (1 skip por runner), 19 modales y
 ambos 27 media/controller, runtime/artifacts y amd64 renders/upgrade/remove.
-Catálogos editor async d686ebb local: preparación centrada/progreso/cancelar,
+Catálogos editor async d686ebb publicado: preparación centrada/progreso/cancelar,
 ports worker y formulario Qt solo con ambas listas actuales; guards ID/epoch/
 petición/modal, single-flight/coalescing/reapertura, error/None vs empty y
 retry READ explícito. No cambios de WRITE/versiones/roles/SQL ni snapshot
@@ -658,9 +658,22 @@ DB atómico fingido. 17 nuevas regresiones; 517 Python/DB temporal/cleanup,
 202 focales Windows/Linux y renders de ambos roles/preparación/error/handoff
 inspeccionados. QA inicial falló cleanup Mock.side_effect; script de captura
 corregido y solo captura repetida PASS, sin cambiar producción/omitir tests.
-Ver DESKTOP_RULE_CATALOG_RESPONSIVENESS.md. Push/CI propios pendientes;
-seguir READ async historial de ejecuciones, luego Historial/PDF/figuras/
-escrituras. #27/PERF-01 abiertos, no HIL/servidor/framework/contratos nuevos.
+Ver DESKTOP_RULE_CATALOG_RESPONSIVENESS.md. Publicado con aab4834:
+38222219355 SUCCESS ambos jobs primer intento: 371/311 UI/API (1 skip por
+runner), 17 catálogos y ambos 27 media/controller, renders/runtime/artifacts.
+Historial ejecuciones ce582e6 local: ventana inmediata/loading/cerrar, query
+worker con UUID capturado/limit=200, tabla read-only Qt/orden/helpers anteriores,
+request/Core ID/epoch/modal y descarte/refresh/coalescing/reopen seguros;
+fallo/None/render parcial vs empty y retry READ explícito. 18 nuevas regresiones,
+535 Python/DB temporal/cleanup, 220 focales Windows/Linux y renders de ambos
+roles/loading/table/empty/error inspeccionados. Compile/pip/diff PASS.
+Ver DESKTOP_RULE_EXECUTION_HISTORY_RESPONSIVENESS.md. Push/CI propios pendientes.
+TZ-01: pytz 2022.1 convierte México central octubre 2026 con DST obsoleto,
+hallazgo previo de helper/conversión/calendario, no causado/corregido por async.
+Corregir datos horarios en slice propio con pruebas por plataforma/periodos/
+DST/calendario antes de operación real, sin reescribir UTC persistidos ni
+offset fijo global. Después Historial general/PDF/figuras/escrituras.
+#27/PERF-01 abiertos, no HIL/servidor/framework/contratos nuevos.
 DESKTOP_ISSUE27_PROGRESS.md distingue este punto Fase 31 de manuales/validación/
 aceptación pendientes de fases 32–34; no porcentaje ni piloto operativo fingido.
 No redacción universal.

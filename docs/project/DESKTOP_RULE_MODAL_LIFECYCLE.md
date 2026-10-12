@@ -83,8 +83,8 @@ física nueva ni prueba de datos/cámara/hardware reales.
 CI 38217592720 sobre 262a3af SUCCESS ambos jobs, primer intento: 354/294 UI/API
 (1 skip OpenAPI por runner), 19 modales incluidas, ambos 27 media/controller,
 runtime/artifacts y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
-Evidencia QA fuera de Git: perf01-rule-modals/. Catálogos editor async d686ebb
-locales verificados, push/CI propios pendientes: DESKTOP_RULE_CATALOG_RESPONSIVENESS.md.
-Siguiente: READ async historial de ejecuciones;
+Evidencia QA fuera de Git: perf01-rule-modals/. Catálogos d686ebb/aab4834 publicados,
+38222219355 SUCCESS ambos jobs. Historial async ce582e6 local, push/CI pendientes:
+DESKTOP_RULE_EXECUTION_HISTORY_RESPONSIVENESS.md. Siguiente: TZ-01 y
 después Historial/figuras/PDF/escrituras y auditoría final/manuales/aceptación.
 No DB persistente, SQL, contratos, framework, secretos, Jetson/servidor ni HIL.

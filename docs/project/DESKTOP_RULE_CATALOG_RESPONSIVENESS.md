@@ -1,7 +1,7 @@
 # PERF-01 — Preparación async de editores de Reglas
 
-2026-10-12. Fase 31 / HD-022 / Desktop #27 abierto. Slice local; push/CI propios
-pendientes. Continúa DESKTOP_RULE_MODAL_LIFECYCLE.md, sin cambiar dominio.
+2026-10-12. Fase 31 / HD-022 / Desktop #27 abierto. d686ebb/aab4834 publicados;
+CI 38222219355 SUCCESS ambos jobs. Continúa DESKTOP_RULE_MODAL_LIFECYCLE.md.
 
 ## Ruta real y compatibilidad
 
@@ -68,9 +68,12 @@ corrigió para parchear el método del repository, y solo esa captura se repiti�
 PASS Linux/Windows, sin rerun de suite ni cambio de producción para ocultarlo.
 QA espera lectura/layout/paint solo antes de capturar; no se añade wait a la
 navegación productiva. Evidencia fuera de Git: perf01-rule-catalogs/.
-CI incluye el módulo en amd64/ARM64; el run verde del bloque modal publicado
-no acredita este código nuevo.
+CI 38222219355 SUCCESS ambos jobs primer intento sobre aab4834: 371/311 UI/API
+(1 skip OpenAPI por runner), 17 catálogos, ambos 27 media/controller, runtime/
+artifacts y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
 
-Siguiente: READ async de historial de ejecuciones; después Historial/figuras/
+Historial ejecuciones async ce582e6 local verificado; push/CI propios pendientes.
+Ver DESKTOP_RULE_EXECUTION_HISTORY_RESPONSIVENESS.md. Siguiente: TZ-01 (datos
+horarios obsoletos) y después Historial general/figuras/
 PDF/escrituras y demás deuda/documentación/testing/aceptación de #27. Sin SQL,
 contratos, cambios Qt/framework, secretos, servidor/Jetson ni deployment.
