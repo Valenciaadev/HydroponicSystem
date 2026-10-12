@@ -1,0 +1,193 @@
+"""UI ownership for isolated PDF computation and an atomic local commit."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import logging
+from datetime import datetime
+from decimal import Decimal
+from pathlib import Path
+from threading import Event
+from time import monotonic
+
+from views.background import BackgroundCall
+from config.logging_config import log_event
+
+
+LOGGER = logging.getLogger("hydrobox.history_pdf")
+
+
+def _plain_cell(value):
+    if value is None or isinstance(value, (str, int, float)):
+        return value
+    if isinstance(value, datetime):
+        return str(value)
+    if isinstance(value, Decimal):
+        return str(value)
+    raise ValueError("Unsupported report cell")
+
+
+def compute_history_pdf(snapshot, cancelled):
+    """Run a pure renderer with the application's interpreter/vendor, no Qt."""
+    if cancelled.is_set():
+        raise RuntimeError("Report rendering cancelled")
+    values = snapshot["values"]
+    numeric = lambda value: float(value)
+    normalized = ([numeric(v) for v in values] if snapshot["filter"] == "Todo"
+                  else [[numeric(v) for v in row] for row in values])
+    payload = {"filter": snapshot["filter"], "values": normalized,
+               "labels": list(snapshot["labels"]), "year": snapshot["year"],
+               "rows": [[_plain_cell(value) for value in row] for row in snapshot["rows"]]}
+    data = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    # Preserve only interpreter/font/temp/runtime paths. Never pass Core/API env.
+    allowed = ("PATH", "PYTHONPATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP",
+               "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "LANG", "LC_ALL")
+    environment = {key: os.environ[key] for key in allowed if key in os.environ}
+    environment["MPLBACKEND"] = "Agg"
+    if cancelled.is_set():
+        raise RuntimeError("Report rendering cancelled")
+    process = subprocess.Popen(
+        [sys.executable, "-m", "views.history_pdf_renderer"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.PIPE,
+        cwd=Path(__file__).resolve().parents[1], env=environment,
+        creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+    )
+    deadline = monotonic() + 120
+    initial = True
+    try:
+        while True:
+            if cancelled.is_set():
+                raise RuntimeError("Report rendering cancelled")
+            if monotonic() >= deadline:
+                raise TimeoutError("Report renderer timeout")
+            try:
+                result, _private_diagnostic = process.communicate(input=data if initial else None, timeout=0.1)
+                break
+            except subprocess.TimeoutExpired:
+                initial = False
+        if process.returncode != 0:
+            raise RuntimeError("Report renderer failed")
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.communicate()
+    if not result.startswith(b"%PDF-") or not result.rstrip().endswith(b"%%EOF"):
+        raise ValueError("Incomplete report")
+    return result
+
+
+def commit_history_pdf(document, destination):
+    """Same-filesystem staging; never replace an existing target on failure."""
+    stage = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix=".hydrobox-export-", suffix=".pdf",
+                                         dir=destination.parent, delete=False) as stream:
+            stage = Path(stream.name)
+            stream.write(document)
+        os.replace(stage, destination)
+        stage = None
+    finally:
+        if stage is not None:
+            try:
+                stage.unlink(missing_ok=True)
+            except OSError as error:
+                log_event(LOGGER, logging.WARNING, "desktop.history.pdf.cleanup.failed",
+                          component="history", operation="export_pdf_cleanup",
+                          exception_type=type(error).__name__, outcome="failed")
+
+
+class HistoryPDFLifecycle:
+    def _init_pdf_export(self):
+        self._pdf_reader = BackgroundCall(self)
+        self._pdf_reader.finished.connect(self._pdf_export_finished)
+        self._pdf_export_request = None
+        self._pdf_exporting = False
+        self._pdf_dialog_open = False
+        self._pdf_cancelled = None
+
+    def _invalidate_pdf_export(self):
+        self._pdf_export_request = None
+        self._pdf_reader.cancel_delivery()
+        if self._pdf_cancelled is not None:
+            self._pdf_cancelled.set()
+        # Keep the busy slot: rendering can still run in the child process.
+        self._pdf_exporting = self._pdf_reader.running
+
+    def export_pdf_async(self):
+        if self._pdf_reader.running or self._pdf_exporting or self._pdf_dialog_open:
+            return
+        if not self._can_export_history_snapshot() or not self.pdf_button.isEnabled():
+            self._history_expired()
+            return
+        self._pdf_dialog_open = True
+        try:
+            owner, generation = self._read_owner, self._read_generation
+            destination = self._choose_pdf_destination()
+            if not destination:
+                return
+            if not self._history_context_current(owner, generation) or not self._can_export_history_snapshot():
+                self._history_expired()
+                return
+            original = self._history_snapshot
+            snapshot = {"rows": tuple(tuple(row) for row in original["rows"]),
+                        "filter": original["filter"], "labels": tuple(original["labels"]),
+                        "values": tuple(original["values"]) if original["filter"] == "Todo"
+                        else tuple(tuple(row) for row in original["values"]),
+                        "year": datetime.now().year}
+            request = (owner, generation, snapshot["filter"], Path(destination))
+            self._pdf_export_request = request
+            cancelled = self._pdf_cancelled = Event()
+            self._pdf_exporting = True
+            self.pdf_button.setText("Exportando…")
+            self.pdf_button.setEnabled(False)
+            operation = compute_history_pdf  # plain function, never bind self.
+            self._pdf_reader.start(lambda: operation(snapshot, cancelled),
+                lambda result: self._commit_pdf_result(result, request),
+                lambda error: self._pdf_export_failed(error, request))
+        except Exception as error:
+            self._pdf_export_failed(error, self._pdf_export_request)
+            if not self._pdf_reader.running:
+                self._pdf_export_finished()
+        finally:
+            self._pdf_dialog_open = False
+
+    def _pdf_request_current(self, request):
+        return (request is not None and request is self._pdf_export_request
+                and self._history_context_current(request[0], request[1])
+                and self.current_filter == request[2]
+                and self._can_export_history_snapshot())
+
+    def _commit_pdf_result(self, document, request):
+        try:
+            if not self._pdf_request_current(request):
+                return
+            commit_history_pdf(document, request[3])
+            log_event(LOGGER, logging.INFO, "desktop.history.pdf.saved",
+                      component="history", operation="export_pdf", outcome="saved")
+        except Exception as error:
+            self._pdf_export_failed(error, request)
+
+    def _pdf_export_failed(self, error, request):
+        if not self._accept_reads:
+            return
+        try:
+            if request is not None and not self._pdf_request_current(request):
+                return
+        except Exception:
+            return
+        log_event(LOGGER, logging.ERROR, "desktop.history.pdf.failed",
+                  component="history", operation="export_pdf",
+                  exception_type=type(error).__name__, outcome="unconfirmed")
+        self._show_pdf_error()
+
+    def _pdf_export_finished(self):
+        if self._pdf_reader.running:
+            return  # A nested dialog may have started a newer explicit export.
+        self._pdf_exporting = False
+        self._pdf_export_request = None
+        self._pdf_cancelled = None
+        if not self._accept_reads:
+            return
+        self.pdf_button.setText("Exportar PDF")
+        self.pdf_button.setEnabled(bool(self.all_data) and self._can_export_history_snapshot())

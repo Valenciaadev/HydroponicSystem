@@ -59,6 +59,8 @@ class HistoryReadLifecycle:
         return provider() if callable(provider) else None
 
     def _clear_history_snapshot(self):
+        self._invalidate_pdf_export()
+        self.pdf_button.setText("Exportando…" if self._pdf_reader.running else "Exportar PDF")
         self.all_data = []
         self.current_page = 0
         self.current_filter = None
@@ -157,7 +159,7 @@ class HistoryReadLifecycle:
                 self.graphics_empty_state.show()
             self._load_status = "ready"
             self.read_progress.hide()
-            self.pdf_button.setEnabled(bool(self.all_data) and graph_ready)
+            self.pdf_button.setEnabled(bool(self.all_data) and graph_ready and not self._pdf_exporting)
             self.pdf_button.setCursor(Qt.PointingHandCursor if graph_ready else Qt.ForbiddenCursor)
             self.pdf_button.setToolTip("Exportar el periodo visible a PDF" if graph_ready else "No hay datos suficientes para exportar este periodo.")
         except Exception as error:

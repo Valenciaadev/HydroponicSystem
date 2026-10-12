@@ -38,7 +38,6 @@ from models.database import (
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from matplotlib import rcParams
-import numpy as np
 from reportlab.lib.pagesizes import landscape, letter
 from reportlab.platypus import Table, TableStyle
 from reportlab.lib import colors
@@ -48,14 +47,17 @@ from views.display import sharp_pixmap
 from views.ui_components import EmptyStateCard, exec_message_box
 from config.logging_config import get_logger, log_event
 from views.history_reads import HistoryReadLifecycle
+from views.history_charts import draw_history_graphs
+from views.history_pdf_export import HistoryPDFLifecycle
 
 LOGGER = get_logger(__name__)
 
-class HistoryView(HistoryReadLifecycle, QWidget):
+class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
     def __init__(self, parent_app, embed=None, *, defer_load=False):
         super().__init__(parent_app)
         self.parent_app = parent_app
         self.current_filter = None
+        self._init_pdf_export()
         self._init_history_reads(defer_load)
         self.init_ui()
         measurement_signal = getattr(
@@ -646,181 +648,25 @@ class HistoryView(HistoryReadLifecycle, QWidget):
         # con un modal durante la construcción inicial de HomeView.
 
     def update_graphs(self, data, *, snapshot=None):
-        """Actualiza las gráficas con los datos proporcionados"""
+        """Read legacy ports only in sync mode; render shared axes on Qt."""
         if not data:
             return
-
         self.graphics_empty_state.hide()
         self.graphics_container.show()
-
         filter_name = snapshot["filter"] if snapshot is not None else self.filter_combo.currentText()
-
-        # Configuración inicial de ejes Y para todas las gráficas
-        self.ax1.clear()
-        self.ax1_orp.clear()
-        self.ax2.clear()
-        self.ax3.clear()
-
         try:
-            if filter_name == "Todo":
-                # Obtener promedios generales
-                averages = snapshot["values"] if snapshot is not None else get_all_averages(strict=True)
-                if averages and all(p is not None for p in averages):
-                    avg_ph, avg_orp, avg_water_temperature, avg_water_level, avg_air_temperature, avg_air_humidity = averages
-
-                    # Configuración común para gráficas de barras
-                    bar_width = 0.35
-                    index = np.arange(2)  # Dos grupos de barras
-
-                    # Gráfica 1 (pH y ORP)
-                    self.ax1.bar(index[0], avg_ph, bar_width, color='#60D4B8', label='pH')
-                    self.ax1_orp.bar(index[1], avg_orp, bar_width, color='#4A90E2', label='ORP')
-                    self.ax1.set_title('Promedios de PH y ORP', color='white')
-                    self.ax1.set_xticks(index)
-                    self.ax1.set_xticklabels(['Sensor PH', 'Sensor ORP'], color='white')
-                    self.ax1.set_ylabel('pH')
-                    self.ax1_orp.set_ylabel('ORP (mV)', color='#4A90E2')
-                    self._set_dual_axis_legend()
-
-                    # Añadir etiquetas de valores
-                    self.ax1.text(0, avg_ph, f"{avg_ph:.2f}", ha='center', va='bottom', color='white')
-                    self.ax1_orp.text(1, avg_orp, f"{avg_orp:.2f}", ha='center', va='bottom', color='white')
-
-                    # Gráfica 2 (Temperaturas)
-                    self.ax2.bar(index[0], avg_water_temperature, bar_width, color='#60D4B8', label='Temp Agua')
-                    self.ax2.bar(index[1], avg_air_temperature, bar_width, color='#4A90E2', label='Temp Ambiente')
-                    self.ax2.set_title('Promedios de Temperaturas', color='white')
-                    self.ax2.set_xticks(index)
-                    self.ax2.set_xticklabels(['Temp Agua', 'Temp Ambiente'], color='white')
-                    self.ax2.legend()
-
-                    # Añadir etiquetas de valores
-                    for i, val in enumerate([avg_water_temperature, avg_air_temperature]):
-                        self.ax2.text(i, val, f"{val:.2f}", ha='center', va='bottom', color='white')
-
-                    # Gráfica 3 (Humedad y Nivel)
-                    self.ax3.bar(index[0], avg_air_humidity, bar_width, color='#60D4B8', label='Humedad')
-                    self.ax3.bar(index[1], avg_water_level, bar_width, color='#4A90E2', label='Nivel Agua')
-                    self.ax3.set_title('Promedios de Humedad y Nivel', color='white')
-                    self.ax3.set_xticks(index)
-                    self.ax3.set_xticklabels(['Humedad', 'Nivel Agua'], color='white')
-                    self.ax3.legend()
-
-                    # Añadir etiquetas de valores
-                    for i, val in enumerate([avg_air_humidity, avg_water_level]):
-                        self.ax3.text(i, val, f"{val:.2f}", ha='center', va='bottom', color='white')
-
+            if snapshot is not None:
+                values, labels = snapshot["values"], snapshot["labels"]
+            elif filter_name == "Todo":
+                values, labels = get_all_averages(strict=True), []
             elif filter_name == "Mes anterior":
-                weeks_data = snapshot["values"] if snapshot is not None else get_weekly_averages(strict=True)
-                if weeks_data and len(weeks_data) > 0 and all(all(v is not None for v in s) for s in weeks_data):
-                    week_labels = snapshot["labels"] if snapshot is not None else get_date_ranges(weeks=True)
-                    ph_values = [s[0] for s in weeks_data]
-                    orp_values = [s[1] for s in weeks_data]
-                    water_temperature_values = [s[2] for s in weeks_data]
-                    air_temperature_values = [s[4] for s in weeks_data]
-                    humidity_values = [s[5] for s in weeks_data]
-                    water_level_values = [s[3] for s in weeks_data]
-
-                    # Gráfica 1 (pH y ORP)
-                    self.ax1.plot(week_labels, ph_values, 'o-', color='#60D4B8', label='pH')
-                    self.ax1_orp.plot(week_labels, orp_values, 'o-', color='#4A90E2', label='ORP')
-                    self.ax1.set_title('Variación semanal de PH y ORP', color='white')
-                    self.ax1.set_ylabel('pH')
-                    self.ax1_orp.set_ylabel('ORP (mV)', color='#4A90E2')
-                    self._set_dual_axis_legend()
-
-                    # Añadir etiquetas de valores
-                    for i, (ph, orp) in enumerate(zip(ph_values, orp_values)):
-                        if ph is not None and orp is not None:
-                            self.ax1.annotate(
-                                f"{ph:.2f}", (i, ph), xytext=(0, 8),
-                                textcoords="offset points", ha='center', color='white'
-                            )
-                            self.ax1_orp.annotate(
-                                f"{orp:.2f}", (i, orp), xytext=(0, -14),
-                                textcoords="offset points", ha='center', color='#8EC5FF'
-                            )
-
-                    # Gráfica 2 (Temperaturas)
-                    self.ax2.plot(week_labels, water_temperature_values, 'o-', color='#60D4B8', label='Temp Agua')
-                    self.ax2.plot(week_labels, air_temperature_values, 'o-', color='#4A90E2', label='Temp Ambiente')
-                    self.ax2.set_title('Variación semanal de Temperaturas', color='white')
-                    self.ax2.legend()
-
-                    # Añadir etiquetas de valores
-                    for i, (water_temperature, air_temperature) in enumerate(zip(water_temperature_values, air_temperature_values)):
-                        if water_temperature is not None and air_temperature is not None:
-                            self.ax2.text(i, water_temperature, f"{water_temperature:.2f}", ha='center', va='bottom', color='white')
-                            self.ax2.text(i, air_temperature, f"{air_temperature:.2f}", ha='center', va='bottom', color='white')
-
-                    # Gráfica 3 (Humedad y Nivel)
-                    self.ax3.plot(week_labels, humidity_values, 'o-', color='#60D4B8', label='Humedad')
-                    self.ax3.plot(week_labels, water_level_values, 'o-', color='#4A90E2', label='Nivel Agua')
-                    self.ax3.set_title('Variación semanal de Humedad y Nivel', color='white')
-                    self.ax3.legend()
-
-                    # Añadir etiquetas de valores
-                    for i, (humidity, water_level) in enumerate(zip(humidity_values, water_level_values)):
-                        if humidity is not None and water_level is not None:
-                            self.ax3.text(i, humidity, f"{humidity:.2f}", ha='center', va='bottom', color='white')
-                            self.ax3.text(i, water_level, f"{water_level:.2f}", ha='center', va='bottom', color='white')
-
-            elif filter_name in ["Último trimestre", "Último semestre", "Último año"]:
-                months = 3 if filter_name == "Último trimestre" else 6 if filter_name == "Último semestre" else 12
-                months_data = snapshot["values"] if snapshot is not None else get_monthly_averages(months, strict=True)
-                if months_data and len(months_data) > 0 and all(all(v is not None for v in m) for m in months_data):
-                    month_labels = snapshot["labels"] if snapshot is not None else get_date_ranges(months=months)
-                    ph_values = [s[0] for s in months_data]
-                    orp_values = [s[1] for s in months_data]
-                    water_temperature_values = [s[2] for s in months_data]
-                    air_temperature_values = [s[4] for s in months_data]
-                    humidity_values = [s[5] for s in months_data]
-                    water_level_values = [s[3] for s in months_data]
-
-                    # Gráfica 1 (pH y ORP)
-                    self.ax1.plot(month_labels, ph_values, 'o-', color='#60D4B8', label='pH')
-                    self.ax1_orp.plot(month_labels, orp_values, 'o-', color='#4A90E2', label='ORP')
-                    self.ax1.set_title(f'Variación mensual de PH y ORP ({filter_name.lower()})', color='white')
-                    self.ax1.set_ylabel('pH')
-                    self.ax1_orp.set_ylabel('ORP (mV)', color='#4A90E2')
-                    self._set_dual_axis_legend()
-
-                    # Añadir etiquetas de valores
-                    for i, (ph, orp) in enumerate(zip(ph_values, orp_values)):
-                        if ph is not None and orp is not None:
-                            self.ax1.annotate(
-                                f"{ph:.2f}", (i, ph), xytext=(0, 8),
-                                textcoords="offset points", ha='center', color='white'
-                            )
-                            self.ax1_orp.annotate(
-                                f"{orp:.2f}", (i, orp), xytext=(0, -14),
-                                textcoords="offset points", ha='center', color='#8EC5FF'
-                            )
-
-                    # Gráfica 2 (Temperaturas)
-                    self.ax2.plot(month_labels, water_temperature_values, 'o-', color='#60D4B8', label='Temp Agua')
-                    self.ax2.plot(month_labels, air_temperature_values, 'o-', color='#4A90E2', label='Temp Ambiente')
-                    self.ax2.set_title(f'Variación mensual de Temperaturas ({filter_name.lower()})', color='white')
-                    self.ax2.legend()
-
-                    # Añadir etiquetas de valores
-                    for i, (water_temperature, air_temperature) in enumerate(zip(water_temperature_values, air_temperature_values)):
-                        if water_temperature is not None and air_temperature is not None:
-                            self.ax2.text(i, water_temperature, f"{water_temperature:.2f}", ha='center', va='bottom', color='white')
-                            self.ax2.text(i, air_temperature, f"{air_temperature:.2f}", ha='center', va='bottom', color='white')
-
-                    # Gráfica 3 (Humedad y Nivel)
-                    self.ax3.plot(month_labels, humidity_values, 'o-', color='#60D4B8', label='Humedad')
-                    self.ax3.plot(month_labels, water_level_values, 'o-', color='#4A90E2', label='Nivel Agua')
-                    self.ax3.set_title(f'Variación mensual de Humedad y Nivel ({filter_name.lower()})', color='white')
-                    self.ax3.legend()
-
-                    # Añadir etiquetas de valores
-                    for i, (humidity, water_level) in enumerate(zip(humidity_values, water_level_values)):
-                        if humidity is not None and water_level is not None:
-                            self.ax3.text(i, humidity, f"{humidity:.2f}", ha='center', va='bottom', color='white')
-                            self.ax3.text(i, water_level, f"{water_level:.2f}", ha='center', va='bottom', color='white')
-
+                values, labels = get_weekly_averages(strict=True), get_date_ranges(weeks=True)
+            else:
+                months = {"Último trimestre": 3, "Último semestre": 6, "Último año": 12}[filter_name]
+                values, labels = get_monthly_averages(months, strict=True), get_date_ranges(months=months)
+            draw_history_graphs(self, filter_name, values, labels)
+            for canvas_widget in (self.canvas1, self.canvas2, self.canvas3):
+                canvas_widget.draw()
         except Exception as error:
             log_event(LOGGER, logging.ERROR, "desktop.history.graphs.failed",
                       component="history", operation="update_graphs",
@@ -829,25 +675,6 @@ class HistoryView(HistoryReadLifecycle, QWidget):
             self.pdf_button.setEnabled(False)
             self.pdf_button.setToolTip("No se pudo preparar el PDF. Cambia de periodo para reintentar.")
             self.show_error_message("No se pudieron actualizar las gráficas. Cambia de periodo para reintentar.")
-            return
-
-        # Configuración común para todas las gráficas
-        for ax in [self.ax1, self.ax2, self.ax3]:
-            ax.grid(True, color='#403A59', linewidth=0.7, alpha=0.65)
-            ax.set_facecolor('#1f2232')
-            ax.tick_params(axis='x', colors='white', rotation=0)  # Texto horizontal
-            ax.tick_params(axis='y', colors='white')
-            for spine in ax.spines.values():
-                spine.set_color('#514A69')
-        self.ax1_orp.tick_params(axis='y', colors='#4A90E2')
-        self.ax1_orp.set_facecolor('none')
-        for spine in self.ax1_orp.spines.values():
-            spine.set_color('#514A69')
-
-        # Redibujar las gráficas
-        self.canvas1.draw()
-        self.canvas2.draw()
-        self.canvas3.draw()
 
     def _set_dual_axis_legend(self):
         handles_left, labels_left = self.ax1.get_legend_handles_labels()
@@ -945,9 +772,8 @@ class HistoryView(HistoryReadLifecycle, QWidget):
 
     def generate_pdf(self):
         """Genera un PDF con gráficas y datos del filtro seleccionado"""
-        if getattr(self, "_defer_load", False) is True and not self._can_export_history_snapshot():
-            self._history_expired()
-            return
+        if getattr(self, "_defer_load", False) is True:
+            return self.export_pdf_async()
         if not self.all_data or not self.pdf_button.isEnabled() or getattr(self, "_pdf_exporting", False):
             return
         staged_path = None
@@ -958,9 +784,6 @@ class HistoryView(HistoryReadLifecycle, QWidget):
                 self, "Guardar PDF", "", "Archivos PDF (*.pdf)", options=options
             )
             if not file_path or not self.all_data or not self.pdf_button.isEnabled():
-                return
-            if getattr(self, "_defer_load", False) is True and not self._can_export_history_snapshot():
-                self._history_expired()
                 return
             destination = Path(file_path)
             # Snapshot on the UI thread after the native file dialog: it can
@@ -1003,8 +826,6 @@ class HistoryView(HistoryReadLifecycle, QWidget):
                 self._pdf_exporting = False
                 self.pdf_button.setText("Exportar PDF")
                 self.pdf_button.setEnabled(bool(self.all_data))
-                if getattr(self, "_defer_load", False) is True:
-                    self.pdf_button.setEnabled(bool(self.all_data) and self._can_export_history_snapshot())
 
     def _write_pdf(self, file_path, temp_dir, rows, filter_name, figures):
         """Synchronous rendering; do not pass live Qt/Matplotlib figures to workers."""
@@ -1120,3 +941,12 @@ class HistoryView(HistoryReadLifecycle, QWidget):
                 c.showPage()
 
         c.save()
+
+    def _choose_pdf_destination(self):
+        return QFileDialog.getSaveFileName(self, "Guardar PDF", "", "Archivos PDF (*.pdf)",
+                                          options=QFileDialog.Options())[0]
+
+    def _show_pdf_error(self):
+        exec_message_box(self, "No fue posible exportar el PDF",
+                         "No se pudo confirmar el guardado. Comprueba los permisos y vuelve a intentar.",
+                         icon=QMessageBox.Critical)

@@ -60,6 +60,7 @@ class HistoryReadResponsivenessTests(unittest.TestCase):
         for view in self.views:
             view.close()
             self.wait(lambda: not view._reader.running)
+            self.wait(lambda: not view._pdf_reader.running)
             view.deleteLater()
         self.parent.close()
         self.parent.deleteLater()
