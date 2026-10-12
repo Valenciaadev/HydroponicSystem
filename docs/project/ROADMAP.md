@@ -687,9 +687,17 @@ registros/agregados/labels, Qt render sin READ, identidad/generación/filtro/
 coalescing/hide/close/Home, debounce propio; error/None vs empty/retry y PDF
 contexto tras diálogo. 22 regresiones nuevas, 606 oficiales/DB temporal/cleanup
 antes del ajuste aislado de ancho y 131 focales finales Windows/Linux vendor/
-venv tipo Jetson; QA ambos roles/estados inspeccionada. Push/CI propios pendientes.
-Guía DESKTOP_HISTORY_READ_RESPONSIVENESS.md. Figuras/PDF/escrituras/volumen/canvases
-siguen pendientes; no worker de figuras vivas ni snapshot DB atómico fingido.
+venv tipo Jetson; QA ambos roles/estados inspeccionada. Publicado con 3eb2b02:
+38297903083 SUCCESS ambos jobs intento 1, 465/405 UI/API (1 skip cada uno),
+22 READ y ambos 27 media/renders/runtime/artifacts. Guía DESKTOP_HISTORY_READ_RESPONSIVENESS.md.
+PDF aislado local b692c06: captura datos/ID/generación/filtro, renderer Agg+
+ReportLab sin Qt/Core/secretos/destino, plantilla de ejes compartida; cancel/
+timeout/child drain/reentrada/contexto y commit staging/replace actual seguros.
+15 propias, 622 oficiales sin duplicados/DB temporal/cleanup, 98 focales finales
+Windows/Linux vendor/venv tipo Jetson; QA PDF semanal/anual/pies/numeración y
+review ambos roles. Push/CI propios pendientes. DESKTOP_HISTORY_PDF_RESPONSIVENESS.md.
+Draw/constructor GUI/volumen/commit a disco/escrituras siguen por auditar;
+no figuras Qt vivas en worker ni snapshot DB atómico/SLA global fingidos.
 OS-local vs Automation/IANA no unificado silenciosamente.
 Calendarios persistidos antiguos y alineación OS/sitio requieren revisión
 explícita antes de operación real; el pin no corrige automáticamente cursors.

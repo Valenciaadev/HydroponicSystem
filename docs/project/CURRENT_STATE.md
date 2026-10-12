@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-12**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: TZ-02 publicado/CI verde; READ async de Historial general local. Figuras/PDF siguientes.**
+HD-022 / Desktop #27: READ Historial publicado/CI verde; PDF con renderer aislado local. Draw/canvases/volumen y escrituras pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `3cfc6a6` (TZ-02 `1e526d8`); Linux `38292151664` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `66bc6b0` Historial async + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `3eb2b02` (READ Historial `66bc6b0`); Linux `38297903083` SUCCESS ambos jobs, intento 1; spine anterior `38116391101` SUCCESS | `b692c06` PDF aislado + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -96,7 +96,10 @@ commits completos/validados (A), sin procesos ni contenedores temporales
 pendientes. No se reimplementó ni repitió TZ-02. Push autorizado
 `1e526d8`/`3cfc6a6` cumplido; `38292151664` SUCCESS ambos jobs intento 1,
 443/383 UI/API (1 skip por runner), 27 periodos y ambos 27 media/controller,
-runtime/renders/upgrade/remove/artifacts. No cubre Historial local `66bc6b0`.
+runtime/renders/upgrade/remove/artifacts. Después, push autorizado
+`66bc6b0`/`3eb2b02` cumplido: `38297903083` SUCCESS ambos jobs intento 1,
+465/405 UI/API (1 skip cada uno), 22 READ Historial y ambos 27 media/controller,
+runtime/renders/upgrade/remove/artifacts. No cubre PDF local `b692c06`.
 Respuesta a consulta de avance/pendientes #27 persistida en
 DESKTOP_ISSUE27_PROGRESS.md; fase 31 activa, fases 32–34 no completadas.
 Web/Mobile sin cambios.
@@ -108,7 +111,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **TZ-01/TZ-02 publicados/CI verde; READ async Historial general local/push pendiente. Figuras/PDF/escrituras siguientes; PERF-01/#27 abiertos**.
+- Subfase: **READ Historial publicado/CI verde; PDF aislado local/push pendiente. Draw/canvases/volumen y escrituras siguientes; PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -596,7 +599,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   14 entorno/scripts + 443 UI/API, ARM64 383 UI/API (1 skip OpenAPI cada uno),
   27 periodos y ambos 27 media, runtime/artifacts/amd64 renders/upgrade/remove.
   Sin rerun ni SIGSEGV nuevo. No cubre Historial nuevo.
-- **PERF-01 Historial general `66bc6b0` LOCAL / PUSH Y CI PENDIENTES**:
+- **PERF-01 Historial general `66bc6b0` PUBLICADO / CI VERDE**:
   Home admin/trabajador lazy sin DB al construir; ports/filtro capturados,
   worker registros/agregados/labels validados y Qt presenta sin nuevas queries.
   Single-flight/generación/Core ID/filtro/hide/close/Home, coalescing/reopen/
@@ -613,7 +616,30 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   nueva. QA fuera Git perf01-history/, sin red/.env/DB persistente. CI añade
   módulo ambos jobs. Guía DESKTOP_HISTORY_READ_RESPONSIVENESS.md. Volumen/memoria,
   clocks/conexiones independientes (no snapshot DB atómico), draw/canvases/PDF/
-  escrituras siguen por auditar. No cerrar PERF-01/#27.
+  escrituras siguen por auditar. Publicado con `3eb2b02`, `38297903083` SUCCESS
+  ambos jobs intento 1: 465/405 UI/API (1 skip por runner), 22 READ Historial,
+  ambos 27 media/controller, runtime/renders/upgrade/remove/artifacts. Sin rerun
+  ni SIGSEGV nuevo. No cubre PDF nuevo, no cerrar PERF-01/#27.
+- **PERF-01 PDF `b692c06` LOCAL / PUSH Y CI PENDIENTES**: Home ambos roles
+  captura datos/ID/generación/filtro tras chooser, worker con proceso Agg+
+  ReportLab puro/sin Qt/Core/.env/destino ni env secreto. Plantilla de ejes
+  compartida; cada proceso posee sus figuras, no rcParams concurrentes.
+  Event/cancel/timeout120s/kill-drain solo su child, slot retained; guards
+  de reentrada/chooser/callback anidado/contexto y commit staging/replace Qt
+  solo actual. Error/cancel no reemplaza old target ni expone paths/diagnóstico.
+  15 regresiones propias; primer 643 oficial verde incluía 22 fixtures
+  redescubiertas, import corregido y guard close añadido; **622 oficiales**
+  Core v7/DB temporal/cleanup PASS, sin duplicados. **98/98 focales finales
+  Windows y 98/98 Linux vendor + otros 98/98 venv tipo Jetson**, compile/pip/diff.
+  QA PDF 52 filas/4 páginas + anual, render/texto/contraste/leyendas/pies/
+  numeración inspeccionados; avisos de fuentes Poppler contrastados con PDFium,
+  sin instalar fuentes globales ni atribuir bug OS. Última presentación anual
+  focal/PDF real, no otra suite completa. Habilidad PDF guio legibilidad,
+  pies/numeración/captions espaciados sin retirar series/filas ni cambiar UI.
+  Review Linux ambos roles PASS; QA fuera Git perf01-pdf/, sin red/.env.
+  Guía DESKTOP_HISTORY_PDF_RESPONSIVENESS.md; CI añade módulo ambos jobs.
+  UI draw/constructor y commit bytes a disco aún sync; memoria/JSON/volumen/
+  SQL paging/red y escrituras por auditar, no SLA global ni release #27.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -827,17 +853,20 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    27 media/renders/runtime/artifacts. Push autorizado `1e526d8`/`3cfc6a6`
    cumplido: `38292151664` SUCCESS ambos jobs intento 1, 443/383 UI/API
    (1 skip cada uno), 27 periodos y ambos 27 media/renders/runtime/artifacts.
-   Pedir autorización para publicar `66bc6b0` + checkpoint a Desktop
-   `origin/feature/db-v2`. Web/Mobile sin cambios nuevos. Verificar ambos jobs
-   con 22 Historial nuevas, cierres/errores/PDF y renders;
+   Push autorizado `66bc6b0`/`3eb2b02` cumplido, `38297903083` SUCCESS ambos
+   jobs intento 1: 465/405 UI/API (1 skip cada uno), 22 READ Historial,
+   ambos 27 media/renders/runtime/artifacts. Pedir autorización para publicar
+   `b692c06` + checkpoint a Desktop `origin/feature/db-v2`. Web/Mobile sin
+   cambios nuevos. Verificar ambos jobs con 15 PDF nuevas/child/Qt/cancel/commit;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
 4. Identidad/control/reglas/cierre/PDF publicados/CI verde histórica; Usuarios
    Cultivos/Inicio/Avisos/Sensores/Características publicados/CI verde;
    lectores/guardas/catálogos/historial Reglas y TZ-01 publicados/CI verde.
-   TZ-02 publicado/CI verde, READ async Historial general local `66bc6b0`.
+   TZ-02 y READ Historial publicados/CI verde, PDF aislado local `b692c06`.
    No rehacerlos ni unificar política OS/IANA incidentalmente. Tras CI propia,
-   rendimiento de figuras/PDF con ownership seguro y escrituras. No cambiar
+   auditar draw/creación de canvases/volumen de Historial y escrituras restantes.
+   No rehacer PDF ni pasar figuras Qt a worker. No cambiar
    timestamps UTC persistidos ni mover WRITE incidentalmente.
    Preservar desired/reported,
    sent/ACK y resultado ambiguo sin rollback/retry físico fingido.

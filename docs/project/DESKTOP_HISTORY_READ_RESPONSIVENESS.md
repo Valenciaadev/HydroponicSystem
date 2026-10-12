@@ -69,6 +69,13 @@ CI 38292151664 SUCCESS ambos jobs, intento 1, SHA exacto 3cfc6a6. 443/383 UI/API
 (1 skip OpenAPI por runner), 27 periodos y ambos 27 media/controller,
 runtime/renders/upgrade/remove/artifacts. Ese run no cubre este Historial nuevo.
 
+Seguimiento: 66bc6b0/3eb2b02 publicados con autorización, 38297903083 SUCCESS
+ambos jobs intento 1: 465/405 UI/API (1 skip por runner), 22 READ Historial,
+ambos 27 media/controller/renders/runtime/upgrade/remove/artifacts. Slice
+posterior b692c06 implementa PDF aislado: DESKTOP_HISTORY_PDF_RESPONSIVENESS.md.
+Los límites de writer/figuras sync anteriores describen este corte READ;
+no volver a implementar la exportación diferida ya aplicada en el sucesor.
+
 Siguiente: publicar/verificar CI propia; después rendimiento de figuras/PDF y
 escrituras. READ completa aún carga todas las filas del filtro: volumen/memoria,
 draw/inicialización de canvases y SQL paging siguen por auditar, no se declara
