@@ -106,7 +106,7 @@ def build_home(size, *, is_admin=True):
 
 def wait_for_home_reads(home):
     """QA only: drain queued delivery before checking/capturing page content."""
-    readers = [home.summary_widget._range_reader]
+    readers = [home.summary_widget._range_reader, home.sensor_widget._status_reader]
     if home.is_admin:
         readers.extend((home.user_management_widget._reader, home.crop_management_widget._reader))
     deadline = monotonic() + 3
@@ -141,6 +141,7 @@ class VisualReviewTests(unittest.TestCase):
                 for index in (1, 2, 6, 7):
                     home.change_view(index)
                     self.app.processEvents()
+                    wait_for_home_reads(home)
                     page = home.stacked_layout.widget(index)
                     self.assertNotIsInstance(page, QScrollArea)
                     for scroll in page.findChildren(QScrollArea):
@@ -150,6 +151,7 @@ class VisualReviewTests(unittest.TestCase):
                 self.assertEqual(home.actuator_widget.findChild(QScrollArea).verticalScrollBar().maximum(), 0)
                 home.change_view(2)
                 self.app.processEvents()
+                wait_for_home_reads(home)
                 self.assertEqual(home.sensor_widget.findChild(QScrollArea).verticalScrollBar().maximum(), 0)
 
     def test_alert_dismissal_preserves_the_top_level_login(self):

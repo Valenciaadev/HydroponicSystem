@@ -274,7 +274,7 @@ class HomeView(QWidget):
             allow_dose_management=self.is_admin,
             can_control=self.is_admin,
         )
-        self.sensor_widget = SensorView(self.parent_app, embed=True)
+        self.sensor_widget = SensorView(self.parent_app, embed=True, defer_load=True)
         self.history_widget = HistoryView(self.parent_app, embed=True)
         self.alert_widget = AlertView(self.parent_app, embed=True, defer_load=True)
         if self.is_admin:
@@ -500,6 +500,12 @@ class HomeView(QWidget):
             self.smart_rule_widget.refresh_async()
 
     def closeEvent(self, event):
+        stop_sensors = getattr(getattr(self, "sensor_widget", None), "stop_reads", None)
+        try:
+            if callable(stop_sensors):
+                stop_sensors()
+        except Exception as error:
+            _logout_failed(error, "stop_sensor_reads")
         stop_alerts = getattr(getattr(self, "alert_widget", None), "stop_reads", None)
         try:
             if callable(stop_alerts):
