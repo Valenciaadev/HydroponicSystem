@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-12**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: READ/PDF/gráficas a demanda publicados/CI verde; copias/JSON Historial acotados localmente. Volumen total/commit a disco/escrituras y rendimiento global pendientes.**
+HD-022 / Desktop #27: READ/PDF/gráficas/copias Historial publicados/CI verde; escritura temporal PDF fuera de Qt local. Volumen total/metadata disco/escrituras y rendimiento global pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `be71f56` (gráficas a demanda `54aaea8`); Linux `38320960352` SUCCESS ambos jobs, intento 1; spine anterior `38116391101` SUCCESS | `7aa6a55` snapshots compartidos/JSON acotado + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `a889c3f` (copias/JSON `7aa6a55`); Linux `38323036901` SUCCESS ambos jobs, intento 1; spine anterior `38116391101` SUCCESS | `6b16b41` staging PDF fuera de Qt + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -110,6 +110,11 @@ amd64/ARM64 intento 1, SHA exacto `be71f56`; 496/436 UI/API (1 skip OpenAPI
 cada uno), 15 gráficas a demanda/16 PDF y ambos 27 media/controller,
 runtime/renders/upgrade/remove/artifacts. Sin rerun ni SIGSEGV nuevo en ese
 corte. Esa CI no cubre el sucesor local `7aa6a55` ni certifica JetPack/HIL.
+Después, push autorizado `7aa6a55`/`a889c3f` cumplido: `38323036901` SUCCESS
+amd64/ARM64 intento 1, SHA exacto `a889c3f`; 510/450 UI/API (1 skip OpenAPI
+cada uno), 14 copias/JSON y ambos 27 media/controller, runtime/renders/
+upgrade/remove/artifacts. Sin rerun ni SIGSEGV nuevo en ese corte. No cubre
+el seguimiento local `6b16b41`, ni acredita hardware/JetPack.
 Respuesta a consulta de avance/pendientes #27 persistida en
 DESKTOP_ISSUE27_PROGRESS.md; fase 31 activa, fases 32–34 no completadas.
 Web/Mobile sin cambios.
@@ -121,7 +126,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **READ/PDF/gráficas Historial publicados/CI verde; copias/JSON locales/push pendiente. Retención/volumen total/commit disco/escrituras siguientes; PERF-01/#27 abiertos**.
+- Subfase: **READ/PDF/gráficas/copias Historial publicados/CI verde; staging PDF local/push pendiente. Retención/volumen total/metadata disco/escrituras siguientes; PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -680,7 +685,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Publicado con `be71f56`, CI propia `38320960352` SUCCESS ambos jobs intento 1:
   496/436 UI/API (1 skip cada uno), 15 demand/16 PDF, ambos 27 media/renders/
   runtime/upgrade/remove/artifacts. No cubre el seguimiento local de copias.
-- **PERF-01 copias Historial `7aa6a55` LOCAL / PUSH PENDIENTE**: worker READ
+- **PERF-01 copias Historial `7aa6a55` PUBLICADO / CI VERDE**: worker READ
   congela filas/agregados/labels en tuples; `all_data` diferido comparte filas,
   tabla sigue 15 por página sin consultar otra vez. PDF captura referencias
   tras chooser/contexto sin scan completo en Qt. Sync compat conserva lists;
@@ -704,6 +709,35 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   solo cancel Event por bloque; celda grande puede costar más. Guía
   DESKTOP_HISTORY_SNAPSHOT_VOLUME.md, módulo en triggers/ambos jobs CI.
   #27/PERF-01/CTRL-01/OPS-01 abiertos; Web/Mobile limpios sin cambios.
+  Publicado con `a889c3f`, CI propia `38323036901` SUCCESS ambos jobs intento 1:
+  510/450 UI/API (1 skip cada uno), 14 copias y ambos 27 media/renders/runtime/
+  upgrade/remove/artifacts. No cubre el seguimiento local de staging.
+- **PERF-01 staging PDF `6b16b41` LOCAL / PUSH PENDIENTE**: auditoría reproduce
+  bloqueo Qt con write sintético 250 ms (timer solo tras terminar). Home ambos
+  roles conserva un job render/stage: worker crea/abre/escribe memoryview en
+  bloques <=1 MiB/cierra/limpia NamedTemporaryFile exclusivo en padre elegido;
+  short-write/incomplete/cancel bloquean entrega. Child sin destino/Core/secretos,
+  JSON/renderer/layout/SQL/contratos/roles/WRITE intactos, sync compat conservada.
+  Receipt plain Lock/Event y ready queued en Qt; misma request/receipt/ID/
+  generación/filtro/snapshot antes de claim y os.replace final en Qt. finally
+  acknowledge permite cleanup worker aun con error/cierre anidado. Busy slot
+  hasta cleanup; no Path huérfano al cancelar delivery. QObject.destroyed usa
+  callback solo Event y se desconecta al terminar. Cancel/lease ready120s
+  retiran stage antes de claim; tras claim no unlink bajo os.replace.
+  **18 nuevas, 670/670 oficiales** fresh Core v7/DB temporal/cleanup PASS;
+  **148/148 Windows nativo**, **148/148 Linux vendor** y **148/148 venv tipo
+  Jetson**. Cubren IO lento/timer Qt, thread/chunks, estados/cancel/lease,
+  short/write/create/rename/delivery/cleanup, sesión/filtro/refresh/hide/close/
+  provider tras stage y destrucción durante write o tras ready, nested close.
+  Compile/pip/diff PASS; QA perf01-staging fuera Git, fuente a889c3f + mounts
+  explícitos, sin red/.env/wheel pinneado. Guía DESKTOP_HISTORY_PDF_STAGING.md;
+  módulo nuevo en triggers/ambos jobs CI. No layout/renderer nuevo ni HIL.
+  os.replace/guardas/logging siguen Qt y pueden bloquear en disco/red lentos;
+  Event entre syscalls no los aborta. Sin timeout universal/fsync ni cleanup
+  garantizado ante kill/corte eléctrico; warning tipado, no scan/delete global.
+  Datos/JSON/PDF completos siguen en memoria; volumen total/SQL paging/draw
+  visible/escrituras de dominio/manuales/aceptación pendientes, no SLA global.
+  #27/PERF-01/CTRL-01/OPS-01 abiertos, Web/Mobile sin cambios/Jetson sin acción.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -924,20 +958,23 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    15 PDF y ambos 27 media/renders/runtime/artifacts. Push `54aaea8`/`be71f56`
    cumplido: `38320960352` SUCCESS ambos jobs intento 1, 496/436 UI/API
    (1 skip cada uno), 15 gráficas/16 PDF y ambos 27 media/renders/runtime/
-   artifacts. Pedir autorización para publicar `7aa6a55` + checkpoint a
-   Desktop `origin/feature/db-v2`; Web/Mobile sin cambios nuevos. Verificar
-   ambos jobs con las 14 nuevas de freezing/captura/batches/cancel/child real,
+   artifacts. Push `7aa6a55`/`a889c3f` cumplido: `38323036901` SUCCESS ambos
+   jobs intento 1, 510/450 UI/API (1 skip cada uno), 14 copias y ambos 27 media/
+   renders/runtime/artifacts. Pedir autorización para publicar `6b16b41` +
+   checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile sin cambios nuevos.
+   Verificar ambos jobs con las 18 nuevas staging/IO/Qt/lease/destroy/contexto,
    además del resto del pipeline; no usar CI anterior como propia;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
 4. Identidad/control/reglas/cierre/PDF publicados/CI verde histórica; Usuarios
    Cultivos/Inicio/Avisos/Sensores/Características publicados/CI verde;
    lectores/guardas/catálogos/historial Reglas y TZ-01 publicados/CI verde.
-   TZ-02 y READ/PDF/gráficas Historial publicados/CI verde; copias/JSON locales
-   `7aa6a55`. No rehacerlos ni unificar política OS/IANA incidentalmente.
+   TZ-02 y READ/PDF/gráficas/copias Historial publicados/CI verde; staging local
+   `6b16b41`. No rehacerlos ni unificar política OS/IANA incidentalmente.
    Tras publicar/verificar CI propia, auditar retención/volumen total de READ/
-   child, SQL paging, commit de bytes a disco y escrituras restantes. Los datos
-   del periodo y JSON/PDF final siguen completos en memoria; draw visible Qt;
+   child, SQL paging, metadata/rename final en disco y escrituras restantes.
+   Staging payload ya worker-owned; rename/guardas/logging siguen Qt, sin SLA
+   para red/disco. Datos/JSON/PDF final siguen completos en memoria; draw Qt;
    no renderer async nuevo ni SQL paging implementado por este slice.
    No rehacer PDF ni pasar figuras Qt a worker. No cambiar
    timestamps UTC persistidos ni mover WRITE incidentalmente.

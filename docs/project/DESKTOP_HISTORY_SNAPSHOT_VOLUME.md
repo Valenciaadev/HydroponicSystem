@@ -80,8 +80,14 @@ amd64/ARM64 intento 1, SHA be71f56. 496/436 UI/API (1 skip OpenAPI cada uno),
 upgrade/remove/artifacts. Sin rerun ni SIGSEGV nuevo en ese corte. Esa CI
 no prueba este sucesor local; módulo nuevo añadido a ambos jobs/triggers.
 
-Siguiente: publicar/verificar este bloque; después auditar retención/volumen
-de READ y proceso child completo, SQL paging, draw visible, commit a disco y
+Seguimiento: 7aa6a55/a889c3f publicados con autorización; CI propia
+38323036901 SUCCESS ambos jobs intento 1, SHA a889c3f: 510/450 UI/API
+(1 skip cada uno), 14 copias y ambos 27 media/renders/runtime/artifacts.
+Staging local 6b16b41: DESKTOP_HISTORY_PDF_STAGING.md, payload IO fuera de
+Qt y rename guardado aún Qt. No rehacer copias ni atribuir al sucesor la CI anterior.
+
+Siguiente: publicar/verificar ese sucesor; después auditar retención/volumen
+de READ y proceso child completo, SQL paging, draw visible, metadata disco y
 escrituras restantes. Datos del periodo, JSON final y PDF final siguen
 completos en memoria; tampoco hay cancel por timeout durante serialización,
 solo Event por bloque, y una celda individual grande puede costar más que

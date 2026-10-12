@@ -80,9 +80,12 @@ Seguimiento: PDF b692c06/761c33d publicado y 38303472107 SUCCESS ambos jobs
 intento 1. Gráficas a demanda 54aaea8, no trabajo GUI cerrado; nueva
 guarda de exportación incompleta y evidencia en DESKTOP_HISTORY_GRAPH_DEMAND.md;
 publicadas con be71f56/38320960352 SUCCESS ambos jobs intento 1. Copias/JSON
-locales 7aa6a55 congelan containers en worker y PDF captura referencias;
+7aa6a55 congelan containers en worker y PDF captura referencias; publicados
+con a889c3f/38323036901 SUCCESS ambos jobs intento 1.
 DESKTOP_HISTORY_SNAPSHOT_VOLUME.md documenta cambio interno list→tuple diferido,
 compat sync conservada y volumen total todavía pendiente.
+Staging local 6b16b41: DESKTOP_HISTORY_PDF_STAGING.md, payload write/close/
+cleanup worker-owned y rename final/contexto aún Qt.
 No rehacer los lectores ni PDF; publicar/verificar CI propia del sucesor.
 Después volumen/escrituras: READ completa aún carga todas las filas del filtro;
 volumen/memoria, draw visible y SQL paging siguen por auditar, no se declara

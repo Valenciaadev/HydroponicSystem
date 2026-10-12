@@ -83,12 +83,15 @@ Seguimiento: b692c06/761c33d publicados con autorización; CI propia
 (1 skip cada uno), 15 PDF y ambos 27 media/renders/runtime/upgrade/remove/
 artifacts. Gráficas a demanda 54aaea8 y guarda de finished PDF frente
 a promedios incompletos publicadas con be71f56: 38320960352 SUCCESS ambos
-jobs intento 1; DESKTOP_HISTORY_GRAPH_DEMAND.md. Copias/JSON locales 7aa6a55
-con referencias congeladas y bloques: DESKTOP_HISTORY_SNAPSHOT_VOLUME.md.
+jobs intento 1; DESKTOP_HISTORY_GRAPH_DEMAND.md. Copias/JSON 7aa6a55
+con referencias congeladas y bloques publicadas con a889c3f/38323036901
+SUCCESS ambos jobs intento 1: DESKTOP_HISTORY_SNAPSHOT_VOLUME.md. Staging
+local 6b16b41 mueve payload IO al worker: DESKTOP_HISTORY_PDF_STAGING.md.
 No rehacer PDF ni atribuirle al bloque local la CI anterior.
 
 Siguiente: publicar/verificar ese sucesor; después auditar volumen de
-Historial y escrituras restantes. UI draw visible y
-commit de bytes a disco aún síncronos; no SLA global/Jetson/archivo en red
+Historial y escrituras restantes. UI draw visible, rename y logging aún
+síncronos; payload write/close/unlink ya worker-owned en el sucesor local.
+No SLA global/Jetson/archivo en red
 certificado. #27/PERF-01/CTRL-01/OPS-01 abiertos; Web/Mobile sin cambios. No
 DB persistente, timestamps/calendarios, secretos, servidor/Jetson, GPIO ni ACK.

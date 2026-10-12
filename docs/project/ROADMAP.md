@@ -707,14 +707,23 @@ cleanup antes de la guarda aislada; final 116 Windows y Linux vendor/venv
 Muestra sintética cerrada 3/3 canvases/draw→0/0; no SLA ni volumen real.
 Publicado con be71f56, 38320960352 SUCCESS ambos jobs intento 1, 496/436 UI/API
 (1 skip cada uno), 15 demand/16 PDF y ambos 27 media/renders/runtime/artifacts.
-DESKTOP_HISTORY_GRAPH_DEMAND.md. Copias/JSON locales 7aa6a55: worker READ freeze
+DESKTOP_HISTORY_GRAPH_DEMAND.md. Copias/JSON 7aa6a55: worker READ freeze
 tuples, captura referencias PDF sin scan Qt, batches 512 cancelables/BytesIO,
 protocolo/contenido sin truncar; sync lists/renderer intactos. 14 nuevas, 651
 oficiales/cleanup antes del test extra child, 130 finales Windows y cada perfil
 Linux, incluido proceso real 513 filas/24 páginas. Peak sintético padre 80k
-22.81→4.69 MiB, no RSS/Jetson/SLA. Push/CI propios pendientes;
-DESKTOP_HISTORY_SNAPSHOT_VOLUME.md. READ/JSON/PDF completos siguen en memoria.
-Draw visible/volumen total/SQL paging/commit a disco/escrituras por auditar;
+22.81→4.69 MiB, no RSS/Jetson/SLA. Publicado con a889c3f, 38323036901 SUCCESS
+ambos jobs intento 1: 510/450 UI/API (1 skip cada uno), 14 copias y ambos 27
+media/renders/runtime/artifacts. DESKTOP_HISTORY_SNAPSHOT_VOLUME.md.
+Staging local 6b16b41: payload open/write<=1MiB/close/unlink worker, receipt
+Lock/Event/ready queued, contexto/claim/os.replace Qt y acknowledge/finally;
+cancel/lease/busy/destrucción sin stage huérfano, sync compat intacta.
+18 nuevas, 670 oficiales/DB temporal/cleanup, 148 focales Windows/Linux cada
+perfil; bloqueo sintético write250ms corregido con timer vivo, no SLA real.
+Push/CI propios pendientes, DESKTOP_HISTORY_PDF_STAGING.md. Rename/logging
+Qt y syscalls disco/red siguen con límites; no fsync/cancel universal.
+READ/JSON/PDF completos siguen en memoria. Draw visible/volumen total/SQL
+paging/metadata disco/escrituras por auditar;
 no figuras Qt vivas en worker ni snapshot DB atómico/SLA global fingidos.
 OS-local vs Automation/IANA no unificado silenciosamente.
 Calendarios persistidos antiguos y alineación OS/sitio requieren revisión

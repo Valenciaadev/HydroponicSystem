@@ -52,18 +52,25 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   Publicado con be71f56; 38320960352 SUCCESS ambos jobs intento 1,
   496/436 UI/API (1 skip cada uno), 15 demand/16 PDF y ambos 27 media/artifacts.
   Guía DESKTOP_HISTORY_GRAPH_DEMAND.md.
-- Copias/JSON Historial locales 7aa6a55: worker READ freeze tuples, captura
+- Copias/JSON Historial 7aa6a55: worker READ freeze tuples, captura
   PDF compartida sin scan Qt, batches 512/cancel sin truncar/renderer nuevo.
   14 nuevas, 651 oficiales/cleanup antes del test extra child, 130 finales
   Windows/Linux cada perfil; child real 513 filas/24 páginas. Peak sintético
-  padre 80k 22.81→4.69 MiB, no SLA/Jetson/RSS. Push/CI propios pendientes;
+  padre 80k 22.81→4.69 MiB, no SLA/Jetson/RSS. Publicado con a889c3f:
+  38323036901 SUCCESS ambos jobs intento 1, 510/450 UI/API (1 skip cada uno),
+  14 copias y ambos 27 media/renders/runtime/artifacts;
   DESKTOP_HISTORY_SNAPSHOT_VOLUME.md. Datos/JSON/PDF completos siguen en memoria.
+- Staging PDF local 6b16b41: write/close/unlink worker, commit guardado Qt,
+  receipt/cancel/lease/busy/destrucción/cleanup seguros, sync compat intacta.
+  18 nuevas, 670 oficiales/cleanup y 148 focales Windows/Linux cada perfil.
+  Sin SLA de rename/metadata/red/OS ni fsync; volumen total y WRITE aún pendientes.
+  Push/CI propios pendientes; DESKTOP_HISTORY_PDF_STAGING.md.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar copias/JSON, revisar/alinear zona
+1. **Deuda técnica restante:** publicar/verificar staging PDF, revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
-   draw visible/volumen total/SQL paging de Historial, commit a disco y
+   draw visible/volumen total/SQL paging de Historial, metadata/rename disco y
    escrituras. Auditar los demás entrypoints antes de dar por completa la
    matriz de errores/compatibilidad/accesibilidad y mantenimiento CI-01.
 2. **Transporte/operación:** CTRL-01 aún deja control productivo deshabilitado;
