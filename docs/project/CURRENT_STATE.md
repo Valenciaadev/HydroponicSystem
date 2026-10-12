@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-12**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: historial ejecuciones publicado/CI verde; TZ-01 datos horarios corregido local. TZ-02/Historial pendientes.**
+HD-022 / Desktop #27: TZ-01 publicado/CI verde; TZ-02 periodos corregidos localmente. Rendimiento de Historial siguiente.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `81ce1ba` (historial `ce582e6`); Linux `38225873712` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `8a6e596` TZ-01 + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `34e3bf9` (TZ-01 `8a6e596`); Linux `38284259117` SUCCESS ambos jobs, primer intento; spine anterior `38116391101` SUCCESS | `1e526d8` TZ-02 + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -87,7 +87,11 @@ renders/runtime/codecs/artifacts. El usuario autorizó y se publicaron
 17 catálogos/renders/runtime/codecs/artifacts. Después, el usuario autorizó y
 se publicaron `ce582e6`/`81ce1ba`: `38225873712` SUCCESS ambos jobs primer
 intento, 389/329 UI/API (1 skip por runner), 18 historial, ambos 27 media,
-runtime/renders/upgrade/remove/artifacts. No cubre TZ-01 local `8a6e596`.
+runtime/renders/upgrade/remove/artifacts. Después el usuario autorizó y se
+publicaron `8a6e596`/`34e3bf9`: `38284259117` SUCCESS ambos jobs primer intento,
+416/356 UI/API (1 skip por runner), 21 horarios/6 calendario/import vendor,
+ambos 27 media/controller, runtime/renders/upgrade/remove/artifacts. No cubre
+TZ-02 local `1e526d8`.
 Respuesta a consulta de avance/pendientes #27 persistida en
 DESKTOP_ISSUE27_PROGRESS.md; fase 31 activa, fases 32–34 no completadas.
 Web/Mobile sin cambios.
@@ -99,7 +103,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **PERF-01 historial ejecuciones publicado/CI verde; TZ-01 datos horarios corregido local/push pendiente. TZ-02 periodos/OS y Historial siguientes; PERF-01/#27 abiertos**.
+- Subfase: **TZ-01 publicado/CI verde; TZ-02 periodos corregidos localmente/push pendiente. READ async Historial general siguiente; PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -553,7 +557,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   `38225873712` SUCCESS ambos jobs primer intento; amd64 12 entorno/scripts +
   389 UI/API, ARM64 329 UI/API (1 skip OpenAPI por runner), ambos 27 media,
   runtime/artifacts y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
-- **TZ-01 datos corregidos LOCAL `8a6e596` / PUSH Y CI PENDIENTES**: venv y
+- **TZ-01 datos corregidos `8a6e596` PUBLICADO / CI VERDE**: venv y
   vendor Linux viejo pytz 2022.1/IANA2022a daban 07:00/-05 en México central
   2026-10-12T12:00Z. Pin común pytz 2026.5/IANA2026e ahora da 06:00/-06;
   Desktop/Linux/Jetson comparten datos pip puros, sin fallback apt. Qt5/
@@ -565,12 +569,25 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   real ni DB persistente. CI nueva exige import bajo vendor y tests ambos jobs.
   No recalcula next_run_at/once/históricos persistidos; revisión operativa
   explícita antes de calendario físico, CTRL-01/OPS-01 siguen gated.
-- **TZ-02 pendiente / causa identificada de periodos**: Telemetría/Historial
-  usa zona OS; Automation HYDROBOX_TIMEZONE. Periodos rolling con datetime pytz
-  conservan offset al cruzar DST: New York now 2026-11-12 12:00, filtro mes
-  devuelve 2026-10-12 05:00 UTC en vez de 04:00. No corregido por el pin.
-  Auditar/fijar fuente/aritmética y pruebas DST antes de rendimiento Historial;
-  no unificar silenciosamente configuración OS/IANA ni reescribir UTC.
+  Publicado con `34e3bf9`: `38284259117` SUCCESS ambos jobs primer intento;
+  amd64 14 scripts/entorno + 416 UI/API, ARM64 356 UI/API (1 skip OpenAPI por
+  runner), 21 horarios/6 calendario/import bajo vendor, ambos 27 media/controller,
+  runtime/artifacts y amd64 renders/upgrade/remove. Sin rerun ni SIGSEGV nuevo.
+- **TZ-02 periodos CORREGIDOS LOCAL `1e526d8` / PUSH Y CI PENDIENTES**:
+  endpoints civiles relocalizados en su fecha (pytz/dateutil), no offset viejo;
+  meses anclados al final original sin perder días por clipping febrero.
+  Default OS rule-bearing Windows registry/POSIX, sin UTC fallback ni lectura
+  de HYDROBOX_TIMEZONE. OS-local vs Automation/IANA preservado, no unificación
+  silenciosa. Endpoint calculado gap/fold falla READ explícitamente; final
+  aware aportado/tuples/orden/[start,end)/UTC/snapshots/WRITE intactos.
+  **27 nuevas regresiones, 585/585 oficiales**, Core v7/MariaDB temporal/cleanup;
+  **120/120 Windows y 120/120 Linux vendor + otros 120/120 venv tipo Jetson**.
+  Sonda nativa Windows tzwinlocal y Linux TZ fixture dentro del contenedor PASS;
+  compile/pip/diff PASS. Fixture clock inicial corregido sin debilitar isinstance.
+  Ver DESKTOP_TELEMETRY_PERIOD_TIMEZONE.md; QA tz02/ sin red/.env. No nueva
+  dependencia/layout/SQL/DB persistente/hardware ni exactitud OS histórica universal.
+  Alinear zona OS/sitio/calendarios viejos sigue siendo revisión operativa gated.
+  CI añade 27 ambos jobs; Historial general/figuras/PDF/escrituras siguen sync.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -778,17 +795,20 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    runner), 17 catálogos y ambos 27 media/controller/renders/runtime/artifacts.
    Push autorizado `ce582e6`/`81ce1ba` cumplido: `38225873712` SUCCESS ambos
    jobs primer intento; 389/329 UI/API (1 skip cada uno), 18 historial y ambos
-   27 media/controller/renders/runtime/artifacts. Pedir autorización para
-   publicar `8a6e596` + checkpoint a Desktop `origin/feature/db-v2`.
-   Web/Mobile sin cambios nuevos. Verificar ambos jobs con TZ/vendor/calendarios;
+   27 media/controller/renders/runtime/artifacts. Push autorizado `8a6e596`/
+   `34e3bf9` cumplido: `38284259117` SUCCESS ambos jobs primer intento, 416/356
+   UI/API (1 skip cada uno), 21 horarios/6 calendario/import vendor y ambos
+   27 media/renders/runtime/artifacts. Pedir autorización para publicar
+   `1e526d8` + checkpoint a Desktop `origin/feature/db-v2`. Web/Mobile sin
+   cambios nuevos. Verificar ambos jobs con 27 periodos/adapters/OS/DST nuevos;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
 4. Identidad/control/reglas/cierre/PDF publicados/CI verde histórica; Usuarios
    Cultivos/Inicio/Avisos/Sensores/Características publicados/CI verde;
-   lectores/guardas/catálogos/historial Reglas publicados/CI verde. TZ-01 datos
-   corregidos localmente `8a6e596`, no rehacerlos. Tras CI propia, auditar TZ-02
-   fuente OS/IANA y aritmética de periodos con DST, corregir en slice acotado;
-   después Historial general/figuras/PDF con ownership seguro. No cambiar
+   lectores/guardas/catálogos/historial Reglas y TZ-01 publicados/CI verde.
+   TZ-02 periodos corregidos localmente `1e526d8`, no rehacerlos ni unificar
+   política OS/IANA incidentalmente. Tras CI propia, READ async Historial
+   general; luego figuras/PDF con ownership seguro. No cambiar
    timestamps UTC persistidos ni mover WRITE incidentalmente.
    Preservar desired/reported,
    sent/ACK y resultado ambiguo sin rollback/retry físico fingido.

@@ -670,13 +670,19 @@ roles/loading/table/empty/error inspeccionados. Compile/pip/diff PASS.
 Ver DESKTOP_RULE_EXECUTION_HISTORY_RESPONSIVENESS.md. Publicado con 81ce1ba,
 38225873712 SUCCESS ambos jobs primer intento; 389/329 UI/API (1 skip cada uno),
 18 historial y ambos 27 media/runtime/artifacts/renders.
-TZ-01 datos locales 8a6e596: pin común pytz 2026.5/IANA2026e en tres perfiles,
+TZ-01 datos publicados 8a6e596: pin común pytz 2026.5/IANA2026e en tres perfiles,
 sin apt fallback; 21 horarios + 2 packaging nuevos, 558 Python/DB temporal/
-cleanup y 53 focales Windows/Linux vendor/venv tipo Jetson. Push/CI pendientes;
+cleanup y 53 focales Windows/Linux vendor/venv tipo Jetson. Publicado con
+34e3bf9, 38284259117 SUCCESS ambos jobs primer intento; 416/356 UI/API (1 skip
+cada uno), 21 horarios/6 calendario/import vendor, ambos 27 media/renders/runtime/artifacts;
 no reescribir UTC persistidos ni offset fijo global. Guía DESKTOP_TIMEZONE_DATA.md.
-TZ-02 nuevo confirmado: rolling conserva offset al cruzar DST y fuente OS
-difiere de Automation configurada; auditar/fijar antes de Historial general/
-PDF/figuras/escrituras. Calendarios persistidos antiguos requieren revisión
+TZ-02 corregido local 1e526d8: endpoints civiles relocalizados, clipping mensual
+anclado al final, fuente OS de reglas Windows/POSIX preservada. Gap/fold calculado
+falla READ, no adivina. 27 nuevas regresiones, 585 Python/DB temporal/cleanup,
+120 focales Windows y Linux vendor/venv tipo Jetson. Push/CI propios pendientes.
+Ver DESKTOP_TELEMETRY_PERIOD_TIMEZONE.md. Luego READ async Historial general/
+PDF/figuras/escrituras. OS-local vs Automation/IANA no unificado silenciosamente.
+Calendarios persistidos antiguos y alineación OS/sitio requieren revisión
 explícita antes de operación real; el pin no corrige automáticamente cursors.
 #27/PERF-01 abiertos, no HIL/servidor/framework/contratos nuevos.
 DESKTOP_ISSUE27_PROGRESS.md distingue este punto Fase 31 de manuales/validación/

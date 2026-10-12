@@ -57,6 +57,11 @@ ni ARM físico. CI preparada para ambos paquetes: comprueba path real de pytz
 bajo vendor y corre estos tests con el intérprete del runtime correspondiente.
 El run anterior 38225873712 verde NO cubre este cambio nuevo.
 
+Seguimiento: 8a6e596/34e3bf9 publicados con autorización, 38284259117 SUCCESS
+ambos jobs primer intento: 416/356 UI/API (1 skip OpenAPI por runner), 21
+horarios/6 calendario/import vendor, ambos 27 media/controller y renders/
+runtime/upgrade/remove/artifacts. No cubre el slice posterior TZ-02.
+
 ## Límites / siguiente auditoría
 
 La dependencia no actualiza el reloj, zona ni tzdata del OS. Telemetría/
@@ -71,6 +76,10 @@ de ese día es `04:00 UTC`. El pin nuevo no corrige ese algoritmo. Auditar/fijar
 fuente horaria y aritmética de Historial en el siguiente slice, incluyendo
 DST histórico/frontera, etiquetas y límites UTC. No llamar a TZ-01 una
 certificación horaria integral ni modificar resultados esperados para ocultarlo.
+Seguimiento: algoritmo corregido localmente en 1e526d8; endpoints civiles,
+clipping mensual y fuente OS rule-bearing. OS-local vs Automation/IANA se
+conserva, no se unifica silenciosamente. Ver DESKTOP_TELEMETRY_PERIOD_TIMEZONE.md
+para 27 regresiones, errores de endpoints gap/fold y límites operativos.
 
 Antes de operación real: revisar recurrencias/cursors preexistentes calculados
 con datos viejos, comparar intención civil y UTC, y acordar su actualización
