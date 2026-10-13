@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-12**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: staging PDF publicado; CI verde con pérdida de cobertura ARM detectada (CI-03). Fix CI y lectura compacta Historial locales. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
+HD-022 / Desktop #27: cobertura ARM restaurada y compact READ publicados/CI propia verde. Consumo de filas crudas por bloques local. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `5031915` (staging `6b16b41`); Linux `38325214996` SUCCESS ambos jobs intento 1, ARM con CI-03 (34 tests omitidos); spine anterior `38116391101` SUCCESS | `1dc30d2` fix CI + `60f3086` proyección compacta + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `87d78f5` (fix CI `1dc30d2` + compact `60f3086`); Linux `38327422582` SUCCESS ambos jobs intento 1, cobertura ARM restaurada; spine anterior `38116391101` SUCCESS | `dc5c4a2` consumo por bloques + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -122,6 +122,12 @@ ARM menor reveló CI-03: 6b16b41 omitió cuatro módulos/34 tests de ese comando
 no de la suite oficial local. No cobertura conservada pese al run verde.
 Fix local `1dc30d2` restaura baseline/lista legible y añade guarda ejecutada;
 `60f3086` la amplía a Avisos y añade lectura compacta. Su CI propia pendiente.
+Después, push autorizado `1dc30d2`/`60f3086`/`87d78f5` cumplido: `38327422582`
+SUCCESS ambos jobs intento 1, SHA exacto `87d78f5`; 549/489 UI/API (1 skip
+cada uno), 15 scripts/entorno y ambos 27 media/controller, runtime/renders/
+upgrade/remove/artifacts. Logs confirman los cuatro módulos/34 tests ARM
+restaurados y guard CI. CI-03 corregida/publicada con propia evidencia, no
+reinterpretar el run anterior. Sin rerun/SIGSEGV nuevo; no cubre `dc5c4a2`.
 Respuesta a consulta de avance/pendientes #27 persistida en
 DESKTOP_ISSUE27_PROGRESS.md; fase 31 activa, fases 32–34 no completadas.
 Web/Mobile sin cambios.
@@ -133,7 +139,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **staging publicado/CI ARM limitada (CI-03); cobertura restaurada y proyección compacta locales/push pendiente. Volumen total/SQL paging/metadata disco/escrituras siguientes; PERF-01/#27 abiertos**.
+- Subfase: **CI-03 restaurada/compact READ publicados y CI verde; consumo por bloques local/push pendiente. Volumen total/SQL paging/metadata disco/escrituras siguientes; PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -748,7 +754,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Publicado con `5031915`: `38325214996` SUCCESS intento 1 ambos jobs,
   528/434 UI/API (1 skip cada uno), ambos 27 media/renders/runtime/artifacts.
   Se detecta pérdida de cobertura ARM, no dar por conservadas las pruebas.
-- **CI-03 `1dc30d2` LOCAL / COBERTURA RESTAURADA, CI PROPIA PENDIENTE**:
+- **CI-03 `1dc30d2` PUBLICADO / COBERTURA RESTAURADA EN CI PROPIA**:
   audit desde SHA confirma que 6b16b41 quitó sensor_read_responsiveness,
   sensor_info_lifecycle, operational_status_views y alert_view del comando
   ARM: 34 pruebas. Suite oficial 670 sí las incluía. Sin rerun del SHA viejo;
@@ -756,7 +762,10 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Lista multilinea restaura TODOS los módulos previos y conserva staging.
   Guarda nueva parsea comandos unittest de ambos jobs (no triggers/comentarios),
   falló antes/pasó después, ampliada también a Avisos en `60f3086`.
-- **PERF-01 compact READ `60f3086` LOCAL / PUSH PENDIENTE**: nuevo port
+  Publicados con `87d78f5`: `38327422582` SUCCESS ambos jobs intento 1,
+  guard + cuatro módulos confirmados, 549/489 UI/API (1 skip cada uno),
+  runtime/renders/artifacts. Conservar la pérdida histórica y diagnóstico.
+- **PERF-01 compact READ `60f3086` PUBLICADO / CI PROPIA VERDE**: nuevo port
   get_history_rows selecciona solo 6 valores/captured_at, cursor tuple7, mismo
   start>=/end</params/ORDER captured_at DESC,batch_id DESC, sin LIMIT/offset.
   API get_snapshots completa intacta; cinco adapters cambian port conservando
@@ -779,6 +788,35 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   No paginación SQL ni bounded-memory total: periodo/JSON/PDF siguen completos.
   Draw visible/metadata disco/escrituras/manuales/aceptación pendientes;
   #27/PERF-01/CTRL-01/OPS-01 abiertos, no acción Jetson/hardware/DB persistente.
+  Publicado con `87d78f5`: `38327422582` SUCCESS ambos jobs intento 1, 13 compact
+  + compat, 549/489 UI/API (1 skip cada uno), ambos 27 media/renders/runtime/
+  upgrade/remove/artifacts. No cubre el seguimiento local de consumo por bloques.
+- **PERF-01 stream READ `dc5c4a2` LOCAL / PUSH PENDIENTE**: adapter consume
+  stream_history_rows en context manager, un SELECT y cursor tuple/unbuffered,
+  fetchmany(512); no lista cruda completa + lista convertida. Contratos públicos
+  list/tuple7/get_history_rows raw list/get_snapshots metadata siguen intactos,
+  mismos bounds/order/valores/conversión OS. Batch None/malformado/>512 falla;
+  error tardío no devuelve prefijo. Iterator cerrado y conexión propia descartada
+  en EOF/error/salida; unread_result True evita cursor.close que Pure driver
+  rechaza, no drain/reuse/pool/GC finalizer. Error/default/log privado preservados.
+  **10 unit + 2 integration nuevas, 698/698 oficiales** fresh Core v7/MariaDB
+  temporal/cleanup PASS. DB real: 515 rows y cierre con unread True, desconexión/
+  iterator cerrado y nueva lectura completa; mapper falla tras primera fila
+  con pendientes, sin datos parciales ni mensaje privado. **251/251 Windows
+  nativo**, **251/251 Linux vendor** y **251/251 venv tipo Jetson**; cuatro
+  módulos restaurados/guard/Historial/PDF/copies/staging/periodos/visual incluidos.
+  Compile/pip/diff PASS; SQL/DDL/migrations/views sin texto nuevo, sin otra suite
+  upgrade por este método de consumo (predecesor ya verificó fresh/v6→v7).
+  Peak fake80k Python raw materializado→direct batches19.07→11.11 MiB,
+  todas las filas; no RSS/server/red/tiempos/SLA/Jetson. QA perf01-stream fuera
+  Git, source87d78f5 + mounts explícitos sin red/.env/wheel pinneado. Guía
+  DESKTOP_HISTORY_STREAM_READ.md, fuentes primarias Connector/Python verificadas;
+  unit ambos jobs/triggers, integration solo suite Core temporal.
+  Lista convertida/snapshot/JSON/PDF completos todavía en memoria, no SQL
+  paging/bounded-memory end-to-end ni snapshot DB atómico. Hide/refresh cancela
+  delivery, no query-kill/SQL abort ni nuevo timeout; slot conservado. Draw Qt/
+  metadata disco/escrituras/manuales/aceptación siguen pendientes;
+  #27/PERF-01/CTRL-01/OPS-01 abiertos, Web/Mobile sin cambios/Jetson sin acción.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -1004,9 +1042,12 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    renders/runtime/artifacts. Push `6b16b41`/`5031915` cumplido, `38325214996`
    SUCCESS ambos jobs intento 1; 528/434 UI/API (1 skip cada uno), ambos 27
    media/renders/runtime/artifacts. ARM perdió 34 tests (CI-03), no reinterpretar
-   verde como cobertura completa. Pedir autorización para publicar `1dc30d2`,
-   `60f3086` + checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile sin cambios.
-   Verificar ambos jobs, módulos restaurados, guarda CI y compact/compat;
+   verde como cobertura completa. Push `1dc30d2`/`60f3086`/`87d78f5` cumplido:
+   `38327422582` SUCCESS ambos jobs intento 1, 549/489 UI/API (1 skip cada uno),
+   cuatro módulos restaurados/guard y ambos 27 media/renders/runtime/artifacts.
+   Pedir autorización para publicar `dc5c4a2` + checkpoint a Desktop
+   `origin/feature/db-v2`; Web/Mobile sin cambios. Verificar ambos jobs,
+   nuevas stream/compat y módulos restaurados/guard,
    además del resto del pipeline; no usar CI anterior como propia;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
@@ -1014,13 +1055,16 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    Cultivos/Inicio/Avisos/Sensores/Características publicados/CI verde;
    lectores/guardas/catálogos/historial Reglas y TZ-01 publicados/CI verde.
    TZ-02 y READ/PDF/gráficas/copias/staging Historial publicados; staging CI
-   con CI-03 documentada. Fix CI `1dc30d2` y compact READ `60f3086` locales.
+   con CI-03 histórica documentada y corregida en propia CI. Fix CI `1dc30d2`
+   y compact READ `60f3086` publicados; stream READ `dc5c4a2` local.
    No rehacerlos ni unificar política OS/IANA incidentalmente.
    Tras publicar/verificar CI propia, auditar retención/volumen total de READ/
    child, SQL paging, metadata/rename final en disco y escrituras restantes.
    Staging payload ya worker-owned; rename/guardas/logging siguen Qt, sin SLA
-   para red/disco. Datos/JSON/PDF final siguen completos en memoria; draw Qt;
-   no renderer async nuevo ni SQL paging implementado por este slice.
+   para red/disco. Datos/JSON/PDF final siguen completos en memoria; draw Qt.
+   Consumo crudo ya por batches/contexto; resultado convertido completo aún
+   en memoria, no rehacer proyección/stream ni fingir paginación SQL.
+   No renderer async nuevo ni SQL paging implementado por este slice.
    No rehacer PDF ni pasar figuras Qt a worker. No cambiar
    timestamps UTC persistidos ni mover WRITE incidentalmente.
    Preservar desired/reported,

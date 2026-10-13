@@ -77,6 +77,10 @@ ambos 27 media/renders/runtime/artifacts. Audit detecta CI-03: cuatro módulos/
 verde en prueba de coverage conservada. Fix local separado 1dc30d2 restaura
 baseline/guarda; compact READ local 60f3086: DESKTOP_HISTORY_COMPACT_READ.md.
 No rerun del SHA defectuoso, no bug Qt/OS demostrado por la pérdida de tests.
+Después 1dc30d2/60f3086/87d78f5 publicados, propia CI 38327422582 SUCCESS
+ambos jobs intento 1: 549/489 UI/API (1 skip cada uno), guard/cuatro módulos
+restaurados confirmados; CI-03 corregida, conservar pérdida histórica.
+Stream READ local dc5c4a2: DESKTOP_HISTORY_STREAM_READ.md. No rehacer staging.
 
 La finalización os.replace, guardas y logging siguen en Qt y pueden costar
 tiempo en almacenamiento lento/red. Open/write/close/unlink también pueden

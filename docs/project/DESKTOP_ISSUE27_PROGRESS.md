@@ -68,17 +68,25 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   528/434 UI/API (1 skip cada uno), ambos 27 media/renders/runtime/artifacts;
   ARM omitió cuatro módulos/34 tests en ese cambio (CI-03), no toda la cobertura.
   DESKTOP_HISTORY_PDF_STAGING.md.
-- Fix CI-03 local 1dc30d2 restaura todos los módulos y añade guarda, ampliada
-  en 60f3086. Compact READ local 60f3086: 16 dict fields→7 tuple fields,
+- Fix CI-03 1dc30d2 restaura todos los módulos y añade guarda, ampliada
+  en 60f3086. Compact READ 60f3086: 16 dict fields→7 tuple fields,
   firmas/rows/bounds/order/horario y full API intactos. 13 unit + 2 DB reales,
   685 oficiales/cleanup antes de guarda posterior, upgrade v6→v7/fresh PASS,
   239 focales Windows/Linux por perfil y cobertura/Avisos final 13/26.
-  Peak fake80k 62.70→19.06 MiB, no SQL paging/SLA/Jetson. Push/CI propios
-  pendientes; DESKTOP_HISTORY_COMPACT_READ.md.
+  Peak fake80k 62.70→19.06 MiB, no SQL paging/SLA/Jetson. Publicados con
+  87d78f5; 38327422582 SUCCESS ambos jobs intento 1, 549/489 UI/API
+  (1 skip cada uno), cuatro módulos/guard confirmados y ambos 27 media/artifacts;
+  DESKTOP_HISTORY_COMPACT_READ.md. CI-03 corregida con evidencia propia.
+- Stream READ local dc5c4a2: fetchmany512/contexto propio, sin full raw list,
+  mismos rows/bounds/order/horario, errores tardíos sin datos parciales y
+  desconexión con unread/salida/mapper error. 10 unit/2 DB reales, 698 oficiales/
+  cleanup, 251 focales Windows/Linux cada perfil, peak fake80k19.07→11.11 MiB.
+  No bounded-memory total/SQL paging/SLA/HIL. Push/CI propios pendientes;
+  DESKTOP_HISTORY_STREAM_READ.md.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar fix CI y compact READ, revisar/alinear zona
+1. **Deuda técnica restante:** publicar/verificar stream READ, revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y
    escrituras. Auditar los demás entrypoints antes de dar por completa la

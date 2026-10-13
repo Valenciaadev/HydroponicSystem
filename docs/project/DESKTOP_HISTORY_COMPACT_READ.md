@@ -75,7 +75,14 @@ en comentarios; falló en ARM antes del fix y pasó después. En este sucesor se
 amplía también a alert_view. Coverage corregida localmente, su CI propia sigue
 requiriendo push autorizado; no rerun del SHA defectuoso para esconder el cambio.
 
-Siguiente: publicar/verificar fix CI + proyección/checkpoint; después retención
+Seguimiento: 1dc30d2/60f3086/87d78f5 publicados con autorización. CI propia
+38327422582 SUCCESS ambos jobs intento 1, SHA87d78f5: 549/489 UI/API (1 skip
+cada uno), 15 scripts y ambos 27 media/renders/runtime/artifacts. Logs confirman
+guard y cuatro módulos/34 tests ARM restaurados: CI-03 corregida/publicada,
+historial previo conservado. Stream READ local dc5c4a2: DESKTOP_HISTORY_STREAM_READ.md,
+sin full raw list y contexto/unread/cleanup conservados, no SQL paging.
+
+Siguiente: publicar/verificar ese sucesor; después retención
 total/SQL paging/draw visible/metadata disco/escrituras de dominio. #27/PERF-01/
 CTRL-01/OPS-01 abiertos; no HIL, hardware, servidor/Jetson, secretos, deployment,
 calendarios/timestamps guardados ni ACK fingido. Web/Mobile sin cambios.

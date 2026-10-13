@@ -724,13 +724,22 @@ Publicado con 5031915, 38325214996 SUCCESS ambos jobs intento 1, 528/434 UI/API
 (1 skip cada uno), ambos 27 media/renders/runtime/artifacts; ARM perdió cuatro
 módulos/34 tests (CI-03), sin pérdida en suite oficial local. Fix 1dc30d2
 restaura lista legible/guarda y 60f3086 amplía a Avisos. No rerun ni cobertura
-fingida del run previo. DESKTOP_HISTORY_PDF_STAGING.md. Compact READ local
+fingida del run previo. DESKTOP_HISTORY_PDF_STAGING.md. Compact READ
 60f3086: solo 7 columnas/tuples, mismos rows/bounds/order/horario/adapters,
 full API intacta; 13 unit/2 integration, 685 oficiales antes de nueva guarda,
 upgrade v6→v7/fresh/cleanup PASS. 239 focales Windows/Linux cada perfil y
 13/26 de cobertura/Avisos finales; peak fake80k 62.70→19.06 MiB, no SLA.
-Push/CI propios pendientes, DESKTOP_HISTORY_COMPACT_READ.md. Rename/logging
-Qt y syscalls disco/red siguen con límites; no fsync/cancel universal.
+Publicado con 87d78f5, 38327422582 SUCCESS ambos jobs intento 1: 549/489 UI/API
+(1 skip cada uno), cuatro módulos ARM/guard confirmados, 15 scripts y ambos
+27 media/renders/runtime/artifacts. CI-03 corregida con evidencia propia;
+DESKTOP_HISTORY_COMPACT_READ.md. Stream local dc5c4a2: contextmanager propio,
+un SELECT/fetchmany512/unbuffered, transformación directa, sin full raw list;
+iterator/conexión descartados incluso unread/error/salida, sin prefix parcial.
+Getters/valores/bounds/order/horario intactos, no SQL paging. 10 unit/2 DB reales,
+698 oficiales/cleanup, 251 focales Windows/Linux por perfil; peak fake80k
+19.07→11.11 MiB, no RSS/SLA. Push/CI propios pendientes;
+DESKTOP_HISTORY_STREAM_READ.md. Resultado/snapshot/JSON/PDF completos aún.
+Rename/logging Qt y syscalls disco/red siguen con límites; no fsync/cancel universal.
 READ/JSON/PDF completos siguen en memoria. Draw visible/volumen total/SQL
 paging/metadata disco/escrituras por auditar;
 no figuras Qt vivas en worker ni snapshot DB atómico/SLA global fingidos.

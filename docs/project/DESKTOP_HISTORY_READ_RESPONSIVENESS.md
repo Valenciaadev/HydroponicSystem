@@ -86,7 +86,9 @@ DESKTOP_HISTORY_SNAPSHOT_VOLUME.md documenta cambio interno list→tuple diferid
 compat sync conservada y volumen total todavía pendiente.
 Staging 6b16b41 publicado con 5031915/38325214996 SUCCESS, cobertura ARM
 limitada CI-03: DESKTOP_HISTORY_PDF_STAGING.md, payload IO worker y rename Qt.
-Fix CI 1dc30d2 y compact READ 60f3086 locales: DESKTOP_HISTORY_COMPACT_READ.md.
+Fix CI 1dc30d2 y compact READ 60f3086 publicados con 87d78f5: 38327422582
+SUCCESS ambos jobs intento 1, cobertura ARM restaurada; DESKTOP_HISTORY_COMPACT_READ.md.
+Consumo por bloques dc5c4a2 local, CI propia pendiente: DESKTOP_HISTORY_STREAM_READ.md.
 No rehacer los lectores ni PDF; publicar/verificar CI propia del sucesor.
 Después volumen/escrituras: READ completa aún carga todas las filas del filtro;
 volumen/memoria, draw visible y SQL paging siguen por auditar, no se declara
