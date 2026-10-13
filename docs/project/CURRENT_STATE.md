@@ -1,14 +1,14 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-10-12**. Leer junto con `AGENTS.md`; Git y código real
+Actualizado: **2026-10-13**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: PDF por página publicado/CI propia verde. Liberación de frames BackgroundCall y gutter nativo sidebar locales. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
+HD-022 / Desktop #27: frames BackgroundCall/gutter publicados y CI propia verde. Errores de Mi cuenta acotados localmente. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `7407771` (PDF page-volume `0dc3b51`); Linux `38333106002` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `dd605e3` retención BackgroundCall + `38cfeb8` gutter nativo + checkpoint; push pendiente |
+| Desktop `feature/db-v2` | `86100f5` (frames `dd605e3` + gutter `38cfeb8`); Linux `38372793520` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `2e5aab1` errores de Mi cuenta + checkpoint; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -138,6 +138,11 @@ ambos jobs intento 1, SHA exacto `7407771`; 564/504 UI/API (1 skip cada uno),
 cinco page-volume confirmadas en ambos, 15 scripts/entorno y ambos 27 media/
 renders/runtime/upgrade/remove/artifacts. Sin rerun/SIGSEGV nuevo, no cubre
 retención/gutter locales siguientes.
+Después, push autorizado `dd605e3`/`38cfeb8`/`86100f5` cumplido: `38372793520`
+SUCCESS ambos jobs intento 1, SHA exacto `86100f5`; 572/527 UI/API (1 skip
+cada uno), siete retención/nueva gutter confirmadas ambos, 15 scripts/entorno
+y ambos 27 media/renders/runtime/upgrade/remove/artifacts. Sin rerun/SIGSEGV
+nuevo; no cubre ERR-04 local `2e5aab1`.
 Respuesta a consulta de avance/pendientes #27 persistida en
 DESKTOP_ISSUE27_PROGRESS.md; fase 31 activa, fases 32–34 no completadas.
 Web/Mobile sin cambios.
@@ -149,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **PDF page-volume publicado/CI propia verde; frames BackgroundCall/gutter nativo locales/push pendiente. Volumen total/SQL paging/metadata disco/escrituras siguientes; PERF-01/#27 abiertos**.
+- Subfase: **frames/gutter publicados/CI propia verde; errores Mi cuenta locales/push pendiente. Volumen total/SQL paging/metadata disco/escrituras siguientes; PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -854,7 +859,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Publicado con `7407771`: `38333106002` SUCCESS ambos jobs intento 1,
   564/504 UI/API (1 skip cada uno), cinco page-volume ambos y ambos 27 media/
   renders/runtime/upgrade/remove/artifacts; no cubre retención/gutter siguientes.
-- **PERF-01 frames `dd605e3` LOCAL / PUSH PENDIENTE**: _Work descarta callable
+- **PERF-01 frames `dd605e3` PUBLICADO / CI PROPIA VERDE**: _Work descarta callable
   en finally antes de emitir; error/cause/context sin traceback frames, visited
   termina ciclos/nodos compartidos. Conserva objeto/tipo/args/errno/cadenas,
   éxito intacto, callbacks/finished Qt/cancel solo delivery/slot hasta fin.
@@ -866,7 +871,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Guía DESKTOP_BACKGROUND_RETENTION.md, fuentes primarias Python3.10; sin SQL,
   dependencias/hardware/DB persistente ni nuevos retries. args/atributos propios
   todavía pueden retener datos; no RSS/latencia/global bounded-memory/SLA.
-- **Sidebar gutter `38cfeb8` LOCAL / PUSH PENDIENTE**: probe Windows publicado
+- **Sidebar gutter `38cfeb8` PUBLICADO / CI PROPIA VERDE**: probe Windows publicado
   7407771 y actual ambos roles/text100/120 idénticos a20/100ms: Qt gutter11
   frente al fijo10, center117/space237 y137/277. No culpar BackgroundCall,
   esperar más o ampliar <=1. Usa margen real/layout y width+16+gutter; sin layout
@@ -879,6 +884,25 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Guía DESKTOP_SIDEBAR_NATIVE_GUTTER.md; VisualFollowup/Home smoke añadidos ARM,
   triggers/guard real ambos jobs, no pérdida de cobertura. #27/PERF-01 abiertos,
   sin nueva aceptación física/#26 ni cambios Web/Mobile/Jetson/servidor/secretos.
+  Publicados con `86100f5`: `38372793520` SUCCESS ambos jobs intento 1,
+  572/527 UI/API (1 skip cada uno), siete retención/nueva gutter confirmadas
+  ambos y ambos 27 media/renders/runtime/upgrade/remove/artifacts.
+- **ERR-04 Mi cuenta `2e5aab1` LOCAL / PUSH PENDIENTE**: auditoría detectó
+  SettingsDialog mostrando str(error) para cualquier ValueError, reprodujo
+  SQL/correo/clave sintéticos queued con ProfileService real/repo fake ambos
+  roles. Helper allowlist seis ValueError fijos; fallback guardado no confirmado,
+  log solo operación update_profile/tipo/outcome, sin texto/frames/campos.
+  Validación local/actor/CRUD/transacción/writer ya async/éxito/retry explícito
+  intactos, no WRITE transfer/retry automático/rollback/ACK fingido. Cinco nuevas,
+  **716/716 oficiales** Core v7/MariaDB temporal/cleanup PASS; **116/116 Windows
+  nativo, Linux vendor y venv tipo Jetson cada uno**. Incluyen frames/gutter
+  publicados, identidad/Preferencias/visual/Home/guard. Compile/pip/diff PASS;
+  SQL/deps sin cambios, no upgrades repetidos por presentación. QA profile-boundary
+  fuera Git/source86100f5 + mounts sin red/.env/wheel común. Módulo ambos jobs/
+  triggers/guard; DESKTOP_PROFILE_ERROR_BOUNDARY.md. No nueva garantía de sesión/
+  lifecycle ni saneamiento universal de Preferencias; READ cuenta intacta.
+  #27/PERF-01/CTRL-01/OPS-01 abiertos, Web/Mobile sin cambios, sin acción Jetson/
+  hardware/servidor/DB persistente/secretos/deployment.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -1111,10 +1135,14 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    559/499 UI/API (1 skip cada uno), diez stream y ambos 27 media/renders/
    runtime/artifacts. Push `0dc3b51`/`7407771` cumplido: `38333106002` SUCCESS
    ambos intento 1, 564/504 UI/API (1 skip cada uno), cinco page-volume ambos
-   y ambos 27 media/renders/runtime/artifacts. Pedir autorización para publicar
-   `dd605e3`/`38cfeb8` + checkpoint a Desktop
+   y ambos 27 media/renders/runtime/artifacts.
+   Push `dd605e3`/`38cfeb8`/`86100f5` cumplido: `38372793520` SUCCESS ambos
+   intento1, 572/527 UI/API (1 skip cada uno), retención/gutter confirmadas y
+   ambos 27 media/renders/runtime/artifacts. Pedir autorización para publicar
+   `2e5aab1` + checkpoint a Desktop
    `origin/feature/db-v2`; Web/Mobile sin cambios. Verificar ambos jobs,
-   nuevas frames/gutter y page-volume/stream/compat, módulos restaurados/guard,
+   nueva frontera perfil/identidad, frames/gutter/page-volume/stream/compat,
+   módulos restaurados/guard,
    además del resto del pipeline; no usar CI anterior como propia;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
@@ -1124,7 +1152,8 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    TZ-02 y READ/PDF/gráficas/copias/staging Historial publicados; staging CI
    con CI-03 histórica documentada y corregida en propia CI. Fix CI `1dc30d2`
    y compact READ `60f3086` y stream READ `dc5c4a2` publicados;
-   preparación tablas PDF `0dc3b51` publicada; frames `dd605e3`/gutter `38cfeb8` locales.
+   preparación tablas PDF `0dc3b51` y frames `dd605e3`/gutter `38cfeb8` publicados;
+   error boundary Mi cuenta `2e5aab1` local.
    No rehacerlos ni unificar política OS/IANA incidentalmente.
    Tras publicar/verificar CI propia, auditar retención/volumen total de READ/
    child, SQL paging, metadata/rename final en disco y escrituras restantes.

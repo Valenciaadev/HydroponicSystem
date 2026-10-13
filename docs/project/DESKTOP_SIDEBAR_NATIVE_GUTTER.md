@@ -34,4 +34,7 @@ No layout de aplicación reemplazado ni threads/DB/contratos nuevos.
 QA perf01-background-retention fuera Git, sin `.env` ni DB persistente.
 No nueva aceptación física de resolución/HiDPI: DEC-079 y #26 siguen con el
 alcance humano ya aceptado. #27/PERF-01/CTRL-01/OPS-01 permanecen abiertos;
-publicación y CI propias de este ajuste todavía requieren su gate.
+Publicación dd605e3/38cfeb8/86100f5 cumplida: propia CI38372793520 SUCCESS ambos
+intento1, 572/527 UI/API (1 skip cada uno), siete retención/nueva gutter confirmadas
+ambos y ambos27 media/renders/runtime/artifacts. Sin nueva aceptación física.
+ERR-04 Mi cuenta local2e5aab1: DESKTOP_PROFILE_ERROR_BOUNDARY.md; CI propia pendiente.

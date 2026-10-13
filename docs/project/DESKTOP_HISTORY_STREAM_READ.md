@@ -76,15 +76,16 @@ SHA535464a: 559/499 UI/API (1 skip cada uno), diez stream en ambas arquitecturas
 15 scripts y ambos 27 media/renders/runtime/artifacts. No rehacer stream ni
 usar esa CI para el sucesor PDF page-volume: DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
 0dc3b51/7407771 ya publicado, 38333106002 SUCCESS ambos intento1; nuevos locales
-framesdd605e3/gutter38cfeb8: DESKTOP_BACKGROUND_RETENTION.md y
-DESKTOP_SIDEBAR_NATIVE_GUTTER.md.
+framesdd605e3/gutter38cfeb8 entonces: DESKTOP_BACKGROUND_RETENTION.md y
+DESKTOP_SIDEBAR_NATIVE_GUTTER.md. Ya publicados con86100f5/38372793520 SUCCESS
+ambos intento1; nuevo local2e5aab1: DESKTOP_PROFILE_ERROR_BOUNDARY.md.
 
 Se acota solo el almacenamiento crudo intermedio: la lista final convertida,
 snapshot congelado, JSON y PDF siguen completos en memoria. UI hide/refresh
 descartan delivery pero no abortan esta lectura SQL; el slot se retiene.
 No snapshot DB atómico entre registros/agregados/labels ni bounded-memory
 end-to-end, SQL paging/index nuevo, cancel de syscall, SLA global o aceptación
-JetPack física. Siguiente: publicar/verificar frames/gutter y después auditar
+JetPack física. Siguiente: publicar/verificar ERR-04 perfil y después auditar
 volumen total/SQL paging/draw visible/metadata disco/escrituras restantes.
 #27/PERF-01/CTRL-01/OPS-01 abiertos, Web/Mobile sin cambios; no deployment,
 Jetson/servidor/hardware, fechas persistidas o ACK fingido.

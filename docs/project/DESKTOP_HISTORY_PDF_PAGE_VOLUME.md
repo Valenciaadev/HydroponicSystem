@@ -51,8 +51,9 @@ Esa evidencia no prueba este ajuste local de tablas, cuyo push/CI están pendien
 Seguimiento: 0dc3b51/7407771 publicados, 38333106002 SUCCESS ambos intento 1,
 SHA7407771: 564/504 UI/API (1 skip cada uno), cinco page-volume confirmadas
 ambos, 15 scripts y ambos 27 media/renders/runtime/artifacts. No cubre frames
-dd605e3/gutter38cfeb8 locales: DESKTOP_BACKGROUND_RETENTION.md y
-DESKTOP_SIDEBAR_NATIVE_GUTTER.md; publicación/CI propias pendientes.
+dd605e3/gutter38cfeb8 en aquel corte: DESKTOP_BACKGROUND_RETENTION.md y
+DESKTOP_SIDEBAR_NATIVE_GUTTER.md. Ya publicados con86100f5/38372793520 SUCCESS
+ambos intento1; nuevo local2e5aab1: DESKTOP_PROFILE_ERROR_BOUNDARY.md.
 
 Solo se elimina la segunda lista de referencias a filas en el child. No RSS,
 latencia/SLA ni ahorro global medidos. El periodo convertido, snapshot, JSON,
@@ -60,7 +61,7 @@ payload decodificado, contenido interno de ReportLab y PDF final todavía están
 completos en memoria; no bounded-memory end-to-end, streaming de stdin/stdout,
 paginación SQL ni snapshot DB atómico. Cancel/timeout/proceso/commit conservan
 su lifecycle; rename/guardas/logging aún Qt, sin cancel de syscalls universal.
-Siguiente: publicar/verificar frames/gutter y continuar auditoría de retención/
+Siguiente: publicar/verificar ERR-04 perfil y continuar auditoría de retención/
 volumen total, draw visible, metadata disco y escrituras. #27/PERF-01/CTRL-01/
 OPS-01 abiertos; no DB persistente, secretos, hardware/Jetson/servidor,
 deployment, fechas persistidas o ACK fingido. Web/Mobile sin cambios.

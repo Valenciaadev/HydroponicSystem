@@ -83,8 +83,9 @@ restaurados confirmados; CI-03 corregida, conservar pérdida histórica.
 Stream READ dc5c4a2/535464a publicado, 38330053483 SUCCESS ambos jobs intento 1:
 DESKTOP_HISTORY_STREAM_READ.md. PDF page-volume0dc3b51/7407771 publicado,
 38333106002 SUCCESS ambos intento1: DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
-Sucesores locales framesdd605e3/gutter38cfeb8: DESKTOP_BACKGROUND_RETENTION.md
-y DESKTOP_SIDEBAR_NATIVE_GUTTER.md. No rehacer staging.
+Framesdd605e3/gutter38cfeb8 publicados con86100f5/38372793520 SUCCESS ambos
+intento1: DESKTOP_BACKGROUND_RETENTION.md y DESKTOP_SIDEBAR_NATIVE_GUTTER.md.
+Sucesor local2e5aab1: DESKTOP_PROFILE_ERROR_BOUNDARY.md. No rehacer staging.
 
 La finalización os.replace, guardas y logging siguen en Qt y pueden costar
 tiempo en almacenamiento lento/red. Open/write/close/unlink también pueden

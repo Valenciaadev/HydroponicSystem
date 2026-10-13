@@ -1,6 +1,6 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-12. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+2026-10-13. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
@@ -93,20 +93,27 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   38333106002 SUCCESS ambos intento 1, 564/504 UI/API (1 skip cada uno), cinco
   page-volume ambos y ambos 27 media/renders/runtime/artifacts;
   DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
-- Frames BackgroundCall local dd605e3: libera callable/traceback de error y
+- Frames BackgroundCall dd605e3: libera callable/traceback de error y
   cause/context, conserva typed diagnostics/queued/cancel/slot; siete pruebas
   GC-disabled/weakrefs fallan antes/pasan después. 710 oficiales/cleanup,
   417 focales Linux por perfil. Windows416/417 único fallo gutter publicado,
   independiente de retención; DESKTOP_BACKGROUND_RETENTION.md.
-- Gutter nativo local 38cfeb8: Qt11 vs fijo10 reproducido baseline/current,
+- Gutter nativo 38cfeb8: Qt11 vs fijo10 reproducido baseline/current,
   margen real y fallback0 sin layout; tolerancia original intacta. Una nueva,
   36 finales Windows/Linux por perfil y 11 packaging Windows/Linux PASS,
   VisualFollowup/Home smoke añadidos ARM/guard; DESKTOP_SIDEBAR_NATIVE_GUTTER.md.
-  Push/CI propios pendientes, no cierre global de PERF-01.
+  Publicados con 86100f5, propia CI38372793520 SUCCESS ambos intento1,
+  572/527 UI/API (1 skip cada uno), siete retención/nueva gutter ambos y ambos
+  27 media/renders/runtime/artifacts. No cierre global de PERF-01.
+- ERR-04 Mi cuenta local2e5aab1: ValueError privado reproducido queued ambos
+  roles, allowlist6/fallback no confirmado/log solo tipo/operación/outcome,
+  actor/CRUD/writer/retry explícito intactos. Cinco nuevas, 716 oficiales/cleanup,
+  116 focales Windows/Linux cada perfil, guard CI; DESKTOP_PROFILE_ERROR_BOUNDARY.md.
+  Push/CI propios pendientes; no saneamiento universal o nuevas guardas de sesión.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar frames/gutter, revisar/alinear zona
+1. **Deuda técnica restante:** publicar/verificar ERR-04 perfil, revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y
    escrituras. Auditar los demás entrypoints antes de dar por completa la

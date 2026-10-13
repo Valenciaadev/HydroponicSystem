@@ -57,6 +57,10 @@ sin red/.env/wheel común. No DB persistente/hardware/secretos.
 SHA7407771: 564/504 UI/API (un skip cada uno), cinco page-volume confirmadas
 en ambos, 15 scripts y ambos 27 media/renders/runtime/upgrade/remove/artifacts.
 No acredita este sucesor local. Publicación/CI propias pendientes.
+Seguimiento: dd605e3/38cfeb8/86100f5 publicados, 38372793520 SUCCESS ambos
+intento1, SHA86100f5: 572/527 UI/API (1 skip cada uno), siete retención/nueva
+gutter confirmadas ambos, 15 scripts y ambos27 media/renders/runtime/artifacts.
+ERR-04 Mi cuenta local2e5aab1: DESKTOP_PROFILE_ERROR_BOUNDARY.md; nueva CI pendiente.
 Draw Qt/volumen total/SQL paging/metadata disco/escrituras/manuales/aceptación
 siguen abiertos en #27/PERF-01; CTRL-01/OPS-01 siguen gated, no deployment,
 Jetson/servidor/hardware/ACK fingido. Web/Mobile sin cambios.

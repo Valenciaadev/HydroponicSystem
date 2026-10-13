@@ -83,8 +83,9 @@ historial previo conservado. Stream READ dc5c4a2/535464a publicados, propia CI
 38330053483 SUCCESS ambos jobs intento 1: DESKTOP_HISTORY_STREAM_READ.md,
 sin full raw list y contexto/unread/cleanup conservados, no SQL paging.
 PDF page-volume0dc3b51/7407771 publicado, 38333106002 SUCCESS ambos intento1:
-DESKTOP_HISTORY_PDF_PAGE_VOLUME.md. Sucesores locales framesdd605e3/gutter38cfeb8:
-DESKTOP_BACKGROUND_RETENTION.md y DESKTOP_SIDEBAR_NATIVE_GUTTER.md.
+DESKTOP_HISTORY_PDF_PAGE_VOLUME.md. Framesdd605e3/gutter38cfeb8 publicados con
+86100f5/38372793520 SUCCESS ambos intento1: DESKTOP_BACKGROUND_RETENTION.md y
+DESKTOP_SIDEBAR_NATIVE_GUTTER.md. Sucesor local2e5aab1: DESKTOP_PROFILE_ERROR_BOUNDARY.md.
 
 Siguiente: publicar/verificar ese sucesor; después retención
 total/SQL paging/draw visible/metadata disco/escrituras de dominio. #27/PERF-01/

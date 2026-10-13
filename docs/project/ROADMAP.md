@@ -746,15 +746,21 @@ slices23/header/orden/paginación/layout/protocolo intactos. Cinco nuevas,
 24 filas/3 páginas + render/inspección/headers/pies/filas PASS. Guía
 DESKTOP_HISTORY_PDF_PAGE_VOLUME.md. Publicado con 7407771, 38333106002 SUCCESS
 ambos intento 1: 564/504 UI/API (1 skip cada uno), cinco page-volume ambos y
-ambos 27 media/renders/runtime/artifacts. Frames local dd605e3 libera callable/
+ambos 27 media/renders/runtime/artifacts. Frames dd605e3 libera callable/
 traceback de error/cause/context sin cambiar typed diagnostics, queued/cancel/
 slot; siete nuevas/weakrefs GC-disabled, 710 oficiales/cleanup y 417 Linux cada
 perfil. Windows416/417 único fallo gutter previo, reproducido7407771/current.
-Fix gutter local38cfeb8 usa margen real Qt11 frente a fijo10, fallback0 para
+Fix gutter38cfeb8 usa margen real Qt11 frente a fijo10, fallback0 para
 layout ausente, nueva9/11/15 ambos roles y <=1 original. 36 finales Windows/
 Linux cada perfil y 11 packaging Windows/Linux PASS; VisualFollowup/Home smoke
 añadidos ARM/triggers/guard. DESKTOP_BACKGROUND_RETENTION.md y
-DESKTOP_SIDEBAR_NATIVE_GUTTER.md; push/CI propios pendientes.
+DESKTOP_SIDEBAR_NATIVE_GUTTER.md. Publicados con 86100f5, 38372793520 SUCCESS
+ambos intento1: 572/527 UI/API (1 skip cada uno), siete retención/nueva gutter
+ambos y ambos27 media/renders/runtime/artifacts. ERR-04 local2e5aab1 acota
+ValueError Mi cuenta con allowlist6/log sin datos privados/fallback no confirmado;
+ambos roles, actor/CRUD/writer existentes intactos, cinco nuevas/716 oficiales/
+cleanup y116 focales Windows/Linux por perfil. DESKTOP_PROFILE_ERROR_BOUNDARY.md,
+push/CI propios pendientes; no saneamiento universal ni cambios de permisos.
 Resultado/snapshot/JSON/payload/ReportLab/PDF final completos aún; no streaming
 end-to-end/SQL paging/RSS/SLA global, sync compat writer sin cambiar.
 Rename/logging Qt y syscalls disco/red siguen con límites; no fsync/cancel universal.
