@@ -6,6 +6,19 @@ class _Signals(QObject):
     done = pyqtSignal(object)
 
 
+def _detach_error_frames(error):
+    """Keep typed diagnostics, not READ/PDF frame locals, across queued delivery."""
+    pending, visited = [error], set()
+    while pending:
+        current = pending.pop()
+        if current is None or id(current) in visited:
+            continue
+        visited.add(id(current))
+        pending.extend((current.__cause__, current.__context__))
+        current.__traceback__ = None
+    return error
+
+
 class _Work(QRunnable):
     def __init__(self, operation):
         super().__init__()
@@ -16,7 +29,11 @@ class _Work(QRunnable):
         try:
             result = (True, self.operation())
         except Exception as error:
-            result = (False, error)
+            result = (False, _detach_error_frames(error))
+        finally:
+            # Qt or a queued result can outlive the actual operation. Release
+            # its captured snapshot/resources now, without waiting for cyclic GC.
+            self.operation = None
         self.signals.done.emit(result)
 
 
