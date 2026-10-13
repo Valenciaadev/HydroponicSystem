@@ -4,6 +4,7 @@ from PyQt5.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog,
     QFormLayout, QLabel, QLineEdit, QPushButton, QTabWidget, QVBoxLayout, QWidget)
 from services.profile_service import ProfileService
 from views.background import BackgroundCall
+from views.identity_errors import profile_failure_message, report_identity_failure
 from views.title_bar import TitleBar
 from views.theme import PALETTES, apply_application_theme, ui_preferences
 from views.ui_components import configure_modal_window
@@ -131,10 +132,11 @@ class SettingsDialog(QDialog):
         self.profile_saved.emit(row)
 
     def _profile_failed(self, error):
+        report_identity_failure(error, "update_profile")
         self._enable_profile(True)
         self.profile_button.setText("Guardar mis datos")
         self.save_button.setEnabled(True)
-        self.account_status.setText(str(error) if isinstance(error, ValueError) else "No se pudieron guardar tus datos. Comprueba la conexión y vuelve a intentar.")
+        self.account_status.setText(profile_failure_message(error))
 
     def save_preferences(self):
         if not self.save_button.isEnabled():

@@ -1,4 +1,4 @@
-"""Bounded diagnostics for Desktop login, recovery and registration.
+"""Bounded diagnostics for Desktop login, recovery, registration and own profile.
 
 This is presentation only: it does not authorize recovery, retry mutations or
 infer rollback from a failed repository call.
@@ -20,6 +20,14 @@ REGISTRATION_VALIDATION_ERRORS = frozenset({
     "El correo electrónico es obligatorio.",
     "La contraseña es obligatoria.",
     f"La contraseña debe tener al menos {PASSWORD_MIN_LENGTH} caracteres.",
+})
+PROFILE_VALIDATION_ERRORS = frozenset({
+    "El nombre es obligatorio y debe tener hasta 80 caracteres.",
+    "Ingresa un correo electrónico válido.",
+    "El teléfono debe tener hasta 20 caracteres y usar números, espacios o + ( ) . -.",
+    "Inicia sesión para editar tu cuenta.",
+    "Tu cuenta no está disponible para editar.",
+    "Ese correo electrónico ya pertenece a otra cuenta.",
 })
 
 
@@ -49,4 +57,13 @@ def registration_failure_message(error):
     return (
         "No fue posible confirmar el registro. Revisa si el usuario ya existe "
         "antes de volver a intentarlo."
+    )
+
+
+def profile_failure_message(error):
+    if isinstance(error, ValueError) and str(error) in PROFILE_VALIDATION_ERRORS:
+        return str(error)
+    return (
+        "No se pudo confirmar el guardado de tus datos. "
+        "Comprueba la conexión y revisa tu perfil antes de volver a intentar."
     )

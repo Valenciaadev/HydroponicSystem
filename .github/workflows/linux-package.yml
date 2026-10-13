@@ -22,6 +22,7 @@ on:
       - "tests/test_responsive_hidpi.py"
       - "tests/test_presentation_error_boundary.py"
       - "tests/test_identity_error_boundary.py"
+      - "tests/test_profile_error_boundary.py"
       - "tests/test_control_error_boundary.py"
       - "tests/test_rule_error_boundary.py"
       - "tests/test_exit_export_error_boundary.py"
@@ -74,6 +75,7 @@ on:
       - "tests/test_responsive_hidpi.py"
       - "tests/test_presentation_error_boundary.py"
       - "tests/test_identity_error_boundary.py"
+      - "tests/test_profile_error_boundary.py"
       - "tests/test_control_error_boundary.py"
       - "tests/test_rule_error_boundary.py"
       - "tests/test_exit_export_error_boundary.py"
@@ -183,6 +185,7 @@ jobs:
               tests.test_auth_security \
               tests.test_identity_error_boundary \
               tests.test_control_error_boundary \
+              tests.test_profile_error_boundary \
               tests.test_rule_error_boundary \
               tests.test_exit_export_error_boundary \
               tests.test_user_read_responsiveness \
@@ -322,6 +325,7 @@ jobs:
               tests.test_auth_security \
               tests.test_identity_error_boundary \
               tests.test_control_error_boundary \
+              tests.test_profile_error_boundary \
               tests.test_actuator_command_service \
               tests.test_dosing_service_compatibility \
               tests.test_rule_error_boundary \
