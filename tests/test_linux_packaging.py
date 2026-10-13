@@ -25,6 +25,21 @@ class LinuxPackagingTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
         self.assertIn("/usr/bin/python3 -m unittest -v tests.test_camera_api", workflow)
 
+    def test_both_ci_jobs_retain_sensor_and_history_regression_modules(self):
+        workflow = (ROOT / '.github/workflows/linux-package.yml').read_text(encoding='utf-8')
+        for job in ('verify-amd64-deb', 'verify-arm64-deb'):
+            with self.subTest(job=job):
+                body = workflow.split(f'  {job}:', 1)[1].split('\n  verify-', 1)[0]
+                joined = re.sub(r'\\\n\s*', ' ', body)
+                commands = re.findall(r'(?:/usr/bin/)?python3? -m unittest -v [^\n]+', joined)
+                executed = set(re.findall(r'tests\.test_\w+', '\n'.join(commands)))
+                for module in ('tests.test_sensor_read_responsiveness',
+                               'tests.test_sensor_info_lifecycle', 'tests.test_operational_status_views',
+                               'tests.test_history_read_responsiveness', 'tests.test_history_pdf_responsiveness',
+                               'tests.test_history_graph_demand', 'tests.test_history_snapshot_volume',
+                               'tests.test_history_pdf_staging'):
+                    self.assertIn(module, executed, f'{job} lost {module}')
+
     def test_launcher_uses_xdg_paths_and_no_manual_venv(self):
         launcher = (PACKAGING / "hydrobox-desktop").read_text(encoding="utf-8")
 
