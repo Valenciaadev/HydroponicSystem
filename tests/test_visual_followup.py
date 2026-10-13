@@ -92,6 +92,22 @@ class VisualFollowupTests(unittest.TestCase):
             with patch("views.theme.ui_preferences", return_value={"font_percent": 100, "contrast": False}):
                 apply_application_theme(self.app)
 
+    def test_sidebar_balances_actual_page_gutter_not_a_platform_constant(self):
+        for admin in (False, True):
+            with build_home(QSize(1536, 864), is_admin=admin) as home:
+                for gutter in (9, 11, 15):
+                    with self.subTest(admin=admin, gutter=gutter):
+                        home.summary_widget.layout().setContentsMargins(gutter, 0, gutter, 0)
+                        home._apply_sidebar_size()
+                        QTest.qWait(20)
+                        card = home.summary_widget.layout().itemAt(0).widget()
+                        visible_space = card.mapTo(home, card.rect().topLeft()).x()
+                        for widget in (home.sidebar_widget, home.logo_label):
+                            center = widget.mapTo(home, widget.rect().center()).x()
+                            self.assertLessEqual(abs(center - visible_space / 2), 1)
+                        self.assertEqual(home.left_column.layout().contentsMargins().left(), gutter)
+                        self.assertEqual(home.sidebar_scroll.horizontalScrollBar().maximum(), 0)
+
     def test_dashboard_has_graphs_left_camera_right_and_six_individual_gauge_cards(self):
         for admin in (False, True):
             with build_home(QSize(1536, 864), is_admin=admin) as home:

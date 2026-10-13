@@ -246,8 +246,8 @@ class HomeView(QWidget):
         # Utilities are outside navigation and stay at the bottom left.
         self.left_column = QWidget()
         column_layout = QVBoxLayout(self.left_column)
-        # Balance the pages' leading 9/10 px gutter: the logo/navigation are
-        # centered in the visible space up to the main cards, not offset left.
+        # Initial inset is reconciled with the actual page gutter by
+        # _apply_sidebar_size; it is not a platform-wide Qt margin constant.
         column_layout.setContentsMargins(10, 0, 0, 8)
         column_layout.setSpacing(8)
         column_layout.addWidget(self.sidebar_scroll, 1)
@@ -318,7 +318,12 @@ class HomeView(QWidget):
         self.sidebar_widget.setFixedWidth(width)
         self.left_panel.setMinimumWidth(width + 16)
         self.sidebar_scroll.setFixedWidth(width + 16)
-        self.left_column.setFixedWidth(width + 26)
+        # Qt's default page margin is platform/style dependent (not always
+        # 10 px). Balance the actual leading gutter up to the main card.
+        page_layout = self.summary_widget.layout()
+        gutter = page_layout.contentsMargins().left() if page_layout is not None else 0
+        self.left_column.layout().setContentsMargins(gutter, 0, 0, 8)
+        self.left_column.setFixedWidth(width + 16 + gutter)
 
     @staticmethod
     def _scroll_page(view):
