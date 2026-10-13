@@ -87,8 +87,10 @@ Staging 6b16b41 publicado con 5031915/38325214996 SUCCESS, cobertura ARM
 limitada por CI-03; DESKTOP_HISTORY_PDF_STAGING.md, payload IO fuera de Qt y
 rename guardado aún Qt. Fix CI 1dc30d2 + compact READ 60f3086 publicados con
 87d78f5: 38327422582 SUCCESS ambos jobs intento 1, cobertura ARM restaurada;
-DESKTOP_HISTORY_COMPACT_READ.md. Consumo por bloques dc5c4a2 local, CI propia
-pendiente: DESKTOP_HISTORY_STREAM_READ.md. No rehacer copias ni atribuir CI anterior al sucesor.
+DESKTOP_HISTORY_COMPACT_READ.md. Consumo por bloques dc5c4a2/535464a publicado,
+38330053483 SUCCESS ambos jobs intento 1: DESKTOP_HISTORY_STREAM_READ.md.
+PDF page-volume local 0dc3b51: DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
+No rehacer copias ni atribuir CI anterior al sucesor.
 
 Siguiente: publicar/verificar ese sucesor; después auditar retención/volumen
 de READ y proceso child completo, SQL paging, draw visible, metadata disco y

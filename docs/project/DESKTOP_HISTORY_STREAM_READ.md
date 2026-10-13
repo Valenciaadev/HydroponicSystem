@@ -71,13 +71,17 @@ runtime/renders/upgrade/remove/artifacts. Logs confirman ejecución de los
 cuatro módulos/34 tests ARM restaurados y guard CI. CI-03 corregida/publicada
 con evidencia; se conserva el historial de la CI verde incompleta anterior.
 Sin rerun ni SIGSEGV nuevo en este corte. No prueba este sucesor local.
+Seguimiento: dc5c4a2/535464a publicados, 38330053483 SUCCESS ambos jobs intento 1,
+SHA535464a: 559/499 UI/API (1 skip cada uno), diez stream en ambas arquitecturas,
+15 scripts y ambos 27 media/renders/runtime/artifacts. No rehacer stream ni
+usar esa CI para PDF page-volume local 0dc3b51: DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
 
 Se acota solo el almacenamiento crudo intermedio: la lista final convertida,
 snapshot congelado, JSON y PDF siguen completos en memoria. UI hide/refresh
 descartan delivery pero no abortan esta lectura SQL; el slot se retiene.
 No snapshot DB atómico entre registros/agregados/labels ni bounded-memory
 end-to-end, SQL paging/index nuevo, cancel de syscall, SLA global o aceptación
-JetPack física. Siguiente: publicar/verificar este slice y después auditar
+JetPack física. Siguiente: publicar/verificar PDF page-volume y después auditar
 volumen total/SQL paging/draw visible/metadata disco/escrituras restantes.
 #27/PERF-01/CTRL-01/OPS-01 abiertos, Web/Mobile sin cambios; no deployment,
 Jetson/servidor/hardware, fechas persistidas o ACK fingido.

@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-12**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: cobertura ARM restaurada y compact READ publicados/CI propia verde. Consumo de filas crudas por bloques local. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
+HD-022 / Desktop #27: consumo de filas crudas por bloques publicado/CI propia verde. Preparación de tablas PDF por página local. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `87d78f5` (fix CI `1dc30d2` + compact `60f3086`); Linux `38327422582` SUCCESS ambos jobs intento 1, cobertura ARM restaurada; spine anterior `38116391101` SUCCESS | `dc5c4a2` consumo por bloques + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `535464a` (stream `dc5c4a2`); Linux `38330053483` SUCCESS ambos jobs intento 1; cobertura ARM restaurada conservada; spine anterior `38116391101` SUCCESS | `0dc3b51` tablas PDF por página + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -128,6 +128,11 @@ cada uno), 15 scripts/entorno y ambos 27 media/controller, runtime/renders/
 upgrade/remove/artifacts. Logs confirman los cuatro módulos/34 tests ARM
 restaurados y guard CI. CI-03 corregida/publicada con propia evidencia, no
 reinterpretar el run anterior. Sin rerun/SIGSEGV nuevo; no cubre `dc5c4a2`.
+Después, push autorizado `dc5c4a2`/`535464a` cumplido: `38330053483` SUCCESS
+ambos jobs intento 1, SHA exacto `535464a`; 559/499 UI/API (1 skip cada uno),
+15 scripts/entorno y ambos 27 media/controller, renders/runtime/upgrade/remove/
+artifacts. Logs confirman las diez stream en ambas arquitecturas; sin rerun/
+SIGSEGV nuevo, no cubre el sucesor local `0dc3b51`.
 Respuesta a consulta de avance/pendientes #27 persistida en
 DESKTOP_ISSUE27_PROGRESS.md; fase 31 activa, fases 32–34 no completadas.
 Web/Mobile sin cambios.
@@ -139,7 +144,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **CI-03 restaurada/compact READ publicados y CI verde; consumo por bloques local/push pendiente. Volumen total/SQL paging/metadata disco/escrituras siguientes; PERF-01/#27 abiertos**.
+- Subfase: **stream READ publicado/CI propia verde; tablas PDF por página locales/push pendiente. Volumen total/SQL paging/metadata disco/escrituras siguientes; PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -791,7 +796,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Publicado con `87d78f5`: `38327422582` SUCCESS ambos jobs intento 1, 13 compact
   + compat, 549/489 UI/API (1 skip cada uno), ambos 27 media/renders/runtime/
   upgrade/remove/artifacts. No cubre el seguimiento local de consumo por bloques.
-- **PERF-01 stream READ `dc5c4a2` LOCAL / PUSH PENDIENTE**: adapter consume
+- **PERF-01 stream READ `dc5c4a2` PUBLICADO / CI PROPIA VERDE**: adapter consume
   stream_history_rows en context manager, un SELECT y cursor tuple/unbuffered,
   fetchmany(512); no lista cruda completa + lista convertida. Contratos públicos
   list/tuple7/get_history_rows raw list/get_snapshots metadata siguen intactos,
@@ -817,6 +822,30 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   delivery, no query-kill/SQL abort ni nuevo timeout; slot conservado. Draw Qt/
   metadata disco/escrituras/manuales/aceptación siguen pendientes;
   #27/PERF-01/CTRL-01/OPS-01 abiertos, Web/Mobile sin cambios/Jetson sin acción.
+  Publicado con `535464a`: `38330053483` SUCCESS ambos jobs intento 1,
+  559/499 UI/API (1 skip cada uno), diez stream ambas arquitecturas y ambos 27
+  media/renders/runtime/upgrade/remove/artifacts. No cubre el nuevo ajuste PDF.
+- **PERF-01 PDF page-volume `0dc3b51` LOCAL / PUSH PENDIENTE**: renderer
+  aislado Home ambos roles elimina data=[headers]+rows del periodo completo.
+  Slice directo de hasta 23 filas/header por página, índice cero/condiciones <;
+  mismo orden/valores/paginación/gráficas/pies/layout/protocolo. Sync writer
+  compat intacto. Cinco regresiones propias: límites 0/1/22/23/24/46/47/513,
+  referencias/no mutación, 80k fuente virtual solo slices23/no full-copy,
+  fallo Table sin save y real0/23/24/46/47 con1/2/3/3/4 páginas.
+  **703/703 oficiales** fresh Core v7/MariaDB temporal/cleanup PASS;
+  **256/256 Windows nativo, Linux vendor y venv tipo Jetson cada uno**.
+  Compile/pip/diff PASS; no SQL nuevo/DB persistente/upgrade adicional.
+  QA perf01-page-volume fuera Git, source535464a + mounts sin red/.env/pin;
+  habilidad PDF, reporte24 filas/3 páginas byte-identical bajo invariant solo
+  QA, Poppler render/inspección de cada página y pypdf filas/headers/pies PASS.
+  Baseline full-copy rechazada reproducida; probe cp1252 falló/fijado UTF-8,
+  no cambio producción. CI module ambos jobs/triggers; guard ampliada compact/
+  stream/page-volume falló omisión ARM inicial/pasó tras añadir al comando.
+  Guía DESKTOP_HISTORY_PDF_PAGE_VOLUME.md. No RSS/latencia/ahorro global/SLA;
+  lista convertida/snapshot/JSON/payload/ReportLab/PDF final completos aún,
+  sin streaming end-to-end/SQL paging/snapshot DB atómico. Draw Qt/metadata/
+  rename/logging/escrituras/manuales/aceptación pendientes; #27/PERF-01/CTRL-01/
+  OPS-01 abiertos. No Jetson/servidor/hardware/deployment ni cambios Web/Mobile.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -1045,9 +1074,11 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    verde como cobertura completa. Push `1dc30d2`/`60f3086`/`87d78f5` cumplido:
    `38327422582` SUCCESS ambos jobs intento 1, 549/489 UI/API (1 skip cada uno),
    cuatro módulos restaurados/guard y ambos 27 media/renders/runtime/artifacts.
-   Pedir autorización para publicar `dc5c4a2` + checkpoint a Desktop
+   Push `dc5c4a2`/`535464a` cumplido: `38330053483` SUCCESS ambos jobs intento 1,
+   559/499 UI/API (1 skip cada uno), diez stream y ambos 27 media/renders/
+   runtime/artifacts. Pedir autorización para publicar `0dc3b51` + checkpoint a Desktop
    `origin/feature/db-v2`; Web/Mobile sin cambios. Verificar ambos jobs,
-   nuevas stream/compat y módulos restaurados/guard,
+   nuevas page-volume/stream/compat y módulos restaurados/guard,
    además del resto del pipeline; no usar CI anterior como propia;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
@@ -1056,7 +1087,8 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    lectores/guardas/catálogos/historial Reglas y TZ-01 publicados/CI verde.
    TZ-02 y READ/PDF/gráficas/copias/staging Historial publicados; staging CI
    con CI-03 histórica documentada y corregida en propia CI. Fix CI `1dc30d2`
-   y compact READ `60f3086` publicados; stream READ `dc5c4a2` local.
+   y compact READ `60f3086` y stream READ `dc5c4a2` publicados;
+   preparación tablas PDF `0dc3b51` local.
    No rehacerlos ni unificar política OS/IANA incidentalmente.
    Tras publicar/verificar CI propia, auditar retención/volumen total de READ/
    child, SQL paging, metadata/rename final en disco y escrituras restantes.
@@ -1064,6 +1096,8 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    para red/disco. Datos/JSON/PDF final siguen completos en memoria; draw Qt.
    Consumo crudo ya por batches/contexto; resultado convertido completo aún
    en memoria, no rehacer proyección/stream ni fingir paginación SQL.
+   PDF child ya sin segunda lista completa de referencias para tables;
+   no rehacer este ajuste ni confundirlo con streaming del documento completo.
    No renderer async nuevo ni SQL paging implementado por este slice.
    No rehacer PDF ni pasar figuras Qt a worker. No cambiar
    timestamps UTC persistidos ni mover WRITE incidentalmente.

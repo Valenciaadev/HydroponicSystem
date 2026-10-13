@@ -732,13 +732,21 @@ upgrade v6→v7/fresh/cleanup PASS. 239 focales Windows/Linux cada perfil y
 Publicado con 87d78f5, 38327422582 SUCCESS ambos jobs intento 1: 549/489 UI/API
 (1 skip cada uno), cuatro módulos ARM/guard confirmados, 15 scripts y ambos
 27 media/renders/runtime/artifacts. CI-03 corregida con evidencia propia;
-DESKTOP_HISTORY_COMPACT_READ.md. Stream local dc5c4a2: contextmanager propio,
+DESKTOP_HISTORY_COMPACT_READ.md. Stream dc5c4a2: contextmanager propio,
 un SELECT/fetchmany512/unbuffered, transformación directa, sin full raw list;
 iterator/conexión descartados incluso unread/error/salida, sin prefix parcial.
 Getters/valores/bounds/order/horario intactos, no SQL paging. 10 unit/2 DB reales,
 698 oficiales/cleanup, 251 focales Windows/Linux por perfil; peak fake80k
-19.07→11.11 MiB, no RSS/SLA. Push/CI propios pendientes;
-DESKTOP_HISTORY_STREAM_READ.md. Resultado/snapshot/JSON/PDF completos aún.
+19.07→11.11 MiB, no RSS/SLA. Publicado con 535464a, 38330053483 SUCCESS ambos
+jobs intento 1: 559/499 UI/API (1 skip cada uno), diez stream ambos y ambos 27
+media/renders/runtime/artifacts; DESKTOP_HISTORY_STREAM_READ.md.
+PDF page-volume local 0dc3b51: child sin segunda lista completa de referencias,
+slices23/header/orden/paginación/layout/protocolo intactos. Cinco nuevas,
+703 oficiales/cleanup, 256 focales Windows/Linux por perfil, QA byte-identical
+24 filas/3 páginas + render/inspección/headers/pies/filas PASS. Guía
+DESKTOP_HISTORY_PDF_PAGE_VOLUME.md, push/CI propios pendientes.
+Resultado/snapshot/JSON/payload/ReportLab/PDF final completos aún; no streaming
+end-to-end/SQL paging/RSS/SLA global, sync compat writer sin cambiar.
 Rename/logging Qt y syscalls disco/red siguen con límites; no fsync/cancel universal.
 READ/JSON/PDF completos siguen en memoria. Draw visible/volumen total/SQL
 paging/metadata disco/escrituras por auditar;

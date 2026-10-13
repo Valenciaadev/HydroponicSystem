@@ -77,16 +77,24 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   87d78f5; 38327422582 SUCCESS ambos jobs intento 1, 549/489 UI/API
   (1 skip cada uno), cuatro módulos/guard confirmados y ambos 27 media/artifacts;
   DESKTOP_HISTORY_COMPACT_READ.md. CI-03 corregida con evidencia propia.
-- Stream READ local dc5c4a2: fetchmany512/contexto propio, sin full raw list,
+- Stream READ dc5c4a2: fetchmany512/contexto propio, sin full raw list,
   mismos rows/bounds/order/horario, errores tardíos sin datos parciales y
   desconexión con unread/salida/mapper error. 10 unit/2 DB reales, 698 oficiales/
   cleanup, 251 focales Windows/Linux cada perfil, peak fake80k19.07→11.11 MiB.
-  No bounded-memory total/SQL paging/SLA/HIL. Push/CI propios pendientes;
+  No bounded-memory total/SQL paging/SLA/HIL. Publicado con 535464a;
+  38330053483 SUCCESS ambos jobs intento 1, 559/499 UI/API (1 skip cada uno),
+  diez stream en ambos y ambos 27 media/renders/runtime/artifacts;
   DESKTOP_HISTORY_STREAM_READ.md.
+- PDF page-volume local 0dc3b51: sin segunda lista completa de filas en el
+  child, solo slices de 23/header. Cinco pruebas nuevas, 703 oficiales/cleanup,
+  256 focales Windows/Linux cada perfil; QA byte-identical24 filas/3 páginas,
+  render/inspección/filas/headers/pies PASS. Layout/protocolo/sync compat intactos;
+  PDF/JSON/periodo completos aún, no SLA global. Push/CI propios pendientes;
+  DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar stream READ, revisar/alinear zona
+1. **Deuda técnica restante:** publicar/verificar PDF page-volume, revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y
    escrituras. Auditar los demás entrypoints antes de dar por completa la

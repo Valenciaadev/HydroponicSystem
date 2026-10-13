@@ -82,8 +82,10 @@ intento 1: DESKTOP_HISTORY_SNAPSHOT_VOLUME.md. Staging 6b16b41 publicado con
 5031915/38325214996 SUCCESS pero coverage ARM limitada por CI-03:
 DESKTOP_HISTORY_PDF_STAGING.md. Fix CI 1dc30d2 y compact READ 60f3086 publicados
 con 87d78f5: 38327422582 SUCCESS ambos jobs intento 1, cobertura ARM restaurada;
-DESKTOP_HISTORY_COMPACT_READ.md. Consumo por bloques dc5c4a2 local, CI propia
-pendiente: DESKTOP_HISTORY_STREAM_READ.md. Payload IO worker y rename Qt guardado. No rehacer
+DESKTOP_HISTORY_COMPACT_READ.md. Consumo por bloques dc5c4a2/535464a publicado,
+38330053483 SUCCESS ambos jobs intento 1: DESKTOP_HISTORY_STREAM_READ.md.
+PDF page-volume local 0dc3b51: DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
+Payload IO worker y rename Qt guardado. No rehacer
 las gráficas a demanda; el nuevo bloque tiene su propio gate/evidencia.
 
 Siguiente: publicar/verificar ese sucesor; después auditar volumen total/
