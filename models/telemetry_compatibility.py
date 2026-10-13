@@ -90,6 +90,13 @@ def snapshot_to_legacy_tuple(row, target_timezone=None):
     )
 
 
+def history_row_to_legacy_tuple(row, target_timezone=None):
+    """Convert a compact seven-column Core row, retaining the display policy."""
+    if not isinstance(row, (list, tuple)) or len(row) != 7:
+        raise ValueError('Invalid compact history row')
+    return (*row[:6], utc_naive_to_local(row[6], target_timezone))
+
+
 def local_period_start_utc(months, now=None):
     """Return local-midnight rolling boundary in Core UTC form."""
     local_now = _local_now(now)

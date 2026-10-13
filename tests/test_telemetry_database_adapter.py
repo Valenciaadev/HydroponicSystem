@@ -56,7 +56,7 @@ class TelemetryDatabaseAdapterTests(unittest.TestCase):
     def test_history_filter_passes_local_midnight_boundary(self):
         boundary = datetime(2026, 8, 4, 6, 0)
         repository = Mock()
-        repository.get_snapshots.return_value = []
+        repository.get_history_rows.return_value = []
 
         with (
             patch.object(database, "MEASUREMENT_REPOSITORY", repository),
@@ -69,7 +69,7 @@ class TelemetryDatabaseAdapterTests(unittest.TestCase):
             self.assertEqual(database.get_measurements_by_month(), [])
 
         period_start.assert_called_once_with(1)
-        repository.get_snapshots.assert_called_once_with(start_at=boundary)
+        repository.get_history_rows.assert_called_once_with(start_at=boundary)
 
     def test_date_range_contract_delegates_to_shared_period_logic(self):
         with patch.object(

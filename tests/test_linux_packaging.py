@@ -35,6 +35,7 @@ class LinuxPackagingTests(unittest.TestCase):
                 executed = set(re.findall(r'tests\.test_\w+', '\n'.join(commands)))
                 for module in ('tests.test_sensor_read_responsiveness',
                                'tests.test_sensor_info_lifecycle', 'tests.test_operational_status_views',
+                               'tests.test_alert_view',
                                'tests.test_history_read_responsiveness', 'tests.test_history_pdf_responsiveness',
                                'tests.test_history_graph_demand', 'tests.test_history_snapshot_volume',
                                'tests.test_history_pdf_staging'):

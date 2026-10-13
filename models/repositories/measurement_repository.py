@@ -427,6 +427,35 @@ class MeasurementRepository(RepositoryBase):
                 cursor.close()
             connection.close()
 
+    def get_history_rows(self, *, start_at=None, end_at=None):
+        """Seven-column History projection; full snapshot API stays unchanged."""
+        connection = self._connect()
+        cursor = None
+        try:
+            cursor = connection.cursor(dictionary=False)
+            conditions, params = [], []
+            if start_at is not None:
+                conditions.append('captured_at >= %s')
+                params.append(start_at)
+            if end_at is not None:
+                conditions.append('captured_at < %s')
+                params.append(end_at)
+            where_clause = 'WHERE ' + ' AND '.join(conditions) if conditions else ''
+            cursor.execute(f"""
+                SELECT ph, orp, water_temperature, water_level,
+                       air_temperature, air_humidity, captured_at
+                FROM measurement_snapshots
+                {where_clause}
+                ORDER BY captured_at DESC, measurement_batch_id DESC
+            """, tuple(params))
+            return cursor.fetchall()
+        finally:
+            try:
+                if cursor is not None:
+                    cursor.close()
+            finally:
+                connection.close()
+
     def get_snapshots(
         self,
         *,

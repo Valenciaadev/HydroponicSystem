@@ -13,10 +13,10 @@ from models.telemetry_compatibility import (
     MEASUREMENT_KEYS as _MEASUREMENT_KEYS,
     averages_to_legacy_tuple as _averages_to_legacy_tuple,
     date_range_labels,
+    history_row_to_legacy_tuple as _history_row_to_legacy_tuple,
     local_period_start_utc as _local_period_start_utc,
     recent_month_periods,
     recent_week_periods,
-    snapshot_to_legacy_tuple as _snapshot_to_legacy_tuple,
     to_utc_naive as _to_utc_naive,
     utc_naive_to_local as _utc_naive_to_local,
 )
@@ -600,13 +600,13 @@ def _get_measurements(start_at=None, *, strict=False):
     try:
         rows = (
             MEASUREMENT_REPOSITORY
-            .get_snapshots(
+            .get_history_rows(
                 start_at=start_at
             )
         )
 
         return [
-            _snapshot_to_legacy_tuple(row)
+            _history_row_to_legacy_tuple(row)
             for row in rows
         ]
 

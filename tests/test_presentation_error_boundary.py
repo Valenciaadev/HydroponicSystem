@@ -196,7 +196,7 @@ class PresentationErrorBoundaryTests(unittest.TestCase):
             for repository, method in ((database.CROP_REPOSITORY, "list_crops"),
                                        (database.SENSOR_REPOSITORY, "get_crop_ranges"),
                                        (database.MEASUREMENT_REPOSITORY, "get_averages"),
-                                       (database.MEASUREMENT_REPOSITORY, "get_snapshots")):
+                                       (database.MEASUREMENT_REPOSITORY, "get_history_rows")):
                 stack.enter_context(patch.object(repository, method, side_effect=RuntimeError(DIAGNOSTIC)))
             log = stack.enter_context(patch("models.database.log_event"))
             stack.enter_context(redirect_stdout(output))
@@ -212,7 +212,7 @@ class PresentationErrorBoundaryTests(unittest.TestCase):
     def test_history_repository_failure_reaches_ui_instead_of_becoming_empty(self):
         owner = self.history_owner()
         output = io.StringIO()
-        with patch.object(database.MEASUREMENT_REPOSITORY, "get_snapshots", side_effect=RuntimeError(DIAGNOSTIC)), \
+        with patch.object(database.MEASUREMENT_REPOSITORY, "get_history_rows", side_effect=RuntimeError(DIAGNOSTIC)), \
              self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
             HistoryView.populate_table(owner)
         owner.empty_table_state.title_label.setText.assert_called_with("No se pudo cargar el historial")
