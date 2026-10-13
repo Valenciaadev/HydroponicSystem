@@ -715,12 +715,21 @@ Linux, incluido proceso real 513 filas/24 páginas. Peak sintético padre 80k
 22.81→4.69 MiB, no RSS/Jetson/SLA. Publicado con a889c3f, 38323036901 SUCCESS
 ambos jobs intento 1: 510/450 UI/API (1 skip cada uno), 14 copias y ambos 27
 media/renders/runtime/artifacts. DESKTOP_HISTORY_SNAPSHOT_VOLUME.md.
-Staging local 6b16b41: payload open/write<=1MiB/close/unlink worker, receipt
+Staging 6b16b41: payload open/write<=1MiB/close/unlink worker, receipt
 Lock/Event/ready queued, contexto/claim/os.replace Qt y acknowledge/finally;
 cancel/lease/busy/destrucción sin stage huérfano, sync compat intacta.
 18 nuevas, 670 oficiales/DB temporal/cleanup, 148 focales Windows/Linux cada
 perfil; bloqueo sintético write250ms corregido con timer vivo, no SLA real.
-Push/CI propios pendientes, DESKTOP_HISTORY_PDF_STAGING.md. Rename/logging
+Publicado con 5031915, 38325214996 SUCCESS ambos jobs intento 1, 528/434 UI/API
+(1 skip cada uno), ambos 27 media/renders/runtime/artifacts; ARM perdió cuatro
+módulos/34 tests (CI-03), sin pérdida en suite oficial local. Fix 1dc30d2
+restaura lista legible/guarda y 60f3086 amplía a Avisos. No rerun ni cobertura
+fingida del run previo. DESKTOP_HISTORY_PDF_STAGING.md. Compact READ local
+60f3086: solo 7 columnas/tuples, mismos rows/bounds/order/horario/adapters,
+full API intacta; 13 unit/2 integration, 685 oficiales antes de nueva guarda,
+upgrade v6→v7/fresh/cleanup PASS. 239 focales Windows/Linux cada perfil y
+13/26 de cobertura/Avisos finales; peak fake80k 62.70→19.06 MiB, no SLA.
+Push/CI propios pendientes, DESKTOP_HISTORY_COMPACT_READ.md. Rename/logging
 Qt y syscalls disco/red siguen con límites; no fsync/cancel universal.
 READ/JSON/PDF completos siguen en memoria. Draw visible/volumen total/SQL
 paging/metadata disco/escrituras por auditar;

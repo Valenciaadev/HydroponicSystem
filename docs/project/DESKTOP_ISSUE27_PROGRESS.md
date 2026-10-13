@@ -60,15 +60,25 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   38323036901 SUCCESS ambos jobs intento 1, 510/450 UI/API (1 skip cada uno),
   14 copias y ambos 27 media/renders/runtime/artifacts;
   DESKTOP_HISTORY_SNAPSHOT_VOLUME.md. Datos/JSON/PDF completos siguen en memoria.
-- Staging PDF local 6b16b41: write/close/unlink worker, commit guardado Qt,
+- Staging PDF 6b16b41: write/close/unlink worker, commit guardado Qt,
   receipt/cancel/lease/busy/destrucción/cleanup seguros, sync compat intacta.
   18 nuevas, 670 oficiales/cleanup y 148 focales Windows/Linux cada perfil.
   Sin SLA de rename/metadata/red/OS ni fsync; volumen total y WRITE aún pendientes.
-  Push/CI propios pendientes; DESKTOP_HISTORY_PDF_STAGING.md.
+  Publicado con 5031915; 38325214996 SUCCESS ambos jobs intento 1,
+  528/434 UI/API (1 skip cada uno), ambos 27 media/renders/runtime/artifacts;
+  ARM omitió cuatro módulos/34 tests en ese cambio (CI-03), no toda la cobertura.
+  DESKTOP_HISTORY_PDF_STAGING.md.
+- Fix CI-03 local 1dc30d2 restaura todos los módulos y añade guarda, ampliada
+  en 60f3086. Compact READ local 60f3086: 16 dict fields→7 tuple fields,
+  firmas/rows/bounds/order/horario y full API intactos. 13 unit + 2 DB reales,
+  685 oficiales/cleanup antes de guarda posterior, upgrade v6→v7/fresh PASS,
+  239 focales Windows/Linux por perfil y cobertura/Avisos final 13/26.
+  Peak fake80k 62.70→19.06 MiB, no SQL paging/SLA/Jetson. Push/CI propios
+  pendientes; DESKTOP_HISTORY_COMPACT_READ.md.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar staging PDF, revisar/alinear zona
+1. **Deuda técnica restante:** publicar/verificar fix CI y compact READ, revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y
    escrituras. Auditar los demás entrypoints antes de dar por completa la

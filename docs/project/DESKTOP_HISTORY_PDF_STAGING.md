@@ -70,6 +70,14 @@ amd64/ARM64 intento 1, SHA a889c3f. 510/450 UI/API (1 skip OpenAPI cada uno),
 artifacts. Sin rerun ni SIGSEGV nuevo en ese corte. No cubre este sucesor
 local; nuevo módulo en triggers y ambos jobs CI, publicación requiere gate.
 
+Seguimiento: 6b16b41/5031915 publicados con autorización, CI 38325214996
+SUCCESS ambos jobs intento 1, SHA 5031915: 528/434 UI/API (1 skip cada uno),
+ambos 27 media/renders/runtime/artifacts. Audit detecta CI-03: cuatro módulos/
+34 tests omitidos en ARM al editar su comando en este slice. No convertir su
+verde en prueba de coverage conservada. Fix local separado 1dc30d2 restaura
+baseline/guarda; compact READ local 60f3086: DESKTOP_HISTORY_COMPACT_READ.md.
+No rerun del SHA defectuoso, no bug Qt/OS demostrado por la pérdida de tests.
+
 La finalización os.replace, guardas y logging siguen en Qt y pueden costar
 tiempo en almacenamiento lento/red. Open/write/close/unlink también pueden
 bloquear en el worker: Event se observa entre syscalls, no los interrumpe.

@@ -78,8 +78,10 @@ Seguimiento: 54aaea8/be71f56 publicados con autorización; CI propia
 38320960352 SUCCESS ambos jobs intento 1, SHA be71f56. 496/436 UI/API
 (1 skip cada uno), 15 demand/16 PDF y ambos 27 media/renders/runtime/artifacts.
 Copias/JSON 7aa6a55 publicadas con a889c3f/38323036901 SUCCESS ambos jobs
-intento 1: DESKTOP_HISTORY_SNAPSHOT_VOLUME.md. Staging local 6b16b41:
-DESKTOP_HISTORY_PDF_STAGING.md, payload IO worker y rename Qt guardado. No rehacer
+intento 1: DESKTOP_HISTORY_SNAPSHOT_VOLUME.md. Staging 6b16b41 publicado con
+5031915/38325214996 SUCCESS pero coverage ARM limitada por CI-03:
+DESKTOP_HISTORY_PDF_STAGING.md. Fix CI 1dc30d2 y compact READ 60f3086 locales:
+DESKTOP_HISTORY_COMPACT_READ.md. Payload IO worker y rename Qt guardado. No rehacer
 las gráficas a demanda; el nuevo bloque tiene su propio gate/evidencia.
 
 Siguiente: publicar/verificar ese sucesor; después auditar volumen total/

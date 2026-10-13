@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-12**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: READ/PDF/gráficas/copias Historial publicados/CI verde; escritura temporal PDF fuera de Qt local. Volumen total/metadata disco/escrituras y rendimiento global pendientes.**
+HD-022 / Desktop #27: staging PDF publicado; CI verde con pérdida de cobertura ARM detectada (CI-03). Fix CI y lectura compacta Historial locales. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `a889c3f` (copias/JSON `7aa6a55`); Linux `38323036901` SUCCESS ambos jobs, intento 1; spine anterior `38116391101` SUCCESS | `6b16b41` staging PDF fuera de Qt + checkpoint de este corte; push pendiente |
+| Desktop `feature/db-v2` | `5031915` (staging `6b16b41`); Linux `38325214996` SUCCESS ambos jobs intento 1, ARM con CI-03 (34 tests omitidos); spine anterior `38116391101` SUCCESS | `1dc30d2` fix CI + `60f3086` proyección compacta + checkpoint de este corte; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -115,6 +115,13 @@ amd64/ARM64 intento 1, SHA exacto `a889c3f`; 510/450 UI/API (1 skip OpenAPI
 cada uno), 14 copias/JSON y ambos 27 media/controller, runtime/renders/
 upgrade/remove/artifacts. Sin rerun ni SIGSEGV nuevo en ese corte. No cubre
 el seguimiento local `6b16b41`, ni acredita hardware/JetPack.
+Después, push autorizado `6b16b41`/`5031915` cumplido: `38325214996` SUCCESS
+ambos jobs intento 1, SHA exacto `5031915`, 528/434 UI/API (1 skip cada uno),
+ambos 27 media/controller, runtime/renders/upgrade/remove/artifacts. El conteo
+ARM menor reveló CI-03: 6b16b41 omitió cuatro módulos/34 tests de ese comando,
+no de la suite oficial local. No cobertura conservada pese al run verde.
+Fix local `1dc30d2` restaura baseline/lista legible y añade guarda ejecutada;
+`60f3086` la amplía a Avisos y añade lectura compacta. Su CI propia pendiente.
 Respuesta a consulta de avance/pendientes #27 persistida en
 DESKTOP_ISSUE27_PROGRESS.md; fase 31 activa, fases 32–34 no completadas.
 Web/Mobile sin cambios.
@@ -126,7 +133,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **READ/PDF/gráficas/copias Historial publicados/CI verde; staging PDF local/push pendiente. Retención/volumen total/metadata disco/escrituras siguientes; PERF-01/#27 abiertos**.
+- Subfase: **staging publicado/CI ARM limitada (CI-03); cobertura restaurada y proyección compacta locales/push pendiente. Volumen total/SQL paging/metadata disco/escrituras siguientes; PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -712,7 +719,7 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Publicado con `a889c3f`, CI propia `38323036901` SUCCESS ambos jobs intento 1:
   510/450 UI/API (1 skip cada uno), 14 copias y ambos 27 media/renders/runtime/
   upgrade/remove/artifacts. No cubre el seguimiento local de staging.
-- **PERF-01 staging PDF `6b16b41` LOCAL / PUSH PENDIENTE**: auditoría reproduce
+- **PERF-01 staging PDF `6b16b41` PUBLICADO / CI VERDE LIMITADA POR CI-03**: auditoría reproduce
   bloqueo Qt con write sintético 250 ms (timer solo tras terminar). Home ambos
   roles conserva un job render/stage: worker crea/abre/escribe memoryview en
   bloques <=1 MiB/cierra/limpia NamedTemporaryFile exclusivo en padre elegido;
@@ -738,6 +745,40 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   Datos/JSON/PDF completos siguen en memoria; volumen total/SQL paging/draw
   visible/escrituras de dominio/manuales/aceptación pendientes, no SLA global.
   #27/PERF-01/CTRL-01/OPS-01 abiertos, Web/Mobile sin cambios/Jetson sin acción.
+  Publicado con `5031915`: `38325214996` SUCCESS intento 1 ambos jobs,
+  528/434 UI/API (1 skip cada uno), ambos 27 media/renders/runtime/artifacts.
+  Se detecta pérdida de cobertura ARM, no dar por conservadas las pruebas.
+- **CI-03 `1dc30d2` LOCAL / COBERTURA RESTAURADA, CI PROPIA PENDIENTE**:
+  audit desde SHA confirma que 6b16b41 quitó sensor_read_responsiveness,
+  sensor_info_lifecycle, operational_status_views y alert_view del comando
+  ARM: 34 pruebas. Suite oficial 670 sí las incluía. Sin rerun del SHA viejo;
+  no fallo Qt/OS ni regresión funcional demostrada por esta omisión.
+  Lista multilinea restaura TODOS los módulos previos y conserva staging.
+  Guarda nueva parsea comandos unittest de ambos jobs (no triggers/comentarios),
+  falló antes/pasó después, ampliada también a Avisos en `60f3086`.
+- **PERF-01 compact READ `60f3086` LOCAL / PUSH PENDIENTE**: nuevo port
+  get_history_rows selecciona solo 6 valores/captured_at, cursor tuple7, mismo
+  start>=/end</params/ORDER captured_at DESC,batch_id DESC, sin LIMIT/offset.
+  API get_snapshots completa intacta; cinco adapters cambian port conservando
+  firmas/listas tuple7/strict/fallback/política OS/None/zero/Decimal/microsegundos.
+  Conversor verifica ancho/tipo y reutiliza utc_naive_to_local, sin timestamps
+  guardados ni dominio WRITE nuevos. Mocks de errores ahora apuntan al port real.
+  **13 unit + 2 integration nuevas**, más guarda CI; **685/685 oficiales**
+  fresh Core v7/DB temporal/cleanup PASS antes de guarda CI posterior. Integration
+  real: compact == full, ties por ID, límites/zero/missing/all-missing y adapter.
+  Upgrade v6→v7/fresh/mariadb-check PASS/cleanup en otro contenedor; database/
+  DDL/migrations/views sin cambios. **239/239 Windows y 239/239 Linux vendor
+  y 239/239 venv tipo Jetson**, incluyendo los tres módulos de sensor/estado;
+  final **13/13 Windows packaging/Avisos** y **26/26 cada perfil Linux**
+  compact/packaging/Avisos con guarda de los cuatro módulos. Compile/pip/diff PASS.
+  Tracemalloc fakecursor 80k: pipeline dict-full→tuple compact peak62.70→19.06
+  MiB, todas las filas/7 campos; no RSS/server/red/tiempos/Jetson/SLA reales.
+  QA perf01-projection fuera Git, source1dc30d2 + mounts explícitos sin red/
+  .env/wheel pinneado. Guía DESKTOP_HISTORY_COMPACT_READ.md; unit/compat en
+  ambos jobs, integration solo suite DB aislada; triggers ambos módulos.
+  No paginación SQL ni bounded-memory total: periodo/JSON/PDF siguen completos.
+  Draw visible/metadata disco/escrituras/manuales/aceptación pendientes;
+  #27/PERF-01/CTRL-01/OPS-01 abiertos, no acción Jetson/hardware/DB persistente.
 - **CI Linux `38104538905` SUCCESS** sobre `dda4fd1`: amd64 92 UI/API (1 skip
   OpenAPI sin Web) + 27 media/controller; ARM64 42 API/frontera (1 mismo skip)
   + 27 media/controller. H.264/VP8 sintéticos pasan en ambos runners. No JetPack/HIL.
@@ -960,17 +1001,21 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    (1 skip cada uno), 15 gráficas/16 PDF y ambos 27 media/renders/runtime/
    artifacts. Push `7aa6a55`/`a889c3f` cumplido: `38323036901` SUCCESS ambos
    jobs intento 1, 510/450 UI/API (1 skip cada uno), 14 copias y ambos 27 media/
-   renders/runtime/artifacts. Pedir autorización para publicar `6b16b41` +
-   checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile sin cambios nuevos.
-   Verificar ambos jobs con las 18 nuevas staging/IO/Qt/lease/destroy/contexto,
+   renders/runtime/artifacts. Push `6b16b41`/`5031915` cumplido, `38325214996`
+   SUCCESS ambos jobs intento 1; 528/434 UI/API (1 skip cada uno), ambos 27
+   media/renders/runtime/artifacts. ARM perdió 34 tests (CI-03), no reinterpretar
+   verde como cobertura completa. Pedir autorización para publicar `1dc30d2`,
+   `60f3086` + checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile sin cambios.
+   Verificar ambos jobs, módulos restaurados, guarda CI y compact/compat;
    además del resto del pipeline; no usar CI anterior como propia;
    si reaparece SIGSEGV ampliar diagnóstico nativo. No usar retries para
    ocultarlo ni declarar Qt/OS culpable sin evidencia.
 4. Identidad/control/reglas/cierre/PDF publicados/CI verde histórica; Usuarios
    Cultivos/Inicio/Avisos/Sensores/Características publicados/CI verde;
    lectores/guardas/catálogos/historial Reglas y TZ-01 publicados/CI verde.
-   TZ-02 y READ/PDF/gráficas/copias Historial publicados/CI verde; staging local
-   `6b16b41`. No rehacerlos ni unificar política OS/IANA incidentalmente.
+   TZ-02 y READ/PDF/gráficas/copias/staging Historial publicados; staging CI
+   con CI-03 documentada. Fix CI `1dc30d2` y compact READ `60f3086` locales.
+   No rehacerlos ni unificar política OS/IANA incidentalmente.
    Tras publicar/verificar CI propia, auditar retención/volumen total de READ/
    child, SQL paging, metadata/rename final en disco y escrituras restantes.
    Staging payload ya worker-owned; rename/guardas/logging siguen Qt, sin SLA

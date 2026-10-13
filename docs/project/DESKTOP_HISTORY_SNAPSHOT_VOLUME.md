@@ -83,8 +83,10 @@ no prueba este sucesor local; módulo nuevo añadido a ambos jobs/triggers.
 Seguimiento: 7aa6a55/a889c3f publicados con autorización; CI propia
 38323036901 SUCCESS ambos jobs intento 1, SHA a889c3f: 510/450 UI/API
 (1 skip cada uno), 14 copias y ambos 27 media/renders/runtime/artifacts.
-Staging local 6b16b41: DESKTOP_HISTORY_PDF_STAGING.md, payload IO fuera de
-Qt y rename guardado aún Qt. No rehacer copias ni atribuir al sucesor la CI anterior.
+Staging 6b16b41 publicado con 5031915/38325214996 SUCCESS, cobertura ARM
+limitada por CI-03; DESKTOP_HISTORY_PDF_STAGING.md, payload IO fuera de Qt y
+rename guardado aún Qt. Fix CI 1dc30d2 + compact READ 60f3086 locales:
+DESKTOP_HISTORY_COMPACT_READ.md. No rehacer copias ni atribuir CI anterior al sucesor.
 
 Siguiente: publicar/verificar ese sucesor; después auditar retención/volumen
 de READ y proceso child completo, SQL paging, draw visible, metadata disco y
