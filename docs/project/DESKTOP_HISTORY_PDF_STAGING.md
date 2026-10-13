@@ -81,8 +81,10 @@ Después 1dc30d2/60f3086/87d78f5 publicados, propia CI 38327422582 SUCCESS
 ambos jobs intento 1: 549/489 UI/API (1 skip cada uno), guard/cuatro módulos
 restaurados confirmados; CI-03 corregida, conservar pérdida histórica.
 Stream READ dc5c4a2/535464a publicado, 38330053483 SUCCESS ambos jobs intento 1:
-DESKTOP_HISTORY_STREAM_READ.md. PDF page-volume local 0dc3b51:
-DESKTOP_HISTORY_PDF_PAGE_VOLUME.md. No rehacer staging.
+DESKTOP_HISTORY_STREAM_READ.md. PDF page-volume0dc3b51/7407771 publicado,
+38333106002 SUCCESS ambos intento1: DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
+Sucesores locales framesdd605e3/gutter38cfeb8: DESKTOP_BACKGROUND_RETENTION.md
+y DESKTOP_SIDEBAR_NATIVE_GUTTER.md. No rehacer staging.
 
 La finalización os.replace, guardas y logging siguen en Qt y pueden costar
 tiempo en almacenamiento lento/red. Open/write/close/unlink también pueden

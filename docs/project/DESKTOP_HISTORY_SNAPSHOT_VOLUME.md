@@ -89,7 +89,9 @@ rename guardado aún Qt. Fix CI 1dc30d2 + compact READ 60f3086 publicados con
 87d78f5: 38327422582 SUCCESS ambos jobs intento 1, cobertura ARM restaurada;
 DESKTOP_HISTORY_COMPACT_READ.md. Consumo por bloques dc5c4a2/535464a publicado,
 38330053483 SUCCESS ambos jobs intento 1: DESKTOP_HISTORY_STREAM_READ.md.
-PDF page-volume local 0dc3b51: DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
+PDF page-volume0dc3b51/7407771 publicado, 38333106002 SUCCESS ambos intento1:
+DESKTOP_HISTORY_PDF_PAGE_VOLUME.md. Sucesores locales framesdd605e3/gutter38cfeb8:
+DESKTOP_BACKGROUND_RETENTION.md y DESKTOP_SIDEBAR_NATIVE_GUTTER.md.
 No rehacer copias ni atribuir CI anterior al sucesor.
 
 Siguiente: publicar/verificar ese sucesor; después auditar retención/volumen

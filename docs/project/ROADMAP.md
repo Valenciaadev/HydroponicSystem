@@ -740,11 +740,21 @@ Getters/valores/bounds/order/horario intactos, no SQL paging. 10 unit/2 DB reale
 19.07→11.11 MiB, no RSS/SLA. Publicado con 535464a, 38330053483 SUCCESS ambos
 jobs intento 1: 559/499 UI/API (1 skip cada uno), diez stream ambos y ambos 27
 media/renders/runtime/artifacts; DESKTOP_HISTORY_STREAM_READ.md.
-PDF page-volume local 0dc3b51: child sin segunda lista completa de referencias,
+PDF page-volume 0dc3b51: child sin segunda lista completa de referencias,
 slices23/header/orden/paginación/layout/protocolo intactos. Cinco nuevas,
 703 oficiales/cleanup, 256 focales Windows/Linux por perfil, QA byte-identical
 24 filas/3 páginas + render/inspección/headers/pies/filas PASS. Guía
-DESKTOP_HISTORY_PDF_PAGE_VOLUME.md, push/CI propios pendientes.
+DESKTOP_HISTORY_PDF_PAGE_VOLUME.md. Publicado con 7407771, 38333106002 SUCCESS
+ambos intento 1: 564/504 UI/API (1 skip cada uno), cinco page-volume ambos y
+ambos 27 media/renders/runtime/artifacts. Frames local dd605e3 libera callable/
+traceback de error/cause/context sin cambiar typed diagnostics, queued/cancel/
+slot; siete nuevas/weakrefs GC-disabled, 710 oficiales/cleanup y 417 Linux cada
+perfil. Windows416/417 único fallo gutter previo, reproducido7407771/current.
+Fix gutter local38cfeb8 usa margen real Qt11 frente a fijo10, fallback0 para
+layout ausente, nueva9/11/15 ambos roles y <=1 original. 36 finales Windows/
+Linux cada perfil y 11 packaging Windows/Linux PASS; VisualFollowup/Home smoke
+añadidos ARM/triggers/guard. DESKTOP_BACKGROUND_RETENTION.md y
+DESKTOP_SIDEBAR_NATIVE_GUTTER.md; push/CI propios pendientes.
 Resultado/snapshot/JSON/payload/ReportLab/PDF final completos aún; no streaming
 end-to-end/SQL paging/RSS/SLA global, sync compat writer sin cambiar.
 Rename/logging Qt y syscalls disco/red siguen con límites; no fsync/cancel universal.

@@ -89,8 +89,10 @@ limitada CI-03: DESKTOP_HISTORY_PDF_STAGING.md, payload IO worker y rename Qt.
 Fix CI 1dc30d2 y compact READ 60f3086 publicados con 87d78f5: 38327422582
 SUCCESS ambos jobs intento 1, cobertura ARM restaurada; DESKTOP_HISTORY_COMPACT_READ.md.
 Consumo por bloques dc5c4a2/535464a publicado, 38330053483 SUCCESS ambos jobs
-intento 1: DESKTOP_HISTORY_STREAM_READ.md. PDF page-volume local 0dc3b51:
-DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
+intento 1: DESKTOP_HISTORY_STREAM_READ.md. PDF page-volume0dc3b51/7407771
+publicado, 38333106002 SUCCESS ambos intento1: DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
+Sucesores locales framesdd605e3/gutter38cfeb8: DESKTOP_BACKGROUND_RETENTION.md
+y DESKTOP_SIDEBAR_NATIVE_GUTTER.md.
 No rehacer los lectores ni PDF; publicar/verificar CI propia del sucesor.
 Después volumen/escrituras: READ completa aún carga todas las filas del filtro;
 volumen/memoria, draw visible y SQL paging siguen por auditar, no se declara

@@ -27,7 +27,7 @@ sin layout; **36/36 finales Windows nativo, Linux vendor y venv tipo Jetson
 cada uno**, incluidos matriz responsive/visual/Home/lifecycle y retención.
 VisualFollowup/Home smoke añadidos al comando ARM64 y el primero a triggers;
 guard de ambos comandos exige esos módulos, no solo referencias en comentarios.
-11/11 packaging Windows PASS; compile/diff PASS. Sin repetir suite DB porque
+11/11 packaging Windows y Linux PASS; compile/diff PASS. Sin repetir suite DB porque
 este ajuste no cambia SQL; la evidencia oficial anterior permanece distinguida.
 No layout de aplicación reemplazado ni threads/DB/contratos nuevos.
 

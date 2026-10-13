@@ -46,6 +46,10 @@ Windows nativo: 416/417, único fallo sidebar 1.5 px, reproducido idéntico en
 gutter Qt11 vs compensación fija10, corregida por separado sin debilitar
 tolerancia. 11 focales finales Windows de retención/centrado/lifecycle PASS.
 Compile/pip/diff PASS. Unit añadida a ambos jobs/triggers y guard CI.
+Después, 36/36 finales Windows nativo y cada perfil Linux, incluido gutter
+con fallback0 ante layout ausente, responsive/visual/Home/renderer/retención;
+11/11 packaging Windows/Linux. Fix gutter separado38cfeb8, tolerancia intacta,
+VisualFollowup/Home smoke añadidos ARM/guard: DESKTOP_SIDEBAR_NATIVE_GUTTER.md.
 QA perf01-background-retention fuera Git: source7407771 + mounts explícitos,
 sin red/.env/wheel común. No DB persistente/hardware/secretos.
 

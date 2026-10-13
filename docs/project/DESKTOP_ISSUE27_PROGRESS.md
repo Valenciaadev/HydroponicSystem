@@ -85,16 +85,28 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   38330053483 SUCCESS ambos jobs intento 1, 559/499 UI/API (1 skip cada uno),
   diez stream en ambos y ambos 27 media/renders/runtime/artifacts;
   DESKTOP_HISTORY_STREAM_READ.md.
-- PDF page-volume local 0dc3b51: sin segunda lista completa de filas en el
+- PDF page-volume 0dc3b51: sin segunda lista completa de filas en el
   child, solo slices de 23/header. Cinco pruebas nuevas, 703 oficiales/cleanup,
   256 focales Windows/Linux cada perfil; QA byte-identical24 filas/3 páginas,
   render/inspección/filas/headers/pies PASS. Layout/protocolo/sync compat intactos;
-  PDF/JSON/periodo completos aún, no SLA global. Push/CI propios pendientes;
+  PDF/JSON/periodo completos aún, no SLA global. Publicado con 7407771,
+  38333106002 SUCCESS ambos intento 1, 564/504 UI/API (1 skip cada uno), cinco
+  page-volume ambos y ambos 27 media/renders/runtime/artifacts;
   DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
+- Frames BackgroundCall local dd605e3: libera callable/traceback de error y
+  cause/context, conserva typed diagnostics/queued/cancel/slot; siete pruebas
+  GC-disabled/weakrefs fallan antes/pasan después. 710 oficiales/cleanup,
+  417 focales Linux por perfil. Windows416/417 único fallo gutter publicado,
+  independiente de retención; DESKTOP_BACKGROUND_RETENTION.md.
+- Gutter nativo local 38cfeb8: Qt11 vs fijo10 reproducido baseline/current,
+  margen real y fallback0 sin layout; tolerancia original intacta. Una nueva,
+  36 finales Windows/Linux por perfil y 11 packaging Windows/Linux PASS,
+  VisualFollowup/Home smoke añadidos ARM/guard; DESKTOP_SIDEBAR_NATIVE_GUTTER.md.
+  Push/CI propios pendientes, no cierre global de PERF-01.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar PDF page-volume, revisar/alinear zona
+1. **Deuda técnica restante:** publicar/verificar frames/gutter, revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y
    escrituras. Auditar los demás entrypoints antes de dar por completa la
