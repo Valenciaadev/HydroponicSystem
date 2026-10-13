@@ -598,17 +598,8 @@ def _get_measurements(start_at=None, *, strict=False):
     the current HistoryView.
     """
     try:
-        rows = (
-            MEASUREMENT_REPOSITORY
-            .get_history_rows(
-                start_at=start_at
-            )
-        )
-
-        return [
-            _history_row_to_legacy_tuple(row)
-            for row in rows
-        ]
+        with MEASUREMENT_REPOSITORY.stream_history_rows(start_at=start_at) as rows:
+            return [_history_row_to_legacy_tuple(row) for row in rows]
 
     except Exception as error:
         _read_failed(error, "measurements", strict)

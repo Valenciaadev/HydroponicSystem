@@ -1,5 +1,6 @@
 """Read-only projection preserves History rows, bounds and full snapshot API."""
 import unittest
+from contextlib import nullcontext
 from datetime import datetime
 from decimal import Decimal
 from unittest.mock import Mock, patch
@@ -20,13 +21,14 @@ class CompactHistoryRepositoryTests(unittest.TestCase):
     def setUp(self):
         self.cursor = Mock()
         self.cursor.fetchall.return_value = [RAW_ROW]
+        self.cursor.fetchmany.side_effect = [[RAW_ROW], []]
         self.connection = Mock()
         self.connection.cursor.return_value = self.cursor
         self.repository = MeasurementRepository(lambda: self.connection)
 
     def test_projection_has_only_seven_columns_same_order_no_limit_or_metadata(self):
         self.assertEqual(self.repository.get_history_rows(), [RAW_ROW])
-        self.connection.cursor.assert_called_once_with(dictionary=False)
+        self.connection.cursor.assert_called_once_with(dictionary=False, buffered=False)
         query, params = self.cursor.execute.call_args.args
         projection = query.split('SELECT')[1].split('FROM')[0]
         self.assertEqual([column.strip() for column in projection.split(',')], [*MEASUREMENT_KEYS, 'captured_at'])
@@ -42,6 +44,7 @@ class CompactHistoryRepositoryTests(unittest.TestCase):
         start, end = datetime(2026, 1, 1), datetime(2026, 2, 1)
         for lower, upper in ((start, None), (None, end), (start, end)):
             with self.subTest(bounds=(lower, upper)):
+                self.cursor.fetchmany.side_effect = [[RAW_ROW], []]
                 self.repository.get_history_rows(start_at=lower, end_at=upper)
                 query, params = self.cursor.execute.call_args.args
                 self.assertEqual('captured_at >= %s' in query, lower is not None)
@@ -49,7 +52,7 @@ class CompactHistoryRepositoryTests(unittest.TestCase):
                 self.assertEqual(params, tuple(value for value in (lower, upper) if value is not None))
 
     def test_execute_and_fetch_failures_always_close_both_resources(self):
-        for method in ('execute', 'fetchall'):
+        for method in ('execute', 'fetchmany'):
             with self.subTest(method=method):
                 self.setUp()
                 getattr(self.cursor, method).side_effect = RuntimeError(PRIVATE)
@@ -94,13 +97,13 @@ class CompactHistoryAdapterTests(unittest.TestCase):
                 (database.get_measurements_by_semester, 6), (database.get_measurements_by_year, 12)):
             with self.subTest(reader=reader.__name__):
                 repository = Mock()
-                repository.get_history_rows.return_value = [RAW_ROW]
+                repository.stream_history_rows.return_value = nullcontext([RAW_ROW])
                 with patch.object(database, 'MEASUREMENT_REPOSITORY', repository), \
                         patch.object(database, '_local_period_start_utc', return_value=boundary) as period:
                     result = reader(strict=True)
                 self.assertIsInstance(result, list)
                 self.assertEqual(result, [history_row_to_legacy_tuple(RAW_ROW)])
-                repository.get_history_rows.assert_called_once_with(start_at=boundary if months else None)
+                repository.stream_history_rows.assert_called_once_with(start_at=boundary if months else None)
                 repository.get_snapshots.assert_not_called()
                 if months:
                     period.assert_called_once_with(months)
@@ -125,7 +128,7 @@ class CompactHistoryAdapterTests(unittest.TestCase):
 
     def test_query_failure_is_safe_strict_error_and_default_empty_fallback(self):
         repository = Mock()
-        repository.get_history_rows.side_effect = RuntimeError(PRIVATE)
+        repository.stream_history_rows.side_effect = RuntimeError(PRIVATE)
         with patch.object(database, 'MEASUREMENT_REPOSITORY', repository), \
                 patch.object(database, 'log_event') as log:
             self.assertEqual(database.get_all_measurements(), [])
@@ -139,14 +142,14 @@ class CompactHistoryAdapterTests(unittest.TestCase):
         for rows in (None, [(1,) * 6], [(1,) * 8], [{'ph': 6} ]):
             with self.subTest(rows=rows):
                 repository = Mock()
-                repository.get_history_rows.return_value = rows
+                repository.stream_history_rows.return_value = nullcontext(rows)
                 with patch.object(database, 'MEASUREMENT_REPOSITORY', repository):
                     with self.assertRaises(database.DesktopReadError):
                         database.get_all_measurements(strict=True)
 
     def test_successful_empty_projection_is_not_read_failure(self):
         repository = Mock()
-        repository.get_history_rows.return_value = []
+        repository.stream_history_rows.return_value = nullcontext([])
         with patch.object(database, 'MEASUREMENT_REPOSITORY', repository), patch.object(database, 'log_event') as log:
             self.assertEqual(database.get_all_measurements(strict=True), [])
         log.assert_not_called()

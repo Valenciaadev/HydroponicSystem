@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -14,6 +15,7 @@ SENSOR_KEYS = (
     "air_temperature",
     "air_humidity",
 )
+HISTORY_FETCH_BATCH_ROWS = 512
 
 
 def _to_utc_naive(value=None):
@@ -429,10 +431,17 @@ class MeasurementRepository(RepositoryBase):
 
     def get_history_rows(self, *, start_at=None, end_at=None):
         """Seven-column History projection; full snapshot API stays unchanged."""
+        with self.stream_history_rows(start_at=start_at, end_at=end_at) as rows:
+            return list(rows)
+
+    @contextmanager
+    def stream_history_rows(self, *, start_at=None, end_at=None):
+        """Own an unbuffered read until EOF or context exit; never reuse it."""
         connection = self._connect()
         cursor = None
+        rows = None
         try:
-            cursor = connection.cursor(dictionary=False)
+            cursor = connection.cursor(dictionary=False, buffered=False)
             conditions, params = [], []
             if start_at is not None:
                 conditions.append('captured_at >= %s')
@@ -448,10 +457,23 @@ class MeasurementRepository(RepositoryBase):
                 {where_clause}
                 ORDER BY captured_at DESC, measurement_batch_id DESC
             """, tuple(params))
-            return cursor.fetchall()
+            def read_rows():
+                while True:
+                    batch = cursor.fetchmany(HISTORY_FETCH_BATCH_ROWS)
+                    if not isinstance(batch, (list, tuple)) or len(batch) > HISTORY_FETCH_BATCH_ROWS:
+                        raise ValueError('Invalid history read batch')
+                    if not batch:
+                        return
+                    yield from batch
+            rows = read_rows()
+            yield rows
         finally:
             try:
-                if cursor is not None:
+                if rows is not None:
+                    rows.close()
+                # Pure Connector/Python rejects close() with unread results.
+                # Discard this dedicated connection instead of draining/reusing it.
+                if cursor is not None and getattr(connection, 'unread_result', False) is not True:
                     cursor.close()
             finally:
                 connection.close()
