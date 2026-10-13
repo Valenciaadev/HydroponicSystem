@@ -45,6 +45,7 @@ on:
       - "tests/test_compact_history_integration.py"
       - "tests/test_history_stream_read.py"
       - "tests/test_history_stream_integration.py"
+      - "tests/test_history_pdf_page_volume.py"
       - "tests/test_schedule_calculator.py"
       - "tests/test_operational_status_views.py"
       - "tests/test_alert_view.py"
@@ -94,6 +95,7 @@ on:
       - "tests/test_compact_history_integration.py"
       - "tests/test_history_stream_read.py"
       - "tests/test_history_stream_integration.py"
+      - "tests/test_history_pdf_page_volume.py"
       - "tests/test_schedule_calculator.py"
       - "tests/test_operational_status_views.py"
       - "tests/test_alert_view.py"
@@ -198,6 +200,7 @@ jobs:
               tests.test_history_pdf_staging \
               tests.test_compact_history_read \
               tests.test_history_stream_read \
+              tests.test_history_pdf_page_volume \
               tests.test_telemetry_database_adapter \
               tests.test_telemetry_compatibility \
               tests.test_schedule_calculator \
@@ -333,6 +336,7 @@ jobs:
               tests.test_compact_history_read \
               tests.test_history_stream_read \
               tests.test_telemetry_database_adapter \
+              tests.test_history_pdf_page_volume \
               tests.test_telemetry_compatibility \
               tests.test_schedule_calculator \
               tests.test_exit_export_error_boundary \

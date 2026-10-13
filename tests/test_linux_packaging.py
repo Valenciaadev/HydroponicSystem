@@ -38,7 +38,8 @@ class LinuxPackagingTests(unittest.TestCase):
                                'tests.test_alert_view',
                                'tests.test_history_read_responsiveness', 'tests.test_history_pdf_responsiveness',
                                'tests.test_history_graph_demand', 'tests.test_history_snapshot_volume',
-                               'tests.test_history_pdf_staging'):
+                               'tests.test_history_pdf_staging', 'tests.test_compact_history_read',
+                               'tests.test_history_stream_read', 'tests.test_history_pdf_page_volume'):
                     self.assertIn(module, executed, f'{job} lost {module}')
 
     def test_launcher_uses_xdg_paths_and_no_manual_venv(self):

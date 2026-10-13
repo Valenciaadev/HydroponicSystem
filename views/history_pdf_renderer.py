@@ -112,7 +112,6 @@ def write_pdf_document(file_path, rows, filter_name, graph_images, logo_path, ye
 
     # --- SEGUNDA PÁGINA EN ADELANTE (DATOS EN TABLA) ---
     headers = ["PH", "ORP", "Temp. Agua", "Nivel Agua", "Temp. Ambiente", "Humedad", "Fecha y Hora"]
-    data = [headers] + rows
 
     # Configurar estilo de tabla mejorado
     table_style = TableStyle([
@@ -136,15 +135,16 @@ def write_pdf_document(file_path, rows, filter_name, graph_images, logo_path, ye
     row_height = 20
     max_rows_per_page = int(available_height // row_height) - 1
 
-    current_row = 1
-    total_rows = len(data) - 1
+    current_row = 0
+    total_rows = len(rows)
 
-    while current_row <= total_rows:
+    while current_row < total_rows:
         # Fondo blanco para la página
         c.setFillColor(colors.white)
         c.rect(0, 0, width, height, fill=True, stroke=False)
 
-        page_data = [headers] + data[current_row: current_row + max_rows_per_page]
+        # Copy only the current page, not a header-prefixed list of all rows.
+        page_data = [headers] + rows[current_row: current_row + max_rows_per_page]
         col_widths = [80, 80, 90, 80, 110, 80, 160]
         table = Table(page_data, colWidths=col_widths)
         table.setStyle(table_style)
@@ -163,7 +163,7 @@ def write_pdf_document(file_path, rows, filter_name, graph_images, logo_path, ye
 
         current_row += max_rows_per_page
 
-        if current_row <= total_rows:
+        if current_row < total_rows:
             c.showPage()
 
     c.save()
