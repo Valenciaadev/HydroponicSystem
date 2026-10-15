@@ -205,6 +205,7 @@ class UserManagementView(QWidget):
         top_layout.addWidget(title_label, alignment=Qt.AlignVCenter)
         top_layout.addStretch()
         self.refresh_button = QPushButton("Actualizar")
+        self.refresh_button.setProperty("variant", "outline")
         self.refresh_button.setCursor(Qt.PointingHandCursor)
         self.refresh_button.clicked.connect(self.load_data_async)
         top_layout.addWidget(self.refresh_button)

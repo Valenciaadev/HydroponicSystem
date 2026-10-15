@@ -43,6 +43,7 @@ class UserSelectionView(QWidget):
 
         # Botón Administrador
         admin_button = QPushButton(" Administrador")
+        admin_button.setProperty("variant", "outline")
         admin_button.setIcon(QIcon("assets/icons/admin-white.svg"))
         admin_button.setIconSize(QSize(24, 24))
         admin_button.setStyleSheet("""
@@ -63,6 +64,7 @@ class UserSelectionView(QWidget):
 
         # Botón Trabajador
         worker_button = QPushButton(" Trabajador")
+        worker_button.setProperty("variant", "outline")
         worker_button.setIcon(QIcon("assets/icons/worker-white.svg"))
         worker_button.setIconSize(QSize(24, 24))
         worker_button.setStyleSheet("""
@@ -113,6 +115,7 @@ class UserSelectionView(QWidget):
         button_layout = QHBoxLayout()
         
         confirm_button = QPushButton(" Aceptar")
+        confirm_button.setProperty("variant", "outline")
         confirm_button.setIcon(QIcon("assets/icons/accept-white.svg"))
         confirm_button.setIconSize(QSize(24, 24))
         confirm_button.setStyleSheet("""
@@ -132,6 +135,7 @@ class UserSelectionView(QWidget):
         button_layout.addWidget(confirm_button)
         
         cancel_button = QPushButton(" Regresar")
+        cancel_button.setProperty("variant", "outline")
         cancel_button.setIcon(QIcon("assets/icons/back-white.svg"))
         cancel_button.setIconSize(QSize(24, 24))
         cancel_button.setStyleSheet("""
@@ -193,6 +197,7 @@ class UserSelectionView(QWidget):
         content_layout.setSpacing(16)
 
         submit_button = QPushButton(" Aceptar")
+        submit_button.setProperty("variant", "outline")
         submit_button.setIcon(QIcon("assets/icons/accept-white.svg"))
         submit_button.setIconSize(QSize(24, 24))
         access_code_input.returnPressed.connect(submit_button.click)

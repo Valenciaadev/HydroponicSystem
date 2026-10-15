@@ -34,7 +34,7 @@ class WorkerLoginView(QWidget):
         self.email_input = QLineEdit()
         self.email_input.setPlaceholderText("Ingresa tu correo electrónico")
         self.email_input.setFont(QFont("Candara", 10))
-        self.email_input.setStyleSheet("font: bold; padding: 10px; border: 2px solid #ccc; border-radius: 5px; color: white;")
+        self.email_input.setStyleSheet("font: bold; padding: 10px; border: 2px solid #60D4B8; border-radius: 5px; color: white;")
         self.email_input.returnPressed.connect(self.login_action)
         
         icon_action = QAction(QIcon("assets/icons/email-white.svg"), "", self)
@@ -45,7 +45,7 @@ class WorkerLoginView(QWidget):
         self.password_input.setPlaceholderText("Contraseña")
         self.password_input.setFont(QFont("Candara", 10))
         self.password_input.setEchoMode(QLineEdit.Password)
-        self.password_input.setStyleSheet("font: bold; padding: 10px; border: 2px solid #ccc; border-radius: 5px; color: white;")
+        self.password_input.setStyleSheet("font: bold; padding: 10px; border: 2px solid #60D4B8; border-radius: 5px; color: white;")
         self.password_input.returnPressed.connect(self.login_action)
         
         password_icon_action = QAction(QIcon("assets/icons/password-white.svg"), "", self)
@@ -58,6 +58,7 @@ class WorkerLoginView(QWidget):
 
         # Botones
         login_button = QPushButton(" Iniciar sesión")
+        login_button.setProperty("variant", "outline")
         login_button.setIcon(QIcon("assets/icons/enter-white.svg"))
         login_button.setIconSize(QSize(24, 24))
         login_button.setStyleSheet("""
@@ -80,6 +81,7 @@ class WorkerLoginView(QWidget):
         button_layout.addWidget(login_button)
         
         back_button = QPushButton(" Volver")
+        back_button.setProperty("variant", "outline")
         back_button.setIcon(QIcon("assets/icons/cancel-white.svg"))
         back_button.setIconSize(QSize(24, 24))
         back_button.setStyleSheet("""

@@ -216,6 +216,7 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
         ])
 
         self.history_refresh_button = QPushButton("Actualizar")
+        self.history_refresh_button.setProperty("variant", "outline")
         self.history_refresh_button.clicked.connect(lambda: self.populate_table(force=True))
         self.history_refresh_button.setCursor(Qt.PointingHandCursor)
         top_buttons_layout.addWidget(self.history_refresh_button)

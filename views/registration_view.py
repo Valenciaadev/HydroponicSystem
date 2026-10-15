@@ -191,6 +191,7 @@ class RegistrationView(QWidget):
         button_layout.setSpacing(10)
 
         cancel_button = QPushButton("Cancelar")
+        cancel_button.setProperty("variant", "outline")
         cancel_button.setIcon(QIcon("assets/icons/cancel-white.svg"))
         cancel_button.setStyleSheet("""
             QPushButton {
@@ -207,9 +208,10 @@ class RegistrationView(QWidget):
             }
         """)
         cancel_button.clicked.connect(self.on_cancel)
-        cancel_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        cancel_button.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
 
         accept_button = QPushButton("Aceptar")
+        accept_button.setProperty("variant", "primary")
         accept_button.setStyleSheet("""
             QPushButton {
                 background-color: #30EACE;
@@ -225,12 +227,11 @@ class RegistrationView(QWidget):
             }
         """)
         accept_button.clicked.connect(self.register_action)
-        accept_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        accept_button.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
 
         button_layout.addStretch()
         button_layout.addWidget(cancel_button)
         button_layout.addWidget(accept_button)
-        button_layout.addStretch()
 
         layout.addLayout(button_layout)
         self.setLayout(layout)

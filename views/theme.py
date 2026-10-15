@@ -407,7 +407,8 @@ def _adapt_stylesheet(style, preferences):
                 "#1f2232": "surface_alt", "#1e2233": "surface_alt",
                 "#2b2642": "surface_alt", "#2b2e3f": "surface_hover",
                 "#2c3e50": "surface_alt", "#7fd1b9": "primary",
-                "#2a3a4a": "selection"}
+                "#2a3a4a": "selection", "#30eace": "primary",
+                "#25c9b0": "primary_hover", "#a0f0e5": "muted"}
     tokens = {COLORS[key].lower(): key for key in ("background", "surface", "surface_alt",
               "surface_hover", "border", "primary", "primary_hover", "primary_pressed", "muted", "text", "selection")}
     tokens.update(surfaces)
@@ -464,6 +465,16 @@ class ThemeFilter(QObject):
         if (isinstance(widget, QPushButton) and widget.objectName() != "TitleBarWindowButton"
                 and not widget.property("cameraPreview")):
             primary = widget.property("variant") == "primary"
+            # View-local legacy rules outrank the application sheet. Resolve
+            # explicit variants on the button itself, including disabled state.
+            if widget.property("variant") in ("outline", "primary"):
+                background = colors["primary"] if primary else "transparent"
+                foreground = "#111018" if primary else colors["text"]
+                if widget.objectName() == "AutomationToggleButton":
+                    foreground = "#FFFFFF"
+                style += (f"\nQPushButton{selector} {{ background-color: {background}; color: {foreground}; border: 1px solid {colors['primary']}; border-radius: 8px; }}"
+                          f"\nQPushButton{selector}:pressed {{ background-color: {colors['primary_pressed'] if primary else colors['surface']}; }}"
+                          f"\nQPushButton{selector}:disabled {{ background-color: {colors['surface_alt']}; color: {colors['muted']}; border-color: {colors['border']}; }}")
             hover = colors["primary_hover"] if primary else colors["surface_hover"]
             border = colors["danger"] if widget.property("variant") == "danger" else colors["primary"]
             style += (f"\nQPushButton{selector}:hover {{ background-color: {hover}; border: 1px solid {border}; }}"
