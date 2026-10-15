@@ -32,8 +32,8 @@ def _plain_cell(value):
     raise ValueError("Unsupported report cell")
 
 
-def serialize_history_pdf(snapshot, cancelled):
-    """Bound transient JSON copies to 512 rows, retaining every row in order."""
+def write_history_pdf_json(snapshot, cancelled, stream):
+    """Write the unchanged child protocol, retaining at most 512 encoded rows."""
     if cancelled.is_set():
         raise RuntimeError("Report rendering cancelled")
     values = snapshot["values"]
@@ -43,31 +43,40 @@ def serialize_history_pdf(snapshot, cancelled):
     metadata = {"filter": snapshot["filter"], "values": normalized,
                 "labels": list(snapshot["labels"]), "year": snapshot["year"]}
     rows = snapshot['rows']
-    with io.BytesIO() as buffer:
-        # The child protocol remains one JSON object on stdin, not JSON Lines.
-        buffer.write(json.dumps(metadata, ensure_ascii=False, allow_nan=False).encode('utf-8')[:-1])
-        buffer.write(b', "rows": [')
-        for start in range(0, len(rows), PDF_JSON_ROW_BATCH_SIZE):
-            if cancelled.is_set():
-                raise RuntimeError("Report rendering cancelled")
-            batch = [[_plain_cell(value) for value in row]
-                     for row in rows[start:start + PDF_JSON_ROW_BATCH_SIZE]]
-            encoded = json.dumps(batch, ensure_ascii=False, allow_nan=False).encode('utf-8')
-            if cancelled.is_set():
-                raise RuntimeError("Report rendering cancelled")
-            if start:
-                buffer.write(b', ')
-            buffer.write(encoded[1:-1])
-            del batch, encoded
-        buffer.write(b']}')
+
+    def write(data):
+        if stream.write(data) != len(data):
+            raise OSError("Incomplete report request write")
+
+    # One JSON object on stdin, not JSON Lines; no rows dropped or reordered.
+    write(json.dumps(metadata, ensure_ascii=False, allow_nan=False).encode('utf-8')[:-1])
+    write(b', "rows": [')
+    for start in range(0, len(rows), PDF_JSON_ROW_BATCH_SIZE):
         if cancelled.is_set():
             raise RuntimeError("Report rendering cancelled")
+        batch = [[_plain_cell(value) for value in row]
+                 for row in rows[start:start + PDF_JSON_ROW_BATCH_SIZE]]
+        encoded = json.dumps(batch, ensure_ascii=False, allow_nan=False).encode('utf-8')
+        if cancelled.is_set():
+            raise RuntimeError("Report rendering cancelled")
+        if start:
+            write(b', ')
+        write(encoded[1:-1])
+        del batch, encoded
+    write(b']}')
+    if cancelled.is_set():
+        raise RuntimeError("Report rendering cancelled")
+
+
+def serialize_history_pdf(snapshot, cancelled):
+    """Compatibility helper for callers explicitly requesting complete bytes."""
+    with io.BytesIO() as buffer:
+        write_history_pdf_json(snapshot, cancelled, buffer)
         return buffer.getvalue()
 
 
 def compute_history_pdf(snapshot, cancelled):
     """Run a pure renderer with the application's interpreter/vendor, no Qt."""
-    data = serialize_history_pdf(snapshot, cancelled)
     # Preserve only interpreter/font/temp/runtime paths. Never pass Core/API env.
     allowed = ("PATH", "PYTHONPATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP",
                "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "LANG", "LC_ALL")
@@ -75,31 +84,39 @@ def compute_history_pdf(snapshot, cancelled):
     environment["MPLBACKEND"] = "Agg"
     if cancelled.is_set():
         raise RuntimeError("Report rendering cancelled")
-    process = subprocess.Popen(
-        [sys.executable, "-m", "views.history_pdf_renderer"],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.PIPE,
-        cwd=Path(__file__).resolve().parents[1], env=environment,
-        creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-    )
-    deadline = monotonic() + 120
-    initial = True
-    try:
-        while True:
-            if cancelled.is_set():
-                raise RuntimeError("Report rendering cancelled")
-            if monotonic() >= deadline:
-                raise TimeoutError("Report renderer timeout")
-            try:
-                result, _private_diagnostic = process.communicate(input=data if initial else None, timeout=0.1)
-                break
-            except subprocess.TimeoutExpired:
-                initial = False
-        if process.returncode != 0:
-            raise RuntimeError("Report renderer failed")
-    finally:
-        if process.poll() is None:
-            process.kill()
-        process.communicate()
+    # This worker owns the file until the child has exited and been drained.
+    # Passing its handle avoids a complete JSON bytes buffer in the parent;
+    # the child still reads exactly the same single JSON object on stdin.
+    with tempfile.TemporaryFile(mode="w+b", prefix=".hydrobox-report-input-") as stream:
+        write_history_pdf_json(snapshot, cancelled, stream)
+        stream.flush()
+        stream.seek(0)
+        if cancelled.is_set():
+            raise RuntimeError("Report rendering cancelled")
+        process = subprocess.Popen(
+            [sys.executable, "-m", "views.history_pdf_renderer"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=stream,
+            cwd=Path(__file__).resolve().parents[1], env=environment,
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+        )
+        deadline = monotonic() + 120
+        try:
+            while True:
+                if cancelled.is_set():
+                    raise RuntimeError("Report rendering cancelled")
+                if monotonic() >= deadline:
+                    raise TimeoutError("Report renderer timeout")
+                try:
+                    result, _private_diagnostic = process.communicate(timeout=0.1)
+                    break
+                except subprocess.TimeoutExpired:
+                    pass
+            if process.returncode != 0:
+                raise RuntimeError("Report renderer failed")
+        finally:
+            if process.poll() is None:
+                process.kill()
+            process.communicate()
     if not result.startswith(b"%PDF-") or not result.rstrip().endswith(b"%%EOF"):
         raise ValueError("Incomplete report")
     return result

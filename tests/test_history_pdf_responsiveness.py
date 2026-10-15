@@ -211,15 +211,22 @@ class HistoryPDFProcessTests(unittest.TestCase):
         process = Mock(returncode=0)
         process.communicate.return_value = (DOCUMENT, b"private-diagnostic")
         process.poll.return_value = 0
+        inputs = []
+        def spawn(*args, **kwargs):
+            self.assertEqual(kwargs['stdin'].tell(), 0)
+            inputs.append(kwargs['stdin'].read())
+            return process
         with patch.dict(os.environ, {"HYDROBOX_DB_PASSWORD": "synthetic-private", "API_TOKEN": "synthetic-private"}), \
-                patch.object(pdf.subprocess, "Popen", return_value=process) as start:
+                patch.object(pdf.subprocess, "Popen", side_effect=spawn) as start:
             self.assertEqual(pdf.compute_history_pdf(self.snapshot(), Event()), DOCUMENT)
         command, = start.call_args.args
         self.assertNotIn("shell", start.call_args.kwargs)
         self.assertNotIn("HYDROBOX_DB_PASSWORD", start.call_args.kwargs["env"])
         self.assertNotIn("API_TOKEN", start.call_args.kwargs["env"])
         self.assertEqual(command[-1], "views.history_pdf_renderer")
-        payload = json.loads(process.communicate.call_args_list[0].kwargs["input"])
+        self.assertTrue(start.call_args.kwargs['stdin'].closed)
+        self.assertNotIn('input', process.communicate.call_args_list[0].kwargs)
+        payload = json.loads(inputs[0])
         self.assertEqual(payload["rows"][0][0], "6.200")
         self.assertEqual(payload["rows"][0][6], "2026-10-12 12:00:00")
 

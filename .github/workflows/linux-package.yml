@@ -45,6 +45,7 @@ on:
       - "tests/test_history_snapshot_volume.py"
       - "tests/test_history_pdf_staging.py"
       - "tests/test_history_pdf_stage_retention.py"
+      - "tests/test_history_pdf_input_stream.py"
       - "tests/test_compact_history_read.py"
       - "tests/test_compact_history_integration.py"
       - "tests/test_history_stream_read.py"
@@ -100,6 +101,7 @@ on:
       - "tests/test_history_snapshot_volume.py"
       - "tests/test_history_pdf_staging.py"
       - "tests/test_history_pdf_stage_retention.py"
+      - "tests/test_history_pdf_input_stream.py"
       - "tests/test_compact_history_read.py"
       - "tests/test_compact_history_integration.py"
       - "tests/test_history_stream_read.py"
@@ -211,6 +213,7 @@ jobs:
               tests.test_history_snapshot_volume \
               tests.test_history_pdf_staging \
               tests.test_history_pdf_stage_retention \
+              tests.test_history_pdf_input_stream \
               tests.test_compact_history_read \
               tests.test_history_stream_read \
               tests.test_history_pdf_page_volume \
@@ -350,6 +353,7 @@ jobs:
               tests.test_history_snapshot_volume \
               tests.test_history_pdf_staging \
               tests.test_history_pdf_stage_retention \
+              tests.test_history_pdf_input_stream \
               tests.test_compact_history_read \
               tests.test_history_stream_read \
               tests.test_telemetry_database_adapter \
