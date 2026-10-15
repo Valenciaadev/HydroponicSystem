@@ -60,9 +60,20 @@ class PDFStageReceipt:
             self._path = None
 
 
-def stage_history_pdf(document, parent_directory, receipt, offer):
-    """Keep ownership through queued delivery, cancellation and view deletion."""
+def _remove_pdf_stage(stage):
+    if stage is not None:
+        try:
+            stage.unlink(missing_ok=True)
+        except OSError as error:
+            log_event(LOGGER, logging.WARNING, 'desktop.history.pdf.cleanup.failed',
+                      component='history', operation='export_pdf_cleanup',
+                      exception_type=type(error).__name__, outcome='failed')
+
+
+def _write_pdf_stage(document, parent_directory, receipt):
+    """Return only a closed file; failed/partial writes retain cleanup ownership."""
     stage = None
+    ready = False
     try:
         if receipt.cancelled.is_set():
             return
@@ -78,21 +89,37 @@ def stage_history_pdf(document, parent_directory, receipt, offer):
                 chunk = data[start:start + PDF_WRITE_CHUNK_BYTES]
                 if stream.write(chunk) != len(chunk):
                     raise OSError('Incomplete report write')
+        ready = True
+        return stage
+    finally:
+        if not ready:
+            receipt.retire()
+            _remove_pdf_stage(stage)
+
+
+def _deliver_pdf_stage(stage, receipt, offer):
+    """Retain file ownership, not document buffers, across queued delivery."""
+    try:
+        if stage is None:
+            return
         if not receipt.publish(stage):
             return
         offer(receipt)  # Signal bridge only; never a bound QWidget in this worker.
         receipt.wait_for_acknowledgement()
     finally:
         receipt.retire()
-        if stage is not None:
-            try:
-                stage.unlink(missing_ok=True)
-            except OSError as error:
-                log_event(LOGGER, logging.WARNING, 'desktop.history.pdf.cleanup.failed',
-                          component='history', operation='export_pdf_cleanup',
-                          exception_type=type(error).__name__, outcome='failed')
+        _remove_pdf_stage(stage)
+
+
+def stage_history_pdf(document, parent_directory, receipt, offer):
+    """Compatibility entrypoint for callers that already own a PDF document."""
+    stage = _write_pdf_stage(document, parent_directory, receipt)
+    del document
+    _deliver_pdf_stage(stage, receipt, offer)
 
 
 def prepare_history_pdf(snapshot, parent_directory, receipt, offer, render):
-    document = render(snapshot, receipt.cancelled)
-    stage_history_pdf(document, parent_directory, receipt, offer)
+    # The renderer result and all write memoryviews leave scope when this call
+    # returns, before Qt is offered the file. No document local spans its ACK.
+    stage = _write_pdf_stage(render(snapshot, receipt.cancelled), parent_directory, receipt)
+    _deliver_pdf_stage(stage, receipt, offer)
