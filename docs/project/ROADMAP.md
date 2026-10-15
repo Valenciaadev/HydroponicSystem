@@ -798,6 +798,17 @@ fixture de dosis; capturas nativas sintéticas revisadas. Local/push y CI propia
 pendientes junto a ERR-04. DESKTOP_THEME_REVIEW_20261015.md; no nuevo framework,
 contrato, permisos, HIL, aceptación humana ni cierre de #27/PERF-01.
 
+Seguimiento de publicación: los cinco commits 2e5aab1/549caa6/c51fc54/01b9d5b/
+4bb4512 ya están en origin; CI38697424027 SUCCESS ambos intento1, SHA4bb4512,
+585/540 UI/API (1 skip cada uno), cinco perfil/ocho temas-clics confirmadas,
+15 scripts y ambos27 media/renders/runtime/artifacts. Nuevo15fd367 separa
+escritura y entrega del temporal PDF: libera bytes/memoryviews antes de esperar
+a Qt, sin cambiar receipt/guardas/rename/cancel/cleanup. Seis nuevas, 730
+oficiales/cleanup, 128 focales Windows/Linux por perfil; muestra al ofrecer
+archivo8MiB 8 400 486→10 297 bytes trazados, no peak/RSS/SLA/end-to-end.
+DESKTOP_HISTORY_PDF_STAGE_RETENTION.md. Push/CI propios pendientes;
+volumen total/SQL paging/draw/metadata disco/escrituras/fases32–34 aún abiertos.
+
 ### Fase 32 — Documentación final — PENDIENTE
 
 Usuario, instalación, operación, mantenimiento, recuperación, contratos y hardware.

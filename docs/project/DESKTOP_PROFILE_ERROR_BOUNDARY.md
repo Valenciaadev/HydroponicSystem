@@ -45,7 +45,12 @@ Publicación previa dd605e3/38cfeb8/86100f5 cumplida; propia CI38372793520 SUCCE
 ambos jobs intento1, SHA86100f5: 572/527 UI/API (un skip cada uno), 15 scripts
 y ambos27 media/renders/runtime/upgrade/remove/artifacts. Logs confirman siete
 retención y nueva gutter en ambas arquitecturas, sin rerun/SIGSEGV nuevo.
-No acredita este nuevo ajuste local de Mi cuenta: push/CI propios pendientes.
+Ese run no acreditaba Mi cuenta. Seguimiento: push autorizado 2e5aab1/549caa6/
+c51fc54/01b9d5b/4bb4512 cumplido; CI38697424027 SUCCESS ambos intento 1,
+585/540 UI/API (1 skip cada uno), cinco regresiones perfil/ocho temas-clics
+confirmadas en ambos, 15 scripts y ambos27 media/renders/runtime/artifacts.
+Sin rerun/SIGSEGV nuevo. Sucesor local15fd367 no cubierto por esa CI:
+DESKTOP_HISTORY_PDF_STAGE_RETENTION.md.
 #27/PERF-01/CTRL-01/OPS-01 abiertos. Web/Mobile sin cambios, no DB persistente,
 secretos, hardware/Jetson/servidor/deployment o contratos nuevos. Tras verificar
 CI propia, continuar auditoría de volumen/paginación, disco y escrituras.

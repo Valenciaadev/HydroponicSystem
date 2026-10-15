@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-15**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: seguimiento visual solicitado, cierres de editores y compatibilidad de paletas corregidos localmente. Mi cuenta y este seguimiento pendientes de push/CI propia. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
+HD-022 / Desktop #27: Mi cuenta/seguimiento visual publicados y CI propia verde. Retención del PDF durante entrega del temporal corregida localmente. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `86100f5` (frames `dd605e3` + gutter `38cfeb8`); Linux `38372793520` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `2e5aab1`/`549caa6` Mi cuenta; `c51fc54` clics de editores; `01b9d5b` paletas y checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `4bb4512` (Mi cuenta `2e5aab1`, editores `c51fc54`, paletas `01b9d5b`); Linux `38697424027` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `15fd367` libera buffers PDF antes de entrega del temporal + checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **seguimiento visual del 15 de octubre implementado localmente; publicar/verificar Mi cuenta y este seguimiento antes de retomar rendimiento. PERF-01/#27 abiertos**.
+- Subfase: **Mi cuenta/seguimiento visual publicados y verificados; retención PDF durante entrega del temporal corregida localmente/push pendiente. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,6 +173,21 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
+Push autorizado de los cinco commits `2e5aab1`/`549caa6`/`c51fc54`/`01b9d5b`/
+`4bb4512` cumplido. `38697424027` SUCCESS ambos jobs intento 1, SHA exacto
+`4bb451254071d62da314dc0dc06fe6083825446a`: 585/540 UI/API (1 skip cada uno),
+15 scripts y ambos 27 media/controller, runtime/renders/upgrade/remove/artifacts.
+Logs confirman las cinco regresiones de Mi cuenta y las ocho de temas/clics en
+ambas arquitecturas. Sin rerun/SIGSEGV nuevo. No cubre el sucesor `15fd367`.
+
+Se retomó PERF-01: documento PDF/memoryviews seguían vivos tras cerrar el
+temporal y durante la espera de confirmación Qt. `15fd367` separa escritura
+y entrega, libera buffers antes de ofrecer la ruta y conserva ownership,
+guardas, cancelación, cleanup y rename Qt. Seis pruebas nuevas, GC deshabilitado;
+730 oficiales/cleanup y 128 focales Windows/Linux por perfil. Una muestra
+tracemalloc de 8 MiB al ofrecer el stage pasa de 8 400 486 a 10 297 bytes;
+no peak/RSS/SLA/end-to-end. Ver DESKTOP_HISTORY_PDF_STAGE_RETENTION.md.
+
 El usuario priorizó once capturas nuevas y compatibilidad de paletas en selección
 de usuario, clave y ambos logins antes de continuar. `c51fc54` adapta
 `clicked(bool)` en los dos botones de creación, sin cambiar el decorador ni las
@@ -182,8 +197,8 @@ variantes explícitas sobre reglas locales, deja Actualizar sin relleno en
 Sensores/Historial/Usuarios/Cultivos, compacta el distintivo del cultivo actual
 y alinea registro a la derecha. Seis pruebas nuevas de las tres paletas,
 roles, persistencia y cambios en vivo; ambos jobs CI/guard incluyen el módulo.
-Ver `DESKTOP_THEME_REVIEW_20261015.md`. No push en este turno; no confundir
-la CI anterior con validación propietaria de estos commits.
+Ver `DESKTOP_THEME_REVIEW_20261015.md`. Este bloque visual ya está publicado
+y verificado por su propia CI, no por el run anterior.
 
 Mapa inicial: `DESKTOP_VISUAL_REVIEW_20261010.md`. Segunda revisión (13 imágenes,
 ambos roles, cámara fullscreen y optimización): `DESKTOP_VISUAL_FOLLOWUP.md`.
@@ -228,6 +243,21 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   reinicializa Fusion/paleta/locale ni repule estados sin cambios.
 
 ## Verificación
+
+### Retención PDF y publicación confirmada 2026-10-15
+
+`38697424027` SUCCESS ambos jobs intento 1 sobre `4bb4512`, conforme al detalle
+anterior. Nuevo slice `15fd367`: **730/730** oficiales fresh Core v7/MariaDB
+temporal, contenedor `hydrobox-automation-repository-test-20261015012228-b728c4`
+eliminado por el verificador. **128/128** focales Windows nativo y **128/128**
+en cada perfil Linux vendor/venv. Incluyen PDF real, staging/cancelación/
+contexto, snapshots, gráficas, READ, BackgroundCall y visual ambos roles.
+Seis métodos nuevos sin discovery duplicado, ambos jobs CI/triggers/guard.
+Compile/pip/diff PASS; no SQL ni dependencias nuevas. Una ejecución restringida
+falló os.replace con WinError 5 también en baseline; con acceso a temporales
+pasaron 28 focales y los 128 finales, sin cambiar la prueba ni atribuirlo a Qt.
+No DB persistente/hardware/secretos ni contratos modificados. QA/medición y
+límites en la guía de retención; no volver a implementar el staging previo.
 
 ### Seguimiento visual 2026-10-15
 
@@ -1092,11 +1122,10 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Prioridad de este checkpoint: solicitar autorización para publicar los cinco
-commits locales (Mi cuenta `2e5aab1`/`549caa6`, editores `c51fc54`, temas
-`01b9d5b` y este checkpoint) a Desktop `origin/feature/db-v2`. Verificar CI
-propia de ambos jobs, incluidas las nuevas pruebas de clic/catálogos/temas,
-sin usar el run histórico como prueba del sucesor. Después retomar auditoría
+Prioridad de este checkpoint: solicitar autorización para publicar `15fd367`
+y este checkpoint a Desktop `origin/feature/db-v2`. Verificar CI propia de ambos
+jobs, incluidas las seis nuevas pruebas de retención PDF y la cobertura anterior,
+sin usar el run `38697424027` como prueba del sucesor. Después retomar auditoría
 de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
 
 1. El commit/push previo solicitado está cumplido: `911fb7f`, `bc6cc9e` y
@@ -1172,8 +1201,11 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    y ambos 27 media/renders/runtime/artifacts.
    Push `dd605e3`/`38cfeb8`/`86100f5` cumplido: `38372793520` SUCCESS ambos
    intento1, 572/527 UI/API (1 skip cada uno), retención/gutter confirmadas y
-   ambos 27 media/renders/runtime/artifacts. Pedir autorización para publicar
-   `2e5aab1`/`549caa6`, `c51fc54`, `01b9d5b` + checkpoint actual a Desktop
+   ambos 27 media/renders/runtime/artifacts. Push `2e5aab1`/`549caa6`/`c51fc54`/
+   `01b9d5b`/`4bb4512` cumplido: `38697424027` SUCCESS ambos intento 1,
+   585/540 UI/API (1 skip cada uno), cinco perfil/ocho temas-clics confirmadas,
+   15 scripts y ambos 27 media/renders/runtime/artifacts. Pedir autorización
+   para publicar `15fd367` + checkpoint actual a Desktop
    `origin/feature/db-v2`; Web/Mobile sin cambios. Verificar ambos jobs,
    nueva frontera perfil/identidad, frames/gutter/page-volume/stream/compat,
    módulos restaurados/guard,
@@ -1187,7 +1219,8 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    con CI-03 histórica documentada y corregida en propia CI. Fix CI `1dc30d2`
    y compact READ `60f3086` y stream READ `dc5c4a2` publicados;
    preparación tablas PDF `0dc3b51` y frames `dd605e3`/gutter `38cfeb8` publicados;
-   error boundary Mi cuenta `2e5aab1` local.
+   error boundary Mi cuenta y seguimiento visual publicados con `4bb4512`;
+   retención PDF durante entrega del temporal `15fd367` local.
    No rehacerlos ni unificar política OS/IANA incidentalmente.
    Tras publicar/verificar CI propia, auditar retención/volumen total de READ/
    child, SQL paging, metadata/rename final en disco y escrituras restantes.
@@ -1199,6 +1232,8 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    no rehacer este ajuste ni confundirlo con streaming del documento completo.
    BackgroundCall ya libera callable/frames tras terminar; no rehacerlo ni
    confundirlo con abort de operación/limpieza de todos los atributos de error.
+   `15fd367` también libera documento/memoryviews tras cerrar el temporal, antes
+   de esperar a Qt; no rehacerlo ni confundirlo con memoria acotada del render.
    No renderer async nuevo ni SQL paging implementado por este slice.
    No rehacer PDF ni pasar figuras Qt a worker. No cambiar
    timestamps UTC persistidos ni mover WRITE incidentalmente.

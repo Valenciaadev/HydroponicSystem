@@ -1,7 +1,7 @@
 # Desktop — seguimiento de temas y apertura de editores
 
-2026-10-15, HD-022 / Desktop #27, Fase 31. Implementación local;
-publicación y CI propietaria pendientes. Fuente: once capturas del usuario y
+2026-10-15, HD-022 / Desktop #27, Fase 31. Publicado con `4bb4512`,
+CI propia `38697424027` SUCCESS ambos jobs. Fuente: once capturas del usuario y
 solicitud adicional de conservar la paleta en selección, clave y login.
 
 ## Correcciones
@@ -74,8 +74,11 @@ timestamps, permisos, servicios de dominio o contratos compartidos. Revisión
 automatizada no equivale a aceptación humana de todos los tamaños/estados, ni
 a HIL/cámara/JetPack. Los warnings sip preexistentes no motivan un upgrade.
 
-`2e5aab1`/`549caa6` (Mi cuenta), `c51fc54`, `01b9d5b` y el checkpoint
-documental esperan autorización de push a `origin/feature/db-v2`. La última CI
-publicada sigue siendo `38372793520` sobre `86100f5`; no cubre estos sucesores.
-Verificar ambos jobs tras publicar. #27/PERF-01 permanecen abiertos y no se
-avanza a otro issue por este seguimiento.
+Push autorizado de `2e5aab1`/`549caa6` (Mi cuenta), `c51fc54`, `01b9d5b` y
+`4bb4512` cumplido a `origin/feature/db-v2`. CI `38697424027` SUCCESS ambos jobs
+intento 1, SHA4bb4512: 585/540 UI/API (1 skip cada uno), 15 scripts y ambos
+27 media/controller/renders/runtime/upgrade/remove/artifacts. Logs confirman
+cinco perfil y ocho temas/clics en ambas arquitecturas. Sin rerun/SIGSEGV nuevo.
+El sucesor local `15fd367` libera buffers PDF antes de entregar el temporal;
+su CI propia sigue pendiente: DESKTOP_HISTORY_PDF_STAGE_RETENTION.md.
+#27/PERF-01 permanecen abiertos, sin avanzar a otro issue por este seguimiento.

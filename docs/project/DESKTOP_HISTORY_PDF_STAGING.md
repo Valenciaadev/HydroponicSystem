@@ -85,7 +85,13 @@ DESKTOP_HISTORY_STREAM_READ.md. PDF page-volume0dc3b51/7407771 publicado,
 38333106002 SUCCESS ambos intento1: DESKTOP_HISTORY_PDF_PAGE_VOLUME.md.
 Framesdd605e3/gutter38cfeb8 publicados con86100f5/38372793520 SUCCESS ambos
 intento1: DESKTOP_BACKGROUND_RETENTION.md y DESKTOP_SIDEBAR_NATIVE_GUTTER.md.
-Sucesor local2e5aab1: DESKTOP_PROFILE_ERROR_BOUNDARY.md. No rehacer staging.
+Mi cuenta y temas/clics publicados con4bb4512/38697424027 SUCCESS ambos intento1:
+DESKTOP_PROFILE_ERROR_BOUNDARY.md y DESKTOP_THEME_REVIEW_20261015.md.
+Sucesor local15fd367 libera el documento y memoryviews después de cerrar el
+temporal, antes de ofrecerlo/esperar a Qt. Seis nuevas, 730 oficiales/cleanup
+y128 focales Windows/Linux por perfil; sin cambiar receipt/rename/guardas.
+DESKTOP_HISTORY_PDF_STAGE_RETENTION.md; push/CI propios pendientes.
+No rehacer staging ni confundir retención poswrite con streaming del render.
 
 La finalización os.replace, guardas y logging siguen en Qt y pueden costar
 tiempo en almacenamiento lento/red. Open/write/close/unlink también pueden
@@ -93,7 +99,7 @@ bloquear en el worker: Event se observa entre syscalls, no los interrumpe.
 No deadline universal, fsync/durabilidad frente a corte eléctrico o cleanup
 garantizado tras kill/pérdida del proceso; puede quedar un stage en esos casos.
 No eliminación automática de archivos desconocidos. Periodo/JSON/PDF completos
-siguen en memoria; SQL paging/volumen total/draw visible/escrituras de dominio/
+siguen en memoria durante preparación; SQL paging/volumen total/draw visible/escrituras de dominio/
 documentación/aceptación aún pendientes. No SLA de cada click ni rendimiento
 real Jetson certificado. #27/PERF-01/CTRL-01/OPS-01 abiertos; Web/Mobile sin
 cambios, no DB persistente, hardware/servidor/secretos/deployment ni ACK fingido.

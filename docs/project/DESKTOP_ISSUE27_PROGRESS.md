@@ -13,6 +13,11 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+- Retención PDF durante entrega del temporal `15fd367` local: separar escritura
+  de entrega libera bytes/memoryviews sin cambiar receipt/guardas/rename/cleanup.
+  Seis nuevas, 730 oficiales/cleanup y 128 focales Windows/Linux por perfil;
+  muestra trazada al ofrecer archivo 8 400 486→10 297 bytes, no RSS/SLA global.
+  DESKTOP_HISTORY_PDF_STAGE_RETENTION.md. Push/CI propios pendientes.
 - Seguimiento solicitado el 15 de octubre: cierres de Nueva automatización/
   Nueva regla corregidos en `c51fc54` (adaptación clicked(bool), dos pruebas de
   clic/catálogos/editor real). Paletas y ajustes de controles en `01b9d5b`,
@@ -21,7 +26,9 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   paletas, roles y cambios en vivo. 724 oficiales/cleanup, 99 Windows nativo y
   cada perfil Linux, seis finales de fixture en los tres perfiles; capturas
   nativas sintéticas revisadas. Ver DESKTOP_THEME_REVIEW_20261015.md.
-  Todo local/push y CI propia pendientes; #27 y PERF-01 siguen abiertos.
+  Publicado con `4bb4512`: `38697424027` SUCCESS ambos intento 1, 585/540
+  UI/API (1 skip cada uno), cinco perfil/ocho temas-clics confirmadas y ambos
+  27 media/renders/runtime/artifacts. #27 y PERF-01 siguen abiertos.
 - Responsive/HiDPI y correcciones visuales aceptadas de HD-021/#26; perfiles
   humanos 1080p 100/125 % y 2K 125/150 %. 4K/1366 son regresión automatizada,
   no aceptación física requerida por el usuario (DEC-079).
@@ -114,16 +121,17 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   Publicados con 86100f5, propia CI38372793520 SUCCESS ambos intento1,
   572/527 UI/API (1 skip cada uno), siete retención/nueva gutter ambos y ambos
   27 media/renders/runtime/artifacts. No cierre global de PERF-01.
-- ERR-04 Mi cuenta local2e5aab1: ValueError privado reproducido queued ambos
+- ERR-04 Mi cuenta 2e5aab1: ValueError privado reproducido queued ambos
   roles, allowlist6/fallback no confirmado/log solo tipo/operación/outcome,
   actor/CRUD/writer/retry explícito intactos. Cinco nuevas, 716 oficiales/cleanup,
   116 focales Windows/Linux cada perfil, guard CI; DESKTOP_PROFILE_ERROR_BOUNDARY.md.
-  Push/CI propios pendientes; no saneamiento universal o nuevas guardas de sesión.
+  Publicado con 4bb4512, propia CI38697424027 SUCCESS ambos intento 1;
+  no saneamiento universal o nuevas guardas de sesión.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar ERR-04 perfil y seguimiento
-   visual del 15 de octubre, revisar/alinear zona
+1. **Deuda técnica restante:** publicar/verificar retención PDF `15fd367`,
+   revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y
    escrituras. Auditar los demás entrypoints antes de dar por completa la
