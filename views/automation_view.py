@@ -506,7 +506,8 @@ class AutomationView(RuleReadLifecycle, QWidget):
         self.refresh_button.clicked.connect(self.refresh_async)
         create_button = QPushButton("Nueva automatización")
         create_button.setProperty("variant", "primary")
-        create_button.clicked.connect(self.create_rule)
+        # clicked(bool) must not be forwarded by the mutation decorator.
+        create_button.clicked.connect(lambda _checked=False: self.create_rule())
         header.addWidget(history_button)
         header.addWidget(self.refresh_button)
         header.addWidget(create_button)

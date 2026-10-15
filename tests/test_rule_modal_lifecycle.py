@@ -4,9 +4,9 @@ from datetime import timedelta
 from time import monotonic
 from unittest.mock import Mock, patch
 
-from PyQt5.QtCore import QCoreApplication, QEvent, QSize, QTimer
+from PyQt5.QtCore import QCoreApplication, QEvent, QSize, QTimer, Qt
 from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QApplication, QDialog, QMessageBox, QWidget
+from PyQt5.QtWidgets import QApplication, QDialog, QMessageBox, QPushButton, QWidget
 
 from tests.test_visual_review import RULES, build_home, wait_for_home_reads
 from tests.test_smart_rule_view import _rule, SENSORS, ACTUATORS
@@ -88,6 +88,21 @@ class RuleModalLifecycleTests(unittest.TestCase):
         self.assertFalse(view._mutation_active)
         QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
         self.assertEqual(view.findChildren(QDialog), [])
+
+    def test_real_create_button_click_opens_editor_without_unhandled_slot_error(self):
+        for deferred in (False, True):
+            for module, view, rule, editor in self.variants(defer=deferred):
+                button = next(button for button in view.findChildren(QPushButton)
+                              if button.text() in ("Nueva automatización", "Nueva regla"))
+                with patch("sys.excepthook") as unhandled, patch.object(
+                    view, "_dialog_data", return_value=None
+                ) as dialog_data:
+                    QTest.mouseClick(button, Qt.LeftButton)
+                    self.app.processEvents()
+                    self.assertEqual(unhandled.call_count, 0)
+                    dialog_data.assert_called_once_with()
+                self.assert_no_writes(view)
+                self.assert_clean(view)
 
     def test_delete_confirmation_session_switch_cannot_send_old_write(self):
         for module, view, rule, editor in self.variants():

@@ -297,7 +297,8 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
         refresh.clicked.connect(self.refresh_async)
         create = QPushButton("Nueva regla")
         create.setProperty("variant", "primary")
-        create.clicked.connect(self.create_rule)
+        # Keep the Qt checked flag out of the domain interaction arguments.
+        create.clicked.connect(lambda _checked=False: self.create_rule())
         header.addWidget(refresh)
         header.addWidget(create)
         page.addLayout(header)

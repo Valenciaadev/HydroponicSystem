@@ -5,9 +5,9 @@ from threading import Event, get_ident
 from time import monotonic
 from unittest.mock import Mock, patch
 
-from PyQt5.QtCore import QCoreApplication, QEvent, QSize, QTimer
+from PyQt5.QtCore import QCoreApplication, QEvent, QSize, QTimer, Qt
 from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QApplication, QDialog, QWidget
+from PyQt5.QtWidgets import QApplication, QDialog, QPushButton, QWidget
 
 from tests.test_smart_rule_view import SENSORS, ACTUATORS, _rule
 from tests.test_visual_review import RULES, build_home, wait_for_home_reads
@@ -129,6 +129,26 @@ class RuleCatalogResponsivenessTests(unittest.TestCase):
             view.hide()
             first.assert_not_called()
             self.assertFalse(view._editor_catalog_reader.running)
+
+    def test_actual_create_click_loads_catalog_and_opens_real_editor_then_cancels(self):
+        for deferred in (False, True):
+            for module, view, first, second, rows, rule, editor in self.variants(defer=deferred):
+                opened = []
+                def cancel():
+                    opened.append(type(view._active_rule_dialog))
+                    view._active_rule_dialog.reject()
+                self.stage(lambda: self.editor(view, editor), cancel)
+                button = next(button for button in view.findChildren(QPushButton)
+                              if button.text() in ("Nueva automatización", "Nueva regla"))
+                with patch("sys.excepthook") as unhandled:
+                    QTest.mouseClick(button, Qt.LeftButton)
+                    self.assertEqual(unhandled.call_count, 0)
+                self.assertEqual(opened, [editor])
+                self.wait(lambda: not view._editor_catalog_reader.running)
+                first.assert_called_once_with(active_only=True)
+                second.assert_called_once_with(active_only=True)
+                self.assert_no_write(view)
+                self.assertIsNone(view._active_rule_dialog)
 
     def test_delayed_catalog_keeps_ui_alive_queries_off_ui_and_constructs_editor_on_ui(self):
         for module, view, first, second, rows, rule, editor in self.variants():
