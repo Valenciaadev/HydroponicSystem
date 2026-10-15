@@ -806,8 +806,18 @@ escritura y entrega del temporal PDF: libera bytes/memoryviews antes de esperar
 a Qt, sin cambiar receipt/guardas/rename/cancel/cleanup. Seis nuevas, 730
 oficiales/cleanup, 128 focales Windows/Linux por perfil; muestra al ofrecer
 archivo8MiB 8 400 486→10 297 bytes trazados, no peak/RSS/SLA/end-to-end.
-DESKTOP_HISTORY_PDF_STAGE_RETENTION.md. Push/CI propios pendientes;
-volumen total/SQL paging/draw/metadata disco/escrituras/fases32–34 aún abiertos.
+DESKTOP_HISTORY_PDF_STAGE_RETENTION.md. Push15fd367/51f118f cumplido;
+propia CI38699565376 SUCCESS ambos jobs intento1, SHA51f118f, 591/546 UI/API,
+seis retención confirmadas en ambos, 15 scripts y ambos27 media/renders/
+runtime/upgrade/remove/artifacts. Nuevo f2f44b3 local: input JSON a temporal
+worker por lotes512 y stdin por handle, sin bytes JSON completos en padre.
+11 nuevas, 741 oficiales/cleanup y139 focales Windows/Linux vendor/venv PASS;
+compilación/pip check/diff PASS; protocolo/renderer/PDF
+sin cambios. Muestra100k filas: live-at-spawn6.31MB→21–39KB Python trazados,
+no RSS/end-to-end ni menor latencia demostrado; coste I/O/espacio temporal.
+DESKTOP_HISTORY_PDF_INPUT_STREAM.md; push/CI propios pendientes. Snapshot/
+JSON hijo/PDF final completos aún; volumen total/SQL paging/draw/metadata
+disco/escrituras/fases32–34 siguen abiertos.
 
 ### Fase 32 — Documentación final — PENDIENTE
 

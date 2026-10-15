@@ -13,11 +13,20 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Retención PDF durante entrega del temporal `15fd367` local: separar escritura
+- Entrada JSON del renderer por temporal worker `f2f44b3` local:
+  writer compartido/lotes512, stdin por handle, sin bytes JSON completos en
+  padre. 11 nuevas, 741 oficiales/cleanup y139 focales Windows/Linux por
+  perfil PASS; compilación/pip check/diff PASS. Protocolo,
+  renderer/SQL/PDF intactos; I/O/espacio temporal adicional. Snapshot/JSON hijo/
+  PDF final siguen completos; no RSS/SLA/end-to-end. Push/CI propios pendientes.
+  DESKTOP_HISTORY_PDF_INPUT_STREAM.md.
+- Retención PDF durante entrega del temporal `15fd367` publicada: separar escritura
   de entrega libera bytes/memoryviews sin cambiar receipt/guardas/rename/cleanup.
   Seis nuevas, 730 oficiales/cleanup y 128 focales Windows/Linux por perfil;
   muestra trazada al ofrecer archivo 8 400 486→10 297 bytes, no RSS/SLA global.
-  DESKTOP_HISTORY_PDF_STAGE_RETENTION.md. Push/CI propios pendientes.
+  DESKTOP_HISTORY_PDF_STAGE_RETENTION.md. Push15fd367/51f118f cumplido;
+  propia CI38699565376 SUCCESS ambos intento1, 591/546 UI/API, seis retención
+  confirmadas en ambos, 15 scripts y ambos27 media/renders/runtime/artifacts.
 - Seguimiento solicitado el 15 de octubre: cierres de Nueva automatización/
   Nueva regla corregidos en `c51fc54` (adaptación clicked(bool), dos pruebas de
   clic/catálogos/editor real). Paletas y ajustes de controles en `01b9d5b`,
@@ -130,7 +139,7 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar retención PDF `15fd367`,
+1. **Deuda técnica restante:** publicar/verificar input JSON por temporal worker,
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y

@@ -49,8 +49,9 @@ Ese run no acreditaba Mi cuenta. Seguimiento: push autorizado 2e5aab1/549caa6/
 c51fc54/01b9d5b/4bb4512 cumplido; CI38697424027 SUCCESS ambos intento 1,
 585/540 UI/API (1 skip cada uno), cinco regresiones perfil/ocho temas-clics
 confirmadas en ambos, 15 scripts y ambos27 media/renders/runtime/artifacts.
-Sin rerun/SIGSEGV nuevo. Sucesor local15fd367 no cubierto por esa CI:
-DESKTOP_HISTORY_PDF_STAGE_RETENTION.md.
+Sin rerun/SIGSEGV nuevo. Sucesor15fd367 publicado con51f118f, CI38699565376
+SUCCESS ambos intento1: DESKTOP_HISTORY_PDF_STAGE_RETENTION.md. Input JSON
+worker local posterior aún sin CI propia: DESKTOP_HISTORY_PDF_INPUT_STREAM.md.
 #27/PERF-01/CTRL-01/OPS-01 abiertos. Web/Mobile sin cambios, no DB persistente,
 secretos, hardware/Jetson/servidor/deployment o contratos nuevos. Tras verificar
 CI propia, continuar auditoría de volumen/paginación, disco y escrituras.

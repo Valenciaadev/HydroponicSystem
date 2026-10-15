@@ -79,6 +79,8 @@ Push autorizado de `2e5aab1`/`549caa6` (Mi cuenta), `c51fc54`, `01b9d5b` y
 intento 1, SHA4bb4512: 585/540 UI/API (1 skip cada uno), 15 scripts y ambos
 27 media/controller/renders/runtime/upgrade/remove/artifacts. Logs confirman
 cinco perfil y ocho temas/clics en ambas arquitecturas. Sin rerun/SIGSEGV nuevo.
-El sucesor local `15fd367` libera buffers PDF antes de entregar el temporal;
-su CI propia sigue pendiente: DESKTOP_HISTORY_PDF_STAGE_RETENTION.md.
+El sucesor `15fd367` libera buffers PDF antes de entregar el temporal;
+publicado con51f118f, CI38699565376 SUCCESS ambos intento1:
+DESKTOP_HISTORY_PDF_STAGE_RETENTION.md. Input JSON worker local posterior
+todavía sin CI propia: DESKTOP_HISTORY_PDF_INPUT_STREAM.md.
 #27/PERF-01 permanecen abiertos, sin avanzar a otro issue por este seguimiento.

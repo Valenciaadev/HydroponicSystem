@@ -1,7 +1,10 @@
 # Historial — liberar el PDF después de cerrar su temporal
 
-2026-10-15. PERF-01 / HD-022 / Desktop #27, Fase 31. Código `15fd367` local;
-push y CI propia pendientes. No cambio de renderer, SQL o formato del reporte.
+2026-10-15. PERF-01 / HD-022 / Desktop #27, Fase 31. Código `15fd367`
+publicado con `51f118f`; propia CI `38699565376` SUCCESS ambos jobs intento1,
+591/546 UI/API, seis regresiones confirmadas en ambos, 15 scripts y ambos27
+media/renders/runtime/upgrade/remove/artifacts. No cambio de renderer, SQL
+o formato del reporte.
 
 ## Hallazgo reproducido
 
@@ -43,8 +46,11 @@ retry, fsync, timeout universal o ACK físico.
 Una muestra sintética de 8 MiB con `tracemalloc` midió bytes Python vivos al
 ofrecer el temporal: **8 400 486 → 10 297**. Es un punto de retención, no peak,
 RSS, memoria del renderer hijo, benchmark de cada clic ni rendimiento Jetson.
-La memoria de periodo/snapshot/JSON/PDF durante render sigue completa; tampoco
-se elimina una referencia que conserve un renderer o caller externo.
+Este slice no resolvía la memoria de periodo/snapshot/JSON/PDF durante render;
+tampoco elimina una referencia que conserve un renderer o caller externo.
+Sucesor local: DESKTOP_HISTORY_PDF_INPUT_STREAM.md mueve el JSON del padre a
+un temporal worker, no el snapshot/JSON del hijo/PDF final. Su CI propia
+permanece pendiente, no acreditada por el run anterior.
 
 Seis métodos nuevos en `test_history_pdf_stage_retention`: liberación previa a
 entrega/espera, worker todavía activo hasta confirmar/cancelar, errores tardíos

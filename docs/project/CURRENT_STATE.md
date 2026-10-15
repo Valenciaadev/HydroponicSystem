@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-15**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: Mi cuenta/seguimiento visual publicados y CI propia verde. Retención del PDF durante entrega del temporal corregida localmente. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
+HD-022 / Desktop #27: retención PDF poswrite publicada y CI propia verde. Entrada JSON al renderer por temporal del worker implementada localmente. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `4bb4512` (Mi cuenta `2e5aab1`, editores `c51fc54`, paletas `01b9d5b`); Linux `38697424027` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `15fd367` libera buffers PDF antes de entrega del temporal + checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `51f118f` (retención poswrite `15fd367`); Linux `38699565376` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | HEAD código `f2f44b3` entrada JSON PDF por temporal worker + checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -1204,9 +1204,19 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    ambos 27 media/renders/runtime/artifacts. Push `2e5aab1`/`549caa6`/`c51fc54`/
    `01b9d5b`/`4bb4512` cumplido: `38697424027` SUCCESS ambos intento 1,
    585/540 UI/API (1 skip cada uno), cinco perfil/ocho temas-clics confirmadas,
-   15 scripts y ambos 27 media/renders/runtime/artifacts. Pedir autorización
-   para publicar `15fd367` + checkpoint actual a Desktop
-   `origin/feature/db-v2`; Web/Mobile sin cambios. Verificar ambos jobs,
+   15 scripts y ambos 27 media/renders/runtime/artifacts. Push autorizado
+   `15fd367`/`51f118f` cumplido: `38699565376` SUCCESS ambos jobs intento 1,
+   SHA51f118f; 591/546 UI/API, seis retención confirmadas en ambos, 15 scripts
+   y ambos 27 media/renders/runtime/upgrade/remove/artifacts. Nuevo bloque
+   local de input JSON: writer de lotes512 a temporal del worker, stdin por
+   handle sin bytes JSON completos en padre, protocolo/renderer sin cambios.
+   Código f2f44b3: 11 nuevas, 741/741 oficiales fresh Corev7/cleanup,
+   139/139 focales Windows nativo, Linux vendor y Linux venv; compilación,
+   pip check/diff PASS. Muestra100k filas: live-at-spawn6.31MB→21–39KB
+   Python trazados; no RSS/latencia/end-to-end. Detalle en
+   DESKTOP_HISTORY_PDF_INPUT_STREAM.md. Pedir autorización para publicar el
+   `f2f44b3` + checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile
+   sin cambios. Verificar ambos jobs,
    nueva frontera perfil/identidad, frames/gutter/page-volume/stream/compat,
    módulos restaurados/guard,
    además del resto del pipeline; no usar CI anterior como propia;
@@ -1220,12 +1230,14 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    y compact READ `60f3086` y stream READ `dc5c4a2` publicados;
    preparación tablas PDF `0dc3b51` y frames `dd605e3`/gutter `38cfeb8` publicados;
    error boundary Mi cuenta y seguimiento visual publicados con `4bb4512`;
-   retención PDF durante entrega del temporal `15fd367` local.
+   retención PDF durante entrega del temporal `15fd367` publicada con51f118f/CI verde.
    No rehacerlos ni unificar política OS/IANA incidentalmente.
-   Tras publicar/verificar CI propia, auditar retención/volumen total de READ/
+   Tras publicar/verificar el nuevo input, auditar retención/volumen total de READ/
    child, SQL paging, metadata/rename final en disco y escrituras restantes.
    Staging payload ya worker-owned; rename/guardas/logging siguen Qt, sin SLA
-   para red/disco. Datos/JSON/PDF final siguen completos en memoria; draw Qt.
+   para red/disco. Snapshot/JSON hijo/PDF final siguen completos en memoria;
+   input JSON del padre ahora en disco por lotes. Hay I/O/espacio temporal
+   adicional; no menor latencia/RSS/SLA demostrado. Draw permanece Qt.
    Consumo crudo ya por batches/contexto; resultado convertido completo aún
    en memoria, no rehacer proyección/stream ni fingir paginación SQL.
    PDF child ya sin segunda lista completa de referencias para tables;
@@ -1234,6 +1246,8 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    confundirlo con abort de operación/limpieza de todos los atributos de error.
    `15fd367` también libera documento/memoryviews tras cerrar el temporal, antes
    de esperar a Qt; no rehacerlo ni confundirlo con memoria acotada del render.
+   Input JSON nuevo no usa serialize_history_pdf en export real; helper bytes
+   compatible se conserva. No rehacerlo ni llamar streaming end-to-end.
    No renderer async nuevo ni SQL paging implementado por este slice.
    No rehacer PDF ni pasar figuras Qt a worker. No cambiar
    timestamps UTC persistidos ni mover WRITE incidentalmente.

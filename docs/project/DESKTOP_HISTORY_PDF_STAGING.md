@@ -87,10 +87,13 @@ Framesdd605e3/gutter38cfeb8 publicados con86100f5/38372793520 SUCCESS ambos
 intento1: DESKTOP_BACKGROUND_RETENTION.md y DESKTOP_SIDEBAR_NATIVE_GUTTER.md.
 Mi cuenta y temas/clics publicados con4bb4512/38697424027 SUCCESS ambos intento1:
 DESKTOP_PROFILE_ERROR_BOUNDARY.md y DESKTOP_THEME_REVIEW_20261015.md.
-Sucesor local15fd367 libera el documento y memoryviews después de cerrar el
+Sucesor15fd367 libera el documento y memoryviews después de cerrar el
 temporal, antes de ofrecerlo/esperar a Qt. Seis nuevas, 730 oficiales/cleanup
 y128 focales Windows/Linux por perfil; sin cambiar receipt/rename/guardas.
-DESKTOP_HISTORY_PDF_STAGE_RETENTION.md; push/CI propios pendientes.
+DESKTOP_HISTORY_PDF_STAGE_RETENTION.md; publicado con51f118f,
+CI38699565376 SUCCESS ambos intento1, 591/546 UI/API, seis retención ambos
+y ambos27 media/renders/runtime/artifacts. Sucesor input JSON worker local:
+DESKTOP_HISTORY_PDF_INPUT_STREAM.md; su push/CI propia siguen pendientes.
 No rehacer staging ni confundir retención poswrite con streaming del render.
 
 La finalización os.replace, guardas y logging siguen en Qt y pueden costar
@@ -98,8 +101,9 @@ tiempo en almacenamiento lento/red. Open/write/close/unlink también pueden
 bloquear en el worker: Event se observa entre syscalls, no los interrumpe.
 No deadline universal, fsync/durabilidad frente a corte eléctrico o cleanup
 garantizado tras kill/pérdida del proceso; puede quedar un stage en esos casos.
-No eliminación automática de archivos desconocidos. Periodo/JSON/PDF completos
-siguen en memoria durante preparación; SQL paging/volumen total/draw visible/escrituras de dominio/
+No eliminación automática de archivos desconocidos. Snapshot/JSON hijo/PDF
+final completos en memoria; input JSON padre ahora temporal worker por lotes.
+SQL paging/volumen total/draw visible/escrituras de dominio/
 documentación/aceptación aún pendientes. No SLA de cada click ni rendimiento
 real Jetson certificado. #27/PERF-01/CTRL-01/OPS-01 abiertos; Web/Mobile sin
 cambios, no DB persistente, hardware/servidor/secretos/deployment ni ACK fingido.
