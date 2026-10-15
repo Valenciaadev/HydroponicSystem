@@ -1,6 +1,6 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-13. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+2026-10-15. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
@@ -13,6 +13,15 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+- Seguimiento solicitado el 15 de octubre: cierres de Nueva automatización/
+  Nueva regla corregidos en `c51fc54` (adaptación clicked(bool), dos pruebas de
+  clic/catálogos/editor real). Paletas y ajustes de controles en `01b9d5b`,
+  incluyendo dosis/Características/registro/filtro/Actualizar/distintivo del
+  cultivo y selección/clave/logins. Seis regresiones visuales nuevas, tres
+  paletas, roles y cambios en vivo. 724 oficiales/cleanup, 99 Windows nativo y
+  cada perfil Linux, seis finales de fixture en los tres perfiles; capturas
+  nativas sintéticas revisadas. Ver DESKTOP_THEME_REVIEW_20261015.md.
+  Todo local/push y CI propia pendientes; #27 y PERF-01 siguen abiertos.
 - Responsive/HiDPI y correcciones visuales aceptadas de HD-021/#26; perfiles
   humanos 1080p 100/125 % y 2K 125/150 %. 4K/1366 son regresión automatizada,
   no aceptación física requerida por el usuario (DEC-079).
@@ -113,7 +122,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar ERR-04 perfil, revisar/alinear zona
+1. **Deuda técnica restante:** publicar/verificar ERR-04 perfil y seguimiento
+   visual del 15 de octubre, revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y
    escrituras. Auditar los demás entrypoints antes de dar por completa la

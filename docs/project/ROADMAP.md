@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-10-11
+Actualizado: 2026-10-15
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -787,6 +787,16 @@ hardware o UI de éxito ni saneamiento universal. Ver
 `DESKTOP_PRESENTATION_ERROR_BOUNDARY.md`; PERF-01 sigue pendiente.
 Cámara/relay/HIL y transporte físico
 productivo permanecen pendientes; no se cierra #27 por este módulo.
+
+Seguimiento visual solicitado el 2026-10-15: `c51fc54` corrige los cierres de
+Nueva automatización/Nueva regla adaptando clicked(bool); dos regresiones de
+clic/editor real. `01b9d5b` compatibiliza paletas de campos/acciones de acceso,
+Actualizar sin relleno, registro alineado a la derecha y distintivo compacto
+del cultivo; seis regresiones visuales. 724 oficiales/cleanup, 99 focales
+Windows nativo y ambos perfiles Linux, seis finales por perfil tras aislar la
+fixture de dosis; capturas nativas sintéticas revisadas. Local/push y CI propia
+pendientes junto a ERR-04. DESKTOP_THEME_REVIEW_20261015.md; no nuevo framework,
+contrato, permisos, HIL, aceptación humana ni cierre de #27/PERF-01.
 
 ### Fase 32 — Documentación final — PENDIENTE
 

@@ -1,14 +1,14 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-10-13**. Leer junto con `AGENTS.md`; Git y código real
+Actualizado: **2026-10-15**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: frames BackgroundCall/gutter publicados y CI propia verde. Errores de Mi cuenta acotados localmente. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
+HD-022 / Desktop #27: seguimiento visual solicitado, cierres de editores y compatibilidad de paletas corregidos localmente. Mi cuenta y este seguimiento pendientes de push/CI propia. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `86100f5` (frames `dd605e3` + gutter `38cfeb8`); Linux `38372793520` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `2e5aab1` errores de Mi cuenta + checkpoint; push pendiente |
+| Desktop `feature/db-v2` | `86100f5` (frames `dd605e3` + gutter `38cfeb8`); Linux `38372793520` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `2e5aab1`/`549caa6` Mi cuenta; `c51fc54` clics de editores; `01b9d5b` paletas y checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **frames/gutter publicados/CI propia verde; errores Mi cuenta locales/push pendiente. Volumen total/SQL paging/metadata disco/escrituras siguientes; PERF-01/#27 abiertos**.
+- Subfase: **seguimiento visual del 15 de octubre implementado localmente; publicar/verificar Mi cuenta y este seguimiento antes de retomar rendimiento. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -172,6 +172,18 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+El usuario priorizó once capturas nuevas y compatibilidad de paletas en selección
+de usuario, clave y ambos logins antes de continuar. `c51fc54` adapta
+`clicked(bool)` en los dos botones de creación, sin cambiar el decorador ni las
+guardas de sesión/WRITE; dos pruebas nuevas pulsan el botón real y recorren el
+editor/catálogos/cancelación. `01b9d5b` normaliza acentos legacy, resuelve
+variantes explícitas sobre reglas locales, deja Actualizar sin relleno en
+Sensores/Historial/Usuarios/Cultivos, compacta el distintivo del cultivo actual
+y alinea registro a la derecha. Seis pruebas nuevas de las tres paletas,
+roles, persistencia y cambios en vivo; ambos jobs CI/guard incluyen el módulo.
+Ver `DESKTOP_THEME_REVIEW_20261015.md`. No push en este turno; no confundir
+la CI anterior con validación propietaria de estos commits.
 
 Mapa inicial: `DESKTOP_VISUAL_REVIEW_20261010.md`. Segunda revisión (13 imágenes,
 ambos roles, cámara fullscreen y optimización): `DESKTOP_VISUAL_FOLLOWUP.md`.
@@ -216,6 +228,21 @@ ver el apartado «Ajuste final de tamaños» de `DESKTOP_VISUAL_ROUND3.md`.
   reinicializa Fusion/paleta/locale ni repule estados sin cambios.
 
 ## Verificación
+
+### Seguimiento visual 2026-10-15
+
+Suite oficial **724/724**, fresh Core v7/MariaDB temporal y cleanup confirmado.
+**99/99 Windows nativo**, más **6/6 finales** tras aislar explícitamente el
+servicio de nutrientes de la nueva fixture. Linux vendor **99/99** y **6/6
+finales**; Linux venv **99/99** y **6/6 finales**. Compilación, pip check y
+diff check PASS. Capturas Qt nativo sintéticas, no aceptación física: la pasada
+offscreen Windows omitía glifos y no se usó para certificar legibilidad.
+La primera comprobación de contorno muestreó el botón deshabilitado durante
+READ; esperar el estado habilitado corrige la fixture, no la lógica de carga.
+Un helper QA montado se editó mientras bash aún lo leía y cortó el segundo
+perfil; se repitió con script independiente estable, sin atribuirlo a la app.
+No DB persistente modificada, SQL nuevo, permisos, contratos, hardware ni
+configuración del usuario cambiados. Detalle y límites en la guía de revisión.
 
 - **Spine `38116391101` SUCCESS** sobre Desktop `1fa25e6`, Web `c5c7b8d`,
   Mobile `7edf927`: artifact `hydrobox.ecosystem-integration-evidence.v1`,
@@ -1065,6 +1092,13 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
+Prioridad de este checkpoint: solicitar autorización para publicar los cinco
+commits locales (Mi cuenta `2e5aab1`/`549caa6`, editores `c51fc54`, temas
+`01b9d5b` y este checkpoint) a Desktop `origin/feature/db-v2`. Verificar CI
+propia de ambos jobs, incluidas las nuevas pruebas de clic/catálogos/temas,
+sin usar el run histórico como prueba del sucesor. Después retomar auditoría
+de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
+
 1. El commit/push previo solicitado está cumplido: `911fb7f`, `bc6cc9e` y
    `0dc2fd1` en origin, CI verde. #26 conserva su cierre histórico.
 2. Publicaciones autorizadas Web `c5c7b8d`/`248985d` y Desktop
@@ -1139,7 +1173,7 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
    Push `dd605e3`/`38cfeb8`/`86100f5` cumplido: `38372793520` SUCCESS ambos
    intento1, 572/527 UI/API (1 skip cada uno), retención/gutter confirmadas y
    ambos 27 media/renders/runtime/artifacts. Pedir autorización para publicar
-   `2e5aab1` + checkpoint a Desktop
+   `2e5aab1`/`549caa6`, `c51fc54`, `01b9d5b` + checkpoint actual a Desktop
    `origin/feature/db-v2`; Web/Mobile sin cambios. Verificar ambos jobs,
    nueva frontera perfil/identidad, frames/gutter/page-volume/stream/compat,
    módulos restaurados/guard,
