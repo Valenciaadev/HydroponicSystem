@@ -24,6 +24,7 @@ from views.identity_errors import (
     report_identity_failure,
 )
 from views.user_interactions import user_dialog_write, user_interaction_current
+from views.user_writes import UserRegistrationSnapshot
 
 
 USER_REPOSITORY = UserRepository()
@@ -230,6 +231,7 @@ class RegistrationView(QWidget):
             }
         """)
         accept_button.clicked.connect(self.register_action)
+        self.accept_button = accept_button
         accept_button.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
 
         button_layout.addStretch()
@@ -285,6 +287,10 @@ class RegistrationView(QWidget):
 
     @user_dialog_write
     def register_action(self):
+        interaction = self._user_interaction
+        page = interaction.page() if interaction is not None else None
+        if page is not None and page._defer_load and page._user_write_pending:
+            return  # Includes reconciliation; don't revalidate a cleared password.
         first_name = (
             self.first_name_input
             .input_field
@@ -443,6 +449,20 @@ class RegistrationView(QWidget):
                 "error",
                 self,
             )
+            return
+
+        if page is not None and page._defer_load:
+            snapshot = UserRegistrationSnapshot(
+                first_name, paternal_last_name, maternal_last_name,
+                email, phone_number, password, role_key,
+            )
+            if page._start_user_registration(
+                interaction, snapshot, USER_REPOSITORY.create_user,
+                hash_password, registration_failure_message,
+            ):
+                self.password_input.input_field.clear()
+                self.accept_button.setEnabled(False)
+                self.accept_button.setText("Registrando…")
             return
 
         try:

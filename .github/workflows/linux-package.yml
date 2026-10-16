@@ -32,6 +32,7 @@ on:
       - "tests/test_user_modal_lifecycle.py"
       - "tests/test_user_write_responsiveness.py"
       - "tests/test_user_edit_responsiveness.py"
+      - "tests/test_user_registration_responsiveness.py"
       - "tests/test_crop_read_responsiveness.py"
       - "tests/test_crop_selection_lifecycle.py"
       - "tests/test_crop_write_responsiveness.py"
@@ -94,6 +95,7 @@ on:
       - "tests/test_user_modal_lifecycle.py"
       - "tests/test_user_write_responsiveness.py"
       - "tests/test_user_edit_responsiveness.py"
+      - "tests/test_user_registration_responsiveness.py"
       - "tests/test_crop_read_responsiveness.py"
       - "tests/test_crop_selection_lifecycle.py"
       - "tests/test_crop_write_responsiveness.py"
@@ -212,6 +214,7 @@ jobs:
               tests.test_user_modal_lifecycle \
               tests.test_user_write_responsiveness \
               tests.test_user_edit_responsiveness \
+              tests.test_user_registration_responsiveness \
               tests.test_crop_read_responsiveness \
               tests.test_crop_selection_lifecycle \
               tests.test_crop_write_responsiveness \
@@ -387,6 +390,7 @@ jobs:
               tests.test_user_modal_lifecycle \
               tests.test_user_write_responsiveness \
               tests.test_user_edit_responsiveness \
+              tests.test_user_registration_responsiveness \
               tests.test_crop_read_responsiveness \
               tests.test_crop_selection_lifecycle \
               tests.test_crop_write_responsiveness \

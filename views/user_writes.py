@@ -15,6 +15,42 @@ EDIT_UNCONFIRMED = (
     "No se pudo confirmar la edición. Revisa la lista antes de volver a intentarlo. "
     "No se ha reintentado automáticamente."
 )
+REGISTRATION_UNCONFIRMED = (
+    "No fue posible confirmar el registro. Revisa si el usuario ya existe "
+    "antes de volver a intentarlo. No se ha reintentado automáticamente."
+)
+
+
+@dataclass(frozen=True)
+class UserRegistrationSnapshot:
+    first_name: str
+    paternal_last_name: str
+    maternal_last_name: str
+    email: str = field(repr=False)
+    phone: str = field(repr=False)
+    password: str = field(repr=False)
+    role_key: str
+
+
+def persist_user_registration(operation, snapshot, password_hasher, public_error):
+    try:
+        password_hash = password_hasher(snapshot.password)
+        result = operation(
+            first_name=snapshot.first_name, paternal_last_name=snapshot.paternal_last_name,
+            maternal_last_name=snapshot.maternal_last_name, email=snapshot.email,
+            phone=snapshot.phone, password_hash=password_hash,
+            role_key=snapshot.role_key, status_key="active",
+        )
+        # create_user commits before get_by_id. Neither its exception nor an
+        # unexpected result proves rollback. Never return the account row to Qt.
+        confirmed = (isinstance(result, dict)
+                     and type(result.get("id")) is int and result["id"] > 0)
+        return confirmed, REGISTRATION_UNCONFIRMED
+    except Exception as error:
+        log_event(LOGGER, logging.ERROR, "desktop.users.registration.failed",
+                  component="user_management", operation="register",
+                  exception_type=type(error).__name__, outcome="unconfirmed")
+        return False, public_error(error)
 
 
 @dataclass(frozen=True)
@@ -75,10 +111,11 @@ class UserWriteLifecycle:
         self._users_owner = None
         self._load_status = "loading"
         self.clear_user_list()
-        verb = "Guardando cambios" if self._user_write_request[1] == "edit" else "Desactivando usuario"
+        kind = self._user_write_request[1]
+        verb = {"edit": "Guardando cambios", "register": "Registrando usuario"}.get(kind, "Desactivando usuario")
         self.load_notice.setText(f"{verb}… Cerrar el diálogo no cancela una operación aceptada.")
         self.load_notice.show()
-        self.refresh_button.setText("Guardando…" if self._user_write_request[1] == "edit" else "Desactivando…")
+        self.refresh_button.setText({"edit": "Guardando…", "register": "Registrando…"}.get(kind, "Desactivando…"))
         self.refresh_button.setEnabled(False)
 
     def _start_user_deactivation(self, interaction, target_id, operation, public_error):
@@ -91,6 +128,12 @@ class UserWriteLifecycle:
         return self._start_user_write(
             interaction, "edit",
             lambda: persist_user_edit(operation, snapshot, password_hasher, public_error),
+        )
+
+    def _start_user_registration(self, interaction, snapshot, operation, password_hasher, public_error):
+        return self._start_user_write(
+            interaction, "register",
+            lambda: persist_user_registration(operation, snapshot, password_hasher, public_error),
         )
 
     def _start_user_write(self, interaction, kind, operation):
@@ -130,7 +173,7 @@ class UserWriteLifecycle:
         if interaction.current():
             self._user_write_refresh = (interaction, kind, confirmed, message)
             # The existing signal may request a READ. Keep it gated until finished.
-            if confirmed:
+            if confirmed and kind != "register":
                 signal = interaction.root.data_updated if kind == "edit" else interaction.root.user_deleted
                 signal.emit()
         else:
@@ -145,6 +188,8 @@ class UserWriteLifecycle:
 
     @staticmethod
     def _unconfirmed(kind):
+        if kind == "register":
+            return REGISTRATION_UNCONFIRMED
         return EDIT_UNCONFIRMED if kind == "edit" else UNCONFIRMED
 
     def _user_write_finished(self):
@@ -170,7 +215,7 @@ class UserWriteLifecycle:
         if not interaction.page_current():
             return
         if confirmed:
-            message = "Edición confirmada." if kind == "edit" else "Desactivación confirmada."
+            message = {"edit": "Edición confirmada.", "register": "Registro confirmado."}.get(kind, "Desactivación confirmada.")
         if failed:
             message += " No se pudo actualizar la lista. Pulsa Actualizar para consultar su estado."
         self.load_notice.setText(message)
