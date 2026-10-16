@@ -53,6 +53,7 @@ class ActuatorView(QWidget):
         self.can_control = bool(can_control)
         self._edge_controls = []
         self._actuator_widgets = {}
+        self._active_dialog = None
         self._status_reader = BackgroundCall(self)
 
         self.actuator_repository = actuator_repository or ActuatorRepository()
@@ -655,7 +656,8 @@ class ActuatorView(QWidget):
         )
 
     def _open_dialog(self, dialog_type, actuator_key, label):
-        self._active_dialog = None
+        if self._active_dialog is not None:
+            return
         try:
             options = {"defer_load": True}
             if dialog_type is ActuatorManagementDialog:
@@ -681,6 +683,11 @@ class ActuatorView(QWidget):
             if self._active_dialog is not None:
                 self._active_dialog.deleteLater()
             self._active_dialog = None
+
+    def hideEvent(self, event):
+        if self._active_dialog is not None:
+            self._active_dialog.reject()
+        super().hideEvent(event)
 
     def closeEvent(self, event):
         try:

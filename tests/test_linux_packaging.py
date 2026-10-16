@@ -34,6 +34,7 @@ class LinuxPackagingTests(unittest.TestCase):
                 commands = re.findall(r'(?:/usr/bin/)?python3? -m unittest -v [^\n]+', joined)
                 executed = set(re.findall(r'tests\.test_\w+', '\n'.join(commands)))
                 for module in ('tests.test_sensor_read_responsiveness',
+                               'tests.test_dose_modal_lifecycle',
                                'tests.test_sensor_info_lifecycle', 'tests.test_operational_status_views',
                                'tests.test_alert_view',
                                'tests.test_history_read_responsiveness', 'tests.test_history_pdf_responsiveness',

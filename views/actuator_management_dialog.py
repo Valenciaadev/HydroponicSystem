@@ -1,3 +1,4 @@
+from PyQt5 import sip
 from PyQt5.QtWidgets import (
     QDialog,
     QFormLayout,
@@ -52,6 +53,9 @@ class ActuatorManagementDialog(QDialog):
         # owns the gateway and authenticated identity. Keep them separate.
         self.control_owner = parent_app if control_owner is None else control_owner
         self.can_control = bool(can_control)
+        self._control_user_id = self._capture_control_user_id()
+        self._interaction_expired = False
+        self._submitting = False
         self.dosing_service = DosingService()
         self._defer_load = defer_load
         self._context_loaded = False
@@ -290,7 +294,12 @@ class ActuatorManagementDialog(QDialog):
             return False
 
     def _refresh_edge_controls(self):
-        available = self._edge_available() and self._context_loaded and self._nutrient_context is not None
+        if not self._interaction_expired and not self._control_context_current(require_actor=False):
+            self._expire_control_context()
+            return
+        available = (self._edge_available() and self._context_loaded
+                     and self._nutrient_context is not None and not self._submitting
+                     and self._control_context_current())
 
         self.supply_button.setEnabled(
             available
@@ -319,6 +328,10 @@ class ActuatorManagementDialog(QDialog):
             event
         )
 
+        if not self._control_context_current(require_actor=False):
+            self._expire_control_context()
+            return
+
         if self._defer_load and not self._context_loaded:
             query = self.dosing_service.get_nutrient_for_actuator
             key = self.actuator_key
@@ -326,6 +339,42 @@ class ActuatorManagementDialog(QDialog):
         else:
             self._refresh_nutrient_context()
         self._refresh_edge_controls()
+
+    def _capture_control_user_id(self):
+        try:
+            getter = getattr(self.control_owner, "get_authenticated_user_id", None)
+            user_id = getter() if callable(getter) else None
+            return user_id if type(user_id) is int and user_id > 0 else None
+        except Exception:
+            return None
+
+    def _control_context_current(self, *, require_actor=True):
+        return (not sip.isdeleted(self) and not self._interaction_expired
+                and (not require_actor or self._control_user_id is not None)
+                and self._capture_control_user_id() == self._control_user_id)
+
+    def _expire_control_context(self):
+        if sip.isdeleted(self):
+            return
+        self._interaction_expired = True
+        self._reader.cancel_delivery()  # Discard READ delivery, not its SQL slot.
+        self._context_loaded = False
+        self._nutrient_context = None
+        self.nutrient_name_label.setText("La sesión o la ventana cambió")
+        self.dose_hint_label.setText("No se enviarán más dosis desde esta ventana. Cierra y vuelve a abrirla tras iniciar sesión.")
+        self._refresh_edge_controls()
+
+    def hideEvent(self, event):
+        self._expire_control_context()
+        super().hideEvent(event)
+
+    def closeEvent(self, event):
+        self._expire_control_context()
+        super().closeEvent(event)
+
+    def done(self, result):
+        self._expire_control_context()
+        super().done(result)
 
     def create_labeled_input(
         self,
@@ -441,6 +490,21 @@ class ActuatorManagementDialog(QDialog):
         )
 
     def supply_doses(self):
+        if self._submitting:
+            return
+        self._submitting = True
+        self._refresh_edge_controls()
+        try:
+            self._supply_doses()
+        finally:
+            self._submitting = False
+            if not sip.isdeleted(self):
+                self._refresh_edge_controls()
+
+    def _supply_doses(self):
+        if not self._control_context_current():
+            self._expire_control_context()
+            return
         if not self._edge_available():
             show_message(
                 "Sin conexión con el equipo",
@@ -523,6 +587,10 @@ class ActuatorManagementDialog(QDialog):
             )
             return
 
+        if not self._control_context_current():
+            self._expire_control_context()
+            return
+
         try:
             result = (
                 self.dosing_service
@@ -538,12 +606,19 @@ class ActuatorManagementDialog(QDialog):
 
         except Exception as error:
             report_control_failure(error, "dose_request")
+            if not self._control_context_current():
+                self._expire_control_context()
+                return
             show_message(
                 "Resultado no confirmado",
                 dosing_failure_message(error),
                 message_type="error",
                 parent=self,
             )
+            return
+
+        if not self._control_context_current():
+            self._expire_control_context()
             return
 
         tracking_error = result[
@@ -583,37 +658,14 @@ class ActuatorManagementDialog(QDialog):
         )
 
     def _requested_by_user_id(self):
-        """
-        Resolve the authenticated Desktop user for a manual dose.
-
-        Manual dosing is user-originated and therefore requires
-        a valid authenticated requester.
-        """
-        getter = getattr(
-            self.control_owner,
-            "get_authenticated_user_id",
-            None,
-        )
-
-        if not callable(
-            getter
-        ):
-            raise RuntimeError(
-                "La aplicación no expone "
-                "una sesión autenticada."
-            )
-
-        user_id = getter()
-
-        if user_id is None:
-            raise RuntimeError(
-                "No existe una sesión "
-                "de usuario autenticada."
-            )
-
-        return user_id
+        """Keep the original authenticated requester; never adopt a new session."""
+        if not self._control_context_current():
+            raise RuntimeError("La sesión de dosificación cambió.")
+        return self._control_user_id
 
     def _current_nutrient(self):
+        if self._interaction_expired:
+            return None
         if self._context_loaded:
             return self._nutrient_context
         try:
@@ -630,6 +682,9 @@ class ActuatorManagementDialog(QDialog):
         return self._nutrient_context
 
     def _context_unavailable(self, error):
+        if not self._control_context_current(require_actor=False):
+            self._expire_control_context()
+            return
         report_control_failure(error, "nutrient_context")
         self._context_loaded = False
         self._context_failed = True
@@ -639,6 +694,9 @@ class ActuatorManagementDialog(QDialog):
         self._refresh_edge_controls()
 
     def _context_ready(self, nutrient):
+        if not self._control_context_current(require_actor=False):
+            self._expire_control_context()
+            return
         self._context_failed = False
         self._context_loaded = True
         self._nutrient_context = nutrient
