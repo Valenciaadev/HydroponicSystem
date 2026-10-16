@@ -1,5 +1,6 @@
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
 from models.db_connection import connect_v2_db
 from models.repositories.actuator_repository import ActuatorRepository
@@ -56,6 +57,59 @@ class ActuatorEvidenceRepositoryIntegrationTests(unittest.TestCase):
         )
         self.command_uuids.append(command["command_uuid"])
         return command
+
+    def _state_at(self, state, at):
+        with patch.object(self.repository, "_utc_now_naive", return_value=at):
+            command = self.repository.create_set_state_command("fan", state)
+        self.command_uuids.append(command["command_uuid"])
+        return command
+
+    def test_failed_older_off_cannot_restore_over_newer_off_with_distinct_timestamp(self):
+        # Same target is the important case: desired_state alone cannot protect
+        # the later OFF. Exercise the real repository's timestamp condition.
+        base = datetime(2026, 9, 4, 12)
+        self._state_at(1, base)
+        old = self._state_at(0, base + timedelta(microseconds=1))
+        newer = self._state_at(0, base + timedelta(microseconds=2))
+        before = self.repository.get_by_key("fan")
+        failed = self.repository.mark_failed(
+            old["command_uuid"], "synthetic rejection", restore_desired_state_to=1,
+        )
+        after = self.repository.get_by_key("fan")
+        self.assertEqual(failed["status_key"], "failed")
+        self.assertEqual(after["desired_state"], 0)
+        self.assertEqual(after["desired_changed_at"], newer["requested_at"])
+        self.assertEqual(after["reported_state"], before["reported_state"])
+        self.assertEqual(after["reported_at"], before["reported_at"])
+        self.assertEqual(self.repository.get_command_by_uuid(newer["command_uuid"])["status_key"], "pending")
+
+    def test_failed_current_off_can_restore_previous_intent_without_reported_evidence(self):
+        base = datetime(2026, 9, 4, 13)
+        self._state_at(1, base)
+        command = self._state_at(0, base + timedelta(microseconds=1))
+        before = self.repository.get_by_key("fan")
+        failed_at = base + timedelta(microseconds=2)
+        with patch.object(self.repository, "_utc_now_naive", return_value=failed_at):
+            self.repository.mark_failed(
+                command["command_uuid"], "synthetic rejection", restore_desired_state_to=1,
+            )
+        after = self.repository.get_by_key("fan")
+        self.assertEqual(after["desired_state"], 1)
+        self.assertEqual(after["desired_changed_at"], failed_at)
+        self.assertEqual(after["reported_state"], before["reported_state"])
+        self.assertEqual(after["reported_at"], before["reported_at"])
+
+    def test_failed_system_off_without_restore_keeps_off_intent_and_no_physical_claim(self):
+        base = datetime(2026, 9, 4, 14)
+        self._state_at(1, base)
+        command = self._state_at(0, base + timedelta(microseconds=1))
+        before = self.repository.get_by_key("fan")
+        self.repository.mark_failed(command["command_uuid"], "synthetic rejection")
+        after = self.repository.get_by_key("fan")
+        self.assertEqual(after["desired_state"], 0)
+        self.assertEqual(after["desired_changed_at"], command["requested_at"])
+        self.assertEqual(after["reported_state"], before["reported_state"])
+        self.assertEqual(after["reported_at"], before["reported_at"])
 
     def test_completed_ack_does_not_infer_reported_state(self):
         command = self._set_state_command()
