@@ -115,7 +115,7 @@ class RuleReadLifecycle(RuleWriteLifecycle):
             return
         if self._rule_write_request is not None:
             self._read_again = True
-            self._pending_duplicate()
+            self._pending_rule_write()
             return
         if self._mutation_active:
             self._read_again = True
@@ -152,7 +152,7 @@ class RuleReadLifecycle(RuleWriteLifecycle):
         # Cancel delivery never cancels SQL or releases the slot early.
         if self._rule_write_request is not None:
             if self._accept_reads:
-                self._pending_duplicate()
+                self._pending_rule_write()
             return
         try:
             if self._read_again and self._accept_reads and not self._mutation_active:

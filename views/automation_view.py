@@ -40,6 +40,7 @@ from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.presentation_text import local_time, execution_action, execution_result
 from views.rule_reads import RuleReadLifecycle, rule_list_mutation
+from views.rule_writes import AutomationCreateSnapshot
 from views.rule_history import RuleExecutionHistoryDialog
 from views.rule_errors import DST_ERROR, RuleInteractionExpired, public_rule_error, report_rule_failure
 from views.ui_components import (
@@ -803,6 +804,9 @@ class AutomationView(RuleReadLifecycle, QWidget):
             definition = self._dialog_data()
             if definition is not None:
                 self._require_rule_context()
+                if self._defer_load:
+                    self._start_rule_creation(self.service.create_automation, AutomationCreateSnapshot.capture(definition))
+                    return
                 self.service.create_automation(**definition)
                 self.refresh()
         except Exception as error:
