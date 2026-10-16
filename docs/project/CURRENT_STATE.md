@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-16**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: alta gestionada publicada/CI propia verde. Duplicación pausada de Automatizaciones en worker local, guardas/contexto y SQL intactos. Otras WRITE Reglas/control, volumen/paging/disco y fases32–34 pendientes.**
+HD-022 / Desktop #27: duplicación pausada publicada/CI propia verde. Creación pausada de Automatizaciones en worker local, snapshot/creador/contexto y SQL intactos. Otras WRITE Reglas/control, volumen/paging/disco y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `d61316f` (alta `99d2baf`); Linux `38880774819` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `e68b8ce` duplicación pausada async + checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `08c5c02` (duplicación `e68b8ce`); Linux `38882119558` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `181655f` creación pausada async + checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Alta gestionada publicada/verificada; duplicación pausada Automatizaciones async local. Otras WRITE de Reglas/control pendientes, sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **Duplicación pausada publicada/verificada; creación pausada Automatizaciones async local. Otras WRITE de Reglas/control pendientes, sin cambios físicos. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,24 +173,29 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
-Push autorizado99d2baf/d61316f cumplido: propia CI38880774819 SUCCESS ambos
-intento1, SHAd61316ff97943dd8f27fa5e52bf71e13c0a182df,700/655 UI/API,19 nuevas
-alta en cada arquitectura,15 scripts y ambos27 media/renders/runtime/upgrade/
-remove/artifacts. Sin rerun/SIGSEGV nuevo. No rehacer alta gestionada ni usar este
-run como evidencia de la nueva duplicación local.
-Auditoría Reglas: crear/editar/activar/eliminar/duplicar seguían sync. Se mueve
-solo Duplicar de AutomationView(defer_load=True), copia que el dominio ya deja
-pausada/sin próxima ejecución, conservando creador original. Puerto/UUID puros,
-slot de WRITE independiente del decorador, pending hasta relectura, usuario/epoch
-antes de aceptar y al presentar. Cerrar/sesión/destruir no aborta copia aceptada;
-fallo post-commit/READ no implica rollback/retry. Bool/mensaje sin fila privada;
-acciones cruzadas/historial bloqueados en esa página hasta reconciliar.
-Código e68b8ce,17 nuevas/146 focales Windows/Linux por perfil PASS;
-856/856 oficiales fresh Corev7/MariaDB10.6 temporal, verificador/cleanup y
-ausencia de contenedor restante confirmados; compile/pip check/diff/staging
-PASS. Sin rerun remoto, cambios Web/Mobile o hardware/secretos/DB persistente.
-DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md; propio push/CI pendientes. No SQL,
-transporte físico, contratos, actor, activación ni otras WRITE movidas.
+Push autorizadoe68b8ce/08c5c02 cumplido: propia CI38882119558 SUCCESS ambos
+jobs intento1, SHA08c5c025257ab3e5742192c48ea71e7f6d3f0947,717/672 UI/API,
+17 duplicación en cada arquitectura,15 scripts y ambos27 media;
+pipeline runtime/renders/artifacts verde, sin rerun. Duplicación pausada y alta
+gestionada ya publicadas/verificadas; no rehacerlas ni atribuir esta CI al sucesor.
+
+Auditoría: create_rule en AutomationView(defer_load=True) aún guardaba en Qt;
+el editor nuevo ya produce enabled=False y creador capturado. Código181655f
+mueve solo esa creación pausada a worker, snapshot frozen plano de definición/
+días/creador y puerto de servicio sin QWidget/getter Qt. Comparte slot/pending
+con duplicación hasta relectura; guardas usuario/epoch antes de aceptar/al
+presentar, busy «Creando…» y acciones cruzadas/historial bloqueadas. El servicio
+conserva SQL/transacción/calendario/creador/pausa/next_run. No Smart Rules,
+edición/activación/eliminación ni operación física movidas. Standalone sync.
+Cerrar/sesión/destruir después del dispatch no aborta WRITE aceptado; resultado
+bool/mensaje sin fila privada y error post-commit/READ sin rollback/retry fingido.
+19 nuevas,165/165 finales Windows Qt nativo, Linux vendor y Linux venv
+system-site-packages PASS;875/875 oficiales fresh Corev7/MariaDB10.6 temporal,
+verificador/cleanup y ausencia del contenedor exacto
+hydrobox-automation-repository-test-20261016034625-061979 confirmados.
+Compile/pip check/diff/staging completo PASS. Sin rerun remoto, cambios Web/Mobile
+o hardware/secretos/DB persistente. DESKTOP_RULE_CREATION_RESPONSIVENESS.md;
+propio push/CI pendientes. #27/PERF-01 siguen abiertos.
 
 Historial del corte de alta (publicado):
 
@@ -1187,18 +1192,19 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Actual: push99d2baf/d61316f cumplido, propia CI38880774819 SUCCESS ambos
-intento1,700/655 UI/API y19 nuevas de alta confirmadas ambas. Duplicación pausada
-AutomationView async local; DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md. Pedir
-autorización para publicar e68b8ce y checkpoint a Desktop origin/feature/db-v2.
-Verificar ambos jobs/primer intento,17 nuevas duplicación,19 alta/18 edición/
-16 desactivación/13 Cultivos/19 modales Reglas y resto del pipeline. No usar
-38880774819 como su CI propia ni retries para ocultar fallos. Después auditar WRITEs
+Actual: pushe68b8ce/08c5c02 cumplido, propia CI38882119558 SUCCESS ambos
+intento1,717/672 UI/API y17 duplicación confirmadas ambas. Creación pausada
+AutomationView async local; DESKTOP_RULE_CREATION_RESPONSIVENESS.md. Pedir
+autorización para publicar181655f y checkpoint a Desktop origin/feature/db-v2.
+Verificar ambos jobs/primer intento,19 nuevas creación y17 duplicación,
+19 alta/18 edición/16 desactivación/13 Cultivos/19 modales Reglas y resto del
+pipeline. No usar38882119558 como su CI propia ni retries para ocultar fallos.
+Después auditar creación Smart Rules y WRITEs
 restantes de Reglas/control por separado, sin mover operaciones físicas de
 golpe ni cambiar actor/transacción/retry/desired-reported/sent-ACK. El historial
 inferior conserva evidencia previa, no autorización para republicar commits viejos.
 
-Verificación local de duplicación:856 oficiales/cleanup y146 focales Windows/Linux
+Verificación local de creación:875 oficiales/cleanup y165 focales Windows/Linux
 por perfil PASS. Servicios/SQL/creador/pausa/next_run intactos; otras mutaciones
 siguen síncronas. Conservar frontera aceptación/cierre/resultado ambiguo y deuda.
 
@@ -1392,9 +1398,14 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    publicada con d61316f/CI38880774819 verde,700/655 UI/API y19 nuevas ambas;
    slot común por página/relectura/contexto/snapshot frozen sin
    fila privada en delivery; DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md.
-   No rehacerla. Duplicar Automatizaciones en worker sucesor local, copia pausada/
-   sin próxima ejecución/creador original; DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md.
-   Tras push autorizado/CI propia, auditar otras escrituras de Reglas/control
+   No rehacerla. Duplicar Automatizaciones e68b8ce publicada con08c5c02,
+   propia CI38882119558 verde ambos intento1,717/672 UI/API y17 nuevas ambas;
+   copia pausada/sin próxima ejecución/creador original, no rehacerla.
+   Crear Automatizaciones pausadas181655f es sucesor local, snapshot frozen/
+   creador/guardas y writer común con duplicación hasta relectura;
+   DESKTOP_RULE_CREATION_RESPONSIVENESS.md.19 nuevas,875 oficiales/cleanup y165
+   focales Windows/Linux por perfil PASS. Tras push autorizado/CI propia,
+   auditar creación Smart Rules y otras escrituras de Reglas/control
    por fronteras, sin cambiar actor ni política física.
    No retry automático ni promesa de rollback por error de la lectura posterior;
    no agrupar cambios de contrato incidentalmente. Después Reglas/control.

@@ -92,9 +92,12 @@ framework, contratos ni DB persistente; no Jetson/servidor/hardware/deployment.
 El historial de catálogos/ejecuciones anterior quedó publicado/verificado; refs
 actuales en CURRENT_STATE. Alta gestionada99d2baf publicada con d61316f, propia
 CI38880774819 SUCCESS ambos intento1,700/655 UI/API y19 nuevas ambas.
-Duplicar Automatizaciones es sucesor local en worker con slot independiente/
-pending hasta relectura/contexto/resultado ambiguo sin retry. No se mueven crear,
+Duplicar Automatizaciones e68b8ce publicada con08c5c02, propia CI38882119558
+SUCCESS ambos intento1,717/672 UI/API y17 duplicación por arquitectura. Crear
+Automatizaciones pausadas181655f es sucesor local; snapshot frozen y writer
+común/pending hasta relectura/contexto/resultado ambiguo sin retry. No se mueven
 editar, activar, eliminar ni Smart Rules/control. El reader anterior no libera
 busy ni publica filas durante WRITE; resultados READ/render/dispatch separados.
-DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md; propio push/CI pendientes. No rehacer
+DESKTOP_RULE_CREATION_RESPONSIVENESS.md; propio push/CI pendientes.19 nuevas,
+875 oficiales/cleanup y165 focales Windows/Linux por perfil PASS. No rehacer
 lectores ni deducir aceptación física o un SLA de estas pruebas.

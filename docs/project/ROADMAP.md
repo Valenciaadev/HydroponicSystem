@@ -882,13 +882,22 @@ diff/staging PASS.
 DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md. Publicada con d61316f: propia
 CI38880774819 SUCCESS ambos intento1,700/655 UI/API,19 nuevas ambas y ambos27
 media/renders/runtime/artifacts,15 scripts; sin rerun/SIGSEGV nuevo.
-Duplicar Automatizaciones async e68b8ce sucesor local: puerto/UUID puros,
+Duplicar Automatizaciones async e68b8ce publicada con08c5c02: puerto/UUID puros,
 slot independiente/pending hasta relectura/contexto/bool sin fila privada.
 Copia pausada/sin próxima ejecución/creador original intactos; fallo post-commit
 no implica rollback/retry.17 nuevas/146 focales Windows/Linux por perfil PASS;
 856 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup/ausencia de contenedor,
-compile/pip check/diff/staging PASS. DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md; propio
-push/CI pendientes. Después otras WRITE Reglas/control por operación, sin mover
+compile/pip check/diff/staging PASS. DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md;
+propia CI38882119558 SUCCESS ambos intento1,717/672 UI/API y17 duplicación ambas,
+15 scripts y ambos27 media/runtime/renders/artifacts, sin rerun.
+Crear Automatizaciones pausadas181655f sucesor local: snapshot frozen plano de
+definición/creador/días, writer/pending común con duplicación hasta relectura,
+usuario/epoch, bool/mensaje sin fila privada; servicio/SQL/pausa/next_run intactos.
+Cierre no aborta WRITE aceptado, fallo post-commit/READ no implica rollback/retry.
+19 nuevas,875 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup/ausencia de
+contenedor y165 focales Windows/Linux por perfil, compile/pip check/diff/staging
+PASS. DESKTOP_RULE_CREATION_RESPONSIVENESS.md; propio push/CI pendientes.
+Después creación Smart Rules y otras WRITE Reglas/control por operación, sin mover
 lo físico de golpe ni cambiar actor/versión/transacción/retry/ACK.
 Otras escrituras/volumen/paging/disco/draw/fases32–34
 siguen abiertas; no hardware/contratos/deployment nuevos.

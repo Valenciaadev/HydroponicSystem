@@ -1,7 +1,8 @@
 # Automatizaciones — duplicación pausada fuera de Qt
 
-2026-10-16. Fase31 / PERF-01 / HD-022 / #27. Implementación locale68b8ce;
-su propio push/CI pendientes. Sin SQL, dependencias o contratos nuevos.
+2026-10-16. Fase31 / PERF-01 / HD-022 / #27. Implementación e68b8ce publicada
+con08c5c02; propia CI38882119558 SUCCESS ambos intento1. Sin SQL, dependencias
+o contratos nuevos.
 
 ## Auditoría y alcance
 
@@ -85,12 +86,20 @@ SHAd61316ff97943dd8f27fa5e52bf71e13c0a182df,700/655 UI/API,19 registro en cada
 arquitectura,15 scripts y ambos27 media/renders/runtime/upgrade/remove/artifacts.
 Sin rerun/SIGSEGV nuevo. Ese run acredita alta gestionada, NO esta duplicación.
 
+Después, push autorizadoe68b8ce/08c5c02 cumplido: CI38882119558 SUCCESS ambos
+jobs intento1, SHA08c5c025257ab3e5742192c48ea71e7f6d3f0947.717/672 UI/API,
+17 pruebas de duplicación por arquitectura,15 scripts y ambos27 media;
+pipeline runtime/renders/artifacts verde, sin rerun. No rehacer este bloque.
+El sucesor local181655f comparte writer/pending con creación pausada y preserva
+las17 regresiones; DESKTOP_RULE_CREATION_RESPONSIVENESS.md. Su propia CI aún
+pendiente, no acreditada por el run anterior.
+
 ## Pendientes / límites
 
 No cancelación SQL, durabilidad extra ni SLA/menor latencia/RSS demostrados.
 La copia puede haber persistido aun perdiéndose proceso/conexión. No captura,
 servidor, JetPack/relay/hardware ni nueva autorización DB. No cambiar SQL,
 policy física o framework por este slice. PERF-01/#27/CTRL-01/OPS-01 abiertos.
-Tras push autorizado/CI propia, auditar otras WRITEs de reglas por operación,
+Después de verificar el sucesor local, auditar otras WRITEs de reglas por operación,
 preservando actor/versión/resultado ambiguo y separando activación/control físico.
 Volumen/paging/disco/draw Historial, CI-01, manuales/aceptación siguen pendientes.

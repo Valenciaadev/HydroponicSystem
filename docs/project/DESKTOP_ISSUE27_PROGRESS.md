@@ -13,13 +13,23 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Duplicación pausada Automatizaciones async locale68b8ce: puerto/UUID puros,
+- Creación pausada Automatizaciones async local181655f: definición/creador/días
+  capturados en snapshot frozen plano, puerto sin QWidget; writer/pending común
+  con duplicación hasta relectura, guardas usuario/epoch y resultado acotado.
+  No retry/rollback post-commit; cerrar/sesión/destruir no aborta WRITE aceptado.
+  19 nuevas,165 focales Windows/Linux por perfil y875 oficiales fresh Corev7/
+  MariaDB10.6 temporal/cleanup/ausencia de contenedor PASS; compile/pip check/
+  diff/staging PASS. DESKTOP_RULE_CREATION_RESPONSIVENESS.md; propio push/CI
+  pendientes. Crear Smart Rules/editar/activar/eliminar/control separados.
+- Duplicación pausada Automatizaciones async e68b8ce publicada con08c5c02: puerto/UUID puros,
   slot independiente del decorador, pending hasta relectura, usuario/epoch y
   bool/mensaje sin fila privada. Creador/pausa/sin próxima ejecución conservados;
   fallo post-commit no implica rollback/retry.17 nuevas/146 focales Windows/Linux
   por perfil PASS; otras WRITE no se mueven ni transporte físico. Guía
-  DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md; propio push/CI pendientes.
-- Duplicación local:856/856 oficiales fresh Corev7/MariaDB10.6 temporal,
+  DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md. Propia CI38882119558 SUCCESS ambos
+  intento1,717/672 UI/API,17 duplicación por arquitectura,15 scripts y ambos27
+  media/runtime/renders/artifacts; sin rerun. No acredita nueva creación local.
+- Duplicación (bloque publicado):856/856 oficiales fresh Corev7/MariaDB10.6 temporal,
   verificador/cleanup/ausencia de contenedor restante y compile/pip check/diff/
   staging PASS. No nuevas condiciones de dominio/contratos/hardware/Web/Mobile.
 - Alta gestionada async99d2baf publicada: snapshot frozen/rol capturado/hash+SQL worker,

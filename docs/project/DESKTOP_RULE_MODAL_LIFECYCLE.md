@@ -93,10 +93,14 @@ No DB persistente, SQL, contratos, framework, secretos, Jetson/servidor ni HIL.
 
 TZ/Historial/PDF y alta gestionada tienen slices posteriores publicados; no
 rehacerlos desde la instrucción histórica anterior (CURRENT_STATE manda).
-Duplicar Automatizaciones en worker es sucesor local, conservando usuario/epoch
+Duplicar Automatizaciones en worker e68b8ce publicada con08c5c02, propia
+CI38882119558 SUCCESS ambos intento1,717/672 UI/API,17 duplicación ambas.
+Crear Automatizaciones pausadas181655f es sucesor local, conservando usuario/epoch
 y guarda de otras interacciones hasta terminar WRITE/relectura. El decorador
 termina al despachar; un slot/pending independiente sobrevive hide/close/sesión.
-No cambia crear/editar/toggle/delete/Smart Rules ni confirmación física.
-DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md; propio push/CI pendientes. Alta99d2baf
+Comparte writer/pending con duplicación y captura definición/creador/días frozen.
+No cambia editar/toggle/delete/Smart Rules ni confirmación física.
+DESKTOP_RULE_CREATION_RESPONSIVENESS.md; propio push/CI pendientes.19 nuevas,
+875 oficiales/cleanup y165 focales Windows/Linux por perfil PASS. Alta99d2baf
 con d61316f verificada por CI38880774819,700/655 UI/API,19 nuevas ambas,
-sin rerun/SIGSEGV nuevo; esa CI no valida duplicación nueva.
+sin rerun/SIGSEGV nuevo; esa CI no valida las escrituras posteriores de Reglas.
