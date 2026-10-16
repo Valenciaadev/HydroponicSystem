@@ -1,6 +1,6 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-15. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+2026-10-16. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
@@ -13,20 +13,32 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Edición/hash async local1bf954d: snapshot frozen, puertos puros, un writer/pending
+- Alta gestionada async local99d2baf: snapshot frozen/rol capturado/hash+SQL worker,
+  mismo slot/pending con edición/desactivación hasta relectura, guardas actor/epoch,
+  bool/mensaje sin fila privada. Error post-commit no implica rollback/retry;
+  registro inicial/standalone sync y SQL/roles/permisos intactos.19 nuevas,142
+  focales Windows/Linux por perfil PASS. DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md;
+  propio push/CI pendientes.
+- Alta local:839/839 oficiales fresh Corev7/MariaDB10.6 temporal, verificador/
+  cleanup y ausencia de contenedor restante PASS; compile/pip check/diff/staging
+  PASS. No nuevos contratos/SQL, hardware, Web/Mobile ni cierre de #27.
+- Edición/hash async1bf954d publicada: snapshot frozen, puertos puros, un writer/pending
   compartido con desactivación hasta relectura, guardas de contexto/señal/aviso,
   bool/mensaje sin fila privada en delivery. Contraseña vacía conserva hash;
   post-commit get_by_id fallido no implica rollback ni retry. No cambia SQL ni
-  standalone/alta. DESKTOP_USER_EDIT_RESPONSIVENESS.md; propio push/CI pendientes.
-- CI-05 localb8f78b7: espera de progreso acotada, no tres pulsos en60ms.
+  standalone/alta. DESKTOP_USER_EDIT_RESPONSIVENESS.md. Con8da5d43: propia
+  CI38876751940 SUCCESS ambos intento1,681/636 UI/API,18 edición/16 desactivación/
+  13 Cultivos/19 lifecycle confirmadas en cada arquitectura y ambos27 media/
+  renders/runtime/artifacts; sin rerun/SIGSEGV nuevo.
+- CI-05 b8f78b7 publicada/CI38876751940 verde: espera acotada, no tres pulsos en60ms.
   Primer oficial819 tuvo un fallo en test anterior de Cultivos; control negativo
   reproduce aserción. Se conservan mínimo3 pulsos/thread/busy/WRITE retenido/
   relectura y nuevo caso lento40ms. No runtime/SQL nuevos, ni rerun remoto para
-  ocultar el fallo. DESKTOP_QT_PROGRESS_PROBE.md; propio push/CI pendientes.
-- Bloque local final:820/820 oficiales fresh Corev7/MariaDB10.6 temporal,
+  ocultar el fallo. DESKTOP_QT_PROGRESS_PROBE.md; no rehacerlo.
+- Bloque anterior:820/820 oficiales fresh Corev7/MariaDB10.6 temporal,
   verificador/cleanup y ausencia de contenedor restante PASS;123/123 Windows
   Qt nativo y cada perfil Linux vendor/venv. Compile/pip check/diff/staging PASS.
-  Sin cambios Web/Mobile, hardware o contratos; propio push/CI pendientes.
+  Sin cambios Web/Mobile, hardware o contratos; push/CI cumplidos con8da5d43.
 - Desactivación async16c9fae publicada: Home defer_load admite port/ID/allowlist puros
   una vez en worker, slot por página/pending hasta relectura; guarda usuario/epoch
   y señal/aviso actuales, sin retry/rollback fingido o abort de WRITE aceptado.

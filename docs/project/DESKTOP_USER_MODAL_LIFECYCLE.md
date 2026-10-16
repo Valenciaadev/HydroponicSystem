@@ -81,9 +81,12 @@ single-flight por página/relectura/contexto/resultado ambiguo sin retry o abort
 de una escritura aceptada. Con4cf69c4: propia CI38836808930 SUCCESS ambos
 intento1, 662/617 UI/API, 16 nuevas en cada arquitectura y ambos27 media/
 renders/runtime/artifacts; sin rerun/SIGSEGV nuevo. DESKTOP_USER_WRITE_RESPONSIVENESS.md.
-Sucesor local de edición/hash comparte slot/pending hasta relectura, conserva
+Sucesor publicado1bf954d de edición/hash comparte slot/pending hasta relectura, conserva
 estas guardas y no entrega fila privada. DESKTOP_USER_EDIT_RESPONSIVENESS.md;
-propio push/CI pendientes. Alta y compat standalone siguen síncronas;
+propia CI38876751940 SUCCESS ambos intento1,681/636 UI/API y18 nuevas ambas.
+Alta gestionada sucesora local99d2baf comparte slot/pending/guardas, sin fila
+privada en delivery; DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md, propio push/CI
+pendientes. Bootstrap y compat standalone siguen síncronos;
 latencia/rendimiento global,
 WRITEs de Reglas/control, volumen de Historial, manuales y aceptación siguen
 pendientes. #27/PERF-01/CTRL-01/OPS-01 abiertos; no acción Jetson ahora.

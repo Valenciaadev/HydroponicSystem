@@ -863,15 +863,24 @@ y92 focales Windows/Linux por perfil PASS; compile/pip check/diff PASS.
 DESKTOP_USER_WRITE_RESPONSIVENESS.md. Con4cf69c4: propia CI38836808930 SUCCESS
 ambos intento1, 662/617 UI/API, 16 nuevas ambas arquitecturas y ambos27 media/
 renders/runtime/artifacts; sin rerun/SIGSEGV nuevo. Edición/hash async1bf954d
-local, snapshot frozen/slot común por página hasta relectura/contexto/bool sin
+publicada, snapshot frozen/slot común por página hasta relectura/contexto/bool sin
 fila privada en delivery. Post-commit read fallido no implica rollback/retry;
-SQL/standalone/alta intactos. DESKTOP_USER_EDIT_RESPONSIVENESS.md; propio push/CI
-pendientes. CI-05 test-onlyb8f78b7 local corrige espera fija60ms tras oficial819
+SQL/standalone/alta intactos. DESKTOP_USER_EDIT_RESPONSIVENESS.md. CI-05 test-only
+b8f78b7 publicada corrige espera fija60ms tras oficial819
 con un fallo; control negativo/espera acotada/caso lento conservan thread/busy/
 WRITE retenido/relectura. Final820 oficiales/cleanup y123 focales Windows/Linux
 por perfil, compile/pip check/diff/staging PASS; no contenedor restante ni rerun
-remoto. DESKTOP_QT_PROGRESS_PROBE.md. Después auditar alta
-por separado, antes de Reglas/control.
+remoto. DESKTOP_QT_PROGRESS_PROBE.md. Pushb8f78b7/1bf954d/8da5d43 cumplido:
+propia CI38876751940 SUCCESS ambos intento1,681/636 UI/API,18 edición/16
+desactivación/13 Cultivos/19 lifecycle ambas y ambos27 media/renders/runtime/
+artifacts; sin rerun/SIGSEGV nuevo. Alta gestionada async sucesora local99d2baf,
+snapshot frozen/rol capturado/hash+SQL worker/mismo slot hasta relectura/
+guardas/bool sin fila privada. Bootstrap/standalone/SQL/permisos intactos.
+19 nuevas,839 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup/ausencia de
+contenedor restante y142 focales Windows/Linux por perfil, compile/pip check/
+diff/staging PASS.
+DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md; propio push/CI pendientes.
+Después WRITEs restantes de Reglas/control por fronteras, sin mover lo físico de golpe.
 Otras escrituras/volumen/paging/disco/draw/fases32–34
 siguen abiertas; no hardware/contratos/deployment nuevos.
 

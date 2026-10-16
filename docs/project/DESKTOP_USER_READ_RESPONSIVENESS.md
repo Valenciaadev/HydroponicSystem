@@ -74,10 +74,13 @@ relectura, contexto y resultado ambiguo sin retry/rollback fingido; 16 nuevas,
 801 oficiales/cleanup y92 focales Windows/Linux por perfil PASS. Con4cf69c4:
 propia CI38836808930 SUCCESS ambos intento1, 662/617 UI/API y16 nuevas por
 arquitectura, ambos27 media/renders/runtime/artifacts; sin rerun/SIGSEGV nuevo.
-DESKTOP_USER_WRITE_RESPONSIVENESS.md. Edición/hash async sucesores locales,
+DESKTOP_USER_WRITE_RESPONSIVENESS.md. Edición/hash async1bf954d publicada,
 slot/pending común con desactivación hasta relectura, contexto/resultado ambiguo
-sin fila privada en delivery; DESKTOP_USER_EDIT_RESPONSIVENESS.md, propia CI
-pendiente. Alta, standalone y
+sin fila privada en delivery; DESKTOP_USER_EDIT_RESPONSIVENESS.md, propia
+CI38876751940 SUCCESS ambos intento1,681/636 UI/API y18 nuevas ambas.
+Alta gestionada async sucesora local99d2baf, mismo slot/pending y guardas;
+DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md, propio push/CI pendientes.
+Bootstrap, standalone y
 READ legacy permanecen síncronos.
 Otras escrituras/volumen/draw/metadata siguen pendientes. No interrupción del
 SQL en vuelo, cancelación física, paging nuevo,

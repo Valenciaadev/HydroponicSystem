@@ -1,6 +1,9 @@
 # CI-05 — progreso Qt sin promesa de 60 ms
 
-2026-10-15. Test-only, Fase31 / #27. Fix localb8f78b7; publicación/CI propia pendientes.
+2026-10-15; verificación actualizada2026-10-16. Test-only, Fase31 / #27.
+Fixb8f78b7 publicado con8da5d43; propia CI38876751940 SUCCESS ambos intento1,
+681/636 UI/API,13 Cultivos (incluida sonda40ms) en cada arquitectura, ambos27
+media/renders/runtime/artifacts. Sin rerun/SIGSEGV nuevo; no rehacerlo.
 No runtime/SQL nuevo ni cambio de la semántica WRITE de Cultivos.
 
 La primera suite oficial del slice de edición ejecutó819 tests: una única

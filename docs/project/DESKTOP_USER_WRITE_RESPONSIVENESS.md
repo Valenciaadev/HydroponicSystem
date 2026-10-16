@@ -88,11 +88,13 @@ ese run no valida esta nueva desactivación async.
 Push autorizado cumplido: CI38836808930 SUCCESS ambos intento1, SHA4cf69c4,
 662/617 UI/API, 16 nuevas confirmadas en cada arquitectura, 15 scripts y ambos27
 media/renders/runtime/upgrade/remove/artifacts. Sin rerun/SIGSEGV nuevo.
-Sucesor de edición/hash local comparte writer/pending con desactivación; nombres
+Sucesor de edición/hash1bf954d publicado comparte writer/pending con desactivación; nombres
 internos `_user_write_*`, mismas16 regresiones retenidas. No usa dos slots que
-permitan escrituras cruzadas. Ver DESKTOP_USER_EDIT_RESPONSIVENESS.md; su CI
-propia pendiente. Después auditar registro por separado, sin alterar semántica
-de hash/commit/resultado ambiguo, antes de Reglas/control. Volumen/SQL paging/
+permitan escrituras cruzadas. Ver DESKTOP_USER_EDIT_RESPONSIVENESS.md; propia
+CI38876751940 verde ambos intento1,681/636 UI/API y18 nuevas ambas arquitecturas.
+Alta gestionada sucesora local99d2baf comparte el mismo slot/pending; bootstrap/
+standalone sync. DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md; propio push/CI
+pendientes. Después Reglas/control por fronteras sin cambiar semántica física. Volumen/SQL paging/
 metadata/draw Historial, manuales y aceptación integral siguen pendientes.
 #27/PERF-01/CTRL-01/OPS-01 abiertos; no hardware/Jetson, secretos, servidor,
 deployment ni cambios Web/Mobile.

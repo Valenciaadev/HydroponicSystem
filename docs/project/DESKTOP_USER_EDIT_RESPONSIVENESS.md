@@ -1,7 +1,10 @@
 # Usuarios — edición aceptada fuera de Qt
 
-2026-10-15. PERF-01 / HD-022 / Desktop #27, Fase31. Implementación local1bf954d;
-su publicación y CI propias requieren autorización/evidencia separadas.
+2026-10-15; verificación actualizada2026-10-16. PERF-01 / HD-022 / #27, Fase31.
+Implementación1bf954d publicada con8da5d43; propia CI38876751940 SUCCESS ambos
+intento1,681/636 UI/API,18 nuevas en cada arquitectura,13 Cultivos (sonda40ms),
+16 desactivación/19 lifecycle y ambos27 media/renders/runtime/artifacts.
+Sin rerun/SIGSEGV nuevo. Alta gestionada sucesora local: guía separada.
 Sin SQL, dependencias, permisos o contrato de repository nuevos.
 
 ## Auditoría y frontera de aceptación
@@ -103,7 +106,9 @@ SHA4cf69c4, 662/617 UI/API, 16 desactivación confirmadas en cada arquitectura,
 15 scripts, ambos27 media y renders/runtime/upgrade/remove/artifacts. Sin
 rerun/SIGSEGV nuevo. Esa evidencia valida desactivación, NO esta edición nueva.
 
-Tras publicar con autorización y verificar la CI propia de edición, auditar
-alta/hash/lectura post-commit por separado; luego otras WRITE Reglas/control,
+Push autorizado cumplido; no usar38836808930 como CI propia ni rehacer edición.
+Alta/hash/lectura post-commit gestionados en sucesor local99d2baf, con el mismo
+slot/pending y bootstrap/standalone sync. DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md;
+propio push/CI pendientes. Después otras WRITE Reglas/control,
 volumen/paging/disco/draw Historial, manuales y aceptación integral. #27,
 PERF-01/CTRL-01/OPS-01 siguen abiertos; sin Jetson/hardware/servidor/deployment.
