@@ -899,11 +899,18 @@ contenedor y165 focales Windows/Linux por perfil, compile/pip check/diff/staging
 PASS. DESKTOP_RULE_CREATION_RESPONSIVENESS.md. Propia CI38885230796 SUCCESS
 ambos intento1,736/691 UI/API,19 creación por arquitectura y ambos27 media,
 15 scripts, pipeline runtime/renders/artifacts verde. Revisión UI solicitada
-2026-10-16 local3652ffe: login real desde Agregar sin identidad vía selector
+2026-10-16 publicada3652ffe con28eccb6: login real desde Agregar sin identidad vía selector
 conservando clave/login, cursores EnabledChange, geometría del botón Cultivos
 y logout temático.12 nuevas,887 oficiales/cleanup y216 focales finales por perfil
 Windows Qt windows explícito/Linux vendor/venv PASS, compile/pip check/diff/
 staging PASS; fallos intermedios/fixture corregido en DESKTOP_REVIEW_20261016.md.
+CI propia38889298917 SUCCESS ambos intento1,748/703 UI/API,12 revisión por
+arquitectura,15 scripts y ambos27 media/runtime/renders/artifacts. Seguimiento
+localca8a0e8 centra/proporciona Actualizar respecto a Cambiar cultivo sin volver
+a recortar el segundo: grupo adaptable y fuente/padding comunes. Una regresión
+nueva (13 en módulo),88 focales finales Windows Qt windows explícito/Linux
+vendor/venv PASS; compile/pip check/diff/staging PASS. No SQL/callbacks/guardas
+o control físico nuevos, propia publicación/CI pendientes. Guía anterior.
 Después de su push autorizado/CI propia, creación Smart Rules y otras WRITE Reglas/control por operación, sin mover
 lo físico de golpe ni cambiar actor/versión/transacción/retry/ACK.
 Otras escrituras/volumen/paging/disco/draw/fases32–34

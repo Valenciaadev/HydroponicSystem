@@ -1,6 +1,7 @@
 # Revisión Desktop — Usuarios, cursores, Hortalizas y salida
 
-2026-10-16. Correcciones 3652ffe, solicitadas por el usuario dentro de Fase 31 / #27.
+2026-10-16. Correcciones 3652ffe publicadas con28eccb6, solicitadas por el usuario dentro de Fase 31 / #27.
+Propia CI38889298917 SUCCESS ambos jobs, intento1. Seguimiento visual local al final.
 No inicia ni cierra otra issue; no cambia SQL, permisos, contratos o hardware.
 
 ## Causas y cambios
@@ -85,8 +86,48 @@ ambos jobs, intento 1, SHA 2ddf6e5454b24b5ee063a44750088659af4fc88f:
 736/691 UI/API, 19 de creación por arquitectura, 15 scripts y ambos 27 media;
 pipeline runtime/renders/artifacts verde. Esa CI NO acredita estas correcciones.
 
-Después del push autorizado de este fix y su propia CI, retomar la auditoría de
+Después, push autorizado3652ffe/28eccb6 cumplido: CI38889298917 SUCCESS ambos
+jobs intento1, SHA28eccb65be7f1c5378104f7696e2427270acfafb:748/703 UI/API,
+12 revisión en cada arquitectura,15 scripts y ambos27 media; pipeline runtime/
+renders/artifacts verde. No acredita el seguimiento local de proporciones.
+
+Tras verificar/publicar el seguimiento visual posterior y su propia CI, retomar la auditoría de
 creación pausada de Smart Rules; edición/activación/eliminación/control siguen
 separados. #27 permanece OPEN, fases 32–34 pendientes. Sin acciones Jetson.
 En futuras preguntas de push, indicar commits/rama y el trabajo concreto que
 seguirá, diciendo si inicia/cierra issue o continúa dentro de #27.
+
+## Seguimiento — proporciones de las acciones de Hortalizas
+
+Código localca8a0e8; propio push/CI pendientes.
+
+Solicitud posterior del usuario: centrar Actualizar verticalmente respecto a
+Cambiar cultivo y darle tamaño parecido, sin volver a bajar/recortar el segundo.
+La prueba nueva reproduce 6 px de diferencia de centros con fuente 100 antes
+del ajuste. Ambos controles se agrupan en un header_actions de altura adaptable,
+alineado arriba de la fila del título; dentro, ambos quedan centrados entre sí.
+Actualizar usa los mismos 16 px/padding10x20/negrita de Cambiar cultivo y conserva
+variant outline/token. No altura fija, ancho idéntico forzado o callback nuevo.
+
+La regresión exige centros con diferencia <=1 px, alturas <=4 px de diferencia,
+ancho de Actualizar entre55–110% del otro y contorno temático, en tres paletas y
+fuentes100/125/150. La prueba anterior de contención/altura mínima sigue vigente;
+su aserción de alineación superior ahora comprueba el grupo, no un índice fijo.
+Dos pruebas iniciales Windows nativo PASS. Captura nativa Grafito inspeccionada:
+Actualizar119x58 y Cambiar184x56, ambos centroY60; sin recortes.
+Evidencia aislada `.hydrobox-review-20261016/crop-actions/`, sin preferencias/DB
+persistentes. **88/88 finales por perfil Windows Qt windows explícito, Linux
+vendor y Linux venv system-site-packages PASS**; Linux offline, no JetPack/HIL.
+Compilación/pip check/diff/staging completo PASS. Propio push/CI pendientes.
+Solo cambia layout/QSS y tests: no se repite la suite DB887 anterior por este
+ajuste visual; no se atribuye ese resultado a este sucesor ni se modifica SQL.
+El módulo ya forma parte de ambos jobs CI/triggers/guard de cobertura.
+
+Auditoría de solo lectura para retomar Smart Rules: create_rule aún persiste en
+Qt; SmartRuleDialog.definition produce is_enabled=False, claves de sensor/
+actuador y umbral/histéresis Decimal, además del creador capturado. Servicio normaliza y
+valida catálogos; repository abre su conexión, commit y get_rule posterior.
+Esta última lectura puede fallar con la creación ya persistida. No reutilizar
+sin adaptar el validador de Automatizaciones que exige next_run_at: Smart Rules
+no tiene calendario. Preservar expected_version de editar/activar/eliminar;
+no se implementan esas operaciones ni activación/control físico en este corte.

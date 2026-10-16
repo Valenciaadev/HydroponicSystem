@@ -13,7 +13,13 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Revisión UI del 2026-10-16 local3652ffe: recuperación de login real para Agregar sin
+- Ajuste de proporciones/centrado de acciones Hortalizas localca8a0e8: grupo adaptable
+  arriba, Actualizar/Cambiar con centro común y alturas parecidas, fuente/padding
+  iguales. Sin SQL/callbacks/guardas cambiados; una regresión nueva,13 en módulo.
+  88/88 finales Windows Qt windows explícito/Linux vendor/venv PASS, compile/
+  pip check/diff/staging PASS. DESKTOP_REVIEW_20261016.md; propio push/CI
+  pendientes antes de Smart Rules.
+- Revisión UI del 2026-10-16 publicada3652ffe: recuperación de login real para Agregar sin
   identidad (incluida entrada development), sin fabricar actor ni eludir guardas;
   cursor sincronizado con EnabledChange, botón de cultivo completo/alineado
   arriba y confirmación de salida temática.12 nuevas,887 oficiales/cleanup y
@@ -21,8 +27,10 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   PASS, compile/pip check/diff/staging PASS y capturas nativas inspeccionadas.
   Preserva clave de administrador vía selector, sin atajo directo ni replay;
   fallos intermedios y corrección de fixture Home en DESKTOP_REVIEW_20261016.md.
-  No inicia/cierra issue; antes de retomar creación Smart Rules se verificará
-  su propio push/CI autorizado. Preguntas de push deben explicar qué se hará
+  Con28eccb6, propia CI38889298917 SUCCESS ambos intento1,748/703 UI/API,
+  12 revisión por arquitectura,15 scripts y ambos27 media/runtime/renders/artifacts.
+  No inicia/cierra issue ni acredita el seguimiento de proporciones local.
+  Preguntas de push deben explicar qué se hará
   después y si continúa #27 o cambia de issue, como pidió el usuario.
 - Creación pausada Automatizaciones async 181655f publicada: definición/creador/días
   capturados en snapshot frozen plano, puerto sin QWidget; writer/pending común
