@@ -13,13 +13,22 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Guarda Usuarios1546073 local: alta/edición/desactivación ligadas al usuario/epoch
+- CI-04 corregido localmente en039d07d: paleta explícita de test y ThemeFilter
+  local, sin alterar UI/QSettings/filtro de QApplication. Nueva regresión en
+  procesos frescos para ambos órdenes; control negativo publicado falla como
+  previsto. 76 focales Windows/Linux por perfil, 29 invertidas Windows y17 por
+  perfil Linux PASS; compile/pip check/diff PASS. Solo tests/CI, sin repetir DB.
+  DESKTOP_VISUAL_TEST_ISOLATION.md; push/CI propia pendientes, no aislamiento
+  universal de todas las suites ni cierre de PERF-01.
+- Guarda Usuarios1546073 publicada: alta/edición/desactivación ligadas al usuario/epoch
   y cadena de diálogos con parent; impide WRITE previo o presentación posterior
   en otra sesión. 19 nuevas, 784 oficiales/cleanup y75 focales Windows/Linux por
   perfil PASS. Hash/SQL siguen síncronos; standalone/bootstrap compatible.
-  DESKTOP_USER_MODAL_LIFECYCLE.md; push/CI propia pendientes. CI-04 documenta
+  Con7f20ae9: propia CI38832353569 SUCCESS ambos intento1, 645/600 UI/API,
+  19 nuevas en cada arquitectura y ambos27 media/renders/runtime/artifacts;
+  sin rerun/SIGSEGV nuevo. DESKTOP_USER_MODAL_LIFECYCLE.md. CI-04 documenta
   dependencia de orden visual anterior reproducida también ena7cd978 (17, un
-  fallo); el orden oficial/CI y las 75 focales finales pasan, sin aserción omitida.
+  fallo); sucesor local039d07d corrige contexto sin omitir comprobación del borde.
 - WRITE Cultivos en worker `d1a661c` publicado: Home defer_load conserva port/ID y slot
   hasta terminar aunque cambie la página; sin QWidget/actor mutable, retry o
   rollback fingido. Relectura y confirmación usuario/epoch, compat sync.

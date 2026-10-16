@@ -1,7 +1,7 @@
 # Usuarios — propiedad de diálogos y escrituras
 
-2026-10-15. ERR-06 / HD-022 / Desktop #27, Fase 31. Código local `1546073`;
-push y CI propia pendientes. No SQL, permisos, transporte ni dependencias nuevos.
+2026-10-15. ERR-06 / HD-022 / Desktop #27, Fase 31. Código `1546073` publicado
+con7f20ae9; CI propia verde. No SQL, permisos, transporte ni dependencias nuevos.
 
 ## Auditoría
 
@@ -64,12 +64,19 @@ la paleta, pero la aserción de formularios esperaba QSS raw #30EACE en vez de
 #60D4B8 ya tematizado. Se reprodujo igual en un archive limpio de `a7cd978`:
 17 tests, un fallo. El orden oficial/CI pasa. CI-04 registra esa dependencia;
 no se debilitó ni omitió la aserción, no se atribuye a esta guarda ni a Qt/OS.
+Sucesor local039d07d corrige el contexto del test y comprueba ambos órdenes en
+procesos frescos; DESKTOP_VISUAL_TEST_ISOLATION.md. Su propia CI pendiente.
+
+Push autorizado1546073/7f20ae9 cumplido: propia CI38832353569 SUCCESS ambos
+jobs, intento1, SHA7f20ae9. 645/600 UI/API, logs confirman19 lifecycle Usuarios
+en cada arquitectura, 15 scripts y ambos27 media/renders/runtime/upgrade/remove/
+artifacts. Sin rerun/SIGSEGV nuevo; no acredita039d07d ni latencia de los WRITEs.
 
 ## Continuidad
 
-Publicar con autorización y verificar su propia CI, no usar `38830040398`
-(que solo valida Cultivos `d1a661c`/`a7cd978`). Después, resolver aislamiento
-CI-04 y migrar una escritura de Usuarios por frontera, conservando snapshot,
+No rehacer la guarda publicada ni usar38830040398 como su CI propia.
+Publicar/verificar sucesor local CI-04; después migrar una escritura de Usuarios
+por frontera (desactivación primero), conservando snapshot,
 single-flight hasta finalizar, contexto, errores ambiguos y relectura sin retry.
 Hash/SQL de usuarios y registro siguen síncronos; latencia/rendimiento global,
 WRITEs de Reglas/control, volumen de Historial, manuales y aceptación siguen

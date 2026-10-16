@@ -97,5 +97,7 @@ Otras escrituras (Usuarios/registro/Reglas/control), volumen total/SQL paging/
 draw/metadata de Historial, manuales y aceptación integral siguen pendientes.
 No cerrar #27/PERF-01/CTRL-01/OPS-01 por este slice, ni tocar Web/Mobile,
 hardware/Jetson, servidor, secretos o deployment. Mi cuenta ya usa worker.
-La siguiente auditoría produjo guarda local de Usuarios (sin mover WRITE):
-DESKTOP_USER_MODAL_LIFECYCLE.md; su publicación/CI propia siguen pendientes.
+La siguiente auditoría produjo guarda de Usuarios (sin mover WRITE), publicada
+con1546073/7f20ae9, propia CI38832353569 SUCCESS ambos intento1, 645/600 UI/API
+y19 nuevas por arquitectura. DESKTOP_USER_MODAL_LIFECYCLE.md; CI-04 local
+posterior no mueve hash/SQL a worker ni acredita su propia publicación/CI.

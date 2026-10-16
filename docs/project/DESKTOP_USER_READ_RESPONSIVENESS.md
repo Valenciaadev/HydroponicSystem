@@ -65,8 +65,10 @@ Evidencia fuera de Git `.hydrobox-review-20261011/perf01-users/`.
 
 PERF-01 sigue abierto. READ/WRITE Cultivos, Historial/PDF y catálogos de Reglas
 tienen slices posteriores publicados; CURRENT_STATE conserva refs/CI exactas.
-DESKTOP_USER_MODAL_LIFECYCLE.md documenta nueva guarda local1546073 para altas,
-ediciones y desactivación: usuario/epoch, parentage y no reentrada. No es WRITE
+DESKTOP_USER_MODAL_LIFECYCLE.md documenta guarda1546073 publicada con7f20ae9:
+propia CI38832353569 SUCCESS ambos intento1, 645/600 UI/API y19 lifecycle
+Usuarios en cada arquitectura. Altas/ediciones/desactivación usuario/epoch,
+parentage y no reentrada. No es WRITE
 background; hash/SQL de Usuarios y registro y READ legacy permanecen síncronos.
 Otras escrituras/volumen/draw/metadata siguen pendientes. No interrupción del
 SQL en vuelo, cancelación física, paging nuevo,

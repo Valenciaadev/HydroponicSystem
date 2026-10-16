@@ -841,12 +841,19 @@ ocultar/destruir aunque el pool aún no empezara; compat sync conservada.
 compilación/pip check/diff PASS; DESKTOP_CROP_WRITE_RESPONSIVENESS.md.
 Pushd1a661c/a7cd978 cumplido: propia CI38830040398 SUCCESS ambos intento1,
 626/581 UI/API, 12 WRITE nuevas ambos y ambos27 media/renders/runtime/artifacts.
-Guarda Usuarios1546073 local: altas/edición/desactivación usuario/epoch/parentage,
+Guarda Usuarios1546073 publicada: altas/edición/desactivación usuario/epoch/parentage,
 single-root y no reentrada; 19 nuevas, 784 oficiales/cleanup y75 focales Windows/
 Linux por perfil PASS. Hash/SQL siguen síncronos, bootstrap compatible;
-DESKTOP_USER_MODAL_LIFECYCLE.md. Push/CI propia de esa guarda pendientes.
-CI-04 documenta dependencia de orden visual anterior reproducida también en
-a7cd978, sin omitir aserciones; suite oficial y focales finales pasan.
+DESKTOP_USER_MODAL_LIFECYCLE.md. Push1546073/7f20ae9 cumplido: propia
+CI38832353569 SUCCESS ambos intento1, 645/600 UI/API, 19 lifecycle cada
+arquitectura y ambos27 media/renders/runtime/artifacts; sin rerun/SIGSEGV nuevo.
+CI-04 anterior reproducido también ena7cd978: corregido localmente039d07d,
+paleta explícita de test/normalización local, sin cambiar UI ni filtro global.
+Regresión nueva en procesos frescos con ambos órdenes; 76 focales Windows y
+cada perfil Linux, 29 invertidas Windows y17 invertidas por perfil Linux PASS.
+Solo tests/CI/compile/pip check/diff; sin repetir MariaDB por este slice.
+DESKTOP_VISUAL_TEST_ISOLATION.md; su propio push/CI pendientes. Después WRITE
+Usuarios por frontera (desactivación primero, sin mezclar alta/edición/Reglas).
 Otras escrituras/volumen/paging/disco/draw/fases32–34
 siguen abiertas; no hardware/contratos/deployment nuevos.
 

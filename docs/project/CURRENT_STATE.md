@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-15**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: WRITE Cultivos publicado/CI propia verde. Guarda de diálogos y escrituras Usuarios implementada localmente; hash/SQL Usuarios siguen síncronos. Volumen/SQL paging/disco/otras escrituras y aislamiento de prueba visual CI-04 pendientes.**
+HD-022 / Desktop #27: WRITE Cultivos y guarda Usuarios publicados/CI propia verde. CI-04 (orden visual) corregido localmente; hash/SQL Usuarios siguen síncronos. Volumen/SQL paging/disco/otras escrituras y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `a7cd978` (WRITE Cultivos `d1a661c`); Linux `38830040398` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | HEAD código `1546073` guarda Usuarios + checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `7f20ae9` (guarda Usuarios `1546073`); Linux `38832353569` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | HEAD código `039d07d` aislamiento CI-04 + checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -1253,9 +1253,23 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    ThemeCompatibility→DesktopUx reproduce una aserción de color raw obsoleta
    también en archive limpio a7cd978 (17 tests, un fallo). Orden oficial/CI
    PASS; documentado sin omitir la aserción ni culpar Qt/OS.
-   DESKTOP_USER_MODAL_LIFECYCLE.md. Pedir autorización para publicar
-   `1546073` + checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile
-   sin cambios. Verificar ambos jobs, 19 nuevas de Usuarios,
+   DESKTOP_USER_MODAL_LIFECYCLE.md. Push autorizado1546073/7f20ae9 cumplido:
+   propia CI38832353569 SUCCESS ambos intento1, SHA7f20ae9; 645/600 UI/API,
+   19 lifecycle Usuarios confirmadas por logs en cada arquitectura, 15 scripts
+   y ambos27 media/renders/runtime/upgrade/remove/artifacts. Sin rerun/SIGSEGV.
+   CI-04 corregido localmente en039d07d: fixture declara paleta HydroBox/100 %/
+   sin contraste, ThemeFilter local no instalado en QApplication y normalización
+   explícita de los tres campos; exige token primary/borde2px, conserva geometría
+   y no modifica UI/QSettings/filtro global. Regresión nueva en procesos frescos
+   comprueba ambos órdenes de dos casos reales. Control negativo Linux7f20ae9
+   sin fix falla en la aserción raw prevista; patch completo pasa.
+   76/76 focales Windows nativo, Linux vendor y Linux venv; 29/29 Windows
+   invertidas (visual+packaging+regresión) y17/17 invertidas por perfil Linux.
+   Compilación/pip check/diff PASS. No nuevo runtime/SQL: sin repetir MariaDB;
+   784 oficiales anteriores pertenecen a1546073, no incluyen la regresión nueva.
+   DESKTOP_VISUAL_TEST_ISOLATION.md. Pedir autorización para publicar
+   `039d07d` + checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile
+   sin cambios. Verificar ambos jobs, regresión de órdenes y19 de Usuarios,
    nueva frontera perfil/identidad, frames/gutter/page-volume/stream/compat,
    módulos restaurados/guard,
    además del resto del pipeline; no usar CI anterior como propia;
@@ -1273,9 +1287,13 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    No rehacerlos ni unificar política OS/IANA incidentalmente.
    Input JSON f2f44b3 publicado cona9186cc/CI verde; no rehacerlo.
    Guarda4cee604 y worker WRITE Cultivos d1a661c publicados/CI propia verde;
-   no rehacerlos. Guarda de Usuarios1546073 local, no rehacerla. Tras publicar/
-   verificar su CI, aislar CI-04 y mover una frontera WRITE de Usuarios/registro
-   a worker con slot independiente de página y relectura; después Reglas/control.
+   no rehacerlos. Guarda de Usuarios1546073 publicada/CI propia verde; CI-04
+   corregido localmente en039d07d. No rehacerlos. Tras publicar/verificar CI-04,
+   mover una frontera WRITE de Usuarios a worker (primero desactivación, contrato
+   bool/conexión propia), con slot independiente de página y relectura;
+   conservar guardas/target capturado/resultado ambiguo, no retry automático.
+   Alta/edición incluyen hash y lectura después de commit; auditar por separado,
+   no agrupar cambios de contrato incidentalmente. Después Reglas/control.
    No mover de golpe
    las operaciones físicas ni cambiar actor/transacción/retry/ACK.
    Auditar retención/volumen total de READ/
