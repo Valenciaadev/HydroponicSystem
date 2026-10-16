@@ -1,7 +1,10 @@
 # Usuarios — alta gestionada aceptada fuera de Qt
 
-2026-10-16. PERF-01 / HD-022 / Desktop #27, Fase31. Implementación local99d2baf;
-publicación/CI propia pendientes. Sin SQL, dependencias, permisos o contratos nuevos.
+2026-10-16. PERF-01 / HD-022 / Desktop #27, Fase31. Implementación99d2baf
+publicada con d61316f; propia CI38880774819 SUCCESS ambos intento1,700/655
+UI/API y19 nuevas en cada arquitectura,15 scripts y ambos27 media/renders/
+runtime/upgrade/remove/artifacts. Sin rerun/SIGSEGV nuevo. Sin SQL, dependencias,
+permisos o contratos nuevos.
 
 ## Auditoría / aceptación
 
@@ -89,7 +92,10 @@ de proceso/conexión puede dejar resultado ambiguo. Relectura no evita cambios
 concurrentes posteriores. Snapshot sigue en memoria hasta terminar el callable;
 no saneamiento universal ni autorización DB nueva.
 
-Tras push autorizado/CI propia, auditar WRITEs restantes de Reglas/control por
+Push autorizado/CI propia cumplidos. Duplicar Automatizaciones, copia pausada/
+sin próxima ejecución/creador original, es sucesor local fuera de Qt;
+DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md, propio push/CI pendientes.
+Después auditar WRITEs restantes de Reglas/control por
 fronteras, sin mover operaciones físicas de golpe ni cambiar actor, transacción,
 retry, desired/reported o sent/ACK. Volumen/paging/disco/draw Historial, CI-01,
 manuales y aceptación real siguen pendientes. #27/PERF-01/CTRL-01/OPS-01 abiertos;

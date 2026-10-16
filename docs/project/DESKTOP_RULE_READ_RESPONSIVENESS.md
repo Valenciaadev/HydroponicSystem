@@ -86,3 +86,15 @@ Evidencia fuera de Git: .hydrobox-review-20261011/perf01-rule-reads/.
 
 Historial/figuras/PDF/escrituras y PERF-01 global siguen abiertos. No cambiar
 framework, contratos ni DB persistente; no Jetson/servidor/hardware/deployment.
+
+## Continuidad 2026-10-16
+
+El historial de catálogos/ejecuciones anterior quedó publicado/verificado; refs
+actuales en CURRENT_STATE. Alta gestionada99d2baf publicada con d61316f, propia
+CI38880774819 SUCCESS ambos intento1,700/655 UI/API y19 nuevas ambas.
+Duplicar Automatizaciones es sucesor local en worker con slot independiente/
+pending hasta relectura/contexto/resultado ambiguo sin retry. No se mueven crear,
+editar, activar, eliminar ni Smart Rules/control. El reader anterior no libera
+busy ni publica filas durante WRITE; resultados READ/render/dispatch separados.
+DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md; propio push/CI pendientes. No rehacer
+lectores ni deducir aceptación física o un SLA de estas pruebas.

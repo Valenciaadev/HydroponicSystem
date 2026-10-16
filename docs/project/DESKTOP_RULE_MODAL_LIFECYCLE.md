@@ -88,3 +88,15 @@ Evidencia QA fuera de Git: perf01-rule-modals/. Catálogos d686ebb/aab4834 publi
 DESKTOP_RULE_EXECUTION_HISTORY_RESPONSIVENESS.md. Siguiente: TZ-01 y
 después Historial/figuras/PDF/escrituras y auditoría final/manuales/aceptación.
 No DB persistente, SQL, contratos, framework, secretos, Jetson/servidor ni HIL.
+
+## Continuidad 2026-10-16
+
+TZ/Historial/PDF y alta gestionada tienen slices posteriores publicados; no
+rehacerlos desde la instrucción histórica anterior (CURRENT_STATE manda).
+Duplicar Automatizaciones en worker es sucesor local, conservando usuario/epoch
+y guarda de otras interacciones hasta terminar WRITE/relectura. El decorador
+termina al despachar; un slot/pending independiente sobrevive hide/close/sesión.
+No cambia crear/editar/toggle/delete/Smart Rules ni confirmación física.
+DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md; propio push/CI pendientes. Alta99d2baf
+con d61316f verificada por CI38880774819,700/655 UI/API,19 nuevas ambas,
+sin rerun/SIGSEGV nuevo; esa CI no valida duplicación nueva.

@@ -13,13 +13,24 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Alta gestionada async local99d2baf: snapshot frozen/rol capturado/hash+SQL worker,
+- Duplicación pausada Automatizaciones async locale68b8ce: puerto/UUID puros,
+  slot independiente del decorador, pending hasta relectura, usuario/epoch y
+  bool/mensaje sin fila privada. Creador/pausa/sin próxima ejecución conservados;
+  fallo post-commit no implica rollback/retry.17 nuevas/146 focales Windows/Linux
+  por perfil PASS; otras WRITE no se mueven ni transporte físico. Guía
+  DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md; propio push/CI pendientes.
+- Duplicación local:856/856 oficiales fresh Corev7/MariaDB10.6 temporal,
+  verificador/cleanup/ausencia de contenedor restante y compile/pip check/diff/
+  staging PASS. No nuevas condiciones de dominio/contratos/hardware/Web/Mobile.
+- Alta gestionada async99d2baf publicada: snapshot frozen/rol capturado/hash+SQL worker,
   mismo slot/pending con edición/desactivación hasta relectura, guardas actor/epoch,
   bool/mensaje sin fila privada. Error post-commit no implica rollback/retry;
   registro inicial/standalone sync y SQL/roles/permisos intactos.19 nuevas,142
   focales Windows/Linux por perfil PASS. DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md;
-  propio push/CI pendientes.
-- Alta local:839/839 oficiales fresh Corev7/MariaDB10.6 temporal, verificador/
+  con d61316f: propia CI38880774819 SUCCESS ambos intento1,700/655 UI/API,
+  19 nuevas en cada arquitectura,15 scripts y ambos27 media/renders/runtime/
+  upgrade/remove/artifacts; sin rerun/SIGSEGV nuevo.
+- Alta (bloque publicado):839/839 oficiales fresh Corev7/MariaDB10.6 temporal, verificador/
   cleanup y ausencia de contenedor restante PASS; compile/pip check/diff/staging
   PASS. No nuevos contratos/SQL, hardware, Web/Mobile ni cierre de #27.
 - Edición/hash async1bf954d publicada: snapshot frozen, puertos puros, un writer/pending

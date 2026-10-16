@@ -879,8 +879,17 @@ guardas/bool sin fila privada. Bootstrap/standalone/SQL/permisos intactos.
 19 nuevas,839 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup/ausencia de
 contenedor restante y142 focales Windows/Linux por perfil, compile/pip check/
 diff/staging PASS.
-DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md; propio push/CI pendientes.
-Después WRITEs restantes de Reglas/control por fronteras, sin mover lo físico de golpe.
+DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md. Publicada con d61316f: propia
+CI38880774819 SUCCESS ambos intento1,700/655 UI/API,19 nuevas ambas y ambos27
+media/renders/runtime/artifacts,15 scripts; sin rerun/SIGSEGV nuevo.
+Duplicar Automatizaciones async e68b8ce sucesor local: puerto/UUID puros,
+slot independiente/pending hasta relectura/contexto/bool sin fila privada.
+Copia pausada/sin próxima ejecución/creador original intactos; fallo post-commit
+no implica rollback/retry.17 nuevas/146 focales Windows/Linux por perfil PASS;
+856 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup/ausencia de contenedor,
+compile/pip check/diff/staging PASS. DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md; propio
+push/CI pendientes. Después otras WRITE Reglas/control por operación, sin mover
+lo físico de golpe ni cambiar actor/versión/transacción/retry/ACK.
 Otras escrituras/volumen/paging/disco/draw/fases32–34
 siguen abiertas; no hardware/contratos/deployment nuevos.
 
