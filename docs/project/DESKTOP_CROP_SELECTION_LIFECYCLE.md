@@ -1,7 +1,9 @@
 # Cultivos — selección encolada y vida de la página
 
-2026-10-15. HD-022 / Desktop #27, Fase 31. Código `4cee604` local; push/CI propia
-pendientes. Es una guarda previa al trabajo de rendimiento de escrituras,
+2026-10-15. HD-022 / Desktop #27, Fase 31. Código `4cee604` publicado con
+`78fcf9b`, propia CI38828001544 SUCCESS ambos jobs intento1, 614/569 UI/API,
+12 nuevas confirmadas en ambos y ambos27 media/renders/runtime/artifacts.
+Es una guarda previa al trabajo de rendimiento de escrituras,
 no una migración de persistencia a background.
 
 ## Defecto reproducido
@@ -67,18 +69,19 @@ system-site-packages. **753/753** oficiales fresh Corev7/MariaDB temporal,
 cleanup confirmado por verificador y ausencia del contenedor exacto.
 Compilación/pip check/diff/staging check PASS. Suite oficial completa sin
 reaparición del cierre nativo tras retirar la variante con hook, sin omitir
-casos ni desactivar GC/diagnóstico. La CI propia del nuevo código está pendiente.
+casos ni desactivar GC/diagnóstico. El push4cee604/78fcf9b ya quedó verificado
+en propia CI38828001544; no acredita el sucesor de WRITE async local.
 
 El push anterior `f2f44b3`/`a9186cc` se cumplió: CI `38825858316` SUCCESS ambos
 jobs intento1, SHAa9186cc, 602/557 UI/API, 11 input-PDF confirmadas en ambos,
 15 scripts y ambos27 media/renders/runtime/upgrade/remove/artifacts. Ese run
 no acredita este nuevo lifecycle de Cultivos.
 
-La escritura de selección sigue siendo síncrona en Qt; esta guarda no mejora
-su latencia SQL ni cancela transacciones. Para moverla a worker se necesita
-un slot de operación separado de `_selection_pending`, que permanezca ocupado
-hasta terminar aunque la página cambie, sin QWidget/actor mutable en el worker,
-sin retry automático y con relectura del resultado ambiguo. Resto de WRITE,
+Esta guarda no movía la escritura sync de Qt ni cancelaba transacciones.
+Sucesor local: DESKTOP_CROP_WRITE_RESPONSIVENESS.md usa slot independiente de
+`_selection_pending`, ocupado hasta terminar incluso tras hide/show, port/ID
+sin QWidget/actor mutable y relectura sin retry/rollback fingido. Su propia
+CI sigue pendiente; compatibilidad sync explícita se conserva. Resto de WRITE,
 volumen total/SQL paging/draw/metadata de Historial, manuales y aceptación
 siguen pendientes. #27/PERF-01/CTRL-01/OPS-01 abiertos; no hardware, Jetson,
 servidor, secretos, DB persistente ni cambios Web/Mobile.

@@ -13,13 +13,20 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Guarda de intención Cultivos `4cee604` local: mismo usuario tras
+- WRITE Cultivos en worker `d1a661c` local: Home defer_load conserva port/ID y slot
+  hasta terminar aunque cambie la página; sin QWidget/actor mutable, retry o
+  rollback fingido. Relectura y confirmación usuario/epoch, compat sync.
+  12 nuevas, 765 oficiales/cleanup y86 focales Windows/Linux por perfil PASS;
+  compilación/pip check/diff PASS; push/CI propia pendientes.
+  DESKTOP_CROP_WRITE_RESPONSIVENESS.md; no rendimiento global ni HIL.
+- Guarda de intención Cultivos `4cee604` publicada: mismo usuario tras
   hide/show ya no revive callback antiguo ni libera uno nuevo; timer hijo y
   confirmación ligada al epoch. 12 nuevas, 753 oficiales/cleanup y74 focales
   Windows/Linux por perfil; compilación/pip check/diff PASS.
   No WRITE background ni rollback. Diagnóstico de hook destroyed local
-  descartado conservado: DESKTOP_CROP_SELECTION_LIFECYCLE.md. Push/CI propios
-  pendientes, sin cerrar ERR/PERF globales.
+  descartado conservado: DESKTOP_CROP_SELECTION_LIFECYCLE.md. Publicado con
+  78fcf9b/CI38828001544 SUCCESS ambos intento1, 614/569 UI/API, 12 nuevas
+  ambos y ambos27 media/renders/runtime/artifacts; sin cerrar ERR/PERF globales.
 - Entrada JSON del renderer por temporal worker `f2f44b3` publicada:
   writer compartido/lotes512, stdin por handle, sin bytes JSON completos en
   padre. 11 nuevas, 741 oficiales/cleanup y139 focales Windows/Linux por
@@ -148,8 +155,9 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar guarda de intención Cultivos,
-   diseñar WRITE background con slot independiente de vida de página;
+1. **Deuda técnica restante:** publicar/verificar WRITE Cultivos en worker;
+   auditar próximas escrituras Usuarios/registro/Reglas/control preservando
+   actor, transacción y resultado ambiguo;
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y

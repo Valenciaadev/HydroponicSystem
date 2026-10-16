@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-15**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: entrada JSON del renderer publicada y CI propia verde. Guarda de selección de Cultivos por vida de página corregida localmente, antes de mover WRITE a background. Volumen total/SQL paging/metadata disco/escrituras pendientes.**
+HD-022 / Desktop #27: guarda de selección Cultivos publicada/CI propia verde. Escritura de Cultivos aceptada en worker implementada localmente; compatibilidad sync conservada. Volumen total/SQL paging/metadata disco/otras escrituras pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `a9186cc` (input JSON `f2f44b3`); Linux `38825858316` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | HEAD código `4cee604` guarda de selección Cultivos por vida de página + checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `78fcf9b` (guarda Cultivos `4cee604`); Linux `38828001544` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | HEAD código `d1a661c` worker de escritura Cultivos + checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -1219,7 +1219,7 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    602/557 UI/API, 11 input-PDF confirmadas en ambos, 15 scripts y ambos27
    media/renders/runtime/upgrade/remove/artifacts. Sin rerun/SIGSEGV publicado.
    Auditoría WRITE: Mi cuenta ya usa BackgroundCall, no rehacerlo. Cultivos
-   aún escribe sync en Qt; se reprodujo selección antigua tras hide/show
+   aún escribía sync en Qt; se reprodujo selección antigua tras hide/show
    mismo ID. Guarda local usuario+epoch/request one-shot y timer hijo, sin
    mover WRITE/SQL ni fingir rollback. Código4cee604: 12 nuevas, 753/753
    oficiales fresh Corev7/cleanup, 74/74 focales Windows nativo, Linux vendor
@@ -1227,8 +1227,20 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    DESKTOP_CROP_SELECTION_LIFECYCLE.md conserva diagnóstico de
    variante local con hook destroyed que falló nativamente y se descartó;
    timer hijo pasa las mismas suites sin omisiones. No atribuir a Qt/OS.
-   Pedir autorización para publicar `4cee604` + checkpoint a Desktop
-   `origin/feature/db-v2`; Web/Mobile sin cambios. Verificar ambos jobs,
+   Push autorizado4cee604/78fcf9b cumplido: propia CI38828001544 SUCCESS
+   ambos intento1, SHA78fcf9b, 614/569 UI/API, 12 lifecycle confirmadas en
+   ambos, 15 scripts y ambos27 media/renders/runtime/upgrade/remove/artifacts.
+   Nuevo slice local: Home defer_load admite WRITE una vez en worker, port/ID
+   sin QWidget/actor mutable; slot independiente de epoch ocupado hasta fin.
+   Hide/close/destrucción no abortan una escritura aceptada (incluso en cola
+   del pool); descartan presentación. Relectura posterior sin retry/rollback
+   fingido, sesión/epoch guardan confirmación; compat sync permanece.
+   Código d1a661c: 12 nuevas, 765/765 oficiales fresh Corev7/cleanup y86/86
+   focales Windows nativo, Linux vendor y Linux venv; compilación/pip check/
+   diff PASS. Detalle y límites en
+   DESKTOP_CROP_WRITE_RESPONSIVENESS.md. Pedir autorización para publicar
+   `d1a661c` + checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile
+   sin cambios. Verificar ambos jobs,
    nueva frontera perfil/identidad, frames/gutter/page-volume/stream/compat,
    módulos restaurados/guard,
    además del resto del pipeline; no usar CI anterior como propia;
@@ -1245,9 +1257,10 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    retención PDF durante entrega del temporal `15fd367` publicada con51f118f/CI verde.
    No rehacerlos ni unificar política OS/IANA incidentalmente.
    Input JSON f2f44b3 publicado cona9186cc/CI verde; no rehacerlo.
-   Tras publicar/verificar guarda Cultivos, continuar diseño de su WRITE
-   background con slot separado del guard de vida de página, ocupado hasta
-   terminar; no QWidget/actor mutable, retry automático o rollback fingido.
+   Guarda4cee604 publicada con78fcf9b/CI verde; worker WRITE Cultivos nuevo
+   local, no rehacerlo. Tras publicar/verificar su propia CI, auditar próxima
+   frontera de WRITE (Usuarios/registro/Reglas/control), sin mover de golpe
+   las operaciones físicas ni cambiar actor/transacción/retry/ACK.
    Auditar retención/volumen total de READ/
    child, SQL paging, metadata/rename final en disco y escrituras restantes.
    Staging payload ya worker-owned; rename/guardas/logging siguen Qt, sin SLA

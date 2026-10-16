@@ -69,8 +69,9 @@ hardware, OS, secretos ni deployment modificados; #27 permanece abierto.
 
 Seguimiento 2026-10-15: DESKTOP_CROP_SELECTION_LIFECYCLE.md corrige la
 selección encolada tras hide/show del mismo usuario, con epoch/request/timer
-hijo y confirmación ligada a la vida de página. 4cee604 local/push pendiente,
+hijo y confirmación ligada a la vida de página. 4cee604 publicado con78fcf9b,
 12 nuevas, 753 oficiales/cleanup y74 focales Windows/Linux por perfil.
-La escritura sigue sync; no rehacer READ
-ni tratar hide como rollback/abort de una transacción iniciada. El diseño de
-WRITE background requiere slot propio ocupado hasta terminar la operación.
+CI38828001544 SUCCESS ambos intento1, 614/569 UI/API y12 nuevas ambos.
+Sucesor WRITE async local: DESKTOP_CROP_WRITE_RESPONSIVENESS.md. No rehacer
+READ ni tratar hide como rollback/abort de una escritura aceptada. El slot
+worker permanece ocupado hasta terminar, independiente de vida de página.
