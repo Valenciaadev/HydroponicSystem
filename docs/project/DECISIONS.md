@@ -1345,3 +1345,29 @@ CSS v3 frente a styles legacy sin capas; no se cambian permisos ni seguridad.
 Su nuevo push y CI propietarios requieren autorización/evidencia separadas.
 
 Revisable: Yes
+
+## DEC-082 — Admisión y cierre del control Desktop asíncrono
+
+Status: Proposed
+
+Decision: Se propone un owner local afín para operaciones completas de control,
+con barrera logout/exit. Al invalidar sesión, descartar solicitudes manuales
+pendientes que aún no hayan empezado; terminar lo ya iniciado sin abort/retry,
+después seis OFF sistémicos. Mantener Qt vivo con espera visible durante salida
+normal hasta OFF/close. Logout no pausa reglas: Automation puede continuar tras
+la barrera. No cambiar responsabilidad Desktop/Edge/API ni transporte.
+
+Reason: Mover solo submit a un pool no define afinidad/orden/cierre; gateway se
+comparte con manual/dosis/ticks/SAFE_OFF y admite un loop asyncio. Encolar no
+es aceptación Edge. Drenar también pendientes no iniciados y descartarlos son
+comportamientos funcionales distintos: requieren elección explícita.
+
+Consequences: Requiere aceptación del usuario ANTES del wiring/lifecycle nuevo.
+No timeout/SLA de cierre prometido ante I/O bloqueado, ni confirmación física.
+SQL ya protege restore por estado/timestamp: no atribuirle una carrera actual
+sin prueba. Tres nuevas pruebas DB caracterizan esa política; sonda secuencial
+de12 escenarios solo explora admisión/barrera, no implementa executor. Plan y
+límites: DESKTOP_CONTROL_EXECUTION_DESIGN.md. No declarar Accepted a partir de
+un push documental, CI verde o autorización genérica de continuar.
+
+Revisable: Yes

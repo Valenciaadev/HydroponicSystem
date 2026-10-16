@@ -13,19 +13,38 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+Nuevo corte: d242de9/673dbc0 publicados, propia CI38979082421 SUCCESS ambos
+intento1,890/845 UI/API (1 skip por job),19 toggle/17 dosis/1 retenida catálogo/
+23 eliminación ambas;15 scripts y ambos27 media/runtime/renders/artifacts PASS.
+Auditoría y diseño del control fuera de Qt terminados como propuesta, no wiring:
+DESKTOP_CONTROL_EXECUTION_DESIGN.md / DEC-082 Proposed. Preservar Automation
+tras logout, None DEV/actor original, seis OFF sistémicos y resultados ambiguos.
+Elegir explícitamente descarte de manual aún no iniciado al logout/salida y
+espera visible hasta terminar lo iniciado/OFF/close antes de conectar runtime.
+No asumir un timeout universal ni parada física.
+
+Se corrigió una hipótesis previa: SQL YA protege restore por estado/timestamp;
+no fallo demostrado ni SQL nuevo.1520256 añade tres pruebas DB,1032 oficiales
+fresh Corev7/MariaDB10.6 temporal/cleanup/ausencia confirmada y76 focales Windows
+PASS. Modelo ignorado de política12 PASS no es executor ni prueba de hilos/Qt.
+Push del checkpoint pendiente; nuevo test DB/docs no dispara linux-package.yml.
+#27 sigue Fase31 OPEN, control síncrono y fases32–34 pendientes.
+
+Historial inmediato anterior (el estado vigente es el corte superior):
+
 Último corte: c6b24cb/2474542/1add2a9 publicados. Propia CI38976160243
 SUCCESS ambos jobs intento1,871/826 UI/API (1 skip por job),17 dosis/1 retenida
 catálogo/23 eliminación confirmadas ambas;15 scripts y ambos27 media/runtime/
 renders/artifacts PASS. Corrige CI-06 sin rerun ni reinterpretar el fallo anterior.
 
-Nuevo local d242de9: guardas toggle manual de sesión original/reentrada,
+Código d242de9 ya publicado: guardas toggle manual de sesión original/reentrada,
 tarjeta/revisión de vista y entrega tardía. Conserva None DEV existente y seis
 OFF de SAFE_OFF con actor de sistema, sin cambios de servicios/SQL/gateway ni
 envío fuera de Qt.19 nuevas;1029 oficiales/cleanup y154 por perfil Windows Qt
 windows/Linux vendor/venv PASS; después de ajuste test/config del workflow,69
 finales por perfil PASS. No serialización global ni mejora de latencia medida.
-Guía DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md. Propio push/CI pendientes; siguiente
-diseño de operación completa/admisión/cierre, no un lock solo en submit.
+Guía DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md. Propio push/CI cumplidos como consta
+arriba; diseño propuesto requiere aceptación antes de wiring.
 No inicia/cierra otra issue ni requiere Jetson ahora.
 
 Detalle histórico anterior (las menciones a local/pendiente describen ese corte,

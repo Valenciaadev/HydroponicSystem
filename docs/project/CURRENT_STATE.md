@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-16**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: dosis/catálogos publicados con1add2a9, CI38976160243 SUCCESS ambos jobs intento1; CI-06 corregida sin rerun del fallo histórico. Nuevas guardas toggle locald242de9:1029 oficiales/cleanup,154 por perfil Windows/Linux y69 finales tras ajuste del guard de workflow PASS. Propio push/CI del toggle pendiente. Control fuera de Qt, volumen/paging/disco y fases32–34 pendientes.**
+HD-022 / Desktop #27: toggle d242de9 publicado con673dbc0; CI38979082421 SUCCESS ambos intento1,890/845 UI/API y19 nuevas ambas. Diseño control fuera de Qt preparado, DEC-082 Proposed requiere aceptación funcional antes de wiring. Test-only local1520256: tres casos SQL de restore,1032 oficiales/cleanup,76 focales Windows y12 escenarios de modelo PASS. Runtime/SQL/transporte intactos; fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `1add2a9` con `c6b24cb`/`2474542`; Linux `38976160243` SUCCESS ambos intento1,871/826 UI/API (1 skip por job) | `d242de9` guardas toggle + checkpoint documental actual; push/CI propia pendientes |
+| Desktop `feature/db-v2` | `673dbc0` con `d242de9`; propia CI `38979082421` SUCCESS ambos intento1,890/845 UI/API (1 skip por job) | `1520256` pruebas SQL + checkpoint de diseño actual; push pendiente y DEC-082 Proposed |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Dosis/fix CI-06 publicados y propia CI verde. Guardas toggle manual locald242de9 verificadas; no reentrada ni adopción de sesión nueva, entrega vieja descartada y SAFE_OFF simulado intacto. Envíos control/dosis siguen síncronos; siguiente diseño de operación completa/ownership antes de mover gateway a workers. Sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **Toggle manual publicado; diseño de operación completa/owner/admisión/cierre preparado como DEC-082 Proposed, gate funcional antes de wiring. SQL ya protege restore por estado/timestamp;1520256 añade evidencia, no un fix runtime. Control/dosis siguen síncronos. Sin cambios físicos. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,6 +173,45 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
+Publicados por autorización d242de9/673dbc0. Propia CI38979082421 sobre
+SHA673dbc0ea3c0f29f0a4bf5974aeef3a2e352388a SUCCESS ambos intento1:
+890 amd64/845 ARM UI/API (1 skip por job),19 toggle manual/17 dosis/1 retenida
+catálogo/23 eliminación confirmadas ambas;15 scripts amd64 y ambos27 media/
+runtime/renders/artifacts PASS. Sin rerun/SIGSEGV nuevo. Esto valida el runtime
+publicado, no el nuevo test-only1520256 ni una implementación asíncrona.
+
+Auditoría de todas las entradas completada: toggle/dosis, recovery/tick,
+SAFE_OFF/start/subscribe/status/close. Automation usa lock solo propio y no
+se detiene al logout: el timer pertenece a AuthenticationWindow, no a Home.
+Gateway no declara thread-safety; InProcessSimulated tiene loop asyncio afín.
+No mover gateway iniciado a un pool ni mezclar Qt/owner en un híbrido.
+Se corrigió hipótesis previa: mark_failed YA protege restore por estado Y
+timestamp. Tres pruebas del repository real caracterizan OFF nuevo de igual
+target/timestamp distinto, restauración de intención actual y OFF sin restore,
+sin alterar reported. No bug de SQL demostrado ni SQL modificado; no garantía
+de reloj único/cross-proceso.
+
+Nuevo test-only local1520256:1032 oficiales fresh Corev7/MariaDB10.6 temporal
+PASS; cleanup y ausencia exacta de hydrobox-automation-repository-test-20261016170241-b0d81f
+confirmados.76 focales control/Automation/gateway con Qt windows explícito PASS;
+compile/pip check/diff/staging PASS. Sonda ignorada secuencial12 PASS es solo
+modelo de política, no runtime/hilos/Qt/DB ni parte del conteo oficial.
+Este cambio solo tests DB/docs no dispara linux-package.yml; no inventar nueva
+CI Linux ni confundir evidencia local con la remota del padre.
+
+DESKTOP_CONTROL_EXECUTION_DESIGN.md inventaría entradas, owner afín/factories,
+operación completa, snapshots/cache/eventos queued y plan por etapas. DEC-082
+Proposed: descartar manual pendiente antes de STARTED al logout/salida; terminar
+lo iniciado, luego batch de seis OFF, sin abort/retry. Logout permite Automation
+después de barrera; salida cierra admisión y mantiene Qt/«Cierre en curso» hasta
+OFF/close. Una llamada bloqueada puede demorar salida; no SLA ni parada física.
+Requiere aceptación funcional explícita antes de wiring; no declarar Accepted
+por autorización genérica/push/CI. #27 Fase31 OPEN, sin executor nuevo ni cambios
+runtime/SQL/contratos/transportes. Web/Mobile intactos; no .env/DB persistente/
+Jetson/servidor/hardware/deployment.
+
+Historial del bloque toggle anterior (ya publicado, no push pendiente):
+
 Publicados por autorización c6b24cb/2474542/1add2a9. Propia CI38976160243,
 SHA1add2a909bb59054c72907218d6feb2ccb57391b, SUCCESS ambos jobs intento1:
 871 amd64/826 ARM UI/API (1 skip OpenAPI por job),17 dosis,1 retenida catálogos
@@ -180,7 +219,7 @@ y23 eliminación confirmadas en cada arquitectura.15 scripts amd64 y ambos
 runtime/renders/27 media/artifacts PASS. Sin rerun/SIGSEGV nuevo; conserva rojo
 histórico38973294768 y su causa CI-06, no atribuirlo a eliminación/Qt/OS.
 
-Nuevo código locald242de9: guardas toggle Encender/Apagar. Tres negativos con
+Código publicado d242de9: guardas toggle Encender/Apagar. Tres negativos con
 puertos falsos reproducen adopción de7→9, reactivación7→9→7 observada y doble
 solicitud opuesta por reentrada. Actor original de vista, rol/edge y contexto
 revalidados; getter/ID inválido falla cerrado. Conserva None del set_state/DEV
@@ -203,9 +242,9 @@ y guard en prueba packaging existente;69 finales por los tres perfiles PASS.
 La suite1029/matriz154 preceden ese ajuste test/config, no se repitió DB por él.
 Compile/pip check/diff/staging PASS; triggers/comandos módulo nuevo ambos jobs.
 DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md; QA ignorado toggle-lifecycle/.
-Siguiente diseño debe cubrir operación completa persistir→submit→tracking/fallo,
-no solo lock en gateway: una restauración manual intercalada podría sobrescribir
-OFF. Propuesto, no arquitectura nueva aceptada/implementada. #27 sigue Fase31
+Siguiente diseño cubre operación completa persistir→submit→tracking/fallo,
+no solo lock en gateway. Hipótesis anterior de restore sobre OFF corregida por
+la auditoría/SQL/pruebas1520256 descritas arriba. DEC-082 Proposed. #27 sigue Fase31
 OPEN; control async, volumen/paging/disco y fases32–34 pendientes. Web/Mobile
 sin cambios; no Jetson/servidor/.env/DB persistente/hardware/deployment.
 
@@ -1371,17 +1410,23 @@ Actual: push c6b24cb/2474542/1add2a9 cumplido; CI38976160243 SUCCESS ambos
 intento1,871/826 UI/API (1 skip por job),17 dosis/1 retenida catálogo/23 delete
 confirmadas ambos;15 scripts/ambos27 media/runtime/renders/artifacts verdes.
 Conservar fallo38973294768 y su causa CI-06; sin rerun.
-Pedir autorización para publicar d242de9 + checkpoint documental a Desktop
-origin/feature/db-v2; verificar su PROPIA CI,19 nuevas toggle manual en ambos
-jobs, dosis/catálogos/borrado y cobertura previa/resto del pipeline.
-1029 oficiales/154 por perfil antes del último ajuste test/config y69 finales
-tras ese ajuste PASS. No usar CI del padre como evidencia remota del toggle nuevo.
+Push d242de9/673dbc0 cumplido; propia CI38979082421 SUCCESS ambos intento1:
+890/845 UI/API (1 skip por job),19 toggle/17 dosis/1 retenida catálogo/23 delete
+ambas;15 scripts y ambos27 media/runtime/renders/artifacts verdes, sin rerun.
+Nuevos locales1520256 + checkpoint documental solo test DB/diseño, sin runtime.
+Pedir aprobación de DEC-082 y push a Desktop origin/feature/db-v2. Mostrar
+política recomendada: descartar manual aún no iniciado al logout/salida, terminar
+lo iniciado antes de seis OFF; salida normal muestra espera hasta owner cerrado,
+sin timeout universal de I/O ni parada física prometidos. No iniciar wiring
+si el usuario solo autoriza push y no acepta esa política funcional.
+1032 oficiales/cleanup,76 Windows y12 modelo PASS. El modelo no implementa
+executor ni cuenta como suite; nuevo test/docs no dispara CI Linux por sí solo.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras CI verde, continuar el diseño de ownership,
-admisión/cierre y serialización de la operación completa de control fuera de Qt,
-compatible con gateway, SAFE_OFF y ticks dentro de Fase31/#27, solo con
-lectura/simulación. Ver propuesta/límites en DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md;
-no implementar cambios arquitectónicos importantes sin su gate. Preservar
+y si se inicia/cierra issue**: después de aceptar DEC-082/publicar checkpoint,
+implementar primero owner/puertos y pruebas de afinidad/admisión/barrera sin
+wiring; después bridge e integración de TODAS las rutas con gateway/SAFE_OFF/
+ticks, conservando Qt5/SQL/contratos. Solo simulación, Fase31/#27 sigue OPEN.
+Ver DESKTOP_CONTROL_EXECUTION_DESIGN.md; otros gates siguen vigentes. Preservar
 actor/intent/UUID/persistencia/tracking y resultado ambiguo antes de mover WRITE. No implementar
 transporte real ni operar bombas. No inicia/cierra otra issue; control físico
 separado, sin mover

@@ -1,6 +1,9 @@
 # Actuadores — sesión, reentrada y entrega tardía del toggle
 
-2026-10-16. Código local d242de9. Fase 31 / ERR-08 / PERF-01 / Desktop #27 OPEN.
+2026-10-16. Código d242de9 publicado con673dbc0. Propia CI38979082421 SUCCESS
+ambos intento1,890/845 UI/API (1 skip por job),19 nuevas toggle/17 dosis/
+1 retenida catálogo/23 eliminación ambas;15 scripts y ambos27 media/runtime/
+renders/artifacts PASS, sin rerun. Fase31 / ERR-08 / PERF-01 / Desktop #27 OPEN.
 Slice UI de Encender/Apagar; no es ejecución de control fuera de Qt.
 
 ## Auditoría y negativos
@@ -56,8 +59,12 @@ manuales y su refresco posterior siguen síncronos en Qt: PERF-01 sigue abierto.
 Gateway no define afinidad/thread-safety. El puente InProcessSimulated posee
 un loop asyncio y Main comparte gateway con ticks y SAFE_OFF. Un pool de
 callables QWidget sería incorrecto. Un lock SOLO en submit_command tampoco
-resuelve el orden de persistencia/restauración: una operación manual podría
-restaurar una intención antigua después de OFF si se permite intercalación.
+define el orden de la operación completa/close. La hipótesis previa sobre una
+restauración que sobrescriba OFF NO quedó demostrada: el repository ya protege
+por estado Y timestamp. Tres nuevas pruebas MariaDB con timestamps distintos
+en1520256 caracterizan esa protección y la política sin restore sistémica.
+DESKTOP_CONTROL_EXECUTION_DESIGN.md documenta la corrección de esa hipótesis;
+no modificar SQL por ella ni generalizar a timestamps idénticos/cross-proceso.
 
 Siguiente diseño (propuesto, no arquitectura aceptada ni implementada):
 inventariar todas las entradas y definir ownership/serialización de la operación
@@ -66,6 +73,8 @@ Conservar actor/UUID y distinción de solicitud aceptada/ejecución confirmada;
 definir qué sucede con trabajo admitido al cerrar sin prometer abort/retry ni
 prioridad física OFF inventada. Probar las intercalaciones con fakes antes de
 elegir mecanismo y someter cambios arquitectónicos importantes a su gate.
+Diseño concreto de admisión/cierre: DESKTOP_CONTROL_EXECUTION_DESIGN.md,
+DEC-082 Proposed; aún requiere aceptación funcional antes del wiring.
 
 ## Verificación
 
@@ -82,7 +91,7 @@ offline sobre imagen existente. Revisión de staging detectó indentación del
 workflow: corregida antes de commit y guard añadida a prueba packaging existente.
 69 finales por los tres perfiles PASS después de ese ajuste test/config;
 suite1029/matriz154 preceden ese ajuste, producto no cambió después. Compile,
-pip check, diff/staging PASS. Propio push/CI del código nuevo pendientes.
+pip check, diff/staging PASS. Push/CI de este código cumplidos como consta arriba.
 
 Padre publicado c6b24cb/2474542/1add2a9: CI38976160243 SUCCESS ambos jobs
 intento1,871/826 UI/API (1 skip por job),17 dosis/1 retenida catálogo/23 delete

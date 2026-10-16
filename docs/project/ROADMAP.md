@@ -985,14 +985,24 @@ PASS. Suite1009 precede nueva prueba test-only, no oficial1010. Guía
 DESKTOP_RULE_CATALOG_TEST_SYNC.md. Publicados con1add2a9: propia CI38976160243
 SUCCESS ambos intento1,871/826 UI/API (1 skip por job),17 dosis/1 retenida catálogo/
 23 eliminación ambas;15 scripts y ambos27 media/runtime/renders/artifacts PASS.
-Nuevo locald242de9 guardas toggle manual: tres negativos, sesión original,
+Código d242de9 guardas toggle manual: tres negativos, sesión original,
 busy hasta aviso, tarjeta/revisión y entrega vieja tras hide/cierre/sesión;
 None DEV conservado y seis SAFE_OFF sistémicos sin cambios.19 nuevas,1029
 oficiales/cleanup,154 por perfil Windows/Linux; ajuste test/config de workflow
-verificado después con69 finales por perfil PASS. Propio push/CI pendiente.
+verificado después con69 finales por perfil PASS. Propio push/CI cumplidos abajo.
 DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md. Envíos aún Qt síncronos; siguiente diseño
 de operación completa/ownership/admisión/cierre con SAFE_OFF/ticks, solo simulación.
-Un lock de submit no protege persistencia/restauración de intentos intercalados.
+El diseño ya está preparado: DESKTOP_CONTROL_EXECUTION_DESIGN.md/DEC-082
+Proposed, requiere aceptación funcional de admisión/cierre antes de wiring.
+Toggle d242de9 publicado con673dbc0, propia CI38979082421 SUCCESS ambos
+intento1,890/845 UI/API (1 skip por job),19 toggle/17 dosis/1 retenida catálogo/
+23 eliminación ambas;15 scripts y ambos27 media/runtime/renders/artifacts PASS.
+Auditoría corrige hipótesis de restore sobre OFF: SQL ya exige estado/timestamp,
+no fallo actual probado. Test-only local1520256 añade tres casos DB,1032
+oficiales/cleanup y76 focales Windows PASS; sonda secuencial12 PASS solo modelo.
+Propuesta: descartar manual no iniciado al logout/salida, terminar iniciado,
+seis OFF/close con espera visible; Automation continúa tras logout/barrera.
+Ningún executor/runtime/SQL nuevo; nuevo test DB/docs no dispara CI Linux.
 No arquitectura nueva aceptada ni implementada por este corte. No transporte
 real ni hardware. No mover lo físico de golpe ni cambiar
 actor/versión/transacción/retry/ACK.
