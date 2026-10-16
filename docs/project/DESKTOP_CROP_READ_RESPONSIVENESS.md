@@ -66,3 +66,11 @@ PERF-01 global sigue abierto: escrituras, otros catálogos/lecturas iniciales,
 Summary tiene nuevo slice local separado; Historial/PDF y renders grandes. No se trasladó
 Matplotlib/figuras, transporte físico ni cámara. No DB persistente, Jetson,
 hardware, OS, secretos ni deployment modificados; #27 permanece abierto.
+
+Seguimiento 2026-10-15: DESKTOP_CROP_SELECTION_LIFECYCLE.md corrige la
+selección encolada tras hide/show del mismo usuario, con epoch/request/timer
+hijo y confirmación ligada a la vida de página. 4cee604 local/push pendiente,
+12 nuevas, 753 oficiales/cleanup y74 focales Windows/Linux por perfil.
+La escritura sigue sync; no rehacer READ
+ni tratar hide como rollback/abort de una transacción iniciada. El diseño de
+WRITE background requiere slot propio ocupado hasta terminar la operación.

@@ -51,7 +51,8 @@ c51fc54/01b9d5b/4bb4512 cumplido; CI38697424027 SUCCESS ambos intento 1,
 confirmadas en ambos, 15 scripts y ambos27 media/renders/runtime/artifacts.
 Sin rerun/SIGSEGV nuevo. Sucesor15fd367 publicado con51f118f, CI38699565376
 SUCCESS ambos intento1: DESKTOP_HISTORY_PDF_STAGE_RETENTION.md. Input JSON
-worker local posterior aún sin CI propia: DESKTOP_HISTORY_PDF_INPUT_STREAM.md.
+worker posterior publicado cona9186cc/CI38825858316 SUCCESS ambos intento1:
+DESKTOP_HISTORY_PDF_INPUT_STREAM.md.
 #27/PERF-01/CTRL-01/OPS-01 abiertos. Web/Mobile sin cambios, no DB persistente,
 secretos, hardware/Jetson/servidor/deployment o contratos nuevos. Tras verificar
 CI propia, continuar auditoría de volumen/paginación, disco y escrituras.

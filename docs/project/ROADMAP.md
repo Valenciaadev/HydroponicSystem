@@ -815,9 +815,22 @@ worker por lotes512 y stdin por handle, sin bytes JSON completos en padre.
 compilación/pip check/diff PASS; protocolo/renderer/PDF
 sin cambios. Muestra100k filas: live-at-spawn6.31MB→21–39KB Python trazados,
 no RSS/end-to-end ni menor latencia demostrado; coste I/O/espacio temporal.
-DESKTOP_HISTORY_PDF_INPUT_STREAM.md; push/CI propios pendientes. Snapshot/
+DESKTOP_HISTORY_PDF_INPUT_STREAM.md; pushf2f44b3/a9186cc cumplido, propia
+CI38825858316 SUCCESS ambos intento1, 602/557 UI/API, 11 input nuevas ambos,
+15 scripts y ambos27 media/renders/runtime/upgrade/remove/artifacts. Snapshot/
 JSON hijo/PDF final completos aún; volumen total/SQL paging/draw/metadata
 disco/escrituras/fases32–34 siguen abiertos.
+
+Auditoría de WRITE: Mi cuenta ya usa worker; Cultivos aún hace write sync en
+Qt. Carrera hide/show mismo usuario reproducida y corregida en4cee604 local con
+usuario+epoch/request one-shot/timer hijo/confirmación de contexto. 12 nuevas
+y74 focales Windows/Linux por perfil, 753 oficiales/cleanup y compilación/
+pip check/diff PASS; sin SQL/contratos/retry/rollback nuevos.
+Una variante local con hook destroyed produjo access violation nativa y se
+descartó tras comparación baseline/variante sin hook; timer hijo pasa las
+mismas suites. No Qt/OS culpable demostrado ni rerun que oculte el fallo.
+DESKTOP_CROP_SELECTION_LIFECYCLE.md; push/CI propios pendientes. Es guarda
+previa, no latencia SQL resuelta ni traslado de WRITE a background.
 
 ### Fase 32 — Documentación final — PENDIENTE
 

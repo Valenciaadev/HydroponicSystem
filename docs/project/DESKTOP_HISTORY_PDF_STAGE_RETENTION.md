@@ -48,9 +48,10 @@ ofrecer el temporal: **8 400 486 → 10 297**. Es un punto de retención, no pea
 RSS, memoria del renderer hijo, benchmark de cada clic ni rendimiento Jetson.
 Este slice no resolvía la memoria de periodo/snapshot/JSON/PDF durante render;
 tampoco elimina una referencia que conserve un renderer o caller externo.
-Sucesor local: DESKTOP_HISTORY_PDF_INPUT_STREAM.md mueve el JSON del padre a
-un temporal worker, no el snapshot/JSON del hijo/PDF final. Su CI propia
-permanece pendiente, no acreditada por el run anterior.
+Sucesor: DESKTOP_HISTORY_PDF_INPUT_STREAM.md mueve el JSON del padre a
+un temporal worker, no el snapshot/JSON del hijo/PDF final. Publicado con
+a9186cc/propia CI38825858316 SUCCESS ambos intento1; no acreditado por el
+run anterior de retención poswrite.
 
 Seis métodos nuevos en `test_history_pdf_stage_retention`: liberación previa a
 entrega/espera, worker todavía activo hasta confirmar/cancelar, errores tardíos

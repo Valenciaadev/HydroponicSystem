@@ -13,13 +13,22 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Entrada JSON del renderer por temporal worker `f2f44b3` local:
+- Guarda de intención Cultivos `4cee604` local: mismo usuario tras
+  hide/show ya no revive callback antiguo ni libera uno nuevo; timer hijo y
+  confirmación ligada al epoch. 12 nuevas, 753 oficiales/cleanup y74 focales
+  Windows/Linux por perfil; compilación/pip check/diff PASS.
+  No WRITE background ni rollback. Diagnóstico de hook destroyed local
+  descartado conservado: DESKTOP_CROP_SELECTION_LIFECYCLE.md. Push/CI propios
+  pendientes, sin cerrar ERR/PERF globales.
+- Entrada JSON del renderer por temporal worker `f2f44b3` publicada:
   writer compartido/lotes512, stdin por handle, sin bytes JSON completos en
   padre. 11 nuevas, 741 oficiales/cleanup y139 focales Windows/Linux por
   perfil PASS; compilación/pip check/diff PASS. Protocolo,
   renderer/SQL/PDF intactos; I/O/espacio temporal adicional. Snapshot/JSON hijo/
-  PDF final siguen completos; no RSS/SLA/end-to-end. Push/CI propios pendientes.
-  DESKTOP_HISTORY_PDF_INPUT_STREAM.md.
+  PDF final siguen completos; no RSS/SLA/end-to-end. Push f2f44b3/a9186cc
+  cumplido; propia CI38825858316 SUCCESS ambos intento1, 602/557 UI/API,
+  11 nuevas confirmadas en ambos, 15 scripts y ambos27 media/renders/runtime/
+  upgrade/remove/artifacts. DESKTOP_HISTORY_PDF_INPUT_STREAM.md.
 - Retención PDF durante entrega del temporal `15fd367` publicada: separar escritura
   de entrega libera bytes/memoryviews sin cambiar receipt/guardas/rename/cleanup.
   Seis nuevas, 730 oficiales/cleanup y 128 focales Windows/Linux por perfil;
@@ -139,7 +148,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar input JSON por temporal worker,
+1. **Deuda técnica restante:** publicar/verificar guarda de intención Cultivos,
+   diseñar WRITE background con slot independiente de vida de página;
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y

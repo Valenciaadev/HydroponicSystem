@@ -81,6 +81,7 @@ intento 1, SHA4bb4512: 585/540 UI/API (1 skip cada uno), 15 scripts y ambos
 cinco perfil y ocho temas/clics en ambas arquitecturas. Sin rerun/SIGSEGV nuevo.
 El sucesor `15fd367` libera buffers PDF antes de entregar el temporal;
 publicado con51f118f, CI38699565376 SUCCESS ambos intento1:
-DESKTOP_HISTORY_PDF_STAGE_RETENTION.md. Input JSON worker local posterior
-todavía sin CI propia: DESKTOP_HISTORY_PDF_INPUT_STREAM.md.
+DESKTOP_HISTORY_PDF_STAGE_RETENTION.md. Input JSON worker posterior publicado
+cona9186cc/CI38825858316 SUCCESS ambos intento1:
+DESKTOP_HISTORY_PDF_INPUT_STREAM.md.
 #27/PERF-01 permanecen abiertos, sin avanzar a otro issue por este seguimiento.

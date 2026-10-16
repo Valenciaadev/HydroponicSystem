@@ -1,7 +1,10 @@
 # Historial — entrada JSON del renderer mediante temporal del worker
 
-2026-10-15. PERF-01 / HD-022 / Desktop #27, Fase 31. Código `f2f44b3` local;
-push y CI propia pendientes. No cambia el renderer, SQL ni el diseño del PDF.
+2026-10-15. PERF-01 / HD-022 / Desktop #27, Fase 31. Código `f2f44b3`
+publicado con `a9186cc`. Propia CI `38825858316` SUCCESS ambos jobs intento1,
+602/557 UI/API, 11 regresiones confirmadas en ambos, 15 scripts y ambos27
+media/renders/runtime/upgrade/remove/artifacts. Sin rerun/SIGSEGV nuevo en
+ese pipeline. No cambia el renderer, SQL ni el diseño del PDF.
 
 ## Auditoría y diseño
 

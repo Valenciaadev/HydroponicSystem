@@ -92,8 +92,9 @@ temporal, antes de ofrecerlo/esperar a Qt. Seis nuevas, 730 oficiales/cleanup
 y128 focales Windows/Linux por perfil; sin cambiar receipt/rename/guardas.
 DESKTOP_HISTORY_PDF_STAGE_RETENTION.md; publicado con51f118f,
 CI38699565376 SUCCESS ambos intento1, 591/546 UI/API, seis retención ambos
-y ambos27 media/renders/runtime/artifacts. Sucesor input JSON worker local:
-DESKTOP_HISTORY_PDF_INPUT_STREAM.md; su push/CI propia siguen pendientes.
+y ambos27 media/renders/runtime/artifacts. Sucesor input JSON worker:
+DESKTOP_HISTORY_PDF_INPUT_STREAM.md; publicado cona9186cc, propia
+CI38825858316 SUCCESS ambos intento1, 602/557 UI/API, 11 nuevas ambos.
 No rehacer staging ni confundir retención poswrite con streaming del render.
 
 La finalización os.replace, guardas y logging siguen en Qt y pueden costar
