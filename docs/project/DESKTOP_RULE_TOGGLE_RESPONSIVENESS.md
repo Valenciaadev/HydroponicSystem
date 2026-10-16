@@ -93,8 +93,9 @@ Después de propia publicación/CI, auditar eliminación de ambas familias por
 separado: confirmación en Qt y contexto tras el modal, borrado lógico/historial,
 expected_version solo donde existe y resultado posterior al commit. No cambiar
 política física ni presentar eliminación como cancelación/ACK del equipo.
-Auditoría y slice eliminación completados localmente en17a1578; su propia
-publicación/CI siguen pendientes. No rehacer habilitar/pausar.
+Auditoría y slice eliminación publicados en17a1578/11166b2; propia CI38973294768
+ARM verde/amd64 roja por CI-06, fix test-only local2474542 pendiente de propia
+publicación/CI. No rehacer habilitar/pausar ni presentar el run rojo como verde.
 
 Sin cancelación SQL, durabilidad extra, bloqueo global entre clientes, menor
 RSS/latencia medida ni SLA DB/red/Jetson. Otras WRITE/control, volumen/paging/

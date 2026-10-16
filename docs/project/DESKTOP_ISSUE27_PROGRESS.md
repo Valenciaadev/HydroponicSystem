@@ -13,7 +13,23 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Eliminación Auto y Smart async local17a1578: confirmación Qt/No predeterminado,
+- Guardas modal dosis localc6b24cb: tres negativos reproducidos solo con puertos
+  falsos; actor original válido/guardas antes de WRITE y delivery, invalidación
+  latched por cambio observado/hide/close/done, modal one-shot y busy durante
+  request/notificación. No adopta sesión nueva ni reentra; hide de ActuatorView
+  rechaza raíz única. Solicitud aceptada no se cancela, resultado viejo se
+  descarta sin confirmar aplicación.17 nuevas,1009 oficiales fresh Corev7/
+  MariaDB10.6 temporal/cleanup y135 finales por perfil Windows Qt windows
+  explícito/Linux vendor/venv PASS. Servicio/SQL/calibración/gateway y envío Qt
+  síncrono intactos; no worker físico. DESKTOP_DOSING_MODAL_LIFECYCLE.md.
+- CI-06: propia CI38973294768 ARM SUCCESS808 UI/API/27 media/artifact; amd64
+  FAILURE853 UI/API por prueba catálogos que afirma WRITE antes de ejecutarse,
+  GeneratorExit secundario. Reproducción retenida también en archivefd07e8a.
+  Fix test-only local2474542 espera writer/pending/READ y teardown, conserva
+  payload/una llamada y añade caso retenido crear/editar × Auto/Smart.153 finales
+  por perfil PASS. Suite1009 precede nueva prueba; no oficial1010 ni rerun remoto.
+  DESKTOP_RULE_CATALOG_TEST_SYNC.md; ambos commits locales esperan push/CI propia.
+- Eliminación Auto y Smart async17a1578 publicada con11166b2: confirmación Qt/No predeterminado,
   target copiado y snapshot frozen antes de modal/pool, UUID y versión solo
   Smart; guarda de sesión tras modal. Auto conserva borrado lógico/next_run
   limpio sin expected_version; Smart conflicto/not-found/versión+1. Ambos
@@ -24,8 +40,9 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   75 iniciales,992 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup y282
   finales por perfil Windows Qt windows explícito/Linux vendor/venv PASS;
   compile/pip check/diff/staging PASS, sin fallos nuevos. Guía
-  DESKTOP_RULE_DELETE_RESPONSIVENESS.md; propio push/CI pendientes. Después,
-  auditar solicitudes de control/dosificación solo con simulación, sin hardware.
+  DESKTOP_RULE_DELETE_RESPONSIVENESS.md; propia CI38973294768 roja por CI-06
+  arriba,23 eliminación confirmadas ambas; no acreditar runtime/renders/media
+  amd64 saltados. Sin rerun ni causa Qt/OS atribuida. No rehacer borrado lógico.
 - Habilitar/pausar Auto y Smart async24e2501 publicados confd07e8a: UUID/estado deseado frozen
   antes de pool, versión solo Smart. Auto conserva calendario/hora normal y
   next_run, sin expected_version; Smart conserva no-op con misma versión y
@@ -312,8 +329,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 ## Falta para poder cerrar #27
 
 1. **Deuda técnica restante:** Cultivos y Usuarios/registro ya publicados con
-   evidencia arriba; no rehacerlos. Verificar el sucesor de eliminación y
-   auditar control/dosificación solo con simulación,
+   evidencia arriba; no rehacerlos. Verificar guardas dosis/fix CI-06 y
+   auditar toggle manual/afinidad gateway con SAFE_OFF solo con simulación,
    preservando actor, versión, transacción y resultado ambiguo;
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento

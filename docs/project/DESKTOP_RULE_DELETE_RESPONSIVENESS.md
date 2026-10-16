@@ -1,6 +1,7 @@
 # Reglas — eliminación confirmada fuera de Qt
 
-2026-10-16. Código local17a1578. Fase31 / PERF-01 / HD-022 / Desktop #27 OPEN. Solo eliminación
+2026-10-16. Código17a1578 publicado con11166b2. CI38973294768 roja por CI-06.
+Fase31 / PERF-01 / HD-022 / Desktop #27 OPEN. Solo eliminación
 de AutomationView y SmartRuleView(defer_load=True), ruta Home. No SQL, permisos,
 calendarios, dependencias, transporte ni contratos nuevos. No opera hardware.
 
@@ -65,13 +66,23 @@ hydrobox-automation-repository-test-20261016124523-e8cd4b confirmados.
 282/282 finales PASS por perfil: Windows Qt windows explícito, Linux vendor
 y Linux venv system-site-packages. Linux offline/network none sobre imagen
 existente, sin JetPack/HIL. Compilación/pip check/diff/staging completo PASS.
-Sin fallos nuevos en estas matrices. Propio push/CI pendientes.
+Sin fallos nuevos en esas matrices locales. Publicación/CI propia auditadas abajo.
 
 Push autorizado24e2501/fd07e8a cumplido: propia CI38949242042 SUCCESS ambos
 jobs intento1, SHAfd07e8a82608be796b44540e7d42927a2d69ef2b:830/785 UI/API
 (1 skip OpenAPI cada uno),22 toggle confirmadas en cada arquitectura,15 scripts
 y ambos27 media/runtime/renders/artifacts; sin rerun. Ese run valida habilitar/
 pausar, NO este sucesor de eliminación aún local.
+
+Push autorizado17a1578/11166b2 cumplido: propia CI38973294768 intento1,
+SHA11166b224c3f4a7bd48979f3c84ccebc0ae6300c: ARM64 SUCCESS808 UI/API (1 skip),
+27 media/artifact; amd64 FAILURE853 UI/API (1 fail/1 GeneratorExit secundario/
+1 skip) en test_confirmed_edit_keeps_version_and_selected_keys.23 eliminación
+confirmadas en cada arquitectura;15 scripts amd64 PASS, sin acreditar etapas
+runtime/renders/media saltadas. No rerun. CI-06 reproduce fixture que afirma
+WRITE antes de ejecutarse también en archive previofd07e8a; fix test-only local
+2474542 con153 focales por perfil, propia CI pendiente. Ver
+DESKTOP_RULE_CATALOG_TEST_SYNC.md. No atribuir el fallo a borrado lógico ni Qt/OS.
 
 ## Continuidad y límites
 
@@ -80,6 +91,9 @@ y dosificación: captura de actor/intent, persistencia, gateway y tracking. Solo
 lectura/simulación; antes de mover escrituras diseñar su frontera de aceptación
 y resultado ambiguo, sin retry físico automático ni mezclar desired/reported o
 sent/ACK. No implementar transporte real ni operar bombas por esta auditoría.
+Auditoría cumplida y guardas acotadas de modal de dosis localc6b24cb:
+DESKTOP_DOSING_MODAL_LIFECYCLE.md. Envíos físicos siguen síncronos/contrato
+existente; auditar toggle/afinidad con SAFE_OFF solo tras verificar CI propia.
 
 Sin cancelación SQL, durabilidad extra, menor RSS/latencia medida ni SLA DB/red/
 Jetson. Otras WRITE/control, volumen/paging/draw/disco, CI-01, manuales y
