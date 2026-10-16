@@ -68,8 +68,12 @@ tienen slices posteriores publicados; CURRENT_STATE conserva refs/CI exactas.
 DESKTOP_USER_MODAL_LIFECYCLE.md documenta guarda1546073 publicada con7f20ae9:
 propia CI38832353569 SUCCESS ambos intento1, 645/600 UI/API y19 lifecycle
 Usuarios en cada arquitectura. Altas/ediciones/desactivación usuario/epoch,
-parentage y no reentrada. No es WRITE
-background; hash/SQL de Usuarios y registro y READ legacy permanecen síncronos.
+parentage y no reentrada. Esa guarda no era WRITE background. Sucesor local
+16c9fae añade desactivación en worker para Home defer_load, slot/pending hasta
+relectura, contexto y resultado ambiguo sin retry/rollback fingido; 16 nuevas,
+801 oficiales/cleanup y92 focales Windows/Linux por perfil PASS. Su propia CI
+pendiente; DESKTOP_USER_WRITE_RESPONSIVENESS.md. Alta/edición, standalone y
+READ legacy permanecen síncronos.
 Otras escrituras/volumen/draw/metadata siguen pendientes. No interrupción del
 SQL en vuelo, cancelación física, paging nuevo,
 marco UI nuevo, Docker/OS/infraestructura real ni aceptación visual física.

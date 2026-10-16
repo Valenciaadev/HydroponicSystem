@@ -13,22 +13,30 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- CI-04 corregido localmente en039d07d: paleta explícita de test y ThemeFilter
+- Desactivación async16c9fae local: Home defer_load admite port/ID/allowlist puros
+  una vez en worker, slot por página/pending hasta relectura; guarda usuario/epoch
+  y señal/aviso actuales, sin retry/rollback fingido o abort de WRITE aceptado.
+  16 nuevas, 801 oficiales/cleanup y92 focales Windows/Linux por perfil PASS;
+  compile/pip check/diff PASS. SQL/último admin/compat sync intactos; alta/edición
+  siguen sync. DESKTOP_USER_WRITE_RESPONSIVENESS.md; push/CI propia pendientes.
+- CI-04 publicado en039d07d: paleta explícita de test y ThemeFilter
   local, sin alterar UI/QSettings/filtro de QApplication. Nueva regresión en
   procesos frescos para ambos órdenes; control negativo publicado falla como
   previsto. 76 focales Windows/Linux por perfil, 29 invertidas Windows y17 por
   perfil Linux PASS; compile/pip check/diff PASS. Solo tests/CI, sin repetir DB.
-  DESKTOP_VISUAL_TEST_ISOLATION.md; push/CI propia pendientes, no aislamiento
+  Con9964f0a: propia CI38835196285 SUCCESS ambos intento1, 646/601 UI/API,
+  regresión confirmada en ambas y ambos27 media/renders/runtime/artifacts;
+  sin rerun/SIGSEGV nuevo. DESKTOP_VISUAL_TEST_ISOLATION.md; no aislamiento
   universal de todas las suites ni cierre de PERF-01.
 - Guarda Usuarios1546073 publicada: alta/edición/desactivación ligadas al usuario/epoch
   y cadena de diálogos con parent; impide WRITE previo o presentación posterior
   en otra sesión. 19 nuevas, 784 oficiales/cleanup y75 focales Windows/Linux por
-  perfil PASS. Hash/SQL siguen síncronos; standalone/bootstrap compatible.
+  perfil PASS. Esa guarda no movía hash/SQL; standalone/bootstrap compatible.
   Con7f20ae9: propia CI38832353569 SUCCESS ambos intento1, 645/600 UI/API,
   19 nuevas en cada arquitectura y ambos27 media/renders/runtime/artifacts;
   sin rerun/SIGSEGV nuevo. DESKTOP_USER_MODAL_LIFECYCLE.md. CI-04 documenta
   dependencia de orden visual anterior reproducida también ena7cd978 (17, un
-  fallo); sucesor local039d07d corrige contexto sin omitir comprobación del borde.
+  fallo); sucesor039d07d publicado corrige contexto sin omitir comprobación del borde.
 - WRITE Cultivos en worker `d1a661c` publicado: Home defer_load conserva port/ID y slot
   hasta terminar aunque cambie la página; sin QWidget/actor mutable, retry o
   rollback fingido. Relectura y confirmación usuario/epoch, compat sync.

@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-15**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: WRITE Cultivos y guarda Usuarios publicados/CI propia verde. CI-04 (orden visual) corregido localmente; hash/SQL Usuarios siguen síncronos. Volumen/SQL paging/disco/otras escrituras y fases32–34 pendientes.**
+HD-022 / Desktop #27: CI-04 publicado/CI propia verde. Desactivación Usuarios en worker implementada localmente; guardas conservadas, alta/edición y compat standalone siguen síncronas. Volumen/SQL paging/disco/otras escrituras y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `7f20ae9` (guarda Usuarios `1546073`); Linux `38832353569` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | HEAD código `039d07d` aislamiento CI-04 + checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `9964f0a` (CI-04 `039d07d`); Linux `38835196285` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | HEAD código `16c9fae` desactivación async + checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -1267,9 +1267,25 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    invertidas (visual+packaging+regresión) y17/17 invertidas por perfil Linux.
    Compilación/pip check/diff PASS. No nuevo runtime/SQL: sin repetir MariaDB;
    784 oficiales anteriores pertenecen a1546073, no incluyen la regresión nueva.
-   DESKTOP_VISUAL_TEST_ISOLATION.md. Pedir autorización para publicar
-   `039d07d` + checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile
-   sin cambios. Verificar ambos jobs, regresión de órdenes y19 de Usuarios,
+   DESKTOP_VISUAL_TEST_ISOLATION.md. Push autorizado039d07d/9964f0a cumplido:
+   propia CI38835196285 SUCCESS ambos intento1, SHA9964f0a; 646/601 UI/API,
+   regresión CI-04 confirmada en cada arquitectura, 15 scripts y ambos27 media/
+   renders/runtime/upgrade/remove/artifacts; sin rerun/SIGSEGV nuevo.
+   Nuevo16c9fae: Home defer_load acepta desactivación en BackgroundCall con
+   operation/target_id/public_error puros; no QWidget/getter actor en worker.
+   Una llamada, True estricto confirma; resultado ambiguo conserva mensaje
+   público, sin retry/rollback fingido. Guarda usuario/epoch antes de dispatch y
+   presentación; cerrar/hide/destruir no aborta escritura aceptada (incluso en
+   pool). Slot por página hasta fin; pending hasta relectura. READ anterior no
+   libera busy; señal interna coalescida/confirmación visible tras relectura.
+   Cambios de vida descartan presentación y releen estado actual, no revive SQL.
+   Sin SQL/permisos/transacción nuevos; último admin y compat sync conservados.
+   Alta/edición siguen sync. 16 nuevas, 801/801 oficiales fresh Corev7/cleanup y
+   92/92 focales Windows nativo, Linux vendor y Linux venv; compile/pip check/
+   diff PASS. DESKTOP_USER_WRITE_RESPONSIVENESS.md. Pedir autorización para publicar
+   `16c9fae` + checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile
+   sin cambios. Verificar ambos jobs, 16 nuevas WRITE Usuarios/19 lifecycle,
+   regresión de órdenes,
    nueva frontera perfil/identidad, frames/gutter/page-volume/stream/compat,
    módulos restaurados/guard,
    además del resto del pipeline; no usar CI anterior como propia;
@@ -1287,12 +1303,11 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    No rehacerlos ni unificar política OS/IANA incidentalmente.
    Input JSON f2f44b3 publicado cona9186cc/CI verde; no rehacerlo.
    Guarda4cee604 y worker WRITE Cultivos d1a661c publicados/CI propia verde;
-   no rehacerlos. Guarda de Usuarios1546073 publicada/CI propia verde; CI-04
-   corregido localmente en039d07d. No rehacerlos. Tras publicar/verificar CI-04,
-   mover una frontera WRITE de Usuarios a worker (primero desactivación, contrato
-   bool/conexión propia), con slot independiente de página y relectura;
-   conservar guardas/target capturado/resultado ambiguo, no retry automático.
-   Alta/edición incluyen hash y lectura después de commit; auditar por separado,
+   no rehacerlos. Guarda de Usuarios1546073 y CI-04/039d07d publicados/CI propia
+   verde; desactivación async16c9fae local. No rehacerlos. Tras publicar/verificar
+   su CI, auditar edición y alta por separado: hash, lectura después de commit,
+   snapshot/slot independiente de página/relectura/guardas/resultado ambiguo.
+   No retry automático ni promesa de rollback por error de la lectura posterior;
    no agrupar cambios de contrato incidentalmente. Después Reglas/control.
    No mover de golpe
    las operaciones físicas ni cambiar actor/transacción/retry/ACK.
@@ -1314,7 +1329,7 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    compatible se conserva. No rehacerlo ni llamar streaming end-to-end.
    No renderer async nuevo ni SQL paging implementado por este slice.
    No rehacer PDF ni pasar figuras Qt a worker. No cambiar
-   timestamps UTC persistidos ni mover WRITE incidentalmente.
+   timestamps UTC persistidos ni mover otras WRITE incidentalmente.
    Preservar desired/reported,
    sent/ACK y resultado ambiguo sin rollback/retry físico fingido.
    Después PERF-01 por fronteras: lecturas/snapshots queued y PDF con ownership

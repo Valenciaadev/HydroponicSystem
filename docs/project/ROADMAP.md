@@ -847,13 +847,21 @@ Linux por perfil PASS. Hash/SQL siguen síncronos, bootstrap compatible;
 DESKTOP_USER_MODAL_LIFECYCLE.md. Push1546073/7f20ae9 cumplido: propia
 CI38832353569 SUCCESS ambos intento1, 645/600 UI/API, 19 lifecycle cada
 arquitectura y ambos27 media/renders/runtime/artifacts; sin rerun/SIGSEGV nuevo.
-CI-04 anterior reproducido también ena7cd978: corregido localmente039d07d,
+CI-04 anterior reproducido también ena7cd978: corregido/publicado039d07d,
 paleta explícita de test/normalización local, sin cambiar UI ni filtro global.
 Regresión nueva en procesos frescos con ambos órdenes; 76 focales Windows y
 cada perfil Linux, 29 invertidas Windows y17 invertidas por perfil Linux PASS.
 Solo tests/CI/compile/pip check/diff; sin repetir MariaDB por este slice.
-DESKTOP_VISUAL_TEST_ISOLATION.md; su propio push/CI pendientes. Después WRITE
-Usuarios por frontera (desactivación primero, sin mezclar alta/edición/Reglas).
+DESKTOP_VISUAL_TEST_ISOLATION.md. Push039d07d/9964f0a cumplido: propia
+CI38835196285 SUCCESS ambos intento1, 646/601 UI/API y regresión en ambos,
+15 scripts y ambos27 media/renders/runtime/upgrade/remove/artifacts. Sin rerun/
+SIGSEGV nuevo. Nuevo16c9fae local: desactivación Home defer_load en worker,
+port/ID/allowlist puros, slot por página/pending hasta relectura y contexto sin
+retry/rollback fingido. Cerrar/hide/destruir no aborta WRITE aceptado (incluso
+en pool); SQL/último admin/compat sync intactos. 16 nuevas, 801 oficiales/cleanup
+y92 focales Windows/Linux por perfil PASS; compile/pip check/diff PASS.
+DESKTOP_USER_WRITE_RESPONSIVENESS.md; propio push/CI pendientes. Después auditar
+alta/edición por separado (hash/lectura después de commit), antes de Reglas/control.
 Otras escrituras/volumen/paging/disco/draw/fases32–34
 siguen abiertas; no hardware/contratos/deployment nuevos.
 

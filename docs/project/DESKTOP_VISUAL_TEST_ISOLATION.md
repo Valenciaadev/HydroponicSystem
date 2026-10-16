@@ -1,7 +1,7 @@
 # CI-04 — contexto explícito de la prueba de formularios
 
-2026-10-15. HD-022 / Desktop #27, Fase 31. Código local `039d07d`;
-push/CI propia pendientes. Solo tests y selección de tests en CI; sin cambios
+2026-10-15. HD-022 / Desktop #27, Fase 31. Código `039d07d` publicado con9964f0a;
+CI propia verde. Solo tests y selección de tests en CI; sin cambios
 de interfaz, SQL, permisos, dependencias o comportamiento de escritura.
 
 ## Causa y corrección
@@ -55,11 +55,14 @@ SUCCESS ambos intento1, SHA7f20ae9, 645/600 UI/API, 19 lifecycle Usuarios en
 cada arquitectura, 15 scripts y ambos27 media/renders/runtime/upgrade/remove/
 artifacts. Sin rerun/SIGSEGV; no es CI de039d07d.
 
-Publicar con autorización y comprobar ambos jobs de su propia CI. CI-04 queda
-corregido localmente, no como garantía universal de independencia de todas las
-suites. Después migrar una frontera de WRITE de Usuarios; desactivación tiene
-contrato bool y conexión/transacción propias, y evita mezclar incidentalmente el
-hash/lectura posterior al commit del alta/edición. Conservar target/actor capturados,
-guardas, single-flight hasta finalizar, resultado ambiguo y relectura sin retry
-automático. No mover de golpe control físico/Reglas ni cambiar sent/ACK.
+Push039d07d/9964f0a cumplido: propia CI38835196285 SUCCESS ambos intento1,
+SHA9964f0a, 646/601 UI/API, regresión CI-04 confirmada en ambas arquitecturas,
+15 scripts y ambos27 media/renders/runtime/upgrade/remove/artifacts. Sin rerun/
+SIGSEGV nuevo; no independencia universal de todas las suites ni CI del sucesor.
+
+La auditoría siguiente produjo16c9fae local: desactivación en worker con
+contrato bool/conexión propia, guardas y relectura sin retry/rollback fingido.
+DESKTOP_USER_WRITE_RESPONSIVENESS.md; su propio push/CI pendientes. Alta/edición
+siguen sync, sin mezclar su hash/lectura después de commit o control físico/Reglas.
+No cambiar sent/ACK.
 #27/PERF-01/CTRL-01/OPS-01 siguen abiertos; no acción Jetson ahora.

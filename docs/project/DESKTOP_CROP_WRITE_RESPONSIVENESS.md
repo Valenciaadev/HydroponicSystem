@@ -99,5 +99,7 @@ No cerrar #27/PERF-01/CTRL-01/OPS-01 por este slice, ni tocar Web/Mobile,
 hardware/Jetson, servidor, secretos o deployment. Mi cuenta ya usa worker.
 La siguiente auditoría produjo guarda de Usuarios (sin mover WRITE), publicada
 con1546073/7f20ae9, propia CI38832353569 SUCCESS ambos intento1, 645/600 UI/API
-y19 nuevas por arquitectura. DESKTOP_USER_MODAL_LIFECYCLE.md; CI-04 local
-posterior no mueve hash/SQL a worker ni acredita su propia publicación/CI.
+y19 nuevas por arquitectura. DESKTOP_USER_MODAL_LIFECYCLE.md; CI-04/039d07d
+publicado con9964f0a/propiaCI38835196285 verde. Sucesor local16c9fae añade
+desactivación Usuarios en worker, no alta/edición: DESKTOP_USER_WRITE_RESPONSIVENESS.md.
+No usar estos runs como CI propia de esa nueva escritura.
