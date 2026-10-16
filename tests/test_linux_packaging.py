@@ -56,6 +56,7 @@ class LinuxPackagingTests(unittest.TestCase):
                                'tests.test_smart_rule_edit_responsiveness',
                                'tests.test_automation_edit_responsiveness',
                                'tests.test_rule_toggle_responsiveness',
+                               'tests.test_rule_delete_responsiveness',
                                'tests.test_visual_test_isolation'):
                     self.assertIn(module, executed, f'{job} lost {module}')
 

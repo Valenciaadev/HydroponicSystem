@@ -40,7 +40,10 @@ from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.presentation_text import local_time, execution_action, execution_result
 from views.rule_reads import RuleReadLifecycle, rule_list_mutation
-from views.rule_writes import AutomationCreateSnapshot, AutomationEditSnapshot, AutomationToggleSnapshot
+from views.rule_writes import (
+    AutomationCreateSnapshot, AutomationEditSnapshot,
+    AutomationToggleSnapshot, AutomationDeleteSnapshot,
+)
 from views.rule_history import RuleExecutionHistoryDialog
 from views.rule_errors import DST_ERROR, RuleInteractionExpired, public_rule_error, report_rule_failure
 from views.ui_components import (
@@ -854,16 +857,21 @@ class AutomationView(RuleReadLifecycle, QWidget):
     @rule_list_mutation
     def delete_rule(self, rule):
         try:
+            target = dict(rule)
+            snapshot = AutomationDeleteSnapshot.capture(target) if self._defer_load else None
             answer = self._run_rule_confirmation(
                 exec_message_box, self, "Eliminar automatización",
-                f"¿Eliminar ‘{rule['name']}’? El historial se conservará.",
+                f"¿Eliminar ‘{target['name']}’? El historial se conservará.",
                 icon=QMessageBox.Question, buttons=QMessageBox.Yes | QMessageBox.No,
                 default_button=QMessageBox.No,
             )
             if answer != QMessageBox.Yes:
                 return
             self._require_rule_context()
-            self.service.delete(rule["rule_uuid"])
+            if self._defer_load:
+                self._start_rule_delete(self.service.delete, snapshot)
+                return
+            self.service.delete(target["rule_uuid"])
             self.refresh()
         except Exception as error:
             self._error(self, error, "delete")

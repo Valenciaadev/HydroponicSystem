@@ -285,7 +285,8 @@ class RuleReadResponsivenessTests(unittest.TestCase):
             view.service.set_enabled.assert_called_once()
 
     def test_failed_mutation_discards_old_read_even_in_nested_error_loop(self):
-        for view, query, rule in self.variants():
+        # The standalone path retains synchronous mutation/modal semantics.
+        for view, query, rule in self.variants(defer=False):
             read, entered, release = self.delayed([rule])
             query.side_effect = read
             view.refresh_async()
@@ -304,7 +305,7 @@ class RuleReadResponsivenessTests(unittest.TestCase):
             self.assertFalse(view._mutation_active)
 
     def test_mutation_reentry_is_blocked_and_nested_refresh_waits_for_write_exit(self):
-        for view, query, rule in self.variants():
+        for view, query, rule in self.variants(defer=False):
             query.reset_mock()
             def write(*args, **kwargs):
                 view.delete_rule(rule)

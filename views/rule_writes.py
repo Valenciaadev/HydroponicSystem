@@ -25,6 +25,14 @@ TOGGLE_UNCONFIRMED = (
     "no se ha reintentado automáticamente."
 )
 TOGGLE_CONFIRMED = "Estado de habilitación confirmado. No confirma la ejecución del equipo."
+DELETE_UNCONFIRMED = (
+    "No se pudo confirmar la eliminación. Actualiza la lista antes de volver a intentarlo; "
+    "no se ha reintentado automáticamente."
+)
+DELETE_CONFIRMED = (
+    "Eliminación de la regla confirmada. El historial se conserva; "
+    "no confirma una detención del equipo."
+)
 
 
 def _plain_value(value):
@@ -234,6 +242,68 @@ def toggle_smart_rule(operation, snapshot):
         return False, public_rule_error(error, "smart_rules", "toggle")
 
 
+@dataclass(frozen=True)
+class AutomationDeleteSnapshot:
+    rule_uuid: str
+
+    @classmethod
+    def capture(cls, rule):
+        rule_uuid = rule["rule_uuid"]
+        if type(rule_uuid) is not str or str(UUID(rule_uuid)) != rule_uuid:
+            raise ValueError("Unsupported rule delete target")
+        return cls(rule_uuid)
+
+
+@dataclass(frozen=True)
+class SmartRuleDeleteSnapshot:
+    rule_uuid: str
+    expected_version: int
+
+    @classmethod
+    def capture(cls, rule):
+        rule_uuid = AutomationDeleteSnapshot.capture(rule).rule_uuid
+        version = rule["version"]
+        if type(version) is not int or version <= 0:
+            raise ValueError("Unsupported rule delete version")
+        return cls(rule_uuid, version)
+
+
+def _deleted_result(result, snapshot):
+    if not isinstance(result, dict):
+        return False
+    enabled, deleted_at = result.get("is_enabled"), result.get("deleted_at")
+    return (result.get("rule_uuid") == snapshot.rule_uuid
+            and (enabled is False or type(enabled) is int and enabled == 0)
+            and type(deleted_at) is datetime and deleted_at.tzinfo is None)
+
+
+def delete_automation(operation, snapshot):
+    try:
+        result = operation(snapshot.rule_uuid)
+        confirmed = False
+        if _deleted_result(result, snapshot):
+            version = result.get("version")
+            confirmed = (type(version) is int and version > 0
+                         and "next_run_at" in result and result["next_run_at"] is None)
+        return confirmed, DELETE_UNCONFIRMED
+    except Exception as error:
+        report_rule_failure(error, "automation", "delete")
+        return False, public_rule_error(error, "automation", "delete")
+
+
+def delete_smart_rule(operation, snapshot):
+    try:
+        result = operation(snapshot.rule_uuid, expected_version=snapshot.expected_version)
+        confirmed = False
+        if _deleted_result(result, snapshot):
+            version = result.get("version")
+            confirmed = type(version) is int and version == snapshot.expected_version + 1
+        return confirmed, DELETE_UNCONFIRMED
+    except Exception as error:
+        report_rule_failure(error, "smart_rules", "delete")
+        return False, public_rule_error(error, "smart_rules", "delete")
+
+
 def _paused_automation(result):
     if not isinstance(result, dict):
         return False
@@ -279,6 +349,8 @@ class RuleWriteLifecycle:
         verb = "Creando" if self._rule_write_request[1] in ("create", "smart_create") else "Duplicando"
         if self._rule_write_request[1] in ("smart_edit", "edit", "smart_toggle", "toggle"):
             verb = "Actualizando"
+        if self._rule_write_request[1] in ("smart_delete", "delete"):
+            verb = "Eliminando"
         noun = "regla inteligente" if self._rule_component == "smart_rules" else "automatización"
         self.refresh_button.setText(f"{verb}…")
         self._show_notice(f"{verb} {noun}… Cerrar la vista no cancela una operación aceptada.")
@@ -303,6 +375,12 @@ class RuleWriteLifecycle:
 
     def _start_smart_rule_toggle(self, operation, snapshot):
         return self._start_rule_write("smart_toggle", lambda: toggle_smart_rule(operation, snapshot))
+
+    def _start_rule_delete(self, operation, snapshot):
+        return self._start_rule_write("delete", lambda: delete_automation(operation, snapshot))
+
+    def _start_smart_rule_delete(self, operation, snapshot):
+        return self._start_rule_write("smart_delete", lambda: delete_smart_rule(operation, snapshot))
 
     def _start_rule_write(self, kind, operation):
         if self._rule_write_pending or self._rule_writer.running:
@@ -346,6 +424,8 @@ class RuleWriteLifecycle:
 
     @staticmethod
     def _unconfirmed(kind):
+        if kind in ("smart_delete", "delete"):
+            return DELETE_UNCONFIRMED
         if kind in ("smart_toggle", "toggle"):
             return TOGGLE_UNCONFIRMED
         if kind in ("smart_edit", "edit"):
@@ -382,6 +462,8 @@ class RuleWriteLifecycle:
                 message = "Edición confirmada."
             if pending[1] in ("smart_toggle", "toggle"):
                 message = TOGGLE_CONFIRMED
+            if pending[1] in ("smart_delete", "delete"):
+                message = DELETE_CONFIRMED
         if failed:
             message += " No se pudo actualizar la lista. Pulsa Actualizar para consultar su estado."
         self._show_notice(message, error=not confirmed or failed)

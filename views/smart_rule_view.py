@@ -29,7 +29,10 @@ from views.rule_errors import RuleInteractionExpired, public_rule_error, report_
 from views.ui_components import EmptyStateCard, configure_modal_window, exec_message_box
 from views.display import available_screen_size
 from views.rule_reads import RuleReadLifecycle, rule_list_mutation
-from views.rule_writes import SmartRuleCreateSnapshot, SmartRuleEditSnapshot, SmartRuleToggleSnapshot
+from views.rule_writes import (
+    SmartRuleCreateSnapshot, SmartRuleEditSnapshot,
+    SmartRuleToggleSnapshot, SmartRuleDeleteSnapshot,
+)
 
 
 _ALLOWED_ACTUATOR_TYPES = {"water_pump", "light", "fan"}
@@ -505,16 +508,21 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
     @rule_list_mutation
     def delete_rule(self, rule):
         try:
+            target = dict(rule)
+            snapshot = SmartRuleDeleteSnapshot.capture(target) if self._defer_load else None
             answer = self._run_rule_confirmation(
                 exec_message_box, self, "Eliminar regla inteligente",
-                f"¿Eliminar ‘{rule['name']}’? El equipo dejará de usarla cuando reciba la siguiente actualización.",
+                f"¿Eliminar ‘{target['name']}’? El equipo dejará de usarla cuando reciba la siguiente actualización.",
                 icon=QMessageBox.Question, buttons=QMessageBox.Yes | QMessageBox.No,
                 default_button=QMessageBox.No,
             )
             if answer != QMessageBox.Yes:
                 return
             self._require_rule_context()
-            self.service.delete(rule["rule_uuid"], expected_version=rule["version"])
+            if self._defer_load:
+                self._start_smart_rule_delete(self.service.delete, snapshot)
+                return
+            self.service.delete(target["rule_uuid"], expected_version=target["version"])
             self.refresh()
         except Exception as error:
             self._error(self, error, "delete")
