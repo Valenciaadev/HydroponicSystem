@@ -19,6 +19,7 @@ from config.logging_config import get_logger, log_event
 from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.background import BackgroundCall
+from views.crop_writes import CropWriteLifecycle
 from views.ui_components import EmptyStateCard, configure_modal_window
 
 LOGGER = get_logger(__name__)
@@ -33,7 +34,7 @@ def format_range_value(value):
     return f"{number:.2f}".rstrip("0").rstrip(".")
 
 
-class CropManagementView(QWidget):
+class CropManagementView(CropWriteLifecycle, QWidget):
     crop_changed = pyqtSignal(int)
     def __init__(self, parent_app, embed=None, *, defer_load=False):
         super().__init__(parent_app)
@@ -58,6 +59,7 @@ class CropManagementView(QWidget):
         self._selection_timer = QTimer(self)
         self._selection_timer.setSingleShot(True)
         self._selection_timer.timeout.connect(self._deliver_queued_selection)
+        self._init_crop_writes()
         self.init_ui()
 
 
@@ -209,6 +211,8 @@ class CropManagementView(QWidget):
         self.update_button_text()
 
     def show_crop_selection_dialog(self):
+        if self._selection_writer.running:
+            return
         self.dialog = QDialog(self)  # Guardar referencia
         configure_modal_window(self.dialog)
         self.dialog.setWindowTitle("Seleccionar cultivo")
@@ -340,7 +344,7 @@ class CropManagementView(QWidget):
         target_layout.addStretch()
 
     def handle_crop_selection(self, crop_id):
-        if self._selection_pending or (self._defer_load and not self._accept_reads):
+        if self._selection_pending or self._selection_writer.running or (self._defer_load and not self._accept_reads):
             return
         if self._defer_load:
             try:
@@ -361,8 +365,7 @@ class CropManagementView(QWidget):
         if self.dialog:
             self.dialog.close()
 
-        # Do not present an unconfirmed selection as saved. QTimer defers the
-        # synchronous write; moving persistence off-thread belongs to PERF-01.
+        # The owned timer validates the current page before accepting a write.
         self.selection_notice.hide()
         self.select_crop_button.setText("Guardando…")
         self.select_crop_button.setEnabled(False)
@@ -382,7 +385,10 @@ class CropManagementView(QWidget):
         if request is not self._queued_selection_owner:
             return  # An old callback cannot execute or release a newer intent.
         self._queued_selection_owner = None  # Consume before entering persistence.
-        self.finalize_db_update(crop_id, _context=request)
+        if self._defer_load:
+            self._start_crop_write(crop_id, request, update_crop_selection)
+        else:
+            self.finalize_db_update(crop_id, _context=request)
 
     def update_ui_for_selection(self, crop_id):
         # Actualizar estilo de todas las tarjetas
@@ -402,6 +408,9 @@ class CropManagementView(QWidget):
         self.update()
 
     def finalize_db_update(self, crop_id, *, _context=None):
+        """Synchronous compatibility entrypoint; Home dispatches through its worker."""
+        if self._selection_writer.running:
+            return
         epoch = self._selection_epoch
         try:
             user_id = self._current_user_id() if self._defer_load else None
@@ -453,7 +462,7 @@ class CropManagementView(QWidget):
 
 
     def update_button_text(self):
-        if self._selection_pending:
+        if self._selection_pending or self._selection_writer.running:
             self.select_crop_button.setText("Guardando…")
             return
         if self._catalog_status == "loading":
@@ -467,6 +476,8 @@ class CropManagementView(QWidget):
         self.select_crop_button.setText("Cambiar de cultivo" if selected else "Selecciona tu cultivo")
 
     def load_crops(self):
+        if self._selection_writer.running:
+            return self.load_crops_async()
         self._reader.cancel_delivery()
         self._catalog_again = False
         self._range_snapshots = None  # Compatibility path retains synchronous reads.
@@ -522,6 +533,12 @@ class CropManagementView(QWidget):
     def load_crops_async(self):
         if not self._accept_reads:
             self._catalog_again = True
+            return False
+        if self._selection_writer.running:
+            self._catalog_again = True
+            self.refresh_button.setEnabled(False)
+            self.select_crop_button.setEnabled(False)
+            self.update_button_text()
             return False
         self._catalog_status = "loading"
         self._loaded_crops = None
@@ -589,7 +606,7 @@ class CropManagementView(QWidget):
         self.crops_layout.addWidget(EmptyStateCard("No se pudo cargar el catálogo", "Pulsa Actualizar para reintentar."))
 
     def _catalog_finished(self):
-        if self._reader.running:
+        if self._reader.running or self._selection_writer.running:
             return
         if self._selection_pending and self._selection_refresh is None:
             return  # A discarded old read cannot release a queued write's guard.
@@ -625,6 +642,7 @@ class CropManagementView(QWidget):
         self._accept_reads = False
         self._catalog_again = False
         self._reader.cancel_delivery()
+        self._selection_writer.cancel_delivery()  # Not an abort/rollback of accepted persistence.
         if self.dialog is not None:
             reader = getattr(self.dialog, "_crop_reader", None)
             if reader is not None:

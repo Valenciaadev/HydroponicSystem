@@ -39,7 +39,7 @@ class CropReadResponsivenessTests(unittest.TestCase):
             self.wait(lambda: not dialog._crop_reader.running)
         for view in self.views:
             view.close()
-            self.wait(lambda: not view._reader.running)
+            self.wait(lambda: not view._reader.running and not view._selection_writer.running)
             view.deleteLater()
         self.parent.deleteLater()
         self.app.processEvents()
@@ -288,11 +288,11 @@ class CropReadResponsivenessTests(unittest.TestCase):
             view.handle_crop_selection(8)
             queue.assert_called_once()
             queue.call_args.args[0]()
-            self.assertTrue(entered.wait(1))
+            self.wait(entered.is_set)
             self.assertEqual(len(spy), 0)
             self.assertTrue(view._selection_pending)
             release.set()
-            self.wait(lambda: not view._reader.running)
+            self.wait(lambda: not view._reader.running and not view._selection_writer.running)
         write.assert_called_once_with(8)
         self.assertEqual(list(spy), [[8]])
         self.assertEqual(view._loaded_crops, SELECTED)
@@ -332,7 +332,7 @@ class CropReadResponsivenessTests(unittest.TestCase):
              patch.object(crops, "get_crops", return_value=SELECTED), \
              patch.object(crops, "get_sensors_data", return_value=RANGES):
             queue.call_args.args[0]()
-            self.wait(lambda: not view._reader.running)
+            self.wait(lambda: not view._reader.running and not view._selection_writer.running)
         write.assert_called_once_with(8)
 
     def test_queued_write_is_not_executed_after_identity_change(self):
