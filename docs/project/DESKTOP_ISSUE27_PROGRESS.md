@@ -13,7 +13,20 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Habilitar/pausar Auto y Smart async local24e2501: UUID/estado deseado frozen
+- Eliminación Auto y Smart async local17a1578: confirmación Qt/No predeterminado,
+  target copiado y snapshot frozen antes de modal/pool, UUID y versión solo
+  Smart; guarda de sesión tras modal. Auto conserva borrado lógico/next_run
+  limpio sin expected_version; Smart conflicto/not-found/versión+1. Ambos
+  conservan historial/reloj del repository, servicios/SQL/transacción; aviso
+  no confirma parada física. Writer/pending hasta READ, usuario/epoch, puerto/
+  snapshot sin QWidget y bool/mensaje acotado; no retry/rollback post-commit ni
+  abort al cerrar. Standalone sync conserva target anterior al modal.23 nuevas,
+  75 iniciales,992 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup y282
+  finales por perfil Windows Qt windows explícito/Linux vendor/venv PASS;
+  compile/pip check/diff/staging PASS, sin fallos nuevos. Guía
+  DESKTOP_RULE_DELETE_RESPONSIVENESS.md; propio push/CI pendientes. Después,
+  auditar solicitudes de control/dosificación solo con simulación, sin hardware.
+- Habilitar/pausar Auto y Smart async24e2501 publicados confd07e8a: UUID/estado deseado frozen
   antes de pool, versión solo Smart. Auto conserva calendario/hora normal y
   next_run, sin expected_version; Smart conserva no-op con misma versión y
   conflicto/not-found. Writer/pending hasta READ, usuario/epoch y bool/mensaje
@@ -23,8 +36,9 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   finales por perfil Windows Qt windows explícito/Linux vendor/venv PASS;
   compile/pip check/diff/staging PASS. Cuatro fixtures READ adaptados a async,
   matriz74 final verde; no fallo nativo atribuido. Guía
-  DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md; propio push/CI pendientes. Después,
-  auditar eliminación por familia, sin operar hardware.
+  DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md; propia CI38949242042 SUCCESS ambos
+  intento1,830/785 UI/API y22 nuevas confirmadas ambas,15 scripts y ambos27
+  media/runtime/renders/artifacts. Sin rerun. No acredita eliminación sucesora.
 - Edición Auto asyncb97bb4f publicada con9beb14e: target/estado copiados antes del editor,
   snapshot frozen plano/días/Decimal/actor y puerto sin QWidget. Conserva activa/
   pausada/creador/calendario y hora normal del servicio, sin expected_version
@@ -298,8 +312,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 ## Falta para poder cerrar #27
 
 1. **Deuda técnica restante:** Cultivos y Usuarios/registro ya publicados con
-   evidencia arriba; no rehacerlos. Verificar el sucesor habilitar/pausar y
-   auditar eliminación de Reglas y control por separado,
+   evidencia arriba; no rehacerlos. Verificar el sucesor de eliminación y
+   auditar control/dosificación solo con simulación,
    preservando actor, versión, transacción y resultado ambiguo;
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento

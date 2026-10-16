@@ -1,6 +1,7 @@
 # Reglas — habilitar y pausar fuera de Qt
 
-2026-10-16. Código local24e2501. Fase31 / PERF-01 / HD-022 / Desktop #27 OPEN. Solo botones
+2026-10-16. Código24e2501 publicado confd07e8a, propia CI38949242042 verde.
+Fase31 / PERF-01 / HD-022 / Desktop #27 OPEN. Solo botones
 Activar/Pausar de AutomationView y SmartRuleView(defer_load=True), ruta Home.
 Sin SQL, permisos, calendario, dependencias ni contratos nuevos. No opera hardware.
 
@@ -72,13 +73,19 @@ hydrobox-automation-repository-test-20261016114141-8f8a2a confirmados.
 259/259 finales PASS por perfil: Windows Qt windows explícito, Linux vendor
 y Linux venv system-site-packages. Linux offline/network none sobre imagen
 existente, sin JetPack/HIL. Compilación/pip check/diff/staging completo PASS.
-Propio push/CI pendientes, no acreditados por CI del bloque anterior.
+Publicación/CI propia verificadas abajo, no acreditadas por CI del bloque anterior.
 
 Push autorizado b97bb4f/9beb14e cumplido: propia CI38940720034 SUCCESS ambos
 jobs intento1, SHA9beb14e64f144ce2527f5bbac1f2564b5077da4a:808/763 UI/API
 (1 skip OpenAPI cada uno),21 edición Auto confirmadas en cada arquitectura,
 15 scripts y ambos27 media/runtime/renders/artifacts. Sin rerun. Esa CI cubre
-edición Auto, NO este sucesor habilitar/pausar aún local.
+edición Auto, NO habilitar/pausar.
+
+Push autorizado24e2501/fd07e8a cumplido: propia CI38949242042 SUCCESS ambos
+jobs intento1, SHAfd07e8a82608be796b44540e7d42927a2d69ef2b:830/785 UI/API
+(1 skip OpenAPI cada uno),22 toggle confirmadas en cada arquitectura,15 scripts
+y ambos27 media/runtime/renders/artifacts; sin rerun. No acredita eliminación
+sucesora, descrita en DESKTOP_RULE_DELETE_RESPONSIVENESS.md.
 
 ## Continuidad y límites
 
@@ -86,6 +93,8 @@ Después de propia publicación/CI, auditar eliminación de ambas familias por
 separado: confirmación en Qt y contexto tras el modal, borrado lógico/historial,
 expected_version solo donde existe y resultado posterior al commit. No cambiar
 política física ni presentar eliminación como cancelación/ACK del equipo.
+Auditoría y slice eliminación completados localmente en17a1578; su propia
+publicación/CI siguen pendientes. No rehacer habilitar/pausar.
 
 Sin cancelación SQL, durabilidad extra, bloqueo global entre clientes, menor
 RSS/latencia medida ni SLA DB/red/Jetson. Otras WRITE/control, volumen/paging/

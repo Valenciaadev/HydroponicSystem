@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-16**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: edición Auto publicada/CI propia verde. Habilitar/pausar Auto y Smart async local24e2501,969 oficiales/259 focales por perfil PASS. Su propio push/CI pendiente. Eliminar/control, volumen/paging/disco y fases32–34 pendientes.**
+HD-022 / Desktop #27: habilitar/pausar publicado/CI propia verde. Eliminación Auto y Smart async local17a1578,992 oficiales/282 focales por perfil PASS. Su propio push/CI pendiente. Control, volumen/paging/disco y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `9beb14e` (edición Auto `b97bb4f`); Linux `38940720034` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `24e2501` habilitar/pausar reglas async + checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `fd07e8a` (habilitar/pausar `24e2501`); Linux `38949242042` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `17a1578` eliminación de reglas async + checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Edición Auto publicada/verificada; habilitar/pausar Auto y Smart async local/verificado conserva calendario y versiones por familia. Después de propia CI, auditar eliminación por separado. Sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **Habilitar/pausar publicado/verificado; eliminación Auto y Smart async local/verificada conserva confirmación Qt, borrado lógico/historial y versión por familia. Después de propia CI, auditar control y dosificación solo con simulación. Sin cambios físicos. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,7 +173,28 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
-Nuevo código local24e2501: habilitar/pausar ambas familias(defer_load=True)
+Nuevo código local17a1578: eliminación de ambas familias(defer_load=True)
+en worker tras confirmación Qt con No predeterminado y contexto actual. Tarjeta
+copiada y snapshot frozen UUID/versión solo Smart antes del modal/pool; no cambia
+el objetivo por mutación del dict durante confirmación. Standalone sync también
+copia target antes del modal. Auto conserva borrado lógico, limpiar next_run y
+versión positiva sin expected_version. Smart conserva conflicto/not-found y
+versión+1. Ambos conservan historial, hora del repository, servicios/SQL/lock/
+transacción; borrado lógico no equivale a parada/cancelación/ACK físico.
+Writer/pending común hasta READ, usuario/epoch y puerto/snapshot sin QWidget/
+getter; delivery bool/mensaje con UUID/deshabilitada/deleted_at UTC naive y
+versión/next_run por familia. No retry/rollback fingido post-commit/READ ni
+abort de WRITE aceptado al cerrar/sesión/destruir.23 nuevas;75 iniciales y
+992/992 oficiales fresh Corev7/MariaDB10.6 temporal/verificador/cleanup y
+ausencia del contenedor exacto20261016124523-e8cd4b confirmados.282/282 finales
+por perfil Windows Qt windows explícito/Linux vendor/venv, compile/pip check/
+diff/staging PASS; sin fallos nuevos. Guía DESKTOP_RULE_DELETE_RESPONSIVENESS.md.
+Propio push/CI pendientes. Después, auditar solicitudes de control/dosificación
+con simulación; no transporte real/hardware ni cierre de #27. Web/Mobile intactos.
+
+Historial inmediato publicado (no rehacer):
+
+Código24e2501 publicado confd07e8a: habilitar/pausar ambas familias(defer_load=True)
 en worker. Snapshot frozen de UUID/estado deseado antes de pool y versión solo
 Smart. Auto conserva recálculo de next_run con hora de procesamiento, pausa
 sin reloj/lectura de calendario y contrato sin expected_version. Smart conserva
@@ -188,10 +209,11 @@ MariaDB10.6 temporal/verificador/cleanup y ausencia del contenedor exacto
 explícito/Linux vendor/venv, compile/pip check/diff/staging PASS.74 focales tras
 adaptar cuatro pruebas READ de supuestos síncronos y corregir nombre del writer
 en teardown; sin atribuir esos fallos del fixture a Qt/OS. Guía:
-DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md. Propio push/CI pendientes. Después de
-propia CI, auditar eliminación de reglas; #27 OPEN, Web/Mobile intactos.
-
-Historial inmediato publicado (no rehacer):
+DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md. Push autorizado24e2501/fd07e8a cumplido:
+propia CI38949242042 SUCCESS ambos intento1, SHAfd07e8a82608be796b44540e7d42927a2d69ef2b:
+830/785 UI/API (1 skip OpenAPI cada uno),22 toggle confirmadas ambas,15 scripts
+y ambos27 media/runtime/renders/artifacts; sin rerun. No acredita eliminación
+sucesora local. #27 OPEN, Web/Mobile intactos.
 
 Códigob97bb4f publicado con9beb14e: edición AutomationView(defer_load=True) en worker.
 Tarjeta copiada antes del editor; snapshot frozen UUID/estado/definición plana/
@@ -1276,21 +1298,21 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Actual: pushb97bb4f/9beb14e cumplido, propia CI38940720034 SUCCESS ambos
-intento1,808/763 UI/API y21 edición Auto confirmadas ambas. Nuevo24e2501:
-habilitar/pausar Auto y Smart async,969 oficiales/259 focales por perfil PASS.
-Pedir autorización para publicar24e2501/checkpoint a Desktop origin/feature/db-v2.
-Verificar CI propia,22 toggle/21 edición Auto/19 edición Smart/19 creación Smart/
+Actual: push24e2501/fd07e8a cumplido, propia CI38949242042 SUCCESS ambos
+intento1,830/785 UI/API y22 toggle confirmadas ambas. Nuevo17a1578:
+eliminación Auto y Smart async,992 oficiales/282 focales por perfil PASS.
+Pedir autorización para publicar17a1578/checkpoint a Desktop origin/feature/db-v2.
+Verificar CI propia,23 delete/22 toggle/21 edición Auto/19 edición Smart/19 creación Smart/
 19 creación Auto/17 duplicación,13 revisión, cobertura previa y resto del pipeline.
-No usar38940720034 como evidencia del
+No usar38949242042 como evidencia del
 sucesor ni retries para ocultar fallos.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras CI verde, auditar eliminación de
-Automatizaciones y Smart Rules por separado dentro de Fase31/#27, preservando
-confirmación Qt, sesión tras modal, borrado lógico/historial y expected_version
-solo donde existe; no inicia/cierra otra issue. Diseñar antes de mover WRITE,
-conservar servicios/SQL y resultado ambiguo post-commit. No presentar borrar
-como cancelar ejecución/ACK físico. Control físico separado, sin mover
+y si se inicia/cierra issue**: tras CI verde, auditar solicitudes de control de
+Actuadores y dosificación dentro de Fase31/#27, solo con lectura/simulación.
+Preservar captura de actor/intent, persistencia, gateway y tracking, diseñando
+frontera de aceptación/resultado ambiguo antes de mover WRITE. No implementar
+transporte real ni operar bombas. No inicia/cierra otra issue; control físico
+separado, sin mover
 lo físico de golpe ni cambiar actor/transacción/retry/desired-reported/sent-ACK.
 Conservar frontera aceptación/cierre/resultado ambiguo y deuda. El historial
 inferior no autoriza republicar commits viejos ni rehacer slices publicados.
@@ -1504,9 +1526,12 @@ superior; no son solicitudes de push vigentes ni autorizan rehacer trabajo.
    Edición Auto publicada b97bb4f/9beb14e,947 oficiales/237 focales por perfil
    PASS; propia CI38940720034 SUCCESS ambos intento1,808/763 UI/API y21 nuevas
    ambas. DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md, no rehacerla.
-   Habilitar/pausar Auto y Smart local24e2501,969 oficiales/259 focales por perfil
-   PASS; DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md, propia publicación/CI pendientes.
-   Después, eliminación y otras escrituras de Reglas/control
+   Habilitar/pausar Auto y Smart publicados24e2501/fd07e8a,969 oficiales/259
+   focales por perfil PASS; propia CI38949242042 SUCCESS ambos intento1,830/785
+   UI/API y22 nuevas ambas. DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md, no rehacerlos.
+   Eliminación Auto y Smart local17a1578,992 oficiales/282 focales por perfil
+   PASS; DESKTOP_RULE_DELETE_RESPONSIVENESS.md, propia publicación/CI pendientes.
+   Después, solicitudes de control/dosificación solo con simulación y otras WRITE
    por fronteras, sin cambiar actor ni política física.
    No retry automático ni promesa de rollback por error de la lectura posterior;
    no agrupar cambios de contrato incidentalmente. Después Reglas/control.

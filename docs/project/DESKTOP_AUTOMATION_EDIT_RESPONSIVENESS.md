@@ -92,8 +92,8 @@ Smart usa expected_version y puede no aumentar versión si ya coincide el estado
 No aplicarles sin adaptar el validador de edición Smart que exige versión+1.
 Conservar guardas de sesión, resultados ambiguos y servicios/SQL; control físico
 permanece fuera. Eliminación se mantiene como frontera separada.
-Auditoría y slice habilitar/pausar cumplidos localmente en24e2501; ver
-DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md, con propia publicación/CI aún pendientes.
+Auditoría y slice habilitar/pausar publicados en24e2501/fd07e8a; ver
+DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md, propia CI38949242042 SUCCESS ambos intento1.
 
 Sin cancelación SQL, durabilidad extra, menor latencia/RSS o SLA DB/red/Jetson.
 Otras WRITE, volumen/paging/disco/draw, CI-01, manuales y aceptación integral

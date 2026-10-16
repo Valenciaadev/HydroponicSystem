@@ -946,7 +946,7 @@ por perfil Windows Qt windows explícito/Linux vendor/venv, compile/pip check/
 diff/staging PASS. DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md; propia CI38940720034
 SUCCESS ambos intento1,808/763 UI/API y21 nuevas confirmadas ambas,15 scripts y
 ambos27 media/runtime/renders/artifacts. Sin rerun; no acredita toggle sucesor.
-Habilitar/pausar Auto y Smart async local24e2501: UUID/estado deseado frozen
+Habilitar/pausar Auto y Smart async24e2501 publicados confd07e8a: UUID/estado deseado frozen
 antes de pool y versión solo Smart; puerto sin QWidget/getter. Auto conserva
 calendario/hora de procesamiento/next_run sin expected_version; Smart conserva
 conflicto/not-found y no-op con versión sin aumentar. Writer/pending hasta READ,
@@ -954,10 +954,23 @@ usuario/epoch y bool/mensaje público por familia, no retry/rollback post-commit
 ni abort al cerrar. Aviso no confirma ejecución física. Servicio/SQL/standalone
 intactos.22 nuevas,969 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup y259
 finales por perfil Windows Qt windows explícito/Linux vendor/venv, compile/pip
-check/diff/staging PASS. DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md; propio push/CI
-pendientes. Después de CI propia, auditar eliminación por familia: confirmación
-Qt, sesión tras modal, borrado lógico/historial y versión donde existe.
-Eliminar/control separados. No mover lo físico de golpe ni cambiar
+check/diff/staging PASS. DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md; propia CI38949242042
+SUCCESS ambos intento1,830/785 UI/API y22 nuevas confirmadas ambas,15 scripts y
+ambos27 media/runtime/renders/artifacts. Sin rerun; no acredita eliminación sucesora.
+Eliminación Auto y Smart async local17a1578: confirmación Qt/No predeterminado,
+target copiado/snapshot frozen antes de modal/pool, UUID y versión solo Smart,
+sesión actual tras modal. Auto conserva borrado lógico/next_run limpio sin
+expected_version; Smart conflicto/not-found/versión+1. Ambos conservan historial,
+reloj del repository/SQL/servicios/transacción, no parada/ACK físico. Writer/
+pending hasta READ, usuario/epoch y bool/mensaje por familia; sin QWidget/getter
+en worker, no retry/rollback post-commit ni abort al cerrar. Standalone sync
+con target anterior al modal.23 nuevas,75 iniciales,992 oficiales fresh Corev7/
+MariaDB10.6 temporal/cleanup y282 finales por perfil Windows Qt windows explícito/
+Linux vendor/venv, compile/pip check/diff/staging PASS; sin fallos nuevos.
+DESKTOP_RULE_DELETE_RESPONSIVENESS.md; propio push/CI pendientes. Después de CI
+propia, auditar solicitudes de control/dosificación solo con simulación, preservando
+actor/intent/persistencia/gateway/tracking y resultado ambiguo. No transporte real
+ni hardware. No mover lo físico de golpe ni cambiar
 actor/versión/transacción/retry/ACK.
 Otras escrituras/volumen/paging/disco/draw/fases32–34
 siguen abiertas; no hardware/contratos/deployment nuevos.
