@@ -58,6 +58,12 @@ class CropWriteResponsivenessTests(unittest.TestCase):
         self.wait(lambda: not view._selection_timer.isActive())
 
     def test_blocked_write_keeps_qt_alive_and_delivers_on_qt_after_reconciliation(self):
+        self.assert_live_write(timer_interval=5)
+
+    def test_live_write_probe_accepts_slower_timer_without_a_60ms_latency_claim(self):
+        self.assert_live_write(timer_interval=40)
+
+    def assert_live_write(self, *, timer_interval):
         view = self.view()
         operation, entered, release, calls = self.delayed_write()
         delivered, original = [], view._crop_write_completed
@@ -71,10 +77,16 @@ class CropWriteResponsivenessTests(unittest.TestCase):
         ticks = []
         timer = QTimer()
         timer.timeout.connect(lambda: ticks.append(get_ident()))
-        timer.start(5)
-        QTest.qWait(60)
-        timer.stop()
+        timer.start(timer_interval)
+        try:
+            # Qt may coalesce overdue ticks. Prove progress while the WRITE is
+            # still held, not an unsupported three-ticks-in-60ms timing SLA.
+            self.wait(lambda: len(ticks) >= 3)
+        finally:
+            timer.stop()
         self.assertGreaterEqual(len(ticks), 3)
+        self.assertFalse(release.is_set())
+        self.assertTrue(view._selection_writer.running)
         self.assertEqual(set(ticks), {get_ident()})
         self.assertFalse(view.select_crop_button.isEnabled())
         self.assertFalse(view.refresh_button.isEnabled())
