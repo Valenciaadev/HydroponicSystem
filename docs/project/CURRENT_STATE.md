@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-15**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: guarda de selección Cultivos publicada/CI propia verde. Escritura de Cultivos aceptada en worker implementada localmente; compatibilidad sync conservada. Volumen total/SQL paging/metadata disco/otras escrituras pendientes.**
+HD-022 / Desktop #27: WRITE Cultivos publicado/CI propia verde. Guarda de diálogos y escrituras Usuarios implementada localmente; hash/SQL Usuarios siguen síncronos. Volumen/SQL paging/disco/otras escrituras y aislamiento de prueba visual CI-04 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `78fcf9b` (guarda Cultivos `4cee604`); Linux `38828001544` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | HEAD código `d1a661c` worker de escritura Cultivos + checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `a7cd978` (WRITE Cultivos `d1a661c`); Linux `38830040398` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | HEAD código `1546073` guarda Usuarios + checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -1238,9 +1238,24 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    Código d1a661c: 12 nuevas, 765/765 oficiales fresh Corev7/cleanup y86/86
    focales Windows nativo, Linux vendor y Linux venv; compilación/pip check/
    diff PASS. Detalle y límites en
-   DESKTOP_CROP_WRITE_RESPONSIVENESS.md. Pedir autorización para publicar
-   `d1a661c` + checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile
-   sin cambios. Verificar ambos jobs,
+   DESKTOP_CROP_WRITE_RESPONSIVENESS.md. Push autorizado `d1a661c`/`a7cd978`
+   cumplido; propia CI38830040398 SUCCESS ambos intento1, SHAa7cd978,
+   626/581 UI/API, 12 WRITE Cultivos confirmadas en ambos, 15 scripts y ambos27
+   media/renders/runtime/upgrade/remove/artifacts; sin rerun/SIGSEGV nuevo.
+   Auditoría siguiente: edición/desactivación sin parent/contexto y registro
+   sin guarda podían escribir tras cambiar de sesión o página. Nuevo1546073:
+   contexto usuario/epoch y una raíz con confirmaciones hijas; snapshot de target,
+   guardas antes de SQL/después de hash y antes de presentar/emitir, sin retry
+   ni cancelación/rollback de SQL. Hide/destrucción no revive intención vieja;
+   registro standalone/bootstrap compatible. Hash/WRITE siguen síncronos.
+   19 nuevas, 784/784 oficiales fresh Corev7/cleanup y75/75 focales Windows,
+   Linux vendor y Linux venv; compile/pip check/diff PASS. CI-04: orden visual
+   ThemeCompatibility→DesktopUx reproduce una aserción de color raw obsoleta
+   también en archive limpio a7cd978 (17 tests, un fallo). Orden oficial/CI
+   PASS; documentado sin omitir la aserción ni culpar Qt/OS.
+   DESKTOP_USER_MODAL_LIFECYCLE.md. Pedir autorización para publicar
+   `1546073` + checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile
+   sin cambios. Verificar ambos jobs, 19 nuevas de Usuarios,
    nueva frontera perfil/identidad, frames/gutter/page-volume/stream/compat,
    módulos restaurados/guard,
    además del resto del pipeline; no usar CI anterior como propia;
@@ -1257,9 +1272,11 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    retención PDF durante entrega del temporal `15fd367` publicada con51f118f/CI verde.
    No rehacerlos ni unificar política OS/IANA incidentalmente.
    Input JSON f2f44b3 publicado cona9186cc/CI verde; no rehacerlo.
-   Guarda4cee604 publicada con78fcf9b/CI verde; worker WRITE Cultivos nuevo
-   local, no rehacerlo. Tras publicar/verificar su propia CI, auditar próxima
-   frontera de WRITE (Usuarios/registro/Reglas/control), sin mover de golpe
+   Guarda4cee604 y worker WRITE Cultivos d1a661c publicados/CI propia verde;
+   no rehacerlos. Guarda de Usuarios1546073 local, no rehacerla. Tras publicar/
+   verificar su CI, aislar CI-04 y mover una frontera WRITE de Usuarios/registro
+   a worker con slot independiente de página y relectura; después Reglas/control.
+   No mover de golpe
    las operaciones físicas ni cambiar actor/transacción/retry/ACK.
    Auditar retención/volumen total de READ/
    child, SQL paging, metadata/rename final en disco y escrituras restantes.

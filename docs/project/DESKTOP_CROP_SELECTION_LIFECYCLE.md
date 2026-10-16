@@ -70,7 +70,7 @@ cleanup confirmado por verificador y ausencia del contenedor exacto.
 Compilación/pip check/diff/staging check PASS. Suite oficial completa sin
 reaparición del cierre nativo tras retirar la variante con hook, sin omitir
 casos ni desactivar GC/diagnóstico. El push4cee604/78fcf9b ya quedó verificado
-en propia CI38828001544; no acredita el sucesor de WRITE async local.
+en propia CI38828001544; no es la CI del sucesor de WRITE async.
 
 El push anterior `f2f44b3`/`a9186cc` se cumplió: CI `38825858316` SUCCESS ambos
 jobs intento1, SHAa9186cc, 602/557 UI/API, 11 input-PDF confirmadas en ambos,
@@ -78,10 +78,11 @@ jobs intento1, SHAa9186cc, 602/557 UI/API, 11 input-PDF confirmadas en ambos,
 no acredita este nuevo lifecycle de Cultivos.
 
 Esta guarda no movía la escritura sync de Qt ni cancelaba transacciones.
-Sucesor local: DESKTOP_CROP_WRITE_RESPONSIVENESS.md usa slot independiente de
+Sucesor publicado: DESKTOP_CROP_WRITE_RESPONSIVENESS.md usa slot independiente de
 `_selection_pending`, ocupado hasta terminar incluso tras hide/show, port/ID
 sin QWidget/actor mutable y relectura sin retry/rollback fingido. Su propia
-CI sigue pendiente; compatibilidad sync explícita se conserva. Resto de WRITE,
+CI38830040398 sobrea7cd978 SUCCESS ambos intento1, 626/581 UI/API y12 WRITE
+nuevas ambos; compatibilidad sync explícita se conserva. Resto de WRITE,
 volumen total/SQL paging/draw/metadata de Historial, manuales y aceptación
 siguen pendientes. #27/PERF-01/CTRL-01/OPS-01 abiertos; no hardware, Jetson,
 servidor, secretos, DB persistente ni cambios Web/Mobile.

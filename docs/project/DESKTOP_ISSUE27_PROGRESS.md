@@ -13,11 +13,20 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- WRITE Cultivos en worker `d1a661c` local: Home defer_load conserva port/ID y slot
+- Guarda Usuarios1546073 local: alta/edición/desactivación ligadas al usuario/epoch
+  y cadena de diálogos con parent; impide WRITE previo o presentación posterior
+  en otra sesión. 19 nuevas, 784 oficiales/cleanup y75 focales Windows/Linux por
+  perfil PASS. Hash/SQL siguen síncronos; standalone/bootstrap compatible.
+  DESKTOP_USER_MODAL_LIFECYCLE.md; push/CI propia pendientes. CI-04 documenta
+  dependencia de orden visual anterior reproducida también ena7cd978 (17, un
+  fallo); el orden oficial/CI y las 75 focales finales pasan, sin aserción omitida.
+- WRITE Cultivos en worker `d1a661c` publicado: Home defer_load conserva port/ID y slot
   hasta terminar aunque cambie la página; sin QWidget/actor mutable, retry o
   rollback fingido. Relectura y confirmación usuario/epoch, compat sync.
   12 nuevas, 765 oficiales/cleanup y86 focales Windows/Linux por perfil PASS;
-  compilación/pip check/diff PASS; push/CI propia pendientes.
+  compilación/pip check/diff PASS. Cona7cd978: propia CI38830040398 SUCCESS
+  ambos intento1, 626/581 UI/API, 12 nuevas ambos y ambos27 media/renders/
+  runtime/artifacts; sin rerun/SIGSEGV nuevo.
   DESKTOP_CROP_WRITE_RESPONSIVENESS.md; no rendimiento global ni HIL.
 - Guarda de intención Cultivos `4cee604` publicada: mismo usuario tras
   hide/show ya no revive callback antiguo ni libera uno nuevo; timer hijo y

@@ -63,11 +63,13 @@ Evidencia fuera de Git `.hydrobox-review-20261011/perf01-users/`.
 
 ## Pendiente
 
-PERF-01 sigue abierto: Cultivos tiene otro slice local documentado en
-DESKTOP_CROP_READ_RESPONSIVENESS.md; otros catálogos, escrituras de cambio de
-cultivo, Historial/PDF y renders grandes, gen/ownership de otros readers durante
-mutation/logout. Lecturas UserManagement legacy síncronas y escrituras siguen
-síncronas. No interrupción del SQL en vuelo, cancelación física, paging nuevo,
+PERF-01 sigue abierto. READ/WRITE Cultivos, Historial/PDF y catálogos de Reglas
+tienen slices posteriores publicados; CURRENT_STATE conserva refs/CI exactas.
+DESKTOP_USER_MODAL_LIFECYCLE.md documenta nueva guarda local1546073 para altas,
+ediciones y desactivación: usuario/epoch, parentage y no reentrada. No es WRITE
+background; hash/SQL de Usuarios y registro y READ legacy permanecen síncronos.
+Otras escrituras/volumen/draw/metadata siguen pendientes. No interrupción del
+SQL en vuelo, cancelación física, paging nuevo,
 marco UI nuevo, Docker/OS/infraestructura real ni aceptación visual física.
 CI-02 conserva ambos SIGSEGV; corrección renderer independiente ya verificada
 en `38179656840`. No equivale a demostrar el mecanismo nativo exacto.

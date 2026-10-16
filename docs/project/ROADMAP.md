@@ -832,14 +832,22 @@ mismas suites. No Qt/OS culpable demostrado ni rerun que oculte el fallo.
 DESKTOP_CROP_SELECTION_LIFECYCLE.md; push4cee604/78fcf9b cumplido, propia
 CI38828001544 SUCCESS ambos intento1, 614/569 UI/API, 12 nuevas confirmadas
 en ambos, 15 scripts y ambos27 media/renders/runtime/upgrade/remove/artifacts.
-Es guarda previa, no latencia SQL resuelta. Sucesor d1a661c WRITE Cultivos local:
+Es guarda previa, no latencia SQL resuelta. Sucesor d1a661c WRITE Cultivos publicado:
 BackgroundCall para Home defer_load, port/ID sin QWidget/actor mutable, slot
 ocupado hasta terminar incluso tras hide/show, relectura y confirmación de
 usuario/epoch sin retry/rollback fingido. Aceptación al dispatch, no abort por
 ocultar/destruir aunque el pool aún no empezara; compat sync conservada.
 12 nuevas, 765 oficiales/cleanup y86 focales Windows/Linux por perfil;
 compilación/pip check/diff PASS; DESKTOP_CROP_WRITE_RESPONSIVENESS.md.
-Push/CI propia pendientes. Otras escrituras/volumen/paging/disco/draw/fases32–34
+Pushd1a661c/a7cd978 cumplido: propia CI38830040398 SUCCESS ambos intento1,
+626/581 UI/API, 12 WRITE nuevas ambos y ambos27 media/renders/runtime/artifacts.
+Guarda Usuarios1546073 local: altas/edición/desactivación usuario/epoch/parentage,
+single-root y no reentrada; 19 nuevas, 784 oficiales/cleanup y75 focales Windows/
+Linux por perfil PASS. Hash/SQL siguen síncronos, bootstrap compatible;
+DESKTOP_USER_MODAL_LIFECYCLE.md. Push/CI propia de esa guarda pendientes.
+CI-04 documenta dependencia de orden visual anterior reproducida también en
+a7cd978, sin omitir aserciones; suite oficial y focales finales pasan.
+Otras escrituras/volumen/paging/disco/draw/fases32–34
 siguen abiertas; no hardware/contratos/deployment nuevos.
 
 ### Fase 32 — Documentación final — PENDIENTE

@@ -1,7 +1,7 @@
 # Cultivos — persistencia aceptada fuera de Qt
 
-2026-10-15. PERF-01 / HD-022 / Desktop #27, Fase31. Código `d1a661c` local;
-push/CI propia pendientes. No cambia SQL, permisos, transacciones ni control
+2026-10-15. PERF-01 / HD-022 / Desktop #27, Fase31. Código `d1a661c` publicado
+con `a7cd978`, CI propia verde. No cambia SQL, permisos, transacciones ni control
 físico. La guarda de intención `4cee604` permanece vigente.
 
 ## Auditoría y frontera de aceptación
@@ -84,6 +84,11 @@ artifacts. Sin rerun/SIGSEGV nuevo. Ese run no verifica esta escritura async.
 
 ## Límites y continuidad
 
+Push autorizado `d1a661c`/`a7cd978` cumplido: propia CI `38830040398` SUCCESS
+amd64/ARM64, intento1, SHAa7cd978. 626/581 UI/API y12 WRITE Cultivos nuevas
+confirmadas en ambos, 15 scripts y ambos27 media/renders/runtime/upgrade/remove/
+artifacts. Sin rerun/SIGSEGV nuevo. No acredita la guarda Usuarios1546073 local.
+
 Demoras inyectadas prueban capacidad de respuesta/ownership, no latencia de
 DB/red/Jetson ni SLA de cada clic. El write aceptado puede quedar ambiguo si
 se pierde el proceso/conexión; la relectura no demuestra causalidad universal.
@@ -92,3 +97,5 @@ Otras escrituras (Usuarios/registro/Reglas/control), volumen total/SQL paging/
 draw/metadata de Historial, manuales y aceptación integral siguen pendientes.
 No cerrar #27/PERF-01/CTRL-01/OPS-01 por este slice, ni tocar Web/Mobile,
 hardware/Jetson, servidor, secretos o deployment. Mi cuenta ya usa worker.
+La siguiente auditoría produjo guarda local de Usuarios (sin mover WRITE):
+DESKTOP_USER_MODAL_LIFECYCLE.md; su publicación/CI propia siguen pendientes.
