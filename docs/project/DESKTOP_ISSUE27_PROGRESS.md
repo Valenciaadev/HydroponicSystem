@@ -13,7 +13,19 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Edición Auto async localb97bb4f: target/estado copiados antes del editor,
+- Habilitar/pausar Auto y Smart async local24e2501: UUID/estado deseado frozen
+  antes de pool, versión solo Smart. Auto conserva calendario/hora normal y
+  next_run, sin expected_version; Smart conserva no-op con misma versión y
+  conflicto/not-found. Writer/pending hasta READ, usuario/epoch y bool/mensaje
+  acotado sin QWidget/getter; no retry/rollback post-commit ni abort al cerrar.
+  Confirmar habilitación no confirma ejecución física. Servicio/SQL/standalone
+  intactos.22 nuevas,969 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup y259
+  finales por perfil Windows Qt windows explícito/Linux vendor/venv PASS;
+  compile/pip check/diff/staging PASS. Cuatro fixtures READ adaptados a async,
+  matriz74 final verde; no fallo nativo atribuido. Guía
+  DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md; propio push/CI pendientes. Después,
+  auditar eliminación por familia, sin operar hardware.
+- Edición Auto asyncb97bb4f publicada con9beb14e: target/estado copiados antes del editor,
   snapshot frozen plano/días/Decimal/actor y puerto sin QWidget. Conserva activa/
   pausada/creador/calendario y hora normal del servicio, sin expected_version
   inventado. Writer/pending común hasta relectura, usuario/epoch y bool/mensaje
@@ -21,8 +33,9 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   abort al cerrar. Servicio/SQL/standalone intactos.21 nuevas,947 oficiales fresh
   Corev7/MariaDB10.6 temporal/cleanup y237 finales por perfil Windows Qt windows
   explícito/Linux vendor/venv PASS; compile/pip check/diff/staging PASS.
-  DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md; propio push/CI pendientes.
-  Después de propia CI, auditar habilitar/pausar por familia, sin operar hardware.
+  DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md; propia CI38940720034 SUCCESS ambos
+  intento1,808/763 UI/API y21 nuevas confirmadas ambas,15 scripts y ambos27
+  media/runtime/renders/artifacts. Sin rerun. No acredita toggle sucesor local.
 - Edición Smart async1970225 publicada con48aea7a: target/versión/estado copiados antes del editor,
   snapshot frozen plano/puerto sin QWidget; conserva estado activo/pausado y
   creador persistido. Writer/pending común hasta relectura, usuario/epoch,
@@ -285,8 +298,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 ## Falta para poder cerrar #27
 
 1. **Deuda técnica restante:** Cultivos y Usuarios/registro ya publicados con
-   evidencia arriba; no rehacerlos. Verificar el sucesor de edición Auto y
-   auditar habilitar/pausar/eliminación de Reglas y control por separado,
+   evidencia arriba; no rehacerlos. Verificar el sucesor habilitar/pausar y
+   auditar eliminación de Reglas y control por separado,
    preservando actor, versión, transacción y resultado ambiguo;
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento

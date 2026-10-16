@@ -1,6 +1,7 @@
 # Automatizaciones — edición fuera de Qt
 
-2026-10-16. Código localb97bb4f. Fase31 / PERF-01 / HD-022 / Desktop #27 OPEN. Solo editar en
+2026-10-16. Códigob97bb4f publicado con9beb14e, propia CI38940720034 verde.
+Fase31 / PERF-01 / HD-022 / Desktop #27 OPEN. Solo editar en
 AutomationView(defer_load=True), ruta Home. Sin SQL, permisos, dependencias,
 contratos, política de calendario o control físico nuevos.
 
@@ -75,7 +76,13 @@ Push autorizado1970225/48aea7a cumplido: propia CI38938948050 SUCCESS ambos
 jobs intento1, SHA48aea7a996796e8e31d9f3dbb66ce287e6a05dcc:787/742 UI/API
 (1 skip OpenAPI cada uno),19 edición Smart confirmadas por arquitectura,
 15 scripts y ambos27 media/runtime/renders/artifacts; sin rerun. Ese run valida
-Smart, NO esta edición Auto nueva. Propia publicación/CI pendientes.
+Smart, NO esta edición Auto nueva.
+
+Push autorizado b97bb4f/9beb14e cumplido: propia CI38940720034 SUCCESS ambos
+jobs intento1, SHA9beb14e64f144ce2527f5bbac1f2564b5077da4a:808/763 UI/API
+(1 skip OpenAPI cada uno),21 edición Auto confirmadas en cada arquitectura,
+15 scripts y ambos27 media/runtime/renders/artifacts. Sin rerun. Esa evidencia
+no cubre el sucesor habilitar/pausar descrito en DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md.
 
 ## Continuidad / límites
 
@@ -85,6 +92,8 @@ Smart usa expected_version y puede no aumentar versión si ya coincide el estado
 No aplicarles sin adaptar el validador de edición Smart que exige versión+1.
 Conservar guardas de sesión, resultados ambiguos y servicios/SQL; control físico
 permanece fuera. Eliminación se mantiene como frontera separada.
+Auditoría y slice habilitar/pausar cumplidos localmente en24e2501; ver
+DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md, con propia publicación/CI aún pendientes.
 
 Sin cancelación SQL, durabilidad extra, menor latencia/RSS o SLA DB/red/Jetson.
 Otras WRITE, volumen/paging/disco/draw, CI-01, manuales y aceptación integral

@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-16**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: edición Smart publicada/CI propia verde. Edición Auto async localb97bb4f,947 oficiales/237 focales por perfil PASS. Su propio push/CI pendiente. Habilitar/pausar/eliminar/control, volumen/paging/disco y fases32–34 pendientes.**
+HD-022 / Desktop #27: edición Auto publicada/CI propia verde. Habilitar/pausar Auto y Smart async local24e2501,969 oficiales/259 focales por perfil PASS. Su propio push/CI pendiente. Eliminar/control, volumen/paging/disco y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `48aea7a` (edición Smart `1970225`); Linux `38938948050` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `b97bb4f` edición Automatizaciones async + checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `9beb14e` (edición Auto `b97bb4f`); Linux `38940720034` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `24e2501` habilitar/pausar reglas async + checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Edición Smart publicada/verificada; edición Auto async local/verificada conserva estado/creador/calendario y contrato sin expected_version. Después de propia CI, auditar habilitar/pausar por familia. Sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **Edición Auto publicada/verificada; habilitar/pausar Auto y Smart async local/verificado conserva calendario y versiones por familia. Después de propia CI, auditar eliminación por separado. Sin cambios físicos. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,7 +173,27 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
-Nuevo código localb97bb4f: edición AutomationView(defer_load=True) en worker.
+Nuevo código local24e2501: habilitar/pausar ambas familias(defer_load=True)
+en worker. Snapshot frozen de UUID/estado deseado antes de pool y versión solo
+Smart. Auto conserva recálculo de next_run con hora de procesamiento, pausa
+sin reloj/lectura de calendario y contrato sin expected_version. Smart conserva
+conflicto/not-found y no-op con misma versión; no exigir siempre versión+1.
+Writer/pending común hasta reconciliación, usuario/epoch, puerto/snapshot sin
+QWidget/getter y delivery bool/mensaje acotado. UUID/estado/versión y next_run
+según familia; no retry ni rollback fingido post-commit/READ. Cierre/sesión/
+destrucción no aborta WRITE aceptado. Confirmar habilitación no confirma equipo.
+Servicios/SQL/standalone intactos.22 nuevas;969/969 oficiales fresh Corev7/
+MariaDB10.6 temporal/verificador/cleanup y ausencia del contenedor exacto
+20261016114141-8f8a2a confirmados.259/259 finales por perfil Windows Qt windows
+explícito/Linux vendor/venv, compile/pip check/diff/staging PASS.74 focales tras
+adaptar cuatro pruebas READ de supuestos síncronos y corregir nombre del writer
+en teardown; sin atribuir esos fallos del fixture a Qt/OS. Guía:
+DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md. Propio push/CI pendientes. Después de
+propia CI, auditar eliminación de reglas; #27 OPEN, Web/Mobile intactos.
+
+Historial inmediato publicado (no rehacer):
+
+Códigob97bb4f publicado con9beb14e: edición AutomationView(defer_load=True) en worker.
 Tarjeta copiada antes del editor; snapshot frozen UUID/estado/definición plana/
 días/Decimal/fecha/hora/actor, puerto sin QWidget/getter. Conserva activa o
 pausada y creador persistido; servicio sigue validando/calculando next_run con
@@ -189,9 +209,10 @@ verificador/cleanup y ausencia del contenedor20261016112459-c705ba confirmados.
 237/237 finales por perfil Windows Qt windows explícito/Linux vendor/venv,
 165 focales intermedias, compile/pip check/diff/staging PASS; sin fallos nuevos.
 DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md conserva auditoría y límites.
-Propio push/CI pendientes. No inicia/cierra issue; #27 OPEN, Web/Mobile intactos.
-
-Historial inmediato publicado (no rehacer):
+Push autorizado b97bb4f/9beb14e cumplido: propia CI38940720034 SUCCESS ambos
+intento1, SHA9beb14e64f144ce2527f5bbac1f2564b5077da4a:808/763 UI/API (1 skip
+OpenAPI cada uno),21 edición Auto confirmadas ambas,15 scripts y ambos27 media/
+runtime/renders/artifacts. Sin rerun. No acredita habilitar/pausar sucesor local.
 
 Código1970225 publicado con48aea7a: edición SmartRuleView(defer_load=True) en worker.
 Tarjeta copiada antes del editor; snapshot frozen de UUID/expected_version/
@@ -1255,22 +1276,21 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Actual: push1970225/48aea7a cumplido, propia CI38938948050 SUCCESS ambos
-intento1,787/742 UI/API y19 edición Smart confirmadas ambas. Nuevob97bb4f:
-edición Auto async,947 oficiales/237 focales por perfil PASS.
-Pedir autorización para publicarb97bb4f/checkpoint a Desktop origin/feature/db-v2.
-Verificar CI propia,21 edición Auto/19 edición Smart/19 creación Smart/19 creación Auto/
-17 duplicación,13 revisión, cobertura previa y resto del pipeline.
-No usar38938948050 como evidencia del
+Actual: pushb97bb4f/9beb14e cumplido, propia CI38940720034 SUCCESS ambos
+intento1,808/763 UI/API y21 edición Auto confirmadas ambas. Nuevo24e2501:
+habilitar/pausar Auto y Smart async,969 oficiales/259 focales por perfil PASS.
+Pedir autorización para publicar24e2501/checkpoint a Desktop origin/feature/db-v2.
+Verificar CI propia,22 toggle/21 edición Auto/19 edición Smart/19 creación Smart/
+19 creación Auto/17 duplicación,13 revisión, cobertura previa y resto del pipeline.
+No usar38940720034 como evidencia del
 sucesor ni retries para ocultar fallos.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras CI verde, auditar habilitar/pausar de
+y si se inicia/cierra issue**: tras CI verde, auditar eliminación de
 Automatizaciones y Smart Rules por separado dentro de Fase31/#27, preservando
-sesión, versión y calendario; no inicia/cierra otra issue. Auto recalcula next_run
-y cambia regla/calendario; Smart usa expected_version pero no aumenta versión
-si el estado ya coincide. No aplicar sin adaptar el validador de edición Smart
-que exige versión+1. Diseñar el slice antes de mover esos WRITE y conservar
-servicios/SQL/resultado ambiguo. Eliminación/control físico separados, sin mover
+confirmación Qt, sesión tras modal, borrado lógico/historial y expected_version
+solo donde existe; no inicia/cierra otra issue. Diseñar antes de mover WRITE,
+conservar servicios/SQL y resultado ambiguo post-commit. No presentar borrar
+como cancelar ejecución/ACK físico. Control físico separado, sin mover
 lo físico de golpe ni cambiar actor/transacción/retry/desired-reported/sent-ACK.
 Conservar frontera aceptación/cierre/resultado ambiguo y deuda. El historial
 inferior no autoriza republicar commits viejos ni rehacer slices publicados.
@@ -1481,9 +1501,12 @@ superior; no son solicitudes de push vigentes ni autorizan rehacer trabajo.
    Edición Smart1970225 publicada con48aea7a,926 oficiales/216 focales por perfil
    PASS; propia CI38938948050 SUCCESS ambos intento1,787/742 UI/API y19 nuevas
    ambas. DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md, no rehacerla.
-   Edición Auto localb97bb4f,947 oficiales/237 focales por perfil PASS;
-   DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md, propia publicación/CI pendientes.
-   Después, habilitar/pausar y otras escrituras de Reglas/control
+   Edición Auto publicada b97bb4f/9beb14e,947 oficiales/237 focales por perfil
+   PASS; propia CI38940720034 SUCCESS ambos intento1,808/763 UI/API y21 nuevas
+   ambas. DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md, no rehacerla.
+   Habilitar/pausar Auto y Smart local24e2501,969 oficiales/259 focales por perfil
+   PASS; DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md, propia publicación/CI pendientes.
+   Después, eliminación y otras escrituras de Reglas/control
    por fronteras, sin cambiar actor ni política física.
    No retry automático ni promesa de rollback por error de la lectura posterior;
    no agrupar cambios de contrato incidentalmente. Después Reglas/control.

@@ -89,8 +89,8 @@ No inventar ese parámetro ni atribuirle la guarda optimista de Smart Rules.
 Conserva creador en SQL, actualiza regla/calendario/días y consulta después del
 commit. Snapshot de creación pausada no sirve para editar una activa. Preservar
 calendario/estado y actor; activación/eliminación/control se mantienen separados.
-Sucesor local: DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md, propia publicación/CI
-pendientes; no rehacer edición Smart.
+Sucesor publicado b97bb4f/9beb14e: DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md,
+propia CI38940720034 SUCCESS ambos intento1. No rehacer edición Smart.
 
 No cancelación SQL, garantía ante pérdida de proceso, menor latencia/RSS ni SLA
 DB/red/Jetson. Volumen/paging/disco/draw, otras WRITE, CI-01, manuales y aceptación

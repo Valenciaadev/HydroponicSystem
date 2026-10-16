@@ -935,7 +935,7 @@ propia CI38938948050 SUCCESS ambos intento1,787/742 UI/API y19 edición Smart
 ambas,15 scripts y ambos27 media/runtime/renders/artifacts, sin rerun.
 No acredita edición Auto sucesora, con contrato/calendario propios, sin inventar
 expected_version ni reescribir su política.
-Edición Auto async localb97bb4f: tarjeta copiada antes del editor, snapshot
+Edición Auto asyncb97bb4f publicada con9beb14e: tarjeta copiada antes del editor, snapshot
 frozen UUID/estado/definición/días/Decimal/actor y puerto sin QWidget. Servicio
 conserva calendario/hora de procesamiento, SQL conserva creador; no se añade
 expected_version ni guarda optimista. Writer/pending común hasta READ,
@@ -943,10 +943,21 @@ usuario/epoch y bool/mensaje con UUID/estado/versión positiva/next_run explíci
 No retry/rollback post-commit ni abort al cerrar; servicio/SQL/standalone intactos.
 21 nuevas,947 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup y237 finales
 por perfil Windows Qt windows explícito/Linux vendor/venv, compile/pip check/
-diff/staging PASS. DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md; propia publicación/
-CI pendientes. Después, auditar habilitar/pausar por familia; Auto recalcula
-next_run, Smart versiona según cambio real. No operar hardware por este slice.
-Activar/eliminar/control separados. No mover lo físico de golpe ni cambiar
+diff/staging PASS. DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md; propia CI38940720034
+SUCCESS ambos intento1,808/763 UI/API y21 nuevas confirmadas ambas,15 scripts y
+ambos27 media/runtime/renders/artifacts. Sin rerun; no acredita toggle sucesor.
+Habilitar/pausar Auto y Smart async local24e2501: UUID/estado deseado frozen
+antes de pool y versión solo Smart; puerto sin QWidget/getter. Auto conserva
+calendario/hora de procesamiento/next_run sin expected_version; Smart conserva
+conflicto/not-found y no-op con versión sin aumentar. Writer/pending hasta READ,
+usuario/epoch y bool/mensaje público por familia, no retry/rollback post-commit
+ni abort al cerrar. Aviso no confirma ejecución física. Servicio/SQL/standalone
+intactos.22 nuevas,969 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup y259
+finales por perfil Windows Qt windows explícito/Linux vendor/venv, compile/pip
+check/diff/staging PASS. DESKTOP_RULE_TOGGLE_RESPONSIVENESS.md; propio push/CI
+pendientes. Después de CI propia, auditar eliminación por familia: confirmación
+Qt, sesión tras modal, borrado lógico/historial y versión donde existe.
+Eliminar/control separados. No mover lo físico de golpe ni cambiar
 actor/versión/transacción/retry/ACK.
 Otras escrituras/volumen/paging/disco/draw/fases32–34
 siguen abiertas; no hardware/contratos/deployment nuevos.
