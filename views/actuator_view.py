@@ -1,3 +1,4 @@
+from PyQt5 import sip
 from PyQt5.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -36,6 +37,8 @@ ACTUATOR_ICONS = {
     "fan": "assets/img/fan.png",
 }
 
+_INVALID_CONTROL_USER = object()
+
 
 class ActuatorView(QWidget):
     def __init__(
@@ -51,8 +54,14 @@ class ActuatorView(QWidget):
         self.parent_app = parent_app
         self.allow_dose_management = allow_dose_management
         self.can_control = bool(can_control)
+        self._control_user_id = self._capture_control_user_id()
+        self._control_expired = False
+        self._control_page_active = True
+        self._control_revision = 0
+        self._toggle_pending = False
         self._edge_controls = []
         self._actuator_widgets = {}
+        self._toggle_buttons = {}
         self._active_dialog = None
         self._status_reader = BackgroundCall(self)
 
@@ -102,9 +111,38 @@ class ActuatorView(QWidget):
         self._edge_controls.append(widget)
         self._refresh_edge_controls()
 
+    def _capture_control_user_id(self):
+        try:
+            getter = getattr(self.parent_app, "get_authenticated_user_id", None)
+            user_id = getter() if callable(getter) else None
+        except Exception:
+            return _INVALID_CONTROL_USER
+        # Preserve the existing anonymous development toggle contract. Unlike
+        # a dose, set_state also permits None; never invent a Core identity.
+        if user_id is None or (type(user_id) is int and user_id > 0):
+            return user_id
+        return _INVALID_CONTROL_USER
+
+    def _control_context_current(self):
+        if sip.isdeleted(self) or self._control_expired:
+            return False
+        if (self._control_user_id is _INVALID_CONTROL_USER
+                or self._capture_control_user_id() != self._control_user_id):
+            self._control_expired = True
+            self._control_revision += 1
+            return False
+        return self._control_page_active
+
+    def _toggle_context_current(self, actuator_key, button, revision):
+        return (self._control_context_current()
+                and revision == self._control_revision
+                and not sip.isdeleted(button)
+                and self._toggle_buttons.get(actuator_key) is button)
+
     def _refresh_edge_controls(self):
         available = self._edge_available()
-        enabled = available and self.can_control
+        current = self._control_context_current()
+        enabled = available and self.can_control and current and not self._toggle_pending
         valid_controls = []
 
         for widget in self._edge_controls:
@@ -119,7 +157,11 @@ class ActuatorView(QWidget):
                     ""
                     if enabled
                     else (
-                        "Tu rol no permite mutaciones físicas."
+                        "Hay una solicitud en curso."
+                        if self._toggle_pending
+                        else "La sesión o la vista cambió. Vuelve a abrir el panel."
+                        if not current
+                        else "Tu rol no permite mutaciones físicas."
                         if not self.can_control
                         else "No hay conexión con el equipo. Control deshabilitado."
                     )
@@ -383,50 +425,56 @@ class ActuatorView(QWidget):
 
             def toggle_state():
                 nonlocal desired_state_is_on
-
-                requested_state = (
-                    toggle_button.isChecked()
-                )
-
-                previous_state = (
-                    desired_state_is_on
-                )
-
-                if not self._edge_available():
-                    toggle_button.setChecked(
-                        previous_state
-                    )
-
-                    update_toggle_style(
-                        previous_state
-                    )
-
-                    print(
-                        "🛡️ Cambio cancelado: "
-                        "Edge no disponible."
-                    )
-
+                revision = self._control_revision
+                if (self._toggle_pending or not self.can_control
+                        or not self._toggle_context_current(actuator_key, toggle_button, revision)):
+                    if not sip.isdeleted(toggle_button):
+                        update_toggle_style(desired_state_is_on)
+                    if not sip.isdeleted(self):
+                        self._refresh_edge_controls()
                     return
-
+                requested_state = toggle_button.isChecked()
+                previous_state = desired_state_is_on
+                self._toggle_pending = True
                 try:
+                    self._refresh_edge_controls()
+                    if (not self._edge_available() or not self.can_control
+                            or not self._toggle_context_current(actuator_key, toggle_button, revision)):
+                        if not sip.isdeleted(toggle_button):
+                            update_toggle_style(previous_state)
+                        return
                     edge_gateway = getattr(
                         self.parent_app,
                         "edge_gateway",
                         None,
                     )
-                    user_getter = getattr(
-                        self.parent_app,
-                        "get_authenticated_user_id",
-                        None,
-                    )
-                    result = self.actuator_command_service.request_set_state(
-                        actuator_key,
-                        int(requested_state),
-                        edge_gateway,
-                        requested_by_user_id=(
-                            user_getter() if callable(user_getter) else None
-                        ),
-                    )
+                    try:
+                        result = self.actuator_command_service.request_set_state(
+                            actuator_key,
+                            int(requested_state),
+                            edge_gateway,
+                            requested_by_user_id=self._control_user_id,
+                        )
+                    except Exception as error:
+                        report_control_failure(error, "command_request")
+                        if not self._toggle_context_current(actuator_key, toggle_button, revision):
+                            return
+                        update_toggle_style(previous_state)
+                        exec_message_box(
+                            self, "Resultado no confirmado",
+                            "No se pudo confirmar el resultado de la solicitud. "
+                            "Revisa el estado antes de volver a intentarlo; no se ha reintentado automáticamente.",
+                            icon=QMessageBox.Critical,
+                        )
+                        if self._toggle_context_current(actuator_key, toggle_button, revision):
+                            self.refresh_operational_status()
+                        return
+                    # A submitted command is not cancelled/restored/retried by
+                    # navigation, logout or SAFE_OFF. Only its stale UI is dropped.
+                    if not self._toggle_context_current(actuator_key, toggle_button, revision):
+                        return
+                    desired_state_is_on = requested_state
+                    update_toggle_style(desired_state_is_on)
                     if result["tracking_error"]:
                         report_control_failure(result["tracking_error"], "command_tracking")
                         exec_message_box(
@@ -435,31 +483,24 @@ class ActuatorView(QWidget):
                             "su seguimiento. La ejecución física no está confirmada. "
                             "Revisa su estado antes de repetirla.", icon=QMessageBox.Warning,
                         )
+                    if self._toggle_context_current(actuator_key, toggle_button, revision):
+                        self.refresh_operational_status()
                 except Exception as error:
-                    toggle_button.setChecked(
-                        previous_state
-                    )
-                    update_toggle_style(
-                        previous_state
-                    )
+                    # Keep unexpected presentation/preflight failures bounded
+                    # too; never let a Qt signal exception terminate Desktop.
                     report_control_failure(error, "command_request")
-                    exec_message_box(
-                        self, "Resultado no confirmado",
-                        "No se pudo confirmar el resultado de la solicitud. "
-                        "Revisa el estado antes de volver a intentarlo; no se ha reintentado automáticamente.",
-                        icon=QMessageBox.Critical,
-                    )
-                    self.refresh_operational_status()
-                    return
-
-                desired_state_is_on = (
-                    requested_state
-                )
-
-                update_toggle_style(
-                    desired_state_is_on
-                )
-                self.refresh_operational_status()
+                    if self._toggle_context_current(actuator_key, toggle_button, revision):
+                        update_toggle_style(desired_state_is_on)
+                        exec_message_box(
+                            self, "Resultado no confirmado",
+                            "No se pudo confirmar el resultado de la solicitud. "
+                            "Revisa el estado antes de volver a intentarlo; no se ha reintentado automáticamente.",
+                            icon=QMessageBox.Critical,
+                        )
+                finally:
+                    self._toggle_pending = False
+                    if not sip.isdeleted(self):
+                        self._refresh_edge_controls()
 
             toggle_button.clicked.connect(
                 toggle_state
@@ -485,6 +526,8 @@ class ActuatorView(QWidget):
             "state": state_label,
             "command": command_label,
         }
+        if actuator_type != "dosing_pump":
+            self._toggle_buttons[actuator_key] = toggle_button
         self._apply_actuator_status(
             actuator_key,
             actuator or {
@@ -510,6 +553,7 @@ class ActuatorView(QWidget):
         ))
 
     def _clear_actuator_cards(self):
+        self._control_revision += 1
         while self.actuators_list_layout.count():
             widget = self.actuators_list_layout.takeAt(0).widget()
             if widget is not None:
@@ -517,6 +561,7 @@ class ActuatorView(QWidget):
                 widget.deleteLater()
         self._edge_controls.clear()
         self._actuator_widgets.clear()
+        self._toggle_buttons.clear()
 
     def _populate_actuators(self):
         self._clear_actuator_cards()
@@ -658,6 +703,9 @@ class ActuatorView(QWidget):
     def _open_dialog(self, dialog_type, actuator_key, label):
         if self._active_dialog is not None:
             return
+        if dialog_type is ActuatorManagementDialog and (
+                self._toggle_pending or not self._control_context_current()):
+            return
         try:
             options = {"defer_load": True}
             if dialog_type is ActuatorManagementDialog:
@@ -685,11 +733,22 @@ class ActuatorView(QWidget):
             self._active_dialog = None
 
     def hideEvent(self, event):
+        self._control_page_active = False
+        self._control_revision += 1
+        self._refresh_edge_controls()
         if self._active_dialog is not None:
             self._active_dialog.reject()
         super().hideEvent(event)
 
+    def showEvent(self, event):
+        self._control_page_active = True
+        self._refresh_edge_controls()
+        super().showEvent(event)
+
     def closeEvent(self, event):
+        self._control_expired = True
+        self._control_revision += 1
+        self._refresh_edge_controls()
         try:
             if self.cursor is not None:
                 self.cursor.close()

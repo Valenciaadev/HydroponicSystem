@@ -27,6 +27,9 @@ class LinuxPackagingTests(unittest.TestCase):
 
     def test_both_ci_jobs_retain_sensor_and_history_regression_modules(self):
         workflow = (ROOT / '.github/workflows/linux-package.yml').read_text(encoding='utf-8')
+        self.assertEqual(len(re.findall(
+            r'^      - "tests/test_actuator_toggle_lifecycle.py"$', workflow, re.MULTILINE,
+        )), 2, 'toggle lifecycle trigger must retain the paths-list indentation in push and PR')
         for job in ('verify-amd64-deb', 'verify-arm64-deb'):
             with self.subTest(job=job):
                 body = workflow.split(f'  {job}:', 1)[1].split('\n  verify-', 1)[0]
@@ -35,6 +38,7 @@ class LinuxPackagingTests(unittest.TestCase):
                 executed = set(re.findall(r'tests\.test_\w+', '\n'.join(commands)))
                 for module in ('tests.test_sensor_read_responsiveness',
                                'tests.test_dose_modal_lifecycle',
+                               'tests.test_actuator_toggle_lifecycle',
                                'tests.test_sensor_info_lifecycle', 'tests.test_operational_status_views',
                                'tests.test_alert_view',
                                'tests.test_history_read_responsiveness', 'tests.test_history_pdf_responsiveness',
