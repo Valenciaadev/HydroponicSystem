@@ -1,6 +1,11 @@
 # CI-06 — esperar escrituras aceptadas en pruebas de catálogos
 
-2026-10-16. Fix local2474542. Test-only, Fase31 / Desktop #27 OPEN. No runtime/SQL/servicios nuevos.
+2026-10-16. Fix2474542 publicado conc6b24cb/1add2a9. Test-only,
+Fase31 / Desktop #27 OPEN. No runtime/SQL/servicios nuevos.
+
+Propia CI38976160243 SUCCESS ambos jobs intento1,871/826 UI/API (1 skip por
+job), nueva prueba retenida/17 dosis/23 eliminación presentes ambas;15 scripts
+y ambos27 media/runtime/renders/artifacts PASS. Sin rerun del fallo anterior.
 
 ## Incidente y causa reproducible
 
@@ -41,8 +46,8 @@ el control de liberación está en Qt, no un callback Qt ejecutado por worker.
 97 focales iniciales PASS; módulo ya incluido/guardado en ambos jobs CI.
 153/153 finales por perfil Windows Qt windows explícito/Linux vendor/venv PASS,
 Linux offline/network none sobre imagen existente. Sonda original positiva PASS.
-Compilación/diff/staging completo PASS; sin retry remoto. Propia publicación/CI
-pendientes. No se suprimió la aserción ni se declara verde el run fallido.
+Compilación/diff/staging completo PASS; sin retry remoto. Publicación/CI propias
+cumplidas arriba. No se suprimió la aserción ni se declara verde el run fallido.
 
 ## Alcance de evidencia
 
@@ -50,11 +55,12 @@ El bloque de producto c6b24cb pasó1009 oficiales fresh Corev7/MariaDB10.6
 temporal/cleanup y135 focales por perfil Windows Qt windows explícito/Linux
 vendor/venv ANTES de este cambio test-only. No presentarlos como suite completa
 con la nueva prueba adicional. El ajuste final se valida focalmente sin repetir
-DB completa por costumbre; su propia CI sigue pendiente de publicación autorizada.
+DB completa por costumbre; su propia CI publicada pasó como consta arriba.
 QA ignorado .hydrobox-review-20261016/catalog-write-sync/ y dose-lifecycle/.
 
-Después del push de los nuevos commits, verificar ambos jobs sin omitir catálogo,
-17 dosis y23 eliminación, cobertura previa/runtime/renders/media/artifacts.
-Solo tras esa evidencia continuar con control manual Encender/Apagar y frontera
-de ejecución compatible con SAFE_OFF/ticks. #27/PERF-01/CTRL-01/OPS-01 abiertos;
+Ambos jobs/catálogos/dosis/eliminación y resto del pipeline ya verificados.
+Sucesor locald242de9 protege toggle manual y conserva SAFE_OFF simulado;
+su PROPIA CI aún pendiente. DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md. Después de ella,
+diseño de operación completa/ownership compatible con SAFE_OFF/ticks.
+#27/PERF-01/CTRL-01/OPS-01 abiertos;
 sin hardware/servidor/.env/DB persistente ni Web/Mobile/Firmware/Legacy.

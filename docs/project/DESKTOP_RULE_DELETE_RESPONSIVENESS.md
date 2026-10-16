@@ -1,6 +1,13 @@
 # Reglas — eliminación confirmada fuera de Qt
 
 2026-10-16. Código17a1578 publicado con11166b2. CI38973294768 roja por CI-06.
+
+Actualización de sucesor: fix test-only2474542 publicado conc6b24cb/1add2a9;
+propia CI38976160243 SUCCESS ambos intento1,871/826 UI/API (1 skip por job),
+23 eliminación/17 dosis/1 retenida catálogo confirmadas ambas,15 scripts y ambos
+27 media/runtime/renders/artifacts PASS. No rerun ni reinterpretación del rojo.
+Sucesor toggle manual locald242de9: DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md;
+su propia CI sigue pendiente, no se acredita por el padre verde.
 Fase31 / PERF-01 / HD-022 / Desktop #27 OPEN. Solo eliminación
 de AutomationView y SmartRuleView(defer_load=True), ruta Home. No SQL, permisos,
 calendarios, dependencias, transporte ni contratos nuevos. No opera hardware.
@@ -80,8 +87,8 @@ SHA11166b224c3f4a7bd48979f3c84ccebc0ae6300c: ARM64 SUCCESS808 UI/API (1 skip),
 1 skip) en test_confirmed_edit_keeps_version_and_selected_keys.23 eliminación
 confirmadas en cada arquitectura;15 scripts amd64 PASS, sin acreditar etapas
 runtime/renders/media saltadas. No rerun. CI-06 reproduce fixture que afirma
-WRITE antes de ejecutarse también en archive previofd07e8a; fix test-only local
-2474542 con153 focales por perfil, propia CI pendiente. Ver
+WRITE antes de ejecutarse también en archive previofd07e8a; fix test-only
+2474542 con153 focales por perfil y propia CI38976160243 verde como consta arriba. Ver
 DESKTOP_RULE_CATALOG_TEST_SYNC.md. No atribuir el fallo a borrado lógico ni Qt/OS.
 
 ## Continuidad y límites
@@ -91,9 +98,10 @@ y dosificación: captura de actor/intent, persistencia, gateway y tracking. Solo
 lectura/simulación; antes de mover escrituras diseñar su frontera de aceptación
 y resultado ambiguo, sin retry físico automático ni mezclar desired/reported o
 sent/ACK. No implementar transporte real ni operar bombas por esta auditoría.
-Auditoría cumplida y guardas acotadas de modal de dosis localc6b24cb:
+Auditoría cumplida y guardas acotadas de modal de dosis publicadas c6b24cb:
 DESKTOP_DOSING_MODAL_LIFECYCLE.md. Envíos físicos siguen síncronos/contrato
-existente; auditar toggle/afinidad con SAFE_OFF solo tras verificar CI propia.
+existente. Toggle manual protegido en sucesor locald242de9; continuar diseño de
+operación completa/ownership con SAFE_OFF tras verificar su propia CI.
 
 Sin cancelación SQL, durabilidad extra, menor RSS/latencia medida ni SLA DB/red/
 Jetson. Otras WRITE/control, volumen/paging/draw/disco, CI-01, manuales y

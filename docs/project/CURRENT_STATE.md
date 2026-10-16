@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-16**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: eliminación publicada; CI38973294768 ARM verde/amd64 roja por carrera de fixture CI-06. Guardas modal dosis localc6b24cb,1009 oficiales/135 focales por perfil PASS; fix test-only2474542,153 focales finales por perfil PASS. Propio push/CI pendiente. Control fuera de Qt, volumen/paging/disco y fases32–34 pendientes.**
+HD-022 / Desktop #27: dosis/catálogos publicados con1add2a9, CI38976160243 SUCCESS ambos jobs intento1; CI-06 corregida sin rerun del fallo histórico. Nuevas guardas toggle locald242de9:1029 oficiales/cleanup,154 por perfil Windows/Linux y69 finales tras ajuste del guard de workflow PASS. Propio push/CI del toggle pendiente. Control fuera de Qt, volumen/paging/disco y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `11166b2` (eliminación `17a1578`); Linux `38973294768` ARM SUCCESS/amd64 FAILURE CI-06; spine anterior `38116391101` SUCCESS | `c6b24cb` guardas dosis + `2474542` fix fixture catálogos + checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `1add2a9` con `c6b24cb`/`2474542`; Linux `38976160243` SUCCESS ambos intento1,871/826 UI/API (1 skip por job) | `d242de9` guardas toggle + checkpoint documental actual; push/CI propia pendientes |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Eliminación publicada con CI-06 en amd64 diagnosticada/reproducida; guardas modal de dosis y fix test-only locales/verificados. Envíos control/dosis siguen síncronos, no mover gateway a pool sin diseñar afinidad/SAFE_OFF. Después de propia CI, auditar toggle manual. Sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **Dosis/fix CI-06 publicados y propia CI verde. Guardas toggle manual locald242de9 verificadas; no reentrada ni adopción de sesión nueva, entrega vieja descartada y SAFE_OFF simulado intacto. Envíos control/dosis siguen síncronos; siguiente diseño de operación completa/ownership antes de mover gateway a workers. Sin cambios físicos. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,7 +173,45 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
-Nuevo código localc6b24cb: guardas del modal de dosis tras auditoría control.
+Publicados por autorización c6b24cb/2474542/1add2a9. Propia CI38976160243,
+SHA1add2a909bb59054c72907218d6feb2ccb57391b, SUCCESS ambos jobs intento1:
+871 amd64/826 ARM UI/API (1 skip OpenAPI por job),17 dosis,1 retenida catálogos
+y23 eliminación confirmadas en cada arquitectura.15 scripts amd64 y ambos
+runtime/renders/27 media/artifacts PASS. Sin rerun/SIGSEGV nuevo; conserva rojo
+histórico38973294768 y su causa CI-06, no atribuirlo a eliminación/Qt/OS.
+
+Nuevo código locald242de9: guardas toggle Encender/Apagar. Tres negativos con
+puertos falsos reproducen adopción de7→9, reactivación7→9→7 observada y doble
+solicitud opuesta por reentrada. Actor original de vista, rol/edge y contexto
+revalidados; getter/ID inválido falla cerrado. Conserva None del set_state/DEV
+existente, no identidad Core inventada ni compatibilidad anónima nueva para dosis.
+Slot local hasta fin de aviso, timer/otros toggles y abrir dosis bloqueados;
+tarjetas retiradas/entrega vieja no actúan. Hide invalida entrega, show permite
+acciones nuevas de la misma sesión, close expira instancia. Cambio observado
+enclavado; sin generación global, no detecta transitorios no observados del
+mismo ID. Resultado tardío tras sesión/destrucción/navegación no notifica ni
+reconsulta; no cancela/restaura/repite operación aceptada ni afirma ACK.
+SAFE_OFF intacto y simulado: seis OFF de sistema/actor None/política sin restore.
+No servicio/SQL/gateway/transporte nuevo. Persistencia/submit/tracking/refresco
+siguen en Qt: no afirmar rendimiento resuelto ni serialización global.
+
+19 nuevas y58 iniciales PASS;1029 oficiales fresh Corev7/MariaDB10.6 temporal
+PASS; cleanup/ausencia exacta de hydrobox-automation-repository-test-20261016163340-a68f49
+confirmados.154 por perfil Windows Qt windows explícito/Linux vendor/venv PASS.
+Revisión de staging detectó indentación del workflow antes de commit: corregida
+y guard en prueba packaging existente;69 finales por los tres perfiles PASS.
+La suite1029/matriz154 preceden ese ajuste test/config, no se repitió DB por él.
+Compile/pip check/diff/staging PASS; triggers/comandos módulo nuevo ambos jobs.
+DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md; QA ignorado toggle-lifecycle/.
+Siguiente diseño debe cubrir operación completa persistir→submit→tracking/fallo,
+no solo lock en gateway: una restauración manual intercalada podría sobrescribir
+OFF. Propuesto, no arquitectura nueva aceptada/implementada. #27 sigue Fase31
+OPEN; control async, volumen/paging/disco y fases32–34 pendientes. Web/Mobile
+sin cambios; no Jetson/servidor/.env/DB persistente/hardware/deployment.
+
+Historial inmediato anterior (publicado, no solicitud de push vigente):
+
+Código c6b24cb: guardas del modal de dosis tras auditoría control.
 Tres negativos con puertos falsos reproducen usuario7→9 adoptado, hide/show
 reutilizable y reentrada duplicada. Captura ID válido original; guardas antes
 de WRITE/READ delivery, cambio observado latched, hide/close/done invalidan
@@ -199,7 +237,7 @@ y comprueba Qt activo; sonda positiva PASS,97 focales iniciales y153 finales por
 perfil Windows/Linux PASS. No rerun remoto/causa Qt/OS atribuida. Suite1009
 precede nueva prueba test-only; no afirmar oficial1010. Guía
 DESKTOP_RULE_CATALOG_TEST_SYNC.md. Compile/pip check/diff/staging PASS.
-Propio push/CI de c6b24cb/2474542/checkpoint pendientes; #27 OPEN, Web/Mobile intactos.
+Push c6b24cb/2474542/1add2a9 cumplido; CI38976160243 verde como consta arriba.
 
 Historial inmediato publicado (no rehacer):
 
@@ -1329,19 +1367,21 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Actual: push17a1578/11166b2 cumplido; CI38973294768 ARM SUCCESS/amd64 FAILURE
-por CI-06, causa reproducida y fix test-only local2474542. Nuevo productoc6b24cb:
-guardas modal dosis,1009 oficiales/135 focales por perfil PASS antes del fix
-test-only;153 focales finales por perfil tras fix PASS. No oficial1010.
-Pedir autorización para publicarc6b24cb/2474542/checkpoint a Desktop origin/feature/db-v2.
-Verificar CI propia,17 dosis/nueva retenida catálogo/23 delete/22 toggle/21 edición Auto/19 edición Smart/19 creación Smart/
-19 creación Auto/17 duplicación,13 revisión, cobertura previa y resto del pipeline.
-No usar38973294768 rojo como evidencia verde del
-sucesor ni retries para ocultar fallos.
+Actual: push c6b24cb/2474542/1add2a9 cumplido; CI38976160243 SUCCESS ambos
+intento1,871/826 UI/API (1 skip por job),17 dosis/1 retenida catálogo/23 delete
+confirmadas ambos;15 scripts/ambos27 media/runtime/renders/artifacts verdes.
+Conservar fallo38973294768 y su causa CI-06; sin rerun.
+Pedir autorización para publicar d242de9 + checkpoint documental a Desktop
+origin/feature/db-v2; verificar su PROPIA CI,19 nuevas toggle manual en ambos
+jobs, dosis/catálogos/borrado y cobertura previa/resto del pipeline.
+1029 oficiales/154 por perfil antes del último ajuste test/config y69 finales
+tras ese ajuste PASS. No usar CI del padre como evidencia remota del toggle nuevo.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras CI verde, auditar intent/sesión del botón
-Encender/Apagar y diseñar ejecución de control fuera de Qt compatible con gateway,
-SAFE_OFF y ticks dentro de Fase31/#27, solo con lectura/simulación. Preservar
+y si se inicia/cierra issue**: tras CI verde, continuar el diseño de ownership,
+admisión/cierre y serialización de la operación completa de control fuera de Qt,
+compatible con gateway, SAFE_OFF y ticks dentro de Fase31/#27, solo con
+lectura/simulación. Ver propuesta/límites en DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md;
+no implementar cambios arquitectónicos importantes sin su gate. Preservar
 actor/intent/UUID/persistencia/tracking y resultado ambiguo antes de mover WRITE. No implementar
 transporte real ni operar bombas. No inicia/cierra otra issue; control físico
 separado, sin mover
@@ -1564,10 +1604,13 @@ superior; no son solicitudes de push vigentes ni autorizan rehacer trabajo.
    Eliminación Auto y Smart publicada17a1578/11166b2,992 oficiales/282 focales
    por perfil PASS; propia CI38973294768 ARM verde/amd64 roja por CI-06.
    DESKTOP_RULE_DELETE_RESPONSIVENESS.md, no rehacerla ni omitir el fallo.
-   Guardas dosis localc6b24cb,1009 oficiales/135 por perfil antes del fix test-only
+   Guardas dosis publicadas c6b24cb,1009 oficiales/135 por perfil antes del fix test-only
    2474542;153 finales por perfil tras fix PASS. DESKTOP_DOSING_MODAL_LIFECYCLE.md
-   y DESKTOP_RULE_CATALOG_TEST_SYNC.md, propio push/CI pendientes.
-   Después, toggle/control/afinidad con SAFE_OFF solo en simulación y otras WRITE
+   y DESKTOP_RULE_CATALOG_TEST_SYNC.md. Push1add2a9/CI38976160243 verde ambos.
+   Toggle manual locald242de9,1029 oficiales/154 por perfil y69 finales tras
+   ajuste test/config PASS; DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md. Su propia
+   publicación/CI pendientes. Después diseño de operación completa/control/
+   afinidad con SAFE_OFF solo en simulación y otras WRITE
    por fronteras, sin cambiar actor ni política física.
    No retry automático ni promesa de rollback por error de la lectura posterior;
    no agrupar cambios de contrato incidentalmente. Después Reglas/control.

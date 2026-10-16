@@ -1,6 +1,12 @@
 # Dosificación manual — sesión y ciclo de vida del modal
 
-2026-10-16. Código localc6b24cb. Fase31 / ERR-07 / HD-022 / Desktop #27 OPEN. Corrección UI acotada
+2026-10-16. Código c6b24cb publicado con2474542/1add2a9. Propia CI38976160243
+SUCCESS ambos jobs intento1:871/826 UI/API (1 skip por job),17 dosis/1 retenida
+catálogos/23 eliminación confirmadas ambas;15 scripts y ambos27 media/runtime/
+renders/artifacts PASS. Sin rerun; no acredita remotamente el toggle sucesor
+local d242de9 (DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md).
+
+Fase31 / ERR-07 / HD-022 / Desktop #27 OPEN. Corrección UI acotada
 tras auditar control/dosificación; no mueve todavía sus solicitudes a workers,
 no modifica servicios/SQL/calibración/gateway/contratos ni habilita transporte.
 
@@ -77,13 +83,14 @@ confirmados.135/135 finales por perfil Windows Qt windows explícito/Linux vendo
 venv PASS, Linux offline/network none sobre imagen existente; no JetPack/HIL.
 Después, fix test-only2474542 para CI-06 y153 focales finales por perfil PASS:
 ver DESKTOP_RULE_CATALOG_TEST_SYNC.md. La suite1009 precede esa prueba adicional;
-no afirmar suite oficial completa1010. Diff/staging revisados; propio push/CI
-pendientes. Web/Mobile permanecen sin cambios.
+no afirmar suite oficial completa1010 en ese corte. Diff/staging revisados;
+push/CI de este slice cumplidos como consta arriba. Web/Mobile sin cambios.
 
 ## Continuidad y límites
 
-Después de publicación/CI propia, auditar intent/session del callback Encender/
-Apagar y diseñar ejecución de control fuera de Qt compatible con gateway,
+Auditoría/guardas del callback Encender/Apagar cumplidas en sucesor local d242de9,
+sin control async nuevo: DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md. Después de su
+propia publicación/CI, continuar diseño de control fuera de Qt compatible con gateway,
 SAFE_OFF y ticks. Solo simulación; no enviar hardware, añadir retry automático,
 cambiar política de restauración o afirmar parada/ACK. Nuevos snapshots/writers
 requieren diseño y pruebas antes de integrarlos, no un callable QWidget en pool.

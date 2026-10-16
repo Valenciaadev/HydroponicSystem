@@ -94,8 +94,12 @@ separado: confirmación en Qt y contexto tras el modal, borrado lógico/historia
 expected_version solo donde existe y resultado posterior al commit. No cambiar
 política física ni presentar eliminación como cancelación/ACK del equipo.
 Auditoría y slice eliminación publicados en17a1578/11166b2; propia CI38973294768
-ARM verde/amd64 roja por CI-06, fix test-only local2474542 pendiente de propia
-publicación/CI. No rehacer habilitar/pausar ni presentar el run rojo como verde.
+ARM verde/amd64 roja por CI-06. Fix test-only2474542 publicado con1add2a9:
+propia CI38976160243 SUCCESS ambos intento1,871/826 UI/API (1 skip por job),
+23 eliminación/17 dosis/1 retenida catálogo ambas;15 scripts y ambos27 media/
+runtime/renders/artifacts PASS. No rehacer habilitar/pausar ni presentar el run
+rojo anterior como verde. Sucesor toggle manual locald242de9 es otro slice:
+DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md, propia publicación/CI pendientes.
 
 Sin cancelación SQL, durabilidad extra, bloqueo global entre clientes, menor
 RSS/latencia medida ni SLA DB/red/Jetson. Otras WRITE/control, volumen/paging/

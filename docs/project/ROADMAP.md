@@ -971,19 +971,29 @@ DESKTOP_RULE_DELETE_RESPONSIVENESS.md; propia CI38973294768 intento1 ARM SUCCESS
 UI/API/27 media/artifact; amd64 FAILURE853 UI/API por CI-06 (WRITE aún encolado al
 afirmar llamada), GeneratorExit secundario.23 eliminación confirmadas ambas,
 15 scripts amd64 PASS; no acreditar etapas runtime/renders/media saltadas. Sin rerun.
-Guardas modal dosis localc6b24cb: tres negativos con puertos falsos, actor
+Guardas modal dosis c6b24cb publicadas: tres negativos con puertos falsos, actor
 original válido y guardas de contexto, invalidación latched por cambio observado/
 hide/close/done, modal one-shot y busy hasta notificar. No reentrada/adopción de
 sesión nueva; ActuatorView cierra raíz única al ocultar. No cancela solicitud
 aceptada ni confirma aplicación.17 nuevas,1009 oficiales fresh Corev7/MariaDB10.6
 temporal/cleanup y135 por perfil Windows Qt windows explícito/Linux vendor/venv
 PASS; servicios/SQL/calibración/gateway y envío Qt síncrono intactos. No worker
-físico. DESKTOP_DOSING_MODAL_LIFECYCLE.md. Fix test-only CI-06 local2474542:
+físico. DESKTOP_DOSING_MODAL_LIFECYCLE.md. Fix test-only CI-06 publicado2474542:
 misma reproducción en archivefd07e8a, espera writer/pending/READ sin quitar
 aserciones, nueva retenida crear/editar × ambas familias;153 finales por perfil
 PASS. Suite1009 precede nueva prueba test-only, no oficial1010. Guía
-DESKTOP_RULE_CATALOG_TEST_SYNC.md; propio push/CI pendientes. Después verificar
-CI y auditar toggle/afinidad con SAFE_OFF/ticks solo en simulación. No transporte
+DESKTOP_RULE_CATALOG_TEST_SYNC.md. Publicados con1add2a9: propia CI38976160243
+SUCCESS ambos intento1,871/826 UI/API (1 skip por job),17 dosis/1 retenida catálogo/
+23 eliminación ambas;15 scripts y ambos27 media/runtime/renders/artifacts PASS.
+Nuevo locald242de9 guardas toggle manual: tres negativos, sesión original,
+busy hasta aviso, tarjeta/revisión y entrega vieja tras hide/cierre/sesión;
+None DEV conservado y seis SAFE_OFF sistémicos sin cambios.19 nuevas,1029
+oficiales/cleanup,154 por perfil Windows/Linux; ajuste test/config de workflow
+verificado después con69 finales por perfil PASS. Propio push/CI pendiente.
+DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md. Envíos aún Qt síncronos; siguiente diseño
+de operación completa/ownership/admisión/cierre con SAFE_OFF/ticks, solo simulación.
+Un lock de submit no protege persistencia/restauración de intentos intercalados.
+No arquitectura nueva aceptada ni implementada por este corte. No transporte
 real ni hardware. No mover lo físico de golpe ni cambiar
 actor/versión/transacción/retry/ACK.
 Otras escrituras/volumen/paging/disco/draw/fases32–34

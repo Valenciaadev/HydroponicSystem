@@ -13,6 +13,24 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+Último corte: c6b24cb/2474542/1add2a9 publicados. Propia CI38976160243
+SUCCESS ambos jobs intento1,871/826 UI/API (1 skip por job),17 dosis/1 retenida
+catálogo/23 eliminación confirmadas ambas;15 scripts y ambos27 media/runtime/
+renders/artifacts PASS. Corrige CI-06 sin rerun ni reinterpretar el fallo anterior.
+
+Nuevo local d242de9: guardas toggle manual de sesión original/reentrada,
+tarjeta/revisión de vista y entrega tardía. Conserva None DEV existente y seis
+OFF de SAFE_OFF con actor de sistema, sin cambios de servicios/SQL/gateway ni
+envío fuera de Qt.19 nuevas;1029 oficiales/cleanup y154 por perfil Windows Qt
+windows/Linux vendor/venv PASS; después de ajuste test/config del workflow,69
+finales por perfil PASS. No serialización global ni mejora de latencia medida.
+Guía DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md. Propio push/CI pendientes; siguiente
+diseño de operación completa/admisión/cierre, no un lock solo en submit.
+No inicia/cierra otra issue ni requiere Jetson ahora.
+
+Detalle histórico anterior (las menciones a local/pendiente describen ese corte,
+no nuevas solicitudes de publicación):
+
 - Guardas modal dosis localc6b24cb: tres negativos reproducidos solo con puertos
   falsos; actor original válido/guardas antes de WRITE y delivery, invalidación
   latched por cambio observado/hide/close/done, modal one-shot y busy durante
