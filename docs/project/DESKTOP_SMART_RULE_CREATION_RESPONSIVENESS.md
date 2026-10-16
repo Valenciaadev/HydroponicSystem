@@ -1,6 +1,7 @@
 # Smart Rules — creación pausada fuera de Qt
 
-2026-10-16. Código local5d486d2. Fase31 / PERF-01 / HD-022 / Desktop #27 OPEN. Solo la creación
+2026-10-16. Código5d486d2 publicado con044939d, propia CI38936085755 verde.
+Fase31 / PERF-01 / HD-022 / Desktop #27 OPEN. Solo la creación
 pausada de SmartRuleView(defer_load=True), ruta Home. Sin SQL, dependencias,
 contratos, permisos o política física nuevos.
 
@@ -67,8 +68,13 @@ QA ignorado .hydrobox-review-20261016/smart-create/, sin .env/DB persistente.
 Push autorizado ca8a0e8/8bd1201 cumplido. Su CI38933934180 SUCCESS ambos jobs,
 intento1, SHA8bd12017b9d62203fa49846b654803aad7d3a6c7:749/704 UI/API (1 skip
 OpenAPI cada uno),15 scripts y ambos27 media; runtime/renders/artifacts verdes.
-Ese run valida el ajuste visual previo, NO esta creación nueva. Su propia
-publicación/CI requiere aprobación y verificación posterior.
+Ese run valida el ajuste visual previo, NO esta creación nueva.
+
+Después, push autorizado5d486d2/044939d cumplido: propia CI38936085755 SUCCESS
+ambos jobs intento1, SHA044939dd35f8596e77ddb16440d382b689b99a3a:768/723 UI/API
+(1 skip OpenAPI cada uno),19 creación Smart confirmadas en cada arquitectura,
+15 scripts y ambos27 media; runtime/renders/artifacts verdes, sin rerun.
+No atribuir esa CI al sucesor de edición.
 
 Tras su propia CI, auditar edición por operación/estado: el editor Smart
 conserva is_enabled de la fila; update_rule usa UUID/expected_version, lock y
@@ -76,7 +82,9 @@ version+1, mantiene creador y hace get_rule posterior al commit. Editar una regl
 activa no es equivalente a crear una pausada. No aplicar a toda edición el
 snapshot que rechaza is_enabled=True ni cambiar versionado/política de activación.
 Automatizaciones tiene calendario/next_run y un contrato de actualización
-distinto. Activar/eliminar/control se mantienen separados.
+distinto. Esta auditoría se retomó en el sucesor local
+DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md, con propia publicación/CI pendientes.
+Activar/eliminar/control se mantienen separados.
 
 Sin cancelación SQL/durabilidad extra/SLA DB/red/Jetson. Volumen/paging/draw/disco,
 otras WRITE, CI-01, manuales y aceptación integral siguen pendientes. No inicia

@@ -99,12 +99,14 @@ ambos jobs, intento 1, SHA 2ddf6e5454b24b5ee063a44750088659af4fc88f:
 pipeline runtime/renders/artifacts verde, sin rerun. No rehacer este bloque.
 Sucesor de revisión UI publicado: DESKTOP_REVIEW_20261016.md, revisión3652ffe/
 28eccb6 y ajuste ca8a0e8/8bd1201 con sus propias CI verdes. Creación Smart
-local5d486d2 en DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md;907 oficiales y197
-focales finales por perfil PASS, propio push/CI pendientes. No rehacer Auto.
+5d486d2 publicada con044939d en DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md;
+907 oficiales y197 focales finales por perfil PASS. Propia CI38936085755 SUCCESS
+ambos intento1,768/723 UI/API y19 creación Smart ambas. No rehacer Auto/Smart.
+Sucesor de edición local: DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md.
 
 ## Pendientes / límites
 
-Después de verificar/publicar creación Smart, auditar otras WRITE por operación:
+Después de verificar/publicar edición Smart, auditar otras WRITE por operación:
 edición con actor/versión/estado y activación/eliminación/control
 separados según efectos operativos. No mover lo físico de golpe ni introducir
 reintentos/rollback/ACK ficticios. No garantía ante pérdida de proceso/conexión,

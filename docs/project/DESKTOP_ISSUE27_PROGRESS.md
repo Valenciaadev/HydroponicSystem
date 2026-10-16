@@ -13,16 +13,27 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Creación pausada Smart Rules async local5d486d2: snapshot frozen definición/
+- Edición Smart async local1970225: target/versión/estado copiados antes del editor,
+  snapshot frozen plano/puerto sin QWidget; conserva estado activo/pausado y
+  creador persistido. Writer/pending común hasta relectura, usuario/epoch,
+  bool/mensaje con UUID/estado/version+1; conflicto/not-found públicos, no
+  retry/rollback post-commit ni abort al cerrar. Servicio/SQL/standalone intactos.
+  19 nuevas,926 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup y216 finales
+  por perfil Windows Qt windows explícito/Linux vendor/venv PASS; compile/
+  pip check/diff/staging PASS. Propio push/CI pendientes;
+  DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md. Después de propia CI, editar Auto
+  con contrato/calendario propios; activación/eliminación/control separados.
+- Creación pausada Smart Rules async5d486d2 publicada con044939d: snapshot frozen definición/
   Decimal/creador y puerto sin QWidget, writer/pending común hasta relectura,
   usuario/epoch y bool/mensaje sin fila privada. Confirmación UUID/pausa/versión
   sin calendario Auto; no retry/rollback post-commit ni abort al cerrar.
   Servicio/SQL/edición/expected_version/activación/eliminación/control intactos;
   standalone sync.19 nuevas,907 oficiales fresh Corev7/MariaDB10.6 temporal/
   cleanup y197 finales Windows Qt windows explícito/Linux vendor/venv por perfil
-  PASS; compile/pip check/diff/staging PASS. Propio push/CI pendientes;
-  DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md. Después de propia CI, auditar
-  edición por estado/actor/versión sin tratar una regla activa como creación pausada.
+  PASS; compile/pip check/diff/staging PASS. Propia CI38936085755 SUCCESS ambos
+  intento1,768/723 UI/API,19 creación Smart ambas,15 scripts y ambos27 media/
+  runtime/renders/artifacts; sin rerun. DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md.
+  No acredita el sucesor local de edición ni trata una regla activa como creación pausada.
 - Ajuste de proporciones/centrado de acciones Hortalizas ca8a0e8 publicado con8bd1201: grupo adaptable
   arriba, Actualizar/Cambiar con centro común y alturas parecidas, fuente/padding
   iguales. Sin SQL/callbacks/guardas cambiados; una regresión nueva,13 en módulo.
@@ -263,8 +274,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 ## Falta para poder cerrar #27
 
 1. **Deuda técnica restante:** Cultivos y Usuarios/registro ya publicados con
-   evidencia arriba; no rehacerlos. Verificar el sucesor de creación Smart y
-   auditar edición/activación/eliminación de Reglas y control por separado,
+   evidencia arriba; no rehacerlos. Verificar el sucesor de edición Smart y
+   auditar edición Auto/activación/eliminación de Reglas y control por separado,
    preservando actor, versión, transacción y resultado ambiguo;
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento

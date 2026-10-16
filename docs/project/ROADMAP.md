@@ -913,16 +913,27 @@ vendor/venv PASS; compile/pip check/diff/staging PASS. No SQL/callbacks/guardas
 o control físico nuevos. Propia CI38933934180 SUCCESS ambos intento1,749/704
 UI/API (1 skip OpenAPI cada uno),13 revisión ambas,15 scripts y ambos27 media/
 runtime/renders/artifacts; sin rerun. Guía anterior; no valida creación Smart sucesora.
-Creación pausada Smart Rules async local5d486d2: snapshot frozen definición/
+Creación pausada Smart Rules async5d486d2 publicada con044939d: snapshot frozen definición/
 Decimal/creador, puerto sin QWidget/getter, writer/pending común hasta relectura,
 guardas usuario/epoch y bool/mensaje con UUID/pausa/versión (sin next_run_at).
 Servicio/SQL/standalone y expected_version de otras operaciones intactos;
 cierre no aborta WRITE aceptado, fallo post-commit/READ no implica rollback/retry.
 19 nuevas,907 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup y197 finales
 por perfil Windows Qt windows explícito/Linux vendor/venv, compile/pip check/
-diff/staging PASS. DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md; propio push/CI
-pendientes. Después de propia CI, auditoría de edición por estado/actor/versión;
-activar/eliminar/control separados. No mover lo físico de golpe ni cambiar
+diff/staging PASS. DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md; propia
+CI38936085755 SUCCESS ambos intento1,768/723 UI/API y19 nuevas ambas,15 scripts
+y ambos27 media/runtime/renders/artifacts, sin rerun. No valida edición sucesora.
+Edición Smart async local1970225: tarjeta copiada antes del editor, snapshot
+frozen UUID/expected_version/estado/definición/Decimal/actor y puerto sin QWidget.
+Conserva activo/pausado y creador persistido, writer/pending común hasta READ,
+usuario/epoch y bool/mensaje con UUID/estado/version+1, conflicto/not-found
+públicos. No retry/rollback post-commit ni abort de WRITE al cerrar. Servicio/
+SQL/standalone intactos.19 nuevas,926 oficiales fresh Corev7/MariaDB10.6 temporal/
+cleanup y216 finales por perfil Windows Qt windows explícito/Linux vendor/venv,
+compile/pip check/diff/staging PASS. DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md;
+propia publicación/CI pendientes. Después, edición Auto con contrato/calendario
+propios, sin inventar expected_version ni reescribir su política.
+Activar/eliminar/control separados. No mover lo físico de golpe ni cambiar
 actor/versión/transacción/retry/ACK.
 Otras escrituras/volumen/paging/disco/draw/fases32–34
 siguen abiertas; no hardware/contratos/deployment nuevos.
