@@ -279,6 +279,7 @@ class HomeView(QWidget):
         self.alert_widget = AlertView(self.parent_app, embed=True, defer_load=True)
         if self.is_admin:
             self.user_management_widget = UserManagementView(self.parent_app, embed=True, defer_load=True)
+            self.user_management_widget.authentication_required.connect(lambda: self.log_out(sign_in=True))
             self.crop_management_widget = CropManagementView(self.parent_app, embed=True, defer_load=True)
             self.crop_management_widget.crop_changed.connect(self.summary_widget.on_crop_changed)
             self.automation_widget = AutomationView(self.parent_app, embed=True, defer_load=True)
@@ -371,18 +372,11 @@ class HomeView(QWidget):
             self.alert_widget._stop_reads_safely()
 
 
-    def log_out(self):
+    def log_out(self, _checked=False, *, sign_in=False):
         dialog = QDialog(self)
-        dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
-        dialog.setFixedSize(450, 150)
-        dialog.setStyleSheet("""
-            QDialog {
-                background-color: #1E1B2E;
-                border: none;
-                border-radius: 0;
-                font: bold;
-            }
-        """)
+        configure_modal_window(dialog)
+        dialog.setMinimumWidth(450)
+        dialog.setMaximumWidth(560)
 
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(10, 5, 10, 15)
@@ -392,7 +386,11 @@ class HomeView(QWidget):
 
         content_layout = QVBoxLayout()
 
-        label = QLabel("¿Está seguro que desea cerrar sesión?")
+        label = QLabel(
+            "No hay una sesión autenticada. ¿Deseas volver al selector de usuario para iniciar sesión?"
+            if sign_in else "¿Está seguro que desea cerrar sesión?"
+        )
+        label.setWordWrap(True)
         label.setFont(QFont("Candara", 12))
         label.setStyleSheet("color: white; font:bold;")
         label.setAlignment(Qt.AlignCenter)
@@ -401,38 +399,32 @@ class HomeView(QWidget):
         button_layout = QHBoxLayout()
 
         confirm_button = QPushButton(" Aceptar")
+        confirm_button.setProperty("variant", "outline")
         confirm_button.setIcon(QIcon("assets/icons/accept-white.svg"))
         confirm_button.setIconSize(QSize(24, 24))
         confirm_button.setStyleSheet("""
             QPushButton {
-                background-color: blue;
                 color: white;
                 border-radius: 5px;
                 padding: 10px;
                 font-size: 14px;
                 font: bold;
-            }
-            QPushButton:hover {
-                background-color: #005A9E;
             }
         """)
         confirm_button.clicked.connect(lambda: self.confirm_logout(dialog))
         button_layout.addWidget(confirm_button)
 
         cancel_button = QPushButton(" Regresar")
+        cancel_button.setProperty("variant", "outline")
         cancel_button.setIcon(QIcon("assets/icons/back-white.svg"))
         cancel_button.setIconSize(QSize(24, 24))
         cancel_button.setStyleSheet("""
             QPushButton {
-                background-color: gray;
                 color: white;
                 border-radius: 5px;
                 padding: 10px;
                 font-size: 14px;
                 font: bold;
-            }
-            QPushButton:hover {
-                background-color: #505050;
             }
         """)
         cancel_button.clicked.connect(dialog.reject)
@@ -442,7 +434,10 @@ class HomeView(QWidget):
         main_layout.addLayout(content_layout)
 
         dialog.setLayout(main_layout)
-        dialog.exec_()
+        try:
+            dialog.exec_()
+        finally:
+            dialog.deleteLater()
 
     def confirm_logout(self, dialog):
         dialog.accept()

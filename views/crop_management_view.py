@@ -132,7 +132,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self.refresh_button = QPushButton("Actualizar")
         self.refresh_button.setProperty("variant", "outline")
         self.refresh_button.clicked.connect(self.load_crops_async)
-        title_filter_layout.addWidget(self.refresh_button)
+        title_filter_layout.addWidget(self.refresh_button, 0, Qt.AlignTop)
 
         # Botón para seleccionar cultivo
         self.select_crop_frame = QFrame()
@@ -143,7 +143,10 @@ class CropManagementView(CropWriteLifecycle, QWidget):
                 border-radius: 32px;
             }
         """)
-        self.select_crop_frame.setFixedHeight(48)
+        # The themed button needs at least 56 px with its vertical padding.
+        # A fixed 48 px parent clipped its lower edge at normal font size.
+        self.select_crop_frame.setMinimumHeight(48)
+        self.select_crop_frame.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
 
         self.select_crop_button = QPushButton("Selecciona tu cultivo")
         self.select_crop_button.setCursor(Qt.PointingHandCursor)
@@ -167,7 +170,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         select_crop_layout.setContentsMargins(2, 2, 2, 2)
         select_crop_layout.addWidget(self.select_crop_button)
 
-        title_filter_layout.addWidget(self.select_crop_frame)
+        title_filter_layout.addWidget(self.select_crop_frame, 0, Qt.AlignTop)
         frame_layout.addLayout(title_filter_layout)
         self.selection_notice = QLabel()
         self.selection_notice.setWordWrap(True)

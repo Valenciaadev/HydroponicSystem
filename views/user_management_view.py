@@ -115,6 +115,7 @@ def _to_legacy_user(row):
 
 
 class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
+    authentication_required = pyqtSignal()
     def __init__(self, parent_app, embed=False, *, defer_load=False):
         super().__init__(parent_app)
         self.parent_app = parent_app
@@ -320,6 +321,20 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
             self.load_data()
         
     def open_registration_dialog(self):
+        if self._user_write_pending or self._user_interaction is not None or not self._accept_reads:
+            return
+        try:
+            owner = self._current_user_id()
+        except Exception:
+            owner = None
+        if owner is None:
+            # Development opens Home without authenticating a Core account.
+            # Recover through real login; never manufacture a user ID or relax
+            # the interaction/WRITE guards to make an unauthenticated form work.
+            self.load_notice.setText("No hay una sesión autenticada. Inicia sesión como administrador para agregar usuarios.")
+            self.load_notice.show()
+            self.authentication_required.emit()
+            return
         dialog = self._open_user_dialog(
             lambda context: RegistrationDialog(self, interaction=context))
         if dialog is None:

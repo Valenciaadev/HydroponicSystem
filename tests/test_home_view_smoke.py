@@ -33,6 +33,10 @@ class StubCropView(StubView):
     crop_changed = pyqtSignal()
 
 
+class StubUserView(StubView):
+    authentication_required = pyqtSignal()
+
+
 class HomeViewSmokeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -44,7 +48,7 @@ class HomeViewSmokeTests(unittest.TestCase):
             "ActuatorView": StubView,
             "SensorView": StubView,
             "HistoryView": StubView,
-            "UserManagementView": StubView,
+            "UserManagementView": StubUserView,
             "CropManagementView": StubCropView,
             "AutomationView": StubView,
             "SmartRuleView": StubView,
@@ -82,6 +86,9 @@ class HomeViewSmokeTests(unittest.TestCase):
 
         self.assertFalse(home.btn_alerts.isCheckable())
         self.assertEqual(home.btn_settings.accessibleName(), "Configuración y mi cuenta")
+        with patch.object(home, "log_out") as login:
+            home.user_management_widget.authentication_required.emit()
+        login.assert_called_once_with(sign_in=True)
 
     def test_worker_home_keeps_only_operational_views(self):
         home = self._build_home(is_admin=False)

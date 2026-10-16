@@ -501,6 +501,10 @@ class ThemeFilter(QObject):
             widget.setCursor(Qt.PointingHandCursor if widget.isEnabled() else Qt.ForbiddenCursor)
 
     def eventFilter(self, watched, event):
+        if isinstance(watched, QPushButton) and event.type() == QEvent.EnabledChange:
+            # Async READ/WRITE and parent enable changes do not repolish/show.
+            # Keep presentation in sync without changing the button's state.
+            watched.setCursor(Qt.PointingHandCursor if watched.isEnabled() else Qt.ForbiddenCursor)
         if isinstance(watched, QWidget) and not self._styling:
             if event.type() == QEvent.Polish:
                 self.style_widget(watched)
