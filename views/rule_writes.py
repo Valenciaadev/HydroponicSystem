@@ -114,6 +114,48 @@ def edit_smart_rule(operation, snapshot):
         return False, public_rule_error(error, "smart_rules", "edit")
 
 
+@dataclass(frozen=True)
+class AutomationEditSnapshot:
+    rule_uuid: str
+    enabled: bool
+    fields: tuple = field(repr=False)
+
+    @classmethod
+    def capture(cls, rule, definition):
+        rule_uuid, state = rule["rule_uuid"], rule["is_enabled"]
+        if type(rule_uuid) is not str or str(UUID(rule_uuid)) != rule_uuid:
+            raise ValueError("Unsupported automation edit target")
+        if not (type(state) is bool or type(state) is int and state in (0, 1)):
+            raise ValueError("Unsupported automation edit state")
+        enabled = bool(state)
+        if definition.get("enabled") is not enabled:
+            raise ValueError("Unsupported edit state change")
+        if not all(type(key) is str for key in definition):
+            raise TypeError("Unsupported rule snapshot key")
+        fields = tuple((key, _plain_value(value)) for key, value in definition.items())
+        return cls(rule_uuid, enabled, fields)
+
+
+def edit_automation(operation, snapshot):
+    try:
+        # Automation has no expected_version argument. Domain owns time/calendar.
+        result = operation(snapshot.rule_uuid, **dict(snapshot.fields))
+        confirmed = False
+        if isinstance(result, dict):
+            enabled, version = result.get("is_enabled"), result.get("version")
+            next_run = result.get("next_run_at")
+            scheduled = (type(next_run) is datetime and next_run.tzinfo is None) if snapshot.enabled else next_run is None
+            confirmed = (result.get("rule_uuid") == snapshot.rule_uuid
+                         and (type(enabled) is bool or type(enabled) is int and enabled in (0, 1))
+                         and bool(enabled) == snapshot.enabled
+                         and type(version) is int and version > 0
+                         and "next_run_at" in result and scheduled)
+        return confirmed, EDIT_UNCONFIRMED
+    except Exception as error:
+        report_rule_failure(error, "automation", "edit")
+        return False, public_rule_error(error, "automation", "edit")
+
+
 def _paused_automation(result):
     if not isinstance(result, dict):
         return False
@@ -157,7 +199,7 @@ class RuleWriteLifecycle:
     def _pending_rule_write(self):
         self._pending_rules(loading=True)
         verb = "Creando" if self._rule_write_request[1] in ("create", "smart_create") else "Duplicando"
-        if self._rule_write_request[1] == "smart_edit":
+        if self._rule_write_request[1] in ("smart_edit", "edit"):
             verb = "Actualizando"
         noun = "regla inteligente" if self._rule_component == "smart_rules" else "automatización"
         self.refresh_button.setText(f"{verb}…")
@@ -174,6 +216,9 @@ class RuleWriteLifecycle:
 
     def _start_smart_rule_edit(self, operation, snapshot):
         return self._start_rule_write("smart_edit", lambda: edit_smart_rule(operation, snapshot))
+
+    def _start_rule_edit(self, operation, snapshot):
+        return self._start_rule_write("edit", lambda: edit_automation(operation, snapshot))
 
     def _start_rule_write(self, kind, operation):
         if self._rule_write_pending or self._rule_writer.running:
@@ -217,7 +262,7 @@ class RuleWriteLifecycle:
 
     @staticmethod
     def _unconfirmed(kind):
-        if kind == "smart_edit":
+        if kind in ("smart_edit", "edit"):
             return EDIT_UNCONFIRMED
         return CREATE_UNCONFIRMED if kind in ("create", "smart_create") else UNCONFIRMED
 
@@ -247,7 +292,7 @@ class RuleWriteLifecycle:
         confirmed, message = pending[2]
         if confirmed:
             message = "Creación confirmada como pausada." if pending[1] in ("create", "smart_create") else "Copia confirmada como pausada."
-            if pending[1] == "smart_edit":
+            if pending[1] in ("smart_edit", "edit"):
                 message = "Edición confirmada."
         if failed:
             message += " No se pudo actualizar la lista. Pulsa Actualizar para consultar su estado."
