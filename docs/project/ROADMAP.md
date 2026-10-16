@@ -906,13 +906,24 @@ Windows Qt windows explícito/Linux vendor/venv PASS, compile/pip check/diff/
 staging PASS; fallos intermedios/fixture corregido en DESKTOP_REVIEW_20261016.md.
 CI propia38889298917 SUCCESS ambos intento1,748/703 UI/API,12 revisión por
 arquitectura,15 scripts y ambos27 media/runtime/renders/artifacts. Seguimiento
-localca8a0e8 centra/proporciona Actualizar respecto a Cambiar cultivo sin volver
+ca8a0e8 publicado con8bd1201 centra/proporciona Actualizar respecto a Cambiar cultivo sin volver
 a recortar el segundo: grupo adaptable y fuente/padding comunes. Una regresión
 nueva (13 en módulo),88 focales finales Windows Qt windows explícito/Linux
 vendor/venv PASS; compile/pip check/diff/staging PASS. No SQL/callbacks/guardas
-o control físico nuevos, propia publicación/CI pendientes. Guía anterior.
-Después de su push autorizado/CI propia, creación Smart Rules y otras WRITE Reglas/control por operación, sin mover
-lo físico de golpe ni cambiar actor/versión/transacción/retry/ACK.
+o control físico nuevos. Propia CI38933934180 SUCCESS ambos intento1,749/704
+UI/API (1 skip OpenAPI cada uno),13 revisión ambas,15 scripts y ambos27 media/
+runtime/renders/artifacts; sin rerun. Guía anterior; no valida creación Smart sucesora.
+Creación pausada Smart Rules async local5d486d2: snapshot frozen definición/
+Decimal/creador, puerto sin QWidget/getter, writer/pending común hasta relectura,
+guardas usuario/epoch y bool/mensaje con UUID/pausa/versión (sin next_run_at).
+Servicio/SQL/standalone y expected_version de otras operaciones intactos;
+cierre no aborta WRITE aceptado, fallo post-commit/READ no implica rollback/retry.
+19 nuevas,907 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup y197 finales
+por perfil Windows Qt windows explícito/Linux vendor/venv, compile/pip check/
+diff/staging PASS. DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md; propio push/CI
+pendientes. Después de propia CI, auditoría de edición por estado/actor/versión;
+activar/eliminar/control separados. No mover lo físico de golpe ni cambiar
+actor/versión/transacción/retry/ACK.
 Otras escrituras/volumen/paging/disco/draw/fases32–34
 siguen abiertas; no hardware/contratos/deployment nuevos.
 

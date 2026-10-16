@@ -89,17 +89,21 @@ pipeline runtime/renders/artifacts verde. Esa CI NO acredita estas correcciones.
 Después, push autorizado3652ffe/28eccb6 cumplido: CI38889298917 SUCCESS ambos
 jobs intento1, SHA28eccb65be7f1c5378104f7696e2427270acfafb:748/703 UI/API,
 12 revisión en cada arquitectura,15 scripts y ambos27 media; pipeline runtime/
-renders/artifacts verde. No acredita el seguimiento local de proporciones.
+renders/artifacts verde. No acredita el seguimiento posterior de proporciones.
 
-Tras verificar/publicar el seguimiento visual posterior y su propia CI, retomar la auditoría de
-creación pausada de Smart Rules; edición/activación/eliminación/control siguen
-separados. #27 permanece OPEN, fases 32–34 pendientes. Sin acciones Jetson.
+El seguimiento visual posterior también quedó publicado/verificado como se
+detalla abajo. Sucesor: DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md;
+edición/activación/eliminación/control siguen separados. #27 permanece OPEN,
+fases 32–34 pendientes. Sin acciones Jetson.
 En futuras preguntas de push, indicar commits/rama y el trabajo concreto que
 seguirá, diciendo si inicia/cierra issue o continúa dentro de #27.
 
 ## Seguimiento — proporciones de las acciones de Hortalizas
 
-Código localca8a0e8; propio push/CI pendientes.
+Código ca8a0e8 publicado con8bd1201; propia CI38933934180 SUCCESS ambos jobs,
+intento1, SHA8bd12017b9d62203fa49846b654803aad7d3a6c7:749/704 UI/API
+(1 skip OpenAPI cada uno),13 revisión confirmadas en cada arquitectura,
+15 scripts y ambos27 media; pipeline runtime/renders/artifacts verde, sin rerun.
 
 Solicitud posterior del usuario: centrar Actualizar verticalmente respecto a
 Cambiar cultivo y darle tamaño parecido, sin volver a bajar/recortar el segundo.
@@ -118,12 +122,12 @@ Actualizar119x58 y Cambiar184x56, ambos centroY60; sin recortes.
 Evidencia aislada `.hydrobox-review-20261016/crop-actions/`, sin preferencias/DB
 persistentes. **88/88 finales por perfil Windows Qt windows explícito, Linux
 vendor y Linux venv system-site-packages PASS**; Linux offline, no JetPack/HIL.
-Compilación/pip check/diff/staging completo PASS. Propio push/CI pendientes.
+Compilación/pip check/diff/staging completo PASS. Propio push/CI cumplidos.
 Solo cambia layout/QSS y tests: no se repite la suite DB887 anterior por este
 ajuste visual; no se atribuye ese resultado a este sucesor ni se modifica SQL.
 El módulo ya forma parte de ambos jobs CI/triggers/guard de cobertura.
 
-Auditoría de solo lectura para retomar Smart Rules: create_rule aún persiste en
+Auditoría de solo lectura en ese corte para retomar Smart Rules: create_rule aún persistía en
 Qt; SmartRuleDialog.definition produce is_enabled=False, claves de sensor/
 actuador y umbral/histéresis Decimal, además del creador capturado. Servicio normaliza y
 valida catálogos; repository abre su conexión, commit y get_rule posterior.
@@ -131,3 +135,5 @@ Esta última lectura puede fallar con la creación ya persistida. No reutilizar
 sin adaptar el validador de Automatizaciones que exige next_run_at: Smart Rules
 no tiene calendario. Preservar expected_version de editar/activar/eliminar;
 no se implementan esas operaciones ni activación/control físico en este corte.
+La creación pausada tiene un sucesor separado en
+DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md; su CI no se atribuye al run visual.

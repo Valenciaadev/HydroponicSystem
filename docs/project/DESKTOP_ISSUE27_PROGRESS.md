@@ -13,12 +13,23 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Ajuste de proporciones/centrado de acciones Hortalizas localca8a0e8: grupo adaptable
+- Creación pausada Smart Rules async local5d486d2: snapshot frozen definición/
+  Decimal/creador y puerto sin QWidget, writer/pending común hasta relectura,
+  usuario/epoch y bool/mensaje sin fila privada. Confirmación UUID/pausa/versión
+  sin calendario Auto; no retry/rollback post-commit ni abort al cerrar.
+  Servicio/SQL/edición/expected_version/activación/eliminación/control intactos;
+  standalone sync.19 nuevas,907 oficiales fresh Corev7/MariaDB10.6 temporal/
+  cleanup y197 finales Windows Qt windows explícito/Linux vendor/venv por perfil
+  PASS; compile/pip check/diff/staging PASS. Propio push/CI pendientes;
+  DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md. Después de propia CI, auditar
+  edición por estado/actor/versión sin tratar una regla activa como creación pausada.
+- Ajuste de proporciones/centrado de acciones Hortalizas ca8a0e8 publicado con8bd1201: grupo adaptable
   arriba, Actualizar/Cambiar con centro común y alturas parecidas, fuente/padding
   iguales. Sin SQL/callbacks/guardas cambiados; una regresión nueva,13 en módulo.
   88/88 finales Windows Qt windows explícito/Linux vendor/venv PASS, compile/
-  pip check/diff/staging PASS. DESKTOP_REVIEW_20261016.md; propio push/CI
-  pendientes antes de Smart Rules.
+  pip check/diff/staging PASS. DESKTOP_REVIEW_20261016.md; propia CI38933934180
+  SUCCESS ambos intento1,749/704 UI/API,13 revisión ambas,15 scripts y ambos27
+  media/runtime/renders/artifacts; sin rerun. No valida creación Smart sucesora.
 - Revisión UI del 2026-10-16 publicada3652ffe: recuperación de login real para Agregar sin
   identidad (incluida entrada development), sin fabricar actor ni eludir guardas;
   cursor sincronizado con EnabledChange, botón de cultivo completo/alineado
@@ -29,7 +40,7 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
   fallos intermedios y corrección de fixture Home en DESKTOP_REVIEW_20261016.md.
   Con28eccb6, propia CI38889298917 SUCCESS ambos intento1,748/703 UI/API,
   12 revisión por arquitectura,15 scripts y ambos27 media/runtime/renders/artifacts.
-  No inicia/cierra issue ni acredita el seguimiento de proporciones local.
+  No inicia/cierra issue ni acredita el seguimiento de proporciones posterior.
   Preguntas de push deben explicar qué se hará
   después y si continúa #27 o cambia de issue, como pidió el usuario.
 - Creación pausada Automatizaciones async 181655f publicada: definición/creador/días
@@ -251,9 +262,10 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** publicar/verificar WRITE Cultivos en worker;
-   auditar próximas escrituras Usuarios/registro/Reglas/control preservando
-   actor, transacción y resultado ambiguo;
+1. **Deuda técnica restante:** Cultivos y Usuarios/registro ya publicados con
+   evidencia arriba; no rehacerlos. Verificar el sucesor de creación Smart y
+   auditar edición/activación/eliminación de Reglas y control por separado,
+   preservando actor, versión, transacción y resultado ambiguo;
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y

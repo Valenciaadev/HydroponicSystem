@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-16**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: revisión UI publicada/CI propia verde. Ajuste de proporciones/centrado de acciones Hortalizas local antes de retomar Smart Rules. Otras WRITE Reglas/control, volumen/paging/disco y fases32–34 pendientes.**
+HD-022 / Desktop #27: ajuste visual Hortalizas publicado/CI propia verde. Creación pausada Smart Rules async local5d486d2,907 oficiales/197 focales por perfil PASS. Su propio push/CI pendiente. Edición/activación/eliminación/control, volumen/paging/disco y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `28eccb6` (revisión UI `3652ffe`); Linux `38889298917` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `ca8a0e8` proporciones de acciones Hortalizas + checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `8bd1201` (proporciones `ca8a0e8`); Linux `38933934180` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `5d486d2` creación pausada Smart Rules async + checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Revisión UI publicada/verificada; proporciones de acciones Hortalizas locales. Después, creación pausada Smart Rules. Sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **UI publicada/verificada; creación pausada Smart Rules async local/verificada. Después de propia CI, auditoría de edición por operación/estado/versión. Sin cambios físicos. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,6 +173,29 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
+Push autorizado ca8a0e8/8bd1201 cumplido: propia CI38933934180 SUCCESS ambos
+jobs intento1, SHA8bd12017b9d62203fa49846b654803aad7d3a6c7:749/704 UI/API
+(1 skip OpenAPI cada uno),13 revisión ambas,15 scripts y ambos27 media;
+runtime/renders/artifacts verde, sin rerun. Valida las proporciones de acciones
+Hortalizas, no la creación Smart sucesora. No rehacer el ajuste visual.
+
+Nuevo código local5d486d2: Home defer_load crea Smart Rules pausadas en worker.
+Snapshot frozen plano de definición/Decimal/creador, puerto sin QWidget/getter;
+writer/pending compartido hasta relectura y guardas usuario/epoch. Resultado
+bool/mensaje con UUID/pausa/versionado comprobados, sin exigir next_run_at de
+Automatizaciones. Servicio/SQL/expected_version de otras operaciones intactos;
+cierre/sesión/destrucción no abortan WRITE aceptado. Fallo post-commit o READ
+posterior no implica rollback ni retry. Standalone sigue sync.
+19 nuevas;907/907 oficiales fresh Corev7/MariaDB10.6 temporal/verificador/
+cleanup y ausencia del contenedor20261016104744-75db0c confirmados.197/197
+finales por perfil Windows Qt windows explícito/Linux vendor/venv, compile/
+pip check/diff/staging PASS. Primer pase intermedio58 corrigió índice SQL de
+una aserción nueva, sin cambio de producto/SQL;166 focales intermedias PASS.
+DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md conserva auditoría y límites.
+Propio push/CI pendientes. #27 sigue OPEN; no acciones Jetson ni Web/Mobile.
+
+Historial inmediato de UI (publicado; no rehacer):
+
 Push autorizado3652ffe/28eccb6 cumplido: propia CI38889298917 SUCCESS ambos
 jobs intento1, SHA28eccb65be7f1c5378104f7696e2427270acfafb:748/703 UI/API,
 12 revisión por arquitectura,15 scripts y ambos27 media; pipeline runtime/
@@ -190,7 +213,8 @@ módulo existente, una nueva de proporciones; contención anterior preservada.
 system-site-packages PASS; compile/pip check/diff/staging completo PASS.
 DESKTOP_REVIEW_20261016.md conserva resultados y fallos intermedios anteriores;
 este slice visual no repite la suite DB887 del corte previo ni se la atribuye.
-Propio push/CI del seguimiento pendientes; #27/PERF-01 siguen abiertos.
+Propio push/CI del seguimiento cumplidos con8bd1201/38933934180 arriba;
+#27/PERF-01 siguen abiertos. No usar la CI visual como propia de Smart Rules.
 
 Historial del corte de alta (publicado):
 
@@ -1187,25 +1211,26 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Actual: push3652ffe/28eccb6 cumplido, propia CI38889298917 SUCCESS ambos
-intento1,748/703 UI/API y12 revisión confirmadas ambas. Ajuste local ca8a0e8
-verificado con88 focales por perfil. Pedir autorización para publicar ca8a0e8/checkpoint
-a Desktop origin/feature/db-v2. Verificar CI propia,13 revisión/2 Home smoke,
-19 creación y17 duplicación, cobertura previa y resto del pipeline. No usar
-38889298917 como evidencia de las nuevas proporciones ni retries para ocultar fallos.
+Actual: push ca8a0e8/8bd1201 cumplido, propia CI38933934180 SUCCESS ambos
+intento1,749/704 UI/API y13 revisión confirmadas ambas. Nuevo5d486d2:
+creación pausada Smart Rules async,907 oficiales/197 focales por perfil PASS.
+Pedir autorización para publicar5d486d2/checkpoint a Desktop origin/feature/db-v2.
+Verificar CI propia,19 nuevas Smart/19 creación Auto/17 duplicación,13 revisión,
+cobertura previa y resto del pipeline. No usar38933934180 como evidencia del
+sucesor ni retries para ocultar fallos.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras CI verde, retomar auditoría e implementación
-de creación pausada Smart Rules dentro de la Fase31/#27; no se inicia ni cierra
-otra issue. Después editar/activar/eliminar/control por separado, sin mover
+y si se inicia/cierra issue**: tras CI verde, auditar edición de Reglas por
+operación/estado/actor/versión y preparar su implementación acotada dentro de
+Fase31/#27; no se inicia ni cierra otra issue. Editor Smart preserva is_enabled
+de la fila; actualizar una regla activa no equivale a crear pausada. Conservar
+expected_version/lock/version+1 y creador; no aplicar el snapshot de creación a
+ediciones activas ni mezclar calendario Auto. Activar/eliminar/control por separado, sin mover
 lo físico de golpe ni cambiar actor/transacción/retry/desired-reported/sent-ACK.
 Conservar frontera aceptación/cierre/resultado ambiguo y deuda. El historial
 inferior no autoriza republicar commits viejos ni rehacer slices publicados.
 
-Prioridad de este checkpoint: solicitar autorización para publicar `15fd367`
-y este checkpoint a Desktop `origin/feature/db-v2`. Verificar CI propia de ambos
-jobs, incluidas las seis nuevas pruebas de retención PDF y la cobertura anterior,
-sin usar el run `38697424027` como prueba del sucesor. Después retomar auditoría
-de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
+Las prioridades históricas inferiores ya se publicaron como documenta el estado
+superior; no son solicitudes de push vigentes ni autorizan rehacer trabajo.
 
 1. El commit/push previo solicitado está cumplido: `911fb7f`, `bc6cc9e` y
    `0dc2fd1` en origin, CI verde. #26 conserva su cierre histórico.
@@ -1401,10 +1426,12 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    DESKTOP_RULE_CREATION_RESPONSIVENESS.md.19 nuevas,875 oficiales/cleanup y165
    focales Windows/Linux por perfil PASS. No rehacerla. Revisión UI posterior
    publicada con28eccb6/CI38889298917 SUCCESS ambos intento1,748/703 UI/API,
-   12 revisión ambas. No rehacerla. Nuevo ajuste de proporciones/centrado de
-   acciones Hortalizas local, DESKTOP_REVIEW_20261016.md. Tras verificar/publicar
-   ese seguimiento con autorización y su propia CI,
-   auditar creación Smart Rules y otras escrituras de Reglas/control
+   12 revisión ambas. No rehacerla. Ajuste de proporciones/centrado de acciones
+   Hortalizas publicado con8bd1201, CI38933934180 SUCCESS ambos intento1,
+   749/704 UI/API y13 revisión ambas; DESKTOP_REVIEW_20261016.md. No rehacerlo.
+   Creación pausada Smart local5d486d2,907 oficiales/197 focales por perfil PASS;
+   DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md. Tras autorización/publicación/
+   CI propia, auditar edición y otras escrituras de Reglas/control
    por fronteras, sin cambiar actor ni política física.
    No retry automático ni promesa de rollback por error de la lectura posterior;
    no agrupar cambios de contrato incidentalmente. Después Reglas/control.

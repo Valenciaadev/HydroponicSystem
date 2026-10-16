@@ -97,12 +97,15 @@ Después, push autorizado 181655f/2ddf6e5 cumplido: CI 38885230796 SUCCESS
 ambos jobs, intento 1, SHA 2ddf6e5454b24b5ee063a44750088659af4fc88f:
 736/691 UI/API, 19 de creación por arquitectura, 15 scripts y ambos 27 media;
 pipeline runtime/renders/artifacts verde, sin rerun. No rehacer este bloque.
-Sucesor de revisión UI local: DESKTOP_REVIEW_20261016.md, propia CI pendiente.
+Sucesor de revisión UI publicado: DESKTOP_REVIEW_20261016.md, revisión3652ffe/
+28eccb6 y ajuste ca8a0e8/8bd1201 con sus propias CI verdes. Creación Smart
+local5d486d2 en DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md;907 oficiales y197
+focales finales por perfil PASS, propio push/CI pendientes. No rehacer Auto.
 
 ## Pendientes / límites
 
-Después de verificar la revisión UI solicitada, auditar otras WRITE por operación:
-crear Smart Rules, edición con actor/versión y activación/eliminación/control
+Después de verificar/publicar creación Smart, auditar otras WRITE por operación:
+edición con actor/versión/estado y activación/eliminación/control
 separados según efectos operativos. No mover lo físico de golpe ni introducir
 reintentos/rollback/ACK ficticios. No garantía ante pérdida de proceso/conexión,
 cancelación SQL, durabilidad extra, menor latencia/RSS o SLA DB/red/Jetson.
