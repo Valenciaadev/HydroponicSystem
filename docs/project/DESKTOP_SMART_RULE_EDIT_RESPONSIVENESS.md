@@ -1,6 +1,7 @@
 # Smart Rules — edición versionada fuera de Qt
 
-2026-10-16. Código local1970225. Fase31 / PERF-01 / HD-022 / Desktop #27 OPEN. Solo editar en
+2026-10-16. Código1970225 publicado con48aea7a, propia CI38938948050 verde.
+Fase31 / PERF-01 / HD-022 / Desktop #27 OPEN. Solo editar en
 SmartRuleView(defer_load=True), ruta Home; no activación/eliminación ni control.
 Sin SQL, permisos, dependencias, motor o contratos nuevos.
 
@@ -71,7 +72,13 @@ Push autorizado5d486d2/044939d cumplido: propia CI38936085755 SUCCESS ambos jobs
 intento1, SHA044939dd35f8596e77ddb16440d382b689b99a3a:768/723 UI/API (1 skip
 OpenAPI cada uno),19 creación Smart confirmadas por arquitectura,15 scripts y
 ambos27 media/runtime/renders/artifacts; sin rerun. Ese run acredita creación,
-NO esta edición nueva. Propia publicación/CI del sucesor pendientes.
+NO esta edición nueva.
+
+Después, push autorizado1970225/48aea7a cumplido: propia CI38938948050 SUCCESS
+ambos jobs intento1, SHA48aea7a996796e8e31d9f3dbb66ce287e6a05dcc:787/742 UI/API
+(1 skip OpenAPI cada uno),19 edición Smart confirmadas en cada arquitectura,
+15 scripts y ambos27 media/runtime/renders/artifacts; sin rerun. No acredita
+el sucesor de edición Auto.
 
 ## Siguiente frontera / límites
 
@@ -82,6 +89,8 @@ No inventar ese parámetro ni atribuirle la guarda optimista de Smart Rules.
 Conserva creador en SQL, actualiza regla/calendario/días y consulta después del
 commit. Snapshot de creación pausada no sirve para editar una activa. Preservar
 calendario/estado y actor; activación/eliminación/control se mantienen separados.
+Sucesor local: DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md, propia publicación/CI
+pendientes; no rehacer edición Smart.
 
 No cancelación SQL, garantía ante pérdida de proceso, menor latencia/RSS ni SLA
 DB/red/Jetson. Volumen/paging/disco/draw, otras WRITE, CI-01, manuales y aceptación

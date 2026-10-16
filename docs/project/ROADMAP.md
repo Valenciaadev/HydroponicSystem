@@ -923,7 +923,7 @@ por perfil Windows Qt windows explícito/Linux vendor/venv, compile/pip check/
 diff/staging PASS. DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md; propia
 CI38936085755 SUCCESS ambos intento1,768/723 UI/API y19 nuevas ambas,15 scripts
 y ambos27 media/runtime/renders/artifacts, sin rerun. No valida edición sucesora.
-Edición Smart async local1970225: tarjeta copiada antes del editor, snapshot
+Edición Smart async1970225 publicada con48aea7a: tarjeta copiada antes del editor, snapshot
 frozen UUID/expected_version/estado/definición/Decimal/actor y puerto sin QWidget.
 Conserva activo/pausado y creador persistido, writer/pending común hasta READ,
 usuario/epoch y bool/mensaje con UUID/estado/version+1, conflicto/not-found
@@ -931,8 +931,21 @@ públicos. No retry/rollback post-commit ni abort de WRITE al cerrar. Servicio/
 SQL/standalone intactos.19 nuevas,926 oficiales fresh Corev7/MariaDB10.6 temporal/
 cleanup y216 finales por perfil Windows Qt windows explícito/Linux vendor/venv,
 compile/pip check/diff/staging PASS. DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md;
-propia publicación/CI pendientes. Después, edición Auto con contrato/calendario
-propios, sin inventar expected_version ni reescribir su política.
+propia CI38938948050 SUCCESS ambos intento1,787/742 UI/API y19 edición Smart
+ambas,15 scripts y ambos27 media/runtime/renders/artifacts, sin rerun.
+No acredita edición Auto sucesora, con contrato/calendario propios, sin inventar
+expected_version ni reescribir su política.
+Edición Auto async localb97bb4f: tarjeta copiada antes del editor, snapshot
+frozen UUID/estado/definición/días/Decimal/actor y puerto sin QWidget. Servicio
+conserva calendario/hora de procesamiento, SQL conserva creador; no se añade
+expected_version ni guarda optimista. Writer/pending común hasta READ,
+usuario/epoch y bool/mensaje con UUID/estado/versión positiva/next_run explícito.
+No retry/rollback post-commit ni abort al cerrar; servicio/SQL/standalone intactos.
+21 nuevas,947 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup y237 finales
+por perfil Windows Qt windows explícito/Linux vendor/venv, compile/pip check/
+diff/staging PASS. DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md; propia publicación/
+CI pendientes. Después, auditar habilitar/pausar por familia; Auto recalcula
+next_run, Smart versiona según cambio real. No operar hardware por este slice.
 Activar/eliminar/control separados. No mover lo físico de golpe ni cambiar
 actor/versión/transacción/retry/ACK.
 Otras escrituras/volumen/paging/disco/draw/fases32–34

@@ -82,8 +82,9 @@ version+1, mantiene creador y hace get_rule posterior al commit. Editar una regl
 activa no es equivalente a crear una pausada. No aplicar a toda edición el
 snapshot que rechaza is_enabled=True ni cambiar versionado/política de activación.
 Automatizaciones tiene calendario/next_run y un contrato de actualización
-distinto. Esta auditoría se retomó en el sucesor local
-DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md, con propia publicación/CI pendientes.
+distinto. Esta auditoría se retomó en el sucesor1970225 publicado con48aea7a,
+DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md: CI38938948050 SUCCESS ambos intento1,
+787/742 UI/API y19 edición Smart ambas. No rehacerlo; edición Auto tiene guía propia.
 Activar/eliminar/control se mantienen separados.
 
 Sin cancelación SQL/durabilidad extra/SLA DB/red/Jetson. Volumen/paging/draw/disco,

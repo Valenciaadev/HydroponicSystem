@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-16**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: creación pausada Smart Rules publicada/CI propia verde. Edición Smart async local1970225,926 oficiales/216 focales por perfil PASS. Su propio push/CI pendiente. Editar Auto/activar/eliminar/control, volumen/paging/disco y fases32–34 pendientes.**
+HD-022 / Desktop #27: edición Smart publicada/CI propia verde. Edición Auto async localb97bb4f,947 oficiales/237 focales por perfil PASS. Su propio push/CI pendiente. Habilitar/pausar/eliminar/control, volumen/paging/disco y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `044939d` (creación Smart `5d486d2`); Linux `38936085755` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `1970225` edición Smart Rules async + checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `48aea7a` (edición Smart `1970225`); Linux `38938948050` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `b97bb4f` edición Automatizaciones async + checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Creación Smart publicada/verificada; edición Smart async local/verificada conserva estado/creador/versión. Después de propia CI, edición Auto con calendario y contrato propios. Sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **Edición Smart publicada/verificada; edición Auto async local/verificada conserva estado/creador/calendario y contrato sin expected_version. Después de propia CI, auditar habilitar/pausar por familia. Sin cambios físicos. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,7 +173,27 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
-Nuevo código local1970225: edición SmartRuleView(defer_load=True) en worker.
+Nuevo código localb97bb4f: edición AutomationView(defer_load=True) en worker.
+Tarjeta copiada antes del editor; snapshot frozen UUID/estado/definición plana/
+días/Decimal/fecha/hora/actor, puerto sin QWidget/getter. Conserva activa o
+pausada y creador persistido; servicio sigue validando/calculando next_run con
+su hora normal. Auto NO recibe expected_version: no se inventa guarda optimista
+ni se exige versión observada+1. Resultado bool/mensaje con UUID/estado/versión
+positiva y próxima ejecución explícita None o datetime UTC naive según estado.
+Writer/pending común con crear/duplicar hasta relectura, usuario/epoch y
+READ anterior invalidada. Fallo post-commit/READ no implica rollback/retry;
+cierre/sesión/destrucción no abortan WRITE aceptado, incluso en pool.
+Servicio/SQL/calendario/actor/transacción/standalone intactos; no toggle/delete
+ni control físico.21 nuevas;947/947 oficiales fresh Corev7/MariaDB10.6 temporal/
+verificador/cleanup y ausencia del contenedor20261016112459-c705ba confirmados.
+237/237 finales por perfil Windows Qt windows explícito/Linux vendor/venv,
+165 focales intermedias, compile/pip check/diff/staging PASS; sin fallos nuevos.
+DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md conserva auditoría y límites.
+Propio push/CI pendientes. No inicia/cierra issue; #27 OPEN, Web/Mobile intactos.
+
+Historial inmediato publicado (no rehacer):
+
+Código1970225 publicado con48aea7a: edición SmartRuleView(defer_load=True) en worker.
 Tarjeta copiada antes del editor; snapshot frozen de UUID/expected_version/
 estado/definición plana/Decimal/actor, puerto sin QWidget/getter. Conserva
 activo o pausado, no aplica snapshot de creación. Writer/pending común con
@@ -187,7 +207,10 @@ cleanup y ausencia del contenedor20261016110223-27d4f5 confirmados.216/216
 finales por perfil Windows Qt windows explícito/Linux vendor/venv,140 focales
 intermedias, compile/pip check/diff/staging PASS. No fallo nuevo en estos cortes.
 DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md conserva auditoría y límites.
-Propio push/CI pendientes. No inicia/cierra issue, #27 OPEN; Web/Mobile sin cambios.
+Propia CI38938948050 SUCCESS ambos intento1, SHA48aea7a996796e8e31d9f3dbb66ce287e6a05dcc:
+787/742 UI/API (1 skip OpenAPI cada uno),19 edición Smart ambas,15 scripts y
+ambos27 media/runtime/renders/artifacts; sin rerun. No acredita edición Auto sucesora.
+No inicia/cierra issue, #27 OPEN; Web/Mobile sin cambios.
 
 Historial inmediato publicado (no rehacer):
 
@@ -1232,22 +1255,22 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Actual: push5d486d2/044939d cumplido, propia CI38936085755 SUCCESS ambos
-intento1,768/723 UI/API y19 creación Smart confirmadas ambas. Nuevo1970225:
-edición Smart async,926 oficiales/216 focales por perfil PASS.
-Pedir autorización para publicar1970225/checkpoint a Desktop origin/feature/db-v2.
-Verificar CI propia,19 edición Smart/19 creación Smart/19 creación Auto/
+Actual: push1970225/48aea7a cumplido, propia CI38938948050 SUCCESS ambos
+intento1,787/742 UI/API y19 edición Smart confirmadas ambas. Nuevob97bb4f:
+edición Auto async,947 oficiales/237 focales por perfil PASS.
+Pedir autorización para publicarb97bb4f/checkpoint a Desktop origin/feature/db-v2.
+Verificar CI propia,21 edición Auto/19 edición Smart/19 creación Smart/19 creación Auto/
 17 duplicación,13 revisión, cobertura previa y resto del pipeline.
-No usar38936085755 como evidencia del
+No usar38938948050 como evidencia del
 sucesor ni retries para ocultar fallos.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras CI verde, continuar auditoría/implementación
-acotada de edición de Automatizaciones dentro de Fase31/#27; no inicia/cierra
-otra issue. Preservar estado/creador/calendario/next_run/días y hora normal del
-servicio. Auto no recibe expected_version en update_automation; no inventarlo ni
-atribuirle guarda optimista Smart. Repository bloquea/incrementa versión y hace
-READ tras commit. Conservar contratos/conflictos Smart y no aplicar snapshot de
-creación a una edición activa. Activar/eliminar/control por separado, sin mover
+y si se inicia/cierra issue**: tras CI verde, auditar habilitar/pausar de
+Automatizaciones y Smart Rules por separado dentro de Fase31/#27, preservando
+sesión, versión y calendario; no inicia/cierra otra issue. Auto recalcula next_run
+y cambia regla/calendario; Smart usa expected_version pero no aumenta versión
+si el estado ya coincide. No aplicar sin adaptar el validador de edición Smart
+que exige versión+1. Diseñar el slice antes de mover esos WRITE y conservar
+servicios/SQL/resultado ambiguo. Eliminación/control físico separados, sin mover
 lo físico de golpe ni cambiar actor/transacción/retry/desired-reported/sent-ACK.
 Conservar frontera aceptación/cierre/resultado ambiguo y deuda. El historial
 inferior no autoriza republicar commits viejos ni rehacer slices publicados.
@@ -1455,9 +1478,12 @@ superior; no son solicitudes de push vigentes ni autorizan rehacer trabajo.
    Creación pausada Smart5d486d2 publicada con044939d,907 oficiales/197 focales
    por perfil PASS; propia CI38936085755 SUCCESS ambos intento1,768/723 UI/API
    y19 nuevas ambas. DESKTOP_SMART_RULE_CREATION_RESPONSIVENESS.md. No rehacerla.
-   Edición Smart local1970225,926 oficiales/216 focales por perfil PASS;
-   DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md, propia publicación/CI pendientes.
-   Después, editar Auto y otras escrituras de Reglas/control
+   Edición Smart1970225 publicada con48aea7a,926 oficiales/216 focales por perfil
+   PASS; propia CI38938948050 SUCCESS ambos intento1,787/742 UI/API y19 nuevas
+   ambas. DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md, no rehacerla.
+   Edición Auto localb97bb4f,947 oficiales/237 focales por perfil PASS;
+   DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md, propia publicación/CI pendientes.
+   Después, habilitar/pausar y otras escrituras de Reglas/control
    por fronteras, sin cambiar actor ni política física.
    No retry automático ni promesa de rollback por error de la lectura posterior;
    no agrupar cambios de contrato incidentalmente. Después Reglas/control.

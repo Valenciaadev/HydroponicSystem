@@ -13,16 +13,27 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Edición Smart async local1970225: target/versión/estado copiados antes del editor,
+- Edición Auto async localb97bb4f: target/estado copiados antes del editor,
+  snapshot frozen plano/días/Decimal/actor y puerto sin QWidget. Conserva activa/
+  pausada/creador/calendario y hora normal del servicio, sin expected_version
+  inventado. Writer/pending común hasta relectura, usuario/epoch y bool/mensaje
+  con UUID/estado/versión positiva/next_run; no retry/rollback post-commit ni
+  abort al cerrar. Servicio/SQL/standalone intactos.21 nuevas,947 oficiales fresh
+  Corev7/MariaDB10.6 temporal/cleanup y237 finales por perfil Windows Qt windows
+  explícito/Linux vendor/venv PASS; compile/pip check/diff/staging PASS.
+  DESKTOP_AUTOMATION_EDIT_RESPONSIVENESS.md; propio push/CI pendientes.
+  Después de propia CI, auditar habilitar/pausar por familia, sin operar hardware.
+- Edición Smart async1970225 publicada con48aea7a: target/versión/estado copiados antes del editor,
   snapshot frozen plano/puerto sin QWidget; conserva estado activo/pausado y
   creador persistido. Writer/pending común hasta relectura, usuario/epoch,
   bool/mensaje con UUID/estado/version+1; conflicto/not-found públicos, no
   retry/rollback post-commit ni abort al cerrar. Servicio/SQL/standalone intactos.
   19 nuevas,926 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup y216 finales
   por perfil Windows Qt windows explícito/Linux vendor/venv PASS; compile/
-  pip check/diff/staging PASS. Propio push/CI pendientes;
-  DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md. Después de propia CI, editar Auto
-  con contrato/calendario propios; activación/eliminación/control separados.
+  pip check/diff/staging PASS. Propia CI38938948050 SUCCESS ambos intento1,
+  787/742 UI/API,19 edición Smart ambas,15 scripts y ambos27 media/runtime/
+  renders/artifacts; sin rerun. DESKTOP_SMART_RULE_EDIT_RESPONSIVENESS.md.
+  No acredita edición Auto sucesora; activación/eliminación/control separados.
 - Creación pausada Smart Rules async5d486d2 publicada con044939d: snapshot frozen definición/
   Decimal/creador y puerto sin QWidget, writer/pending común hasta relectura,
   usuario/epoch y bool/mensaje sin fila privada. Confirmación UUID/pausa/versión
@@ -274,8 +285,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 ## Falta para poder cerrar #27
 
 1. **Deuda técnica restante:** Cultivos y Usuarios/registro ya publicados con
-   evidencia arriba; no rehacerlos. Verificar el sucesor de edición Smart y
-   auditar edición Auto/activación/eliminación de Reglas y control por separado,
+   evidencia arriba; no rehacerlos. Verificar el sucesor de edición Auto y
+   auditar habilitar/pausar/eliminación de Reglas y control por separado,
    preservando actor, versión, transacción y resultado ambiguo;
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
