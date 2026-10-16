@@ -28,7 +28,7 @@ class UserWriteResponsivenessTests(unittest.TestCase):
                 release.set()
             for view in self.views:
                 view.close()
-                self.wait(lambda: not view._reader.running and not view._deactivation_writer.running)
+                self.wait(lambda: not view._reader.running and not view._user_writer.running)
                 view.deleteLater()
             self.parent.deleteLater()
             self.app.processEvents()
@@ -36,7 +36,7 @@ class UserWriteResponsivenessTests(unittest.TestCase):
             self.stack.close()
 
     def settled(self, view):
-        self.wait(lambda: not view._deactivation_pending and not view._deactivation_writer.running
+        self.wait(lambda: not view._user_write_pending and not view._user_writer.running
                   and not view._reader.running)
 
     def view(self):
@@ -74,11 +74,11 @@ class UserWriteResponsivenessTests(unittest.TestCase):
         spy = QSignalSpy(root.user_deleted)
         operation, entered, release, calls = self.delayed()
         delivered = []
-        original = view._deactivation_completed
+        original = view._user_write_completed
         def completed(*args):
             delivered.append(get_ident())
             return original(*args)
-        self.stack.enter_context(patch.object(view, "_deactivation_completed", side_effect=completed))
+        self.stack.enter_context(patch.object(view, "_user_write_completed", side_effect=completed))
         with patch.object(users.USER_REPOSITORY, "deactivate_user", side_effect=operation):
             QTest.mouseClick(dialog.confirm_button, Qt.LeftButton)
             self.assertTrue(entered.wait(1))
@@ -86,7 +86,7 @@ class UserWriteResponsivenessTests(unittest.TestCase):
             ticks = []
             QTimer.singleShot(0, lambda: ticks.append(True))
             self.wait(lambda: bool(ticks))
-            self.assertTrue(view._deactivation_pending)
+            self.assertTrue(view._user_write_pending)
             self.assertFalse(view.refresh_button.isEnabled())
             self.query.assert_not_called()
             release.set()
@@ -146,7 +146,7 @@ class UserWriteResponsivenessTests(unittest.TestCase):
                 view.open_edit_dialog(target)
                 view._read_finished()
             self.assertIs(view._user_interaction, context)
-            self.assertTrue(view._deactivation_pending)
+            self.assertTrue(view._user_write_pending)
             self.query.assert_not_called()
             release.set()
             self.settled(view)
@@ -168,8 +168,8 @@ class UserWriteResponsivenessTests(unittest.TestCase):
                     self.parent.current_id = owner
                     view.show()
                     self.app.processEvents()
-                    self.assertTrue(view._deactivation_writer.running)
-                    self.assertTrue(view._deactivation_pending)
+                    self.assertTrue(view._user_writer.running)
+                    self.assertTrue(view._user_write_pending)
                     self.query.assert_not_called()
                     release.set()
                     self.settled(view)
@@ -206,7 +206,7 @@ class UserWriteResponsivenessTests(unittest.TestCase):
             root.close()
             QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
             self.assertTrue(sip.isdeleted(root))
-            self.assertTrue(view._deactivation_pending)
+            self.assertTrue(view._user_write_pending)
             release.set()
             self.settled(view)
         self.assertEqual(len(calls), 1)
@@ -229,16 +229,16 @@ class UserWriteResponsivenessTests(unittest.TestCase):
             self.assertNotIn(dialog, captured)
             view.hide()
             pool.start(jobs[0])
-            self.wait(lambda: not view._deactivation_writer.running)
+            self.wait(lambda: not view._user_writer.running)
         write.assert_called_once_with(8)
-        self.assertFalse(view._deactivation_pending)
+        self.assertFalse(view._user_write_pending)
         self.query.assert_not_called()
 
     def test_destroyed_page_drops_delivery_but_accepted_write_completes(self):
         view = self.view()
         _, dialog = self.dialogs(view)
         operation, entered, release, calls = self.delayed()
-        completed = self.stack.enter_context(patch.object(view, "_deactivation_completed"))
+        completed = self.stack.enter_context(patch.object(view, "_user_write_completed"))
         with patch.object(users.USER_REPOSITORY, "deactivate_user", side_effect=operation):
             dialog.delete_user()
             self.assertTrue(entered.wait(1))
@@ -284,7 +284,7 @@ class UserWriteResponsivenessTests(unittest.TestCase):
             self.assertTrue(entered.wait(1))
             read_release.set()
             self.wait(lambda: not view._reader.running)
-            self.assertTrue(view._deactivation_pending)
+            self.assertTrue(view._user_write_pending)
             self.assertFalse(view.refresh_button.isEnabled())
             self.assertEqual(view.all_users, [])
             self.assertEqual(self.query.call_count, 1)
@@ -307,8 +307,8 @@ class UserWriteResponsivenessTests(unittest.TestCase):
         with patch.object(users.USER_REPOSITORY, "deactivate_user", return_value=True):
             dialog.delete_user()
             self.wait(entered.is_set)
-            self.assertTrue(view._deactivation_pending)
-            self.assertFalse(view._deactivation_writer.running)
+            self.assertTrue(view._user_write_pending)
+            self.assertFalse(view._user_writer.running)
             with patch.object(users, "EditDialog") as factory:
                 view.open_edit_dialog(target)
             factory.assert_not_called()
@@ -321,7 +321,7 @@ class UserWriteResponsivenessTests(unittest.TestCase):
             with self.subTest(raises=raises):
                 view = self.view()
                 _, dialog = self.dialogs(view)
-                with patch.object(view._deactivation_writer, "start", side_effect=RuntimeError(fixture.DIAGNOSTIC) if raises else None,
+                with patch.object(view._user_writer, "start", side_effect=RuntimeError(fixture.DIAGNOSTIC) if raises else None,
                                   return_value=False), \
                      patch.object(users.USER_REPOSITORY, "deactivate_user") as write:
                     dialog.delete_user()
@@ -338,7 +338,7 @@ class UserWriteResponsivenessTests(unittest.TestCase):
         with patch.object(users.USER_REPOSITORY, "deactivate_user") as write:
             dialog.delete_user()
         write.assert_not_called()
-        self.assertFalse(view._deactivation_pending)
+        self.assertFalse(view._user_write_pending)
         self.assertEqual(view.all_users, [])
         self.assertNotIn("SELECT", view.load_notice.text())
 
@@ -349,7 +349,7 @@ class UserWriteResponsivenessTests(unittest.TestCase):
         with patch.object(users.USER_REPOSITORY, "deactivate_user") as write:
             dialog.delete_user()
         write.assert_not_called()
-        self.assertFalse(view._deactivation_pending)
+        self.assertFalse(view._user_write_pending)
         self.assertEqual(view.all_users, [])
 
     def test_hide_during_reconciliation_discards_old_confirmation_not_read_slot(self):
@@ -368,7 +368,7 @@ class UserWriteResponsivenessTests(unittest.TestCase):
             view.hide()
             view.show()
             self.app.processEvents()
-            self.assertTrue(view._deactivation_pending)
+            self.assertTrue(view._user_write_pending)
             self.assertEqual(self.query.call_count, 1)
             release.set()
             self.settled(view)

@@ -47,6 +47,7 @@ class LinuxPackagingTests(unittest.TestCase):
                                'tests.test_crop_write_responsiveness',
                                'tests.test_user_modal_lifecycle',
                                'tests.test_user_write_responsiveness',
+                               'tests.test_user_edit_responsiveness',
                                'tests.test_visual_test_isolation'):
                     self.assertIn(module, executed, f'{job} lost {module}')
 

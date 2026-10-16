@@ -28,7 +28,7 @@ from controllers.auth_controller import (
 from models.repositories.user_repository import UserRepository
 from views.registration_view import RegistrationView
 from views.background import BackgroundCall
-from views.user_writes import UserWriteLifecycle
+from views.user_writes import UserEditSnapshot, UserWriteLifecycle
 from views.user_interactions import (
     UserInteractionDialog, UserInteractionLifecycle, user_dialog_write,
     user_interaction_current,
@@ -388,7 +388,7 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
         Load active HydroBox DB v2 users and preserve the
         existing UI dictionary contract.
         """
-        if getattr(self, "_deactivation_pending", False):
+        if getattr(self, "_user_write_pending", False):
             self._load_again = True
             return
         try:
@@ -438,10 +438,10 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
         self.refresh_button.setEnabled(False)
 
     def load_data_async(self):
-        if self._deactivation_request is not None:
+        if self._user_write_request is not None:
             self._load_again = True
             if self._accept_reads:
-                self._show_deactivation_busy()
+                self._show_user_write_busy()
             return False
         if not self._accept_reads:
             self._load_again = True
@@ -474,7 +474,7 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
                 self._load_status = "idle"
                 self.load_notice.setText("La sesión cambió. Actualiza la lista para continuar.")
                 self.load_notice.show()
-                self._deactivation_read_completed()
+                self._user_write_read_completed()
                 return
             self.all_users = [_to_legacy_user(row) for row in rows if row["id"] != requested_user_id]
             self._load_status = "ready"
@@ -485,7 +485,7 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
                 self.show_no_results_message()
             else:
                 self.filter_users()  # Apply the current search/role, not old values.
-            self._deactivation_read_completed()
+            self._user_write_read_completed()
         except Exception as error:
             self._users_unavailable(error)
 
@@ -499,12 +499,12 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
         self.load_notice.setText("No se pudieron cargar los usuarios. Comprueba la conexión y pulsa Actualizar.")
         self.load_notice.show()
 
-        self._deactivation_read_completed(failed=True)
+        self._user_write_read_completed(failed=True)
 
     def _read_finished(self):
-        if self._deactivation_request is not None:
+        if self._user_write_request is not None:
             if self._accept_reads:
-                self._show_deactivation_busy()
+                self._show_user_write_busy()
             return
         if self._reader.running:
             return
@@ -1060,6 +1060,7 @@ class EditDialog(UserInteractionDialog):
         back_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
         save_button = QPushButton("Guardar")
+        self.save_button = save_button
         save_button.setStyleSheet("""
             QPushButton {
                 background-color: #30EACE;
@@ -1461,6 +1462,23 @@ class EditDialog(UserInteractionDialog):
                 .strip()
             ),
         }
+
+        interaction = getattr(self, "_user_interaction", None)
+        page = interaction.page() if interaction is not None else None
+        if page is not None and page._defer_load:
+            snapshot = UserEditSnapshot(
+                updated_data["id"], updated_data["first_name"],
+                updated_data["paternal_last_name"], updated_data["maternal_last_name"],
+                updated_data["email"], updated_data["password"],
+            )
+            if page._start_user_edit(
+                interaction, snapshot, USER_REPOSITORY.update_user,
+                hash_password, _public_user_error,
+            ):
+                self.password_input.input_field.clear()
+                self.save_button.setEnabled(False)
+                self.save_button.setText("Guardando…")
+            return
 
         try:
             password_hash = None
