@@ -53,6 +53,11 @@ class CropManagementView(QWidget):
         self._range_snapshots = None
         self._selection_refresh = None
         self._queued_selection_owner = None
+        self._selection_epoch = 0
+        self._selection_callback = None
+        self._selection_timer = QTimer(self)
+        self._selection_timer.setSingleShot(True)
+        self._selection_timer.timeout.connect(self._deliver_queued_selection)
         self.init_ui()
 
 
@@ -335,14 +340,20 @@ class CropManagementView(QWidget):
         target_layout.addStretch()
 
     def handle_crop_selection(self, crop_id):
-        if self._selection_pending:
+        if self._selection_pending or (self._defer_load and not self._accept_reads):
             return
         if self._defer_load:
             try:
-                self._queued_selection_owner = (self._current_user_id(),)
+                epoch = self._selection_epoch
+                user_id = self._current_user_id()
+                if not self._accept_reads or epoch != self._selection_epoch:
+                    return
+                self._queued_selection_owner = (user_id, epoch)
             except Exception as error:
                 self._catalog_unavailable(error)
                 return
+        else:
+            self._queued_selection_owner = (None, self._selection_epoch)
         self._selection_pending = True
         self._reader.cancel_delivery()
         self._catalog_again = False
@@ -355,7 +366,23 @@ class CropManagementView(QWidget):
         self.selection_notice.hide()
         self.select_crop_button.setText("Guardando…")
         self.select_crop_button.setEnabled(False)
-        QTimer.singleShot(0, lambda: self.finalize_db_update(crop_id))
+        request = self._queued_selection_owner
+        self._queue_crop_selection(lambda: self._finalize_queued_selection(crop_id, request))
+
+    def _queue_crop_selection(self, callback):
+        self._selection_callback = callback
+        self._selection_timer.start(0)  # QObject-owned timer dies with the view.
+
+    def _deliver_queued_selection(self):
+        callback, self._selection_callback = self._selection_callback, None
+        if callback is not None:
+            callback()
+
+    def _finalize_queued_selection(self, crop_id, request):
+        if request is not self._queued_selection_owner:
+            return  # An old callback cannot execute or release a newer intent.
+        self._queued_selection_owner = None  # Consume before entering persistence.
+        self.finalize_db_update(crop_id, _context=request)
 
     def update_ui_for_selection(self, crop_id):
         # Actualizar estilo de todas las tarjetas
@@ -374,14 +401,17 @@ class CropManagementView(QWidget):
         self.select_crop_button.setText("Cambiar de cultivo")
         self.update()
 
-    def finalize_db_update(self, crop_id):
+    def finalize_db_update(self, crop_id, *, _context=None):
+        epoch = self._selection_epoch
         try:
             user_id = self._current_user_id() if self._defer_load else None
+            context = _context or self._queued_selection_owner
             if self._defer_load and (
                 not self._accept_reads or
-                (self._queued_selection_owner is not None and user_id != self._queued_selection_owner[0])
+                (context is not None and (user_id, self._selection_epoch) != context) or
+                epoch != self._selection_epoch
             ):
-                return  # A queued mutation must not execute for a different session.
+                return  # A queued mutation belongs to this session and page lifetime.
             try:
                 success = update_crop_selection(crop_id)
             except Exception as error:
@@ -392,7 +422,9 @@ class CropManagementView(QWidget):
             # Re-read instead of inventing rollback or success after an ambiguous
             # write failure. Never retry a mutation automatically.
             if self._defer_load:
-                self._selection_refresh = (crop_id, success, user_id)
+                if not self._read_owner_matches(user_id) or epoch != self._selection_epoch:
+                    return  # A completed write is not rollback; discard stale presentation.
+                self._selection_refresh = (crop_id, success, user_id, epoch)
                 self.load_crops_async()
                 return
             self.load_crops()
@@ -412,11 +444,12 @@ class CropManagementView(QWidget):
         except Exception as error:
             self._catalog_unavailable(error)
         finally:
-            self._queued_selection_owner = None
-            if self._selection_refresh is None:
-                self._selection_pending = False
-                self.select_crop_button.setEnabled(True)
-                self.update_button_text()
+            if epoch == self._selection_epoch:
+                self._queued_selection_owner = None
+                if self._selection_refresh is None:
+                    self._selection_pending = False
+                    self.select_crop_button.setEnabled(True)
+                    self.update_button_text()
 
 
     def update_button_text(self):
@@ -570,8 +603,8 @@ class CropManagementView(QWidget):
         self.select_crop_button.setEnabled(True)
         self.update_button_text()
         if pending is not None:
-            crop_id, success, user_id = pending
-            if not self._read_owner_matches(user_id):
+            crop_id, success, user_id, epoch = pending
+            if not self._read_owner_matches(user_id) or epoch != self._selection_epoch:
                 return  # The write is not rolled back; this view no longer owns presentation.
             if success:
                 self.selection_notice.setText("El cambio se guardó, pero no se pudo actualizar la vista." if self._loaded_crops is None else "")
@@ -582,6 +615,13 @@ class CropManagementView(QWidget):
                 self.selection_notice.show()
 
     def hideEvent(self, event):
+        self._selection_timer.stop()
+        self._selection_callback = None
+        self._selection_epoch += 1
+        self._queued_selection_owner = None
+        self._selection_refresh = None
+        self._selection_pending = False
+        self.selection_notice.hide()
         self._accept_reads = False
         self._catalog_again = False
         self._reader.cancel_delivery()

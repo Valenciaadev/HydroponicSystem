@@ -536,7 +536,7 @@ class PresentationErrorBoundaryTests(unittest.TestCase):
         crops = [CROP, {"id": 8, "name": "Espinaca", "selected": False}]
         view = self.make_crop_view(crops)
         spy = QSignalSpy(view.crop_changed)
-        with patch("views.crop_management_view.QTimer.singleShot") as queue, \
+        with patch.object(view, "_queue_crop_selection") as queue, \
              patch.object(view, "update_ui_for_selection") as optimistic:
             view.handle_crop_selection(8)
             view.handle_crop_selection(8)
@@ -550,7 +550,7 @@ class PresentationErrorBoundaryTests(unittest.TestCase):
              patch("views.crop_management_view.get_crops", return_value=crops), \
              patch("views.crop_management_view.get_sensors_data", return_value=[]), \
              self.assertLogs("hydrobox", level="ERROR") as logs, redirect_stdout(output):
-            queue.call_args.args[1]()
+            queue.call_args.args[0]()
         write.assert_called_once()
         self.assertEqual(len(spy), 0)
         self.assertTrue(view.select_crop_button.isEnabled())

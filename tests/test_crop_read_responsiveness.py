@@ -280,14 +280,14 @@ class CropReadResponsivenessTests(unittest.TestCase):
         view = self.view()
         read, entered, release = self.delayed(SELECTED)
         spy = QSignalSpy(view.crop_changed)
-        with patch.object(crops, "QTimer") as timer, \
+        with patch.object(view, "_queue_crop_selection") as queue, \
              patch.object(crops, "update_crop_selection", return_value=True) as write, \
              patch.object(crops, "get_crops", side_effect=read), \
              patch.object(crops, "get_sensors_data", return_value=RANGES):
             view.handle_crop_selection(8)
             view.handle_crop_selection(8)
-            timer.singleShot.assert_called_once()
-            timer.singleShot.call_args.args[1]()
+            queue.assert_called_once()
+            queue.call_args.args[0]()
             self.assertTrue(entered.wait(1))
             self.assertEqual(len(spy), 0)
             self.assertTrue(view._selection_pending)
@@ -321,7 +321,7 @@ class CropReadResponsivenessTests(unittest.TestCase):
              patch.object(crops, "get_sensors_data", return_value=RANGES):
             view.load_crops_async()
         self.assertTrue(entered.wait(1))
-        with patch.object(crops.QTimer, "singleShot") as queue:
+        with patch.object(view, "_queue_crop_selection") as queue:
             view.handle_crop_selection(8)
             release.set()
             self.wait(lambda: not view._reader.running)
@@ -331,17 +331,17 @@ class CropReadResponsivenessTests(unittest.TestCase):
         with patch.object(crops, "update_crop_selection", return_value=True) as write, \
              patch.object(crops, "get_crops", return_value=SELECTED), \
              patch.object(crops, "get_sensors_data", return_value=RANGES):
-            queue.call_args.args[1]()
+            queue.call_args.args[0]()
             self.wait(lambda: not view._reader.running)
         write.assert_called_once_with(8)
 
     def test_queued_write_is_not_executed_after_identity_change(self):
         view = self.view()
-        with patch.object(crops.QTimer, "singleShot") as queue, \
+        with patch.object(view, "_queue_crop_selection") as queue, \
              patch.object(crops, "update_crop_selection") as write:
             view.handle_crop_selection(8)
             self.parent.current_id = 9
-            queue.call_args.args[1]()
+            queue.call_args.args[0]()
         write.assert_not_called()
         self.assertFalse(view._selection_pending)
 
