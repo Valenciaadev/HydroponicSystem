@@ -122,6 +122,8 @@ class UserInteractionLifecycle:
             interaction.cancel()
 
     def _open_user_dialog(self, factory):
+        if getattr(self, "_deactivation_pending", False):
+            return None  # Includes reconciliation and a hidden/reopened page.
         if self._user_interaction is not None:
             return None  # One root and its confirmation chain at a time.
         try:

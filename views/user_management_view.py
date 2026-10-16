@@ -28,6 +28,7 @@ from controllers.auth_controller import (
 from models.repositories.user_repository import UserRepository
 from views.registration_view import RegistrationView
 from views.background import BackgroundCall
+from views.user_writes import UserWriteLifecycle
 from views.user_interactions import (
     UserInteractionDialog, UserInteractionLifecycle, user_dialog_write,
     user_interaction_current,
@@ -113,7 +114,7 @@ def _to_legacy_user(row):
     }
 
 
-class UserManagementView(UserInteractionLifecycle, QWidget):
+class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
     def __init__(self, parent_app, embed=False, *, defer_load=False):
         super().__init__(parent_app)
         self.parent_app = parent_app
@@ -126,6 +127,7 @@ class UserManagementView(UserInteractionLifecycle, QWidget):
         self._load_again = False
         self._load_status = "idle"
         self._init_user_interactions()
+        self._init_user_writes()
         self.init_ui()
 
     def init_ui(self):
@@ -386,6 +388,9 @@ class UserManagementView(UserInteractionLifecycle, QWidget):
         Load active HydroBox DB v2 users and preserve the
         existing UI dictionary contract.
         """
+        if getattr(self, "_deactivation_pending", False):
+            self._load_again = True
+            return
         try:
             reader = getattr(self, "_reader", None)
             if reader is not None:
@@ -433,6 +438,11 @@ class UserManagementView(UserInteractionLifecycle, QWidget):
         self.refresh_button.setEnabled(False)
 
     def load_data_async(self):
+        if self._deactivation_request is not None:
+            self._load_again = True
+            if self._accept_reads:
+                self._show_deactivation_busy()
+            return False
         if not self._accept_reads:
             self._load_again = True
             return False
@@ -464,6 +474,7 @@ class UserManagementView(UserInteractionLifecycle, QWidget):
                 self._load_status = "idle"
                 self.load_notice.setText("La sesión cambió. Actualiza la lista para continuar.")
                 self.load_notice.show()
+                self._deactivation_read_completed()
                 return
             self.all_users = [_to_legacy_user(row) for row in rows if row["id"] != requested_user_id]
             self._load_status = "ready"
@@ -474,6 +485,7 @@ class UserManagementView(UserInteractionLifecycle, QWidget):
                 self.show_no_results_message()
             else:
                 self.filter_users()  # Apply the current search/role, not old values.
+            self._deactivation_read_completed()
         except Exception as error:
             self._users_unavailable(error)
 
@@ -487,7 +499,13 @@ class UserManagementView(UserInteractionLifecycle, QWidget):
         self.load_notice.setText("No se pudieron cargar los usuarios. Comprueba la conexión y pulsa Actualizar.")
         self.load_notice.show()
 
+        self._deactivation_read_completed(failed=True)
+
     def _read_finished(self):
+        if self._deactivation_request is not None:
+            if self._accept_reads:
+                self._show_deactivation_busy()
+            return
         if self._reader.running:
             return
         self.refresh_button.setText("Actualizar")
@@ -891,6 +909,7 @@ class DeletionConfirmationDialog(UserInteractionDialog):
         button_layout = QHBoxLayout()
         
         confirm_button = QPushButton(" Sí, desactivar")
+        self.confirm_button = confirm_button
         confirm_button.setIcon(QIcon("assets/icons/accept-white.svg"))
         confirm_button.setIconSize(QSize(24, 24))
         confirm_button.setStyleSheet("""
@@ -939,6 +958,14 @@ class DeletionConfirmationDialog(UserInteractionDialog):
         Deactivate the selected account instead of physically
         deleting its HydroBox identity.
         """
+        interaction = getattr(self, "_user_interaction", None)
+        page = interaction.page() if interaction is not None else None
+        if page is not None and page._defer_load:
+            if page._start_user_deactivation(
+                    interaction, self.user["id"], USER_REPOSITORY.deactivate_user, _public_user_error):
+                self.confirm_button.setEnabled(False)
+                self.confirm_button.setText("Desactivando…")
+            return
         try:
             USER_REPOSITORY.deactivate_user(
                 self.user["id"]
