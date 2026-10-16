@@ -1,7 +1,11 @@
-# Control Desktop fuera de Qt — diseño propuesto
+# Control Desktop fuera de Qt — diseño aceptado, integración pendiente
 
-2026-10-16. Fase31 / PERF-01 / Desktop #27 OPEN. **PROPOSED, no implementado
-en runtime ni autorizado como política funcional nueva.** No transporte real,
+2026-10-16. Fase31 / PERF-01 / Desktop #27 OPEN. **DEC-082 Accepted** por el
+usuario junto con el push1520256/e17843a (cumplido, sin nueva CI Linux por paths).
+Ejecutor aislado local6b397f6 implementado/verificado:
+DESKTOP_CONTROL_OWNER.md,30 propias/117 finales por perfil;1060 oficiales antes
+del ajuste final de arranque. Propio push/CI pendientes;
+todavía sin integración en runtime. No transporte real,
 DB migration, responsabilidad Edge/API nueva ni sustitución del engine.
 
 Baseline publicado d242de9/673dbc0: propia CI38979082421 SUCCESS ambos
@@ -82,7 +86,7 @@ Telemetría/eventos cruzan señales queued, nunca un callback QWidget ejecutado
 directamente en el hilo de control. Ingestión READ/WRITE ajena conserva su
 frontera actual hasta su propia auditoría; no ampliar este slice por costumbre.
 
-## 3. Política de admisión/cierre — requiere aceptación
+## 3. Política de admisión/cierre — aceptada por el usuario
 
 Encolar no significa entregar a Edge ni crear un comando durable. El paso a
 STARTED y la invalidación de sesión deben resolverse atómicamente en el
@@ -133,9 +137,9 @@ anunciar parada física o soltar recursos mientras se usan.
 No existe timeout universal verificado para cada llamada DB/gateway inyectable.
 Un owner bloqueado puede demorar la barrera/cierre. Esta propuesta NO promete
 cierre rápido ni OFF prioritario sobre I/O en curso. No inventar un timeout y
-reintentar la orden. Debe validarse la política de espera visible con el usuario
-antes de conectar este lifecycle: alternativa «drenar también todo lo encolado»
-podría ejecutar acciones aún no iniciadas tras logout, por eso no se elige sola.
+reintentar la orden. El usuario aceptó la espera visible y el descarte previo
+al inicio: la alternativa «drenar también todo lo encolado» podría ejecutar
+acciones aún no iniciadas tras logout. No ampliar esa aceptación a hardware.
 
 SAFE_OFF conserva actor None, seis keys y restore=False, no los derechos de un
 usuario nuevo. Su resultado es aceptación local/best-effort, no ACK Arduino ni
@@ -146,6 +150,7 @@ no relanzar automáticamente el batch entero ni fabricar confirmación.
 
 1. Owner/puertos/snapshots/resultados independientes de UI; factories fake y
    pruebas de afinidad, slot/admisión/barrera/close y errores ambiguos. Sin wiring.
+   IMPLEMENTADO LOCAL6b397f6; sin factory productiva, eventos ni polling autónomo.
 2. Bridge Qt y cache/eventos queued; probar worker lento con Qt activo, ventana
    destruida y cierre antes de arrancar, sin objetos de vista retenidos.
 3. Integrar TODAS las rutas de control del proceso bajo el mismo owner: manual,
@@ -165,13 +170,15 @@ no close duplicado, Automation tras logout). Es un modelo secuencial, NO prueba
 de hilos, Qt, SQL, transporte, rendimiento ni implementación del owner.
 No se añade al runtime ni sustituye tests reales.
 
-Pruebas nuevas del repository en commit local1520256:
+Evidencia del corte1520256, ya publicado:
 tests/test_actuator_evidence_repository.py.1032 oficiales PASS sobre fresh
 Corev7/MariaDB10.6 temporal; cleanup y ausencia del contenedor exacto
 hydrobox-automation-repository-test-20261016170241-b0d81f confirmados.76 focales
 de control/Automation/gateway PASS con Qt windows explícito; compile/pip check/
 diff PASS. La sonda12 no forma parte del conteo oficial ni acredita Linux DB/HIL.
-No se leyó .env ni se tocó DB persistente. No runtime/workflow nuevo: el cambio
-test-only/Markdown por sí solo no dispara linux-package.yml; la suite DB es
-evidencia LOCAL, no inventar nuevos jobs remotos para ese commit.
-El diseño no acepta automáticamente la política funcional; consultar DEC-082.
+No se leyó .env ni se tocó DB persistente. Ese checkpoint test-only/Markdown no
+cambió runtime/workflow y no disparó linux-package.yml; su suite DB es evidencia
+LOCAL, no inventar nuevos jobs remotos para ese commit. El owner posterior sí
+añade código/workflow y requiere su propia publicación/CI.
+El usuario aceptó después de ese corte; consultar DEC-082. La aceptación no
+demuestra implementación integral ni rendimiento; nuevos pushes siguen gated.

@@ -1348,9 +1348,11 @@ Revisable: Yes
 
 ## DEC-082 — Admisión y cierre del control Desktop asíncrono
 
-Status: Proposed
+Status: Accepted
 
-Decision: Se propone un owner local afín para operaciones completas de control,
+Decision: El usuario aceptó explícitamente la política junto con el push de
+1520256/e17843a, tras presentar descarte de no iniciados, espera de iniciados y
+posible demora de cierre por I/O. Implementar un owner local afín de control,
 con barrera logout/exit. Al invalidar sesión, descartar solicitudes manuales
 pendientes que aún no hayan empezado; terminar lo ya iniciado sin abort/retry,
 después seis OFF sistémicos. Mantener Qt vivo con espera visible durante salida
@@ -1362,12 +1364,13 @@ comparte con manual/dosis/ticks/SAFE_OFF y admite un loop asyncio. Encolar no
 es aceptación Edge. Drenar también pendientes no iniciados y descartarlos son
 comportamientos funcionales distintos: requieren elección explícita.
 
-Consequences: Requiere aceptación del usuario ANTES del wiring/lifecycle nuevo.
+Consequences: Implementar por etapas; primer ejecutor aislado, después bridge y
+wiring completo, sin mezclar gateway entre Qt/owner ni cambiar transporte.
 No timeout/SLA de cierre prometido ante I/O bloqueado, ni confirmación física.
 SQL ya protege restore por estado/timestamp: no atribuirle una carrera actual
 sin prueba. Tres nuevas pruebas DB caracterizan esa política; sonda secuencial
 de12 escenarios solo explora admisión/barrera, no implementa executor. Plan y
-límites: DESKTOP_CONTROL_EXECUTION_DESIGN.md. No declarar Accepted a partir de
-un push documental, CI verde o autorización genérica de continuar.
+límites: DESKTOP_CONTROL_EXECUTION_DESIGN.md. La aceptación funcional no equivale
+a evidencia de implementación/CI, autorización de hardware ni nuevos pushes.
 
 Revisable: Yes

@@ -992,8 +992,8 @@ oficiales/cleanup,154 por perfil Windows/Linux; ajuste test/config de workflow
 verificado después con69 finales por perfil PASS. Propio push/CI cumplidos abajo.
 DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md. Envíos aún Qt síncronos; siguiente diseño
 de operación completa/ownership/admisión/cierre con SAFE_OFF/ticks, solo simulación.
-El diseño ya está preparado: DESKTOP_CONTROL_EXECUTION_DESIGN.md/DEC-082
-Proposed, requiere aceptación funcional de admisión/cierre antes de wiring.
+El usuario aceptó DESKTOP_CONTROL_EXECUTION_DESIGN.md/DEC-082 y autorizó
+push1520256/e17843a, cumplido; test DB/docs no disparó nueva CI Linux por paths.
 Toggle d242de9 publicado con673dbc0, propia CI38979082421 SUCCESS ambos
 intento1,890/845 UI/API (1 skip por job),19 toggle/17 dosis/1 retenida catálogo/
 23 eliminación ambas;15 scripts y ambos27 media/runtime/renders/artifacts PASS.
@@ -1002,8 +1002,15 @@ no fallo actual probado. Test-only local1520256 añade tres casos DB,1032
 oficiales/cleanup y76 focales Windows PASS; sonda secuencial12 PASS solo modelo.
 Propuesta: descartar manual no iniciado al logout/salida, terminar iniciado,
 seis OFF/close con espera visible; Automation continúa tras logout/barrera.
-Ningún executor/runtime/SQL nuevo; nuevo test DB/docs no dispara CI Linux.
-No arquitectura nueva aceptada ni implementada por este corte. No transporte
+Nuevo local6b397f6 implementa owner AISLADO, sin wiring: Thread afín/factories,
+cola/epoch/barrera, snapshots/receipts públicos y seis OFF/close sin abort/retry.
+30 nuevas;1060 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup antes del
+ajuste final de arranque,117 finales por perfil Windows/Linux PASS. Sonda OS
+Thread.start/join reproducida y corregida antes de commit. Guía
+DESKTOP_CONTROL_OWNER.md; propio push/CI pendientes, después bridge Qt/cache/
+eventos queued y pruebas de vida/destrucción antes de integración completa.
+Control Main/Views sigue síncrono, sin SQL, factory productiva ni wiring nuevo.
+No transporte
 real ni hardware. No mover lo físico de golpe ni cambiar
 actor/versión/transacción/retry/ACK.
 Otras escrituras/volumen/paging/disco/draw/fases32–34

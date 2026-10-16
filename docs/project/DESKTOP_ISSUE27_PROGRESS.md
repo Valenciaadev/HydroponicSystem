@@ -13,6 +13,19 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+Último corte: usuario aceptó DEC-082 y push1520256/e17843a cumplido; test DB/docs
+no generó CI Linux nueva. Ejecutor aislado local6b397f6: un hilo afín/factories,
+intent/result frozen, receipts/cache sin callbacks Qt, admisión/epoch/barrera
+y seis OFF sistémicos/close. Sin abort/retry/ACK ficticio ni wiring Main/Views.
+30 nuevas;1060 oficiales/cleanup antes del ajuste final de arranque y117 finales
+por perfil Windows/Linux PASS. Fallo restringido asyncio/socketpair diagnosticado
+con sonda independiente; fallo OS Thread.start reproducido/corregido antes de commit.
+Guía DESKTOP_CONTROL_OWNER.md. Propio push/CI pendientes; siguiente bridge Qt
+de receipts/cache/eventos queued, todavía sin wiring parcial. No UX/latencia real
+mejorada ni factory productiva/telemetría nueva. #27 Fase31 permanece OPEN.
+
+Historial del corte de diseño (su Proposed fue aceptado después):
+
 Nuevo corte: d242de9/673dbc0 publicados, propia CI38979082421 SUCCESS ambos
 intento1,890/845 UI/API (1 skip por job),19 toggle/17 dosis/1 retenida catálogo/
 23 eliminación ambas;15 scripts y ambos27 media/runtime/renders/artifacts PASS.

@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-16**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: toggle d242de9 publicado con673dbc0; CI38979082421 SUCCESS ambos intento1,890/845 UI/API y19 nuevas ambas. Diseño control fuera de Qt preparado, DEC-082 Proposed requiere aceptación funcional antes de wiring. Test-only local1520256: tres casos SQL de restore,1032 oficiales/cleanup,76 focales Windows y12 escenarios de modelo PASS. Runtime/SQL/transporte intactos; fases32–34 pendientes.**
+HD-022 / Desktop #27: DEC-082 aceptada;1520256/e17843a publicados (sin nueva CI Linux por paths). Ejecutor aislado local6b397f6,30 nuevas pruebas,1060 oficiales antes del ajuste de arranque y117 finales por perfil PASS. Sin wiring en Main/Views ni transporte nuevo; propia publicación/CI del owner pendientes. Bridge Qt/integración completa y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `673dbc0` con `d242de9`; propia CI `38979082421` SUCCESS ambos intento1,890/845 UI/API (1 skip por job) | `1520256` pruebas SQL + checkpoint de diseño actual; push pendiente y DEC-082 Proposed |
+| Desktop `feature/db-v2` | `e17843a` con `1520256`; test DB/docs no disparó CI Linux nueva; runtime673dbc0 CI38979082421 verde ambos | `6b397f6` owner aislado + checkpoint actual; push/CI propios pendientes, DEC-082 Accepted |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Toggle manual publicado; diseño de operación completa/owner/admisión/cierre preparado como DEC-082 Proposed, gate funcional antes de wiring. SQL ya protege restore por estado/timestamp;1520256 añade evidencia, no un fix runtime. Control/dosis siguen síncronos. Sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **DEC-082 aceptada y ejecutor aislado local6b397f6 verificado. Sin wiring ni factory productiva; control real de Main/Views aún síncrono. Tras propia CI, bridge Qt/receipts/cache/eventos queued antes de integración completa de todas las rutas. Sin cambios físicos. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -172,6 +172,44 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+Usuario aceptó DEC-082 y autorizó push1520256/e17843a: cumplido, origin en
+e17843a. Consulta de runs confirma que test DB/docs no creó CI Linux nueva;
+última runtime sigue673dbc0/38979082421 verde ambos, no acredita el owner nuevo.
+
+Local6b397f6 implementa ControlExecutor aislado, Thread dedicado no-daemon y
+Condition/cola acotada. Factory solo al start dentro de owner; gateway/services/
+recovery/tick/status/OFF/close afines. Intent/result frozen y receipts sin
+callbacks; actor original/None DEV set_state/Decimal dosis y epoch, no QWidget
+en jobs. Cola local no es accepted Edge ni UUID durable; no idempotencia/retry.
+Descarte de pendientes y STARTED comparten lock. Lo iniciado termina antes de
+seis OFF, actor sistema/restore=False; logout reabre admisión/Automation tras
+barrera, exit coalesce y cierra después. Errores acotados sin filas/frames;
+aceptación conocida/tracking/UUID se conserva, resultado ambiguo accepted=None.
+Snapshots solo cache, no puertos desde caller. Sin polling autónomo ni telemetría
+queued todavía. No Main/Views/SQL/servicios/gateway existentes modificados,
+factory productiva o segundo engine. DESKTOP_CONTROL_OWNER.md.
+
+30 nuevas;28 iniciales nativas PASS. Primer run restringido esperó en socketpair
+de new_event_loop: sonda independiente faulthandler vs nativa reprodujo causa de
+entorno, se terminó solo el proceso de prueba verificado.1060 oficiales PASS
+fresh Corev7/MariaDB10.6 temporal; cleanup/ausencia exacta de
+hydrobox-automation-repository-test-20261016172104-83da68 confirmados.
+Revisión posterior reprodujo fallo OS Thread.start dejando starting/join roto:
+corregido antes de commit y añadidas2 regresiones.117 finales por perfil Windows
+Qt windows explícito/Linux vendor/venv offline PASS; suite1060 precede ese
+ajuste de arranque, NO afirmar suite completa1062. Compile/pip check/diff/
+staging PASS; triggers/comandos/guard del módulo en ambos jobs. QA control-owner/.
+
+Publicación/CI propias6b397f6/checkpoint pendientes. Próximo bridge Qt/poll de receipts,
+cache y eventos queued con lifecycle, sin wiring parcial a Main/gateway actual.
+Un puerto bloqueado aún puede demorar cierre; factory de confianza, no garantía
+de ausencia de QWidget por introspección. Busy UI hasta relectura requiere
+bridge: slot del owner termina con operación. #27 Fase31 OPEN; no mejora UX/
+latencia real, hardware/.env/DB persistente/Jetson/servidor/deployment ni cambios
+Web/Mobile/Firmware/Legacy.
+
+Historial de diseño anterior (ya publicado; Proposed fue aceptado después):
 
 Publicados por autorización d242de9/673dbc0. Propia CI38979082421 sobre
 SHA673dbc0ea3c0f29f0a4bf5974aeef3a2e352388a SUCCESS ambos intento1:
@@ -1413,19 +1451,20 @@ Conservar fallo38973294768 y su causa CI-06; sin rerun.
 Push d242de9/673dbc0 cumplido; propia CI38979082421 SUCCESS ambos intento1:
 890/845 UI/API (1 skip por job),19 toggle/17 dosis/1 retenida catálogo/23 delete
 ambas;15 scripts y ambos27 media/runtime/renders/artifacts verdes, sin rerun.
-Nuevos locales1520256 + checkpoint documental solo test DB/diseño, sin runtime.
-Pedir aprobación de DEC-082 y push a Desktop origin/feature/db-v2. Mostrar
-política recomendada: descartar manual aún no iniciado al logout/salida, terminar
-lo iniciado antes de seis OFF; salida normal muestra espera hasta owner cerrado,
-sin timeout universal de I/O ni parada física prometidos. No iniciar wiring
-si el usuario solo autoriza push y no acepta esa política funcional.
-1032 oficiales/cleanup,76 Windows y12 modelo PASS. El modelo no implementa
-executor ni cuenta como suite; nuevo test/docs no dispara CI Linux por sí solo.
+Push1520256/e17843a cumplido y DEC-082 aceptada por el usuario tras pregunta
+explícita de política+push. No repetir gate funcional ya aceptado. Ese checkpoint
+no disparó CI Linux por paths; no atribuirle jobs viejos.
+Nuevo local6b397f6 + checkpoint: owner aislado sin wiring,30 pruebas propias,
+1060 oficiales antes del último ajuste de arranque,117 finales por perfil PASS.
+Pedir autorización de push Desktop origin/feature/db-v2 y verificar SU CI:
+30 ControlExecutorTests en ambos jobs, módulo nuevo/guard, cobertura anterior,
+scripts/runtime/renders/27 media/artifacts, sin retries para esconder fallos.
+No usar38979082421 del padre como evidencia del módulo nuevo.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: después de aceptar DEC-082/publicar checkpoint,
-implementar primero owner/puertos y pruebas de afinidad/admisión/barrera sin
-wiring; después bridge e integración de TODAS las rutas con gateway/SAFE_OFF/
-ticks, conservando Qt5/SQL/contratos. Solo simulación, Fase31/#27 sigue OPEN.
+y si se inicia/cierra issue**: tras propia CI del owner, implementar bridge Qt
+de receipts/cache/eventos queued y probar owner vivo con UI destruida/Qt activo,
+todavía sin wiring parcial. Después integración de TODAS las rutas con gateway/
+SAFE_OFF/ticks, conservando Qt5/SQL/contratos. Solo simulación, Fase31/#27 sigue OPEN.
 Ver DESKTOP_CONTROL_EXECUTION_DESIGN.md; otros gates siguen vigentes. Preservar
 actor/intent/UUID/persistencia/tracking y resultado ambiguo antes de mover WRITE. No implementar
 transporte real ni operar bombas. No inicia/cierra otra issue; control físico
