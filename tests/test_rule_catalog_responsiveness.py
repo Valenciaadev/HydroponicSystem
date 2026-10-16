@@ -13,6 +13,7 @@ from tests.test_smart_rule_view import SENSORS, ACTUATORS, _rule
 from tests.test_visual_review import RULES, build_home, wait_for_home_reads
 from views import automation_view as automation, smart_rule_view as smart
 from views.rule_catalogs import RuleCatalogDialog
+from views import rule_writes
 
 
 DIAGNOSTIC = "SELECT private_field; private@example.invalid; password=synthetic-private"
@@ -37,7 +38,8 @@ class RuleCatalogResponsivenessTests(unittest.TestCase):
             release.set()
         for view in self.views:
             view.close()
-            self.wait(lambda: not view._reader.running and not view._editor_catalog_reader.running)
+            self.wait(lambda: not view._reader.running and not view._editor_catalog_reader.running
+                      and not view._rule_writer.running)
             view.deleteLater()
         self.parent.deleteLater()
         QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
@@ -49,6 +51,10 @@ class RuleCatalogResponsivenessTests(unittest.TestCase):
         while not predicate() and monotonic() < deadline:
             QTest.qWait(5)
         self.assertTrue(predicate())
+
+    def wait_write(self, view):
+        self.wait(lambda: not view._rule_writer.running and not view._rule_write_pending
+                  and not view._reader.running)
 
     def stage(self, predicate, action):
         """Poll between modal loops, never block a timer waiting for exec to return."""
@@ -184,6 +190,7 @@ class RuleCatalogResponsivenessTests(unittest.TestCase):
             self.stage(lambda: self.editor(view, editor), save)
             view.create_rule()
             target = view.service.create_automation if module is automation else view.service.create_rule
+            self.wait_write(view)
             target.assert_called_once()
             self.assertEqual(target.call_args.kwargs["created_by_user_id"], 7)
             self.assertEqual(target.call_args.kwargs["name"], "Ensayo")
@@ -195,12 +202,54 @@ class RuleCatalogResponsivenessTests(unittest.TestCase):
             self.stage(lambda: self.editor(view, editor), lambda: view._active_rule_dialog.accept())
             view.edit_rule(rule)
             target = view.service.update_automation if module is automation else view.service.update_rule
+            self.wait_write(view)
             target.assert_called_once()
             self.assertEqual(target.call_args.args[0], rule["rule_uuid"])
             self.assertEqual(target.call_args.kwargs["actuator_key"], "fan")
             if module is smart:
                 self.assertEqual(target.call_args.kwargs["expected_version"], rule["version"])
                 self.assertEqual(target.call_args.kwargs["sensor_key"], rule["sensor_key"])
+
+    def test_confirmed_create_and_edit_really_wait_for_retained_write_before_assertions(self):
+        for editing in (False, True):
+            for module, view, first, second, rows, rule, editor in self.variants():
+                name = ("edit_automation" if editing else "create_automation") if module is automation else (
+                    "edit_smart_rule" if editing else "create_smart_rule")
+                original = getattr(rule_writes, name)
+                entered, release = Event(), Event()
+                self.releases.append(release)
+                def held(*args):
+                    entered.set()
+                    if not release.wait(3):
+                        raise AssertionError("Test WRITE not released")
+                    return original(*args)
+                def save():
+                    dialog = view._active_rule_dialog
+                    if not editing:
+                        dialog.name.setText("Ensayo")
+                    dialog._validate_and_accept()
+                self.stage(lambda: self.editor(view, editor), save)
+                with patch.object(rule_writes, name, held):
+                    (view.edit_rule(rule) if editing else view.create_rule())
+                    self.assertTrue(entered.wait(1))
+                    target = (view.service.update_automation if module is automation else view.service.update_rule) if editing else (
+                        view.service.create_automation if module is automation else view.service.create_rule)
+                    target.assert_not_called()
+                    self.assertTrue(view._rule_write_pending)
+                    self.assertTrue(view._rule_writer.running)
+                    ticks = []
+                    QTimer.singleShot(0, lambda: ticks.append(get_ident()))
+                    self.wait(lambda: bool(ticks))
+                    self.assertEqual(ticks, [get_ident()])
+                    release.set()
+                    self.wait_write(view)
+                target.assert_called_once()
+                self.assertEqual(target.call_args.kwargs["created_by_user_id"], 7)
+                self.assertEqual(target.call_args.kwargs["actuator_key"], "fan")
+                if editing:
+                    self.assertEqual(target.call_args.args[0], rule["rule_uuid"])
+                    if module is smart:
+                        self.assertEqual(target.call_args.kwargs["expected_version"], rule["version"])
 
     def test_cancel_drops_late_success_but_keeps_sql_slot_until_finished(self):
         for module, view, first, second, rows, rule, editor in self.variants():
