@@ -28,6 +28,10 @@ from controllers.auth_controller import (
 from models.repositories.user_repository import UserRepository
 from views.registration_view import RegistrationView
 from views.background import BackgroundCall
+from views.user_interactions import (
+    UserInteractionDialog, UserInteractionLifecycle, user_dialog_write,
+    user_interaction_current,
+)
 from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.ui_components import exec_message_box
@@ -109,7 +113,7 @@ def _to_legacy_user(row):
     }
 
 
-class UserManagementView(QWidget):
+class UserManagementView(UserInteractionLifecycle, QWidget):
     def __init__(self, parent_app, embed=False, *, defer_load=False):
         super().__init__(parent_app)
         self.parent_app = parent_app
@@ -121,6 +125,7 @@ class UserManagementView(QWidget):
         self._accept_reads = True
         self._load_again = False
         self._load_status = "idle"
+        self._init_user_interactions()
         self.init_ui()
 
     def init_ui(self):
@@ -313,10 +318,13 @@ class UserManagementView(QWidget):
             self.load_data()
         
     def open_registration_dialog(self):
-        dialog = RegistrationDialog(self)
-        if dialog.exec_() == QDialog.Accepted:
+        dialog = self._open_user_dialog(
+            lambda context: RegistrationDialog(self, interaction=context))
+        if dialog is None:
+            return
+        context = dialog._user_interaction
+        if dialog.exec_() == QDialog.Accepted and context.page_current():
             self.refresh_data()
-        dialog.deleteLater()
 
     def create_gradient_input(self, placeholder_text=""):
         """Crea un input con el marco degradado como los actuadores"""
@@ -396,6 +404,7 @@ class UserManagementView(QWidget):
                 if row["id"] != self._current_user_id()
             ]
             self._load_status = "ready"
+            self._users_owner = self._current_user_id()
             self.load_notice.hide()
 
             self.clear_user_list()
@@ -458,6 +467,7 @@ class UserManagementView(QWidget):
                 return
             self.all_users = [_to_legacy_user(row) for row in rows if row["id"] != requested_user_id]
             self._load_status = "ready"
+            self._users_owner = requested_user_id
             self.load_notice.hide()
             if not self.all_users and not self.input_field.input_field.text().strip() and self.role_filter_combo.currentIndex() == 0:
                 self.clear_user_list()
@@ -488,6 +498,7 @@ class UserManagementView(QWidget):
 
     def hideEvent(self, event):
         self._accept_reads = False
+        self._stop_user_interactions()
         self._load_again = False
         self._reader.cancel_delivery()
         self.all_users = []
@@ -692,21 +703,29 @@ class UserManagementView(QWidget):
         self.scroll_layout.addWidget(frame)
 
     def open_edit_dialog(self, user):
-        self.edit_dialog = EditDialog(user)
+        dialog = self._open_user_dialog(
+            lambda context: EditDialog(user, self, interaction=context))
+        if dialog is None:
+            return
+        self.edit_dialog = dialog
         self.edit_dialog.data_updated.connect(self.refresh_data)
         self.edit_dialog.show()
 
     def open_delete_dialog(self, user):
-        self.delete_dialog = DeleteDialog(user)
+        dialog = self._open_user_dialog(
+            lambda context: DeleteDialog(user, self, interaction=context))
+        if dialog is None:
+            return
+        self.delete_dialog = dialog
         self.delete_dialog.user_deleted.connect(self.refresh_data)
         self.delete_dialog.show()
 
     def refresh_data(self):
         self.load_data_async()
 
-class RegistrationDialog(QDialog):
-    def __init__(self, parent=None):
-        super().__init__(parent)
+class RegistrationDialog(UserInteractionDialog):
+    def __init__(self, parent=None, *, interaction=None):
+        super().__init__(parent, interaction=interaction)
         self.setObjectName("RegistrationDialog")
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         screen_size = available_screen_size(self)
@@ -734,6 +753,7 @@ class RegistrationDialog(QDialog):
         self.registration_view = RegistrationView(
             self.close_dialog,
             form_columns=self.form_columns,
+            interaction=interaction,
         )
         layout.addWidget(self.registration_view)
 
@@ -742,12 +762,12 @@ class RegistrationDialog(QDialog):
     def close_dialog(self):
         self.accept()  # Cierra el modal cuando se completa el registro
 
-class DeleteDialog(QDialog):
+class DeleteDialog(UserInteractionDialog):
     user_deleted = pyqtSignal()
     
-    def __init__(self, user):
-        super().__init__()
-        self.user = user
+    def __init__(self, user, parent=None, *, interaction=None):
+        super().__init__(parent, interaction=interaction)
+        self.user = dict(user)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setFixedSize(450, 150)
         self.setStyleSheet("""
@@ -820,20 +840,28 @@ class DeleteDialog(QDialog):
         self.setLayout(main_layout)
 
     def accept_deletion(self):
-        self.confirmation_dialog = DeletionConfirmationDialog(self.user)
+        if not user_interaction_current(self):
+            return
+        existing = getattr(self, "confirmation_dialog", None)
+        if existing is not None and existing.isVisible():
+            return
+        self.confirmation_dialog = DeletionConfirmationDialog(
+            self.user, self, interaction=self._user_interaction)
         self.confirmation_dialog.user_deleted.connect(self.close_dialogs)
         self.confirmation_dialog.show()
 
     def close_dialogs(self):
+        if not user_interaction_current(self):
+            return
         self.user_deleted.emit()
         self.close()
 
-class DeletionConfirmationDialog(QDialog):
+class DeletionConfirmationDialog(UserInteractionDialog):
     user_deleted = pyqtSignal()
 
-    def __init__(self, user):
-        super().__init__()
-        self.user = user
+    def __init__(self, user, parent=None, *, interaction=None):
+        super().__init__(parent, interaction=interaction)
+        self.user = dict(user)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setFixedSize(450, 150)
         self.setStyleSheet("""
@@ -905,6 +933,7 @@ class DeletionConfirmationDialog(QDialog):
         
         self.setLayout(main_layout)
 
+    @user_dialog_write
     def delete_user(self):
         """
         Deactivate the selected account instead of physically
@@ -915,6 +944,8 @@ class DeletionConfirmationDialog(QDialog):
                 self.user["id"]
             )
 
+            if not user_interaction_current(self):
+                return
             show_message(
                 "Éxito",
                 "Usuario desactivado correctamente",
@@ -922,20 +953,23 @@ class DeletionConfirmationDialog(QDialog):
                 self,
             )
 
-            self.user_deleted.emit()
-            self.close()
+            if user_interaction_current(self):
+                self.user_deleted.emit()
+                if user_interaction_current(self):
+                    self.close()
 
         except Exception as error:
-            _report_user_error(self, error,
-                "No se pudo desactivar el usuario. Comprueba la conexión e intenta de nuevo.", "deactivate")
+            if user_interaction_current(self):
+                _report_user_error(self, error,
+                    "No se pudo desactivar el usuario. Comprueba la conexión e intenta de nuevo.", "deactivate")
 
 
-class EditDialog(QDialog):
+class EditDialog(UserInteractionDialog):
     data_updated = pyqtSignal()
 
-    def __init__(self, user):
-        super().__init__()
-        self.user = user
+    def __init__(self, user, parent=None, *, interaction=None):
+        super().__init__(parent, interaction=interaction)
+        self.user = dict(user)
         self.setWindowFlags(Qt.FramelessWindowHint)
         self.setFixedSize(400, 600)
 
@@ -1283,6 +1317,8 @@ class EditDialog(QDialog):
 
     def show_save_confirmation(self):
         """Muestra modal de confirmación para guardar cambios con el nuevo diseño"""
+        if not user_interaction_current(self):
+            return
         dialog = QDialog(self)
         dialog.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         dialog.setFixedSize(450, 150)
@@ -1357,6 +1393,7 @@ class EditDialog(QDialog):
         if dialog.exec_() == QDialog.Accepted:
             self.save_changes()
 
+    @user_dialog_write
     def save_changes(self):
         """
         Persist user profile/account changes through DB v2.
@@ -1412,6 +1449,8 @@ class EditDialog(QDialog):
                     )
                 )
 
+            if not user_interaction_current(self):
+                return
             USER_REPOSITORY.update_user(
                 updated_data["id"],
                 first_name=(
@@ -1437,9 +1476,12 @@ class EditDialog(QDialog):
                 password_hash=password_hash,
             )
 
-            self.data_updated.emit()
-            self.close()
+            if user_interaction_current(self):
+                self.data_updated.emit()
+                if user_interaction_current(self):
+                    self.close()
 
         except Exception as error:
-            _report_user_error(self, error,
-                "No se pudieron guardar los cambios. Comprueba la conexión e intenta de nuevo.", "update")
+            if user_interaction_current(self):
+                _report_user_error(self, error,
+                    "No se pudieron guardar los cambios. Comprueba la conexión e intenta de nuevo.", "update")

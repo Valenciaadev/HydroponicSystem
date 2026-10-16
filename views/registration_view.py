@@ -23,6 +23,7 @@ from views.identity_errors import (
     registration_failure_message,
     report_identity_failure,
 )
+from views.user_interactions import user_dialog_write, user_interaction_current
 
 
 USER_REPOSITORY = UserRepository()
@@ -44,8 +45,10 @@ class RegistrationView(QWidget):
         on_cancel,
         fixed_role_key=None,
         form_columns=1,
+        *, interaction=None,
     ):
         super().__init__()
+        self._user_interaction = interaction
 
         self.on_cancel = on_cancel
         self.fixed_role_key = fixed_role_key
@@ -280,6 +283,7 @@ class RegistrationView(QWidget):
         container.input_field = input_field
         return container
 
+    @user_dialog_write
     def register_action(self):
         first_name = (
             self.first_name_input
@@ -448,6 +452,8 @@ class RegistrationView(QWidget):
                 )
             )
 
+            if not user_interaction_current(self):
+                return
             USER_REPOSITORY.create_user(
                 first_name=first_name,
                 paternal_last_name=(
@@ -463,6 +469,8 @@ class RegistrationView(QWidget):
                 status_key="active",
             )
 
+            if not user_interaction_current(self):
+                return
             show_message(
                 "Éxito",
                 "Usuario registrado correctamente.",
@@ -470,13 +478,15 @@ class RegistrationView(QWidget):
                 self,
             )
 
-            self.on_cancel()
+            if user_interaction_current(self):
+                self.on_cancel()
 
         except Exception as error:
             report_identity_failure(error, "registration")
-            show_message(
-                "Error",
-                registration_failure_message(error),
-                "error",
-                self,
-            )
+            if user_interaction_current(self):
+                show_message(
+                    "Error",
+                    registration_failure_message(error),
+                    "error",
+                    self,
+                )

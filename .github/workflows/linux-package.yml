@@ -28,6 +28,7 @@ on:
       - "tests/test_rule_error_boundary.py"
       - "tests/test_exit_export_error_boundary.py"
       - "tests/test_user_read_responsiveness.py"
+      - "tests/test_user_modal_lifecycle.py"
       - "tests/test_crop_read_responsiveness.py"
       - "tests/test_crop_selection_lifecycle.py"
       - "tests/test_crop_write_responsiveness.py"
@@ -86,6 +87,7 @@ on:
       - "tests/test_rule_error_boundary.py"
       - "tests/test_exit_export_error_boundary.py"
       - "tests/test_user_read_responsiveness.py"
+      - "tests/test_user_modal_lifecycle.py"
       - "tests/test_crop_read_responsiveness.py"
       - "tests/test_crop_selection_lifecycle.py"
       - "tests/test_crop_write_responsiveness.py"
@@ -200,6 +202,7 @@ jobs:
               tests.test_rule_error_boundary \
               tests.test_exit_export_error_boundary \
               tests.test_user_read_responsiveness \
+              tests.test_user_modal_lifecycle \
               tests.test_crop_read_responsiveness \
               tests.test_crop_selection_lifecycle \
               tests.test_crop_write_responsiveness \
@@ -371,6 +374,7 @@ jobs:
               tests.test_schedule_calculator \
               tests.test_exit_export_error_boundary \
               tests.test_user_read_responsiveness \
+              tests.test_user_modal_lifecycle \
               tests.test_crop_read_responsiveness \
               tests.test_crop_selection_lifecycle \
               tests.test_crop_write_responsiveness \

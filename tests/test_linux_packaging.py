@@ -44,7 +44,8 @@ class LinuxPackagingTests(unittest.TestCase):
                                'tests.test_home_view_smoke', 'tests.test_profile_error_boundary',
                                'tests.test_theme_compatibility', 'tests.test_history_pdf_stage_retention',
                                'tests.test_history_pdf_input_stream', 'tests.test_crop_selection_lifecycle',
-                               'tests.test_crop_write_responsiveness'):
+                               'tests.test_crop_write_responsiveness',
+                               'tests.test_user_modal_lifecycle'):
                     self.assertIn(module, executed, f'{job} lost {module}')
 
     def test_launcher_uses_xdg_paths_and_no_manual_venv(self):
