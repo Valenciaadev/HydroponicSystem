@@ -26,7 +26,7 @@ from views.automation_view import AutomationDialog, AutomationView
 from views.crop_management_view import format_range_value
 from views.history_view import HistoryView
 from views.sensor_info_dialog import SensorInfoDialog
-from views.theme import APP_STYLESHEET
+from views.theme import APP_STYLESHEET, ThemeFilter, palette_colors
 from views.title_bar import TitleBar
 from views.display import (
     available_screen_size,
@@ -126,6 +126,13 @@ class DesktopUxRegressionTests(unittest.TestCase):
         )
 
     def test_long_desktop_forms_are_static_spaced_and_fully_sized(self):
+        # The application-wide filter may already be installed by another suite.
+        # Declare this test's palette without replacing QApplication preferences
+        # or depending on whether a field has received its Polish event yet.
+        preferences = {"palette": "hydrobox", "font_percent": 100, "contrast": False}
+        with patch("views.theme.ui_preferences", return_value=preferences):
+            form_theme = ThemeFilter(self.app)
+        self.addCleanup(form_theme.deleteLater)
         with (
             patch(
                 "views.actuator_info_dialog.ActuatorRepository.get_by_key",
@@ -202,7 +209,11 @@ class DesktopUxRegressionTests(unittest.TestCase):
             sensor.name_input.input_field,
             registration.registration_view.first_name_input.input_field,
         ):
-            self.assertIn("border: 2px solid #30EACE", field.styleSheet())
+            form_theme.style_widget(field, force=True)
+            self.assertIn(
+                f"border: 2px solid {palette_colors(preferences)['primary']}",
+                field.styleSheet(),
+            )
             self.assertEqual(field.height(), 48)
         self.assertGreaterEqual(dose.dose_input.minimumHeight(), 82)
         self.assertEqual((dose.width(), dose.height()), (500, 320))
