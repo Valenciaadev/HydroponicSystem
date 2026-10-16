@@ -1,7 +1,8 @@
 # Automatizaciones — creación pausada fuera de Qt
 
-2026-10-16. Fase31 / PERF-01 / HD-022 / #27. Implementación local181655f;
-su propio push/CI pendientes. Sin SQL, dependencias o contratos nuevos.
+2026-10-16. Fase31 / PERF-01 / HD-022 / #27. Implementación 181655f publicada
+con 2ddf6e5; CI propia 38885230796 SUCCESS ambos intento 1.
+Sin SQL, dependencias o contratos nuevos.
 
 ## Auditoría / alcance
 
@@ -90,11 +91,17 @@ Push previoe68b8ce/08c5c02 cumplido: propia CI38882119558 SUCCESS ambos jobs,
 intento1, SHA08c5c025257ab3e5742192c48ea71e7f6d3f0947,717/672 UI/API,
 17 duplicación confirmadas en cada arquitectura,15 scripts y ambos27 media;
 pipeline runtime/renders/artifacts verde, sin rerun. Ese run acredita duplicar,
-NO esta nueva creación; su propia publicación/CI sigue pendiente.
+NO esta nueva creación.
+
+Después, push autorizado 181655f/2ddf6e5 cumplido: CI 38885230796 SUCCESS
+ambos jobs, intento 1, SHA 2ddf6e5454b24b5ee063a44750088659af4fc88f:
+736/691 UI/API, 19 de creación por arquitectura, 15 scripts y ambos 27 media;
+pipeline runtime/renders/artifacts verde, sin rerun. No rehacer este bloque.
+Sucesor de revisión UI local: DESKTOP_REVIEW_20261016.md, propia CI pendiente.
 
 ## Pendientes / límites
 
-Después de publicación autorizada/CI propia, auditar otras WRITE por operación:
+Después de verificar la revisión UI solicitada, auditar otras WRITE por operación:
 crear Smart Rules, edición con actor/versión y activación/eliminación/control
 separados según efectos operativos. No mover lo físico de golpe ni introducir
 reintentos/rollback/ACK ficticios. No garantía ante pérdida de proceso/conexión,

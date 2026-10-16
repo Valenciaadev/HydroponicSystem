@@ -90,9 +90,11 @@ Después, push autorizadoe68b8ce/08c5c02 cumplido: CI38882119558 SUCCESS ambos
 jobs intento1, SHA08c5c025257ab3e5742192c48ea71e7f6d3f0947.717/672 UI/API,
 17 pruebas de duplicación por arquitectura,15 scripts y ambos27 media;
 pipeline runtime/renders/artifacts verde, sin rerun. No rehacer este bloque.
-El sucesor local181655f comparte writer/pending con creación pausada y preserva
-las17 regresiones; DESKTOP_RULE_CREATION_RESPONSIVENESS.md. Su propia CI aún
-pendiente, no acreditada por el run anterior.
+El sucesor 181655f comparte writer/pending con creación pausada y preserva
+las17 regresiones; publicado con 2ddf6e5, CI propia 38885230796 SUCCESS ambos
+intento 1, 736/691 UI/API y19 de creación por arquitectura.
+DESKTOP_RULE_CREATION_RESPONSIVENESS.md. Revisión UI posterior local:
+DESKTOP_REVIEW_20261016.md; su propia CI sigue pendiente.
 
 ## Pendientes / límites
 

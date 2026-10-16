@@ -13,14 +13,27 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Creación pausada Automatizaciones async local181655f: definición/creador/días
+- Revisión UI del 2026-10-16 local3652ffe: recuperación de login real para Agregar sin
+  identidad (incluida entrada development), sin fabricar actor ni eludir guardas;
+  cursor sincronizado con EnabledChange, botón de cultivo completo/alineado
+  arriba y confirmación de salida temática.12 nuevas,887 oficiales/cleanup y
+  216 focales finales por perfil Windows Qt windows explícito/Linux vendor/venv
+  PASS, compile/pip check/diff/staging PASS y capturas nativas inspeccionadas.
+  Preserva clave de administrador vía selector, sin atajo directo ni replay;
+  fallos intermedios y corrección de fixture Home en DESKTOP_REVIEW_20261016.md.
+  No inicia/cierra issue; antes de retomar creación Smart Rules se verificará
+  su propio push/CI autorizado. Preguntas de push deben explicar qué se hará
+  después y si continúa #27 o cambia de issue, como pidió el usuario.
+- Creación pausada Automatizaciones async 181655f publicada: definición/creador/días
   capturados en snapshot frozen plano, puerto sin QWidget; writer/pending común
   con duplicación hasta relectura, guardas usuario/epoch y resultado acotado.
   No retry/rollback post-commit; cerrar/sesión/destruir no aborta WRITE aceptado.
   19 nuevas,165 focales Windows/Linux por perfil y875 oficiales fresh Corev7/
   MariaDB10.6 temporal/cleanup/ausencia de contenedor PASS; compile/pip check/
-  diff/staging PASS. DESKTOP_RULE_CREATION_RESPONSIVENESS.md; propio push/CI
-  pendientes. Crear Smart Rules/editar/activar/eliminar/control separados.
+  diff/staging PASS. DESKTOP_RULE_CREATION_RESPONSIVENESS.md. Con 2ddf6e5:
+  CI propia38885230796 SUCCESS ambos intento1,736/691 UI/API,19 creación por
+  arquitectura,15 scripts y ambos27 media/runtime/renders/artifacts. No valida
+  la revisión UI posterior. Crear Smart Rules/editar/activar/eliminar/control separados.
 - Duplicación pausada Automatizaciones async e68b8ce publicada con08c5c02: puerto/UUID puros,
   slot independiente del decorador, pending hasta relectura, usuario/epoch y
   bool/mensaje sin fila privada. Creador/pausa/sin próxima ejecución conservados;

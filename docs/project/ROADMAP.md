@@ -890,14 +890,21 @@ no implica rollback/retry.17 nuevas/146 focales Windows/Linux por perfil PASS;
 compile/pip check/diff/staging PASS. DESKTOP_RULE_DUPLICATE_RESPONSIVENESS.md;
 propia CI38882119558 SUCCESS ambos intento1,717/672 UI/API y17 duplicación ambas,
 15 scripts y ambos27 media/runtime/renders/artifacts, sin rerun.
-Crear Automatizaciones pausadas181655f sucesor local: snapshot frozen plano de
+Crear Automatizaciones pausadas181655f publicada con 2ddf6e5: snapshot frozen plano de
 definición/creador/días, writer/pending común con duplicación hasta relectura,
 usuario/epoch, bool/mensaje sin fila privada; servicio/SQL/pausa/next_run intactos.
 Cierre no aborta WRITE aceptado, fallo post-commit/READ no implica rollback/retry.
 19 nuevas,875 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup/ausencia de
 contenedor y165 focales Windows/Linux por perfil, compile/pip check/diff/staging
-PASS. DESKTOP_RULE_CREATION_RESPONSIVENESS.md; propio push/CI pendientes.
-Después creación Smart Rules y otras WRITE Reglas/control por operación, sin mover
+PASS. DESKTOP_RULE_CREATION_RESPONSIVENESS.md. Propia CI38885230796 SUCCESS
+ambos intento1,736/691 UI/API,19 creación por arquitectura y ambos27 media,
+15 scripts, pipeline runtime/renders/artifacts verde. Revisión UI solicitada
+2026-10-16 local3652ffe: login real desde Agregar sin identidad vía selector
+conservando clave/login, cursores EnabledChange, geometría del botón Cultivos
+y logout temático.12 nuevas,887 oficiales/cleanup y216 focales finales por perfil
+Windows Qt windows explícito/Linux vendor/venv PASS, compile/pip check/diff/
+staging PASS; fallos intermedios/fixture corregido en DESKTOP_REVIEW_20261016.md.
+Después de su push autorizado/CI propia, creación Smart Rules y otras WRITE Reglas/control por operación, sin mover
 lo físico de golpe ni cambiar actor/versión/transacción/retry/ACK.
 Otras escrituras/volumen/paging/disco/draw/fases32–34
 siguen abiertas; no hardware/contratos/deployment nuevos.
