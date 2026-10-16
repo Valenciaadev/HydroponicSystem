@@ -29,6 +29,7 @@ on:
       - "tests/test_control_error_boundary.py"
       - "tests/test_dose_modal_lifecycle.py"
       - "tests/test_actuator_toggle_lifecycle.py"
+      - "tests/test_control_executor.py"
       - "tests/test_rule_error_boundary.py"
       - "tests/test_exit_export_error_boundary.py"
       - "tests/test_user_read_responsiveness.py"
@@ -102,6 +103,7 @@ on:
       - "tests/test_control_error_boundary.py"
       - "tests/test_dose_modal_lifecycle.py"
       - "tests/test_actuator_toggle_lifecycle.py"
+      - "tests/test_control_executor.py"
       - "tests/test_rule_error_boundary.py"
       - "tests/test_exit_export_error_boundary.py"
       - "tests/test_user_read_responsiveness.py"
@@ -230,6 +232,7 @@ jobs:
               tests.test_control_error_boundary \
               tests.test_dose_modal_lifecycle \
               tests.test_actuator_toggle_lifecycle \
+              tests.test_control_executor \
               tests.test_profile_error_boundary \
               tests.test_rule_error_boundary \
               tests.test_exit_export_error_boundary \
@@ -387,6 +390,7 @@ jobs:
               tests.test_control_error_boundary \
               tests.test_dose_modal_lifecycle \
               tests.test_actuator_toggle_lifecycle \
+              tests.test_control_executor \
               tests.test_profile_error_boundary \
               tests.test_actuator_command_service \
               tests.test_theme_compatibility \

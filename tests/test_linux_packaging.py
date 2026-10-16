@@ -30,6 +30,9 @@ class LinuxPackagingTests(unittest.TestCase):
         self.assertEqual(len(re.findall(
             r'^      - "tests/test_actuator_toggle_lifecycle.py"$', workflow, re.MULTILINE,
         )), 2, 'toggle lifecycle trigger must retain the paths-list indentation in push and PR')
+        self.assertEqual(len(re.findall(
+            r'^      - "tests/test_control_executor.py"$', workflow, re.MULTILINE,
+        )), 2, 'control executor trigger must retain paths-list indentation in push and PR')
         for job in ('verify-amd64-deb', 'verify-arm64-deb'):
             with self.subTest(job=job):
                 body = workflow.split(f'  {job}:', 1)[1].split('\n  verify-', 1)[0]
@@ -39,6 +42,7 @@ class LinuxPackagingTests(unittest.TestCase):
                 for module in ('tests.test_sensor_read_responsiveness',
                                'tests.test_dose_modal_lifecycle',
                                'tests.test_actuator_toggle_lifecycle',
+                               'tests.test_control_executor',
                                'tests.test_sensor_info_lifecycle', 'tests.test_operational_status_views',
                                'tests.test_alert_view',
                                'tests.test_history_read_responsiveness', 'tests.test_history_pdf_responsiveness',
