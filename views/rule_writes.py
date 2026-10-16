@@ -1,4 +1,4 @@
-"""Accepted paused rule writes; services retain persistence/domain rules."""
+"""Accepted rule writes; services retain persistence/domain rules."""
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 from decimal import Decimal
@@ -14,6 +14,10 @@ UNCONFIRMED = (
 )
 CREATE_UNCONFIRMED = (
     "No se pudo confirmar la creación. Actualiza la lista antes de volver a intentarlo; "
+    "no se ha reintentado automáticamente."
+)
+EDIT_UNCONFIRMED = (
+    "No se pudo confirmar la edición. Actualiza la lista antes de volver a intentarlo; "
     "no se ha reintentado automáticamente."
 )
 
@@ -69,6 +73,47 @@ def create_smart_rule(operation, snapshot):
         return False, public_rule_error(error, "smart_rules", "create")
 
 
+@dataclass(frozen=True)
+class SmartRuleEditSnapshot:
+    rule_uuid: str
+    expected_version: int
+    enabled: bool
+    fields: tuple = field(repr=False)
+
+    @classmethod
+    def capture(cls, rule, definition):
+        rule_uuid, version = rule["rule_uuid"], rule["version"]
+        if (type(rule_uuid) is not str or str(UUID(rule_uuid)) != rule_uuid
+                or type(version) is not int or version <= 0):
+            raise ValueError("Unsupported rule edit target")
+        state = rule["is_enabled"]
+        if not (type(state) is bool or type(state) is int and state in (0, 1)):
+            raise ValueError("Unsupported rule edit state")
+        enabled = bool(state)
+        if definition.get("is_enabled") is not enabled:
+            raise ValueError("Unsupported edit state change")
+        if not all(type(key) is str for key in definition):
+            raise TypeError("Unsupported rule snapshot key")
+        fields = tuple((key, _plain_value(value)) for key, value in definition.items())
+        return cls(rule_uuid, version, enabled, fields)
+
+
+def edit_smart_rule(operation, snapshot):
+    try:
+        result = operation(snapshot.rule_uuid, expected_version=snapshot.expected_version, **dict(snapshot.fields))
+        confirmed = False
+        if isinstance(result, dict):
+            enabled, version = result.get("is_enabled"), result.get("version")
+            confirmed = (result.get("rule_uuid") == snapshot.rule_uuid
+                         and (type(enabled) is bool or type(enabled) is int and enabled in (0, 1))
+                         and bool(enabled) == snapshot.enabled
+                         and type(version) is int and version == snapshot.expected_version + 1)
+        return confirmed, EDIT_UNCONFIRMED
+    except Exception as error:
+        report_rule_failure(error, "smart_rules", "edit")
+        return False, public_rule_error(error, "smart_rules", "edit")
+
+
 def _paused_automation(result):
     if not isinstance(result, dict):
         return False
@@ -112,6 +157,8 @@ class RuleWriteLifecycle:
     def _pending_rule_write(self):
         self._pending_rules(loading=True)
         verb = "Creando" if self._rule_write_request[1] in ("create", "smart_create") else "Duplicando"
+        if self._rule_write_request[1] == "smart_edit":
+            verb = "Actualizando"
         noun = "regla inteligente" if self._rule_component == "smart_rules" else "automatización"
         self.refresh_button.setText(f"{verb}…")
         self._show_notice(f"{verb} {noun}… Cerrar la vista no cancela una operación aceptada.")
@@ -124,6 +171,9 @@ class RuleWriteLifecycle:
 
     def _start_smart_rule_creation(self, operation, snapshot):
         return self._start_rule_write("smart_create", lambda: create_smart_rule(operation, snapshot))
+
+    def _start_smart_rule_edit(self, operation, snapshot):
+        return self._start_rule_write("smart_edit", lambda: edit_smart_rule(operation, snapshot))
 
     def _start_rule_write(self, kind, operation):
         if self._rule_write_pending or self._rule_writer.running:
@@ -167,6 +217,8 @@ class RuleWriteLifecycle:
 
     @staticmethod
     def _unconfirmed(kind):
+        if kind == "smart_edit":
+            return EDIT_UNCONFIRMED
         return CREATE_UNCONFIRMED if kind in ("create", "smart_create") else UNCONFIRMED
 
     def _rule_write_finished(self):
@@ -195,6 +247,8 @@ class RuleWriteLifecycle:
         confirmed, message = pending[2]
         if confirmed:
             message = "Creación confirmada como pausada." if pending[1] in ("create", "smart_create") else "Copia confirmada como pausada."
+            if pending[1] == "smart_edit":
+                message = "Edición confirmada."
         if failed:
             message += " No se pudo actualizar la lista. Pulsa Actualizar para consultar su estado."
         self._show_notice(message, error=not confirmed or failed)

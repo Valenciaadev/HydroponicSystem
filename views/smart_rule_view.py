@@ -29,7 +29,7 @@ from views.rule_errors import RuleInteractionExpired, public_rule_error, report_
 from views.ui_components import EmptyStateCard, configure_modal_window, exec_message_box
 from views.display import available_screen_size
 from views.rule_reads import RuleReadLifecycle, rule_list_mutation
-from views.rule_writes import SmartRuleCreateSnapshot
+from views.rule_writes import SmartRuleCreateSnapshot, SmartRuleEditSnapshot
 
 
 _ALLOWED_ACTUATOR_TYPES = {"water_pump", "light", "fan"}
@@ -474,9 +474,13 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
     @rule_list_mutation
     def edit_rule(self, rule):
         try:
+            rule = dict(rule)  # Target/version/state belong to the opened editor, not a mutable card.
             definition = self._dialog_data(rule)
             if definition is not None:
                 self._require_rule_context()
+                if self._defer_load:
+                    self._start_smart_rule_edit(self.service.update_rule, SmartRuleEditSnapshot.capture(rule, definition))
+                    return
                 self.service.update_rule(
                     rule["rule_uuid"], expected_version=rule["version"], **definition
                 )
