@@ -832,6 +832,9 @@ class AutomationView(RuleReadLifecycle, QWidget):
     def duplicate_rule(self, rule):
         try:
             self._require_rule_context()
+            if self._defer_load:
+                self._start_rule_duplicate(self.service.duplicate, str(rule["rule_uuid"]))
+                return
             self.service.duplicate(rule["rule_uuid"])
             self.refresh()
         except Exception as error:
@@ -855,7 +858,7 @@ class AutomationView(RuleReadLifecycle, QWidget):
             self._error(self, error, "delete")
 
     def show_history(self, rule=None):
-        if self._active_rule_dialog is not None or self._mutation_active:
+        if self._active_rule_dialog is not None or self._mutation_active or self._rule_write_pending:
             return
         self._history_dialog = None
         try:

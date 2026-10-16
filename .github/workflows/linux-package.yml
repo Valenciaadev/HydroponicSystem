@@ -41,6 +41,7 @@ on:
       - "tests/test_sensor_read_responsiveness.py"
       - "tests/test_sensor_info_lifecycle.py"
       - "tests/test_rule_read_responsiveness.py"
+      - "tests/test_rule_write_responsiveness.py"
       - "tests/test_rule_modal_lifecycle.py"
       - "tests/test_rule_catalog_responsiveness.py"
       - "tests/test_rule_execution_history_responsiveness.py"
@@ -104,6 +105,7 @@ on:
       - "tests/test_sensor_read_responsiveness.py"
       - "tests/test_sensor_info_lifecycle.py"
       - "tests/test_rule_read_responsiveness.py"
+      - "tests/test_rule_write_responsiveness.py"
       - "tests/test_rule_modal_lifecycle.py"
       - "tests/test_rule_catalog_responsiveness.py"
       - "tests/test_rule_execution_history_responsiveness.py"
@@ -223,6 +225,7 @@ jobs:
               tests.test_sensor_read_responsiveness \
               tests.test_sensor_info_lifecycle \
               tests.test_rule_read_responsiveness \
+              tests.test_rule_write_responsiveness \
               tests.test_rule_modal_lifecycle \
               tests.test_rule_catalog_responsiveness \
               tests.test_rule_execution_history_responsiveness \
@@ -364,6 +367,7 @@ jobs:
               tests.test_automation_view \
               tests.test_smart_rule_view \
               tests.test_rule_read_responsiveness \
+              tests.test_rule_write_responsiveness \
               tests.test_rule_modal_lifecycle \
               tests.test_rule_catalog_responsiveness \
               tests.test_rule_execution_history_responsiveness \

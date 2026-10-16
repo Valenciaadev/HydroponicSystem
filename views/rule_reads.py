@@ -6,6 +6,7 @@ from PyQt5.QtWidgets import QDialog
 
 from views.background import BackgroundCall
 from views.rule_catalogs import RuleCatalogDialog
+from views.rule_writes import RuleWriteLifecycle
 from views.rule_errors import RuleInteractionExpired, public_rule_error, report_rule_failure
 from views.ui_components import EmptyStateCard
 
@@ -14,10 +15,10 @@ LOGGER = logging.getLogger("hydrobox.rule_reads")
 
 
 def rule_list_mutation(operation):
-    """Invalidate pre-write reads, without retrying or moving the write to a worker."""
+    """Guard interactions/reads; an accepted writer retains its independent slot."""
     @wraps(operation)
     def guarded(self, *args, **kwargs):
-        if self._mutation_active or self._active_rule_dialog is not None:
+        if self._mutation_active or self._active_rule_dialog is not None or self._rule_write_pending:
             return
         try:
             context = self._capture_rule_context()
@@ -44,7 +45,7 @@ def rule_list_mutation(operation):
     return guarded
 
 
-class RuleReadLifecycle:
+class RuleReadLifecycle(RuleWriteLifecycle):
     """Shared QWidget hooks for AutomationView and SmartRuleView.
 
     Capture only a plain service query for the worker. Session IDs are checked
@@ -66,6 +67,7 @@ class RuleReadLifecycle:
         self._history_dialog = None
         self._reader = BackgroundCall(self)
         self._reader.finished.connect(self._rule_read_finished)
+        self._init_rule_writes()
         self._editor_catalog_reader = BackgroundCall(self)
         self._editor_catalog_reader.finished.connect(self._editor_catalog_finished)
         self._editor_catalog_request = None
@@ -111,6 +113,10 @@ class RuleReadLifecycle:
     def refresh_async(self):
         if not self._accept_reads:
             return
+        if self._rule_write_request is not None:
+            self._read_again = True
+            self._pending_duplicate()
+            return
         if self._mutation_active:
             self._read_again = True
             return
@@ -125,6 +131,7 @@ class RuleReadLifecycle:
             query = getattr(self.service, self._rule_query_name)
         except Exception as error:
             self._failed_rules(error)
+            self._rule_write_read_completed(failed=True)
             return
         generation = self._read_generation
         self._read_owner = owner
@@ -132,15 +139,21 @@ class RuleReadLifecycle:
         def loaded(rows):
             if self._owns_rule_read(generation, owner):
                 self._loaded_rules(rows)
+            self._rule_write_read_completed(failed=self._read_status == "error")
 
         def failed(error):
             if self._owns_rule_read(generation, owner):
                 self._failed_rules(error)
+            self._rule_write_read_completed(failed=True)
 
         self._reader.start(query, loaded, failed)
 
     def _rule_read_finished(self):
         # Cancel delivery never cancels SQL or releases the slot early.
+        if self._rule_write_request is not None:
+            if self._accept_reads:
+                self._pending_duplicate()
+            return
         try:
             if self._read_again and self._accept_reads and not self._mutation_active:
                 self.refresh_async()
