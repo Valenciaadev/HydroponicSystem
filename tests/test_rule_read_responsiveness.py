@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 
 from PyQt5.QtCore import QSize, QTimer
 from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QApplication, QWidget
+from PyQt5.QtWidgets import QApplication, QMessageBox, QWidget
 
 from tests.test_smart_rule_view import _rule
 from tests.test_visual_review import RULES, build_home, wait_for_home_reads
@@ -33,7 +33,7 @@ class RuleReadResponsivenessTests(unittest.TestCase):
             release.set()
         for view in self.views:
             view.close()
-            self.wait(lambda: not view._reader.running)
+            self.wait(lambda: not view._reader.running and not view._rule_writer.running)
             view.deleteLater()
         self.parent.deleteLater()
         self.app.processEvents()
@@ -261,11 +261,12 @@ class RuleReadResponsivenessTests(unittest.TestCase):
             query.side_effect = None
             query.return_value = [{**rule, "is_enabled": True}]
             view.toggle_rule(rule)
+            self.wait(lambda: view.service.set_enabled.call_count == 1 and not view._rule_writer.running)
             view.service.set_enabled.assert_called_once()
             self.assertEqual(query.call_count, 1)
             self.assertEqual(view.rules, [])
             release.set()
-            self.wait(lambda: not view._reader.running)
+            self.wait(lambda: not view._reader.running and not view._rule_write_pending)
             self.assertEqual(query.call_count, 2)
             self.assertTrue(view.rules[0]["is_enabled"])
 
@@ -274,7 +275,8 @@ class RuleReadResponsivenessTests(unittest.TestCase):
             query.side_effect = RuntimeError(DIAGNOSTIC)
             with self.assertLogs("hydrobox", level="ERROR"):
                 view.toggle_rule(rule)
-                self.wait(lambda: not view._reader.running)
+                self.wait(lambda: not view._rule_writer.running and not view._reader.running
+                          and not view._rule_write_pending)
             view.service.set_enabled.assert_called_once()
             self.assertEqual(view._read_status, "error")
             query.side_effect = None
@@ -288,15 +290,16 @@ class RuleReadResponsivenessTests(unittest.TestCase):
             query.side_effect = read
             view.refresh_async()
             self.assertTrue(entered.wait(1))
-            view.service.set_enabled.side_effect = RuntimeError(DIAGNOSTIC)
+            view.service.delete.side_effect = RuntimeError(DIAGNOSTIC)
             def show_error(*args):
                 release.set()
                 self.wait(lambda: not view._reader.running)
                 self.assertEqual(view.rules, [])
                 self.assertTrue(view._mutation_active)
-            with patch.object(view, "_error", side_effect=show_error):
-                view.toggle_rule(rule)
-            view.service.set_enabled.assert_called_once()
+            with patch.object(view, "_error", side_effect=show_error), \
+                 patch.object(view, "_run_rule_confirmation", return_value=QMessageBox.Yes):
+                view.delete_rule(rule)
+            view.service.delete.assert_called_once()
             self.assertEqual(view.rules, [])
             self.assertFalse(view._mutation_active)
 
@@ -304,15 +307,16 @@ class RuleReadResponsivenessTests(unittest.TestCase):
         for view, query, rule in self.variants():
             query.reset_mock()
             def write(*args, **kwargs):
-                view.toggle_rule(rule)
+                view.delete_rule(rule)
                 view.refresh_async()
                 QTest.qWait(20)
                 query.assert_not_called()
-            view.service.set_enabled.side_effect = write
-            view.toggle_rule(rule)
+            view.service.delete.side_effect = write
+            with patch.object(view, "_run_rule_confirmation", return_value=QMessageBox.Yes):
+                view.delete_rule(rule)
             self.wait(lambda: not view._reader.running)
             query.assert_called_once()
-            view.service.set_enabled.assert_called_once()
+            view.service.delete.assert_called_once()
             self.assertFalse(view._mutation_active)
 
     def test_session_provider_failure_never_starts_query_or_escapes_qt(self):

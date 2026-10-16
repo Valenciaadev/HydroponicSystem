@@ -40,7 +40,7 @@ from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.presentation_text import local_time, execution_action, execution_result
 from views.rule_reads import RuleReadLifecycle, rule_list_mutation
-from views.rule_writes import AutomationCreateSnapshot, AutomationEditSnapshot
+from views.rule_writes import AutomationCreateSnapshot, AutomationEditSnapshot, AutomationToggleSnapshot
 from views.rule_history import RuleExecutionHistoryDialog
 from views.rule_errors import DST_ERROR, RuleInteractionExpired, public_rule_error, report_rule_failure
 from views.ui_components import (
@@ -831,6 +831,9 @@ class AutomationView(RuleReadLifecycle, QWidget):
     def toggle_rule(self, rule):
         try:
             self._require_rule_context()
+            if self._defer_load:
+                self._start_rule_toggle(self.service.set_enabled, AutomationToggleSnapshot.capture(rule))
+                return
             self.service.set_enabled(rule["rule_uuid"], not rule["is_enabled"])
             self.refresh()
         except Exception as error:

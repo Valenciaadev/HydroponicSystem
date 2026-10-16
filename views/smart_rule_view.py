@@ -29,7 +29,7 @@ from views.rule_errors import RuleInteractionExpired, public_rule_error, report_
 from views.ui_components import EmptyStateCard, configure_modal_window, exec_message_box
 from views.display import available_screen_size
 from views.rule_reads import RuleReadLifecycle, rule_list_mutation
-from views.rule_writes import SmartRuleCreateSnapshot, SmartRuleEditSnapshot
+from views.rule_writes import SmartRuleCreateSnapshot, SmartRuleEditSnapshot, SmartRuleToggleSnapshot
 
 
 _ALLOWED_ACTUATOR_TYPES = {"water_pump", "light", "fan"}
@@ -492,6 +492,9 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
     def toggle_rule(self, rule):
         try:
             self._require_rule_context()
+            if self._defer_load:
+                self._start_smart_rule_toggle(self.service.set_enabled, SmartRuleToggleSnapshot.capture(rule))
+                return
             self.service.set_enabled(
                 rule["rule_uuid"], not rule["is_enabled"], expected_version=rule["version"]
             )

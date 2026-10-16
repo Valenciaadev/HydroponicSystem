@@ -20,6 +20,11 @@ EDIT_UNCONFIRMED = (
     "No se pudo confirmar la edición. Actualiza la lista antes de volver a intentarlo; "
     "no se ha reintentado automáticamente."
 )
+TOGGLE_UNCONFIRMED = (
+    "No se pudo confirmar el cambio de habilitación. Actualiza la lista antes de volver a intentarlo; "
+    "no se ha reintentado automáticamente."
+)
+TOGGLE_CONFIRMED = "Estado de habilitación confirmado. No confirma la ejecución del equipo."
 
 
 def _plain_value(value):
@@ -156,6 +161,79 @@ def edit_automation(operation, snapshot):
         return False, public_rule_error(error, "automation", "edit")
 
 
+def _toggle_target(rule):
+    rule_uuid, state = rule["rule_uuid"], rule["is_enabled"]
+    if type(rule_uuid) is not str or str(UUID(rule_uuid)) != rule_uuid:
+        raise ValueError("Unsupported rule toggle target")
+    if not (type(state) is bool or type(state) is int and state in (0, 1)):
+        raise ValueError("Unsupported rule toggle state")
+    return rule_uuid, not bool(state)
+
+
+@dataclass(frozen=True)
+class AutomationToggleSnapshot:
+    rule_uuid: str
+    enabled: bool
+
+    @classmethod
+    def capture(cls, rule):
+        return cls(*_toggle_target(rule))
+
+
+@dataclass(frozen=True)
+class SmartRuleToggleSnapshot:
+    rule_uuid: str
+    enabled: bool
+    expected_version: int
+
+    @classmethod
+    def capture(cls, rule):
+        rule_uuid, enabled = _toggle_target(rule)
+        version = rule["version"]
+        if type(version) is not int or version <= 0:
+            raise ValueError("Unsupported rule toggle version")
+        return cls(rule_uuid, enabled, version)
+
+
+def _toggle_result(result, snapshot):
+    if not isinstance(result, dict):
+        return False
+    enabled = result.get("is_enabled")
+    return (result.get("rule_uuid") == snapshot.rule_uuid
+            and (type(enabled) is bool or type(enabled) is int and enabled in (0, 1))
+            and bool(enabled) == snapshot.enabled)
+
+
+def toggle_automation(operation, snapshot):
+    try:
+        result = operation(snapshot.rule_uuid, snapshot.enabled)
+        confirmed = False
+        if _toggle_result(result, snapshot):
+            version, next_run = result.get("version"), result.get("next_run_at")
+            scheduled = (type(next_run) is datetime and next_run.tzinfo is None) if snapshot.enabled else next_run is None
+            confirmed = (type(version) is int and version > 0
+                         and "next_run_at" in result and scheduled)
+        return confirmed, TOGGLE_UNCONFIRMED
+    except Exception as error:
+        report_rule_failure(error, "automation", "toggle")
+        return False, public_rule_error(error, "automation", "toggle")
+
+
+def toggle_smart_rule(operation, snapshot):
+    try:
+        result = operation(snapshot.rule_uuid, snapshot.enabled, expected_version=snapshot.expected_version)
+        confirmed = False
+        if _toggle_result(result, snapshot):
+            version = result.get("version")
+            # Service permits an idempotent no-op: version need not increase.
+            confirmed = (type(version) is int
+                         and version in (snapshot.expected_version, snapshot.expected_version + 1))
+        return confirmed, TOGGLE_UNCONFIRMED
+    except Exception as error:
+        report_rule_failure(error, "smart_rules", "toggle")
+        return False, public_rule_error(error, "smart_rules", "toggle")
+
+
 def _paused_automation(result):
     if not isinstance(result, dict):
         return False
@@ -199,7 +277,7 @@ class RuleWriteLifecycle:
     def _pending_rule_write(self):
         self._pending_rules(loading=True)
         verb = "Creando" if self._rule_write_request[1] in ("create", "smart_create") else "Duplicando"
-        if self._rule_write_request[1] in ("smart_edit", "edit"):
+        if self._rule_write_request[1] in ("smart_edit", "edit", "smart_toggle", "toggle"):
             verb = "Actualizando"
         noun = "regla inteligente" if self._rule_component == "smart_rules" else "automatización"
         self.refresh_button.setText(f"{verb}…")
@@ -219,6 +297,12 @@ class RuleWriteLifecycle:
 
     def _start_rule_edit(self, operation, snapshot):
         return self._start_rule_write("edit", lambda: edit_automation(operation, snapshot))
+
+    def _start_rule_toggle(self, operation, snapshot):
+        return self._start_rule_write("toggle", lambda: toggle_automation(operation, snapshot))
+
+    def _start_smart_rule_toggle(self, operation, snapshot):
+        return self._start_rule_write("smart_toggle", lambda: toggle_smart_rule(operation, snapshot))
 
     def _start_rule_write(self, kind, operation):
         if self._rule_write_pending or self._rule_writer.running:
@@ -262,6 +346,8 @@ class RuleWriteLifecycle:
 
     @staticmethod
     def _unconfirmed(kind):
+        if kind in ("smart_toggle", "toggle"):
+            return TOGGLE_UNCONFIRMED
         if kind in ("smart_edit", "edit"):
             return EDIT_UNCONFIRMED
         return CREATE_UNCONFIRMED if kind in ("create", "smart_create") else UNCONFIRMED
@@ -294,6 +380,8 @@ class RuleWriteLifecycle:
             message = "Creación confirmada como pausada." if pending[1] in ("create", "smart_create") else "Copia confirmada como pausada."
             if pending[1] in ("smart_edit", "edit"):
                 message = "Edición confirmada."
+            if pending[1] in ("smart_toggle", "toggle"):
+                message = TOGGLE_CONFIRMED
         if failed:
             message += " No se pudo actualizar la lista. Pulsa Actualizar para consultar su estado."
         self._show_notice(message, error=not confirmed or failed)
