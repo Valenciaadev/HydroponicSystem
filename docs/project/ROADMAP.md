@@ -855,13 +855,23 @@ Solo tests/CI/compile/pip check/diff; sin repetir MariaDB por este slice.
 DESKTOP_VISUAL_TEST_ISOLATION.md. Push039d07d/9964f0a cumplido: propia
 CI38835196285 SUCCESS ambos intento1, 646/601 UI/API y regresión en ambos,
 15 scripts y ambos27 media/renders/runtime/upgrade/remove/artifacts. Sin rerun/
-SIGSEGV nuevo. Nuevo16c9fae local: desactivación Home defer_load en worker,
+SIGSEGV nuevo. Nuevo16c9fae publicado: desactivación Home defer_load en worker,
 port/ID/allowlist puros, slot por página/pending hasta relectura y contexto sin
 retry/rollback fingido. Cerrar/hide/destruir no aborta WRITE aceptado (incluso
 en pool); SQL/último admin/compat sync intactos. 16 nuevas, 801 oficiales/cleanup
 y92 focales Windows/Linux por perfil PASS; compile/pip check/diff PASS.
-DESKTOP_USER_WRITE_RESPONSIVENESS.md; propio push/CI pendientes. Después auditar
-alta/edición por separado (hash/lectura después de commit), antes de Reglas/control.
+DESKTOP_USER_WRITE_RESPONSIVENESS.md. Con4cf69c4: propia CI38836808930 SUCCESS
+ambos intento1, 662/617 UI/API, 16 nuevas ambas arquitecturas y ambos27 media/
+renders/runtime/artifacts; sin rerun/SIGSEGV nuevo. Edición/hash async1bf954d
+local, snapshot frozen/slot común por página hasta relectura/contexto/bool sin
+fila privada en delivery. Post-commit read fallido no implica rollback/retry;
+SQL/standalone/alta intactos. DESKTOP_USER_EDIT_RESPONSIVENESS.md; propio push/CI
+pendientes. CI-05 test-onlyb8f78b7 local corrige espera fija60ms tras oficial819
+con un fallo; control negativo/espera acotada/caso lento conservan thread/busy/
+WRITE retenido/relectura. Final820 oficiales/cleanup y123 focales Windows/Linux
+por perfil, compile/pip check/diff/staging PASS; no contenedor restante ni rerun
+remoto. DESKTOP_QT_PROGRESS_PROBE.md. Después auditar alta
+por separado, antes de Reglas/control.
 Otras escrituras/volumen/paging/disco/draw/fases32–34
 siguen abiertas; no hardware/contratos/deployment nuevos.
 

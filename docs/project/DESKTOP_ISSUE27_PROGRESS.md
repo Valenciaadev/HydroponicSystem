@@ -13,12 +13,28 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-- Desactivación async16c9fae local: Home defer_load admite port/ID/allowlist puros
+- Edición/hash async local1bf954d: snapshot frozen, puertos puros, un writer/pending
+  compartido con desactivación hasta relectura, guardas de contexto/señal/aviso,
+  bool/mensaje sin fila privada en delivery. Contraseña vacía conserva hash;
+  post-commit get_by_id fallido no implica rollback ni retry. No cambia SQL ni
+  standalone/alta. DESKTOP_USER_EDIT_RESPONSIVENESS.md; propio push/CI pendientes.
+- CI-05 localb8f78b7: espera de progreso acotada, no tres pulsos en60ms.
+  Primer oficial819 tuvo un fallo en test anterior de Cultivos; control negativo
+  reproduce aserción. Se conservan mínimo3 pulsos/thread/busy/WRITE retenido/
+  relectura y nuevo caso lento40ms. No runtime/SQL nuevos, ni rerun remoto para
+  ocultar el fallo. DESKTOP_QT_PROGRESS_PROBE.md; propio push/CI pendientes.
+- Bloque local final:820/820 oficiales fresh Corev7/MariaDB10.6 temporal,
+  verificador/cleanup y ausencia de contenedor restante PASS;123/123 Windows
+  Qt nativo y cada perfil Linux vendor/venv. Compile/pip check/diff/staging PASS.
+  Sin cambios Web/Mobile, hardware o contratos; propio push/CI pendientes.
+- Desactivación async16c9fae publicada: Home defer_load admite port/ID/allowlist puros
   una vez en worker, slot por página/pending hasta relectura; guarda usuario/epoch
   y señal/aviso actuales, sin retry/rollback fingido o abort de WRITE aceptado.
   16 nuevas, 801 oficiales/cleanup y92 focales Windows/Linux por perfil PASS;
-  compile/pip check/diff PASS. SQL/último admin/compat sync intactos; alta/edición
-  siguen sync. DESKTOP_USER_WRITE_RESPONSIVENESS.md; push/CI propia pendientes.
+  compile/pip check/diff PASS. SQL/último admin/compat sync intactos.
+  Con4cf69c4: propia CI38836808930 SUCCESS ambos intento1, 662/617 UI/API,
+  16 nuevas ambas arquitecturas y ambos27 media/renders/runtime/artifacts;
+  sin rerun/SIGSEGV nuevo. DESKTOP_USER_WRITE_RESPONSIVENESS.md.
 - CI-04 publicado en039d07d: paleta explícita de test y ThemeFilter
   local, sin alterar UI/QSettings/filtro de QApplication. Nueva regresión en
   procesos frescos para ambos órdenes; control negativo publicado falla como

@@ -1,7 +1,7 @@
 # Usuarios — desactivación aceptada fuera de Qt
 
-2026-10-15. PERF-01 / HD-022 / Desktop #27, Fase31. Código local `16c9fae`;
-push/CI propia pendientes. Sin SQL, permisos, contratos o
+2026-10-15. PERF-01 / HD-022 / Desktop #27, Fase31. Código `16c9fae` publicado
+con4cf69c4; propia CI38836808930 SUCCESS ambos intento1. Sin SQL, permisos, contratos o
 dependencias nuevos. Las guardas de Usuarios1546073 permanecen vigentes.
 
 ## Auditoría y aceptación
@@ -51,7 +51,8 @@ de excepción. El helper devuelve bool/mensaje público, no la excepción privad
 - Error/rechazo de dispatch se muestra acotado y reconcilia sin retry. No se
   intenta interrumpir una transacción ni se libera a la fuerza un slot en vuelo.
 - Standalone y defer_load=False conservan compatibilidad síncrona explícita.
-  Registro/edición siguen síncronos; este bloque no afirma resolver todo PERF-01.
+  En16c9fae registro/edición seguían síncronos; sucesor de edición local descrito
+  en DESKTOP_USER_EDIT_RESPONSIVENESS.md. Este bloque no resuelve todo PERF-01.
 
 ## Verificación
 
@@ -84,9 +85,14 @@ SHA9964f0a, 646/601 UI/API, regresión CI-04 confirmada en ambos, 15 scripts y
 ambos27 media/renders/runtime/upgrade/remove/artifacts. Sin rerun/SIGSEGV nuevo;
 ese run no valida esta nueva desactivación async.
 
-Publicar con autorización y verificar su propia CI; después auditar escritura
-de edición y registro por separado sin cambiar semántica de hash/commit/resultado
-ambiguo, antes de mover otras escrituras de Reglas/control. Volumen/SQL paging/
+Push autorizado cumplido: CI38836808930 SUCCESS ambos intento1, SHA4cf69c4,
+662/617 UI/API, 16 nuevas confirmadas en cada arquitectura, 15 scripts y ambos27
+media/renders/runtime/upgrade/remove/artifacts. Sin rerun/SIGSEGV nuevo.
+Sucesor de edición/hash local comparte writer/pending con desactivación; nombres
+internos `_user_write_*`, mismas16 regresiones retenidas. No usa dos slots que
+permitan escrituras cruzadas. Ver DESKTOP_USER_EDIT_RESPONSIVENESS.md; su CI
+propia pendiente. Después auditar registro por separado, sin alterar semántica
+de hash/commit/resultado ambiguo, antes de Reglas/control. Volumen/SQL paging/
 metadata/draw Historial, manuales y aceptación integral siguen pendientes.
 #27/PERF-01/CTRL-01/OPS-01 abiertos; no hardware/Jetson, secretos, servidor,
 deployment ni cambios Web/Mobile.

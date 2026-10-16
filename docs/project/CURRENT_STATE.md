@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-15**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: CI-04 publicado/CI propia verde. Desactivación Usuarios en worker implementada localmente; guardas conservadas, alta/edición y compat standalone siguen síncronas. Volumen/SQL paging/disco/otras escrituras y fases32–34 pendientes.**
+HD-022 / Desktop #27: desactivación Usuarios publicada/CI propia verde. Edición/hash en worker implementados localmente; slot común/guardas conservados, alta y compat standalone siguen síncronas. Volumen/SQL paging/disco/otras escrituras y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `9964f0a` (CI-04 `039d07d`); Linux `38835196285` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | HEAD código `16c9fae` desactivación async + checkpoint actual; push pendiente |
+| Desktop `feature/db-v2` | `4cf69c4` (desactivación `16c9fae`); Linux `38836808930` SUCCESS ambos jobs intento 1; spine anterior `38116391101` SUCCESS | `b8f78b7` CI-05 + `1bf954d` edición/hash async + checkpoint actual; push pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Mi cuenta/seguimiento visual publicados y verificados; retención PDF durante entrega del temporal corregida localmente/push pendiente. PERF-01/#27 abiertos**.
+- Subfase: **Desactivación Usuarios publicada/verificada; edición/hash async local, slot común hasta relectura. Alta pendiente de auditoría separada. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -172,6 +172,28 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+Push autorizado16c9fae/4cf69c4 cumplido: propia CI38836808930 SUCCESS ambos
+jobs intento1, SHA4cf69c4f30ac6ff60d25c44b400e5550f16ab7c1. 662/617 UI/API,
+16 regresiones de desactivación confirmadas en cada arquitectura, 15 scripts y
+ambos27 media/renders/runtime/upgrade/remove/artifacts. Sin rerun/SIGSEGV nuevo.
+No acredita la nueva edición local. Se generaliza un solo writer/pending por
+página para edición y desactivación, snapshot frozen/puertos puros, hash/SQL
+fuera de Qt, bool/mensaje público sin fila de cuenta en delivery. El commit
+seguido de get_by_id puede ser ambiguo: no retry ni rollback fingido. Contraseña
+vacía conserva hash; actor/epoch y compat standalone intactos. Alta sigue sync.
+DESKTOP_USER_EDIT_RESPONSIVENESS.md conserva auditoría/evidencia y límites.
+Código local1bf954d; test-only CI-05 b8f78b7. Primera suite819: un fallo en
+aserción temporal anterior de Cultivos (2 pulsos en60ms, mínimo3), edición18
+PASS. Control negativo reproduce la aserción, fix espera acotada/caso lento
+conserva progreso/thread/busy/WRITE retenido/relectura; DESKTOP_QT_PROGRESS_PROBE.md.
+Resultado final820/820 oficiales fresh Corev7/MariaDB10.6 temporal, verificador/
+cleanup PASS y sin contenedor restante;123/123 Windows Qt nativo, Linux vendor
+y Linux venv system-site-packages. Compile/pip check/diff/staging PASS. Ningún
+rerun remoto. Tres repos sin cambios ajenos; Web/Mobile intactos. Propio push/CI
+de los nuevos commits pendientes; no #27 cerrado ni hardware/Jetson.
+
+Historial de bloques anteriores (ya publicados; no rehacer):
 
 Push autorizado de los cinco commits `2e5aab1`/`549caa6`/`c51fc54`/`01b9d5b`/
 `4bb4512` cumplido. `38697424027` SUCCESS ambos jobs intento 1, SHA exacto
@@ -1122,6 +1144,18 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
+Actual: push16c9fae/4cf69c4 cumplido, propia CI38836808930 SUCCESS ambos
+intento1 (662/617 UI/API). Edición/hash en worker local1bf954d y test CI-05 de progreso
+Qt corregido enb8f78b7: DESKTOP_USER_EDIT_RESPONSIVENESS.md y
+DESKTOP_QT_PROGRESS_PROBE.md. 820 oficiales/cleanup y123 focales Windows/Linux
+por perfil PASS; primera suite819 fallida conservada/causa de aserción acotada.
+Pedir autorización para publicar exactamenteb8f78b7,1bf954d y checkpoint actual
+a Desktop origin/feature/db-v2. Verificar ambos jobs/primer intento,18 nuevas
+edición,13 Cultivos (incluida sonda40ms),16 desactivación/19 lifecycle y el resto
+del pipeline; no usar38836808930 como CI propia ni retries para ocultar fallos;
+después auditar registro/hash/lectura post-commit por separado. El historial
+inferior conserva evidencia previa, no autorización para republicar commits viejos.
+
 Prioridad de este checkpoint: solicitar autorización para publicar `15fd367`
 y este checkpoint a Desktop `origin/feature/db-v2`. Verificar CI propia de ambos
 jobs, incluidas las seis nuevas pruebas de retención PDF y la cobertura anterior,
@@ -1282,9 +1316,11 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    Sin SQL/permisos/transacción nuevos; último admin y compat sync conservados.
    Alta/edición siguen sync. 16 nuevas, 801/801 oficiales fresh Corev7/cleanup y
    92/92 focales Windows nativo, Linux vendor y Linux venv; compile/pip check/
-   diff PASS. DESKTOP_USER_WRITE_RESPONSIVENESS.md. Pedir autorización para publicar
-   `16c9fae` + checkpoint a Desktop `origin/feature/db-v2`; Web/Mobile
-   sin cambios. Verificar ambos jobs, 16 nuevas WRITE Usuarios/19 lifecycle,
+   diff PASS. DESKTOP_USER_WRITE_RESPONSIVENESS.md. Push16c9fae/4cf69c4 cumplido,
+   propia CI38836808930 SUCCESS ambos intento1, 662/617 UI/API y16 nuevas
+   confirmadas en ambos; sin rerun/SIGSEGV nuevo. Edición/hash worker y CI-05
+   sucesores locales, propia publicación/CI pendientes; Web/Mobile sin cambios.
+   Verificar ambos jobs, 18 nuevas edición/16 WRITE Usuarios/19 lifecycle,
    regresión de órdenes,
    nueva frontera perfil/identidad, frames/gutter/page-volume/stream/compat,
    módulos restaurados/guard,
@@ -1304,8 +1340,10 @@ de #27; no avanzar de issue ni realizar operaciones Jetson en este corte.
    Input JSON f2f44b3 publicado cona9186cc/CI verde; no rehacerlo.
    Guarda4cee604 y worker WRITE Cultivos d1a661c publicados/CI propia verde;
    no rehacerlos. Guarda de Usuarios1546073 y CI-04/039d07d publicados/CI propia
-   verde; desactivación async16c9fae local. No rehacerlos. Tras publicar/verificar
-   su CI, auditar edición y alta por separado: hash, lectura después de commit,
+   verde; desactivación async16c9fae publicada con4cf69c4/CI38836808930 verde.
+   Edición/hash async local, slot común por página/relectura sin fila privada
+   en delivery; DESKTOP_USER_EDIT_RESPONSIVENESS.md. No rehacerlos. Tras publicar
+   con autorización/verificar su propia CI, auditar alta aparte: hash, lectura después de commit,
    snapshot/slot independiente de página/relectura/guardas/resultado ambiguo.
    No retry automático ni promesa de rollback por error de la lectura posterior;
    no agrupar cambios de contrato incidentalmente. Después Reglas/control.
