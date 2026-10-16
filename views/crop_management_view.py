@@ -131,8 +131,10 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         title_filter_layout.addStretch()
         self.refresh_button = QPushButton("Actualizar")
         self.refresh_button.setProperty("variant", "outline")
+        self.refresh_button.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 16px; padding: 10px 20px; }"
+        )
         self.refresh_button.clicked.connect(self.load_crops_async)
-        title_filter_layout.addWidget(self.refresh_button, 0, Qt.AlignTop)
 
         # Botón para seleccionar cultivo
         self.select_crop_frame = QFrame()
@@ -170,7 +172,17 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         select_crop_layout.setContentsMargins(2, 2, 2, 2)
         select_crop_layout.addWidget(self.select_crop_button)
 
-        title_filter_layout.addWidget(self.select_crop_frame, 0, Qt.AlignTop)
+        # Keep the two actions centered against each other, not against the
+        # taller title row. Let both grow with theme/font metrics, without
+        # restoring the fixed height that clipped the crop button.
+        self.header_actions = QWidget()
+        self.header_actions.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
+        actions_layout = QHBoxLayout(self.header_actions)
+        actions_layout.setContentsMargins(0, 0, 0, 0)
+        actions_layout.setSpacing(8)
+        actions_layout.addWidget(self.refresh_button, 0, Qt.AlignVCenter)
+        actions_layout.addWidget(self.select_crop_frame, 0, Qt.AlignVCenter)
+        title_filter_layout.addWidget(self.header_actions, 0, Qt.AlignTop)
         frame_layout.addLayout(title_filter_layout)
         self.selection_notice = QLabel()
         self.selection_notice.setWordWrap(True)

@@ -106,7 +106,9 @@ class DesktopReviewFollowupTests(unittest.TestCase):
                     frame, button = view.select_crop_frame, view.select_crop_button
                     self.assertTrue(frame.contentsRect().contains(button.geometry()), (font, frame.size(), button.geometry()))
                     self.assertGreaterEqual(button.height(), button.minimumSizeHint().height())
-                    self.assertEqual(frame.parentWidget().layout().itemAt(0).layout().itemAt(4).alignment(), Qt.AlignTop)
+                    actions = view.header_actions
+                    header = actions.parentWidget().layout().itemAt(0).layout()
+                    self.assertEqual(header.itemAt(header.indexOf(actions)).alignment(), Qt.AlignTop)
 
     def test_logout_actions_follow_all_palettes_and_live_theme_changes(self):
         with build_home(QSize(1536, 864)) as home:
@@ -125,6 +127,24 @@ class DesktopReviewFollowupTests(unittest.TestCase):
                             self.assertEqual(image.pixelColor(0, image.height() // 2).name(), colors["primary"].lower())
                 with self.modal(inspect):
                     home.log_out()
+
+    def test_crop_header_actions_have_matching_heights_and_vertical_centers(self):
+        with build_home(QSize(1536, 864)) as home:
+            home.change_view(5)
+            wait_for_home_reads(home)
+            view = home.crop_management_widget
+            for key in PALETTES:
+                for font in (100, 125, 150):
+                    self.theme(key, font)
+                    self.app.processEvents()
+                    refresh, select = view.refresh_button, view.select_crop_button
+                    refresh_center = refresh.mapTo(view, refresh.rect().center()).y()
+                    select_center = select.mapTo(view, select.rect().center()).y()
+                    self.assertLessEqual(abs(refresh_center - select_center), 1, (key, font))
+                    self.assertLessEqual(abs(refresh.height() - select.height()), 4, (key, font))
+                    self.assertGreaterEqual(refresh.width(), select.width() * 0.55)
+                    self.assertLessEqual(refresh.width(), select.width() * 1.1)
+                    self.assertEqual(refresh.property("variant"), "outline")
 
     def test_missing_identity_requests_login_without_opening_or_writing_registration(self):
         with build_home(QSize(1536, 864)) as home:
