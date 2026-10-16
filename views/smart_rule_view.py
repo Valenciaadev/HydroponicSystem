@@ -29,6 +29,7 @@ from views.rule_errors import RuleInteractionExpired, public_rule_error, report_
 from views.ui_components import EmptyStateCard, configure_modal_window, exec_message_box
 from views.display import available_screen_size
 from views.rule_reads import RuleReadLifecycle, rule_list_mutation
+from views.rule_writes import SmartRuleCreateSnapshot
 
 
 _ALLOWED_ACTUATOR_TYPES = {"water_pump", "light", "fan"}
@@ -462,6 +463,9 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
             definition = self._dialog_data()
             if definition is not None:
                 self._require_rule_context()
+                if self._defer_load:
+                    self._start_smart_rule_creation(self.service.create_rule, SmartRuleCreateSnapshot.capture(definition))
+                    return
                 self.service.create_rule(**definition)
                 self.refresh()
         except Exception as error:

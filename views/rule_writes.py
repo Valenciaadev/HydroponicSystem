@@ -1,4 +1,4 @@
-"""Accepted paused Automation writes; services retain persistence/domain rules."""
+"""Accepted paused rule writes; services retain persistence/domain rules."""
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 from decimal import Decimal
@@ -38,6 +38,35 @@ class AutomationCreateSnapshot:
         if definition.get("enabled", False) is not False:
             raise ValueError("Unsupported enabled creation snapshot")
         return cls(tuple((key, _plain_value(value)) for key, value in definition.items()))
+
+
+@dataclass(frozen=True)
+class SmartRuleCreateSnapshot:
+    fields: tuple = field(repr=False)
+
+    @classmethod
+    def capture(cls, definition):
+        if not all(type(key) is str for key in definition):
+            raise TypeError("Unsupported rule snapshot key")
+        if definition.get("is_enabled", False) is not False:
+            raise ValueError("Unsupported enabled creation snapshot")
+        return cls(tuple((key, _plain_value(value)) for key, value in definition.items()))
+
+
+def create_smart_rule(operation, snapshot):
+    try:
+        result = operation(**dict(snapshot.fields))
+        confirmed = False
+        if isinstance(result, dict):
+            rule_uuid, enabled, version = result.get("rule_uuid"), result.get("is_enabled"), result.get("version")
+            # Smart Rules have versions, not Automation's next_run_at schedule.
+            confirmed = (isinstance(rule_uuid, str) and str(UUID(rule_uuid)) == rule_uuid.lower()
+                         and (enabled is False or type(enabled) is int and enabled == 0)
+                         and type(version) is int and version > 0)
+        return confirmed, CREATE_UNCONFIRMED
+    except Exception as error:
+        report_rule_failure(error, "smart_rules", "create")
+        return False, public_rule_error(error, "smart_rules", "create")
 
 
 def _paused_automation(result):
@@ -82,15 +111,19 @@ class RuleWriteLifecycle:
 
     def _pending_rule_write(self):
         self._pending_rules(loading=True)
-        verb = "Creando" if self._rule_write_request[1] == "create" else "Duplicando"
+        verb = "Creando" if self._rule_write_request[1] in ("create", "smart_create") else "Duplicando"
+        noun = "regla inteligente" if self._rule_component == "smart_rules" else "automatización"
         self.refresh_button.setText(f"{verb}…")
-        self._show_notice(f"{verb} automatización… Cerrar la vista no cancela una operación aceptada.")
+        self._show_notice(f"{verb} {noun}… Cerrar la vista no cancela una operación aceptada.")
 
     def _start_rule_duplicate(self, operation, source_uuid):
         return self._start_rule_write("duplicate", lambda: duplicate_automation(operation, source_uuid))
 
     def _start_rule_creation(self, operation, snapshot):
         return self._start_rule_write("create", lambda: create_automation(operation, snapshot))
+
+    def _start_smart_rule_creation(self, operation, snapshot):
+        return self._start_rule_write("smart_create", lambda: create_smart_rule(operation, snapshot))
 
     def _start_rule_write(self, kind, operation):
         if self._rule_write_pending or self._rule_writer.running:
@@ -129,12 +162,12 @@ class RuleWriteLifecycle:
             self._rule_write_result = (request[0], request[1], result)
 
     def _rule_write_failed(self, request, error):
-        report_rule_failure(error, "automation", request[1] + "_delivery")
+        report_rule_failure(error, self._rule_component, request[1] + "_delivery")
         self._rule_write_completed(request, (False, self._unconfirmed(request[1])))
 
     @staticmethod
     def _unconfirmed(kind):
-        return CREATE_UNCONFIRMED if kind == "create" else UNCONFIRMED
+        return CREATE_UNCONFIRMED if kind in ("create", "smart_create") else UNCONFIRMED
 
     def _rule_write_finished(self):
         if self._rule_writer.running:
@@ -161,7 +194,7 @@ class RuleWriteLifecycle:
             return
         confirmed, message = pending[2]
         if confirmed:
-            message = "Creación confirmada como pausada." if pending[1] == "create" else "Copia confirmada como pausada."
+            message = "Creación confirmada como pausada." if pending[1] in ("create", "smart_create") else "Copia confirmada como pausada."
         if failed:
             message += " No se pudo actualizar la lista. Pulsa Actualizar para consultar su estado."
         self._show_notice(message, error=not confirmed or failed)
