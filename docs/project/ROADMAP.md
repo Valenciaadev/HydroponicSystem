@@ -1014,10 +1014,20 @@ Bridge Qt aislado local94e299e: receipts/cache públicos frozen, wake queued
 acotada, epoch/generación/reentrada, busy hasta reconcile y shutdown_ready tras
 OFF/close+join(0).25 nuevas/142 focales por perfil Windows/Linux y1087 oficiales
 Corev7/MariaDB10.6 temporal/cleanup PASS. DESKTOP_CONTROL_QT_BRIDGE.md.
-Propio push/CI del bridge pendientes; después auditar/preparar integración
-conjunta de factories afines/suscripción/ingestión/medidas/errores públicos/
-controller/reconciliación/cierre antes de quit, no wiring parcial/doble engine.
-Control Main/Views sigue síncrono, sin SQL, factory productiva ni wiring nuevo.
+Push94e299e/8749972 cumplido, CI39004595764 SUCCESS ambos intento1,945/900
+UI/API (1 skip por job),25 bridge ambas,15 scripts/ambos27 media/runtime/
+renders/artifacts PASS. Sin rerun.
+Preparación localc18e01e: factory Core/servicios compartidos afines, códigos
+públicos de seis validaciones sin filas/excepciones ni accepted=False inventado.
+20 nuevas (15 sin DB +5 Core temporal); test-only e088c52 añade heartbeat160ms
+y espera real en Inicio.1108 oficiales fresh Corev7/MariaDB10.6/cleanup y173
+finales por perfil Windows/Linux PASS. Conservar errores de fixtures y test Qt
+startup/dose corregidos, no causa específica del retraso original de timer.
+DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Propio push/CI pendientes; después
+entrada afín de telemetría con presión/cierre sin pérdida de snapshots antes
+de persistir, controller/reconciliación/salida y wiring conjunto, sin híbrido.
+Control Main/Views sigue síncrono; sin cambio SQL, transporte, gateway,
+calibración ni wiring nuevo. Factory existe aislada, no seleccionada desde Main.
 No transporte
 real ni hardware. No mover lo físico de golpe ni cambiar
 actor/versión/transacción/retry/ACK.

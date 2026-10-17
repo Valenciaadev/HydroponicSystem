@@ -13,7 +13,27 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último corte:6b397f6/b887f88 publicados por autorización, CI39002637323 SUCCESS
+Último corte:94e299e/8749972 publicados por autorización, CI39004595764 SUCCESS
+ambos intento1,945/900 UI/API (1 skip por job),25 bridge confirmadas ambas;
+15 scripts y ambos27 media/runtime/renders/artifacts PASS. Sin rerun.
+Preparación localc18e01e: factory Core con recursos nuevos y mismos servicios
+manual/Automation afines; allowlist de validación → códigos públicos → mensaje
+fijo Qt sin excepción/fila/frames ni accepted=False inventado. Sin cambio SQL,
+calibración, dominio, roles, gateway o wiring activo.
+20 nuevas (15 sin DB +5 Core temporal) más test-only e088c52 con variante
+heartbeat160ms;1108 oficiales/cleanup y173 finales por perfil Windows/Linux PASS.
+Se conservan fallos locales de fixtures/ventana80ms y test Qt que confundía
+startup con dosis; corregidos con datos canónicos, evento real y request_id.
+No causa específica probada del retraso original de timer ni bug SQL/hardware.
+DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Propio push/CI pendientes; después
+entrada afín de telemetría con presión/cierre sin perder snapshots antes de
+persistir, controller/reconciliación/salida y luego wiring conjunto de todas las
+rutas, sin gateway híbrido/doble engine. #27 Fase31 OPEN; no inicia/cierra otra
+issue, no transporte/hardware ni acción en Jetson/servidor ahora.
+
+Historial del bridge anterior (publicado/verificado arriba):
+
+6b397f6/b887f88 publicados por autorización, CI39002637323 SUCCESS
 amd64/ARM64 intento1,920/875 UI/API (1 skip cada uno),30 owner confirmadas en
 ambos,15 scripts y ambos27 media/runtime/renders/artifacts PASS. Sin rerun.
 Bridge Qt AISLADO local94e299e entrega receipts/estados frozen queued con
@@ -21,7 +41,7 @@ generación/epoch, conserva busy hasta reconcile y espera OFF/close+join(0) ante
 de shutdown_ready. No retención de ventanas en owner ni abort/retry/ACK ficticio.
 25 nuevas,142 focales por perfil Windows/Linux y1087 oficiales fresh Corev7/
 MariaDB10.6 temporal/cleanup PASS. DESKTOP_CONTROL_QT_BRIDGE.md.
-Propio push/CI pendientes. Después auditoría/preparación de integración conjunta:
+Propio push/CI del bridge cumplidos arriba. Después auditoría/preparación de integración conjunta:
 factories afines, suscripción/ingestión/medidas, errores públicos y controller/
 reconciliación/cierre antes de quit; no gateway híbrido/doble engine. Sin wiring
 Main/Views ni telemetría nueva todavía; control actual sigue síncrono, no mejora

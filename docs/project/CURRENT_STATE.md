@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-16**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: DEC-082 aceptada;6b397f6/b887f88 publicados y CI39002637323 SUCCESS ambos jobs intento1. Bridge Qt aislado local94e299e:25 nuevas,1087 oficiales/cleanup y142 por perfil Windows/Linux PASS. Sin wiring en Main/Views ni transporte nuevo; propia publicación/CI del bridge pendientes. Integración completa/telemetría y fases32–34 pendientes.**
+HD-022 / Desktop #27: DEC-082 aceptada;94e299e/8749972 publicados y CI39004595764 SUCCESS ambos jobs intento1. Preparación localc18e01e: factory Core afín/códigos públicos, sin wiring activo. Test-only e088c52 endurece heartbeat de Inicio.20 nuevas +1 variante;1108 oficiales/cleanup y173 finales por perfil Windows/Linux PASS. Propio push/CI pendientes; integración/telemetría y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `b887f88` con `6b397f6`; CI39002637323 SUCCESS amd64/ARM64 intento1,30 owner en ambos | `94e299e` bridge Qt aislado + checkpoint actual; push/CI propios pendientes, DEC-082 Accepted |
+| Desktop `feature/db-v2` | `8749972` con `94e299e`; CI39004595764 SUCCESS amd64/ARM64 intento1,25 bridge en ambos | `c18e01e` preparación Core + `e088c52` heartbeat + checkpoint; push/CI propios pendientes, DEC-082 Accepted |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Owner6b397f6 publicado con CI propia verde. Bridge Qt aislado local94e299e verificado, sin wiring ni factory productiva; control real de Main/Views aún síncrono. Tras propia CI del bridge, auditar y preparar integración conjunta de todas las rutas, incluida suscripción/ingestión de telemetría afín. Sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **Owner y bridge publicados con CI propia verde. Factory Core/códigos localesc18e01e verificados con Core real temporal, sin wiring; Main/Views siguen síncronos. Tras propia CI de preparación/test, siguiente entrada afín de telemetría, presión/cierre y controller/reconciliación antes de integrar todas las rutas. Sin cambios físicos. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -172,6 +172,45 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+Push autorizado94e299e/8749972 cumplido: CI39004595764, SHA exacto
+87499729c215c9ac88ba1e8997df313ea6130f3b, ambos jobs SUCCESS intento1, sin rerun.
+945/900 UI/API (1 skip por job),25 ControlBridgeTests confirmadas en ambos,
+15 scripts y ambos27 media/runtime/renders/artifacts PASS. No acredita la
+preparación posterior local.
+
+Localc18e01e: CoreControlPortsFactory inerte con bool development
+explícito; crea recursos nuevos dentro del owner y comparte los mismos servicios
+commands/dosing con Automation, no conexiones SQL. Cleanup parcial acotado.
+Allowlist única de seis validaciones de dosis → códigos locales → mensajes fijos
+en Qt, sin excepción/fila/frames/secretos ni accepted=False inventado. No cambia
+normalización/calibración/SQL/gateway/engine ni activa factory desde Main.
+20 pruebas nuevas (15 sin DB +5 Core temporal) y test-only e088c52 con variante
+de heartbeat real de Inicio.173 finales por perfil Windows Qt windows explícito/
+Linux vendor/venv offline PASS.1108 oficiales sobre fresh Corev7/MariaDB10.6
+temporal PASS; cleanup/ausencia exacta de
+hydrobox-automation-repository-test-20261016231827-1d09ee confirmados.
+Compilación/pip check/diff/revisión de staging PASS. Módulo preparatorio en
+triggers/comandos/guard de ambos jobs; cinco DB solo en verificador local.
+QA ignorado control-preparation/. No cambios previos del usuario.
+
+Conservar fallos: fixture de nutriente incompleto; primera suite1107 con cinco
+errores por role_key=worker (canónico operator) y un heartbeat de Inicio;20
+focales Core/preparación PASS tras corregir fixture. Sonda timer160ms reproduce
+la limitación de ventana fija80ms, no la causa específica del retraso original.
+e088c52 espera evento real reteniendo READ, conserva guardas y añade variante.
+Segunda suite1108 falló solo en nuestro test Qt, al confundir startup queued
+con dosis tras cache ready; sonda reproduce startup+dose. Test corregido por
+request_id y retención explícita de arranque, sin cambiar bridge/producto.
+Última suite1108 PASS (runner completo fail-fast, sin skips/fallos). No rerun
+remoto ni atribuir estos fallos a CI/hardware/SQL sin prueba.
+DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Pedir push propio de preparación,
+test y checkpoint; verificar SU CI, luego entrada afín de telemetría con pruebas
+de presión/cierre y controller/reconciliación/salida antes del wiring conjunto,
+no gateway híbrido. Sin cambio SQL/calibración/contratos/roles, .env, DB persistente,
+hardware, Jetson, servidor, deployment ni Web/Mobile/Firmware/Legacy; #27 OPEN.
+
+Historial del bridge anterior (publicado/verificado arriba):
 
 Usuario autorizó push6b397f6/b887f88: cumplido, origin en b887f88. Propia
 CI39002637323 sobre SHA b887f88e2d8005c0dbd486f7075a40199d33fa8b SUCCESS ambos
@@ -196,7 +235,7 @@ PASS; cleanup/ausencia exacta de
 hydrobox-automation-repository-test-20261016223229-8c2e34 confirmados. Compilación,
 pip check/diff/staging PASS. Módulo en triggers/comandos/guard de ambos jobs.
 QA ignorado control-bridge/. Sin nuevos fallos/rerun CI en este corte.
-Propio push/CI94e299e/checkpoint pendientes. Después auditar/preparar integración
+Propio push/CI94e299e/checkpoint cumplidos arriba. Después auditar/preparar integración
 conjunta: factories nuevas afines + suscripción/ingestión/eventos de medidas,
 mapa seguro de errores, controller/reconciliación y cierre antes de quit, todas
 las rutas manual/dosis/recovery/tick/OFF/close sin gateway híbrido. No iniciar/
@@ -1489,19 +1528,24 @@ no disparó CI Linux por paths; no atribuirle jobs viejos.
 Push6b397f6/b887f88 cumplido: CI39002637323 SUCCESS ambos intento1,920/875
 UI/API (1 skip por job),30 owner confirmadas en ambos;15 scripts/27 media/
 runtime/renders/artifacts verdes, sin rerun. No acredita bridge nuevo.
-Local94e299e + checkpoint: bridge Qt aislado,25 propias/1087 oficiales/cleanup
-y142 por perfil Windows/Linux PASS. Pedir autorización de push Desktop
-origin/feature/db-v2 y verificar SU CI:25 ControlBridgeTests en ambos jobs,
-módulo nuevo/guard, cobertura anterior,
+Push94e299e/8749972 cumplido: CI39004595764 SUCCESS ambos intento1,945/900
+UI/API (1 skip por job),25 bridge confirmadas ambas;15 scripts/ambos27 media/
+runtime/renders/artifacts PASS. No acredita preparación posterior.
+Localc18e01e + e088c52 + checkpoint: factory Core/códigos y heartbeat robusto,
+20 nuevas +1 variante,1108 oficiales/cleanup y173 finales por perfil Windows/
+Linux PASS. Pedir push Desktop origin/feature/db-v2 y verificar SU CI:
+15 preparatorias/14 Summary en ambos jobs, cinco Core DB son locales;
+cobertura anterior y guard,
 scripts/runtime/renders/27 media/artifacts, sin retries para esconder fallos.
-No usar39002637323 ni38979082421 de los padres como evidencia del bridge nuevo.
+No usar39004595764 ni los runs de padres como evidencia de preparación local.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras propia CI del bridge, auditar/preparar la
-integración conjunta: factories nuevas afines, suscripción/ingestión/medidas,
-errores públicos, controller/reconciliación READ aunque se destruya la vista y
-cierre antes de quit. Luego wiring de TODAS las rutas manual/dosis/recovery/
+y si se inicia/cierra issue**: tras propia CI de preparación/test, implementar
+entrada afín de telemetría y probar presión/cierre SIN perder snapshots antes
+de persistir ni tocar Qt desde productor. Después controller/reconciliación
+READ aunque se destruya la vista y cierre antes de quit. Luego wiring de TODAS
+las rutas manual/dosis/recovery/
 tick/SAFE_OFF/close sin compartir gateway Qt/owner ni doble engine. Conservar
-Qt5/SQL/contratos; solo simulación, Fase31/#27 sigue OPEN. El bridge local NO
+Qt5/SQL/contratos; solo simulación, Fase31/#27 sigue OPEN. El bridge aislado NO
 transporta telemetría ni acredita autorización/latencia real.
 Ver DESKTOP_CONTROL_EXECUTION_DESIGN.md; otros gates siguen vigentes. Preservar
 actor/intent/UUID/persistencia/tracking y resultado ambiguo antes de mover WRITE. No implementar

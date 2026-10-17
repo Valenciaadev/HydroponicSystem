@@ -5,8 +5,11 @@ usuario junto con el push1520256/e17843a (cumplido, sin nueva CI Linux por paths
 Ejecutor aislado6b397f6 publicado/verificado con b887f88:
 DESKTOP_CONTROL_OWNER.md,30 propias/117 finales por perfil;1060 oficiales antes
 del ajuste final de arranque en ese corte. CI39002637323 SUCCESS ambos intento1,
-30 owner en ambos. Bridge Qt aislado local94e299e:25 nuevas/142 por perfil y1087
-oficiales/cleanup PASS; DESKTOP_CONTROL_QT_BRIDGE.md. Propio push/CI del bridge pendientes;
+30 owner en ambos. Bridge Qt94e299e publicado con8749972: CI39004595764 SUCCESS
+ambos intento1,25 bridge confirmadas ambas. Preparación localc18e01e/e088c52:
+factory Core/códigos públicos y heartbeat robusto,20 nuevas +1 variante,
+1108 oficiales/cleanup y173 finales por perfil Windows/Linux PASS;
+DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Propio push/CI de preparación pendientes;
 todavía sin integración en runtime. No transporte real,
 DB migration, responsabilidad Edge/API nueva ni sustitución del engine.
 
@@ -152,15 +155,19 @@ no relanzar automáticamente el batch entero ni fabricar confirmación.
 
 1. Owner/puertos/snapshots/resultados independientes de UI; factories fake y
    pruebas de afinidad, slot/admisión/barrera/close y errores ambiguos. Sin wiring.
-   IMPLEMENTADO6b397f6, publicado con CI propia; sin factory productiva ni eventos de telemetría.
+   IMPLEMENTADO6b397f6, publicado con CI propia. Factory Core localc18e01e,
+   sin wiring productivo ni eventos de telemetría.
 2. Bridge Qt y cache/eventos queued; probar worker lento con Qt activo, ventana
    destruida y cierre antes de arrancar, sin objetos de vista retenidos.
-   IMPLEMENTADO LOCAL94e299e para resultados/estados;25 nuevas/142 por perfil y
+   IMPLEMENTADO94e299e, publicado con CI propia para resultados/estados;25 nuevas/142 por perfil y
    1087 oficiales PASS. Telemetría/ingestión y su delivery siguen para integración,
    no se coalescen/desechan snapshots de persistencia en este bridge.
 3. Integrar TODAS las rutas de control del proceso bajo el mismo owner: manual,
    dosis, recovery/tick, SAFE_OFF y cierre. No publicar un híbrido que deje
    gateway compartido entre Qt y owner. Mantener standalone sync explícito.
+   Preparación localc18e01e verifica factory/servicios reales con Core temporal
+   y códigos seguros; entrada/ingestión de telemetría, presión/cierre y controller
+   global siguen pendientes ANTES del wiring. No pérdida de medidas implícita.
 4. Verificar None DEV/actor autenticado, rol, UUID/amount, calibración, claim,
    desired/reported y accepted/tracking/failure; snapshots READ obsoletos no
    re-habilitan ni sobrescriben reconciliación posterior al WRITE.

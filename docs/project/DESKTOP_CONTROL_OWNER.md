@@ -85,12 +85,18 @@ CI39002637323 SUCCESS amd64/ARM64 intento1,30 owner confirmadas en ambos;
 920/875 UI/API (1 skip por job),15 scripts y ambos27 media/runtime/renders/
 artifacts PASS, sin rerun. Corte posterior94e299e añade bridge Qt aislado,
 25 nuevas/142 por perfil y1087 oficiales/cleanup PASS, incluyendo los guardas
-finales de arranque del owner. Propia publicación/CI del bridge pendientes;
-DESKTOP_CONTROL_QT_BRIDGE.md. No atribuirle CI39002637323 del padre.
+finales de arranque del owner. Bridge publicado con8749972, CI39004595764
+SUCCESS ambos intento1,25 bridge en ambos;945/900 UI/API (1 skip por job),
+15 scripts y ambos27 media/runtime/renders/artifacts PASS. Sin rerun.
+Preparación posterior localc18e01e + test-only e088c52: factory Core/códigos y
+heartbeat robusto,20 nuevas +1 variante,1108 oficiales/cleanup y173 por perfil
+Windows/Linux PASS. Propio push/CI de preparación pendientes:
+DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. No atribuirle CI de padres.
 
-Bridge local94e299e ya entrega resultados/estados queued y conserva busy hasta
-reconcile explícito. Todavía faltan eventos/ingestión de telemetría, factories
-productivas, reconciliación READ real tras WRITE, controles/epoch
+Bridge94e299e ya entrega resultados/estados queued y conserva busy hasta
+reconcile explícito. Factory Core localc18e01e construye servicios/repositorios
+afines sin activarse desde Main. Todavía faltan eventos/ingestión de telemetría,
+selección de factory en controller, reconciliación READ real tras WRITE, controles/epoch
 del controller, cierre previo a quit con espera visible, y wiring de TODAS las
 rutas. El slot manual de este owner se libera al terminar operación, no al
 terminar una futura relectura UI. No construirlo desde Main ni mezclarlo con el
