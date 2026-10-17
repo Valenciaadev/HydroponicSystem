@@ -42,6 +42,9 @@ class LinuxPackagingTests(unittest.TestCase):
         self.assertEqual(len(re.findall(
             r'^      - "tests/test_control_telemetry_contract.py"$', workflow, re.MULTILINE,
         )), 2, 'telemetry contract trigger must retain paths-list indentation in push and PR')
+        self.assertEqual(len(re.findall(
+            r'^      - "tests/test_control_telemetry.py"$', workflow, re.MULTILINE,
+        )), 2, 'telemetry inbox trigger must retain paths-list indentation in push and PR')
         for job in ('verify-amd64-deb', 'verify-arm64-deb'):
             with self.subTest(job=job):
                 body = workflow.split(f'  {job}:', 1)[1].split('\n  verify-', 1)[0]
@@ -55,6 +58,7 @@ class LinuxPackagingTests(unittest.TestCase):
                                'tests.test_control_bridge',
                                'tests.test_control_preparation',
                                'tests.test_control_telemetry_contract',
+                               'tests.test_control_telemetry',
                                'tests.test_sensor_info_lifecycle', 'tests.test_operational_status_views',
                                'tests.test_alert_view',
                                'tests.test_history_read_responsiveness', 'tests.test_history_pdf_responsiveness',

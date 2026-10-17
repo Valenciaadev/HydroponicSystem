@@ -76,7 +76,7 @@ class CoreControlPortsFactoryTests(unittest.TestCase):
         first, second = factory(), factory()
         self.addCleanup(first.gateway.close)
         self.addCleanup(second.gateway.close)
-        for name in ("gateway", "commands", "dosing", "automation"):
+        for name in ("gateway", "commands", "dosing", "automation", "telemetry"):
             self.assertIsNot(getattr(first, name), getattr(second, name))
         for ports in (first, second):
             engine = ports.automation
@@ -91,10 +91,12 @@ class CoreControlPortsFactoryTests(unittest.TestCase):
         self.assertIsNot(first.commands.actuator_repository, second.commands.actuator_repository)
         self.assertIsNot(first.dosing.nutrient_repository, second.dosing.nutrient_repository)
         self.assertIsNot(first.automation.automation_repository, second.automation.automation_repository)
+        self.assertIsNot(first.telemetry.measurement_repository, second.telemetry.measurement_repository)
 
     def test_each_partial_construction_failure_closes_only_its_gateway_without_start(self):
-        for name in ("ActuatorRepository", "NutrientRepository", "AutomationRepository", "ActuatorCommandService",
-                     "DosingService", "AutomationService", "AutomationEngine"):
+        for name in ("ActuatorRepository", "NutrientRepository", "AutomationRepository", "MeasurementRepository",
+                     "ActuatorCommandService", "DosingService", "AutomationService", "AutomationEngine",
+                     "EdgeTelemetryIngestionService"):
             with self.subTest(component=name):
                 gateway, original = Mock(), RuntimeError(PRIVATE)
                 with patch.object(resources, "SimulatedEdgeCommandGateway", return_value=gateway), \

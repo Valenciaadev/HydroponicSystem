@@ -5,7 +5,7 @@ and six actuator states are restored before the disposable DB is removed.
 """
 from datetime import datetime
 from decimal import Decimal
-from threading import get_ident
+from threading import Event, Thread, get_ident
 import unittest
 from unittest.mock import patch
 from uuid import uuid4
@@ -14,6 +14,7 @@ from models.db_connection import connect_v2_db
 from models.repositories import base
 from models.repositories.actuator_repository import ActuatorRepository
 from models.repositories.automation_repository import AutomationRepository
+from models.repositories.measurement_repository import MeasurementRepository
 from models.repositories.user_repository import UserRepository
 from services.automation_engine import AutomationEngine
 from services.control_executor import ControlExecutor, ControlIntent, SAFE_OFF_KEYS
@@ -27,6 +28,7 @@ class ControlCoreIntegrationTests(unittest.TestCase):
         self.executor = self.ports = None
         self.rule_id = None
         self.connections = []
+        self.telemetry_events = []
         user = UserRepository().create_user(
             first_name="Control integration", paternal_last_name="Synthetic", maternal_last_name="",
             email="control-" + str(uuid4()) + "@example.invalid", phone="",
@@ -60,6 +62,10 @@ class ControlCoreIntegrationTests(unittest.TestCase):
                 cursor.execute("DELETE FROM automation_rules WHERE automation_rule_id = %s", (self.rule_id,))
             for command_uuid in command_uuids:
                 cursor.execute("DELETE FROM actuator_commands WHERE command_uuid = %s", (command_uuid,))
+            for event_uuid in self.telemetry_events:
+                cursor.execute("DELETE mv FROM measurement_values mv JOIN measurement_batches mb "
+                               "ON mb.measurement_batch_id=mv.measurement_batch_id WHERE mb.event_uuid=%s", (event_uuid,))
+                cursor.execute("DELETE FROM measurement_batches WHERE event_uuid=%s", (event_uuid,))
             for original in self.original:
                 cursor.execute(
                     "UPDATE actuator_states SET desired_state=%s, reported_state=%s, availability_key=%s, "
@@ -202,6 +208,87 @@ class ControlCoreIntegrationTests(unittest.TestCase):
         self.assertIsNone(result.command_uuid)
         self.assertEqual(self.ports.gateway.submitted_commands, [])
         self.assert_closed_affine_connections()
+
+    def telemetry_payload(self, **changes):
+        event_uuid = str(uuid4())
+        self.telemetry_events.append(event_uuid)
+        value = dict(event_uuid=event_uuid, source_key="edge", source_record_key="affine:" + event_uuid,
+                     captured_at="2026-10-17T01:30:00-06:00", readings=dict(ph=0, orp=Decimal("321.1234")))
+        value.update(changes)
+        return value
+
+    def produce(self, value):
+        receipts, errors = [], []
+        def run():
+            try:
+                receipts.append(self.executor.receive_telemetry(value))
+            except Exception as error:
+                errors.append(error)
+        producer = Thread(target=run)
+        producer.start()
+        producer.join(3)
+        self.assertFalse(producer.is_alive())
+        self.assertEqual(errors, [])
+        self.assertEqual(len(receipts), 1)
+        return receipts[0]
+
+    def test_affine_core_telemetry_preserves_utc_zero_missing_duplicates_and_conflict(self):
+        executor = self.make()
+        value = self.telemetry_payload()
+        inserted = self.produce(value).result(5)
+        self.assertEqual(inserted.outcome, "inserted")
+        duplicate = self.produce(dict(value, captured_at="2026-10-17T07:30:00Z")).result(5)
+        self.assertEqual(duplicate.outcome, "duplicate")
+        self.assertEqual(duplicate.measurement_batch_id, inserted.measurement_batch_id)
+        conflict = self.produce(dict(value, readings=dict(ph=1, orp=Decimal("321.1234")))).result(5)
+        self.assertEqual((conflict.outcome, conflict.code), ("unconfirmed", "INGEST_UNCONFIRMED"))
+        empty = self.telemetry_payload(readings={})
+        self.assertEqual(self.produce(empty).result(5).outcome, "inserted")
+        executor.leave(exit_process=True).result(5)
+        self.assertTrue(executor.join(5))
+        self.assert_closed_affine_connections()  # before audit READs from test thread
+        row = MeasurementRepository().get_snapshot_by_event_uuid(value["event_uuid"])
+        self.assertEqual(row["ph"], Decimal("0.0000"))
+        self.assertEqual(row["orp"], Decimal("321.1234"))
+        self.assertIsNone(row["water_level"])
+        self.assertEqual(row["captured_at"], datetime(2026, 10, 17, 7, 30))
+        empty_row = MeasurementRepository().get_snapshot_by_event_uuid(empty["event_uuid"])
+        self.assertIsNone(empty_row["ph"])
+        state = executor.telemetry_snapshot()
+        self.assertEqual((state.admitted, state.inserted, state.duplicates, state.unconfirmed), (4, 2, 1, 1))
+        self.assert_no_reported_change()
+
+    def test_exit_drains_admitted_core_telemetry_before_final_receipt_and_closes_connections(self):
+        executor = self.make()
+        entered, release = Event(), Event()
+        # The bound ingest callable was captured at startup; hold its repository
+        # READ instead, keeping the real service/transaction and affine owner.
+        repository = self.ports.telemetry.measurement_repository
+        lookup = repository.get_snapshot_by_event_uuid
+        def held_lookup(event_uuid):
+            entered.set()
+            if not release.wait(5):
+                raise AssertionError("Core telemetry was not released")
+            return lookup(event_uuid)
+        repository.get_snapshot_by_event_uuid = held_lookup
+        try:
+            values = [self.telemetry_payload() for _ in range(3)]
+            receipts = [self.produce(values[0])]
+            self.assertTrue(entered.wait(2))
+            receipts.extend(self.produce(value) for value in values[1:])
+            off = executor.leave(exit_process=True)
+            self.assertFalse(off.done())
+            release.set()
+            self.assertTrue(off.result(5).accepted)
+            self.assertTrue(executor.join(5))
+            self.assertTrue(all(receipt.result().outcome == "inserted" for receipt in receipts))
+            self.assertEqual(executor.telemetry_snapshot().inserted, 3)
+            self.assert_closed_affine_connections()
+            for value in values:
+                self.assertIsNotNone(MeasurementRepository().get_snapshot_by_event_uuid(value["event_uuid"]))
+            self.assert_no_reported_change()
+        finally:
+            release.set()
 
 
 if __name__ == "__main__":

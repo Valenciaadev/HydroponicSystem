@@ -13,6 +13,7 @@ from uuid import UUID, uuid4
 
 from config.logging_config import get_logger, log_event
 from services.control_validation import control_failure_code
+from services.control_telemetry import TelemetryInbox
 
 
 LOGGER = get_logger(__name__)
@@ -104,6 +105,7 @@ class ControlPorts:
     commands: object
     dosing: object
     automation: object
+    telemetry: object = None
 
 
 @dataclass(frozen=True)
@@ -138,11 +140,12 @@ class ControlExecutor:
     not capture widgets or already-started gateways/connections. This class is
     intentionally not constructed by main.py yet. No durable replay/dedupe.
     """
-    def __init__(self, ports_factory):
+    def __init__(self, ports_factory, *, telemetry_capacity=32):
         if not callable(ports_factory):
             raise TypeError("Control ports factory must be callable")
         self._factory = ports_factory
         self._condition = Condition()
+        self._telemetry = TelemetryInbox(self._condition, telemetry_capacity)
         self._state, self._epoch = "new", 0
         self._queue = deque()
         self._active = self._barrier = None
@@ -155,9 +158,16 @@ class ControlExecutor:
     def snapshot(self):
         with self._condition:
             return ExecutorState(self._state, self._epoch,
-                                 self._active.kind if self._active else None,
+                                 self._active.kind if self._active else
+                                 ("telemetry" if self._telemetry.snapshot().active else None),
                                  len(self._queue), self._barrier is not None,
                                  self._gateway_state)
+
+    def telemetry_snapshot(self):
+        return self._telemetry.snapshot()  # immutable cache only; no service/SQL
+
+    def receive_telemetry(self, payload):
+        return self._telemetry.receive(payload)  # producer API, never the GUI thread
 
     def start(self):
         with self._condition:
@@ -190,7 +200,7 @@ class ControlExecutor:
                 return self._reject(intent.kind, "NOT_READY")
             if intent.epoch != self._epoch:
                 return self._reject(intent.kind, "STALE_SESSION")
-            if self._active or any(job.intent is not None for job in self._queue):
+            if self._active or self._telemetry.snapshot().active or any(job.intent is not None for job in self._queue):
                 return self._reject(intent.kind, "BUSY")
             return self._enqueue(intent.kind, intent)
 
@@ -226,6 +236,8 @@ class ControlExecutor:
                 return self._reject("safe_off", "CLOSED")
             self._epoch += 1
             self._closing = self._closing or bool(exit_process)
+            if self._closing:
+                self._telemetry.stop_admission()  # atomic with the slot admission/cut
             if self._state == "new":
                 receipt = ControlReceipt("safe_off")
                 receipt._finish("completed", code="NOT_STARTED")
@@ -332,12 +344,19 @@ class ControlExecutor:
 
     def _run(self):
         ports, terminal_job, terminal_result = None, None, None
+        unsubscribe = None
         failed = False
         try:
             ports = self._factory()
             self._factory = None
             if type(ports) is not ControlPorts:
                 raise TypeError("Control factory must return ControlPorts")
+            if ports.telemetry is not None:
+                with self._condition:
+                    self._telemetry.bind(ports.telemetry.ingest, accepting=not self._closing)
+                unsubscribe = ports.gateway.subscribe_telemetry(self._telemetry.receive)
+                if not callable(unsubscribe):
+                    raise TypeError("Telemetry subscription must return an unsubscribe callable")
             ports.gateway.start()
             recovery_code = ""
             try:
@@ -352,10 +371,20 @@ class ControlExecutor:
                 if not self._barrier:
                     self._state = "ready"
                 self._startup._finish("completed", code=recovery_code)
+            prefer_control = True
             while True:
                 with self._condition:
-                    self._condition.wait_for(lambda: bool(self._queue))
-                    job = self._active = self._queue.popleft()
+                    self._condition.wait_for(lambda: bool(self._queue) or self._telemetry.has_pending())
+                    if self._queue and (self._barrier or prefer_control or not self._telemetry.has_pending()):
+                        job = self._active = self._queue.popleft()
+                        telemetry_job = None
+                        prefer_control = False
+                    else:
+                        telemetry_job = self._telemetry.take()
+                        prefer_control = True
+                if telemetry_job is not None:
+                    self._telemetry.perform(telemetry_job)
+                    continue
                 result = self._execute(ports, job)
                 self._refresh_gateway(ports)
                 with self._condition:
@@ -380,6 +409,22 @@ class ControlExecutor:
                     self._active.receipt._finish("unconfirmed", code="RESULT_UNCONFIRMED")
         finally:
             self._factory = None
+            self._telemetry.stop_admission()
+            if callable(unsubscribe):
+                try:
+                    unsubscribe()  # wake blocked producers before a possibly joining unsubscribe
+                except Exception as error:
+                    self._log_failure(error, "unsubscribe")
+                    if terminal_result is not None:
+                        terminal_result = replace(terminal_result, outcome="unconfirmed", code="UNSUBSCRIBE_UNCONFIRMED")
+            # OFF/started control finished first. Never discard admitted snapshots.
+            while True:
+                with self._condition:
+                    telemetry_job = self._telemetry.take()
+                if telemetry_job is None:
+                    break
+                self._telemetry.perform(telemetry_job)
+            self._telemetry.detach()  # captured late callbacks retain no service/ports
             if ports is not None and type(ports) is ControlPorts:
                 try:
                     ports.gateway.close()

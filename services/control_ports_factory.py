@@ -6,12 +6,14 @@ from config.logging_config import get_logger, log_event
 from models.repositories.actuator_repository import ActuatorRepository
 from models.repositories.automation_repository import AutomationRepository
 from models.repositories.nutrient_repository import NutrientRepository
+from models.repositories.measurement_repository import MeasurementRepository
 from services.actuator_command_service import ActuatorCommandService
 from services.automation_engine import AutomationEngine
 from services.automation_service import AutomationService
 from services.control_executor import ControlPorts
 from services.dosing_service import DosingService
 from services.edge_command_gateway import DisabledEdgeCommandGateway, SimulatedEdgeCommandGateway
+from services.edge_telemetry_ingestion_service import EdgeTelemetryIngestionService
 
 
 LOGGER = get_logger(__name__)
@@ -37,6 +39,7 @@ class CoreControlPortsFactory:
             actuators = ActuatorRepository()
             nutrients = NutrientRepository()
             automations = AutomationRepository()
+            measurements = MeasurementRepository()
             commands = ActuatorCommandService(actuators)
             dosing = DosingService(nutrient_repository=nutrients, actuator_repository=actuators)
             rules = AutomationService(automation_repository=automations,
@@ -44,7 +47,8 @@ class CoreControlPortsFactory:
             engine = AutomationEngine(lambda: gateway, automation_repository=automations,
                                       automation_service=rules, actuator_command_service=commands,
                                       dosing_service=dosing)
-            return ControlPorts(gateway, commands, dosing, engine)
+            telemetry = EdgeTelemetryIngestionService(measurements)
+            return ControlPorts(gateway, commands, dosing, engine, telemetry)
         except Exception:
             try:
                 gateway.close()

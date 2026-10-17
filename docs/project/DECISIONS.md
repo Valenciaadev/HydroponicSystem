@@ -1374,3 +1374,28 @@ límites: DESKTOP_CONTROL_EXECUTION_DESIGN.md. La aceptación funcional no equiv
 a evidencia de implementación/CI, autorización de hardware ni nuevos pushes.
 
 Revisable: Yes
+
+## DEC-083 — Presión y cierre de la recepción de telemetría Desktop
+
+Status: Accepted
+
+Decision: 2026-10-17, el usuario aceptó la política tras explicación de cola
+temporal en RAM, productor de segundo plano y límites ante DB/proceso; autorizó
+el push2c50a7e/11bc3da. Inbox acotado: esperar espacio en productor no Qt,
+sin descartar/coalescer snapshots admitidos antes de intentar persistir.
+Logout conserva mediciones. Salida corta admisión con rechazo explícito de
+no admitidos, termina iniciado, prioriza seis OFF y luego intenta todos los
+admitidos antes de close/join, manteniendo Qt vivo.
+
+Reason: No inferir de DEC-082 una política de pérdida de medidas ni prometer
+memoria acotada con productor ilimitado/no bloqueante sin persistencia nueva.
+
+Consequences: La publicación y el cierre pueden esperar, sin SLA ante I/O
+bloqueado. Fallos de ingestión son no confirmados, sin retry/rollback/ACK
+ficticios; RAM no garantiza recuperación ante cierre forzado/fallo DB/proceso.
+No spool, cambio de transporte/contratos, hardware ni Main/Views híbridos.
+Implementar/probar primero recepción afín aislada; aceptación no equivale a
+evidencia de código/CI ni autorización de pushes posteriores. Detalle en
+DESKTOP_CONTROL_TELEMETRY_POLICY.md.
+
+Revisable: Yes
