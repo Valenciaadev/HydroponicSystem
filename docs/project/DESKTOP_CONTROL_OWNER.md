@@ -1,6 +1,6 @@
 # Ejecutor de control — primera unidad aislada
 
-2026-10-16. Código local6b397f6. Fase31/PERF-01/#27 OPEN, DEC-082 Accepted.
+2026-10-16. Código6b397f6 publicado con b887f88. Fase31/PERF-01/#27 OPEN, DEC-082 Accepted.
 Sin wiring: Main, Views,
 servicios de dominio, SQL, gateway y Automation existentes no se modifican ni
 se activan mediante este módulo. No hay factory productiva/default ni transporte.
@@ -80,10 +80,17 @@ OS Thread.start fallido dejaba starting/join excepcional: fix previo al commit
 con dos pruebas nuevas, incluida observación de start concurrente.117 finales
 por perfil Windows Qt windows explícito/Linux vendor/venv offline PASS.
 Suite1060 precede ese ajuste de arranque; no afirmar suite oficial completa1062.
-Compilación/pip check/diff/staging PASS; propia publicación/CI pendientes.
+Compilación/pip check/diff/staging PASS. Push autorizado6b397f6/b887f88 cumplido:
+CI39002637323 SUCCESS amd64/ARM64 intento1,30 owner confirmadas en ambos;
+920/875 UI/API (1 skip por job),15 scripts y ambos27 media/runtime/renders/
+artifacts PASS, sin rerun. Corte posterior94e299e añade bridge Qt aislado,
+25 nuevas/142 por perfil y1087 oficiales/cleanup PASS, incluyendo los guardas
+finales de arranque del owner. Propia publicación/CI del bridge pendientes;
+DESKTOP_CONTROL_QT_BRIDGE.md. No atribuirle CI39002637323 del padre.
 
-Todavía faltan bridge Qt/eventos/telemetría queued, factories productivas,
-reconciliación READ tras WRITE y mantener busy UI hasta ella, controles/epoch
+Bridge local94e299e ya entrega resultados/estados queued y conserva busy hasta
+reconcile explícito. Todavía faltan eventos/ingestión de telemetría, factories
+productivas, reconciliación READ real tras WRITE, controles/epoch
 del controller, cierre previo a quit con espera visible, y wiring de TODAS las
 rutas. El slot manual de este owner se libera al terminar operación, no al
 terminar una futura relectura UI. No construirlo desde Main ni mezclarlo con el

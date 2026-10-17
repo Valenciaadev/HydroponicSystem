@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-16**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: DEC-082 aceptada;1520256/e17843a publicados (sin nueva CI Linux por paths). Ejecutor aislado local6b397f6,30 nuevas pruebas,1060 oficiales antes del ajuste de arranque y117 finales por perfil PASS. Sin wiring en Main/Views ni transporte nuevo; propia publicación/CI del owner pendientes. Bridge Qt/integración completa y fases32–34 pendientes.**
+HD-022 / Desktop #27: DEC-082 aceptada;6b397f6/b887f88 publicados y CI39002637323 SUCCESS ambos jobs intento1. Bridge Qt aislado local94e299e:25 nuevas,1087 oficiales/cleanup y142 por perfil Windows/Linux PASS. Sin wiring en Main/Views ni transporte nuevo; propia publicación/CI del bridge pendientes. Integración completa/telemetría y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `e17843a` con `1520256`; test DB/docs no disparó CI Linux nueva; runtime673dbc0 CI38979082421 verde ambos | `6b397f6` owner aislado + checkpoint actual; push/CI propios pendientes, DEC-082 Accepted |
+| Desktop `feature/db-v2` | `b887f88` con `6b397f6`; CI39002637323 SUCCESS amd64/ARM64 intento1,30 owner en ambos | `94e299e` bridge Qt aislado + checkpoint actual; push/CI propios pendientes, DEC-082 Accepted |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **DEC-082 aceptada y ejecutor aislado local6b397f6 verificado. Sin wiring ni factory productiva; control real de Main/Views aún síncrono. Tras propia CI, bridge Qt/receipts/cache/eventos queued antes de integración completa de todas las rutas. Sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **Owner6b397f6 publicado con CI propia verde. Bridge Qt aislado local94e299e verificado, sin wiring ni factory productiva; control real de Main/Views aún síncrono. Tras propia CI del bridge, auditar y preparar integración conjunta de todas las rutas, incluida suscripción/ingestión de telemetría afín. Sin cambios físicos. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -172,6 +172,38 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+Usuario autorizó push6b397f6/b887f88: cumplido, origin en b887f88. Propia
+CI39002637323 sobre SHA b887f88e2d8005c0dbd486f7075a40199d33fa8b SUCCESS ambos
+jobs intento1, sin rerun:920/875 UI/API (1 skip por job),30 ControlExecutorTests
+confirmadas en ambos,15 scripts y ambos27 media/runtime/renders/artifacts PASS.
+Esa evidencia acredita el owner, no el bridge nuevo.
+
+Local94e299e añade ControlBridge AISLADO: QTimer consulta receipts/snapshot sin
+puertos ni esperas, una wake queued y registro acotado entregan DTO frozen en
+Qt. Epoch/generación se revisan antes de emitir, incluidas reentrada, logout y
+destrucción de Qt. Manual mantiene busy hasta reconcile de request_id/epoch
+exactos; el controller futuro debe poseer la relectura aunque navegue la página.
+Salida entrega shutdown_ready solo después de OFF/close y join(0) verdadero;
+sin abort/retry ni parada física afirmada. Destruir bridge/consumidor no mata al
+owner; este no retiene callbacks/QObject. API solo en hilo Qt; no es ACL.
+No eventos crudos/ingestión de telemetría nuevos, factory productiva ni wiring
+Main/Views existentes. DESKTOP_CONTROL_QT_BRIDGE.md registra esos límites.
+
+25 pruebas nuevas,142 focales por perfil Windows Qt windows explícito/Linux
+vendor/venv offline PASS.1087 oficiales sobre fresh Corev7/MariaDB10.6 temporal
+PASS; cleanup/ausencia exacta de
+hydrobox-automation-repository-test-20261016223229-8c2e34 confirmados. Compilación,
+pip check/diff/staging PASS. Módulo en triggers/comandos/guard de ambos jobs.
+QA ignorado control-bridge/. Sin nuevos fallos/rerun CI en este corte.
+Propio push/CI94e299e/checkpoint pendientes. Después auditar/preparar integración
+conjunta: factories nuevas afines + suscripción/ingestión/eventos de medidas,
+mapa seguro de errores, controller/reconciliación y cierre antes de quit, todas
+las rutas manual/dosis/recovery/tick/OFF/close sin gateway híbrido. No iniciar/
+cerrar otra issue; Fase31/PERF-01/#27 OPEN. No SQL/contratos, hardware/.env/DB
+persistente/Jetson/servidor/deployment ni Web/Mobile/Firmware/Legacy modificados.
+
+Historial del owner anterior (ya publicado y con CI propia arriba):
 
 Usuario aceptó DEC-082 y autorizó push1520256/e17843a: cumplido, origin en
 e17843a. Consulta de runs confirma que test DB/docs no creó CI Linux nueva;
@@ -201,11 +233,11 @@ Qt windows explícito/Linux vendor/venv offline PASS; suite1060 precede ese
 ajuste de arranque, NO afirmar suite completa1062. Compile/pip check/diff/
 staging PASS; triggers/comandos/guard del módulo en ambos jobs. QA control-owner/.
 
-Publicación/CI propias6b397f6/checkpoint pendientes. Próximo bridge Qt/poll de receipts,
-cache y eventos queued con lifecycle, sin wiring parcial a Main/gateway actual.
+Publicación/CI propias6b397f6/checkpoint cumplidas en el corte superior. Bridge
+Qt local94e299e posterior, todavía sin wiring parcial a Main/gateway actual.
 Un puerto bloqueado aún puede demorar cierre; factory de confianza, no garantía
-de ausencia de QWidget por introspección. Busy UI hasta relectura requiere
-bridge: slot del owner termina con operación. #27 Fase31 OPEN; no mejora UX/
+de ausencia de QWidget por introspección. El bridge posterior mantiene busy
+hasta reconcile; slot del owner termina con operación. #27 Fase31 OPEN; no mejora UX/
 latencia real, hardware/.env/DB persistente/Jetson/servidor/deployment ni cambios
 Web/Mobile/Firmware/Legacy.
 
@@ -1454,17 +1486,23 @@ ambas;15 scripts y ambos27 media/runtime/renders/artifacts verdes, sin rerun.
 Push1520256/e17843a cumplido y DEC-082 aceptada por el usuario tras pregunta
 explícita de política+push. No repetir gate funcional ya aceptado. Ese checkpoint
 no disparó CI Linux por paths; no atribuirle jobs viejos.
-Nuevo local6b397f6 + checkpoint: owner aislado sin wiring,30 pruebas propias,
-1060 oficiales antes del último ajuste de arranque,117 finales por perfil PASS.
-Pedir autorización de push Desktop origin/feature/db-v2 y verificar SU CI:
-30 ControlExecutorTests en ambos jobs, módulo nuevo/guard, cobertura anterior,
+Push6b397f6/b887f88 cumplido: CI39002637323 SUCCESS ambos intento1,920/875
+UI/API (1 skip por job),30 owner confirmadas en ambos;15 scripts/27 media/
+runtime/renders/artifacts verdes, sin rerun. No acredita bridge nuevo.
+Local94e299e + checkpoint: bridge Qt aislado,25 propias/1087 oficiales/cleanup
+y142 por perfil Windows/Linux PASS. Pedir autorización de push Desktop
+origin/feature/db-v2 y verificar SU CI:25 ControlBridgeTests en ambos jobs,
+módulo nuevo/guard, cobertura anterior,
 scripts/runtime/renders/27 media/artifacts, sin retries para esconder fallos.
-No usar38979082421 del padre como evidencia del módulo nuevo.
+No usar39002637323 ni38979082421 de los padres como evidencia del bridge nuevo.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras propia CI del owner, implementar bridge Qt
-de receipts/cache/eventos queued y probar owner vivo con UI destruida/Qt activo,
-todavía sin wiring parcial. Después integración de TODAS las rutas con gateway/
-SAFE_OFF/ticks, conservando Qt5/SQL/contratos. Solo simulación, Fase31/#27 sigue OPEN.
+y si se inicia/cierra issue**: tras propia CI del bridge, auditar/preparar la
+integración conjunta: factories nuevas afines, suscripción/ingestión/medidas,
+errores públicos, controller/reconciliación READ aunque se destruya la vista y
+cierre antes de quit. Luego wiring de TODAS las rutas manual/dosis/recovery/
+tick/SAFE_OFF/close sin compartir gateway Qt/owner ni doble engine. Conservar
+Qt5/SQL/contratos; solo simulación, Fase31/#27 sigue OPEN. El bridge local NO
+transporta telemetría ni acredita autorización/latencia real.
 Ver DESKTOP_CONTROL_EXECUTION_DESIGN.md; otros gates siguen vigentes. Preservar
 actor/intent/UUID/persistencia/tracking y resultado ambiguo antes de mover WRITE. No implementar
 transporte real ni operar bombas. No inicia/cierra otra issue; control físico

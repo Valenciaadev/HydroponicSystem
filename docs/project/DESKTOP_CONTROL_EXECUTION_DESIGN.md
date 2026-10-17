@@ -2,9 +2,11 @@
 
 2026-10-16. Fase31 / PERF-01 / Desktop #27 OPEN. **DEC-082 Accepted** por el
 usuario junto con el push1520256/e17843a (cumplido, sin nueva CI Linux por paths).
-Ejecutor aislado local6b397f6 implementado/verificado:
+Ejecutor aislado6b397f6 publicado/verificado con b887f88:
 DESKTOP_CONTROL_OWNER.md,30 propias/117 finales por perfil;1060 oficiales antes
-del ajuste final de arranque. Propio push/CI pendientes;
+del ajuste final de arranque en ese corte. CI39002637323 SUCCESS ambos intento1,
+30 owner en ambos. Bridge Qt aislado local94e299e:25 nuevas/142 por perfil y1087
+oficiales/cleanup PASS; DESKTOP_CONTROL_QT_BRIDGE.md. Propio push/CI del bridge pendientes;
 todavía sin integración en runtime. No transporte real,
 DB migration, responsabilidad Edge/API nueva ni sustitución del engine.
 
@@ -150,9 +152,12 @@ no relanzar automáticamente el batch entero ni fabricar confirmación.
 
 1. Owner/puertos/snapshots/resultados independientes de UI; factories fake y
    pruebas de afinidad, slot/admisión/barrera/close y errores ambiguos. Sin wiring.
-   IMPLEMENTADO LOCAL6b397f6; sin factory productiva, eventos ni polling autónomo.
+   IMPLEMENTADO6b397f6, publicado con CI propia; sin factory productiva ni eventos de telemetría.
 2. Bridge Qt y cache/eventos queued; probar worker lento con Qt activo, ventana
    destruida y cierre antes de arrancar, sin objetos de vista retenidos.
+   IMPLEMENTADO LOCAL94e299e para resultados/estados;25 nuevas/142 por perfil y
+   1087 oficiales PASS. Telemetría/ingestión y su delivery siguen para integración,
+   no se coalescen/desechan snapshots de persistencia en este bridge.
 3. Integrar TODAS las rutas de control del proceso bajo el mismo owner: manual,
    dosis, recovery/tick, SAFE_OFF y cierre. No publicar un híbrido que deje
    gateway compartido entre Qt y owner. Mantener standalone sync explícito.

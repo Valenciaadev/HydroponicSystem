@@ -13,15 +13,31 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último corte: usuario aceptó DEC-082 y push1520256/e17843a cumplido; test DB/docs
+Último corte:6b397f6/b887f88 publicados por autorización, CI39002637323 SUCCESS
+amd64/ARM64 intento1,920/875 UI/API (1 skip cada uno),30 owner confirmadas en
+ambos,15 scripts y ambos27 media/runtime/renders/artifacts PASS. Sin rerun.
+Bridge Qt AISLADO local94e299e entrega receipts/estados frozen queued con
+generación/epoch, conserva busy hasta reconcile y espera OFF/close+join(0) antes
+de shutdown_ready. No retención de ventanas en owner ni abort/retry/ACK ficticio.
+25 nuevas,142 focales por perfil Windows/Linux y1087 oficiales fresh Corev7/
+MariaDB10.6 temporal/cleanup PASS. DESKTOP_CONTROL_QT_BRIDGE.md.
+Propio push/CI pendientes. Después auditoría/preparación de integración conjunta:
+factories afines, suscripción/ingestión/medidas, errores públicos y controller/
+reconciliación/cierre antes de quit; no gateway híbrido/doble engine. Sin wiring
+Main/Views ni telemetría nueva todavía; control actual sigue síncrono, no mejora
+UX/latencia real. #27 Fase31 OPEN, no inicia/cierra otra issue ni requiere Jetson.
+
+Historial del owner anterior (publicado/verificado arriba):
+
+Usuario aceptó DEC-082 y push1520256/e17843a cumplido; test DB/docs
 no generó CI Linux nueva. Ejecutor aislado local6b397f6: un hilo afín/factories,
 intent/result frozen, receipts/cache sin callbacks Qt, admisión/epoch/barrera
 y seis OFF sistémicos/close. Sin abort/retry/ACK ficticio ni wiring Main/Views.
 30 nuevas;1060 oficiales/cleanup antes del ajuste final de arranque y117 finales
 por perfil Windows/Linux PASS. Fallo restringido asyncio/socketpair diagnosticado
 con sonda independiente; fallo OS Thread.start reproducido/corregido antes de commit.
-Guía DESKTOP_CONTROL_OWNER.md. Propio push/CI pendientes; siguiente bridge Qt
-de receipts/cache/eventos queued, todavía sin wiring parcial. No UX/latencia real
+Guía DESKTOP_CONTROL_OWNER.md. Propio push/CI cumplidos arriba; bridge Qt local
+posterior94e299e, todavía sin wiring parcial. No UX/latencia real
 mejorada ni factory productiva/telemetría nueva. #27 Fase31 permanece OPEN.
 
 Historial del corte de diseño (su Proposed fue aceptado después):

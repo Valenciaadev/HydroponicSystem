@@ -1002,13 +1002,21 @@ no fallo actual probado. Test-only local1520256 añade tres casos DB,1032
 oficiales/cleanup y76 focales Windows PASS; sonda secuencial12 PASS solo modelo.
 Propuesta: descartar manual no iniciado al logout/salida, terminar iniciado,
 seis OFF/close con espera visible; Automation continúa tras logout/barrera.
-Nuevo local6b397f6 implementa owner AISLADO, sin wiring: Thread afín/factories,
+6b397f6 implementa owner AISLADO, sin wiring: Thread afín/factories,
 cola/epoch/barrera, snapshots/receipts públicos y seis OFF/close sin abort/retry.
 30 nuevas;1060 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup antes del
 ajuste final de arranque,117 finales por perfil Windows/Linux PASS. Sonda OS
 Thread.start/join reproducida y corregida antes de commit. Guía
-DESKTOP_CONTROL_OWNER.md; propio push/CI pendientes, después bridge Qt/cache/
-eventos queued y pruebas de vida/destrucción antes de integración completa.
+DESKTOP_CONTROL_OWNER.md; push6b397f6/b887f88 cumplido, CI39002637323 SUCCESS
+ambos intento1,920/875 UI/API (1 skip cada uno),30 owner en ambos,15 scripts y
+ambos27 media/runtime/renders/artifacts PASS. Sin rerun.
+Bridge Qt aislado local94e299e: receipts/cache públicos frozen, wake queued
+acotada, epoch/generación/reentrada, busy hasta reconcile y shutdown_ready tras
+OFF/close+join(0).25 nuevas/142 focales por perfil Windows/Linux y1087 oficiales
+Corev7/MariaDB10.6 temporal/cleanup PASS. DESKTOP_CONTROL_QT_BRIDGE.md.
+Propio push/CI del bridge pendientes; después auditar/preparar integración
+conjunta de factories afines/suscripción/ingestión/medidas/errores públicos/
+controller/reconciliación/cierre antes de quit, no wiring parcial/doble engine.
 Control Main/Views sigue síncrono, sin SQL, factory productiva ni wiring nuevo.
 No transporte
 real ni hardware. No mover lo físico de golpe ni cambiar
