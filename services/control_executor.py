@@ -12,6 +12,7 @@ from threading import Condition, Event, Thread, current_thread
 from uuid import UUID, uuid4
 
 from config.logging_config import get_logger, log_event
+from services.control_validation import control_failure_code
 
 
 LOGGER = get_logger(__name__)
@@ -326,7 +327,8 @@ class ControlExecutor:
             return ControlResult(receipt.request_id, job.kind, "completed")
         except Exception as error:
             self._log_failure(error, job.kind)
-            return ControlResult(receipt.request_id, job.kind, "unconfirmed", code="RESULT_UNCONFIRMED")
+            return ControlResult(receipt.request_id, job.kind, "unconfirmed",
+                                 code=control_failure_code(error, job.kind))
 
     def _run(self):
         ports, terminal_job, terminal_result = None, None, None

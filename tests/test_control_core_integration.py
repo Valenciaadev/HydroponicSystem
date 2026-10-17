@@ -1,0 +1,208 @@
+"""Real Core via the official temporary MariaDB verifier only; no hardware.
+
+Packaging tests deliberately do not execute this DB module. All fixture rows
+and six actuator states are restored before the disposable DB is removed.
+"""
+from datetime import datetime
+from decimal import Decimal
+from threading import get_ident
+import unittest
+from unittest.mock import patch
+from uuid import uuid4
+
+from models.db_connection import connect_v2_db
+from models.repositories import base
+from models.repositories.actuator_repository import ActuatorRepository
+from models.repositories.automation_repository import AutomationRepository
+from models.repositories.user_repository import UserRepository
+from services.automation_engine import AutomationEngine
+from services.control_executor import ControlExecutor, ControlIntent, SAFE_OFF_KEYS
+from services.control_ports_factory import CoreControlPortsFactory
+
+
+class ControlCoreIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.repository = ActuatorRepository()
+        self.original = [self.repository.get_by_key(key) for key in SAFE_OFF_KEYS]
+        self.executor = self.ports = None
+        self.rule_id = None
+        self.connections = []
+        user = UserRepository().create_user(
+            first_name="Control integration", paternal_last_name="Synthetic", maternal_last_name="",
+            email="control-" + str(uuid4()) + "@example.invalid", phone="",
+            password_hash="synthetic-not-for-authentication", role_key="operator",
+        )
+        self.actor_id = user["id"]
+        def fresh_connection():
+            connection = connect_v2_db()
+            self.connections.append((get_ident(), connection))
+            return connection
+        patcher = patch.object(base, "connect_v2_db", side_effect=fresh_connection)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        clock = patch.object(AutomationEngine, "_utc_now_naive", return_value=datetime(2020, 1, 1, 12))
+        clock.start()
+        self.addCleanup(clock.stop)  # recovery never touches unrelated 2026 fixtures
+
+    def tearDown(self):
+        if self.executor is not None:
+            self.executor.leave(exit_process=True)
+            self.assertTrue(self.executor.join(5))
+        command_uuids = ([command["command_uuid"] for command in self.ports.gateway.submitted_commands]
+                         if self.ports is not None and hasattr(self.ports.gateway, "submitted_commands") else [])
+        connection = connect_v2_db()
+        cursor = connection.cursor()
+        try:
+            connection.start_transaction()
+            if self.rule_id is not None:
+                cursor.execute("DELETE FROM automation_executions WHERE automation_rule_id = %s", (self.rule_id,))
+                cursor.execute("DELETE FROM automation_schedules WHERE automation_rule_id = %s", (self.rule_id,))
+                cursor.execute("DELETE FROM automation_rules WHERE automation_rule_id = %s", (self.rule_id,))
+            for command_uuid in command_uuids:
+                cursor.execute("DELETE FROM actuator_commands WHERE command_uuid = %s", (command_uuid,))
+            for original in self.original:
+                cursor.execute(
+                    "UPDATE actuator_states SET desired_state=%s, reported_state=%s, availability_key=%s, "
+                    "desired_changed_at=%s, reported_at=%s, last_seen_at=%s WHERE actuator_id=%s",
+                    (original["desired_state"], original["reported_state"], original["availability_key"],
+                     original["desired_changed_at"], original["reported_at"], original["last_seen_at"], original["actuator_id"]),
+                )
+            cursor.execute("DELETE FROM user_profiles WHERE user_id = %s", (self.actor_id,))
+            cursor.execute("DELETE FROM users WHERE id = %s", (self.actor_id,))
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            cursor.close()
+            connection.close()
+
+    def make(self, development=True):
+        factory = CoreControlPortsFactory(development)
+        def capture():
+            self.ports = factory()
+            return self.ports
+        self.executor = ControlExecutor(capture)
+        self.assertEqual(self.executor.start().result(5).code, "")
+        return self.executor
+
+    def intent(self, key="fan", kind="set_state", **changes):
+        values = dict(kind=kind, actuator_key=key, epoch=self.executor.snapshot().epoch,
+                      actor_id=self.actor_id, target_state=1 if kind == "set_state" else None)
+        values.update(changes)
+        return ControlIntent(**values)
+
+    def assert_no_reported_change(self):
+        for original in self.original:
+            current = self.repository.get_by_key(original["actuator_key"])
+            for field in ("reported_state", "reported_at", "last_seen_at", "availability_key"):
+                self.assertEqual(current[field], original[field])
+
+    def assert_closed_affine_connections(self):
+        self.assertTrue(self.connections)
+        self.assertEqual(len({thread for thread, _ in self.connections}), 1)
+        self.assertNotEqual(self.connections[0][0], get_ident())
+        self.assertTrue(all(not connection.is_connected() for _, connection in self.connections))
+
+    def test_manual_core_identity_none_dev_and_six_off_use_real_sent_not_ack(self):
+        executor = self.make()
+        human = executor.submit(self.intent()).result(5)
+        dev = executor.submit(self.intent("water_pump", actor_id=None)).result(5)
+        self.assertTrue(human.accepted)
+        self.assertTrue(dev.accepted)
+        self.assertEqual(self.repository.get_command_by_uuid(human.command_uuid)["requested_by_user_id"], self.actor_id)
+        self.assertIsNone(self.repository.get_command_by_uuid(dev.command_uuid)["requested_by_user_id"])
+        self.assertTrue(executor.leave(exit_process=True).result(5).accepted)
+        self.assertTrue(executor.join(5))
+        self.assertEqual(len(self.ports.gateway.submitted_commands), 8)
+        for command in self.ports.gateway.submitted_commands:
+            persisted = self.repository.get_command_by_uuid(command["command_uuid"])
+            self.assertEqual(persisted["status_key"], "sent")
+        for command in self.ports.gateway.submitted_commands[-6:]:
+            self.assertIsNone(command["requested_by_user_id"])
+            self.assertEqual(command["target_state"], 0)
+        self.assert_no_reported_change()
+        self.assert_closed_affine_connections()
+
+    def test_dose_core_decimal_calibration_actor_and_no_confirmed_application(self):
+        connection = connect_v2_db()
+        cursor = connection.cursor()
+        try:
+            cursor.execute("SELECT COUNT(*) FROM nutrient_applications")
+            before = cursor.fetchone()[0]
+        finally:
+            cursor.close()
+            connection.close()
+        executor = self.make()
+        result = executor.submit(self.intent("flora_grow_pump", "dose", amount_ml=Decimal("8.3"))).result(5)
+        self.assertTrue(result.accepted)
+        command = self.repository.get_command_by_uuid(result.command_uuid)
+        self.assertEqual(command["status_key"], "sent")
+        self.assertEqual(command["duration_ms"], 3452)
+        self.assertEqual(command["requested_by_user_id"], self.actor_id)
+        connection = connect_v2_db()
+        cursor = connection.cursor()
+        try:
+            cursor.execute("SELECT COUNT(*) FROM nutrient_applications")
+            self.assertEqual(cursor.fetchone()[0], before)
+        finally:
+            cursor.close()
+            connection.close()
+        self.assert_no_reported_change()
+        self.assert_closed_affine_connections()
+
+    def test_once_automation_claims_and_sends_once_through_same_factory_services(self):
+        # A deterministic old clock isolates this rule from other fixtures due
+        # in 2026, without editing/pausing their durable schedules.
+        now = datetime(2020, 1, 1, 12)
+        repository = AutomationRepository()
+        rule = repository.create_rule(
+            dict(rule_uuid=str(uuid4()), name="Isolated control once", actuator_id=self.original[1]["actuator_id"],
+                 nutrient_id=None, action_key="set_state", target_state=1, duration_seconds=None,
+                 amount_ml=None, created_by_user_id=None, is_enabled=True),
+            dict(schedule_type="once", once_at_utc=now, time_of_day=None, timezone_name=None,
+                 next_run_at=now, misfire_grace_seconds=300),
+        )
+        self.rule_id = rule["automation_rule_id"]
+        with patch.object(AutomationEngine, "_utc_now_naive", return_value=now):
+            executor = self.make()
+            self.assertEqual(executor.tick().result(5).outcome, "completed")
+            self.assertEqual(executor.tick().result(5).outcome, "completed")
+        executions = repository.list_executions(rule_uuid=rule["rule_uuid"])
+        self.assertEqual(len(executions), 1)
+        self.assertEqual(executions[0]["status_key"], "dispatched")
+        self.assertEqual(executions[0]["command_status_key"], "sent")
+        self.assertEqual(len(self.ports.gateway.submitted_commands), 1)
+        self.assertIsNone(self.ports.gateway.submitted_commands[0]["requested_by_user_id"])
+        self.assertFalse(repository.get_rule(rule["rule_uuid"])["is_enabled"])
+        self.assert_no_reported_change()
+        # repository above was created in the test thread; only assert the
+        # factory's connections, not unrelated setup/audit calls.
+        owner_connections = [(thread, connection) for thread, connection in self.connections if thread != get_ident()]
+        self.assertTrue(owner_connections)
+        self.assertTrue(all(not connection.is_connected() for _, connection in owner_connections))
+
+    def test_disabled_profile_has_no_fake_command_acceptance_or_reported_evidence(self):
+        executor = self.make(False)
+        result = executor.submit(self.intent()).result(5)
+        self.assertIsNone(result.accepted)
+        self.assertIsNone(result.command_uuid)
+        self.assertEqual(result.code, "RESULT_UNCONFIRMED")
+        off = executor.leave(exit_process=True).result(5)
+        self.assertFalse(off.accepted)
+        self.assertEqual(off.code, "EDGE_UNAVAILABLE")
+        self.assert_no_reported_change()
+
+    def test_real_service_tiny_dose_returns_only_existing_public_validation_without_command(self):
+        executor = self.make()
+        result = executor.submit(self.intent("flora_grow_pump", "dose", amount_ml=Decimal("0.0001"))).result(5)
+        self.assertEqual(result.code, "DOSE_NOT_POSITIVE")
+        self.assertEqual(result.outcome, "unconfirmed")
+        self.assertIsNone(result.accepted)
+        self.assertIsNone(result.command_uuid)
+        self.assertEqual(self.ports.gateway.submitted_commands, [])
+        self.assert_closed_affine_connections()
+
+
+if __name__ == "__main__":
+    unittest.main()

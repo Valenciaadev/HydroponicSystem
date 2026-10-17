@@ -1,18 +1,14 @@
 """Safe presentation of control failures; never infer physical rollback/ACK."""
 import logging
+from types import MappingProxyType
 
 from config.logging_config import get_logger, log_event
+from services.control_validation import DOSING_ERROR_CODES, control_failure_code
 
 
 LOGGER = get_logger(__name__)
-SAFE_DOSING_ERRORS = frozenset({
-    "La dosis debe ser un número válido.",
-    "La dosis debe ser un número finito.",
-    "La dosis debe ser mayor a 0 ml.",
-    "El actuador no corresponde a una bomba dosificadora.",
-    "La dosis solicitada produce una duración física inválida.",
-    "No existe un nutriente activo asociado a este actuador.",
-})
+SAFE_DOSING_ERRORS = frozenset(DOSING_ERROR_CODES)
+_DOSING_MESSAGES_BY_CODE = MappingProxyType({code: message for message, code in DOSING_ERROR_CODES.items()})
 
 
 def report_control_failure(error, operation):
@@ -24,8 +20,12 @@ def report_control_failure(error, operation):
 
 
 def dosing_failure_message(error):
-    if isinstance(error, ValueError) and str(error) in SAFE_DOSING_ERRORS:
-        return str(error)
+    return control_result_failure_message(control_failure_code(error, "dose"))
+
+
+def control_result_failure_message(code):
+    if type(code) is str and code in _DOSING_MESSAGES_BY_CODE:
+        return _DOSING_MESSAGES_BY_CODE[code]
     return (
         "No se pudo confirmar el resultado de la solicitud. "
         "Revisa su estado antes de volver a intentarlo; no se ha reintentado automáticamente."
