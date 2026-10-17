@@ -1,14 +1,14 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-10-16**. Leer junto con `AGENTS.md`; Git y código real
+Actualizado: **2026-10-17**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: DEC-082 aceptada; c18e01e/e088c52/c5edb3d publicados por autorización. Propia CI39006924900 SUCCESS ambos jobs intento1. Factory Core/códigos y heartbeat robusto sin wiring activo. Local2c50a7e caracteriza telemetría con ocho casos;104 focales por perfil Windows/Linux PASS. HARD GATE I: política de presión/drenaje propuesta, aún no aceptada. Integración/telemetría y fases32–34 pendientes.**
+HD-022 / Desktop #27: DEC-082/DEC-083 aceptadas. Push2c50a7e/11bc3da cumplido; CI39011160167 SUCCESS ambos jobs intento1. Inbox afín localc61c982, sin wiring Main/Views;1143 oficiales/cleanup y129 focales finales por perfil Windows/Linux PASS. Propio push/CI del inbox pendientes. Integración/controller/telemetría queued y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `c5edb3d` con `c18e01e` y `e088c52`; CI39006924900 SUCCESS ambos intento1,961/916 UI/API | `2c50a7e` tests de contrato de telemetría + checkpoint; push propio pendiente, política de presión PROPOSED |
+| Desktop `feature/db-v2` | `11bc3da` con `2c50a7e`; CI39011160167 SUCCESS ambos intento1,969/924 UI/API | `c61c982` inbox afín + checkpoint; push/CI propios pendientes, DEC-083 aceptada, sin wiring |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Owner/bridge/factory publicados con CI propia verde; CI39006924900 de preparación SUCCESS ambos intento1. Main/Views siguen síncronos. Auditoría de telemetría2c50a7e: callbacks afines al productor, unsubscribe/close no son barreras; ocho casos/104 focales por perfil PASS. HARD GATE I antes de recepción nueva: presión/drenaje propuestos, no aceptados. Después controller/reconciliación y wiring conjunto. Sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **DEC-083 aceptada explícitamente tras explicación de RAM/productor/cierre y límites DB/proceso. Auditoría publicada/CI39011160167 verde ambos intento1. Inbox afín localc61c982 + factory Core extendida, sin wiring;1143 oficiales/cleanup y129 focales finales por perfil PASS. Main/Views siguen síncronos. Después propia CI, bridge queued de telemetría, controller/reconciliación/salida y wiring conjunto. Sin cambios físicos. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -172,6 +172,40 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-17: usuario aceptó política y autorizó push2c50a7e/11bc3da tras explicación
+de cola RAM y límites. DEC-083 Accepted; no repetir ese gate funcional. Push
+cumplido, propia CI39011160167 sobre11bc3da60e082d32b3d84f5a8f6fbf7b55e8ec35
+SUCCESS ambos intento1,969/924 UI/API (1 skip por job),ocho caracterizaciones/
+15 preparatorias/14 Summary confirmadas ambas;15 scripts y ambos27 media/
+runtime/renders/artifacts PASS, sin rerun. No acredita el inbox posterior local.
+
+Implementación localc61c982: TelemetryInbox, integración aislada en ControlExecutor
+y factory Core con MeasurementRepository/ingestión frescos. Capacidad32 queued+
+active externa y UN slot inline owner reservado para evitar auto-deadlock;
+productor no Qt espera, corte atómico rechaza no admitidos explícitamente.
+Control ordinario/telemetría alternan, OFF prioritario después de lo iniciado;
+logout conserva medidas. Se desuscribe con productores ya despertados, intenta
+todos los admitidos, suelta servicio y cierra/join. Sin abort/retry/ACK ni éxito
+DB/recuperación durable prometidos. Cache/receipts frozen, último resultado/
+última inserción y contadores, sin fila/excepción/widget. Capturado tardío no
+retiene servicio ni toca DB cerrada. Bridge de control existente espera join
+real incluso durante ingestión; NO transporta todavía las nuevas notificaciones.
+
+25 nuevas sin DB y dos Core temporales:129 focales finales por perfil Windows
+Qt windows explícito/Linux vendor/venv offline PASS.1143 oficiales fresh Corev7/
+MariaDB10.6 temporal PASS sin skips/fallos; cleanup/ausencia de
+hydrobox-automation-repository-test-20261017005245-0e5a9b confirmados. Después
+solo se precisó nombre del caso de arranque sin tocar cuerpo;129 finales lo
+cubren de nuevo. Compilación/pip check/diff/staging PASS. QA ignorado
+.hydrobox-review-20261017/control-inbox. No fallos nuevos ni rerun remoto.
+Paths/comandos/guard de ambos jobs incluyen25 casos nuevos; dos Core nuevos
+solo locales, no atribuirlos a CI Linux sin DB ni sumar conteos solapados.
+No Main/Views/SQL/gateway/transporte/hardware/DB persistente/Web/Mobile nuevos.
+DESKTOP_CONTROL_TELEMETRY_POLICY.md. Pedir push propio inbox/checkpoint y verificar
+SU CI antes de extender bridge queued y controller/reconciliación/wiring conjunto.
+
+Historial del gate de telemetría (ya aceptado arriba):
 
 Push autorizado c18e01e/e088c52/c5edb3d cumplido: origin en c5edb3d,
 SHA c5edb3d486c98917b219ba04cf8def1a56fa0dcb. Propia CI39006924900 SUCCESS ambos
@@ -196,8 +230,8 @@ salida corta admisión con rechazo explícito para no admitidos, termina iniciad
 prioriza seis OFF y luego intenta todos los snapshots admitidos antes de close/
 join. Puede demorar publicación/salida; fallo DB/proceso no promete conservación
 durable ni ACK. Sin retry/rollback ficticio. Logout no descarta mediciones.
-Política NO aceptada, no extender DEC-082 de control a telemetría implícitamente.
-Pedir aceptación y push propio del test/checkpoint antes de implementar; no
+En ese corte la política NO estaba aceptada; posteriormente el usuario aceptó
+explícitamente DEC-083 y se cumplió el push propio, como figura arriba. No
 otro issue ni hardware. Controller/reconciliación/salida/wiring siguen después.
 
 Historial de preparación (evidencia local previa al push):
@@ -1567,16 +1601,23 @@ artifacts verdes. Sin rerun. Cinco Core DB solo locales, no atribuirles CI Linux
 1108 oficiales/cleanup y173 finales por perfil pertenecen a ese corte previo.
 No usar39004595764 como evidencia de preparación ni39006924900 como CI de
 los ocho tests nuevos de telemetría.
-Local2c50a7e añade ocho caracterizaciones sin cambiar runtime;104 focales por
-perfil Windows/Linux PASS. Política en DESKTOP_CONTROL_TELEMETRY_POLICY.md
-PROPOSED, HARD GATE I: no implementar presión/drenaje antes de aceptación.
-Pedir aprobación funcional explícita y push propio de test/checkpoint.
+Push2c50a7e/11bc3da cumplido; propia CI39011160167 SUCCESS ambos intento1,
+969/924 UI/API (1 skip cada uno),ocho caracterizaciones/15 preparatorias/14
+Summary confirmadas ambas y resto del pipeline verde. Usuario aceptó DEC-083
+tras explicación: no repetir gate funcional ni considerarlo autorización de
+pushes nuevos. Localc61c982 implementa inbox afín,25 nuevas sin DB +dos Core;
+1143 oficiales/cleanup y129 finales por perfil Windows/Linux PASS. Pedir push
+propio a Desktop origin/feature/db-v2 de inbox/checkpoint y verificar SU CI:
+25 test_control_telemetry +8 contrato/15 preparación/14 Summary, bridge/owner,
+guard/cobertura anterior/scripts/runtime/renders/27 media/artifacts en ambos.
+Sin retries para ocultar fallos. Core SQL solo local; no usar39011160167 como
+evidencia de la implementación nueva.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras aceptación de política y propia CI de tests,
-implementar recepción/ingestión en owner aislado y probar saturación, rechazo
-explícito, OFF prioritario/drenaje, callbacks tardíos, errores y Qt vivo. No
-descartar snapshots admitidos antes de intentar persistir; no prometer éxito
-ante fallo DB/proceso. Después controller/reconciliación
+y si se inicia/cierra issue**: tras propia CI del inbox, extender bridge para
+entregar estado/última inserción/errores de telemetría queued en Qt, acotado y
+con guardas de generación/reentrada/destrucción. Coalescer solo presentación
+POST ingestión, no snapshots pendientes de persistencia. Sin wiring de vistas
+todavía. Después controller global/reconciliación
 READ aunque se destruya la vista y cierre antes de quit. Luego wiring de TODAS
 las rutas manual/dosis/recovery/
 tick/SAFE_OFF/close sin compartir gateway Qt/owner ni doble engine. Conservar

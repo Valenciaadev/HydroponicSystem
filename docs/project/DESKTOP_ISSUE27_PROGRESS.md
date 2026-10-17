@@ -1,6 +1,6 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-16. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+2026-10-17. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
@@ -13,15 +13,18 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último push: c18e01e/e088c52/c5edb3d cumplido, CI39006924900 propia SUCCESS ambos
-intento1,961/916 UI/API (1 skip por job),15 preparatorias/14 Summary confirmadas
-ambas,15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
-Local2c50a7e: ocho caracterizaciones de telemetría actual;104 focales por perfil
-Windows/Linux PASS. Sin runtime/cola/wiring nuevos. Auditoría alcanza HARD GATE I:
-DESKTOP_CONTROL_TELEMETRY_POLICY.md propone frenar productor cuando se llena el
-inbox, priorizar OFF al salir y después intentar todos los snapshots admitidos.
-Puede demorar salida; sin éxito DB/replay/ACK garantizados. Requiere aceptación
-explícita antes de implementar; DEC-082 no la sustituye. #27/Fase31 OPEN.
+Último push2c50a7e/11bc3da cumplido: CI39011160167 propia SUCCESS ambos intento1,
+969/924 UI/API (1 skip por job),ocho contrato/15 preparación/14 Summary ambas,
+15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
+DEC-083 aceptada explícitamente tras explicar presión/RAM/cierre y límites.
+Localc61c982 implementa inbox afín con capacidad32 externa +un slot inline,
+presión en productor no Qt, corte/rechazo, OFF prioritario/drenaje, callbacks
+tardíos y caches/receipts públicos.25 nuevas sin DB +dos Core temporales;
+1143 oficiales/cleanup y129 finales por perfil Windows/Linux PASS. No Main/
+Views/SQL/gateway/contratos nuevos ni recuperación durable/ACK/retry físico.
+Propio push/CI pendientes. DESKTOP_CONTROL_TELEMETRY_POLICY.md. Después bridge
+queued de telemetría, controller/reconciliación/salida y wiring conjunto.
+#27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 
 Preparación anterior:94e299e/8749972 publicados por autorización, CI39004595764 SUCCESS
 ambos intento1,945/900 UI/API (1 skip por job),25 bridge confirmadas ambas;

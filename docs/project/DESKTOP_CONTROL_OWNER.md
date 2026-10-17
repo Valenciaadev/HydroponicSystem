@@ -93,12 +93,17 @@ heartbeat robusto,20 nuevas +1 variante,1108 oficiales/cleanup y173 por perfil
 Windows/Linux PASS. Publicados con c5edb3d; propia CI39006924900 SUCCESS ambos
 intento1,961/916 UI/API,15 preparatorias/14 Summary confirmadas ambas:
 DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. No atribuirle CI de padres.
-Auditoría local2c50a7e: ocho caracterizaciones/104 focales por perfil PASS,
-sin inbox nuevo. DESKTOP_CONTROL_TELEMETRY_POLICY.md PROPOSED, HARD GATE I.
+Auditoría2c50a7e publicada con11bc3da; CI39011160167 SUCCESS ambos intento1,
+969/924 UI/API y ocho casos ambas, resto del pipeline verde. DEC-083 aceptada.
+Localc61c982 añade inbox afín/ingestión/cache aislados, capacidad32 externa +un
+slot inline, presión/rechazo y drenaje tras OFF.25 nuevas sin DB +dos Core;
+1143 oficiales/cleanup y129 finales por perfil Windows/Linux PASS, sin wiring.
+DESKTOP_CONTROL_TELEMETRY_POLICY.md. Propio push/CI pendientes.
 
 Bridge94e299e ya entrega resultados/estados queued y conserva busy hasta
 reconcile explícito. Factory Core c18e01e construye servicios/repositorios
-afines sin activarse desde Main. Todavía faltan eventos/ingestión de telemetría,
+afines sin activarse desde Main. Ingestión afín existe aislada; todavía faltan
+delivery Qt de medidas/errores,
 selección de factory en controller, reconciliación READ real tras WRITE, controles/epoch
 del controller, cierre previo a quit con espera visible, y wiring de TODAS las
 rutas. El slot manual de este owner se libera al terminar operación, no al

@@ -2,8 +2,9 @@
 
 2026-10-16. Fase31/PERF-01/#27 OPEN. DEC-082 Accepted; no wiring activo.
 Código c18e01e; test-only e088c52, publicados con c5edb3d por autorización.
-CI39006924900 propia SUCCESS ambos jobs intento1, sin rerun. Siguiente recepción requiere aceptar primero
-la política propuesta en DESKTOP_CONTROL_TELEMETRY_POLICY.md (HARD GATE I).
+CI39006924900 propia SUCCESS ambos jobs intento1, sin rerun. DEC-083 aceptada
+2026-10-17 tras explicación; recepción afín localc61c982, sin wiring. Detalle
+en DESKTOP_CONTROL_TELEMETRY_POLICY.md; no repetir gate funcional aceptado.
 
 Logs/metadata verifican SHA c5edb3d486c98917b219ba04cf8def1a56fa0dcb,961/916
 UI/API (1 skip por job),15 preparatorias/14 Summary/25 bridge/30 owner en ambos,
@@ -40,12 +41,15 @@ No se cambia DosingService, normalización Decimal, calibración ni SQL.
 
 ## Antes del wiring conjunto
 
-1. Suscripción/ingestión de telemetría afín: callback actual puede ejecutarse en
+1. Suscripción/ingestión de telemetría afín: IMPLEMENTADA AISLADA c61c982 bajo
+   DEC-083, todavía sin selección desde Main. Callback actual puede ejecutarse en
    el hilo del productor. Nunca poner ingest/DB en Qt ni mandar QWidget al owner.
    No coalescer ni descartar snapshots ANTES de persistir; conservar identidad
    de evento, idempotencia, cero/missing, UTC y duplicados sin nuevas medidas.
    Definir y probar presión de entrada y cierre antes de conectar un productor.
-   Este corte NO crea cola/suscripción ni decide pérdida de medidas implícita.
+   El corte original de preparación no creaba cola; el inbox posterior prueba
+   presión/drenaje con25 nuevas sin DB +dos Core,1143 oficiales/cleanup y129
+   finales por perfil Windows/Linux PASS. Su propio push/CI pendientes.
 2. Controller global: autorización/actor/epoch en admisión, delivery de vistas
    obsoletas descartado y reconciliación READ aun si la página se destruye.
 3. Cierre antes de quit: Qt vivo y espera visible hasta operación iniciada,
@@ -104,6 +108,7 @@ solo en el verificador local, no inventar evidencia SQL/ARM64. Nuevos pushes
 requieren aprobación para verificar SU CI. Push de preparación cumplido arriba.
 Después entrada afín de telemetría con política de presión/cierre aceptada,
 controller/reconciliación y wiring conjunto, no transporte
-real ni decisiones implícitas de perder medidas. Auditoría posterior2c50a7e
-solo caracteriza contrato existente: ocho nuevas/104 focales por perfil Windows/
-Linux PASS, sin cola implementada. #27/Fase31 sigue OPEN.
+real ni decisiones implícitas de perder medidas. Auditoría2c50a7e/11bc3da ya
+publicada, CI39011160167 SUCCESS ambos intento1,969/924 UI/API y ocho casos ambas,
+resto del pipeline verde. El inbox posteriorc61c982 tiene evidencia separada
+arriba; no atribuirle CI vieja. #27/Fase31 sigue OPEN.

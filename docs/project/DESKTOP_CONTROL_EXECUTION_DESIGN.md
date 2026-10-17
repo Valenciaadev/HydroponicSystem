@@ -12,8 +12,11 @@ factory Core/códigos públicos y heartbeat robusto,20 nuevas +1 variante,
 DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Publicada con c5edb3d;
 propia CI39006924900 SUCCESS ambos intento1,961/916 UI/API y15 preparatorias/
 14 Summary confirmadas ambas. Auditoría2c50a7e: ocho caracterizaciones/104
-focales por perfil PASS; presión/drenaje PROPOSED en
-DESKTOP_CONTROL_TELEMETRY_POLICY.md (HARD GATE I antes de recepción nueva);
+focales por perfil PASS. Auditoría publicada con11bc3da, CI39011160167 SUCCESS
+ambos intento1,969/924 UI/API y ocho contrato ambas, resto verde. DEC-083 aceptada
+2026-10-17 tras explicación: localc61c982 implementa inbox/ingestión afín,25 nuevas
+sin DB +dos Core;1143 oficiales/cleanup y129 finales por perfil Windows/Linux
+PASS, propio push/CI pendientes. DESKTOP_CONTROL_TELEMETRY_POLICY.md;
 todavía sin integración en runtime. No transporte real,
 DB migration, responsabilidad Edge/API nueva ni sustitución del engine.
 
@@ -170,8 +173,9 @@ no relanzar automáticamente el batch entero ni fabricar confirmación.
    dosis, recovery/tick, SAFE_OFF y cierre. No publicar un híbrido que deje
    gateway compartido entre Qt y owner. Mantener standalone sync explícito.
    Preparación c18e01e verifica factory/servicios reales con Core temporal
-   y códigos seguros; entrada/ingestión de telemetría, presión/cierre y controller
-   global siguen pendientes ANTES del wiring. No pérdida de medidas implícita.
+   y códigos seguros. Ingestión/presión/drenaje aislados existen en c61c982 bajo
+   DEC-083, sin wiring. Después propia CI, delivery Qt de telemetría, controller
+   global/reconciliación antes de integrar. No pérdida de medidas implícita.
 4. Verificar None DEV/actor autenticado, rol, UUID/amount, calibración, claim,
    desired/reported y accepted/tracking/failure; snapshots READ obsoletos no
    re-habilitan ni sobrescriben reconciliación posterior al WRITE.

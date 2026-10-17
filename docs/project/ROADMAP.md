@@ -1026,12 +1026,17 @@ startup/dose corregidos, no causa específica del retraso original de timer.
 DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Push c18e01e/e088c52/c5edb3d cumplido;
 CI39006924900 propia SUCCESS ambos intento1,961/916 UI/API (1 skip cada uno),
 15 preparatorias/14 Summary ambas,15 scripts/27 media/runtime/renders/artifacts
-verdes, sin rerun. Local2c50a7e: ocho caracterizaciones/104 focales
-por perfil Windows/Linux PASS; sin cola nueva ni cambio runtime/SQL.
-HARD GATE I: DESKTOP_CONTROL_TELEMETRY_POLICY.md PROPOSED. Aceptar presión del
-productor/drenaje al cierre antes de implementar recepción sin descarte de
-admitidos antes del intento de persistencia. Sin garantía ante fallo DB/proceso.
-Después controller/reconciliación/salida y wiring conjunto, sin híbrido.
+verdes, sin rerun. Auditoría2c50a7e publicada con11bc3da: CI39011160167 SUCCESS
+ambos intento1,969/924 UI/API (1 skip cada uno),ocho contrato/15 preparación/
+14 Summary ambas y resto del pipeline verde. DEC-083 aceptada explícitamente
+2026-10-17 tras explicación de RAM/presión/cierre y límites DB/proceso.
+Localc61c982 implementa inbox afín (default32 +un slot inline), presión en
+productor no Qt, corte/rechazo, OFF prioritario/drenaje y caches públicos sin
+coalescer antes de ingestión.25 nuevas sin DB +dos Core:1143 oficiales/cleanup
+y129 finales por perfil Windows/Linux PASS. Propio push/CI pendientes.
+DESKTOP_CONTROL_TELEMETRY_POLICY.md. Sin recuperación durable/ACK/retry físico.
+Después propia CI, bridge queued de telemetría, controller/reconciliación/salida
+y wiring conjunto, sin híbrido. #27/Fase31 OPEN.
 Control Main/Views sigue síncrono; sin cambio SQL, transporte, gateway,
 calibración ni wiring nuevo. Factory existe aislada, no seleccionada desde Main.
 No transporte

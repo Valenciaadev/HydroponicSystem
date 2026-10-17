@@ -106,6 +106,8 @@ Fases32–34 y aceptación real siguen pendientes; no abrir/cerrar otra issue.
 
 ## Implementación local del inbox (sin wiring de aplicación)
 
+Código localc61c982; propio push/CI pendientes. No usar CI de11bc3da como propia.
+
 ControlExecutor acepta telemetry_capacity positivo estricto (default32).
 ControlPorts añade telemetry opcional; factories anteriores de cuatro puertos
 siguen sin suscripción. CoreControlPortsFactory crea MeasurementRepository y
