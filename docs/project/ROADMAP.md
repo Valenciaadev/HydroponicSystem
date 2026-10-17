@@ -1017,15 +1017,21 @@ Corev7/MariaDB10.6 temporal/cleanup PASS. DESKTOP_CONTROL_QT_BRIDGE.md.
 Push94e299e/8749972 cumplido, CI39004595764 SUCCESS ambos intento1,945/900
 UI/API (1 skip por job),25 bridge ambas,15 scripts/ambos27 media/runtime/
 renders/artifacts PASS. Sin rerun.
-Preparación localc18e01e: factory Core/servicios compartidos afines, códigos
+Preparación c18e01e: factory Core/servicios compartidos afines, códigos
 públicos de seis validaciones sin filas/excepciones ni accepted=False inventado.
 20 nuevas (15 sin DB +5 Core temporal); test-only e088c52 añade heartbeat160ms
 y espera real en Inicio.1108 oficiales fresh Corev7/MariaDB10.6/cleanup y173
 finales por perfil Windows/Linux PASS. Conservar errores de fixtures y test Qt
 startup/dose corregidos, no causa específica del retraso original de timer.
-DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Propio push/CI pendientes; después
-entrada afín de telemetría con presión/cierre sin pérdida de snapshots antes
-de persistir, controller/reconciliación/salida y wiring conjunto, sin híbrido.
+DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Push c18e01e/e088c52/c5edb3d cumplido;
+CI39006924900 propia SUCCESS ambos intento1,961/916 UI/API (1 skip cada uno),
+15 preparatorias/14 Summary ambas,15 scripts/27 media/runtime/renders/artifacts
+verdes, sin rerun. Local2c50a7e: ocho caracterizaciones/104 focales
+por perfil Windows/Linux PASS; sin cola nueva ni cambio runtime/SQL.
+HARD GATE I: DESKTOP_CONTROL_TELEMETRY_POLICY.md PROPOSED. Aceptar presión del
+productor/drenaje al cierre antes de implementar recepción sin descarte de
+admitidos antes del intento de persistencia. Sin garantía ante fallo DB/proceso.
+Después controller/reconciliación/salida y wiring conjunto, sin híbrido.
 Control Main/Views sigue síncrono; sin cambio SQL, transporte, gateway,
 calibración ni wiring nuevo. Factory existe aislada, no seleccionada desde Main.
 No transporte

@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-16**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: DEC-082 aceptada;94e299e/8749972 publicados y CI39004595764 SUCCESS ambos jobs intento1. Preparación localc18e01e: factory Core afín/códigos públicos, sin wiring activo. Test-only e088c52 endurece heartbeat de Inicio.20 nuevas +1 variante;1108 oficiales/cleanup y173 finales por perfil Windows/Linux PASS. Propio push/CI pendientes; integración/telemetría y fases32–34 pendientes.**
+HD-022 / Desktop #27: DEC-082 aceptada; c18e01e/e088c52/c5edb3d publicados por autorización. Propia CI39006924900 SUCCESS ambos jobs intento1. Factory Core/códigos y heartbeat robusto sin wiring activo. Local2c50a7e caracteriza telemetría con ocho casos;104 focales por perfil Windows/Linux PASS. HARD GATE I: política de presión/drenaje propuesta, aún no aceptada. Integración/telemetría y fases32–34 pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `8749972` con `94e299e`; CI39004595764 SUCCESS amd64/ARM64 intento1,25 bridge en ambos | `c18e01e` preparación Core + `e088c52` heartbeat + checkpoint; push/CI propios pendientes, DEC-082 Accepted |
+| Desktop `feature/db-v2` | `c5edb3d` con `c18e01e` y `e088c52`; CI39006924900 SUCCESS ambos intento1,961/916 UI/API | `2c50a7e` tests de contrato de telemetría + checkpoint; push propio pendiente, política de presión PROPOSED |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Owner y bridge publicados con CI propia verde. Factory Core/códigos localesc18e01e verificados con Core real temporal, sin wiring; Main/Views siguen síncronos. Tras propia CI de preparación/test, siguiente entrada afín de telemetría, presión/cierre y controller/reconciliación antes de integrar todas las rutas. Sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **Owner/bridge/factory publicados con CI propia verde; CI39006924900 de preparación SUCCESS ambos intento1. Main/Views siguen síncronos. Auditoría de telemetría2c50a7e: callbacks afines al productor, unsubscribe/close no son barreras; ocho casos/104 focales por perfil PASS. HARD GATE I antes de recepción nueva: presión/drenaje propuestos, no aceptados. Después controller/reconciliación y wiring conjunto. Sin cambios físicos. PERF-01/#27 abiertos**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,13 +173,42 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
+Push autorizado c18e01e/e088c52/c5edb3d cumplido: origin en c5edb3d,
+SHA c5edb3d486c98917b219ba04cf8def1a56fa0dcb. Propia CI39006924900 SUCCESS ambos
+jobs intento1 sin rerun:961/916 UI/API (1 skip cada uno),15 preparatorias,
+14 Summary,25 bridge y30 owner presentes en ambos;15 scripts y ambos27 media,
+runtime/renders/artifacts PASS. Logs/metadata en QA control-telemetry/. Esa CI
+NO incluye los ocho tests posteriores; cinco Core DB siguen con evidencia local.
+
+Local2c50a7e, TEST-ONLY: ocho caracterizaciones del gateway/ingestión existentes,
+sin implementar ni conectar inbox nuevo. Callback/READ/WRITE en hilo productor,
+concurrencia/reentrada, bloqueo secuencial, unsubscribe capturado, close sin
+drenaje, excepción/fanout parcial y False ignorado.104 focales por perfil Windows
+Qt windows explícito/Linux vendor/venv offline PASS; compile/pip check/diff y
+revisión de staging PASS. Paths/comandos/guard de ambos jobs conservan módulo.
+No cambio de producto/SQL: no repetir ni atribuir al corte los1108 oficiales
+del padre. QA ignorado control-telemetry/; contenedor Linux --rm/sin red.
+
+HARD GATE I encontrado ANTES de implementar recepción: inbox acotado no puede
+conservar flujo ilimitado sin frenar productor, descartar o añadir persistencia.
+DESKTOP_CONTROL_TELEMETRY_POLICY.md PROPONE frenar productor no Qt al llenarse;
+salida corta admisión con rechazo explícito para no admitidos, termina iniciado,
+prioriza seis OFF y luego intenta todos los snapshots admitidos antes de close/
+join. Puede demorar publicación/salida; fallo DB/proceso no promete conservación
+durable ni ACK. Sin retry/rollback ficticio. Logout no descarta mediciones.
+Política NO aceptada, no extender DEC-082 de control a telemetría implícitamente.
+Pedir aceptación y push propio del test/checkpoint antes de implementar; no
+otro issue ni hardware. Controller/reconciliación/salida/wiring siguen después.
+
+Historial de preparación (evidencia local previa al push):
+
 Push autorizado94e299e/8749972 cumplido: CI39004595764, SHA exacto
 87499729c215c9ac88ba1e8997df313ea6130f3b, ambos jobs SUCCESS intento1, sin rerun.
 945/900 UI/API (1 skip por job),25 ControlBridgeTests confirmadas en ambos,
 15 scripts y ambos27 media/runtime/renders/artifacts PASS. No acredita la
 preparación posterior local.
 
-Localc18e01e: CoreControlPortsFactory inerte con bool development
+c18e01e: CoreControlPortsFactory inerte con bool development
 explícito; crea recursos nuevos dentro del owner y comparte los mismos servicios
 commands/dosing con Automation, no conexiones SQL. Cleanup parcial acotado.
 Allowlist única de seis validaciones de dosis → códigos locales → mensajes fijos
@@ -204,9 +233,9 @@ con dosis tras cache ready; sonda reproduce startup+dose. Test corregido por
 request_id y retención explícita de arranque, sin cambiar bridge/producto.
 Última suite1108 PASS (runner completo fail-fast, sin skips/fallos). No rerun
 remoto ni atribuir estos fallos a CI/hardware/SQL sin prueba.
-DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Pedir push propio de preparación,
-test y checkpoint; verificar SU CI, luego entrada afín de telemetría con pruebas
-de presión/cierre y controller/reconciliación/salida antes del wiring conjunto,
+DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Preparación/test/checkpoint ya
+publicados; CI propia y gate de telemetría figuran arriba. Después entrada afín
+con política aceptada y controller/reconciliación/salida antes del wiring conjunto,
 no gateway híbrido. Sin cambio SQL/calibración/contratos/roles, .env, DB persistente,
 hardware, Jetson, servidor, deployment ni Web/Mobile/Firmware/Legacy; #27 OPEN.
 
@@ -1531,17 +1560,23 @@ runtime/renders/artifacts verdes, sin rerun. No acredita bridge nuevo.
 Push94e299e/8749972 cumplido: CI39004595764 SUCCESS ambos intento1,945/900
 UI/API (1 skip por job),25 bridge confirmadas ambas;15 scripts/ambos27 media/
 runtime/renders/artifacts PASS. No acredita preparación posterior.
-Localc18e01e + e088c52 + checkpoint: factory Core/códigos y heartbeat robusto,
-20 nuevas +1 variante,1108 oficiales/cleanup y173 finales por perfil Windows/
-Linux PASS. Pedir push Desktop origin/feature/db-v2 y verificar SU CI:
-15 preparatorias/14 Summary en ambos jobs, cinco Core DB son locales;
-cobertura anterior y guard,
-scripts/runtime/renders/27 media/artifacts, sin retries para esconder fallos.
-No usar39004595764 ni los runs de padres como evidencia de preparación local.
+c18e01e + e088c52 + c5edb3d publicados por autorización; CI39006924900 SUCCESS
+ambos intento1,961/916 UI/API (1 skip cada uno),15 preparatorias/14 Summary
+confirmadas ambas y cobertura anterior/guard/scripts/runtime/renders/27 media/
+artifacts verdes. Sin rerun. Cinco Core DB solo locales, no atribuirles CI Linux.
+1108 oficiales/cleanup y173 finales por perfil pertenecen a ese corte previo.
+No usar39004595764 como evidencia de preparación ni39006924900 como CI de
+los ocho tests nuevos de telemetría.
+Local2c50a7e añade ocho caracterizaciones sin cambiar runtime;104 focales por
+perfil Windows/Linux PASS. Política en DESKTOP_CONTROL_TELEMETRY_POLICY.md
+PROPOSED, HARD GATE I: no implementar presión/drenaje antes de aceptación.
+Pedir aprobación funcional explícita y push propio de test/checkpoint.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras propia CI de preparación/test, implementar
-entrada afín de telemetría y probar presión/cierre SIN perder snapshots antes
-de persistir ni tocar Qt desde productor. Después controller/reconciliación
+y si se inicia/cierra issue**: tras aceptación de política y propia CI de tests,
+implementar recepción/ingestión en owner aislado y probar saturación, rechazo
+explícito, OFF prioritario/drenaje, callbacks tardíos, errores y Qt vivo. No
+descartar snapshots admitidos antes de intentar persistir; no prometer éxito
+ante fallo DB/proceso. Después controller/reconciliación
 READ aunque se destruya la vista y cierre antes de quit. Luego wiring de TODAS
 las rutas manual/dosis/recovery/
 tick/SAFE_OFF/close sin compartir gateway Qt/owner ni doble engine. Conservar

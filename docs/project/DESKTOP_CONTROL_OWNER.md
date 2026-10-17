@@ -88,13 +88,16 @@ artifacts PASS, sin rerun. Corte posterior94e299e añade bridge Qt aislado,
 finales de arranque del owner. Bridge publicado con8749972, CI39004595764
 SUCCESS ambos intento1,25 bridge en ambos;945/900 UI/API (1 skip por job),
 15 scripts y ambos27 media/runtime/renders/artifacts PASS. Sin rerun.
-Preparación posterior localc18e01e + test-only e088c52: factory Core/códigos y
+Preparación posterior c18e01e + test-only e088c52: factory Core/códigos y
 heartbeat robusto,20 nuevas +1 variante,1108 oficiales/cleanup y173 por perfil
-Windows/Linux PASS. Propio push/CI de preparación pendientes:
+Windows/Linux PASS. Publicados con c5edb3d; propia CI39006924900 SUCCESS ambos
+intento1,961/916 UI/API,15 preparatorias/14 Summary confirmadas ambas:
 DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. No atribuirle CI de padres.
+Auditoría local2c50a7e: ocho caracterizaciones/104 focales por perfil PASS,
+sin inbox nuevo. DESKTOP_CONTROL_TELEMETRY_POLICY.md PROPOSED, HARD GATE I.
 
 Bridge94e299e ya entrega resultados/estados queued y conserva busy hasta
-reconcile explícito. Factory Core localc18e01e construye servicios/repositorios
+reconcile explícito. Factory Core c18e01e construye servicios/repositorios
 afines sin activarse desde Main. Todavía faltan eventos/ingestión de telemetría,
 selección de factory en controller, reconciliación READ real tras WRITE, controles/epoch
 del controller, cierre previo a quit con espera visible, y wiring de TODAS las

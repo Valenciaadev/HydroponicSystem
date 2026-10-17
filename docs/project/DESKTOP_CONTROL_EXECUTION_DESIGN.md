@@ -6,10 +6,14 @@ Ejecutor aislado6b397f6 publicado/verificado con b887f88:
 DESKTOP_CONTROL_OWNER.md,30 propias/117 finales por perfil;1060 oficiales antes
 del ajuste final de arranque en ese corte. CI39002637323 SUCCESS ambos intento1,
 30 owner en ambos. Bridge Qt94e299e publicado con8749972: CI39004595764 SUCCESS
-ambos intento1,25 bridge confirmadas ambas. Preparación localc18e01e/e088c52:
+ambos intento1,25 bridge confirmadas ambas. Preparación c18e01e/e088c52:
 factory Core/códigos públicos y heartbeat robusto,20 nuevas +1 variante,
 1108 oficiales/cleanup y173 finales por perfil Windows/Linux PASS;
-DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Propio push/CI de preparación pendientes;
+DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Publicada con c5edb3d;
+propia CI39006924900 SUCCESS ambos intento1,961/916 UI/API y15 preparatorias/
+14 Summary confirmadas ambas. Auditoría2c50a7e: ocho caracterizaciones/104
+focales por perfil PASS; presión/drenaje PROPOSED en
+DESKTOP_CONTROL_TELEMETRY_POLICY.md (HARD GATE I antes de recepción nueva);
 todavía sin integración en runtime. No transporte real,
 DB migration, responsabilidad Edge/API nueva ni sustitución del engine.
 
@@ -155,7 +159,7 @@ no relanzar automáticamente el batch entero ni fabricar confirmación.
 
 1. Owner/puertos/snapshots/resultados independientes de UI; factories fake y
    pruebas de afinidad, slot/admisión/barrera/close y errores ambiguos. Sin wiring.
-   IMPLEMENTADO6b397f6, publicado con CI propia. Factory Core localc18e01e,
+   IMPLEMENTADO6b397f6, publicado con CI propia. Factory Core c18e01e publicada,
    sin wiring productivo ni eventos de telemetría.
 2. Bridge Qt y cache/eventos queued; probar worker lento con Qt activo, ventana
    destruida y cierre antes de arrancar, sin objetos de vista retenidos.
@@ -165,7 +169,7 @@ no relanzar automáticamente el batch entero ni fabricar confirmación.
 3. Integrar TODAS las rutas de control del proceso bajo el mismo owner: manual,
    dosis, recovery/tick, SAFE_OFF y cierre. No publicar un híbrido que deje
    gateway compartido entre Qt y owner. Mantener standalone sync explícito.
-   Preparación localc18e01e verifica factory/servicios reales con Core temporal
+   Preparación c18e01e verifica factory/servicios reales con Core temporal
    y códigos seguros; entrada/ingestión de telemetría, presión/cierre y controller
    global siguen pendientes ANTES del wiring. No pérdida de medidas implícita.
 4. Verificar None DEV/actor autenticado, rol, UUID/amount, calibración, claim,

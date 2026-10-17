@@ -1,7 +1,15 @@
 # Preparación de integración de control
 
 2026-10-16. Fase31/PERF-01/#27 OPEN. DEC-082 Accepted; no wiring activo.
-Código localc18e01e; test-only e088c52. Propio push/CI pendientes.
+Código c18e01e; test-only e088c52, publicados con c5edb3d por autorización.
+CI39006924900 propia SUCCESS ambos jobs intento1, sin rerun. Siguiente recepción requiere aceptar primero
+la política propuesta en DESKTOP_CONTROL_TELEMETRY_POLICY.md (HARD GATE I).
+
+Logs/metadata verifican SHA c5edb3d486c98917b219ba04cf8def1a56fa0dcb,961/916
+UI/API (1 skip por job),15 preparatorias/14 Summary/25 bridge/30 owner en ambos,
+15 scripts y ambos27 media/runtime/renders/artifacts PASS. Cinco Core DB son
+pruebas locales anteriores; no forman parte del paquete Linux sin DB.
+Node20 uploader sigue como aviso no bloqueante histórico, no fallo nuevo.
 
 ## Auditoría y alcance de este corte
 
@@ -93,6 +101,9 @@ venv offline PASS, incluidos heartbeat160 ms y correlación Qt retenida.
 Compilación/pip check/diff/revisión de staging PASS. QA control-preparation/.
 15 preparatorias entran en paths/comandos/guard de ambos jobs; cinco Core DB
 solo en el verificador local, no inventar evidencia SQL/ARM64. Nuevos pushes
-requieren aprobación para verificar SU CI. Después entrada afín de telemetría
-con presión/cierre, controller/reconciliación y wiring conjunto, no transporte
-real ni decisiones implícitas de perder medidas. #27/Fase31 sigue OPEN.
+requieren aprobación para verificar SU CI. Push de preparación cumplido arriba.
+Después entrada afín de telemetría con política de presión/cierre aceptada,
+controller/reconciliación y wiring conjunto, no transporte
+real ni decisiones implícitas de perder medidas. Auditoría posterior2c50a7e
+solo caracteriza contrato existente: ocho nuevas/104 focales por perfil Windows/
+Linux PASS, sin cola implementada. #27/Fase31 sigue OPEN.

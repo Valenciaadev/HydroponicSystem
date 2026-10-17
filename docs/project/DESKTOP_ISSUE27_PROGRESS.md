@@ -13,10 +13,20 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último corte:94e299e/8749972 publicados por autorización, CI39004595764 SUCCESS
+Último push: c18e01e/e088c52/c5edb3d cumplido, CI39006924900 propia SUCCESS ambos
+intento1,961/916 UI/API (1 skip por job),15 preparatorias/14 Summary confirmadas
+ambas,15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
+Local2c50a7e: ocho caracterizaciones de telemetría actual;104 focales por perfil
+Windows/Linux PASS. Sin runtime/cola/wiring nuevos. Auditoría alcanza HARD GATE I:
+DESKTOP_CONTROL_TELEMETRY_POLICY.md propone frenar productor cuando se llena el
+inbox, priorizar OFF al salir y después intentar todos los snapshots admitidos.
+Puede demorar salida; sin éxito DB/replay/ACK garantizados. Requiere aceptación
+explícita antes de implementar; DEC-082 no la sustituye. #27/Fase31 OPEN.
+
+Preparación anterior:94e299e/8749972 publicados por autorización, CI39004595764 SUCCESS
 ambos intento1,945/900 UI/API (1 skip por job),25 bridge confirmadas ambas;
 15 scripts y ambos27 media/runtime/renders/artifacts PASS. Sin rerun.
-Preparación localc18e01e: factory Core con recursos nuevos y mismos servicios
+Preparación c18e01e: factory Core con recursos nuevos y mismos servicios
 manual/Automation afines; allowlist de validación → códigos públicos → mensaje
 fijo Qt sin excepción/fila/frames ni accepted=False inventado. Sin cambio SQL,
 calibración, dominio, roles, gateway o wiring activo.
@@ -25,9 +35,9 @@ heartbeat160ms;1108 oficiales/cleanup y173 finales por perfil Windows/Linux PASS
 Se conservan fallos locales de fixtures/ventana80ms y test Qt que confundía
 startup con dosis; corregidos con datos canónicos, evento real y request_id.
 No causa específica probada del retraso original de timer ni bug SQL/hardware.
-DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Propio push/CI pendientes; después
-entrada afín de telemetría con presión/cierre sin perder snapshots antes de
-persistir, controller/reconciliación/salida y luego wiring conjunto de todas las
+DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. Push cumplido arriba; después de
+aceptar política, entrada afín de telemetría sin descartar snapshots admitidos
+antes del intento de persistencia, controller/reconciliación/salida y wiring de las
 rutas, sin gateway híbrido/doble engine. #27 Fase31 OPEN; no inicia/cierra otra
 issue, no transporte/hardware ni acción en Jetson/servidor ahora.
 
