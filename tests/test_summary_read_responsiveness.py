@@ -51,12 +51,12 @@ class SummaryReadResponsivenessTests(unittest.TestCase):
             QTest.qWait(5)
         self.assertTrue(predicate())
 
-    def delayed(self, value, *, fails=False):
+    def delayed(self, value, *, fails=False, timeout=2):
         entered, release = Event(), Event()
         self.releases.append(release)
         def query(*args, **kwargs):
             entered.set()
-            release.wait(2)
+            release.wait(timeout)
             if fails:
                 raise RuntimeError(DIAGNOSTIC)
             return value
@@ -72,8 +72,20 @@ class SummaryReadResponsivenessTests(unittest.TestCase):
         return view
 
     def test_delayed_constructor_reads_run_in_worker_and_deliver_to_ui(self):
+        self._assert_constructor_read_is_responsive()
+
+    def test_delayed_heartbeat_still_proves_ui_liveness_while_query_is_held(self):
+        original = QTimer.start
+        def delayed_start(timer, *args):
+            # Reproduce a timer arriving beyond the old fixed 80 ms window.
+            # Keep the real event loop, blocked query and Qt thread assertions.
+            return original(timer, 160) if args == (5,) else original(timer, *args)
+        with patch.object(QTimer, "start", delayed_start):
+            self._assert_constructor_read_is_responsive()
+
+    def _assert_constructor_read_is_responsive(self):
         caller, workers = get_ident(), []
-        read, entered, release = self.delayed(CATALOG)
+        read, entered, release = self.delayed(CATALOG, timeout=5)
         query_finished = Event()
         def query(**kwargs):
             self.assertEqual(kwargs, {"strict": True})
@@ -100,8 +112,10 @@ class SummaryReadResponsivenessTests(unittest.TestCase):
             timer = QTimer()
             timer.timeout.connect(lambda: ticks.append((get_ident(), not query_finished.is_set())))
             timer.start(5)
-            QTest.qWait(80)
-            timer.stop()
+            try:
+                self.wait(lambda: any(thread == caller and blocked for thread, blocked in ticks))
+            finally:
+                timer.stop()
             self.assertTrue(any(thread == caller and blocked for thread, blocked in ticks),
                             "Qt debe procesar un evento mientras la consulta sigue bloqueada")
             self.assertEqual({thread for thread, _ in ticks}, {caller})
