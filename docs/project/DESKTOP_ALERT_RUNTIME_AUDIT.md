@@ -4,10 +4,10 @@ Actualización2026-10-18: diagnóstico e9f344a/a38b2ab publicado; propia
 CI39107628390 SUCCESS ambos intento1,1089/1044 UI/API (1 skip por job),8 runtime
 ambas y resto del pipeline verde. Preparación aislada posterior publicada con
 dd926e4/propia CI39109315217 SUCCESS ambos intento1. Wiring conjunto posterior
-LOCAL ya migra tick Main a worker, serializa admisión ACK y espera cierre
-compuesto control/READ Y avisos/finally. ACK humano sigue síncrono Qt; siguiente
-unidad worker humano. DESKTOP_ALERT_TICK_PREPARATION.md,
-DESKTOP_ALERT_RUNTIME_WIRING.md y CURRENT_STATE sustituyen el diagnóstico/orden
+publicado9a23814/efe8bfa con CI39112802554 verde ambos migra tick Main a worker,
+serializa admisión ACK y espera cierre compuesto control/READ Y avisos/finally.
+ACK worker posterior ya implementado LOCAL. DESKTOP_ALERT_TICK_PREPARATION.md,
+DESKTOP_ALERT_RUNTIME_WIRING.md, DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md y CURRENT_STATE sustituyen el diagnóstico/orden
 históricos de abajo; no volver a pedir pushes ya cumplidos.
 
 2026-10-17. Desktop #27 / PERF-01 continúa OPEN. Baseline publicado

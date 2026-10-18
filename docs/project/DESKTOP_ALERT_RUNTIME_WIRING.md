@@ -1,5 +1,10 @@
 # Avisos periódicos activos y cierre compuesto
 
+Actualización2026-10-18:9a23814/efe8bfa publicados; propia CI39112802554 SUCCESS
+ambos intento1. ACK worker posterior ya implementado LOCAL:
+DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md/CURRENT_STATE describen el presente.
+La frase «ACK sigue síncrono» de este corte histórico no describe Main actual.
+
 2026-10-18. Código local9a23814. Desktop #27 / Fase31 / PERF-01 OPEN. El usuario autorizó el wiring
 conjunto después de explicar tick de segundo plano, admisión común con «Ya la
 revisé» y espera de cierre. No es autorización de hardware, SQL, deployment o

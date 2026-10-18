@@ -5,11 +5,12 @@ Este documento sustituye el estado «sin wiring» de las guías preparatorias.
 No inicia/cierra otra issue ni activa hardware, transporte, relay o servidor.
 Código4ed09a8 publicado con28b56be; propia CI39089540692 SUCCESS ambos intento1.
 
-Actualización2026-10-18: wiring LOCAL de avisos extiende la espera de proceso a
+Actualización2026-10-18: wiring9a23814/efe8bfa publicado/CI39112802554 verde ambos extiende la espera de proceso a
 control/READ Y avisos/revisión/join, incluido finally/bloqueo de instancia.
 No cambia owner/SQL/transporte/control de este baseline. Ver
 DESKTOP_ALERT_RUNTIME_WIRING.md y CURRENT_STATE para evidencia/CI propias;
-esta CI histórica no acredita la extensión posterior.
+esta CI histórica no acredita la extensión posterior. ACK worker posterior
+LOCAL se documenta en DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md; misma barrera.
 
 ## Unidad integrada
 
