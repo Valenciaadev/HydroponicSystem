@@ -1,9 +1,12 @@
 """Human-readable notifications over the existing durable incident service."""
 from uuid import uuid4
 import logging
+from PyQt5 import sip
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 from services.alert_service import AlertService
+from controllers.alert_tick_controller import AlertTickController
+from controllers.control_controller import ControlController
 from views.presentation_text import local_time, notification_text
 from views.ui_components import EmptyStateCard
 from views.background import BackgroundCall
@@ -30,6 +33,7 @@ class AlertView(QWidget):
         self._accept_reads = True
         self._load_again = False
         self._snapshot_user_id = None
+        self._snapshot_session = None
         self._ack_pending = False
         self._ack_result = None
         root = QVBoxLayout(self)
@@ -76,6 +80,21 @@ class AlertView(QWidget):
         getter = getattr(self.parent_app, "get_authenticated_user_id", None)
         return getter() if callable(getter) else None
 
+    def _session(self):
+        controller = getattr(self.parent_app, "control_controller", None)
+        return controller.state.session if isinstance(controller, ControlController) else None
+
+    def _owns_review(self, user_id, session):
+        if sip.isdeleted(self) or not self._accept_reads:
+            return False
+        try:
+            return user_id == self._user_id() and session is self._session()
+        except Exception as error:
+            log_event(LOGGER, logging.ERROR, "desktop.alert.identity.failed",
+                      component="alert_view", operation="review_context",
+                      exception_type=type(error).__name__, outcome="failed")
+            return False
+
     def _show_notice(self, text=None, *, error=False):
         self.notice.setVisible(bool(text))
         if text:
@@ -95,23 +114,55 @@ class AlertView(QWidget):
         if user_id is None:
             self._show_notice("Inicia sesión para registrar que revisaste esta notificación.", error=True)
             return
-        if user_id != self._snapshot_user_id or not self._accept_reads:
+        session = self._session()
+        generation = self._read_generation
+        if user_id != self._snapshot_user_id or session is not self._snapshot_session or not self._accept_reads:
             self.refresh_async()
             return  # Never acknowledge an old card for a different session.
-        self._ack_pending = True
-        self._reader.cancel_delivery()
-        for button in self.action_buttons.values():
-            button.setEnabled(False)
-            button.setText("Guardando…")
+        controller = getattr(self.parent_app, "alert_controller", None)
+        controller = controller if isinstance(controller, AlertTickController) else None
+        lease = controller.begin_review() if controller is not None else None
+        if controller is not None and lease is None:
+            self._show_notice("Los avisos se están evaluando o la aplicación está cerrando. Vuelve a intentarlo cuando termine.", error=True)
+            return
+        attempted, confirmed = False, False
         try:
-            self.service.acknowledge(alert["alert_uuid"], user_id, f"desktop-alert-ack-{uuid4()}")
-            confirmed = True
+            # begin_review emits state: an earlier subscriber may logout, hide
+            # this panel, relogin as the same actor, or start closing Main.
+            if (self._ack_pending or generation != self._read_generation
+                    or user_id != self._snapshot_user_id or session is not self._snapshot_session
+                    or not self._owns_review(user_id, session)
+                    or (controller is not None and controller.state.closing)):
+                return
+            self._ack_pending = True
+            self._reader.cancel_delivery()
+            for button in self.action_buttons.values():
+                button.setEnabled(False)
+                button.setText("Guardando…")
+            attempted = True
+            try:
+                self.service.acknowledge(alert["alert_uuid"], user_id, f"desktop-alert-ack-{uuid4()}")
+                confirmed = True
+            except Exception as error:
+                log_event(LOGGER, logging.ERROR, "desktop.alert.ack.failed",
+                          component="alert_view", operation="acknowledge",
+                          exception_type=type(error).__name__, outcome="unconfirmed")
         except Exception as error:
-            log_event(LOGGER, logging.ERROR, "desktop.alert.ack.failed",
-                      component="alert_view", operation="acknowledge",
+            self._ack_pending = False
+            log_event(LOGGER, logging.ERROR, "desktop.alert.review.failed",
+                      component="alert_view", operation="review_context",
                       exception_type=type(error).__name__, outcome="unconfirmed")
-            confirmed = False
-        self._ack_result = confirmed, user_id
+            if not sip.isdeleted(self) and self._accept_reads:
+                self._show_notice("No se pudo preparar la revisión. Actualiza los avisos antes de continuar.", error=True)
+            return
+        finally:
+            if controller is not None:
+                controller.finish_review(lease, confirmed=confirmed if attempted else True)
+        if (generation != self._read_generation or not self._owns_review(user_id, session)
+                or (controller is not None and controller.state.closing)):
+            self._ack_pending = False
+            return
+        self._ack_result = confirmed, user_id, session
         # Re-read the durable status, never retry an ambiguous write or invent
         # resolution. The write remains synchronous; only its refresh is async.
         if self._defer_load:
@@ -200,11 +251,11 @@ class AlertView(QWidget):
             return False
         return self._start_read()
 
-    def _owns_result(self, generation, user_id):
+    def _owns_result(self, generation, user_id, session=None):
         if not self._accept_reads or generation != self._read_generation:
             return False
         try:
-            return user_id == self._user_id()
+            return user_id == self._user_id() and session is self._session()
         except Exception as error:
             log_event(LOGGER, logging.ERROR, "desktop.alert.identity.failed",
                       component="alert_view", operation="delivery",
@@ -216,23 +267,25 @@ class AlertView(QWidget):
         generation = self._read_generation
         try:
             user_id = self._user_id()
+            session = self._session()
             ready, query = self.repository.is_schema_ready, self.repository.list_alerts
             def read():
                 if not ready():
                     raise RuntimeError("Schema de avisos no disponible.")
                 return query(limit=200)
             def loaded(rows):
-                if not self._owns_result(generation, user_id):
+                if not self._owns_result(generation, user_id, session):
                     self._load_status = "idle"
                     self.render_notifications()
                     return
                 try:
                     self._snapshot_user_id = user_id
+                    self._snapshot_session = session
                     self._loaded(rows)
                 except Exception as error:
                     self._failed(error)
             def failed(error):
-                if self._owns_result(generation, user_id):
+                if self._owns_result(generation, user_id, session):
                     self._failed(error)
                 else:
                     self._load_status = "idle"
@@ -265,6 +318,7 @@ class AlertView(QWidget):
         self._reader.cancel_delivery()
         try:
             self._snapshot_user_id = self._user_id()
+            self._snapshot_session = self._session()
             self._loaded(self._read_alerts())
         except Exception as error:
             self._failed(error)
@@ -287,7 +341,7 @@ class AlertView(QWidget):
                     button.setEnabled(bool(button.property("reviewable")) and self._snapshot_user_id is not None)
             except Exception as error:
                 self._failed(error)
-        if result is not None and self._owns_result(self._read_generation, result[1]):
+        if result is not None and self._owns_result(self._read_generation, result[1], result[2]):
             if result[0] and self._load_status != "ready":
                 self._show_notice("Tu revisión se guardó, pero no se pudo actualizar el panel.", error=True)
             elif not result[0]:

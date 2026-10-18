@@ -68,7 +68,9 @@ class DesktopEdgeIntegrationTests(unittest.TestCase):
             window = main.AuthenticationWindow(
                 control_ports_factory=fixture.ports_factory,
                 control_repository_factory=fixture.repository_factory,
+                alert_service_factory=Mock,
             )
+        window.alert_controller.stop_scheduler()
         try:
             deadline = time.monotonic() + 3
             while not window.edge_available() and time.monotonic() < deadline:
@@ -78,7 +80,7 @@ class DesktopEdgeIntegrationTests(unittest.TestCase):
             self.assertFalse(hasattr(window, "edge_gateway"))
             self.assertFalse(hasattr(window, "automation_engine"))
         finally:
-            window.alert_timer.stop()
+            window.alert_controller.stop_scheduler()
             window.control_controller.request_exit()
             deadline = time.monotonic() + 3
             while not window.control_controller.state.closed and time.monotonic() < deadline:

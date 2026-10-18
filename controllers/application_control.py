@@ -1,7 +1,7 @@
 """Application-owned runtime: the only active control owner and quit barrier."""
 import logging
 
-from PyQt5.QtCore import QObject, QTimer, Qt, pyqtSignal, pyqtSlot
+from PyQt5.QtCore import QEventLoop, QObject, QTimer, Qt, pyqtSignal, pyqtSlot
 from PyQt5.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QVBoxLayout
 
 from config.logging_config import get_logger, log_event
@@ -59,6 +59,8 @@ class ApplicationControlRuntime(QObject):
     Factories are explicit inert worker factories, never an existing gateway or
     application/view/connection closure. Default production transport is disabled.
     """
+    shutdown_ready = pyqtSignal(object)
+
     def __init__(self, window, *, development, ports_factory=None,
                  repository_factory=ActuatorRepository):
         super().__init__(window)
@@ -71,15 +73,43 @@ class ApplicationControlRuntime(QObject):
         self.wait_dialog = None
         self.exit_result = None
         self._quitting = False
+        self._exit_presented = False
         self._inserted_id = None
         self._telemetry_errors = None
         self.controller.telemetry_changed.connect(self._telemetry)
         self.controller.bridge.telemetry_changed.connect(self._telemetry_status)
         self.controller.state_changed.connect(self._state)
         self.controller.shutdown_ready.connect(self._closed)
+        self.window.alert_controller.state_changed.connect(self._alerts_state)
+        self.window.alert_controller.shutdown_ready.connect(self._alerts_closed)
         app = QApplication.instance()
         app.setQuitOnLastWindowClosed(False)
         self.controller.start()  # factory/start/subscribe/recovery happen in owner
+
+    @property
+    def closed(self):
+        return self.controller.state.closed and self.window.alert_controller.state.closed
+
+    def wait_for_shutdown(self):
+        if self.closed:
+            return
+        wait = QEventLoop()
+        self.shutdown_ready.connect(wait.quit)
+        try:
+            if not self.closed:
+                wait.exec_()
+        finally:
+            self.shutdown_ready.disconnect(wait.quit)
+
+    @pyqtSlot(object)
+    def _alerts_state(self, state):
+        if self.wait_dialog is not None and not self.closed and self.controller.state.closed:
+            self.wait_dialog.message.setText(
+                "Esperando a que termine el guardado de avisos ya iniciado. No cierres el proceso.")
+
+    @pyqtSlot(object)
+    def _alerts_closed(self, result):
+        self._complete_exit()
 
     def activate(self, actor_id, role_key):
         self._inserted_id = None
@@ -122,12 +152,12 @@ class ApplicationControlRuntime(QObject):
             self.wait_dialog.raise_()
             return
         self.window.current_user = None
-        self.window.alert_timer.stop()
         # Show BEFORE invalidation/signals/cleanup; no exec_ or blocking wait.
         self.wait_dialog = ShutdownWaitDialog()
         self.wait_dialog.close_button.clicked.connect(self._finish_quit)
         self.wait_dialog.close_requested.connect(self._finish_quit)
         self.wait_dialog.show()
+        self.window.alert_controller.request_exit()
         self.controller.request_exit()
         self.window.release_control_views()
 
@@ -146,11 +176,24 @@ class ApplicationControlRuntime(QObject):
     @pyqtSlot(object)
     def _closed(self, result):
         self.exit_result = result
+        self._complete_exit()
+
+    def _complete_exit(self):
+        if not self.closed or self.exit_result is None or self._exit_presented:
+            return
+        self._exit_presented = True
+        result = self.exit_result
+        alerts = self.window.alert_controller.state
         telemetry = self.controller.bridge.telemetry.state
         control = result.control.result
         uncertain = (control.outcome != "accepted" or bool(control.failed_keys)
                      or control.tracking_warning or result.read_failed
-                     or telemetry.unconfirmed > 0 or telemetry.rejected > 0)
+                     or telemetry.unconfirmed > 0 or telemetry.rejected > 0
+                     or alerts.unconfirmed > 0 or alerts.notification_failed > 0)
+        log_event(LOGGER, logging.WARNING if alerts.unconfirmed or alerts.notification_failed else logging.INFO,
+                  "desktop.alert.shutdown.completed", component="alerts",
+                  failed=alerts.unconfirmed, notification_failed=alerts.notification_failed,
+                  outcome="unconfirmed" if alerts.unconfirmed or alerts.notification_failed else "completed")
         log_event(LOGGER, logging.WARNING if uncertain else logging.INFO,
                   "desktop.control.shutdown.completed", component="application_control",
                   outcome="unconfirmed" if uncertain else "completed",
@@ -162,6 +205,7 @@ class ApplicationControlRuntime(QObject):
                   duplicate=telemetry.duplicates, failed=telemetry.unconfirmed,
                   rejected=telemetry.rejected, outcome="unconfirmed" if uncertain else "completed")
         if self.wait_dialog is None:
+            self.shutdown_ready.emit(result)
             return
         self.wait_dialog.finished_waiting = True
         if uncertain:
@@ -169,6 +213,8 @@ class ApplicationControlRuntime(QObject):
                 "El cierre del ejecutor terminó, pero hubo resultados no confirmados. "
                 f"Apagados sin confirmar: {len(control.failed_keys)}. "
                 f"Mediciones sin confirmar: {telemetry.unconfirmed}; rechazadas: {telemetry.rejected}. "
+                f"Evaluaciones/revisiones de avisos sin confirmar: {alerts.unconfirmed}; "
+                f"intentos de notificación fallidos: {alerts.notification_failed}. "
                 + ("La consulta del estado guardado no pudo confirmarse. " if result.read_failed else "")
                 + ("El seguimiento o el cierre de la conexión no pudo confirmarse. "
                    if control.tracking_warning or control.code else "")
@@ -177,10 +223,11 @@ class ApplicationControlRuntime(QObject):
             self.wait_dialog.close_button.show()
         else:
             QTimer.singleShot(0, self._finish_quit)
+        self.shutdown_ready.emit(result)
 
     @pyqtSlot()
     def _finish_quit(self):
-        if not self.controller.state.closed:
+        if not self.closed or not self._exit_presented:
             return
         self._quitting = True
         if self.wait_dialog is not None:

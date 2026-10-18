@@ -1,4 +1,4 @@
-"""Prepared process owner for periodic alerts; NOT selected by Main yet."""
+"""Process owner for periodic alerts and admission of synchronous human review."""
 from dataclasses import dataclass
 import logging
 
@@ -18,6 +18,9 @@ class AlertTickState:
     closing: bool
     closed: bool
     last_result: AlertTickResult | None
+    unconfirmed: int = 0
+    notification_failed: int = 0
+    reviewing: bool = False
 
 
 class AlertTickController(QObject):
@@ -25,7 +28,8 @@ class AlertTickController(QObject):
 
     There is no pending evaluation queue. A timer request while busy is not
     admitted, and neither a failed tick nor closing automatically retries it.
-    This preparation cannot be wired independently of ACK admission/quit gates.
+    Human review reserves the same admission slot, but its existing service
+    still runs synchronously in Qt. Main owns both admission and quit gates.
     """
     state_changed = pyqtSignal(object)
     tick_finished = pyqtSignal(object)
@@ -43,6 +47,8 @@ class AlertTickController(QObject):
         self._factory = service_factory
         self._job = None
         self._last = self._error = None
+        self._review = None
+        self._unconfirmed = self._notification_failed = 0
         self._started = self._closing = self._closed = self._delivering = False
         self._startup_ms = startup_ms
         self._timer = QTimer(self)
@@ -57,8 +63,31 @@ class AlertTickController(QObject):
 
     @property
     def state(self):
-        return AlertTickState(self._job is not None or self._delivering,
-                              self._closing, self._closed, self._last)
+        return AlertTickState(self._job is not None or self._delivering or self._review is not None,
+                              self._closing, self._closed, self._last,
+                              self._unconfirmed, self._notification_failed, self._review is not None)
+
+    def stop_scheduler(self):
+        if self._on_owner():
+            self._startup.stop()
+            self._timer.stop()
+
+    def begin_review(self):
+        if not self._on_owner() or self._closing or self.state.busy:
+            return None
+        lease = self._review = object()
+        self.state_changed.emit(self.state)
+        return lease  # Caller must recheck session/closing after this emission.
+
+    def finish_review(self, lease, *, confirmed):
+        if not self._on_owner() or lease is None or lease is not self._review:
+            return False
+        self._review = None
+        if not confirmed:
+            self._unconfirmed += 1
+        self.state_changed.emit(self.state)
+        self._finish_close()
+        return True
 
     def _on_owner(self):
         return QThread.currentThread() == self.thread()
@@ -99,6 +128,8 @@ class AlertTickController(QObject):
 
     def _deliver(self, result):
         self._last = result
+        self._unconfirmed += int(result.outcome != "completed")
+        self._notification_failed += result.notification_failed
         self._delivering = True
         try:
             if result.outcome != "completed":
@@ -125,8 +156,7 @@ class AlertTickController(QObject):
         if not self._on_owner() or self._closing:
             return False
         self._closing = True
-        self._startup.stop()
-        self._timer.stop()
+        self.stop_scheduler()
         self.state_changed.emit(self.state)
         self._finish_close()
         return True

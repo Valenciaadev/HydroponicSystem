@@ -136,13 +136,13 @@ class ApplicationControlTests(unittest.TestCase):
         for window in self.windows:
             runtime = window.control_runtime
             runtime._finish_quit = lambda: None
-            runtime.controller.request_exit()
-            self.wait(lambda: runtime.controller.state.closed)
+            runtime.request_exit()
+            self.wait(lambda: runtime.closed)
             self.assertTrue(runtime.controller.executor.join(0))
             if runtime.wait_dialog is not None:
                 sip.delete(runtime.wait_dialog)
             self.app.removeEventFilter(runtime)
-            window.alert_timer.stop()
+            window.alert_controller.stop_scheduler()
         self.assertTrue(QThreadPool.globalInstance().waitForDone(3000))
         for widget in self.widgets:
             if not sip.isdeleted(widget):
@@ -158,9 +158,9 @@ class ApplicationControlTests(unittest.TestCase):
               patch.object(main.QTimer, "singleShot")):
             window = main.AuthenticationWindow(control_ports_factory=fixture.ports_factory,
                                                 control_repository_factory=fixture.repository_factory,
-                                                alert_service=Mock())
+                                                alert_service_factory=Mock)
         self.windows.append(window)
-        window.alert_timer.stop()
+        window.alert_controller.stop_scheduler()
         self.wait(lambda: window.control_controller.state.executor.state == "ready")
         return window, fixture
 

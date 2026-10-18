@@ -17,6 +17,7 @@ from models.repositories.actuator_repository import ActuatorRepository
 from services.actuator_command_service import ActuatorCommandService
 from services.application_lifecycle import ApplicationInstanceLock
 from controllers.application_control import ApplicationControlRuntime
+from controllers.alert_tick_controller import AlertTickController
 from services.alert_service import AlertService
 from services.edge_command_gateway import (
     DisabledEdgeCommandGateway,
@@ -128,7 +129,7 @@ class AuthenticationWindow(QDialog):
     edge_measurement_saved = pyqtSignal(dict)
 
     def __init__(self, *, control_ports_factory=None, control_repository_factory=ActuatorRepository,
-                 alert_service=None):
+                 alert_service_factory=AlertService):
         super().__init__()
 
         self.setWindowTitle("Sistema Hidropónico")
@@ -166,17 +167,12 @@ class AuthenticationWindow(QDialog):
         self.stack.setCurrentWidget(self.user_selection_view)
         center_on_available_screen(self)
 
-        self.alert_service = alert_service or AlertService()
-        self._alert_runtime_error = None
-        self.alert_timer = QTimer(self)
-        self.alert_timer.setInterval(30000)
-        self.alert_timer.timeout.connect(self._run_alert_tick)
-        self.alert_timer.start()
-        QTimer.singleShot(1000, self._run_alert_tick)
+        self.alert_controller = AlertTickController(alert_service_factory, parent=self)
         self.control_runtime = ApplicationControlRuntime(
             self, development=DEVELOPMENT_MODE, ports_factory=control_ports_factory,
             repository_factory=control_repository_factory,
         )
+        self.alert_controller.start()
 
     @property
     def control_controller(self):
@@ -192,40 +188,8 @@ class AuthenticationWindow(QDialog):
     def _run_alert_tick(self):
         runtime = getattr(self, "control_runtime", None)
         if runtime is not None and runtime.controller.state.closing:
-            return
-        try:
-            if not self.alert_service.repository.is_schema_ready():
-                raise RuntimeError("Core v6 de alertas aún no está instalado.")
-            summary = self.alert_service.tick()
-        except Exception as error:
-            # DB/notifier messages can contain private data and vary per row.
-            # Do not render or retain them, even for diagnostic deduplication.
-            signature = type(error).__name__
-            if signature != self._alert_runtime_error:
-                log_event(
-                    LOGGER,
-                    logging.WARNING,
-                    "alerts.runtime.suspended",
-                    component="alerts",
-                    operation="tick",
-                    exception_type=signature,
-                    outcome="suspended",
-                )
-            self._alert_runtime_error = signature
-            return
-
-        if self._alert_runtime_error is not None:
-            LOGGER.info("Evaluación de alertas reanudada.")
-        self._alert_runtime_error = None
-        if any(summary.values()):
-            log_event(
-                LOGGER,
-                logging.INFO,
-                "alerts.runtime.tick",
-                component="alerts",
-                outcome="completed",
-                **summary,
-            )
+            return False
+        return self.alert_controller.request_tick()
 
     def set_authenticated_user(
         self,
@@ -480,7 +444,7 @@ def _shutdown_safely(
 ):
     runtime = getattr(window, "control_runtime", None)
     if isinstance(runtime, ApplicationControlRuntime):
-        if not runtime.controller.state.closed:
+        if not runtime.closed:
             window.request_exit()
         return
     global _app_closing
@@ -581,14 +545,11 @@ def run_desktop_application(
             try:
                 _shutdown_safely(window, reason="finally")
                 runtime = getattr(window, "control_runtime", None)
-                if isinstance(runtime, ApplicationControlRuntime) and not runtime.controller.state.closed:
+                if isinstance(runtime, ApplicationControlRuntime) and not runtime.closed:
                     # Defensive fallback for direct third-party QApplication.quit
                     # or event-loop exit. Normal Home/login close waits BEFORE
                     # quit. Keep Qt delivery alive even on this fallback path.
-                    wait = QEventLoop()
-                    runtime.controller.shutdown_ready.connect(wait.quit)
-                    if not runtime.controller.state.closed:
-                        wait.exec_()
+                    runtime.wait_for_shutdown()
             except Exception:
                 pass
         instance_lock.release()

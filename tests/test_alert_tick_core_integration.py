@@ -21,6 +21,12 @@ class AlertTickCoreIntegrationTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_fresh_worker_preserves_durable_incident_and_notification_attempt(self):
+        self.assert_durable_tick(active_main=False)
+
+    def test_active_main_uses_fresh_affine_alert_service_and_composite_close(self):
+        self.assert_durable_tick(active_main=True)
+
+    def assert_durable_tick(self, *, active_main):
         subject = "tick-" + uuid4().hex
         now = datetime(2026, 10, 18, 12)
         trace, connections = [], []
@@ -52,7 +58,20 @@ class AlertTickCoreIntegrationTests(unittest.TestCase):
             trace.append(("factory", get_ident()))
             return FixedClockService(SnapshotRepository(fresh_connection))
 
-        controller = AlertTickController(factory)
+        window = None
+        if active_main:
+            from unittest.mock import patch
+            import main
+            from tests import test_application_control as fixtures
+            control = fixtures.RuntimeFixture()
+            with patch.multiple(main, WorkerLoginView=fixtures.StubWidget, AdminLoginView=fixtures.StubWidget,
+                                UserSelectionView=fixtures.StubWidget, TitleBar=fixtures.StubWidget):
+                window = main.AuthenticationWindow(control_ports_factory=control.ports_factory,
+                        control_repository_factory=control.repository_factory, alert_service_factory=factory)
+            controller = window.alert_controller
+            controller.stop_scheduler()
+        else:
+            controller = AlertTickController(factory)
         try:
             self.assertTrue(controller.request_tick())
             deadline = time.monotonic() + 10
@@ -86,12 +105,22 @@ class AlertTickCoreIntegrationTests(unittest.TestCase):
                 cursor.close()
                 connection.close()
         finally:
-            controller.request_exit()
+            if window is not None:
+                window.control_runtime._finish_quit = lambda: None
+                window.request_exit()
+            else:
+                controller.request_exit()
             deadline = time.monotonic() + 10
-            while not controller.state.closed and time.monotonic() < deadline:
+            def closed():
+                return window.control_runtime.closed if window is not None else controller.state.closed
+            while not closed() and time.monotonic() < deadline:
                 QTest.qWait(5)
-            self.assertTrue(controller.state.closed)
-            sip.delete(controller)
+            self.assertTrue(closed())
+            if window is not None:
+                sip.delete(window.control_runtime.wait_dialog)
+                sip.delete(window)
+            else:
+                sip.delete(controller)
 
 
 if __name__ == "__main__":

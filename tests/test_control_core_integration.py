@@ -220,8 +220,8 @@ class ControlCoreIntegrationTests(unittest.TestCase):
         with (patch.multiple(main, WorkerLoginView=StubWidget, AdminLoginView=StubWidget,
                              UserSelectionView=StubWidget, TitleBar=StubWidget),
               patch.object(main.QTimer, "singleShot")):
-            window = main.AuthenticationWindow(control_ports_factory=capture, alert_service=Mock())
-        window.alert_timer.stop()
+            window = main.AuthenticationWindow(control_ports_factory=capture, alert_service_factory=Mock)
+        window.alert_controller.stop_scheduler()
         self.executor = window.control_controller.executor
         page = None
         try:

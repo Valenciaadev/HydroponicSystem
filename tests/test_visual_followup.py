@@ -274,10 +274,9 @@ class VisualFollowupTests(unittest.TestCase):
             dose = ActuatorManagementDialog(None, "flora_grow_pump")
         from tests.test_application_control import RuntimeFixture
         fixture = RuntimeFixture()
-        alerts = Mock()
-        alerts.repository.is_schema_ready.return_value = False
         window = AuthenticationWindow(control_ports_factory=fixture.ports_factory,
-                                      control_repository_factory=fixture.repository_factory, alert_service=alerts)
+                                      control_repository_factory=fixture.repository_factory, alert_service_factory=Mock)
+        window.alert_controller.stop_scheduler()
         for dialog in (dose, window):
             dialog.show()
             self.app.processEvents()
@@ -288,7 +287,7 @@ class VisualFollowupTests(unittest.TestCase):
                     window.stack.setCurrentWidget(view)
                     self.app.processEvents()
                     self.assertIn("border: 1px solid white", window.styleSheet())
-                window.alert_timer.stop()
+                window.alert_controller.stop_scheduler()
                 window.control_controller.request_exit()
                 deadline = monotonic() + 3
                 while not window.control_controller.state.closed and monotonic() < deadline:
