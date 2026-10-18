@@ -38,6 +38,7 @@ on:
       - "tests/test_control_controller.py"
       - "tests/test_application_control.py"
       - "tests/test_application_alerts.py"
+      - "tests/test_alert_review.py"
       - "tests/test_alert_runtime.py"
       - "tests/test_alert_tick_controller.py"
       - "tests/test_control_reads.py"
@@ -123,6 +124,7 @@ on:
       - "tests/test_control_controller.py"
       - "tests/test_application_control.py"
       - "tests/test_application_alerts.py"
+      - "tests/test_alert_review.py"
       - "tests/test_alert_runtime.py"
       - "tests/test_alert_tick_controller.py"
       - "tests/test_control_reads.py"
@@ -263,6 +265,7 @@ jobs:
               tests.test_control_controller \
               tests.test_application_control \
               tests.test_application_alerts \
+              tests.test_alert_review \
               tests.test_alert_runtime \
               tests.test_alert_tick_controller \
               tests.test_control_reads \
@@ -432,6 +435,7 @@ jobs:
               tests.test_control_controller \
               tests.test_application_control \
               tests.test_application_alerts \
+              tests.test_alert_review \
               tests.test_alert_runtime \
               tests.test_alert_tick_controller \
               tests.test_control_reads \

@@ -1,4 +1,4 @@
-"""Process owner for periodic alerts and admission of synchronous human review."""
+"""Process owner for periodic evaluation and human-review WRITE/join."""
 from dataclasses import dataclass
 import logging
 
@@ -7,6 +7,7 @@ from PyQt5.QtCore import QObject, QThread, QTimer, pyqtSignal
 from config.logging_config import get_logger, log_event
 from services.alert_service import AlertService
 from services.alert_tick import AlertTickJob, AlertTickResult, _exception_type
+from services.alert_review import AlertReviewJob, AlertReviewRequest, AlertReviewResult
 
 
 LOGGER = get_logger(__name__)
@@ -28,11 +29,12 @@ class AlertTickController(QObject):
 
     There is no pending evaluation queue. A timer request while busy is not
     admitted, and neither a failed tick nor closing automatically retries it.
-    Human review reserves the same admission slot, but its existing service
-    still runs synchronously in Qt. Main owns both admission and quit gates.
+    Human review reserves the same admission slot before dispatch, then keeps
+    it through worker join and Qt delivery, even if the page has been destroyed.
     """
     state_changed = pyqtSignal(object)
     tick_finished = pyqtSignal(object)
+    review_finished = pyqtSignal(object, object)
     shutdown_ready = pyqtSignal(object)
 
     def __init__(self, service_factory=AlertService, *, parent=None,
@@ -48,6 +50,7 @@ class AlertTickController(QObject):
         self._job = None
         self._last = self._error = None
         self._review = None
+        self._review_job = None
         self._unconfirmed = self._notification_failed = 0
         self._started = self._closing = self._closed = self._delivering = False
         self._startup_ms = startup_ms
@@ -80,7 +83,8 @@ class AlertTickController(QObject):
         return lease  # Caller must recheck session/closing after this emission.
 
     def finish_review(self, lease, *, confirmed):
-        if not self._on_owner() or lease is None or lease is not self._review:
+        if (not self._on_owner() or lease is None or lease is not self._review
+                or self._review_job is not None or self._delivering):
             return False
         self._review = None
         if not confirmed:
@@ -88,6 +92,37 @@ class AlertTickController(QObject):
         self.state_changed.emit(self.state)
         self._finish_close()
         return True
+
+    def submit_review(self, lease, request):
+        if (not self._on_owner() or self._closing or lease is None or lease is not self._review
+                or self._review_job is not None or self._delivering
+                or type(request) is not AlertReviewRequest):
+            return False
+        try:
+            job = AlertReviewJob(self._factory, request)
+            job.start()
+        except Exception as error:
+            self._complete_review(AlertReviewResult(False, "ALERT_REVIEW_START_FAILED", _exception_type(error)))
+            return True  # Admitted and delivered uncertain, not silently retryable.
+        self._review_job = job
+        self._poll.start()
+        return True
+
+    def _complete_review(self, result):
+        lease = self._review
+        self._unconfirmed += int(not result.confirmed)
+        self._delivering = True
+        try:
+            if not result.confirmed:
+                log_event(LOGGER, logging.WARNING, "desktop.alert.ack.failed",
+                          component="alerts", operation="acknowledge", error_code=result.code,
+                          exception_type=result.exception_type, outcome="unconfirmed")
+            self.review_finished.emit(lease, result)
+        finally:
+            self._review = None
+            self._delivering = False
+        self.state_changed.emit(self.state)
+        self._finish_close()
 
     def _on_owner(self):
         return QThread.currentThread() == self.thread()
@@ -116,6 +151,14 @@ class AlertTickController(QObject):
         return True
 
     def _collect(self):
+        review = self._review_job
+        if review is not None:
+            result = review.collect()
+            if result is not None:
+                self._review_job = None
+                self._poll.stop()
+                self._complete_review(result)
+            return
         job = self._job
         if job is None:
             return

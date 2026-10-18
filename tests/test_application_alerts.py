@@ -1,5 +1,6 @@
 """Active alert scheduling, review admission and composite quit; synthetic I/O."""
 from threading import Event, get_ident
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 import unittest
 
@@ -9,7 +10,8 @@ from PyQt5.QtTest import QTest
 import main
 from tests import test_application_control as control_cases
 from tests.test_alert_tick_controller import Fixture
-from tests.test_alert_view import FakeRepository, FakeService, _alert
+from tests.test_alert_view import _alert
+from tests.test_alert_review import ReviewFixture
 from views.alert_view import AlertView
 
 
@@ -32,8 +34,15 @@ class ApplicationAlertTests(unittest.TestCase):
 
     def view(self, window):
         self.authenticate(window)
-        service = FakeService(FakeRepository([_alert()]))
-        view = AlertView(window, embed=True, service=service)
+        service = ReviewFixture()
+        self.releases.append(service.release)
+        tick_factory = window.alert_controller._factory
+        def fresh_service():
+            fresh = service.factory()
+            fresh.tick = lambda: tick_factory().tick()
+            return fresh
+        window.alert_controller._factory = fresh_service
+        view = AlertView(window, embed=True, service=SimpleNamespace(repository=service.repository))
         self.widgets.append(view)
         view.show()
         return view, service
@@ -168,15 +177,14 @@ class ApplicationAlertTests(unittest.TestCase):
     def test_review_reservation_blocks_tick_and_second_review_until_write_returns(self):
         window, _, fixture = self.alert_window()
         view, service = self.view(window)
-        original = service.acknowledge
-        observed = []
-        def review(*args):
-            observed.append((window.alert_controller.state.reviewing,
-                             window._run_alert_tick(), window.alert_controller.begin_review()))
-            original(*args)
-        service.acknowledge = review
+        service.release.clear()
         view._acknowledge(_alert())
-        self.assertEqual(observed, [(True, False, None)])
+        self.wait(service.entered.is_set)
+        self.assertTrue(window.alert_controller.state.reviewing)
+        self.assertFalse(window._run_alert_tick())
+        self.assertIsNone(window.alert_controller.begin_review())
+        service.release.set()
+        self.wait(lambda: not window.alert_controller.state.busy and not view._ack_pending)
         self.assertFalse(window.alert_controller.state.busy)
         self.assertEqual(len(service.acknowledged), 1)
         self.assertEqual(service.repository.alerts[0]["status_key"], "acknowledged")
@@ -220,28 +228,28 @@ class ApplicationAlertTests(unittest.TestCase):
     def test_unconfirmed_review_releases_lease_reloads_once_without_retry(self):
         window, _, fixture = self.alert_window()
         view, service = self.view(window)
-        service.acknowledge = Mock(side_effect=OSError("synthetic private ACK"))
+        service.failure = OSError("synthetic private ACK")
         view._acknowledge(_alert())
-        service.acknowledge.assert_called_once()
+        self.wait(lambda: not window.alert_controller.state.busy and not view._ack_pending)
+        self.assertEqual(len(service.attempts), 1)
         self.assertEqual(window.alert_controller.state.unconfirmed, 1)
         self.assertFalse(window.alert_controller.state.busy)
         self.assertIn("No se pudo confirmar", view.notice.text())
         self.assertNotIn("synthetic private", view.notice.text())
 
-    def test_close_during_sync_review_waits_for_release_and_suppresses_stale_panel(self):
+    def test_close_during_async_review_waits_for_release_and_suppresses_stale_panel(self):
         window, _, fixture = self.alert_window()
         view, service = self.view(window)
-        original = service.acknowledge
-        def review(*args):
-            window.request_exit()
-            self.wait(lambda: window.control_controller.state.closed)
-            self.assertFalse(window.control_runtime.closed)
-            self.assertFalse(window.control_runtime.wait_dialog.finished_waiting)
-            original(*args)
-        service.acknowledge = review
-        with patch.object(view, "refresh") as refresh:
-            view._acknowledge(_alert())
-        self.wait(lambda: window.control_runtime.closed)
+        service.release.clear()
+        view._acknowledge(_alert())
+        self.wait(service.entered.is_set)
+        window.request_exit()
+        self.wait(lambda: window.control_controller.state.closed)
+        self.assertFalse(window.control_runtime.closed)
+        self.assertFalse(window.control_runtime.wait_dialog.finished_waiting)
+        with patch.object(view, "refresh_async") as refresh:
+            service.release.set()
+            self.wait(lambda: window.control_runtime.closed)
         self.assertEqual(len(service.acknowledged), 1)
         refresh.assert_not_called()
 

@@ -5,6 +5,7 @@ from PyQt5 import sip
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 from services.alert_service import AlertService
+from services.alert_review import AlertReviewRequest
 from controllers.alert_tick_controller import AlertTickController
 from controllers.control_controller import ControlController
 from views.presentation_text import local_time, notification_text
@@ -36,6 +37,11 @@ class AlertView(QWidget):
         self._snapshot_session = None
         self._ack_pending = False
         self._ack_result = None
+        self._review_context = None
+        owner = getattr(parent_app, "alert_controller", None)
+        self._review_controller = owner if isinstance(owner, AlertTickController) else None
+        if self._review_controller is not None:
+            self._review_controller.review_finished.connect(self._review_completed)
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 12, 16, 16)
         root.setSpacing(12)
@@ -125,7 +131,7 @@ class AlertView(QWidget):
         if controller is not None and lease is None:
             self._show_notice("Los avisos se están evaluando o la aplicación está cerrando. Vuelve a intentarlo cuando termine.", error=True)
             return
-        attempted, confirmed = False, False
+        attempted, confirmed, transferred = False, False, False
         try:
             # begin_review emits state: an earlier subscriber may logout, hide
             # this panel, relogin as the same actor, or start closing Main.
@@ -139,6 +145,17 @@ class AlertView(QWidget):
             for button in self.action_buttons.values():
                 button.setEnabled(False)
                 button.setText("Guardando…")
+            if controller is not None:
+                self._review_context = lease, generation, user_id, session
+                self.refresh_button.setEnabled(False)
+                request = AlertReviewRequest(alert["alert_uuid"], user_id, f"desktop-alert-ack-{uuid4()}")
+                transferred = controller.submit_review(lease, request)
+                if not transferred:
+                    self._review_context = None
+                    self._ack_pending = False
+                    self.refresh_button.setEnabled(True)
+                    self._show_notice("La revisión no se inició. Actualiza los avisos antes de continuar.", error=True)
+                return  # Process owner, not this page, retains WRITE/join.
             attempted = True
             try:
                 self.service.acknowledge(alert["alert_uuid"], user_id, f"desktop-alert-ack-{uuid4()}")
@@ -149,26 +166,82 @@ class AlertView(QWidget):
                           exception_type=type(error).__name__, outcome="unconfirmed")
         except Exception as error:
             self._ack_pending = False
+            self._review_context = None
             log_event(LOGGER, logging.ERROR, "desktop.alert.review.failed",
                       component="alert_view", operation="review_context",
                       exception_type=type(error).__name__, outcome="unconfirmed")
             if not sip.isdeleted(self) and self._accept_reads:
+                self.refresh_button.setEnabled(True)
                 self._show_notice("No se pudo preparar la revisión. Actualiza los avisos antes de continuar.", error=True)
             return
         finally:
-            if controller is not None:
+            if controller is not None and not transferred:
                 controller.finish_review(lease, confirmed=confirmed if attempted else True)
         if (generation != self._read_generation or not self._owns_review(user_id, session)
                 or (controller is not None and controller.state.closing)):
             self._ack_pending = False
             return
-        self._ack_result = confirmed, user_id, session
+        self._ack_result = confirmed, user_id, session, self._read_generation + 1
         # Re-read the durable status, never retry an ambiguous write or invent
-        # resolution. The write remains synchronous; only its refresh is async.
+        # resolution. Only standalone compatibility reaches this synchronous WRITE.
         if self._defer_load:
             self.refresh_async()
         else:
             self.refresh()
+
+    def _review_completed(self, lease, result):
+        context = self._review_context
+        eligible = False
+        try:
+            eligible = (context is not None and context[0] is lease
+                        and context[1] == self._read_generation
+                        and self._owns_review(context[2], context[3])
+                        and not self._review_controller.state.closing)
+            self._apply_review_result(lease, result)
+        except Exception as error:
+            self._review_context = None
+            self._ack_pending = False
+            self._snapshot_user_id = self._snapshot_session = None
+            self.alerts = []
+            self._load_status = "error"
+            log_event(LOGGER, logging.ERROR, "desktop.alert.review.delivery.failed",
+                      component="alert_view", operation="delivery",
+                      exception_type=type(error).__name__, outcome="unconfirmed")
+            if not sip.isdeleted(self):
+                try:
+                    self.refresh_button.setEnabled(True)
+                    # Cleanup of a stale delivery must not publish its ACK
+                    # notice into another session or a reopened generation.
+                    if (eligible
+                            and self._read_generation in (context[1], context[1] + 1)
+                            and self._owns_review(context[2], context[3])
+                            and not self._review_controller.state.closing):
+                        self._show_notice("Tu revisión se guardó, pero no se pudo actualizar el panel."
+                                          if result.confirmed else "No se pudo confirmar tu revisión. Actualiza los avisos.", error=True)
+                    self.render_notifications()
+                except Exception as cleanup_error:
+                    log_event(LOGGER, logging.ERROR, "desktop.alert.review.cleanup.failed",
+                              component="alert_view", operation="delivery_cleanup",
+                              exception_type=type(cleanup_error).__name__, outcome="unconfirmed")
+
+    def _apply_review_result(self, lease, result):
+        context = self._review_context
+        if context is None or context[0] is not lease:
+            return
+        self._review_context = None
+        _, generation, user_id, session = context
+        if (generation != self._read_generation or not self._owns_review(user_id, session)
+                or self._review_controller.state.closing):
+            self._ack_pending = False
+            self._snapshot_user_id = self._snapshot_session = None
+            self.alerts = []
+            self._load_status = "idle"
+            self.refresh_button.setText("Actualizar")
+            self.refresh_button.setEnabled(True)
+            self.render_notifications()  # Explicit fresh read; no adoption by a new context.
+            return
+        self._ack_result = result.confirmed, user_id, session, self._read_generation + 1
+        self.refresh_async()  # Confirm durable status, never replay the WRITE.
 
     def render_notifications(self):
         while self.cards_layout.count():
@@ -233,6 +306,8 @@ class AlertView(QWidget):
         return self.repository.list_alerts(limit=200)
 
     def refresh_async(self):
+        if self._review_context is not None:
+            return False
         self._read_generation += 1
         self._reader.cancel_delivery()
         self._load_again = True
@@ -313,6 +388,8 @@ class AlertView(QWidget):
         self.render_notifications()
 
     def refresh(self):
+        if self._review_context is not None:
+            return False
         self._read_generation += 1
         self._load_again = False
         self._reader.cancel_delivery()
@@ -328,6 +405,8 @@ class AlertView(QWidget):
     def _read_finished(self):
         if self._reader.running:
             return
+        if self._review_context is not None:
+            return  # A pre-WRITE READ must not clear WRITE/pending admission.
         if self._load_again and self._accept_reads:
             self._start_read()
             return
@@ -341,7 +420,7 @@ class AlertView(QWidget):
                     button.setEnabled(bool(button.property("reviewable")) and self._snapshot_user_id is not None)
             except Exception as error:
                 self._failed(error)
-        if result is not None and self._owns_result(self._read_generation, result[1], result[2]):
+        if result is not None and self._owns_result(result[3], result[1], result[2]):
             if result[0] and self._load_status != "ready":
                 self._show_notice("Tu revisión se guardó, pero no se pudo actualizar el panel.", error=True)
             elif not result[0]:
