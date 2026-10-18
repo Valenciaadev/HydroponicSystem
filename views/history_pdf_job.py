@@ -6,16 +6,19 @@ until cancel() or the finished phase. This module does not install that owner.
 """
 import os
 import re
-from dataclasses import dataclass
+import logging
+from dataclasses import dataclass, replace
 from pathlib import Path
 from threading import Condition, Event, Thread
 from time import monotonic
 
 from views.history_pdf_staging import PDFStageReceipt, _write_pdf_stage
+from config.logging_config import log_event
 
 
 FILTERS = frozenset(('Todo', 'Mes anterior', 'Último trimestre',
                      'Último semestre', 'Último año'))
+LOGGER = logging.getLogger('hydrobox.history_pdf_job')
 
 
 def _error_type(error):
@@ -57,6 +60,7 @@ class PDFExportResult:
     exception_type: str = ''
     cleanup_failed: bool = False
     cleanup_exception_type: str = ''
+    diagnostic_failed: bool = False
 
 
 @dataclass(frozen=True)
@@ -173,6 +177,19 @@ class PDFExportJob:
             # No request/rows/rendered bytes survive the ready handshake.
             self._request = self._render = None
 
+    def _record_result(self, result):
+        # Logging handlers can perform filesystem I/O too. Keep that off Qt,
+        # outside the state lock, and before final collection/join.
+        try:
+            log_event(LOGGER, logging.INFO if result.saved else logging.WARNING,
+                      'desktop.history.pdf.result', component='history', operation='export_pdf',
+                      error_code=result.code, exception_type=result.exception_type,
+                      cleanup_exception_type=result.cleanup_exception_type,
+                      outcome='saved' if result.saved else 'cancelled' if result.cancelled else 'unconfirmed')
+        except BaseException:
+            return replace(result, diagnostic_failed=True)  # Known save stays saved.
+        return result
+
     def _run(self):
         stage = None
         saved, cancelled = False, False
@@ -199,7 +216,8 @@ class PDFExportJob:
         finally:
             self._request = self._render = None
             self._remove_stage(stage)
+            result = self._record_result(PDFExportResult(saved, cancelled, code, error_type,
+                                                        bool(self._cleanup_error), self._cleanup_error))
             with self._condition:
-                self._result = PDFExportResult(saved, cancelled, code, error_type,
-                                               bool(self._cleanup_error), self._cleanup_error)
+                self._result = result
                 self._phase = 'finished'

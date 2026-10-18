@@ -599,3 +599,32 @@ class PDFExportJobTests(unittest.TestCase):
         self.assertTrue(document.startswith(b'%PDF-'))
         self.assertTrue(document.rstrip().endswith(b'%%EOF'))
         self.assert_no_stage()
+
+    def test_result_log_uses_worker_thread_and_bounded_metadata_only(self):
+        calls = []
+        def log(*args, **kwargs):
+            calls.append((get_ident(), kwargs))
+        job = self.job()
+        with patch.object(pdf, 'log_event', side_effect=log):
+            job.start()
+            self.ready(job)
+            job.admit()
+            self.assertTrue(self.result(job).saved)
+        self.assertEqual(len(calls), 1)
+        self.assertNotEqual(calls[0][0], get_ident())
+        self.assertEqual(calls[0][1]['outcome'], 'saved')
+        self.assertNotIn(str(self.path), repr(calls))
+
+    def test_log_error_or_abort_cannot_erase_saved_result_or_strand_collection(self):
+        for failure in (OSError('private log'), SystemExit('private log')):
+            with self.subTest(failure=type(failure).__name__), patch.object(pdf, 'log_event', side_effect=failure) as log:
+                job = self.job()
+                job.start()
+                self.ready(job)
+                job.admit()
+                result = self.result(job)
+                self.assertTrue(result.saved)
+                self.assertEqual(result.code, 'PDF_SAVED')
+                self.assertTrue(result.diagnostic_failed)
+                self.assertEqual(log.call_count, 1)
+                self.assertEqual(self.path.read_bytes(), DOCUMENT)
