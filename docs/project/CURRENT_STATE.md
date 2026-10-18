@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-17**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: DEC-082/DEC-083 aceptadas. Pushfbbacce/bdde06a cumplido; CI39086084333 SUCCESS ambos jobs intento1. Controller global/reconciliación/cierre aislados local63188e8;1204 oficiales/cleanup y189 focales por perfil Windows/Linux PASS, sin wiring Main/Views. Propio push/CI pendientes. Integración conjunta y fases32–34 pendientes.**
+HD-022 / Desktop #27: DEC-082/DEC-083 aceptadas. Push63188e8/2e37b4d cumplido; CI39087140651 SUCCESS ambos jobs intento1. Integración conjunta activa local4ed09a8 bajo UN owner, espera visible y READ global.1232 oficiales/cleanup y301 focales por perfil Windows/Linux PASS. Propio push/CI del wiring pendientes. Fase31 y fases32–34 siguen pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `bdde06a` con `fbbacce`; CI39086084333 SUCCESS ambos intento1,1019/974 UI/API | `63188e8` controller global/reconciliación/cierre aislados + checkpoint; push/CI propios pendientes, sin wiring |
+| Desktop `feature/db-v2` | `2e37b4d` con `63188e8`; CI39087140651 SUCCESS ambos intento1,1054/1009 UI/API | `4ed09a8` wiring conjunto activo + checkpoint;1232 oficiales/cleanup y301 focales por perfil PASS; propio push/CI pendientes |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Bridge extendido fbbacce publicado con bdde06a, propia CI39086084333 verde ambos intento1. Controller global/reconciliación/cierre aislados local63188e8;35 nuevas sin DB +una Core,189 focales por perfil Windows/Linux PASS. Sin wiring: Main/Views siguen síncronos. Después propia CI, integración CONJUNTA de todas las rutas + espera visible antes de quit. Sin cambios físicos. PERF-01/#27 abiertos**.
+- Subfase: **Controller63188e8 publicado con2e37b4d, propia CI39087140651 verde ambos intento1. Wiring conjunto local4ed09a8 activo: Main/Views ya usan UN owner, READ separado/reconciliación global y espera visible antes de quit.27 pruebas activas nuevas +una Core adicional;1232 oficiales/cleanup y301 focales por perfil PASS. Sin SQL/transporte/hardware nuevos. PERF-01/#27 abiertos; todavía no pasar a fase32**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -180,7 +180,7 @@ telemetry_bridge/25 inbox/25 bridge/30 owner/15 preparación/14 Summary confirma
 ambas;15 scripts, ambos27 media/runtime y renders/artefactos PASS, sin rerun.
 No acredita controller/READ posteriores. QA control-controller/ci.json y ci.log.
 
-Nuevo local63188e8: ControlController Qt de proceso inerte hasta start explícito,
+Corte anterior63188e8 (publicado con2e37b4d): ControlController Qt de proceso inerte hasta start explícito,
 UN owner/bridge/timer y UN slot READ independiente. Tokens de sesión frozen por
 identidad/epoch/serial, administrador/operador, None solo toggle DEV explícito;
 actor/Decimal preservados, no login/API/ACL DB nuevos. Re-login/reentrada/epoch
@@ -211,8 +211,38 @@ pip check/diff/revisión staging PASS. Sin fallos nuevos ni rerun remoto. QA ign
 .hydrobox-review-20261017/control-controller. No cambios producto/tests durante
 suite. Paths/comandos/guard de ambos jobs incluyen módulos nuevos; Core solo
 local. No Main/Views/gateway/SQL/transporte/hardware/Web/Mobile nuevos.
-DESKTOP_CONTROL_CONTROLLER.md. Push propio63188e8 + checkpoint pendiente, luego
-SU CI e integración conjunta, sin compartir gateway Qt/owner ni doble engine.
+DESKTOP_CONTROL_CONTROLLER.md. Su push ya se cumplió y su CI39087140651 pasó
+ambos jobs intento1,1054/1009 UI/API (1 skip OpenAPI por job);29 controller/6 READ/
+25 telemetry_bridge/25 inbox/25 bridge/30 owner ambas,15 scripts/ambos27 media/
+runtime/renders/tres artifacts finalizados PASS, sin rerun. SHA exacto
+2e37b4dfaaff8fe20378cfa593e604fa26fac20b. Logs/metadata en control-wiring/ci.*.
+Esa CI NO acredita el wiring activo posterior.
+
+Integración posterior local: ApplicationControlRuntime retiene un único owner/
+controller/bridge de proceso. Main retira juntos gateway/ingest/subscribe/engine/
+timer de Automation Qt. Factory Core fresca afín, producción Disabled/DEV
+Simulated, recovery único antes de tick, seis OFF sistémicos y close/drenaje.
+ActuatorView activa usa catálogo/estado READ worker y envía toggle con token;
+dosis usa el mismo controller con Decimal/actor. READ global sobrevive a páginas/
+modales; busy hasta reconciliar, retry SOLO READ desde panel global de Home.
+Lecturas periódicas obsoletas se descartan; guardas de sesión/rol/DEV/reentrada.
+Close login/Home/señales muestran espera con el tema actual antes de quit,
+sin abort/SLA. Qt sigue vivo hasta owner join/READ; fallos OFF/tracking/READ/
+telemetría permanecen visibles y se registran incluso sin usuario. Helpers
+standalone síncronos quedan explícitos, no una rama activa híbrida.
+Código4ed09a8:27 nuevas sin DB y una Core real activa adicional.1232 oficiales
+fresh Corev7/MariaDB10.6.23 temporal PASS (359.502s), sin skips/fallos; incluye
+versión final completa. Cleanup/ausencia de
+hydrobox-automation-repository-test-20261017195929-430737 confirmados. La suite
+1227/429.610s anterior precede las cinco regresiones de revisión, no sumarlas.
+301 focales finales por perfil PASS: Qt Windows50.811s, Linux vendor43.712s y
+Linux venv47.802s offline. SHA-256 de17 archivos producto/tests/workflow coincide
+con overlay verificado; sin edición producto/tests durante suites finales ni
+después. Compilación/pip check/diff/revisión staging PASS; avisos de reconciliación
+y cierre renderizados/inspeccionados con Grafito. No hardware ni latencia HIL.
+Primeras pruebas capturaron evento Qt5 inexistente y campos logger inválidos:
+corregidos antes de suites finales, logs preservados. No fallos de hardware ni
+rerun de CI para ocultarlos. DESKTOP_CONTROL_RUNTIME.md, QA control-wiring.
 Fase31/#27 OPEN, fases32–34 pendientes; no otra issue ni acción Jetson.
 
 Historial del bridge extendido anterior (ya publicado/verificado arriba):
@@ -1696,26 +1726,28 @@ del inbox ni39084202831 como CI de la nueva extensión Qt.
 fbbacce publicado con bdde06a; propia CI39086084333 SUCCESS ambos intento1,
 1019/974 UI/API (1 skip por job),25 telemetry_bridge/25 inbox/25 bridge/30 owner/
 15 preparación/14 Summary ambas y resto del pipeline verde. No acredita lo nuevo.
-Local63188e8 implementa controller/reconciliación/cierre AISLADOS,35 nuevas sin
-DB +una Core.189 focales por perfil Windows/Linux PASS; evidencia oficial arriba.
-Pedir push propio de63188e8 + checkpoint a Desktop origin/feature/db-v2 y verificar
-SU CI:29 test_control_controller +6 test_control_reads además de todos los módulos
-previos, guard/scripts/runtime/renders/27 media/artifacts en ambos. Core solo local.
-Sin reruns para ocultar fallos.
+Controller63188e8 publicado con2e37b4d; propia CI39087140651 SUCCESS ambos
+intento1,1054/1009 UI/API (1 skip por job),29 controller/6 READ y módulos previos
+confirmados ambas, resto del pipeline y tres artifacts verdes. Core solo local.
+Wiring conjunto posterior local4ed09a8 implementado/verificado: DESKTOP_CONTROL_RUNTIME.md.
+1232 oficiales/cleanup y301 focales por perfil PASS; evidencia/errores arriba.
+Pedir push propio de4ed09a8 + checkpoint a
+Desktop origin/feature/db-v2 y verificar SU CI, incluidas27 test_application_control
+y todos los módulos previos/guard/scripts/runtime/renders/27 media/artifacts.
+No atribuirle la CI del controller aislado. Sin reruns para ocultar fallos.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras propia CI del controlador, integrar
-CONJUNTAMENTE Main/Home/ActuatorView/dosis, recovery/tick/OFF/suscripción/medidas y
-cierre bajo UN owner y factory Core fresca. Sustituir las rutas activas sin
-gateway híbrido/doble engine, conservar compatibilidad standalone explícita.
-Interceptar close/quit ANTES de aboutToQuit y mostrar espera con el tema actual
-hasta shutdown_ready, no abort ni app.quit anticipado. Probar sesión/rol/DEV,
-reconciliación global con páginas/modal destruidos, cierre/logouts/timers y fallos.
-Observar también contadores finales bridge.telemetry.state sin sesión (OFF
-aceptado no confirma ingestión ni apagado físico).
+y si se inicia/cierra issue**: tras propia CI del wiring, auditar el cierre de
+PERF-01/deuda técnica de Fase31 con las rutas activas y actualizar el inventario
+de pendientes antes de manuales de Fase32; no iniciar/cerrar issue ni hardware.
+La integración conjunta ya existe localmente: no reimplementar el owner ni
+restaurar gateway Qt/doble engine. Revisar admisión/presentación, cobertura de
+cierre normal/fallback y trabajo Qt residual con evidencia antes de declarar
+rendimiento integral completado. Conservar espera hasta shutdown_ready, tokens,
+READ global y contadores finales bridge.telemetry.state aun sin usuario.
 Conservar contadores absolutos/baseline y coalescing POST ingestión; no descartar
-admitidos. DESKTOP_CONTROL_CONTROLLER.md. Wiring CONJUNTO de TODAS
-las rutas manual/dosis/recovery/
-tick/SAFE_OFF/close sin compartir gateway Qt/owner ni doble engine. Conservar
+admitidos. DESKTOP_CONTROL_CONTROLLER.md y DESKTOP_CONTROL_RUNTIME.md. Wiring
+CONJUNTO de manual/dosis/recovery/tick/SAFE_OFF/telemetría/close sin compartir
+gateway Qt/owner ni doble engine ya implementado, pendiente publicación propia. Conservar
 Qt5/SQL/contratos; solo simulación, Fase31/#27 sigue OPEN. El bridge aislado ya
 transporta cache de telemetría, NO acredita autorización/latencia integral real.
 Ver DESKTOP_CONTROL_EXECUTION_DESIGN.md; otros gates siguen vigentes. Preservar

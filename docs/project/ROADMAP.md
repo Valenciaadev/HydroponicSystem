@@ -1043,15 +1043,23 @@ Código fbbacce:1168 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup PASS,
 sin skips/fallos; publicado con bdde06a, propia CI39086084333 SUCCESS ambos
 intento1,1019/974 UI/API (1 skip por job),25 telemetry_bridge/25 inbox/25 bridge/
 30 owner/15 preparación/14 Summary ambas y resto del pipeline verde, sin rerun.
-Controller global/reconciliación/cierre AISLADOS local63188e8;35 nuevas sin DB
+Controller global/reconciliación/cierre AISLADOS63188e8;35 nuevas sin DB
 y una Core/189 focales por perfil Windows/Linux y1204 oficiales fresh Corev7/
 MariaDB10.6 temporal/cleanup PASS, sin skips/fallos. DESKTOP_CONTROL_CONTROLLER.md.
-Sin wiring Main/Views; propio push/CI pendientes.
+Publicado con2e37b4d: propia CI39087140651 SUCCESS ambos intento1,1054/1009
+UI/API (1 skip por job),29 controller/6 READ en ambos, resto del pipeline verde.
 DESKTOP_CONTROL_TELEMETRY_POLICY.md. Sin recuperación durable/ACK/retry físico.
-Después propia CI del controller, wiring CONJUNTO y espera visible antes de quit,
-sin híbrido. #27/Fase31 OPEN.
-Control Main/Views sigue síncrono; sin cambio SQL, transporte, gateway,
-calibración ni wiring nuevo. Factory existe aislada, no seleccionada desde Main.
+Después se implementó localmente wiring CONJUNTO Main/Home/ActuatorView/dosis/
+recovery/tick/OFF/telemetría/cierre con espera visible antes de quit, sin híbrido.
+UN owner/factory afín y READ separado, tokens/rol/DEV, busy/retry SOLO READ,
+contadores finales y cierre tras join/drenaje/READ.27 nuevas sin DB +una Core
+adicional;1232 oficiales finales fresh Corev7/MariaDB10.6 temporal/cleanup y301
+focales finales por perfil Windows/Linux PASS. Código local4ed09a8; propio
+push/CI pendientes.
+DESKTOP_CONTROL_RUNTIME.md. #27/Fase31 OPEN; después propia CI del wiring,
+auditar PERF-01 y deuda técnica residual antes de manuales de Fase32.
+Sin cambio SQL, transporte, calibración ni hardware; factory fresca ya
+seleccionada desde Main (Disabled producción/Simulated DEV).
 No transporte
 real ni hardware. No mover lo físico de golpe ni cambiar
 actor/versión/transacción/retry/ACK.

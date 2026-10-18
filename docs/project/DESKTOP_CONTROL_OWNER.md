@@ -1,5 +1,9 @@
 # Ejecutor de control — primera unidad aislada
 
+Actualización de estado 2026-10-17: el owner ya se conecta conjuntamente al
+runtime local de Main/Views: DESKTOP_CONTROL_RUNTIME.md. El corte histórico
+inferior fue aislado; sus límites de evidencia no acreditan el wiring nuevo.
+
 2026-10-16. Código6b397f6 publicado con b887f88. Fase31/PERF-01/#27 OPEN, DEC-082 Accepted.
 Sin wiring: Main, Views,
 servicios de dominio, SQL, gateway y Automation existentes no se modifican ni

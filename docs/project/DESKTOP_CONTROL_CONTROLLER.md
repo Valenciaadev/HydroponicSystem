@@ -1,8 +1,10 @@
-# Controlador global de control — aislado, sin wiring
+# Controlador global de control
 
 2026-10-17. Fase31/PERF-01/Desktop #27 OPEN. DEC-082/083 Accepted.
-Main/Home/ActuatorView/dosis siguen usando sus rutas anteriores; NO activar
-este controlador parcialmente ni compartir el gateway iniciado por Main.
+El corte aislado63188e8 ya se publicó con2e37b4d y pasó su CI39087140651
+en ambos jobs intento1. Wiring conjunto posterior implementado localmente:
+DESKTOP_CONTROL_RUNTIME.md. Las secciones/evidencias inferiores describen la
+unidad aislada original; no confundir su CI con la del runtime nuevo.
 
 ## Alcance implementado
 
@@ -51,7 +53,7 @@ READ_UNCONFIRMED, nunca éxito parcial/rollback o reintento WRITE.
 Si READ falla, mantener busy y exponer reconciliation_failed/read_phase=failed.
 retry_reconciliation exige token vigente y reintenta SOLO READ explícitamente;
 no auto-retry DB/WRITE ni consultas solapadas. Esta guarda es interna/reversible,
-no cambia todavía la UX activa; el wiring deberá mostrar estado y acción READ.
+la UX activa posterior muestra estado y acción READ en ControlStatusPanel.
 Logout/navegación no abortan el READ admitido: el slot global sigue retenido
 hasta fin; se descarta su presentación si sesión cambió. Nueva sesión no puede
 solapar manual mientras ese slot siga ocupado. Una página destruida no impide
@@ -77,7 +79,7 @@ persistiendo independientemente de la página; no se coalesce antes de ingestió
 
 request_exit es idempotente: cierra admisión de UI, detiene scheduler, invalida
 sesión y pide salida al bridge/owner. No app.quit, espera bloqueante ni abort.
-state.closing permite que la aplicación futura muestre espera ANTES de quit.
+state.closing permite que ApplicationControlRuntime muestre espera ANTES de quit.
 shutdown_ready SOLO después de OFF/unsubscribe/drain/close/join(0) del owner y
 completar el READ global ya admitido. Incluye resultado público de cierre y
 bandera read_failed, no promete apagado físico ni recuperación durable.
@@ -93,7 +95,10 @@ DTO seguro por señal queued a QObject; no conserva controller/widget.
 
 ## Evidencia y próximo paso
 
-Código local63188e8; propio push/CI pendientes.
+Código63188e8 publicado con2e37b4d; CI39087140651 SUCCESS ambos intento1,
+1054/1009 UI/API (1 skip por job),29 controller y6 READ confirmadas ambas;
+scripts/runtime/renders/27 media/artifacts PASS. Integración activa posterior
+local, evidencia separada en DESKTOP_CONTROL_RUNTIME.md/CURRENT_STATE.
 
 35 nuevas sin DB (29 controller +6 READ), una nueva Core temporal.189 focales
 Windows Qt windows explícito/Linux vendor/venv offline PASS.1204 oficiales fresh
@@ -112,7 +117,7 @@ jobs intento1, SHA bdde06ae4f84dd8b969477a292b2aa1d164ae731.1019/974 UI/API
 14 Summary en ambos;15 scripts, ambos27 media/runtime, renders/artefactos PASS.
 Sin rerun. Esa CI NO incluye este controlador ni READ nuevos.
 
-Después del push/CI PROPIOS de esta unidad, integrar CONJUNTAMENTE Main/Home/
+Después del push/CI PROPIOS de esta unidad, se implementó localmente Main/Home/
 ActuatorView/dosis, recovery/tick, OFF, suscripción/medidas y cierre. Reutilizar
 factory Core fresca dentro del único owner y factory READ separada. Interceptar
 close/quit ANTES de aboutToQuit, mostrar espera con tema actual y cerrar solo

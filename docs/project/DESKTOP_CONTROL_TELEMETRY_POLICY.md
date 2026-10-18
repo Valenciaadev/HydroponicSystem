@@ -1,5 +1,9 @@
 # Telemetría afín — política aceptada e implementación aislada
 
+Actualización de estado 2026-10-17: suscripción/ingestión/drenaje afines ya se
+conectan en el runtime local de Main, sin gateway Qt compartido. Véase
+DESKTOP_CONTROL_RUNTIME.md. Auditoría y evidencias inferiores son históricas.
+
 2026-10-17. HD-022/Desktop #27, Fase31/PERF-01 OPEN.
 **ACCEPTED por el usuario, DEC-083. Implementación y wiring requieren evidencia separada.**
 El push c18e01e/e088c52/c5edb3d fue autorizado y realizado. Su propia CI se

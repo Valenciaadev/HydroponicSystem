@@ -1,5 +1,9 @@
 # Puente Qt de control — unidad aislada
 
+Actualización de estado 2026-10-17: Main ya lo usa mediante su controlador global
+en la integración local DESKTOP_CONTROL_RUNTIME.md. Se conserva abajo la historia
+de la unidad aislada, no una prohibición vigente del wiring conjunto aprobado.
+
 2026-10-17. Fase31/PERF-01/#27 OPEN; DEC-082/DEC-083 Accepted.
 Código94e299e publicado con8749972. CI39004595764 SUCCESS ambos jobs intento1,
 25 bridge confirmadas en ambos;945/900 UI/API (1 skip por job),15 scripts y

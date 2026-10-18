@@ -1,12 +1,21 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-10-10
+Actualizado: 2026-10-17
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
 ## A. CURRENT ARCHITECTURE
 
 ### Aplicaciones y datos actuales
+
+Desktop integra localmente un único ApplicationControlRuntime/ControlController/
+ControlExecutor de proceso. Main y Views ya no poseen el gateway activo ni otro
+Automation Engine: comandos/dosis/recovery/tick/OFF/suscripción/ingestión/close
+usan recursos Core frescos dentro del owner afín. READ/reconciliación se ejecuta
+en workers separados sin conexiones compartidas, y Qt espera visiblemente hasta
+shutdown_ready/join/drenaje. Producción sigue Disabled, DEV Simulated; no cambia
+SQL/contrato ni se activa transporte/hardware. El wiring nuevo aún requiere su
+push/CI propios. Detalle: DESKTOP_CONTROL_RUNTIME.md y CURRENT_STATE.
 
 ```mermaid
 flowchart LR

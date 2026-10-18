@@ -1,5 +1,10 @@
 # Preparación de integración de control
 
+Estado posterior 2026-10-17: wiring conjunto implementado localmente en
+DESKTOP_CONTROL_RUNTIME.md. Main ya no posee gateway/engine activos en Qt.
+Lo inferior conserva la auditoría y evidencia del corte preparatorio original;
+sus menciones «sin wiring» no describen el runtime nuevo ni le acreditan CI.
+
 2026-10-16. Fase31/PERF-01/#27 OPEN. DEC-082 Accepted; no wiring activo.
 Código c18e01e; test-only e088c52, publicados con c5edb3d por autorización.
 CI39006924900 propia SUCCESS ambos jobs intento1, sin rerun. DEC-083 aceptada

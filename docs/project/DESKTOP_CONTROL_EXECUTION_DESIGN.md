@@ -1,4 +1,9 @@
-# Control Desktop fuera de Qt — diseño aceptado, integración pendiente
+# Control Desktop fuera de Qt — diseño aceptado
+
+Estado posterior 2026-10-17: integración conjunta local implementada en
+DESKTOP_CONTROL_RUNTIME.md. Main/Views activos usan un owner, READ separado y
+espera visible de cierre. El inventario «actual/síncrono» inferior corresponde
+al corte de diseño original; preservar historial, no reactivar esas rutas en Main.
 
 2026-10-16. Fase31 / PERF-01 / Desktop #27 OPEN. **DEC-082 Accepted** por el
 usuario junto con el push1520256/e17843a (cumplido, sin nueva CI Linux por paths).
