@@ -2,6 +2,9 @@
 
 2026-10-18. Desktop #27 / HD-022 / Fase31 / PERF-01 OPEN.
 Fuente de producto `77e785b1650446740cf5eacb5598bd923669ee93`.
+Auditoría publicada en7387481. Sucesor LOCAL70ab7c3 implementa dibujo por pasos:
+DESKTOP_HISTORY_GRAPH_COOPERATIVE.md; las rutas/mediciones de abajo conservan
+el corte auditado, no describirlas como estado del sucesor ni como su evidencia.
 Este checkpoint caracteriza y prioriza; **no introduce una mejora de runtime**,
 paginación SQL, nuevo renderer, política de cancelación ni SLA.
 

@@ -65,8 +65,13 @@ perfil Windows/Linux PASS;1312 oficiales/cleanup antes de última guarda UI.
 Auditoría residual Historial completada SIN runtime nuevo:
 DESKTOP_HISTORY_RESIDUAL_AUDIT.md.117 focales Windows PASS, caracterización
 sintética de periodo completo/tabla15/draw agregado/rename final Qt. Próximo
-arreglo: dibujo visible cooperativo Qt, todavía no implementado; disco/paging/
-volumen end-to-end siguen abiertos. No pasar a Fase32 aún.
+arreglo ya implementado LOCAL70ab7c3: dibujo cooperativo Qt en cuatro pasos,
+guardas de contexto/cache/reentrada/destrucción/error y PDF independiente.
+18 nuevas sin DB;293 finales por perfil Windows/Linux PASS, propia CI pendiente.
+DESKTOP_HISTORY_GRAPH_COOPERATIVE.md; checkpoint de auditoría7387481 publicado,
+solo documental sin CI nueva. Después de publicar/verificar el dibujo, diseñar
+guardado final PDF fuera de Qt y pedir gate si cambia admisión/cancelación/
+destino/overwrite. Disco/paging/volumen end-to-end siguen abiertos. No Fase32 aún.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 
 Preparación anterior:94e299e/8749972 publicados por autorización, CI39004595764 SUCCESS

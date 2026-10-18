@@ -1073,8 +1073,12 @@ sintéticas +segundo Core activo, evidencia final CURRENT_STATE. ACK worker
 posterior e22e0f9 publicado con77e785b:27 nuevas sin DB +un Core, lease hasta join/entrega,
 sesión/generación/relectura/cierre preservados. Propia CI39144022656 SUCCESS
 ambos intento1,1161/1116 UI/API. Auditoría residual Historial completada sin runtime
-nuevo: DESKTOP_HISTORY_RESIDUAL_AUDIT.md;117 focales Windows PASS. Próximo dibujo
-visible cooperativo Qt, sin declarar PERF-01 completo. DESKTOP_ALERT_TICK_PREPARATION.md,
+nuevo publicada7387481: DESKTOP_HISTORY_RESIDUAL_AUDIT.md;117 focales Windows PASS.
+Sucesor LOCAL70ab7c3 de dibujo cooperativo Qt:18 nuevas sin DB,293 finales por
+perfil Windows/Linux PASS; propia CI requiere nuevo push. Después diseñar
+guardado final PDF fuera de Qt con gate si cambia política de cancelación/
+admisión/destino/overwrite. Sin declarar PERF-01 completo.
+DESKTOP_HISTORY_GRAPH_COOPERATIVE.md, DESKTOP_ALERT_TICK_PREPARATION.md,
 DESKTOP_ALERT_RUNTIME_WIRING.md y DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md.
 #27/Fase31 OPEN, antes de manuales de Fase32.
 Sin cambio SQL, transporte, calibración ni hardware; factory fresca ya

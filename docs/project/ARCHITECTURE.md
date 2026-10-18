@@ -29,8 +29,11 @@ dominio/SQL/transporte. Extensión e22e0f9 de ACK usa request/result frozen,
 lease/job hasta join/entrega, contexto exacto y avisos ligados a generación READ;
 la vista no abandona WRITE al destruirse. Publicada con77e785b, propia
 CI39144022656 SUCCESS amd64/ARM64 intento1. Auditoría residual Historial sin
-runtime nuevo: DESKTOP_HISTORY_RESIDUAL_AUDIT.md; draw visible y rename final
-siguen Qt, snapshot completo en memoria. Próximo draw cooperativo aún no existe.
+runtime nuevo publicada7387481: DESKTOP_HISTORY_RESIDUAL_AUDIT.md. Sucesor
+LOCAL70ab7c3 implementa dibujo cooperativo Qt en cuatro pasos, con contexto/
+single-flight/cache y errores guardados, sin figuras en worker.293 finales por
+perfil Windows/Linux PASS; propia CI aún pendiente de nuevo push. Rename final
+sigue Qt, snapshot completo en memoria. DESKTOP_HISTORY_GRAPH_COOPERATIVE.md.
 Detalle:
 DESKTOP_CONTROL_RUNTIME.md, DESKTOP_ALERT_RUNTIME_AUDIT.md,
 DESKTOP_ALERT_TICK_PREPARATION.md, DESKTOP_ALERT_RUNTIME_WIRING.md,
