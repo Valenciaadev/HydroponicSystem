@@ -58,7 +58,7 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
         super().__init__(parent_app)
         self.parent_app = parent_app
         self.current_filter = None
-        self._init_pdf_export()
+        self._init_pdf_export(defer_load)
         self._init_history_reads(defer_load)
         self._init_history_graphs()
         for name in ('fig1', 'fig2', 'fig3', 'canvas1', 'canvas2', 'canvas3',
@@ -972,3 +972,9 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
         exec_message_box(self, "No fue posible exportar el PDF",
                          "No se pudo confirmar el guardado. Comprueba los permisos y vuelve a intentar.",
                          icon=QMessageBox.Critical)
+
+    def _show_pdf_saved_warning(self):
+        exec_message_box(self, "PDF guardado con advertencias",
+                         "El PDF se guardó, pero no pudo confirmarse toda la limpieza o el diagnóstico. "
+                         "No es necesario repetir la exportación por esta advertencia.",
+                         icon=QMessageBox.Warning)

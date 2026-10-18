@@ -75,6 +75,7 @@ on:
       - "tests/test_history_graph_cooperative.py"
       - "tests/test_history_pdf_job.py"
       - "tests/test_history_pdf_controller.py"
+      - "tests/test_application_pdf.py"
       - "tests/test_history_snapshot_volume.py"
       - "tests/test_history_pdf_staging.py"
       - "tests/test_history_pdf_stage_retention.py"
@@ -164,6 +165,7 @@ on:
       - "tests/test_history_graph_cooperative.py"
       - "tests/test_history_pdf_job.py"
       - "tests/test_history_pdf_controller.py"
+      - "tests/test_application_pdf.py"
       - "tests/test_history_snapshot_volume.py"
       - "tests/test_history_pdf_staging.py"
       - "tests/test_history_pdf_stage_retention.py"
@@ -309,6 +311,7 @@ jobs:
               tests.test_history_graph_cooperative \
               tests.test_history_pdf_job \
               tests.test_history_pdf_controller \
+              tests.test_application_pdf \
               tests.test_history_snapshot_volume \
               tests.test_history_pdf_staging \
               tests.test_history_pdf_stage_retention \
@@ -476,6 +479,7 @@ jobs:
               tests.test_history_graph_cooperative \
               tests.test_history_pdf_job \
               tests.test_history_pdf_controller \
+              tests.test_application_pdf \
               tests.test_history_snapshot_volume \
               tests.test_history_pdf_staging \
               tests.test_history_pdf_stage_retention \

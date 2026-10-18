@@ -47,6 +47,7 @@ class HistoryReadLifecycle:
         self._read_again = False
         self._load_status = "idle"
         self._read_owner = None
+        self._read_pdf_session = None
         self._history_graph_ready = False
         self._history_snapshot = None
         self._drawn_history_snapshot = None
@@ -64,7 +65,7 @@ class HistoryReadLifecycle:
     def _clear_history_snapshot(self):
         self._cancel_history_graphs()
         self._invalidate_pdf_export()
-        self.pdf_button.setText("Exportando…" if self._pdf_reader.running else "Exportar PDF")
+        self.pdf_button.setText("Exportando…" if self._pdf_busy() else "Exportar PDF")
         self.all_data = []
         self.current_page = 0
         self.current_filter = None
@@ -111,12 +112,14 @@ class HistoryReadLifecycle:
         try:
             owner = self._history_user_id()
             filter_name = self.filter_combo.currentText().strip()
-            if not force and self._load_status == "ready" and self.current_filter == filter_name and self._read_owner == owner:
+            if (not force and self._load_status == "ready" and self.current_filter == filter_name
+                    and self._read_owner == owner and self._pdf_read_session_current()):
                 return False
             self._read_generation += 1
             generation = self._read_generation
             self._reader.cancel_delivery()
             self._history_notice("loading", "Cargando historial…", "Consultando mediciones y promedios del periodo seleccionado.")
+            self._read_pdf_session = self._issued_pdf_session() if self._pdf_process is not None else None
             if self._reader.running:
                 self._read_again = True
                 return False
@@ -133,7 +136,8 @@ class HistoryReadLifecycle:
             return False
 
     def _history_context_current(self, owner, generation):
-        return self._accept_reads and generation == self._read_generation and owner == self._history_user_id()
+        return (self._accept_reads and generation == self._read_generation
+                and owner == self._history_user_id() and self._pdf_read_session_current())
 
     def _apply_history_snapshot(self, snapshot, owner, generation):
         try:
@@ -207,6 +211,7 @@ class HistoryReadLifecycle:
             return (self._accept_reads and self._load_status == "ready" and not self._reader.running
                     and self._history_graph_ready
                     and self._history_snapshot is not None
+                    and self._pdf_read_session_current()
                     and self._read_owner == self._history_user_id()
                     and self.current_filter == self.filter_combo.currentText().strip())
         except Exception:

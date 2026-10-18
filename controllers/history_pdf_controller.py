@@ -1,4 +1,4 @@
-"""Qt-owned PDF reservation/admission; prepare once before Main/Home wiring."""
+"""Process-retained Qt PDF reservation/admission and joined outcomes."""
 from dataclasses import dataclass
 import weakref
 
@@ -35,13 +35,13 @@ class _Scope:
 
 
 class HistoryPDFController(QObject):
-    """ONE instance must be retained by the future process runtime until closed.
+    """ONE instance is retained by the process runtime until closed.
 
     session_provider is a trusted Qt getter of an issued opaque session token,
     new on EVERY login, not an actor ID. This is not authentication/role policy.
     render must be a pure port, never a widget-bound method or a DB connection.
     Pages must invalidate context BEFORE hide/filter/refresh/logout; destruction
-    also invalidates. The future view checks its snapshot before submit/admit and
+    also invalidates. The view checks its snapshot before submit/admit and
     can_present again in the result handler. No destination I/O occurs on Qt.
     """
     state_changed = pyqtSignal(object)
@@ -148,6 +148,11 @@ class HistoryPDFController(QObject):
         self._notify()
         return True  # Selector reservation remains until its caller returns.
 
+    def invalidate_current(self):
+        """Root session boundary; never release another caller's reservation."""
+        self._assert_thread()
+        return self.invalidate(self._scope.context) if self._scope is not None else False
+
     def _matches(self, lease, context):
         # Provider may process events: compare reservation AGAIN after its call.
         return (self._current(context) and lease is not None and lease is self._lease
@@ -207,6 +212,15 @@ class HistoryPDFController(QObject):
     def can_present(self, lease, context):
         self._assert_thread()
         return self._matches(lease, context) and self._delivering
+
+    def presentation_failed(self, lease):
+        """Bounded UI diagnostic, no Qt filesystem logging or save retry."""
+        self._assert_thread()
+        if lease is None or lease is not self._lease:
+            return False
+        self._diagnostic_failed += 1
+        self._notify()
+        return True
 
     def _collect(self):
         self._assert_thread()

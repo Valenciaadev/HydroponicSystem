@@ -178,6 +178,15 @@ class AuthenticationWindow(QDialog):
     def control_controller(self):
         return self.control_runtime.controller
 
+    @property
+    def history_pdf_controller(self):
+        return self.control_runtime.pdf
+
+    def get_authenticated_session_token(self):
+        """Issued identity changes on every login, including actor-less DEV."""
+        state = self.control_controller.state
+        return None if state.closing else state.session
+
     def _recover_automation_executions(self):
         # Startup recovery is inseparable from owner startup; never run on Qt.
         return None
@@ -278,8 +287,10 @@ class AuthenticationWindow(QDialog):
         """
         self.current_user = None
         runtime = getattr(self, "control_runtime", None)
-        if runtime is not None and runtime.controller.state.session is not None:
-            runtime.controller.logout()
+        if runtime is not None:
+            runtime.pdf.invalidate_current()
+            if runtime.controller.state.session is not None:
+                runtime.controller.logout()
 
     def get_authenticated_user_id(self):
         """

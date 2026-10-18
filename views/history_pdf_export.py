@@ -16,6 +16,7 @@ from PyQt5.QtCore import QObject, Qt, pyqtSignal
 from views.background import BackgroundCall
 from config.logging_config import log_event
 from views.history_pdf_staging import PDFStageReceipt, prepare_history_pdf
+from views.history_pdf_runtime import HistoryPDFRuntime
 
 
 LOGGER = logging.getLogger("hydrobox.history_pdf")
@@ -146,8 +147,10 @@ class _PDFStageSignals(QObject):
     ready = pyqtSignal(object)
 
 
-class HistoryPDFLifecycle:
-    def _init_pdf_export(self):
+class HistoryPDFLifecycle(HistoryPDFRuntime):
+    def _init_pdf_export(self, defer_load=False):
+        if self._init_process_pdf(defer_load):
+            return
         self._pdf_reader = BackgroundCall(self)
         self._pdf_reader.finished.connect(self._pdf_export_finished)
         self._pdf_export_request = None
@@ -160,6 +163,9 @@ class HistoryPDFLifecycle:
         self._pdf_stage_signals.ready.connect(self._commit_pdf_stage, Qt.QueuedConnection)
 
     def _invalidate_pdf_export(self):
+        if self._pdf_process is not None:
+            self._invalidate_process_pdf()
+            return
         self._pdf_export_request = None
         self._pdf_reader.cancel_delivery()
         if self._pdf_cancelled is not None:
@@ -168,6 +174,9 @@ class HistoryPDFLifecycle:
         self._pdf_exporting = self._pdf_reader.running
 
     def export_pdf_async(self):
+        if self._pdf_process is not None:
+            self._export_process_pdf()
+            return
         if self._pdf_reader.running or self._pdf_exporting or self._pdf_dialog_open:
             return
         if not self._can_export_history_snapshot() or not self.pdf_button.isEnabled():

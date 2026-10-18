@@ -1,8 +1,8 @@
 """Isolated PDF filesystem job; no Qt objects, DB resources or delivery callbacks.
 
 DEC-084: cancel before admission; once admitted, attempt replacement exactly
-once. The future process coordinator must retain this job until collect(), not
-until cancel() or the finished phase. This module does not install that owner.
+once. The process coordinator retains this job until collect(), not until
+cancel() or the finished phase. This module itself does not install that owner.
 """
 import os
 import re

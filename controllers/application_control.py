@@ -6,10 +6,12 @@ from PyQt5.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QVBoxLay
 
 from config.logging_config import get_logger, log_event
 from controllers.control_controller import ControlController
+from controllers.history_pdf_controller import HistoryPDFController
 from models.repositories.actuator_repository import ActuatorRepository
 from services.control_executor import ControlExecutor
 from services.control_ports_factory import CoreControlPortsFactory
 from views.ui_components import configure_modal_window
+from views.history_pdf_export import compute_history_pdf
 
 
 LOGGER = get_logger(__name__)
@@ -70,10 +72,13 @@ class ApplicationControlRuntime(QObject):
             ControlExecutor(CoreControlPortsFactory(development) if ports_factory is None else ports_factory),
             repository_factory, development=development, parent=self,
         )
+        # Separate worker, never on the control/alerts executor. Outlives Home.
+        self.pdf = HistoryPDFController(self._pdf_session, compute_history_pdf, parent=self)
         self.wait_dialog = None
         self.exit_result = None
         self._quitting = False
         self._exit_presented = False
+        self._exit_starting = False
         self._inserted_id = None
         self._telemetry_errors = None
         self.controller.telemetry_changed.connect(self._telemetry)
@@ -82,13 +87,20 @@ class ApplicationControlRuntime(QObject):
         self.controller.shutdown_ready.connect(self._closed)
         self.window.alert_controller.state_changed.connect(self._alerts_state)
         self.window.alert_controller.shutdown_ready.connect(self._alerts_closed)
+        self.pdf.state_changed.connect(self._pdf_state)
+        self.pdf.shutdown_ready.connect(self._pdf_closed)
         app = QApplication.instance()
         app.setQuitOnLastWindowClosed(False)
         self.controller.start()  # factory/start/subscribe/recovery happen in owner
 
     @property
     def closed(self):
-        return self.controller.state.closed and self.window.alert_controller.state.closed
+        return (self.controller.state.closed and self.window.alert_controller.state.closed
+                and self.pdf.state.closed)
+
+    def _pdf_session(self):
+        state = self.controller.state
+        return None if state.closing else state.session
 
     def wait_for_shutdown(self):
         if self.closed:
@@ -103,15 +115,33 @@ class ApplicationControlRuntime(QObject):
 
     @pyqtSlot(object)
     def _alerts_state(self, state):
-        if self.wait_dialog is not None and not self.closed and self.controller.state.closed:
-            self.wait_dialog.message.setText(
-                "Esperando a que termine el guardado de avisos ya iniciado. No cierres el proceso.")
+        self._waiting_components()
+
+    @pyqtSlot(object)
+    def _pdf_state(self, state):
+        self._waiting_components()
+
+    def _waiting_components(self):
+        if self.wait_dialog is None or self.closed or not self.controller.state.closed:
+            return
+        pending = []
+        if not self.window.alert_controller.state.closed:
+            pending.append("el guardado de avisos")
+        if not self.pdf.state.closed:
+            pending.append("el selector, guardado, limpieza y diagnóstico del PDF")
+        self.wait_dialog.message.setText(
+            "Esperando a que termine " + " y ".join(pending) + ". No cierres el proceso.")
+
+    @pyqtSlot(object)
+    def _pdf_closed(self, result):
+        self._complete_exit()
 
     @pyqtSlot(object)
     def _alerts_closed(self, result):
         self._complete_exit()
 
     def activate(self, actor_id, role_key):
+        self.pdf.invalidate_current()
         self._inserted_id = None
         return self.controller.activate_session(actor_id, role_key)
 
@@ -148,18 +178,27 @@ class ApplicationControlRuntime(QObject):
         self._telemetry_errors = errors
 
     def request_exit(self):
+        if self._exit_starting:
+            return
         if self.wait_dialog is not None:
             self.wait_dialog.raise_()
             return
-        self.window.current_user = None
-        # Show BEFORE invalidation/signals/cleanup; no exec_ or blocking wait.
-        self.wait_dialog = ShutdownWaitDialog()
-        self.wait_dialog.close_button.clicked.connect(self._finish_quit)
-        self.wait_dialog.close_requested.connect(self._finish_quit)
-        self.wait_dialog.show()
-        self.window.alert_controller.request_exit()
-        self.controller.request_exit()
-        self.window.release_control_views()
+        self._exit_starting = True
+        try:
+            # Cut PDF admission BEFORE any nested signal can admit a rename.
+            self.pdf.request_exit()
+            self.window.current_user = None
+            self.wait_dialog = ShutdownWaitDialog()
+            self.wait_dialog.close_button.clicked.connect(self._finish_quit)
+            self.wait_dialog.close_requested.connect(self._finish_quit)
+            self.wait_dialog.show()
+            self.window.alert_controller.request_exit()
+            self.controller.request_exit()
+            self.window.release_control_views()
+        finally:
+            self._exit_starting = False
+            self._waiting_components()
+            self._complete_exit()
 
     @pyqtSlot(object)
     def _state(self, state):
@@ -176,20 +215,23 @@ class ApplicationControlRuntime(QObject):
     @pyqtSlot(object)
     def _closed(self, result):
         self.exit_result = result
+        self._waiting_components()
         self._complete_exit()
 
     def _complete_exit(self):
-        if not self.closed or self.exit_result is None or self._exit_presented:
+        if self._exit_starting or not self.closed or self.exit_result is None or self._exit_presented:
             return
         self._exit_presented = True
         result = self.exit_result
         alerts = self.window.alert_controller.state
+        pdf = self.pdf.state
         telemetry = self.controller.bridge.telemetry.state
         control = result.control.result
         uncertain = (control.outcome != "accepted" or bool(control.failed_keys)
                      or control.tracking_warning or result.read_failed
                      or telemetry.unconfirmed > 0 or telemetry.rejected > 0
-                     or alerts.unconfirmed > 0 or alerts.notification_failed > 0)
+                     or alerts.unconfirmed > 0 or alerts.notification_failed > 0
+                     or pdf.unconfirmed > 0 or pdf.cleanup_failed > 0 or pdf.diagnostic_failed > 0)
         log_event(LOGGER, logging.WARNING if alerts.unconfirmed or alerts.notification_failed else logging.INFO,
                   "desktop.alert.shutdown.completed", component="alerts",
                   failed=alerts.unconfirmed, notification_failed=alerts.notification_failed,
@@ -215,6 +257,8 @@ class ApplicationControlRuntime(QObject):
                 f"Mediciones sin confirmar: {telemetry.unconfirmed}; rechazadas: {telemetry.rejected}. "
                 f"Evaluaciones/revisiones de avisos sin confirmar: {alerts.unconfirmed}; "
                 f"intentos de notificación fallidos: {alerts.notification_failed}. "
+                f"PDF sin confirmar: {pdf.unconfirmed}; limpieza sin confirmar: {pdf.cleanup_failed}; "
+                f"diagnósticos PDF sin confirmar: {pdf.diagnostic_failed}. "
                 + ("La consulta del estado guardado no pudo confirmarse. " if result.read_failed else "")
                 + ("El seguimiento o el cierre de la conexión no pudo confirmarse. "
                    if control.tracking_warning or control.code else "")
