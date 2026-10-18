@@ -38,6 +38,7 @@ on:
       - "tests/test_control_controller.py"
       - "tests/test_application_control.py"
       - "tests/test_alert_runtime.py"
+      - "tests/test_alert_tick_controller.py"
       - "tests/test_control_reads.py"
       - "tests/test_rule_error_boundary.py"
       - "tests/test_exit_export_error_boundary.py"
@@ -121,6 +122,7 @@ on:
       - "tests/test_control_controller.py"
       - "tests/test_application_control.py"
       - "tests/test_alert_runtime.py"
+      - "tests/test_alert_tick_controller.py"
       - "tests/test_control_reads.py"
       - "tests/test_rule_error_boundary.py"
       - "tests/test_exit_export_error_boundary.py"
@@ -259,6 +261,7 @@ jobs:
               tests.test_control_controller \
               tests.test_application_control \
               tests.test_alert_runtime \
+              tests.test_alert_tick_controller \
               tests.test_control_reads \
               tests.test_profile_error_boundary \
               tests.test_rule_error_boundary \
@@ -426,6 +429,7 @@ jobs:
               tests.test_control_controller \
               tests.test_application_control \
               tests.test_alert_runtime \
+              tests.test_alert_tick_controller \
               tests.test_control_reads \
               tests.test_profile_error_boundary \
               tests.test_actuator_command_service \
