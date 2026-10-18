@@ -1,11 +1,13 @@
 # Historial — dibujo cooperativo de las gráficas visibles
 
 2026-10-18. Desktop #27 / HD-022 / Fase31 / PERF-01 OPEN. Sucesor de
-DESKTOP_HISTORY_RESIDUAL_AUDIT.md. Código local70ab7c3. El checkpoint7387481 ya fue publicado con
+DESKTOP_HISTORY_RESIDUAL_AUDIT.md. Código70ab7c3 publicado con2d8ce87; propia
+CI39147802369 SUCCESS ambos intento1. El checkpoint7387481 ya fue publicado con
 autorización; solo documental, no activa Linux package por sus paths actuales.
-La CI39144022656 verde prueba el baseline77e785b, **no este sucesor local**.
+La CI39144022656 verde prueba el baseline77e785b; la CI propia del dibujo se
+registra abajo, sin acreditar el diseño PDF posterior como runtime implementado.
 
-## Implementación local
+## Implementación publicada
 
 Home administrador/trabajador (`defer_load=True`) usa HistoryGraphLifecycle.
 Un QTimer single-shot parentado a la vista agenda cuatro pasos: crear/preparar
@@ -83,7 +85,12 @@ Matriz final de22 módulos, **293/293 PASS por perfil**, sin skips: Windows Qt
 presentación/temas/Home/cierre y control/avisos activos. Los ocho hashes de
 fuente/tests/workflow coinciden con el overlay y permanecen iguales al terminar.
 Compilación, pip check y revisión diff/staging PASS. Sin otra suite Core temporal,
-SQL/upgrade ni nueva aceptación humana/HIL. Propia CI requiere push autorizado.
+SQL/upgrade ni nueva aceptación humana/HIL. Push70ab7c3/2d8ce87 autorizado y
+cumplido: propia CI39147802369 SUCCESS ambos intento1 sobre
+2d8ce87bea6a02ead8b8494a90085cb60c43fd0b.1179/1134 UI/API (1 skip por job),
+18 nuevas/15 demanda/22 READ/16 PDF/27 alert_review/20 application_alerts/
+27 application_control y cobertura previa ambas;15 scripts/ambos27 media/
+runtime/renders/lifecycle/tres artifacts PASS. Sin rerun; CI-01 sigue separado.
 
 ## Caracterización, no SLA
 
@@ -114,11 +121,13 @@ estos cuatro pasos como si fueran todo el costo de render del sistema ni
 prometer una reducción del tiempo total de finalización/RSS/SLA.
 
 PERF-01 conserva volumen completo/paging SQL, memoria del renderer PDF y
-metadata/rename final Qt. Después de publicar/verificar la CI propia de este
-slice, diseñar admisión/guardado final del PDF fuera de Qt: cancelación antes y
-después de admitir el commit, sesión/destino/overwrite y resultado incierto.
-Si requiere cambiar la política funcional, presentar HARD GATE I **antes** de
-implementarlo. No prometer rollback/cancelación de un syscall ya iniciado.
+metadata/rename final Qt. Diseño posterior completado SIN runtime nuevo:
+DESKTOP_HISTORY_PDF_COMMIT_POLICY.md y DEC-084 Proposed. HARD GATE I: aceptar
+cancelación preadmisión, continuar guardado admitido tras cambiar contexto y
+salida que espera I/O/cleanup, sin plazo garantizado. Un export por proceso, sin
+cola/retry/rollback ficticio. No implementar antes de aceptación explícita ni
+considerar que el push del dibujo autorizó esa política. No cancelar syscall
+iniciado ni prometer rollback. No rehacer pasos ya publicados.
 
 No nueva issue/fase, dependencia, DB persistente, hardware/Jetson/servidor,
 contrato, calibración, transporte, deployment ni cambios Web/Mobile.

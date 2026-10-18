@@ -13,8 +13,9 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último push e22e0f9/77e785b cumplido: CI39144022656 propia SUCCESS ambos intento1,
-1161/1116 UI/API (1 skip por job),27 alert_review/20 application_alerts/24 alert_tick_controller/9 UserRead/8 alert_runtime/27 activas/29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
+Último push70ab7c3/2d8ce87 cumplido: CI39147802369 propia SUCCESS ambos intento1,
+1179/1134 UI/API (1 skip por job),18 graph_cooperative/15 graph_demand/22 history_read/
+16 history_pdf/27 alert_review/20 application_alerts/24 alert_tick_controller/9 UserRead/8 alert_runtime/27 activas/29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
 15 preparación/14 Summary ambas,
 15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
 DEC-083 aceptada explícitamente tras explicar presión/RAM/cierre y límites.
@@ -65,13 +66,15 @@ perfil Windows/Linux PASS;1312 oficiales/cleanup antes de última guarda UI.
 Auditoría residual Historial completada SIN runtime nuevo:
 DESKTOP_HISTORY_RESIDUAL_AUDIT.md.117 focales Windows PASS, caracterización
 sintética de periodo completo/tabla15/draw agregado/rename final Qt. Próximo
-arreglo ya implementado LOCAL70ab7c3: dibujo cooperativo Qt en cuatro pasos,
+arreglo70ab7c3 publicado con2d8ce87: dibujo cooperativo Qt en cuatro pasos,
 guardas de contexto/cache/reentrada/destrucción/error y PDF independiente.
-18 nuevas sin DB;293 finales por perfil Windows/Linux PASS, propia CI pendiente.
+18 nuevas sin DB;293 finales por perfil Windows/Linux PASS, propia CI verde arriba.
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md; checkpoint de auditoría7387481 publicado,
-solo documental sin CI nueva. Después de publicar/verificar el dibujo, diseñar
-guardado final PDF fuera de Qt y pedir gate si cambia admisión/cancelación/
-destino/overwrite. Disco/paging/volumen end-to-end siguen abiertos. No Fase32 aún.
+solo documental sin CI nueva. Guardado final PDF fuera de Qt ya DISEÑADO, no
+implementado: DESKTOP_HISTORY_PDF_COMMIT_POLICY.md / DEC-084 Proposed.
+HARD GATE I: pedir aceptación de continuar tras admisión y esperar salida/I/O
+sin SLA, un export por proceso sin cola. No avanzar runtime antes de respuesta.
+Disco/paging/volumen end-to-end siguen abiertos. No Fase32 aún.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 
 Preparación anterior:94e299e/8749972 publicados por autorización, CI39004595764 SUCCESS

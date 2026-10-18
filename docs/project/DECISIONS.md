@@ -1399,3 +1399,32 @@ evidencia de código/CI ni autorización de pushes posteriores. Detalle en
 DESKTOP_CONTROL_TELEMETRY_POLICY.md.
 
 Revisable: Yes
+
+## DEC-084 — Admisión del guardado final PDF fuera de Qt
+
+Status: Proposed
+
+Decision: 2026-10-18, recomendación pendiente de aceptación humana. Cancelar
+exportación pendiente si cambia contexto ANTES de que Qt revalide y admita
+el reemplazo final. DESPUÉS de admitirlo, intentar una sola vez guardar en la
+ruta elegida, aunque cambie vista/filtro/sesión o se pida salir. Una exportación
+activa por proceso, sin cola, retenida hasta resultado/cleanup/join reales.
+Cierre normal espera también PDF con Qt vivo, sin timeout garantizado de I/O.
+Fallos no confirmados sin retry/rollback ficticio; resultado viejo no se presenta
+a otra sesión. Destino/confirmación de sobrescritura del selector se conservan.
+
+Reason: El rename actual es Qt tras claim/contexto. Moverlo a un worker separa
+admisión y ejecución y deja atender logout/close entre ambas; requiere definir
+el punto de no retorno sin acceder a QWidget desde worker ni prometer cancel
+de un syscall iniciado. DEC-082/083 de control/telemetría no autorizan esta
+política de exportación. Detalle DESKTOP_HISTORY_PDF_COMMIT_POLICY.md.
+
+Consequences: Un guardado admitido puede finalizar después de ocultar la vista
+o cerrar sesión; la salida puede demorar por disco/red/cleanup bloqueados.
+No garantías ante kill/apagado/fallo de proceso, durabilidad fsync o aislamiento
+de escritores externos. Preparar job puro aislado y luego integrar barrera de
+proceso solo TRAS aceptación explícita; no runtime/SQL/hardware nuevos en este
+corte. Autorización del push70ab7c3/2d8ce87 no convierte esta propuesta en Accepted
+ni autoriza nuevos pushes.
+
+Revisable: Yes

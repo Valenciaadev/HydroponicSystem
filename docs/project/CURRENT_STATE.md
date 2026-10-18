@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-18**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: checkpoint7387481 publicado tras ACK e22e0f9/77e785b, propia CI39144022656 SUCCESS ambos intento1. Dibujo Historial cooperativo implementado LOCAL70ab7c3,18 nuevas regresiones;293 focales finales Windows/Linux por perfil PASS. Propia CI pendiente de nuevo push autorizado. PERF-01/Fase31 y fases32–34 siguen abiertos; siguiente diseñar guardado final PDF sin cambiar políticas sin gate.**
+HD-022 / Desktop #27: push70ab7c3/2d8ce87 cumplido; propia CI39147802369 SUCCESS amd64/ARM64 intento1,1179/1134 UI/API. Dibujo cooperativo publicado/verificado. Guardado final PDF fuera de Qt DISEÑADO, no implementado: DEC-084 Proposed pendiente de aceptación humana. PERF-01/Fase31 y fases32–34 siguen abiertos.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `7387481` solo docs; producto `77e785b`/`e22e0f9`, CI39144022656 SUCCESS ambos intento1,1161/1116 UI/API | `70ab7c3` dibujo cooperativo Historial +checkpoint;293 finales por perfil Windows/Linux PASS, propia CI pendiente |
+| Desktop `feature/db-v2` | `2d8ce87` con `70ab7c3`; CI39147802369 SUCCESS ambos intento1,1179/1134 UI/API | solo diseño/documentación PDF; DEC-084 Proposed, sin cambios de runtime posteriores |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -172,6 +172,36 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-18: push autorizado70ab7c3/2d8ce87 cumplido. Propia CI39147802369
+SUCCESS amd64/ARM64 intento1, SHA2d8ce87bea6a02ead8b8494a90085cb60c43fd0b.
+1179/1134 UI/API (1 skip OpenAPI por job),18 graph_cooperative/15 graph_demand/
+22 history_read/16 history_pdf/27 alert_review/20 application_alerts/
+27 application_control confirmadas en ambos y cobertura previa conservada.
+15 scripts, ambos27 media/controller, runtime/renders/lifecycle y tres artifacts
+PASS. Sin rerun. Warning Node20 upload-artifact sigue en CI-01 separado.
+No rehacer dibujo ni atribuir esta CI a un runtime PDF que todavía no existe.
+
+Auditoría/diseño posterior SOLO documental: DESKTOP_HISTORY_PDF_COMMIT_POLICY.md,
+DEC-084 Proposed. Guardado final actual sigue os.replace Qt tras claim/contexto;
+salida activa espera control/READ Y avisos, no un owner PDF explícito. Propuesta:
+cancelar antes de admitir reemplazo; tras permiso interno Qt intentar una vez
+en ruta elegida aun con hide/filtro/logout/close; un export por proceso sin cola;
+salida espera resultado/cleanup reales con Qt vivo y sin SLA filesystem.
+No botón/segunda confirmación humana nuevos, retry/rollback/fsync/spool o garantía
+ante kill/apagado. Proteger resultado de sesión anterior y no bloquear OFF por
+compartir ejecutor. Esta política NO está aceptada ni implementada; autorización
+del push anterior solo cubrió publicación y diseño. HARD GATE I: preguntar antes
+de cambiar runtime/cancelación/cierre. Si acepta, registrar Accepted y preparar
+primero job/receipt puro aislado, luego integración Main/barrera con sus pruebas.
+Aceptar política no autoriza nuevo push: el checkpoint documental queda local,
+puede acompañar implementación local posterior antes de solicitar publicación.
+No repetir suites por este corte de solo docs; producto/SQL/PDF renderer/CI
+intactos desde SHA publicado. Diff/revisión documental verificables; QA ignorado
+pdf-commit-design conserva logs/metadatos de CI exacta. #27/Fase31 OPEN, no otra
+issue, DB persistente, hardware, transporte, deployment ni cambios Web/Mobile.
+
+### Corte de implementación del dibujo anterior (histórico, ya publicado)
 
 2026-10-18: push autorizado7387481 cumplido. Solo documental, no activa Linux
 package por sus filtros de paths; no forzar workflow ni atribuir otra CI a ese
@@ -1975,18 +2005,19 @@ Wiring9a23814 publicado conefe8bfa, propia CI39112802554 SUCCESS ambos intento1,
 worker implementado después y ahora publicado; no repetir el wiring ni su push.
 ACK e22e0f9/77e785b ya publicado: propia CI39144022656 SUCCESS ambos intento1,
 27 alert_review/20 application_alerts y cobertura previa/pipeline confirmados.
-Auditoría residual publicada7387481; dibujo cooperativo Qt posterior LOCAL70ab7c3,
-293 finales por perfil Windows/Linux PASS. Ver bloque actual y
-DESKTOP_HISTORY_GRAPH_COOPERATIVE.md; no reimplementar esos pasos.
-Pedir autorización para publicar los NUEVOS commits de dibujo y checkpoint a
-Desktop origin/feature/db-v2. Después verificar SU CI,18 graph_cooperative en
-ambos comandos y cobertura previa/guard/scripts/runtime/renders/27 media/artifacts.
-No rerun para ocultar fallos ni acreditar con CI de77e785b u otro SHA.
-Después diseñar admisión/guardado final PDF fuera de Qt: cancelación antes/después
-de admitir commit, sesión/destino/overwrite y resultado incierto. Presentar gate
-ANTES de implementar si hay cambio de política funcional; no prometer rollback
-de syscall iniciado. La pregunta de push debe nombrar ese siguiente diseño y
-aclarar #27/Fase31 OPEN, sin nueva issue/fase. SQL paging/volumen/fases32–34 abiertos.
+Auditoría residual publicada7387481; dibujo70ab7c3/2d8ce87 publicado/verificado
+por propia CI39147802369 SUCCESS ambos intento1. No volver a pedir ese push ni
+rehacer dibujo/PDF/READ ya migrados. Ver bloque actual.
+Guardado final PDF diseñado en DESKTOP_HISTORY_PDF_COMMIT_POLICY.md, DEC-084
+Proposed: HARD GATE I. Pedir aceptación explícita de cancelación preadmisión,
+continuar una vez admitido aun con cambio de vista/logout/close, un export por
+proceso sin cola y espera de salida hasta I/O/cleanup reales sin SLA de disco/red.
+Si acepta, marcar Accepted y preparar job puro aislado con pruebas; después wiring
+de proceso Main/Home/cierre sin widgets en worker ni control/avisos duplicados.
+Si no acepta, conservar runtime y diseñar alternativa, no prometer cancelar
+syscall iniciado. Aceptación de política no autoriza push de checkpoint o código
+nuevo; continuar local dentro del alcance y pedir publicación al siguiente gate.
+#27/Fase31 OPEN; no otra issue/fase, SQL paging/volumen/fases32–34 siguen abiertos.
 La integración conjunta ya existe publicada: no reimplementar el owner ni
 restaurar gateway Qt/doble engine. Revisar admisión/presentación, cobertura de
 cierre normal/fallback y trabajo Qt residual con evidencia antes de declarar

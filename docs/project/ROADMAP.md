@@ -1074,10 +1074,11 @@ posterior e22e0f9 publicado con77e785b:27 nuevas sin DB +un Core, lease hasta jo
 sesión/generación/relectura/cierre preservados. Propia CI39144022656 SUCCESS
 ambos intento1,1161/1116 UI/API. Auditoría residual Historial completada sin runtime
 nuevo publicada7387481: DESKTOP_HISTORY_RESIDUAL_AUDIT.md;117 focales Windows PASS.
-Sucesor LOCAL70ab7c3 de dibujo cooperativo Qt:18 nuevas sin DB,293 finales por
-perfil Windows/Linux PASS; propia CI requiere nuevo push. Después diseñar
-guardado final PDF fuera de Qt con gate si cambia política de cancelación/
-admisión/destino/overwrite. Sin declarar PERF-01 completo.
+Sucesor70ab7c3 publicado con2d8ce87:18 nuevas sin DB,293 finales por
+perfil Windows/Linux PASS; propia CI39147802369 SUCCESS ambos intento1,
+1179/1134 UI/API. Guardado final PDF fuera de Qt DISEÑADO, no implementado:
+DESKTOP_HISTORY_PDF_COMMIT_POLICY.md, DEC-084 Proposed/HARD GATE I antes de
+cambiar cancelación/admisión/salida. Sin declarar PERF-01 completo.
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md, DESKTOP_ALERT_TICK_PREPARATION.md,
 DESKTOP_ALERT_RUNTIME_WIRING.md y DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md.
 #27/Fase31 OPEN, antes de manuales de Fase32.

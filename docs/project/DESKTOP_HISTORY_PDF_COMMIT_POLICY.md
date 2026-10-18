@@ -1,0 +1,142 @@
+# PDF — propuesta de admisión del guardado final fuera de Qt
+
+2026-10-18. Desktop #27 / HD-022 / Fase31 / PERF-01 OPEN.
+**PROPOSED / HARD GATE I: requiere aceptación humana antes de implementar.**
+El usuario autorizó publicar70ab7c3/2d8ce87 y continuar con este diseño;
+no autorizó todavía una política nueva de cancelación/admisión/cierre del PDF.
+Este documento no modifica runtime, contratos, SQL, renderer ni destinos.
+Push70ab7c3/2d8ce87 cumplido; propia CI39147802369 SUCCESS amd64/ARM64 intento1,
+SHA2d8ce87bea6a02ead8b8494a90085cb60c43fd0b,1179/1134 UI/API (1 skip por job).
+18 pruebas nuevas de dibujo y cobertura previa/pipeline/artifacts confirmados
+ambos. Esa CI prueba el dibujo publicado, no una implementación de esta propuesta.
+
+## Evidencia actual y problema exacto
+
+`HistoryView.generate_pdf` diferido llama `export_pdf_async`. READ, serialización,
+render Agg/ReportLab aislado y escritura/cierre/cleanup del temporal ya están
+fuera de Qt. No rehacer esas migraciones ni tocar el writer standalone.
+`HistoryPDFLifecycle._commit_pdf_stage` recibe la señal en Qt, comprueba
+receipt/request/actor/generación/filtro/snapshot y hace claim; **en esa misma
+llamada** ejecuta `os.replace(stage, destination)`, log y acknowledge.
+
+`PDFStageReceipt.wait_for_acknowledgement` ya impide retirar el temporal
+después de claim, incluso con Event cancelado. Sus120s se aplican a ready sin
+claim, no a un rename iniciado. Las pruebas existentes reproducen cancelación
+antes de claim, protección tras claim, preservación del target anterior ante
+fallo inyectado y limpieza de stages propios. No garantizan rollback universal.
+
+Por tanto, hay un punto de no retorno incluso hoy; lo que cambia al mover el
+rename es que Qt **sí podrá procesar** hide/logout/refresh/close entre su
+autorización y la ejecución/retorno del syscall. No comprobar la sesión desde
+un worker mediante QWidget ni mantener un mutex sobre I/O que vuelva a detener
+Qt. Otra comprobación de Event inmediatamente antes del syscall tampoco hace
+cancelable una operación que ya empezó ni elimina la carrera con el siguiente
+evento de cancelación.
+
+El cierre activo `ApplicationControlRuntime.closed` espera control/READ Y
+avisos, no un owner PDF propio. HistoryView.stop_reads, invocado al retirar/cerrar
+Home, invalida el PDF y su BackgroundCall es hijo de la vista. No atribuir a este
+baseline una espera PDF explícita con
+resultado de proceso, ni confundir callbacks desconectados con rollback.
+
+Fuentes auditadas: `views/history_pdf_export.py`, `views/history_pdf_staging.py`,
+`views/background.py`, `views/history_reads.py`, `views/home_view.py`,
+`controllers/application_control.py`, `main.py`, `tests/test_history_pdf_staging.py`,
+`tests/test_history_pdf_responsiveness.py`. Auditoría de latencia sintética:
+DESKTOP_HISTORY_RESIDUAL_AUDIT.md. No nueva medición de disco real en este corte.
+
+## Política recomendada, todavía no aceptada
+
+| Momento | Cambio de vista/filtro, Actualizar o logout | Salir de HydroBox |
+|---|---|---|
+| Antes de admitir guardado final | Cancelar preparación/entrega pendiente; no reemplazar destino. Esperar retorno real de trabajo/cleanup antes de liberar slot. | Cortar admisión, cancelar lo no admitido y esperar cleanup con Qt vivo. Un syscall ya en curso puede tardar en volver. |
+| Qt acaba de validar contexto y admitir el reemplazo | Mantener la decisión: intentar UNA vez guardar en la ruta elegida, aunque la vista/sesión cambie antes de que el worker ejecute rename. No presentar resultado antiguo a otra sesión/vista. | Esperar guardado admitido, resultado y cleanup reales, además de las barreras existentes, antes de cerrar el proceso. |
+| Operación termina | Resultado guardado solo si rename retorna con éxito; fallos/abortos sin confirmación no se reintentan solos. La presentación exige contexto original vigente. | Comunicar genéricamente resultados no confirmados/cleanup fallido y conservar espera de control/avisos. No mostrar ruta ni datos de otra sesión. |
+
+El punto de admisión será una transición atómica, breve y en Qt, **después** de
+revalidar el contexto y antes de devolver control al event loop. No ocurre al
+pulsar Exportar, abrir el selector, empezar render ni recibir un temporal todavía
+obsoleto. Cancelar antes de esa transición gana; después no revoca la decisión.
+La aceptación no confirma que se haya guardado: eso requiere resultado worker.
+Es una autorización **interna** del runtime tras validar la sesión, no un nuevo
+botón/segundo diálogo de confirmación humano. La interacción sigue siendo
+Exportar PDF → elegir destino → esperar el resultado.
+
+Una exportación activa por **proceso**, incluyendo preparación/commit/cleanup;
+no cola de reportes ni solapamiento después de destruir/recrear Home/cambiar de
+usuario. Otro intento se rechaza como ocupado hasta terminar la operación real.
+El estado ocupado no revela destino, identidad ni filas del reporte anterior.
+Se conserva ruta elegida y confirmación de sobrescritura del selector actual:
+no elegir otro nombre/directorio silenciosamente ni añadir guardados automáticos.
+El diseño no añade aislamiento frente a escritores externos del mismo archivo.
+
+El cierre normal puede demorar, **sin plazo máximo garantizado para filesystem**
+ni botón que finja cancelar un rename/close/unlink iniciado. No cambiar ni
+retrasar intencionadamente los seis OFF y el drenaje admitido de DEC-082/083:
+PDF tiene trabajo propio, la barrera conjunta espera a todos con Qt vivo.
+No garantizar recuperación si se mata el proceso, se apaga el equipo o falla
+el disco/red. No retry, fsync, spool durable, rollback o replay nuevos.
+
+Si rename retorna correctamente pero falla después la entrega/presentación,
+no volver a ejecutar rename ni convertirlo en "archivo no guardado". Conservar
+resultado del proceso hasta recogerlo realmente, separar guardado de cleanup y
+no exponer mensajes privados. Cuando el resultado de la escritura no se conoce,
+informar "no confirmado", sin asegurar que el archivo anterior sigue intacto.
+
+## Diseño técnico condicionado a aceptación
+
+1. Preparar primero un job/receipt de datos puros, aislado de Views. Un dueño de
+   proceso retiene trabajo, permiso exacto/ruta elegida y resultado hasta final
+   real/join; sin callbacks QWidget, conexiones DB o figuras Qt en worker.
+   Reserva de selector antes del diálogo anidado; cancelar el selector libera
+   esa reserva sin iniciar worker ni admitir el guardado final.
+2. Render/staging siguen produciendo un archivo cerrado exclusivo en el padre
+   del destino. Qt admite/rechaza el ready una sola vez tras contexto vigente.
+   El worker recibe permiso inmutable y ejecuta rename, logging de resultado y
+   cleanup fuera de Qt. No metadata/exists/stat/unlink/replace en callback Qt;
+   la autorización usa referencias/estado, no I/O de disco.
+3. Estados conceptuales: preparing → ready → admitted → replacing → resultado/
+   cleanup → collected. Cancelación pre-admisión va a cleanup/collected, nunca
+   vuelve a ready. Locks solo protegen transiciones breves; no se sostienen
+   durante I/O. No nuevo worker esperando otro job del mismo pool agotado.
+4. Integrar luego en Main/Home y ampliar la barrera de salida existente con el
+   PDF, también en finally/fallback. No eliminar/reiniciar owners de control/
+   avisos ni usar su hilo afín para filesystem. No liberar lock de instancia
+   antes de acabar jobs admitidos. La UI nunca bloquea con join/waitForDone.
+   Marcar closing/cortar admisión antes de retirar vistas: ready tardío no puede
+   admitir otro guardado durante el cierre.
+5. Entrega Qt solo a solicitud/actor/sesión/generación/filtro/página originales.
+   Conservar single-flight hasta terminación real y no liberar por hide/logout.
+   Resultado/no confirmación de proceso permanece aunque desaparezca la vista.
+   No restaurar automáticamente un reporte viejo en otra sesión.
+
+Estos son criterios de diseño, **no interfaces/código implementados**. Elegir
+los detalles internos después de aceptar la política, sin cambiar lo físico,
+permisos, roles, SQL, formato/contenido del PDF ni API compartidas.
+
+## Verificación requerida después de aceptar
+
+- Carreras cancel/admitir, permiso single-use, timeout ready sin permitir commit
+  tardío, BaseException/fallo de arranque/worker y ausencia de payload privado.
+- Bloquear artificialmente rename/close/unlink en worker: varios eventos Qt
+  progresan mientras tanto; no declarar rendimiento real/SLA por esa fixture.
+- Cambiar vista/filtro/refresh/logout antes y después de admisión, incluido el
+  intervalo entre permiso y syscall; resultado antiguo nunca adoptado.
+- Destruir Home durante preparación/commit y crear otra sesión: slot conservado,
+  ningún segundo guardado/cola, todos los stages propios retirados al terminar.
+- Cierre normal/fallback espera PDF Y control/avisos; PDF no bloquea el encolado/
+  ejecución de OFF por compartir hilo, sin job abandonado ni lock de instancia
+  liberado anticipadamente. No garantía de prioridad/latencia del scheduler OS.
+- Fallo después de rename exitoso no repite ni lo declara cancelado; fallo real
+  o resultado desconocido no asegura rollback, cleanup no borra destino final.
+- PDF/bytes/páginas/filtros/temas/layout previos, standalone compatible y matriz
+  Windows/Linux vendor/venv; nueva cobertura en ambos jobs de CI sin perder módulos.
+
+## Gate exacto
+
+Preguntar si el usuario acepta continuar guardados **ya admitidos** aunque cambie
+de vista/cierre sesión, una exportación por proceso y salida que espera hasta
+terminar I/O/cleanup sin timeout garantizado. Tras aceptación explícita, marcar
+DEC-084 Accepted e implementar primero el job aislado. Si no lo acepta, conservar
+runtime actual y diseñar la alternativa; no prometer cancelación de syscalls.
+#27/Fase31 OPEN; fases32–34/paging/memoria end-to-end/CI-01/CTRL-01/OPS-01 abiertos.
