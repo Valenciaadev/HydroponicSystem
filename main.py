@@ -198,11 +198,18 @@ class AuthenticationWindow(QDialog):
                 raise RuntimeError("Core v6 de alertas aún no está instalado.")
             summary = self.alert_service.tick()
         except Exception as error:
-            signature = (type(error).__name__, str(error))
+            # DB/notifier messages can contain private data and vary per row.
+            # Do not render or retain them, even for diagnostic deduplication.
+            signature = type(error).__name__
             if signature != self._alert_runtime_error:
-                LOGGER.warning(
-                    "Evaluación de alertas suspendida: %s",
-                    error,
+                log_event(
+                    LOGGER,
+                    logging.WARNING,
+                    "alerts.runtime.suspended",
+                    component="alerts",
+                    operation="tick",
+                    exception_type=signature,
+                    outcome="suspended",
                 )
             self._alert_runtime_error = signature
             return

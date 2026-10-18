@@ -48,7 +48,7 @@ class LinuxPackagingTests(unittest.TestCase):
         self.assertEqual(len(re.findall(
             r'^      - "tests/test_control_telemetry_bridge.py"$', workflow, re.MULTILINE,
         )), 2, 'telemetry bridge trigger must retain paths-list indentation in push and PR')
-        for module in ('control_controller', 'control_reads', 'application_control'):
+        for module in ('control_controller', 'control_reads', 'application_control', 'alert_runtime'):
             self.assertEqual(len(re.findall(
                 rf'^      - "tests/test_{module}.py"$', workflow, re.MULTILINE,
             )), 2, f'{module} trigger must retain paths-list indentation in push and PR')
@@ -69,6 +69,7 @@ class LinuxPackagingTests(unittest.TestCase):
                                'tests.test_control_telemetry_bridge',
                                'tests.test_control_controller',
                                'tests.test_application_control',
+                               'tests.test_alert_runtime',
                                'tests.test_control_reads',
                                'tests.test_sensor_info_lifecycle', 'tests.test_operational_status_views',
                                'tests.test_alert_view',
