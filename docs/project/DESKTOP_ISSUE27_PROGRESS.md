@@ -13,8 +13,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último push63188e8/2e37b4d cumplido: CI39087140651 propia SUCCESS ambos intento1,
-1054/1009 UI/API (1 skip por job),29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
+Último push4ed09a8/28b56be cumplido: CI39089540692 propia SUCCESS ambos intento1,
+1081/1036 UI/API (1 skip por job),27 activas/29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
 15 preparación/14 Summary ambas,
 15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
 DEC-083 aceptada explícitamente tras explicar presión/RAM/cierre y límites.
@@ -35,15 +35,19 @@ y READ admitida con Qt vivo.35 nuevas sin DB +una Core;189 focales por perfil
 Windows/Linux y1204 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup PASS,
 sin skips/fallos. DESKTOP_CONTROL_CONTROLLER.md. Ese corte aislado ya está
 publicado/verificado por la CI indicada arriba.
-Integración conjunta posterior local implementada en Main/Home/ActuatorView/
+Integración conjunta posterior implementada en Main/Home/ActuatorView/
 dosis/recovery/tick/OFF/telemetría/cierre. UN owner/factory fresca, READ separado,
 tokens/busy/retry SOLO READ, espera visible con el tema actual antes de quit y
 contadores finales aun sin sesión.27 nuevas activas +una Core adicional;
 1232 oficiales finales fresh Corev7/MariaDB10.6.23 temporal/cleanup y301 focales
 finales por perfil Windows/Linux PASS, sin skips/fallos oficiales. Código4ed09a8,
-DESKTOP_CONTROL_RUNTIME.md; propio push/CI pendientes. No gateway híbrido ni
-doble engine, transporte/SQL/hardware nuevos. Después propia CI, auditoría final
-de PERF-01/deuda técnica antes de pasar a los manuales de Fase32.
+DESKTOP_CONTROL_RUNTIME.md; publicada/verificada por su propia CI indicada arriba.
+No gateway híbrido ni doble engine, transporte/SQL/hardware nuevos.
+Auditoría siguiente corrige inventario obsoleto y encuentra tick/ACK de avisos
+aún WRITE Qt. Nuevo local e9f344a acota diagnóstico periódico (sin str/error
+privado), seis regresiones nuevas y71 focales por perfil Windows/Linux PASS.
+No cambia el dominio ni migra esas escrituras; propio push/CI pendientes.
+DESKTOP_ALERT_RUNTIME_AUDIT.md detalla siguiente bloque antes de manuales Fase32.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 
 Preparación anterior:94e299e/8749972 publicados por autorización, CI39004595764 SUCCESS
@@ -447,10 +451,10 @@ no nuevas solicitudes de publicación):
 
 ## Falta para poder cerrar #27
 
-1. **Deuda técnica restante:** Cultivos y Usuarios/registro ya publicados con
-   evidencia arriba; no rehacerlos. Verificar guardas dosis/fix CI-06 y
-   auditar toggle manual/afinidad gateway con SAFE_OFF solo con simulación,
-   preservando actor, versión, transacción y resultado ambiguo;
+1. **Deuda técnica restante:** Cultivos/Usuarios/registro/control conjunto ya
+   publicados con evidencia arriba; no rehacerlos. Tick/ACK humano de avisos
+   aún WRITE Qt: próximo bloque tick con recursos propios y cierre seguro,
+   ACK posterior. Diagnóstico local acotado no resuelve ese rendimiento;
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y

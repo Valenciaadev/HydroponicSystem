@@ -3,7 +3,7 @@
 2026-10-17. Desktop #27/Fase31/PERF-01 OPEN; DEC-082/083 Accepted.
 Este documento sustituye el estado «sin wiring» de las guías preparatorias.
 No inicia/cierra otra issue ni activa hardware, transporte, relay o servidor.
-Código local4ed09a8; push/CI propios pendientes.
+Código4ed09a8 publicado con28b56be; propia CI39089540692 SUCCESS ambos intento1.
 
 ## Unidad integrada
 
@@ -128,7 +128,11 @@ hydrobox-automation-repository-test-20261017195929-430737 confirmados; el códig
 final coincide con4ed09a8. Sin cambios producto/tests durante suites finales ni
 después. No atribuir estos1232 a empaquetado sin DB ni a CI remota anterior.
 
-La evidencia final y hashes están en CURRENT_STATE. Próximo paso: push autorizado
-de4ed09a8 + checkpoint, su propia CI y auditoría final
-de PERF-01/deuda técnica antes de manuales e integración/aceptación de fases32–34.
+La evidencia final y hashes están en CURRENT_STATE. Push propio cumplido;
+CI39089540692/28b56be SUCCESS ambos intento1,1081/1036 UI/API (1 skip por job),
+27 activas y módulos previos confirmados ambas,15 scripts, ambos27 media/runtime,
+renders y tres artifacts finalizados PASS. Sin rerun; Core DB solo local.
+Auditoría residual: DESKTOP_ALERT_RUNTIME_AUDIT.md. Avisos tick/ACK siguen WRITE Qt;
+el owner aquí documentado no los incluye. Diagnóstico local nuevo no cubierto
+por esa CI. PERF-01 permanece abierto antes de manuales y fases32–34.
 Sin declarar latencia real/HIL ni cerrar #27 por conteos de pruebas.

@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-17**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: DEC-082/DEC-083 aceptadas. Push63188e8/2e37b4d cumplido; CI39087140651 SUCCESS ambos jobs intento1. Integración conjunta activa local4ed09a8 bajo UN owner, espera visible y READ global.1232 oficiales/cleanup y301 focales por perfil Windows/Linux PASS. Propio push/CI del wiring pendientes. Fase31 y fases32–34 siguen pendientes.**
+HD-022 / Desktop #27: DEC-082/DEC-083 aceptadas. Push4ed09a8/28b56be cumplido; CI39089540692 SUCCESS amd64/ARM64 intento1. Control conjunto activo bajo UN owner, espera visible y READ global. Auditoría residual: avisos tick/ACK aún WRITE Qt. Diagnóstico periódico acotado local e9f344a, seis regresiones nuevas y71 focales por perfil Windows/Linux PASS; propio push/CI pendientes. Fase31 y fases32–34 siguen pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `2e37b4d` con `63188e8`; CI39087140651 SUCCESS ambos intento1,1054/1009 UI/API | `4ed09a8` wiring conjunto activo + checkpoint;1232 oficiales/cleanup y301 focales por perfil PASS; propio push/CI pendientes |
+| Desktop `feature/db-v2` | `28b56be` con `4ed09a8`; CI39089540692 SUCCESS ambos intento1,1081/1036 UI/API | `e9f344a` diagnóstico de avisos + checkpoint de auditoría;71 focales por perfil PASS; propio push/CI pendientes |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Controller63188e8 publicado con2e37b4d, propia CI39087140651 verde ambos intento1. Wiring conjunto local4ed09a8 activo: Main/Views ya usan UN owner, READ separado/reconciliación global y espera visible antes de quit.27 pruebas activas nuevas +una Core adicional;1232 oficiales/cleanup y301 focales por perfil PASS. Sin SQL/transporte/hardware nuevos. PERF-01/#27 abiertos; todavía no pasar a fase32**.
+- Subfase: **Wiring4ed09a8 publicado con28b56be y propia CI39089540692 verde ambos intento1. Auditoría PERF-01 actualiza inventario obsoleto y encuentra tick/ACK de avisos aún WRITE Qt. Nuevo local e9f344a acota diagnóstico periódico, no migra esas escrituras; seis regresiones nuevas,71 focales por perfil PASS. Sin SQL/transporte/hardware nuevos. PERF-01/#27 abiertos; todavía no pasar a fase32**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -172,6 +172,43 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-17: push autorizado4ed09a8 +28b56be cumplido a origin/feature/db-v2.
+Propia CI39089540692 SUCCESS amd64/ARM64 intento1 sobre SHA exacto
+28b56be521d2dd44fbfd6a016fbe6d27b97f1237.1081/1036 UI/API (1 skip OpenAPI
+por job),27 application_control/29 controller/6 READ/25 telemetry_bridge/25
+inbox/25 bridge/30 owner/15 preparación/14 Summary confirmadas ambas;
+15 scripts y ambos27 media, runtime, renders y tres artifacts finalizados PASS.
+Sin rerun ni fallo nuevo. CI-01 conserva aviso upload-artifact Node20; no se
+actualiza incidentalmente. Core DB sigue siendo evidencia local del baseline,
+no pruebas ejecutadas por esa CI sin DB. Logs/metadata: QA perf-audit/ci.*.
+
+Auditoría residual contrastada con código y Git: RELEASE_DEBT_INVENTORY decía
+erróneamente «factory no activa/control Qt» y pedía un push PDF ya cumplido.
+Discrepancia identificada antes de editar; inventario reconciliado, no se rehace
+el control/PDF/CRUD publicado. Main._run_alert_tick todavía consulta schema y
+ejecuta AlertService.tick en Qt; AlertView._acknowledge sigue WRITE Qt. Tick
+abre/repite/resuelve e intenta notificaciones con política propia: no tratarlo
+como READ cancelable ni como telemetría del owner DEC-083.
+
+Unidad segura local e9f344a: catch periódico ya no renderiza/retiene str(error),
+deduplica por tipo y emite alerts.runtime.suspended con campos acotados.
+Tres controles negativos fallaron antes (retención privada, dedupe por texto,
+__str__ que falla), pasan después. Seis regresiones nuevas +dos existentes;
+71 focales finales por perfil: Windows Qt windows12.069s, Linux vendor10.834s
+y venv9.655s offline PASS. Primeras ejecuciones Windows/Linux detectaron una
+aserción propia exc_info=None frente al False del logger: corregida test-only,
+sin cambio de producto; logs preservados. Otras6 de política/AlertService sin DB
+PASS (Windows,0.001s), separadas de las71 por perfil. Compile/pip check/diff PASS, SHA256
+de cuatro archivos producto/tests/workflow coincide con overlay probado.
+Verificación proporcional sin DB: no se repitieron ni se atribuyen1232 oficiales
+del baseline a este nuevo corte. Workflow paths/comandos/guard incorpora los
+ocho casos de test_alert_runtime en ambos jobs (antes no estaban en CI).
+No cambio AlertService/SQL/retry/cierre ni nuevo trabajo en segundo plano aún.
+DESKTOP_ALERT_RUNTIME_AUDIT.md. Propio push/CI de e9f344a +checkpoint pendientes.
+Web/Mobile limpios/sin cambios; ninguna acción en Jetson, servidor o DB persistente.
+
+### Baselines anteriores (no instrucciones vigentes de publicación)
 
 2026-10-17: push autorizado fbbacce + bdde06a cumplido a origin/feature/db-v2.
 Propia CI39086084333 SUCCESS ambos jobs intento1, SHA exacto
@@ -218,7 +255,7 @@ runtime/renders/tres artifacts finalizados PASS, sin rerun. SHA exacto
 2e37b4dfaaff8fe20378cfa593e604fa26fac20b. Logs/metadata en control-wiring/ci.*.
 Esa CI NO acredita el wiring activo posterior.
 
-Integración posterior local: ApplicationControlRuntime retiene un único owner/
+Integración posterior4ed09a8, ahora publicada/verificada: ApplicationControlRuntime retiene un único owner/
 controller/bridge de proceso. Main retira juntos gateway/ingest/subscribe/engine/
 timer de Automation Qt. Factory Core fresca afín, producción Disabled/DEV
 Simulated, recovery único antes de tick, seis OFF sistémicos y close/drenaje.
@@ -1729,17 +1766,21 @@ fbbacce publicado con bdde06a; propia CI39086084333 SUCCESS ambos intento1,
 Controller63188e8 publicado con2e37b4d; propia CI39087140651 SUCCESS ambos
 intento1,1054/1009 UI/API (1 skip por job),29 controller/6 READ y módulos previos
 confirmados ambas, resto del pipeline y tres artifacts verdes. Core solo local.
-Wiring conjunto posterior local4ed09a8 implementado/verificado: DESKTOP_CONTROL_RUNTIME.md.
-1232 oficiales/cleanup y301 focales por perfil PASS; evidencia/errores arriba.
-Pedir push propio de4ed09a8 + checkpoint a
-Desktop origin/feature/db-v2 y verificar SU CI, incluidas27 test_application_control
-y todos los módulos previos/guard/scripts/runtime/renders/27 media/artifacts.
-No atribuirle la CI del controller aislado. Sin reruns para ocultar fallos.
+Wiring conjunto4ed09a8 publicado con28b56be, propia CI39089540692 SUCCESS ambos
+intento1:1081/1036 UI/API (1 skip por job),27 activas y cobertura previa confirmadas,
+resto del pipeline verde. No rehacerlo ni atribuirle cambios posteriores.
+Auditoría residual e9f344a +checkpoint local: diagnóstico de tick de avisos acotado
+y deuda reconciliada;71 focales por perfil PASS. Pedir push propio a Desktop
+origin/feature/db-v2 y verificar SU CI, incluidos8 test_alert_runtime y todos los
+módulos previos/guard/scripts/runtime/renders/27 media/artifacts. Sin reruns
+para ocultar fallos; no atribuir esa CI al servicio async aún inexistente.
 La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras propia CI del wiring, auditar el cierre de
-PERF-01/deuda técnica de Fase31 con las rutas activas y actualizar el inventario
-de pendientes antes de manuales de Fase32; no iniciar/cerrar issue ni hardware.
-La integración conjunta ya existe localmente: no reimplementar el owner ni
+y si se inicia/cierra issue**: tras propia CI del diagnóstico, caracterizar y
+preparar la migración acotada del tick de avisos fuera de Qt, con recursos propios,
+sin solapamiento/retry de WRITE nuevo y espera de trabajo iniciado al cerrar.
+Ver DESKTOP_ALERT_RUNTIME_AUDIT.md; ACK humano es el bloque posterior, no incluido
+automáticamente. No iniciar/cerrar issue ni hardware; Fase31 antes de fase32.
+La integración conjunta ya existe publicada: no reimplementar el owner ni
 restaurar gateway Qt/doble engine. Revisar admisión/presentación, cobertura de
 cierre normal/fallback y trabajo Qt residual con evidencia antes de declarar
 rendimiento integral completado. Conservar espera hasta shutdown_ready, tokens,
@@ -1747,7 +1788,7 @@ READ global y contadores finales bridge.telemetry.state aun sin usuario.
 Conservar contadores absolutos/baseline y coalescing POST ingestión; no descartar
 admitidos. DESKTOP_CONTROL_CONTROLLER.md y DESKTOP_CONTROL_RUNTIME.md. Wiring
 CONJUNTO de manual/dosis/recovery/tick/SAFE_OFF/telemetría/close sin compartir
-gateway Qt/owner ni doble engine ya implementado, pendiente publicación propia. Conservar
+gateway Qt/owner ni doble engine ya implementado y publicado. Conservar
 Qt5/SQL/contratos; solo simulación, Fase31/#27 sigue OPEN. El bridge aislado ya
 transporta cache de telemetría, NO acredita autorización/latencia integral real.
 Ver DESKTOP_CONTROL_EXECUTION_DESIGN.md; otros gates siguen vigentes. Preservar

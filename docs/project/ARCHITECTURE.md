@@ -14,8 +14,11 @@ Automation Engine: comandos/dosis/recovery/tick/OFF/suscripción/ingestión/clos
 usan recursos Core frescos dentro del owner afín. READ/reconciliación se ejecuta
 en workers separados sin conexiones compartidas, y Qt espera visiblemente hasta
 shutdown_ready/join/drenaje. Producción sigue Disabled, DEV Simulated; no cambia
-SQL/contrato ni se activa transporte/hardware. El wiring nuevo aún requiere su
-push/CI propios. Detalle: DESKTOP_CONTROL_RUNTIME.md y CURRENT_STATE.
+SQL/contrato ni se activa transporte/hardware. Wiring4ed09a8 publicado con28b56be,
+propia CI39089540692 SUCCESS ambos intento1. Esto NO incluye el servicio de
+avisos: tick periódico/ACK humano aún WRITE Qt, deuda residual de PERF-01.
+Diagnóstico periódico acotado en el corte local, sin cambiar dominio o ownership.
+Detalle: DESKTOP_CONTROL_RUNTIME.md, DESKTOP_ALERT_RUNTIME_AUDIT.md y CURRENT_STATE.
 
 ```mermaid
 flowchart LR

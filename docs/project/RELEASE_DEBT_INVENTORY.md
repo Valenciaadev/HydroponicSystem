@@ -9,6 +9,27 @@ Desktop ya no posee serial/cámara. No se reabren como defectos esos cambios.
 P1 bloquea la capacidad afectada del piloto; P2 es deuda de robustez/UX/docs;
 P3 es mantenimiento. «Pendiente» no equivale a bug reproducido ni a compromiso.
 
+## Reconciliación del inventario — 2026-10-17
+
+Se detectó una discrepancia: PERF-01 aún decía «factory no activada/Main Qt» y
+el orden inferior pedía publicar PDF ya publicado. Git/Main/CURRENT_STATE
+tienen prioridad. Wiring `4ed09a8` + `28b56be` ya publicados; no rehacer owner,
+controller, telemetría, READ global, PDF ni los CRUD asíncronos completados.
+La auditoría y el siguiente bloque exacto están en DESKTOP_ALERT_RUNTIME_AUDIT.md.
+
+- Control activo: UN owner afín, producción Disabled/DEV Simulated, READ global
+  y espera visible; la CI propia se registra en CURRENT_STATE. No acredita HIL.
+- Avisos: evaluación periódica y ACK humano siguen escribiendo desde Qt.
+  **PENDIENTE PERF-01**; no son READ cancelables ni trabajo del owner de control.
+  El nuevo corte acota el diagnóstico periódico, no migra aún las escrituras.
+- Historial: continúan los límites documentados de memoria total/paging SQL,
+  draw visible y metadata/rename. Sin medición nueva ni SLA integral en este corte.
+- CI-01 sigue pendiente; CTRL-01 y OPS-01 siguen gated. Fases32–34 no terminadas.
+
+Los slices históricos inferiores describen sus commits, no el estado actual de
+las rutas que ya tienen sucesor. No reinterpretar sus pruebas como CI de cambios
+posteriores ni como pendientes que deban reimplementarse.
+
 | ID | Prioridad / frontera | Evidencia actual | Salida verificable / estado |
 |---|---|---|---|
 | UI-01 | P1 apertura de editores / P2 paletas Desktop | Revisión humana del 2026-10-15: TypeError clicked(bool) en create_rule decorado de ambas vistas; acentos locales fijos y variantes superadas por QSS legacy. | **PUBLICADO / CI PROPIA VERDE**. `c51fc54` adapta la señal sin relajar guardas; `01b9d5b` corrige contornos/Actualizar/registro/distintivo y selección/clave/logins. Publicados con4bb4512: 38697424027 SUCCESS ambos intento1, 585/540 UI/API (1 skip cada uno), ocho temas/clics confirmadas ambos; sin HIL o aceptación humana nueva. Ver DESKTOP_THEME_REVIEW_20261015.md. |
@@ -17,7 +38,7 @@ P3 es mantenimiento. «Pendiente» no equivale a bug reproducido ni a compromiso
 | CAM-02 | P1, Desktop/media | Receiver WHEP recvonly aiortc conectado a preview/fullscreen Qt5; extra opcional, sin captura. H.264/VP8 sintéticos pasaron en Windows y runners Linux amd64/ARM64. | **PUBLICADO / SOFTWARE VERIFICADO; MEDIA REAL GATED**. CI `38104538905` verde en ambas arquitecturas. No equivale a JetPack/HIL, capacidad ni relay físico. Ver DESKTOP_CAMERA_RECEIVER.md. |
 | CAM-03 | P1, Web/media; P2 Mobile/defensa | Web `4f24b43` publicado confina URLs media/Location, CSP SCADA, límites/TTL y cleanup. Mobile `7edf927` publicado añade guardas equivalentes conservando CSP, policy nativa/parser y JSON seguro. | **CI PROPIETARIAS Y SPINE `38116391101` SUCCESS**. Web `38115890458` sobre `c5c7b8d`: 223 Laravel + 13 Node cámara/build; Mobile `38107521544`: 12 Node, JVM/lint/APK. Artifact transversal confirma refs exactas y seis fronteras. No explotación ni media física demostradas. Ver docs WB_009/MB_009_CAMERA_MEDIA_HARDENING en sus repos. |
 | SEC-WEB-01 | P1, Web/CI build | DEC-081 Accepted; Web `c5c7b8d` publicado retira compiler v3, conserva paleta/Figtree/cascada y UI. Run `38115890458` backend/frontend SUCCESS. | **RESUELTO A NIVEL BUILD/CI DE ESTE COMMIT**. Composer audit sin avisos, npm audit 0/build, 223 Laravel + 20 Node; 40 pares UI sintéticos locales coinciden en métricas declaradas. Cadena vulnerable ausente; sin force/omitir audit. Spine `38116391101` SUCCESS; no garantía futura/integral ni browser/hardware físicos. Ver Web/docs/FRONTEND_TAILWIND4_IMPLEMENTATION.md. |
-| CTRL-01 | P1, Desktop/producción | `main.py:_create_default_edge_gateway` devuelve Disabled en producción; el bridge in-process está marcado simulado. | Transporte real autenticado y journal/receipts correlacionados. No habilitar fake ni convertir publish en ACK. **PENDIENTE**, requiere diseño/frontera con Edge/API. |
+| CTRL-01 | P1, Desktop/producción | Main activo selecciona `CoreControlPortsFactory` con Disabled en producción/Simulated en DEV; `_create_default_edge_gateway` queda standalone, no otro gateway activo. | Transporte real autenticado y journal/receipts correlacionados. No habilitar fake ni convertir publish en ACK. **PENDIENTE**, requiere diseño/frontera con Edge/API. |
 | ERR-01 | P1, Desktop/identidad | Carga/edición/desactivación de usuarios exponían `str(error)` y el lector imprimía diagnóstico completo. Regresiones nuevas reprodujeron la exposición con error sintético. | Mensajes públicos allowlist/generales, duplicado legible, log solo operación/tipo/outcome. **PUBLICADO** `a01b578`, 4 regresiones; no cambia permisos ni CRUD. |
 | ERR-02 | P2, Desktop/presentación | Reglas/cierre/PDF publicados hasta `835d59a`; `38176226791` SUCCESS ambos jobs. Logout/cámara invalidan antes de cleanup; PDF staging/replace/cleanup y TypeError ReportLab colWidths corregidos. | **SLICES PUBLICADOS/CI VERDE; NO SANEAMIENTO UNIVERSAL**. 227/167 UI/API (1 skip cada uno), 16 cierre/PDF incluidos y writer real, 27 media/controller por arquitectura. Local 379 Python/cleanup y PDF de 4 páginas revisado. PERF/ownership/PDF async pendientes; ver DESKTOP_EXIT_EXPORT_ERROR_BOUNDARY.md. |
 | ERR-03 | P1, Desktop/identidad | `411918b` publicado con `12c45ea`: recuperación/password, login/sesión de ambos roles y registro normal/bootstrap con allowlists/logs acotados. ERR-01 solo cubrió Gestión de usuarios. | **PUBLICADO / CI `38170104376` SUCCESS amd64/ARM64**. 148/98 UI/API (1 skip OpenAPI por runner), incluidos 16 identidad/auth security; 27 media/controller por arquitectura. Local 328 Python/MariaDB temporal/cleanup. No política/SQL/permisos nuevos ni retry/rollback fingido; no certifica recuperación/todo entrypoint. Ver DESKTOP_IDENTITY_ERROR_BOUNDARY.md. |
@@ -26,7 +47,7 @@ P3 es mantenimiento. «Pendiente» no equivale a bug reproducido ni a compromiso
 | ERR-06 | P1, Desktop/Usuarios | Diálogos editar/desactivar sin parent/contexto y registro sin guarda podían persistir tras cambiar sesión/vista. | **FIX1546073 PUBLICADO/CI PROPIA VERDE**. Con7f20ae9: 38832353569 SUCCESS ambos intento1, 645/600 UI/API, 19 nuevas confirmadas en cada arquitectura y ambos27 media/renders/runtime/artifacts; sin rerun/SIGSEGV nuevo. Usuario/epoch, una raíz/hijas, target copiado y no reentrada. 784 oficiales/cleanup y75 focales Windows/Linux por perfil PASS. Esa guarda conservaba hash/SQL sync, bootstrap compatible; sucesor16c9fae publicado/CI38836808930 verde mueve desactivación; edición/hash1bf954d publicada/CI38876751940 verde y alta gestionada99d2baf publicada/CI38880774819 verde comparten slot/pending hasta relectura, sin fila privada en delivery. Bootstrap/standalone sync; DESKTOP_USER_EDIT_RESPONSIVENESS.md y DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md. No SQL/permisos o rollback/retry automático nuevos. Ver DESKTOP_USER_MODAL_LIFECYCLE.md y DESKTOP_USER_WRITE_RESPONSIVENESS.md. |
 | ERR-07 | P1, Desktop/dosis manual | Modal de7 enviaba con9, hide/show reutilizable, reentrada duplicada y raíz modal sobrescrita. | **FIX c6b24cb PUBLICADO / CI PROPIA VERDE**. Con2474542/1add2a9, CI38976160243 SUCCESS ambos intento1,871/826 UI/API (1 skip por job),17 dosis/1 retenida catálogos/23 eliminación ambas;15 scripts y ambos27 media/runtime/renders/artifacts PASS. Guardas de actor/ciclo de vida/busy/READ y raíz única, sin cancelar solicitud aceptada ni afirmar ACK.1009 oficiales/135 por perfil antes de fix CI-06,153 finales por perfil tras él. No generación global ni control async nuevo. DESKTOP_DOSING_MODAL_LIFECYCLE.md. |
 | ERR-08 | P1, Desktop/toggle manual | Tres negativos reproducen adopción de sesión7→9, reactivación observada7→9→7 y dos solicitudes opuestas por reentrada. | **FIX d242de9 PUBLICADO / CI PROPIA VERDE**. Con673dbc0, CI38979082421 SUCCESS ambos intento1,890/845 UI/API (1 skip por job),19 nuevas toggle/17 dosis/1 retenida catálogo/23 eliminación ambas;15 scripts y ambos27 media/runtime/renders/artifacts PASS, sin rerun. Guardas actor/contexto/busy/revisión; None DEV y SAFE_OFF conservados.1029 oficiales/cleanup,154 por perfil y69 finales PASS. No serialización global, cancelación/retry, generación global ni envío fuera de Qt. DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md. |
-| PERF-01 | P2, Desktop/UX | Owner y bridge publicados;8749972 CI39004595764 verde ambos intento1,25 bridge por job. | **PREPARACIÓN CORE LOCAL / RENDIMIENTO GLOBAL ABIERTO**. DEC-082 Accepted. c18e01e añade factory Core afín/recursos frescos y validación pública por códigos, sin cambiar dominio/SQL/calibración ni afirmar ACK/accepted=False ante ambigüedad.20 nuevas +1 heartbeat test-only e088c52;1108 oficiales Corev7/MariaDB10.6 temporal/cleanup y173 finales por perfil Windows/Linux PASS. DESKTOP_CONTROL_INTEGRATION_PREPARATION.md conserva fallos de fixtures/heartbeat/correlación startup, no causa original de timer inventada. Propio push/CI pendientes; siguiente entrada afín de telemetría con presión/cierre sin pérdida implícita, controller/READ/salida y wiring conjunto sin híbrido/doble engine. Factory aún no activada en Main; control sigue Qt, no mejora de latencia real. Restore SQL ya protegido. Otras WRITE/paging/volumen/draw/disco/manuales/aceptación pendientes; no SLA/transporte/hardware nuevos. |
+| PERF-01 | P2, Desktop/UX | Wiring activo `4ed09a8` publicado con `28b56be`: owner/Core afín, telemetría DEC-083, controller/READ global y cierre visible. | **CONTROL INTEGRADO / RENDIMIENTO GLOBAL ABIERTO**. 1232 oficiales Corev7/MariaDB10.6 temporal/cleanup y301 focales por perfil Windows/Linux PASS en ese baseline; CI propia39089540692, ver resultado exacto en CURRENT_STATE. Avisos tick/ACK aún WRITE Qt; diagnóstico periódico acotado en el nuevo corte, no migración del servicio. Memoria total/paging/draw/disco y otras rutas siguen auditoría, sin SLA/transporte/hardware nuevos. DESKTOP_CONTROL_RUNTIME.md y DESKTOP_ALERT_RUNTIME_AUDIT.md. |
 | TZ-01 | P1, datos horarios/calendario Desktop | 8a6e596/34e3bf9 publicado: pin común pytz 2026.5/IANA2026e da México central 2026-10-12T12:00Z→06:00/-06, tres perfiles. CI 38284259117 SUCCESS ambos jobs primer intento, import vendor y 21 horarios/6 calendario; 416/356 UI/API (1 skip cada uno), ambos 27 media/renders/runtime/artifacts. | **DATOS PUBLICADOS / CI VERDE**. Local 558 oficiales/cleanup y 53 focales Windows/Linux. No offsets fijos ni migración UTC; calendarios/cursors existentes requieren revisión operativa antes de uso físico. No reemplaza datos OS ni algoritmos de periodos. Ver DESKTOP_TIMEZONE_DATA.md. |
 | TZ-02 | P1, periodos de Historial/telemetría | 1e526d8/3cfc6a6 publicado: endpoints civiles relocalizados, clipping anclado al final original y fuente OS de reglas, sin unificar con Automation/IANA. CI 38292151664 SUCCESS ambos jobs intento 1: 443/383 UI/API (1 skip cada uno), 27 periodos y ambos 27 media/renders/runtime/artifacts. | **ALGORITMO PUBLICADO / CI VERDE**. Local 585 oficiales/cleanup y 120 focales Windows/Linux. Gap/fold calculado falla READ explícitamente; no fechas guardadas ni reglas Automation modificadas. Alineación OS/sitio/históricos OS siguen revisión operativa, no exactitud universal. Ver DESKTOP_TELEMETRY_PERIOD_TIMEZONE.md. |
 | DOC-01 | P2, operación | `DESKTOP_LINUX_PACKAGING.md` aún decía implementación en curso y OpenCV para Desktop, contradiciendo manifests y CI. | Corregir guía con baseline publicado, Python/Qt y sin captura Desktop. **CORREGIDO EN ESTE CORTE DOCUMENTAL**; manuales completos de fases 32–34 siguen pendientes. |
@@ -84,7 +105,7 @@ CI `38104538905` ya valida runtime/codecs ARM64, no JetPack/HIL. CI histórica `
 por seleccionar Python Actions sin Qt apt: fix local usa `/usr/bin/python3`.
 Ver `DESKTOP_CAMERA_RECEIVER.md`. Captura/relay reales siguen en OPS-01.
 
-## Orden siguiente
+## Orden histórico (no instrucciones vigentes de publicación)
 
 1. Publicación receptor/fix/pins cumplida; ambos runners y spine
    `38105257873` verdes. Web `4f24b43` y checkpoint `dee0148` publicados.
@@ -118,8 +139,9 @@ Ver `DESKTOP_CAMERA_RECEIVER.md`. Captura/relay reales siguen en OPS-01.
    Push TZ-01 `8a6e596`/`34e3bf9` cumplido, `38284259117` SUCCESS ambos jobs.
    Push TZ-02 `1e526d8`/`3cfc6a6` cumplido, `38292151664` SUCCESS ambos jobs.
    Push READ Historial `66bc6b0`/`3eb2b02` cumplido, `38297903083` SUCCESS ambos jobs.
-   Pedir push PDF `b692c06` + checkpoint y verificar 15 nuevas/child/cancel/commit ambos jobs.
-   Después draw/constructor/volumen de Historial y escrituras restantes.
+   PDF `b692c06` y sucesores ya publicados/verificados como detalla CURRENT_STATE.
+   No volver a pedir ese push; el siguiente bloque vigente es el de la
+   reconciliación superior y DESKTOP_ALERT_RUNTIME_AUDIT.md.
    Revisar calendarios preexistentes antes de operación real. CTRL-01 requiere
    diseño de transporte real, sin habilitar fake productivo incidentalmente.
 4. Completar manuales/checklist/trazabilidad de HD-022, WB-009 y MB-009.

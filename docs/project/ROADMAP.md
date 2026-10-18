@@ -1054,10 +1054,14 @@ recovery/tick/OFF/telemetría/cierre con espera visible antes de quit, sin híbr
 UN owner/factory afín y READ separado, tokens/rol/DEV, busy/retry SOLO READ,
 contadores finales y cierre tras join/drenaje/READ.27 nuevas sin DB +una Core
 adicional;1232 oficiales finales fresh Corev7/MariaDB10.6 temporal/cleanup y301
-focales finales por perfil Windows/Linux PASS. Código local4ed09a8; propio
-push/CI pendientes.
-DESKTOP_CONTROL_RUNTIME.md. #27/Fase31 OPEN; después propia CI del wiring,
-auditar PERF-01 y deuda técnica residual antes de manuales de Fase32.
+focales finales por perfil Windows/Linux PASS. Código4ed09a8 publicado con28b56be;
+propia CI39089540692 SUCCESS ambos intento1,1081/1036 UI/API (1 skip por job),
+27 activas/cobertura previa y resto del pipeline verde, sin rerun.
+DESKTOP_CONTROL_RUNTIME.md. Auditoría posterior reconcilia inventario obsoleto;
+tick/ACK de avisos aún WRITE Qt. Nuevo local e9f344a acota diagnóstico periódico,
+seis regresiones nuevas/71 focales por perfil Windows/Linux PASS, sin migrar
+escrituras ni alterar dominio/retry/cierre. Propio push/CI pendientes.
+DESKTOP_ALERT_RUNTIME_AUDIT.md. #27/Fase31 OPEN, antes de manuales de Fase32.
 Sin cambio SQL, transporte, calibración ni hardware; factory fresca ya
 seleccionada desde Main (Disabled producción/Simulated DEV).
 No transporte
