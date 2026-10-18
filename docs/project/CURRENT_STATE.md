@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-18**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: push e9f344a/a38b2ab cumplido; propia CI39107628390 SUCCESS ambos intento1. Preparación local aislada f8aa729 de avisos +fix test-only CI-07 20dd1b3:1264 oficiales/cleanup y115 focales por perfil Windows/Linux PASS. Propio push/CI pendientes. NO conectada a Main: tick/ACK activos aún WRITE Qt, coordinación de ACK/cierre compuesto pendientes. Fase31 y fases32–34 siguen pendientes.**
+HD-022 / Desktop #27: push f8aa729/20dd1b3/dd926e4 cumplido; propia CI39109315217 SUCCESS ambos intento1. Wiring LOCAL 9a23814 activo del tick de avisos en Main, lease común con ACK humano y cierre compuesto control/READ Y avisos, incluso finally.1285 oficiales/cleanup y149 focales por perfil Linux PASS. ACK humano aún WRITE Qt; PERF-01/Fase31 y fases32–34 siguen pendientes. Ver DESKTOP_ALERT_RUNTIME_WIRING.md y el bloque actual para evidencia local y siguiente paso.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `a38b2ab` con `e9f344a`; CI39107628390 SUCCESS ambos intento1,1089/1044 UI/API | `f8aa729` preparación aislada, `20dd1b3` test-only CI-07 +checkpoint;1264 oficiales/cleanup y115 focales por perfil PASS; propio push/CI pendientes |
+| Desktop `feature/db-v2` | `dd926e4` con `f8aa729`/`20dd1b3`; CI39109315217 SUCCESS ambos intento1,1114/1069 UI/API | `9a23814` wiring Main/lease ACK/cierre compuesto +checkpoint;1285 oficiales/cleanup y149 por perfil Linux PASS; propia CI pendiente de nuevo push autorizado |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Diagnóstico e9f344a publicado cona38b2ab, propia CI39107628390 verde ambos intento1. Preparación aislada f8aa729 con recursos frescos, admisión única y cierre/join,24 nuevas sin DB +una Core; CI-07 test-only20dd1b3.1264 oficiales/cleanup y115 focales por perfil PASS. Propio push/CI pendientes; no wiring Main/ACK/cierre compuesto ni mejora de latencia activa acreditada. Sin SQL/transporte/hardware nuevos. PERF-01/#27 abiertos; todavía no pasar a fase32**.
+- Subfase: **Preparación f8aa729/CI-07 20dd1b3 publicada condd926e4; CI39109315217 verde ambos intento1. Wiring local selecciona owner de avisos en Main, admisión común con ACK y cierre compuesto. ACK todavía síncrono Qt; siguiente unidad worker de revisión humana tras propia CI del wiring. Sin SQL/transporte/hardware nuevos. PERF-01/#27 abiertos; todavía no pasar a fase32**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -172,6 +172,40 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-18: push autorizado f8aa729/20dd1b3/dd926e4 cumplido. Propia
+CI39109315217 SUCCESS amd64/ARM64 intento1, SHA exacto
+dd926e4e01804289e57c43c668c336b99f7bd282.1114/1069 UI/API (1 skip OpenAPI
+por job),24 alert_tick_controller/8 runtime/9 UserRead (incluido100ms)/27
+application_control y cobertura previa ambas;15 scripts/ambos27 media/runtime,
+renders y tres artifacts finalizados PASS. Sin rerun. CI-01 separado.
+No atribuir esa CI a los cambios locales posteriores.
+
+HEAD de producto local9a23814; el checkpoint documental sucesor se identifica
+en Git, no se introduce una referencia circular a su propio hash.
+El usuario autorizó conectar conjuntamente tick, admisión ACK y cierre tras
+explicación de alcance. Wiring LOCAL: Main retira servicio/timer Qt anteriores,
+crea AlertTickController con factory fresca de worker. Lease de proceso excluye
+tick/revisión, revalida actor/token exacto/generación/página/cierre tras señales;
+no replay ni WRITE de tarjeta antigua. ACK sigue síncrono Qt, sin resolución
+ficticia. ApplicationControlRuntime espera control/READ/telemetría Y avisos/join
+antes de quit; fallback/finally conserva Qt y bloqueo de instancia. Contadores
+acumulados de incertidumbre y notificaciones fallidas sobreviven recuperación.
+20 nuevas sintéticas +segundo caso Core activo. Oficial final1285/1285 PASS
+401.175s, Windows Qt windows/fresh Corev7/MariaDB10.6.23 temporal, sin skips/
+fallos. Contenedor hydrobox-automation-repository-test-20261018020437-a44691
+eliminado/ausencia confirmada. Linux offline149 focales por perfil PASS:
+vendor48.255s/venv48.525s. Windows148 focales61.020s antes del último caso runner;
+20 activas finales3.105s, incluido runner/finally, y todas dentro de la oficial.
+No sumar cortes previos ni afirmar149 focales Windows separados. SHA256 de13
+archivos producto/tests/workflow coincide con overlay y permanece intacto
+durante/después de oficial. Compile/pip check/diff/staging PASS. Sin rerun ni
+fallo nuevo en este corte. QA ignorado alert-wiring. Ver
+DESKTOP_ALERT_RUNTIME_WIRING.md. No DB persistente, SQL nuevo, transporte,
+hardware ni cambios Web/Mobile. Propio push/CI del wiring requieren nueva
+autorización; los tres repos sin cambios no incluidos al finalizar checkpoint.
+
+### Corte preparatorio anterior (histórico, ya publicado)
 
 2026-10-18: push autorizado e9f344a +a38b2ab cumplido a origin/feature/db-v2.
 Propia CI39107628390 SUCCESS ambos jobs intento1 sobre SHA exacto
@@ -1809,20 +1843,21 @@ resto del pipeline verde. No rehacerlo ni atribuirle cambios posteriores.
 Diagnóstico e9f344a publicado cona38b2ab; propia CI39107628390 SUCCESS ambos
 intento1:1089/1044 UI/API (1 skip por job),8 runtime y resto del pipeline verde.
 Preparación posterior aislada de tick de avisos: DESKTOP_ALERT_TICK_PREPARATION.md.
-Código f8aa729 +fix test-only CI-07 20dd1b3,1264 oficiales/cleanup y115 focales
-por perfil PASS, fuente final congelada/verificada. Pedir push propio de ambos
-más el checkpoint a Desktop origin/feature/db-v2 y verificar SU CI, incluidos24
-test_alert_tick_controller y nuevo caso100ms de los9 UserRead y cobertura previa/
-guard/scripts/runtime/renders/27 media/artifacts. Core solo local, no CI sin DB.
-Sin reruns para ocultar fallos; no atribuirle la CI del diagnóstico anterior.
-La pregunta de push debe incluir, como pidió el usuario, **qué se hará después
-y si se inicia/cierra issue**: tras propia CI de la preparación, conectar el
-ejecutor de avisos a Main retirando el tick/timer anterior, con admisión común
-con ACK humano (todavía sync) y espera de control/READ Y avisos en cierre normal/
-fallback/finally. Preservar recursos frescos, contexto del ACK/relectura, errores
-ambiguos y retry notifier existente; no conectar solo el tick permitiendo
-concurrencia nueva o quit prematuro. ACK worker posterior, no incluido todavía.
-No iniciar/cerrar issue ni hardware; Fase31 antes de fase32.
+Código f8aa729 +fix test-only CI-07 20dd1b3 publicados condd926e4; propia
+CI39109315217 SUCCESS ambos intento1,1114/1069 UI/API,24 controller/8 runtime/9
+UserRead/27 activas y pipeline previo conservado. Wiring conjunto LOCAL ya
+selecciona owner en Main, lease común con ACK y espera control/READ Y avisos en
+cierre normal/fallback/finally. No reimplementarlo. Fuente/tests congelados y
+evidencia final en el bloque actual/DESKTOP_ALERT_RUNTIME_WIRING.md.
+Pedir autorización para publicar los NUEVOS commits del wiring a Desktop
+origin/feature/db-v2; verificar SU CI, incluidas20 application_alerts y cobertura
+previa/guard/scripts/runtime/renders/27 media/artifacts. Core solo local, no CI
+sin DB; sin reruns para ocultar fallos ni atribuir CI de un SHA anterior.
+La pregunta de push debe decir qué se hará después y si inicia/cierra issue:
+tras esa CI mover WRITE humano «Ya la revisé» a worker fresco, conservando lease
+de proceso hasta join, actor/token/generación/relectura y barrera compuesta.
+Actualmente ACK sigue sync Qt; no afirmar PERF-01 resuelto. No nueva cola/retry,
+política funcional, SQL/transporte/hardware. #27/Fase31 OPEN; no otra issue.
 La integración conjunta ya existe publicada: no reimplementar el owner ni
 restaurar gateway Qt/doble engine. Revisar admisión/presentación, cobertura de
 cierre normal/fallback y trabajo Qt residual con evidencia antes de declarar

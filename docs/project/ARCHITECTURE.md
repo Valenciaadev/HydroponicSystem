@@ -15,14 +15,18 @@ usan recursos Core frescos dentro del owner afín. READ/reconciliación se ejecu
 en workers separados sin conexiones compartidas, y Qt espera visiblemente hasta
 shutdown_ready/join/drenaje. Producción sigue Disabled, DEV Simulated; no cambia
 SQL/contrato ni se activa transporte/hardware. Wiring4ed09a8 publicado con28b56be,
-propia CI39089540692 SUCCESS ambos intento1. Esto NO incluye el servicio de
-avisos: tick periódico/ACK humano aún WRITE Qt, deuda residual de PERF-01.
+propia CI39089540692 SUCCESS ambos intento1. ACK humano de avisos aún WRITE Qt,
+deuda residual de PERF-01.
 Diagnóstico periódico e9f344a publicado cona38b2ab, propia CI39107628390 verde
-ambos intento1. Preparación aislada posterior AlertTickController/Job crea
-servicio/recursos frescos en worker y espera su join; NO seleccionado en Main
-ni coordinado aún con ACK humano o la barrera global de quit. No cambio de
-dominio/SQL/transporte. Detalle: DESKTOP_CONTROL_RUNTIME.md,
-DESKTOP_ALERT_RUNTIME_AUDIT.md, DESKTOP_ALERT_TICK_PREPARATION.md y CURRENT_STATE.
+ambos intento1. Preparación AlertTickController/Job publicada condd926e4 y propia
+CI39109315217 SUCCESS ambos intento1. Wiring posterior LOCAL selecciona ese owner
+en Main, crea servicio/recursos frescos en worker y espera su join. Lease común
+excluye tick/ACK humano, con tokens exactos y revalidación tras señales. Barrera
+compuesta de proceso espera control/READ Y avisos, también en finally/bloqueo de
+instancia. Recuperación no borra resultados ambiguos anteriores. No cambio de
+dominio/SQL/transporte; CI del wiring aún pendiente de push autorizado. Detalle:
+DESKTOP_CONTROL_RUNTIME.md, DESKTOP_ALERT_RUNTIME_AUDIT.md,
+DESKTOP_ALERT_TICK_PREPARATION.md, DESKTOP_ALERT_RUNTIME_WIRING.md y CURRENT_STATE.
 
 ```mermaid
 flowchart LR

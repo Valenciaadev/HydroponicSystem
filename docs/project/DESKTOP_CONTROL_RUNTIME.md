@@ -5,6 +5,12 @@ Este documento sustituye el estado «sin wiring» de las guías preparatorias.
 No inicia/cierra otra issue ni activa hardware, transporte, relay o servidor.
 Código4ed09a8 publicado con28b56be; propia CI39089540692 SUCCESS ambos intento1.
 
+Actualización2026-10-18: wiring LOCAL de avisos extiende la espera de proceso a
+control/READ Y avisos/revisión/join, incluido finally/bloqueo de instancia.
+No cambia owner/SQL/transporte/control de este baseline. Ver
+DESKTOP_ALERT_RUNTIME_WIRING.md y CURRENT_STATE para evidencia/CI propias;
+esta CI histórica no acredita la extensión posterior.
+
 ## Unidad integrada
 
 Main crea ApplicationControlRuntime, que retiene UN ControlController/bridge/

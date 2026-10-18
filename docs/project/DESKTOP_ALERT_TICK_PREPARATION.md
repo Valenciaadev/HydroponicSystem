@@ -1,5 +1,11 @@
 # Evaluación periódica de avisos — preparación aislada
 
+Actualización2026-10-18: f8aa729/20dd1b3/dd926e4 publicados; propia CI39109315217
+SUCCESS ambos intento1. El wiring conjunto posterior ya existe LOCAL en Main,
+admisión ACK y cierre compuesto; DESKTOP_ALERT_RUNTIME_WIRING.md y CURRENT_STATE
+describen el presente. El resto de este documento conserva el corte preparatorio,
+no afirmar ahora que el tick activo siga en Qt. ACK humano aún síncrono.
+
 2026-10-18. Código local f8aa729; fix test-only CI-07 20dd1b3 separado.
 Desktop #27 / Fase31 / PERF-01 OPEN. No selección desde Main,
 hardware, SQL nuevo ni cambio de política funcional. El diagnóstico anterior

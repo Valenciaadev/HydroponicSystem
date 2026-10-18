@@ -13,8 +13,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último push e9f344a/a38b2ab cumplido: CI39107628390 propia SUCCESS ambos intento1,
-1089/1044 UI/API (1 skip por job),8 alert_runtime/27 activas/29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
+Último push f8aa729/20dd1b3/dd926e4 cumplido: CI39109315217 propia SUCCESS ambos intento1,
+1114/1069 UI/API (1 skip por job),24 alert_tick_controller/9 UserRead/8 alert_runtime/27 activas/29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
 15 preparación/14 Summary ambas,
 15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
 DEC-083 aceptada explícitamente tras explicar presión/RAM/cierre y límites.
@@ -50,8 +50,15 @@ No cambia el dominio ni migra esas escrituras; ya publicado/verificado arriba.
 Preparación posterior aislada f8aa729:24 nuevas sin DB +una Core; CI-07 test-only
 20dd1b3 corrige aserción80ms de un test previo, sin cambio Usuarios/SQL.1264
 oficiales finales/cleanup y115 focales por perfil Windows/Linux PASS. Recursos frescos, un job/no cola,
-cierre tras join y diagnósticos frozen; NO wiring Main/ACK/quit compuesto aún.
-DESKTOP_ALERT_TICK_PREPARATION.md detalla siguiente bloque antes de manuales Fase32.
+cierre tras join y diagnósticos frozen; ya publicada/verificada arriba.
+Wiring posterior LOCAL9a23814 selecciona tick en Main, lease común con ACK humano,
+contexto exacto tras señales y cierre compuesto control/READ Y avisos, incluso
+finally/bloqueo de instancia. Recuperación no borra incertidumbre anterior.
+20 nuevas sintéticas +segundo caso Core activo;1285 oficiales/cleanup y149
+focales por perfil Linux PASS (Windows148 previas +20 activas finales, todas en
+oficial). Fuente13 archivos congelada/verificada; detalles CURRENT_STATE.
+ACK sigue síncrono Qt; siguiente worker humano después de propia
+CI del wiring. DESKTOP_ALERT_RUNTIME_WIRING.md; no pasar a manuales Fase32 aún.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 
 Preparación anterior:94e299e/8749972 publicados por autorización, CI39004595764 SUCCESS
@@ -456,10 +463,10 @@ no nuevas solicitudes de publicación):
 ## Falta para poder cerrar #27
 
 1. **Deuda técnica restante:** Cultivos/Usuarios/registro/control conjunto ya
-   publicados con evidencia arriba; no rehacerlos. Tick/ACK humano de avisos
-   aún WRITE Qt: preparación aislada ya implementada, próximo wiring conjunto
-   Main/admisión ACK/cierre compuesto. ACK worker posterior; preparación aislada
-   y diagnóstico ya publicado no resuelven aún ese rendimiento activo;
+   publicados con evidencia arriba; no rehacerlos. Tick de avisos migrado LOCAL
+   junto con admisión ACK/cierre compuesto; propia CI del wiring pendiente.
+   ACK humano aún WRITE Qt: siguiente worker conservando lease/contexto/join.
+   No declarar rendimiento integral resuelto;
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y
