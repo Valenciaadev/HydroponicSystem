@@ -1076,11 +1076,15 @@ ambos intento1,1161/1116 UI/API. Auditoría residual Historial completada sin ru
 nuevo publicada7387481: DESKTOP_HISTORY_RESIDUAL_AUDIT.md;117 focales Windows PASS.
 Sucesor70ab7c3 publicado con2d8ce87:18 nuevas sin DB,293 finales por
 perfil Windows/Linux PASS; propia CI39147802369 SUCCESS ambos intento1,
-1179/1134 UI/API. DEC-084 Accepted; job PDF puro LOCAL/AISLADO implementado,
-29 nuevas sin DB/322 finales por perfil Windows/Linux PASS; propia CI pendiente
-de publicación autorizada. DESKTOP_HISTORY_PDF_JOB.md. No integración
-activa todavía: coordinador/reserva/admisión contextual después de CI propia,
-luego Main/Home/cierre conjunto. Sin declarar PERF-01 completo.
+1179/1134 UI/API. DEC-084 Accepted; job PDF puro af9cb77 publicado con0119da5/cac269b,
+29 nuevas sin DB/322 finales por perfil Windows/Linux PASS; propia CI39150496148
+SUCCESS ambos intento1,1208/1163 UI/API. DESKTOP_HISTORY_PDF_JOB.md. Coordinador
+posterior LOCAL/AISLADO implementado,36 nuevas +dos de logging worker/78 focales
+Windows PASS y360 finales por perfil Windows/Linux PASS; propia CI pendiente.
+DESKTOP_HISTORY_PDF_CONTROLLER.md.
+No integración activa aún:
+tras NUEVO push autorizado/propia CI, Main/Home/HistoryView/selector/admisión y
+cierre conjunto. Sin declarar PERF-01 completo.
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md, DESKTOP_ALERT_TICK_PREPARATION.md,
 DESKTOP_ALERT_RUNTIME_WIRING.md y DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md.
 #27/Fase31 OPEN, antes de manuales de Fase32.

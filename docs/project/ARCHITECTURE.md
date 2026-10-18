@@ -34,10 +34,13 @@ runtime nuevo publicada7387481: DESKTOP_HISTORY_RESIDUAL_AUDIT.md. Sucesor
 single-flight/cache y errores guardados, sin figuras en worker.293 finales por
 perfil Windows/Linux PASS; propia CI39147802369 SUCCESS ambos intento1.
 Rename final ACTIVO sigue Qt, snapshot completo en memoria. DEC-084 Accepted:
-job PDF puro af9cb77 LOCAL/AISLADO con admisión single-use/rename worker/resultado retenido
-hasta join, sin Qt/DB; DESKTOP_HISTORY_PDF_JOB.md. No seleccionado por Views ni
-owner global/selector/barrera PDF nuevos todavía. Integración posterior preserva
-control/avisos existentes. DESKTOP_HISTORY_PDF_COMMIT_POLICY.md y
+job PDF puro af9cb77 PUBLICADO con0119da5/cac269b, propia CI39150496148 SUCCESS
+ambos intento1,1208/1163 UI/API. Admisión single-use/rename worker/resultado retenido
+hasta join, sin Qt/DB; DESKTOP_HISTORY_PDF_JOB.md. Coordinador posterior92a0fb0 LOCAL
+preparado con reserva previa al selector/contexto exacto/entrega antiobsoleta y
+cierre del componente: DESKTOP_HISTORY_PDF_CONTROLLER.md. No seleccionado por
+Main/Home/HistoryView ni barrera conjunta PDF todavía. Integración posterior
+preserva control/avisos existentes. DESKTOP_HISTORY_PDF_COMMIT_POLICY.md y
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md.
 Detalle:
 DESKTOP_CONTROL_RUNTIME.md, DESKTOP_ALERT_RUNTIME_AUDIT.md,

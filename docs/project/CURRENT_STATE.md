@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-18**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: push70ab7c3/2d8ce87 cumplido; propia CI39147802369 SUCCESS amd64/ARM64 intento1,1179/1134 UI/API. Dibujo cooperativo publicado/verificado. DEC-084 Accepted: job PDF puro implementado LOCAL/AISLADO;322 finales por perfil Windows/Linux PASS, nueva CI pendiente de push. Aún sin owner/admisión Qt/wiring Main/cierre PDF. PERF-01/Fase31 y fases32–34 siguen abiertos.**
+HD-022 / Desktop #27: job PDF af9cb77 publicado con0119da5/cac269b; propia CI39150496148 SUCCESS amd64/ARM64 intento1,1208/1163 UI/API. Coordinador PDF LOCAL/AISLADO implementado,36 nuevas +dos de logging worker sin DB;360 finales por perfil Windows/Linux PASS, nueva CI pendiente de push. Todavía sin wiring Main/Home/HistoryView/selector/cierre PDF reales. DEC-084 Accepted, PERF-01/Fase31 y fases32–34 abiertos.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `2d8ce87` con `70ab7c3`; CI39147802369 SUCCESS ambos intento1,1179/1134 UI/API | `0119da5` propuesta + `af9cb77` job aislado/DEC-084 Accepted + continuidad local; nueva publicación no autorizada |
+| Desktop `feature/db-v2` | `cac269b` con `0119da5`/`af9cb77`; CI39150496148 SUCCESS ambos intento1,1208/1163 UI/API | `92a0fb0` coordinador PDF aislado/log worker + continuidad local; nueva publicación no autorizada |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Wiring9a23814 publicado conefe8bfa/CI39112802554 verde ambos intento1. ACK humano local usa worker fresco y lease de proceso hasta join/entrega, identidad/contexto y cierre compuesto preservados. Próxima auditoría de rendimiento residual Historial tras propia CI. Sin SQL/transporte/hardware nuevos. PERF-01/#27 abiertos; todavía no pasar a fase32**.
+- Subfase: **Job PDF af9cb77/cac269b publicado/CI39150496148 verde ambos intento1. Coordinador de PDF preparado LOCAL/AISLADO; falta wiring de UNA instancia Main/Home/HistoryView/selector/admisión y barrera de cierre PDF Y control/READ Y avisos. El resumen anterior de subfase ACK era obsoleto frente al último bloque; no rehacer avisos/dibujo. Sin SQL/transporte/hardware nuevos. PERF-01/#27 abiertos; todavía no pasar a fase32**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,6 +173,42 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
+2026-10-18: publicación0119da5/af9cb77/cac269b autorizada y cumplida.
+Propia CI39150496148 SUCCESS amd64/ARM64 intento1, SHA exacto
+cac269b90f2d16de2857958146bd2e295b3b57de,1208/1163 UI/API (1 skip OpenAPI cada job).
+Logs confirman29 PDF job/18 dibujo/27 alert_review/20 application_alerts/
+27 application_control ambas y cobertura previa conservada.15 scripts,
+ambos27 media/controller, runtime/renders/lifecycle y tres artifacts PASS.
+Sin rerun. CI-01 warning Node20 upload-artifact separado. QA ignorado
+pdf-controller/published-ci.json y published-ci.log; no atribuir esta CI al
+coordinador posterior. Este push ya cumplido NO debe pedirse otra vez.
+
+Nuevo coordinador92a0fb0 LOCAL AISLADO en controllers/history_pdf_controller.py:
+contexto opaco exacto/sesión emitida nueva por login/página débil/generación/filtro,
+slot antes del selector y hasta retorno o resultado/cleanup/join; ready una vez,
+admisión interna Qt tras guardas, resultado antiobsoleto y estado público sin
+ruta/filas/actor. Invalidar/cancelar no libera job en curso ni revoca guardado
+admitido. Fallo de diagnóstico no convierte éxito en fallo. Salida del componente
+espera selector/job/entrega, sin timeout filesystem; NO es todavía barrera Main.
+36 nuevas de coordinador +dos de logging worker sin DB/78 focales Windows PASS.
+Revisión tras357 PASS por perfil encontró logging todavía Qt; se movió a job
+worker, fuera de locks y antes de collect, con flag diagnóstico acotado que no
+niega saved conocido. No log filesystem Qt de fallback si falla arranque.
+Matriz final corregida de24 módulos/360 por perfil Windows nativo178.114s, Linux
+vendor171.309s y venv97.614s PASS, sin skips/fallos.6 fuentes/tests/workflow
+congelados/SHA256 idénticos al overlay;5 Python compilados/pip check/diff PASS.
+Evidencia357 previa preservada, no sustituye final corregida. Sin benchmark/SLA
+de producto, nuevo destino/retry/rol o suite Core/SQL innecesaria.
+DESKTOP_HISTORY_PDF_CONTROLLER.md. Commit92a0fb0 probado/revisado/creado. HARD
+GATE A: pedir NUEVO push de92a0fb0 +checkpoint de continuidad a
+Desktop origin/feature/db-v2. Aún NO autorizado ni ejecutado. Tras propia CI,
+wiring Main/Home/HistoryView/
+selector/contexto/cierre normal y fallback/finally, preservando control y avisos.
+No SQL/DB persistente/hardware/Web/Mobile nuevos. Tres repos limpios tras
+commit de continuidad, QA ignorado no incluido. #27/Fase31 OPEN.
+
+### Job PDF anterior (publicado y verificado arriba)
+
 2026-10-18: push autorizado70ab7c3/2d8ce87 cumplido. Propia CI39147802369
 SUCCESS amd64/ARM64 intento1, SHA2d8ce87bea6a02ead8b8494a90085cb60c43fd0b.
 1179/1134 UI/API (1 skip OpenAPI por job),18 graph_cooperative/15 graph_demand/
@@ -182,8 +218,8 @@ SUCCESS amd64/ARM64 intento1, SHA2d8ce87bea6a02ead8b8494a90085cb60c43fd0b.
 PASS. Sin rerun. Warning Node20 upload-artifact sigue en CI-01 separado.
 No rehacer dibujo ni atribuir esa CI al nuevo job PDF o a una integración aún pendiente.
 
-Propuesta0119da5 todavía local. DEC-084 ahora Accepted explícitamente por el
-usuario2026-10-18 («La autorizo, puedes continua»). Job puro af9cb77 implementado LOCAL
+Propuesta0119da5 y jobaf9cb77 ya publicados/verificados arriba. DEC-084 Accepted por el
+usuario2026-10-18 («La autorizo, puedes continua»). Job puro af9cb77 implementado
 en views/history_pdf_job.py,29 pruebas nuevas sin DB. Reutiliza writer existente
 con callback opcional de cleanup; permiso single-use, cancel preadmisión, intento
 único postadmisión, resultado frozen acotado y collect tras terminación real/join.
@@ -191,7 +227,7 @@ Suelta request/filas/bytes antes de esperar ready. Sin Qt/DB en módulo ni callb
 UI en worker. Matriz final23 módulos/322 pruebas por perfil Windows nativo172.667s,
 Linux vendor157.034s y venv106.324s PASS, sin skips/fallos. Fuente/tests/workflow
 5 archivos congelados/SHA256 idénticos;4 Python compilados/pip check/diff PASS.
-No DB/SQL/hardware nuevos; no repetir Core por este alcance. CI propia pendiente.
+No DB/SQL/hardware nuevos; no repetir Core por este alcance. Propia CI cumplida arriba.
 DESKTOP_HISTORY_PDF_JOB.md. Guardado ACTIVO sigue os.replace Qt tras claim/contexto;
 salida activa espera control/READ Y avisos, no un owner PDF explícito. Política:
 cancelar antes de admitir reemplazo; tras permiso interno Qt intentar una vez
@@ -199,14 +235,10 @@ en ruta elegida aun con hide/filtro/logout/close; un export por proceso sin cola
 salida espera resultado/cleanup reales con Qt vivo y sin SLA filesystem.
 No botón/segunda confirmación humana nuevos, retry/rollback/fsync/spool o garantía
 ante kill/apagado. Proteger resultado de sesión anterior y no bloquear OFF por
-compartir ejecutor. Aceptación funcional no es wiring terminado. Este corte no
-instala owner de proceso/single-flight global, selector ni barrera PDF. Primero
-verificar/publicar job aislado; después coordinador/reserva/admisión contextual,
-luego Main/Home/cierre con sus pruebas. Aceptar política NO autoriza nuevo push:
-verificación/revisión terminadas y commit localaf9cb77 creado. HARD GATE A:
-solicitar publicar0119da5/af9cb77 y checkpoint de continuidad a origin/feature/db-v2.
-No hay nuevo push autorizado ni ejecutado; los tres repos quedan limpios tras
-el commit de continuidad. No incluir QA ignorado, configuración privada o DB.
+compartir ejecutor. Aceptación funcional no es wiring terminado. Job aislado ya
+publicado; coordinador posterior local arriba. No repetir su push ni afirmar
+que ya existe instancia activa de proceso/selector/barrera PDF. Publicaciones
+nuevas requieren nueva aprobación. No incluir QA ignorado/configuración privada/DB.
 QA ignorado pdf-job conserva fuente congelada/matriz; pdf-commit-design conserva
 evidencia de CI publicada del dibujo. #27/Fase31 OPEN, no otra
 issue, DB persistente, hardware, transporte, deployment ni cambios Web/Mobile.
@@ -2018,10 +2050,12 @@ ACK e22e0f9/77e785b ya publicado: propia CI39144022656 SUCCESS ambos intento1,
 Auditoría residual publicada7387481; dibujo70ab7c3/2d8ce87 publicado/verificado
 por propia CI39147802369 SUCCESS ambos intento1. No volver a pedir ese push ni
 rehacer dibujo/PDF/READ ya migrados. Ver bloque actual.
-DEC-084 Accepted: job puro LOCAL/AISLADO en DESKTOP_HISTORY_PDF_JOB.md,322 finales
-por perfil Windows/Linux PASS. Pedir push de0119da5 + af9cb77 + continuidad local.
-Tras propia CI, coordinador de proceso/reserva de selector/admisión Qt exacta;
-después Main/Home/cierre conjunto con pruebas. No rehacer preparación/render/PDF
+DEC-084 Accepted: job puro af9cb77 publicado con0119da5/cac269b, CI39150496148
+verde ambos intento1. Coordinador LOCAL/AISLADO posterior en
+DESKTOP_HISTORY_PDF_CONTROLLER.md. Código92a0fb0 revisado/commit local, pedir
+NUEVO push con el checkpoint de continuidad;
+tras propia CI, Main/Home/HistoryView/selector/admisión/cierre conjunto con pruebas.
+No rehacer preparación/render/PDF
 ya existentes, ni atribuir single-flight global o barrera PDF a este job aislado.
 No widgets en worker, control/avisos duplicados o cancelación ficticia de syscall.
 Aceptación de política no autoriza push nuevo.

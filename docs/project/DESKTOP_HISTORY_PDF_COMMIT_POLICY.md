@@ -3,8 +3,10 @@
 2026-10-18. Desktop #27 / HD-022 / Fase31 / PERF-01 OPEN.
 **DEC-084 ACCEPTED por el usuario el2026-10-18**, tras la propuesta0119da5:
 «La autorizo, puedes continua». Gate funcional resuelto; no autoriza otro push.
-Implementación local inicial AISLADA: DESKTOP_HISTORY_PDF_JOB.md. El owner de
-proceso/admisión desde Qt y Main/Home/cierre conjunto todavía NO están integrados.
+Job inicial AISLADO publicadoaf9cb77/cac269b, propia CI39150496148 verde ambos:
+DESKTOP_HISTORY_PDF_JOB.md. Coordinador posterior LOCAL preparado en
+DESKTOP_HISTORY_PDF_CONTROLLER.md; instancia activa de proceso/admisión desde
+HistoryView y Main/Home/cierre conjunto todavía NO integrados.
 Este documento conserva el diagnóstico del baseline y la política objetivo;
 no confundir aceptación de producto con evidencia de wiring/CI.
 Push70ab7c3/2d8ce87 cumplido; propia CI39147802369 SUCCESS amd64/ARM64 intento1,
@@ -112,8 +114,9 @@ informar "no confirmado", sin asegurar que el archivo anterior sigue intacto.
    Resultado/no confirmación de proceso permanece aunque desaparezca la vista.
    No restaurar automáticamente un reporte viejo en otra sesión.
 
-Estos son criterios de integración, **no wiring activo**. El job aislado local
-implementa la base de estados/I/O/resultado, no la reserva global ni la barrera.
+Estos son criterios de integración, **no wiring activo**. El job publicado
+implementa estados/I/O/resultado; coordinador posterior local prepara reserva/
+contexto/admisión/entrega/cierre del componente, no una instancia activa en Main.
 No cambiar lo físico, permisos, roles, SQL, formato/contenido PDF o API compartidas.
 
 ## Verificación del job y de la integración posterior
@@ -136,9 +139,10 @@ No cambiar lo físico, permisos, roles, SQL, formato/contenido PDF o API compart
 
 ## Gate y siguiente paso exactos
 
-Aceptación funcional registrada arriba; no volver a solicitarla. Job puro local
-primero, dueño de proceso/reserva de selector/admisión Qt después; finalmente
-Main/Home/cierre conjunto control/avisos/PDF. No prometer cancelación de syscalls.
-Antes de publicar0119da5 y los commits nuevos, solicitar autorización de push
-con hashes/pruebas/ramas y describir exactamente el siguiente trabajo tras CI.
+Aceptación funcional registrada arriba; no volver a solicitarla. Job puro ya
+publicado y verificado por propia CI; coordinador posterior LOCAL después;
+finalmente Main/Home/cierre conjunto control/avisos/PDF. No prometer cancelación
+de syscalls. No volver a pedir push0119da5/af9cb77/cac269b: ya cumplido.
+Solicitar NUEVO push del coordinador tras pruebas/revisión/commits, explicando
+que después de su CI seguirá wiring Main/Home/HistoryView/selector/cierre conjunto.
 #27/Fase31 OPEN; fases32–34/paging/memoria end-to-end/CI-01/CTRL-01/OPS-01 abiertos.

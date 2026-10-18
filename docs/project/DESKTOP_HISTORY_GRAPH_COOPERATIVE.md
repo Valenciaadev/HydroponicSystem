@@ -122,9 +122,11 @@ prometer una reducción del tiempo total de finalización/RSS/SLA.
 
 PERF-01 conserva volumen completo/paging SQL, memoria del renderer PDF y
 metadata/rename final Qt. DEC-084 Accepted2026-10-18 tras propuesta0119da5;
-DESKTOP_HISTORY_PDF_COMMIT_POLICY.md. Job puro LOCAL/AISLADO implementado después:
-DESKTOP_HISTORY_PDF_JOB.md. Aún sin owner global/selector/admisión contextual ni
-wiring Main/cierre; no atribuir esta integración al dibujo publicado o al job.
+DESKTOP_HISTORY_PDF_COMMIT_POLICY.md. Job puro posterioraf9cb77 PUBLICADO con
+cac269b/CI39150496148 SUCCESS ambos intento1: DESKTOP_HISTORY_PDF_JOB.md.
+Coordinador posterior LOCAL/AISLADO prepara reserva/admisión contextual/cierre
+del componente; DESKTOP_HISTORY_PDF_CONTROLLER.md. Aún sin instancia activa/
+selector/wiring Main/HistoryView/cierre conjunto. No atribuirlo al dibujo o job.
 Aceptación de política no autoriza nuevos pushes, cancelar syscall ni prometer
 rollback. No rehacer pasos ya publicados.
 
