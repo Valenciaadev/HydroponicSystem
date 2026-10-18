@@ -6,7 +6,10 @@ ambas y resto del pipeline verde. Preparación aislada posterior publicada con
 dd926e4/propia CI39109315217 SUCCESS ambos intento1. Wiring conjunto posterior
 publicado9a23814/efe8bfa con CI39112802554 verde ambos migra tick Main a worker,
 serializa admisión ACK y espera cierre compuesto control/READ Y avisos/finally.
-ACK worker posterior ya implementado LOCAL. DESKTOP_ALERT_TICK_PREPARATION.md,
+ACK worker posterior e22e0f9/77e785b publicado/propia CI39144022656 SUCCESS ambos
+intento1. Auditoría siguiente completada sin runtime nuevo:
+DESKTOP_HISTORY_RESIDUAL_AUDIT.md; siguiente dibujo cooperativo Qt.
+DESKTOP_ALERT_TICK_PREPARATION.md,
 DESKTOP_ALERT_RUNTIME_WIRING.md, DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md y CURRENT_STATE sustituyen el diagnóstico/orden
 históricos de abajo; no volver a pedir pushes ya cumplidos.
 

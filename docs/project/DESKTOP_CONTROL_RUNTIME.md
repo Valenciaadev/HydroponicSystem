@@ -10,7 +10,8 @@ control/READ Y avisos/revisión/join, incluido finally/bloqueo de instancia.
 No cambia owner/SQL/transporte/control de este baseline. Ver
 DESKTOP_ALERT_RUNTIME_WIRING.md y CURRENT_STATE para evidencia/CI propias;
 esta CI histórica no acredita la extensión posterior. ACK worker posterior
-LOCAL se documenta en DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md; misma barrera.
+e22e0f9 publicado con77e785b, propia CI39144022656 SUCCESS ambos intento1,
+se documenta en DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md; misma barrera.
 
 ## Unidad integrada
 

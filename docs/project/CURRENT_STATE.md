@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-18**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: push9a23814/efe8bfa cumplido; propia CI39112802554 SUCCESS ambos intento1. ACK humano LOCAL e22e0f9 en worker fresco, lease hasta join/entrega y cierre compuesto.176 focales finales Windows/Linux por perfil PASS;1312 oficiales antes de última guarda UI/cleanup, alcance exacto abajo. PERF-01/Fase31 y fases32–34 siguen pendientes.**
+HD-022 / Desktop #27: push e22e0f9/77e785b cumplido; propia CI39144022656 SUCCESS amd64/ARM64 intento1,1161/1116 UI/API. ACK humano worker publicado/verificado. Auditoría residual Historial completada sin cambiar runtime;117 focales Windows PASS. Siguiente: dibujo visible cooperativo Qt. PERF-01/Fase31 y fases32–34 siguen pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `efe8bfa` con `9a23814`; CI39112802554 SUCCESS ambos intento1,1134/1089 UI/API | `e22e0f9` ACK worker +checkpoint;176 finales por perfil Windows/Linux PASS,1312 oficiales antes de última guarda UI; propia CI pendiente |
+| Desktop `feature/db-v2` | `77e785b` con `e22e0f9`; CI39144022656 SUCCESS ambos intento1,1161/1116 UI/API | auditoría documental Historial y continuidad; sin runtime posterior al SHA publicado |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -172,6 +172,39 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-18: push autorizado e22e0f9/77e785b cumplido. Propia
+CI39144022656 SUCCESS, SHA77e785b1650446740cf5eacb5598bd923669ee93,
+amd64/ARM64 intento1 sin rerun:1161/1116 UI/API (1 skip OpenAPI por job).
+Logs confirman27 alert_review/20 application_alerts/24 tick controller/8 runtime/
+27 application_control/9 UserRead ambas arquitecturas y cobertura previa.
+15 scripts, ambos27 media, runtime/renders/lifecycle y tres artifacts PASS.
+Warning Node20 upload-artifact sigue separado en CI-01; no upgrade incidental.
+La integración ACK ya está publicada/verificada: no repetir ese push ni owner.
+
+Auditoría posterior SIN cambio de runtime:
+DESKTOP_HISTORY_RESIDUAL_AUDIT.md. Contrasta defer_load Home vs standalone:
+READ/JSON/staging/PDF aislado ya migrados, no rehacerlos. Tabla15 filas retiene
+periodo completo (80 000 en sonda); gráfica usa1/4/12 agregados, no todas las
+mediciones. Captura referencias compartidas, PDF bytes liberados antes de ACK
+del temporal, rename final real sigue Qt. Probe sintético Windows/no DB:
+tracemalloc vivos1 653 306/13 200 488 bytes para10k/80k filas, no RSS/driver/hijo;
+draw directo235/140/234ms en única pasada, no SLA. Delay INYECTADO200ms en
+os.replace activo impide callbacks Qt durante syscall; no latencia real medida
+ni causa externa atribuida. Hide descarta filas pero buffers RGBA conservados
+328 008 bytes en geometría de esa sonda; referencias retenidas explícitamente,
+no fuga/crecimiento demostrado.117/117 regresiones existentes Historial/PDF
+PASS43.581s Windows Qt windows, sin skips/DB. QA ignorado history-residual,
+fuente77e785b sin cambios de producto/tests/workflow. No repetir suite Core o
+matrices locales por este cambio solo documental; CI propia del producto arriba.
+Prioridad siguiente: draws cooperativos en Qt con un solo trabajo/contexto
+vigente y contención de errores; todavía NO implementado. Guardado final exige
+diseño/gate si cambia cancelación/destino/overwrite; SQL paging/volumen total
+y fases32–34 siguen pendientes. No otra issue, DB persistente, hardware,
+transporte, dependencias ni cambios Web/Mobile. Checkpoint documental local
+requiere autorización de push aparte; no atribuirle una mejora de rendimiento.
+
+### Corte local del ACK anterior (histórico, ya publicado/verificado arriba)
 
 2026-10-18: push autorizado9a23814/efe8bfa cumplido. CI39112802554 SUCCESS
 amd64/ARM64 intento1 sobre efe8bfa3ee97122f4d62136cc09fa283a596e38e.
@@ -1895,17 +1928,19 @@ cierre normal/fallback/finally. No reimplementarlo. Fuente/tests congelados y
 evidencia final en el bloque actual/DESKTOP_ALERT_RUNTIME_WIRING.md.
 Wiring9a23814 publicado conefe8bfa, propia CI39112802554 SUCCESS ambos intento1,
 1134/1089 UI/API y20 activas/cobertura previa/pipeline conservados. ACK humano
-worker ya implementado LOCAL después; no repetir el wiring ni su push.
-Pedir autorización para publicar NUEVOS commits del ACK a Desktop
-origin/feature/db-v2; verificar SU CI incluidas27 alert_review/20 application_alerts
-y cobertura previa/guard/scripts/runtime/renders/27 media/artifacts. Core solo
-local, no CI sin DB; sin reruns que oculten fallos ni atribuir CI de otro SHA.
-La pregunta de push debe decir qué se hará después y si inicia/cierra issue:
-tras propia CI del ACK, auditar y caracterizar rendimiento residual de Historial
-(guardado final de PDF/draw visible/memoria/paging), distinguir rutas activas de
-standalone y priorizar otro arreglo con evidencia, sin rehacer PDF/READ migrados.
-No cambiar cancelación/destino/overwrite sin diseño/gate si hace falta. PERF-01
-y #27/Fase31 OPEN; no otra issue, hardware, SQL o transporte por este checkpoint.
+worker implementado después y ahora publicado; no repetir el wiring ni su push.
+ACK e22e0f9/77e785b ya publicado: propia CI39144022656 SUCCESS ambos intento1,
+27 alert_review/20 application_alerts y cobertura previa/pipeline confirmados.
+Auditoría residual Historial completada sin runtime nuevo:
+DESKTOP_HISTORY_RESIDUAL_AUDIT.md y bloque actual. Pedir autorización para
+publicar SOLO el checkpoint documental a Desktop origin/feature/db-v2.
+Después implementar/probar dibujo visible cooperativo en Qt: tres draws
+separados por turnos, single-flight/contexto exacto, cancelación de presentación
+vieja y errores contenidos; conservar demanda/cache/figuras Qt y PDF independiente.
+No mover QWidget a worker ni prometer interrupción de un draw individual.
+La pregunta debe decir ese siguiente trabajo concreto; no nueva issue/fase.
+No cambiar cancelación/destino/overwrite PDF sin diseño/gate si hace falta.
+PERF-01 y #27/Fase31 OPEN; SQL paging/disco/volumen/fases32–34 pendientes.
 La integración conjunta ya existe publicada: no reimplementar el owner ni
 restaurar gateway Qt/doble engine. Revisar admisión/presentación, cobertura de
 cierre normal/fallback y trabajo Qt residual con evidencia antes de declarar

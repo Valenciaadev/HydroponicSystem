@@ -1070,10 +1070,11 @@ perfil Windows/Linux PASS; publicados condd926e4/propia CI39109315217 verde ambo
 intento1. Wiring9a23814 publicado conefe8bfa/CI39112802554 verde ambos selecciona tick worker en Main, lease común
 con ACK humano y cierre compuesto control/READ Y avisos/finally.20 nuevas
 sintéticas +segundo Core activo, evidencia final CURRENT_STATE. ACK worker
-posterior implementado LOCAL:27 nuevas sin DB +un Core, lease hasta join/entrega,
-sesión/generación/relectura/cierre preservados. Propia CI del ACK pendiente de
-otro push autorizado; después auditoría rendimiento residual Historial, sin
-declarar PERF-01 completo. DESKTOP_ALERT_TICK_PREPARATION.md,
+posterior e22e0f9 publicado con77e785b:27 nuevas sin DB +un Core, lease hasta join/entrega,
+sesión/generación/relectura/cierre preservados. Propia CI39144022656 SUCCESS
+ambos intento1,1161/1116 UI/API. Auditoría residual Historial completada sin runtime
+nuevo: DESKTOP_HISTORY_RESIDUAL_AUDIT.md;117 focales Windows PASS. Próximo dibujo
+visible cooperativo Qt, sin declarar PERF-01 completo. DESKTOP_ALERT_TICK_PREPARATION.md,
 DESKTOP_ALERT_RUNTIME_WIRING.md y DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md.
 #27/Fase31 OPEN, antes de manuales de Fase32.
 Sin cambio SQL, transporte, calibración ni hardware; factory fresca ya

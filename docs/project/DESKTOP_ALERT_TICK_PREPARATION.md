@@ -3,7 +3,8 @@
 Actualización2026-10-18: f8aa729/20dd1b3/dd926e4 publicados; propia CI39109315217
 SUCCESS ambos intento1. Wiring conjunto Main/admisión ACK/cierre compuesto
 9a23814/efe8bfa ya publicado/CI39112802554 verde
-ambos; ACK worker posterior LOCAL en DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md.
+ambos; ACK worker posterior e22e0f9/77e785b publicado, propia CI39144022656
+SUCCESS ambos intento1 en DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md.
 El resto conserva el corte preparatorio, no describir Main actual como WRITE Qt.
 
 2026-10-18. Código local f8aa729; fix test-only CI-07 20dd1b3 separado.

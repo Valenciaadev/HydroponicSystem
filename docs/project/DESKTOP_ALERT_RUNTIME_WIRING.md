@@ -1,7 +1,8 @@
 # Avisos periódicos activos y cierre compuesto
 
 Actualización2026-10-18:9a23814/efe8bfa publicados; propia CI39112802554 SUCCESS
-ambos intento1. ACK worker posterior ya implementado LOCAL:
+ambos intento1. ACK worker posterior e22e0f9/77e785b publicado con propia
+CI39144022656 SUCCESS ambos intento1:
 DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md/CURRENT_STATE describen el presente.
 La frase «ACK sigue síncrono» de este corte histórico no describe Main actual.
 

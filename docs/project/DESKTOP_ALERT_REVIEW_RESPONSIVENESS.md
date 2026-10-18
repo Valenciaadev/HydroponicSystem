@@ -1,6 +1,7 @@
 # ACK humano fuera de Qt y retenido por el proceso
 
-2026-10-18. Código local e22e0f9. Desktop #27/Fase31/PERF-01 OPEN. Alcance autorizado: migrar
+2026-10-18. Código e22e0f9 publicado con77e785b, propia CI39144022656 verde ambos intento1.
+Desktop #27/Fase31/PERF-01 OPEN. Alcance autorizado: migrar
 «Ya la revisé» conservando admisión, identidad, relectura y cierre compuesto.
 No SQL, transporte, política de notificación, hardware o deployment nuevos.
 
@@ -84,14 +85,19 @@ Windows/Linux. Sin SQL, dominio, propietario o política nuevos por ese ajuste.
 
 QA ignorado `.hydrobox-review-20261018/alert-review`; hashes de cada corte se
 conservan (frozen-hashes/final-hashes/final2-hashes), con overlay Linux exacto.
-Propia CI del ACK requiere nuevo push autorizado.
+Publicación e22e0f9/77e785b autorizada y cumplida. Propia CI39144022656
+SUCCESS amd64/ARM64 intento1, SHA77e785b1650446740cf5eacb5598bd923669ee93,
+1161/1116 UI/API (1 skip OpenAPI por job),27 alert_review/20 application_alerts
+y cobertura previa ambas;15 scripts/ambos27 media/runtime/renders/tres artifacts
+PASS. Sin rerun; warning Node20 upload-artifact sigue CI-01. Esta CI sí prueba
+la última guarda UI, a diferencia de la suite Core local anterior al ajuste.
 
 ## Siguiente unidad exacta
 
-Tras propia CI del ACK, auditar y caracterizar rendimiento residual de Historial
-(guardado final del PDF, draw visible y memoria/paging), contrastando sus rutas
-activas con código/documentación antes de elegir otro arreglo. No volver a
-implementar PDF/READ ya migrados ni asumir que os.replace standalone sea la ruta
-activa. Conservar cancelación, destino/overwrite y resultado no confirmado; si
-cambiar su política exige elección funcional, presentar gate. PERF-01 y fases
+Auditoría posterior completada: DESKTOP_HISTORY_RESIDUAL_AUDIT.md. No cambio
+de runtime:117 focales Windows PASS; sonda sintética separa tabla15/periodo
+completo, agregados/draw visible y rename final activo Qt. Siguiente implementar
+dibujo cooperativo Qt con contexto/generación/cache/errores guardados, no widgets
+en workers ni rehacer PDF/READ migrados. Conservar cancelación/destino/overwrite;
+si cambiar su política exige elección funcional, presentar gate. PERF-01 y fases
 32–34 siguen abiertas; no cerrar #27 ni iniciar otra issue por este checkpoint.

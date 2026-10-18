@@ -13,8 +13,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último push9a23814/efe8bfa cumplido: CI39112802554 propia SUCCESS ambos intento1,
-1134/1089 UI/API (1 skip por job),20 application_alerts/24 alert_tick_controller/9 UserRead/8 alert_runtime/27 activas/29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
+Último push e22e0f9/77e785b cumplido: CI39144022656 propia SUCCESS ambos intento1,
+1161/1116 UI/API (1 skip por job),27 alert_review/20 application_alerts/24 alert_tick_controller/9 UserRead/8 alert_runtime/27 activas/29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
 15 preparación/14 Summary ambas,
 15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
 DEC-083 aceptada explícitamente tras explicar presión/RAM/cierre y límites.
@@ -57,13 +57,16 @@ finally/bloqueo de instancia. Recuperación no borra incertidumbre anterior.
 20 nuevas sintéticas +segundo caso Core activo;1285 oficiales/cleanup y149
 focales por perfil Linux PASS (Windows148 previas +20 activas finales, todas en
 oficial). Fuente13 archivos congelada/verificada; detalles CURRENT_STATE.
-ACK humano worker posterior e22e0f9 implementado LOCAL: request/result frozen, servicio
+ACK humano worker posterior e22e0f9 publicado/verificado arriba: request/result frozen, servicio
 fresco/lease hasta join/entrega, no adopción por sesión/generación nuevas,
 relectura y cierre compuesto.27 nuevas sin DB +un Core ACK real; ver evidencia
 final CURRENT_STATE y DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md:176 finales por
 perfil Windows/Linux PASS;1312 oficiales/cleanup antes de última guarda UI.
-Propia CI del ACK
-pendiente; después auditar rendimiento residual Historial. No pasar a Fase32 aún.
+Auditoría residual Historial completada SIN runtime nuevo:
+DESKTOP_HISTORY_RESIDUAL_AUDIT.md.117 focales Windows PASS, caracterización
+sintética de periodo completo/tabla15/draw agregado/rename final Qt. Próximo
+arreglo: dibujo visible cooperativo Qt, todavía no implementado; disco/paging/
+volumen end-to-end siguen abiertos. No pasar a Fase32 aún.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 
 Preparación anterior:94e299e/8749972 publicados por autorización, CI39004595764 SUCCESS

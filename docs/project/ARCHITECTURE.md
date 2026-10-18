@@ -15,7 +15,7 @@ usan recursos Core frescos dentro del owner afín. READ/reconciliación se ejecu
 en workers separados sin conexiones compartidas, y Qt espera visiblemente hasta
 shutdown_ready/join/drenaje. Producción sigue Disabled, DEV Simulated; no cambia
 SQL/contrato ni se activa transporte/hardware. Wiring4ed09a8 publicado con28b56be,
-propia CI39089540692 SUCCESS ambos intento1. ACK humano de avisos migrado LOCAL
+propia CI39089540692 SUCCESS ambos intento1. ACK humano de avisos migrado/publicado
 a worker fresco retenido por proceso; no declarar PERF-01 global completo.
 Diagnóstico periódico e9f344a publicado cona38b2ab, propia CI39107628390 verde
 ambos intento1. Preparación AlertTickController/Job publicada condd926e4 y propia
@@ -25,9 +25,13 @@ en Main, crea servicio/recursos frescos en worker y espera su join. Lease común
 excluye tick/ACK humano, con tokens exactos y revalidación tras señales. Barrera
 compuesta de proceso espera control/READ Y avisos, también en finally/bloqueo de
 instancia. Recuperación no borra resultados ambiguos anteriores. No cambio de
-dominio/SQL/transporte. Extensión LOCAL e22e0f9 de ACK usa request/result frozen,
+dominio/SQL/transporte. Extensión e22e0f9 de ACK usa request/result frozen,
 lease/job hasta join/entrega, contexto exacto y avisos ligados a generación READ;
-la vista no abandona WRITE al destruirse. CI del ACK pendiente de otro push. Detalle:
+la vista no abandona WRITE al destruirse. Publicada con77e785b, propia
+CI39144022656 SUCCESS amd64/ARM64 intento1. Auditoría residual Historial sin
+runtime nuevo: DESKTOP_HISTORY_RESIDUAL_AUDIT.md; draw visible y rename final
+siguen Qt, snapshot completo en memoria. Próximo draw cooperativo aún no existe.
+Detalle:
 DESKTOP_CONTROL_RUNTIME.md, DESKTOP_ALERT_RUNTIME_AUDIT.md,
 DESKTOP_ALERT_TICK_PREPARATION.md, DESKTOP_ALERT_RUNTIME_WIRING.md,
 DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md y CURRENT_STATE.
