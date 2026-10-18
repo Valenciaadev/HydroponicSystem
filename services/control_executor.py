@@ -138,7 +138,7 @@ class ControlExecutor:
 
     Factory must be exception-safe and return fresh worker-owned ports. It must
     not capture widgets or already-started gateways/connections. This class is
-    intentionally not constructed by main.py yet. No durable replay/dedupe.
+    constructed by Main's application runtime. No durable replay/dedupe.
     """
     def __init__(self, ports_factory, *, telemetry_capacity=32):
         if not callable(ports_factory):

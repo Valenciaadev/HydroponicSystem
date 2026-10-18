@@ -1,4 +1,4 @@
-"""Fresh Core resources for an explicit owner, never application wiring."""
+"""Fresh Core resources constructed only by the application's control owner."""
 from dataclasses import dataclass
 import logging
 
@@ -25,7 +25,7 @@ class CoreControlPortsFactory:
 
     Explicit development flag, not environment/credentials/UI or an existing
     gateway. Repositories open/close connections per operation as before.
-    Nothing in Main constructs this factory yet; no real transport selection.
+    Main supplies the explicit runtime mode; no real transport selection.
     """
     development: bool
 

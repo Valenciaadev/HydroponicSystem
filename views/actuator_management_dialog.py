@@ -10,14 +10,16 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from PyQt5.QtCore import QTimer, Qt
+from PyQt5.QtCore import QTimer, Qt, pyqtSlot
+from decimal import Decimal, InvalidOperation
+from controllers.control_controller import ControlController
 from PyQt5.QtGui import QFont
 
 from controllers.auth_controller import show_message
 from services.dosing_service import DosingService
 from views.title_bar import TitleBar
 from views.background import BackgroundCall
-from views.control_errors import dosing_failure_message, report_control_failure
+from views.control_errors import control_result_failure_message, dosing_failure_message, report_control_failure
 
 
 RECOMMENDED_DOSE_BY_NUTRIENT_KEY = {
@@ -53,6 +55,10 @@ class ActuatorManagementDialog(QDialog):
         # owns the gateway and authenticated identity. Keep them separate.
         self.control_owner = parent_app if control_owner is None else control_owner
         self.can_control = bool(can_control)
+        controller = getattr(self.control_owner, "control_controller", None)
+        self.control_controller = controller if isinstance(controller, ControlController) else None
+        self._control_session = controller.state.session if self.control_controller else None
+        self._async_request_id = None
         self._control_user_id = self._capture_control_user_id()
         self._interaction_expired = False
         self._submitting = False
@@ -274,6 +280,9 @@ class ActuatorManagementDialog(QDialog):
         else:
             self.nutrient_name_label.setText("Cargando nutriente…")
         self._refresh_edge_controls()
+        if self.control_controller is not None:
+            self.control_controller.state_changed.connect(self._control_state_changed)
+            self.control_controller.write_finished.connect(self._control_write_finished)
 
     def _edge_available(self):
         if not self.can_control:
@@ -300,6 +309,10 @@ class ActuatorManagementDialog(QDialog):
         available = (self._edge_available() and self._context_loaded
                      and self._nutrient_context is not None and not self._submitting
                      and self._control_context_current())
+        if self.control_controller is not None:
+            state = self.control_controller.state
+            available = (available and not state.busy and not state.executor.barrier
+                         and not state.closing and self._control_session.role_key == "administrator")
 
         self.supply_button.setEnabled(
             available
@@ -351,7 +364,11 @@ class ActuatorManagementDialog(QDialog):
     def _control_context_current(self, *, require_actor=True):
         return (not sip.isdeleted(self) and not self._interaction_expired
                 and (not require_actor or self._control_user_id is not None)
-                and self._capture_control_user_id() == self._control_user_id)
+                and self._capture_control_user_id() == self._control_user_id
+                and (self.control_controller is None or (
+                    self._control_session is not None
+                    and self._control_session is self.control_controller.state.session
+                    and not self.control_controller.state.closing)))
 
     def _expire_control_context(self):
         if sip.isdeleted(self):
@@ -495,11 +512,52 @@ class ActuatorManagementDialog(QDialog):
         self._submitting = True
         self._refresh_edge_controls()
         try:
-            self._supply_doses()
+            if self.control_controller is not None:
+                self._supply_control_dose()
+            else:
+                self._supply_doses()  # explicit standalone synchronous compatibility
         finally:
             self._submitting = False
             if not sip.isdeleted(self):
                 self._refresh_edge_controls()
+
+    def _supply_control_dose(self):
+        if (not self.can_control or not self._control_context_current()
+                or not self._edge_available() or not self._context_loaded
+                or self._nutrient_context is None):
+            return
+        try:
+            amount = Decimal(self.dose_input.input_field.text().strip())
+            if not amount.is_finite() or amount <= 0:
+                raise ValueError("Invalid amount")
+        except (InvalidOperation, ValueError):
+            self.dose_hint_label.setText("La dosis debe ser un número finito mayor a 0.")
+            return
+        admission = self.control_controller.dose(self._control_session, self.actuator_key, amount)
+        if admission.admitted:
+            self._async_request_id = admission.request_id
+            self.dose_hint_label.setText("Solicitud en curso. Espera la consulta de su estado antes de repetirla.")
+        else:
+            self.dose_hint_label.setText("No se admitió otra solicitud. Revisa el estado del control en el panel principal.")
+
+    @pyqtSlot(object)
+    def _control_state_changed(self, state):
+        self._refresh_edge_controls()
+
+    @pyqtSlot(object)
+    def _control_write_finished(self, value):
+        if (not self._control_context_current() or value.session is not self._control_session
+                or value.control.result.request_id != self._async_request_id
+                or value.control.result.request_id != self.control_controller.bridge.state.manual_request_id):
+            return
+        result = value.control.result
+        if result.outcome != "accepted":
+            message = control_result_failure_message(result.code)
+        elif result.tracking_warning:
+            message = "Dosis aceptada con seguimiento no confirmado. Su aplicación física no está confirmada."
+        else:
+            message = "Dosis solicitada. Su aplicación física no está confirmada; espera la consulta del estado."
+        self.dose_hint_label.setText(message)
 
     def _supply_doses(self):
         if not self._control_context_current():

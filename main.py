@@ -3,7 +3,7 @@ import logging
 import signal
 import sys
 
-from PyQt5.QtCore import Qt, QTimer, pyqtSignal
+from PyQt5.QtCore import QEventLoop, Qt, QTimer, pyqtSignal
 from PyQt5.QtWidgets import (
     QApplication,
     QDialog,
@@ -16,14 +16,11 @@ from config.logging_config import configure_logging, get_logger, log_event
 from models.repositories.actuator_repository import ActuatorRepository
 from services.actuator_command_service import ActuatorCommandService
 from services.application_lifecycle import ApplicationInstanceLock
-from services.automation_engine import AutomationEngine
+from controllers.application_control import ApplicationControlRuntime
 from services.alert_service import AlertService
 from services.edge_command_gateway import (
     DisabledEdgeCommandGateway,
     SimulatedEdgeCommandGateway,
-)
-from services.edge_telemetry_ingestion_service import (
-    EdgeTelemetryIngestionService,
 )
 from views.admin_login_view import AdminLoginView
 from views.user_selection_view import UserSelectionView
@@ -90,6 +87,9 @@ def _wire_edge_consumers(app_obj, home_view):
     summary_view = getattr(home_view, "summary_widget", None)
     if summary_view is None:
         return
+    runtime = getattr(app_obj, "control_runtime", None)
+    if isinstance(runtime, ApplicationControlRuntime):
+        summary_view._control_session = runtime.controller.state.session
 
     telemetry_signal = getattr(app_obj, "edge_telemetry_received", None)
     if telemetry_signal is None:
@@ -127,7 +127,8 @@ class AuthenticationWindow(QDialog):
     edge_telemetry_received = pyqtSignal(dict)
     edge_measurement_saved = pyqtSignal(dict)
 
-    def __init__(self, edge_gateway=None, edge_telemetry_service=None, alert_service=None):
+    def __init__(self, *, control_ports_factory=None, control_repository_factory=ActuatorRepository,
+                 alert_service=None):
         super().__init__()
 
         self.setWindowTitle("Sistema Hidropónico")
@@ -165,32 +166,6 @@ class AuthenticationWindow(QDialog):
         self.stack.setCurrentWidget(self.user_selection_view)
         center_on_available_screen(self)
 
-        self.edge_gateway = (
-            edge_gateway
-            if edge_gateway is not None
-            else _create_default_edge_gateway()
-        )
-        self.edge_telemetry_service = (
-            edge_telemetry_service
-            if edge_telemetry_service is not None
-            else EdgeTelemetryIngestionService()
-        )
-        self._edge_unsubscribers = []
-        self._subscribe_to_edge_events()
-        self._start_edge_gateway_if_needed()
-        self.automation_engine = AutomationEngine(
-            lambda: self.edge_gateway
-        )
-        self.automation_timer = QTimer(self)
-        self.automation_timer.setInterval(5000)
-        self.automation_timer.timeout.connect(
-            self._run_automation_tick
-        )
-        self.automation_timer.start()
-        QTimer.singleShot(
-            0,
-            self._recover_automation_executions,
-        )
         self.alert_service = alert_service or AlertService()
         self._alert_runtime_error = None
         self.alert_timer = QTimer(self)
@@ -198,48 +173,26 @@ class AuthenticationWindow(QDialog):
         self.alert_timer.timeout.connect(self._run_alert_tick)
         self.alert_timer.start()
         QTimer.singleShot(1000, self._run_alert_tick)
+        self.control_runtime = ApplicationControlRuntime(
+            self, development=DEVELOPMENT_MODE, ports_factory=control_ports_factory,
+            repository_factory=control_repository_factory,
+        )
+
+    @property
+    def control_controller(self):
+        return self.control_runtime.controller
 
     def _recover_automation_executions(self):
-        try:
-            recovered = self.automation_engine.recover_abandoned()
-            if recovered:
-                log_event(
-                    LOGGER,
-                    logging.WARNING,
-                    "automation.recovery.completed",
-                    component="automation",
-                    outcome="recovered",
-                    failed=recovered,
-                )
-        except Exception as error:
-            log_event(
-                LOGGER,
-                logging.WARNING,
-                "automation.recovery.failed",
-                component="automation",
-                outcome="failed",
-                exception_type=type(error).__name__,
-                exc_info=True,
-            )
+        # Startup recovery is inseparable from owner startup; never run on Qt.
+        return None
 
     def _run_automation_tick(self):
-        # No se reclaman ocurrencias sin un gateway Edge operativo.
-        if not self.edge_available():
-            return
-        try:
-            summary = self.automation_engine.tick()
-        except Exception as error:
-            log_event(
-                LOGGER,
-                logging.WARNING,
-                "automation.tick.failed",
-                component="automation",
-                outcome="failed",
-                exception_type=type(error).__name__,
-                exc_info=True,
-            )
+        return self.control_controller.tick()
 
     def _run_alert_tick(self):
+        runtime = getattr(self, "control_runtime", None)
+        if runtime is not None and runtime.controller.state.closing:
+            return
         try:
             if not self.alert_service.repository.is_schema_ready():
                 raise RuntimeError("Core v6 de alertas aún no está instalado.")
@@ -277,6 +230,8 @@ class AuthenticationWindow(QDialog):
         Only non-sensitive identity/authorization fields are
         retained. Password data must never enter this object.
         """
+        if self.control_controller.state.closing:
+            raise ValueError("La aplicación se está cerrando.")
         if not isinstance(
             user_data,
             dict,
@@ -331,6 +286,10 @@ class AuthenticationWindow(QDialog):
                 "un role_key inválido."
             )
 
+        self.current_user = None
+        session = self.control_runtime.activate(user_id, role_key)
+        if session is None:
+            raise ValueError("La sesión cambió durante el inicio de sesión.")
         self.current_user = {
             "id": user_id,
             "name": name,
@@ -347,6 +306,9 @@ class AuthenticationWindow(QDialog):
         Clear the current Desktop session.
         """
         self.current_user = None
+        runtime = getattr(self, "control_runtime", None)
+        if runtime is not None and runtime.controller.state.session is not None:
+            runtime.controller.logout()
 
     def get_authenticated_user_id(self):
         """
@@ -381,68 +343,30 @@ class AuthenticationWindow(QDialog):
             else None
         )
 
-    def _subscribe_to_edge_events(self):
-        subscriptions = (
-            (
-                "subscribe_telemetry",
-                self._ingest_edge_telemetry,
-            ),
-        )
-        for method_name, callback in subscriptions:
-            subscriber = getattr(self.edge_gateway, method_name, None)
-            if not callable(subscriber):
-                continue
-            unsubscribe = subscriber(callback)
-            if callable(unsubscribe):
-                self._edge_unsubscribers.append(unsubscribe)
-
-    def _ingest_edge_telemetry(self, payload):
-        try:
-            result = self.edge_telemetry_service.ingest(payload)
-        except Exception as error:
-            LOGGER.warning(
-                "Telemetría Edge rechazada: %s",
-                error,
-                exc_info=True,
-            )
-            return
-
-        if result["disposition"] == "duplicate":
-            return
-        self.edge_telemetry_received.emit(result["view_payload"])
-        self.edge_measurement_saved.emit(result["measurement"])
-
-    def _start_edge_gateway_if_needed(self):
-        starter = getattr(self.edge_gateway, "start", None)
-        if callable(starter) and not self.edge_available():
-            starter()
-        if self.edge_available():
-            self.edge_ready.emit(self.edge_gateway)
-
     def edge_available(self):
-        checker = getattr(self.edge_gateway, "is_available", None)
-        try:
-            return bool(checker and checker())
-        except Exception:
-            return False
+        state = self.control_controller.state
+        return state.executor.gateway.available and not state.closing
 
     def edge_status(self):
-        snapshot = getattr(self.edge_gateway, "status_snapshot", None)
-        if callable(snapshot):
-            try:
-                return snapshot()
-            except Exception:
-                pass
+        state = self.control_controller.state.executor.gateway
         return {
-            "connection_state": "online" if self.edge_available() else "unknown",
-            "mode": "unknown",
-            "observed_at": None,
+            "connection_state": state.connection_state,
+            "mode": state.mode,
+            "observed_at": state.observed_at,
         }
 
     def show_admin_panel(self):
+        if self.control_controller.state.closing:
+            return
+        if self.current_user is None:
+            if not DEVELOPMENT_MODE:
+                return
+            self.control_runtime.activate(None, "administrator")
+        elif self.current_user["role_key"] != "administrator":
+            return
         if hasattr(self, 'admin_home'):
             _release_home_camera(self.admin_home)
-            self.admin_home.close()
+            self.admin_home.retire_control_view()
             del self.admin_home
 
         self.admin_home = HomeView(self, is_admin=True)
@@ -452,9 +376,12 @@ class AuthenticationWindow(QDialog):
         self.hide()
 
     def show_worker_panel(self):
+        if (self.control_controller.state.closing or self.current_user is None
+                or self.current_user["role_key"] != "operator"):
+            return
         if hasattr(self, 'worker_home'):
             _release_home_camera(self.worker_home)
-            self.worker_home.close()
+            self.worker_home.retire_control_view()
             del self.worker_home
 
         self.worker_home = HomeView(self, is_admin=False)
@@ -472,6 +399,9 @@ class AuthenticationWindow(QDialog):
     def switch_to_user_selection(self):
         # Local identity is invalid before any best-effort media/control I/O.
         self.clear_authenticated_user()
+        runtime = getattr(self, "control_runtime", None)
+        if runtime is not None and runtime.controller.state.session is not None:
+            runtime.controller.logout()
         navigation_failed = False
         try:
             self.stack.setCurrentWidget(self.user_selection_view)
@@ -494,27 +424,58 @@ class AuthenticationWindow(QDialog):
             except Exception as error:
                 _log_lifecycle_failure(error, "stop_home_timers")
             try:
-                home.close()
+                retire = getattr(home, "retire_control_view", None)
+                if runtime is not None and callable(retire):
+                    retire()
+                else:
+                    home.close()
             except Exception as error:
                 _log_lifecycle_failure(error, "close_home")
             finally:
                 delattr(self, name)
 
-        try:
-            request_safe_off(
-                self.edge_gateway,
-                reason="cerrar_sesion",
-            )
-        except Exception as error:
-            _log_lifecycle_failure(error, "logout_safe_off")
+        # Legacy standalone callers have no runtime. The active application
+        # always takes the worker-owned logout barrier above.
+        if runtime is None:
+            try:
+                request_safe_off(self.edge_gateway, reason="cerrar_sesion")
+            except Exception as error:
+                _log_lifecycle_failure(error, "logout_safe_off")
         if navigation_failed:
             raise RuntimeError("No fue posible volver al selector de usuario.") from None
+
+    def release_control_views(self):
+        for name in ("admin_home", "worker_home"):
+            home = getattr(self, name, None)
+            if home is not None:
+                try:
+                    home.retire_control_view()
+                except Exception as error:
+                    _log_lifecycle_failure(error, "retire_home")
+                finally:
+                    delattr(self, name)
+        try:
+            self.hide()
+        except Exception as error:
+            _log_lifecycle_failure(error, "hide_authentication")
+
+    def request_exit(self):
+        self.control_runtime.request_exit()
+
+    def closeEvent(self, event):
+        event.ignore()
+        self.request_exit()
 
 
 def _shutdown_safely(
     window: AuthenticationWindow,
     reason="aboutToQuit/atexit/signal",
 ):
+    runtime = getattr(window, "control_runtime", None)
+    if isinstance(runtime, ApplicationControlRuntime):
+        if not runtime.controller.state.closed:
+            window.request_exit()
+        return
     global _app_closing
     if _app_closing:
         return
@@ -612,6 +573,15 @@ def run_desktop_application(
         if window is not None:
             try:
                 _shutdown_safely(window, reason="finally")
+                runtime = getattr(window, "control_runtime", None)
+                if isinstance(runtime, ApplicationControlRuntime) and not runtime.controller.state.closed:
+                    # Defensive fallback for direct third-party QApplication.quit
+                    # or event-loop exit. Normal Home/login close waits BEFORE
+                    # quit. Keep Qt delivery alive even on this fallback path.
+                    wait = QEventLoop()
+                    runtime.controller.shutdown_ready.connect(wait.quit)
+                    if not runtime.controller.state.closed:
+                        wait.exec_()
             except Exception:
                 pass
         instance_lock.release()

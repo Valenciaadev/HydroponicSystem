@@ -272,13 +272,12 @@ class VisualFollowupTests(unittest.TestCase):
         from main import AuthenticationWindow
         with patch("views.actuator_management_dialog.DosingService.get_nutrient_for_actuator", return_value=None):
             dose = ActuatorManagementDialog(None, "flora_grow_pump")
-        engine = Mock()
-        engine.recover_abandoned.return_value = 0
-        engine.tick.return_value = {}
+        from tests.test_application_control import RuntimeFixture
+        fixture = RuntimeFixture()
         alerts = Mock()
         alerts.repository.is_schema_ready.return_value = False
-        with patch("main.AutomationEngine", return_value=engine):
-            window = AuthenticationWindow(edge_gateway=Mock(), edge_telemetry_service=Mock(), alert_service=alerts)
+        window = AuthenticationWindow(control_ports_factory=fixture.ports_factory,
+                                      control_repository_factory=fixture.repository_factory, alert_service=alerts)
         for dialog in (dose, window):
             dialog.show()
             self.app.processEvents()
@@ -289,9 +288,14 @@ class VisualFollowupTests(unittest.TestCase):
                     window.stack.setCurrentWidget(view)
                     self.app.processEvents()
                     self.assertIn("border: 1px solid white", window.styleSheet())
-                window.automation_timer.stop()
                 window.alert_timer.stop()
-            dialog.close()
+                window.control_controller.request_exit()
+                deadline = monotonic() + 3
+                while not window.control_controller.state.closed and monotonic() < deadline:
+                    QTest.qWait(5)
+                self.assertTrue(window.control_controller.state.closed)
+            else:
+                dialog.close()
             dialog.deleteLater()
 
     def test_settings_shows_busy_state_before_applying_and_centers_dialog(self):

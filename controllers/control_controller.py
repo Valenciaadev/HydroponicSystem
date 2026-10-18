@@ -1,4 +1,4 @@
-"""Process-scoped control coordinator; deliberately NOT wired into Main yet."""
+"""Process-scoped control coordinator used by Main's application runtime."""
 from dataclasses import dataclass, replace
 from uuid import uuid4
 

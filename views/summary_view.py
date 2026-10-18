@@ -577,6 +577,10 @@ class SummaryView(QWidget):
             self._apply_card_state(title, value)
 
     def receive_sensor_data(self, data):
+        controller = getattr(self.parent_app, "control_controller", None)
+        if controller is not None and hasattr(self, "_control_session"):
+            if (self._control_session is not controller.state.session or controller.state.closing):
+                return
         self.sensor_data.update(data)
 
         mapping = {

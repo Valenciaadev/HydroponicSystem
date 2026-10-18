@@ -28,6 +28,8 @@ from views.ui_components import configure_modal_window
 from views.theme import ui_preferences
 from views.background import BackgroundCall
 from services.profile_service import ProfileService
+from controllers.control_controller import ControlController
+from views.control_status import ControlStatusPanel
 import logging
 from config.logging_config import get_logger, log_event
 
@@ -46,6 +48,7 @@ class HomeView(QWidget):
         super().__init__()
         self.parent_app = parent_app
         self.is_admin = bool(is_admin)
+        self._retiring = False
         self.setWindowTitle("Panel Principal")
         parent_screen = parent_app.screen() if parent_app is not None else None
         if isinstance(parent_screen, QScreen):
@@ -298,7 +301,15 @@ class HomeView(QWidget):
         self.stacked_layout.setCurrentIndex(0)
 
         content_widget = QWidget()
-        content_widget.setLayout(self.stacked_layout)
+        controller = getattr(parent_app, "control_controller", None)
+        if isinstance(controller, ControlController):
+            self.control_status_panel = ControlStatusPanel(controller, self)
+            content_layout = QVBoxLayout(content_widget)
+            content_layout.setContentsMargins(0, 0, 0, 0)
+            content_layout.addWidget(self.control_status_panel)
+            content_layout.addLayout(self.stacked_layout, 1)
+        else:
+            content_widget.setLayout(self.stacked_layout)
         main_layout.addWidget(content_widget, 1)
 
         self.setLayout(main_layout)
@@ -497,7 +508,25 @@ class HomeView(QWidget):
         elif self.is_admin and index == 7:
             self.btn_smart_rules.setChecked(True)
 
+    def retire_control_view(self):
+        self._retiring = True
+        panel = getattr(self, "control_status_panel", None)
+        if panel is not None:
+            panel.retire()
+        # Stop page timers, not the process-scoped controller/bridge timers.
+        from PyQt5.QtCore import QTimer
+        for timer in self.findChildren(QTimer):
+            timer.stop()
+        self.actuator_widget.close()
+        self.close()
+        self.deleteLater()
+
     def closeEvent(self, event):
+        controller = getattr(self.parent_app, "control_controller", None)
+        if isinstance(controller, ControlController) and not self._retiring:
+            event.ignore()
+            self.parent_app.request_exit()
+            return
         stop_history = getattr(getattr(self, "history_widget", None), "stop_reads", None)
         try:
             if callable(stop_history):

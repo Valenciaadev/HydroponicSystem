@@ -10,7 +10,7 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from PyQt5.QtCore import QTimer, Qt
+from PyQt5.QtCore import QTimer, Qt, pyqtSlot
 from PyQt5.QtGui import QPixmap
 
 from views.actuator_info_dialog import ActuatorInfoDialog
@@ -26,6 +26,10 @@ from views.display import sharp_pixmap
 from views.background import BackgroundCall
 from views.ui_components import EmptyStateCard, exec_message_box
 from views.control_errors import report_control_failure
+from controllers.control_controller import ControlController
+from services.control_catalog import read_control_catalog
+from services.control_reads import read_control_state
+from functools import partial
 
 
 ACTUATOR_ICONS = {
@@ -54,6 +58,11 @@ class ActuatorView(QWidget):
         self.parent_app = parent_app
         self.allow_dose_management = allow_dose_management
         self.can_control = bool(can_control)
+        controller = getattr(parent_app, "control_controller", None)
+        self.control_controller = controller if isinstance(controller, ControlController) else None
+        self._control_session = controller.state.session if self.control_controller else None
+        self._active_catalog_loaded = False
+        self._control_read_ready = False
         self._control_user_id = self._capture_control_user_id()
         self._control_expired = False
         self._control_page_active = True
@@ -62,8 +71,10 @@ class ActuatorView(QWidget):
         self._edge_controls = []
         self._actuator_widgets = {}
         self._toggle_buttons = {}
+        self._toggle_updaters = {}
         self._active_dialog = None
         self._status_reader = BackgroundCall(self)
+        self._catalog_reader = BackgroundCall(self)
 
         self.actuator_repository = actuator_repository or ActuatorRepository()
         self.status_service = status_service or OperationalStatusService()
@@ -93,7 +104,12 @@ class ActuatorView(QWidget):
             self.refresh_operational_status_async
         )
         self._operational_refresh_timer.start()
-        self.refresh_operational_status()
+        if self.control_controller is not None:
+            self.control_controller.state_changed.connect(self._control_state_changed)
+            self.control_controller.reconciled.connect(self._control_reconciled)
+            self.refresh_operational_status_async()
+        else:
+            self.refresh_operational_status()
 
     def _edge_available(self):
         checker = getattr(
@@ -127,7 +143,10 @@ class ActuatorView(QWidget):
         if sip.isdeleted(self) or self._control_expired:
             return False
         if (self._control_user_id is _INVALID_CONTROL_USER
-                or self._capture_control_user_id() != self._control_user_id):
+                or self._capture_control_user_id() != self._control_user_id
+                or (self.control_controller is not None and (
+                    self._control_session is not self.control_controller.state.session
+                    or self.control_controller.state.closing))):
             self._control_expired = True
             self._control_revision += 1
             return False
@@ -142,7 +161,14 @@ class ActuatorView(QWidget):
     def _refresh_edge_controls(self):
         available = self._edge_available()
         current = self._control_context_current()
-        enabled = available and self.can_control and current and not self._toggle_pending
+        busy = self._toggle_pending
+        if self.control_controller is not None:
+            state = self.control_controller.state
+            busy = busy or state.busy or state.executor.barrier or state.closing or not self._control_read_ready
+            current = current and self._control_session is not None
+            if current:
+                current = self._control_session.role_key == "administrator"
+        enabled = available and self.can_control and current and not busy
         valid_controls = []
 
         for widget in self._edge_controls:
@@ -158,7 +184,7 @@ class ActuatorView(QWidget):
                     if enabled
                     else (
                         "Hay una solicitud en curso."
-                        if self._toggle_pending
+                        if busy
                         else "La sesión o la vista cambió. Vuelve a abrir el panel."
                         if not current
                         else "Tu rol no permite mutaciones físicas."
@@ -375,6 +401,7 @@ class ActuatorView(QWidget):
             toggle_button.setCheckable(True)
 
             def update_toggle_style(is_on):
+                toggle_button.setProperty("confirmedDesired", bool(is_on))
                 if is_on:
                     toggle_button.setText("Apagar")
                     toggle_button.setChecked(True)
@@ -426,6 +453,9 @@ class ActuatorView(QWidget):
             def toggle_state():
                 nonlocal desired_state_is_on
                 revision = self._control_revision
+                if self.control_controller is not None:
+                    self._submit_control_toggle(actuator_key, toggle_button, revision)
+                    return
                 if (self._toggle_pending or not self.can_control
                         or not self._toggle_context_current(actuator_key, toggle_button, revision)):
                     if not sip.isdeleted(toggle_button):
@@ -528,6 +558,7 @@ class ActuatorView(QWidget):
         }
         if actuator_type != "dosing_pump":
             self._toggle_buttons[actuator_key] = toggle_button
+            self._toggle_updaters[actuator_key] = update_toggle_style
         self._apply_actuator_status(
             actuator_key,
             actuator or {
@@ -562,9 +593,15 @@ class ActuatorView(QWidget):
         self._edge_controls.clear()
         self._actuator_widgets.clear()
         self._toggle_buttons.clear()
+        self._toggle_updaters.clear()
 
     def _populate_actuators(self):
         self._clear_actuator_cards()
+        if self.control_controller is not None:
+            factory = self.parent_app.control_runtime.repository_factory
+            self._catalog_reader.start(partial(read_control_catalog, factory),
+                                       self._control_catalog_ready, self._catalog_unavailable)
+            return
         try:
             actuators = (
                 self.actuator_repository
@@ -644,6 +681,14 @@ class ActuatorView(QWidget):
         widgets["command"].setVisible(command is not None)
 
     def refresh_operational_status_async(self):
+        if self.control_controller is not None:
+            if (not self._active_catalog_loaded or not self._control_context_current()
+                    or self.control_controller.state.busy):
+                return
+            factory = self.parent_app.control_runtime.repository_factory
+            self._status_reader.start(partial(read_control_state, factory),
+                                      self._apply_control_read, self._operational_unavailable)
+            return
         actuators = self.actuator_repository.list_actuators
         commands = self.actuator_repository.list_latest_commands_by_actuator
         self._status_reader.start(lambda: (actuators(active_only=True), commands()),
@@ -672,6 +717,9 @@ class ActuatorView(QWidget):
             widgets["command"].setVisible(True)
 
     def refresh_operational_status(self):
+        if self.control_controller is not None:
+            self.refresh_operational_status_async()
+            return
         try:
             actuators = self.actuator_repository.list_actuators(active_only=True)
             commands = self.actuator_repository.list_latest_commands_by_actuator()
@@ -679,6 +727,92 @@ class ActuatorView(QWidget):
             self._operational_unavailable(error)
             return
         self._apply_operational_data(actuators, commands)
+
+    def _control_catalog_ready(self, items):
+        try:
+            self._render_control_catalog(items)
+        except Exception as error:
+            self._active_catalog_loaded = self._control_read_ready = False
+            self._clear_actuator_cards()
+            self._catalog_unavailable(error)
+            self._refresh_edge_controls()
+
+    def _render_control_catalog(self, items):
+        if (self._control_expired or self._control_session is not self.control_controller.state.session
+                or self.control_controller.state.closing):
+            return
+        self._active_catalog_loaded = True
+        for item in items:
+            self.add_actuator_card(item.actuator_id, item.actuator_key, item.name,
+                                   item.actuator_type, 0)
+        if not items:
+            self.actuators_list_layout.addWidget(EmptyStateCard(
+                "No hay actuadores disponibles", "Todavía no existen actuadores activos para mostrar.",
+            ))
+        self.refresh_operational_status_async()
+
+    def _apply_control_read(self, read):
+        try:
+            self._set_control_read(read)
+        except Exception as error:
+            self._control_read_ready = False
+            self._operational_unavailable(error)
+            self._refresh_edge_controls()
+
+    def _set_control_read(self, read):
+        if not self._control_context_current() or self.control_controller.state.busy:
+            return
+        if read.code:
+            self._control_read_ready = False
+            self._operational_unavailable(RuntimeError(read.code))
+            return
+        self.edge_status_banner.set_status(self.status_service.gateway(self._gateway_snapshot()))
+        for item in read.actuators:
+            self._apply_actuator_status(item.actuator_key, {
+                "desired_state": item.desired_state, "reported_state": item.reported_state,
+                "availability_key": item.availability_key, "reported_at": item.reported_at,
+                "last_seen_at": item.last_seen_at,
+            }, None)
+            widgets = self._actuator_widgets.get(item.actuator_key)
+            if widgets is not None:
+                widgets["command"].set_status(item.command)
+                widgets["command"].setVisible(item.command_uuid is not None)
+            updater = self._toggle_updaters.get(item.actuator_key)
+            if updater is not None:
+                updater(item.desired_state == 1)
+        self._control_read_ready = True
+        self._refresh_edge_controls()
+
+    @pyqtSlot(object)
+    def _control_state_changed(self, state):
+        if state.busy or state.closing or state.session is not self._control_session:
+            # Discard a pre-WRITE READ, never let it overwrite reconciliation.
+            self._status_reader.cancel_delivery()
+            self._control_read_ready = False
+        self._refresh_edge_controls()
+
+    @pyqtSlot(object)
+    def _control_reconciled(self, value):
+        if value.session is self._control_session and self._control_context_current():
+            self._apply_control_read(value.read)
+
+    def _submit_control_toggle(self, key, button, revision):
+        requested = int(button.isChecked())
+        # A click is not persisted state. Hold the previous presentation until READ.
+        updater = self._toggle_updaters.get(key)
+        if updater is not None:
+            updater(bool(button.property("confirmedDesired")))
+        if (not self._toggle_context_current(key, button, revision)
+                or not self.can_control or not self._edge_available()):
+            return
+        admission = self.control_controller.set_state(self._control_session, key, requested)
+        if (not admission.admitted and self._toggle_context_current(key, button, revision)):
+            self.edge_status_banner.set_status(StatusPresentation(
+                "busy", "Solicitud no admitida",
+                "El control está ocupado o no está listo. No se envió otra orden; espera antes de volver a intentarlo.",
+                "warning",
+            ))
+        self._refresh_edge_controls()
 
     def show_actuator_info(
         self,
@@ -704,7 +838,8 @@ class ActuatorView(QWidget):
         if self._active_dialog is not None:
             return
         if dialog_type is ActuatorManagementDialog and (
-                self._toggle_pending or not self._control_context_current()):
+                self._toggle_pending or not self._control_context_current()
+                or (self.control_controller is not None and self.control_controller.state.busy)):
             return
         try:
             options = {"defer_load": True}
@@ -735,6 +870,7 @@ class ActuatorView(QWidget):
     def hideEvent(self, event):
         self._control_page_active = False
         self._control_revision += 1
+        self._status_reader.cancel_delivery()
         self._refresh_edge_controls()
         if self._active_dialog is not None:
             self._active_dialog.reject()
@@ -743,11 +879,19 @@ class ActuatorView(QWidget):
     def showEvent(self, event):
         self._control_page_active = True
         self._refresh_edge_controls()
+        if self.control_controller is not None:
+            self.refresh_operational_status_async()
         super().showEvent(event)
 
     def closeEvent(self, event):
         self._control_expired = True
         self._control_revision += 1
+        self._status_reader.cancel_delivery()
+        self._catalog_reader.cancel_delivery()
+        self._operational_refresh_timer.stop()
+        self._edge_refresh_timer.stop()
+        if self._active_dialog is not None:
+            self._active_dialog.reject()
         self._refresh_edge_controls()
         try:
             if self.cursor is not None:

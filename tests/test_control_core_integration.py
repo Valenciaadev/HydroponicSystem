@@ -198,6 +198,60 @@ class ControlCoreIntegrationTests(unittest.TestCase):
         self.assert_no_reported_change()
         self.assert_closed_affine_connections()
 
+    def test_active_main_toggle_uses_fresh_core_worker_and_separate_read_then_six_off(self):
+        from PyQt5 import sip
+        from PyQt5.QtTest import QTest
+        from PyQt5.QtWidgets import QApplication
+        from unittest.mock import Mock
+        from tests.test_application_control import StubWidget
+        from views.actuator_view import ActuatorView
+        import main
+        import time
+        app = QApplication.instance() or QApplication([])
+        factory = CoreControlPortsFactory(True)
+        def capture():
+            self.ports = factory()
+            return self.ports
+        def wait(predicate):
+            deadline = time.monotonic() + 5
+            while not predicate() and time.monotonic() < deadline:
+                QTest.qWait(5)
+            self.assertTrue(predicate())
+        with (patch.multiple(main, WorkerLoginView=StubWidget, AdminLoginView=StubWidget,
+                             UserSelectionView=StubWidget, TitleBar=StubWidget),
+              patch.object(main.QTimer, "singleShot")):
+            window = main.AuthenticationWindow(control_ports_factory=capture, alert_service=Mock())
+        window.alert_timer.stop()
+        self.executor = window.control_controller.executor
+        page = None
+        try:
+            wait(lambda: self.executor.snapshot().state == "ready")
+            window.set_authenticated_user(dict(id=self.actor_id, name="Synthetic", role_key="administrator"))
+            page = ActuatorView(window)
+            page.show()
+            wait(lambda: page._control_read_ready)
+            before = page._toggle_buttons["fan"].isChecked()
+            page._toggle_buttons["fan"].click()
+            wait(lambda: not window.control_controller.state.busy)
+            self.assertEqual(page._toggle_buttons["fan"].isChecked(), not before)
+            self.assertFalse(hasattr(window, "edge_gateway"))
+            window.control_controller.request_exit()
+            wait(lambda: window.control_controller.state.closed)
+            threads = {thread for thread, _ in self.connections}
+            self.assertNotIn(get_ident(), threads)
+            self.assertGreaterEqual(len(threads), 2)
+            self.assertTrue(all(not connection.is_connected() for _, connection in self.connections))
+            self.assertEqual(len(self.ports.gateway.submitted_commands), 7)
+            first = self.repository.get_command_by_uuid(self.ports.gateway.submitted_commands[0]["command_uuid"])
+            self.assertEqual((first["status_key"], first["requested_by_user_id"]), ("sent", self.actor_id))
+            self.assert_no_reported_change()
+        finally:
+            window.control_controller.request_exit()
+            wait(lambda: window.control_controller.state.closed)
+            if page is not None:
+                sip.delete(page)
+            sip.delete(window)
+
     def test_once_automation_claims_and_sends_once_through_same_factory_services(self):
         # A deterministic old clock isolates this rule from other fixtures due
         # in 2026, without editing/pausing their durable schedules.
