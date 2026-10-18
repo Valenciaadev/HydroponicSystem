@@ -30,11 +30,14 @@ class UserReadResponsivenessTests(unittest.TestCase):
         self.parent.current_id = 7
         self.parent.get_authenticated_user_id = lambda: self.parent.current_id
         self.views = []
+        self.releases = []
         self.parent.resize(800, 600)
         self.parent.show()
         self.app.processEvents()
 
     def tearDown(self):
+        for release in self.releases:
+            release.set()
         for view in self.views:
             view.close()
             self.wait(lambda: not view._reader.running)
@@ -57,15 +60,22 @@ class UserReadResponsivenessTests(unittest.TestCase):
         return view
 
     def test_deferred_constructor_and_delayed_read_keep_event_loop_alive_and_apply_on_ui_thread(self):
+        self.assert_live_read(timer_interval=5)
+
+    def test_live_read_probe_accepts_slower_timer_without_an_80ms_latency_claim(self):
+        self.assert_live_read(timer_interval=100)
+
+    def assert_live_read(self, *, timer_interval):
         entered, release = Event(), Event()
-        self.addCleanup(release.set)
+        self.releases.append(release)
         caller = get_ident()
         threads = []
         def read(**kwargs):
             self.assertEqual(kwargs, {"active_only": True})
             threads.append(get_ident())
             entered.set()
-            release.wait(2)
+            if not release.wait(5):
+                raise AssertionError("Synthetic read was not released")
             return ROWS
         with patch.object(users.USER_REPOSITORY, "list_users", side_effect=read):
             before = monotonic()
@@ -81,11 +91,19 @@ class UserReadResponsivenessTests(unittest.TestCase):
         ticks = []
         timer = QTimer()
         timer.timeout.connect(lambda: ticks.append(get_ident()))
-        timer.start(5)
-        QTest.qWait(80)
-        timer.stop()
+        timer.start(timer_interval)
+        try:
+            # Prove progress while READ is still held, not three ticks in 80ms.
+            self.wait(lambda: len(ticks) >= 3)
+        finally:
+            timer.stop()
         self.assertGreaterEqual(len(ticks), 3)
         self.assertTrue(all(thread == caller for thread in ticks))
+        self.assertFalse(release.is_set())
+        self.assertTrue(view._reader.running)
+        self.assertEqual(len(threads), 1)
+        self.assertEqual(view._load_status, "loading")
+        self.assertFalse(view.refresh_button.isEnabled())
         applied = []
         original = view._apply_user_snapshot
         # The stored queued callback resolves this method only on delivery.
