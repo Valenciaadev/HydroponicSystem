@@ -49,7 +49,8 @@ class LinuxPackagingTests(unittest.TestCase):
             r'^      - "tests/test_control_telemetry_bridge.py"$', workflow, re.MULTILINE,
         )), 2, 'telemetry bridge trigger must retain paths-list indentation in push and PR')
         for module in ('control_controller', 'control_reads', 'application_control', 'application_alerts',
-                       'alert_runtime', 'alert_tick_controller', 'alert_review', 'history_graph_cooperative'):
+                       'alert_runtime', 'alert_tick_controller', 'alert_review', 'history_graph_cooperative',
+                       'history_pdf_job'):
             self.assertEqual(len(re.findall(
                 rf'^      - "tests/test_{module}.py"$', workflow, re.MULTILINE,
             )), 2, f'{module} trigger must retain paths-list indentation in push and PR')
@@ -80,6 +81,7 @@ class LinuxPackagingTests(unittest.TestCase):
                                'tests.test_history_read_responsiveness', 'tests.test_history_pdf_responsiveness',
                                'tests.test_history_graph_demand', 'tests.test_history_snapshot_volume',
                                'tests.test_history_graph_cooperative',
+                               'tests.test_history_pdf_job',
                                'tests.test_history_pdf_staging', 'tests.test_compact_history_read',
                                'tests.test_history_stream_read', 'tests.test_history_pdf_page_volume',
                                'tests.test_background_retention', 'tests.test_visual_followup',

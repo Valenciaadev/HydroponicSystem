@@ -1402,9 +1402,10 @@ Revisable: Yes
 
 ## DEC-084 — Admisión del guardado final PDF fuera de Qt
 
-Status: Proposed
+Status: Accepted
 
-Decision: 2026-10-18, recomendación pendiente de aceptación humana. Cancelar
+Decision: 2026-10-18, el usuario acepta explícitamente: «La autorizo, puedes
+continua», en respuesta a la política propuesta. Cancelar
 exportación pendiente si cambia contexto ANTES de que Qt revalide y admita
 el reemplazo final. DESPUÉS de admitirlo, intentar una sola vez guardar en la
 ruta elegida, aunque cambie vista/filtro/sesión o se pida salir. Una exportación
@@ -1422,9 +1423,9 @@ política de exportación. Detalle DESKTOP_HISTORY_PDF_COMMIT_POLICY.md.
 Consequences: Un guardado admitido puede finalizar después de ocultar la vista
 o cerrar sesión; la salida puede demorar por disco/red/cleanup bloqueados.
 No garantías ante kill/apagado/fallo de proceso, durabilidad fsync o aislamiento
-de escritores externos. Preparar job puro aislado y luego integrar barrera de
-proceso solo TRAS aceptación explícita; no runtime/SQL/hardware nuevos en este
-corte. Autorización del push70ab7c3/2d8ce87 no convierte esta propuesta en Accepted
-ni autoriza nuevos pushes.
+de escritores externos. Implementar primero job puro aislado; después dueño de
+proceso y barrera Main/Home con sus pruebas. La aceptación no acredita wiring
+implementado ni autoriza publicar0119da5 o los nuevos commits. No cambios de
+SQL/contrato/hardware. Evidencia del job: DESKTOP_HISTORY_PDF_JOB.md.
 
 Revisable: Yes

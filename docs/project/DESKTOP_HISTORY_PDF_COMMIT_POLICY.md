@@ -1,10 +1,12 @@
-# PDF — propuesta de admisión del guardado final fuera de Qt
+# PDF — política de admisión del guardado final fuera de Qt
 
 2026-10-18. Desktop #27 / HD-022 / Fase31 / PERF-01 OPEN.
-**PROPOSED / HARD GATE I: requiere aceptación humana antes de implementar.**
-El usuario autorizó publicar70ab7c3/2d8ce87 y continuar con este diseño;
-no autorizó todavía una política nueva de cancelación/admisión/cierre del PDF.
-Este documento no modifica runtime, contratos, SQL, renderer ni destinos.
+**DEC-084 ACCEPTED por el usuario el2026-10-18**, tras la propuesta0119da5:
+«La autorizo, puedes continua». Gate funcional resuelto; no autoriza otro push.
+Implementación local inicial AISLADA: DESKTOP_HISTORY_PDF_JOB.md. El owner de
+proceso/admisión desde Qt y Main/Home/cierre conjunto todavía NO están integrados.
+Este documento conserva el diagnóstico del baseline y la política objetivo;
+no confundir aceptación de producto con evidencia de wiring/CI.
 Push70ab7c3/2d8ce87 cumplido; propia CI39147802369 SUCCESS amd64/ARM64 intento1,
 SHA2d8ce87bea6a02ead8b8494a90085cb60c43fd0b,1179/1134 UI/API (1 skip por job).
 18 pruebas nuevas de dibujo y cobertura previa/pipeline/artifacts confirmados
@@ -45,7 +47,7 @@ Fuentes auditadas: `views/history_pdf_export.py`, `views/history_pdf_staging.py`
 `tests/test_history_pdf_responsiveness.py`. Auditoría de latencia sintética:
 DESKTOP_HISTORY_RESIDUAL_AUDIT.md. No nueva medición de disco real en este corte.
 
-## Política recomendada, todavía no aceptada
+## Política aceptada
 
 | Momento | Cambio de vista/filtro, Actualizar o logout | Salir de HydroBox |
 |---|---|---|
@@ -83,7 +85,7 @@ resultado del proceso hasta recogerlo realmente, separar guardado de cleanup y
 no exponer mensajes privados. Cuando el resultado de la escritura no se conoce,
 informar "no confirmado", sin asegurar que el archivo anterior sigue intacto.
 
-## Diseño técnico condicionado a aceptación
+## Diseño técnico y secuencia de integración
 
 1. Preparar primero un job/receipt de datos puros, aislado de Views. Un dueño de
    proceso retiene trabajo, permiso exacto/ruta elegida y resultado hasta final
@@ -110,11 +112,11 @@ informar "no confirmado", sin asegurar que el archivo anterior sigue intacto.
    Resultado/no confirmación de proceso permanece aunque desaparezca la vista.
    No restaurar automáticamente un reporte viejo en otra sesión.
 
-Estos son criterios de diseño, **no interfaces/código implementados**. Elegir
-los detalles internos después de aceptar la política, sin cambiar lo físico,
-permisos, roles, SQL, formato/contenido del PDF ni API compartidas.
+Estos son criterios de integración, **no wiring activo**. El job aislado local
+implementa la base de estados/I/O/resultado, no la reserva global ni la barrera.
+No cambiar lo físico, permisos, roles, SQL, formato/contenido PDF o API compartidas.
 
-## Verificación requerida después de aceptar
+## Verificación del job y de la integración posterior
 
 - Carreras cancel/admitir, permiso single-use, timeout ready sin permitir commit
   tardío, BaseException/fallo de arranque/worker y ausencia de payload privado.
@@ -132,11 +134,11 @@ permisos, roles, SQL, formato/contenido del PDF ni API compartidas.
 - PDF/bytes/páginas/filtros/temas/layout previos, standalone compatible y matriz
   Windows/Linux vendor/venv; nueva cobertura en ambos jobs de CI sin perder módulos.
 
-## Gate exacto
+## Gate y siguiente paso exactos
 
-Preguntar si el usuario acepta continuar guardados **ya admitidos** aunque cambie
-de vista/cierre sesión, una exportación por proceso y salida que espera hasta
-terminar I/O/cleanup sin timeout garantizado. Tras aceptación explícita, marcar
-DEC-084 Accepted e implementar primero el job aislado. Si no lo acepta, conservar
-runtime actual y diseñar la alternativa; no prometer cancelación de syscalls.
+Aceptación funcional registrada arriba; no volver a solicitarla. Job puro local
+primero, dueño de proceso/reserva de selector/admisión Qt después; finalmente
+Main/Home/cierre conjunto control/avisos/PDF. No prometer cancelación de syscalls.
+Antes de publicar0119da5 y los commits nuevos, solicitar autorización de push
+con hashes/pruebas/ramas y describir exactamente el siguiente trabajo tras CI.
 #27/Fase31 OPEN; fases32–34/paging/memoria end-to-end/CI-01/CTRL-01/OPS-01 abiertos.

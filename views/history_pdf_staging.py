@@ -70,7 +70,7 @@ def _remove_pdf_stage(stage):
                       exception_type=type(error).__name__, outcome='failed')
 
 
-def _write_pdf_stage(document, parent_directory, receipt):
+def _write_pdf_stage(document, parent_directory, receipt, *, remove_stage=None):
     """Return only a closed file; failed/partial writes retain cleanup ownership."""
     stage = None
     ready = False
@@ -94,7 +94,7 @@ def _write_pdf_stage(document, parent_directory, receipt):
     finally:
         if not ready:
             receipt.retire()
-            _remove_pdf_stage(stage)
+            (_remove_pdf_stage if remove_stage is None else remove_stage)(stage)
 
 
 def _deliver_pdf_stage(stage, receipt, offer):
