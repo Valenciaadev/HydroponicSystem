@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-10-17
+Actualizado: 2026-10-18
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -17,8 +17,12 @@ shutdown_ready/join/drenaje. Producción sigue Disabled, DEV Simulated; no cambi
 SQL/contrato ni se activa transporte/hardware. Wiring4ed09a8 publicado con28b56be,
 propia CI39089540692 SUCCESS ambos intento1. Esto NO incluye el servicio de
 avisos: tick periódico/ACK humano aún WRITE Qt, deuda residual de PERF-01.
-Diagnóstico periódico acotado en el corte local, sin cambiar dominio o ownership.
-Detalle: DESKTOP_CONTROL_RUNTIME.md, DESKTOP_ALERT_RUNTIME_AUDIT.md y CURRENT_STATE.
+Diagnóstico periódico e9f344a publicado cona38b2ab, propia CI39107628390 verde
+ambos intento1. Preparación aislada posterior AlertTickController/Job crea
+servicio/recursos frescos en worker y espera su join; NO seleccionado en Main
+ni coordinado aún con ACK humano o la barrera global de quit. No cambio de
+dominio/SQL/transporte. Detalle: DESKTOP_CONTROL_RUNTIME.md,
+DESKTOP_ALERT_RUNTIME_AUDIT.md, DESKTOP_ALERT_TICK_PREPARATION.md y CURRENT_STATE.
 
 ```mermaid
 flowchart LR

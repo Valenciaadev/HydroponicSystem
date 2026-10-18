@@ -1058,10 +1058,17 @@ focales finales por perfil Windows/Linux PASS. Código4ed09a8 publicado con28b56
 propia CI39089540692 SUCCESS ambos intento1,1081/1036 UI/API (1 skip por job),
 27 activas/cobertura previa y resto del pipeline verde, sin rerun.
 DESKTOP_CONTROL_RUNTIME.md. Auditoría posterior reconcilia inventario obsoleto;
-tick/ACK de avisos aún WRITE Qt. Nuevo local e9f344a acota diagnóstico periódico,
+tick/ACK de avisos aún WRITE Qt. e9f344a acota diagnóstico periódico,
 seis regresiones nuevas/71 focales por perfil Windows/Linux PASS, sin migrar
-escrituras ni alterar dominio/retry/cierre. Propio push/CI pendientes.
-DESKTOP_ALERT_RUNTIME_AUDIT.md. #27/Fase31 OPEN, antes de manuales de Fase32.
+escrituras ni alterar dominio/retry/cierre. Publicado cona38b2ab; propia
+CI39107628390 SUCCESS ambos intento1,1089/1044 UI/API (1 skip por job),8 runtime
+ambas y resto del pipeline verde, sin rerun.
+Preparación posterior aislada: AlertTickController/Job, recursos frescos en
+worker, un job/no cola y cierre tras join. Código f8aa729,24 nuevas sin DB +una
+Core; CI-07 test-only20dd1b3.1264 oficiales finales/cleanup y115 focales por
+perfil Windows/Linux PASS; propio push/CI pendientes. Todavía no wiring Main,
+admisión con ACK o cierre compuesto; no mejora de latencia activa acreditada.
+DESKTOP_ALERT_TICK_PREPARATION.md. #27/Fase31 OPEN, antes de manuales de Fase32.
 Sin cambio SQL, transporte, calibración ni hardware; factory fresca ya
 seleccionada desde Main (Disabled producción/Simulated DEV).
 No transporte

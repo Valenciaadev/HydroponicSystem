@@ -41,3 +41,38 @@ PASS. QA ignorado `.hydrobox-review-20261015/user-edit/`; logs separados
 official.log (fallido) y official-fixed.log. No rerun de CI remota ni retries que
 oculten un fallo. #27/PERF-01 siguen abiertos; no garantía universal de tiempos,
 ausencia de flakes ni rendimiento real de DB/red/Jetson.
+
+## CI-07 — extensión a la lectura de Usuarios (2026-10-18)
+
+La primera suite del ejecutor aislado de avisos se detuvo tras1199 casos,
+306.673s: UserReadResponsivenessTests exigía mínimo3 pulsos tras qWait(80),
+observó2. Las24 nuevas de avisos y su Core real habían pasado. No se trata
+esa ejecución parcial fallida como suite verde ni como defecto del nuevo owner.
+Contenedor hydrobox-automation-repository-test-20261018013219-30ff40 eliminado
+por el verificador; ausencia comprobada. QA alert-tick/official.log preservado.
+
+El archivo anterior es byte-idéntico a a38b2ab publicado (blob Git
+d4f335264ecdb0313074483dd2ca3c1f2821e760). Control negativo con QTimer.start(100)
+reproduce la aserción,0 pulsos, en Windows nativo y en archive limpio a38b2ab
+Linux offline, sin los archivos nuevos. Demuestra la dependencia del test de
+la ventana80ms; no demuestra la planificación exacta de los2 pulsos originales
+ni culpa a Qt/Windows/CPU o a los nuevos avisos.
+
+Fix exclusivamente test-only: wait acotado existente3s hasta mínimo3 pulsos,
+timer detenido en finally y gate de fixture5s. Se comprueba que READ continúa
+retenida/reader.running, un solo hilo de consulta distinto de Qt, loading y
+Actualizar deshabilitado. Tras release se conserva delivery Qt y filas exactas
+sin el actor actual. Teardown suelta la operación antes de esperar su cierre,
+también ante fallo. No contar pulsos después de terminar READ ni reducir el
+mínimo de3. El caso original conserva5ms; nueva regresión permanente100ms.
+Sin cambio UserManagementView/BackgroundCall/SQL ni frecuencia UI productiva.
+
+115 focales finales por perfil PASS (Windows9.802s, Linux vendor6.043s/
+venv5.801s), incluidos9 UserRead y24 preparación de avisos. La matriz106
+anterior no incluía el test nuevo de100ms. Se repite la suite oficial con
+Core temporal y fuente congelada:1264/1264 finales PASS,363.965s, sin skips/fallos.
+Cleanup/ausencia del contenedor
+hydrobox-automation-repository-test-20261018014054-8ab036 confirmados, siete SHA
+coinciden con overlay verificado. Fix test-only20dd1b3, componente aislado de
+avisos f8aa729, ambos locales; propio push/CI pendientes.
+No se reejecutó CI remota ni se ocultó la ejecución oficial fallida.

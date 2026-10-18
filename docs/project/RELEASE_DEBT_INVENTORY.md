@@ -21,7 +21,11 @@ La auditoría y el siguiente bloque exacto están en DESKTOP_ALERT_RUNTIME_AUDIT
   y espera visible; la CI propia se registra en CURRENT_STATE. No acredita HIL.
 - Avisos: evaluación periódica y ACK humano siguen escribiendo desde Qt.
   **PENDIENTE PERF-01**; no son READ cancelables ni trabajo del owner de control.
-  El nuevo corte acota el diagnóstico periódico, no migra aún las escrituras.
+  Diagnóstico e9f344a publicado cona38b2ab/CI39107628390 verde ambos intento1.
+  Preparación posterior aislada (2026-10-18): AlertTickController/Job,24 nuevas
+  sin DB +una Core, código f8aa729; fix CI-07 test-only20dd1b3.1264 oficiales/
+  cleanup y115 focales por perfil PASS, propio push/CI pendientes. Aún no migra
+  las rutas activas. DESKTOP_ALERT_TICK_PREPARATION.md.
 - Historial: continúan los límites documentados de memoria total/paging SQL,
   draw visible y metadata/rename. Sin medición nueva ni SLA integral en este corte.
 - CI-01 sigue pendiente; CTRL-01 y OPS-01 siguen gated. Fases32–34 no terminadas.
@@ -47,7 +51,7 @@ posteriores ni como pendientes que deban reimplementarse.
 | ERR-06 | P1, Desktop/Usuarios | Diálogos editar/desactivar sin parent/contexto y registro sin guarda podían persistir tras cambiar sesión/vista. | **FIX1546073 PUBLICADO/CI PROPIA VERDE**. Con7f20ae9: 38832353569 SUCCESS ambos intento1, 645/600 UI/API, 19 nuevas confirmadas en cada arquitectura y ambos27 media/renders/runtime/artifacts; sin rerun/SIGSEGV nuevo. Usuario/epoch, una raíz/hijas, target copiado y no reentrada. 784 oficiales/cleanup y75 focales Windows/Linux por perfil PASS. Esa guarda conservaba hash/SQL sync, bootstrap compatible; sucesor16c9fae publicado/CI38836808930 verde mueve desactivación; edición/hash1bf954d publicada/CI38876751940 verde y alta gestionada99d2baf publicada/CI38880774819 verde comparten slot/pending hasta relectura, sin fila privada en delivery. Bootstrap/standalone sync; DESKTOP_USER_EDIT_RESPONSIVENESS.md y DESKTOP_USER_REGISTRATION_RESPONSIVENESS.md. No SQL/permisos o rollback/retry automático nuevos. Ver DESKTOP_USER_MODAL_LIFECYCLE.md y DESKTOP_USER_WRITE_RESPONSIVENESS.md. |
 | ERR-07 | P1, Desktop/dosis manual | Modal de7 enviaba con9, hide/show reutilizable, reentrada duplicada y raíz modal sobrescrita. | **FIX c6b24cb PUBLICADO / CI PROPIA VERDE**. Con2474542/1add2a9, CI38976160243 SUCCESS ambos intento1,871/826 UI/API (1 skip por job),17 dosis/1 retenida catálogos/23 eliminación ambas;15 scripts y ambos27 media/runtime/renders/artifacts PASS. Guardas de actor/ciclo de vida/busy/READ y raíz única, sin cancelar solicitud aceptada ni afirmar ACK.1009 oficiales/135 por perfil antes de fix CI-06,153 finales por perfil tras él. No generación global ni control async nuevo. DESKTOP_DOSING_MODAL_LIFECYCLE.md. |
 | ERR-08 | P1, Desktop/toggle manual | Tres negativos reproducen adopción de sesión7→9, reactivación observada7→9→7 y dos solicitudes opuestas por reentrada. | **FIX d242de9 PUBLICADO / CI PROPIA VERDE**. Con673dbc0, CI38979082421 SUCCESS ambos intento1,890/845 UI/API (1 skip por job),19 nuevas toggle/17 dosis/1 retenida catálogo/23 eliminación ambas;15 scripts y ambos27 media/runtime/renders/artifacts PASS, sin rerun. Guardas actor/contexto/busy/revisión; None DEV y SAFE_OFF conservados.1029 oficiales/cleanup,154 por perfil y69 finales PASS. No serialización global, cancelación/retry, generación global ni envío fuera de Qt. DESKTOP_ACTUATOR_TOGGLE_LIFECYCLE.md. |
-| PERF-01 | P2, Desktop/UX | Wiring activo `4ed09a8` publicado con `28b56be`: owner/Core afín, telemetría DEC-083, controller/READ global y cierre visible. | **CONTROL INTEGRADO / RENDIMIENTO GLOBAL ABIERTO**. 1232 oficiales Corev7/MariaDB10.6 temporal/cleanup y301 focales por perfil Windows/Linux PASS en ese baseline; CI propia39089540692, ver resultado exacto en CURRENT_STATE. Avisos tick/ACK aún WRITE Qt; diagnóstico periódico acotado en el nuevo corte, no migración del servicio. Memoria total/paging/draw/disco y otras rutas siguen auditoría, sin SLA/transporte/hardware nuevos. DESKTOP_CONTROL_RUNTIME.md y DESKTOP_ALERT_RUNTIME_AUDIT.md. |
+| PERF-01 | P2, Desktop/UX | Control4ed09a8/28b56be publicado/CI propia verde; diagnóstico avisos e9f344a/a38b2ab publicado/CI39107628390 verde ambos intento1. | **CONTROL INTEGRADO / RENDIMIENTO GLOBAL ABIERTO**. Avisos tick/ACK activos aún WRITE Qt. Preparación aislada f8aa729 con recursos frescos/join,24 nuevas sin DB +una Core; CI-07 test-only20dd1b3.1264 oficiales/cleanup y115 focales por perfil PASS, propio push/CI pendientes. No wiring Main/admisión ACK/quit compuesto. Memoria total/paging/draw/disco y otras rutas siguen auditoría, sin SLA/transporte/hardware nuevos. DESKTOP_CONTROL_RUNTIME.md, DESKTOP_ALERT_RUNTIME_AUDIT.md y DESKTOP_ALERT_TICK_PREPARATION.md. |
 | TZ-01 | P1, datos horarios/calendario Desktop | 8a6e596/34e3bf9 publicado: pin común pytz 2026.5/IANA2026e da México central 2026-10-12T12:00Z→06:00/-06, tres perfiles. CI 38284259117 SUCCESS ambos jobs primer intento, import vendor y 21 horarios/6 calendario; 416/356 UI/API (1 skip cada uno), ambos 27 media/renders/runtime/artifacts. | **DATOS PUBLICADOS / CI VERDE**. Local 558 oficiales/cleanup y 53 focales Windows/Linux. No offsets fijos ni migración UTC; calendarios/cursors existentes requieren revisión operativa antes de uso físico. No reemplaza datos OS ni algoritmos de periodos. Ver DESKTOP_TIMEZONE_DATA.md. |
 | TZ-02 | P1, periodos de Historial/telemetría | 1e526d8/3cfc6a6 publicado: endpoints civiles relocalizados, clipping anclado al final original y fuente OS de reglas, sin unificar con Automation/IANA. CI 38292151664 SUCCESS ambos jobs intento 1: 443/383 UI/API (1 skip cada uno), 27 periodos y ambos 27 media/renders/runtime/artifacts. | **ALGORITMO PUBLICADO / CI VERDE**. Local 585 oficiales/cleanup y 120 focales Windows/Linux. Gap/fold calculado falla READ explícitamente; no fechas guardadas ni reglas Automation modificadas. Alineación OS/sitio/históricos OS siguen revisión operativa, no exactitud universal. Ver DESKTOP_TELEMETRY_PERIOD_TIMEZONE.md. |
 | DOC-01 | P2, operación | `DESKTOP_LINUX_PACKAGING.md` aún decía implementación en curso y OpenCV para Desktop, contradiciendo manifests y CI. | Corregir guía con baseline publicado, Python/Qt y sin captura Desktop. **CORREGIDO EN ESTE CORTE DOCUMENTAL**; manuales completos de fases 32–34 siguen pendientes. |
@@ -70,6 +74,15 @@ del pipeline verde. Sin rerun remoto ni run fallido reinterpretado.
 DESKTOP_RULE_CATALOG_TEST_SYNC.md. Suite1009 del producto precede nueva prueba.
 
 ## Primer corte implementado
+
+CI-07 (P2, aserción temporal local de Usuarios,2026-10-18): oficial1199/306.673s
+falla al observar2 pulsos/mínimo3 en80ms. Test byte-idéntico al publicado a38b2ab;
+control100ms reproduce en Windows y archive limpio Linux sin el nuevo owner.
+Fix test-only usa wait acotado mientras READ sigue retenida, sin reducir mínimo3,
+conserva thread/delivery/filas/busy y añade caso100ms.115 focales por perfil PASS;
+1264 oficiales finales/cleanup PASS, propio push/CI pendientes. No fallo nativo ni mecanismo
+exacto de scheduling demostrado; no atribuirlo al nuevo código de avisos ni
+presentar como verde la suite parcial. DESKTOP_QT_PROGRESS_PROBE.md.
 
 ERR-01 (`a01b578`, publicado): se preservan únicamente mensajes ValueError fijos conocidos y conflicto
 1062 de correo; el resto recibe un mensaje español genérico y recuperable. No

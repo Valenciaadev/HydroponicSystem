@@ -1,6 +1,6 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-17. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+2026-10-18. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
@@ -13,8 +13,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último push4ed09a8/28b56be cumplido: CI39089540692 propia SUCCESS ambos intento1,
-1081/1036 UI/API (1 skip por job),27 activas/29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
+Último push e9f344a/a38b2ab cumplido: CI39107628390 propia SUCCESS ambos intento1,
+1089/1044 UI/API (1 skip por job),8 alert_runtime/27 activas/29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
 15 preparación/14 Summary ambas,
 15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
 DEC-083 aceptada explícitamente tras explicar presión/RAM/cierre y límites.
@@ -44,10 +44,14 @@ finales por perfil Windows/Linux PASS, sin skips/fallos oficiales. Código4ed09a
 DESKTOP_CONTROL_RUNTIME.md; publicada/verificada por su propia CI indicada arriba.
 No gateway híbrido ni doble engine, transporte/SQL/hardware nuevos.
 Auditoría siguiente corrige inventario obsoleto y encuentra tick/ACK de avisos
-aún WRITE Qt. Nuevo local e9f344a acota diagnóstico periódico (sin str/error
+aún WRITE Qt. e9f344a acota diagnóstico periódico (sin str/error
 privado), seis regresiones nuevas y71 focales por perfil Windows/Linux PASS.
-No cambia el dominio ni migra esas escrituras; propio push/CI pendientes.
-DESKTOP_ALERT_RUNTIME_AUDIT.md detalla siguiente bloque antes de manuales Fase32.
+No cambia el dominio ni migra esas escrituras; ya publicado/verificado arriba.
+Preparación posterior aislada f8aa729:24 nuevas sin DB +una Core; CI-07 test-only
+20dd1b3 corrige aserción80ms de un test previo, sin cambio Usuarios/SQL.1264
+oficiales finales/cleanup y115 focales por perfil Windows/Linux PASS. Recursos frescos, un job/no cola,
+cierre tras join y diagnósticos frozen; NO wiring Main/ACK/quit compuesto aún.
+DESKTOP_ALERT_TICK_PREPARATION.md detalla siguiente bloque antes de manuales Fase32.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 
 Preparación anterior:94e299e/8749972 publicados por autorización, CI39004595764 SUCCESS
@@ -453,8 +457,9 @@ no nuevas solicitudes de publicación):
 
 1. **Deuda técnica restante:** Cultivos/Usuarios/registro/control conjunto ya
    publicados con evidencia arriba; no rehacerlos. Tick/ACK humano de avisos
-   aún WRITE Qt: próximo bloque tick con recursos propios y cierre seguro,
-   ACK posterior. Diagnóstico local acotado no resuelve ese rendimiento;
+   aún WRITE Qt: preparación aislada ya implementada, próximo wiring conjunto
+   Main/admisión ACK/cierre compuesto. ACK worker posterior; preparación aislada
+   y diagnóstico ya publicado no resuelven aún ese rendimiento activo;
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
    draw visible/volumen total/SQL paging de Historial, metadata/rename disco y
