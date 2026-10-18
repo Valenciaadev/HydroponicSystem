@@ -51,7 +51,10 @@ No doble engine, cambio de SQL/contratos/transporte, hardware ni mejora UX real.
 
 ## Extensión de telemetría aislada
 
-Código localfbbacce; propio push/CI pendientes. No atribuirle la CI del inbox.
+Código fbbacce publicado con bdde06a por autorización; propia CI39086084333
+SUCCESS ambos intento1,1019/974 UI/API (1 skip por job),25 telemetry_bridge/
+25 inbox/25 bridge/30 owner/15 preparación/14 Summary en ambos;15 scripts,
+ambos27 media/runtime/renders/artifacts PASS, sin rerun. No es la CI del inbox.
 
 TelemetryDelivery frozen contiene TelemetryState, epoch y generación. La propiedad
 telemetry solo se consulta en Qt; telemetry_changed se emite desde el wake privado
@@ -99,8 +102,10 @@ sin skips/fallos; cleanup/ausencia de
 hydrobox-automation-repository-test-20261017185533-ad9939 confirmados.154 focales
 por perfil Windows Qt windows explícito/Linux vendor/venv offline PASS, compile/
 pip check/diff/staging PASS. Sin cambios producto/tests durante suite ni después.
-QA ignorado .hydrobox-review-20261017/telemetry-bridge. Propio push/CI pendientes;
-CI39084202831 pertenece al inbox padre, NO a esta extensión de25 casos.
+QA ignorado .hydrobox-review-20261017/telemetry-bridge. Propio push/CI cumplidos
+arriba; CI39084202831 pertenece al inbox padre, NO a esta extensión de25 casos.
+Controller posterior AISLADO local63188e8,35 nuevas sin DB +una Core/189 focales
+por perfil PASS: DESKTOP_CONTROL_CONTROLLER.md. No wiring Main/Views todavía.
 
 ## Evidencia
 
@@ -138,7 +143,7 @@ propia CI39084202831 SUCCESS ambos intento1, SHA b5a282b exacto,994/949 UI/API
 confirmadas ambas;15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
 DESKTOP_CONTROL_TELEMETRY_POLICY.md. La extensión descrita arriba implementa cache/
 notificaciones de telemetría queued aisladas;25 nuevas,154 focales por perfil
-Windows/Linux PASS. Evidencia oficial/commits en CURRENT_STATE. Después controller/
-reconciliación/cierre antes de quit; no wiring
-parcial ni más de un owner/engine. No inicia/cierra otra issue ni requiere
+Windows/Linux PASS. Evidencia oficial/commits en CURRENT_STATE. Controller/
+reconciliación/cierre aislados ya implementados después; pendiente wiring
+CONJUNTO, no wiring parcial ni más de un owner/engine. No inicia/cierra otra issue ni requiere
 acción del usuario en Jetson/servidor. Fases32–34 siguen pendientes.

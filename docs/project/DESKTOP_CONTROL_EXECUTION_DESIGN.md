@@ -178,8 +178,11 @@ no relanzar automáticamente el batch entero ni fabricar confirmación.
    Preparación c18e01e verifica factory/servicios reales con Core temporal
    y códigos seguros. Ingestión/presión/drenaje aislados existen en c61c982 bajo
    DEC-083, publicados con CI propia; delivery Qt posterior aislado probado.
-   Después propia CI de esa extensión, controller global/reconciliación antes
-   de integrar. No pérdida de medidas implícita.
+   Extensión publicada con bdde06a, propia CI39086084333 SUCCESS ambos intento1,
+   1019/974 UI/API (1 skip por job) y resto verde. Controller global/reconciliación/
+   cierre aislados local63188e8:35 nuevas sin DB +una Core/189 focales por perfil
+   PASS, DESKTOP_CONTROL_CONTROLLER.md. Después propia CI, wiring conjunto.
+   No pérdida de medidas implícita.
 4. Verificar None DEV/actor autenticado, rol, UUID/amount, calibración, claim,
    desired/reported y accepted/tracking/failure; snapshots READ obsoletos no
    re-habilitan ni sobrescriben reconciliación posterior al WRITE.

@@ -1039,11 +1039,17 @@ CI39084202831 SUCCESS ambos intento1,994/949 UI/API (1 skip por job),25 inbox/
 runtime/renders/artifacts PASS, sin rerun. Extensión posterior de delivery Qt
 de telemetría implementada aislada:25 nuevas/154 focales por perfil Windows/Linux
 PASS, baseline/contadores/reentrada/destrucción/final drain antes de shutdown.
-Código localfbbacce:1168 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup PASS,
-sin skips/fallos; propio push/CI de la extensión pendientes.
+Código fbbacce:1168 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup PASS,
+sin skips/fallos; publicado con bdde06a, propia CI39086084333 SUCCESS ambos
+intento1,1019/974 UI/API (1 skip por job),25 telemetry_bridge/25 inbox/25 bridge/
+30 owner/15 preparación/14 Summary ambas y resto del pipeline verde, sin rerun.
+Controller global/reconciliación/cierre AISLADOS local63188e8;35 nuevas sin DB
+y una Core/189 focales por perfil Windows/Linux y1204 oficiales fresh Corev7/
+MariaDB10.6 temporal/cleanup PASS, sin skips/fallos. DESKTOP_CONTROL_CONTROLLER.md.
+Sin wiring Main/Views; propio push/CI pendientes.
 DESKTOP_CONTROL_TELEMETRY_POLICY.md. Sin recuperación durable/ACK/retry físico.
-Después propia CI de esa extensión, controller/reconciliación/salida
-y wiring conjunto, sin híbrido. #27/Fase31 OPEN.
+Después propia CI del controller, wiring CONJUNTO y espera visible antes de quit,
+sin híbrido. #27/Fase31 OPEN.
 Control Main/Views sigue síncrono; sin cambio SQL, transporte, gateway,
 calibración ni wiring nuevo. Factory existe aislada, no seleccionada desde Main.
 No transporte

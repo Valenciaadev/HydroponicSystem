@@ -106,9 +106,12 @@ Bridge94e299e ya entrega resultados/estados queued y conserva busy hasta
 reconcile explícito. Factory Core c18e01e construye servicios/repositorios
 afines sin activarse desde Main. Ingestión afín y delivery Qt de medidas/errores
 ya existen aislados (DESKTOP_CONTROL_QT_BRIDGE.md);25 casos nuevos/154 focales
-por perfil Windows/Linux PASS. Todavía faltan
-selección de factory en controller, reconciliación READ real tras WRITE, controles/epoch
-del controller, cierre previo a quit con espera visible, y wiring de TODAS las
+por perfil Windows/Linux PASS, publicados con bdde06a y propia CI39086084333
+SUCCESS ambos intento1,1019/974 UI/API (1 skip por job) y resto verde.
+Controller global/reconciliación/epoch/cierre aislados local63188e8,35 nuevas sin
+DB +una Core/189 focales por perfil PASS: DESKTOP_CONTROL_CONTROLLER.md.
+Todavía faltan selección activa de factory, cierre previo a quit con espera
+visible, y wiring de TODAS las
 rutas. El slot manual de este owner se libera al terminar operación, no al
 terminar una futura relectura UI. No construirlo desde Main ni mezclarlo con el
 gateway existente antes de esa integración. No hay mejora de UX/latencia real

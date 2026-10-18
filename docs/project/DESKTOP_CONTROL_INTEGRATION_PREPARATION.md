@@ -53,9 +53,11 @@ No se cambia DosingService, normalización Decimal, calibración ni SQL.
    CI39084202831 SUCCESS ambos intento1,994/949 UI/API (1 skip cada uno),25 inbox
    y resto del pipeline verde. Delivery Qt posterior implementado AISLADO:
    DESKTOP_CONTROL_QT_BRIDGE.md,25 nuevas/154 focales por perfil PASS; no wiring.
-2. Controller global: autorización/actor/epoch en admisión, delivery de vistas
-   obsoletas descartado y reconciliación READ aun si la página se destruye.
-3. Cierre antes de quit: Qt vivo y espera visible hasta operación iniciada,
+2. Controller global AISLADO local63188e8 implementa actor/rol/epoch y READ global
+   aunque se destruya página;35 nuevas sin DB +una Core/189 focales por perfil
+   Windows/Linux PASS. DESKTOP_CONTROL_CONTROLLER.md; todavía sin activación Main.
+3. Controller coordina cierre/read/owner sin bloquear Qt. Integrar antes de quit:
+   Qt vivo y espera visible hasta operación iniciada,
    seis OFF/close/join. Mantener fallbacks best-effort sin prometer SLA físico.
 4. Manual/dosis/ticks/recovery/OFF/close bajo UN owner, sin pasar el gateway entre
    Qt y worker ni arrancar dos engines. Standalone síncrono explícito conserva

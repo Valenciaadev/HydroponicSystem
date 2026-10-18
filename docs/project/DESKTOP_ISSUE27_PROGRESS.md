@@ -13,8 +13,9 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último pushc61c982/b5a282b cumplido: CI39084202831 propia SUCCESS ambos intento1,
-994/949 UI/API (1 skip por job),25 inbox/ocho contrato/15 preparación/14 Summary ambas,
+Último pushfbbacce/bdde06a cumplido: CI39086084333 propia SUCCESS ambos intento1,
+1019/974 UI/API (1 skip por job),25 telemetry_bridge/25 inbox/25 bridge/30 owner/
+15 preparación/14 Summary ambas,
 15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
 DEC-083 aceptada explícitamente tras explicar presión/RAM/cierre y límites.
 c61c982 implementa inbox afín con capacidad32 externa +un slot inline,
@@ -25,10 +26,17 @@ Views/SQL/gateway/contratos nuevos ni recuperación durable/ACK/retry físico.
 DESKTOP_CONTROL_TELEMETRY_POLICY.md. Extensión posterior de bridge queued de
 telemetría implementada AISLADA:25 nuevas/154 focales por perfil Windows/Linux
 PASS. Cache frozen/contadores absolutos, sin replay histórico al invalidar;
-reentrada/destrucción y final drain antes de shutdown. Código localfbbacce,
+reentrada/destrucción y final drain antes de shutdown. Código fbbacce,
 1168 oficiales fresh Corev7/MariaDB10.6.23 temporal/cleanup PASS, sin skips/fallos;
-propio push/CI pendientes. Evidencia/commits en CURRENT_STATE. Después controller/reconciliación/
-salida y wiring conjunto.
+publicado con CI propia arriba. Nuevo local63188e8 implementa controller global,
+tokens de sesión/rol/actor/DEV, READ tras WRITE aunque se destruya la página,
+busy hasta READ válida (fallo permite retry SOLO READ) y cierre que espera owner
+y READ admitida con Qt vivo.35 nuevas sin DB +una Core;189 focales por perfil
+Windows/Linux y1204 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup PASS,
+sin skips/fallos. DESKTOP_CONTROL_CONTROLLER.md. Sigue AISLADO, Main/Views
+síncronos; evidencia oficial/commits en CURRENT_STATE, propio push/CI pendientes.
+Después integrar CONJUNTAMENTE todas las rutas y espera visible antes de quit,
+sin gateway híbrido ni doble engine.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 
 Preparación anterior:94e299e/8749972 publicados por autorización, CI39004595764 SUCCESS
