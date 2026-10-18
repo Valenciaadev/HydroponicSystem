@@ -121,13 +121,12 @@ estos cuatro pasos como si fueran todo el costo de render del sistema ni
 prometer una reducción del tiempo total de finalización/RSS/SLA.
 
 PERF-01 conserva volumen completo/paging SQL, memoria del renderer PDF y
-metadata/rename final Qt. Diseño posterior completado SIN runtime nuevo:
-DESKTOP_HISTORY_PDF_COMMIT_POLICY.md y DEC-084 Proposed. HARD GATE I: aceptar
-cancelación preadmisión, continuar guardado admitido tras cambiar contexto y
-salida que espera I/O/cleanup, sin plazo garantizado. Un export por proceso, sin
-cola/retry/rollback ficticio. No implementar antes de aceptación explícita ni
-considerar que el push del dibujo autorizó esa política. No cancelar syscall
-iniciado ni prometer rollback. No rehacer pasos ya publicados.
+metadata/rename final Qt. DEC-084 Accepted2026-10-18 tras propuesta0119da5;
+DESKTOP_HISTORY_PDF_COMMIT_POLICY.md. Job puro LOCAL/AISLADO implementado después:
+DESKTOP_HISTORY_PDF_JOB.md. Aún sin owner global/selector/admisión contextual ni
+wiring Main/cierre; no atribuir esta integración al dibujo publicado o al job.
+Aceptación de política no autoriza nuevos pushes, cancelar syscall ni prometer
+rollback. No rehacer pasos ya publicados.
 
 No nueva issue/fase, dependencia, DB persistente, hardware/Jetson/servidor,
 contrato, calibración, transporte, deployment ni cambios Web/Mobile.

@@ -33,10 +33,12 @@ runtime nuevo publicada7387481: DESKTOP_HISTORY_RESIDUAL_AUDIT.md. Sucesor
 70ab7c3 publicado con2d8ce87 implementa dibujo cooperativo Qt en cuatro pasos, con contexto/
 single-flight/cache y errores guardados, sin figuras en worker.293 finales por
 perfil Windows/Linux PASS; propia CI39147802369 SUCCESS ambos intento1.
-Rename final sigue Qt, snapshot completo en memoria. Sucesor solo DISEÑADO:
-DESKTOP_HISTORY_PDF_COMMIT_POLICY.md / DEC-084 Proposed; requiere aceptación
-humana de admisión/cancelación/cierre antes de implementar. No owner PDF ni
-barrera PDF nuevos todavía. DESKTOP_HISTORY_GRAPH_COOPERATIVE.md.
+Rename final ACTIVO sigue Qt, snapshot completo en memoria. DEC-084 Accepted:
+job PDF puro af9cb77 LOCAL/AISLADO con admisión single-use/rename worker/resultado retenido
+hasta join, sin Qt/DB; DESKTOP_HISTORY_PDF_JOB.md. No seleccionado por Views ni
+owner global/selector/barrera PDF nuevos todavía. Integración posterior preserva
+control/avisos existentes. DESKTOP_HISTORY_PDF_COMMIT_POLICY.md y
+DESKTOP_HISTORY_GRAPH_COOPERATIVE.md.
 Detalle:
 DESKTOP_CONTROL_RUNTIME.md, DESKTOP_ALERT_RUNTIME_AUDIT.md,
 DESKTOP_ALERT_TICK_PREPARATION.md, DESKTOP_ALERT_RUNTIME_WIRING.md,

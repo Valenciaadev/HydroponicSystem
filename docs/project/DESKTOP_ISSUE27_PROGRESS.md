@@ -70,10 +70,12 @@ arreglo70ab7c3 publicado con2d8ce87: dibujo cooperativo Qt en cuatro pasos,
 guardas de contexto/cache/reentrada/destrucción/error y PDF independiente.
 18 nuevas sin DB;293 finales por perfil Windows/Linux PASS, propia CI verde arriba.
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md; checkpoint de auditoría7387481 publicado,
-solo documental sin CI nueva. Guardado final PDF fuera de Qt ya DISEÑADO, no
-implementado: DESKTOP_HISTORY_PDF_COMMIT_POLICY.md / DEC-084 Proposed.
-HARD GATE I: pedir aceptación de continuar tras admisión y esperar salida/I/O
-sin SLA, un export por proceso sin cola. No avanzar runtime antes de respuesta.
+solo documental sin CI nueva. DEC-084 Accepted2026-10-18: job PDF puro aislado
+af9cb77 LOCAL implementado,29 nuevas sin DB;322 finales por perfil Windows/Linux PASS.
+CI propia pendiente de push autorizado. No conectado aún
+a Views/Main/owner global/barrera de cierre. DESKTOP_HISTORY_PDF_JOB.md y
+DESKTOP_HISTORY_PDF_COMMIT_POLICY.md. Tras publicar con aprobación y verificar
+CI propia, coordinador/reserva de selector/admisión contextual, luego wiring.
 Disco/paging/volumen end-to-end siguen abiertos. No Fase32 aún.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 
