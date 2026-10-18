@@ -13,17 +13,22 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último push2c50a7e/11bc3da cumplido: CI39011160167 propia SUCCESS ambos intento1,
-969/924 UI/API (1 skip por job),ocho contrato/15 preparación/14 Summary ambas,
+Último pushc61c982/b5a282b cumplido: CI39084202831 propia SUCCESS ambos intento1,
+994/949 UI/API (1 skip por job),25 inbox/ocho contrato/15 preparación/14 Summary ambas,
 15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
 DEC-083 aceptada explícitamente tras explicar presión/RAM/cierre y límites.
-Localc61c982 implementa inbox afín con capacidad32 externa +un slot inline,
+c61c982 implementa inbox afín con capacidad32 externa +un slot inline,
 presión en productor no Qt, corte/rechazo, OFF prioritario/drenaje, callbacks
 tardíos y caches/receipts públicos.25 nuevas sin DB +dos Core temporales;
 1143 oficiales/cleanup y129 finales por perfil Windows/Linux PASS. No Main/
 Views/SQL/gateway/contratos nuevos ni recuperación durable/ACK/retry físico.
-Propio push/CI pendientes. DESKTOP_CONTROL_TELEMETRY_POLICY.md. Después bridge
-queued de telemetría, controller/reconciliación/salida y wiring conjunto.
+DESKTOP_CONTROL_TELEMETRY_POLICY.md. Extensión posterior de bridge queued de
+telemetría implementada AISLADA:25 nuevas/154 focales por perfil Windows/Linux
+PASS. Cache frozen/contadores absolutos, sin replay histórico al invalidar;
+reentrada/destrucción y final drain antes de shutdown. Código localfbbacce,
+1168 oficiales fresh Corev7/MariaDB10.6.23 temporal/cleanup PASS, sin skips/fallos;
+propio push/CI pendientes. Evidencia/commits en CURRENT_STATE. Después controller/reconciliación/
+salida y wiring conjunto.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 
 Preparación anterior:94e299e/8749972 publicados por autorización, CI39004595764 SUCCESS

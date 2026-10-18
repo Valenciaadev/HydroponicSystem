@@ -104,9 +104,13 @@ salida antes de quit, y wiring CONJUNTO manual/dosis/recovery/tick/OFF/telemetr�
 close. No instalar un gateway híbrido compartido entre Qt y owner ni otro engine.
 Fases32–34 y aceptación real siguen pendientes; no abrir/cerrar otra issue.
 
-## Implementación local del inbox (sin wiring de aplicación)
+## Implementación del inbox (sin wiring de aplicación)
 
-Código localc61c982; propio push/CI pendientes. No usar CI de11bc3da como propia.
+Código c61c982 publicado con b5a282b por autorización; propia CI39084202831
+SUCCESS ambos jobs intento1, SHA b5a282bacaf140de9d20afaba60282acb7c8b5ef.
+994/949 UI/API (1 skip por job),25 inbox/8 contrato/15 preparación/14 Summary/
+25 bridge/30 owner confirmadas ambas;15 scripts y ambos27 media/runtime/renders/
+artifacts PASS, sin rerun. No usar CI de11bc3da como propia del inbox.
 
 ControlExecutor acepta telemetry_capacity positivo estricto (default32).
 ControlPorts añade telemetry opcional; factories anteriores de cuatro puertos
@@ -153,8 +157,9 @@ deberá observar también los contadores de rechazo/no confirmados, no confundir
 accepted de seis OFF con éxito de telemetría/apagado físico.
 
 El receipt de salida sigue pendiente hasta drenaje/unsubscribe/close; el bridge
-existente anuncia shutdown_ready solo con join(0) verdadero. El nuevo cache de
-telemetría todavía NO tiene delivery Qt a las vistas. Main conserva su receptor
+existente anuncia shutdown_ready solo con join(0) verdadero. La extensión posterior
+de ControlBridge ya presenta cache frozen/errores queued de forma aislada, todavía
+SIN delivery a las vistas activas. Main conserva su receptor
 síncrono: no afirmar mejora UX integral ni un gateway híbrido instalado.
 
 25 nuevas pruebas sin DB (incluida Qt viva durante ingestión/cierre retenidos),
@@ -172,3 +177,9 @@ intento1, SHA11bc3da60e082d32b3d84f5a8f6fbf7b55e8ec35,969/924 UI/API (1 skip
 por job),ocho caracterizaciones/15 preparatorias/14 Summary confirmadas ambas,
 15 scripts y ambos27 media/runtime/renders/artifacts PASS, sin rerun. Esa CI
 NO incluye la implementación posterior del inbox ni sus nuevos casos.
+
+Extensión posterior: DESKTOP_CONTROL_QT_BRIDGE.md documenta un único slot de
+presentación, contadores absolutos, baseline sin replay histórico al invalidar,
+guardas de sesión/reentrada/destrucción y estado final antes de shutdown_ready.
+25 nuevas pruebas;154 focales por perfil Windows/Linux PASS. No cambia admisión,
+SQL ni persistencia y no activa Main/Views. Evidencia oficial/commits en CURRENT_STATE.

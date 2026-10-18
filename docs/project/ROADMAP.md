@@ -1030,12 +1030,19 @@ verdes, sin rerun. Auditoría2c50a7e publicada con11bc3da: CI39011160167 SUCCESS
 ambos intento1,969/924 UI/API (1 skip cada uno),ocho contrato/15 preparación/
 14 Summary ambas y resto del pipeline verde. DEC-083 aceptada explícitamente
 2026-10-17 tras explicación de RAM/presión/cierre y límites DB/proceso.
-Localc61c982 implementa inbox afín (default32 +un slot inline), presión en
+c61c982 implementa inbox afín (default32 +un slot inline), presión en
 productor no Qt, corte/rechazo, OFF prioritario/drenaje y caches públicos sin
 coalescer antes de ingestión.25 nuevas sin DB +dos Core:1143 oficiales/cleanup
-y129 finales por perfil Windows/Linux PASS. Propio push/CI pendientes.
+y129 finales por perfil Windows/Linux PASS. Publicado con b5a282b; propia
+CI39084202831 SUCCESS ambos intento1,994/949 UI/API (1 skip por job),25 inbox/
+8 contrato/15 preparación/14 Summary/25 bridge/30 owner ambas; scripts/27 media/
+runtime/renders/artifacts PASS, sin rerun. Extensión posterior de delivery Qt
+de telemetría implementada aislada:25 nuevas/154 focales por perfil Windows/Linux
+PASS, baseline/contadores/reentrada/destrucción/final drain antes de shutdown.
+Código localfbbacce:1168 oficiales fresh Corev7/MariaDB10.6 temporal/cleanup PASS,
+sin skips/fallos; propio push/CI de la extensión pendientes.
 DESKTOP_CONTROL_TELEMETRY_POLICY.md. Sin recuperación durable/ACK/retry físico.
-Después propia CI, bridge queued de telemetría, controller/reconciliación/salida
+Después propia CI de esa extensión, controller/reconciliación/salida
 y wiring conjunto, sin híbrido. #27/Fase31 OPEN.
 Control Main/Views sigue síncrono; sin cambio SQL, transporte, gateway,
 calibración ni wiring nuevo. Factory existe aislada, no seleccionada desde Main.

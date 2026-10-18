@@ -14,9 +14,12 @@ propia CI39006924900 SUCCESS ambos intento1,961/916 UI/API y15 preparatorias/
 14 Summary confirmadas ambas. Auditoría2c50a7e: ocho caracterizaciones/104
 focales por perfil PASS. Auditoría publicada con11bc3da, CI39011160167 SUCCESS
 ambos intento1,969/924 UI/API y ocho contrato ambas, resto verde. DEC-083 aceptada
-2026-10-17 tras explicación: localc61c982 implementa inbox/ingestión afín,25 nuevas
+2026-10-17 tras explicación: c61c982 implementa inbox/ingestión afín,25 nuevas
 sin DB +dos Core;1143 oficiales/cleanup y129 finales por perfil Windows/Linux
-PASS, propio push/CI pendientes. DESKTOP_CONTROL_TELEMETRY_POLICY.md;
+PASS. Publicado con b5a282b; CI39084202831 propia SUCCESS ambos intento1,
+994/949 UI/API (1 skip cada uno),25 inbox y resto del pipeline verdes.
+Delivery Qt posterior aislado:25 nuevas/154 focales por perfil Windows/Linux PASS,
+DESKTOP_CONTROL_QT_BRIDGE.md. DESKTOP_CONTROL_TELEMETRY_POLICY.md;
 todavía sin integración en runtime. No transporte real,
 DB migration, responsabilidad Edge/API nueva ni sustitución del engine.
 
@@ -163,19 +166,20 @@ no relanzar automáticamente el batch entero ni fabricar confirmación.
 1. Owner/puertos/snapshots/resultados independientes de UI; factories fake y
    pruebas de afinidad, slot/admisión/barrera/close y errores ambiguos. Sin wiring.
    IMPLEMENTADO6b397f6, publicado con CI propia. Factory Core c18e01e publicada,
-   sin wiring productivo ni eventos de telemetría.
+   sin wiring productivo. Inbox posterior c61c982 implementa ingestión aislada.
 2. Bridge Qt y cache/eventos queued; probar worker lento con Qt activo, ventana
    destruida y cierre antes de arrancar, sin objetos de vista retenidos.
    IMPLEMENTADO94e299e, publicado con CI propia para resultados/estados;25 nuevas/142 por perfil y
-   1087 oficiales PASS. Telemetría/ingestión y su delivery siguen para integración,
-   no se coalescen/desechan snapshots de persistencia en este bridge.
+   1087 oficiales PASS en ese corte. Extensión posterior de delivery de telemetría
+   también implementada aislada; no coalesce/desecha snapshots de persistencia.
 3. Integrar TODAS las rutas de control del proceso bajo el mismo owner: manual,
    dosis, recovery/tick, SAFE_OFF y cierre. No publicar un híbrido que deje
    gateway compartido entre Qt y owner. Mantener standalone sync explícito.
    Preparación c18e01e verifica factory/servicios reales con Core temporal
    y códigos seguros. Ingestión/presión/drenaje aislados existen en c61c982 bajo
-   DEC-083, sin wiring. Después propia CI, delivery Qt de telemetría, controller
-   global/reconciliación antes de integrar. No pérdida de medidas implícita.
+   DEC-083, publicados con CI propia; delivery Qt posterior aislado probado.
+   Después propia CI de esa extensión, controller global/reconciliación antes
+   de integrar. No pérdida de medidas implícita.
 4. Verificar None DEV/actor autenticado, rol, UUID/amount, calibración, claim,
    desired/reported y accepted/tracking/failure; snapshots READ obsoletos no
    re-habilitan ni sobrescriben reconciliación posterior al WRITE.

@@ -3,7 +3,7 @@
 2026-10-16. Fase31/PERF-01/#27 OPEN. DEC-082 Accepted; no wiring activo.
 Código c18e01e; test-only e088c52, publicados con c5edb3d por autorización.
 CI39006924900 propia SUCCESS ambos jobs intento1, sin rerun. DEC-083 aceptada
-2026-10-17 tras explicación; recepción afín localc61c982, sin wiring. Detalle
+2026-10-17 tras explicación; recepción afín c61c982, sin wiring. Detalle
 en DESKTOP_CONTROL_TELEMETRY_POLICY.md; no repetir gate funcional aceptado.
 
 Logs/metadata verifican SHA c5edb3d486c98917b219ba04cf8def1a56fa0dcb,961/916
@@ -49,7 +49,10 @@ No se cambia DosingService, normalización Decimal, calibración ni SQL.
    Definir y probar presión de entrada y cierre antes de conectar un productor.
    El corte original de preparación no creaba cola; el inbox posterior prueba
    presión/drenaje con25 nuevas sin DB +dos Core,1143 oficiales/cleanup y129
-   finales por perfil Windows/Linux PASS. Su propio push/CI pendientes.
+   finales por perfil Windows/Linux PASS. Publicado con b5a282b; propia
+   CI39084202831 SUCCESS ambos intento1,994/949 UI/API (1 skip cada uno),25 inbox
+   y resto del pipeline verde. Delivery Qt posterior implementado AISLADO:
+   DESKTOP_CONTROL_QT_BRIDGE.md,25 nuevas/154 focales por perfil PASS; no wiring.
 2. Controller global: autorización/actor/epoch en admisión, delivery de vistas
    obsoletas descartado y reconciliación READ aun si la página se destruye.
 3. Cierre antes de quit: Qt vivo y espera visible hasta operación iniciada,

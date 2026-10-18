@@ -1,6 +1,6 @@
 # Puente Qt de control — unidad aislada
 
-2026-10-16. Fase31/PERF-01/#27 OPEN; DEC-082 Accepted.
+2026-10-17. Fase31/PERF-01/#27 OPEN; DEC-082/DEC-083 Accepted.
 Código94e299e publicado con8749972. CI39004595764 SUCCESS ambos jobs intento1,
 25 bridge confirmadas en ambos;945/900 UI/API (1 skip por job),15 scripts y
 ambos27 media/runtime/renders/artifacts PASS, sin rerun. Preparación posterior
@@ -42,13 +42,65 @@ No timeout/abort ni cierre físico garantizado. Destruir un consumidor Qt
 desconecta sus slots; destruir el bridge NO mata al owner ni cierra recursos.
 El controller de proceso debe conservar owner/bridge hasta salida normal.
 
-Este bridge entrega resultados/estados de control queued, NO ingiere ni descarta
-telemetría del gateway. Owner localc61c982 ya tiene suscripción/ingestión afín;
-eventos de medidas/errores queued,
-selección de factory desde controller y wiring conjunto de todas las rutas
+Este bridge entrega resultados/estados de control y telemetría queued, NO ingiere
+ni descarta snapshots del gateway. Owner c61c982 ya tiene suscripción/ingestión
+afín. Selección de factory desde controller y wiring conjunto de todas las rutas
 siguen para integración. Factory Core/códigos seguros c18e01e ya están
 probados sin activarse; no reutilizar el gateway iniciado por Main en este owner.
 No doble engine, cambio de SQL/contratos/transporte, hardware ni mejora UX real.
+
+## Extensión de telemetría aislada
+
+Código localfbbacce; propio push/CI pendientes. No atribuirle la CI del inbox.
+
+TelemetryDelivery frozen contiene TelemetryState, epoch y generación. La propiedad
+telemetry solo se consulta en Qt; telemetry_changed se emite desde el wake privado
+queued existente, después de state_changed y antes de resultados de control.
+poll consulta solo caches del owner: nunca llama ingest, SQL, puertos o waits.
+Un único slot reemplazable de presentación conserva el último estado; no hay
+lista de eventos/receipts de medidas ni señales emitidas por el productor.
+Coalescing ocurre solo POST ingestión: no cambia los intentos de persistencia.
+
+Los contadores son ABSOLUTOS del proceso, no del usuario ni un evento por error.
+Así un fallo o rechazo no desaparece si last_result ya muestra un éxito posterior.
+latest_inserted identifica la última inserción observada, NO una inserción nueva
+por cada emisión: comparar request_id/contador; duplicate no cambia esa identidad.
+No representa orden físico/captured_at global ni confirma ACK/recuperación durable.
+
+Construcción/invalidation toman como baseline los dos request_id históricos y
+ocultan sus last_result/latest_inserted en el nuevo contexto; conservan contadores.
+No reproducir una medición queued de la sesión anterior como evento del nuevo
+usuario. Una ingestión que termina después de ese baseline sí puede presentarse
+en la nueva generación: persistencia es global, no se cancela con logout.
+El controller futuro deberá releer estado autorizado al entrar; el baseline no
+sustituye esa READ ni es ACL. Una lectura cache no implica actualización de DB.
+
+Se comprueban epoch/generación otra vez después de slots reentrantes, y QObject
+destruido después de cada emisión pública. Consumidores deben validar también
+contexto/generación/revisión de página: otro slot de LA MISMA emisión puede cerrar
+sesión antes de que Qt invoque el suyo. Conectar slots QObject, no closures que
+retengan widgets desechables. Destruir bridge no cierra el owner del proceso.
+
+En exit, poll obtiene el cache de telemetría DESPUÉS de comprobar receipt+join(0),
+para incluir el drenaje que pudo terminar durante ese poll. Telemetría final se
+entrega antes de shutdown_ready; después no hay nuevas notificaciones ni reinicio
+del timer. Un callback tardío puede seguir incrementando rechazos del inbox cerrado:
+no SQL, nuevo snapshot ni promesa de notificación GUI tras finalizar el shutdown.
+
+25 pruebas nuevas cubren afinidad, frozen, ingestión retenida/Qt vivo,100 intentos
+con un wake, duplicados, error seguido de éxito/rechazo, baseline/logout/epoch
+externo, reentrada entre señales y dentro de la misma, GC de consumidor/bridge,
+drain error/final join, arranque inline y factory sin puerto de telemetría.
+Paths/comandos y guard de ambos jobs incluyen el módulo nuevo. Main/Views siguen
+síncronos: esto prueba el adapter aislado, no latencia integral ni cámara/hardware.
+
+Código final fbbacce:1168 oficiales fresh Corev7/MariaDB10.6.23 temporal PASS,
+sin skips/fallos; cleanup/ausencia de
+hydrobox-automation-repository-test-20261017185533-ad9939 confirmados.154 focales
+por perfil Windows Qt windows explícito/Linux vendor/venv offline PASS, compile/
+pip check/diff/staging PASS. Sin cambios producto/tests durante suite ni después.
+QA ignorado .hydrobox-review-20261017/telemetry-bridge. Propio push/CI pendientes;
+CI39084202831 pertenece al inbox padre, NO a esta extensión de25 casos.
 
 ## Evidencia
 
@@ -78,11 +130,15 @@ c18e01e/e088c52 prepara factory Core/códigos,20 nuevas +1 heartbeat robusto,
 1108 oficiales/cleanup y173 finales por perfil Windows/Linux PASS.
 Publicado con c5edb3d; propia CI39006924900 SUCCESS ambos intento1. Auditoría
 2c50a7e publicada con11bc3da, CI39011160167 SUCCESS ambos intento1,969/924 UI/API,
-ocho contrato ambas y resto del pipeline verde. DEC-083 aceptada; localc61c982
+ocho contrato ambas y resto del pipeline verde. DEC-083 aceptada; c61c982
 implementa inbox/ingestión afín aislados,25 nuevas sin DB +dos Core,1143 oficiales/
-cleanup y129 finales por perfil Windows/Linux PASS. Propio push/CI pendientes.
-DESKTOP_CONTROL_TELEMETRY_POLICY.md. Después cache/notificaciones de telemetría
-queued en Qt con generación/reentrada/destrucción y coalescing solo POST ingestión,
-controller/reconciliación/cierre antes de quit; no wiring
+cleanup y129 finales por perfil Windows/Linux PASS. Publicado con b5a282b;
+propia CI39084202831 SUCCESS ambos intento1, SHA b5a282b exacto,994/949 UI/API
+(1 skip por job),25 inbox/8 contrato/15 preparación/14 Summary/25 bridge/30 owner
+confirmadas ambas;15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
+DESKTOP_CONTROL_TELEMETRY_POLICY.md. La extensión descrita arriba implementa cache/
+notificaciones de telemetría queued aisladas;25 nuevas,154 focales por perfil
+Windows/Linux PASS. Evidencia oficial/commits en CURRENT_STATE. Después controller/
+reconciliación/cierre antes de quit; no wiring
 parcial ni más de un owner/engine. No inicia/cierra otra issue ni requiere
 acción del usuario en Jetson/servidor. Fases32–34 siguen pendientes.

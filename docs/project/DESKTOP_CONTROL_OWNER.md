@@ -95,15 +95,18 @@ intento1,961/916 UI/API,15 preparatorias/14 Summary confirmadas ambas:
 DESKTOP_CONTROL_INTEGRATION_PREPARATION.md. No atribuirle CI de padres.
 Auditoría2c50a7e publicada con11bc3da; CI39011160167 SUCCESS ambos intento1,
 969/924 UI/API y ocho casos ambas, resto del pipeline verde. DEC-083 aceptada.
-Localc61c982 añade inbox afín/ingestión/cache aislados, capacidad32 externa +un
+c61c982 añade inbox afín/ingestión/cache aislados, capacidad32 externa +un
 slot inline, presión/rechazo y drenaje tras OFF.25 nuevas sin DB +dos Core;
 1143 oficiales/cleanup y129 finales por perfil Windows/Linux PASS, sin wiring.
-DESKTOP_CONTROL_TELEMETRY_POLICY.md. Propio push/CI pendientes.
+DESKTOP_CONTROL_TELEMETRY_POLICY.md. Publicado con b5a282b; propia CI39084202831
+SUCCESS ambos intento1,994/949 UI/API (1 skip por job),25 inbox y cobertura
+anterior confirmadas ambas; scripts/27 media/runtime/renders/artifacts verdes.
 
 Bridge94e299e ya entrega resultados/estados queued y conserva busy hasta
 reconcile explícito. Factory Core c18e01e construye servicios/repositorios
-afines sin activarse desde Main. Ingestión afín existe aislada; todavía faltan
-delivery Qt de medidas/errores,
+afines sin activarse desde Main. Ingestión afín y delivery Qt de medidas/errores
+ya existen aislados (DESKTOP_CONTROL_QT_BRIDGE.md);25 casos nuevos/154 focales
+por perfil Windows/Linux PASS. Todavía faltan
 selección de factory en controller, reconciliación READ real tras WRITE, controles/epoch
 del controller, cierre previo a quit con espera visible, y wiring de TODAS las
 rutas. El slot manual de este owner se libera al terminar operación, no al
