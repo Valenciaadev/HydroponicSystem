@@ -130,6 +130,47 @@ class ControlCoreIntegrationTests(unittest.TestCase):
         self.assert_no_reported_change()
         self.assert_closed_affine_connections()
 
+    def test_controller_reconciles_real_core_after_write_without_page_or_shared_connection(self):
+        from PyQt5 import sip
+        from PyQt5.QtTest import QTest
+        from PyQt5.QtWidgets import QApplication
+        from controllers.control_controller import ControlController
+        import time
+        app = QApplication.instance() or QApplication([])
+        executor = self.make()
+        controller = ControlController(executor, ActuatorRepository, development=True, tick_interval_ms=100000)
+        calls = []
+        controller.reconciled.connect(calls.append)
+        def wait(predicate):
+            deadline = time.monotonic() + 5
+            while not predicate() and time.monotonic() < deadline:
+                QTest.qWait(5)
+            self.assertTrue(predicate())
+        try:
+            controller.start()
+            session = controller.activate_session(None, "administrator")  # explicit DEV, no invented Core actor
+            admission = controller.set_state(session, "fan", 1)
+            self.assertTrue(admission.admitted)
+            wait(lambda: len(calls) == 1)
+            fan = next(row for row in calls[0].read.actuators if row.actuator_key == "fan")
+            self.assertEqual(fan.desired_state, 1)
+            self.assertEqual(fan.command.key, "sent")
+            self.assertEqual(fan.command_uuid, calls[0].control.result.command_uuid)
+            self.assertEqual(fan.reported_state, next(row for row in self.original if row["actuator_key"] == "fan")["reported_state"])
+            self.assertFalse(controller.state.busy)
+            controller.request_exit()
+            wait(lambda: controller.state.closed)
+            threads = {thread for thread, _ in self.connections}
+            self.assertEqual(len(threads), 2)  # affine control owner + separate READ worker
+            self.assertNotIn(get_ident(), threads)
+            self.assertTrue(all(not connection.is_connected() for _, connection in self.connections))
+            self.assert_no_reported_change()
+        finally:
+            if not controller.state.closing:
+                controller.request_exit()
+            wait(lambda: controller.state.closed)
+            sip.delete(controller)
+
     def test_dose_core_decimal_calibration_actor_and_no_confirmed_application(self):
         connection = connect_v2_db()
         cursor = connection.cursor()

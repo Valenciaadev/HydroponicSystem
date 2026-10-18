@@ -35,6 +35,8 @@ on:
       - "tests/test_control_telemetry_contract.py"
       - "tests/test_control_telemetry.py"
       - "tests/test_control_telemetry_bridge.py"
+      - "tests/test_control_controller.py"
+      - "tests/test_control_reads.py"
       - "tests/test_rule_error_boundary.py"
       - "tests/test_exit_export_error_boundary.py"
       - "tests/test_user_read_responsiveness.py"
@@ -114,6 +116,8 @@ on:
       - "tests/test_control_telemetry_contract.py"
       - "tests/test_control_telemetry.py"
       - "tests/test_control_telemetry_bridge.py"
+      - "tests/test_control_controller.py"
+      - "tests/test_control_reads.py"
       - "tests/test_rule_error_boundary.py"
       - "tests/test_exit_export_error_boundary.py"
       - "tests/test_user_read_responsiveness.py"
@@ -248,6 +252,8 @@ jobs:
               tests.test_control_telemetry_contract \
               tests.test_control_telemetry \
               tests.test_control_telemetry_bridge \
+              tests.test_control_controller \
+              tests.test_control_reads \
               tests.test_profile_error_boundary \
               tests.test_rule_error_boundary \
               tests.test_exit_export_error_boundary \
@@ -411,6 +417,8 @@ jobs:
               tests.test_control_telemetry_contract \
               tests.test_control_telemetry \
               tests.test_control_telemetry_bridge \
+              tests.test_control_controller \
+              tests.test_control_reads \
               tests.test_profile_error_boundary \
               tests.test_actuator_command_service \
               tests.test_theme_compatibility \
