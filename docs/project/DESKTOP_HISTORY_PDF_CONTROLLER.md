@@ -3,8 +3,9 @@
 Seguimiento2026-10-18:92a0fb0/e256be6 ya PUBLICADOS, propia CI39152302086
 SUCCESS amd64/ARM64 intento1,1246/1201 UI/API. El cuerpo conserva el corte
 aislado y su evidencia, no describe el wiring posterior. Integración activa
-LOCAL39cb56c verificada con391 finales por perfil Windows/Linux: DESKTOP_HISTORY_PDF_RUNTIME.md; su nueva CI requiere
-nuevo push aprobado. No reutilizar CI39152302086 para ese sucesor.
+39cb56c publicada conda07c43 y propia CI39176573535 SUCCESS ambos intento1,
+1277/1232 UI/API: DESKTOP_HISTORY_PDF_RUNTIME.md. No reutilizar CI39152302086
+como evidencia del wiring ni la del wiring para guardas posteriores de retención.
 
 2026-10-18. Desktop #27 / Fase31 / PERF-01 OPEN. DEC-084 Accepted.
 Job af9cb77 publicado con0119da5/cac269b por autorización explícita del usuario.

@@ -13,8 +13,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último push92a0fb0/e256be6 cumplido: CI39152302086 propia SUCCESS ambos intento1,
-1246/1201 UI/API (1 skip por job),36 PDF controller/31 PDF job/18 graph_cooperative/15 graph_demand/22 history_read/
+Último push39cb56c/da07c43 cumplido: CI39176573535 propia SUCCESS ambos intento1,
+1277/1232 UI/API (1 skip por job),31 application_pdf/36 PDF controller/31 PDF job/18 graph_cooperative/15 graph_demand/22 history_read/
 16 history_pdf/27 alert_review/20 application_alerts/24 alert_tick_controller/9 UserRead/8 alert_runtime/27 activas/29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
 15 preparación/14 Summary ambas,
 15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
@@ -76,11 +76,15 @@ Windows/Linux PASS y propia CI verde arriba. Coordinador posterior92a0fb0 AISLAD
 implementado con36 nuevas +dos de logging worker/78 focales Windows PASS;
 360 finales por perfil Windows/Linux PASS tras mover diagnóstico también fuera
 de Qt. Publicado cone256be6 y propia CI verde arriba.
-DESKTOP_HISTORY_PDF_CONTROLLER.md. Wiring activo LOCAL39cb56c ya implementado
+DESKTOP_HISTORY_PDF_CONTROLLER.md. Wiring activo39cb56c publicado conda07c43
 en Main/Home/HistoryView/selector/barrera conjunta PDF/control/avisos:31 pruebas
 nuevas,391 finales corregidas por perfil Windows/Linux PASS. DESKTOP_HISTORY_PDF_RUNTIME.md.
-Tras NUEVO push aprobado y propia CI, auditar retención residual snapshot/canvases
-e inventario PERF-01; no reimplementar preparación/dibujo/avisos ni cerrar issue.
+Auditoría posterior LOCAL130df9a de retención sin runtime nuevo: seis ciclos de25 000
+filas/tres canvases reutilizados; datos/figuras liberables, ciclos iniciales
+recogibles no fuga persistente demostrada. Ocho guardas nuevas y226 finales por
+perfil Windows/Linux PASS. DESKTOP_HISTORY_ACTIVE_RETENTION.md. Tras NUEVO push
+aprobado/propia CI de guardas, diseñar volumen/paging con todo el periodo/PDF,
+orden/coherencia y decisiones explícitas antes de SQL; no cerrar issue.
 Disco/paging/volumen end-to-end siguen abiertos. No Fase32 aún.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 

@@ -1079,12 +1079,19 @@ perfil Windows/Linux PASS; propia CI39147802369 SUCCESS ambos intento1,
 1179/1134 UI/API. DEC-084 Accepted; job PDF puro af9cb77 publicado con0119da5/cac269b,
 29 nuevas sin DB/322 finales por perfil Windows/Linux PASS; propia CI39150496148
 SUCCESS ambos intento1,1208/1163 UI/API. DESKTOP_HISTORY_PDF_JOB.md. Coordinador
-posterior LOCAL/AISLADO implementado,36 nuevas +dos de logging worker/78 focales
-Windows PASS y360 finales por perfil Windows/Linux PASS; propia CI pendiente.
-DESKTOP_HISTORY_PDF_CONTROLLER.md.
-No integración activa aún:
-tras NUEVO push autorizado/propia CI, Main/Home/HistoryView/selector/admisión y
-cierre conjunto. Sin declarar PERF-01 completo.
+posterior92a0fb0 publicado cone256be6,36 nuevas +dos de logging worker/78 focales
+Windows PASS y360 finales por perfil Windows/Linux PASS; propia CI39152302086
+SUCCESS ambos intento1. DESKTOP_HISTORY_PDF_CONTROLLER.md. Wiring39cb56c
+publicado conda07c43 integra Main/Home/HistoryView/selector/admisión y barrera
+conjunta PDF/control/avisos/finally:31 nuevas/391 finales por perfil Windows/Linux
+PASS, propia CI39176573535 SUCCESS ambos intento1,1277/1232 UI/API.
+DESKTOP_HISTORY_PDF_RUNTIME.md. Auditoría posterior LOCAL130df9a de retención activa,
+sin runtime nuevo: ocho guardas/226 finales por perfil Windows/Linux PASS,
+cache tres canvases reutilizada, filas/figuras liberables según contexto/ciclos.
+No RSS/garantía global de ausencia de fugas; DESKTOP_HISTORY_ACTIVE_RETENTION.md.
+Tras nuevo push aprobado/propia CI, diseñar volumen/paging conservando todas
+las filas y PDF completo, orden/fence estable y coherencia. No SQL/recorte de
+datos ni declaración de PERF-01 completo por esta auditoría.
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md, DESKTOP_ALERT_TICK_PREPARATION.md,
 DESKTOP_ALERT_RUNTIME_WIRING.md y DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md.
 #27/Fase31 OPEN, antes de manuales de Fase32.

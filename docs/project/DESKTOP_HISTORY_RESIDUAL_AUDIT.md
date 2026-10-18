@@ -1,10 +1,11 @@
 # Historial — auditoría residual de rendimiento
 
 Seguimiento2026-10-18: la tabla y sonda de abajo son históricas. Dibujo
-cooperativo ya publicado; integración LOCAL39cb56c traslada también rename
+cooperativo ya publicado; integración39cb56c publicada conda07c43 traslada también rename
 activo a worker y extiende cierre PDF/control/avisos:
 DESKTOP_HISTORY_PDF_RUNTIME.md. No presentar el rename Qt auditado como estado
-de ese sucesor ni atribuirle estos tiempos; volumen/paging siguen abiertos.
+de ese sucesor ni atribuirle estos tiempos. Retención activa auditada después
+sin runtime nuevo: DESKTOP_HISTORY_ACTIVE_RETENTION.md; volumen/paging siguen abiertos.
 
 2026-10-18. Desktop #27 / HD-022 / Fase31 / PERF-01 OPEN.
 Fuente de producto `77e785b1650446740cf5eacb5598bd923669ee93`.

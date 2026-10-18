@@ -1,6 +1,11 @@
 # PDF — integración activa Main / Home / Historial
 
 2026-10-18. Desktop #27 / Fase31 / PERF-01 OPEN, DEC-084 Accepted.
+Wiring39cb56c publicado conda07c43, propia CI39176573535 SUCCESS amd64/ARM64
+intento1,1277/1232 UI/API (1 skip OpenAPI cada uno),31 pruebas activas confirmadas
+en ambos y pipeline/artifacts conservados. Auditoría posterior sin runtime nuevo:
+DESKTOP_HISTORY_ACTIVE_RETENTION.md. No repetir este push ni atribuir su CI
+a las nuevas guardas de retención todavía locales.
 Preparación92a0fb0/e256be6 publicada por autorización explícita. Propia
 CI39152302086 SUCCESS amd64/ARM64 intento1, SHA exacto
 e256be6b3aec13d46589b03525ffacd2153c4ec9:1246/1201 UI/API (1 skip OpenAPI
@@ -87,12 +92,12 @@ del código final. No comparar tiempos como benchmark/SLA de producto.
 QA ignorado del workspace: .hydrobox-review-20261018/pdf-active/final/;
 published-ci.json/log en el padre conservan CI de PREPARACIÓN, no la del wiring.
 Nuevo módulo en triggers y comandos de AMBOS jobs Linux; guarda de packaging
-conserva los anteriores. Propia CI del wiring pendiente de nuevo push aprobado.
+conserva los anteriores. Propia CI del wiring publicada/verificada arriba.
 
 No nueva suite Core/SQL porque no cambian persistencia/dominio; sin DB persistente,
 hardware, servidor, cámara/relay, deployment ni cambios Web/Mobile. No benchmark
 de producto ni cierre PERF-01: snapshot/JSON hijo/ReportLab/PDF completos aún
 en memoria; paging SQL/volumen end-to-end requieren diseño y evidencia aparte.
-Tras publicar con NUEVA autorización y verificar su propia CI, auditar retención
-residual del snapshot/canvases y el inventario PERF-01; no imponer límites,
+Retención residual del snapshot/canvases auditada en el seguimiento test-only
+DESKTOP_HISTORY_ACTIVE_RETENTION.md. Sigue diseño de volumen/paging; no imponer límites,
 truncar filas ni cerrar #27 por este slice. Fases32–34 siguen pendientes.

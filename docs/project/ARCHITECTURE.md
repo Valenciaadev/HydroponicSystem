@@ -40,12 +40,17 @@ hasta join, sin Qt/DB; DESKTOP_HISTORY_PDF_JOB.md. Coordinador posterior92a0fb0
 preparado con reserva previa al selector/contexto exacto/entrega antiobsoleta y
 cierre del componente: DESKTOP_HISTORY_PDF_CONTROLLER.md. Publicado cone256be6,
 propia CI39152302086 SUCCESS ambos intento1,1246/1201 UI/API. Wiring activo
-LOCAL39cb56c selecciona UNA instancia desde ApplicationControlRuntime/Main,
+39cb56c publicado conda07c43 selecciona UNA instancia desde ApplicationControlRuntime/Main,
 HistoryView diferida usa reserva/selector/contexto/permiso/worker; READ incluye
 token de sesión emitido. Barrera normal/finally compone PDF Y control/READ Y avisos,
 con bloqueo de instancia hasta join. No Qt rename en esa ruta; standalone se
-preserva.31 nuevas y391 finales por perfil Windows/Linux PASS; no hereda CI de preparación.
-DESKTOP_HISTORY_PDF_RUNTIME.md. Snapshot/volumen/paging aún abiertos.
+preserva.31 nuevas y391 finales por perfil Windows/Linux PASS; propia
+CI39176573535 SUCCESS ambos intento1,1277/1232 UI/API, sin heredar CI de preparación.
+DESKTOP_HISTORY_PDF_RUNTIME.md. Auditoría LOCAL130df9a de retención activa
+no cambia runtime: ocho guardas nuevas/226 finales por perfil Windows/Linux PASS,
+cache de tres canvases reutilizada y periodos/figuras liberables según contexto.
+No prueba global de ausencia de fugas/RSS; DESKTOP_HISTORY_ACTIVE_RETENTION.md.
+Snapshot completo/volumen/paging aún abiertos, sin GC forzado ni SQL nuevo.
 DESKTOP_HISTORY_PDF_COMMIT_POLICY.md y
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md.
 Detalle:

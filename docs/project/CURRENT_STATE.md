@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-18**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: coordinador PDF92a0fb0/e256be6 PUBLICADO; propia CI39152302086 SUCCESS amd64/ARM64 intento1,1246/1201 UI/API. Integración activa LOCAL Main/Home/HistoryView/selector/contexto y cierre PDF Y control/READ Y avisos implementada;31 nuevas sin DB,391 finales por perfil Windows/Linux PASS. Propia CI del wiring pendiente de nuevo push. DEC-084 Accepted, PERF-01/Fase31 y fases32–34 abiertos.**
+HD-022 / Desktop #27: wiring PDF39cb56c/da07c43 PUBLICADO; propia CI39176573535 SUCCESS amd64/ARM64 intento1,1277/1232 UI/API. Auditoría de retención activa completada sin cambio de runtime; ocho guardas LOCAL test-only,226 finales por perfil Windows/Linux PASS, nueva CI pendiente de push. Periodo completo/paging siguen abiertos. DEC-084 Accepted, PERF-01/Fase31 y fases32–34 abiertos.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `e256be6` con `92a0fb0`; CI39152302086 SUCCESS ambos intento1,1246/1201 UI/API | `39cb56c` integración activa PDF +checkpoint de continuidad posterior; nueva publicación no autorizada |
+| Desktop `feature/db-v2` | `da07c43` con `39cb56c`; CI39176573535 SUCCESS ambos intento1,1277/1232 UI/API | `130df9a` auditoría/guardas de retención test-only +checkpoint documental posterior; nueva publicación no autorizada |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Coordinador PDF92a0fb0/e256be6 publicado/CI39152302086 verde ambos intento1. Wiring activo LOCAL de UNA instancia Main/Home/HistoryView/selector/admisión y barrera PDF Y control/READ Y avisos implementado,391 finales por perfil Windows/Linux PASS. No rehacer preparación, avisos o dibujo; no SQL/transporte/hardware nuevos. PERF-01/#27 abiertos; todavía no pasar a fase32**.
+- Subfase: **Wiring PDF39cb56c/da07c43 publicado/CI39176573535 verde ambos intento1. Auditoría de retención activa completada, ocho guardas LOCAL sin runtime nuevo y226 finales por perfil Windows/Linux PASS. Sigue diseño de volumen/paging conservando todo el periodo/PDF; no rehacer PDF, avisos o dibujo. No SQL/transporte/hardware nuevos. PERF-01/#27 abiertos; todavía no pasar a fase32**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,6 +173,44 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
+2026-10-18: push autorizado39cb56c/da07c43 cumplido. Propia CI39176573535
+SUCCESS amd64/ARM64 intento1, SHA da07c43cb8b6534147c4a0d3e1631e779ec48755,
+1277/1232 UI/API (1 skip OpenAPI cada job).31 application_pdf/36 controller/31
+job confirmadas ambos; cobertura anterior/scripts/runtime/renders/lifecycle/media/
+artifacts conservados. Sin rerun. CI-01 Node20 sigue separado. Evidencia QA
+history-retention/published-ci.json y published-ci.log; no repetir este push.
+
+Auditoría activa LOCAL130df9a0934fa8ddfbfa8174362548c5bf231dba sin runtime/SQL
+nuevos. Commit test/auditoría probado/revisado/creado; HEAD de tests130df9a,
+checkpoint documental posterior visible en Git. Periodo completo comparte rows
+con tabla15/GraphRequest/cache/PDF mientras se necesita. Sonda Windows6 ciclos
+de25 000 filas, tres canvases/ejes2/1/1 reutilizados y938 176 bytes RGBA en esa
+geometría. Hide limpia atributos; primer ciclo con GC desactivado conserva
+frames recogibles, liberados por GC de prueba. No fuga persistente demostrada;
+no mecanismo interno exacto ni latencia/RSS/SLA global. Sonda propia inicialmente
+retenía un QFrame; se retiró esa referencia antes de comprobar destrucción.
+Vista/figuras/filas se liberan tras destruir/soltar wrappers y recoger ciclos.
+Un rename admitido puede seguir busy sin retener raw rows. No GC forzado en
+producto, nueva cache/policy ni recorte de filas. DESKTOP_HISTORY_ACTIVE_RETENTION.md.
+
+Ocho nuevas guardas test-only en tests/test_history_active_retention.py, ambos
+triggers/comandos CI y guarda de cobertura. Matriz final11 módulos/226 por perfil
+Windows nativo67.833s/Linux vendor53.239s/venv50.301s PASS, sin skips/fallos.
+Tres tests/workflow congelados/SHA256 iguales antes/después/al overlay; dos
+Python compilados/pip check/diff PASS. No repetir SQL/Core ni benchmark PDF
+global por este alcance. Runtime sigue39cb56c publicado, no atribuirle mejora
+de RAM ni usar su CI como evidencia remota de las nuevas guardas.
+
+HARD GATE A: pedir NUEVO push de130df9a +checkpoint de continuidad a Desktop
+origin/feature/db-v2. Tras propia CI, preparar diseño acotado de volumen/
+paginación de Historial con orden/fence estable, coherencia tabla/gráficas/PDF
+completo y cambios concurrentes. No implementar SQL/contrato ni límites/pérdida
+de filas sin definir decisiones importantes. #27/Fase31 OPEN; no fase nueva,
+hardware/DB persistente/secretos/Web/Mobile ni deployment. Tres repos limpios
+tras checkpoint; QA ignorado no incluido. Git manda hashes.
+
+### Wiring PDF anterior (histórico, ya publicado/verificado arriba)
+
 2026-10-18: push autorizado92a0fb0/e256be6 cumplido. Propia CI39152302086
 SUCCESS amd64/ARM64 intento1, SHA e256be6b3aec13d46589b03525ffacd2153c4ec9,
 1246/1201 UI/API (1 skip OpenAPI cada job).36 controller/31 job confirmadas
@@ -180,7 +218,7 @@ en ambos, cobertura previa/scripts/runtime/renders/lifecycle/media/artifacts
 conservados. Sin rerun; CI-01 Node20 separado. QA pdf-active/published-ci.json
 y published-ci.log. No repetir este push ni atribuir su CI al wiring posterior.
 
-Producto LOCAL39cb56c521be949091a734057a5735eeabaf8fcd, probado/revisado/commit
+Producto39cb56c521be949091a734057a5735eeabaf8fcd, probado/revisado/commit
 creado. HEAD de producto39cb56c, checkpoint documental posterior visible en Git.
 Integración activa en Main/ApplicationControlRuntime/Home/HistoryView:
 un dueño PDF de proceso, token real emitido también en READ/same-actor relogin/
@@ -202,9 +240,8 @@ overlay;10 Python compilados/pip check/diff PASS. Matriz389 anterior preservada
 histórica, no evidencia final corregida. No benchmark/SLA de producto ni nueva
 suite Core/SQL por este alcance sin persistencia/dominio. DESKTOP_HISTORY_PDF_RUNTIME.md.
 
-HARD GATE A: no push nuevo autorizado. Pedir publicación de39cb56c +checkpoint
-documental posterior a Desktop origin/feature/db-v2; después verificar su
-propia CI y auditar retención residual snapshot/canvases e inventario PERF-01.
+Push39cb56c/da07c43 ya autorizado/cumplido, propia CI y auditoría posterior arriba.
+Este corte conserva la evidencia original del wiring, no instrucciones vigentes de publicación.
 No truncar filas ni introducir paging/SQL sin diseño/evidencia aparte. #27/Fase31
 OPEN, fases32–34 pendientes; no otro issue, hardware/DB persistente/secretos ni
 Web/Mobile nuevos. Tres repos limpios tras checkpoint documental; QA ignorado
@@ -2027,12 +2064,12 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-18: wiring PDF activo39cb56c verificado con391 por perfil Windows/Linux,
-commit local +continuidad; HARD GATE A para su nuevo push.92a0fb0/e256be6
-ya publicados, propia CI39152302086 verde ambos intento1, NO repetirlos.
-Tras publicar el wiring con nueva autorización, verificar su propia CI y auditar
-retención residual snapshot/canvases e inventario PERF-01 sin truncar/paging
-silencioso. Ver «Último bloque confirmado» y DESKTOP_HISTORY_PDF_RUNTIME.md.
+Vigente2026-10-18: auditoría activa/guardas130df9a de retención verificadas con226 por
+perfil Windows/Linux, commit local +continuidad; HARD GATE A para su nuevo push.
+39cb56c/da07c43 ya publicados/CI39176573535 verde ambos intento1; NO repetirlos.
+Tras nueva publicación aprobada/propia CI de las guardas, diseñar volumen/paging
+conservando todas las filas/PDF y orden coherente, sin SQL nuevo todavía.
+Ver «Último bloque confirmado» y DESKTOP_HISTORY_ACTIVE_RETENTION.md.
 #27/Fase31 OPEN, no Fase32 ni hardware/SQL/transporte nuevos.
 
 ### Historial de instrucciones sustituidas (no volver a ejecutarlas)
