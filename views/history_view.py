@@ -49,16 +49,18 @@ from config.logging_config import get_logger, log_event
 from views.history_reads import HistoryReadLifecycle
 from views.history_charts import draw_history_graphs
 from views.history_pdf_export import HistoryPDFLifecycle
+from views.history_graphs import HistoryGraphLifecycle
 
 LOGGER = get_logger(__name__)
 
-class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
+class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecycle, QWidget):
     def __init__(self, parent_app, embed=None, *, defer_load=False):
         super().__init__(parent_app)
         self.parent_app = parent_app
         self.current_filter = None
         self._init_pdf_export()
         self._init_history_reads(defer_load)
+        self._init_history_graphs()
         for name in ('fig1', 'fig2', 'fig3', 'canvas1', 'canvas2', 'canvas3',
                      'ax1', 'ax1_orp', 'ax2', 'ax3'):
             setattr(self, name, None)
@@ -581,6 +583,8 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
             current_button.setIcon(QIcon("assets/icons/arrow-up.svg"))
             if current_name == "Datos con gráficas" and self._defer_load:
                 self._show_current_history_graphs()
+        if self._defer_load and self.content_frames['Datos con gráficas'].isHidden():
+            self._cancel_history_graphs()
 
     @staticmethod
     def _history_chart_style():
@@ -662,10 +666,7 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
         if not data:
             return
         if getattr(self, '_defer_load', False) is True:
-            if self.content_frames['Datos con gráficas'].isHidden() or not self._accept_reads:
-                return
-            if snapshot is self._drawn_history_snapshot and snapshot is not None:
-                return
+            return self._queue_history_graphs(snapshot)
         self.graphics_empty_state.hide()
         self.graphics_container.show()
         filter_name = snapshot["filter"] if snapshot is not None else self.filter_combo.currentText()
@@ -693,6 +694,9 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, QWidget):
             self.pdf_button.setEnabled(False)
             self.pdf_button.setToolTip("No se pudo preparar el PDF. Cambia de periodo para reintentar.")
             self.show_error_message("No se pudieron actualizar las gráficas. Cambia de periodo para reintentar.")
+
+    def _prepare_history_graphs(self, snapshot):
+        draw_history_graphs(self, snapshot['filter'], snapshot['values'], snapshot['labels'])
 
     def _set_dual_axis_legend(self):
         handles_left, labels_left = self.ax1.get_legend_handles_labels()

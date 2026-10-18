@@ -62,6 +62,7 @@ class HistoryReadLifecycle:
         return provider() if callable(provider) else None
 
     def _clear_history_snapshot(self):
+        self._cancel_history_graphs()
         self._invalidate_pdf_export()
         self.pdf_button.setText("Exportando…" if self._pdf_reader.running else "Exportar PDF")
         self.all_data = []

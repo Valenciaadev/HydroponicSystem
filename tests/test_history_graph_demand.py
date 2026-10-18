@@ -17,6 +17,7 @@ class HistoryGraphDemandTests(unittest.TestCase):
 
     def toggle(self, view, name='Datos con gráficas'):
         view.toggle_content_frame(view.content_frames[name], view.arrow_buttons[name], name)
+        self.wait(lambda: view._graph_request is None)
 
     def test_cold_hidden_load_table_refresh_and_pdf_need_no_qt_figures(self):
         with patch.object(history, 'FigureCanvas', side_effect=AssertionError('unused canvas')):
@@ -74,6 +75,7 @@ class HistoryGraphDemandTests(unittest.TestCase):
             self.toggle(view)
             view.populate_table(force=True)
             self.wait(lambda: not view._reader.running)
+            self.wait(lambda: view._graph_request is None)
             self.assertEqual(threads, [get_ident()] * 2)
             self.assertFalse(view.graphics_container.isHidden())
 
@@ -99,6 +101,7 @@ class HistoryGraphDemandTests(unittest.TestCase):
         self.assertIsNone(view.canvas1)
         release.set()
         self.wait(lambda: not view._reader.running)
+        self.wait(lambda: view._graph_request is None)
         self.assertIsNotNone(view.canvas1)
         self.queries['get_measurements_by_month'].assert_called_once_with(strict=True)
 
@@ -121,23 +124,28 @@ class HistoryGraphDemandTests(unittest.TestCase):
     def test_partial_canvas_creation_is_owned_cleaned_and_explicit_retry_succeeds(self):
         view = self.view()
         original = history.FigureCanvas
-        created = []
+        created, retired = [], []
         def create(figure):
             if created:
                 raise RuntimeError(fixtures.PRIVATE)
             widget = original(figure)
+            delete = widget.deleteLater
+            def retire():
+                retired.append((widget.parent(), widget.isHidden()))
+                delete()
+            widget.deleteLater = retire
             created.append(widget)
             return widget
         with patch.object(history, 'FigureCanvas', side_effect=create):
             self.toggle(view)
-        self.assertIs(created[0].parent(), view.graphics_container)
-        self.assertTrue(created[0].isHidden())
+        self.assertEqual(retired, [(view.graphics_container, True)])
         self.assertEqual(view.graphics_container.layout().count(), 0)
         self.assertIsNone(view.canvas1)
         self.assertEqual(view._load_status, 'error')
         self.assertIsNone(view._history_snapshot)
         view.history_refresh_button.click()
         self.wait(lambda: not view._reader.running)
+        self.wait(lambda: view._graph_request is None)
         self.assertEqual(view._load_status, 'ready')
         self.assertIsNotNone(view.canvas1)
 
@@ -163,6 +171,7 @@ class HistoryGraphDemandTests(unittest.TestCase):
             self.assertIsNone(view._drawn_history_snapshot)
             view.show()
             self.wait(lambda: not view._reader.running)
+            self.wait(lambda: view._graph_request is None)
             self.assertIsNot(view._history_snapshot, old)
             self.assertEqual(draw.call_count, 2)
 

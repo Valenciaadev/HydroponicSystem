@@ -72,6 +72,7 @@ on:
       - "tests/test_history_read_responsiveness.py"
       - "tests/test_history_pdf_responsiveness.py"
       - "tests/test_history_graph_demand.py"
+      - "tests/test_history_graph_cooperative.py"
       - "tests/test_history_snapshot_volume.py"
       - "tests/test_history_pdf_staging.py"
       - "tests/test_history_pdf_stage_retention.py"
@@ -158,6 +159,7 @@ on:
       - "tests/test_history_read_responsiveness.py"
       - "tests/test_history_pdf_responsiveness.py"
       - "tests/test_history_graph_demand.py"
+      - "tests/test_history_graph_cooperative.py"
       - "tests/test_history_snapshot_volume.py"
       - "tests/test_history_pdf_staging.py"
       - "tests/test_history_pdf_stage_retention.py"
@@ -300,6 +302,7 @@ jobs:
               tests.test_history_read_responsiveness \
               tests.test_history_pdf_responsiveness \
               tests.test_history_graph_demand \
+              tests.test_history_graph_cooperative \
               tests.test_history_snapshot_volume \
               tests.test_history_pdf_staging \
               tests.test_history_pdf_stage_retention \
@@ -464,6 +467,7 @@ jobs:
               tests.test_history_read_responsiveness \
               tests.test_history_pdf_responsiveness \
               tests.test_history_graph_demand \
+              tests.test_history_graph_cooperative \
               tests.test_history_snapshot_volume \
               tests.test_history_pdf_staging \
               tests.test_history_pdf_stage_retention \
