@@ -13,8 +13,8 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último push0119da5/af9cb77/cac269b cumplido: CI39150496148 propia SUCCESS ambos intento1,
-1208/1163 UI/API (1 skip por job),29 PDF job/18 graph_cooperative/15 graph_demand/22 history_read/
+Último push92a0fb0/e256be6 cumplido: CI39152302086 propia SUCCESS ambos intento1,
+1246/1201 UI/API (1 skip por job),36 PDF controller/31 PDF job/18 graph_cooperative/15 graph_demand/22 history_read/
 16 history_pdf/27 alert_review/20 application_alerts/24 alert_tick_controller/9 UserRead/8 alert_runtime/27 activas/29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
 15 preparación/14 Summary ambas,
 15 scripts/ambos27 media/runtime/renders/artifacts PASS, sin rerun.
@@ -72,13 +72,15 @@ guardas de contexto/cache/reentrada/destrucción/error y PDF independiente.
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md; checkpoint de auditoría7387481 publicado,
 solo documental sin CI nueva. DEC-084 Accepted2026-10-18: job PDF puro aislado
 af9cb77 publicado con0119da5/cac269b,29 nuevas sin DB;322 finales por perfil
-Windows/Linux PASS y propia CI verde arriba. Coordinador posterior92a0fb0 LOCAL/AISLADO
+Windows/Linux PASS y propia CI verde arriba. Coordinador posterior92a0fb0 AISLADO en su corte
 implementado con36 nuevas +dos de logging worker/78 focales Windows PASS;
 360 finales por perfil Windows/Linux PASS tras mover diagnóstico también fuera
-de Qt. CI propia del nuevo código pendiente de push autorizado.
-DESKTOP_HISTORY_PDF_CONTROLLER.md. No conectado aún a Main/Home/HistoryView/
-selector/barrera de cierre real. Tras NUEVO push aprobado/propia CI del controller,
-wiring activo/admisión contextual/cierre compuesto, preservando control/avisos.
+de Qt. Publicado cone256be6 y propia CI verde arriba.
+DESKTOP_HISTORY_PDF_CONTROLLER.md. Wiring activo LOCAL39cb56c ya implementado
+en Main/Home/HistoryView/selector/barrera conjunta PDF/control/avisos:31 pruebas
+nuevas,391 finales corregidas por perfil Windows/Linux PASS. DESKTOP_HISTORY_PDF_RUNTIME.md.
+Tras NUEVO push aprobado y propia CI, auditar retención residual snapshot/canvases
+e inventario PERF-01; no reimplementar preparación/dibujo/avisos ni cerrar issue.
 Disco/paging/volumen end-to-end siguen abiertos. No Fase32 aún.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 

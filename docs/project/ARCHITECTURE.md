@@ -33,14 +33,20 @@ runtime nuevo publicada7387481: DESKTOP_HISTORY_RESIDUAL_AUDIT.md. Sucesor
 70ab7c3 publicado con2d8ce87 implementa dibujo cooperativo Qt en cuatro pasos, con contexto/
 single-flight/cache y errores guardados, sin figuras en worker.293 finales por
 perfil Windows/Linux PASS; propia CI39147802369 SUCCESS ambos intento1.
-Rename final ACTIVO sigue Qt, snapshot completo en memoria. DEC-084 Accepted:
+En el corte previo, rename final activo seguía Qt, snapshot completo en memoria. DEC-084 Accepted:
 job PDF puro af9cb77 PUBLICADO con0119da5/cac269b, propia CI39150496148 SUCCESS
 ambos intento1,1208/1163 UI/API. Admisión single-use/rename worker/resultado retenido
-hasta join, sin Qt/DB; DESKTOP_HISTORY_PDF_JOB.md. Coordinador posterior92a0fb0 LOCAL
+hasta join, sin Qt/DB; DESKTOP_HISTORY_PDF_JOB.md. Coordinador posterior92a0fb0
 preparado con reserva previa al selector/contexto exacto/entrega antiobsoleta y
-cierre del componente: DESKTOP_HISTORY_PDF_CONTROLLER.md. No seleccionado por
-Main/Home/HistoryView ni barrera conjunta PDF todavía. Integración posterior
-preserva control/avisos existentes. DESKTOP_HISTORY_PDF_COMMIT_POLICY.md y
+cierre del componente: DESKTOP_HISTORY_PDF_CONTROLLER.md. Publicado cone256be6,
+propia CI39152302086 SUCCESS ambos intento1,1246/1201 UI/API. Wiring activo
+LOCAL39cb56c selecciona UNA instancia desde ApplicationControlRuntime/Main,
+HistoryView diferida usa reserva/selector/contexto/permiso/worker; READ incluye
+token de sesión emitido. Barrera normal/finally compone PDF Y control/READ Y avisos,
+con bloqueo de instancia hasta join. No Qt rename en esa ruta; standalone se
+preserva.31 nuevas y391 finales por perfil Windows/Linux PASS; no hereda CI de preparación.
+DESKTOP_HISTORY_PDF_RUNTIME.md. Snapshot/volumen/paging aún abiertos.
+DESKTOP_HISTORY_PDF_COMMIT_POLICY.md y
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md.
 Detalle:
 DESKTOP_CONTROL_RUNTIME.md, DESKTOP_ALERT_RUNTIME_AUDIT.md,

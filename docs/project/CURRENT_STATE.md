@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-18**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: job PDF af9cb77 publicado con0119da5/cac269b; propia CI39150496148 SUCCESS amd64/ARM64 intento1,1208/1163 UI/API. Coordinador PDF LOCAL/AISLADO implementado,36 nuevas +dos de logging worker sin DB;360 finales por perfil Windows/Linux PASS, nueva CI pendiente de push. Todavía sin wiring Main/Home/HistoryView/selector/cierre PDF reales. DEC-084 Accepted, PERF-01/Fase31 y fases32–34 abiertos.**
+HD-022 / Desktop #27: coordinador PDF92a0fb0/e256be6 PUBLICADO; propia CI39152302086 SUCCESS amd64/ARM64 intento1,1246/1201 UI/API. Integración activa LOCAL Main/Home/HistoryView/selector/contexto y cierre PDF Y control/READ Y avisos implementada;31 nuevas sin DB,391 finales por perfil Windows/Linux PASS. Propia CI del wiring pendiente de nuevo push. DEC-084 Accepted, PERF-01/Fase31 y fases32–34 abiertos.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `cac269b` con `0119da5`/`af9cb77`; CI39150496148 SUCCESS ambos intento1,1208/1163 UI/API | `92a0fb0` coordinador PDF aislado/log worker + continuidad local; nueva publicación no autorizada |
+| Desktop `feature/db-v2` | `e256be6` con `92a0fb0`; CI39152302086 SUCCESS ambos intento1,1246/1201 UI/API | `39cb56c` integración activa PDF +checkpoint de continuidad posterior; nueva publicación no autorizada |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Job PDF af9cb77/cac269b publicado/CI39150496148 verde ambos intento1. Coordinador de PDF preparado LOCAL/AISLADO; falta wiring de UNA instancia Main/Home/HistoryView/selector/admisión y barrera de cierre PDF Y control/READ Y avisos. El resumen anterior de subfase ACK era obsoleto frente al último bloque; no rehacer avisos/dibujo. Sin SQL/transporte/hardware nuevos. PERF-01/#27 abiertos; todavía no pasar a fase32**.
+- Subfase: **Coordinador PDF92a0fb0/e256be6 publicado/CI39152302086 verde ambos intento1. Wiring activo LOCAL de UNA instancia Main/Home/HistoryView/selector/admisión y barrera PDF Y control/READ Y avisos implementado,391 finales por perfil Windows/Linux PASS. No rehacer preparación, avisos o dibujo; no SQL/transporte/hardware nuevos. PERF-01/#27 abiertos; todavía no pasar a fase32**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,6 +173,45 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
+2026-10-18: push autorizado92a0fb0/e256be6 cumplido. Propia CI39152302086
+SUCCESS amd64/ARM64 intento1, SHA e256be6b3aec13d46589b03525ffacd2153c4ec9,
+1246/1201 UI/API (1 skip OpenAPI cada job).36 controller/31 job confirmadas
+en ambos, cobertura previa/scripts/runtime/renders/lifecycle/media/artifacts
+conservados. Sin rerun; CI-01 Node20 separado. QA pdf-active/published-ci.json
+y published-ci.log. No repetir este push ni atribuir su CI al wiring posterior.
+
+Producto LOCAL39cb56c521be949091a734057a5735eeabaf8fcd, probado/revisado/commit
+creado. HEAD de producto39cb56c, checkpoint documental posterior visible en Git.
+Integración activa en Main/ApplicationControlRuntime/Home/HistoryView:
+un dueño PDF de proceso, token real emitido también en READ/same-actor relogin/
+DEV sin ID; reserva previa al selector, guardas snapshot/sesión/generación/filtro,
+admisión interna Qt y rename/cleanup/log worker. Standalone sin owner conserva
+su ruta; la activa no vuelve al writer Qt. Antes de permiso cancela; después
+intenta una vez aun si cambia sesión/página/exit antes del syscall. Resultado
+viejo nunca se presenta en otra página. Saved con fallo de diagnóstico sigue
+saved y usa advertencia propia. Barrera compuesta normal/fallback/finally espera
+PDF/selector/join Y control/READ Y avisos sin compartir ejecutor ni retrasar
+intencionadamente los seis OFF.31 nuevas pruebas sintéticas activas.
+Revisión encontró que destruir Home durante una advertencia modal podía lanzar
+RuntimeError del widget: contenido en frontera UI con contador acotado en proceso,
+sin log filesystem Qt ni retry/falso fallo de guardado; dos de las31 prueban esto.
+42 focales corregidas Windows PASS. Matriz final corregida25 módulos/391 por
+perfil Windows nativo205.146s/Linux vendor189.895s/venv125.559s PASS, sin skips/
+fallos.11 fuentes/tests/workflow congelados/SHA256 iguales antes/después/al
+overlay;10 Python compilados/pip check/diff PASS. Matriz389 anterior preservada
+histórica, no evidencia final corregida. No benchmark/SLA de producto ni nueva
+suite Core/SQL por este alcance sin persistencia/dominio. DESKTOP_HISTORY_PDF_RUNTIME.md.
+
+HARD GATE A: no push nuevo autorizado. Pedir publicación de39cb56c +checkpoint
+documental posterior a Desktop origin/feature/db-v2; después verificar su
+propia CI y auditar retención residual snapshot/canvases e inventario PERF-01.
+No truncar filas ni introducir paging/SQL sin diseño/evidencia aparte. #27/Fase31
+OPEN, fases32–34 pendientes; no otro issue, hardware/DB persistente/secretos ni
+Web/Mobile nuevos. Tres repos limpios tras checkpoint documental; QA ignorado
+no incluido. Git/código son fuente de verdad para hashes locales.
+
+### Preparación aislada anterior (histórica, ya publicada/verificada arriba)
+
 2026-10-18: publicación0119da5/af9cb77/cac269b autorizada y cumplida.
 Propia CI39150496148 SUCCESS amd64/ARM64 intento1, SHA exacto
 cac269b90f2d16de2857958146bd2e295b3b57de,1208/1163 UI/API (1 skip OpenAPI cada job).
@@ -183,7 +222,7 @@ Sin rerun. CI-01 warning Node20 upload-artifact separado. QA ignorado
 pdf-controller/published-ci.json y published-ci.log; no atribuir esta CI al
 coordinador posterior. Este push ya cumplido NO debe pedirse otra vez.
 
-Nuevo coordinador92a0fb0 LOCAL AISLADO en controllers/history_pdf_controller.py:
+Coordinador92a0fb0 AISLADO en su corte original, controllers/history_pdf_controller.py:
 contexto opaco exacto/sesión emitida nueva por login/página débil/generación/filtro,
 slot antes del selector y hasta retorno o resultado/cleanup/join; ready una vez,
 admisión interna Qt tras guardas, resultado antiobsoleto y estado público sin
@@ -199,13 +238,9 @@ vendor171.309s y venv97.614s PASS, sin skips/fallos.6 fuentes/tests/workflow
 congelados/SHA256 idénticos al overlay;5 Python compilados/pip check/diff PASS.
 Evidencia357 previa preservada, no sustituye final corregida. Sin benchmark/SLA
 de producto, nuevo destino/retry/rol o suite Core/SQL innecesaria.
-DESKTOP_HISTORY_PDF_CONTROLLER.md. Commit92a0fb0 probado/revisado/creado. HARD
-GATE A: pedir NUEVO push de92a0fb0 +checkpoint de continuidad a
-Desktop origin/feature/db-v2. Aún NO autorizado ni ejecutado. Tras propia CI,
-wiring Main/Home/HistoryView/
-selector/contexto/cierre normal y fallback/finally, preservando control y avisos.
-No SQL/DB persistente/hardware/Web/Mobile nuevos. Tres repos limpios tras
-commit de continuidad, QA ignorado no incluido. #27/Fase31 OPEN.
+DESKTOP_HISTORY_PDF_CONTROLLER.md.92a0fb0/e256be6 ya publicados/verificados
+arriba; esta sección conserva evidencia aislada, no describe el wiring sucesor.
+No SQL/DB persistente/hardware/Web/Mobile nuevos. #27/Fase31 OPEN.
 
 ### Job PDF anterior (publicado y verificado arriba)
 
@@ -1992,7 +2027,17 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Actual: push c6b24cb/2474542/1add2a9 cumplido; CI38976160243 SUCCESS ambos
+Vigente2026-10-18: wiring PDF activo39cb56c verificado con391 por perfil Windows/Linux,
+commit local +continuidad; HARD GATE A para su nuevo push.92a0fb0/e256be6
+ya publicados, propia CI39152302086 verde ambos intento1, NO repetirlos.
+Tras publicar el wiring con nueva autorización, verificar su propia CI y auditar
+retención residual snapshot/canvases e inventario PERF-01 sin truncar/paging
+silencioso. Ver «Último bloque confirmado» y DESKTOP_HISTORY_PDF_RUNTIME.md.
+#27/Fase31 OPEN, no Fase32 ni hardware/SQL/transporte nuevos.
+
+### Historial de instrucciones sustituidas (no volver a ejecutarlas)
+
+En su corte: push c6b24cb/2474542/1add2a9 cumplido; CI38976160243 SUCCESS ambos
 intento1,871/826 UI/API (1 skip por job),17 dosis/1 retenida catálogo/23 delete
 confirmadas ambos;15 scripts/ambos27 media/runtime/renders/artifacts verdes.
 Conservar fallo38973294768 y su causa CI-06; sin rerun.
