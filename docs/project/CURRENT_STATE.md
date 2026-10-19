@@ -14,11 +14,13 @@ cf45fc1/53473c5 publicados por autorización; CI39335746128 SUCCESS ambos intent
 sobre53473c5,1379/1334 UI/API y24 casos nuevos confirmados por job.
 a5c0c2f/3e6a080 publicados por autorización; CI39339937955 SUCCESS ambos intento1,
 1411/1366 UI/API (2 skips OpenAPI por job), catálogos31 ejecutadas+1 omitida.
-c30c98f local prepara GET de ciclos/ciclo activo/telemetría con la misma sesión,
-páginas explícitas y DTO sin IDs Core;216 finales por plataforma PASS y27 Laravel
-ciclos/telemetría PASS en memoria. Su propia publicación/CI sigue pendiente.
+c30c98f/cbcc761 publicados por autorización; CI39341538846 SUCCESS ambos intento1,
+1440/1395 UI/API (3 skips OpenAPI por job), monitoreo28 ejecutadas+1 omitida.
+Web4cbe5a8 local expone selección atómica de cultivo por API reutilizando la
+transacción Web e idempotencia existentes;245 Laravel/2563 aserciones PASS,
+sin migración ni cambios Mobile. Publicación/CI Web propias pendientes.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
-delimita el orden. Sin transporte físico/SQL/Web/Mobile nuevos. Push nuevo pendiente.
+delimita el orden. Sin transporte físico/SQL/Mobile nuevos. Push nuevo pendiente.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
 #27 sigue abierta; cierre de
 documentación/aceptación pendientes. Servidor doméstico inventariado; acceso
@@ -28,8 +30,8 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `3e6a080` autorizado, incluye a5c0c2f; CI39339937955 SUCCESS ambos intento1 | c30c98f ciclos/telemetría API preparados;216 Windows/Linux y27 Laravel PASS. Continuidad local, push/CI propios pendientes |
-| Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
+| Desktop `feature/db-v2` | `cbcc761` autorizado, incluye c30c98f; CI39341538846 SUCCESS ambos intento1 | continuidad del cambio de cultivo API local; sin runtime nuevo Desktop |
+| Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | `4cbe5a8` selección atómica API;245 Laravel PASS, publicación/CI propias pendientes |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
@@ -205,6 +207,32 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-19: autorización c30c98f/cbcc761 cumplida; remoto exacto verificado
+encbcc76187614f2cad0d6f489dc91e44bfbb22bc2. CI39341538846 SUCCESS amd64/ARM64
+intento1:1440/1395 UI/API (3 skips OpenAPI por checkout standalone cada job),
+monitoreo29 enumeradas/28 ejecutadas+1 skip por job, scripts19/media27 ambos/
+runtime/lifecycle/renders/artifacts PASS; sin rerun. No cubre Web4cbe5a8 posterior.
+Auditoría: Desktop selecciona cultivo en una transacción; Web ya implementaba
+selectCrop con bloqueo de catálogo/ciclo, pero API solo create/patch separados.
+Web4cbe5a8 local añade POST sites/{site_key}/crop-selection sobre esa transacción
+y ApiV1Idempotency existentes, misma conexión Core. Recibe solo crop_key, exige
+admin activo/membresía/cycle:write/key UUID, source/UUID/instante/defaults del
+servidor. Mismo cultivo no-op; key repetida devuelve respuesta original y NO
+revierte una selección posterior: reconciliar por GET, sin retry automático.
+No modificar los POST/PATCH previos ni manifest Mobile ni duplicar lógica DB.
+21 ruta+1 contrato nuevas;245 Laravel/2563 aserciones PASS11.48s en SQLite memoria,
+63 focales/1410 aserciones PASS3.15s, PHP syntax5/Pint/diff PASS. Fallos inyectados
+al INSERT ciclo/idempotencia prueban rollback integral, no concurrencia MariaDB.
+148 regresiones Desktop API/cámara/packaging PASS0.143s contra OpenAPI ampliado.
+Sin schema/SQL/dependencias/frontend/servidor/hardware/cuenta DB local nuevos.
+Publicación/CI Web propia pendiente. Desktop aún NO consume selección API ni
+tiene Main API: siguiente adapter sobre la misma sesión, una WRITE fuera de Qt
+y relectura automática sin reenviar la mutación. #27 permanece OPEN. Detalle y
+límites de B en DESKTOP_API_IDENTITY_MIGRATION.md. No usar CI Desktop anterior
+para afirmar verificado/desplegado el endpoint Web posterior.
+
+### Ciclos/telemetría preparados anteriores (publicados con cbcc761)
 
 2026-10-19: autorización a5c0c2f/3e6a080 cumplida; remoto exacto verificado
 en3e6a080710dba9ef350969dae1280ae47163f11f. CI39339937955 SUCCESS amd64/ARM64
@@ -2427,14 +2455,15 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-19: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Base/login/
-catálogos publicados, última CI39339937955 verde sobre3e6a080. c30c98f y su
-continuidad locales requieren NUEVA autorización de push a origin/feature/db-v2;
-verificar su propia CI, no heredar la anterior. Después auditar selección/cambio
-de cultivo Core frente a los GET/POST/PATCH API existentes y definir corrección
-mínima para integrar Inicio/Sensores/Hortalizas con refresco automático. Dos
-mutaciones HTTP separadas no equivalen al cambio atómico actual. No introducir
-otra arquitectura ni conectar APIPrincipal al setter numérico Core.
+Vigente2026-10-19: B YA ACEPTADA (DEC-086), no volver a pedir A/B. c30c98f/cbcc761
+YA publicados; CI39341538846 propia SUCCESS ambos intento1. Web4cbe5a8 y continuidad Desktop
+locales requieren NUEVA autorización para Web origin/feature-valencia y Desktop
+origin/feature/db-v2. Tras verificar CI Web propia, preparar adapter Desktop de
+selección con la misma APIHumanSession: una WRITE en worker, identidad vigente,
+sin replay automático y reconciliación GET/actualización automática. Reutilizar
+POST crop-selection; NO hacer PATCH antiguo + POST nuevo separados. No introducir
+otro runtime ni conectar APIPrincipal al setter numérico Core. Main/vistas siguen
+Core hasta cubrir las restantes rutas alcanzables.
 Seguir el alcance finito de DESKTOP_API_IDENTITY_MIGRATION.md: ports restantes,
 usuarios/perfil/reset aditivos, Main/cámara con una instancia y aceptación.
 No habilitar control físico ni resolver OFF/scheduler/ambigüedad por inferencia;

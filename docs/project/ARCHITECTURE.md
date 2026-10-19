@@ -15,10 +15,15 @@ cf45fc1 prepara formulario/controlador login en worker sin modificar Main,
 publicado con53473c5/CI39335746128 verde ambos intento1. Adapter posterior
 a5c0c2f prepara cinco GET de catálogos con sesión compartida/DTO sin IDs Core,
 publicado con3e6a080/CI39339937955 verde ambos intento1 (1411/1366 UI/API,
-2 skips OpenAPI cada uno). Sucesor c30c98f local prepara ciclos/ciclo activo y
+2 skips OpenAPI cada uno). Sucesor c30c98f prepara ciclos/ciclo activo y
 telemetría en páginas explícitas;216 finales por plataforma y27 Laravel memoria
-PASS, publicación/CI propias pendientes. No DB/fallback/Qt en adapters ni
-contratos compartidos nuevos. No pager UI ni cambio de actualización automática.
+PASS, publicado con cbcc761/CI39341538846 verde ambos intento1 (1440/1395 UI/API,
+3 skips OpenAPI cada uno). No cubre la extensión Web posterior.
+Extensión aditiva Web4cbe5a8 LOCAL expone POST crop-selection reutilizando la
+transacción selectCrop y la idempotencia Core existentes, en vez de dos HTTP
+independientes.245 Laravel memoria PASS; sin migración ni consumidor Desktop
+conectado aún, publicación/CI propia pendientes. No DB/fallback/Qt en adapters
+Desktop, pager UI ni cambio de actualización automática.
 Main y las vistas todavía usan Core;
 no una sesión global API ni migración de dominio completa. Estado y alcance
 finito en DESKTOP_API_IDENTITY_MIGRATION.md. El diagrama inferior describe la

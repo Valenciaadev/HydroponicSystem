@@ -179,8 +179,51 @@ Main y vistas siguen Core: aún NO se seleccionan estos ports. Antes de integrar
 fuentes, auditar selección/cambio de cultivo API frente a la transacción Core
 actual: POST/PATCH separados no garantizan el mismo cambio atómico. Conservar
 refresco automático y no activar el login único con mutaciones incompatibles.
-Web/Mobile sin cambios, sin SQL/servidor/Jetson. Publicación/CI propia pendiente;
+Web/Mobile sin cambios en ese corte, sin SQL/servidor/Jetson. Publicado después
+con cbcc761 por autorización; CI39341538846 SUCCESS ambos intento1,
+1440/1395 UI/API (3 skips OpenAPI cada job), monitoreo29 enumeradas/28 ejecutadas
+y1 omitida por job; scripts19/media27 ambos/runtime/lifecycle/renders/artifacts
+PASS, sin rerun. No cubre la extensión Web4cbe5a8 posterior.
 #27 sigue OPEN, no comienza una issue nueva.
+
+## Cambio de cultivo: extensión API local Web4cbe5a8
+
+Auditoría: CropRepository.select_crop de Desktop cierra/abre ciclos en una
+transacción. Web ya implementaba la misma semántica en CycleRepository.selectCrop
+(catálogo habilitado y ciclo bloqueados; seleccionar el actual es no-op), pero
+v1 solo ofrecía create/patch de ciclos separados. No reemplazar esa selección
+por cerrar el viejo y crear otro con dos peticiones HTTP: la segunda puede fallar.
+
+Web4cbe5a8 añade `POST /api/v1/sites/{site_key}/crop-selection`, sin tocar los
+GET/POST/PATCH anteriores ni duplicar la operación de dominio. Reutiliza
+selectCrop dentro de ApiV1Idempotency existente, misma conexión/transacción Core.
+Solo recibe crop_key; servidor fija UUID/instante/default_cycle_days/source
+api_v1. Exige administrador humano activo, membresía de sitio, cycle:write,
+throttle de escritura y UUID Idempotency-Key. Desconocido/inactivo/additional
+fields/IDs locales se rechazan. No actor Core inventado, cambio de sesión,
+transporte físico ni dos bases/cuentas nuevas.
+
+200 devuelve CycleEnvelope, incluso cuando seleccionar el actual no cambia
+nada. Misma key/body devuelve la respuesta ORIGINAL sin volver a seleccionar:
+si otro cliente cambió el cultivo, ese replay puede mostrar un ciclo ya cerrado.
+La integración deberá reconciliar por GET activo; no fingir snapshot vigente,
+reintentar WRITE automáticamente ni emitir otra key por un resultado incierto.
+No se añade política ETag ni comportamiento distinto al selector Web actual:
+una nueva selección explícita sigue siendo la última operación aceptada.
+
+21 casos nuevos de ruta +1 contrato OpenAPI; suite Laravel completa245/2563
+aserciones PASS11.48s, SQLite en memoria y configuración testing sanitizada.
+63 focales/1410 aserciones PASS3.15s; incluye Web existente, Mobile consumer,
+referencias/examples OpenAPI. Cinco PHP syntax/Pint y diff PASS.148 regresiones
+Desktop API/cámara/packaging PASS0.143s contra OpenAPI ampliado. Sin cambios
+frontend/dependencias, manifest Mobile, esquema ni DB/cuenta local. Pruebas
+inyectan fallo al INSERT del ciclo y al registro idempotente y verifican rollback
+de TODO el cambio; no son prueba de concurrencia MariaDB real ni de deployment.
+
+Código Web local, publicación/CI propia pendientes de NUEVA autorización.
+Desktop todavía NO llama la ruta: siguiente adapter de selección con la misma
+APIHumanSession, una escritura en worker y reconciliación automática sin retry.
+No activar Main hasta cubrir las restantes rutas. #27/Fase31 sigue OPEN.
 
 ## Trabajo restante finito y orden
 
@@ -189,8 +232,9 @@ Web/Mobile sin cambios, sin SQL/servidor/Jetson. Publicación/CI propia pendient
    Core actual ni activar un login que abra mutaciones incompatibles.
 2. Migrar ports de lecturas/mutaciones Desktop a API con la misma sesión.
    Catálogos preparados en a5c0c2f y ciclos/telemetría en c30c98f; siguiente
-   auditoría de selección/cambio de cultivo y fuentes activas de Inicio/Sensores/
-   Hortalizas, incluyendo readings vacías y alcance real de páginas/últimos datos.
+   adapter Desktop de selección sobre la extensión atómica Web4cbe5a8, después
+   fuentes activas de Inicio/Sensores/Hortalizas, incluyendo readings vacías y
+   alcance real de páginas/últimos datos.
    Conservar workers/guardas útiles, filtros y refresco automático; no convertir
    fallos de escritura en reintentos automáticos. No doble INSERT Core + POST
    para commands/dosing; conservar resultado ambiguo y sent != ACK.

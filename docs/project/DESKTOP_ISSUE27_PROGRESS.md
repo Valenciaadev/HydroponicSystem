@@ -13,6 +13,21 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-19: c30c98f/cbcc761 publicados con autorización, remoto exacto cbcc76187614f2cad0d6f489dc91e44bfbb22bc2.
+CI39341538846 SUCCESS ambos intento1,1440/1395 UI/API (3 skips OpenAPI por job),
+monitoreo28 ejecutadas+1 omitida por job; scripts19/media27 ambos/runtime/
+renders/artifacts PASS, sin rerun. No cubre Web4cbe5a8 posterior. Auditoría cambio
+de cultivo concluye que los POST/PATCH actuales no sustituyen una selección
+atómica. Web4cbe5a8 local añade POST crop-selection sobre selectCrop e idempotencia
+existentes: mismo ciclo no-op, cambio cierra/abre junto, key repetida no revierte
+selección posterior, administrador/sitio/scope obligatorios. Sin SQL/migraciones/
+hardware/frontend ni cambio Mobile.21 ruta+1 contrato nuevos,245 Laravel/2563
+aserciones PASS11.48s (SQLite memoria),63 focales PASS, syntax/Pint/diff y148
+regresiones Desktop API PASS. Tests de fallos prueban rollback ciclo+registro.
+Publicación/CI Web propias pendientes. Desktop aún no consume la ruta; siguiente
+adapter compartiendo sesión y reconciliación automática sin replay de WRITE.
+No wiring Main ni B completa ni cierre de #27. Detalle en migración B.
+
 2026-10-19: a5c0c2f/3e6a080 publicados con autorización; CI39339937955 SUCCESS
 ambos intento1,1411/1366 UI/API (2 skips OpenAPI cada job), catálogos31 ejecutadas
 y1 skip por job; scripts18/media27 ambos/runtime/renders/artifacts PASS.
