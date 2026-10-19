@@ -1,0 +1,88 @@
+# Desktop #27 — matriz de aceptación y trazabilidad
+
+Actualizado: 2026-10-19. Issue OPEN, fases 31–34 no cerradas. Ordena evidencia
+existente y sesiones pendientes; no agrega funcionalidades ni acepta deuda
+crítica. Referencias: [guía operativa](DESKTOP_OPERATING_GUIDE.md),
+[deuda](RELEASE_DEBT_INVENTORY.md), [readiness](DEPLOYMENT_READINESS.md).
+
+## Estados y baseline
+
+- **Software verificado:** puertos sintéticos/DB temporal o CI del SHA indicado;
+  no implica hardware, servidor o aceptación humana nueva.
+- **Aceptado por usuario:** reporte explícito con alcance registrado, sin
+  atribuir al agente pruebas físicas no realizadas.
+- **Pendiente:** falta evidencia concreta. Tener un test no sustituye ejecutarlo;
+  un run anterior no cubre código posterior.
+- **Gated:** requiere autorización/diseño/acceso/hardware; no simular su cierre.
+
+Baseline publicada: Desktop `798fe1c` (fix PDF `30abda9`), Web `04ea933`, Mobile
+`468dd11`. PDF local final: 291 PASS Windows +291 PASS Linux, 13 nuevas, sin
+DB/hardware; QA `.hydrobox-review-20261019/pdf-live-export/` fuera de Git.
+CI propia: [39297712097](https://github.com/Valenciaadev/HydroponicSystem/actions/runs/39297712097);
+resultado/logs en CURRENT_STATE. No atribuir el run39285507387 del padre
+`dc17b95` al nuevo fix. Los módulos enlazados contienen casos positivos/negativos.
+
+## Matriz software / usuario
+
+«Pendiente de sesión» requiere entorno acordado, evidencia y resultado; no
+modificar DB real ni accionar hardware para rellenar una casilla.
+
+| ID / requisito | Caso observable | Prueba o guía | Estado y falta concreta |
+|---|---|---|---|
+| A01 Identidad/roles | Login ambos roles; DEV no equivale a cuenta; sesión nueva no adopta resultados anteriores; errores sin secretos. | [auth](../../tests/test_auth_security.py), [identidad](../../tests/test_identity_error_boundary.py), [sesión/control](../../tests/test_application_control.py) | Software cubierto; recorrido de release con cuentas de prueba autorizado pendiente. No aceptar permisos productivos desde DEV. |
+| A02 Tema/accesibilidad | Tema en selector/login/modales, teclado/foco/contraste/texto y acciones accesibles sin recortes. | [paletas](../../tests/test_theme_compatibility.py), [HiDPI](../../tests/test_responsive_hidpi.py), [alcance visual](RESPONSIVE_HIDPI_VALIDATION.md), [Preferencias](DESKTOP_PREFERENCES.md) | #26 aceptado por usuario en 1080p 100/125 % y 2K 125/150 %, Windows/Linux reportados. No reabrir 1366/4K. Falta registrar recorrido final de teclado/errores de #27. |
+| A03 Lecturas/freshness | Ausencia/error/stale no se presentan como cero o dato fresco; catálogo se recupera sin pulsar continuamente Actualizar. | [Sensores](../../tests/test_sensor_read_responsiveness.py), [Inicio](../../tests/test_summary_read_responsiveness.py) | Recuperación5s publicada `e3df6d3`, CI39281813778 propia. No acredita frecuencia/confiabilidad del sensor físico. |
+| A04 Listas vivas | Cambios remotos visibles sin perder filtros/formularios; sin consultas solapadas ni entregas viejas tras hide/sesión. | [Usuarios](../../tests/test_user_read_responsiveness.py), [Cultivos](../../tests/test_crop_read_responsiveness.py), [Reglas](../../tests/test_rule_read_responsiveness.py), [Avisos](../../tests/test_alert_read_responsiveness.py) | Polling15s `4cacfe6`, CI39285507387 ambos PASS. Falta sesión multi-cliente de release; no push ni refresco de vistas ocultas. |
+| A05 Escrituras/errores | Una escritura con actor original; conflicto/READ posterior fallida no generan retry WRITE ni rollback ficticio. | [registro](../../tests/test_user_registration_responsiveness.py), [cultivo](../../tests/test_crop_write_responsiveness.py), [perfil](../../tests/test_profile_error_boundary.py), [inventario](RELEASE_DEBT_INVENTORY.md) | Slices CRUD publicados/verificados. Falta recorrido funcional consolidado con altas/ediciones de datos exclusivamente de prueba. |
+| A06 PDF/Historial vivo | Medición durante selector/render/READ fallida no cancela informe capturado; acción explícita/sesión cancela antes de admisión. Guardado admitido único. | [Main/PDF](../../tests/test_application_pdf.py), [retención](../../tests/test_history_active_retention.py), [política](DESKTOP_HISTORY_PDF_COMMIT_POLICY.md) | DEC-084/enmienda aceptada; `30abda9`,291 PASS por perfil; propia CI arriba. Falta exportación de aceptación con volumen representativo/destino local. |
+| A07 Control/cierre | UI responde con I/O retenida; solicitado no es reportado; salida espera trabajos/seis OFF sin confirmar ejecución física ficticia. | [control](../../tests/test_application_control.py), [PDF/cierre](../../tests/test_application_pdf.py), [runtime](DESKTOP_CONTROL_RUNTIME.md) | Software cubierto; CTRL-01 P1 GATED: producción Disabled/DEV Simulated. HIL/parada física no aceptados por estos tests. |
+| A08 Avisos | «Ya la revisé» registra revisión, no resolución; error de ACK no se reenvía solo. | [revisión](../../tests/test_alert_review.py), [Main/avisos](../../tests/test_application_alerts.py), [READ](../../tests/test_alert_read_responsiveness.py) | Software cubierto; sesión apertura/revisión/recuperación real pendiente. Límite200, no histórico ilimitado. |
+| A09 Tiempo/calendario | Periodos civiles/UTC/DST coherentes; revisar zona OS/sitio y próximos horarios persistidos. | [periodos](../../tests/test_telemetry_period_timezone.py), [TZ-02](DESKTOP_TELEMETRY_PERIOD_TIMEZONE.md), [IANA](DESKTOP_TIMEZONE_DATA.md) | Cálculos corregidos/publicados; alineación OS/calendarios existentes pendiente operativa. No cambiar reloj ni recalcular DB sin autorización. |
+| A10 Cámara | Identidad API separada; expiración/cleanup no reviven vídeo ni exponen tokens; luego reproducción real en tres aplicaciones. | [controller](../../tests/test_camera_controller.py), [receptor](DESKTOP_CAMERA_RECEIVER.md), [diseño](CAMERA_STREAMING_DESIGN.md) | Receiver/codecs/auth software verificados. Captura Jetson, relay/TURN, red universidad↔casa y media end-to-end OPS-01 GATED. |
+| A11 Instalación/restart/offline | Install/upgrade/remove/segunda instancia seguros; Core fresh/upgrade aislados; restart/offline sin fingir resultado físico. | [packaging](../../tests/test_linux_packaging.py), [verificador](../../verify-desktop.ps1), [harness](CONTRACT_SIMULATION_HARNESS.md), [Sync/offline](SYNC_OFFLINE_OPERATIONS.md) | Evidencia histórica por frontera/CI de paquetes; este corte no ejecuta Core/restore/HIL nuevos. Falta regresión oficial final y validar DB mantenida para servidor. |
+| A12 Rendimiento representativo | Lecturas/escrituras/PDF no congelan interacción; volumen realista termina/libera datos sin SLA inventado. | [gráficas](../../tests/test_history_graph_cooperative.py), [retención](../../tests/test_history_active_retention.py), [auditoría](DESKTOP_ISSUE27_FUNCTION_AUDIT.md) | Liveness/retención sintéticas, no RSS/latencia de producto. Falta acordar volumen/host y medir. DEC-085 retirada: spool/paging no son requisitos automáticos. |
+
+## Criterios finitos antes de cerrar #27
+
+1. Conciliar deuda por severidad/capacidad; resolver críticas o llevar excepción
+   explícita al responsable del release. CTRL-01 no desaparece por tener hilos
+   ni por desplegar una API.
+2. Revisar guía de usuario/operación e instalación/mantenimiento/recuperación y
+   contratos contra la candidata. No declarar manuales completos por sumar enlaces.
+3. Registrar CI propia y verificación oficial final con DB temporal, contratos,
+   seguridad/offline/restart, artefactos y cleanup. No repetir suites completas
+   tras cada cambio documental; sí antes del corte de release acordado.
+4. Completar sesiones A01/A02/A04/A05/A06/A08/A09/A12 con datos/cuentas de prueba
+   y resultados positivos/negativos. Reutilizar aceptación visual válida sin
+   pedir monitores excluidos.
+5. Resolver gate de transporte y coordinar HIL/calibración de #18 al disponer
+   del hardware. Distinguir ese prerrequisito de software simulado.
+6. Preparar preflight, rollback y restore drill del host doméstico. Ejecución
+   real pertenece al gate correspondiente/#28; no exigir «#28 ya desplegada»
+   como requisito circular para comenzar #28. Web/Mobile públicos solo login,
+   HTTPS, sin VPN de usuario final; DB no pública.
+7. Obtener aceptación explícita del alcance end-to-end y excepciones; mantener
+   #27 abierta mientras falte evidencia obligatoria. CI no es aceptación humana,
+   HIL ni funcionamiento real del ecosistema.
+
+CI-01 (uploader pinned) permanece inventariada por separado; no actualizar
+runtime incidentalmente ni omitir auditorías para conseguir verde. Esta matriz
+no abre una refactorización general.
+
+## Ficha de evidencia para cada sesión pendiente
+
+```text
+ID Axx / fecha y zona / responsable:
+Commits Desktop-Web-Mobile y versiones de artefactos:
+OS, arquitectura, resolución/escala y modo:
+Entorno aislado o real autorizado / alcance y autorización si aplica:
+Datos de prueba (sin PII), precondición, pasos y resultado esperado:
+Observado: PASS / FAIL / NO EJECUTADO; ID de incidencia:
+Prueba negativa/recuperación y cleanup comprobado:
+Log/captura/manifiesto sanitizados; ubicación y checksum del artefacto:
+Limitaciones y aceptación explícita del responsable:
+```
+
+No rellenar casillas con estimaciones o evidencia de otra arquitectura. Registrar
+SHA/attempt de CI, no solo conteos. No adjuntar secretos, PDFs reales completos,
+hashes de contraseña ni payloads privados.

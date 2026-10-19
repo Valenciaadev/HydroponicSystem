@@ -42,9 +42,14 @@ que sus criterios de aceptación se incluyan expresamente en el alcance del
 piloto. ML/IA no bloquea ninguno de estos hitos y permanece después de datos y
 operación real confiables.
 
-## 2. Ventana de intervención del servidor universitario
+## 2. Ventana de intervención del servidor
 
 ### Servidor doméstico preparado — inventario recibido, no desplegado
+
+La VM de servidor no es la estación gráfica Desktop ni requiere instalar PyQt
+para alojar Web/API/DB. Los requisitos Python/Qt del cliente y el perfil Jetson
+no se trasladan a Debian 13 por compartir proyecto. Instalación, publicación
+y conectividad se resolverán en el runbook del host autorizado.
 
 El usuario confirmó el 2026-10-19 una VM exclusiva para HydroBox en su servidor
 doméstico. Inventario reportado, no inspección remota:

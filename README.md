@@ -31,6 +31,11 @@ El receptor Desktop nativo y su sesión API separada están publicados y
 verificados en CI Linux amd64/ARM64: [estado y límites](docs/project/DESKTOP_CAMERA_RECEIVER.md).
 No hay evidencia de cámara/relay/servidor reales funcionando por este cambio.
 
+Para uso cotidiano y diagnóstico seguro consulta la
+[guía de usuario, operación y recuperación](docs/project/DESKTOP_OPERATING_GUIDE.md).
+La [matriz de aceptación de #27](docs/project/DESKTOP_ACCEPTANCE_MATRIX.md)
+relaciona requisitos, pruebas y sesiones pendientes; no declara el piloto listo.
+
 ## Requisitos
 
 - Python 3.10.
@@ -322,7 +327,10 @@ docs/project/            continuidad, decisiones, roadmap y arquitectura
 - El firmware probe sanitizado es **LEGACY / READ-ONLY REFERENCE**.
 - La arquitectura objetivo mueve sensores, actuadores y ultrasónico a un Arduino único bajo un Edge Jetson de alto nivel.
 - ACK/reported state y el protocolo físico v1 están implementados en host/simulación.
-  Sync/offline, API, MQTT productivo y servidor universitario siguen pendientes.
+  Sync/offline y API tienen implementaciones y pruebas de software; eso no acredita
+  transporte productivo Desktop, MQTT/infraestructura ni operación física real.
+  El servidor doméstico está inventariado, no desplegado: ver
+  [preparación del despliegue](docs/project/DEPLOYMENT_READINESS.md).
 - Smart Rules ya es un motor determinista separado de Automation y sin ML; su
   operación productiva sigue gated. Machine Learning/IA predictiva queda casi
   al final, después de operación real, observabilidad, calidad e históricos

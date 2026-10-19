@@ -18,7 +18,8 @@ ambos perfiles. Es Python/datos puros, no un reemplazo de Qt/NumPy de apt;
 el descriptor Jetson ya no depende de `python3-tz`. El launcher da prioridad
 al vendor, y ambos jobs comprueban el origen importado y conversiones civiles.
 TZ-01 publicado con 34e3bf9: 38284259117 SUCCESS ambos jobs, primer intento.
-La corrección posterior TZ-02 aún requiere su propio push/CI. Ver
+TZ-02 también está publicada (`1e526d8`/`3cfc6a6`, CI38292151664 ambos SUCCESS).
+Ver
 `DESKTOP_TIMEZONE_DATA.md` para calendarios existentes y hora del OS.
 
 El paquete Jetson debe construirse nativamente en ARM64. AppImage queda
