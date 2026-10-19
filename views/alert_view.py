@@ -2,7 +2,7 @@
 from uuid import uuid4
 import logging
 from PyQt5 import sip
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import QTimer, Qt
 from PyQt5.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 from services.alert_service import AlertService
 from services.alert_review import AlertReviewRequest
@@ -28,6 +28,9 @@ class AlertView(QWidget):
         self.action_buttons = {}
         self._reader = BackgroundCall(self)
         self._reader.finished.connect(self._read_finished)
+        self._auto_refresh_timer = QTimer(self)
+        self._auto_refresh_timer.setInterval(15000)
+        self._auto_refresh_timer.timeout.connect(self._poll_alerts)
         self._defer_load = defer_load
         self._load_status = "idle"
         self._read_generation = 0
@@ -254,7 +257,7 @@ class AlertView(QWidget):
             self.count_label.setText("Cargando avisos…" if self._load_status == "loading" else "Conteo no disponible")
             title, detail = {
                 "loading": ("Cargando notificaciones", "Espera mientras se consultan los avisos."),
-                "error": ("No se pudieron cargar las notificaciones", "Pulsa Actualizar para reintentar."),
+                "error": ("No se pudieron cargar las notificaciones", "Se reintentará automáticamente mientras este panel esté abierto."),
             }.get(self._load_status, ("Actualiza las notificaciones", "El panel consultará los avisos al abrirse."))
             self.cards_layout.addWidget(EmptyStateCard(title, detail))
             return
@@ -305,26 +308,36 @@ class AlertView(QWidget):
             raise RuntimeError("schema no disponible")
         return self.repository.list_alerts(limit=200)
 
-    def refresh_async(self):
+    def _can_poll_alerts(self):
+        return (self._accept_reads and self.isVisible() and not self._ack_pending
+                and self._review_context is None)
+
+    def _poll_alerts(self):
+        if self._can_poll_alerts() and not self._reader.running:
+            self.refresh_async(background=True)
+
+    def refresh_async(self, *, background=False):
         if self._review_context is not None:
             return False
         self._read_generation += 1
         self._reader.cancel_delivery()
         self._load_again = True
-        self.alerts = []
-        self._snapshot_user_id = None
-        self._show_notice()
+        if not background:
+            self.alerts = []
+            self._snapshot_user_id = None
+            self._show_notice()
         if not self._accept_reads:
             self._load_status = "idle"
             self.render_notifications()
             return False
-        self._load_status = "loading"
-        self.render_notifications()
-        self.refresh_button.setText("Cargando…")
-        self.refresh_button.setEnabled(False)
+        if not background:
+            self._load_status = "loading"
+            self.render_notifications()
+            self.refresh_button.setText("Cargando…")
+            self.refresh_button.setEnabled(False)
         if self._reader.running:
             return False
-        return self._start_read()
+        return self._start_read(background=background)
 
     def _owns_result(self, generation, user_id, session=None):
         if not self._accept_reads or generation != self._read_generation:
@@ -337,7 +350,7 @@ class AlertView(QWidget):
                       exception_type=type(error).__name__, outcome="failed")
             return False
 
-    def _start_read(self):
+    def _start_read(self, *, background=False):
         self._load_again = False
         generation = self._read_generation
         try:
@@ -349,20 +362,42 @@ class AlertView(QWidget):
                     raise RuntimeError("Schema de avisos no disponible.")
                 return query(limit=200)
             def loaded(rows):
+                if background and not self._can_poll_alerts():
+                    return
                 if not self._owns_result(generation, user_id, session):
+                    self.alerts = []
+                    self._snapshot_user_id = self._snapshot_session = None
+                    self._show_notice()
                     self._load_status = "idle"
                     self.render_notifications()
                     return
                 try:
+                    same_owner = self._snapshot_user_id == user_id and self._snapshot_session is session
+                    if background and same_owner and self._load_status == "ready" and rows == self.alerts:
+                        return
+                    notice = ((self.notice.text(), self.notice.property("notice"))
+                              if background and same_owner and self._load_status == "ready"
+                              and not self.notice.isHidden() else None)
+                    scroll = self.scroll.verticalScrollBar().value()
                     self._snapshot_user_id = user_id
                     self._snapshot_session = session
                     self._loaded(rows)
+                    if background:
+                        self.scroll.widget().layout().activate()
+                        self.scroll.verticalScrollBar().setValue(scroll)
+                        if notice:
+                            self._show_notice(notice[0], error=notice[1] == "error")
                 except Exception as error:
                     self._failed(error)
             def failed(error):
+                if background and not self._can_poll_alerts():
+                    return
                 if self._owns_result(generation, user_id, session):
                     self._failed(error)
                 else:
+                    self.alerts = []
+                    self._snapshot_user_id = self._snapshot_session = None
+                    self._show_notice()
                     self._load_status = "idle"
                     self.render_notifications()
             return self._reader.start(read, loaded, failed)
@@ -427,6 +462,7 @@ class AlertView(QWidget):
                 self._show_notice("No se pudo confirmar tu revisión. Comprueba el estado actual antes de volver a intentarlo.", error=True)
 
     def stop_reads(self):
+        self._auto_refresh_timer.stop()
         self._accept_reads = False
         self._read_generation += 1
         self._load_again = False
@@ -458,3 +494,4 @@ class AlertView(QWidget):
         self._accept_reads = True
         if self._defer_load or self._load_status == "idle":
             self.refresh_async()
+        self._auto_refresh_timer.start()

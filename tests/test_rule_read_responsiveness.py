@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 
 from PyQt5.QtCore import QSize, QTimer
 from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QApplication, QMessageBox, QWidget
+from PyQt5.QtWidgets import QApplication, QDialog, QLineEdit, QMessageBox, QWidget
 
 from tests.test_smart_rule_view import _rule
 from tests.test_visual_review import RULES, build_home, wait_for_home_reads
@@ -356,6 +356,100 @@ class RuleReadResponsivenessTests(unittest.TestCase):
             stop.assert_called()
             camera.assert_called_once()
             self.assertNotIn("SELECT", repr(logs.output))
+
+
+    def test_timer_updates_remote_rules_without_rebuilding_identical_cards(self):
+        for view, query, rule in self.variants():
+            card = view.rules_layout.itemAt(0).widget()
+            view._auto_refresh_timer.timeout.emit()
+            self.wait(lambda: not view._reader.running)
+            self.assertIs(view.rules_layout.itemAt(0).widget(), card)
+            view._show_notice("Resultado anterior no confirmado", error=True)
+            query.return_value = [{**rule, "name": "Cambio desde otro cliente"}]
+            view._auto_refresh_timer.start(20)
+            self.wait(lambda: view.rules[0]["name"] == "Cambio desde otro cliente")
+            view._auto_refresh_timer.stop()
+            self.assertEqual(view.notice.text(), "Resultado anterior no confirmado")
+            self.assertFalse(view.notice.isHidden())
+
+    def test_slow_poll_does_not_queue_or_clear_current_rules(self):
+        for view, query, rule in self.variants():
+            read, entered, release = self.delayed([rule])
+            query.reset_mock()
+            query.side_effect = read
+            view._auto_refresh_timer.timeout.emit()
+            self.assertTrue(entered.wait(1))
+            generation = view._read_generation
+            for _ in range(10):
+                view._auto_refresh_timer.timeout.emit()
+            self.assertEqual(view._read_generation, generation)
+            self.assertFalse(view._read_again)
+            self.assertEqual(view.rules, [rule])
+            self.assertTrue(view.refresh_button.isEnabled())
+            release.set()
+            self.wait(lambda: not view._reader.running)
+            query.assert_called_once()
+
+    def test_late_rule_editor_discards_poll_success_and_failure_and_keeps_draft(self):
+        for view, query, rule in self.variants():
+            for fails in (False, True):
+                read, entered, release = self.delayed([], fail=fails)
+                query.side_effect = read
+                view._auto_refresh_timer.timeout.emit()
+                self.assertTrue(entered.wait(1))
+                dialog = QDialog(view)
+                view._active_rule_dialog = dialog
+                draft = QLineEdit("Borrador sin guardar", dialog)
+                dialog.show()
+                release.set()
+                self.wait(lambda: not view._reader.running)
+                self.assertEqual(view.rules, [rule])
+                self.assertTrue(dialog.isVisible())
+                self.assertEqual(draft.text(), "Borrador sin guardar")
+                dialog.reject()
+                view._active_rule_dialog = None
+            query.reset_mock()
+            view._rule_write_pending = True
+            view._auto_refresh_timer.timeout.emit()
+            query.assert_not_called()
+            view._rule_write_pending = False
+
+    def test_failed_rule_poll_recovers_and_hide_stops_polling(self):
+        for view, query, rule in self.variants():
+            query.side_effect = RuntimeError(DIAGNOSTIC)
+            with self.assertLogs("hydrobox", level="ERROR"):
+                view._auto_refresh_timer.timeout.emit()
+                self.wait(lambda: not view._reader.running)
+            self.assertEqual(view._read_status, "error")
+            self.assertEqual(view.rules, [])
+            query.side_effect = None
+            view._auto_refresh_timer.timeout.emit()
+            self.wait(lambda: not view._reader.running)
+            self.assertEqual(view.rules, [rule])
+            query.reset_mock()
+            view.hide()
+            view._auto_refresh_timer.timeout.emit()
+            query.assert_not_called()
+            self.assertFalse(view._auto_refresh_timer.isActive())
+
+
+    def test_session_change_during_rule_poll_discards_old_snapshot(self):
+        for view, query, rule in self.variants():
+            read, entered, release = self.delayed([rule])
+            query.side_effect = read
+            view._auto_refresh_timer.timeout.emit()
+            self.assertTrue(entered.wait(1))
+            self.parent.current_id = 9
+            release.set()
+            self.wait(lambda: not view._reader.running)
+            self.assertEqual(view.rules, [])
+            self.assertEqual(view._read_status, "idle")
+            self.assertTrue(view._auto_refresh_timer.isActive())
+            query.side_effect = None
+            query.return_value = [{**rule, "name": "Sesión actual"}]
+            view._auto_refresh_timer.timeout.emit()
+            self.wait(lambda: not view._reader.running)
+            self.assertEqual(view.rules[0]["name"], "Sesión actual")
 
 
 if __name__ == "__main__":

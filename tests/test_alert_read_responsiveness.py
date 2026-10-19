@@ -322,5 +322,89 @@ class AlertReadResponsivenessTests(unittest.TestCase):
             self.assertNotIn("SELECT", repr(logs.output))
 
 
+    def test_timer_observes_remote_review_and_preserves_filter_and_identical_cards(self):
+        view = self.view()
+        view.filter_combo.setCurrentIndex(3)
+        card = view.cards_layout.itemAt(0).widget()
+        view._auto_refresh_timer.timeout.emit()
+        self.wait(lambda: not view._reader.running)
+        self.assertIs(view.cards_layout.itemAt(0).widget(), card)
+        view.repository.alerts = [{**_alert(), "status_key": "resolved"}]
+        view._auto_refresh_timer.start(20)
+        self.wait(lambda: view.alerts and view.alerts[0]["status_key"] == "resolved")
+        view._auto_refresh_timer.stop()
+        self.assertEqual(view.filter_combo.currentIndex(), 3)
+        self.assertEqual(len(view.action_buttons), 1)
+        self.assertEqual(view.service.acknowledged, [])
+
+    def test_slow_alert_poll_keeps_cards_and_coalesces_no_extra_queries(self):
+        view = self.view()
+        read, entered, release = self.delayed([_alert()])
+        with patch.object(view.repository, "list_alerts", side_effect=read) as query:
+            view._auto_refresh_timer.timeout.emit()
+            self.assertTrue(entered.wait(1))
+            generation = view._read_generation
+            for _ in range(10):
+                view._auto_refresh_timer.timeout.emit()
+            self.assertEqual(view._read_generation, generation)
+            self.assertFalse(view._load_again)
+            self.assertEqual(len(view.alerts), 1)
+            self.assertTrue(view.refresh_button.isEnabled())
+            release.set()
+            self.wait(lambda: not view._reader.running)
+        query.assert_called_once_with(limit=200)
+
+    def test_poll_does_not_replace_pending_human_review_or_retry_ack(self):
+        view = self.view()
+        for fails in (False, True):
+            read, entered, release = self.delayed([], fails=fails)
+            with patch.object(view.repository, "list_alerts", side_effect=read) as query:
+                view._auto_refresh_timer.timeout.emit()
+                self.assertTrue(entered.wait(1))
+                view._ack_pending = True
+                context = view._review_context = (object(),)
+                view._auto_refresh_timer.timeout.emit()
+                release.set()
+                self.wait(lambda: not view._reader.running)
+                self.assertIs(view._review_context, context)
+                self.assertTrue(view._ack_pending)
+                self.assertEqual(len(view.alerts), 1)
+                view._ack_pending = False
+                view._review_context = None
+            query.assert_called_once_with(limit=200)
+        self.assertEqual(view.service.acknowledged, [])
+
+    def test_failed_alert_poll_recovers_and_stops_when_hidden(self):
+        view = self.view()
+        with patch.object(view.repository, "list_alerts", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs(alerts.LOGGER, level="ERROR"):
+            view._auto_refresh_timer.timeout.emit()
+            self.wait(lambda: not view._reader.running)
+        self.assertEqual(view._load_status, "error")
+        self.assertEqual(view.alerts, [])
+        view._auto_refresh_timer.timeout.emit()
+        self.wait(lambda: not view._reader.running)
+        self.assertEqual(view._load_status, "ready")
+        with patch.object(view.repository, "list_alerts") as query:
+            view.hide()
+            view._auto_refresh_timer.timeout.emit()
+        query.assert_not_called()
+        self.assertFalse(view._auto_refresh_timer.isActive())
+
+
+    def test_session_change_during_alert_poll_discards_old_delivery(self):
+        view = self.view()
+        read, entered, release = self.delayed([{**_alert(), "status_key": "resolved"}])
+        with patch.object(view.repository, "list_alerts", side_effect=read):
+            view._auto_refresh_timer.timeout.emit()
+            self.assertTrue(entered.wait(1))
+            self.parent.current_id = 9
+            release.set()
+            self.wait(lambda: not view._reader.running)
+        self.assertEqual(view._load_status, "idle")
+        self.assertEqual(view.alerts, [])
+        self.assertEqual(view.service.acknowledged, [])
+
+
 if __name__ == "__main__":
     unittest.main()

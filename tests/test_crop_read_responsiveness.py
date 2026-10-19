@@ -110,7 +110,7 @@ class CropReadResponsivenessTests(unittest.TestCase):
             self.assertGreaterEqual(len(ticks), 3)
             self.assertEqual(set(ticks), {caller})
             applied, original = [], view._catalog_loaded
-            view._catalog_loaded = lambda *args: (applied.append(get_ident()), original(*args))
+            view._catalog_loaded = lambda *args, **kwargs: (applied.append(get_ident()), original(*args, **kwargs))
             release.set()
             self.wait(lambda: not view._reader.running)
         self.assertEqual(range_query.call_count, len(ROWS))
@@ -124,7 +124,7 @@ class CropReadResponsivenessTests(unittest.TestCase):
         view = self.view()
         read, entered, release = self.delayed(SELECTED)
         applied, original = [], view._catalog_loaded
-        view._catalog_loaded = lambda snapshot, owner: (applied.append(snapshot[0]), original(snapshot, owner))
+        view._catalog_loaded = lambda snapshot, owner, **kwargs: (applied.append(snapshot[0]), original(snapshot, owner, **kwargs))
         with patch.object(crops, "get_crops") as query, \
              patch.object(crops, "get_sensors_data", return_value=RANGES):
             query.side_effect = lambda **kwargs: read() if query.call_count == 1 else ROWS
@@ -361,6 +361,92 @@ class CropReadResponsivenessTests(unittest.TestCase):
         write.assert_called_once_with(8)
         self.assertEqual(len(spy), 0)
         self.assertIsNone(view._loaded_crops)
+
+
+    def test_timer_updates_selection_and_ranges_and_keeps_expanded_crop(self):
+        view = self.view()
+        with patch.object(crops, "get_crops", return_value=ROWS), \
+             patch.object(crops, "get_sensors_data", return_value=RANGES):
+            view.load_crops_async()
+            self.wait(lambda: not view._reader.running)
+        view.toggle_details(7)
+        card = view.details_frames[7]
+        with patch.object(crops, "get_crops", return_value=ROWS), \
+             patch.object(crops, "get_sensors_data", return_value=RANGES):
+            view._auto_refresh_timer.timeout.emit()
+            self.wait(lambda: not view._reader.running)
+        self.assertIs(view.details_frames[7], card)
+        updated = [{**row, "max": 7.2} for row in RANGES]
+        with patch.object(crops, "get_crops", return_value=SELECTED), \
+             patch.object(crops, "get_sensors_data", return_value=updated):
+            view._auto_refresh_timer.start(20)
+            self.wait(lambda: view._loaded_crops == SELECTED)
+            view._auto_refresh_timer.stop()
+        self.assertEqual(view.current_expanded, 7)
+        self.assertTrue(view.details_frames[7].isVisible())
+        self.assertEqual(view._range_snapshots[7], updated)
+        self.assertIn("7.2", self.labels(view))
+
+    def test_slow_poll_and_late_selector_do_not_clear_cards_or_queue_reads(self):
+        view = self.view()
+        for fails in (False, True):
+            read, entered, release = self.delayed(SELECTED, fails=fails)
+            with patch.object(crops, "get_crops", side_effect=read) as query, \
+                 patch.object(crops, "get_sensors_data", return_value=RANGES):
+                view._auto_refresh_timer.timeout.emit()
+                self.assertTrue(entered.wait(1))
+                for _ in range(10):
+                    view._auto_refresh_timer.timeout.emit()
+                self.assertFalse(view._catalog_again)
+                self.assertEqual(view._loaded_crops, ROWS)
+                view.dialog = QDialog(view)
+                view.dialog.show()
+                release.set()
+                self.wait(lambda: not view._reader.running)
+                self.assertEqual(view._loaded_crops, ROWS)
+                self.assertTrue(view.dialog.isVisible())
+                view.dialog.close()
+            query.assert_called_once_with(strict=True)
+        view._selection_pending = True
+        with patch.object(crops, "get_crops") as query:
+            view._auto_refresh_timer.timeout.emit()
+        query.assert_not_called()
+        view._selection_pending = False
+
+    def test_failed_poll_recovers_and_hidden_crop_page_does_not_poll(self):
+        view = self.view()
+        with patch.object(crops, "get_crops", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs(crops.LOGGER, level="ERROR"):
+            view._auto_refresh_timer.timeout.emit()
+            self.wait(lambda: not view._reader.running)
+        self.assertEqual(view._catalog_status, "error")
+        with patch.object(crops, "get_crops", return_value=ROWS) as query, \
+             patch.object(crops, "get_sensors_data", return_value=RANGES):
+            view._auto_refresh_timer.timeout.emit()
+            self.wait(lambda: not view._reader.running)
+            self.assertEqual(view._catalog_status, "ready")
+            query.reset_mock()
+            view.hide()
+            view._auto_refresh_timer.timeout.emit()
+        query.assert_not_called()
+        self.assertFalse(view._auto_refresh_timer.isActive())
+
+
+    def test_session_change_during_crop_poll_discards_old_catalog(self):
+        for fails in (False, True):
+            self.parent.current_id = 7
+            view = self.view()
+            read, entered, release = self.delayed(SELECTED, fails=fails)
+            with patch.object(crops, "get_crops", side_effect=read), \
+                 patch.object(crops, "get_sensors_data", return_value=RANGES):
+                view._auto_refresh_timer.timeout.emit()
+                self.assertTrue(entered.wait(1))
+                self.parent.current_id = 9
+                release.set()
+                self.wait(lambda: not view._reader.running)
+            self.assertIsNone(view._loaded_crops)
+            self.assertIsNone(view._range_snapshots)
+            self.assertEqual(view._catalog_status, "idle")
 
 
 if __name__ == "__main__":

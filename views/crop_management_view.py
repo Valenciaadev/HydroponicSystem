@@ -60,6 +60,9 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self._selection_timer.setSingleShot(True)
         self._selection_timer.timeout.connect(self._deliver_queued_selection)
         self._init_crop_writes()
+        self._auto_refresh_timer = QTimer(self)
+        self._auto_refresh_timer.setInterval(15000)
+        self._auto_refresh_timer.timeout.connect(self._poll_crops)
         self.init_ui()
 
 
@@ -191,6 +194,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
 
         # --- Scroll Area para las hortalizas ---
         scroll_area = QScrollArea()
+        self.list_scroll = scroll_area
         scroll_area.setWidgetResizable(True)
         scroll_area.setStyleSheet("""
             QScrollArea {
@@ -545,7 +549,16 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self.details_frames.clear()
         self.current_expanded = None
 
-    def load_crops_async(self):
+    def _can_poll_crops(self):
+        return (self._accept_reads and self.isVisible() and not self._selection_pending
+                and not self._selection_writer.running
+                and (self.dialog is None or not self.dialog.isVisible()))
+
+    def _poll_crops(self):
+        if self._can_poll_crops() and not self._reader.running:
+            self.load_crops_async(background=True)
+
+    def load_crops_async(self, *, background=False):
         if not self._accept_reads:
             self._catalog_again = True
             return False
@@ -555,13 +568,14 @@ class CropManagementView(CropWriteLifecycle, QWidget):
             self.select_crop_button.setEnabled(False)
             self.update_button_text()
             return False
-        self._catalog_status = "loading"
-        self._loaded_crops = None
-        self._clear_catalog()
-        self.crops_layout.addWidget(EmptyStateCard("Cargando cultivos", "Espera mientras se consultan el catálogo y los rangos."))
-        self.refresh_button.setEnabled(False)
-        self.select_crop_button.setEnabled(False)
-        self.update_button_text()
+        if not background:
+            self._catalog_status = "loading"
+            self._loaded_crops = None
+            self._clear_catalog()
+            self.crops_layout.addWidget(EmptyStateCard("Cargando cultivos", "Espera mientras se consultan el catálogo y los rangos."))
+            self.refresh_button.setEnabled(False)
+            self.select_crop_button.setEnabled(False)
+            self.update_button_text()
         if self._reader.running:
             self._catalog_again = True
             self._reader.cancel_delivery()
@@ -583,24 +597,34 @@ class CropManagementView(CropWriteLifecycle, QWidget):
                         ranges[crop["id"]] = None
                 return crops, ranges
             def failed(error):
+                if background and not self._can_poll_crops():
+                    return
                 if self._read_owner_matches(user_id):
                     self._catalog_unavailable(error)
                 else:
+                    self._clear_catalog()
+                    self._loaded_crops = self._range_snapshots = None
                     self._catalog_status = "idle"
-            return self._reader.start(snapshot, lambda value: self._catalog_loaded(value, user_id), failed)
+            return self._reader.start(snapshot, lambda value: self._catalog_loaded(value, user_id, background=background), failed)
         except Exception as error:
             self._catalog_unavailable(error)
             self._catalog_finished()
             return False
 
-    def _catalog_loaded(self, snapshot, user_id):
+    def _catalog_loaded(self, snapshot, user_id, *, background=False):
         try:
+            if background and not self._can_poll_crops():
+                return
             if not self._read_owner_matches(user_id):
                 self._clear_catalog()
-                self._loaded_crops = None
+                self._loaded_crops = self._range_snapshots = None
                 self._catalog_status = "idle"
                 return
             crops, ranges = snapshot
+            if background and self._catalog_status == "ready" and (crops, ranges) == (self._loaded_crops, self._range_snapshots):
+                return
+            expanded = self.current_expanded
+            scroll = self.list_scroll.verticalScrollBar().value()
             self._clear_catalog()
             self._loaded_crops, self._range_snapshots = crops, ranges
             self._catalog_status = "ready"
@@ -608,6 +632,11 @@ class CropManagementView(CropWriteLifecycle, QWidget):
                 self.crops_layout.addWidget(EmptyStateCard("No hay cultivos disponibles", "El catálogo no contiene cultivos."))
             for crop in crops:
                 self.add_crop_card(crop["id"], crop["name"], crop["selected"])
+            if background:
+                if expanded in self.details_frames:
+                    self.toggle_details(expanded)
+                self.list_scroll.widget().layout().activate()
+                self.list_scroll.verticalScrollBar().setValue(scroll)
         except Exception as error:
             self._catalog_unavailable(error)
 
@@ -618,7 +647,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self._loaded_crops = self._range_snapshots = None
         self._catalog_status = "error"
         self._clear_catalog()
-        self.crops_layout.addWidget(EmptyStateCard("No se pudo cargar el catálogo", "Pulsa Actualizar para reintentar."))
+        self.crops_layout.addWidget(EmptyStateCard("No se pudo cargar el catálogo", "Se reintentará automáticamente mientras esta vista esté abierta."))
 
     def _catalog_finished(self):
         if self._reader.running or self._selection_writer.running:
@@ -647,6 +676,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
                 self.selection_notice.show()
 
     def hideEvent(self, event):
+        self._auto_refresh_timer.stop()
         self._selection_timer.stop()
         self._selection_callback = None
         self._selection_epoch += 1
@@ -673,6 +703,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self._accept_reads = True
         if self._defer_load and self._catalog_status == "idle":
             self.load_crops_async()
+        self._auto_refresh_timer.start()
 
     def add_crop_card(self, crop_id, name, selected, details_height=250):
         crop_icons = {
@@ -788,7 +819,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
                       component="crop_management", operation="load_ranges",
                       exception_type=type(error).__name__, outcome="failed")
             sensors_data = []
-            unavailable = QLabel("No se pudieron cargar los rangos. Vuelve a abrir la aplicación para reintentar.")
+            unavailable = QLabel("No se pudieron cargar los rangos. Se reintentará automáticamente mientras esta vista esté abierta.")
             unavailable.setWordWrap(True)
             unavailable.setAlignment(Qt.AlignCenter)
             details_layout.addWidget(unavailable)

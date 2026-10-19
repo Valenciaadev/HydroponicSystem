@@ -2,6 +2,7 @@
 import logging
 from functools import wraps
 
+from PyQt5.QtCore import QTimer
 from PyQt5.QtWidgets import QDialog
 
 from views.background import BackgroundCall
@@ -74,6 +75,9 @@ class RuleReadLifecycle(RuleWriteLifecycle):
         self._execution_history_reader = BackgroundCall(self)
         self._execution_history_reader.finished.connect(self._execution_history_finished)
         self._execution_history_request = None
+        self._auto_refresh_timer = QTimer(self)
+        self._auto_refresh_timer.setInterval(15000)
+        self._auto_refresh_timer.timeout.connect(self._poll_rules)
 
     def _invalidate_rule_reads(self):
         self._read_generation += 1
@@ -95,7 +99,7 @@ class RuleReadLifecycle(RuleWriteLifecycle):
         self.rules_layout.addWidget(EmptyStateCard(
             "Cargando reglas…" if loading else "Lectura pendiente",
             "La lista aparecerá al terminar la consulta." if loading else
-            "Abre esta vista o pulsa Actualizar para consultar las reglas.",
+            "La lista se consultará automáticamente mientras esta vista esté abierta.",
         ))
 
     def _owns_rule_read(self, generation, owner):
@@ -107,10 +111,21 @@ class RuleReadLifecycle(RuleWriteLifecycle):
             matches = False
         if not matches:
             self.stop_reads()
-            self._accept_reads = self.isVisible()  # Explicit retry on the current page.
+            self._accept_reads = self.isVisible()
+            if self._accept_reads:
+                self._auto_refresh_timer.start()
         return matches
 
-    def refresh_async(self):
+    def _can_poll_rules(self):
+        return (self._accept_reads and self.isVisible() and not self._mutation_active
+                and self._active_rule_dialog is None and self._history_dialog is None
+                and not self._rule_write_pending)
+
+    def _poll_rules(self):
+        if self._can_poll_rules() and not self._reader.running:
+            self.refresh_async(background=True)
+
+    def refresh_async(self, *, background=False):
         if not self._accept_reads:
             return
         if self._rule_write_request is not None:
@@ -120,9 +135,12 @@ class RuleReadLifecycle(RuleWriteLifecycle):
         if self._mutation_active:
             self._read_again = True
             return
-        self._invalidate_rule_reads()
-        self._read_status = "loading"
-        self._pending_rules(loading=True)
+        if background:
+            self._read_generation += 1
+        else:
+            self._invalidate_rule_reads()
+            self._read_status = "loading"
+            self._pending_rules(loading=True)
         if self._reader.running:
             self._read_again = True
             return
@@ -134,14 +152,32 @@ class RuleReadLifecycle(RuleWriteLifecycle):
             self._rule_write_read_completed(failed=True)
             return
         generation = self._read_generation
+        if background and owner != self._read_owner:
+            self._read_status = "loading"
+            self._pending_rules(loading=True)
         self._read_owner = owner
 
         def loaded(rows):
+            if background and not self._can_poll_rules():
+                return
             if self._owns_rule_read(generation, owner):
+                if background and self._read_status == "ready" and rows == self.rules:
+                    return
+                notice = ((self.notice.text(), self.notice.property("notice"))
+                          if background and self._read_status == "ready"
+                          and not self.notice.isHidden() else None)
+                scroll = self.scroll.verticalScrollBar().value()
                 self._loaded_rules(rows)
+                if background and self._read_status == "ready":
+                    self.scroll.widget().layout().activate()
+                    self.scroll.verticalScrollBar().setValue(scroll)
+                    if notice:
+                        self._show_notice(notice[0], error=notice[1] == "error")
             self._rule_write_read_completed(failed=self._read_status == "error")
 
         def failed(error):
+            if background and not self._can_poll_rules():
+                return
             if self._owns_rule_read(generation, owner):
                 self._failed_rules(error)
             self._rule_write_read_completed(failed=True)
@@ -186,6 +222,7 @@ class RuleReadLifecycle(RuleWriteLifecycle):
             self._loaded_rules(rows)
 
     def stop_reads(self):
+        self._auto_refresh_timer.stop()
         self._accept_reads = False
         self._interaction_epoch += 1
         self._invalidate_rule_reads()
@@ -448,6 +485,7 @@ class RuleReadLifecycle(RuleWriteLifecycle):
         self._accept_reads = True
         if self._read_status == "idle":
             self.refresh_async()
+        self._auto_refresh_timer.start()
 
     def hideEvent(self, event):
         self._stop_rule_reads_safely()

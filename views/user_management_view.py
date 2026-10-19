@@ -16,7 +16,7 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from PyQt5.QtCore import QSize, Qt, pyqtSignal
+from PyQt5.QtCore import QSize, QTimer, Qt, pyqtSignal
 from PyQt5.QtGui import QFont, QIcon, QPixmap
 
 from config.security import PASSWORD_MIN_LENGTH, hash_password
@@ -129,6 +129,9 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
         self._load_status = "idle"
         self._init_user_interactions()
         self._init_user_writes()
+        self._auto_refresh_timer = QTimer(self)
+        self._auto_refresh_timer.setInterval(15000)
+        self._auto_refresh_timer.timeout.connect(self._poll_users)
         self.init_ui()
 
     def init_ui(self):
@@ -286,6 +289,7 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
 
         # Scroll
         scroll_area = QScrollArea()
+        self.list_scroll = scroll_area
         scroll_area.setWidgetResizable(True)
         scroll_area.setStyleSheet("""
             QScrollArea {
@@ -452,7 +456,15 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
         self.refresh_button.setText("Cargando…")
         self.refresh_button.setEnabled(False)
 
-    def load_data_async(self):
+    def _can_poll_users(self):
+        return (self._accept_reads and self.isVisible() and not self._user_write_pending
+                and self._user_interaction is None)
+
+    def _poll_users(self):
+        if self._can_poll_users() and not self._reader.running:
+            self.load_data_async(background=True)
+
+    def load_data_async(self, *, background=False):
         if self._user_write_request is not None:
             self._load_again = True
             if self._accept_reads:
@@ -470,28 +482,42 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
             user_id = self._current_user_id()  # UI snapshot, never call Qt in worker.
             query = USER_REPOSITORY.list_users
             self._load_again = False
-            self._loading_users()
+            if not background or user_id != self._users_owner:
+                self._loading_users()
+            def failed(error):
+                if not background or self._can_poll_users():
+                    self._users_unavailable(error)
             return self._reader.start(
                 lambda: query(active_only=True),
-                lambda rows: self._apply_user_snapshot(rows, user_id),
-                self._users_unavailable,
+                lambda rows: self._apply_user_snapshot(rows, user_id, background=background),
+                failed,
             )
         except Exception as error:
             self._users_unavailable(error)
             self._read_finished()
             return False
 
-    def _apply_user_snapshot(self, rows, requested_user_id):
+    def _apply_user_snapshot(self, rows, requested_user_id, *, background=False):
         try:
+            if background and not self._can_poll_users():
+                return
             if not self._accept_reads or requested_user_id != self._current_user_id():
                 self.all_users = []
                 self.clear_user_list()
                 self._load_status = "idle"
-                self.load_notice.setText("La sesión cambió. Actualiza la lista para continuar.")
+                self.load_notice.setText("La sesión cambió. La lista vigente se consultará automáticamente mientras esta vista esté abierta.")
                 self.load_notice.show()
                 self._user_write_read_completed()
                 return
-            self.all_users = [_to_legacy_user(row) for row in rows if row["id"] != requested_user_id]
+            users = [_to_legacy_user(row) for row in rows if row["id"] != requested_user_id]
+            same_owner = self._users_owner == requested_user_id
+            if background and same_owner and self._load_status == "ready" and users == self.all_users:
+                return
+            notice = (self.load_notice.text()
+                      if background and same_owner and self._load_status == "ready"
+                      and not self.load_notice.isHidden() else None)
+            scroll = self.list_scroll.verticalScrollBar().value()
+            self.all_users = users
             self._load_status = "ready"
             self._users_owner = requested_user_id
             self.load_notice.hide()
@@ -500,6 +526,12 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
                 self.show_no_results_message()
             else:
                 self.filter_users()  # Apply the current search/role, not old values.
+            if background:
+                self.list_scroll.widget().layout().activate()
+                self.list_scroll.verticalScrollBar().setValue(scroll)
+                if notice:
+                    self.load_notice.setText(notice)
+                    self.load_notice.show()
             self._user_write_read_completed()
         except Exception as error:
             self._users_unavailable(error)
@@ -511,7 +543,7 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
         self.all_users = []
         self._load_status = "error"
         self.clear_user_list()
-        self.load_notice.setText("No se pudieron cargar los usuarios. Comprueba la conexión y pulsa Actualizar.")
+        self.load_notice.setText("No se pudieron cargar los usuarios. Se reintentará automáticamente mientras esta vista esté abierta.")
         self.load_notice.show()
 
         self._user_write_read_completed(failed=True)
@@ -530,6 +562,7 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
             self.load_data_async()
 
     def hideEvent(self, event):
+        self._auto_refresh_timer.stop()
         self._accept_reads = False
         self._stop_user_interactions()
         self._load_again = False
@@ -544,6 +577,7 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
         self._accept_reads = True
         if self._load_status == "idle":
             self.load_data_async()
+        self._auto_refresh_timer.start()
 
     def filter_users(self):
         """Filtra usuarios por texto de búsqueda y tipo de usuario"""
