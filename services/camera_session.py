@@ -1,140 +1,54 @@
-"""Memory-only human camera sidecar. All network operations belong in a worker.
+"""Camera grants extend the shared human API session; network runs in workers.
 
-invalidate() alone is non-blocking and safe for the UI logout/expiry path. Its
-returned ticket is consumed by cleanup() in a worker. Generation checks prevent
-in-flight sign-in/create/refresh from resurrecting a cancelled session.
+The current camera UI keeps its existing expiry behavior until Main adopts the
+single API login. No second token store or Core identity mapping lives here.
 """
 from dataclasses import dataclass, field
-from threading import Lock
 import time
 from uuid import uuid4
 
-from services.camera_api import CameraAPIError
+from services.api_client import APIError as CameraAPIError
+from services.api_session import APIHumanSession, SessionCleanupTicket
 
 
 @dataclass(frozen=True)
-class CleanupTicket:
-    pair: object = field(repr=False)
+class CleanupTicket(SessionCleanupTicket):
     grant: object = field(repr=False)
 
 
-class CameraSession:
+class CameraSession(APIHumanSession):
     def __init__(self, api, clock=time.time):
-        self.api = api
-        self.clock = clock
-        self._state = Lock()
-        self._operation = Lock()
-        self._generation = 0
-        self._pair = self._principal = self._grant = self._pending_key = None
+        super().__init__(api, clock)
+        self._grant = self._pending_key = None
 
-    @property
-    def principal(self):
-        with self._state:
-            return self._principal
+    def _ticket_locked(self):
+        return CleanupTicket(self._pair, self._grant)
 
-    def _version(self):
-        with self._state:
-            return self._generation
+    def _clear_locked(self):
+        super()._clear_locked()
+        self._grant = self._pending_key = None
 
-    @property
-    def generation(self):
-        return self._version()
-
-    def _check(self, generation):
-        with self._state:
-            if generation != self._generation:
-                raise CameraAPIError("cancelled")
-
-    def invalidate(self):
-        with self._state:
-            self._generation += 1
-            ticket = CleanupTicket(self._pair, self._grant)
-            self._pair = self._principal = self._grant = self._pending_key = None
-            return ticket
-
-    def expire_if_due(self):
-        """UI timer hook: detach secrets immediately; return cleanup work or None."""
-        with self._state:
-            due = ((self._grant is not None and self._grant.expires_at <= self.clock())
-                   or (self._pair is not None and self._pair.refresh_expires_at <= self.clock()))
-            if not due:
-                return None
-            self._generation += 1
-            ticket = CleanupTicket(self._pair, self._grant)
-            self._pair = self._principal = self._grant = self._pending_key = None
-            return ticket
+    def _expires_locked(self):
+        return (super()._expires_locked()
+                or (self._grant is not None and self._grant.expires_at <= self.clock()))
 
     def cleanup(self, ticket):
-        """Best effort, no retry of rotating refresh tokens. Caller can report false."""
-        if ticket.pair is None:
-            return True
         succeeded = True
-        if ticket.grant is not None:
+        grant = getattr(ticket, "grant", None)
+        if ticket.pair is not None and grant is not None:
             try:
-                self.api.close(ticket.pair.access_token, ticket.grant.session_uuid)
+                self.api.close(ticket.pair.access_token, grant.session_uuid)
             except CameraAPIError:
                 succeeded = False
-        try:
-            self.api.logout(ticket.pair.access_token)
-        except CameraAPIError:
-            succeeded = False
-        return succeeded
-
-    def sign_in(self, email, password, expected_generation=None):
-        generation = self._version() if expected_generation is None else expected_generation
-        with self._operation:
-            self._check(generation)
-            with self._state:
-                if self._pair is not None:
-                    raise CameraAPIError("conflict")
-            pair = None
-            try:
-                pair = self.api.issue(email, password)
-                if pair.access_expires_at <= self.clock() or pair.refresh_expires_at <= self.clock():
-                    raise CameraAPIError("unauthorized")
-                principal = self.api.principal(pair.access_token)
-                with self._state:
-                    if generation != self._generation:
-                        raise CameraAPIError("cancelled")
-                    self._pair, self._principal = pair, principal
-                return principal
-            except CameraAPIError:
-                self.cleanup(CleanupTicket(pair, None))
-                raise
+        return super().cleanup(ticket) and succeeded
 
     def open_camera(self, expected_generation=None):
         generation = self._version() if expected_generation is None else expected_generation
         with self._operation:
-            self._check(generation)
-            with self._state:
-                pair, grant = self._pair, self._grant
-            if pair is None:
-                raise CameraAPIError("unauthorized")
-            refreshing = False
             try:
-                if pair.refresh_expires_at <= self.clock():
-                    raise CameraAPIError("unauthorized")
-                if pair.access_expires_at <= self.clock() + 30:
-                    # A timeout may have consumed refresh on server: fail closed,
-                    # discard it; never replay a rotating token automatically.
-                    refreshing = True
-                    pair = self.api.refresh(pair.refresh_token)
-                    with self._state:
-                        cancelled = generation != self._generation
-                        if not cancelled:
-                            self._pair = pair
-                    if cancelled:
-                        self.cleanup(CleanupTicket(pair, grant))
-                        raise CameraAPIError("cancelled")
-                    if pair.access_expires_at <= self.clock() or pair.refresh_expires_at <= self.clock():
-                        raise CameraAPIError("unauthorized")
-                    refreshing = False
-                principal = self.api.principal(pair.access_token)
-                self._check(generation)
+                pair, principal = self._authorize_locked(generation)
                 with self._state:
-                    if generation != self._generation:
-                        raise CameraAPIError("cancelled")
-                    self._principal = principal
+                    grant = self._grant
                 if grant is not None and grant.expires_at > self.clock():
                     return grant
                 if grant is not None:
@@ -162,12 +76,6 @@ class CameraSession:
             except CameraAPIError as error:
                 # Never invalidate a newer generation owned by another login.
                 if error.code in ("unauthorized", "forbidden", "cancelled", "invalid_response"):
-                    with self._state:
-                        current = generation == self._generation
-                    if current:
-                        self.cleanup(self.invalidate())
-                elif refreshing:
-                    # Refresh error, including timeout/reuse: no automatic replay.
                     with self._state:
                         current = generation == self._generation
                     if current:

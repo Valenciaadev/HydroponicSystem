@@ -1,0 +1,150 @@
+"""One memory-only human API identity, independent of Qt, Core and media.
+
+Network methods run in a worker. invalidate() only detaches local state; its
+ticket must be cleaned up in a worker. Refresh is serialized and never replayed
+after an uncertain response. A cancelled operation cannot revive a session.
+"""
+from dataclasses import dataclass, field
+from threading import Lock
+import time
+
+from services.api_client import APIError
+
+
+@dataclass(frozen=True)
+class SessionCleanupTicket:
+    pair: object = field(repr=False)
+
+
+class APIHumanSession:
+    def __init__(self, api, clock=time.time):
+        self.api = api
+        self.clock = clock
+        self._state = Lock()
+        self._operation = Lock()
+        self._generation = 0
+        self._pair = self._principal = None
+
+    @property
+    def principal(self):
+        with self._state:
+            return self._principal
+
+    def _version(self):
+        with self._state:
+            return self._generation
+
+    @property
+    def generation(self):
+        return self._version()
+
+    def _check(self, generation):
+        with self._state:
+            if generation != self._generation:
+                raise APIError("cancelled")
+
+    def _ticket_locked(self):
+        return SessionCleanupTicket(self._pair)
+
+    def _clear_locked(self):
+        self._pair = self._principal = None
+
+    def _detach_locked(self):
+        self._generation += 1
+        ticket = self._ticket_locked()
+        self._clear_locked()
+        return ticket
+
+    def invalidate(self):
+        """Non-blocking local logout; does not assert remote revocation."""
+        with self._state:
+            return self._detach_locked()
+
+    def _expires_locked(self):
+        return self._pair is not None and self._pair.refresh_expires_at <= self.clock()
+
+    def expire_if_due(self):
+        with self._state:
+            return self._detach_locked() if self._expires_locked() else None
+
+    def cleanup(self, ticket):
+        """Best-effort remote logout, once; never retains a password or token."""
+        if ticket.pair is None:
+            return True
+        try:
+            self.api.logout(ticket.pair.access_token)
+            return True
+        except APIError:
+            return False
+
+    def sign_in(self, email, password, expected_generation=None):
+        generation = self._version() if expected_generation is None else expected_generation
+        with self._operation:
+            self._check(generation)
+            with self._state:
+                if self._pair is not None:
+                    raise APIError("conflict")
+            pair = None
+            try:
+                pair = self.api.issue(email, password)
+                self._validate_pair(pair)
+                principal = self.api.principal(pair.access_token)
+                self._validate_pair(pair)
+                with self._state:
+                    if generation != self._generation:
+                        raise APIError("cancelled")
+                    self._pair, self._principal = pair, principal
+                return principal
+            except APIError:
+                self.cleanup(SessionCleanupTicket(pair))
+                raise
+
+    def _validate_pair(self, pair):
+        if pair.access_expires_at <= self.clock() or pair.refresh_expires_at <= self.clock():
+            raise APIError("unauthorized")
+
+    def _authorize_locked(self, generation):
+        """Called with operation lock, never with the state lock across I/O."""
+        self._check(generation)
+        with self._state:
+            pair, previous = self._pair, self._principal
+        if pair is None:
+            raise APIError("unauthorized")
+        refreshing = False
+        try:
+            if pair.refresh_expires_at <= self.clock():
+                raise APIError("unauthorized")
+            if pair.access_expires_at <= self.clock() + 30:
+                refreshing = True
+                pair = self.api.refresh(pair.refresh_token)
+                with self._state:
+                    cancelled = generation != self._generation
+                    if not cancelled:
+                        self._pair = pair
+                if cancelled:
+                    self.cleanup(SessionCleanupTicket(pair))
+                    raise APIError("cancelled")
+                self._validate_pair(pair)
+                refreshing = False
+            principal = self.api.principal(pair.access_token)
+            self._validate_pair(pair)
+            if principal.principal_uuid != previous.principal_uuid:
+                raise APIError("unauthorized")
+            with self._state:
+                if generation != self._generation:
+                    raise APIError("cancelled")
+                self._principal = principal
+            return pair, principal
+        except APIError as error:
+            if refreshing or error.code in ("unauthorized", "forbidden", "invalid_response"):
+                with self._state:
+                    ticket = self._detach_locked() if generation == self._generation else None
+                if ticket is not None:
+                    self.cleanup(ticket)
+            raise
+
+    def refresh_identity(self, expected_generation=None):
+        """Revalidate role/site/scopes without exposing bearer tokens to the UI."""
+        generation = self._version() if expected_generation is None else expected_generation
+        with self._operation:
+            return self._authorize_locked(generation)[1]

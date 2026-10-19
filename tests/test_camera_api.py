@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 
 from config.camera_api import CameraAPIConfig, https_origin
 from services.camera_api import (CameraAPI, CameraAPIError, CameraGrant,
-                                 HTTPSJSONTransport, TokenPair, _NoRedirects)
+                                 CameraPrincipal, HTTPSJSONTransport, TokenPair, _NoRedirects)
 from services.camera_session import CameraSession
 
 
@@ -252,7 +252,9 @@ class CameraSessionTests(unittest.TestCase):
     def setUp(self):
         self.api = Mock()
         self.api.issue.return_value = TokenPair("synthetic-access", 1900, "synthetic-refresh", 10000)
-        self.api.principal.return_value = object()
+        self.api.principal.return_value = CameraPrincipal(
+            PRINCIPAL_UUID, "API User", "api@example.invalid", "operator",
+            (CONFIG.site_key,), ("profile:read", "camera:read"))
         self.api.create.return_value = CameraGrant(SESSION_UUID, CONFIG.site_key,
                                                   GRANT_DATA["playback_url"], "synthetic-media", 1300,
                                                   "requested")
