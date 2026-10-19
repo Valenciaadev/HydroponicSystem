@@ -1428,6 +1428,13 @@ proceso y barrera Main/Home con sus pruebas. La aceptación no acredita wiring
 implementado ni autoriza publicar0119da5 o los nuevos commits. No cambios de
 SQL/contrato/hardware. Evidencia del job: DESKTOP_HISTORY_PDF_JOB.md.
 
+Enmienda PROPUESTA2026-10-19, NO aceptada ni implementada: separar refresco
+automático por nuevas mediciones de cambios explícitos de intención; PDF del
+corte al pulsar Exportar mientras Historial sigue vivo. Mantener cancelación
+pre-admisión por filtro/Actualizar manual/hide/logout/exit y guardado admitido.
+Detalle y evidencia: DESKTOP_HISTORY_PDF_COMMIT_POLICY.md. Pedir aceptación
+funcional antes de implementar; la autorización de push de dc17b95 no la incluye.
+
 Revisable: Yes
 
 ## DEC-085 — Corte completo temporal para paginar Historial sin perder filas

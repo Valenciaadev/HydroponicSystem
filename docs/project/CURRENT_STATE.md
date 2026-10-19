@@ -2,11 +2,12 @@
 
 Actualizado: **2026-10-19**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: push autorizado hasta5402f95 cumplido. CI39281813778
-QUEUED ambos jobs, intento1, sin pasos ejecutados; no declararla SUCCESS.
-Listas visibles Usuarios/Cultivos/Automation/Smart Rules/Avisos con refresco
-automático15s implementado localmente en4cacfe6.492 regresiones por perfil
-Windows/Linux PASS y80 finales por perfil tras ajustes de sesión/entrega.
+HD-022 / Desktop #27: push autorizado4cacfe6/dc17b95 cumplido. Propia CI39285507387
+inconsistente: run SUCCESS, ARM64 SUCCESS, amd64 QUEUED sin pasos; no afirmar ambos.
+CI anterior39281813778 sobre5402f95 SUCCESS ambos
+intento1,1290/1245 UI/API; no atribuirla al sucesor. Diagnóstico Historial/PDF
+confirmado sin cambiar runtime:89 regresiones y3 sondas por perfil Windows/Linux
+PASS. Enmienda mínima de DEC-084 PROPUESTA, espera aprobación funcional.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
 #27 sigue abierta; CI pendiente, convivencia Historial/PDF y cierre de
 documentación/aceptación pendientes. Servidor doméstico inventariado; acceso
@@ -16,7 +17,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `5402f95` por push autorizado; CI39281813778 QUEUED ambos intento1; última SUCCESS39224834906 sobre e8e7a5a | `4cacfe6` listas automáticas y continuidad; push nuevo no autorizado |
+| Desktop `feature/db-v2` | `dc17b95` por push autorizado; CI39285507387 run success/ARM64 success/amd64 queued, inconsistente; anterior5402f95/CI39281813778 SUCCESS ambos | diagnóstico/enmienda PDF documental, sin runtime nuevo; aprobación funcional y push nuevos pendientes |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -162,12 +163,14 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Sensores/Inicio publicados hasta5402f95, CI39281813778 aún en cola.
-  Listas visibles automáticas completadas localmente en4cacfe6: consultas15s
-  solo visibles/sin interacción o WRITE, sin nuevas colas/escrituras/SQL.
-  492 regresiones por perfil y80 finales por perfil Windows/Linux PASS.
-  Próximo: verificar CI y revisar convivencia refresco Historial/PDF respetando
-  DEC-084, sin cambiar política aceptada silenciosamente. Auditoría de
+- Subfase: **Listas visibles4cacfe6 publicadas condc17b95, CI39285507387 inconsistente:
+  run success/ARM64 success/amd64 queued, sin dar por verificados ambos.
+  Sensores/Inicio sobre5402f95 ya con propia CI39281813778 SUCCESS ambos.
+  Causa de cancelación PDF por medición reproducida con señal/debounce reales;
+  89 regresiones y3 sondas PASS por perfil Windows/Linux. Enmienda DEC-084
+  PROPUESTA, aún no aceptada: PDF de datos capturados al Exportar, Historial vivo,
+  nuevas mediciones no cancelan. Antes de implementar pedir aceptación, conservar
+  cancelación por acciones explícitas/sesión y guardado admitido. Auditoría de
   alcance conservada, DEC-085 retirada. CTRL-01 productivo Disabled sigue real;
   documentación/aceptación restantes, #27 abierta**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
@@ -187,6 +190,44 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-19: usuario autoriza publicar4cacfe6/dc17b95 y auditar Historial/PDF.
+Push cumplido a origin/feature/db-v2, SHA dc17b9583e093d1d9e91321b90648f306c4f870b.
+Su CI39285507387 intento1: última consulta run completed/success, ARM64 success,
+pero amd64 queued sin pasos. Endpoint jobs confirma la contradicción; no afirmar
+éxito conjunto ni reejecutar/cancelar para ocultarlo. Anterior39281813778 sobre
+5402f95 SUCCESS ambos intento1:1290/1245 UI/API,
+cinco nuevas guardas Sensores/Inicio confirmadas en ambos logs, scripts15, media27
+por arquitectura y pipeline/artifacts/lifecycle verdes. Sin rerun/cancel remoto.
+Evidencia QA pdf-refresh-audit/{previous-ci.json,previous-ci.log,published-ci.json}.
+
+Auditoría sin cambios runtime/SQL/UI ni tests de producto: nueva medición emite
+edge_measurement_saved y dispara debounce300ms/READ forzada; _history_notice
+limpia snapshot e invalida PDF, y su revalidación también exige el snapshot y
+generación de READ originales. Durante selector no arranca job, durante render
+cancela, después de permiso final mantiene único guardado. Tres sondas Main/
+History/coordinador reales con ports fake, datos nuevos visibles y sesión/filtro
+constantes: PASS Windows2.161s/Linux1.962s.89 regresiones existentes PASS
+Windows nativo20.070s/Linux18.072s, sin DB/hardware. QA fuera de repo en
+.hydrobox-review-20261019/pdf-refresh-audit/probe.py y logs probe-windows-native,
+probe-linux,windows-native,linux. No es una implementación de la excepción.
+
+Primer intento Windows sandbox:21 fallos por reemplazo temporal, no esconderlos
+ni cambiar producto. Diagnóstico mínimo: os.replace en TEMP del usuario devuelve
+PermissionError/errno13/WinError5; dentro de QA workspace funciona. Job conserva
+PDF_SAVE_UNCONFIRMED/PermissionError. Repetición nativa con permisos adecuados:
+89/89 y3/3 PASS; fuente sin modificar. Logs windows.log/probe-windows-diagnostic
+conservan los fallos iniciales. Linux aislado no reproduce restricción Windows.
+
+Propuesta funcional acotada en DESKTOP_HISTORY_PDF_COMMIT_POLICY.md/DEC-084:
+el PDF conserva periodo/datos al pulsar Exportar y nuevos refrescos automáticos
+(incluido su error READ) no lo revocan; Historial continúa actualizando. Mantener
+cancelación pre-admisión por filtro/Actualizar manual/hide/logout/exit y único
+guardado admitido. Usar tuplas congeladas existentes, liberar referencia al
+terminar, sin copia/DB/spool/cache/worker extra. NO aceptada ni implementada;
+HARD GATE I antes de cambiar este comportamiento acordado. #27 sigue abierta.
+
+### Listas automáticas anteriores (publicadas, CI propia todavía pendiente)
 
 2026-10-19: usuario autoriza publicar los cuatro commits hasta5402f95 y continuar.
 Push cumplido a origin/feature/db-v2, SHA5402f95f9be56d65f2628ed32f6959809ec13717.
@@ -2186,14 +2227,17 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-19:4cacfe6 y continuidad están locales; nuevo push requiere
-autorización separada a origin/feature/db-v2. No repetir el push ya cumplido de
-5402f95. Revisar CI39281813778, aún queued sin pasos en este corte; no rerun/
-cambio de workflow para ocultar espera ni declarar SUCCESS por pruebas locales.
-Tras publicación autorizada verificar CI propia del nuevo SHA. Próximo trabajo:
-auditar y ajustar mínimamente convivencia Historial/PDF ante nuevas mediciones.
-DEC-084 sigue vigente; cualquier cambio de su política funcional requiere gate,
-no congelar Historial ni introducir spool/cache/pager. Completar manuales y
+Vigente2026-10-19: gate funcional pendiente de enmienda DEC-084. Explicar al usuario
+PDF de datos al pulsar Exportar mientras Historial se actualiza; solo refrescos
+automáticos por mediciones dejan de cancelar, acciones explícitas/sesión y único
+guardado admitido conservados. Pedir aceptación ANTES de implementar. No congelar
+Historial ni introducir spool/cache/pager; no migrar standalone por inercia.
+Después de aceptación, ajuste mínimo y regresiones selector/render/READ fallida/
+sesión/filtro/lease/liberación de referencias; commit local y push con NUEVA
+autorización. No repetir push4cacfe6/dc17b95. CI39285507387 inconsistente en este
+corte (run success/ARM64 success/amd64 queued); verificar resultado propio de ambos,
+sin atribuir CI39281813778 exitosa del padre
+ni rerun/cambiar workflow para ocultar espera. Completar manuales y
 aceptación finitos; CTRL-01 sigue pendiente con su gate, no otro refactor general.
 DEPLOYMENT_READINESS contiene datos recibidos/requisito de acceso; comprobar
 versión DB mantenida y runbooks antes de #28, sin despliegue/hardware real.

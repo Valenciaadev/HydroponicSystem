@@ -4,9 +4,11 @@
 **DEC-084 ACCEPTED por el usuario el2026-10-18**, tras la propuesta0119da5:
 «La autorizo, puedes continua». Gate funcional resuelto; no autoriza otro push.
 Job inicial AISLADO publicadoaf9cb77/cac269b, propia CI39150496148 verde ambos:
-DESKTOP_HISTORY_PDF_JOB.md. Coordinador posterior LOCAL preparado en
-DESKTOP_HISTORY_PDF_CONTROLLER.md; instancia activa de proceso/admisión desde
-HistoryView y Main/Home/cierre conjunto todavía NO integrados.
+DESKTOP_HISTORY_PDF_JOB.md. Actualización2026-10-19: coordinador y wiring activo
+Main/Home ya publicados en39cb56c/da07c43; DESKTOP_HISTORY_PDF_RUNTIME.md describe
+el presente. Las secciones de baseline inferiores son históricas, no pendientes
+que deban reimplementarse. La política DEC-084 sigue Accepted sin la excepción
+automática propuesta a continuación.
 Este documento conserva el diagnóstico del baseline y la política objetivo;
 no confundir aceptación de producto con evidencia de wiring/CI.
 Push70ab7c3/2d8ce87 cumplido; propia CI39147802369 SUCCESS amd64/ARM64 intento1,
@@ -14,7 +16,37 @@ SHA2d8ce87bea6a02ead8b8494a90085cb60c43fd0b,1179/1134 UI/API (1 skip por job).
 18 pruebas nuevas de dibujo y cobertura previa/pipeline/artifacts confirmados
 ambos. Esa CI prueba el dibujo publicado, no una implementación de esta propuesta.
 
-## Evidencia actual y problema exacto
+## Enmienda propuesta: nuevas mediciones no cancelan un PDF — NO ACEPTADA
+
+Auditoría2026-10-19 sobre dc17b95: señal edge_measurement_saved → debounce300ms →
+populate_table(force=True) → load_history_async → _history_notice →
+_clear_history_snapshot → _invalidate_pdf_export. Además, _process_pdf_current
+exige identidad de snapshot/generación/READ listo. Una medición invalida el PDF
+como si el usuario hubiera cambiado el periodo. No basta con quitar una llamada:
+también fallaría la revalidación actual al terminar el selector o recibir ready.
+
+Tres sondas con Main/History/coordinador reales y ports sintéticos confirman:
+medición durante selector evita iniciar el job; durante render cancela; después
+del permiso final conserva el único reemplazo admitido. En los tres casos la
+lista muestra la medición nueva, sin cambio de filtro ni sesión.89 regresiones
+existentes y3 sondas PASS por perfil Windows/Linux; detalle en CURRENT_STATE.
+
+Propuesta funcional pendiente de aprobación: el PDF usa el periodo y los datos
+ya cargados al pulsar Exportar. Nuevas mediciones y sus refrescos automáticos,
+incluidos fallos de esa nueva lectura, NO revocan la exportación capturada;
+Historial sigue actualizándose. Cambiar periodo, Actualizar manualmente,
+ocultar/destruir vista, logout o salir conservan cancelación pre-admisión.
+Después de admisión se conserva el único intento de guardado ya acordado.
+
+Alcance técnico mínimo si se acepta: distinguir intención de exportar de versión
+de datos mostrada; reutilizar las tuplas congeladas existentes, sin volver a
+consultar DB ni copiar filas en Qt. Un informe conserva su referencia original
+solo hasta finalizar/invalidarse y la libera; no otro cache/spool/BD, worker,
+cola, API o formato. Mantener sesión emitida/página/filtro/lease como guardas,
+ocupación única y cierre con join. Standalone/compatibilidad no se migra por
+inercia. Aún NO implementado; DEC-084 no se ha cambiado silenciosamente.
+
+## Baseline histórico y problema previo a integrar DEC-084
 
 `HistoryView.generate_pdf` diferido llama `export_pdf_async`. READ, serialización,
 render Agg/ReportLab aislado y escritura/cierre/cleanup del temporal ya están

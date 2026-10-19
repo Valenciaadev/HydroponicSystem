@@ -13,25 +13,34 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-2026-10-19,4cacfe6 local: listas Usuarios/Cultivos/Automation/Smart Rules/Avisos
+2026-10-19:4cacfe6/dc17b95 publicados con autorización; CI39285507387 intento1
+inconsistente: run success/ARM64 success/amd64 queued sin pasos, confirmado en
+endpoint jobs; no declarar ambos aprobados. Padre5402f95 con propia
+CI39281813778 SUCCESS ambos,1290/1245 UI/API.
+Diagnóstico PDF/mediciones confirmado:89 regresiones y3 sondas por perfil
+Windows/Linux PASS sin runtime nuevo. Propuesta acotada de excepción a DEC-084
+en DESKTOP_HISTORY_PDF_COMMIT_POLICY.md, aún NO aceptada/implementada: conservar
+datos al Exportar mientras Historial actualiza, sin cancelar por nuevas medidas;
+acciones explícitas/sesión/guardado admitido siguen iguales. Gate funcional antes
+de tocar código; no spool/cache/pager ni pausa manual de Historial.
+
+2026-10-19,4cacfe6 publicado: listas Usuarios/Cultivos/Automation/Smart Rules/Avisos
 consultan cambios cada15s solo visibles y sin formulario/WRITE/READ activo.
 No reconstruyen tarjetas iguales ni pierden filtros/desplegable/scroll/avisos.
 Descartan entrega iniciada antes de abrir un formulario o cambiar sesión;
 reintentan únicamente lecturas, nunca escrituras. Veinte tests nuevos;492
 regresiones por perfil Windows/Linux PASS y80 finales por perfil tras últimos
-ajustes. No servidor, DB real, feed push ni garantía de inmediatez. Git limpio
-tras commits, push nuevo por autorizar. Siguiente: convivencia Historial/PDF,
+ajustes. No servidor, DB real, feed push ni garantía de inmediatez. Siguiente: convivencia Historial/PDF,
 sin cambiar DEC-084 silenciosamente, después aceptación/manuales finitos.
 
 Push de2df4702/ad5ebb9/e3df6d3/5402f95 autorizado/cumplido. CI39281813778 sobre
-5402f95 sigue QUEUED ambos jobs intento1, sin pasos; no SUCCESS/fallo demostrado,
-sin rerun/cancel remoto. No atribuir esa CI al sucesor4cacfe6.
+5402f95 terminó SUCCESS ambos intento1; no atribuir esa CI al sucesor4cacfe6.
 
 2026-10-19, e3df6d3 publicado: Sensores recupera catálogo y Inicio recupera rangos
 tras errores READ usando sus timers existentes5s, sin pulsar Actualizar ni abrir
 otra vista. No solapan/encolan consultas, no reintentan escrituras y respetan
 hide/stop/sesión. Cinco pruebas nuevas;134 focales por perfil Windows/Linux PASS,
-sin DB/hardware; CI propia39281813778 todavía en cola. Ese corte no resuelve
+sin DB/hardware; CI propia39281813778 SUCCESS ambos. Ese corte no resuelve
 la cancelación PDF al refrescar; las listas se completan en4cacfe6 arriba.
 Inventario del servidor doméstico y acceso Web/Mobile solo login sin VPN en
 DEPLOYMENT_READINESS; no instalación ni publicación real. Historial/PDF y
