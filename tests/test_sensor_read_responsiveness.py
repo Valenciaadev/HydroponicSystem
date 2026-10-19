@@ -193,19 +193,55 @@ class SensorReadResponsivenessTests(unittest.TestCase):
         query.assert_called_once_with(strict=True)
         self.assertTrue(view._freshness_timer.isActive())
 
-    def test_catalog_failure_is_not_empty_stops_poll_and_retry_recovers(self):
+    def test_catalog_failure_is_not_empty_and_timer_recovers_without_click(self):
         view = self.view()
         with patch.object(sensors, "get_sensors_catalog", side_effect=RuntimeError(DIAGNOSTIC)), \
              self.assertLogs(sensors.LOGGER, level="ERROR") as logs:
             view.refresh_sensors_async()
             self.wait(lambda: not view._status_reader.running)
         self.assertEqual(view.sensor_list_layout.itemAt(0).widget().title_label.text(), "No se pudo cargar el catálogo")
-        self.assertFalse(view._freshness_timer.isActive())
+        self.assertTrue(view._freshness_timer.isActive())
         self.assertNotIn("SELECT", repr(logs.output))
         with patch.object(sensors, "get_sensors_catalog", return_value=CATALOG):
-            view.refresh_button.click()
-            self.wait(lambda: not view._status_reader.running)
+            view._freshness_timer.start(20)
+            self.wait(lambda: bool(view._sensor_widgets) and not view._status_reader.running)
+            view._freshness_timer.stop()
         self.assertEqual(set(view._sensor_widgets), {"ph"})
+        self.assertFalse(view._retry_catalog)
+
+    def test_catalog_retries_do_not_overlap_or_queue_when_query_is_slow(self):
+        view = self.view()
+        with patch.object(sensors, "get_sensors_catalog", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs(sensors.LOGGER, level="ERROR"):
+            view.refresh_sensors_async()
+            self.wait(lambda: not view._status_reader.running)
+        read, entered, release = self.delayed(CATALOG)
+        with patch.object(sensors, "get_sensors_catalog", side_effect=read) as query:
+            view._freshness_timer.timeout.emit()
+            self.assertTrue(entered.wait(1))
+            generation = view._read_generation
+            for _ in range(10):
+                view._freshness_timer.timeout.emit()
+            self.assertEqual(view._read_generation, generation)
+            self.assertFalse(view._pending_read)
+            release.set()
+            self.wait(lambda: not view._status_reader.running)
+        query.assert_called_once_with(strict=True)
+
+    def test_failed_catalog_does_not_retry_after_hide_or_stop(self):
+        for operation in ("hide", "stop_reads"):
+            view = self.view()
+            with patch.object(sensors, "get_sensors_catalog", side_effect=RuntimeError(DIAGNOSTIC)), \
+                 self.assertLogs(sensors.LOGGER, level="ERROR"):
+                view.refresh_sensors_async()
+                self.wait(lambda: not view._status_reader.running)
+            getattr(view, operation)()
+            with patch.object(sensors, "get_sensors_catalog") as query:
+                view._freshness_timer.timeout.emit()
+                self.app.processEvents()
+            query.assert_not_called()
+            self.assertFalse(view._freshness_timer.isActive())
+            self.assertFalse(view._retry_catalog)
 
     def test_empty_catalog_skips_telemetry_query_and_keeps_empty_distinct(self):
         view = self.view()

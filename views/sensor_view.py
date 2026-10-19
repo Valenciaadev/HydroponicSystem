@@ -61,6 +61,7 @@ class SensorView(QWidget):
         self._pending_read = False
         self._reload_catalog = False
         self._catalog_ready = False
+        self._retry_catalog = False
         self._build_ui()
         self._freshness_timer = QTimer(self)
         self._freshness_timer.setInterval(5000)
@@ -180,6 +181,7 @@ class SensorView(QWidget):
 
     def _render_catalog(self, sensors):
         self._catalog_ready = True
+        self._retry_catalog = False
         if not sensors:
             self.sensor_list_layout.addWidget(EmptyStateCard(
                 "No hay sensores disponibles", "El catálogo no contiene sensores.",
@@ -198,8 +200,9 @@ class SensorView(QWidget):
                   component="sensor_view", operation="catalog",
                   exception_type=type(error).__name__, outcome="failed")
         self._catalog_ready = False
+        self._retry_catalog = True
         self._clear_catalog()
-        self.sensor_list_layout.addWidget(EmptyStateCard("No se pudo cargar el catálogo", "Pulsa Actualizar para reintentar."))
+        self.sensor_list_layout.addWidget(EmptyStateCard("No se pudo cargar el catálogo", "Se reintentará automáticamente mientras esta vista esté abierta."))
         self._clear_readings("Mediciones no disponibles", "No fue posible cargar el catálogo de sensores.")
 
     def _add_sensor_card(self, sensor_key, name, unit=""):
@@ -280,7 +283,11 @@ class SensorView(QWidget):
 
     def refresh_freshness_async(self):
         # Timer ticks do not discard useful work or accumulate overlapping reads.
-        if not self._accept_reads or self._status_reader.running or not self._sensor_widgets:
+        if not self._accept_reads or not self.isVisible() or self._status_reader.running:
+            return False
+        if self._retry_catalog:
+            return self.refresh_sensors_async()
+        if not self._sensor_widgets:
             return False
         return self.refresh_sensors_async(include_catalog=False)
 
@@ -342,6 +349,7 @@ class SensorView(QWidget):
             def loaded(value):
                 if not self._owns_result(generation, user_id):
                     self._catalog_ready = False
+                    self._retry_catalog = False
                     self._clear_catalog()
                     self._clear_readings("Mediciones pendientes", "La sesión cambió. Pulsa Actualizar para consultar datos vigentes.")
                     return
@@ -365,6 +373,7 @@ class SensorView(QWidget):
                     self._catalog_unavailable(error) if include_catalog else self._readings_unavailable(error)
                 else:
                     self._catalog_ready = False
+                    self._retry_catalog = False
                     self._clear_catalog()
                     self._clear_readings("Mediciones pendientes", "La sesión cambió. Pulsa Actualizar para consultar datos vigentes.")
             return self._status_reader.start(snapshot, loaded, failed)
@@ -381,7 +390,7 @@ class SensorView(QWidget):
             return
         self.refresh_button.setText("Actualizar")
         self.refresh_button.setEnabled(True)
-        if self._accept_reads and self._catalog_ready and self._sensor_widgets:
+        if self._accept_reads and (self._retry_catalog or (self._catalog_ready and self._sensor_widgets)):
             self._freshness_timer.start()
         else:
             self._freshness_timer.stop()
@@ -398,7 +407,7 @@ class SensorView(QWidget):
         log_event(LOGGER, logging.ERROR, "desktop.sensor.readings.failed",
                   component="sensor_view", operation="latest_readings",
                   exception_type=type(error).__name__, outcome="failed")
-        self._clear_readings("Mediciones no disponibles", "No fue posible actualizar las mediciones. Pulsa Actualizar para reintentar.")
+        self._clear_readings("Mediciones no disponibles", "No fue posible actualizar las mediciones. Se reintentará automáticamente mientras esta vista esté abierta.")
 
     def refresh_freshness(self):
         self._invalidate_delivery()
@@ -416,6 +425,7 @@ class SensorView(QWidget):
         self._close_sensor_info()
         self._freshness_timer.stop()
         self._catalog_ready = False
+        self._retry_catalog = False
         self._clear_catalog()
         self._clear_readings("Mediciones pendientes", "Entra en Sensores para consultar la información actual.")
 

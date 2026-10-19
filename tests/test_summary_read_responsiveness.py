@@ -107,7 +107,7 @@ class SummaryReadResponsivenessTests(unittest.TestCase):
             self.assertLess(monotonic() - before, 0.5)
             self.assertTrue(entered.wait(1))
             self.assertEqual(view.ideal_ranges, {})
-            self.assertIn("no disponibles", view.tooltips_dict["Nivel pH del agua"])
+            self.assertIn("Consultando", view.tooltips_dict["Nivel pH del agua"])
             ticks = []
             timer = QTimer()
             timer.timeout.connect(lambda: ticks.append((get_ident(), not query_finished.is_set())))
@@ -233,6 +233,59 @@ class SummaryReadResponsivenessTests(unittest.TestCase):
             self.wait(lambda: not view._range_reader.running)
         self.assertEqual(view._range_status, "ready")
 
+    def test_failed_catalog_or_ranges_recovers_on_existing_timer_without_click(self):
+        view = self.view()
+        for target in ("get_crops", "get_sensors_data"):
+            with patch.object(summary, "get_crops", return_value=CATALOG), \
+                 patch.object(summary, "get_sensors_data", return_value=RANGES), \
+                 patch.object(summary, target, side_effect=RuntimeError(DIAGNOSTIC)), \
+                 self.assertLogs(summary.LOGGER, level="ERROR"):
+                view.refresh_ranges_async()
+                self.wait(lambda: not view._range_reader.running)
+            self.assertEqual(view._range_status, "error")
+            self.assertIn("automáticamente", view.tooltips_dict["Nivel pH del agua"])
+            with patch.object(summary, "get_crops", return_value=CATALOG), \
+                 patch.object(summary, "get_sensors_data", return_value=RANGES):
+                view.freshness_timer.start(20)
+                self.wait(lambda: view._range_status == "ready" and not view._range_reader.running)
+                view.freshness_timer.stop()
+            self.assertEqual(view.ideal_ranges["Nivel pH del agua"], (5.5, 6.5))
+
+    def test_retry_tick_does_not_cancel_slow_query_or_poll_healthy_ranges(self):
+        view = self.view()
+        with patch.object(summary, "get_crops") as query:
+            view.freshness_timer.timeout.emit()
+        query.assert_not_called()
+        with patch.object(summary, "get_crops", side_effect=RuntimeError(DIAGNOSTIC)), \
+             self.assertLogs(summary.LOGGER, level="ERROR"):
+            view.refresh_ranges_async()
+            self.wait(lambda: not view._range_reader.running)
+        read, entered, release = self.delayed(CATALOG)
+        with patch.object(summary, "get_crops", side_effect=read) as query, \
+             patch.object(summary, "get_sensors_data", return_value=RANGES):
+            view.freshness_timer.timeout.emit()
+            self.assertTrue(entered.wait(1))
+            generation = view._range_generation
+            for _ in range(10):
+                view.freshness_timer.timeout.emit()
+            self.assertEqual(view._range_generation, generation)
+            self.assertFalse(view._range_pending)
+            release.set()
+            self.wait(lambda: not view._range_reader.running)
+        query.assert_called_once_with(strict=True)
+
+    def test_failed_ranges_do_not_retry_after_hide_or_stop(self):
+        for operation in ("hide", "stop_range_reads"):
+            view = self.view()
+            with patch.object(summary, "get_crops", side_effect=RuntimeError(DIAGNOSTIC)), \
+                 self.assertLogs(summary.LOGGER, level="ERROR"):
+                view.refresh_ranges_async()
+                self.wait(lambda: not view._range_reader.running)
+            getattr(view, operation)()
+            with patch.object(summary, "get_crops") as query:
+                view.freshness_timer.timeout.emit()
+            query.assert_not_called()
+
     def test_absent_current_or_requested_crop_does_not_invent_limits(self):
         view = self.view()
         for target in (None, 8):
@@ -243,6 +296,10 @@ class SummaryReadResponsivenessTests(unittest.TestCase):
             query.assert_not_called()
             self.assertEqual(view._range_status, "empty")
             self.assertEqual(view.ideal_ranges, {})
+            self.assertNotIn("Consultando", view.tooltips_dict["Nivel pH del agua"])
+            with patch.object(summary, "get_crops") as retry:
+                view.freshness_timer.timeout.emit()
+            retry.assert_not_called()
 
     def test_partial_presentation_failure_discards_new_ranges(self):
         view = self.view()

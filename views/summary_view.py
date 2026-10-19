@@ -630,6 +630,11 @@ class SummaryView(QWidget):
             self.gauges["Humedad Aire"].set_value(self.sensor_data["air_humidity"])
 
     def refresh_card_freshness(self):
+        # Reuse the existing tick for failed READs only. Never cancel a read,
+        # queue retries, or resume a hidden/session-invalidated page.
+        if (self.isVisible() and self._range_accept
+                and self._range_status == "error" and not self._range_reader.running):
+            self.refresh_ranges_async()
         timestamp = self.sensor_data.get("timestamp")
         for title, key in self.title_to_key.items():
             labels = self.card_labels.get(title)
@@ -663,7 +668,7 @@ class SummaryView(QWidget):
         self.ideal_ranges = {}
         for title in ("Nivel pH del agua", "Temperatura del aire",
                       "Temperatura del agua", "Humedad del aire", "Nivel ORP"):
-            self.tooltips_dict[title] = message or "Rangos de cultivo no disponibles. Vuelve a abrir la aplicación para reintentar."
+            self.tooltips_dict[title] = message or "Rangos de cultivo no disponibles."
         self._recompute_all_card_states()
 
     def _build_tooltips_from_sensors_data(
@@ -907,7 +912,7 @@ class SummaryView(QWidget):
         self._range_crop_id = crop_id
         self._range_pending = True
         self._range_reader.cancel_delivery()
-        self._clear_crop_ranges("Rangos de cultivo no disponibles. Usa Actualizar rangos para reintentar.")
+        self._clear_crop_ranges("Consultando los rangos del cultivo actual…")
         if not self._range_accept:
             self._range_status = "idle"
             return False
@@ -937,6 +942,7 @@ class SummaryView(QWidget):
                     return
                 try:
                     if value is None:
+                        self._clear_crop_ranges("No hay rangos disponibles para el cultivo consultado.")
                         self._range_status = "empty"
                         return
                     self._build_tooltips_from_sensors_data(*value)
@@ -959,7 +965,7 @@ class SummaryView(QWidget):
         log_event(LOGGER, logging.ERROR, "desktop.summary.ranges.failed",
                   component="summary", operation="load_ranges",
                   exception_type=type(error).__name__, outcome="failed")
-        self._clear_crop_ranges("Rangos de cultivo no disponibles. Usa Actualizar rangos para reintentar.")
+        self._clear_crop_ranges("Rangos de cultivo no disponibles. Se reintentará automáticamente mientras Inicio esté abierto.")
         self._range_status = "error"
 
     def _range_read_finished(self):
@@ -971,7 +977,7 @@ class SummaryView(QWidget):
         self.range_refresh_button.setText("Actualizar rangos")
         self.range_refresh_button.setEnabled(True)
         self.range_refresh_button.setToolTip(
-            "Rangos no disponibles. Pulsa para reintentar."
+            "Rangos no disponibles. Se reintentará automáticamente; también puedes pulsar para reintentar ahora."
             if self._range_status == "error" else "Consultar los rangos del cultivo actual."
         )
 
