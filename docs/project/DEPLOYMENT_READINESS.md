@@ -1,6 +1,6 @@
 # HydroBox — Readiness de ecosistema y despliegue
 
-Actualizado: **2026-10-10**.
+Actualizado: **2026-10-19**.
 
 Este documento distingue la integración comprobable en desarrollo, la
 preparación del producto para un piloto y la operación real. No autoriza
@@ -44,19 +44,38 @@ operación real confiables.
 
 ## 2. Ventana de intervención del servidor universitario
 
-### Alternativa de servidor propio — en evaluación, no desplegada
+### Servidor doméstico preparado — inventario recibido, no desplegado
 
-El usuario está preparando/mejorando una computadora antigua y estima poder
-evaluarla aproximadamente en una semana. Si resulta adecuada, desea usarla
-como alternativa al servidor universitario para el piloto; si no, se conserva
-el plan universitario. Es una posibilidad comunicada, **no una selección final
-de infraestructura, fecha garantizada ni autorización de deployment**.
+El usuario confirmó el 2026-10-19 una VM exclusiva para HydroBox en su servidor
+doméstico. Inventario reportado, no inspección remota:
 
-Antes de elegir se solicitarán datos no secretos: CPU/arquitectura, RAM,
-almacenamiento y estado del disco, OS, disponibilidad/energía y red. La ubicación
-de Jetson y los clientes también importa: un ensayo en la misma LAN no demuestra
-acceso Mobile desde otra red. IP pública/CGNAT, DNS/TLS y conectividad se deberán
-comprobar, no asumir que desaparecen todos los problemas de red/firewall.
+- anfitrión Dell Vostro 470 con Intel Core i7 de tercera generación y 16 GB RAM;
+- Proxmox VE; VM Debian 13 trixie x86-64/KVM, 4 vCPU, 6 GB RAM y disco de 120 GB;
+- aproximadamente 105 GiB libres en la VM, conectividad IP saliente y DNS probados;
+- dirección privada por DHCP; falta reservar una dirección estable;
+- Jetson permanecerá en la red de la universidad, no en la LAN doméstica.
+
+Acceso confirmado por el usuario: Web y Mobile deben funcionar desde fuera de
+casa solo iniciando sesión, SIN instalar/activar VPN. Publicar aplicación/API
+mediante HTTPS; administración y enlace Jetson restringidos, DB no pública.
+No hay dominio comprado. Elegir el mecanismo concreto de publicación/enlace
+sigue pendiente: comprobar IP pública/CGNAT, permisos de la red universitaria,
+TLS y conectividad real antes de comprar dominio o abrir puertos. Una red
+privada para operadores/Jetson es una opción, no una instalación autorizada ni
+un requisito que trasladar al usuario final. Cambiar de host no evita el
+firewall universitario ni demuestra que el vídeo alcance rendimiento suficiente.
+
+La asignación parece razonable para un piloto pequeño; no acredita capacidad
+medida, salud del disco, energía/uptime ni backups. Faltan destino de respaldo
+fuera del anfitrión y prueba de restauración. No se recibió inventario de
+servicios instalados. No solicitar secretos ni interpretar estos datos como
+autorización para provisionar o desplegar.
+
+La baseline probada del repositorio es MariaDB 10.6; su soporte comunitario
+[terminó el 2026-07-06](https://mariadb.org/mariadb-server-10-6-reaches-end-of-life-on-july-6th/).
+Antes de desplegar, validar Core fresh/upgrade y consumidores con una versión
+mantenida compatible con Debian 13. No instalar 10.6 por costumbre ni declarar
+compatibilidad productiva de otra versión sin pruebas aisladas.
 
 El cambio de host no elimina API/Web, MariaDB privada, MQTT TLS/ACL, relay de
 vídeo, backups/restauración, logs ni supervisión. Se mantienen arquitectura y

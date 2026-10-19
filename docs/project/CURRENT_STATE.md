@@ -2,13 +2,20 @@
 
 Actualizado: **2026-10-19**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: CI39224834906 SUCCESS ambos intento1 sobree8e7a5a. Auditoría de funciones y dependencia de Actualizar completada;112 regresiones y3 comprobaciones focales Windows PASS. DEC-085 RETIRADA/Superseded por petición del usuario, nunca implementada: NO crear spool/cache/pager ni congelar la vista manualmente. Ver DESKTOP_ISSUE27_FUNCTION_AUDIT.md. Sin runtime/SQL nuevos; #27 sigue abierta, cierre útil/documentación/aceptación pendientes.**
+HD-022 / Desktop #27: recuperación automática de catálogo Sensores/rangos Inicio
+implementada localmente en e3df6d3;134 regresiones PASS por perfil Windows/Linux.
+CI propia del nuevo arreglo pendiente de push autorizado. Última CI publicada:
+39224834906 SUCCESS ambos sobre e8e7a5a, no atribuirla al nuevo runtime.
+DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
+#27 sigue abierta; listas externas, convivencia Historial/PDF y cierre de
+documentación/aceptación pendientes. Servidor doméstico inventariado; acceso
+Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `130df9a`/`e8e7a5a`; propia CI39224834906 SUCCESS ambos intento1,1285/1240 UI/API | auditoría de funciones/retirada de propuesta2df4702 en nuevo checkpoint; sin runtime nuevo/push no autorizado |
+| Desktop `feature/db-v2` | `130df9a`/`e8e7a5a`; propia CI39224834906 SUCCESS ambos intento1,1285/1240 UI/API | `2df4702`/`ad5ebb9` docs previas y `e3df6d3` recuperación automática; continuidad/preparación actualizadas, push nuevo no autorizado |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +161,13 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Auditoría de alcance/valor completada por petición del usuario; inventario35 grupos funcionales,65 archivos runtime comparados con0dc2fd1. DEC-085 retirada, no sustituir por otra arquitectura.112 regresiones/3 sonda Windows PASS. No código del bloqueo manual propuesto que revertir; guardas/PDF/control existentes conservados. Priorizar cierre acotado, pruebas de flujos, manuales y aceptación; CTRL-01 productivo Disabled sigue real, no encubrirlo con optimizaciones. #27 abierta**.
+- Subfase: **Recuperación automática de READ Sensores/Inicio completada localmente
+  en e3df6d3;134 regresiones por perfil Windows/Linux PASS. Reutiliza timers5s,
+  sin nuevas colas, escrituras ni arquitectura. Próximo: actualización de listas
+  visibles con cambios externos, sin invalidar formularios/WRITE por polling.
+  Después convivencia refresco Historial/PDF respetando DEC-084. Auditoría de
+  alcance conservada, DEC-085 retirada. CTRL-01 productivo Disabled sigue real;
+  documentación/aceptación restantes, #27 abierta**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -172,6 +185,28 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-19: el usuario autorizó continuar pendientes concretos de #27 y preparar
+deployment, NO modificar el servidor. e3df6d3 reutiliza timers existentes5s para
+reintentar solo READ fallidas de catálogo Sensores/rangos Inicio. Una consulta
+en vuelo sin cola; hide/stop/sesión invalidada no admiten reintentos tardíos.
+Error y vacío siguen distintos; no valores ficticios ni retry WRITE. Sin nuevos
+workers/dependencias/SQL. Cinco tests nuevos y actualización del antiguo test
+que exigía detener el polling tras fallo.134 pruebas por perfil PASS:
+Windows Qt windows29.901s, Linux Qt offscreen39.938s en contenedor local sin red,
+fuente RO/FS efímero; fake ports, sin DB/hardware. Incluyen siete módulos READ,
+OperationalStatus, SensorInfo y una guarda PDF que conserva DEC-084. Logs QA
+fuera del repo: .hydrobox-review-20261019/read-recovery/windows.log y linux.log.
+No suite integral/ARM/CI nueva; CI publicada anterior no cubre este cambio.
+
+DEPLOYMENT_READINESS actualizado con VM Debian13 exclusiva/4vCPU/6GB/120GB,
+anfitrión i7 tercera/16GB y Jetson en universidad. Usuario confirma clientes
+Web/Mobile solo login, sin VPN; HTTPS público para aplicación/API, administración
+y enlace Jetson restringidos. Método de publicación, dominio, permisos de red,
+backups y compatibilidad MariaDB mantenida pendientes. No comprar/instalar por
+inercia ni asumir que el host doméstico elimina el firewall universitario.
+
+### Auditoría de alcance anterior (completada, sin runtime en ese corte)
 
 2026-10-19: el usuario pidió descartar código de dependencia de Actualizar si
 existiera y revisar utilidad de TODAS las incorporaciones de #27. Inventario
@@ -2119,17 +2154,17 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-19: entregar inventario/juicio de utilidad solicitado en
-DESKTOP_ISSUE27_FUNCTION_AUDIT.md y retirada DEC-085. NO pedir aceptación ni
-implementar spool/cache/pager por inercia. NO iniciar transporte real sin su gate.
-Después del acuerdo de alcance: lista FINITA de aceptación #27 con funciones
-existentes, regresión/medición proporcional, manuales consolidados y límites
-reales explícitos. Corregir solo fallos concretos, no agregar infraestructura
-por no haber demostrado un SLA universal. CTRL-01 sigue pendiente, separar
-preparación de software de calibración #18/deployment #28 sin declarar HIL hecho.
-Conservar refresco automático y guardas de sesión/WRITE; límites de UX están
-auditados, no resueltos silenciosamente. Pedir autorización separada si se
-publica este checkpoint documental. #27 abierta; no hardware/DB persistente nuevos.
+Vigente2026-10-19: pedir autorización separada para publicar los cuatro commits
+locales (dos docs previas, e3df6d3 y continuidad/preparación). Tras push verificar
+su propia CI; después resolver actualización de Usuarios/Cultivos/Reglas/Avisos
+abiertos con cambios de otros clientes, sin resetear filtros, desplegables o
+formularios en uso ni repetir WRITE. No afirmar sincronización remota ya hecha.
+Después revisar convivencia Historial/PDF: DEC-084 sigue vigente; no cambiar el
+contrato de cancelación/permiso final silenciosamente. Completar manuales y
+aceptación finitos; CTRL-01 sigue pendiente con su gate, no otro refactor general.
+DEPLOYMENT_READINESS contiene datos recibidos/requisito de acceso; comprobar
+versión DB mantenida y runbooks antes de #28, sin despliegue/hardware real.
+DEC-085 retirada; NO spool/cache/pager ni congelación manual. #27 abierta.
 
 ### Historial de instrucciones sustituidas (no volver a ejecutarlas)
 

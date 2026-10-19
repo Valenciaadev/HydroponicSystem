@@ -13,13 +13,24 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-19, e3df6d3 local: Sensores recupera catálogo y Inicio recupera rangos
+tras errores READ usando sus timers existentes5s, sin pulsar Actualizar ni abrir
+otra vista. No solapan/encolan consultas, no reintentan escrituras y respetan
+hide/stop/sesión. Cinco pruebas nuevas;134 focales por perfil Windows/Linux PASS,
+sin DB/hardware; CI propia pendiente de push autorizado. No resuelve todavía
+el refresco de cambios externos de listas ni la cancelación PDF al refrescar.
+Inventario del servidor doméstico y acceso Web/Mobile solo login sin VPN en
+DEPLOYMENT_READINESS; no instalación ni publicación real. Próximo bloque:
+actualización automática de listas visibles sin interrumpir edición/WRITE;
+después Historial/PDF y aceptación/manuales. #27 continúa abierta.
+
 Push130df9a/e8e7a5a autorizado/cumplido2026-10-19; propia CI39224834906, conclusión
 en CURRENT_STATE. Ocho guardas de retención sin runtime/SQL nuevos.
 DEC-085 RETIRADA/Superseded2026-10-19: propuesta de copia temporal/pager/manual
 freeze nunca implementada. No construirla ni sustituirla por otra arquitectura.
 Auditoría pedida por usuario DESKTOP_ISSUE27_FUNCTION_AUDIT.md:35 grupos,
 65 archivos runtime, valor/límites y evidencia112 regresiones/3 comprobaciones
-Windows PASS. Código activo sin cambios, no decir que todo necesita Actualizar
+Windows PASS. Ese corte no cambió runtime; no decir que todo necesita Actualizar
 ni que todo tiene sincronización remota. Priorizar cierre finito de #27.
 
 Publicación anterior39cb56c/da07c43 cumplida: CI39176573535 propia SUCCESS ambos intento1,
