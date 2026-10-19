@@ -8,6 +8,13 @@ PACKAGING = ROOT / "packaging" / "linux"
 
 
 class LinuxPackagingTests(unittest.TestCase):
+    def test_api_monitoring_runs_in_both_ci_jobs_and_triggers_on_test_changes(self):
+        workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(
+            r'^      - "tests/test_api_monitoring.py"$', workflow, re.MULTILINE,
+        )), 2)
+        self.assertEqual(workflow.count("tests.test_api_monitoring \\\n"), 2)
+
     def test_shared_api_identity_runs_in_both_ci_jobs_and_triggers_on_test_changes(self):
         workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(

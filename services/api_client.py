@@ -5,6 +5,7 @@ import json
 import ssl
 import time
 from urllib.error import HTTPError
+from urllib.parse import urlencode
 from urllib.request import (HTTPRedirectHandler, HTTPSHandler, ProxyHandler,
                             Request, build_opener)
 from uuid import UUID
@@ -47,11 +48,21 @@ class HTTPSJSONTransport:
         )
 
     def request(self, method, url, payload=None, bearer=None, headers=None,
-                expected=200, collection=False):
+                expected=200, collection=False, page=False, query=None):
         deadline = time.monotonic() + 15
         try:
+            if collection and page:
+                raise APIError("invalid_response")
             if https_origin(url) != self.origin:
                 raise ValueError
+            if query is not None:
+                if (not isinstance(query, dict)
+                        or any(not isinstance(key, str) or type(value) not in (str, int)
+                               for key, value in query.items())):
+                    raise APIError("invalid_response")
+                # Origin/base validation stays strict (no query/fragment in
+                # configured URLs). Only encoded query values are appended.
+                url += "?" + urlencode(query)
             request_headers = {"Accept": "application/json", **(headers or {})}
             if bearer is not None:
                 request_headers["Authorization"] = "Bearer " + _secret(bearer)
@@ -85,12 +96,15 @@ class HTTPSJSONTransport:
                 if response.headers.get_content_type() != "application/json":
                     raise APIError("invalid_response")
                 envelope = json.loads(raw)
-                data_type = list if collection else dict
+                data_type = list if collection or page else dict
                 if (not isinstance(envelope, dict) or not isinstance(envelope.get("data"), data_type)
                         or not isinstance(envelope.get("meta"), dict)
                         or envelope["meta"].get("api_version") != "1"):
                     raise APIError("invalid_response")
                 _uuid(envelope["meta"].get("request_id"))
+                if page:
+                    _page_parts(envelope)
+                    return envelope
                 if collection and (envelope["meta"].get("has_more", False) is not False
                                    or envelope["meta"].get("next_cursor") is not None):
                     # Catalog endpoints are complete arrays, not paginated feeds.
@@ -109,6 +123,26 @@ class HTTPSJSONTransport:
 def _status_code(status):
     return {401: "unauthorized", 403: "forbidden", 404: "forbidden",
             409: "conflict", 422: "invalid_response"}.get(status, "unavailable")
+
+
+def _page_parts(envelope):
+    """Validate v1 cursor metadata without treating a partial page as complete."""
+    if (not isinstance(envelope, dict) or not isinstance(envelope.get("data"), list)
+            or not isinstance(envelope.get("meta"), dict)):
+        raise APIError("invalid_response")
+    meta = envelope["meta"]
+    if (set(meta) != {"api_version", "request_id", "has_more", "next_cursor"}
+            or meta["api_version"] != "1" or type(meta["has_more"]) is not bool):
+        raise APIError("invalid_response")
+    _uuid(meta["request_id"])
+    cursor = meta["next_cursor"]
+    if meta["has_more"]:
+        _text(cursor, 512)
+        if not envelope["data"]:
+            raise APIError("invalid_response")
+    elif cursor is not None:
+        raise APIError("invalid_response")
+    return envelope["data"], meta["has_more"], cursor
 
 
 def _text(value, maximum=256):
