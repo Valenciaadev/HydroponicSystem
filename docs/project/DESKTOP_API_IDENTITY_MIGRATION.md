@@ -75,8 +75,53 @@ ejercita formulario/controller/sesión y APIClient real con transporte fake;
 sin credenciales reales ni DB/API desplegada. Compilación5 archivos/pip check/
 diff PASS. Durante desarrollo se corrigió un fallo de señales al reutilizar un
 formulario terminado; suites finales sin omisiones.40 adicionales tema→login/
-cámara PASS Windows18.070s/Linux35.443s. CI propia de cf45fc1 aún
-pendiente de nueva autorización de push.
+cámara PASS Windows18.070s/Linux35.443s. Publicado después con53473c5 por
+autorización; CI39335746128 SUCCESS ambos intento1,1379/1334 UI/API,24 casos
+de test_api_login ejecutados por job sin fallos, scripts17/media27 ambos/runtime/
+lifecycle/renders/artifacts PASS. No cubre el adapter posterior a5c0c2f.
+
+## Catálogos por sitio preparados: a5c0c2f
+
+[APICatalogs](../../services/api_catalogs.py) implementa los cinco GET ya
+publicados: crops, sensors, actuators, nutrients y rangos por crop_key. Usa la
+misma APIHumanSession/cliente, no otra autenticación ni conexión DB. Devuelve
+tuplas de DTO frozen con claves lógicas, no filas/IDs Core. Conserva orden de
+respuesta, activos/inactivos, false/0/null y desired/reported/availability por
+separado. No deduce ACK, frescura física ni estado online por recibir HTTP200.
+
+APIHumanSession.read serializa autorización/GET/validación con el lock existente,
+actualiza me, comprueba catalog:read y descarta lecturas de otra generación.
+El caller que encola desde Qt debe capturar/pasar expected_generation ANTES de
+encolar y mantener su guarda de presentación. El callback es interno, GET-only,
+no una vía para POST/OFF/dosis. Una401 del GET desprende sesión sin replay;
+un permiso de recurso denegado no transforma el resultado en éxito ni obliga
+a revocar una sesión todavía válida para profile. No login Core/fallback ni
+reintentos automáticos. Un error no se convierte en catálogo vacío.
+
+El transporte admite array data solo con collection=True; auth/cámara conservan
+el objeto data por defecto y sus límites TLS/origen/redirects/MIME/64KiB. Estos
+catálogos no son paginados: una continuación o exceso de tamaño falla completo,
+sin truncar ni entregar parcialmente. Tipos, campos, keys/enums, unicidad y
+rangos finitos se validan antes de devolver DTO; no coerces bool a int ni mezcla
+un token con otro sitio tras cambiar la configuración.
+
+32 pruebas nuevas + una guarda de inclusión en ambos jobs CI;186 finales PASS
+Windows2.724s y Linux4.205s, compile5/pip check/diff PASS. Un caso une transporte
+HTTPSJSONTransport/cliente/sesión/adaptador reales con respuestas controladas;
+otro contrasta rutas/campos/enums con OpenAPI Web. Ese contraste puede omitirse
+solo en checkout Desktop standalone sin Web; aquí pasó en ambas plataformas.
+También11 tests/74 aserciones Laravel CatalogApiTest PASS1.90s, SQLite en memoria
+y .env.testing.example sanitizado; sin modificar cuenta/DB local. El primer
+comando PHP no abrió autoload bajo sandbox; ejecución nativa autorizada pasó.
+Una aserción inicial esperaba cancelled al cambiar sitio durante me; el cliente
+ya lo rechaza antes con forbidden y sin GET de catálogo. Se corrigió la aserción,
+no se omitió esa guarda ni se cambió autorización para hacerla pasar.
+
+**No selecciona aún estas lecturas desde las vistas ni modifica Main.** Las
+vistas actuales esperan IDs/filas Core; se adaptarán al cubrir ciclos/telemetría
+y las restantes operaciones. No presentar estos DTO como un reemplazo drop-in
+de SensorRepository. No Web/Mobile/SQL/contratos nuevos. Producción Disabled;
+propia CI de a5c0c2f pendiente de nueva publicación autorizada.
 
 ## Trabajo restante finito y orden
 
@@ -84,6 +129,8 @@ pendiente de nueva autorización de push.
    pendiente hasta cubrir rutas de dominio. No usar su resultado en el setter
    Core actual ni activar un login que abra mutaciones incompatibles.
 2. Migrar ports de lecturas/mutaciones Desktop a API con la misma sesión.
+   Catálogos preparados en a5c0c2f; siguiente lectura de ciclos y telemetría antes
+   de sustituir las fuentes activas de Inicio/Sensores/Hortalizas.
    Conservar workers/guardas útiles, filtros y refresco automático; no convertir
    fallos de escritura en reintentos automáticos. No doble INSERT Core + POST
    para commands/dosing; conservar resultado ambiguo y sent != ACK.

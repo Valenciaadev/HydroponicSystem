@@ -10,8 +10,11 @@ Desktop incompatibles con habilitar físico sin diseño. Usuario eligió B:
 un mismo flujo API para Desktop/Web/Mobile (DEC-086), no A ni otro login.
 c87f829/3ae8d96/ceb16f6 publicados por autorización; CI39333789520 SUCCESS
 ambos intento1 sobreceb16f6,1355/1310 UI/API y32 nuevas confirmadas por job.
-cf45fc1 local prepara formulario/controller login API en worker con sesión
-inyectada/rol/sitio de me;153 finales Windows/Linux PASS por plataforma.
+cf45fc1/53473c5 publicados por autorización; CI39335746128 SUCCESS ambos intento1
+sobre53473c5,1379/1334 UI/API y24 casos nuevos confirmados por job.
+a5c0c2f local prepara cinco GET de catálogos por sitio
+con la misma sesión, DTO sin IDs Core y sin fallback DB;186 finales por plataforma
+PASS y11 Laravel catálogos PASS. Publicación/CI propias de catálogos pendientes.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
 delimita el orden. Sin transporte físico/SQL/Web/Mobile nuevos. Push nuevo pendiente.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
@@ -23,7 +26,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `ceb16f6` autorizado, incluye3ae8d96/c87f829; CI39333789520 SUCCESS ambos intento1 | cf45fc1 formulario/controller API preparado;153 finales+40 tema/Qt por plataforma PASS. Continuidad local, push/CI propios pendientes |
+| Desktop `feature/db-v2` | `53473c5` autorizado, incluye cf45fc1; CI39335746128 SUCCESS ambos intento1 | a5c0c2f catálogos API preparados;186 Windows/Linux y11 Laravel PASS. Continuidad local, push/CI propios pendientes |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -169,8 +172,8 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **B aceptada (DEC-086); base3ae8d96 publicada y formulario/controller
-  API cf45fc1 preparado/probado localmente. Main todavía Core; no migración completa ni transporte
+- Subfase: **B aceptada (DEC-086); base3ae8d96 y login preparado cf45fc1 publicados;
+  catálogos API a5c0c2f preparados/probados localmente. Main todavía Core; no migración completa ni transporte
   productivo nuevo. Producción Disabled.
   Guía operativa y matriz de aceptación A01–A12 en c1c1cf2 publicada,
   enlazadas desde README. Preparación parcial de Fase32/33, no cierre de fases.
@@ -200,6 +203,29 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-19: autorización cf45fc1/53473c5 cumplida; remoto exacto verificado
+en53473c52e260017528a99ab68ef53e63ff3b55d0. CI39335746128 SUCCESS ambos intento1,
+1379/1334 UI/API;24 test_api_login ejecutadas por job, sin fallos (mensajes Qt
+separan nombre y ok en distintas líneas). Scripts17/media27 ambos/runtime/
+lifecycle/renders/artifacts PASS, sin rerun. No cubre código posterior a5c0c2f:
+APIHumanSession.read serializa me/GET/validación; APICatalogs usa los cinco
+endpoints existentes y devuelve DTO inmutables sin IDs Core. Arrays opt-in,
+64KiB/TLS conservados; sin resultados parciales/catálogos vacíos falsos/retry
+automático/fallback DB. Contexto de generación/configuración protegido,401
+desprende sesión y ningún dato convierte desired en reported/ACK físico.
+32 tests nuevos+guarda CI;186 finales PASS Windows2.724s/Linux4.205s,
+compile5/pip check/diff PASS.11 Laravel CatalogApiTest/74 aserciones PASS1.90s
+en SQLite memoria con config testing sanitizada, sin modificar la cuenta local.
+Ver detalle y límites en DESKTOP_API_IDENTITY_MIGRATION.md.
+Main/vistas siguen Core; futuro caller captura expected_generation antes del
+worker y guarda entrega Qt. No conectar DTO nuevos a setters/filas Core por
+conveniencia. Siguiente tras publicar/verificar propia CI: lecturas API de
+ciclos y telemetría, necesarias para Inicio/Sensores/Hortalizas; después wiring
+de esas fuentes sin perder refresco automático ni habilitar control físico.
+No Web/Mobile/SQL/servidor/Jetson nuevos. #27 permanece OPEN.
+
+### Login preparado anterior (publicado con53473c5; CI indicada arriba)
 
 2026-10-19: autorización de publicar c87f829/3ae8d96/ceb16f6 cumplida; remoto
 verificado enceb16f6250b974a0e37e6b85e9a52abad725f73a. CI39333789520 SUCCESS

@@ -13,6 +13,16 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-19: cf45fc1/53473c5 publicados con autorización; CI39335746128 SUCCESS
+ambos intento1,1379/1334 UI/API,24 nuevas por job confirmadas; scripts17/media27
+ambos/runtime/renders/artifacts PASS. Catálogos preparados a5c0c2f locales:
+cinco GET por sitio con la misma sesión, DTO sin IDs Core, deseado/reportado
+separados, arrays completos validados, guardas sesión/config y sin fallback DB.
+32 nuevas+guarda CI;186 Windows/Linux finales por plataforma PASS y11 Laravel/
+74 aserciones SQLite memoria PASS. Compile/pip check/diff PASS. No wiring Main/
+vistas ni B completa; siguiente lectura API de ciclos/telemetría para preparar
+Inicio/Sensores/Hortalizas. Detalle en migración B. #27 sigue OPEN.
+
 2026-10-19: c87f829/3ae8d96/ceb16f6 publicados con autorización; CI39333789520
 SUCCESS ambos intento1 sobreceb16f6,1355/1310 UI/API,32 nuevas confirmadas por
 job; scripts16/media27 ambos/runtime/renders/artifacts PASS. No cubrecf45fc1:
