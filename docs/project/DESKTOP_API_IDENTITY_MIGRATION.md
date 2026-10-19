@@ -186,7 +186,7 @@ y1 omitida por job; scripts19/media27 ambos/runtime/lifecycle/renders/artifacts
 PASS, sin rerun. No cubre la extensión Web4cbe5a8 posterior.
 #27 sigue OPEN, no comienza una issue nueva.
 
-## Cambio de cultivo: extensión API local Web4cbe5a8
+## Cambio de cultivo: extensión API Web4cbe5a8
 
 Auditoría: CropRepository.select_crop de Desktop cierra/abre ciclos en una
 transacción. Web ya implementaba la misma semántica en CycleRepository.selectCrop
@@ -220,10 +220,52 @@ frontend/dependencias, manifest Mobile, esquema ni DB/cuenta local. Pruebas
 inyectan fallo al INSERT del ciclo y al registro idempotente y verifican rollback
 de TODO el cambio; no son prueba de concurrencia MariaDB real ni de deployment.
 
-Código Web local, publicación/CI propia pendientes de NUEVA autorización.
-Desktop todavía NO llama la ruta: siguiente adapter de selección con la misma
-APIHumanSession, una escritura en worker y reconciliación automática sin retry.
-No activar Main hasta cubrir las restantes rutas. #27/Fase31 sigue OPEN.
+Publicado después por autorización junto con Desktopc6aa2cb documental:
+CI Web39343204713 SUCCESS backend/frontend intento1,245 Laravel/2563 aserciones,
+13 Node cámara+7 estilos, audits PHP/npm y build PASS. Desktop docs-only no
+disparó CI Linux; no atribuir a ese checkpoint una CI nueva ni cobertura del
+consumidor posterior8370c18. Sin deployment. #27/Fase31 sigue OPEN.
+
+## Consumidor de selección Desktop preparado: 8370c18
+
+[APICropSelection](../../services/api_crop_selection.py) recibe UNA sesión API
+del owner. Valida crop_key y emite exactamente un POST crop-selection con key
+UUID generada para esa intención explícita; no hace PATCH+POST, reintento ni
+fallback Core. APIHumanSession.write reutiliza autorización/me/refresh y lock
+de read: exige scope WRITE y administrador actual. No es una vía para ACK de
+operador, permisos locales ni otra familia de tokens. Autorización final del
+servidor; refresh incierto y POST401 nunca se repiten automáticamente.
+
+APICropSelectionResult frozen distingue not_sent/confirmed/rejected/unconfirmed,
+respuesta seleccionada y estado actual. Se hace GET activo automáticamente una
+vez después de un intento POST si sigue la misma sesión/configuración. Un GET
+correcto NO demuestra que un POST sin respuesta se ejecutó; una consulta fallida
+NO deshace un cambio confirmado. Una respuesta 200 malformada (o invalid_response
+que también representa422) se trata conservadoramente como incierta. Sin ciclos
+fingidos si GET vacío, payloads descartados al cambiar cuenta/sitio. Metadatos de
+resultado no implican ACK físico ni snapshot permanente. Cada submit nuevo es
+otra selección explícita, NO usarlo como botón de retry por timeout.
+
+[APICropSelectionController](../../controllers/api_crop_selection_controller.py)
+reutiliza BackgroundCall existente, con parent de proceso por defecto: bloquea
+doble clic mientras termina POST+GET, captura generación ANTES de encolar, no
+QWidget/getter de actor Core en worker. Desprender presentación de una página
+no aborta escritura aceptada ni cierra login global. Guardas tras changed también
+evitan publicar datos anteriores ante logout o nuevo submit reentrante. Textos
+públicos fijos, sin mensajes de red/DB. Al integrar Main, el owner compartirá
+esta sesión y esperará busy al salir; todavía no existe ese wiring.
+
+30 pruebas nuevas + guarda de inclusión CI;247 finales PASS Windows4.325s/
+Linux8.237s, sin skips locales; compile5/pip check/diff PASS. Caso con transporte/
+cliente/sesión reales y HTTPS controlado, no servidor desplegado; tests cubren
+timeout tras cambio, fallo GET, permisos/UUID, refresh, sesión/sitio, cola, doble
+clic y señales reentrantes. Linux efímero sin red/workspace solo lectura. No
+Web/Mobile/SQL/dependencias/hardware/servidor nuevos. Publicación/CI propias
+pendientes. Main y vistas todavía Core: B NO terminada ni #27 cerrada.
+
+Siguiente: adaptar lecturas de Inicio/Sensores/Hortalizas a DTO API/keys sin
+conectar UUID a IDs Core; conservar refresco automático y revisar páginas/
+últimas lecturas/readings vacías. No nuevo pager UI, cache/spool ni congelación.
 
 ## Trabajo restante finito y orden
 
@@ -231,9 +273,9 @@ No activar Main hasta cubrir las restantes rutas. #27/Fase31 sigue OPEN.
    pendiente hasta cubrir rutas de dominio. No usar su resultado en el setter
    Core actual ni activar un login que abra mutaciones incompatibles.
 2. Migrar ports de lecturas/mutaciones Desktop a API con la misma sesión.
-   Catálogos preparados en a5c0c2f y ciclos/telemetría en c30c98f; siguiente
-   adapter Desktop de selección sobre la extensión atómica Web4cbe5a8, después
-   fuentes activas de Inicio/Sensores/Hortalizas, incluyendo readings vacías y
+   Catálogos preparados en a5c0c2f y ciclos/telemetría en c30c98f; siguiente:
+   adaptar fuentes de Inicio/Sensores/Hortalizas. Selección preparada en8370c18 sobre
+   la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
    alcance real de páginas/últimos datos.
    Conservar workers/guardas útiles, filtros y refresco automático; no convertir
    fallos de escritura en reintentos automáticos. No doble INSERT Core + POST

@@ -13,6 +13,17 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-19: Web4cbe5a8 y Desktopc6aa2cb publicados con autorización.
+CI Web39343204713 SUCCESS backend/frontend intento1,245 Laravel/20 Node,
+audits/build PASS. Desktop docs-only sin CI nueva por paths.8370c18 local
+prepara selección API en worker sobre sesión compartida: POST único+GET activo
+automático, resultado incierto/confirmado separado, revalidación rol/scopes,
+guardas de contexto y busy hasta acabar. Sin Core/login nuevo ni retry de WRITE.
+30 nuevas+guarda CI;247 finales Windows/Linux por plataforma PASS y compile/pip
+check/diff PASS. No wiring Main/vistas, no B terminada, publicación/CI propias
+pendientes. Siguiente adaptar lecturas Inicio/Sensores/Hortalizas a API/keys con
+refresco automático; revisar alcance real de páginas/últimos datos. #27 OPEN.
+
 2026-10-19: c30c98f/cbcc761 publicados con autorización, remoto exacto cbcc76187614f2cad0d6f489dc91e44bfbb22bc2.
 CI39341538846 SUCCESS ambos intento1,1440/1395 UI/API (3 skips OpenAPI por job),
 monitoreo28 ejecutadas+1 omitida por job; scripts19/media27 ambos/runtime/

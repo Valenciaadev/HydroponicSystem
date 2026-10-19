@@ -16,9 +16,11 @@ a5c0c2f/3e6a080 publicados por autorización; CI39339937955 SUCCESS ambos intent
 1411/1366 UI/API (2 skips OpenAPI por job), catálogos31 ejecutadas+1 omitida.
 c30c98f/cbcc761 publicados por autorización; CI39341538846 SUCCESS ambos intento1,
 1440/1395 UI/API (3 skips OpenAPI por job), monitoreo28 ejecutadas+1 omitida.
-Web4cbe5a8 local expone selección atómica de cultivo por API reutilizando la
-transacción Web e idempotencia existentes;245 Laravel/2563 aserciones PASS,
-sin migración ni cambios Mobile. Publicación/CI Web propias pendientes.
+Web4cbe5a8 y Desktopc6aa2cb publicados por autorización. CI Web39343204713
+SUCCESS backend/frontend intento1:245 Laravel/2563 aserciones,20 Node,
+audits/build PASS.8370c18 local prepara POST único de selección+GET automático
+con sesión compartida y red fuera de Qt;247 finales Windows/Linux PASS.
+No wiring Main/vistas; publicación/CI Desktop propias pendientes.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
 delimita el orden. Sin transporte físico/SQL/Mobile nuevos. Push nuevo pendiente.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
@@ -30,8 +32,8 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `cbcc761` autorizado, incluye c30c98f; CI39341538846 SUCCESS ambos intento1 | continuidad del cambio de cultivo API local; sin runtime nuevo Desktop |
-| Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | `4cbe5a8` selección atómica API;245 Laravel PASS, publicación/CI propias pendientes |
+| Desktop `feature/db-v2` | `c6aa2cb` autorizado, docs-only sin CI nueva por paths; runtime cbcc761/CI39341538846 verde ambos | `8370c18` selección API preparada;247 finales Windows/Linux PASS, publicación/CI propias pendientes |
+| Web `feature-valencia` | `4cbe5a8` autorizado; CI39343204713 SUCCESS backend/frontend intento1,245 Laravel/20 Node/audits/build PASS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
@@ -207,6 +209,29 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-19: autorización Web4cbe5a8/Desktopc6aa2cb cumplida, remotos exactos
+4cbe5a879f73c5e40743c0298c77a76a9ac5847d/c6aa2cbeff95951375f7a84c292a6a9c4b35a9b7.
+CI Web39343204713 SUCCESS backend/frontend intento1:245 Laravel/2563 aserciones,
+13 Node cámara+7 estilos, audits PHP/npm y build PASS. Desktop documental sin
+CI nueva por paths; runtimecbcc761 conserva CI39341538846 verde, no heredarla
+a8370c18 posterior. Ese código local prepara APICropSelection/controller con
+UNA sesión API: POST una vez y GET activo automático, sin retry/DB/Core ni
+otro login. Conserva resultado confirmado/rechazado/no enviado/incierto; GET
+no prueba que un POST sin respuesta se ejecutó, fallo READ no niega confirmación.
+APIHumanSession.write comparte lock/refresh/me con read, exige scope WRITE y
+admin actual. Contextos viejos descartan payload/presentación, no cancelan ni
+afirman rollback de POST aceptado. Busy hasta concluir POST+GET, worker captura
+servicio/input/generación, no QWidget; incluir owner en cierre al integrar Main.
+30 nuevas+guarda CI;247 finales PASS Windows4.325s/Linux8.237s, compile5/pip
+check/diff PASS. HTTPS controlado/sintético, no servidor desplegado. No nuevos
+Web/Mobile/schema/SQL/hardware/servidor ni wiring de vistas. Siguiente tras
+publicar/verificar CI propia: adaptar lecturas de Inicio/Sensores/Hortalizas
+a DTO API/claves lógicas, conservando actualización automática y revisando el
+alcance de páginas/últimos datos/readings vacías. No activar Main hasta cubrir
+las rutas restantes de B ni conectar principal UUID al setter Core. #27 OPEN.
+
+### Selección atómica Web preparada anterior (publicada en4cbe5a8)
 
 2026-10-19: autorización c30c98f/cbcc761 cumplida; remoto exacto verificado
 encbcc76187614f2cad0d6f489dc91e44bfbb22bc2. CI39341538846 SUCCESS amd64/ARM64
@@ -2455,15 +2480,16 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-19: B YA ACEPTADA (DEC-086), no volver a pedir A/B. c30c98f/cbcc761
-YA publicados; CI39341538846 propia SUCCESS ambos intento1. Web4cbe5a8 y continuidad Desktop
-locales requieren NUEVA autorización para Web origin/feature-valencia y Desktop
-origin/feature/db-v2. Tras verificar CI Web propia, preparar adapter Desktop de
-selección con la misma APIHumanSession: una WRITE en worker, identidad vigente,
-sin replay automático y reconciliación GET/actualización automática. Reutilizar
-POST crop-selection; NO hacer PATCH antiguo + POST nuevo separados. No introducir
-otro runtime ni conectar APIPrincipal al setter numérico Core. Main/vistas siguen
-Core hasta cubrir las restantes rutas alcanzables.
+Vigente2026-10-19: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Web4cbe5a8 y
+Desktopc6aa2cb YA publicados; CI Web39343204713 propia verde ambos intento1.
+8370c18 y continuidad Desktop locales requieren NUEVA autorización de push a
+origin/feature/db-v2. Verificar su propia CI y después adaptar las lecturas de
+Inicio/Sensores/Hortalizas a DTO API/keys, conservando refresco automático,
+scopes/contexto y ausencia distinta de cero. Revisar páginas/últimas lecturas y
+el fixture readings=[] antes de activar fuentes. Selección ya preparada sobre
+POST atómico+GET, no rehacer como PATCH+POST ni agregar retries de WRITE.
+No conectar APIPrincipal al setter numérico Core ni activar Main con rutas
+alcanzables todavía incompatibles; no segundo login/cuenta/API ni cache/spool.
 Seguir el alcance finito de DESKTOP_API_IDENTITY_MIGRATION.md: ports restantes,
 usuarios/perfil/reset aditivos, Main/cámara con una instancia y aceptación.
 No habilitar control físico ni resolver OFF/scheduler/ambigüedad por inferencia;
