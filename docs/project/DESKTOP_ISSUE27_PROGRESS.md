@@ -13,6 +13,18 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-19: a5c0c2f/3e6a080 publicados con autorización; CI39339937955 SUCCESS
+ambos intento1,1411/1366 UI/API (2 skips OpenAPI cada job), catálogos31 ejecutadas
+y1 skip por job; scripts18/media27 ambos/runtime/renders/artifacts PASS.
+c30c98f local prepara ciclos/ciclo activo/show y telemetría GET con filtros UTC,
+páginas explícitas y la misma sesión API. Sin IDs Core, cero fingido, cache,
+spool, pager UI, mutaciones o cambio Main.29 nuevas+guarda CI y216 finales
+Windows/Linux PASS por plataforma;27 Laravel/109 aserciones SQLite memoria PASS,
+compile/pip check/diff PASS. Publicación/CI propia pendiente. Siguiente: auditar
+cambio de cultivo API frente a selección atómica actual antes de wiring de
+Inicio/Sensores/Hortalizas, sin perder actualización automática. B parcial y
+#27 OPEN; no servidor/Jetson nuevos. Detalle en migración B.
+
 2026-10-19: cf45fc1/53473c5 publicados con autorización; CI39335746128 SUCCESS
 ambos intento1,1379/1334 UI/API,24 nuevas por job confirmadas; scripts17/media27
 ambos/runtime/renders/artifacts PASS. Catálogos preparados a5c0c2f locales:

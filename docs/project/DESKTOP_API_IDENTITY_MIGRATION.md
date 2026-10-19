@@ -121,7 +121,66 @@ no se omitió esa guarda ni se cambió autorización para hacerla pasar.
 vistas actuales esperan IDs/filas Core; se adaptarán al cubrir ciclos/telemetría
 y las restantes operaciones. No presentar estos DTO como un reemplazo drop-in
 de SensorRepository. No Web/Mobile/SQL/contratos nuevos. Producción Disabled;
-propia CI de a5c0c2f pendiente de nueva publicación autorizada.
+publicado después con3e6a080 por autorización. CI39339937955 SUCCESS ambos
+intento1:1411/1366 UI/API (2 skips OpenAPI por checkout standalone cada job),
+catálogos32 enumeradas/31 ejecutadas+1 omitida por job; scripts18/media27 ambos/
+runtime/lifecycle/renders/artifacts PASS. No cubre c30c98f posterior.
+
+## Ciclos y telemetría preparados: c30c98f
+
+[APIMonitoring](../../services/api_monitoring.py) reutiliza la sesión del owner
+y las rutas v1 publicadas: cycles (filtro active), cycles/{cycle_uuid} y
+telemetry/measurements. active_cycle usa active=true/limit=2 y rechaza una
+respuesta ambigua, parcial o que ignore el filtro: no adivina un cultivo por
+orden de catálogo/ID. None solo significa lista activa completa realmente vacía;
+404 conserva el error público existente, no se convierte en ausencia ficticia.
+
+GET paginado devuelve APIPage frozen (items/has_more/next_cursor), no una lista
+aparentemente completa. Una llamada lee UNA página (25 por defecto,1–100);
+el caller futuro debe decidir el alcance necesario para su vista, conservar
+filtros/contexto y no tratarla como snapshot de todo el historial. No bucle de
+descarga ilimitado, cola, spool, cache ni pager/botón nuevo en UI. Esta paginación
+ya pertenece al contrato HTTP; no revive DEC-085. No cambia el refresco automático.
+No afirma implementar aún agregados, última lectura por sensor/cultivo ni PDF API.
+
+Query se envía separada y codificada en HTTPSJSONTransport, después de validar
+origen/base sin query. Cursor opaco solo es valor de query de la misma ruta;
+no se abre como URL ni se envía bearer a un host del cursor. page=True conserva
+metadatos v1 y valida continuidad; collection=True sigue exigiendo catálogos
+completos. Auth/cámara conservan modo objeto y TLS/CA/origen/sin redirects/64KiB.
+Respuesta excesiva falla entera, no trunca ni reintenta silenciosamente.
+
+DTOs de ciclo/medición/lectura inmutables usan UUID/keys, no IDs Core ni filas DB.
+Captura e ingestión UTC se conservan por separado; intervalo [from,before).
+Un cero es real; un sensor omitido sigue ausente, no cero/sincronizado/fresco.
+Tipos estrictos/números finitos, filtros, unicidad y límites se validan antes de
+entregar. APIHumanSession.read revalida cycle:read o telemetry:read y descarta
+respuestas de otra generación/configuración. Caller Qt deberá capturar
+expected_generation ANTES del worker y guardar presentación, igual que catálogos.
+Sin segunda sesión, Core fallback, WRITE ni nueva política de retry/logout.
+
+29 pruebas nuevas + guarda de ejecución en ambos jobs CI;216 finales PASS
+Windows2.492s/Linux4.205s, sin skips locales; compile4/pip check/diff PASS.
+Caso end-to-end une transporte/cliente/sesión/adapter con HTTPS controlado, no
+servidor desplegado. El ensayo inicial falló porque el transporte rechazaba la
+query en URL: se añadió parámetro query codificado, conservando la validación
+estricta de configuración. No se omitió el caso.27 pruebas/109 aserciones Laravel
+CycleApiTest+TelemetryApiTest PASS2.37s con SQLite memoria/config testing sanitizada.
+No cuenta/DB local modificada. Un contraste OpenAPI requiere checkout Web y
+puede omitirse solo en Desktop standalone, como los anteriores.
+
+Límite observado: el fixture de paginación Laravel inserta batches sin values
+y puede responder readings=[]; eso no cumple Readings de OpenAPI (objeto con
+al menos una lectura). El adapter lo rechaza sin fabricar cero. La ingestión
+normal exige valores; antes de wiring verificar datos/contrato de ese caso, no
+tomar el test de paginación aislado como validación de cada payload de lectura.
+
+Main y vistas siguen Core: aún NO se seleccionan estos ports. Antes de integrar
+fuentes, auditar selección/cambio de cultivo API frente a la transacción Core
+actual: POST/PATCH separados no garantizan el mismo cambio atómico. Conservar
+refresco automático y no activar el login único con mutaciones incompatibles.
+Web/Mobile sin cambios, sin SQL/servidor/Jetson. Publicación/CI propia pendiente;
+#27 sigue OPEN, no comienza una issue nueva.
 
 ## Trabajo restante finito y orden
 
@@ -129,8 +188,9 @@ propia CI de a5c0c2f pendiente de nueva publicación autorizada.
    pendiente hasta cubrir rutas de dominio. No usar su resultado en el setter
    Core actual ni activar un login que abra mutaciones incompatibles.
 2. Migrar ports de lecturas/mutaciones Desktop a API con la misma sesión.
-   Catálogos preparados en a5c0c2f; siguiente lectura de ciclos y telemetría antes
-   de sustituir las fuentes activas de Inicio/Sensores/Hortalizas.
+   Catálogos preparados en a5c0c2f y ciclos/telemetría en c30c98f; siguiente
+   auditoría de selección/cambio de cultivo y fuentes activas de Inicio/Sensores/
+   Hortalizas, incluyendo readings vacías y alcance real de páginas/últimos datos.
    Conservar workers/guardas útiles, filtros y refresco automático; no convertir
    fallos de escritura en reintentos automáticos. No doble INSERT Core + POST
    para commands/dosing; conservar resultado ambiguo y sent != ACK.

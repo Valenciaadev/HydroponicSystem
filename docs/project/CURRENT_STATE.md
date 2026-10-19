@@ -12,9 +12,11 @@ c87f829/3ae8d96/ceb16f6 publicados por autorización; CI39333789520 SUCCESS
 ambos intento1 sobreceb16f6,1355/1310 UI/API y32 nuevas confirmadas por job.
 cf45fc1/53473c5 publicados por autorización; CI39335746128 SUCCESS ambos intento1
 sobre53473c5,1379/1334 UI/API y24 casos nuevos confirmados por job.
-a5c0c2f local prepara cinco GET de catálogos por sitio
-con la misma sesión, DTO sin IDs Core y sin fallback DB;186 finales por plataforma
-PASS y11 Laravel catálogos PASS. Publicación/CI propias de catálogos pendientes.
+a5c0c2f/3e6a080 publicados por autorización; CI39339937955 SUCCESS ambos intento1,
+1411/1366 UI/API (2 skips OpenAPI por job), catálogos31 ejecutadas+1 omitida.
+c30c98f local prepara GET de ciclos/ciclo activo/telemetría con la misma sesión,
+páginas explícitas y DTO sin IDs Core;216 finales por plataforma PASS y27 Laravel
+ciclos/telemetría PASS en memoria. Su propia publicación/CI sigue pendiente.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
 delimita el orden. Sin transporte físico/SQL/Web/Mobile nuevos. Push nuevo pendiente.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
@@ -26,7 +28,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `53473c5` autorizado, incluye cf45fc1; CI39335746128 SUCCESS ambos intento1 | a5c0c2f catálogos API preparados;186 Windows/Linux y11 Laravel PASS. Continuidad local, push/CI propios pendientes |
+| Desktop `feature/db-v2` | `3e6a080` autorizado, incluye a5c0c2f; CI39339937955 SUCCESS ambos intento1 | c30c98f ciclos/telemetría API preparados;216 Windows/Linux y27 Laravel PASS. Continuidad local, push/CI propios pendientes |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -203,6 +205,30 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-19: autorización a5c0c2f/3e6a080 cumplida; remoto exacto verificado
+en3e6a080710dba9ef350969dae1280ae47163f11f. CI39339937955 SUCCESS amd64/ARM64
+intento1:1411/1366 UI/API con2 skips OpenAPI por checkout standalone cada job;
+catálogos32 enumeradas,31 ejecutadas y1 skip por job, sin fallos. Scripts18 y
+media27 ambos/runtime/lifecycle/renders/artifacts PASS. No usarla como evidencia
+de c30c98f, posterior: APIMonitoring prepara GET de ciclos/ciclo activo/show y
+telemetría con filtros UTC/páginas v1 explícitas sobre APIHumanSession.read.
+Un GET por llamada, sin leer todo el historial ni sustituir ausencia por cero;
+no Qt/DB/cache/spool/pager UI/WRITE. Query codificada separada conserva validación
+HTTPS del origen. Misma generación/configuración/scopes, respuestas tardías
+descartadas, no retry de GET/refresh incierto.29 nuevas+guarda CI;216 finales
+PASS Windows2.492s/Linux4.205s y27 Laravel/109 aserciones PASS2.37s, SQLite memoria.
+Compile4/pip check/diff PASS. Primer ensayo end-to-end detectó que https_origin
+rechaza queries: resuelto con query explícita codificada en transporte, no
+debilitando URL base/configuración ni omitiendo el caso. Detalle/límites en
+DESKTOP_API_IDENTITY_MIGRATION.md. Main/vistas aún Core, B parcial, #27 OPEN.
+Siguiente tras publicar/verificar CI propia: auditar selección/cambio de cultivo
+contra API antes de integrar fuentes de Inicio/Sensores/Hortalizas; no sustituir
+una selección atómica Core por dos escrituras HTTP independientes. Preservar
+actualización automática, sin segundo login ni actor Core fingido. Web/Mobile
+limpios, sin servidor/Jetson/SQL/hardware nuevos.
+
+### Catálogos preparados anteriores (publicados con3e6a080; CI indicada arriba)
 
 2026-10-19: autorización cf45fc1/53473c5 cumplida; remoto exacto verificado
 en53473c52e260017528a99ab68ef53e63ff3b55d0. CI39335746128 SUCCESS ambos intento1,
@@ -2401,19 +2427,18 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-19: HARD GATE funcional de identidad CTRL-01. Presentar propuesta
-DESKTOP_CONTROL_TRANSPORT_PROPOSAL.md y pedir A (Core + conexión API explícita
-para control) o B (login API único/migración mayor). No implementar por inferencia
-ni ampliar DEC-080 solo porque el usuario autorizó push/propuesta.
-Tras elegir, concretar scope/lifecycle/OFF sistémicos/Automation/dosis/calibración
-y resultado incierto antes de wiring; no reenviar WRITE ni fabricar ACK.
-Nueva propuesta/continuidad son docs locales, push separado por autorizar.
-No repetir c1c1cf2/4af999f ya publicados; no CI docs-only, runtime39297712097
-SUCCESS ambos sobre798fe1c. Mantener sesiones restantes de
-DESKTOP_ACCEPTANCE_MATRIX visibles y finitas. No congelar
-Historial ni introducir spool/cache/pager ni migrar standalone por inercia.
-Completar manuales y
-aceptación finitos; CTRL-01 sigue pendiente con su gate, no otro refactor general.
+Vigente2026-10-19: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Base/login/
+catálogos publicados, última CI39339937955 verde sobre3e6a080. c30c98f y su
+continuidad locales requieren NUEVA autorización de push a origin/feature/db-v2;
+verificar su propia CI, no heredar la anterior. Después auditar selección/cambio
+de cultivo Core frente a los GET/POST/PATCH API existentes y definir corrección
+mínima para integrar Inicio/Sensores/Hortalizas con refresco automático. Dos
+mutaciones HTTP separadas no equivalen al cambio atómico actual. No introducir
+otra arquitectura ni conectar APIPrincipal al setter numérico Core.
+Seguir el alcance finito de DESKTOP_API_IDENTITY_MIGRATION.md: ports restantes,
+usuarios/perfil/reset aditivos, Main/cámara con una instancia y aceptación.
+No habilitar control físico ni resolver OFF/scheduler/ambigüedad por inferencia;
+no retry de WRITE ni ACK inventado. Mantener matriz/manuales/aceptación visibles.
 DEPLOYMENT_READINESS contiene datos recibidos/requisito de acceso; comprobar
 versión DB mantenida y runbooks antes de #28, sin despliegue/hardware real.
 DEC-085 retirada; NO spool/cache/pager ni congelación manual. #27 abierta.
