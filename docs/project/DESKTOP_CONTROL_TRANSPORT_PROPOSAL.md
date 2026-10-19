@@ -1,8 +1,10 @@
 # CTRL-01 — propuesta mínima de integración productiva
 
-2026-10-19. Desktop #27/Fase31 OPEN. **AUDITADO / PROPUESTO, NO ACEPTADO NI
-IMPLEMENTADO.** La autorización para publicar c1c1cf2/4af999f no amplía DEC-080
-ni autoriza transporte real, credenciales, servidor o hardware.
+2026-10-19. Desktop #27/Fase31 OPEN. **IDENTIDAD B ACEPTADA después de esta
+auditoría (DEC-086); transporte productivo aún NO implementado.** El usuario
+elige flujo API único Desktop/Web/Mobile, no A. Primer bloque3ae8d96 y alcance
+restante en [migración B](DESKTOP_API_IDENTITY_MIGRATION.md). La aceptación no
+autoriza deployment, secretos, hardware ni resolver OFF/Automation por suposición.
 
 ## 1. Resultado de la auditoría
 
@@ -44,10 +46,10 @@ implícito de esta propuesta online. No sustituirlo por comandos directos/legacy
 Esto es una recomendación de integración sobre contratos presentes, no la
 selección de topología, runtime, PKI o enlace universidad↔casa.
 
-## 3. Decisión de producto necesaria antes de implementar
+## 3. Opciones evaluadas (B elegida; A no se implementa)
 
-Elegir cómo se autentica el usuario Desktop ante esa API. No deducirlo de un
-push ni pedir secretos:
+El usuario eligió B expresamente, no por autorizar un push. La comparación
+siguiente conserva el coste auditado de ambas opciones:
 
 ### A. Conservar login Core y conexión API explícita para control
 
@@ -69,12 +71,10 @@ Reduce la doble identidad para el usuario y alinea clientes públicos, pero
 no es reemplazar el gateway: exige diseñar transición de login, cuenta/usuarios,
 permisos, recuperación, lecturas/CRUD Core y operación offline. Core y API tienen
 identidades separadas; tampoco aquí se puede mapear por ID/correo implícito.
-Requiere alcance y aceptación propios antes de cambiar esas vistas.
+Aceptada por el usuario; el alcance/orden vigente está en la migración B.
 
-**Recomendación para un primer alcance acotado: A**, si el responsable acepta
-su coste de acceso. Si el requisito del Desktop es login único, elegir B y
-reestimar esa migración antes de escribir código; no añadir un segundo login
-contra la intención del usuario. Ninguna opción está aceptada en este corte.
+La recomendación histórica de A por menor alcance queda descartada por la
+elección del usuario. No añadir un segundo login contra el requisito integrado.
 
 ## 4. Alcance finito tras resolver la identidad
 
@@ -125,8 +125,8 @@ presentar la extensión mínima y resolver su gate antes de implementarla.
 
 ## 6. Gate y siguiente paso exacto
 
-Pedir elección **A o B** y explicar el coste de doble login o migración mayor.
-Después concretar lifecycle/autoridad de OFF/Automation y el alcance implementable
-sin contradecirlo. La aceptación de A/B no autoriza deployment, credenciales,
+La elección B está resuelta. Continuar con DESKTOP_API_IDENTITY_MIGRATION.md;
+concretar lifecycle/autoridad de OFF/Automation antes de su wiring productivo.
+La aceptación no autoriza deployment, credenciales,
 hardware, nuevo schema o contratos incompatibles. Producción sigue Disabled y
 CTRL-01/#27 OPEN mientras esas fronteras no estén verificadas y aceptadas.

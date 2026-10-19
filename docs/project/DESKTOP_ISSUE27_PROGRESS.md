@@ -13,6 +13,18 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-19: usuario acepta B (DEC-086), mismo flujo API Desktop/Web/Mobile,
+sin A intermedia.3ae8d96 extrae APIClient/APIHumanSession y cámara reutiliza esas
+bases; no segunda implementación auth.128 finales PASS Windows/Linux por
+plataforma,32 nuevas+guarda CI, compilación/pip check/diff PASS. CI propia remota
+pendiente de push. Main sigue Core: B parcial, no login único activo aún.
+DESKTOP_API_IDENTITY_MIGRATION.md fija pendientes: login API en worker/roles/
+sitio, ports de dominio, API aditiva usuarios/perfil/reset e integración con una
+instancia Main/cámara; OFF/offline/calibración conservan gates. No Web/Mobile/
+DB/servidor/hardware nuevos. #27 no se cierra por este bloque.
+
+Auditoría anterior (elección A/B resuelta por DEC-086 después):
+
 2026-10-19: c1c1cf2/4af999f publicados con autorización, docs-only sin CI nueva
 por paths. Guía/matriz disponibles; runtime798fe1c conserva propia CI39297712097
 verde ambos. Auditoría CTRL-01 completada sin runtime/SQL nuevos: propuesta

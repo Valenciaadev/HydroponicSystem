@@ -1302,7 +1302,7 @@ Revisable: Yes
 
 ## DEC-080 — Sesión humana API separada para la cámara Desktop
 
-Status: Accepted
+Status: Superseded (destino reemplazado por DEC-086; wiring histórico aún activo)
 
 Decision: El usuario aceptó explícitamente mantener el login Core local y
 añadir una sesión humana API acotada a cámara, con tokens exclusivamente en
@@ -1322,10 +1322,10 @@ Qt5→Qt6, captura, servidor, certificados, secretos reales ni deployment.
 
 Revisable: Yes
 
-Consulta pendiente2026-10-19: DESKTOP_CONTROL_TRANSPORT_PROPOSAL.md contrasta
-API/Core/Edge y propone ampliar conexión API a control (opción A) o migrar login
-Desktop completo (B). NINGUNA aceptada; elegir antes de implementar. DEC-080
-sigue limitada a cámara, sin mapping Core↔API ni token físico implícito.
+Actualización2026-10-19: el usuario eligió explícitamente B, login API único y
+flujo integrado con Web/Mobile, no A. DEC-086 registra aceptación y transición.
+El wiring histórico de cámara/Core todavía existe mientras se migran las rutas;
+no extender el doble login a control ni mapear Core↔API por ID/correo.
 
 ## DEC-081 — Retirada de la cadena vulnerable del build Web
 
@@ -1480,5 +1480,36 @@ diseño/evidencia separados para memoria end-to-end. Implementar primero aislado
 sin SQL/UI solo después de aceptar esta política; NO aceptada por el push de
 130df9a/e8e7a5a. Detalle DESKTOP_HISTORY_VOLUME_DESIGN.md. Sin cambio de schema,
 contratos compartidos, transporte/hardware ni nueva fase. #27/Fase31 OPEN.
+
+Revisable: Yes
+
+## DEC-086 — Desktop con una única identidad humana API
+
+Status: Accepted
+
+Decision: El usuario elige B explícitamente2026-10-19: Desktop, Web y Mobile
+deben seguir un flujo integrado tipo SaaS, con autoridad humana del backend
+API existente. No desarrollar A (Core + otra conexión API) como transición.
+Sustituye DEC-080 como destino; no implica que Main ya esté migrado.
+
+Reason: Dos logins/identidades según cliente contradicen el flujo solicitado.
+API v1 ya dispone de token, refresh rotatorio, logout y me, con rol/sitio/scopes.
+Desktop debe consumirlos, no copiar autenticación ni inferir una cuenta API
+desde un ID numérico Core o correo coincidente.
+
+Consequences: Migración incremental verificable: base HTTPS/sesión común ya
+reutilizada por cámara; después login/controlador, ports de dominio, contratos
+aditivos de cuenta/usuarios/recuperación faltantes e integración Main/cámara
+con una instancia. No activar un login API con rutas Core todavía dependientes
+de un actor local. Tokens en memoria, sin guardar passwords, sin fallback Core
+implícito ni adoptar credenciales del sidecar automáticamente. API autoriza
+cada operación; sin nuevo backend, principal de servicio o doble persistencia.
+La expiración de vídeo no cerrará la sesión global en el wiring final.
+
+No resuelve automáticamente autoridad OFF/scheduler/offline, calibración/HIL,
+deployment o migración de datos de cuentas. Conservar límites de DEC-082 y de
+DESKTOP_CONTROL_TRANSPORT_PROPOSAL.md; cualquier contrato incompatible o
+comportamiento funcional aún no definido conserva su gate. #27 permanece OPEN.
+Alcance/evidencia: DESKTOP_API_IDENTITY_MIGRATION.md.
 
 Revisable: Yes

@@ -6,10 +6,12 @@ HD-022 / Desktop #27: push autorizado c1c1cf2/4af999f cumplido. Guía de operaci
 y matriz A01–A12 publicadas; docs-only sin CI nueva por paths. CI de runtime
 vigente39297712097 sobre798fe1c SUCCESS ambos intento1,1323/1278 UI/API.
 CTRL-01 auditado: no basta gateway de red; timeout ambiguo y dosis temporal
-Desktop incompatibles con habilitar físico sin diseño. Propuesta local
-DESKTOP_CONTROL_TRANSPORT_PROPOSAL.md; elegir A (Core + API explícita para
-control) o B (login API único/migración mayor). Ninguna aceptada/implementada.
-Ocho pruebas existentes y sonda timeout PASS sin DB/hardware. Gate funcional.
+Desktop incompatibles con habilitar físico sin diseño. Usuario eligió B:
+un mismo flujo API para Desktop/Web/Mobile (DEC-086), no A ni otro login.
+3ae8d96 implementa base HTTPS/identidad/sesión compartida reutilizada por cámara;
+128 tests Windows y128 Linux PASS,32 nuevas+1 guarda CI. Main aún Core:
+migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md delimita el orden.
+Sin transporte físico/SQL/Web/Mobile nuevos. Publicación de este bloque pendiente.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
 #27 sigue abierta; cierre de
 documentación/aceptación pendientes. Servidor doméstico inventariado; acceso
@@ -19,7 +21,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `4af999f` docs autorizado; runtime798fe1c/CI39297712097 SUCCESS ambos intento1 | auditoría/propuesta CTRL-01 documental, gate identidad A/B; sin runtime nuevo, push nuevo pendiente |
+| Desktop `feature/db-v2` | `4af999f` docs autorizado; runtime798fe1c/CI39297712097 SUCCESS ambos intento1 | c87f829 auditoría;3ae8d96 base de B compartida con cámara; continuidad/DEC-086 locales. Push nuevo pendiente, no CI propia aún |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -165,8 +167,9 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Auditoría/propuesta CTRL-01 concluida, gate identidad A/B pendiente.
-  Sin transporte/cambios de login implementados; producción Disabled.
+- Subfase: **B aceptada (DEC-086);3ae8d96 base de identidad API compartida
+  implementada/probada. Main todavía Core; no migración completa ni transporte
+  productivo nuevo. Producción Disabled.
   Guía operativa y matriz de aceptación A01–A12 en c1c1cf2 publicada,
   enlazadas desde README. Preparación parcial de Fase32/33, no cierre de fases.
   PDF30abda9 publicado con798fe1c, CI39297712097 SUCCESS ambos intento1.
@@ -178,8 +181,8 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
   cancelación por acciones explícitas/sesión y guardado admitido. Auditoría de
   alcance conservada, DEC-085 retirada. CTRL-01 productivo Disabled sigue real;
   documentación/aceptación restantes, #27 abierta**.
-  DEC-080 mantiene Core login y acepta sesión humana API separada solo para
-  cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
+  DEC-080 sustituida como destino por DEC-086; wiring histórico Core/cámara
+  aún activo mientras se migran ports. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
   recvonly aiortc/PyAV opcional. **No cámara ni relay reales.** Runtime Qt5/Core
   preservado; Linux extra exige glibc >=2.34 y no se instala por defecto en `.deb`.
@@ -195,6 +198,27 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-19: el usuario acepta explícitamente B, flujo integrado tipo SaaS.
+DEC-086 y DESKTOP_API_IDENTITY_MIGRATION.md registran alcance/orden, sin A
+intermedia ni mapping Core↔API implícito. Código local3ae8d96 extrae transporte/
+auth a APIClient y sesión a APIHumanSession, reutilizados por CameraAPI/Session;
+general profile:read no exige cámara. No passwords persistidos, refresh incierto
+no se repite, renovación serializada/revalidación rol/sitio/scopes/UUID estable.
+128 tests finales PASS Windows1.481s/Linux3.048s,32 nuevos y una guarda CI;
+compilación nueve archivos/pip check/diff PASS. Linux efímero sin red y montaje
+solo lectura, no DB persistente. Un nombre de módulo incorrecto en comando
+inicial se corrigió; suites finales sin omisiones. Nueva suite incluida en
+ambos jobs CI, ejecución remota propia pendiente de push autorizado.
+Main/login/vistas siguen Core: compartir código de sesión no es todavía una
+sola instancia de proceso ni B completa. Siguiente tras publicar/verificar CI:
+formulario/controlador de login API en worker con APIPrincipal/rol/sitio,
+sin ID Core ficticio ni activar arranque con mutaciones todavía incompatibles.
+Después ports de dominio y extensiones API aditivas de usuarios/perfil/reset;
+integrar Main/cámara con una instancia solo al cubrir sus rutas alcanzables.
+Web/Mobile sin cambios, sin servidor/Jetson. #27 permanece OPEN.
+
+### Auditoría anterior de CTRL-01 (elección A/B resuelta después por DEC-086)
 
 2026-10-19: usuario autoriza c1c1cf2/4af999f y propuesta mínima de CTRL-01.
 Push cumplido a origin/feature/db-v2 hasta4af999f1c2eddafda48d22f3e261bebee7ebc0be,

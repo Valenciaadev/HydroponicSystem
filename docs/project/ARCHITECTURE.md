@@ -8,6 +8,13 @@ Este documento separa estrictamente lo que existe de la arquitectura objetivo. L
 
 ### Aplicaciones y datos actuales
 
+DEC-086 acepta B: Desktop debe usar la misma identidad humana API que Web y
+Mobile, sin segundo login. Primer bloque local3ae8d96 extrae cliente HTTPS/auth
+y APIHumanSession reutilizados por cámara. Main y las vistas todavía usan Core;
+no una sesión global API ni migración de dominio completa. Estado y alcance
+finito en DESKTOP_API_IDENTITY_MIGRATION.md. El diagrama inferior describe la
+ruta actual, no el destino ya implementado. Producción conserva Disabled.
+
 Desktop integra localmente un único ApplicationControlRuntime/ControlController/
 ControlExecutor de proceso. Main y Views ya no poseen el gateway activo ni otro
 Automation Engine: comandos/dosis/recovery/tick/OFF/suscripción/ingestión/close
