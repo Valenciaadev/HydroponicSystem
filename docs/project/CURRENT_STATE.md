@@ -3,15 +3,17 @@
 Actualizado: **2026-10-19**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
 HD-022 / Desktop #27: push autorizado c1c1cf2/4af999f cumplido. Guía de operación
-y matriz A01–A12 publicadas; docs-only sin CI nueva por paths. CI de runtime
-vigente39297712097 sobre798fe1c SUCCESS ambos intento1,1323/1278 UI/API.
+y matriz A01–A12 publicadas; docs-only sin CI nueva por paths. CI previa de
+runtime39297712097 sobre798fe1c SUCCESS ambos intento1,1323/1278 UI/API.
 CTRL-01 auditado: no basta gateway de red; timeout ambiguo y dosis temporal
 Desktop incompatibles con habilitar físico sin diseño. Usuario eligió B:
 un mismo flujo API para Desktop/Web/Mobile (DEC-086), no A ni otro login.
-3ae8d96 implementa base HTTPS/identidad/sesión compartida reutilizada por cámara;
-128 tests Windows y128 Linux PASS,32 nuevas+1 guarda CI. Main aún Core:
-migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md delimita el orden.
-Sin transporte físico/SQL/Web/Mobile nuevos. Publicación de este bloque pendiente.
+c87f829/3ae8d96/ceb16f6 publicados por autorización; CI39333789520 SUCCESS
+ambos intento1 sobreceb16f6,1355/1310 UI/API y32 nuevas confirmadas por job.
+cf45fc1 local prepara formulario/controller login API en worker con sesión
+inyectada/rol/sitio de me;153 finales Windows/Linux PASS por plataforma.
+Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
+delimita el orden. Sin transporte físico/SQL/Web/Mobile nuevos. Push nuevo pendiente.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
 #27 sigue abierta; cierre de
 documentación/aceptación pendientes. Servidor doméstico inventariado; acceso
@@ -21,7 +23,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `4af999f` docs autorizado; runtime798fe1c/CI39297712097 SUCCESS ambos intento1 | c87f829 auditoría;3ae8d96 base de B compartida con cámara; continuidad/DEC-086 locales. Push nuevo pendiente, no CI propia aún |
+| Desktop `feature/db-v2` | `ceb16f6` autorizado, incluye3ae8d96/c87f829; CI39333789520 SUCCESS ambos intento1 | cf45fc1 formulario/controller API preparado;153 finales+40 tema/Qt por plataforma PASS. Continuidad local, push/CI propios pendientes |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -167,8 +169,8 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **B aceptada (DEC-086);3ae8d96 base de identidad API compartida
-  implementada/probada. Main todavía Core; no migración completa ni transporte
+- Subfase: **B aceptada (DEC-086); base3ae8d96 publicada y formulario/controller
+  API cf45fc1 preparado/probado localmente. Main todavía Core; no migración completa ni transporte
   productivo nuevo. Producción Disabled.
   Guía operativa y matriz de aceptación A01–A12 en c1c1cf2 publicada,
   enlazadas desde README. Preparación parcial de Fase32/33, no cierre de fases.
@@ -198,6 +200,28 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-19: autorización de publicar c87f829/3ae8d96/ceb16f6 cumplida; remoto
+verificado enceb16f6250b974a0e37e6b85e9a52abad725f73a. CI39333789520 SUCCESS
+ambos intento1:1355/1310 UI/API,32 test_api_identity confirmadas por job,
+scripts16/media27 ambos/runtime/lifecycle/renders/artifacts verdes, sin rerun.
+Código posteriorcf45fc1 local: APILoginAttempt single-use con borrado
+de credenciales en cola, APILoginController con BackgroundCall/cleanup y
+APILoginDialog de acceso único, sin selector de rol/Core/DB. Entrega UUID/rol/
+sitio de APIPrincipal, guarda generación y libera señales al terminar el form.
+24 tests nuevos+guarda CI;153 finales PASS Windows2.602s/Linux4.181s, más40
+tema→login/cámara PASS Windows18.070s/Linux35.443s, compile5/pip check/diff PASS.
+Controller vive fuera de la vida del form; incluir busy e
+inicialización API fuera de Qt al integrar Main, aún NO modificado. No usar
+set_authenticated_user Core con ese principal. Ver detalle/límites en migraciónB.
+Siguiente tras publicar/verificar propia CI: primer adapter de lectura de
+catálogos por sitio con la misma sesión API, manteniendo refresco automático;
+después resto de ports/contratos aditivos usuarios/perfil/reset e integración
+Main/cámara. #27 sigue OPEN; no servidor/Jetson/DB/hardware por este bloque.
+Web/Mobile Git sin cambios; la cuenta Web local creada a petición del usuario
+en el paréntesis anterior no se copia al repositorio ni a esta documentación.
+
+### Base API anterior (publicada con ceb16f6; CI indicada arriba)
 
 2026-10-19: el usuario acepta explícitamente B, flujo integrado tipo SaaS.
 DEC-086 y DESKTOP_API_IDENTITY_MIGRATION.md registran alcance/orden, sin A

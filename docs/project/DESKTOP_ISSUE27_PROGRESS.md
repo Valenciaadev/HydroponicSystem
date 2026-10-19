@@ -13,6 +13,19 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-19: c87f829/3ae8d96/ceb16f6 publicados con autorización; CI39333789520
+SUCCESS ambos intento1 sobreceb16f6,1355/1310 UI/API,32 nuevas confirmadas por
+job; scripts16/media27 ambos/runtime/renders/artifacts PASS. No cubrecf45fc1:
+formulario/controlador API preparado en worker, misma sesión inyectada, UUID/
+rol/sitio sin actor Core ni selector de rol. Cancelación antes/durante llamada,
+credenciales pendientes liberadas, cleanup asíncrono y señales de formularios
+viejos desconectadas.24 tests nuevos+guarda CI;153 Windows/Linux finales por
+plataforma PASS,40 adicionales tema→login/cámara por plataforma y compile/pip
+check/diff PASS. Main aún Core: no login nuevo
+activo ni B completa. Detalle en DESKTOP_API_IDENTITY_MIGRATION.md.
+Siguiente: lectura de catálogos API por sitio compartiendo sesión; seguir con
+ports y contratos faltantes antes de wiring Main. #27 permanece OPEN.
+
 2026-10-19: usuario acepta B (DEC-086), mismo flujo API Desktop/Web/Mobile,
 sin A intermedia.3ae8d96 extrae APIClient/APIHumanSession y cámara reutiliza esas
 bases; no segunda implementación auth.128 finales PASS Windows/Linux por
