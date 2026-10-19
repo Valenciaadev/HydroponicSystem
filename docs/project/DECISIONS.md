@@ -1432,7 +1432,15 @@ Revisable: Yes
 
 ## DEC-085 — Corte completo temporal para paginar Historial sin perder filas
 
-Status: Proposed
+Status: Superseded
+
+Retirada2026-10-19 por petición del usuario de descartar la dependencia de
+Actualizar y revisar el valor real del alcance de #27. NUNCA aceptada ni
+implementada. No sustituirla automáticamente por otro spool/cache/paginador.
+Conservar refresco existente por nuevas mediciones; cualquier optimización
+posterior exige un problema medido y alcance separado. Auditoría e inventario:
+DESKTOP_ISSUE27_FUNCTION_AUDIT.md. El texto siguiente es HISTÓRICO, no un plan
+vigente ni un permiso de implementación.
 
 Decision: Pendiente de aceptación explícita. Propuesta2026-10-19: preparar en
 worker un corte completo e inmutable en disco local privado; misma versión

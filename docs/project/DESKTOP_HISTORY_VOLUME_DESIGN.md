@@ -1,7 +1,11 @@
 # Historial — volumen, paginación y consistencia
 
 2026-10-19. Desktop #27 / Fase 31 / PERF-01 OPEN.
-**DISEÑO PROPUESTO, no implementación ni aceptación funcional.** DEC-085 Proposed.
+**PROPUESTA RETIRADA2026-10-19.** DEC-085 Superseded, nunca aceptada ni implementada.
+El usuario pidió descartar dependencia de Actualizar y revisar el valor real
+de las incorporaciones de #27. Se conserva este documento como historia, NO
+como siguiente tarea ni especificación autorizada. No crear otro spool/cache/
+paginador por sustitución automática. Ver DESKTOP_ISSUE27_FUNCTION_AUDIT.md.
 Runtime auditado: 39cb56c, guardas de retención 130df9a; checkpoint e8e7a5a.
 130df9a/e8e7a5a publicados por autorización; propia CI39224834906 SUCCESS ambos
 intento1,1285/1240 UI/API (1 skip OpenAPI por job), ocho guardas en AMBOS.
@@ -220,7 +224,7 @@ inferencia. Fallback legacy no debe ocultar fallos de la nueva ruta activa.
 ## Estado de este corte
 
 Solo auditoría/diseño. No se implementó copia/lease/cursor, ni se modificó SQL,
-layout, filtros, dependencias, permisos del sistema o renderer. DEC-085 permanece
-Proposed. Antes del primer paso de implementación con disco temporal se requiere
-aceptación explícita de la política anterior; el push del documento tiene su
-propio HARD GATE A. No inicio de nueva issue/fase ni acción en Jetson requerida.
+layout, filtros, dependencias, permisos del sistema o renderer. DEC-085 quedó
+retirada/Superseded2026-10-19. No implementar la política anterior. No inicio de
+nueva issue/fase ni acción en Jetson requerida. Publicar la auditoría/retirada
+conserva HARD GATE A; no reescribir ni borrar commits para ocultar la propuesta.

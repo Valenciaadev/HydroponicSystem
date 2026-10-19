@@ -12,7 +12,7 @@ jobs CI. No cambia Main/Views/worker/SQL/renderer ni fuerza gc.collect en produc
 Actualización2026-10-19:130df9a/e8e7a5a publicados por autorización; propia
 CI39224834906, conclusión/logs en CURRENT_STATE. No reutilizar la CI del wiring
 como evidencia de estas guardas. Diseño siguiente DESKTOP_HISTORY_VOLUME_DESIGN.md
-y DEC-085 Proposed, sin implementación de SQL/copia ni aceptación funcional.
+RETIRADO2026-10-19, DEC-085 Superseded, nunca implementado. No nueva copia/pager.
 
 ## Ownership contrastado con código y sonda activa
 
@@ -101,8 +101,10 @@ No hay evidencia en esta sonda que justifique cambiar la cache ni introducir
 un límite silencioso. Diseño de volumen/paginación preparado2026-10-19 en
 DESKTOP_HISTORY_VOLUME_DESIGN.md: orden UTC+ID, consistencia, ventanas actuales y
 PDF completo; máximo ID/fecha no basta para congelar membresía/valores.
-DEC-085 Proposed exige aceptación de copia completa temporal privada, disco/
-preparación/cleanup/residuos antes de implementación aislada sin SQL/UI.
+DEC-085 RETIRADA/Superseded2026-10-19 por utilidad no demostrada y dependencia
+manual rechazada. Auditoría de funciones en DESKTOP_ISSUE27_FUNCTION_AUDIT.md;
+refresco automático de mediciones conservado, sin código de la propuesta que
+revertir. No añadir spool/cache/pager por iniciativa automática.
 No truncar, muestrear, perder filas ni prometer snapshot transaccional inexistente.
 CI-01, manuales/fases32–34 y aceptación física siguen pendientes.
 #27 no se cierra; sin DB persistente, hardware, servidor ni cambios Web/Mobile.

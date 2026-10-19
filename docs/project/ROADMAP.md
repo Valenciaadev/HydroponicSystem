@@ -1090,12 +1090,13 @@ sin runtime nuevo: ocho guardas/226 finales por perfil Windows/Linux PASS,
 cache tres canvases reutilizada, filas/figuras liberables según contexto/ciclos.
 No RSS/garantía global de ausencia de fugas; DESKTOP_HISTORY_ACTIVE_RETENTION.md.
 Guardas130df9a/e8e7a5a publicadas por autorización2026-10-19; propia CI39224834906,
-conclusión en CURRENT_STATE. Diseño preparado: DESKTOP_HISTORY_VOLUME_DESIGN.md,
-copia temporal privada completa, misma versión DB/calendario, páginas15 y PDF
-completo. DEC-085 Proposed, requiere aceptar disco/preparación/cleanup/residuos
-antes de implementar. Primero constructor/pager/leases aislados sintéticos sin
-SQL/UI; repository y PDF end-to-end posteriores con evidencia propia. No recorte,
-cambio silencioso de ventanas, nueva fuente de verdad ni PERF-01 resuelto.
+conclusión en CURRENT_STATE. Propuesta DESKTOP_HISTORY_VOLUME_DESIGN.md /DEC-085
+RETIRADA/Superseded2026-10-19: ninguna implementación de spool/pager/SQL/manual
+freeze que revertir. Usuario pidió revisar valor de todas las incorporaciones;
+DESKTOP_ISSUE27_FUNCTION_AUDIT.md inventaría35 grupos/65 archivos runtime,
+112 regresiones y3 comprobaciones Windows PASS. No nueva arquitectura sin problema
+medido. Sigue cierre acotado de flujos/error/rendimiento, manuales y aceptación;
+CTRL-01 y límites de UX explícitos, no PERF-01 resuelto por sumar pruebas.
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md, DESKTOP_ALERT_TICK_PREPARATION.md,
 DESKTOP_ALERT_RUNTIME_WIRING.md y DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md.
 #27/Fase31 OPEN, antes de manuales de Fase32.

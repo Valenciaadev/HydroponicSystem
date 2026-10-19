@@ -52,12 +52,13 @@ cache de tres canvases reutilizada y periodos/figuras liberables según contexto
 No prueba global de ausencia de fugas/RSS; DESKTOP_HISTORY_ACTIVE_RETENTION.md.
 Snapshot completo/volumen/paging aún abiertos, sin GC forzado ni SQL nuevo.
 Guardas130df9a/e8e7a5a publicadas por autorización2026-10-19; propia CI39224834906,
-estado final en CURRENT_STATE. Diseño DESKTOP_HISTORY_VOLUME_DESIGN.md / DEC-085
-Proposed, NO arquitectura implementada: corte completo temporal privado, misma
-versión DB/calendario, páginas locales y PDF del mismo corte. No máximo ID como
-garantía de snapshot ni transacción durante navegación humana. Requiere aceptar
-disco/retención/fallos; primero constructor/pager/leases aislados sin SQL/UI.
-Ventanas actuales conservadas, #27/Fase31 OPEN.
+estado final en CURRENT_STATE. DEC-085 RETIRADA/Superseded2026-10-19 por petición
+del usuario; DESKTOP_HISTORY_VOLUME_DESIGN.md es solo historia, nunca código
+implementado. No nuevo spool/cache/pager ni congelación manual. Auditoría de
+utilidad/65 archivos runtime/35 grupos en DESKTOP_ISSUE27_FUNCTION_AUDIT.md,
+112 regresiones y3 comprobaciones focales Windows PASS. Arquitectura activa sin
+cambios; no garantizar refresco remoto de todas las listas ni independencia
+PDF/refresco. Priorizar aceptación/documentación y fallos concretos de #27.
 DESKTOP_HISTORY_PDF_COMMIT_POLICY.md y
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md.
 Detalle:

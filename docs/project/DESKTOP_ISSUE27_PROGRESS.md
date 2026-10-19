@@ -15,11 +15,12 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 Push130df9a/e8e7a5a autorizado/cumplido2026-10-19; propia CI39224834906, conclusión
 en CURRENT_STATE. Ocho guardas de retención sin runtime/SQL nuevos.
-Diseño posterior DESKTOP_HISTORY_VOLUME_DESIGN.md / DEC-085 Proposed, no
-implementación: copia temporal completa privada para páginas15/PDF completo,
-misma versión DB y calendario, ventanas actuales preservadas. Uso de disco,
-preparación y cleanup/residuos requieren aceptación explícita; primero preparar
-constructor/pager/leases aislados sintéticos sin SQL/UI. No cerrar PERF-01 ni #27.
+DEC-085 RETIRADA/Superseded2026-10-19: propuesta de copia temporal/pager/manual
+freeze nunca implementada. No construirla ni sustituirla por otra arquitectura.
+Auditoría pedida por usuario DESKTOP_ISSUE27_FUNCTION_AUDIT.md:35 grupos,
+65 archivos runtime, valor/límites y evidencia112 regresiones/3 comprobaciones
+Windows PASS. Código activo sin cambios, no decir que todo necesita Actualizar
+ni que todo tiene sincronización remota. Priorizar cierre finito de #27.
 
 Publicación anterior39cb56c/da07c43 cumplida: CI39176573535 propia SUCCESS ambos intento1,
 1277/1232 UI/API (1 skip por job),31 application_pdf/36 PDF controller/31 PDF job/18 graph_cooperative/15 graph_demand/22 history_read/
@@ -91,8 +92,8 @@ Auditoría posterior130df9a de retención sin runtime nuevo: seis ciclos de25 00
 filas/tres canvases reutilizados; datos/figuras liberables, ciclos iniciales
 recogibles no fuga persistente demostrada. Ocho guardas nuevas y226 finales por
 perfil Windows/Linux PASS. DESKTOP_HISTORY_ACTIVE_RETENTION.md. Guardas ya
-publicadas; diseño de volumen/paging preparado, DEC-085 Proposed arriba.
-No implementar política de copia/retención ni SQL antes de aceptación.
+publicadas; diseño de volumen/paging RETIRADO, DEC-085 Superseded arriba.
+No implementar política de copia/retención ni SQL por inercia.
 Disco/paging/volumen end-to-end siguen abiertos. No Fase32 aún.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 
@@ -500,13 +501,14 @@ no nuevas solicitudes de publicación):
 1. **Deuda técnica restante:** Cultivos/Usuarios/registro/control conjunto ya
    publicados con evidencia arriba; no rehacerlos. Tick de avisos migrado
    junto con admisión ACK/cierre compuesto ya publicados/CI propia verde.
-   ACK humano worker implementado LOCAL conservando lease/contexto/join,
-   su propia CI pendiente. Auditar rendimiento residual Historial;
+   ACK humano worker YA PUBLICADO/CI propia verde, conservando lease/contexto/join.
+   No reabrir ese trabajo como pendiente. Auditar rendimiento residual Historial;
    No declarar rendimiento integral resuelto;
    revisar/alinear zona
    OS y sitio y calendarios existentes antes de operación real, rendimiento
-   draw visible/volumen total/SQL paging de Historial, metadata/rename disco y
-   escrituras. Auditar los demás entrypoints antes de dar por completa la
+   draw visible/volumen representativo de Historial y escrituras. SQL paging y
+   spool NO son requisitos automáticos: DEC-085 retirada por utilidad no demostrada.
+   Verificar flujos concretos del cliente antes de dar por completa la
    matriz de errores/compatibilidad/accesibilidad y mantenimiento CI-01.
 2. **Transporte/operación:** CTRL-01 aún deja control productivo deshabilitado;
    falta diseño/implementación del transporte real autenticado. OPS-01:

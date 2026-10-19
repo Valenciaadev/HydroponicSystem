@@ -2,13 +2,13 @@
 
 Actualizado: **2026-10-19**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: guardas130df9a/e8e7a5a PUBLICADAS por autorización; propia CI39224834906 SUCCESS amd64/ARM64 intento1,1285/1240 UI/API. Diseño de volumen/paging preparado sin implementación ni SQL nuevo: DEC-085 Proposed, copia completa temporal privada. Requiere aceptación funcional antes de implementar. DEC-084 Accepted, PERF-01/Fase31 y fases32–34 abiertos.**
+HD-022 / Desktop #27: CI39224834906 SUCCESS ambos intento1 sobree8e7a5a. Auditoría de funciones y dependencia de Actualizar completada;112 regresiones y3 comprobaciones focales Windows PASS. DEC-085 RETIRADA/Superseded por petición del usuario, nunca implementada: NO crear spool/cache/pager ni congelar la vista manualmente. Ver DESKTOP_ISSUE27_FUNCTION_AUDIT.md. Sin runtime/SQL nuevos; #27 sigue abierta, cierre útil/documentación/aceptación pendientes.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `130df9a`/`e8e7a5a`; propia CI39224834906 SUCCESS ambos intento1,1285/1240 UI/API | diseño documental DEC-085 Proposed +continuidad; nuevo push no autorizado |
+| Desktop `feature/db-v2` | `130df9a`/`e8e7a5a`; propia CI39224834906 SUCCESS ambos intento1,1285/1240 UI/API | auditoría de funciones/retirada de propuesta2df4702 en nuevo checkpoint; sin runtime nuevo/push no autorizado |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Guardas130df9a/e8e7a5a publicadas; propia CI39224834906 SUCCESS ambos intento1,1285/1240 UI/API. Diseño de volumen/paging preparado: DEC-085 Proposed, copia temporal privada y completa para tabla/PDF, mismo read view/calendario para consultas. HARD GATE funcional antes de implementar almacenamiento/retención nuevos; conservar ventanas actuales y DEC-084. No SQL/transporte/hardware nuevos ni rehacer PDF, avisos o dibujo. PERF-01/#27 abiertos; todavía no pasar a fase32**.
+- Subfase: **Auditoría de alcance/valor completada por petición del usuario; inventario35 grupos funcionales,65 archivos runtime comparados con0dc2fd1. DEC-085 retirada, no sustituir por otra arquitectura.112 regresiones/3 sonda Windows PASS. No código del bloqueo manual propuesto que revertir; guardas/PDF/control existentes conservados. Priorizar cierre acotado, pruebas de flujos, manuales y aceptación; CTRL-01 productivo Disabled sigue real, no encubrirlo con optimizaciones. #27 abierta**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,6 +173,35 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
+2026-10-19: el usuario pidió descartar código de dependencia de Actualizar si
+existiera y revisar utilidad de TODAS las incorporaciones de #27. Inventario
+DESKTOP_ISSUE27_FUNCTION_AUDIT.md:161 commits0dc2fd1..2df4702,245 archivos,
+65 Python runtime (+10 085/-1293),84 tests/85 docs/11 tooling; índice AST612
+símbolos añadidos o movidos y176 modificados, NO612 funciones nuevas de cliente.
+Revisión estática/focal no certificación exhaustiva de cada línea ni benchmarking.
+Web/Mobile auditados por historial sin cambios.35 grupos con valor/límites.
+
+DEC-085 Superseded/RETIRADA, nunca aceptada/implementada.2df4702 solo contiene
+docs; no hay spool/pager ni cambio de SQL/refresco manual que revertir. Se retira
+su orden de implementación de continuidad, sin reset/revert de historia Git ni
+borrar stage/JSON temporal de PDF ya existente por confundir funciones distintas.
+Refresco Historial por señal conservado y probado; sensores/actuadores polling5s,
+listas al entrar/tras WRITE propio. Se identifican límites reales: recuperación
+manual tras algunos errores de catálogo, listas/avisos sin feed de cambios externos,
+refresco antes de permiso PDF cancela exportación (DEC-084). No afirmar que todo
+se actualiza/reintenta automáticamente ni quitar guardas/repetir escrituras.
+
+112 regresiones existentes PASS29.331s, siete módulos READ Windows Qt windows;
+sonda adicional3 PASS de refresco visible sin botón/coalescing10 señales/hide-show,
+con vista real/ports fake. Sin DB/hardware ni Linux/suite integral nueva. QA fuera
+de repos en .hydrobox-review-20261019/issue27-scope-audit/; inventory.json contiene
+todos los símbolos por archivo. Fallo inicial de importación de sonda externa
+preservado/corregido con PYTHONPATH, no defecto de producto. Ningún runtime,
+SQL/UI/dependencia/test de producto nuevo. Diff/staging revisados antes de commit.
+Push NUEVO no autorizado. Próxima acción en apartado exacto inferior.
+
+### Publicación de guardas y propuesta anterior (retirada, no implementar)
+
 2026-10-19: push autorizado130df9a/e8e7a5a cumplido a Desktop origin/feature/db-v2.
 SHA remoto e8e7a5a00ba5f258da409051102712a726eb695d. Propia CI39224834906
 SUCCESS amd64/ARM64 intento1,1285/1240 UI/API (1 skip OpenAPI cada job). Logs
@@ -182,26 +211,22 @@ Sin rerun; warning CI-01 Node20 separado. Evidencia fuera del repo en workspace:
 .hydrobox-review-20261019/history-volume/published-ci.json, published-ci.log y
 ci-watch.log. No repetir push ni usar CI39176573535 como evidencia de estas guardas.
 
-Auditoría/diseño nuevo: DESKTOP_HISTORY_VOLUME_DESIGN.md y DEC-085 Proposed.
+Histórico del diseño retirado: DESKTOP_HISTORY_VOLUME_DESIGN.md y DEC-085.
 Periodo actual en RAM, tabla15 no SQL paging, agregados en conexiones distintas,
 ventanas tabla/buckets no idénticas; cutoff ID/fecha no basta ante commit tardío/
 UPDATE/DELETE. Propuesta por aceptar: corte completo en copia temporal privada
 desde worker bajo misma versión DB/calendario; liberar conexión antes de navegar,
 páginas15 y PDF completo del mismo corte, ventanas actuales preservadas.
-Disco/preparación O(N), errores por espacio/permisos, posible demora de cierre y
-residuos privados tras fallo/kill; sin recorte, backup/recovery ni borrado seguro
-garantizados. No implementar esa política antes de aceptación explícita.
+Disco/preparación O(N), errores por espacio/permisos y posibles residuos eran
+costes propuestos, no implementación. DEC-085 RETIRADA: NO implementar.
 
 Modelo puro QA history-volume/reference_model.py:13 comprobaciones PASS con
 Python3.10, páginas1/15/23/512, empates/NULL/0, OFFSET desplazado y fences
 insuficientes. QA en .hydrobox-review-20261019/history-volume/ fuera de Desktop,
 no versionado. No aislamiento MariaDB probado ni benchmark/suite oficial nueva.
 Sin cambios runtime/SQL/schema/dependencias/UI/renderer/Web/Mobile, DB persistente
-o hardware. HARD GATE I para política, HARD GATE A para nuevo push documental.
-Si se aceptan: primero constructor/pager/leases AISLADOS con iteradores sintéticos,
-sin SQL/Main/UI; pruebas Windows/Linux de permisos/integridad/espacio/cleanup,
-retención/cancelación/cierre. Después repository dedicado y migración PDF en
-slices con evidencia propia; no fase32 ni cierre #27 por el pager.
+o hardware. Este bloque es histórico; la instrucción de construir un pager
+quedó RETIRADA. HARD GATE A sigue vigente para publicar documentos posteriores.
 
 ### Evidencia anterior: auditoría activa y wiring ya publicados
 
@@ -234,7 +259,7 @@ global por este alcance. Runtime sigue39cb56c publicado, no atribuirle mejora
 de RAM ni usar su CI como evidencia remota de las nuevas guardas.
 
 Publicación130df9a/e8e7a5a ya autorizada/cumplida2026-10-19, propia CI arriba.
-Diseño siguiente preparado, DEC-085 Proposed; no repetir publicación ni inferir
+Diseño siguiente retirado, DEC-085 Superseded; no repetir publicación ni inferir
 aceptación funcional. #27/Fase31 OPEN; sin pérdida de filas, fase nueva,
 hardware/DB persistente/secretos/Web/Mobile ni deployment. QA no incluido.
 Git manda hashes y estado de commits documentales.
@@ -2094,15 +2119,17 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-19:130df9a/e8e7a5a publicados; resultado de CI39224834906 en
-«Último bloque confirmado». DESKTOP_HISTORY_VOLUME_DESIGN.md preparado, DEC-085
-Proposed. Pedir aceptación de copia temporal privada completa, vista congelada
-hasta Actualizar, preparación/cleanup sin SLA y residuos posibles; no inferirla
-del push anterior. Pedir nuevo push del checkpoint documental.
-Si se aceptan ambos: primero constructor/pager/leases AISLADOS, datos sintéticos,
-sin SQL/Main/UI; pruebas Windows/Linux de permisos/integridad/I/O/retención/cierre.
-No rehacer PDF/avisos/control publicados ni nueva fase/issue. #27/Fase31 OPEN,
-no hardware/DB persistente/transporte nuevos.
+Vigente2026-10-19: entregar inventario/juicio de utilidad solicitado en
+DESKTOP_ISSUE27_FUNCTION_AUDIT.md y retirada DEC-085. NO pedir aceptación ni
+implementar spool/cache/pager por inercia. NO iniciar transporte real sin su gate.
+Después del acuerdo de alcance: lista FINITA de aceptación #27 con funciones
+existentes, regresión/medición proporcional, manuales consolidados y límites
+reales explícitos. Corregir solo fallos concretos, no agregar infraestructura
+por no haber demostrado un SLA universal. CTRL-01 sigue pendiente, separar
+preparación de software de calibración #18/deployment #28 sin declarar HIL hecho.
+Conservar refresco automático y guardas de sesión/WRITE; límites de UX están
+auditados, no resueltos silenciosamente. Pedir autorización separada si se
+publica este checkpoint documental. #27 abierta; no hardware/DB persistente nuevos.
 
 ### Historial de instrucciones sustituidas (no volver a ejecutarlas)
 
