@@ -47,7 +47,7 @@ class HTTPSJSONTransport:
         )
 
     def request(self, method, url, payload=None, bearer=None, headers=None,
-                expected=200):
+                expected=200, collection=False):
         deadline = time.monotonic() + 15
         try:
             if https_origin(url) != self.origin:
@@ -85,11 +85,16 @@ class HTTPSJSONTransport:
                 if response.headers.get_content_type() != "application/json":
                     raise APIError("invalid_response")
                 envelope = json.loads(raw)
-                if (not isinstance(envelope, dict) or not isinstance(envelope.get("data"), dict)
+                data_type = list if collection else dict
+                if (not isinstance(envelope, dict) or not isinstance(envelope.get("data"), data_type)
                         or not isinstance(envelope.get("meta"), dict)
                         or envelope["meta"].get("api_version") != "1"):
                     raise APIError("invalid_response")
                 _uuid(envelope["meta"].get("request_id"))
+                if collection and (envelope["meta"].get("has_more", False) is not False
+                                   or envelope["meta"].get("next_cursor") is not None):
+                    # Catalog endpoints are complete arrays, not paginated feeds.
+                    raise APIError("invalid_response")
                 return envelope["data"]
         except HTTPError as error:
             error.close()

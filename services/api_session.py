@@ -148,3 +148,30 @@ class APIHumanSession:
         generation = self._version() if expected_generation is None else expected_generation
         with self._operation:
             return self._authorize_locked(generation)[1]
+
+    def read(self, operation, *, scope, expected_generation=None):
+        """Run one trusted GET adapter off Qt, without exposing tokens to views.
+
+        Not a write/retry API. The adapter must issue GET only and return plain
+        data. Permission/site enforcement still belongs to the server. Keep the
+        operation lock through response validation and discard cancelled reads.
+        """
+        if not isinstance(scope, str) or not scope.endswith(":read"):
+            raise APIError("forbidden")
+        generation = self._version() if expected_generation is None else expected_generation
+        with self._operation:
+            pair, principal = self._authorize_locked(generation)
+            if scope not in principal.scopes:
+                raise APIError("forbidden")
+            self._check(generation)
+            try:
+                result = operation(pair.access_token)
+            except APIError as error:
+                if error.code == "unauthorized":
+                    with self._state:
+                        ticket = self._detach_locked() if generation == self._generation else None
+                    if ticket is not None:
+                        self.cleanup(ticket)
+                raise
+            self._check(generation)
+            return result

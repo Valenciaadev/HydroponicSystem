@@ -17,6 +17,7 @@ on:
       - "tests/test_environment.py"
       - "tests/test_api_identity.py"
       - "tests/test_api_login.py"
+      - "tests/test_api_catalogs.py"
       - "tests/test_desktop_ux_regressions.py"
       - "tests/test_home_view_smoke.py"
       - "tests/test_visual_followup.py"
@@ -110,6 +111,7 @@ on:
       - "tests/test_environment.py"
       - "tests/test_api_identity.py"
       - "tests/test_api_login.py"
+      - "tests/test_api_catalogs.py"
       - "tests/test_desktop_ux_regressions.py"
       - "tests/test_home_view_smoke.py"
       - "tests/test_visual_followup.py"
@@ -342,6 +344,7 @@ jobs:
               tests.test_camera_api \
               tests.test_api_identity \
               tests.test_api_login \
+              tests.test_api_catalogs \
               tests.test_desktop_camera_boundary
           QT_QPA_PLATFORM=offscreen \
           MPLBACKEND=Agg \
@@ -442,6 +445,7 @@ jobs:
             /usr/bin/python3 -m unittest -v tests.test_camera_api \
               tests.test_api_identity \
               tests.test_api_login \
+              tests.test_api_catalogs \
               tests.test_desktop_camera_boundary \
               tests.test_presentation_error_boundary \
               tests.test_auth_security \
