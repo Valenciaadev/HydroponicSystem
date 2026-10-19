@@ -1429,3 +1429,35 @@ implementado ni autoriza publicar0119da5 o los nuevos commits. No cambios de
 SQL/contrato/hardware. Evidencia del job: DESKTOP_HISTORY_PDF_JOB.md.
 
 Revisable: Yes
+
+## DEC-085 — Corte completo temporal para paginar Historial sin perder filas
+
+Status: Proposed
+
+Decision: Pendiente de aceptación explícita. Propuesta2026-10-19: preparar en
+worker un corte completo e inmutable en disco local privado; misma versión
+InnoDB para filas/agregados, orden UTC+batch ID y calendario capturado una vez.
+Publicar solo tras preparación completa, liberar conexión antes de navegación
+y paginar quince filas desde esa copia. PDF completo consume el mismo corte,
+con lease y política de guardado DEC-084 conservados. Nuevos datos/correcciones
+aparecen al Actualizar, no se mezclan durante navegación/export. Conservar las
+ventanas actuales de tabla y buckets, aunque no sean conjuntos idénticos.
+
+Reason: Hoy el periodo entero sigue en RAM. OFFSET/keyset con conexiones nuevas
+o máximo ID/fecha no congela membresía/valores ante commit fuera de orden,
+backfill, UPDATE/DELETE. Mantener una transacción durante tiempo humano es otra
+política operativa; no escogerla silenciosamente.
+
+Consequences: Usa disco O(N), preparación O(N) antes de presentar y read view
+retenido durante esa preparación, sin SLA. Una preparación y retención acotada
+de handles, permisos Windows/Linux verificables; cleanup worker tras último
+lector/PDF. Falta de espacio/permisos/integridad da error sin periodo parcial,
+recorte ni fallback ilimitado a RAM. Posible demora de cierre y residuos privados
+tras cleanup fallido/kill, sin backup, recuperación durable o borrado seguro
+garantizados; no barrido de archivos ajenos. PDF/ReportLab todavía requieren
+diseño/evidencia separados para memoria end-to-end. Implementar primero aislado
+sin SQL/UI solo después de aceptar esta política; NO aceptada por el push de
+130df9a/e8e7a5a. Detalle DESKTOP_HISTORY_VOLUME_DESIGN.md. Sin cambio de schema,
+contratos compartidos, transporte/hardware ni nueva fase. #27/Fase31 OPEN.
+
+Revisable: Yes

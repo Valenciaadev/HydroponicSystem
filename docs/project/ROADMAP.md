@@ -1085,13 +1085,17 @@ SUCCESS ambos intento1. DESKTOP_HISTORY_PDF_CONTROLLER.md. Wiring39cb56c
 publicado conda07c43 integra Main/Home/HistoryView/selector/admisión y barrera
 conjunta PDF/control/avisos/finally:31 nuevas/391 finales por perfil Windows/Linux
 PASS, propia CI39176573535 SUCCESS ambos intento1,1277/1232 UI/API.
-DESKTOP_HISTORY_PDF_RUNTIME.md. Auditoría posterior LOCAL130df9a de retención activa,
+DESKTOP_HISTORY_PDF_RUNTIME.md. Auditoría posterior130df9a de retención activa,
 sin runtime nuevo: ocho guardas/226 finales por perfil Windows/Linux PASS,
 cache tres canvases reutilizada, filas/figuras liberables según contexto/ciclos.
 No RSS/garantía global de ausencia de fugas; DESKTOP_HISTORY_ACTIVE_RETENTION.md.
-Tras nuevo push aprobado/propia CI, diseñar volumen/paging conservando todas
-las filas y PDF completo, orden/fence estable y coherencia. No SQL/recorte de
-datos ni declaración de PERF-01 completo por esta auditoría.
+Guardas130df9a/e8e7a5a publicadas por autorización2026-10-19; propia CI39224834906,
+conclusión en CURRENT_STATE. Diseño preparado: DESKTOP_HISTORY_VOLUME_DESIGN.md,
+copia temporal privada completa, misma versión DB/calendario, páginas15 y PDF
+completo. DEC-085 Proposed, requiere aceptar disco/preparación/cleanup/residuos
+antes de implementar. Primero constructor/pager/leases aislados sintéticos sin
+SQL/UI; repository y PDF end-to-end posteriores con evidencia propia. No recorte,
+cambio silencioso de ventanas, nueva fuente de verdad ni PERF-01 resuelto.
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md, DESKTOP_ALERT_TICK_PREPARATION.md,
 DESKTOP_ALERT_RUNTIME_WIRING.md y DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md.
 #27/Fase31 OPEN, antes de manuales de Fase32.

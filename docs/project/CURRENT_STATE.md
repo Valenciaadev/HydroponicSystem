@@ -1,14 +1,14 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-10-18**. Leer junto con `AGENTS.md`; Git y código real
+Actualizado: **2026-10-19**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: wiring PDF39cb56c/da07c43 PUBLICADO; propia CI39176573535 SUCCESS amd64/ARM64 intento1,1277/1232 UI/API. Auditoría de retención activa completada sin cambio de runtime; ocho guardas LOCAL test-only,226 finales por perfil Windows/Linux PASS, nueva CI pendiente de push. Periodo completo/paging siguen abiertos. DEC-084 Accepted, PERF-01/Fase31 y fases32–34 abiertos.**
+HD-022 / Desktop #27: guardas130df9a/e8e7a5a PUBLICADAS por autorización; propia CI39224834906 SUCCESS amd64/ARM64 intento1,1285/1240 UI/API. Diseño de volumen/paging preparado sin implementación ni SQL nuevo: DEC-085 Proposed, copia completa temporal privada. Requiere aceptación funcional antes de implementar. DEC-084 Accepted, PERF-01/Fase31 y fases32–34 abiertos.**
 
 ## Repositorios y Git
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `da07c43` con `39cb56c`; CI39176573535 SUCCESS ambos intento1,1277/1232 UI/API | `130df9a` auditoría/guardas de retención test-only +checkpoint documental posterior; nueva publicación no autorizada |
+| Desktop `feature/db-v2` | `130df9a`/`e8e7a5a`; propia CI39224834906 SUCCESS ambos intento1,1285/1240 UI/API | diseño documental DEC-085 Proposed +continuidad; nuevo push no autorizado |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -154,7 +154,7 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Wiring PDF39cb56c/da07c43 publicado/CI39176573535 verde ambos intento1. Auditoría de retención activa completada, ocho guardas LOCAL sin runtime nuevo y226 finales por perfil Windows/Linux PASS. Sigue diseño de volumen/paging conservando todo el periodo/PDF; no rehacer PDF, avisos o dibujo. No SQL/transporte/hardware nuevos. PERF-01/#27 abiertos; todavía no pasar a fase32**.
+- Subfase: **Guardas130df9a/e8e7a5a publicadas; propia CI39224834906 SUCCESS ambos intento1,1285/1240 UI/API. Diseño de volumen/paging preparado: DEC-085 Proposed, copia temporal privada y completa para tabla/PDF, mismo read view/calendario para consultas. HARD GATE funcional antes de implementar almacenamiento/retención nuevos; conservar ventanas actuales y DEC-084. No SQL/transporte/hardware nuevos ni rehacer PDF, avisos o dibujo. PERF-01/#27 abiertos; todavía no pasar a fase32**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
   cámara. Adapter/lifecycle hasta `d697c7d` publicado. `2fc94b8` añade diálogo API,
   owner/generación antes de encolar, timer, preview/fullscreen y receptor WHEP
@@ -173,6 +173,38 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
+2026-10-19: push autorizado130df9a/e8e7a5a cumplido a Desktop origin/feature/db-v2.
+SHA remoto e8e7a5a00ba5f258da409051102712a726eb695d. Propia CI39224834906
+SUCCESS amd64/ARM64 intento1,1285/1240 UI/API (1 skip OpenAPI cada job). Logs
+confirman las ocho nuevas guardas de retención en AMBOS. Scripts15, ambos27
+media, runtime/renders/lifecycle y tres artifacts PASS, cobertura previa conservada.
+Sin rerun; warning CI-01 Node20 separado. Evidencia fuera del repo en workspace:
+.hydrobox-review-20261019/history-volume/published-ci.json, published-ci.log y
+ci-watch.log. No repetir push ni usar CI39176573535 como evidencia de estas guardas.
+
+Auditoría/diseño nuevo: DESKTOP_HISTORY_VOLUME_DESIGN.md y DEC-085 Proposed.
+Periodo actual en RAM, tabla15 no SQL paging, agregados en conexiones distintas,
+ventanas tabla/buckets no idénticas; cutoff ID/fecha no basta ante commit tardío/
+UPDATE/DELETE. Propuesta por aceptar: corte completo en copia temporal privada
+desde worker bajo misma versión DB/calendario; liberar conexión antes de navegar,
+páginas15 y PDF completo del mismo corte, ventanas actuales preservadas.
+Disco/preparación O(N), errores por espacio/permisos, posible demora de cierre y
+residuos privados tras fallo/kill; sin recorte, backup/recovery ni borrado seguro
+garantizados. No implementar esa política antes de aceptación explícita.
+
+Modelo puro QA history-volume/reference_model.py:13 comprobaciones PASS con
+Python3.10, páginas1/15/23/512, empates/NULL/0, OFFSET desplazado y fences
+insuficientes. QA en .hydrobox-review-20261019/history-volume/ fuera de Desktop,
+no versionado. No aislamiento MariaDB probado ni benchmark/suite oficial nueva.
+Sin cambios runtime/SQL/schema/dependencias/UI/renderer/Web/Mobile, DB persistente
+o hardware. HARD GATE I para política, HARD GATE A para nuevo push documental.
+Si se aceptan: primero constructor/pager/leases AISLADOS con iteradores sintéticos,
+sin SQL/Main/UI; pruebas Windows/Linux de permisos/integridad/espacio/cleanup,
+retención/cancelación/cierre. Después repository dedicado y migración PDF en
+slices con evidencia propia; no fase32 ni cierre #27 por el pager.
+
+### Evidencia anterior: auditoría activa y wiring ya publicados
+
 2026-10-18: push autorizado39cb56c/da07c43 cumplido. Propia CI39176573535
 SUCCESS amd64/ARM64 intento1, SHA da07c43cb8b6534147c4a0d3e1631e779ec48755,
 1277/1232 UI/API (1 skip OpenAPI cada job).31 application_pdf/36 controller/31
@@ -180,7 +212,7 @@ job confirmadas ambos; cobertura anterior/scripts/runtime/renders/lifecycle/medi
 artifacts conservados. Sin rerun. CI-01 Node20 sigue separado. Evidencia QA
 history-retention/published-ci.json y published-ci.log; no repetir este push.
 
-Auditoría activa LOCAL130df9a0934fa8ddfbfa8174362548c5bf231dba sin runtime/SQL
+Auditoría activa130df9a0934fa8ddfbfa8174362548c5bf231dba sin runtime/SQL
 nuevos. Commit test/auditoría probado/revisado/creado; HEAD de tests130df9a,
 checkpoint documental posterior visible en Git. Periodo completo comparte rows
 con tabla15/GraphRequest/cache/PDF mientras se necesita. Sonda Windows6 ciclos
@@ -201,13 +233,11 @@ Python compilados/pip check/diff PASS. No repetir SQL/Core ni benchmark PDF
 global por este alcance. Runtime sigue39cb56c publicado, no atribuirle mejora
 de RAM ni usar su CI como evidencia remota de las nuevas guardas.
 
-HARD GATE A: pedir NUEVO push de130df9a +checkpoint de continuidad a Desktop
-origin/feature/db-v2. Tras propia CI, preparar diseño acotado de volumen/
-paginación de Historial con orden/fence estable, coherencia tabla/gráficas/PDF
-completo y cambios concurrentes. No implementar SQL/contrato ni límites/pérdida
-de filas sin definir decisiones importantes. #27/Fase31 OPEN; no fase nueva,
-hardware/DB persistente/secretos/Web/Mobile ni deployment. Tres repos limpios
-tras checkpoint; QA ignorado no incluido. Git manda hashes.
+Publicación130df9a/e8e7a5a ya autorizada/cumplida2026-10-19, propia CI arriba.
+Diseño siguiente preparado, DEC-085 Proposed; no repetir publicación ni inferir
+aceptación funcional. #27/Fase31 OPEN; sin pérdida de filas, fase nueva,
+hardware/DB persistente/secretos/Web/Mobile ni deployment. QA no incluido.
+Git manda hashes y estado de commits documentales.
 
 ### Wiring PDF anterior (histórico, ya publicado/verificado arriba)
 
@@ -2064,13 +2094,15 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-18: auditoría activa/guardas130df9a de retención verificadas con226 por
-perfil Windows/Linux, commit local +continuidad; HARD GATE A para su nuevo push.
-39cb56c/da07c43 ya publicados/CI39176573535 verde ambos intento1; NO repetirlos.
-Tras nueva publicación aprobada/propia CI de las guardas, diseñar volumen/paging
-conservando todas las filas/PDF y orden coherente, sin SQL nuevo todavía.
-Ver «Último bloque confirmado» y DESKTOP_HISTORY_ACTIVE_RETENTION.md.
-#27/Fase31 OPEN, no Fase32 ni hardware/SQL/transporte nuevos.
+Vigente2026-10-19:130df9a/e8e7a5a publicados; resultado de CI39224834906 en
+«Último bloque confirmado». DESKTOP_HISTORY_VOLUME_DESIGN.md preparado, DEC-085
+Proposed. Pedir aceptación de copia temporal privada completa, vista congelada
+hasta Actualizar, preparación/cleanup sin SLA y residuos posibles; no inferirla
+del push anterior. Pedir nuevo push del checkpoint documental.
+Si se aceptan ambos: primero constructor/pager/leases AISLADOS, datos sintéticos,
+sin SQL/Main/UI; pruebas Windows/Linux de permisos/integridad/I/O/retención/cierre.
+No rehacer PDF/avisos/control publicados ni nueva fase/issue. #27/Fase31 OPEN,
+no hardware/DB persistente/transporte nuevos.
 
 ### Historial de instrucciones sustituidas (no volver a ejecutarlas)
 

@@ -1,6 +1,6 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-18. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+2026-10-19. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
@@ -13,7 +13,15 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-Último push39cb56c/da07c43 cumplido: CI39176573535 propia SUCCESS ambos intento1,
+Push130df9a/e8e7a5a autorizado/cumplido2026-10-19; propia CI39224834906, conclusión
+en CURRENT_STATE. Ocho guardas de retención sin runtime/SQL nuevos.
+Diseño posterior DESKTOP_HISTORY_VOLUME_DESIGN.md / DEC-085 Proposed, no
+implementación: copia temporal completa privada para páginas15/PDF completo,
+misma versión DB y calendario, ventanas actuales preservadas. Uso de disco,
+preparación y cleanup/residuos requieren aceptación explícita; primero preparar
+constructor/pager/leases aislados sintéticos sin SQL/UI. No cerrar PERF-01 ni #27.
+
+Publicación anterior39cb56c/da07c43 cumplida: CI39176573535 propia SUCCESS ambos intento1,
 1277/1232 UI/API (1 skip por job),31 application_pdf/36 PDF controller/31 PDF job/18 graph_cooperative/15 graph_demand/22 history_read/
 16 history_pdf/27 alert_review/20 application_alerts/24 alert_tick_controller/9 UserRead/8 alert_runtime/27 activas/29 controller/6 READ/25 telemetry_bridge/25 inbox/25 bridge/30 owner/
 15 preparación/14 Summary ambas,
@@ -79,12 +87,12 @@ de Qt. Publicado cone256be6 y propia CI verde arriba.
 DESKTOP_HISTORY_PDF_CONTROLLER.md. Wiring activo39cb56c publicado conda07c43
 en Main/Home/HistoryView/selector/barrera conjunta PDF/control/avisos:31 pruebas
 nuevas,391 finales corregidas por perfil Windows/Linux PASS. DESKTOP_HISTORY_PDF_RUNTIME.md.
-Auditoría posterior LOCAL130df9a de retención sin runtime nuevo: seis ciclos de25 000
+Auditoría posterior130df9a de retención sin runtime nuevo: seis ciclos de25 000
 filas/tres canvases reutilizados; datos/figuras liberables, ciclos iniciales
 recogibles no fuga persistente demostrada. Ocho guardas nuevas y226 finales por
-perfil Windows/Linux PASS. DESKTOP_HISTORY_ACTIVE_RETENTION.md. Tras NUEVO push
-aprobado/propia CI de guardas, diseñar volumen/paging con todo el periodo/PDF,
-orden/coherencia y decisiones explícitas antes de SQL; no cerrar issue.
+perfil Windows/Linux PASS. DESKTOP_HISTORY_ACTIVE_RETENTION.md. Guardas ya
+publicadas; diseño de volumen/paging preparado, DEC-085 Proposed arriba.
+No implementar política de copia/retención ni SQL antes de aceptación.
 Disco/paging/volumen end-to-end siguen abiertos. No Fase32 aún.
 #27/Fase31 OPEN, fases32–34 pendientes; no otro issue ni hardware.
 

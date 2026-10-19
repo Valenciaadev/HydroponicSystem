@@ -9,7 +9,10 @@ conservados. Sin rerun. CI-01 Node20 permanece separado. No repetir ese push.
 
 Este corte añade SOLO auditoría, ocho pruebas y su inclusión/guarda en ambos
 jobs CI. No cambia Main/Views/worker/SQL/renderer ni fuerza gc.collect en producto.
-La CI anterior cubre el wiring, no estas nuevas guardas test-only todavía locales.
+Actualización2026-10-19:130df9a/e8e7a5a publicados por autorización; propia
+CI39224834906, conclusión/logs en CURRENT_STATE. No reutilizar la CI del wiring
+como evidencia de estas guardas. Diseño siguiente DESKTOP_HISTORY_VOLUME_DESIGN.md
+y DEC-085 Proposed, sin implementación de SQL/copia ni aceptación funcional.
 
 ## Ownership contrastado con código y sonda activa
 
@@ -83,8 +86,8 @@ Qt nativo67.833s, Linux vendor53.239s y venv50.301s. Tres archivos tests/workflo
 congelados con SHA256 idénticos antes/después/al overlay Linux; dos Python
 compilados/pip check/diff PASS. Ningún cambio de runtime. No repetir suite SQL
 ni benchmark completo del PDF por cambios exclusivamente test/workflow/docs.
-QA final en history-retention/final; CI de las guardas requiere nuevo push
-aprobado, no reutilizar la CI del wiring publicado.
+QA final en history-retention/final; las guardas ya publicadas tienen su propia
+CI39224834906 (CURRENT_STATE), no reutilizar la CI del wiring publicado.
 
 ## Qué sigue abierto en PERF-01
 
@@ -95,9 +98,11 @@ streaming end-to-end. Un draw individual sigue Qt aunque el pipeline ceda entre
 pasos. Esperas de disco/DB/cierre no tienen SLA por las políticas aceptadas.
 
 No hay evidencia en esta sonda que justifique cambiar la cache ni introducir
-un límite silencioso. Próxima unidad: diseñar volumen/paginación de Historial
-con orden/fence estables, coherencia tabla/gráficas/export completo y cambios
-concurrentes. Identificar decisiones de producto/contrato antes de implementar
-SQL; no truncar, muestrear, perder filas ni prometer snapshot transaccional
-inexistente. CI-01, manuales/fases32–34 y aceptación física siguen pendientes.
+un límite silencioso. Diseño de volumen/paginación preparado2026-10-19 en
+DESKTOP_HISTORY_VOLUME_DESIGN.md: orden UTC+ID, consistencia, ventanas actuales y
+PDF completo; máximo ID/fecha no basta para congelar membresía/valores.
+DEC-085 Proposed exige aceptación de copia completa temporal privada, disco/
+preparación/cleanup/residuos antes de implementación aislada sin SQL/UI.
+No truncar, muestrear, perder filas ni prometer snapshot transaccional inexistente.
+CI-01, manuales/fases32–34 y aceptación física siguen pendientes.
 #27 no se cierra; sin DB persistente, hardware, servidor ni cambios Web/Mobile.
