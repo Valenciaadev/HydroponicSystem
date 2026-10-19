@@ -2,12 +2,13 @@
 
 Actualizado: **2026-10-19**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: recuperación automática de catálogo Sensores/rangos Inicio
-implementada localmente en e3df6d3;134 regresiones PASS por perfil Windows/Linux.
-CI propia del nuevo arreglo pendiente de push autorizado. Última CI publicada:
-39224834906 SUCCESS ambos sobre e8e7a5a, no atribuirla al nuevo runtime.
+HD-022 / Desktop #27: push autorizado hasta5402f95 cumplido. CI39281813778
+QUEUED ambos jobs, intento1, sin pasos ejecutados; no declararla SUCCESS.
+Listas visibles Usuarios/Cultivos/Automation/Smart Rules/Avisos con refresco
+automático15s implementado localmente en4cacfe6.492 regresiones por perfil
+Windows/Linux PASS y80 finales por perfil tras ajustes de sesión/entrega.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
-#27 sigue abierta; listas externas, convivencia Historial/PDF y cierre de
+#27 sigue abierta; CI pendiente, convivencia Historial/PDF y cierre de
 documentación/aceptación pendientes. Servidor doméstico inventariado; acceso
 Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
@@ -15,7 +16,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `130df9a`/`e8e7a5a`; propia CI39224834906 SUCCESS ambos intento1,1285/1240 UI/API | `2df4702`/`ad5ebb9` docs previas y `e3df6d3` recuperación automática; continuidad/preparación actualizadas, push nuevo no autorizado |
+| Desktop `feature/db-v2` | `5402f95` por push autorizado; CI39281813778 QUEUED ambos intento1; última SUCCESS39224834906 sobre e8e7a5a | `4cacfe6` listas automáticas y continuidad; push nuevo no autorizado |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -161,11 +162,12 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Recuperación automática de READ Sensores/Inicio completada localmente
-  en e3df6d3;134 regresiones por perfil Windows/Linux PASS. Reutiliza timers5s,
-  sin nuevas colas, escrituras ni arquitectura. Próximo: actualización de listas
-  visibles con cambios externos, sin invalidar formularios/WRITE por polling.
-  Después convivencia refresco Historial/PDF respetando DEC-084. Auditoría de
+- Subfase: **Sensores/Inicio publicados hasta5402f95, CI39281813778 aún en cola.
+  Listas visibles automáticas completadas localmente en4cacfe6: consultas15s
+  solo visibles/sin interacción o WRITE, sin nuevas colas/escrituras/SQL.
+  492 regresiones por perfil y80 finales por perfil Windows/Linux PASS.
+  Próximo: verificar CI y revisar convivencia refresco Historial/PDF respetando
+  DEC-084, sin cambiar política aceptada silenciosamente. Auditoría de
   alcance conservada, DEC-085 retirada. CTRL-01 productivo Disabled sigue real;
   documentación/aceptación restantes, #27 abierta**.
   DEC-080 mantiene Core login y acepta sesión humana API separada solo para
@@ -185,6 +187,36 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-19: usuario autoriza publicar los cuatro commits hasta5402f95 y continuar.
+Push cumplido a origin/feature/db-v2, SHA5402f95f9be56d65f2628ed32f6959809ec13717.
+CI propia39281813778 intento1 sigue QUEUED ambos jobs, steps vacíos; no falló ni
+pasó código todavía y no hay causa de la espera demostrada. Sin rerun/cancel
+remoto; se detuvo únicamente el observador local al cerrar este checkpoint.
+QA list-refresh/published-ci.json y published-ci-watch.log fuera del repo.
+
+4cacfe6 implementa consultas periódicas15s de listas visibles Usuarios/Cultivos/
+Automation/Smart Rules/Avisos usando BackgroundCall existente. Si hay consulta,
+formulario/selector/historial o WRITE/revisión humana activos, el tick no encola
+ni cancela trabajo; entrega tardía tampoco interrumpe una interacción iniciada
+durante la consulta. Datos iguales no reconstruyen tarjetas. Mantiene filtros,
+desplegable de cultivo, scroll y avisos previos de resultado; error no equivale
+a vacío. Ocultar/cerrar detiene polling y sesión vieja descarta respuesta/caché.
+No feed push, instantaneidad ni actualización de listas ocultas: intervalo más
+duración de I/O, con pausa mientras hay interacción. Límites SQL existentes
+(incluido panel de200 avisos) intactos. Sin WRITE/SQL/contrato/servidor nuevos.
+
+Veinte tests nuevos en los cuatro módulos READ ya incluidos en CI. Regresión
+ampliada492 PASS Windows113.070s/Linux134.720s; tras últimos ajustes de descarte
+de sesión,80 finales PASS Windows14.425s/Linux16.479s. Qt windows/offscreen,
+ports fake sin DB/hardware; Linux local sin red/FS efímero/fuente RO. Logs QA
+.hydrobox-review-20261019/list-refresh/{windows,linux,windows-final,linux-final}.log.
+Fallo inicial de instrumentación privada por kwargs en cuatro wrappers corregido
+sin quitar aserciones; sonda scroll espera geometría Qt en vez de asumirla ya
+procesada. Evidencia conservada en users-initial.log/read-tests.log. No suite
+Core/ARM/CI nueva de4cacfe6. Web/Mobile sin cambios; no servidor/Jetson reales.
+
+### Recuperación automática anterior (publicada, CI propia aún pendiente)
 
 2026-10-19: el usuario autorizó continuar pendientes concretos de #27 y preparar
 deployment, NO modificar el servidor. e3df6d3 reutiliza timers existentes5s para
@@ -2154,13 +2186,14 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-19: pedir autorización separada para publicar los cuatro commits
-locales (dos docs previas, e3df6d3 y continuidad/preparación). Tras push verificar
-su propia CI; después resolver actualización de Usuarios/Cultivos/Reglas/Avisos
-abiertos con cambios de otros clientes, sin resetear filtros, desplegables o
-formularios en uso ni repetir WRITE. No afirmar sincronización remota ya hecha.
-Después revisar convivencia Historial/PDF: DEC-084 sigue vigente; no cambiar el
-contrato de cancelación/permiso final silenciosamente. Completar manuales y
+Vigente2026-10-19:4cacfe6 y continuidad están locales; nuevo push requiere
+autorización separada a origin/feature/db-v2. No repetir el push ya cumplido de
+5402f95. Revisar CI39281813778, aún queued sin pasos en este corte; no rerun/
+cambio de workflow para ocultar espera ni declarar SUCCESS por pruebas locales.
+Tras publicación autorizada verificar CI propia del nuevo SHA. Próximo trabajo:
+auditar y ajustar mínimamente convivencia Historial/PDF ante nuevas mediciones.
+DEC-084 sigue vigente; cualquier cambio de su política funcional requiere gate,
+no congelar Historial ni introducir spool/cache/pager. Completar manuales y
 aceptación finitos; CTRL-01 sigue pendiente con su gate, no otro refactor general.
 DEPLOYMENT_READINESS contiene datos recibidos/requisito de acceso; comprobar
 versión DB mantenida y runbooks antes de #28, sin despliegue/hardware real.

@@ -13,16 +13,29 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-2026-10-19, e3df6d3 local: Sensores recupera catálogo y Inicio recupera rangos
+2026-10-19,4cacfe6 local: listas Usuarios/Cultivos/Automation/Smart Rules/Avisos
+consultan cambios cada15s solo visibles y sin formulario/WRITE/READ activo.
+No reconstruyen tarjetas iguales ni pierden filtros/desplegable/scroll/avisos.
+Descartan entrega iniciada antes de abrir un formulario o cambiar sesión;
+reintentan únicamente lecturas, nunca escrituras. Veinte tests nuevos;492
+regresiones por perfil Windows/Linux PASS y80 finales por perfil tras últimos
+ajustes. No servidor, DB real, feed push ni garantía de inmediatez. Git limpio
+tras commits, push nuevo por autorizar. Siguiente: convivencia Historial/PDF,
+sin cambiar DEC-084 silenciosamente, después aceptación/manuales finitos.
+
+Push de2df4702/ad5ebb9/e3df6d3/5402f95 autorizado/cumplido. CI39281813778 sobre
+5402f95 sigue QUEUED ambos jobs intento1, sin pasos; no SUCCESS/fallo demostrado,
+sin rerun/cancel remoto. No atribuir esa CI al sucesor4cacfe6.
+
+2026-10-19, e3df6d3 publicado: Sensores recupera catálogo y Inicio recupera rangos
 tras errores READ usando sus timers existentes5s, sin pulsar Actualizar ni abrir
 otra vista. No solapan/encolan consultas, no reintentan escrituras y respetan
 hide/stop/sesión. Cinco pruebas nuevas;134 focales por perfil Windows/Linux PASS,
-sin DB/hardware; CI propia pendiente de push autorizado. No resuelve todavía
-el refresco de cambios externos de listas ni la cancelación PDF al refrescar.
+sin DB/hardware; CI propia39281813778 todavía en cola. Ese corte no resuelve
+la cancelación PDF al refrescar; las listas se completan en4cacfe6 arriba.
 Inventario del servidor doméstico y acceso Web/Mobile solo login sin VPN en
-DEPLOYMENT_READINESS; no instalación ni publicación real. Próximo bloque:
-actualización automática de listas visibles sin interrumpir edición/WRITE;
-después Historial/PDF y aceptación/manuales. #27 continúa abierta.
+DEPLOYMENT_READINESS; no instalación ni publicación real. Historial/PDF y
+aceptación/manuales siguen pendientes. #27 continúa abierta.
 
 Push130df9a/e8e7a5a autorizado/cumplido2026-10-19; propia CI39224834906, conclusión
 en CURRENT_STATE. Ocho guardas de retención sin runtime/SQL nuevos.
