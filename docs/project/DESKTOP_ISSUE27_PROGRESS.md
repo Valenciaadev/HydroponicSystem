@@ -13,17 +13,27 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-19: ca6a355/30abda9/798fe1c publicados por autorización. CI39297712097
+SUCCESS ambos intento1,1323/1278 UI/API,13 nuevas confirmadas ambos logs;
+scripts15/media27 por arquitectura/runtime/artifacts verdes, sin rerun.
+Guía DESKTOP_OPERATING_GUIDE.md y DESKTOP_ACCEPTANCE_MATRIX.md locales en
+c1c1cf2, sin runtime nuevo: operación/recuperación y12 requisitos trazables con
+estados, pruebas y ficha de evidencia.71 enlaces y11 packaging PASS; no son
+sesiones ejecutadas ni cierre de Fase32–34. README/packaging/readiness alineados
+con software publicado/VM doméstica, sin instalar nada. Siguiente tras publicar
+docs autorizadas: propuesta mínima de CTRL-01 antes de su gate de implementación.
+
 2026-10-19:4cacfe6/dc17b95 publicados con autorización; CI39285507387 SUCCESS
 ambos intento1,1310/1265 UI/API. La contradicción previa queued/success quedó
 resuelta con jobs/logs finales; sin rerun. Padre5402f95 con propia CI39281813778
 SUCCESS ambos,1290/1245 UI/API.
-Excepción DEC-084 aceptada expresamente2026-10-19 e implementada localmente:
+Excepción DEC-084 aceptada expresamente2026-10-19 y publicada:
 PDF conserva datos/periodo/año al Exportar mientras Historial sigue actualizando,
 incluida READ fallida/en curso. Acciones explícitas/sesión/guardado admitido
 conservados; se libera la referencia antigua al terminar/invalidar. Doce guardas
-activas y una de retención nuevas; commit local30abda9,291 pruebas finales PASS
-por perfil Windows/Linux, compilación/diff limpios. Propia CI requiere push
-nuevo por autorizar. Sin spool/cache/pager ni pausa manual de Historial.
+activas y una de retención nuevas;30abda9,291 pruebas finales PASS por perfil
+Windows/Linux, compilación/diff limpios. Propia CI39297712097 arriba.
+Sin spool/cache/pager ni pausa manual de Historial.
 
 2026-10-19,4cacfe6 publicado: listas Usuarios/Cultivos/Automation/Smart Rules/Avisos
 consultan cambios cada15s solo visibles y sin formulario/WRITE/READ activo.
@@ -548,12 +558,14 @@ no nuevas solicitudes de publicación):
    falta diseño/implementación del transporte real autenticado. OPS-01:
    captura/encoder/publicador Jetson, relay/TURN, red/PKI y deployment físico.
    Simulación no demuestra funcionamiento real de las tres aplicaciones.
-3. **Manuales completos (fase 32):** usuario, instalación, operación,
-   mantenimiento y recuperación. Las guías técnicas actuales son evidencia
-   parcial, no toda la documentación final.
-4. **Testing consolidado (fase 33):** unir evidencia unit/integration/contract/
-   security/visual/rendimiento, casos offline/restart y HIL acordados, con
-   trazabilidad requisito → test → evidencia y excepciones documentadas.
+3. **Manuales completos (fase 32):** guía de usuario/operación/mantenimiento/
+   recuperación escrita en c1c1cf2 y enlazada a instalación/seguridad; resta
+   revisión contra candidata y procedimientos reales del host/hardware.
+   No toda la documentación final está aceptada por esta incorporación.
+4. **Testing consolidado (fase 33):** matriz DESKTOP_ACCEPTANCE_MATRIX A01–A12
+   ya relaciona requisitos, módulos y evidencia conocida; falta ejecutar/cerrar
+   sesiones funcionales/representativas y regresión final, offline/restart/HIL
+   acordados con excepciones explícitas, sin inventar resultados.
 5. **Aceptación integral antes del piloto (fase 34):** checklist y evidencia
    end-to-end en entorno acordado. Deuda crítica aceptada para release cerrada,
    no solo todos los tests de host verdes.
@@ -563,6 +575,6 @@ no nuevas solicitudes de publicación):
 Seguimos primero las fronteras locales seguras de Fase 31; después manuales,
 consolidación y aceptación. La necesidad de infraestructura/hardware se
 comunicará con pasos concretos antes de esas sesiones; no se requiere ninguna
-acción en Jetson/servidor por el slice actual. El posible servidor propio no
-está seleccionado ni desplegado. Push adicional, transporte arquitectónico,
+acción en Jetson/servidor por el slice actual. La VM doméstica ya está preparada
+e inventariada, pero no desplegada ni con publicación/enlace elegidos. Push adicional, transporte arquitectónico,
 secretos, deployment y hardware conservan sus gates. No se cierra #27 ahora.

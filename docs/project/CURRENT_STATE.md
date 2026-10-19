@@ -2,15 +2,14 @@
 
 Actualizado: **2026-10-19**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: push autorizado4cacfe6/dc17b95 cumplido; propia CI39285507387
-SUCCESS ambos intento1,1310/1265 UI/API. Enmienda mínima DEC-084 ACEPTADA por el
-usuario2026-10-19 e implementada localmente: PDF del corte al pulsar Exportar,
-Historial sigue actualizando por nuevas mediciones, sin cancelarlo por READ.
-Acciones explícitas/sesión siguen cancelando antes de admisión; único guardado
-admitido conservado. Implementación local30abda9,291 pruebas finales por perfil
-Windows/Linux PASS,13 nuevas; push nuevo no autorizado.
+HD-022 / Desktop #27: push autorizado ca6a355/30abda9/798fe1c cumplido.
+CI propia39297712097 SUCCESS ambos intento1,1323/1278 UI/API;13 nuevas
+confirmadas en ambos logs. PDF del corte al Exportar convive con Historial
+vivo, enmienda DEC-084 aceptada;291 finales por perfil Windows/Linux PASS.
+Guía de operación/recuperación y matriz A01–A12 locales en c1c1cf2;71 enlaces y
+11 packaging PASS. Sin runtime nuevo en este corte, push documental no autorizado.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
-#27 sigue abierta; CI del nuevo código y cierre de
+#27 sigue abierta; cierre de
 documentación/aceptación pendientes. Servidor doméstico inventariado; acceso
 Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
@@ -18,7 +17,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `dc17b95` por push autorizado; CI39285507387 SUCCESS ambos intento1 | `ca6a355` diagnóstico + `30abda9` PDF aceptado + continuidad;291 finales por perfil PASS, push nuevo pendiente |
+| Desktop `feature/db-v2` | `798fe1c` por push autorizado; CI39297712097 SUCCESS ambos intento1 | `c1c1cf2` guía/matriz y continuidad documental, sin runtime nuevo; push nuevo pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -164,10 +163,13 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Listas visibles4cacfe6 publicadas condc17b95, CI39285507387 SUCCESS ambos.
+- Subfase: **Guía operativa y matriz de aceptación A01–A12 en c1c1cf2 local,
+  enlazadas desde README. Preparación parcial de Fase32/33, no cierre de fases.
+  PDF30abda9 publicado con798fe1c, CI39297712097 SUCCESS ambos intento1.
+  Listas visibles4cacfe6 publicadas condc17b95, CI39285507387 SUCCESS ambos.
   Sensores/Inicio sobre5402f95 ya con propia CI39281813778 SUCCESS ambos.
   Causa de cancelación PDF por medición reproducida con señal/debounce reales;
-  Enmienda DEC-084 aceptada2026-10-19 e implementada localmente: datos/periodo/año
+  Enmienda DEC-084 aceptada2026-10-19 y publicada: datos/periodo/año
   al Exportar, Historial vivo y nuevas mediciones no cancelan. Se conserva
   cancelación por acciones explícitas/sesión y guardado admitido. Auditoría de
   alcance conservada, DEC-085 retirada. CTRL-01 productivo Disabled sigue real;
@@ -189,6 +191,36 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-19: usuario autoriza publicar ca6a355,30abda9,798fe1c y continuar revisión
+manuales/aceptación. Push cumplido a origin/feature/db-v2 hasta
+798fe1c44072c3c51d93ab6c438a6b5f297b909e. CI39297712097 SUCCESS ambos intento1:
+1323 UI/API amd64(242.006s),1278 ARM64(175.999s);13 nuevas regresiones presentes
+en ambos logs, scripts15, media27 por arquitectura, paquetes/runtime/instance
+lock/lifecycle/artifacts verdes. Sin rerun ni cancel remoto. Node20 uploader
+sigue aviso CI-01, no fallo ocultado. Observador local terminado exit0; JSON/logs
+en QA ignorado .hydrobox-review-20261019/operating-acceptance/.
+
+Auditoría contra issue27 real/código/README/runbooks: abundan guías técnicas,
+faltaban recorrido operativo y trazabilidad consolidada de aceptación. Nuevo
+c1c1cf2 SOLO documental, sin Python/SQL/dependencias/workflows: guía de usuario,
+operación, mantenimiento y recuperación; matriz A01–A12 con requisitos/casos/
+tests/evidencia/gates y ficha de sesión. Enlazadas README, instalación y backup
+referenciados sin duplicar comandos peligrosos. DEV usa DB real configurada;
+no identidad inventada para alta, no retry WRITE por READ fallida, PDF vivo,
+shutdown no parada física, cámara API separada, sin CRUD offline prometido.
+
+Corrige instrucciones obsoletas: README distinguía incorrectamente Sync/API
+como no implementados; packaging aún pedía publicar TZ-02 ya verificado;
+readiness separa VM Debian de estación gráfica/Qt. VM doméstica inventariada,
+sin deployment ni mecanismo de publicación/enlace elegido.71 enlaces locales
+de cinco documentos PASS,11 tests packaging PASS(0.014s), diff check PASS.
+No suite DB/renderer/HIL nueva por cambios Markdown. Web/Mobile intactos.
+Manual operativo escrito no acredita documentación final/aceptación completa:
+faltan revisión de candidata/sesiones funcionales, medición representativa,
+regresión final y gates CTRL-01/OPS-01/HIL. No reabrir spool/paging retirado.
+
+### Implementación PDF anterior (ya publicada por autorización posterior)
 
 2026-10-19: usuario acepta expresamente excepción PDF («Lo acepto, puedes
 continuar»); no autoriza otro push. Ajuste local en HistoryReadLifecycle,
@@ -2259,12 +2291,15 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-19: excepción DEC-084 aceptada e implementada localmente.
-Regresiones/revisión/commit30abda9 terminados. Pedir NUEVA autorización para publicar
-ca6a355,30abda9 y continuidad a origin/feature/db-v2.
-Después verificar su CI propia y revisar manuales de operación/exportación y
-matriz de aceptación finita de #27, separando software de pruebas reales.
-No repetir push4cacfe6/dc17b95; CI39285507387 ya SUCCESS ambos. No congelar
+Vigente2026-10-19: guía/matriz c1c1cf2 local revisada y continuidad documental;
+pedir NUEVA autorización para publicar solo ambos commits documentales
+a origin/feature/db-v2. No esperar CI Linux nueva para docs-only por paths.
+CI39297712097 del PDF publicado ya SUCCESS ambos intento1,1323/1278 UI/API.
+No repetir pushca6a355/30abda9/798fe1c ni atribuir run del padre.
+Después preparar propuesta mínima CTRL-01 (transporte autenticado Desktop↔
+Edge/API) contrastando contratos existentes; NO implementarlo ni cambiar
+responsabilidades/identidad sin resolver gate. Mantener sesiones restantes de
+DESKTOP_ACCEPTANCE_MATRIX visibles y finitas. No congelar
 Historial ni introducir spool/cache/pager ni migrar standalone por inercia.
 Completar manuales y
 aceptación finitos; CTRL-01 sigue pendiente con su gate, no otro refactor general.
