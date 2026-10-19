@@ -13,16 +13,17 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-2026-10-19:4cacfe6/dc17b95 publicados con autorización; CI39285507387 intento1
-inconsistente: run success/ARM64 success/amd64 queued sin pasos, confirmado en
-endpoint jobs; no declarar ambos aprobados. Padre5402f95 con propia
-CI39281813778 SUCCESS ambos,1290/1245 UI/API.
-Diagnóstico PDF/mediciones confirmado:89 regresiones y3 sondas por perfil
-Windows/Linux PASS sin runtime nuevo. Propuesta acotada de excepción a DEC-084
-en DESKTOP_HISTORY_PDF_COMMIT_POLICY.md, aún NO aceptada/implementada: conservar
-datos al Exportar mientras Historial actualiza, sin cancelar por nuevas medidas;
-acciones explícitas/sesión/guardado admitido siguen iguales. Gate funcional antes
-de tocar código; no spool/cache/pager ni pausa manual de Historial.
+2026-10-19:4cacfe6/dc17b95 publicados con autorización; CI39285507387 SUCCESS
+ambos intento1,1310/1265 UI/API. La contradicción previa queued/success quedó
+resuelta con jobs/logs finales; sin rerun. Padre5402f95 con propia CI39281813778
+SUCCESS ambos,1290/1245 UI/API.
+Excepción DEC-084 aceptada expresamente2026-10-19 e implementada localmente:
+PDF conserva datos/periodo/año al Exportar mientras Historial sigue actualizando,
+incluida READ fallida/en curso. Acciones explícitas/sesión/guardado admitido
+conservados; se libera la referencia antigua al terminar/invalidar. Doce guardas
+activas y una de retención nuevas; commit local30abda9,291 pruebas finales PASS
+por perfil Windows/Linux, compilación/diff limpios. Propia CI requiere push
+nuevo por autorizar. Sin spool/cache/pager ni pausa manual de Historial.
 
 2026-10-19,4cacfe6 publicado: listas Usuarios/Cultivos/Automation/Smart Rules/Avisos
 consultan cambios cada15s solo visibles y sin formulario/WRITE/READ activo.

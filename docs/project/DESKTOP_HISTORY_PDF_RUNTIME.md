@@ -33,10 +33,16 @@ reserva exacta en finally; ni logout ni destrucción de Home la liberan antes.
 Snapshot/filas/valores ya son tuples congelados por READ; captura por referencia
 sin recorrido/copia completa en Qt. El destino absoluto solo entra al job.
 
-Ready exige la misma página/snapshot/generación/filtro/sesión/lease. Qt admite
+Enmienda aceptada2026-10-19: PDF captura al click datos/periodo/año; nuevas
+mediciones siguen actualizando Historial y no cancelan, incluso si esa READ
+falla o todavía está en curso. Ready exige intención original/página/filtro/
+sesión emitida/lease, no identidad de snapshot o generación de la READ viva.
+Referencia a tuplas existentes, sin copia/DB/worker extra; se libera tras
+invalidación o entrega/join. La compatibilidad standalone no cambia.
+Qt admite
 internamente; no segundo diálogo humano. Preparación, rename, cleanup y
 diagnóstico son del worker dedicado, sin QWidget/conexión DB. Antes del permiso
-se cancela por refresh/filtro/hide/destrucción/logout/exit; después se intenta
+se cancela por refresh MANUAL/filtro/hide/destrucción/logout/exit; después se intenta
 exactamente una vez aunque cambie el contexto, también si el cambio ocurre
 ANTES del syscall pero DESPUÉS del permiso. No retry/rollback ficticio.
 
@@ -69,7 +75,19 @@ anidado hasta terminar los tres componentes, incluso tras salida externa del
 event loop principal. No timeout de I/O, abort ni garantía ante kill/apagado,
 fsync/otros escritores/red/disco/DB/proceso.
 
-## Evidencia local
+## Evidencia local de la enmienda2026-10-19
+
+Implementación30abda9 LOCAL;12 nuevas application_pdf y una active_retention.
+291 finales por perfil Windows/Linux PASS sin skips (87.154s/97.707s), compilación
+de seis Python y diff check PASS. Pruebas nuevas usan señal de medición/debounce/
+Main/History/controller reales, ports sintéticos y temporales; no DB/hardware.
+Cubren selector, READ fallida/en curso/coalescida, render, guardado admitido,
+cancelaciones explícitas/relogin, año al click, liberación y siguiente export.
+No garantía de RSS/latencia ni nuevo transporte. Evidencia pdf-live-export en
+QA ignorado del workspace y detalles en CURRENT_STATE. Propia CI requiere push
+nuevo por autorizar; CI39285507387 verde ambos pertenece al padre dc17b95.
+
+## Evidencia local original del wiring
 
 31 nuevas pruebas activas en tests/test_application_pdf.py, puertos sintéticos,
 archivos temporales y Root/HistoryView reales. Cubren renderer real/subproceso
@@ -99,5 +117,6 @@ hardware, servidor, cámara/relay, deployment ni cambios Web/Mobile. No benchmar
 de producto ni cierre PERF-01: snapshot/JSON hijo/ReportLab/PDF completos aún
 en memoria; paging SQL/volumen end-to-end requieren diseño y evidencia aparte.
 Retención residual del snapshot/canvases auditada en el seguimiento test-only
-DESKTOP_HISTORY_ACTIVE_RETENTION.md. Sigue diseño de volumen/paging; no imponer límites,
+DESKTOP_HISTORY_ACTIVE_RETENTION.md. DEC-085 volumen/paging retirada, no es trabajo
+pendiente de implementación; no imponer límites,
 truncar filas ni cerrar #27 por este slice. Fases32–34 siguen pendientes.

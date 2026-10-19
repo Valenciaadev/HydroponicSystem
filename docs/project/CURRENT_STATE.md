@@ -2,14 +2,15 @@
 
 Actualizado: **2026-10-19**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: push autorizado4cacfe6/dc17b95 cumplido. Propia CI39285507387
-inconsistente: run SUCCESS, ARM64 SUCCESS, amd64 QUEUED sin pasos; no afirmar ambos.
-CI anterior39281813778 sobre5402f95 SUCCESS ambos
-intento1,1290/1245 UI/API; no atribuirla al sucesor. Diagnóstico Historial/PDF
-confirmado sin cambiar runtime:89 regresiones y3 sondas por perfil Windows/Linux
-PASS. Enmienda mínima de DEC-084 PROPUESTA, espera aprobación funcional.
+HD-022 / Desktop #27: push autorizado4cacfe6/dc17b95 cumplido; propia CI39285507387
+SUCCESS ambos intento1,1310/1265 UI/API. Enmienda mínima DEC-084 ACEPTADA por el
+usuario2026-10-19 e implementada localmente: PDF del corte al pulsar Exportar,
+Historial sigue actualizando por nuevas mediciones, sin cancelarlo por READ.
+Acciones explícitas/sesión siguen cancelando antes de admisión; único guardado
+admitido conservado. Implementación local30abda9,291 pruebas finales por perfil
+Windows/Linux PASS,13 nuevas; push nuevo no autorizado.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
-#27 sigue abierta; CI pendiente, convivencia Historial/PDF y cierre de
+#27 sigue abierta; CI del nuevo código y cierre de
 documentación/aceptación pendientes. Servidor doméstico inventariado; acceso
 Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
@@ -17,7 +18,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `dc17b95` por push autorizado; CI39285507387 run success/ARM64 success/amd64 queued, inconsistente; anterior5402f95/CI39281813778 SUCCESS ambos | diagnóstico/enmienda PDF documental, sin runtime nuevo; aprobación funcional y push nuevos pendientes |
+| Desktop `feature/db-v2` | `dc17b95` por push autorizado; CI39285507387 SUCCESS ambos intento1 | `ca6a355` diagnóstico + `30abda9` PDF aceptado + continuidad;291 finales por perfil PASS, push nuevo pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -163,13 +164,11 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Listas visibles4cacfe6 publicadas condc17b95, CI39285507387 inconsistente:
-  run success/ARM64 success/amd64 queued, sin dar por verificados ambos.
+- Subfase: **Listas visibles4cacfe6 publicadas condc17b95, CI39285507387 SUCCESS ambos.
   Sensores/Inicio sobre5402f95 ya con propia CI39281813778 SUCCESS ambos.
   Causa de cancelación PDF por medición reproducida con señal/debounce reales;
-  89 regresiones y3 sondas PASS por perfil Windows/Linux. Enmienda DEC-084
-  PROPUESTA, aún no aceptada: PDF de datos capturados al Exportar, Historial vivo,
-  nuevas mediciones no cancelan. Antes de implementar pedir aceptación, conservar
+  Enmienda DEC-084 aceptada2026-10-19 e implementada localmente: datos/periodo/año
+  al Exportar, Historial vivo y nuevas mediciones no cancelan. Se conserva
   cancelación por acciones explícitas/sesión y guardado admitido. Auditoría de
   alcance conservada, DEC-085 retirada. CTRL-01 productivo Disabled sigue real;
   documentación/aceptación restantes, #27 abierta**.
@@ -190,6 +189,39 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-19: usuario acepta expresamente excepción PDF («Lo acepto, puedes
+continuar»); no autoriza otro push. Ajuste local en HistoryReadLifecycle,
+HistoryView y HistoryPDFRuntime; controller solo actualiza su documentación.
+Debounce300ms existente pasa automatic=True y preserva esa intención al
+coalescer READs. Acciones explícitas invalidan antes de leer; hide/stop/expired
+también. La nueva READ puede estar cargando/fallar sin cancelar el PDF capturado.
+Ready conserva contexto export/sesión emitida/filtro/página/lease; no exige la
+generación/snapshot de la READ viva. Año capturado antes del selector; tuplas
+originales compartidas sin copia/consulta extra. Liberación de referencia en
+invalidación o idle tras entrega/join; no retener periodos sucesivos ni migrar
+standalone. Job/rename/admisión/cierre/SQL/API/transporte intactos.
+Doce guardas activas y una de celdas retenidas sin GC añadidas. Implementación
+30abda9 revisada/commiteada localmente.291 finales PASS por perfil sin skips:
+Windows nativo87.154s/Linux aislado97.707s,15 módulos incluyendo READ/PDF/job/
+controller/gráficas/retención/standalone/control/avisos/cierre. Seis Python
+compilados y diff check PASS; sin DB/hardware/servidor ni nuevos cambios Web/
+Mobile. Evidencia .hydrobox-review-20261019/pdf-live-export/{windows-final,
+linux-final}.log. Matriz previa288 también PASS ambos (79.010s/108.056s), no
+sustituye la final. Logs conservan warnings Qt/deprecación y traceback sintético
+inyectado por pruebas de dibujo; no fallos unittest ni secretos reales.
+No garantía de RSS/latencia/recuperación durable ni transporte productivo nuevo.
+Tres commits locales por publicar (diagnóstico, implementación, continuidad);
+requieren nueva autorización de push y propia CI antes de declarar publicación.
+
+CI anterior39285507387 ahora SUCCESS ambos intento1 sobre dc17b95:1310 UI/API
+amd64,1265 ARM64, scripts15 y media27 ambos; logs confirman nuevas pruebas de
+listas automáticas en ambas arquitecturas, runtime/artifacts conservados.
+Contradicción de API anterior (amd64 queued/run success) resuelta al consultar
+jobs y logs finales; sin rerun/cancel/workflow cambiado. Evidencia previous-ci.log
+en QA pdf-live-export. Esto NO cubre el nuevo ajuste PDF aún no publicado.
+
+### Diagnóstico anterior (histórico, enmienda aceptada después)
 
 2026-10-19: usuario autoriza publicar4cacfe6/dc17b95 y auditar Historial/PDF.
 Push cumplido a origin/feature/db-v2, SHA dc17b9583e093d1d9e91321b90648f306c4f870b.
@@ -2227,17 +2259,14 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-19: gate funcional pendiente de enmienda DEC-084. Explicar al usuario
-PDF de datos al pulsar Exportar mientras Historial se actualiza; solo refrescos
-automáticos por mediciones dejan de cancelar, acciones explícitas/sesión y único
-guardado admitido conservados. Pedir aceptación ANTES de implementar. No congelar
-Historial ni introducir spool/cache/pager; no migrar standalone por inercia.
-Después de aceptación, ajuste mínimo y regresiones selector/render/READ fallida/
-sesión/filtro/lease/liberación de referencias; commit local y push con NUEVA
-autorización. No repetir push4cacfe6/dc17b95. CI39285507387 inconsistente en este
-corte (run success/ARM64 success/amd64 queued); verificar resultado propio de ambos,
-sin atribuir CI39281813778 exitosa del padre
-ni rerun/cambiar workflow para ocultar espera. Completar manuales y
+Vigente2026-10-19: excepción DEC-084 aceptada e implementada localmente.
+Regresiones/revisión/commit30abda9 terminados. Pedir NUEVA autorización para publicar
+ca6a355,30abda9 y continuidad a origin/feature/db-v2.
+Después verificar su CI propia y revisar manuales de operación/exportación y
+matriz de aceptación finita de #27, separando software de pruebas reales.
+No repetir push4cacfe6/dc17b95; CI39285507387 ya SUCCESS ambos. No congelar
+Historial ni introducir spool/cache/pager ni migrar standalone por inercia.
+Completar manuales y
 aceptación finitos; CTRL-01 sigue pendiente con su gate, no otro refactor general.
 DEPLOYMENT_READINESS contiene datos recibidos/requisito de acceso; comprobar
 versión DB mantenida y runbooks antes de #28, sin despliegue/hardware real.

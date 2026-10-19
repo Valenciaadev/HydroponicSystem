@@ -57,8 +57,13 @@ del usuario; DESKTOP_HISTORY_VOLUME_DESIGN.md es solo historia, nunca código
 implementado. No nuevo spool/cache/pager ni congelación manual. Auditoría de
 utilidad/65 archivos runtime/35 grupos en DESKTOP_ISSUE27_FUNCTION_AUDIT.md,
 112 regresiones y3 comprobaciones focales Windows PASS. Arquitectura activa sin
-cambios; no garantizar refresco remoto de todas las listas ni independencia
-PDF/refresco. Priorizar aceptación/documentación y fallos concretos de #27.
+cambios de componentes. Listas visibles con polling15s publicadas4cacfe6;
+excepción DEC-084 aceptada2026-10-19 e implementada localmente separa intención
+PDF del snapshot/generación de la READ viva, sin nuevo dueño/worker/cache.
+Conserva fuente congelada al click y la libera al invalidar/finalizar; sesión,
+página, filtro y admisión siguen protegidos. No implica feed push/instantaneidad
+ni refresco de listas ocultas. Priorizar aceptación/documentación y fallos
+concretos de #27; propia CI del nuevo ajuste pendiente de push autorizado.
 DESKTOP_HISTORY_PDF_COMMIT_POLICY.md y
 DESKTOP_HISTORY_GRAPH_COOPERATIVE.md.
 Detalle:

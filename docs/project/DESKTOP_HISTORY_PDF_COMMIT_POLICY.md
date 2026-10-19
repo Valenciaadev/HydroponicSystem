@@ -7,8 +7,8 @@ Job inicial AISLADO publicadoaf9cb77/cac269b, propia CI39150496148 verde ambos:
 DESKTOP_HISTORY_PDF_JOB.md. Actualización2026-10-19: coordinador y wiring activo
 Main/Home ya publicados en39cb56c/da07c43; DESKTOP_HISTORY_PDF_RUNTIME.md describe
 el presente. Las secciones de baseline inferiores son históricas, no pendientes
-que deban reimplementarse. La política DEC-084 sigue Accepted sin la excepción
-automática propuesta a continuación.
+que deban reimplementarse. La excepción automática siguiente también fue
+aceptada explícitamente el2026-10-19: «Lo acepto, puedes continuar».
 Este documento conserva el diagnóstico del baseline y la política objetivo;
 no confundir aceptación de producto con evidencia de wiring/CI.
 Push70ab7c3/2d8ce87 cumplido; propia CI39147802369 SUCCESS amd64/ARM64 intento1,
@@ -16,7 +16,7 @@ SHA2d8ce87bea6a02ead8b8494a90085cb60c43fd0b,1179/1134 UI/API (1 skip por job).
 18 pruebas nuevas de dibujo y cobertura previa/pipeline/artifacts confirmados
 ambos. Esa CI prueba el dibujo publicado, no una implementación de esta propuesta.
 
-## Enmienda propuesta: nuevas mediciones no cancelan un PDF — NO ACEPTADA
+## Enmienda aceptada: nuevas mediciones no cancelan un PDF
 
 Auditoría2026-10-19 sobre dc17b95: señal edge_measurement_saved → debounce300ms →
 populate_table(force=True) → load_history_async → _history_notice →
@@ -31,20 +31,33 @@ del permiso final conserva el único reemplazo admitido. En los tres casos la
 lista muestra la medición nueva, sin cambio de filtro ni sesión.89 regresiones
 existentes y3 sondas PASS por perfil Windows/Linux; detalle en CURRENT_STATE.
 
-Propuesta funcional pendiente de aprobación: el PDF usa el periodo y los datos
+Política aceptada2026-10-19: el PDF usa el periodo y los datos
 ya cargados al pulsar Exportar. Nuevas mediciones y sus refrescos automáticos,
 incluidos fallos de esa nueva lectura, NO revocan la exportación capturada;
 Historial sigue actualizándose. Cambiar periodo, Actualizar manualmente,
 ocultar/destruir vista, logout o salir conservan cancelación pre-admisión.
 Después de admisión se conserva el único intento de guardado ya acordado.
 
-Alcance técnico mínimo si se acepta: distinguir intención de exportar de versión
+Implementación local: distinguir intención de exportar de versión
 de datos mostrada; reutilizar las tuplas congeladas existentes, sin volver a
 consultar DB ni copiar filas en Qt. Un informe conserva su referencia original
 solo hasta finalizar/invalidarse y la libera; no otro cache/spool/BD, worker,
 cola, API o formato. Mantener sesión emitida/página/filtro/lease como guardas,
 ocupación única y cierre con join. Standalone/compatibilidad no se migra por
-inercia. Aún NO implementado; DEC-084 no se ha cambiado silenciosamente.
+inercia. load_history_async(automatic=True) solo entra desde el debounce de
+mediciones y su relectura coalescida; los accesos explícitos invalidan primero.
+_process_pdf_current valida intención/sesión emitida/página/filtro, no la nueva
+generación o disponibilidad de READ. Año capturado antes del selector. Se libera
+la referencia al snapshot antiguo al invalidar o tras entrega/join real; la
+reserva sigue ocupada mientras selector/worker necesitan su dueño. Sin cambiar
+admisión, rename, cierre, formato ni tratamiento de fallos del job.
+
+Doce nuevas pruebas activas y una de retención cubren selector/render/READ en
+curso/error/coalescencia, acciones explícitas/relogin, guardado admitido único,
+año capturado, cancelación de selector y reutilización/liberación del snapshot.
+La prueba de retención verifica las celdas de periodos completos con GC cíclico
+desactivado; no es una garantía global de RSS o recuperación ante kill.
+Resultados finales y commits en CURRENT_STATE; propia CI requiere nuevo push.
 
 ## Baseline histórico y problema previo a integrar DEC-084
 
