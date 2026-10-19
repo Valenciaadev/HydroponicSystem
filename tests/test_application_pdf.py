@@ -3,7 +3,9 @@ from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import get_ident
+import gc
 import unittest
+import weakref
 from unittest.mock import Mock, patch
 
 from PyQt5 import sip
@@ -87,6 +89,249 @@ class ApplicationPDFTests(unittest.TestCase):
             original(source, destination)
         operation = self.stack.enter_context(patch.object(pdf_job.os, 'replace', side_effect=replace))
         return entered, release, operation, threads
+
+    def measurement_refresh(self, window, view):
+        source = view._history_snapshot
+        newer = (6.8, *ROW[1:])
+        self.queries['get_measurements_by_month'].return_value = [newer]
+        window.edge_measurement_saved.emit({})
+        self.wait(lambda: view._history_snapshot is not None
+                  and view._history_snapshot is not source and not view._reader.running)
+        self.assertEqual(view.all_data, (newer,))
+        self.assertEqual(source['rows'], (ROW,))
+
+    def test_measurement_in_selector_exports_click_time_rows_and_year(self):
+        window, _ = self.window()
+        view = self.view(window)
+        source = view._history_snapshot
+        render = window.history_pdf_controller._render
+        def choose():
+            self.measurement_refresh(window, view)
+            clock.now.return_value.year = 2027  # A selector can span a calendar boundary.
+            return str(self.destination)
+        view._choose_pdf_destination.side_effect = choose
+        with patch('views.history_pdf_runtime.datetime') as clock:
+            clock.now.return_value.year = 2026
+            view.generate_pdf()
+            self.idle(window)
+        snapshot = render.call_args.args[0]
+        self.assertIs(snapshot['rows'], source['rows'])
+        self.assertIs(snapshot['values'], source['values'])
+        self.assertIs(snapshot['labels'], source['labels'])
+        self.assertEqual(snapshot['filter'], source['filter'])
+        self.assertEqual(snapshot['year'], 2026)
+        clock.now.assert_called_once_with()
+        self.assertTrue(window.history_pdf_controller.last_result.saved)
+        self.assertEqual(self.destination.read_bytes(), DOCUMENT)
+        self.assertIsNone(view._pdf_source)
+        self.assertIsNone(view._pdf_context)
+        self.assertIsNone(view._pdf_session)
+        self.assertIsNone(view._pdf_lease)
+
+    def test_measurement_during_render_updates_history_without_cancelling_pdf(self):
+        window, _ = self.window()
+        view = self.view(window)
+        source = view._history_snapshot
+        entered, release, hold = self.gate()
+        def render(snapshot, cancelled):
+            self.assertIs(snapshot['rows'], source['rows'])
+            hold()
+            self.assertFalse(cancelled.is_set())
+            return DOCUMENT
+        window.history_pdf_controller._render = render
+        view.generate_pdf()
+        self.wait(entered.is_set)
+        self.measurement_refresh(window, view)
+        self.assertIs(view._pdf_source, source)
+        self.assertFalse(view.pdf_button.isEnabled())
+        release.set()
+        self.idle(window)
+        self.assertTrue(window.history_pdf_controller.last_result.saved)
+        self.assertTrue(view.pdf_button.isEnabled())
+        self.assertIsNone(view._pdf_source)
+
+    def test_automatic_read_error_does_not_cancel_existing_pdf(self):
+        window, _ = self.window()
+        view = self.view(window)
+        entered, release, hold = self.gate()
+        window.history_pdf_controller._render = lambda *_: (hold(), DOCUMENT)[1]
+        view.generate_pdf()
+        self.wait(entered.is_set)
+        self.queries['get_measurements_by_month'].side_effect = OSError(PRIVATE)
+        window.edge_measurement_saved.emit({})
+        self.wait(lambda: view._load_status == 'error' and not view._reader.running)
+        self.assertIsNone(view._history_snapshot)
+        self.assertIsNotNone(view._pdf_source)
+        release.set()
+        self.idle(window)
+        self.assertTrue(window.history_pdf_controller.last_result.saved)
+        self.assertEqual(self.destination.read_bytes(), DOCUMENT)
+        self.assertFalse(view.pdf_button.isEnabled())
+        self.assertIsNone(view._pdf_source)
+        view._show_pdf_error.assert_not_called()
+
+    def test_pdf_can_finish_while_automatic_read_is_still_running(self):
+        window, _ = self.window()
+        view = self.view(window)
+        entered, release, hold = self.gate()
+        window.history_pdf_controller._render = lambda *_: (hold(), DOCUMENT)[1]
+        view.generate_pdf()
+        self.wait(entered.is_set)
+        reading, read_release, read_hold = self.gate()
+        self.queries['get_measurements_by_month'].side_effect = lambda **_: (read_hold(), [ROW])[1]
+        window.edge_measurement_saved.emit({})
+        self.wait(reading.is_set)
+        self.assertEqual(view._load_status, 'loading')
+        release.set()
+        self.idle(window)
+        self.assertTrue(window.history_pdf_controller.last_result.saved)
+        self.assertTrue(view._reader.running)
+        self.assertFalse(view.pdf_button.isEnabled())
+        self.assertIsNone(view._pdf_source)
+        read_release.set()
+        self.wait(view._can_export_history_snapshot)
+        self.assertTrue(view.pdf_button.isEnabled())
+
+    def test_coalesced_automatic_reads_preserve_pdf_intent(self):
+        window, _ = self.window()
+        view = self.view(window)
+        entered, release, hold = self.gate()
+        window.history_pdf_controller._render = lambda *_: (hold(), DOCUMENT)[1]
+        view.generate_pdf()
+        self.wait(entered.is_set)
+        reading, read_release, read_hold = self.gate()
+        query = self.queries['get_measurements_by_month']
+        query.side_effect = lambda **_: (read_hold(), [ROW])[1]
+        before = query.call_count
+        window.edge_measurement_saved.emit({})
+        self.wait(reading.is_set)
+        window.edge_measurement_saved.emit({})
+        self.wait(lambda: view._read_again)
+        read_release.set()
+        self.wait(lambda: query.call_count == before + 2 and view._can_export_history_snapshot())
+        release.set()
+        self.idle(window)
+        self.assertTrue(window.history_pdf_controller.last_result.saved)
+
+    def test_manual_refresh_and_filter_still_cancel_after_automatic_update(self):
+        for action in ('refresh', 'filter'):
+            with self.subTest(action=action):
+                window, _ = self.window()
+                view = self.view(window)
+                entered, release, hold = self.gate()
+                window.history_pdf_controller._render = lambda *_: (hold(), DOCUMENT)[1]
+                view.generate_pdf()
+                self.wait(entered.is_set)
+                self.measurement_refresh(window, view)
+                if action == 'refresh':
+                    view.history_refresh_button.click()
+                else:
+                    view.filter_combo.setCurrentText('Todo')
+                self.assertIsNone(view._pdf_source)
+                release.set()
+                self.idle(window)
+                self.assertTrue(window.history_pdf_controller.last_result.cancelled)
+                self.assertEqual(self.destination.read_bytes(), b'original')
+                view.hide()
+                self.queries['get_measurements_by_month'].return_value = [ROW]
+
+    def test_same_actor_relogin_after_automatic_update_still_cancels_pdf(self):
+        window, _ = self.window()
+        view = self.view(window)
+        entered, release, hold = self.gate()
+        window.history_pdf_controller._render = lambda *_: (hold(), DOCUMENT)[1]
+        view.generate_pdf()
+        self.wait(entered.is_set)
+        self.measurement_refresh(window, view)
+        self.authenticate(window)
+        release.set()
+        self.idle(window)
+        self.assertTrue(window.history_pdf_controller.last_result.cancelled)
+        self.assertEqual(self.destination.read_bytes(), b'original')
+        self.assertIsNone(view._pdf_source)
+        view._show_pdf_error.assert_not_called()
+
+    def test_measurement_after_admission_keeps_exactly_one_save(self):
+        window, _ = self.window()
+        view = self.view(window)
+        entered, release, operation, _ = self.blocked_rename()
+        view.generate_pdf()
+        self.wait(entered.is_set)
+        self.assertTrue(window.history_pdf_controller._job.state.admitted)
+        self.measurement_refresh(window, view)
+        release.set()
+        self.idle(window)
+        self.assertTrue(window.history_pdf_controller.last_result.saved)
+        self.assertEqual(operation.call_count, 1)
+        self.assertEqual(self.destination.read_bytes(), DOCUMENT)
+
+    def test_old_source_is_released_and_next_export_uses_new_snapshot(self):
+        class Snapshot(dict):
+            pass
+        window, _ = self.window()
+        view = self.view(window)
+        view._history_snapshot = Snapshot(view._history_snapshot)
+        retained = weakref.ref(view._history_snapshot)
+        entered, release, hold = self.gate()
+        window.history_pdf_controller._render = lambda *_: (hold(), DOCUMENT)[1]
+        view.generate_pdf()
+        self.wait(entered.is_set)
+        self.measurement_refresh(window, view)
+        self.assertIsNotNone(retained())
+        release.set()
+        self.idle(window)
+        gc.collect()
+        self.assertIsNone(retained())
+        new_source = view._history_snapshot
+        render = window.history_pdf_controller._render = Mock(return_value=DOCUMENT)
+        view.generate_pdf()
+        self.idle(window)
+        self.assertIs(render.call_args.args[0]['rows'], new_source['rows'])
+
+    def test_cancelled_selector_releases_click_time_source(self):
+        window, _ = self.window()
+        view = self.view(window)
+        def choose():
+            self.measurement_refresh(window, view)
+            return ''
+        view._choose_pdf_destination.side_effect = choose
+        view.generate_pdf()
+        self.idle(window)
+        window.history_pdf_controller._render.assert_not_called()
+        self.assertIsNone(view._pdf_source)
+        self.assertIsNone(view._pdf_context)
+        self.assertIsNone(view._pdf_lease)
+
+    def test_failed_automatic_read_in_selector_still_exports_captured_data(self):
+        window, _ = self.window()
+        view = self.view(window)
+        source = view._history_snapshot
+        render = window.history_pdf_controller._render
+        def choose():
+            self.queries['get_measurements_by_month'].side_effect = OSError(PRIVATE)
+            window.edge_measurement_saved.emit({})
+            self.wait(lambda: view._load_status == 'error' and not view._reader.running)
+            return str(self.destination)
+        view._choose_pdf_destination.side_effect = choose
+        view.generate_pdf()
+        self.idle(window)
+        self.assertIs(render.call_args.args[0]['rows'], source['rows'])
+        self.assertTrue(window.history_pdf_controller.last_result.saved)
+        self.assertIsNone(view._pdf_source)
+
+    def test_manual_refresh_in_selector_after_measurement_still_cancels(self):
+        window, _ = self.window()
+        view = self.view(window)
+        def choose():
+            self.measurement_refresh(window, view)
+            view.history_refresh_button.click()
+            return str(self.destination)
+        view._choose_pdf_destination.side_effect = choose
+        view.generate_pdf()
+        self.idle(window)
+        window.history_pdf_controller._render.assert_not_called()
+        self.assertEqual(self.destination.read_bytes(), b'original')
+        self.assertIsNone(view._pdf_source)
 
     def test_active_view_uses_process_worker_no_legacy_reader_or_qt_rename(self):
         window, _ = self.window()

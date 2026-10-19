@@ -91,6 +91,29 @@ class ActiveHistoryRetentionTests(unittest.TestCase):
         self.assertIsNone(view._pdf_source)
         self.assertFalse(window.history_pdf_controller.state.busy)
 
+    def test_live_measurements_keep_only_export_period_until_job_finishes_without_gc(self):
+        self.disable_gc()
+        window, view = self.active()
+        entered, release, hold = self.gate()
+        window.history_pdf_controller._render = lambda *_: (hold(), fixtures.DOCUMENT)[1]
+        view.generate_pdf()
+        self.wait(entered.is_set)
+        old = self.references[-1]
+        for count in (2, 3):
+            window.edge_measurement_saved.emit({})
+            self.wait(lambda: len(self.references) == count and view._can_export_history_snapshot())
+        self.assertIsNotNone(old())
+        self.assertIsNone(self.references[1]())  # Superseded live READ, not retained by export.
+        self.assertIsNotNone(self.references[2]())
+        release.set()
+        self.idle(window)
+        self.assertTrue(window.history_pdf_controller.last_result.saved)
+        self.assertIsNone(old())
+        self.assertIsNone(view._pdf_source)
+        self.assertIsNotNone(self.references[2]())
+        view.hide()
+        self.assertTrue(all(reference() is None for reference in self.references))
+
     def test_hidden_preparing_job_keeps_required_rows_only_until_real_completion(self):
         self.disable_gc()
         window, view = self.active()

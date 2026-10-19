@@ -40,8 +40,9 @@ class HistoryPDFController(QObject):
     session_provider is a trusted Qt getter of an issued opaque session token,
     new on EVERY login, not an actor ID. This is not authentication/role policy.
     render must be a pure port, never a widget-bound method or a DB connection.
-    Pages must invalidate context BEFORE hide/filter/refresh/logout; destruction
-    also invalidates. The view checks its snapshot before submit/admit and
+    Pages must invalidate context BEFORE hide/filter/manual refresh/logout;
+    destruction also invalidates. Automatic READs preserve the click-time PDF
+    source. The view checks its export intent before submit/admit and
     can_present again in the result handler. No destination I/O occurs on Qt.
     """
     state_changed = pyqtSignal(object)

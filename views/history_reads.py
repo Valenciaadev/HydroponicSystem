@@ -45,6 +45,7 @@ class HistoryReadLifecycle:
         self._accept_reads = not defer_load
         self._read_generation = 0
         self._read_again = False
+        self._read_again_automatic = False
         self._load_status = "idle"
         self._read_owner = None
         self._read_pdf_session = None
@@ -64,7 +65,10 @@ class HistoryReadLifecycle:
 
     def _clear_history_snapshot(self):
         self._cancel_history_graphs()
-        self._invalidate_pdf_export()
+        # Active PDF owns its click-time snapshot independently of live READs.
+        # Standalone compatibility retains its original cancellation policy.
+        if self._pdf_process is None:
+            self._invalidate_pdf_export()
         self.pdf_button.setText("Exportando…" if self._pdf_busy() else "Exportar PDF")
         self.all_data = []
         self.current_page = 0
@@ -106,10 +110,12 @@ class HistoryReadLifecycle:
         self.history_refresh_button.setText("Cargando…" if status == "loading" else "Actualizar")
         self.history_refresh_button.setEnabled(status != "loading")
 
-    def load_history_async(self, force=False):
+    def load_history_async(self, force=False, *, automatic=False):
         if not self._accept_reads:
             return False
         try:
+            if not automatic:
+                self._invalidate_pdf_export()
             owner = self._history_user_id()
             filter_name = self.filter_combo.currentText().strip()
             if (not force and self._load_status == "ready" and self.current_filter == filter_name
@@ -122,6 +128,7 @@ class HistoryReadLifecycle:
             self._read_pdf_session = self._issued_pdf_session() if self._pdf_process is not None else None
             if self._reader.running:
                 self._read_again = True
+                self._read_again_automatic = automatic
                 return False
             self._read_again = False
             # Capture plain adapter ports on Qt; no bound QWidget in the worker.
@@ -194,6 +201,7 @@ class HistoryReadLifecycle:
         self._history_notice("error", "No se pudo cargar el historial", "Comprueba la conexión y pulsa Actualizar para reintentar.")
 
     def _history_expired(self):
+        self._invalidate_pdf_export()
         self._read_generation += 1
         self._reader.cancel_delivery()
         self._read_again = False
@@ -204,7 +212,7 @@ class HistoryReadLifecycle:
         self.history_refresh_button.setEnabled(True)
         if self._read_again and self._accept_reads:
             self._read_again = False
-            self.load_history_async(force=True)
+            self.load_history_async(force=True, automatic=self._read_again_automatic)
 
     def _can_export_history_snapshot(self):
         try:
@@ -218,6 +226,7 @@ class HistoryReadLifecycle:
             return False
 
     def stop_reads(self):
+        self._invalidate_pdf_export()
         self._accept_reads = False
         self._read_generation += 1
         self._read_again = False

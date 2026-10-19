@@ -42,12 +42,11 @@ class HistoryPDFRuntime:
     def _process_pdf_current(self, context):
         try:
             return (not sip.isdeleted(self) and context is not None and context is self._pdf_context
-                    and self._pdf_source is self._history_snapshot
-                    and self._pdf_session is self._read_pdf_session
+                    and self._accept_reads and self._pdf_source is not None
+                    and self._pdf_session is not None
                     and self._pdf_session is self._issued_pdf_session()
-                    and context.generation == self._read_generation
-                    and context.filter_name == self.current_filter
-                    and self._can_export_history_snapshot())
+                    and context.filter_name == self._pdf_source["filter"]
+                    and context.filter_name == self.filter_combo.currentText().strip())
         except Exception:
             return False
 
@@ -69,6 +68,9 @@ class HistoryPDFRuntime:
         self.pdf_button.setCursor(Qt.PointingHandCursor if enabled else Qt.ForbiddenCursor)
 
     def _process_pdf_state(self, state):
+        if not state.busy and self._pdf_lease is not None:
+            self._pdf_lease = None
+            self._invalidate_process_pdf()  # Drop the old snapshot after actual join/delivery.
         self._sync_process_pdf_button()
 
     def _export_process_pdf(self):
@@ -79,14 +81,16 @@ class HistoryPDFRuntime:
             self._history_expired()
             return
         source, session = self._history_snapshot, self._read_pdf_session
+        year = datetime.now().year
         context = controller.bind_context(session, self, self._read_generation, self.current_filter)
         self._pdf_context, self._pdf_source, self._pdf_session = context, source, session
         if not self._process_pdf_current(context):
-            controller.invalidate(context)
+            self._invalidate_process_pdf()
             return
         # Reserve BEFORE entering the selector's nested event loop.
         lease = controller.reserve(context)
         if lease is None:
+            self._invalidate_process_pdf()
             return
         self._pdf_lease = lease
         self._pdf_dialog_open = True
@@ -99,7 +103,7 @@ class HistoryPDFRuntime:
                 return
             # READ already froze these containers in its worker; no row scan on Qt.
             request = PDFExportRequest(source["rows"], source["filter"], source["values"],
-                                       source["labels"], datetime.now().year, destination)
+                                       source["labels"], year, destination)
             controller.submit(lease, context, request)
         except Exception:
             if self._process_pdf_current(context) and controller.reservation_current(lease, context):

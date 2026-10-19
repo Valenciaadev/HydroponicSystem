@@ -265,7 +265,10 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
         try:
             if self._defer_load and not self._accept_reads:
                 return
-            self.populate_table(force=True)
+            if self._defer_load:
+                self.load_history_async(force=True, automatic=True)
+            else:
+                self.populate_table(force=True)
         finally:
             self._refresh_pending = False
 
