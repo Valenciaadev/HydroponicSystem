@@ -13,6 +13,16 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-19: c1c1cf2/4af999f publicados con autorización, docs-only sin CI nueva
+por paths. Guía/matriz disponibles; runtime798fe1c conserva propia CI39297712097
+verde ambos. Auditoría CTRL-01 completada sin runtime/SQL nuevos: propuesta
+DESKTOP_CONTROL_TRANSPORT_PROPOSAL.md recomienda reutilizar API online/inbox
+Edge, no gateway de red enchufado al bool actual. Timeout puede marcar failed
+tras handoff, dosis Desktop sigue temporal y Edge deja ml pending_calibration.
+Ocho tests/una sonda sintéticos PASS. Gate de identidad: A Core + API explícita
+para control, o B login API único/migración mayor; ninguna aceptada. OFF/
+Automation/resultado incierto/calibración siguen límites antes de integración.
+
 2026-10-19: ca6a355/30abda9/798fe1c publicados por autorización. CI39297712097
 SUCCESS ambos intento1,1323/1278 UI/API,13 nuevas confirmadas ambos logs;
 scripts15/media27 por arquitectura/runtime/artifacts verdes, sin rerun.
@@ -555,7 +565,9 @@ no nuevas solicitudes de publicación):
    Verificar flujos concretos del cliente antes de dar por completa la
    matriz de errores/compatibilidad/accesibilidad y mantenimiento CI-01.
 2. **Transporte/operación:** CTRL-01 aún deja control productivo deshabilitado;
-   falta diseño/implementación del transporte real autenticado. OPS-01:
+   auditoría/propuesta local terminada, elección de identidad A/B pendiente;
+   falta implementación y validar OFF/Automation/timeout/calibración antes de
+   habilitarlo. No extender token de cámara ni mapear IDs implícitamente. OPS-01:
    captura/encoder/publicador Jetson, relay/TURN, red/PKI y deployment físico.
    Simulación no demuestra funcionamiento real de las tres aplicaciones.
 3. **Manuales completos (fase 32):** guía de usuario/operación/mantenimiento/

@@ -1322,6 +1322,11 @@ Qt5→Qt6, captura, servidor, certificados, secretos reales ni deployment.
 
 Revisable: Yes
 
+Consulta pendiente2026-10-19: DESKTOP_CONTROL_TRANSPORT_PROPOSAL.md contrasta
+API/Core/Edge y propone ampliar conexión API a control (opción A) o migrar login
+Desktop completo (B). NINGUNA aceptada; elegir antes de implementar. DEC-080
+sigue limitada a cámara, sin mapping Core↔API ni token físico implícito.
+
 ## DEC-081 — Retirada de la cadena vulnerable del build Web
 
 Status: Accepted

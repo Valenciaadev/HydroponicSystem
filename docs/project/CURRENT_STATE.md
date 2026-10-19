@@ -2,12 +2,14 @@
 
 Actualizado: **2026-10-19**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
-HD-022 / Desktop #27: push autorizado ca6a355/30abda9/798fe1c cumplido.
-CI propia39297712097 SUCCESS ambos intento1,1323/1278 UI/API;13 nuevas
-confirmadas en ambos logs. PDF del corte al Exportar convive con Historial
-vivo, enmienda DEC-084 aceptada;291 finales por perfil Windows/Linux PASS.
-Guía de operación/recuperación y matriz A01–A12 locales en c1c1cf2;71 enlaces y
-11 packaging PASS. Sin runtime nuevo en este corte, push documental no autorizado.
+HD-022 / Desktop #27: push autorizado c1c1cf2/4af999f cumplido. Guía de operación
+y matriz A01–A12 publicadas; docs-only sin CI nueva por paths. CI de runtime
+vigente39297712097 sobre798fe1c SUCCESS ambos intento1,1323/1278 UI/API.
+CTRL-01 auditado: no basta gateway de red; timeout ambiguo y dosis temporal
+Desktop incompatibles con habilitar físico sin diseño. Propuesta local
+DESKTOP_CONTROL_TRANSPORT_PROPOSAL.md; elegir A (Core + API explícita para
+control) o B (login API único/migración mayor). Ninguna aceptada/implementada.
+Ocho pruebas existentes y sonda timeout PASS sin DB/hardware. Gate funcional.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
 #27 sigue abierta; cierre de
 documentación/aceptación pendientes. Servidor doméstico inventariado; acceso
@@ -17,7 +19,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `798fe1c` por push autorizado; CI39297712097 SUCCESS ambos intento1 | `c1c1cf2` guía/matriz y continuidad documental, sin runtime nuevo; push nuevo pendiente |
+| Desktop `feature/db-v2` | `4af999f` docs autorizado; runtime798fe1c/CI39297712097 SUCCESS ambos intento1 | auditoría/propuesta CTRL-01 documental, gate identidad A/B; sin runtime nuevo, push nuevo pendiente |
 | Web `feature-valencia` | `04ea933`; CI `38118123216` backend/frontend SUCCESS; código `c5c7b8d` CI `38115890458` SUCCESS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -163,7 +165,9 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 - Última fase completa: **Fase 30 / HD-021 — Responsive / HiDPI**, #26 CLOSED.
 - Actual: **Fase 31 / HD-022 — Pulido técnico**, Desktop #27 OPEN.
-- Subfase: **Guía operativa y matriz de aceptación A01–A12 en c1c1cf2 local,
+- Subfase: **Auditoría/propuesta CTRL-01 concluida, gate identidad A/B pendiente.
+  Sin transporte/cambios de login implementados; producción Disabled.
+  Guía operativa y matriz de aceptación A01–A12 en c1c1cf2 publicada,
   enlazadas desde README. Preparación parcial de Fase32/33, no cierre de fases.
   PDF30abda9 publicado con798fe1c, CI39297712097 SUCCESS ambos intento1.
   Listas visibles4cacfe6 publicadas condc17b95, CI39285507387 SUCCESS ambos.
@@ -191,6 +195,38 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-19: usuario autoriza c1c1cf2/4af999f y propuesta mínima de CTRL-01.
+Push cumplido a origin/feature/db-v2 hasta4af999f1c2eddafda48d22f3e261bebee7ebc0be,
+ls-remote coincide. Docs-only no dispara linux-package ni spine por paths;
+run list conserva CI39297712097 exitosa sobre runtime798fe1c, no atribuir nueva.
+
+Auditoría SOLO lectura de Desktop y Web actuales: API ya autoriza/crea commands
+y dosing con idempotencia; su POST no transporta una fila Core previamente
+creada. Feed Core expone pending/sent no expirados, incluidas filas Desktop
+si comparten DB. Desktop dispatch False/excepción puede marcar failed/restore;
+sonda con handoff fake seguido de timeout reproduce esa ambigüedad. Dosis
+Desktop aún calcula ms por constantes temporales; Edge dosing v1 queda
+pending_calibration. No activar bombas ni sustituir Disabled por red sin resolverlo.
+
+Propuesta DESKTOP_CONTROL_TRANSPORT_PROPOSAL.md recomienda API online existente
+y un inbox Edge, sin MQTT cliente Desktop ni DB pública. DEC-080 solo permite
+API humana para cámara. Gate ANTES de código: A conservar Core + conexión API
+explícita para control (menor alcance, doble identidad/login al conectar), o B
+login API único (migración mayor de login/permisos/cuenta/CRUD/offline). A es
+recomendación acotada, ninguna aceptada. OFF sistémicos/Automation sin usuario,
+timeout incierto sin retry/rollback, dosis/calibración y telemetría sin doble
+persistencia deben diseñarse antes de wiring productivo; no fingir que A/B
+resuelve por sí sola CTRL-01. Objetivos offline/ownership aceptados conservados.
+
+Ocho tests existentes command service/ingress/dosing PASS(0.112s), más una sonda
+efímera PASS;12 enlaces de propuesta y diff check PASS. Repos/gateways sintéticos,
+sin DB/red/hardware. QA ignorado
+.hydrobox-review-20261019/control-transport-audit/. No nuevos tests/runtime/
+SQL/manifests/dependencias, no cambios Web/Mobile ni servidor/Jetson. Nuevos
+documentos solo locales; nueva publicación requiere otra autorización.
+
+### Guía/matriz anterior (ya publicada por autorización posterior)
 
 2026-10-19: usuario autoriza publicar ca6a355,30abda9,798fe1c y continuar revisión
 manuales/aceptación. Push cumplido a origin/feature/db-v2 hasta
@@ -2291,14 +2327,15 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-19: guía/matriz c1c1cf2 local revisada y continuidad documental;
-pedir NUEVA autorización para publicar solo ambos commits documentales
-a origin/feature/db-v2. No esperar CI Linux nueva para docs-only por paths.
-CI39297712097 del PDF publicado ya SUCCESS ambos intento1,1323/1278 UI/API.
-No repetir pushca6a355/30abda9/798fe1c ni atribuir run del padre.
-Después preparar propuesta mínima CTRL-01 (transporte autenticado Desktop↔
-Edge/API) contrastando contratos existentes; NO implementarlo ni cambiar
-responsabilidades/identidad sin resolver gate. Mantener sesiones restantes de
+Vigente2026-10-19: HARD GATE funcional de identidad CTRL-01. Presentar propuesta
+DESKTOP_CONTROL_TRANSPORT_PROPOSAL.md y pedir A (Core + conexión API explícita
+para control) o B (login API único/migración mayor). No implementar por inferencia
+ni ampliar DEC-080 solo porque el usuario autorizó push/propuesta.
+Tras elegir, concretar scope/lifecycle/OFF sistémicos/Automation/dosis/calibración
+y resultado incierto antes de wiring; no reenviar WRITE ni fabricar ACK.
+Nueva propuesta/continuidad son docs locales, push separado por autorizar.
+No repetir c1c1cf2/4af999f ya publicados; no CI docs-only, runtime39297712097
+SUCCESS ambos sobre798fe1c. Mantener sesiones restantes de
 DESKTOP_ACCEPTANCE_MATRIX visibles y finitas. No congelar
 Historial ni introducir spool/cache/pager ni migrar standalone por inercia.
 Completar manuales y
