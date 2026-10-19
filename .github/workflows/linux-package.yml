@@ -19,6 +19,7 @@ on:
       - "tests/test_api_login.py"
       - "tests/test_api_catalogs.py"
       - "tests/test_api_monitoring.py"
+      - "tests/test_api_crop_selection.py"
       - "tests/test_desktop_ux_regressions.py"
       - "tests/test_home_view_smoke.py"
       - "tests/test_visual_followup.py"
@@ -114,6 +115,7 @@ on:
       - "tests/test_api_login.py"
       - "tests/test_api_catalogs.py"
       - "tests/test_api_monitoring.py"
+      - "tests/test_api_crop_selection.py"
       - "tests/test_desktop_ux_regressions.py"
       - "tests/test_home_view_smoke.py"
       - "tests/test_visual_followup.py"
@@ -348,6 +350,7 @@ jobs:
               tests.test_api_login \
               tests.test_api_catalogs \
               tests.test_api_monitoring \
+              tests.test_api_crop_selection \
               tests.test_desktop_camera_boundary
           QT_QPA_PLATFORM=offscreen \
           MPLBACKEND=Agg \
@@ -450,6 +453,7 @@ jobs:
               tests.test_api_login \
               tests.test_api_catalogs \
               tests.test_api_monitoring \
+              tests.test_api_crop_selection \
               tests.test_desktop_camera_boundary \
               tests.test_presentation_error_boundary \
               tests.test_auth_security \

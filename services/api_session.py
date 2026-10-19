@@ -158,10 +158,25 @@ class APIHumanSession:
         """
         if not isinstance(scope, str) or not scope.endswith(":read"):
             raise APIError("forbidden")
+        return self._execute(operation, scope, expected_generation, administrator=False)
+
+    def write(self, operation, *, scope, expected_generation=None):
+        """Run one trusted administrative mutation once, off Qt.
+
+        No replay, automatic retry or rollback claim. The domain adapter must
+        retain whether dispatch happened and reconcile an uncertain outcome.
+        Server authorization remains authoritative, including on a replay key.
+        """
+        if not isinstance(scope, str) or not scope.endswith(":write"):
+            raise APIError("forbidden")
+        return self._execute(operation, scope, expected_generation, administrator=True)
+
+    def _execute(self, operation, scope, expected_generation, *, administrator):
         generation = self._version() if expected_generation is None else expected_generation
         with self._operation:
             pair, principal = self._authorize_locked(generation)
-            if scope not in principal.scopes:
+            if (scope not in principal.scopes
+                    or (administrator and principal.role_key != "administrator")):
                 raise APIError("forbidden")
             self._check(generation)
             try:
