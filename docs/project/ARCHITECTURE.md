@@ -56,13 +56,21 @@ inhabilitados en esa rama aunque padre tenga controller Core: ports WRITE aún
 pendientes, no doble intención ni conversión ml→tiempo.521 Windows/Linux PASS,
 21 Qt+2 source nuevos; propia CI39394992650 SUCCESS ambos intento1 sobre6fb5f99,
 1547/1502 UI/API (4 OpenAPI skips/job),21 Qt Actuadores por job/27 media ambos.
-Nuevo c7d5941 LOCAL prepara APIControl manual: POST202 único commands/dosing y
+Nuevo c7d5941 publicado conff38b18 prepara APIControl manual: POST202 único commands/dosing y
 GET por UUID, misma sesión/rol/scopes/sitio, sin retry ni DB/Qt/gateway Core.
 Confirmación de registro API != ejecución física, GET no borra incertidumbre;
 DTO conserva evidencia/null/cero y descarta diagnóstico libre del backend.
 Dosis decimal(10,3) sin redondeo/conversión ml→tiempo, expires_at UTC explícito
 sin TTL nuevo inferido.411 focalizadas por plataforma Windows/Linux y8 Laravel
-memoria PASS; publicación/CI propias pendientes. Todavía sin controller/vistas.
+memoria PASS; propia CI39396289732 SUCCESS ambos intento1 sobreff38b18,
+1571/1526 UI/API (5 OpenAPI skips/job), consumidor23 ejecutadas+1 omitida/job.
+a811ab3 LOCAL prepara APIControlController con owner aplicación y un worker
+para commands Y dosing. Busy conserva turno hasta I/O/reconciliación/entrega Qt,
+también durante señales; doble clic no encola/reemplaza. Desprender vista no
+aborta escritura/login. Guardas de generación/UUID/config y textos fijos, sin
+ACK fingido ni retry. close_admission solo impide nuevas solicitudes: root aún
+debe invalidar sesión/esperar busy/coordinar salida, no SAFE_OFF nuevo.434
+focalizadas Windows/Linux PASS; publicación/CI propias pendientes. Sin vistas.
 Sin cambio Main,
 contrato Web/Mobile/schema/deps/hardware. Fuente sin API mantiene Core actual.
 Main y las vistas creadas por él todavía usan Core;

@@ -34,10 +34,15 @@ c13674d publicado con6fb5f99 añade lecturas API opcionales a Actuadores/caracte
 solo lectura y refresco automático con timers existentes;521 Windows/Linux PASS.
 Propia CI39394992650 SUCCESS ambos intento1 sobre6fb5f99:1547/1502 UI/API
 (4 skips OpenAPI/job),21 Qt Actuadores por job/27 media ambos/scripts22 amd64.
-c7d5941 LOCAL prepara consumidor de comandos/dosis de la misma API/sesión,
+c7d5941 publicado conff38b18 prepara consumidor de comandos/dosis de la misma API/sesión,
 un POST202+GET por UUID y resultado incierto sin retry.411 focalizadas por
 plataforma Windows/Linux PASS;8 Laravel/51 aserciones SQLite memoria PASS.
-Publicación/CI propias nuevas pendientes. Main no inyecta aún API.
+Propia CI39396289732 SUCCESS ambos intento1 sobreff38b18:1571/1526 UI/API
+(5 OpenAPI skips/job), consumidor23 ejecutadas+1 omitida/job,27 media ambos/
+scripts23 amd64/runtime/renders/artifacts PASS. a811ab3 LOCAL prepara controller
+API de proceso para comandos/dosis con un worker, guardas y busy hasta entrega;
+434 focalizadas por plataforma Windows/Linux PASS. Publicación/CI propias del
+controller y continuidad pendientes. Main no inyecta aún API.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
 delimita el orden. Sin transporte físico, cambios de esquema DB ni cambios
 Mobile nuevos. Push nuevo pendiente.
@@ -50,7 +55,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `6fb5f99` autorizado; CI39394992650 SUCCESS ambos intento1,1547/1502 UI/API,4 skips OpenAPI/job | `c7d5941` consumidor API commands/dosing preparado;411 focalizadas Windows/Linux PASS, publicación/CI propias pendientes |
+| Desktop `feature/db-v2` | `ff38b18` autorizado; CI39396289732 SUCCESS ambos intento1,1571/1526 UI/API,5 skips OpenAPI/job | `a811ab3` controller API commands/dosing de proceso preparado;434 focalizadas Windows/Linux PASS, publicación/CI propias pendientes |
 | Web `feature-valencia` | `874339c` autorizado; CI39390425777 SUCCESS backend/frontend intento1,257 Laravel/2676 aserciones,20 Node/audits/build PASS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -316,7 +321,7 @@ scope/rol/sitio y202; ControlRepository persiste pending/outbox, no ejecución
 confirmada. Próximo consumidor debe preservar esa autoridad y estado incierto,
 no reutilizar ActuatorCommandService/DosingService Core ni convertir ml a tiempo.
 
-### Consumidor manual API preparado — c7d5941 LOCAL
+### Consumidor manual API preparado — c7d5941 publicado conff38b18
 
 services/api_control.py consume POST commands/dosing-requests y GET por UUID de
 la API Web existente con APIHumanSession, scope/administrador/sitio revalidados.
@@ -342,10 +347,42 @@ Linux10.681s sin skips locales; compile3/pip check/diff PASS.8 Laravel/51
 aserciones ControlApiTest PASS2.53s con SQLite memoria, sin cambios Web. HTTPS
 controlado con transporte/sesión reales prueba202/200 y POST único; no API
 desplegada/aceptación física. Linux efímero sin red/mount readonly. Sin schema/
-dependencias/Mobile/hardware/servidor; #27/Fase31 OPEN. Publicación/CI propias
-del consumidor y continuidad pendientes. Siguiente: controller de proceso
-single-flight, guardas de sesión/doble click y retención de lo ya iniciado al
-cerrar vistas, antes de conectar botones; no habilitar Main ni autoridad OFF.
+dependencias/Mobile/hardware/servidor; #27/Fase31 OPEN. Push autorizado
+c7d5941/ff38b18 cumplido; remoto exactoff38b18d277aa151545a840d5fc8b63da7f9249d.
+Propia CI39396289732 SUCCESS amd64/ARM64 intento1:1571/1526 UI/API (5 skips
+OpenAPI por checkout standalone), consumidor24 enumeradas=23 ejecutadas+1
+contrato OpenAPI omitido/job,27 media ambos/scripts23 amd64/runtime/lifecycle/
+renders/artifacts PASS. Esa CI no cubre controller posterior a811ab3.
+
+### Controller manual API de proceso — a811ab3 LOCAL
+
+APIControlController usa APIControl/APIHumanSession y UN BackgroundCall para
+comandos Y dosis. Owner QApplication/QCoreApplication obligatorio, no formulario;
+ni otra sesión/client initialization en Qt ni otra cola/timer/executor. Intent
+frozen con clave/valor/expiración; generación capturada antes de principal y
+encolado; trabajo parcial solo recibe escalares/servicio, no QWidget/getter Core.
+Busy cubre POST, reconciliación GET y entrega Qt, incluidas señales reentrantes:
+doble clic u otra dosis durante ese turno no reemplazan la intención actual.
+
+Cerrar/destruir vista puede desprender presentación sin abortar/repetir WRITE,
+cerrar login ni liberar el slot. Respuestas de otra sesión/config/vista no se
+publican; revalidación tras changed/completed y textos públicos constantes.
+Registro API confirmado no se presenta como ACK/ejecución física. No nueva
+política TTL: caller debe aportar expires_at UTC. close_admission es idempotente
+y solo cierra admisión/desprende UI; NO logout/SAFE_OFF ni cancelación de trabajo
+encolado. Root futuro conserva invalidación de sesión, espera busy y barrera de
+salida; esa integración y autoridad OFF/scheduler aún pendientes. No atribuir
+al controller una salida global ya integrada ni recuperación ante kill/crash.
+
+22 nuevas+guarda ambos jobs/paths;434 focalizadas finales PASS Windows6.580s/
+Linux10.354s sin skips locales, compile3/pip check/diff PASS. Qt offscreen/API
+sintética/Linux efímero sin red/mount readonly. Sin cambios Main/views/Web/
+Mobile/schema/deps/hardware/servidor. Actuadores API actual sigue solo lectura.
+Publicación/CI propias de a811ab3 y continuidad pendientes. Siguiente: integrar
+writer opcional en Actuadores y modal dosis, misma sesión/source, guardas de
+página/busy y catálogo nutrientes por keys; jamás fallback de control Core.
+Auditar vigencia contra flujo Web existente al conectar botones. No activar
+Main/hardware ni cerrar #27/Fase31.
 
 ### Fuentes de monitoreo anteriores (publicadas con2a9b55c, CI arriba)
 
@@ -2661,14 +2698,16 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 ## Siguiente acción EXACTA
 
 Vigente2026-10-20: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Web874339c y
-Desktop6fb5f99 YA publicados; CI39390425777/39394992650 propias verdes ambos
-intento1. c7d5941 y continuidad Desktop locales requieren NUEVA autorización
+Desktopff38b18 YA publicados; CI39390425777/39396289732 propias verdes ambos
+intento1. a811ab3 y continuidad Desktop locales requieren NUEVA autorización
 de push a Desktop origin/feature/db-v2. Verificar su propia CI y después
-preparar/probar controller API de proceso para comandos/dosis: single-flight,
-guardas de sesión/doble click, retener operación iniciada aunque se cierre vista
-y descartar solo presentación obsoleta. Reutilizar consumidor c7d5941 y workers
-existentes, sin retry de WRITE ni conversión ml→tiempo. Sin conectar todavía
-botones/Main ni inventar autoridad OFF/scheduler/hardware. Lecturas Actuadores/características ya
+integrar/probar writer opcional en ActuatorView y ActuatorManagementDialog,
+misma fuente/sesión que APIControlController; catálogo nutrientes por key,
+permisos/busy/guardas de página y entrega, sin DB/gateway/actor Core en rama API.
+Reutilizar controller a811ab3/consumer c7d5941, sin WRITE retry ni ml→tiempo;
+sin writer conservar solo lectura. Auditar expiración contra flujo Web existente
+antes de conectar botones, no inventar TTL/scheduler/OFF. No activar Main ni
+hardware; su barrera global/API root aún no integrada. Lecturas Actuadores/características ya
 admiten API por inyección explícita solo lectura, como monitoreo/selección;
 Main aún NO la suministra: falta cubrir rutas de dominio antes de activar el
 root global. Sin nueva arquitectura/pager/cache ni refresco exclusivamente

@@ -369,7 +369,7 @@ cumplido, propia CI39394992650 SUCCESS ambos intento1 sobre6fb5f99:1547/1502
 UI/API (4 skips OpenAPI/job),21 Qt Actuadores y27 media por job, scripts22 amd64/
 runtime/lifecycle/renders/artifacts PASS. No cubre sucesor c7d5941; #27/Fase31 OPEN.
 
-## Consumidor de comandos/dosis: c7d5941 LOCAL
+## Consumidor de comandos/dosis: c7d5941 publicado conff38b18
 
 APIControl no es otro backend: usa APIHumanSession y las cuatro rutas existentes
 POST commands/dosing-requests y GET por UUID, con scope/admin/sitio revalidados.
@@ -392,11 +392,38 @@ rama API sigue explícitamente solo lectura. OFF/scheduler no usan este token.
 PASS sin skips locales, compile3/pip check/diff PASS.8 Laravel ControlApiTest/
 51 aserciones SQLite memoria PASS2.53s. HTTPS sintético con transporte/sesión
 reales, no servidor/hardware; Linux efímero sin red/mount readonly. Sin cambios
-Web/Mobile/schema/deps. Publicación/CI propias y continuidad pendientes.
+Web/Mobile/schema/deps. Push autorizado cumplido, propia CI39396289732 SUCCESS
+ambos intento1 sobreff38b18:1571/1526 UI/API (5 skips OpenAPI/job), consumidor
+23 ejecutadas+1 omitida/job,27 media ambos/scripts23 amd64/runtime/renders/
+artifacts PASS. No cubre sucesor a811ab3.
 
-Siguiente tras push autorizado/CI propia: controller de proceso para comandos/
-dosis, single-flight/guardas por sesión/doble click/retener iniciado tras cerrar
-vista, reutilizando BackgroundCall. Todavía sin habilitar botones/Main/hardware.
+## Controller de comandos/dosis: a811ab3 LOCAL
+
+APIControlController es owner aplicación, nunca formulario. Reutiliza un solo
+BackgroundCall para ambos tipos de intención, la misma sesión/APIControl y
+escalares frozen, sin Qt/actor Core en callable. Captura generación antes de
+principal/cola, valida input sin red en Qt y revalida autoridad en worker.
+Busy incluye POST+GET y entrega/señales Qt, bloqueando doble click/reentrada
+sin encolar ni reemplazar la intención. Desprender UI no aborta/reintenta
+escritura ni cierra login; owner persiste aunque formulario se destruya.
+Resultado obsoleto no se publica, mensajes fijos separan registro de ejecución.
+
+close_admission es idempotente y solo cierra nuevas admisiones/desprende UI,
+no logout/cancelación del trabajo encolado ni seis OFF. Al integrar root deberá
+coordinar invalidación de generación, espera busy y barrera de cierre. No afirmar
+esa integración global terminada ni inventar autoridad sistémica/recuperación
+ante kill. Caller aporta expiración, sin TTL nuevo ni conversión ml→tiempo.
+
+22 nuevas+guarda CI ambos jobs/paths,434 focalizadas Windows6.580s/Linux10.354s
+PASS sin skips locales, compile3/pip check/diff PASS. Qt offscreen/HTTPS sintético,
+Linux efímero sin red/mount readonly; sin Main/views/Web/Mobile/schema/deps/
+hardware/servidor nuevos. Actuadores API permanece solo lectura. Publicación/CI
+propias y continuidad pendientes; #27/Fase31 OPEN.
+
+Siguiente tras push autorizado/CI propia: writer opcional en Actuadores/modal
+dosis con la MISMA sesión/source, catálogo nutrientes/keys y guardas permisos/
+busy/página. Sin writer sigue lectura; no usar Core ante error ni abrir otro
+login. Revisar vigencia contra flujo Web existente; no activar Main/hardware.
 Autoridad sistémica OFF/scheduler conserva sus gates. Después resto de ports/cuentas y Main/cámara global, no otra
 API, pager, cache/spool ni refresco exclusivamente manual.
 
@@ -410,7 +437,8 @@ API, pager, cache/spool ni refresco exclusivamente manual.
    fuentes d6b973c/Web874339c publicadas y wiring opcional de widgets/modal en
    91e871c/3db1c52 publicadas con d567256. Actuadores/características opcionales
    solo lectura c13674d publicada con6fb5f99. Consumidor commands/dosing c7d5941
-   local; siguiente controller de proceso y luego vistas/resto de ports. Selección preparada en8370c18 sobre
+   publicado conff38b18; controller a811ab3 local. Siguiente vistas de control/
+   modal con writer opcional y luego resto de ports. Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
    alcance real de páginas/últimos datos.
    Conservar workers/guardas útiles, filtros y refresco automático; no convertir

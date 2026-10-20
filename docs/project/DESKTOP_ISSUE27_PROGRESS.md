@@ -40,16 +40,27 @@ Windows/Linux PASS, compile5/pip check/diff PASS. Propia CI39394992650 SUCCESS
 ambos intento1 sobre6fb5f99,1547/1502 UI/API (4 skips OpenAPI/job),21 Qt
 Actuadores por job/27 media ambos/scripts22 amd64/runtime/renders/artifacts PASS.
 
-c7d5941 LOCAL prepara consumidor API de comandos/dosis, misma sesión/autoridad,
+c7d5941 publicado conff38b18 prepara consumidor API de comandos/dosis, misma sesión/autoridad,
 UUID/idempotencia/POST202 único+GET por UUID, sin retry de WRITE. Confirmación
 solo de registro API, no ejecución; respuesta perdida conserva incertidumbre.
 Dosis decimal(10,3) sin redondear ni convertir ml→tiempo; sin DTO/ID Core, Qt,
 DB/fallback, cache/spool, nuevo login o autoridad sistémica.24 nuevas+guarda CI,
 411 focalizadas Windows/Linux PASS y8 Laravel/51 aserciones SQLite memoria
 PASS; compile3/pip check/diff PASS. No controller/vistas/Main aún; rama API
-de Actuadores continúa solo lectura. Publicación/CI propias pendientes; después
-controller de proceso single-flight/guardas/doble click/retener iniciado tras
-cerrar vista, luego resto de ports/cuentas/Main. No #27 cerrada, deployment,
+de Actuadores continúa solo lectura. Propia CI39396289732 SUCCESS ambos intento1,
+1571/1526 UI/API (5 OpenAPI skips/job), consumidor23 ejecutadas+1 omitida/job,
+27 media ambos/scripts23 amd64/runtime/renders/artifacts PASS.
+
+a811ab3 LOCAL prepara controller de proceso sobre misma sesión/APIControl,
+un worker para comandos Y dosis, busy hasta entrega Qt/señales y doble click
+bloqueado sin cola. Desprender/destruir vista no aborta lo iniciado ni login;
+guardas de sesión/config y mensajes sin falsa ejecución. close_admission solo
+cierra admisión, no logout/OFF/cancelación ni barrera Main ya integrada.
+22 nuevas+guarda CI;434 focalizadas Windows/Linux PASS, compile3/pip check/diff
+PASS. No Main/views/schema/Web/Mobile/deps/hardware nuevos. Publicación/CI
+propias pendientes; después writer opcional en Actuadores/modal dosis,
+misma sesión/keys/guardas, sin activar Main/hardware; luego resto de ports/
+cuentas/Main. No #27 cerrada, deployment,
 hardware ni aceptación real. No cambios nuevos Web/Mobile/esquema DB/deps.
 
 Los cortes locales siguientes quedan sustituidos por las publicaciones/CI
