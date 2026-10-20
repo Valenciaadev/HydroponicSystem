@@ -131,7 +131,7 @@ Propia CI39500819490 FAILURE ambos intento1 por cuota uploader:1689/1644 UI/API
 PASS (7 skips OpenAPI/job), scripts28 amd64/media27 ARM64 PASS; media amd64
 SKIPPED tras uploader. No CI verde ni nuevos borrados/reruns.
 
-f6fa780 LOCAL inyecta fuente/controller opcionales en AutomationView/editor
+f6fa780 publicado con26529ea inyecta fuente/controller opcionales en AutomationView/editor
 existentes, misma sesión; sin servicios/repositorios/actor Core en ruta API.
 Source drena cursores completos fuera de Qt antes de render, fallo tardío o
 duplicados no dan lista parcial. Coste/memoria O(N), conteos consultados no
@@ -142,7 +142,18 @@ recupera por timer, no WRITE retry; ocultar no aborta writer/login de proceso.
 Acciones no portadas bloqueadas también en métodos, no fallback Core. Main
 permanece Core; no ejecución de horarios/Edge nuevos.19 nuevas+guarda CI,
 654 focalizadas Windows/Linux,96 finales y19 posteriores PASS, compile5/pip
-check/diff PASS; publicación/CI propias pendientes. Sin Web/Mobile/schema/deps.
+check/diff PASS. Propia CI39509710857 FAILURE ambos intento1 por cuota uploader:
+1708/1663 UI/API PASS (7 skips/job), scripts29 amd64/media27 ARM64 PASS; media
+amd64 SKIPPED tras uploader. Sin CI verde ni nuevos borrados/reruns.
+
+Web2256351 LOCAL amplía el GET humano automation-executions: rule_uuid opcional
+filtra antes de paginar y projection=history opt-in añade la acción guardada
+en cada ejecución (no la regla actual). Default lean anterior intacto, no
+esquema nuevo; IDs de la ejecución resuelven keys, no nombres históricos.
+Cursores nuevos ligados a recurso/sitio Core/regla/proyección. Desktop5135638
+LOCAL consume esa proyección con misma sesión, DTO frozen/página explícita y
+guardas; sin modal/Main aún.13 nuevas+guarda CI,406 Windows/Linux y262 Laravel
+memoria PASS; contrato OpenAPI aditivo, Mobile sin cambios. Push/CI pendientes.
 
 Desktop integra localmente un único ApplicationControlRuntime/ControlController/
 ControlExecutor de proceso. Main y Views ya no poseen el gateway activo ni otro

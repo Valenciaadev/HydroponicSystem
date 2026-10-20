@@ -111,19 +111,26 @@ PASS. Sin wiring UI/Main, scheduler, DB/hardware o cambios Web/Mobile nuevos.
 Propia CI39500819490 FAILURE ambos intento1 por cuota uploader:1689/1644 UI/API
 PASS (7 skips OpenAPI/job), scripts28 amd64/media27 ARM64 PASS; media amd64
 SKIPPED tras uploader. No CI verde ni nuevos borrados/reruns.
-f6fa780 LOCAL conecta API opcional en AutomationView/editor existentes: listado
+f6fa780 publicado con26529ea conecta API opcional en AutomationView/editor existentes: listado
 completo por cursor en worker, conteos consultados no atómicos/O(N), timer15s
 existente y recuperación automática de READ/render. Create pausada y PATCH de
 campos editados/versionado, ml3 decimales y subsegundos no editados preservados;
 guardas de sesión/modal/hide, sin WRITE retry ni Core en ruta API. Acciones
 no portadas deshabilitadas/bloqueadas; no cambio Main/hardware/scheduler.
 19 nuevas+guarda CI,654 focalizadas Windows/Linux+96 finales+19 posteriores
-PASS; compile5/pip check/diff PASS. Su push/CI propios pendientes. Después
-historial/filtro/proyección mínima aditiva, sin inferir acción pasada editable;
-extensiones humanas faltantes siguen pendientes, no registrarlas como realizadas.
+PASS; compile5/pip check/diff PASS. Propia CI39509710857 FAILURE ambos intento1
+por cuota uploader:1708/1663 UI/API PASS (7 skips/job), scripts29 amd64/media27
+ARM64 PASS; media amd64 SKIPPED tras uploader. No verde ni nuevos borrados.
+Web2256351/Desktop5135638 LOCALES preparan filtro y proyección histórica opt-in
+en el GET existente y consumidor de la misma sesión: acción almacenada, no
+definición actual; default lean/Mobile intactos, sin esquema nuevo ni nombre/
+versión históricos fingidos.13 nuevas+guarda CI,406 focalizadas Windows/Linux
+y262 Laravel/2736 aserciones memoria PASS. Push/CI nuevos pendientes; después
+conectar modal de historial existente global/por UUID fuera de Qt. Las
+extensiones humanas restantes siguen pendientes, no registrarlas como realizadas.
 Main aún Core, sin hardware/transporte nuevo; luego resto de ports/cuentas/Main.
 No #27 cerrada, deployment,
-hardware ni aceptación real. No cambios nuevos Web/Mobile/esquema DB/deps.
+hardware ni aceptación real. Sin cambios Mobile/esquema DB/deps.
 
 Los cortes locales siguientes quedan sustituidos por las publicaciones/CI
 indicadas arriba; se conservan como trazabilidad histórica:

@@ -2,9 +2,10 @@
 
 2026-10-20. Desktop #27/Fase31 OPEN. Web auditado en874339c, Desktop sobre
 a58ef69; lector posterior7e309aa publicado conf300aeb y writer d36da49 publicado
-conc558d5d. Controller76539fb publicado con053f828; vista/editor f6fa780 LOCAL.
-No cambio de Main, backend, esquema,
-contrato compartido, scheduler o hardware por este bloque.
+conc558d5d. Controller76539fb publicado con053f828; vista/editor f6fa780 publicado
+con26529ea. Seguimiento local Web2256351/Desktop5135638 amplía contrato de
+lectura aditivamente en el mismo backend; sin cambio Main, esquema, scheduler
+o hardware. El modal aún no consume la nueva proyección.
 
 ## Resultado y diferencias que sí impiden un wiring correcto
 
@@ -14,8 +15,8 @@ contrato compartido, scheduler o hardware por este bloque.
 | Concurrencia | POST exige otra `Idempotency-Key`; UUID conserva intención. GET/PATCH devuelven ETag entero fuerte; PATCH/DELETE exigen `If-Match: "<version>"`, obsoleto412. | Conservar versión de la definición leída. No sobrescribir ni reintentar una mutación tras412/timeout. APIClient ya distingue412 como version_conflict en d36da49 publicado. No hace falta otro sistema de versiones. |
 | Definiciones | API anida `action` y `schedule`; Desktop actual consume filas planas/datetime e IDs Core. Acciones set_state/run_for/nutrient_dose y horarios once/daily/weekdays. | Adaptación explícita por claves/UUID y unidades. No pasar DTO directamente a AutomationService Core, ni convertir dosis ml a duración. |
 | Próxima ejecución | Repositorio API crea/actualiza `next_run_at=null`, incluso al habilitar. Desktop Core actual calcula cursor al habilitar. | `is_enabled=true` no demuestra un horario ejecutable. Lector conserva null, no inventa próxima ejecución en UI ni activa otro scheduler. |
-| Listado | Páginas `limit`1..100/cursor firmado, descendentes por created_at/UUID; no total agregado ni snapshot fijo entre páginas. | f6fa780 local drena cursores en worker antes de render; duplicados/error tardío no dan lista parcial. Captions consultadas, no total global atómico. Coste/memoria O(N), sin cache/spool/pager UI ni agregado backend nuevo. |
-| Ejecuciones | GET global `automation-executions`, sin filtro `rule_uuid`; devuelve UUIDs, scheduled_for UTC, estado y command_uuid nullable, no nombre/snapshot de acción. | No filtrar solo una página y decir «no hay ejecuciones de esta regla». No reconstruir una acción histórica a partir de una definición actual/editada. Extensión aditiva de filtro y proyección, con contrato/tests, antes de mantener el modal actual completo. |
+| Listado | Páginas `limit`1..100/cursor firmado, descendentes por created_at/UUID; no total agregado ni snapshot fijo entre páginas. | f6fa780 publicado drena cursores en worker antes de render; duplicados/error tardío no dan lista parcial. Captions consultadas, no total global atómico. Coste/memoria O(N), sin cache/spool/pager UI ni agregado backend nuevo. |
+| Ejecuciones | Web2256351 local añade rule_uuid y projection=history al GET existente, con acción de la ejecución; default lean anterior intacto. No nombre/versión histórica almacenados. | Consumidor Desktop5135638 local probado. Falta conectar modal global/por UUID sin reconstruir acciones/nombres desde la definición actual ni filtrar solo una página global. |
 | Reglas inteligentes humanas | No existe CRUD humano en routes/api.php ni OpenAPI. `sync/smart-rules` exige identidad Edge/device, entrega solo activas y omite nombre/deleted para gestión. | No usar credencial/feed de dispositivo desde Desktop ni equiparar Automatizaciones con umbrales. Falta API humana aditiva de gestión versionada con validaciones del dominio v7. |
 | Ejecución autónoma | DEC-035/036 ya sitúan dominio headless en Edge; composición actual tiene SmartRuleRunner/feed, no runner/feed de calendarios. Web tampoco instala un scheduler de horarios en routes/console.php. | Sin feed versionado de horarios, dedupe de ocurrencias, equivalencia/rollback no hay prueba de autonomía programada. Mantener esa deuda/gate; no duplicar engine en cliente ni prometer operación física. |
 
@@ -103,7 +104,7 @@ propia CI39500819490 FAILURE ambos intento1 por cuota uploader:1689/1644 UI/API
 PASS (7 skips OpenAPI/job), scripts28 amd64/media27 ARM64 PASS; media amd64
 SKIPPED tras uploader. No CI verde ni nuevos borrados/reruns.
 
-## Vista/editor opcionales:f6fa780 LOCAL
+## Vista/editor opcionales:f6fa780 publicado con26529ea
 
 Source y controller de la misma APIHumanSession se inyectan explícitamente,
 no hay Core/DB/actor en rama API. Source drena cursores completos y catálogos
@@ -122,7 +123,37 @@ también si se invoca método directamente; Main Core intacto, no Edge/scheduler
 PASS. compile5/pip check/diff PASS. Fallos iniciales de wiring/MRO/recursión READ
 al perder sesión corregidos y cubiertos; no resultado verde atribuido a esos
 intentos fallidos. HTTPS sintético/Qt offscreen/Linux sin red/readonly, no
-aceptación visual manual/backend desplegado. Su publicación/CI propia pendiente.
+aceptación visual manual/backend desplegado. Push autorizado cumplido; propia
+CI39509710857 FAILURE ambos intento1 por cuota uploader:1708/1663 UI/API PASS
+(7 skips OpenAPI/job), scripts29 amd64/media27 ARM64 PASS; media amd64 SKIPPED
+tras uploader. No CI verde ni nuevos borrados/reruns.
+
+## Historial de acción: Web2256351 y Desktop5135638 LOCALES
+
+Core ya conserva actuator_id/nutrient_id/action_key/target_state/duration_seconds/
+amount_ml por ejecución; no se añade esquema/backfill. Web filtra por rule_uuid
+antes de LIMIT, incluso soft-deleted, y solo con projection=history devuelve
+action desde e, no r. Las keys proceden del catálogo referido por la ejecución,
+sin excluir inactivos ni recuperar nombres actuales. No hay nombre/versión de
+regla históricos: el modal futuro debe identificar UUID, no prometerlos.
+
+Default lean y cursores globales previos intactos; projection opt-in evita
+romper consumidores estrictos Desktop/Mobile. Cursores nuevos ligados al
+recurso/sitio Core/regla/proyección, cambiar consulta requiere reinicio. Regla
+conocida sin filas200 vacío, desconocida404. Lectura humana automation:read,
+sitio/rol existentes; sin side effects, engine, ACK o credencial Edge.
+
+APIAutomations.history comparte APIHumanSession y validadores tipados; una
+página explícita por llamada, generación obligatoria, filtro/duplicados/límites/
+cursor comprobados. DTO frozen con acción de ocurrencia, segundos/ml/OFF=0
+preservados; diagnóstico libre no retenido. Sin consulta de definición actual,
+fallback DB, cache/spool/paginador ni wiring modal/Main por este bloque.
+
+13 nuevas+guarda CI ambos jobs/paths;406 focalizadas PASS Windows7.850s y
+Linux9.209s sin skips locales. Linux efímero sin red/readonly, Qt/HTTPS sintéticos,
+sin servidor real.11 AutomationApiTest/87 aserciones y262 Laravel/2736 aserciones
+memoria PASS10.73s; compile3/PHP-l/JSON/pip check/diff PASS. OpenAPI adicional
+omitido explícitamente sin Web sibling. Push/CI nuevos pendientes.
 
 ## CI del bloque publicado anterior y almacenamiento: bloqueo externo
 
@@ -169,14 +200,13 @@ No repetir run hasta tener motivo para esperar que cuota permita uploads.
    evidencia; cuando cuota permita, verificar CI completa de candidata posterior
    o rerun, incluidos media amd64 y artifacts omitidos. No hace falta repetir
    además a58ef69 si la candidata posterior cubre todo. No afirmar verde todavía.
-2. Push controller76539fb/053f828 cumplido; CI39500819490 bloqueada por cuota
-   también. Publicar f6fa780/continuidad solo con nueva autorización y verificar
-   su CI propia; la del controller no cubre vistas nuevas.
-3. Listado/crear/editar opcionales ya conectados. Historial aún bloqueado: seguir
-   con auditoría y extensión aditiva mínima de filtro/proyección por regla.
-   No reconstruir acción histórica desde definición actual, habilitar ejecución
-   ni tocar Main por inferencia.
-4. Cubrir filtro/proyección de ejecuciones y CRUD humano Smart Rules con
+2. Push f6fa780/26529ea cumplido; CI39509710857 bloqueada por cuota también.
+   Publicar Web2256351/Desktop5135638 con continuidad solo tras nueva
+   autorización y verificar sus CI propias; no cubiertas por el run anterior.
+3. Listado/crear/editar opcionales ya conectados. Datos de historial preparados;
+   siguiente conectar modal global/por UUID a proyección histórica en worker,
+   sin reconstruir acción/nombre desde definición actual ni activar Main.
+4. Cubrir CRUD humano Smart Rules con
    extensiones aditivas diseñadas/probadas, conservando feed Edge existente.
    Wiring UI conserva refresco automático y no presenta páginas parciales
    como totales ni errores como ausencia. No registrar esto como implementado.
