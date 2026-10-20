@@ -12,6 +12,8 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import QTimer, Qt, pyqtSlot
 from decimal import Decimal, InvalidOperation
+from dataclasses import asdict
+from controllers.api_control_controller import APIControlController
 from controllers.control_controller import ControlController
 from PyQt5.QtGui import QFont
 
@@ -42,7 +44,7 @@ class ActuatorManagementDialog(QDialog):
         self,
         parent_app,
         actuator_key=None,
-        *, defer_load=False, control_owner=None, can_control=True,
+        *, defer_load=False, control_owner=None, can_control=True, api_source=None, api_controller=None,
     ):
         super().__init__(parent_app)
 
@@ -51,19 +53,30 @@ class ActuatorManagementDialog(QDialog):
         ).strip()
 
         self.parent_app = parent_app
+        if api_controller is not None and (api_source is None
+                or not isinstance(api_controller, APIControlController)
+                or api_controller.session is not api_source.session):
+            raise ValueError('API control and monitoring must share one session.')
+        self._api_source, self._api_controller = api_source, api_controller
+        self._api_intent = None
+        self._api_key = self.actuator_key
+        try:
+            self._api_context = api_source.context() if api_source is not None else None
+        except Exception:
+            self._api_context = None
         # The Qt/modal owner may be an ActuatorView, not the application that
         # owns the gateway and authenticated identity. Keep them separate.
         self.control_owner = parent_app if control_owner is None else control_owner
         self.can_control = bool(can_control)
-        controller = getattr(self.control_owner, "control_controller", None)
+        controller = getattr(self.control_owner, "control_controller", None) if api_source is None else None
         self.control_controller = controller if isinstance(controller, ControlController) else None
         self._control_session = controller.state.session if self.control_controller else None
         self._async_request_id = None
         self._control_user_id = self._capture_control_user_id()
         self._interaction_expired = False
         self._submitting = False
-        self.dosing_service = DosingService()
-        self._defer_load = defer_load
+        self.dosing_service = DosingService() if api_source is None else None
+        self._defer_load = defer_load or api_source is not None
         self._context_loaded = False
         self._nutrient_context = None
         self._context_failed = False
@@ -71,7 +84,7 @@ class ActuatorManagementDialog(QDialog):
 
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setWindowModality(Qt.WindowModal)
-        self.setFixedSize(500, 320)
+        self.setFixedSize(500, 380 if api_source is not None else 320)
 
         self.setStyleSheet(
             "background-color: #1E1B2E;"
@@ -121,6 +134,7 @@ class ActuatorManagementDialog(QDialog):
         self.nutrient_name_label = QLabel(
             ""
         )
+        self.nutrient_name_label.setTextFormat(Qt.PlainText)
         self.nutrient_name_label.setAlignment(
             Qt.AlignCenter
         )
@@ -163,6 +177,7 @@ class ActuatorManagementDialog(QDialog):
         self.dose_hint_label = QLabel(
             ""
         )
+        self.dose_hint_label.setTextFormat(Qt.PlainText)
         self.dose_hint_label.setStyleSheet(
             "color: #A0F0E5; "
             "font-size: 12px; "
@@ -171,6 +186,10 @@ class ActuatorManagementDialog(QDialog):
         self.dose_hint_label.setWordWrap(
             True
         )
+        if api_source is not None:
+            # Reserve space for registration/uncertainty text, not just the
+            # single-line Core recommendation. Do not clip physical-status caveats.
+            self.dose_hint_label.setMinimumHeight(72)
 
         self.dose_input.layout().addWidget(
             self.dose_hint_label
@@ -275,7 +294,7 @@ class ActuatorManagementDialog(QDialog):
         )
         self._edge_refresh_timer.start()
 
-        if not defer_load:
+        if not self._defer_load:
             self._refresh_nutrient_context()
         else:
             self.nutrient_name_label.setText("Cargando nutriente…")
@@ -283,8 +302,15 @@ class ActuatorManagementDialog(QDialog):
         if self.control_controller is not None:
             self.control_controller.state_changed.connect(self._control_state_changed)
             self.control_controller.write_finished.connect(self._control_write_finished)
+        if api_source is not None:
+            self._edge_refresh_timer.timeout.connect(self._retry_api_context)
+        if api_controller is not None:
+            api_controller.changed.connect(self._api_control_changed)
+            api_controller.completed.connect(self._api_control_completed)
 
     def _edge_available(self):
+        if self._api_source is not None:
+            return False
         if not self.can_control:
             return False
         checker = getattr(
@@ -303,6 +329,20 @@ class ActuatorManagementDialog(QDialog):
             return False
 
     def _refresh_edge_controls(self):
+        if self._api_source is not None:
+            current = self._control_context_current(require_actor=False)
+            if not current and not self._interaction_expired:
+                self._expire_control_context()
+                return
+            available = (current and self.isVisible() and self.can_control and not self._submitting
+                         and self._context_loaded and self._nutrient_context is not None
+                         and self._api_controller is not None and self._api_controller.can_submit('dosing:write'))
+            self.supply_button.setEnabled(available)
+            self.supply_button.setCursor(Qt.PointingHandCursor if available else Qt.ForbiddenCursor)
+            self.supply_button.setToolTip('' if available else 'Revisando nutriente, sesión, permisos o solicitud API en curso.')
+            self.dose_input.input_field.setEnabled(current and not (
+                self._api_controller is not None and self._api_controller.busy))
+            return
         if not self._interaction_expired and not self._control_context_current(require_actor=False):
             self._expire_control_context()
             return
@@ -341,6 +381,11 @@ class ActuatorManagementDialog(QDialog):
             event
         )
 
+        if self._api_source is not None:
+            self.load_actuator_data_async()
+            self._refresh_edge_controls()
+            return
+
         if not self._control_context_current(require_actor=False):
             self._expire_control_context()
             return
@@ -354,6 +399,8 @@ class ActuatorManagementDialog(QDialog):
         self._refresh_edge_controls()
 
     def _capture_control_user_id(self):
+        if self._api_source is not None:
+            return None
         try:
             getter = getattr(self.control_owner, "get_authenticated_user_id", None)
             user_id = getter() if callable(getter) else None
@@ -362,6 +409,13 @@ class ActuatorManagementDialog(QDialog):
             return None
 
     def _control_context_current(self, *, require_actor=True):
+        if self._api_source is not None:
+            if sip.isdeleted(self) or self._interaction_expired or self.actuator_key != self._api_key:
+                return False
+            try:
+                return self._api_context is not None and self._api_context == self._api_source.context()
+            except Exception:
+                return False
         return (not sip.isdeleted(self) and not self._interaction_expired
                 and (not require_actor or self._control_user_id is not None)
                 and self._capture_control_user_id() == self._control_user_id
@@ -377,6 +431,9 @@ class ActuatorManagementDialog(QDialog):
         self._reader.cancel_delivery()  # Discard READ delivery, not its SQL slot.
         self._context_loaded = False
         self._nutrient_context = None
+        if self._api_source is not None:
+            self._api_intent = None  # Detach this form, not its process-owned operation.
+            self.dose_input.input_field.clear()
         self.nutrient_name_label.setText("La sesión o la ventana cambió")
         self.dose_hint_label.setText("No se enviarán más dosis desde esta ventana. Cierra y vuelve a abrirla tras iniciar sesión.")
         self._refresh_edge_controls()
@@ -470,6 +527,8 @@ class ActuatorManagementDialog(QDialog):
         return container
 
     def _refresh_nutrient_context(self):
+        if self._api_source is not None:
+            return self.load_actuator_data_async()
         nutrient = (
             self._current_nutrient()
         )
@@ -512,7 +571,9 @@ class ActuatorManagementDialog(QDialog):
         self._submitting = True
         self._refresh_edge_controls()
         try:
-            if self.control_controller is not None:
+            if self._api_source is not None:
+                self._supply_api_dose()
+            elif self.control_controller is not None:
                 self._supply_control_dose()
             else:
                 self._supply_doses()  # explicit standalone synchronous compatibility
@@ -522,6 +583,8 @@ class ActuatorManagementDialog(QDialog):
                 self._refresh_edge_controls()
 
     def _supply_control_dose(self):
+        if self._api_source is not None:
+            return self._supply_api_dose()
         if (not self.can_control or not self._control_context_current()
                 or not self._edge_available() or not self._context_loaded
                 or self._nutrient_context is None):
@@ -560,6 +623,8 @@ class ActuatorManagementDialog(QDialog):
         self.dose_hint_label.setText(message)
 
     def _supply_doses(self):
+        if self._api_source is not None:
+            return self._supply_api_dose()
         if not self._control_context_current():
             self._expire_control_context()
             return
@@ -722,6 +787,8 @@ class ActuatorManagementDialog(QDialog):
         return self._control_user_id
 
     def _current_nutrient(self):
+        if self._api_source is not None:
+            return self._nutrient_context if self._control_context_current() else None
         if self._interaction_expired:
             return None
         if self._context_loaded:
@@ -738,6 +805,83 @@ class ActuatorManagementDialog(QDialog):
         except Exception as error:
             self._context_unavailable(error)
         return self._nutrient_context
+
+    def _retry_api_context(self):
+        if not self._context_loaded or self._nutrient_context is None:
+            self.load_actuator_data_async()
+
+    def load_actuator_data_async(self):
+        """Reuse the modal READ slot/timer; never retry a dose."""
+        if (self._api_source is None or not self.isVisible() or self._reader.running
+                or not self._control_context_current(require_actor=False)
+                or (self._api_controller is not None and self._api_controller.busy)):
+            return False
+        source, context, key = self._api_source, self._api_context, self._api_key
+
+        def current():
+            return self.isVisible() and self._control_context_current(require_actor=False)
+
+        def failed(error):
+            if not current():
+                return
+            self._context_loaded = False
+            self._nutrient_context = None
+            self.nutrient_name_label.setText('Nutriente no disponible')
+            if self._api_intent is None:
+                self.dose_hint_label.setText('Se consultará de nuevo automáticamente. No se envió una dosis.')
+            self._refresh_edge_controls()
+
+        def loaded(nutrient):
+            if not current():
+                return
+            self._context_loaded = True
+            self._nutrient_context = asdict(nutrient) if nutrient is not None else None
+            self.nutrient_name_label.setText(nutrient.name if nutrient is not None else 'Nutriente no disponible')
+            if self._api_intent is None:
+                self.dose_hint_label.setText(self._recommended_ml_text(nutrient.nutrient_key) if nutrient is not None
+                                             else 'No hay una asociación activa; se consultará de nuevo automáticamente.')
+            self._refresh_edge_controls()
+
+        return self._reader.start(lambda: source.nutrient_for_actuator(key, expected_generation=context[0]), loaded, failed)
+
+    def _supply_api_dose(self):
+        if (not self.can_control or not self.isVisible() or not self._control_context_current()
+                or not self._context_loaded or self._nutrient_context is None
+                or self._api_controller is None or not self._api_controller.can_submit('dosing:write')):
+            return
+        try:
+            # Reject excess precision BEFORE float conversion; never round the requested dose.
+            amount = Decimal(self.dose_input.input_field.text().strip())
+            if (not amount.is_finite() or not 0 < amount <= Decimal('9999999.999')
+                    or amount != amount.quantize(Decimal('.001'))):
+                raise ValueError('Invalid amount')
+        except (InvalidOperation, ValueError):
+            self.dose_hint_label.setText('Ingresa una dosis positiva, hasta 9999999.999 ml y con un máximo de 3 decimales.')
+            return
+        admitted = self._api_controller.request_dose(
+            self._nutrient_context['nutrient_key'], float(amount), expires_at=self._api_controller.manual_expiry())
+        if sip.isdeleted(self):
+            return
+        if admitted and self._control_context_current() and self.isVisible():
+            self._api_intent = self._api_controller.intent
+            self.dose_hint_label.setText(self._api_controller.message)
+        self._refresh_edge_controls()
+
+    @pyqtSlot()
+    def _api_control_changed(self):
+        self._api_control_completed(self._api_controller.result)
+        if self._api_controller.busy:
+            self._reader.cancel_delivery()
+            self._context_loaded = False
+        elif not self._context_loaded:
+            self.load_actuator_data_async()
+        self._refresh_edge_controls()
+
+    @pyqtSlot(object)
+    def _api_control_completed(self, result):
+        if (self._control_context_current() and self.isVisible() and self._api_intent is not None
+                and self._api_intent is self._api_controller.intent):
+            self.dose_hint_label.setText(self._api_controller.message)
 
     def _context_unavailable(self, error):
         if not self._control_context_current(require_actor=False):

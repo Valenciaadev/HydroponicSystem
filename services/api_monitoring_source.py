@@ -80,6 +80,16 @@ class APIMonitoringSource:
         items = self._get(self._catalogs.actuators, expected_generation)
         return next((item for item in items if item.actuator_key == actuator_key), None)
 
+    def nutrient_for_actuator(self, actuator_key, *, expected_generation):
+        actuator = self.actuator_info(actuator_key, expected_generation=expected_generation)
+        if actuator is None or not actuator.is_active or actuator.actuator_type != 'dosing_pump':
+            return None
+        nutrients = self._get(self._catalogs.nutrients, expected_generation)
+        matches = tuple(item for item in nutrients if item.is_active and item.dosing_actuator_key == actuator_key)
+        if len(matches) > 1:
+            raise APIError('invalid_response')  # Never guess which nutrient a pump supplies.
+        return matches[0] if matches else None
+
     def _check(self, generation):
         if (generation != self.session.generation or self.session.api is not self._client
                 or self._client.config != self._config):

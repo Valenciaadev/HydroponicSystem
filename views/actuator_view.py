@@ -27,6 +27,7 @@ from views.background import BackgroundCall
 from views.ui_components import EmptyStateCard, exec_message_box
 from views.control_errors import report_control_failure
 from controllers.control_controller import ControlController
+from controllers.api_control_controller import APIControlController
 from services.control_catalog import read_control_catalog
 from services.control_reads import read_control_state
 from functools import partial
@@ -53,15 +54,22 @@ class ActuatorView(QWidget):
         can_control=True,
         actuator_repository=None,
         status_service=None,
-        *, api_source=None,
+        *, api_source=None, api_controller=None,
     ):
         super().__init__(parent_app)
         self.parent_app = parent_app
         self._api_source = api_source
+        if api_controller is not None and (api_source is None
+                or not isinstance(api_controller, APIControlController)
+                or api_controller.session is not api_source.session):
+            raise ValueError('API control and monitoring must share one session.')
+        self._api_controller = api_controller
+        self._api_intent = self._api_intent_context = None
+        self._api_read_ready = False
         self._api_context = None
         self._api_catalog = None
-        self.allow_dose_management = allow_dose_management and api_source is None
-        self.can_control = bool(can_control) and api_source is None
+        self.allow_dose_management = allow_dose_management and (api_source is None or api_controller is not None)
+        self.can_control = bool(can_control) and (api_source is None or api_controller is not None)
         controller = getattr(parent_app, "control_controller", None) if api_source is None else None
         self.control_controller = controller if isinstance(controller, ControlController) else None
         self._control_session = controller.state.session if self.control_controller else None
@@ -108,6 +116,9 @@ class ActuatorView(QWidget):
             self.refresh_operational_status_async
         )
         self._operational_refresh_timer.start()
+        if self._api_controller is not None:
+            self._api_controller.changed.connect(self._api_control_changed)
+            self._api_controller.completed.connect(self._api_control_completed)
         if self.control_controller is not None:
             self.control_controller.state_changed.connect(self._control_state_changed)
             self.control_controller.reconciled.connect(self._control_reconciled)
@@ -168,10 +179,13 @@ class ActuatorView(QWidget):
 
     def _refresh_edge_controls(self):
         if self._api_source is not None:
-            # No Core controller/gateway/actor is consulted by this API reader.
+            # API capability does not consult a Core actor or physical gateway.
             for widget in self._edge_controls:
-                widget.setEnabled(False)
-                widget.setToolTip("Modo lectura API: el control y las dosis aún no están integrados.")
+                scope = 'command:write' if widget in self._toggle_buttons.values() else 'dosing:write'
+                enabled = self._api_write_ready(scope)
+                widget.setEnabled(enabled)
+                widget.setCursor(Qt.PointingHandCursor if enabled else Qt.ForbiddenCursor)
+                widget.setToolTip('' if enabled else 'Control API no disponible: revisando sesión, permisos o solicitud en curso.')
             if self._api_context is not None:
                 try:
                     current = self._api_source.context() == self._api_context
@@ -294,9 +308,14 @@ class ActuatorView(QWidget):
             "Conectividad de control"
         )
         actuators_layout.addWidget(self.edge_status_banner)
+        if self._api_source is not None:
+            self._api_notice = QLabel('Las solicitudes se registran en la API; no equivalen a ejecución física.')
+            self._api_notice.setTextFormat(Qt.PlainText)
+            self._api_notice.setWordWrap(True)
+            actuators_layout.addWidget(self._api_notice)
         if not self.can_control:
             permission_notice = QLabel(
-                "Modo lectura API: el control y las dosis aún no están integrados."
+                "Modo lectura API: este panel solo permite consultas."
                 if self._api_source is not None else
                 "Modo lectura: tu cuenta puede consultar el sistema. Solo un administrador puede realizar cambios."
             )
@@ -477,6 +496,9 @@ class ActuatorView(QWidget):
             def toggle_state():
                 nonlocal desired_state_is_on
                 revision = self._control_revision
+                if self._api_source is not None:
+                    self._submit_api_toggle(actuator_key, toggle_button, revision)
+                    return
                 if self.control_controller is not None:
                     self._submit_control_toggle(actuator_key, toggle_button, revision)
                     return
@@ -759,6 +781,10 @@ class ActuatorView(QWidget):
         self._apply_operational_data(actuators, commands)
 
     def _clear_api_actuators(self, *, close_dialog=False):
+        self._api_read_ready = False
+        if close_dialog:
+            self._api_intent = self._api_intent_context = None
+            self._api_notice.clear()
         self._api_context = self._api_catalog = None
         self._clear_actuator_cards()
         if close_dialog and self._active_dialog is not None:
@@ -771,6 +797,8 @@ class ActuatorView(QWidget):
             return False
         if self._active_dialog is not None:
             self._active_dialog.load_actuator_data_async()
+        if self._api_controller is not None and self._api_controller.busy:
+            return False
         if self._status_reader.running:
             return False
         try:
@@ -782,7 +810,8 @@ class ActuatorView(QWidget):
                 if not self._control_page_active or self._control_expired or revision != self._control_revision:
                     return False
                 try:
-                    return context == source.context()
+                    return (context == source.context()
+                            and (self._api_controller is None or not self._api_controller.busy))
                 except Exception:
                     return False
             def failed(error):
@@ -817,10 +846,12 @@ class ActuatorView(QWidget):
                         if updater is not None:
                             updater(item.state.desired_state == 1)
                     self._api_context = context
+                    self._api_read_ready = True
                     # GET success is not gateway connectivity or a physical ACK.
                     self.edge_status_banner.set_status(StatusPresentation(
-                        "unknown", "Consulta API · solo lectura",
+                        "unknown", "Consulta API" if self._api_controller is not None else "Consulta API · solo lectura",
                         "Estado reportado por el servidor. No confirma conexión directa ni ejecución de órdenes.", "info"))
+                    self._refresh_edge_controls()
                 except Exception as error:
                     failed(error)
             return self._status_reader.start(
@@ -829,6 +860,63 @@ class ActuatorView(QWidget):
             self._clear_api_actuators(close_dialog=True)
             report_control_failure(error, "actuator_catalog")
             return False
+
+    def _api_write_ready(self, scope):
+        if (not self.can_control or self._api_controller is None or not self._api_read_ready
+                or not self._control_page_active or self._control_expired or not self.isVisible()):
+            return False
+        try:
+            return (self._api_context == self._api_source.context()
+                    and self._api_controller.can_submit(scope))
+        except Exception:
+            return False
+
+    def _submit_api_toggle(self, key, button, revision):
+        requested = int(button.isChecked())
+        updater = self._toggle_updaters.get(key)
+        if updater is not None:
+            updater(bool(button.property('confirmedDesired')))
+        if (not self._api_write_ready('command:write') or revision != self._control_revision
+                or self._toggle_buttons.get(key) is not button):
+            return
+        context = self._api_context
+        admitted = self._api_controller.request_set_state(key, requested, expires_at=self._api_controller.manual_expiry())
+        # Admission emits signals synchronously: navigation/logout may detach us.
+        if sip.isdeleted(self):
+            return
+        try:
+            current = self._api_source.context() == context
+        except Exception:
+            current = False
+        if (admitted and self._control_page_active and not self._control_expired
+                and revision == self._control_revision and context == self._api_context
+                and current):
+            self._api_intent = self._api_controller.intent
+            self._api_intent_context = context, revision
+            self._api_notice.setText(self._api_controller.message)
+        self._refresh_edge_controls()
+
+    @pyqtSlot()
+    def _api_control_changed(self):
+        self._api_control_completed(self._api_controller.result)
+        if self._api_controller.busy:
+            self._status_reader.cancel_delivery()  # Discard only pre-WRITE presentation.
+            self._api_read_ready = False
+        elif not self._api_read_ready:
+            self._refresh_api_status()  # Existing read slot, no new poller or WRITE retry.
+        self._refresh_edge_controls()
+
+    @pyqtSlot(object)
+    def _api_control_completed(self, result):
+        if (self._api_intent is None or self._api_intent is not self._api_controller.intent
+                or not self._control_page_active or self._control_expired):
+            return
+        try:
+            current = self._api_intent_context == (self._api_source.context(), self._control_revision)
+        except Exception:
+            current = False
+        if current:
+            self._api_notice.setText(self._api_controller.message)
 
     def _control_catalog_ready(self, items):
         try:
@@ -939,15 +1027,20 @@ class ActuatorView(QWidget):
     def _open_dialog(self, dialog_type, actuator_key, label):
         if self._active_dialog is not None:
             return
-        if dialog_type is ActuatorManagementDialog and (
-                self._api_source is not None or self._toggle_pending or not self._control_context_current()
-                or (self.control_controller is not None and self.control_controller.state.busy)):
-            return
+        if dialog_type is ActuatorManagementDialog:
+            if self._api_source is not None:
+                if not self.allow_dose_management or not self._api_write_ready('dosing:write'):
+                    return
+            elif (self._toggle_pending or not self._control_context_current()
+                    or (self.control_controller is not None and self.control_controller.state.busy)):
+                return
         try:
             options = {"defer_load": True}
             if self._api_source is not None:
                 options["api_source"] = self._api_source
             if dialog_type is ActuatorManagementDialog:
+                if self._api_source is not None:
+                    options['api_controller'] = self._api_controller
                 options.update(
                     control_owner=self.parent_app,
                     can_control=self.can_control and self.allow_dose_management,
@@ -972,6 +1065,9 @@ class ActuatorView(QWidget):
             self._active_dialog = None
 
     def hideEvent(self, event):
+        self._api_intent = self._api_intent_context = None
+        if self._api_source is not None:
+            self._api_notice.clear()
         self._control_page_active = False
         self._control_revision += 1
         self._status_reader.cancel_delivery()
@@ -990,6 +1086,7 @@ class ActuatorView(QWidget):
         super().showEvent(event)
 
     def closeEvent(self, event):
+        self._api_intent = self._api_intent_context = None
         self._control_expired = True
         self._control_revision += 1
         self._status_reader.cancel_delivery()

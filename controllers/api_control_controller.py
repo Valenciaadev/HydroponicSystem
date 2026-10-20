@@ -5,6 +5,7 @@ API root must retain this controller and include busy in its close barrier.
 No Main/buttons, Core gateway, system OFF, scheduler or automatic WRITE retry.
 """
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from functools import partial
 
 from PyQt5.QtCore import QCoreApplication, QObject, pyqtSignal
@@ -52,6 +53,19 @@ class APIControlController(QObject):
     @property
     def closing(self):
         return self._closing
+
+    def can_submit(self, scope):
+        """Presentation guard only; the worker/server revalidate authority."""
+        principal = self.session.principal
+        return (scope in ('command:write', 'dosing:write') and not self.busy and not self.closing
+                and isinstance(principal, APIPrincipal) and principal.role_key == 'administrator'
+                and scope in principal.scopes and self.session.api.config.site_key in principal.site_keys
+                and self.service._current(self.session.generation))
+
+    def manual_expiry(self):
+        # Same five-minute manual-intent validity as Web CoreScadaControlGateway.
+        # Expiration is not a physical run duration or permission to retry.
+        return datetime.fromtimestamp(self.session.clock() + 300, timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
     def discard_presentation(self):
         """UI detachment only; never cancel/retry work or invalidate the login."""

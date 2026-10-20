@@ -74,6 +74,32 @@ class APIControlControllerTests(unittest.TestCase):
         self.assertTrue(self.threads)
         self.assertTrue(all(thread != get_ident() for thread in self.threads))
 
+    def test_presentation_admission_checks_role_scope_site_busy_and_closing_without_io(self):
+        self.assertTrue(self.controller.can_submit('command:write'))
+        self.assertFalse(self.controller.can_submit('unknown:write'))
+        principal = self.f.session.principal
+        for changed in (replace(principal, role_key='operator'), replace(principal, scopes=()),
+                        replace(principal, site_keys=('other-site',))):
+            self.f.session._principal = changed
+            self.assertFalse(self.controller.can_submit('command:write'))
+        self.f.session._principal = principal
+        self.f.transport.request.assert_not_called()
+        entered, release = self.block('post')
+        self.submit()
+        self.wait(entered.is_set)
+        self.assertFalse(self.controller.can_submit('dosing:write'))
+        release.set()
+        self.wait(lambda: not self.controller.busy)
+        self.controller.close_admission()
+        self.assertFalse(self.controller.can_submit('command:write'))
+
+    def test_manual_validity_matches_web_five_minutes_without_network_or_run_duration(self):
+        from datetime import datetime, timezone
+        expiry = self.controller.manual_expiry()
+        timestamp = datetime.strptime(expiry, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc).timestamp()
+        self.assertEqual(timestamp - self.f.now, 300)
+        self.f.transport.request.assert_not_called()
+
     def test_one_slot_for_command_and_dose_covers_post_and_reconciliation(self):
         for stage in ('post', 'get'):
             entered, release = self.block(stage)

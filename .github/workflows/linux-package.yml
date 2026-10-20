@@ -22,6 +22,7 @@ on:
       - "tests/test_api_crop_selection.py"
       - "tests/test_api_control.py"
       - "tests/test_api_control_controller.py"
+      - "tests/test_api_control_views.py"
       - "tests/test_api_monitoring_source.py"
       - "tests/test_api_monitoring_views.py"
       - "tests/test_desktop_ux_regressions.py"
@@ -122,6 +123,7 @@ on:
       - "tests/test_api_crop_selection.py"
       - "tests/test_api_control.py"
       - "tests/test_api_control_controller.py"
+      - "tests/test_api_control_views.py"
       - "tests/test_api_monitoring_source.py"
       - "tests/test_api_monitoring_views.py"
       - "tests/test_desktop_ux_regressions.py"
@@ -361,6 +363,7 @@ jobs:
               tests.test_api_crop_selection \
               tests.test_api_control \
               tests.test_api_control_controller \
+              tests.test_api_control_views \
               tests.test_api_monitoring_source \
               tests.test_api_monitoring_views \
               tests.test_desktop_camera_boundary
@@ -468,6 +471,7 @@ jobs:
               tests.test_api_crop_selection \
               tests.test_api_control \
               tests.test_api_control_controller \
+              tests.test_api_control_views \
               tests.test_api_monitoring_source \
               tests.test_api_monitoring_views \
               tests.test_desktop_camera_boundary \
