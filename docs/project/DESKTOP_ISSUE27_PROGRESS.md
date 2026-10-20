@@ -61,7 +61,7 @@ PASS en ese corte. Propia CI39397734807 SUCCESS ambos intento1 sobreabdca0f,
 1593/1548 UI/API (5 OpenAPI skips/job),22 controller por job,27 media ambos/
 scripts24 amd64/runtime/renders/artifacts PASS. No cubre sucesor73a23fc.
 
-73a23fc LOCAL conecta writer opcional Actuadores/modal dosis con misma sesión/
+73a23fc publicado cona58ef69 conecta writer opcional Actuadores/modal dosis con misma sesión/
 source, sin actor/repositorio/servicio/gateway Core ni nuevo login. Un slot
 comandos Y dosis, UI/permisos y revalidación worker/servidor, POST único+GET y
 refresco automático existente sin WRITE retry. Catálogo resuelve asociación
@@ -70,8 +70,20 @@ igual al flujo Web auditado. Guardas de intención/página/señales reentrantes,
 cerrar UI no cancela operación ni login; registro != ACK físico. Sin controller
 solo lectura.26 Qt+2 helper/1 guarda nuevos,480 focalizadas Windows/Linux PASS,
 compile7/pip check/diff PASS; API sintética/offscreen/Linux sin red/readonly.
-Publicación/CI propias pendientes. Siguiente tras push/CI: auditar contratos de
-Automatizaciones/ejecuciones/Reglas frente a Desktop antes de adaptar esos ports.
+Push autorizado cumplido, propia CI39490648627 FAILURE ambos intento1 por cuota
+de artifacts.1621/1576 UI/API PASS (5 skips OpenAPI/job),26 nuevas/job; media27
+ARM64 PASS, media amd64 SKIPPED por uploader. No CI integral verde. Inventario
+189 artifacts/8.15GB; limpieza de95 binarios antiguos propuesta, no autorizada.
+
+7e309aa LOCAL prepara lecturas API Automation/ejecuciones con misma sesión,
+UUID/versión/DTO frozen, sin scheduler/WRITE/DB/wiring Main.25 nuevas+guarda CI,
+345 focalizadas Windows/Linux PASS;6 Laravel/33 aserciones memoria PASS. Auditoría
+DESKTOP_API_AUTOMATION_AUDIT.md demuestra que faltan CRUD humano Smart Rules,
+filtro/proyección histórica y sync/runner de calendarios Edge. No usar feed de
+dispositivo desde cliente ni inventar próxima ejecución/ACK. Tras mantenimiento
+de cuota autorizado y CI propia, seguir con WRITE Automation versionado sin
+retry y extensiones humanas apropiadas. No implementación de esas extensiones
+por este bloque; publicación/CI propias del lector aún pendientes.
 Main aún Core, sin hardware/transporte nuevo; luego resto de ports/cuentas/Main.
 No #27 cerrada, deployment,
 hardware ni aceptación real. No cambios nuevos Web/Mobile/esquema DB/deps.

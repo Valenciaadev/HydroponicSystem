@@ -72,7 +72,7 @@ ACK fingido ni retry. close_admission solo impide nuevas solicitudes: root aún
 debe invalidar sesión/esperar busy/coordinar salida, no SAFE_OFF nuevo.434
 focalizadas Windows/Linux PASS en su corte; propia CI39397734807 SUCCESS ambos
 intento1 sobreabdca0f,1593/1548 UI/API (5 OpenAPI skips/job),22 controller por job.
-73a23fc LOCAL conecta writer opcional en ActuatorView/modal dosis, misma sesión
+73a23fc publicado cona58ef69 conecta writer opcional en ActuatorView/modal dosis, misma sesión
 que source, UI/scopes/admin y autoridad revalidada por worker/servidor. Sin
 controller sigue lectura, sin fallback/actor/servicio Core. Un slot compartido,
 POST único+GET, consultas automáticas sin nuevo timer/cache ni WRITE retry;
@@ -81,13 +81,25 @@ bomba y asociación activas/únicas, ml decimal(10,3) sin redondeo ni ms. Vigenc
 manual5min coincide con Web CoreScadaControlGateway auditado, no duración física.
 Guardas de página/identidad/señales reentrantes; cerrar formulario desprende UI,
 no el trabajo o login de proceso.26 Qt+2 helper/1 guarda nuevos;480 focalizadas
-Windows/Linux PASS sin skips locales, compile7/pip check/diff PASS. Publicación/
-CI propias pendientes. Sin cambio Main,
+Windows/Linux PASS sin skips locales, compile7/pip check/diff PASS. Propia
+CI39490648627 FAILURE ambos intento1 por cuota uploader:1621/1576 UI/API PASS,
+5 OpenAPI skips/job,26 vistas nuevas/job; media27 ARM64 PASS/media amd64 SKIPPED.
+No CI integral verde. Sin cambio Main,
 contrato Web/Mobile/schema/deps/hardware. Fuente sin API mantiene Core actual.
 Main y las vistas creadas por él todavía usan Core;
 no una sesión global API ni migración de dominio completa. Estado y alcance
 finito en DESKTOP_API_IDENTITY_MIGRATION.md. El diagrama inferior describe la
 ruta actual, no el destino ya implementado. Producción conserva Disabled.
+
+7e309aa LOCAL prepara tres lecturas Automation humanas sobre API existente,
+misma sesión/UUID/versión con DTO frozen/discriminados, sin ID Core, cálculo
+de horarios ni WRITE. Páginas explícitas, no listado completo ni pager UI nuevo.
+345 focalizadas Windows/Linux y6 Laravel memoria PASS; publicación/CI propias
+pendientes. DESKTOP_API_AUTOMATION_AUDIT.md distingue CRUD Automation existente
+de CRUD humano Smart Rules ausente, ejecución global sin filtro/snapshot y
+feed/runner de calendarios Edge pendientes. is_enabled no acredita autonomía;
+next_run_at null se conserva. No segundo scheduler ni cambio de DEC-035/082.
+Mismo documento inventaría bloqueo de artifacts y limpieza propuesta NO aprobada.
 
 Desktop integra localmente un único ApplicationControlRuntime/ControlController/
 ControlExecutor de proceso. Main y Views ya no poseen el gateway activo ni otro

@@ -422,7 +422,7 @@ SUCCESS ambos intento1 sobreabdca0f,1593/1548 UI/API (5 OpenAPI skips/job),22
 controller por job,27 media ambos/scripts24 amd64/runtime/renders/artifacts PASS.
 No cubre sucesor73a23fc; #27/Fase31 OPEN.
 
-## Writer opcional de Actuadores/dosis: 73a23fc LOCAL
+## Writer opcional de Actuadores/dosis: 73a23fc publicado cona58ef69
 
 Página y modal reciben explícitamente APIControlController de la misma sesión
 que api_source; otra sesión se rechaza, sin controller solo lectura. Sin
@@ -447,11 +447,36 @@ física; hint sin recortes en modal API. Sin nueva cola/poller/cache/spool.
 26 Qt nuevas+2 helper/1 guarda CI ambos jobs/paths;480 finales PASS Windows7.959s/
 Linux12.172s sin skips locales, compile7/pip check/diff PASS. Qt offscreen/API
 sintética; Linux efímero sin red/mount readonly. No aceptación manual/servidor/
-hardware/Web/Mobile/schema/deps nuevos. Publicación/CI propias pendientes.
-Siguiente tras push/CI: auditar contratos API de Automatizaciones, ejecuciones
-y Reglas vs Desktop, antes de adaptar esos ports; no confundir feed sync de
-dispositivo con CRUD humano ni inventar equivalencia. Autoridad OFF/scheduler
-conserva gates; root Main/cámara, resto de ports/cuentas y aceptación pendientes.
+hardware/Web/Mobile/schema/deps nuevos. Push autorizado cumplido. Propia
+CI39490648627 FAILURE ambos intento1 por cuota artifact uploader:1621/1576
+UI/API PASS (5 OpenAPI skips/job),26 nuevas/job; media27 ARM64 PASS, media
+amd64 SKIPPED tras fallo. No CI integral verde. No rerun ciego ni borrados.
+
+## Automatizaciones/ejecuciones: auditoría y lector7e309aa LOCAL
+
+DESKTOP_API_AUTOMATION_AUDIT.md registra fuentes, diferencias y orden finito.
+CRUD Automation existente conserva UUID/versión/If-Match/idempotencia, pero
+next_run_at queda null al habilitar; no acredita autonomía. DEC-035 ya sitúa
+calendarios en Edge: feed/runner aún faltan. No implementarlos incidentalmente
+en UI ni usar tokens humanos para scheduler/OFF. Smart Rules necesita CRUD
+humano: su feed Edge actual no sustituye gestión. Historial API global no filtra
+regla ni conserva nombre/snapshot de acción para el modal completo Desktop.
+
+APIAutomations prepara3 GET humanos existentes, misma sesión y generation
+obligatoria, config/cliente ligados, DTO frozen con versiones/fechas/keys y
+acciones/horarios discriminados. Sin Core/DB, WRITE, reloj de scheduler, nueva
+autenticación, cache/spool, timer ni wiring UI/Main. Página sigue explícita, no
+se convierte silenciosamente en «todas las reglas/ejecuciones».25 nuevas+guarda
+CI ambos jobs/paths,345 focalizadas PASS Windows8.520s/Linux8.305s sin skips;
+compile3/pip check/diff PASS.6 Laravel/33 aserciones SQLite memoria PASS1.86s.
+API sintética/Linux sin red/readonly; no servidor/hardware/aceptación manual.
+Publicación/CI propias pendientes; bloqueo externo de cuota y propuesta de
+limpieza limitada pendientes de autorización, detallados en auditoría.
+
+Después de resolver cuota/CI y publicar con autorización: consumidor WRITE
+Automation versionado sin retry; luego extensiones aditivas de ejecuciones y
+gestión humana Smart Rules. Autoridad OFF/scheduler, root Main/cámara, cuentas,
+resto de ports y aceptación conservan límites/gates, no B completa.
 
 ## Trabajo restante finito y orden
 
@@ -464,8 +489,10 @@ conserva gates; root Main/cámara, resto de ports/cuentas y aceptación pendient
    91e871c/3db1c52 publicadas con d567256. Actuadores/características opcionales
    solo lectura c13674d publicada con6fb5f99. Consumidor commands/dosing c7d5941
    publicado conff38b18; controller a811ab3 publicado conabdca0f. Writer opcional
-   Actuadores/modal73a23fc local probado; siguiente auditar/adaptar Automatizaciones,
-   ejecuciones y Reglas con contratos humanos apropiados. Selección preparada en8370c18 sobre
+   Actuadores/modal73a23fc publicado cona58ef69 (CI bloqueada por cuota). Auditoría
+   Automation/Reglas completada y lector7e309aa local probado; siguiente WRITE
+   Automation versionado y contratos humanos faltantes según auditoría.
+   Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
    alcance real de páginas/últimos datos.
    Conservar workers/guardas útiles, filtros y refresco automático; no convertir
