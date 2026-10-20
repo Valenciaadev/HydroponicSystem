@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from functools import partial
 from time import monotonic
 
 import pytz
@@ -37,6 +38,9 @@ from services.automation_service import (
     AutomationService,
 )
 from views.display import sharp_pixmap
+from controllers.api_automation_controller import APIAutomationController
+from services.api_client import APIError
+from views.api_automation import APIAutomationViewMixin, definition_fields
 from views.title_bar import TitleBar
 from views.presentation_text import local_time, execution_action, execution_result
 from views.rule_reads import RuleReadLifecycle, rule_list_mutation
@@ -67,7 +71,7 @@ WEEKDAY_NAMES = (
 class AutomationDialog(QDialog):
     """Focused editor that exposes product choices and hides engine details."""
 
-    def __init__(self, parent, actuators, nutrients, rule=None):
+    def __init__(self, parent, actuators, nutrients, rule=None, *, api_mode=False):
         super().__init__(parent)
         self.rule = rule or {}
         self._timezone_name = self.rule.get("timezone_name") or DEFAULT_TIMEZONE
@@ -158,6 +162,9 @@ class AutomationDialog(QDialog):
         self.amount.setDecimals(2)
         self.amount.setSingleStep(0.5)
         self.amount.setValue(1.0)
+        if api_mode:
+            self.amount.setDecimals(3)
+            self.amount.setRange(0.001, 9999999.999)
         self.amount.setSuffix(" ml")
         self.action_form.addRow("Cantidad", self.amount)
         action_layout.addLayout(self.action_form)
@@ -193,6 +200,8 @@ class AutomationDialog(QDialog):
 
         self.time_of_day = QTimeEdit(QTime.currentTime())
         self.time_of_day.setDisplayFormat("HH:mm")
+        if api_mode:
+            self.time_of_day.setDisplayFormat("HH:mm:ss")
         self.schedule_form.addRow("Hora", self.time_of_day)
 
         weekday_widget = QWidget()
@@ -208,7 +217,8 @@ class AutomationDialog(QDialog):
         schedule_layout.addLayout(self.schedule_form)
 
         timezone_hint = QLabel(
-            "El horario corresponde a la hora local de este sistema."
+            (f"Zona horaria del calendario: {self._timezone_name}." if api_mode else
+             "El horario corresponde a la hora local de este sistema.")
         )
         timezone_hint.setProperty("notice", "info")
         timezone_hint.setWordWrap(True)
@@ -437,7 +447,7 @@ class AutomationDialog(QDialog):
         }
 
 
-class AutomationView(RuleReadLifecycle, QWidget):
+class AutomationView(APIAutomationViewMixin, RuleReadLifecycle, QWidget):
     _rule_query_name = "list_automations"
     _rule_component = "automation"
 
@@ -450,13 +460,23 @@ class AutomationView(RuleReadLifecycle, QWidget):
         actuator_repository=None,
         nutrient_repository=None,
         defer_load=False,
+        api_source=None,
+        api_controller=None,
     ):
         super().__init__(parent_app if not embed else None)
         self.setObjectName("AutomationPage")
         self.parent_app = parent_app
-        self.service = service or AutomationService()
-        self.actuator_repository = actuator_repository or ActuatorRepository()
-        self.nutrient_repository = nutrient_repository or NutrientRepository()
+        self._api_source, self._api_controller = api_source, api_controller
+        if api_controller is not None and (api_source is None
+                or not isinstance(api_controller, APIAutomationController)
+                or api_controller.session is not api_source.session):
+            raise ValueError('Automation reads and writes must share one API session.')
+        self._api_write_context = None
+        self._api_write_notice = ''
+        self.service = (service or AutomationService()) if api_source is None else None
+        self.actuator_repository = (actuator_repository or ActuatorRepository()) if api_source is None else None
+        self.nutrient_repository = (nutrient_repository or NutrientRepository()) if api_source is None else None
+        defer_load = defer_load or api_source is not None
         self.rules = []
         self._last_refresh = None
         self._init_rule_reads(defer_load)
@@ -505,10 +525,12 @@ class AutomationView(RuleReadLifecycle, QWidget):
         header.addLayout(heading, 1)
 
         history_button = QPushButton("Ver historial")
+        history_button.setEnabled(api_source is None)
         history_button.clicked.connect(lambda: self.show_history())
         self.refresh_button = QPushButton("Actualizar")
-        self.refresh_button.clicked.connect(self.refresh_async)
+        self.refresh_button.clicked.connect(lambda _checked=False: self.refresh_async())
         create_button = QPushButton("Nueva automatización")
+        self.create_button = create_button
         create_button.setProperty("variant", "primary")
         # clicked(bool) must not be forwarded by the mutation decorator.
         create_button.clicked.connect(lambda _checked=False: self.create_rule())
@@ -519,8 +541,8 @@ class AutomationView(RuleReadLifecycle, QWidget):
 
         stats = QHBoxLayout()
         stats.setSpacing(12)
-        self.total_stat = self._stat_card("Total", "0")
-        self.enabled_stat = self._stat_card("Activas", "0")
+        self.total_stat = self._stat_card("Consultadas" if api_source is not None else "Total", "0")
+        self.enabled_stat = self._stat_card("Activas consultadas" if api_source is not None else "Activas", "0")
         self.next_stat = self._stat_card("Próxima ejecución", "Sin programar")
         stats.addWidget(self.total_stat)
         stats.addWidget(self.enabled_stat)
@@ -554,6 +576,11 @@ class AutomationView(RuleReadLifecycle, QWidget):
             self._pending_rules(loading=False)
         else:
             self.refresh()
+        if api_source is not None:
+            if api_controller is not None:
+                api_controller.changed.connect(self._sync_api_actions)
+                api_controller.completed.connect(self._api_completed)
+            self._sync_api_actions()
 
     @staticmethod
     def _stat_card(label, value):
@@ -576,6 +603,8 @@ class AutomationView(RuleReadLifecycle, QWidget):
         return card
 
     def _user_id(self):
+        if self._api_source is not None:
+            return self._api_source.context()
         getter = getattr(self.parent_app, "get_authenticated_user_id", None)
         return getter() if callable(getter) else None
 
@@ -681,7 +710,8 @@ class AutomationView(RuleReadLifecycle, QWidget):
         for caption, value in (
             ("Acción", self._action_label(rule)),
             ("Calendario", self._schedule_label(rule)),
-            ("Próxima", self._next_label(rule)),
+            ("Próxima", "No informada por API" if self._api_source is not None and not rule.get('next_run_at')
+             else self._next_label(rule)),
         ):
             block = QVBoxLayout()
             block.setSpacing(3)
@@ -716,6 +746,11 @@ class AutomationView(RuleReadLifecycle, QWidget):
             if variant:
                 button.setProperty("variant", variant)
             button.setProperty("automationAction", True)
+            if self._api_source is not None:
+                button.setProperty('apiDefinitionEdit', text == 'Editar')
+                button.setEnabled(False)
+                if text != 'Editar':
+                    button.setToolTip('Pendiente de integración API; no se usará el Core local.')
             button.clicked.connect(lambda _checked=False, cb=callback: cb())
             actions.addWidget(button)
         layout.addLayout(actions)
@@ -736,7 +771,7 @@ class AutomationView(RuleReadLifecycle, QWidget):
                 next_value = local_time(next_value)
             self.next_stat.value_label.setText(str(next_value))
         else:
-            self.next_stat.value_label.setText("Sin programar")
+            self.next_stat.value_label.setText("No informada por API" if self._api_source is not None else "Sin programar")
 
     def refresh_if_needed(self):
         try:
@@ -769,6 +804,8 @@ class AutomationView(RuleReadLifecycle, QWidget):
             self.rules_layout.addWidget(self._rule_card(rule))
 
     def _failed_rules(self, error):
+        if self._api_source is not None:
+            return APIAutomationViewMixin._failed_rules(self, error)
         self._read_status = "error"
         report_rule_failure(error, "automation", "refresh")
         self.refresh_button.setText("Actualizar")
@@ -801,8 +838,56 @@ class AutomationView(RuleReadLifecycle, QWidget):
         ))
         return self._run_rule_dialog(dialog, context, dialog.definition)
 
+    def _save_api_definition(self, rule=None):
+        controller = self._api_controller
+        if controller is None or not controller.can_submit():
+            return self._api_unavailable()
+        try:
+            context = self._interaction_context
+            source, generation = self._api_source, context[0][0]
+            catalogs = self._load_editor_catalogs(
+                partial(source.editor_catalogs, expected_generation=generation), context)
+            if catalogs is None:
+                return
+            self._require_rule_context(context)
+            actuators, nutrients = catalogs
+            if rule is not None:
+                choices = ({n.nutrient_key for n in nutrients} if rule['action_key'] == 'nutrient_dose' else
+                           {a.actuator_key for a in actuators if a.actuator_type != 'dosing_pump'})
+                if (rule.get('nutrient_key') if rule['action_key'] == 'nutrient_dose' else rule['actuator_key']) not in choices:
+                    raise APIError('invalid_response')
+                if rule.get('duration_seconds') is not None and rule['duration_seconds'] > 4294967:
+                    raise APIError('invalid_response')
+            dialog = self._make_rule_dialog(lambda: AutomationDialog(
+                self, [dict(name=a.name, actuator_key=a.actuator_key, actuator_type=a.actuator_type) for a in actuators],
+                [dict(name=n.name, nutrient_key=n.nutrient_key) for n in nutrients], rule, api_mode=True))
+            initial = definition_fields(dialog.definition(None), nutrients) if rule is not None else None
+            value = self._run_rule_dialog(dialog, context,
+                                          lambda _owner: definition_fields(dialog.definition(None), nutrients))
+            if value is None:
+                return
+            self._require_rule_context(context)
+            self._api_write_context = context
+            self._api_write_notice = ''
+            if rule is None:
+                accepted = controller.request_create(value['name'], value['action'], value['schedule'])
+            else:
+                # Unchanged rendered fields do not rewrite subsecond timestamps.
+                patch = {key: field for key, field in value.items() if field != initial[key]}
+                if not patch:
+                    self._api_write_context = None
+                    return
+                accepted = controller.request_update(rule['rule_uuid'], rule['version'], patch)
+            if not accepted:
+                self._api_write_context = None
+            self._sync_api_actions()
+        except Exception as error:
+            self._error(self, error, 'edit' if rule else 'create')
+
     @rule_list_mutation
     def create_rule(self):
+        if self._api_source is not None:
+            return self._save_api_definition()
         try:
             definition = self._dialog_data()
             if definition is not None:
@@ -817,6 +902,8 @@ class AutomationView(RuleReadLifecycle, QWidget):
 
     @rule_list_mutation
     def edit_rule(self, rule):
+        if self._api_source is not None:
+            return self._save_api_definition(dict(rule))
         try:
             rule = dict(rule)  # Keep the opened target/state, not a mutable card alias.
             definition = self._dialog_data(rule)
@@ -832,6 +919,8 @@ class AutomationView(RuleReadLifecycle, QWidget):
 
     @rule_list_mutation
     def toggle_rule(self, rule):
+        if self._api_source is not None:
+            return self._api_unavailable()
         try:
             self._require_rule_context()
             if self._defer_load:
@@ -844,6 +933,8 @@ class AutomationView(RuleReadLifecycle, QWidget):
 
     @rule_list_mutation
     def duplicate_rule(self, rule):
+        if self._api_source is not None:
+            return self._api_unavailable()
         try:
             self._require_rule_context()
             if self._defer_load:
@@ -856,6 +947,8 @@ class AutomationView(RuleReadLifecycle, QWidget):
 
     @rule_list_mutation
     def delete_rule(self, rule):
+        if self._api_source is not None:
+            return self._api_unavailable()
         try:
             target = dict(rule)
             snapshot = AutomationDeleteSnapshot.capture(target) if self._defer_load else None
@@ -877,6 +970,8 @@ class AutomationView(RuleReadLifecycle, QWidget):
             self._error(self, error, "delete")
 
     def show_history(self, rule=None):
+        if self._api_source is not None:
+            return self._api_unavailable()
         if self._active_rule_dialog is not None or self._mutation_active or self._rule_write_pending:
             return
         self._history_dialog = None
