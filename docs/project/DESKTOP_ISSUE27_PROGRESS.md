@@ -29,17 +29,27 @@ actual intacta. Propia CI39393262684 sobre d567256 SUCCESS ambos intento1,
 1524/1479 UI/API (4 skips OpenAPI/job),34 vistas nuevas/27 media por job,
 scripts22 amd64/runtime/lifecycle/renders/artifacts PASS.
 
-c13674d LOCAL prepara Actuadores/características con misma API/sesión explícita,
+c13674d publicado con6fb5f99 prepara Actuadores/características con misma API/sesión explícita,
 workers/contexto por generación y timers existentes. Vacío/fallo READ/render se
 recuperan automáticamente sin exigir Actualizar/reabrir modal; no polling oculto.
 Deseado/reportado/null/disponibilidad separados, sin ACK/conectividad Edge
 fingidos ni datos de órdenes inventados. Rama API solo lectura, ni actor/DB/
 controller Core ni dosis directa/control físico aunque padre tenga permisos.
 Main actual intacto, aún Core.21 Qt+2 source nuevas;521 finales por plataforma
-Windows/Linux PASS, compile5/pip check/diff PASS. CI anterior no cubre este
-nuevo bloque. Publicación/CI propias pendientes; después consumidor API de
-commands/dosing con idempotencia/reconciliación sin retry de WRITE, no ml→tiempo,
-y resto de ports/cuentas/Main. No #27 cerrada, deployment,
+Windows/Linux PASS, compile5/pip check/diff PASS. Propia CI39394992650 SUCCESS
+ambos intento1 sobre6fb5f99,1547/1502 UI/API (4 skips OpenAPI/job),21 Qt
+Actuadores por job/27 media ambos/scripts22 amd64/runtime/renders/artifacts PASS.
+
+c7d5941 LOCAL prepara consumidor API de comandos/dosis, misma sesión/autoridad,
+UUID/idempotencia/POST202 único+GET por UUID, sin retry de WRITE. Confirmación
+solo de registro API, no ejecución; respuesta perdida conserva incertidumbre.
+Dosis decimal(10,3) sin redondear ni convertir ml→tiempo; sin DTO/ID Core, Qt,
+DB/fallback, cache/spool, nuevo login o autoridad sistémica.24 nuevas+guarda CI,
+411 focalizadas Windows/Linux PASS y8 Laravel/51 aserciones SQLite memoria
+PASS; compile3/pip check/diff PASS. No controller/vistas/Main aún; rama API
+de Actuadores continúa solo lectura. Publicación/CI propias pendientes; después
+controller de proceso single-flight/guardas/doble click/retener iniciado tras
+cerrar vista, luego resto de ports/cuentas/Main. No #27 cerrada, deployment,
 hardware ni aceptación real. No cambios nuevos Web/Mobile/esquema DB/deps.
 
 Los cortes locales siguientes quedan sustituidos por las publicaciones/CI

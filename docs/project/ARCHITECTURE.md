@@ -47,14 +47,23 @@ Sin fuente API se conserva ruta Core; Main aún NO inyecta API. En la ruta API
 opcional la cámara no abre el sidecar/login antiguo; owner compartido pendiente
 de integración Main. Propia CI39393262684 sobre d567256 SUCCESS ambos intento1,
 1524/1479 UI/API (4 OpenAPI skips/job),34 nuevas vistas por job/27 media ambos.
-Sucesor c13674d LOCAL añade Actuadores/características API opcionales, solo
+Sucesor c13674d publicado con6fb5f99 añade Actuadores/características API opcionales, solo
 GET catalog con guardas de sesión/config y worker, sin actor/repositorio/gateway
 Core. Timer5s existente refresca página/modal y recupera fallos/vacío; ocultar
 o cambiar sesión descarta presentación. Deseado/reportado/null/disponibilidad
 separados; API disponible no es Edge conectado/ACK. Comandos/dosis explícitamente
 inhabilitados en esa rama aunque padre tenga controller Core: ports WRITE aún
 pendientes, no doble intención ni conversión ml→tiempo.521 Windows/Linux PASS,
-21 Qt+2 source nuevos; publicación/CI propias pendientes. Sin cambio Main,
+21 Qt+2 source nuevos; propia CI39394992650 SUCCESS ambos intento1 sobre6fb5f99,
+1547/1502 UI/API (4 OpenAPI skips/job),21 Qt Actuadores por job/27 media ambos.
+Nuevo c7d5941 LOCAL prepara APIControl manual: POST202 único commands/dosing y
+GET por UUID, misma sesión/rol/scopes/sitio, sin retry ni DB/Qt/gateway Core.
+Confirmación de registro API != ejecución física, GET no borra incertidumbre;
+DTO conserva evidencia/null/cero y descarta diagnóstico libre del backend.
+Dosis decimal(10,3) sin redondeo/conversión ml→tiempo, expires_at UTC explícito
+sin TTL nuevo inferido.411 focalizadas por plataforma Windows/Linux y8 Laravel
+memoria PASS; publicación/CI propias pendientes. Todavía sin controller/vistas.
+Sin cambio Main,
 contrato Web/Mobile/schema/deps/hardware. Fuente sin API mantiene Core actual.
 Main y las vistas creadas por él todavía usan Core;
 no una sesión global API ni migración de dominio completa. Estado y alcance

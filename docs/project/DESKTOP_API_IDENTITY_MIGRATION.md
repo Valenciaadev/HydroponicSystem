@@ -343,7 +343,7 @@ CI39393262684 sobre d567256 SUCCESS ambos intento1,1524/1479 UI/API (4 skips
 OpenAPI/job),34 nuevas vistas y27 media ambos/scripts22 amd64/runtime/renders/
 artifacts PASS. No cubre sucesor c13674d. #27/Fase31 OPEN.
 
-## Actuadores y características API opcionales: c13674d LOCAL
+## Actuadores y características API opcionales: c13674d publicado con6fb5f99
 
 Misma fuente/sesión y GET catálogo de actuadores existentes. Lista activa por
 clave lógica, metadata por key, state frozen sin IDs Core. Constructor api_source
@@ -364,13 +364,39 @@ la consulta. API accesible no se presenta como Edge físico disponible.
 21 Qt+2 source nuevos, módulos ya cubiertos en ambos jobs CI.521 finales PASS
 Windows16.371s/Linux31.743s sin skips locales, compile5/pip check/diff PASS.
 API sintética/Qt offscreen/Linux efímero sin red/mount readonly; no aceptación
-manual ni servidor/hardware. Sin Web/Mobile/schema/deps nuevos. Publicación/CI
-propias de c13674d y continuidad pendientes; #27/Fase31 OPEN.
+manual ni servidor/hardware. Sin Web/Mobile/schema/deps nuevos. Push autorizado
+cumplido, propia CI39394992650 SUCCESS ambos intento1 sobre6fb5f99:1547/1502
+UI/API (4 skips OpenAPI/job),21 Qt Actuadores y27 media por job, scripts22 amd64/
+runtime/lifecycle/renders/artifacts PASS. No cubre sucesor c7d5941; #27/Fase31 OPEN.
 
-Siguiente tras push autorizado/CI propia: consumidor API de commands/dosing
-existentes, UUID/idempotencia/GET de reconciliación y resultado incierto sin
-retry de WRITE. Web ya persiste pending/outbox, no ejecución física confirmada;
-completar auditoría de validación/estado antes de adapter, no convertir ml a tiempo.
+## Consumidor de comandos/dosis: c7d5941 LOCAL
+
+APIControl no es otro backend: usa APIHumanSession y las cuatro rutas existentes
+POST commands/dosing-requests y GET por UUID, con scope/admin/sitio revalidados.
+Generación obligatoria capturada por caller antes del worker, cliente/config
+ligados y expires_at UTC explícito, sin TTL nuevo. UUID de intención y otra
+Idempotency-Key v4 por acción; POST único expected202 y GET automático por el
+mismo UUID. Respuesta debe corresponder a parámetros originales. Confirmed
+solo describe registro API; GET no reclasifica un POST ambiguo ni dispara retry.
+No afirmar fallo por404/422/timeout o rollback al cerrar sesión. Se retiran
+payloads si cambia identidad/config; resultado conserva solo clasificación/UUID.
+
+DTO frozen preserva estados, evidencia física/fechas/cero/null separados, sin
+IDs Core ni diagnósticos libres del servidor. Dosis ml positiva/finita hasta
+decimal(10,3), rechaza precisión extra sin redondear ni convertir a duración.
+run_for solo lectura de registros existentes, no WRITE nuevo. No Qt, DB,
+spool/cache/timer/login nuevo ni control local. No controller/vistas/Main aún:
+rama API sigue explícitamente solo lectura. OFF/scheduler no usan este token.
+
+24 nuevas+guarda ambos jobs/paths,411 focalizadas Windows5.872s/Linux10.681s
+PASS sin skips locales, compile3/pip check/diff PASS.8 Laravel ControlApiTest/
+51 aserciones SQLite memoria PASS2.53s. HTTPS sintético con transporte/sesión
+reales, no servidor/hardware; Linux efímero sin red/mount readonly. Sin cambios
+Web/Mobile/schema/deps. Publicación/CI propias y continuidad pendientes.
+
+Siguiente tras push autorizado/CI propia: controller de proceso para comandos/
+dosis, single-flight/guardas por sesión/doble click/retener iniciado tras cerrar
+vista, reutilizando BackgroundCall. Todavía sin habilitar botones/Main/hardware.
 Autoridad sistémica OFF/scheduler conserva sus gates. Después resto de ports/cuentas y Main/cámara global, no otra
 API, pager, cache/spool ni refresco exclusivamente manual.
 
@@ -383,7 +409,8 @@ API, pager, cache/spool ni refresco exclusivamente manual.
    Catálogos preparados en a5c0c2f y ciclos/telemetría en c30c98f; siguiente:
    fuentes d6b973c/Web874339c publicadas y wiring opcional de widgets/modal en
    91e871c/3db1c52 publicadas con d567256. Actuadores/características opcionales
-   solo lectura c13674d local; siguiente consumidor commands/dosing y resto de ports. Selección preparada en8370c18 sobre
+   solo lectura c13674d publicada con6fb5f99. Consumidor commands/dosing c7d5941
+   local; siguiente controller de proceso y luego vistas/resto de ports. Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
    alcance real de páginas/últimos datos.
    Conservar workers/guardas útiles, filtros y refresco automático; no convertir

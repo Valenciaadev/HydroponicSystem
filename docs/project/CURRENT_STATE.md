@@ -30,9 +30,14 @@ inyección explícita y timers existentes, incluido recovery del render de gráf
 con datos idénticos;438 Windows/Linux PASS en su corte. Propia CI39393262684
 SUCCESS ambos intento1 sobre d567256:1524/1479 UI/API (4 skips OpenAPI/job),
 34 casos Qt nuevos y27 media por job; scripts22 amd64/runtime/renders/artifacts PASS.
-c13674d LOCAL añade lecturas API opcionales a Actuadores/características,
+c13674d publicado con6fb5f99 añade lecturas API opcionales a Actuadores/características,
 solo lectura y refresco automático con timers existentes;521 Windows/Linux PASS.
-Publicación/CI propias del nuevo bloque pendientes. Main no inyecta aún API.
+Propia CI39394992650 SUCCESS ambos intento1 sobre6fb5f99:1547/1502 UI/API
+(4 skips OpenAPI/job),21 Qt Actuadores por job/27 media ambos/scripts22 amd64.
+c7d5941 LOCAL prepara consumidor de comandos/dosis de la misma API/sesión,
+un POST202+GET por UUID y resultado incierto sin retry.411 focalizadas por
+plataforma Windows/Linux PASS;8 Laravel/51 aserciones SQLite memoria PASS.
+Publicación/CI propias nuevas pendientes. Main no inyecta aún API.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
 delimita el orden. Sin transporte físico, cambios de esquema DB ni cambios
 Mobile nuevos. Push nuevo pendiente.
@@ -45,7 +50,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `d567256` autorizado; CI39393262684 SUCCESS ambos intento1,1524/1479 UI/API,4 skips OpenAPI/job | `c13674d` Actuadores/características API opcionales solo lectura;521 Windows/Linux PASS, publicación/CI propias pendientes |
+| Desktop `feature/db-v2` | `6fb5f99` autorizado; CI39394992650 SUCCESS ambos intento1,1547/1502 UI/API,4 skips OpenAPI/job | `c7d5941` consumidor API commands/dosing preparado;411 focalizadas Windows/Linux PASS, publicación/CI propias pendientes |
 | Web `feature-valencia` | `874339c` autorizado; CI39390425777 SUCCESS backend/frontend intento1,257 Laravel/2676 aserciones,20 Node/audits/build PASS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -272,7 +277,7 @@ amd64/ARM64 intento1,1524/1479 UI/API (4 skips OpenAPI por job),34 casos de
 vistas enumerados/ejecutados por job,27 media ambos; scripts22 amd64/runtime/
 lifecycle/renders/artifacts verdes. No atribuir esa CI al sucesor c13674d.
 
-### Actuadores API opcionales — c13674d LOCAL
+### Actuadores API opcionales — c13674d publicado con6fb5f99
 
 APIMonitoringSource reutiliza catálogo GET de actuadores, la misma APIHumanSession
 y guardas gen/UUID/cliente/config; filtra activos para la página y conserva
@@ -299,13 +304,48 @@ API aún pendientes; Main no cambia para no exponer una migración incompleta.
 521 finales PASS Windows16.371s/Linux31.743s, sin skips locales; compile5/pip
 check/diff PASS. Linux efímero sin red/mount readonly, Qt offscreen/HTTPS
 sintético; no prueba manual ni API desplegada. Sin nuevas dependencias/schema,
-Web/Mobile/hardware/servidor. #27/Fase31 OPEN; publicación/CI propias pendientes.
+Web/Mobile/hardware/servidor. Push autorizado c13674d/6fb5f99 cumplido; remoto
+exacto6fb5f99c60215bc46ecd5f596b96f32b005648b8. Propia CI39394992650 SUCCESS
+amd64/ARM64 intento1:1547/1502 UI/API (4 skips OpenAPI/job),21 casos Qt Actuadores
+enumerados/ejecutados en cada job,27 media ambos/scripts22 amd64/runtime/
+lifecycle/renders/artifacts PASS. No cubre consumidor posterior c7d5941.
 
 Auditoría preliminar siguiente: Web/routes/api.php y Api/V1/ControlController
 ya exponen POST commands/dosing-requests y GET por UUID, Idempotency-Key,
 scope/rol/sitio y202; ControlRepository persiste pending/outbox, no ejecución
 confirmada. Próximo consumidor debe preservar esa autoridad y estado incierto,
 no reutilizar ActuatorCommandService/DosingService Core ni convertir ml a tiempo.
+
+### Consumidor manual API preparado — c7d5941 LOCAL
+
+services/api_control.py consume POST commands/dosing-requests y GET por UUID de
+la API Web existente con APIHumanSession, scope/administrador/sitio revalidados.
+Claves/UUID/DTO frozen sin IDs Core; captura generación exigida al caller antes
+de encolar, binding cliente/config permanente y expiración UTC explícita del
+caller, revalidada después de auth/espera. No introduce TTL nuevo implícito.
+Un UUID de intención y otro Idempotency-Key v4 por acción explícita; un POST con
+expected202 y un GET automático por la MISMA intención. `confirmed` significa
+registro API validado, no ejecución física. GET coincidente tras timeout no
+reclasifica POST incierto ni lo repite;404 enmascarado/422/malformed se conservan
+sin falsa cancelación/rollback. Sin READ autorizado no se niega un registro válido.
+
+Parser verifica UUID/clave/parámetros/expiración correspondientes; preserva
+pending/sent/ACK y evidencia/reportado separadas, null/cero originales. Dosis en
+ml, positivas/finitas hasta decimal(10,3), sin redondear precisión extra ni convertir
+a duración. Lee run_for existente pero NO ofrece otro WRITE run_for. Descarta
+diagnóstico libre del backend del DTO; no credenciales/payload viejo tras cambio
+de contexto. No Qt, cache/spool, temporizador, DB/fallback, segundo login ni
+principal sistémico. No wiring de vistas/Main: Actuadores API sigue solo lectura.
+
+24 nuevas+guarda CI (ambos jobs/paths),411 focalizadas PASS Windows5.872s/
+Linux10.681s sin skips locales; compile3/pip check/diff PASS.8 Laravel/51
+aserciones ControlApiTest PASS2.53s con SQLite memoria, sin cambios Web. HTTPS
+controlado con transporte/sesión reales prueba202/200 y POST único; no API
+desplegada/aceptación física. Linux efímero sin red/mount readonly. Sin schema/
+dependencias/Mobile/hardware/servidor; #27/Fase31 OPEN. Publicación/CI propias
+del consumidor y continuidad pendientes. Siguiente: controller de proceso
+single-flight, guardas de sesión/doble click y retención de lo ya iniciado al
+cerrar vistas, antes de conectar botones; no habilitar Main ni autoridad OFF.
 
 ### Fuentes de monitoreo anteriores (publicadas con2a9b55c, CI arriba)
 
@@ -2621,13 +2661,14 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 ## Siguiente acción EXACTA
 
 Vigente2026-10-20: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Web874339c y
-Desktopd567256 YA publicados; CI39390425777/39393262684 propias verdes ambos
-intento1. c13674d y continuidad Desktop locales requieren NUEVA autorización
+Desktop6fb5f99 YA publicados; CI39390425777/39394992650 propias verdes ambos
+intento1. c7d5941 y continuidad Desktop locales requieren NUEVA autorización
 de push a Desktop origin/feature/db-v2. Verificar su propia CI y después
-preparar/probar consumidor de comandos y solicitudes de dosis sobre la MISMA
-API v1/sesión, UUID/idempotencia/GET de reconciliación y resultado incierto
-sin retry de WRITE ni conversión ml→tiempo. No habilitar hardware/Main ni
-inventar autoridad OFF/scheduler. Lecturas Actuadores/características ya
+preparar/probar controller API de proceso para comandos/dosis: single-flight,
+guardas de sesión/doble click, retener operación iniciada aunque se cierre vista
+y descartar solo presentación obsoleta. Reutilizar consumidor c7d5941 y workers
+existentes, sin retry de WRITE ni conversión ml→tiempo. Sin conectar todavía
+botones/Main ni inventar autoridad OFF/scheduler/hardware. Lecturas Actuadores/características ya
 admiten API por inyección explícita solo lectura, como monitoreo/selección;
 Main aún NO la suministra: falta cubrir rutas de dominio antes de activar el
 root global. Sin nueva arquitectura/pager/cache ni refresco exclusivamente
