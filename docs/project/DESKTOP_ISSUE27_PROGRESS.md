@@ -13,6 +13,25 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-20: Web874339c y Desktopd6b973c/2a9b55c publicados por autorización.
+CI39390425777 Web SUCCESS backend/frontend intento1,257 Laravel/2676 aserciones,
+20 Node/audits/build. CI39390426376 Desktop SUCCESS ambos intento1,1490/1445
+UI/API (4 skips OpenAPI/job),source19 ejecutadas+1 omitida/job y27 media ambos.
+91e871c LOCAL conecta fuentes a tres vistas/modal por inyección opcional,
+reutilizando workers/timers. Últimos/fechas por sensor, gráficas API sin SQL,
+rangos ausentes no0, selección POST único/controller compartido/key signal.
+3db1c52 LOCAL corrige recovery automático del render con payload idéntico.
+34 nuevas+guarda CI;438 Windows/Linux finales PASS,
+compile8/pip check/diff PASS. No fallback Core ante red/API; Core predeterminado
+permanece hasta que Main inyecte API después de cubrir otros dominios. Cámara
+API opcional no abre doble login: owner compartido aún pendiente; cámara Core
+actual intacta. Falta publicar/verificar CI propia y seguir lecturas Actuadores/
+características, luego resto de ports/cuentas/Main. No #27 cerrada, deployment,
+hardware ni aceptación real. No cambios nuevos Web/Mobile/esquema DB/deps.
+
+Los cortes locales siguientes quedan sustituidos por las publicaciones/CI
+indicadas arriba; se conservan como trazabilidad histórica:
+
 2026-10-20:8370c18/8720cff publicados por autorización, propiaCI39388894150
 SUCCESS ambos intento1,1470/1425 UI/API (3 OpenAPI skips/job),30 casos nuevos
 de selección y27 media por job; runtime/lifecycle/renders/artifacts verdes.

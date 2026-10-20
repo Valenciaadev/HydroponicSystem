@@ -266,7 +266,7 @@ Web/Mobile/SQL/dependencias/hardware/servidor nuevos en ese corte. Publicado con
 ambos, runtime/lifecycle/renders/artifacts verdes. Main y vistas todavía Core:
 B NO terminada ni #27 cerrada. No atribuir esa CI a los sucesores siguientes.
 
-## Fuentes de monitoreo preparadas: Web874339c/Desktopd6b973c LOCALES
+## Fuentes de monitoreo preparadas: Web874339c/Desktopd6b973c publicadas
 
 La auditoría comprobó que Sensores requiere latest no ausente por sensor y que
 gráficas de Inicio consultan AVG de todo el historial y10 recientes globales.
@@ -298,13 +298,53 @@ sin skips locales, compile4/pip check/diff PASS.257 Laravel/2676 aserciones11.85
 47 focales/1155 aserciones3.00s, syntax5/Pint PASS. SQLite memoria y Linux
 efímero sin red/mount readonly; HTTPS controlado, no servidor real ni prueba
 MariaDB de volumen. Sin schema/deps/hardware/servidor ni wiring de widgets.
-Publicación/CI propias de Web874339c/Desktopd6b973c y continuidad pendientes.
+Publicadas por autorización con2a9b55c: CI39390425777 Web SUCCESS ambos intento1,
+257 Laravel/2676 aserciones,20 Node/audits/build; CI39390426376 Desktop SUCCESS
+ambos intento1,1490/1445 UI/API (4 skips OpenAPI/job),source19 ejecutadas+1
+contrato cross-repo omitido/job,27 media ambos. No cubre el sucesor91e871c.
 
-Siguiente tras autorización/publicación/CI: conectar fuentes a workers/timers
-de Inicio/Sensores/Hortalizas y modal de sensor, sin activar Main con rutas
-alcanzables incompatibles. Mantener selección API POST único+GET ya preparada;
-probar refresh automático, cambios de cuenta/sitio y fallo de red sin DB fallback.
-No nuevo pager UI, cache/spool ni congelación/refresco exclusivamente manual.
+## Vistas API opcionales conectadas:91e871c/3db1c52 LOCALES
+
+SummaryView/SensorView/CropManagementView y SensorInfoDialog admiten api_source
+explícito, usando la misma APIHumanSession. Contexto gen/UUID/cliente/config se
+captura antes de encolar; callback comprueba ownership. Ningún worker captura
+un QWidget ni resuelve actor Core. No inyectar APIPrincipal en setter Core.
+Main todavía no suministra la fuente: el arranque real permanece Core hasta
+cubrir las demás rutas; no es fallback API→DB. La rama API de cada entrada de
+compatibilidad delega a worker API o rechaza IDs numéricos.
+
+Timers existentes5s Inicio/Sensores y15s Cultivos controlan refresco/recovery
+READ visible; catálogo vacío también se reconsulta. No nuevo polling owner.
+Modal sensor reutiliza timer de la vista para recuperar metadata fallida.
+Inicio mantiene fecha individual/freshness y gauges; gráficas reciben arrays
+API acotados en el renderer existente, sin I/O allí. API missing no se dibuja
+como0; renderer Core mantiene compatibilidad. Datos idénticos evitan repintar
+widgets, no evitan consultas ni forman caché/spool. Fallo READ no aparenta vacío;
+ocultar/cambiar cuenta/sitio limpia snapshot/rangos/gráficas. Textos API planos
+o escapados en tooltip.
+
+Cultivos recibe además APICropSelectionController de proceso con la MISMA sesión;
+sin writer queda solo lectura. Cerrar/destruir la página no aborta/repite POST
+aceptado. UI/scopes/admin y servidor guardan selección; reconciliación GET no
+convierte un POST incierto en confirmado. api_crop_changed(str) es distinto de
+crop_changed(int); Inicio reconsulta servidor al recibirlo. Rangos ausentes
+dicen «Sin rango configurado», no «0–0». Cámara en ruta API opcional no abre el
+sidecar antiguo: preview queda deshabilitado hasta owner compartido en Main;
+ruta Core actual intacta. No activar Main incompleto ni implementar doble login.
+
+3db1c52 garantiza recovery por timer si falla dibujar una gráfica y los datos
+no cambian: presentationFailed no se conserva como render completado ni obliga
+a reabrir la aplicación. Sin cambios al renderer Core/retry de WRITE.
+34 tests Qt nuevos+guarda ambos jobs;438 finales Windows16.648s/Linux34.634s
+PASS sin skips locales, compile8/pip check/diff PASS. API sintética y Qt offscreen, no aceptación
+manual ni servidor real. Linux efímero sin red/workspace readonly. No nuevos
+contratos Web/Mobile/SQL/deps ni hardware. Publicación/CI propias de91e871c/3db1c52 y
+continuidad pendientes. #27/Fase31 OPEN.
+
+Siguiente tras push autorizado/CI propia: lecturas Actuadores y características
+sobre la misma fuente/sesión API; commands/dosing y autoridad sistémica conservan
+su diseño/gates. Después resto de ports/cuentas y Main/cámara global, no otra
+API, pager, cache/spool ni refresco exclusivamente manual.
 
 ## Trabajo restante finito y orden
 
@@ -313,8 +353,8 @@ No nuevo pager UI, cache/spool ni congelación/refresco exclusivamente manual.
    Core actual ni activar un login que abra mutaciones incompatibles.
 2. Migrar ports de lecturas/mutaciones Desktop a API con la misma sesión.
    Catálogos preparados en a5c0c2f y ciclos/telemetría en c30c98f; siguiente:
-   fuentes preparadas d6b973c (local, requiere Web874339c local), conectar widgets/
-   timers/modal de sensor. Selección preparada en8370c18 sobre
+   fuentes d6b973c/Web874339c publicadas y wiring opcional de widgets/modal en
+   91e871c/3db1c52 locales. Siguiente Actuadores/características y resto de ports. Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
    alcance real de páginas/últimos datos.
    Conservar workers/guardas útiles, filtros y refresco automático; no convertir

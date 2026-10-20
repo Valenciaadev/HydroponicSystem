@@ -21,10 +21,14 @@ SUCCESS backend/frontend intento1:245 Laravel/2563 aserciones,20 Node,
 audits/build PASS.8370c18/8720cff publicados por autorización; propia
 CI39388894150 SUCCESS ambos intento1 sobre8720cff,1470/1425 UI/API (3 skips
 OpenAPI por job),30 casos de selección confirmados por job y27 media ambos.
-Nuevos locales Web874339c y Desktopd6b973c preparan resumen API acotado y
-fuentes de Inicio/Sensores/Hortalizas;257 Laravel/2676 aserciones y268 Desktop
-Windows/Linux PASS. Publicación/CI propias de estos nuevos commits pendientes.
-No wiring Main/vistas todavía.
+Web874339c y Desktopd6b973c/2a9b55c publicados por autorización. Propia CI Web
+39390425777 verde backend/frontend intento1,257 Laravel/2676 aserciones,20 Node,
+audits/build PASS. Propia CI Desktop39390426376 verde ambos intento1,1490/1445
+UI/API (4 OpenAPI skips/job),19 casos source ejecutados+1 omitido/job,27 media
+ambos.91e871c/3db1c52 LOCALES conectan fuentes a tres vistas/modal mediante
+inyección explícita y timers existentes, incluido recovery del render de gráfica
+con datos idénticos;438 Windows/Linux PASS. Publicación/CI propias y continuidad
+pendientes. Main no inyecta aún la fuente API.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
 delimita el orden. Sin transporte físico, cambios de esquema DB ni cambios
 Mobile nuevos. Push nuevo pendiente.
@@ -37,8 +41,8 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `8720cff` autorizado; CI39388894150 SUCCESS ambos intento1,1470/1425 UI/API,3 skips OpenAPI por job | `d6b973c` fuentes de monitoreo preparadas;268 finales Windows/Linux PASS, publicación/CI propias pendientes |
-| Web `feature-valencia` | `4cbe5a8` autorizado; CI39343204713 SUCCESS backend/frontend intento1,245 Laravel/20 Node/audits/build PASS | `874339c` resumen de telemetría aditivo;257 Laravel/2676 aserciones PASS, publicación/CI propias pendientes |
+| Desktop `feature/db-v2` | `2a9b55c` autorizado; CI39390426376 SUCCESS ambos intento1,1490/1445 UI/API,4 skips OpenAPI/job | `91e871c`/`3db1c52` vistas API opcionales y recovery del render;438 Windows/Linux PASS, publicación/CI propias pendientes |
+| Web `feature-valencia` | `874339c` autorizado; CI39390425777 SUCCESS backend/frontend intento1,257 Laravel/2676 aserciones,20 Node/audits/build PASS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
@@ -214,6 +218,53 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 - Perfiles de esta revisión: 1080p 100/125 % y 2K 125/150 %.
 
 ## Último bloque confirmado
+
+2026-10-20: autorización de Web874339c y Desktopd6b973c/2a9b55c cumplida;
+remotos exactos874339ca947cd7712f0e90bde90934392065396b/
+2a9b55cb21800e33b866486318bd483b131b4b1c. Propia CI Web39390425777 SUCCESS
+backend/frontend intento1:257 Laravel/2676 aserciones,13 Node cámara+7 estilos,
+audits PHP/npm sin vulnerabilidades y build PASS. Propia CI Desktop39390426376
+SUCCESS ambos intento1:1490/1445 UI/API (4 OpenAPI skips/job), source20
+enumeradas=19 ejecutadas+1 contrato cross-repo omitido por job;27 media ambos,
+runtime/lifecycle/renders/artifacts verdes. No atribuirlas al nuevo91e871c.
+
+91e871c LOCAL añade api_source opcional a Inicio/Sensores/Hortalizas y al modal
+de sensor. Core permanece como ruta predeterminada explícita mientras Main no
+inyecta API; no es fallback ante error API. Workers capturan source/contexto
+(generación/UUID/cliente/config) antes de encolar, no QWidget/getter actor Core.
+Reutiliza timers5s Inicio/Sensores y15s Cultivos; catálogos vacíos/fallos READ se
+recuperan automáticamente en vistas visibles. Modal de sensor reusa el timer
+de Sensores tras fallo; no nuevo polling owner ni retry de WRITE.
+
+Inicio presenta valores/gauges con fecha por sensor y refresca gráficas con
+datos API suministrados al renderer existente, sin SQL en esa ruta. Promedios
+ausentes no se dibujan como cero; chart Core conserva compatibilidad. No repinta
+gráficas idénticas, pero sí reconsulta API; esto es estado de widget, no caché de
+lectura. Error de consulta distinto de vacío; al ocultar/cambiar cuenta/sitio
+limpia valores/rangos/gráficas. Nombres API plain text/tooltip escapado.
+
+Cultivos usa crop_key en tarjetas/selector y controller de selección compartido
+de proceso; sin controller queda solo lectura. Revalida admin/scope en servidor,
+un POST y reconciliación GET, no doble Core+API ni retry; cerrar/destruir página
+no cancela lo aceptado. Emite api_crop_changed(str), no el signal Core(int);
+Inicio reconsulta autoridad al recibirlo. Rangos ausentes dicen «Sin rango
+configurado». Cámara solo en ruta API opcional temporalmente deshabilitada para
+no abrir el login sidecar antiguo; cámara Core actual sin cambios. Conectar
+owner de cámara compartido al integrar Main, no dar B por terminada.
+
+3db1c52 LOCAL añade recovery del render por timer aun con payload idéntico:
+un presentationFailed no queda marcado como gráfica ya dibujada, ni pide abrir
+la aplicación para reintentar. No cambia la ruta Core ni repite escrituras.
+34 tests nuevos+guarda ambos jobs.438 finales PASS Windows16.648s/Linux34.634s
+sin skips locales; compile8/pip check/diff PASS. Pruebas Qt offscreen con respuestas
+API sintéticas, no servidor ni aceptación visual manual. Linux sin red/mount
+readonly; no DB persistente. Fallos iniciales detectaron compatibilidad del
+renderer Core, límites antiguos tras cambio de sitio y fixtures parent/rol;
+corregidos, suites finales verdes. Deprecaciones sip/matplotlib y avisos plugin
+offscreen conocidos, no fallos. No Web/Mobile/SQL/deps/hardware/servidor nuevos.
+Publicación/CI propias de91e871c/3db1c52 y continuidad pendientes; #27/Fase31 OPEN.
+
+### Fuentes de monitoreo anteriores (publicadas con2a9b55c, CI arriba)
 
 2026-10-20: autorización8370c18/8720cff cumplida; remoto exacto
 8720cff9efb1c7b7f0627ecb34f2e84c2aa95bfe. Propia CI39388894150 SUCCESS ambos
@@ -2526,15 +2577,16 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-20: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Desktop8720cff
-YA publicado; propia CI39388894150 verde ambos intento1. Web4cbe5a8 publicado
-con propia CI39343204713 verde. Web874339c y Desktopd6b973c/continuidad locales
-requieren NUEVA autorización de push a Web origin/feature-valencia y Desktop
-origin/feature/db-v2. Verificar AMBAS CI propias y después conectar estas fuentes
-a las tres vistas con workers/timers existentes, fechas por sensor y ausencia
-distinta de cero; incluir modal de características y selección sin fallback
-Core. Fuentes/API preparadas NO significan widgets migrados. No nueva
-arquitectura/pager/cache ni refresco exclusivamente manual. La deuda del feed
+Vigente2026-10-20: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Web874339c y
+Desktop2a9b55c YA publicados; CI39390425777/39390426376 propias verdes ambos
+intento1.91e871c/3db1c52 y continuidad Desktop locales requieren NUEVA autorización
+de push a Desktop origin/feature/db-v2. Verificar su propia CI y después
+auditar/adaptar lecturas de Actuadores y modal de características al mismo
+flujo API. Vistas de monitoreo/modal/selección ya admiten API por inyección;
+Main aún NO la suministra: falta cubrir rutas de dominio antes de activar el
+root global. Sin nueva arquitectura/pager/cache ni refresco exclusivamente
+manual. Cámara compartida en Main, commands/dosing y autoridad OFF/scheduler
+siguen pendientes/gated. La deuda del feed
 readings=[] sigue visible antes de migrar Historial/PDF. Selección preparada sobre
 POST atómico+GET, no rehacer como PATCH+POST ni agregar retries de WRITE.
 No conectar APIPrincipal al setter numérico Core ni activar Main con rutas

@@ -28,16 +28,25 @@ compartida: WRITE administrativa serializada, POST único+GET activo automático
 resultado incierto distinto de confirmado y controller de proceso con red fuera
 de Qt.247 Windows/Linux finales PASS en su corte. No DB/
 fallback/Qt en servicio, pager UI ni cambio de actualización automática.
-Sucesores LOCALES Web874339c/Desktopd6b973c preparan GET telemetry/summary y
+Web874339c/Desktopd6b973c publicados con2a9b55c preparan GET telemetry/summary y
 APIMonitoringSource para las tres vistas, misma API/sesión: últimos por sensor,
 AVG SQL de todo el historial y10 recientes globales, sin recorrer páginas.
 Snapshots frozen con claves/UUID, fechas originales y ausencia distinta de cero;
 rangos faltantes None, sin IDs numéricos ni fallback DB. Respuesta acotada NO
 implica coste SQL constante/snapshot atómico. Recent nuevo permite all-missing
 readings={}; contrato del feed antiguo/ingesta/Mobile no se altera.257 Laravel/
-2676 aserciones y268 Desktop por plataforma PASS; publicación/CI propias de
-estos sucesores pendientes. No timers nuevos ni wiring de widgets/Main aún.
-Main y las vistas todavía usan Core;
+2676 aserciones y268 Desktop por plataforma PASS en su corte. Propias CI
+39390425777 Web y39390426376 Desktop verdes ambos intento1 (1490/1445 UI/API,
+4 OpenAPI skips/job). Nuevo91e871c LOCAL conecta api_source opcional en
+Inicio/Sensores/Hortalizas/modal de sensor, con workers y timers existentes,
+contexto antes de encolar y sin fallback Core. Renderer acepta datos API sin
+consulta SQL; API missing no es barra0. Selección comparte controller de proceso,
+POST único+GET, key signal separado de ID Core.3db1c52 LOCAL permite reintentar
+render fallido por timer incluso con datos iguales;438 Windows/Linux PASS.
+Sin fuente API se conserva ruta Core; Main aún NO inyecta API. En la ruta API
+opcional la cámara no abre el sidecar/login antiguo; owner compartido pendiente
+de integración Main. Publicación/CI propias de91e871c/3db1c52 pendientes.
+Main y las vistas creadas por él todavía usan Core;
 no una sesión global API ni migración de dominio completa. Estado y alcance
 finito en DESKTOP_API_IDENTITY_MIGRATION.md. El diagrama inferior describe la
 ruta actual, no el destino ya implementado. Producción conserva Disabled.
