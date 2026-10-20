@@ -91,15 +91,31 @@ no una sesión global API ni migración de dominio completa. Estado y alcance
 finito en DESKTOP_API_IDENTITY_MIGRATION.md. El diagrama inferior describe la
 ruta actual, no el destino ya implementado. Producción conserva Disabled.
 
-7e309aa LOCAL prepara tres lecturas Automation humanas sobre API existente,
+7e309aa publicado conf300aeb prepara tres lecturas Automation humanas sobre API existente,
 misma sesión/UUID/versión con DTO frozen/discriminados, sin ID Core, cálculo
 de horarios ni WRITE. Páginas explícitas, no listado completo ni pager UI nuevo.
-345 focalizadas Windows/Linux y6 Laravel memoria PASS; publicación/CI propias
-pendientes. DESKTOP_API_AUTOMATION_AUDIT.md distingue CRUD Automation existente
+345 focalizadas Windows/Linux y6 Laravel memoria PASS en su corte. Propia
+CI39493320734 FAILURE ambos intento1 por cuota uploader,1646/1601 UI/API PASS
+(6 skips OpenAPI/job), media27 ARM64 PASS/media amd64 SKIPPED. Limpieza autorizada
+de95 .deb/6.72GB cumplida;94 artifacts restantes intactos, sin más borrados ni
+uploader desactivado. Subidas aún rechazadas; recálculo según log, no CI verde.
+DESKTOP_API_AUTOMATION_AUDIT.md distingue CRUD Automation existente
 de CRUD humano Smart Rules ausente, ejecución global sin filtro/snapshot y
 feed/runner de calendarios Edge pendientes. is_enabled no acredita autonomía;
 next_run_at null se conserva. No segundo scheduler ni cambio de DEC-035/082.
-Mismo documento inventaría bloqueo de artifacts y limpieza propuesta NO aprobada.
+
+d36da49 LOCAL extiende ese mismo consumidor con create/update de definiciones,
+no otra API/backend: POST201 con UUID e Idempotency-Key distintos, create
+pausado/version1; PATCH200 con If-Match entero fuerte/version+1. Transporte
+clasifica412 como version_conflict. Misma APIHumanSession revalida admin/scopes/
+sitio y generación, input JSON desligado antes de auth/I/O. Un WRITE y GET
+automático por UUID; registered y current separados porque otro cliente puede
+editar entre ambas respuestas. GET coincidente no convierte timeout en éxito
+ni repite WRITE. Invalidación conserva clasificación pero descarta payload de
+cuenta.24 nuevas+guarda CI,410 focalizadas Windows/Linux y6 Laravel/33 aserciones
+memoria PASS; compile4/pip check/diff PASS. No enable/delete, scheduler, Qt,
+fallback DB/Core, controller/vistas/Main nuevos ni ejecución física. Su CI
+propia aún pendiente de publicación; no atribuirle39493320734.
 
 Desktop integra localmente un único ApplicationControlRuntime/ControlController/
 ControlExecutor de proceso. Main y Views ya no poseen el gateway activo ni otro

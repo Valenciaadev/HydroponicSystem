@@ -72,18 +72,35 @@ solo lectura.26 Qt+2 helper/1 guarda nuevos,480 focalizadas Windows/Linux PASS,
 compile7/pip check/diff PASS; API sintética/offscreen/Linux sin red/readonly.
 Push autorizado cumplido, propia CI39490648627 FAILURE ambos intento1 por cuota
 de artifacts.1621/1576 UI/API PASS (5 skips OpenAPI/job),26 nuevas/job; media27
-ARM64 PASS, media amd64 SKIPPED por uploader. No CI integral verde. Inventario
-189 artifacts/8.15GB; limpieza de95 binarios antiguos propuesta, no autorizada.
+ARM64 PASS, media amd64 SKIPPED por uploader. No CI integral verde.
+Inventario anterior189 artifacts/8.15GB. Limpieza posteriormente autorizada y
+cumplida:95 .deb/6.72GB eliminados,94 artifacts restantes intactos por IDs,
+incluidos6 paquetes de3 últimos runs verdes, capturas/evidencias; logs/código
+intactos. Binarios borrados ya no recuperables desde GitHub.
 
-7e309aa LOCAL prepara lecturas API Automation/ejecuciones con misma sesión,
+7e309aa publicado conf300aeb prepara lecturas API Automation/ejecuciones con misma sesión,
 UUID/versión/DTO frozen, sin scheduler/WRITE/DB/wiring Main.25 nuevas+guarda CI,
 345 focalizadas Windows/Linux PASS;6 Laravel/33 aserciones memoria PASS. Auditoría
 DESKTOP_API_AUTOMATION_AUDIT.md demuestra que faltan CRUD humano Smart Rules,
 filtro/proyección histórica y sync/runner de calendarios Edge. No usar feed de
-dispositivo desde cliente ni inventar próxima ejecución/ACK. Tras mantenimiento
-de cuota autorizado y CI propia, seguir con WRITE Automation versionado sin
-retry y extensiones humanas apropiadas. No implementación de esas extensiones
-por este bloque; publicación/CI propias del lector aún pendientes.
+dispositivo desde cliente ni inventar próxima ejecución/ACK. Propia
+CI39493320734 FAILURE ambos intento1 por cuota todavía rechazada tras limpieza:1646/1601
+UI/API PASS (6 skips OpenAPI/job), scripts26 amd64, media27 ARM64 PASS/media
+amd64 SKIPPED tras uploader. No CI verde ni rerun ciego; recálculo6–12h según log.
+
+d36da49 LOCAL prepara create/update de definiciones Automation misma API/sesión:
+POST201 pausado/version1/UUID e idempotencia separados, PATCH200 If-Match/version+1,
+412 explícito y GET automático por UUID sin retry WRITE. Respuesta registrada
+y definición actual separadas, timeout conserva incertidumbre aunque GET coincida;
+guardas de rol/scope/sitio/generación y payload de cuenta descartado tras logout.
+24 nuevas+guarda CI ambos jobs/paths;410 focalizadas Windows6.670s/Linux8.752s
+PASS sin skips locales,6 Laravel/33 aserciones SQLite memoria PASS2.25s,
+compile4/pip check/diff PASS. Linux sin red/readonly y API HTTPS sintética;
+no prueba contra servidor real. No enable/delete/controller/vistas/Main nuevos,
+scheduler ni cambios Web/Mobile/contrato. Su push/CI propios pendientes.
+Después preparar controller de proceso para definiciones y wiring opcional,
+resolviendo completitud/historial antes de presentar totales/ausencias falsas;
+extensiones humanas faltantes siguen pendientes, no registrarlas como realizadas.
 Main aún Core, sin hardware/transporte nuevo; luego resto de ports/cuentas/Main.
 No #27 cerrada, deployment,
 hardware ni aceptación real. No cambios nuevos Web/Mobile/esquema DB/deps.

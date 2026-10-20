@@ -50,13 +50,20 @@ sin fallback Core, retry de WRITE ni activación de Main/hardware.26 nuevas Qt,
 Push autorizado cumplido. Propia CI39490648627 FAILURE ambos intento1 por cuota
 de almacenamiento de artifacts: UI/API1621/1576 PASS (5 skips OpenAPI/job),26
 vistas nuevas por job; media27 ARM64 PASS, media amd64 SKIPPED tras uploader.
-No declarar CI verde. Inventario189 artifacts/8.15GB; limpieza NO autorizada.
-7e309aa LOCAL prepara lecturas Automation/ejecuciones misma sesión/UUID/versión,
-sin mutaciones/scheduler/wiring Main.25 nuevas+guarda CI;345 focalizadas PASS
-Windows/Linux sin skips;6 Laravel/33 aserciones memoria PASS. Auditoría identifica
-CRUD humano Smart Rules, filtro/proyección de ejecuciones y sync/runner de
-calendarios faltantes. DESKTOP_API_AUTOMATION_AUDIT.md detalla deuda y limpieza
-propuesta acotada; no desactivar uploader ni borrar artifacts sin autorización.
+No declarar CI verde. Limpieza autorizada cumplida: exactamente95 paquetes .deb
+antiguos/6724048363 bytes eliminados;94 artifacts restantes intactos por igualdad
+de IDs, incluidos6 paquetes de los3 últimos runs verdes y capturas/evidencias.
+7e309aa publicado conf300aeb prepara lecturas Automation/ejecuciones misma
+sesión/UUID/versión. Propia CI39493320734 FAILURE ambos intento1 por cuota aún
+rechazada tras limpieza:1646/1601 UI/API PASS (6 skips OpenAPI/job), scripts26 amd64,
+media27 ARM64 PASS/media amd64 SKIPPED tras uploader. No rerun ciego.
+d36da49 LOCAL prepara create/update de definiciones Automation: POST201 pausado,
+UUID/idempotencia y PATCH200 con If-Match/version;412 explícito, GET automático
+por UUID sin retry WRITE.24 nuevas+guarda CI;410 focalizadas Windows6.670s y
+Linux8.752s PASS sin skips;6 Laravel/33 aserciones memoria PASS2.25s.
+Sin enable/delete/scheduler/wiring UI/Main. Auditoría identifica CRUD humano
+Smart Rules, filtro/proyección de ejecuciones y sync/runner de calendarios
+faltantes. DESKTOP_API_AUTOMATION_AUDIT.md detalla deuda y limpieza cumplida.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
 delimita el orden. Sin transporte físico, cambios de esquema DB ni cambios
 Mobile nuevos. Push nuevo pendiente.
@@ -69,7 +76,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `a58ef69` autorizado; CI39490648627 FAILURE ambos por cuota uploader, UI/API1621/1576 PASS; CI integral bloqueada | `7e309aa` lecturas Automation/ejecuciones;345 focalizadas Windows/Linux y6 Laravel PASS, publicación/CI propias pendientes |
+| Desktop `feature/db-v2` | `f300aeb` autorizado; CI39493320734 FAILURE ambos por cuota uploader, UI/API1646/1601 PASS; CI integral bloqueada | `d36da49` create/update Automation versionado;410 focalizadas Windows/Linux y6 Laravel PASS, publicación/CI propias pendientes |
 | Web `feature-valencia` | `874339c` autorizado; CI39390425777 SUCCESS backend/frontend intento1,257 Laravel/2676 aserciones,20 Node/audits/build PASS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -428,9 +435,9 @@ intento1 por `Artifact storage quota has been hit`:1621/1576 UI/API PASS (5
 skips OpenAPI/job),26 nuevas vistas confirmadas/job/scripts25 amd64 PASS.
 Build/runtime/lifecycle/renders ejecutados PASS; media27 ARM64 PASS, media
 amd64/subida de paquete posteriores SKIPPED por uploader. No CI verde ni
-rerun ciego. Detalle y limpieza acotada propuesta en auditoría siguiente.
+rerun ciego. Detalle y limpieza acotada cumplida en auditoría siguiente.
 
-### Auditoría y lecturas Automation — 7e309aa LOCAL
+### Auditoría y lecturas Automation — 7e309aa publicado conf300aeb
 
 DESKTOP_API_AUTOMATION_AUDIT.md compara contratos con vistas/servicios reales.
 API Automation ya existe y usa UUID, POST pausado/idempotencia, If-Match/version
@@ -448,16 +455,35 @@ lista; sin UI pager/cache/spool, mutaciones, retry, DB/fallback o wiring Main.
 25 nuevas+guarda CI;345 focalizadas finales PASS Windows8.520s/Linux8.305s
 sin skips locales, compile3/pip check/diff PASS.6 Laravel AutomationApiTest/
 33 aserciones memoria PASS1.86s. No servidor/hardware/aceptación manual ni
-cambio Web/Mobile/esquema/deps. Publicación/CI propias de7e309aa pendientes.
+cambio Web/Mobile/esquema/deps. Publicado conf300aeb por autorización; propia
+CI39493320734 FAILURE ambos intento1 por cuota uploader,1646/1601 UI/API PASS
+(6 skips OpenAPI/job), scripts26 amd64, media27 ARM64 PASS/media amd64 SKIPPED.
 
-Inventario remoto read-only:189 artifacts/8154530311 bytes. Propuesta NO
-autorizada: eliminar solo95 binarios .deb antiguos (~6.72GB) de feature/db-v2,
-conservar ambas arquitecturas de los3 últimos runs verdes y todas las matrices/
-evidencias, código/runs/logs. Revalidar targets antes de borrar; recálculo cuota
-puede tardar6–12h según log. Sin borrados ni cambios a uploader/plan de pago.
-Primero resolver ese gate de mantenimiento y verificar CI; después consumidor
-WRITE Automation existente/versionado sin retry y extensiones humanas faltantes.
-No activar Main/hardware ni cerrar #27/Fase31.
+Limpieza95 .deb antiguos de feature/db-v2 autorizada y cumplida. Inventario
+revalidado antes y después:95 eliminados/6724048363 bytes,94 restantes intactos
+por IDs/1430481948 bytes. Conservados6 paquetes de3 últimos runs verdes,
+84 matrices/capturas,4 evidencias ecosistema y código/runs/logs. Sin otros
+borrados/cambios de uploader/plan de pago. Binarios borrados ya no descargables.
+GitHub sigue informando cuota tras limpieza y recálculo cada6–12h; no se ha
+comprobado saldo disponible después del recálculo ni se garantiza que baste.
+No repetir borrado ni CI a ciegas. Una candidata posterior debe pasar también
+media amd64/artifacts omitidos antes de declarar verde el mantenimiento.
+
+### Definiciones Automation versionadas — d36da49 LOCAL
+
+APIAutomations create/update sobre CRUD existente/misma sesión: POST201
+pausado/version1 con UUID e idempotencia separados, PATCH200 con If-Match fuerte
+y version+1,412 version_conflict explícito. Solo nombre/acción/horario, sin
+enable/delete/scheduler. JSON desligado antes de auth/I/O, guardas de generación/
+config/rol/scope/sitio. Un WRITE y GET automático por UUID, sin retry; registered
+y current separados por posible edición concurrente. GET no confirma un timeout;
+logout descarta payload de cuenta sin fingir rollback. No Qt/DB/Core ni wiring
+controller/vistas/Main.24 nuevas+guarda CI,410 focalizadas Windows6.670s y
+Linux8.752s PASS sin skips locales;6 Laravel/33 aserciones SQLite memoria
+PASS2.25s, compile4/pip check/diff PASS. Linux sin red/readonly/HTTPS sintético,
+no servidor/hardware real. Su publicación/CI propia pendiente. Siguiente:
+controller de proceso/patrón existente y wiring opcional, luego completitud/
+historial/Smart Rules humanos aditivos. No cerrar #27/Fase31 ni activar Main.
 
 ### Fuentes de monitoreo anteriores (publicadas con2a9b55c, CI arriba)
 
@@ -2773,23 +2799,27 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 ## Siguiente acción EXACTA
 
 Vigente2026-10-20: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Web874339c y
-Desktopa58ef69 YA publicados. CI39490648627 FAILURE ambos intento1 por cuota
-de artifacts, no por suites UI/API1621/1576 (5 skips OpenAPI/job); media27 ARM64
-PASS, media amd64 SKIPPED tras uploader. No CI verde ni repetir a ciegas.
-DESKTOP_API_AUTOMATION_AUDIT.md fija inventario, propuesta acotada y evidencia:
-solicitar autorización de borrado antes de eliminar95 binarios antiguos,
-conservando6 paquetes de los3 últimos runs verdes y todas las capturas/evidencias.
-No borrar código/logs/runs ni desactivar uploader. Revalidar targets; cuota puede
-demorar recálculo6–12h según log, sin garantía inmediata. Después comprobar
-disponibilidad y repetir fallidos a58ef69 para cerrar evidencia omitida.
-7e309aa y continuidad Desktop locales requieren NUEVA autorización de push a
-Desktop origin/feature/db-v2. Verificar CI propia, no atribuirle la del anterior.
-Auditoría ya completada; lecturas Automation/ejecuciones preparadas sin Main.
-Siguiente implementación: consumidor WRITE de Automation con POST pausado/
-idempotente, If-Match/version y412 explícito, consulta de resultado sin retry.
-Sin habilitar horarios ni activar Main. Después filtro/proyección histórica de
-ejecuciones y API humana Smart Rules aditivos/probados. No reutilizar feed sync
-de dispositivo como CRUD humano ni inventar equivalencia entre modelos.
+Desktop7e309aa/f300aeb YA publicados. Limpieza95 .deb/6.72GB autorizada y cumplida;
+94 artifacts restantes intactos,6 paquetes de los3 últimos runs verdes y todas
+las capturas/evidencias conservados. No repetir borrado ni ampliar targets.
+Propia CI39493320734 FAILURE ambos intento1 por cuota todavía rechazada tras limpieza:
+1646/1601 UI/API PASS (6 skips OpenAPI/job), scripts26 amd64, media27 ARM64 PASS,
+media amd64 SKIPPED tras uploader. GitHub indica recálculo6–12h; no garantía
+inmediata ni CI verde. No desactivar uploader ni repetir runs a ciegas. Verificar
+una CI nueva/rerun cuando cuota permita subida, incluyendo pasos omitidos;
+no es necesario repetir además a58ef69 si la candidata posterior cubre todo.
+d36da49 y continuidad Desktop requieren NUEVA autorización de push a
+Desktop origin/feature/db-v2. Consumidor WRITE ya preparado/probado: create
+pausado/version1, PATCH If-Match/version+1,412 explícito, resultado incierto y
+GET automático separado sin retry.410 focalizadas Windows/Linux y6 Laravel PASS.
+Tras autorización, verificar su CI propia/causa y preparar controller de proceso
+para esas definiciones con red fuera de Qt, misma sesión y busy hasta entrega;
+reutilizar el patrón de control existente, no otro runtime/cache/scheduler.
+Después wiring opcional de AutomationView y contratos aditivos mínimos para
+completitud/listado e historial (filtro/proyección), sin confundir una página
+con totales. API humana Smart Rules aún falta. No habilitar horarios ni activar
+Main por este slice. No reutilizar feed sync de dispositivo como CRUD humano
+ni inventar equivalencia entre modelos.
 Actuadores/modal dosis YA admiten writer opcional probado, misma sesión/source,
 sin DB/gateway/actor Core ni WRITE retry/ml→tiempo. Sin writer siguen lectura.
 Vigencia manual5min coincide con Web auditado. No rehacer controller/consumer

@@ -452,7 +452,7 @@ CI39490648627 FAILURE ambos intento1 por cuota artifact uploader:1621/1576
 UI/API PASS (5 OpenAPI skips/job),26 nuevas/job; media27 ARM64 PASS, media
 amd64 SKIPPED tras fallo. No CI integral verde. No rerun ciego ni borrados.
 
-## Automatizaciones/ejecuciones: auditoría y lector7e309aa LOCAL
+## Automatizaciones/ejecuciones: lector7e309aa publicado y writer local
 
 DESKTOP_API_AUTOMATION_AUDIT.md registra fuentes, diferencias y orden finito.
 CRUD Automation existente conserva UUID/versión/If-Match/idempotencia, pero
@@ -470,13 +470,30 @@ se convierte silenciosamente en «todas las reglas/ejecuciones».25 nuevas+guard
 CI ambos jobs/paths,345 focalizadas PASS Windows8.520s/Linux8.305s sin skips;
 compile3/pip check/diff PASS.6 Laravel/33 aserciones SQLite memoria PASS1.86s.
 API sintética/Linux sin red/readonly; no servidor/hardware/aceptación manual.
-Publicación/CI propias pendientes; bloqueo externo de cuota y propuesta de
-limpieza limitada pendientes de autorización, detallados en auditoría.
+Publicado conf300aeb por autorización. Propia CI39493320734 FAILURE ambos
+intento1 por cuota uploader:1646/1601 UI/API PASS (6 skips OpenAPI/job), scripts26
+amd64, media27 ARM64 PASS/media amd64 SKIPPED tras uploader. Limpieza autorizada
+de95 .deb/6724048363 bytes cumplida;94 artifacts restantes intactos por IDs,
+incluidos6 paquetes de3 últimos verdes y capturas/evidencias. No otros borrados
+ni uploader desactivado. Log indica recálculo6–12h, no CI integral verde.
 
-Después de resolver cuota/CI y publicar con autorización: consumidor WRITE
-Automation versionado sin retry; luego extensiones aditivas de ejecuciones y
-gestión humana Smart Rules. Autoridad OFF/scheduler, root Main/cámara, cuentas,
-resto de ports y aceptación conservan límites/gates, no B completa.
+d36da49 LOCAL prepara create/update de definiciones sobre el CRUD existente:
+POST201 UUID e idempotencia separados, pausado/version1; PATCH200 If-Match entero
+fuerte/version+1 y412 version_conflict explícito. Admite solo nombre/acción/
+horario, no is_enabled/delete. JSON desligado antes de auth/I/O y sesión revalida
+rol/admin/scopes/sitio/generación, sin Core/DB. Un WRITE+GET automático por UUID,
+sin retries. registered no se confunde con current (otro escritor puede editar
+entre respuestas); GET coincidente no confirma una escritura ambigua. Logout
+descarta payload de cuenta, sin fingir rollback.24 nuevas+guarda CI,410
+focalizadas Windows6.670s/Linux8.752s PASS sin skips locales;6 Laravel/33
+aserciones memoria PASS2.25s, compile4/pip check/diff PASS. Su publicación/CI
+propias pendientes; no está cableado a controller/vistas/Main ni scheduler.
+
+Después de publicar con nueva autorización/verificar CI: controller de proceso
+para definiciones con patrón existente/busy hasta entrega, luego wiring opcional
+y extensiones aditivas de completitud/listado/ejecuciones y gestión humana Smart
+Rules. Autoridad OFF/scheduler, root Main/cámara, cuentas, resto de ports y
+aceptación conservan límites/gates, no B completa.
 
 ## Trabajo restante finito y orden
 
@@ -490,8 +507,10 @@ resto de ports y aceptación conservan límites/gates, no B completa.
    solo lectura c13674d publicada con6fb5f99. Consumidor commands/dosing c7d5941
    publicado conff38b18; controller a811ab3 publicado conabdca0f. Writer opcional
    Actuadores/modal73a23fc publicado cona58ef69 (CI bloqueada por cuota). Auditoría
-   Automation/Reglas completada y lector7e309aa local probado; siguiente WRITE
-   Automation versionado y contratos humanos faltantes según auditoría.
+   Automation/Reglas completada y lector7e309aa publicado conf300aeb, CI también
+   bloqueada por cuota pese a limpieza autorizada/cumplida. Consumidor create/
+   update versionado d36da49 local probado; siguiente controller de proceso,
+   wiring opcional y contratos humanos faltantes según auditoría.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
    alcance real de páginas/últimos datos.
