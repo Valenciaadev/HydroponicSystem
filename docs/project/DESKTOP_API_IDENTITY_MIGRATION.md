@@ -1,6 +1,6 @@
 # Desktop — migración B: un mismo flujo API
 
-2026-10-19. **B aceptada por el usuario; migración parcial, no terminada.**
+2026-10-20. **B aceptada por el usuario; migración parcial, no terminada.**
 Desktop #27/Fase31 sigue OPEN. Sustituye como destino el doble login de DEC-080.
 No autoriza deployment, secretos, hardware ni contratos incompatibles.
 No implementar A como paso intermedio.
@@ -260,12 +260,51 @@ Linux8.237s, sin skips locales; compile5/pip check/diff PASS. Caso con transport
 cliente/sesión reales y HTTPS controlado, no servidor desplegado; tests cubren
 timeout tras cambio, fallo GET, permisos/UUID, refresh, sesión/sitio, cola, doble
 clic y señales reentrantes. Linux efímero sin red/workspace solo lectura. No
-Web/Mobile/SQL/dependencias/hardware/servidor nuevos. Publicación/CI propias
-pendientes. Main y vistas todavía Core: B NO terminada ni #27 cerrada.
+Web/Mobile/SQL/dependencias/hardware/servidor nuevos en ese corte. Publicado con
+8720cff por autorización posterior: propiaCI39388894150 SUCCESS ambos intento1,
+1470/1425 UI/API (3 OpenAPI skips/job),30 nuevos de selección por job y27 media
+ambos, runtime/lifecycle/renders/artifacts verdes. Main y vistas todavía Core:
+B NO terminada ni #27 cerrada. No atribuir esa CI a los sucesores siguientes.
 
-Siguiente: adaptar lecturas de Inicio/Sensores/Hortalizas a DTO API/keys sin
-conectar UUID a IDs Core; conservar refresco automático y revisar páginas/
-últimas lecturas/readings vacías. No nuevo pager UI, cache/spool ni congelación.
+## Fuentes de monitoreo preparadas: Web874339c/Desktopd6b973c LOCALES
+
+La auditoría comprobó que Sensores requiere latest no ausente por sensor y que
+gráficas de Inicio consultan AVG de todo el historial y10 recientes globales.
+No es equivalente a la última página ni al Dashboard Web por cultivo. Core
+SyncIngestRepository admite batches sin measurement_values si todos los sensores
+son no-ok; readings=[] es deuda real del feed antiguo, no solo fixture.
+
+Web874339c añade únicamente GET telemetry/summary autenticado con sitio/scopes/
+throttle existentes. Respuesta máxima6 latest,6 averages,10 recent; AVG/COUNT
+en SQL sin materializar el historial en Desktop/PHP. Fechas individuales, cero
+real, null/count0 ausente, empates UUID como feed. Nuevo SummaryMeasurement
+permite readings={} para todo ausente. No modifica el contrato feed/ingesta ni
+Mobile; antes de migrar Historial/PDF tratar explícitamente esa deuda. Respuesta
+pequeña no garantiza SQL de tiempo constante ni snapshot multiquery atómico.
+
+[APIMonitoringSource](../../services/api_monitoring_source.py) compone los GET
+ya existentes + [APIMonitoring.summary](../../services/api_monitoring.py), con
+una sesión, config/cliente y generación explícita capturada ANTES de encolar.
+Snapshots frozen para sensors/home/crops, sensores activos ordenados, selección
+crop_key/cycle_uuid, rangos faltantes None en vez del cero del adapter legacy.
+No Qt, DB, IDs Core, fallback, caché, polling nuevo ni WRITE. Error en cualquier
+sublectura falla el snapshot completo; no simula éxito vacío ni conserva una
+caché. Cada call siguiente consulta otra vez; los timers existentes de la vista
+deberán controlar actualización/recuperación al conectarlo. No prometer snapshot
+atómico entre endpoints ni actualización push.
+
+20 tests nuevos + guarda en ambos jobs;268 finales PASS Windows2.844s/Linux4.937s
+sin skips locales, compile4/pip check/diff PASS.257 Laravel/2676 aserciones11.85s,
+47 focales/1155 aserciones3.00s, syntax5/Pint PASS. SQLite memoria y Linux
+efímero sin red/mount readonly; HTTPS controlado, no servidor real ni prueba
+MariaDB de volumen. Sin schema/deps/hardware/servidor ni wiring de widgets.
+Publicación/CI propias de Web874339c/Desktopd6b973c y continuidad pendientes.
+
+Siguiente tras autorización/publicación/CI: conectar fuentes a workers/timers
+de Inicio/Sensores/Hortalizas y modal de sensor, sin activar Main con rutas
+alcanzables incompatibles. Mantener selección API POST único+GET ya preparada;
+probar refresh automático, cambios de cuenta/sitio y fallo de red sin DB fallback.
+No nuevo pager UI, cache/spool ni congelación/refresco exclusivamente manual.
 
 ## Trabajo restante finito y orden
 
@@ -274,7 +313,8 @@ conectar UUID a IDs Core; conservar refresco automático y revisar páginas/
    Core actual ni activar un login que abra mutaciones incompatibles.
 2. Migrar ports de lecturas/mutaciones Desktop a API con la misma sesión.
    Catálogos preparados en a5c0c2f y ciclos/telemetría en c30c98f; siguiente:
-   adaptar fuentes de Inicio/Sensores/Hortalizas. Selección preparada en8370c18 sobre
+   fuentes preparadas d6b973c (local, requiere Web874339c local), conectar widgets/
+   timers/modal de sensor. Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
    alcance real de páginas/últimos datos.
    Conservar workers/guardas útiles, filtros y refresco automático; no convertir

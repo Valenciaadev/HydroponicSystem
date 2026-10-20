@@ -1,6 +1,6 @@
 # HydroBox — Estado actual
 
-Actualizado: **2026-10-19**. Leer junto con `AGENTS.md`; Git y código real
+Actualizado: **2026-10-20**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
 HD-022 / Desktop #27: push autorizado c1c1cf2/4af999f cumplido. Guía de operación
 y matriz A01–A12 publicadas; docs-only sin CI nueva por paths. CI previa de
@@ -18,11 +18,16 @@ c30c98f/cbcc761 publicados por autorización; CI39341538846 SUCCESS ambos intent
 1440/1395 UI/API (3 skips OpenAPI por job), monitoreo28 ejecutadas+1 omitida.
 Web4cbe5a8 y Desktopc6aa2cb publicados por autorización. CI Web39343204713
 SUCCESS backend/frontend intento1:245 Laravel/2563 aserciones,20 Node,
-audits/build PASS.8370c18 local prepara POST único de selección+GET automático
-con sesión compartida y red fuera de Qt;247 finales Windows/Linux PASS.
-No wiring Main/vistas; publicación/CI Desktop propias pendientes.
+audits/build PASS.8370c18/8720cff publicados por autorización; propia
+CI39388894150 SUCCESS ambos intento1 sobre8720cff,1470/1425 UI/API (3 skips
+OpenAPI por job),30 casos de selección confirmados por job y27 media ambos.
+Nuevos locales Web874339c y Desktopd6b973c preparan resumen API acotado y
+fuentes de Inicio/Sensores/Hortalizas;257 Laravel/2676 aserciones y268 Desktop
+Windows/Linux PASS. Publicación/CI propias de estos nuevos commits pendientes.
+No wiring Main/vistas todavía.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
-delimita el orden. Sin transporte físico/SQL/Mobile nuevos. Push nuevo pendiente.
+delimita el orden. Sin transporte físico, cambios de esquema DB ni cambios
+Mobile nuevos. Push nuevo pendiente.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
 #27 sigue abierta; cierre de
 documentación/aceptación pendientes. Servidor doméstico inventariado; acceso
@@ -32,8 +37,8 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `c6aa2cb` autorizado, docs-only sin CI nueva por paths; runtime cbcc761/CI39341538846 verde ambos | `8370c18` selección API preparada;247 finales Windows/Linux PASS, publicación/CI propias pendientes |
-| Web `feature-valencia` | `4cbe5a8` autorizado; CI39343204713 SUCCESS backend/frontend intento1,245 Laravel/20 Node/audits/build PASS | sin cambios nuevos |
+| Desktop `feature/db-v2` | `8720cff` autorizado; CI39388894150 SUCCESS ambos intento1,1470/1425 UI/API,3 skips OpenAPI por job | `d6b973c` fuentes de monitoreo preparadas;268 finales Windows/Linux PASS, publicación/CI propias pendientes |
+| Web `feature-valencia` | `4cbe5a8` autorizado; CI39343204713 SUCCESS backend/frontend intento1,245 Laravel/20 Node/audits/build PASS | `874339c` resumen de telemetría aditivo;257 Laravel/2676 aserciones PASS, publicación/CI propias pendientes |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
@@ -210,12 +215,53 @@ No modificar `../Firmware/`, `../Legacy-Reference/`, DB persistente ni secretos.
 
 ## Último bloque confirmado
 
+2026-10-20: autorización8370c18/8720cff cumplida; remoto exacto
+8720cff9efb1c7b7f0627ecb34f2e84c2aa95bfe. Propia CI39388894150 SUCCESS ambos
+intento1:1470/1425 UI/API (3 OpenAPI skips cada uno por checkout standalone),
+30 pruebas nuevas de selección enumeradas/ejecutadas por job,27 media ambos;
+runtime, lifecycle, renders y artifacts verdes. No es CI de los sucesores locales.
+
+Auditoría de vistas: Sensores requiere último valor NO ausente por sensor, no
+el último evento global. Inicio usa AVG de todo el historial y10 snapshots
+recientes globales, no el Dashboard Web filtrado por cultivo. La primera página
+no basta para últimos valores ni AVG; tampoco descargar todo el historial al
+cliente. Core/SyncIngestRepository permite batches sin valores (todos no-ok),
+por lo que readings=[] no es solo un fixture artificial. La ruta antigua del
+feed tiene deuda de contrato para ese caso; no se cambió silenciosamente.
+
+Web874339c LOCAL añade GET telemetry/summary a la misma API/sitio/scope humano
+telemetry:read/throttle. Respuesta máxima6 latest+6 averages+10 recent; AVG/COUNT
+en SQL, fechas captured_at individuales, empate UUID como feed. Recent nuevo
+admite readings={} y nunca inventa cero; ingesta/feed/Mobile sin cambios. No
+promete snapshot atómico de consultas concurrentes ni SQL de tiempo constante.
+Sin migrations/schema/deps ni otra API/cuenta/autoridad.
+
+Desktopd6b973c LOCAL prepara APIMonitoring.summary y APIMonitoringSource con
+snapshots frozen para las tres vistas; sensores activos/ordenados, selección
+por crop_key/cycle_uuid y rangos ausentes None (no0). Una sesión/configuración,
+generación exigida ANTES de encolar y guardas entre sublecturas; sin Qt/DB,
+fallback, retry, cache, nuevo polling owner ni mutaciones. Cualquier sublectura
+fallida falla el snapshot completo, no lo presenta como lista vacía/caché.
+Main/widgets NO conectados aún; mantener timers existentes al integrar y probar
+recuperación automática, modal de sensor y selección API sin rutas Core ocultas.
+
+20 tests nuevos+guarda CI;268 finales PASS Windows2.844s/Linux4.937s sin skips
+locales, compile4/pip check/diff PASS. Linux efímero sin red/mount readonly;
+HTTPS controlado sintético, no servidor desplegado. Laravel completo257/2676
+aserciones11.85s,47 focales/1155 aserciones3.00s,PHP syntax5/Pint PASS, SQLite
+memoria. Primer comando PHP sandbox no abrió bootstrap; repetido elevado con
+misma DB :memory: PASS, sin instalar paquetes ni tocar DB DEV. No nuevo test
+de volumen MariaDB ni aceptación visual/UI API. Publicación/CI propias de
+Web874339c/Desktopd6b973c y este checkpoint pendientes. #27/Fase31 sigue OPEN.
+
+### Selección API Desktop anterior (publicada con8720cff y verificada arriba)
+
 2026-10-19: autorización Web4cbe5a8/Desktopc6aa2cb cumplida, remotos exactos
 4cbe5a879f73c5e40743c0298c77a76a9ac5847d/c6aa2cbeff95951375f7a84c292a6a9c4b35a9b7.
 CI Web39343204713 SUCCESS backend/frontend intento1:245 Laravel/2563 aserciones,
 13 Node cámara+7 estilos, audits PHP/npm y build PASS. Desktop documental sin
 CI nueva por paths; runtimecbcc761 conserva CI39341538846 verde, no heredarla
-a8370c18 posterior. Ese código local prepara APICropSelection/controller con
+a8370c18 posterior (ya publicado/verificado después con8720cff arriba). Ese código prepara APICropSelection/controller con
 UNA sesión API: POST una vez y GET activo automático, sin retry/DB/Core ni
 otro login. Conserva resultado confirmado/rechazado/no enviado/incierto; GET
 no prueba que un POST sin respuesta se ejecutó, fallo READ no niega confirmación.
@@ -2480,13 +2526,16 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-19: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Web4cbe5a8 y
-Desktopc6aa2cb YA publicados; CI Web39343204713 propia verde ambos intento1.
-8370c18 y continuidad Desktop locales requieren NUEVA autorización de push a
-origin/feature/db-v2. Verificar su propia CI y después adaptar las lecturas de
-Inicio/Sensores/Hortalizas a DTO API/keys, conservando refresco automático,
-scopes/contexto y ausencia distinta de cero. Revisar páginas/últimas lecturas y
-el fixture readings=[] antes de activar fuentes. Selección ya preparada sobre
+Vigente2026-10-20: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Desktop8720cff
+YA publicado; propia CI39388894150 verde ambos intento1. Web4cbe5a8 publicado
+con propia CI39343204713 verde. Web874339c y Desktopd6b973c/continuidad locales
+requieren NUEVA autorización de push a Web origin/feature-valencia y Desktop
+origin/feature/db-v2. Verificar AMBAS CI propias y después conectar estas fuentes
+a las tres vistas con workers/timers existentes, fechas por sensor y ausencia
+distinta de cero; incluir modal de características y selección sin fallback
+Core. Fuentes/API preparadas NO significan widgets migrados. No nueva
+arquitectura/pager/cache ni refresco exclusivamente manual. La deuda del feed
+readings=[] sigue visible antes de migrar Historial/PDF. Selección preparada sobre
 POST atómico+GET, no rehacer como PATCH+POST ni agregar retries de WRITE.
 No conectar APIPrincipal al setter numérico Core ni activar Main con rutas
 alcanzables todavía incompatibles; no segundo login/cuenta/API ni cache/spool.

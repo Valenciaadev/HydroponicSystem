@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-10-19
+Actualizado: 2026-10-20
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -22,11 +22,21 @@ PASS, publicado con cbcc761/CI39341538846 verde ambos intento1 (1440/1395 UI/API
 Extensión aditiva Web4cbe5a8 expone POST crop-selection reutilizando la
 transacción selectCrop y la idempotencia Core existentes, en vez de dos HTTP
 independientes. Publicada/CI39343204713 verde backend/frontend intento1,245
-Laravel/20 Node/audits/build.8370c18 LOCAL prepara consumidor Desktop con sesión
+Laravel/20 Node/audits/build.8370c18 publicado con8720cff/CI39388894150 verde
+ambos intento1,1470/1425 UI/API (3 skips OpenAPI/job), prepara consumidor con sesión
 compartida: WRITE administrativa serializada, POST único+GET activo automático,
 resultado incierto distinto de confirmado y controller de proceso con red fuera
-de Qt.247 Windows/Linux finales PASS; publicación/CI propias pendientes. No DB/
+de Qt.247 Windows/Linux finales PASS en su corte. No DB/
 fallback/Qt en servicio, pager UI ni cambio de actualización automática.
+Sucesores LOCALES Web874339c/Desktopd6b973c preparan GET telemetry/summary y
+APIMonitoringSource para las tres vistas, misma API/sesión: últimos por sensor,
+AVG SQL de todo el historial y10 recientes globales, sin recorrer páginas.
+Snapshots frozen con claves/UUID, fechas originales y ausencia distinta de cero;
+rangos faltantes None, sin IDs numéricos ni fallback DB. Respuesta acotada NO
+implica coste SQL constante/snapshot atómico. Recent nuevo permite all-missing
+readings={}; contrato del feed antiguo/ingesta/Mobile no se altera.257 Laravel/
+2676 aserciones y268 Desktop por plataforma PASS; publicación/CI propias de
+estos sucesores pendientes. No timers nuevos ni wiring de widgets/Main aún.
 Main y las vistas todavía usan Core;
 no una sesión global API ni migración de dominio completa. Estado y alcance
 finito en DESKTOP_API_IDENTITY_MIGRATION.md. El diagrama inferior describe la

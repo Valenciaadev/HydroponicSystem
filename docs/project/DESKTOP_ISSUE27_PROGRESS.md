@@ -1,6 +1,6 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-19. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+2026-10-20. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
@@ -12,6 +12,23 @@ se corrigen bloques acotados con evidencia, no se considera cerrada la issue
 por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
+
+2026-10-20:8370c18/8720cff publicados por autorización, propiaCI39388894150
+SUCCESS ambos intento1,1470/1425 UI/API (3 OpenAPI skips/job),30 casos nuevos
+de selección y27 media por job; runtime/lifecycle/renders/artifacts verdes.
+Sucesores LOCALES Web874339c/Desktopd6b973c preparan consulta API summary y
+fuentes inmutables de Inicio/Sensores/Hortalizas con la misma sesión humana.
+Últimos por sensor con su fecha, AVG SQL global de todo el historial y10
+recientes (sin descargar páginas ni falsa ausencia/cero); rangos faltantes None.
+Sin nuevas mutaciones/cache/polling/DB/fallback.257 Laravel/2676 aserciones y268
+Desktop Windows/Linux finales PASS;20 tests nuevos+guarda CI. Falta publicar/
+verificar CI propia y conectar fuentes a widgets/workers/timers existentes,
+incluyendo modal de sensor. Main sigue Core; B/#27 no terminadas. Feed anterior
+readings=[] queda como deuda real de snapshots all-missing de Sync, no solo
+fixture. No esquema/deps/Mobile/hardware/servidor nuevos ni UI API ya aceptada.
+
+El siguiente párrafo conserva el corte local anterior, sustituido por la
+publicación/CI de8720cff indicadas arriba:
 
 2026-10-19: Web4cbe5a8 y Desktopc6aa2cb publicados con autorización.
 CI Web39343204713 SUCCESS backend/frontend intento1,245 Laravel/20 Node,
