@@ -79,16 +79,31 @@ Push autorizado cumplido, remoto26529ead5f004392b443adcda3e396ba1bcb9216.
 Propia CI39509710857 FAILURE ambos intento1 por cuota uploader:1708/1663 UI/API
 PASS (7 OpenAPI skips/job), scripts29 amd64/media27 ARM64 PASS; media amd64
 SKIPPED tras uploader. Sin CI verde ni nuevos borrados/reruns.
-Web2256351 LOCAL amplía GET automation-executions con rule_uuid y projection=history
+Web2256351 publicado amplía GET automation-executions con rule_uuid y projection=history
 opt-in: acción almacenada en la ejecución, no definición actual. Default lean
 y manifest Mobile intactos, sin migración DB. Cursores filtrados/history ligados
 a consulta/sitio; known-empty200/unknown404 y soft-deleted conservado. No nombre/
-versión histórica disponible. Desktop5135638 LOCAL prepara consumidor history
-misma sesión/DTO frozen, una página explícita y filtro validado; modal aún NO
-conectado.13 nuevas+guarda CI,406 focalizadas Windows7.850s/Linux9.209s PASS sin
+versión histórica disponible. Desktop5135638 publicado conbf3ab65 prepara consumidor history
+misma sesión/DTO frozen, una página explícita y filtro validado.13 nuevas+guarda CI,
+406 focalizadas Windows7.850s/Linux9.209s PASS sin
 skips;262 Laravel/2736 aserciones memoria PASS10.73s,11 Automation/87 aserciones;
-compile3/PHP-l/JSON/pip check/diff PASS. Push/CI nuevos pendientes.
-Sin Main/enable/delete/duplicate/historial UI/scheduler/hardware. CRUD humano
+compile3/PHP-l/JSON/pip check/diff PASS. Push autorizado cumplido. Propia CI
+Desktop39512267271 FAILURE ambos intento1 por cuota uploader:1721/1676 UI/API
+PASS (8 skips OpenAPI/job), scripts30 amd64/media27 ARM64 PASS; media amd64
+SKIPPED tras uploader. Web39512254928 backend SUCCESS262/2736 aserciones y
+Composer audit limpio; frontend FAILURE npm audit por Vite/follow-redirects high.
+Webbc289da LOCAL parchea solo lock Vite7.3.7/follow-redirects1.16.1 y baseline
+de test, sin versión mayor/rangos/otros paquetes ni assets nuevos. npm ci,
+audit0, build y20 Node PASS locales Node26.5; push/CI propios pendientes.
+Desktop88a370c LOCAL conecta modal historial global/por UUID a API compartida:
+worker existente, ventana explícita últimas200 (no total), timer15s existente
+refresca y recupera errores sin Actualizar obligatorio; datos iguales conservan
+tabla. Acción guardada y UUID, no nombre/versión históricos inventados; lectura
+también operador sin writer.12 nuevas,480 focalizadas Windows14.619s/Linux18.815s
+PASS sin skips,62 finales/Python compile6/pip check/diff PASS. Render Linux
+sintético inspeccionado, no acceptance nativa/servidor/hardware. Push/CI nuevos
+pendientes; siguiente duplicar/eliminar versionado en API existente.
+Sin Main/enable/delete/duplicate/scheduler/hardware nuevos. CRUD humano
 Smart Rules y sync/runner de calendarios siguen faltantes.
 DESKTOP_API_AUTOMATION_AUDIT.md detalla deuda y limpieza cumplida.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
@@ -103,8 +118,8 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `26529ea` autorizado; CI39509710857 FAILURE ambos por cuota uploader, UI/API1708/1663 PASS (7 skips/job); no verde integral | `5135638` consumidor historial API opt-in;406 focalizadas Windows/Linux PASS, publicación/CI propias pendientes |
-| Web `feature-valencia` | `874339c` autorizado; CI39390425777 SUCCESS backend/frontend intento1,257 Laravel/2676 aserciones,20 Node/audits/build PASS | `2256351` filtro/proyección de ejecución almacenada, contrato aditivo;262 Laravel/2736 aserciones memoria PASS; push/CI pendientes |
+| Desktop `feature/db-v2` | `bf3ab65` autorizado; CI39512267271 FAILURE ambos por cuota uploader, UI/API1721/1676 PASS (8 skips/job); no verde integral | `88a370c` modal historial API/refresco automático;480 focalizadas Windows/Linux PASS, push/CI pendientes |
+| Web `feature-valencia` | `2256351` autorizado; CI39512254928 backend SUCCESS262/2736, frontend FAILURE npm audit2 high | `bc289da` parches compatibles Vite/follow-redirects; audit0/build/20 Node PASS locales; push/CI pendientes |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
@@ -567,8 +582,8 @@ manual/servidor/DB/hardware real. No cambios Web/Mobile/deps/esquema en ese cort
 Push cumplido; propia CI39509710857 FAILURE ambos intento1 por cuota uploader,
 1708/1663 UI/API PASS (7 skips OpenAPI/job), scripts29 amd64/media27 ARM64 PASS;
 media amd64 SKIPPED tras uploader. No CI verde ni nuevo borrado/rerun. El lector
-histórico posterior5135638/Web2256351 está descrito arriba y aún no publicado;
-no confundir esos datos preparados con modal conectado. #27/Fase31 OPEN.
+histórico posterior5135638/Web2256351 ya está publicado y su CI está descrita
+arriba, junto al modal88a370c local. #27/Fase31 OPEN.
 
 ### Fuentes de monitoreo anteriores (publicadas con2a9b55c, CI arriba)
 
@@ -2905,14 +2920,19 @@ OpenAPI/job), scripts28 amd64/media27 ARM64 PASS; media amd64 SKIPPED. No nuevos
 borrados/reruns ni CI verde. Vista/editor API f6fa780/26529ea YA publicados por
 autorización; propia CI39509710857 FAILURE ambos por cuota uploader,1708/1663
 UI/API PASS (7 skips/job), scripts29 amd64/media27 ARM64 PASS; media amd64
-SKIPPED. Web2256351 + Desktop5135638 LOCALES probados preparan filtro/proyección
-histórica opt-in y su consumidor:406 focalizadas Windows/Linux sin skips,
-262 Laravel/2736 aserciones memoria PASS. Pedir NUEVA autorización de push
-Web origin/feature-valencia y Desktop origin/feature/db-v2 con continuidad;
-verificar sus CI propias/causa sin desactivar uploader. Después conectar el
-modal de historial existente a estas lecturas fuera de Qt, global/por UUID,
-conservando guardas y recuperación automática. Presentar acción de ejecución
-y UUID de regla, no nombre/versión históricos inventados ni acción actual.
+SKIPPED. Web2256351 + Desktop5135638/bf3ab65 YA publicados por autorización:
+CI Web39512254928 backend SUCCESS262/2736, frontend FAILURE npm audit2 high;
+Desktop39512267271 FAILURE cuota uploader,1721/1676 UI/API PASS (8 skips/job),
+scripts30 amd64/media27 ARM64 PASS; media amd64 SKIPPED. No CI verde global.
+Webbc289da LOCAL corrige solo dos parches compatibles; audit0/build/20 Node
+PASS locales. Desktop88a370c LOCAL conecta modal historial API global/por UUID
+fuera de Qt, límite previo200 explícito, refresco/recovery por timer15s existente;
+480 focalizadas Windows/Linux y62 finales PASS. Pedir NUEVA autorización de
+push Web origin/feature-valencia y Desktop origin/feature/db-v2 con continuidad;
+verificar sus CI propias/causa sin desactivar audit/uploader. Después completar
+duplicación pausada y eliminación versionada de automatizaciones mediante la
+API existente, reutilizando writer/controller/confirmación, sin activar ejecución.
+Acción de ejecución y UUID, no nombre/versión históricos inventados ni acción actual.
 No declarar «sin ejecuciones» filtrando solo una página global; no introducir
 cache/spool/pager/arquitectura nueva, ejecución/ACK ni activar Main.
 Listado UI ya recorre cursores completos en worker, conteos consultados no

@@ -146,14 +146,24 @@ check/diff PASS. Propia CI39509710857 FAILURE ambos intento1 por cuota uploader:
 1708/1663 UI/API PASS (7 skips/job), scripts29 amd64/media27 ARM64 PASS; media
 amd64 SKIPPED tras uploader. Sin CI verde ni nuevos borrados/reruns.
 
-Web2256351 LOCAL amplía el GET humano automation-executions: rule_uuid opcional
+Web2256351 publicado amplía el GET humano automation-executions: rule_uuid opcional
 filtra antes de paginar y projection=history opt-in añade la acción guardada
 en cada ejecución (no la regla actual). Default lean anterior intacto, no
 esquema nuevo; IDs de la ejecución resuelven keys, no nombres históricos.
 Cursores nuevos ligados a recurso/sitio Core/regla/proyección. Desktop5135638
-LOCAL consume esa proyección con misma sesión, DTO frozen/página explícita y
-guardas; sin modal/Main aún.13 nuevas+guarda CI,406 Windows/Linux y262 Laravel
-memoria PASS; contrato OpenAPI aditivo, Mobile sin cambios. Push/CI pendientes.
+publicado conbf3ab65 consume esa proyección con misma sesión, DTO frozen/página explícita y
+guardas; sin modal/Main en ese corte.13 nuevas+guarda CI,406 Windows/Linux y262 Laravel
+memoria PASS; contrato OpenAPI aditivo, Mobile sin cambios. Propias CI: Web
+39512254928 backend SUCCESS262/2736, frontend FAILURE npm audit2 high;
+Desktop39512267271 FAILURE ambos por cuota uploader,1721/1676 UI/API PASS
+(8 skips/job), scripts30 amd64/media27 ARM64 PASS; media amd64 SKIPPED.
+Sucesor88a370c LOCAL conecta modal a esa API fuera de Qt: límite anterior200
+explícito, regla por UUID/acción almacenada, sin leer definición/catálogo actual;
+timer15s existente recupera READ/render y datos iguales conservan tabla. Guardas
+previas de sesión/cierre/reopen; operator también lee sin writer.12 nuevas,
+480 Windows/Linux PASS; sin Main/ejecución/hardware. Webbc289da LOCAL aplica
+solo dos parches compatibles del lock para el audit, sin nueva arquitectura.
+Push/CI nueva pendientes; no verde integral ni nuevos borrados/reruns.
 
 Desktop integra localmente un único ApplicationControlRuntime/ControlController/
 ControlExecutor de proceso. Main y Views ya no poseen el gateway activo ni otro

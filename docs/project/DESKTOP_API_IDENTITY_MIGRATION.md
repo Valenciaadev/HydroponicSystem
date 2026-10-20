@@ -517,12 +517,18 @@ PASS, compile5/pip check/diff PASS. Propia CI39509710857 FAILURE ambos intento1
 por cuota uploader:1708/1663 UI/API PASS (7 skips/job), scripts29 amd64/media27
 ARM64 PASS; media amd64 SKIPPED tras uploader. No CI verde ni nuevo borrado.
 
-Web2256351/Desktop5135638 LOCALES añaden filtro/proyección histórica opt-in en
+Web2256351/Desktop5135638 publicados conbf3ab65 añaden filtro/proyección histórica opt-in en
 API existente y consumidor de la misma sesión. Snapshot de acción ya en Core,
 sin migración; default lean/cursor previo/Mobile intactos. No nombre/versión
 históricos inventados.406 focalizadas Windows/Linux y262 Laravel memoria PASS;
-publicación/CI nuevas pendientes. Después conectar modal de historial existente
-en worker por UUID/global y recuperar lecturas automáticamente; luego gestión
+CI Web39512254928 backend SUCCESS/frontend npm audit high; Desktop39512267271
+FAILURE por cuota uploader (1721/1676 UI/API PASS,8 skips/job), no verde global.
+Webbc289da local parchea dependencias compatibles, audit0/build/20 Node PASS.
+Desktop88a370c local conecta modal existente a worker por UUID/global, ventana
+previa200 explícita y recuperación automática por timer15s, sin nombre/versión
+históricos inventados ni Core fallback.480 focalizadas Windows/Linux PASS.
+Push/CI nuevos pendientes; después duplicar pausada/eliminar versionado con la
+API existente antes de gestión
 humana Smart Rules aditiva. Autoridad OFF/scheduler,
 root Main/cámara, cuentas, resto de ports y
 aceptación conservan límites/gates, no B completa.
@@ -544,8 +550,9 @@ aceptación conservan límites/gates, no B completa.
    update versionado d36da49 publicado conc558d5d (CI39495437655 cuota uploader).
    Controller76539fb publicado con053f828 (CI39500819490 cuota uploader).
    Wiring opcional f6fa780/26529ea publicado (CI39509710857 cuota uploader).
-   Datos de historial Web2256351/Desktop5135638 locales probados; push gate y
-   después modal existente por UUID/global sin falsos snapshots históricos.
+   Datos de historial Web2256351/Desktop5135638 publicados conbf3ab65; modal
+   existente88a370c local por UUID/global y refresco automático probado.
+   Push gate con Webbc289da/fix audit; después duplicar/eliminar por API.
    Contratos humanos restantes siguen pendientes según auditoría.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y

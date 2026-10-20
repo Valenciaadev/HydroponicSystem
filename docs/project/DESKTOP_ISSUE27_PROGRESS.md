@@ -121,16 +121,23 @@ no portadas deshabilitadas/bloqueadas; no cambio Main/hardware/scheduler.
 PASS; compile5/pip check/diff PASS. Propia CI39509710857 FAILURE ambos intento1
 por cuota uploader:1708/1663 UI/API PASS (7 skips/job), scripts29 amd64/media27
 ARM64 PASS; media amd64 SKIPPED tras uploader. No verde ni nuevos borrados.
-Web2256351/Desktop5135638 LOCALES preparan filtro y proyección histórica opt-in
+Web2256351/Desktop5135638 publicados conbf3ab65 preparan filtro y proyección histórica opt-in
 en el GET existente y consumidor de la misma sesión: acción almacenada, no
 definición actual; default lean/Mobile intactos, sin esquema nuevo ni nombre/
 versión históricos fingidos.13 nuevas+guarda CI,406 focalizadas Windows/Linux
-y262 Laravel/2736 aserciones memoria PASS. Push/CI nuevos pendientes; después
-conectar modal de historial existente global/por UUID fuera de Qt. Las
+y262 Laravel/2736 aserciones memoria PASS. CI propia Web39512254928 backend
+SUCCESS/frontend npm audit2 high; Desktop39512267271 FAILURE ambos por cuota
+uploader,1721/1676 UI/API PASS (8 skips/job), scripts30 amd64/media27 ARM64 PASS;
+media amd64 SKIPPED tras uploader. No verde integral ni nuevos borrados/reruns.
+Webbc289da local corrige dos parches compatibles; audit0/build/20 Node PASS.
+Desktop88a370c local conecta modal global/por UUID fuera de Qt, ventana200
+explícita, timer15s existente refresca/recover automático y guardas sin
+reconstrucción histórica.12 nuevas,480 focalizadas Windows/Linux PASS.
+Push/CI nuevos pendientes; después duplicar/eliminar versionado por API. Las
 extensiones humanas restantes siguen pendientes, no registrarlas como realizadas.
 Main aún Core, sin hardware/transporte nuevo; luego resto de ports/cuentas/Main.
 No #27 cerrada, deployment,
-hardware ni aceptación real. Sin cambios Mobile/esquema DB/deps.
+hardware ni aceptación real. Sin cambios Mobile/esquema DB; parches Web acotados arriba.
 
 Los cortes locales siguientes quedan sustituidos por las publicaciones/CI
 indicadas arriba; se conservan como trazabilidad histórica:
