@@ -492,7 +492,7 @@ propias: push cumplido, CI39495437655 FAILURE ambos intento1 por cuota uploader,
 media amd64 SKIPPED tras uploader, no CI verde integral. No wiring vistas/Main
 ni scheduler por ese bloque.
 
-76539fb LOCAL prepara controller de proceso sobre esas definiciones: mismo
+76539fb publicado con053f828 prepara controller de proceso sobre esas definiciones: mismo
 patrón BackgroundCall/owner aplicación, un slot create/update con input desligado
 antes de encolar y generación/config/UUID guardados. Busy hasta entrega Qt,
 señales reentrantes no admiten otra intención; desprender formulario conserva
@@ -500,9 +500,24 @@ WRITE/GET/login. close_admission no cancela lo iniciado ni sustituye logout/OFF.
 19 nuevas+guarda CI,430 focalizadas Windows7.395s/Linux8.267s PASS sin skips,
 compile3/pip check/diff PASS. No wiring UI/Main ni activación de horarios.
 
-Después de publicar con nueva autorización/verificar CI: wiring opcional
-y extensiones aditivas de completitud/listado/ejecuciones y gestión humana Smart
-Rules. Autoridad OFF/scheduler, root Main/cámara, cuentas, resto de ports y
+Propia CI39500819490 FAILURE ambos intento1 por cuota uploader:1689/1644 UI/API
+PASS (7 skips OpenAPI/job), scripts28 amd64/media27 ARM64 PASS; media amd64
+SKIPPED tras uploader, sin CI verde ni nuevos borrados/reruns.
+
+f6fa780 LOCAL conecta lectura/crear/editar API opcionales en la vista y editor
+existentes, sin servicios/repositorios/actor Core en esa ruta. Source consulta
+todos los cursores en worker antes de presentar, sin partial success tras error;
+memoria O(N)/conteos consultados no snapshot global atómico. Timer15s/catálogos/
+modales existentes, no nuevo cache/spool/paginador. PATCH solo campos editados
+con versión, ml3 decimales y timestamps subsegundo no editados conservados;
+cancelar/sin cambios no escribe. Guardas de sesión/modal/hide y reconciliación
+automática sin WRITE retry. Acciones no portadas bloqueadas, Main aún Core.
+19 nuevas+guarda CI,654 focalizadas Windows/Linux+96 finales+19 posteriores
+PASS, compile5/pip check/diff PASS; push/CI propios pendientes. No hardware.
+
+Después de publicar con nueva autorización/verificar CI: filtro/proyección de
+ejecuciones y gestión humana Smart Rules aditivos. Autoridad OFF/scheduler,
+root Main/cámara, cuentas, resto de ports y
 aceptación conservan límites/gates, no B completa.
 
 ## Trabajo restante finito y orden
@@ -520,8 +535,9 @@ aceptación conservan límites/gates, no B completa.
    Automation/Reglas completada y lector7e309aa publicado conf300aeb, CI también
    bloqueada por cuota pese a limpieza autorizada/cumplida. Consumidor create/
    update versionado d36da49 publicado conc558d5d (CI39495437655 cuota uploader).
-   Controller76539fb local probado; siguiente wiring opcional y contratos humanos
-   faltantes según auditoría, sin totales/ausencias falsos por página parcial.
+   Controller76539fb publicado con053f828 (CI39500819490 cuota uploader).
+   Wiring opcional f6fa780 local probado; siguiente historial por regla y
+   contratos humanos faltantes según auditoría, sin falsos snapshots históricos.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
    alcance real de páginas/últimos datos.

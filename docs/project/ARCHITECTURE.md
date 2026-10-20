@@ -119,7 +119,7 @@ propia39495437655 FAILURE ambos intento1 por cuota uploader,1670/1625 UI/API
 PASS (7 skips OpenAPI/job), scripts27 amd64/media27 ARM64 PASS; media amd64
 SKIPPED tras uploader. No CI verde ni nuevos borrados/reintentos.
 
-76539fb LOCAL prepara APIAutomationController parentado a QApplication con
+76539fb publicado con053f828 prepara APIAutomationController parentado a QApplication con
 BackgroundCall existente, un slot create/update y busy hasta entrega Qt. JSON
 desligado antes de encolar, misma API/sesión/generación; callable sin QWidget.
 Desprender formulario no cancela WRITE/GET/login; close_admission idempotente no
@@ -127,7 +127,22 @@ es logout/OFF y exige futura barrera root. Revalidación tras señales descarta
 payload de cuenta/sitio anterior; no retry/overwrite tras412/timeout.19 nuevas
 +guarda CI,430 focalizadas Windows/Linux PASS, compile3/pip check/diff PASS.
 No wiring UI/Main, enable/delete/scheduler ni cambios de contrato/DB/hardware.
-Publicación/CI propia del controller pendiente, no cubierta por39495437655.
+Propia CI39500819490 FAILURE ambos intento1 por cuota uploader:1689/1644 UI/API
+PASS (7 skips OpenAPI/job), scripts28 amd64/media27 ARM64 PASS; media amd64
+SKIPPED tras uploader. No CI verde ni nuevos borrados/reruns.
+
+f6fa780 LOCAL inyecta fuente/controller opcionales en AutomationView/editor
+existentes, misma sesión; sin servicios/repositorios/actor Core en ruta API.
+Source drena cursores completos fuera de Qt antes de render, fallo tardío o
+duplicados no dan lista parcial. Coste/memoria O(N), conteos consultados no
+snapshot atómico ni agregado backend, sin pager/cache/spool nuevo. Reutiliza
+timer15s y modales; create pausada y PATCH de campos cambiados/versionado,
+ml3 decimales/segundos/zona y subsegundos no editados preservados. READ se
+recupera por timer, no WRITE retry; ocultar no aborta writer/login de proceso.
+Acciones no portadas bloqueadas también en métodos, no fallback Core. Main
+permanece Core; no ejecución de horarios/Edge nuevos.19 nuevas+guarda CI,
+654 focalizadas Windows/Linux,96 finales y19 posteriores PASS, compile5/pip
+check/diff PASS; publicación/CI propias pendientes. Sin Web/Mobile/schema/deps.
 
 Desktop integra localmente un único ApplicationControlRuntime/ControlController/
 ControlExecutor de proceso. Main y Views ya no poseen el gateway activo ni otro

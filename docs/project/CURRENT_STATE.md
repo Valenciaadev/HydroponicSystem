@@ -64,11 +64,18 @@ Linux8.752s PASS sin skips;6 Laravel/33 aserciones memoria PASS2.25s.
 Propia CI39495437655 sobrec558d5d FAILURE ambos intento1 por cuota uploader:
 1670/1625 UI/API PASS (7 skips OpenAPI/job), scripts27 amd64 PASS; media27 ARM64
 PASS/media amd64 SKIPPED tras uploader. Sin nuevos borrados/reruns ni CI verde.
-76539fb LOCAL prepara controller de proceso create/update con un BackgroundCall,
+76539fb publicado con053f828 prepara controller de proceso create/update con un BackgroundCall,
 sesión compartida, input desligado antes de encolar y busy hasta entrega Qt.
 19 nuevas+guarda CI;430 focalizadas Windows7.395s/Linux8.267s PASS sin skips,
-compile3/pip check/diff PASS. Sin wiring de formularios/Main ni activación física.
-Sin enable/delete/scheduler/wiring UI/Main. Auditoría identifica CRUD humano
+compile3/pip check/diff PASS. Propia CI39500819490 FAILURE ambos intento1 por
+cuota uploader:1689/1644 UI/API PASS (7 skips OpenAPI/job), scripts28 amd64,
+media27 ARM64 PASS/media amd64 SKIPPED. No CI verde ni nuevos borrados/reruns.
+f6fa780 LOCAL conecta API opcional en AutomationView/editor existente: lecturas
+completas por cursor en worker, conteos consultados no atómicos y timer15s
+existente; create pausada/PATCH de campos cambiados con versión, ml3 decimales.
+19 nuevas+guarda CI;654 focalizadas Windows22.172s/Linux30.220s PASS sin skips,
+96 finales Windows/Linux y19 posteriores PASS; compile5/pip check/diff PASS.
+Sin Main/enable/delete/duplicate/historial/scheduler/hardware. Auditoría identifica CRUD humano
 Smart Rules, filtro/proyección de ejecuciones y sync/runner de calendarios
 faltantes. DESKTOP_API_AUTOMATION_AUDIT.md detalla deuda y limpieza cumplida.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
@@ -83,7 +90,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `c558d5d` autorizado; CI39495437655 FAILURE ambos por cuota uploader, UI/API1670/1625 PASS (7 skips/job); no verde integral | `76539fb` controller de definiciones de proceso;430 focalizadas Windows/Linux PASS, publicación/CI propias pendientes |
+| Desktop `feature/db-v2` | `053f828` autorizado; CI39500819490 FAILURE ambos por cuota uploader, UI/API1689/1644 PASS (7 skips/job); no verde integral | `f6fa780` vista/editor Automation API opcionales;654 focalizadas Windows/Linux PASS, publicación/CI propias pendientes |
 | Web `feature-valencia` | `874339c` autorizado; CI39390425777 SUCCESS backend/frontend intento1,257 Laravel/2676 aserciones,20 Node/audits/build PASS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -496,7 +503,7 @@ SKIPPED tras uploader. Build/runtime/lifecycle/renders ejecutados PASS.
 No CI verde ni nuevos borrados/reintentos; log sigue indicando recálculo6–12h,
 sin comprobación de saldo posterior ni garantía de que la limpieza baste.
 
-### Controller de definiciones Automation — 76539fb LOCAL
+### Controller de definiciones Automation — 76539fb publicado con053f828
 
 APIAutomationController sigue el patrón APIControlController/BackgroundCall
 existente. Owner QApplication, un slot para create Y update, busy incluye
@@ -513,7 +520,38 @@ descarta presentación antigua y bloquea doble admisión durante entrega.
 PASS sin skips, compile3/pip check/diff PASS. Qt offscreen/HTTPS sintético,
 Linux efímero sin red/readonly; no backend desplegado ni DB/hardware reales.
 No wiring de formularios/vistas/Main, enable/delete/scheduler o cambios Web/
-Mobile. Su publicación/CI propia pendiente. No cerrar #27/Fase31 ni activar Main.
+Mobile. Push autorizado cumplido, remoto exacto053f828e4540d1a635b7c4d09af0dc82d5bb6ba8.
+Propia CI39500819490 FAILURE ambos intento1 por cuota uploader:1689/1644 UI/API
+PASS (7 skips OpenAPI/job), scripts28 amd64/media27 ARM64 PASS; media amd64 y
+subida posterior de paquete SKIPPED tras uploader. No CI verde ni nuevos borrados/reruns.
+
+### Vista/editor Automation API opcionales — f6fa780 LOCAL
+
+AutomationView recibe APIAutomationSource/APIAutomationController de la misma
+sesión. No construye AutomationService/repositorios ni consulta actor numérico
+Core en esa ruta. Reutiliza RuleReadLifecycle/RuleCatalogDialog/editor/timer15s
+existentes; conserva ruta Core sin inyección, Main NO cambia. Source recorre
+todas las páginas cursor en worker antes de presentar: errores tardíos, IDs o
+cursores repetidos no dan lista parcial/vacía exitosa. Memoria/lectura O(N),
+sin benchmark/SLA ni snapshot global atómico; captions Consultadas/Activas
+consultadas, sin caché/spool/paginador UI ni otro timer. No retiene copia DTO
+completa después del render. Catálogos/acciones/horarios se adaptan por keys,
+no pasan al servicio Core. Relación nutriente/bomba activa/única, ml3 decimales,
+segundos/IANA/UTC conservados; PATCH solo campos cambiados conserva timestamps
+subsegundo cuando solo cambia nombre. Sin cambios/cancelar no escriben.
+POST crea pausada, PATCH usa versión;412/timeout conservan estado y aviso sin
+retry WRITE. READ automático después de resultado y recuperación de errores/
+render por timer, no dependencia de Actualizar. Guardas de sesión antes/después
+de modal, señales y hide; cerrar vista no cancela WRITE/GET/login del owner.
+Acciones API no portadas (activar, eliminar, duplicar, historial) deshabilitadas
+y métodos bloqueados, sin fallback Core. Root global/scheduler siguen pendientes.
+19 nuevas+guarda CI,654 focalizadas Windows22.172s/Linux30.220s PASS sin skips;
+96 finales Windows4.532s/Linux7.388s y19 posteriores Windows0.910s/Linux0.898s
+PASS tras ajustes de presentación; compile5/pip check/diff PASS. Fallos iniciales
+de wiring/herencia/recursión de READ al invalidar sesión corregidos; regresiones
+los cubren. Qt offscreen/HTTPS sintético/Linux sin red/readonly, no aceptación
+manual/servidor/DB/hardware real. No cambios Web/Mobile/deps/esquema. Su push/CI
+propios pendientes. #27/Fase31 OPEN.
 
 ### Fuentes de monitoreo anteriores (publicadas con2a9b55c, CI arriba)
 
@@ -2844,17 +2882,21 @@ scripts27 amd64/media27 ARM64 PASS; media amd64 SKIPPED tras uploader. No CI
 verde integral ni nuevos borrados/reruns. Consumidor WRITE preparado: create
 pausado/version1, PATCH If-Match/version+1,412 explícito, resultado incierto y
 GET automático separado sin retry.410 focalizadas Windows/Linux y6 Laravel PASS.
-Controller de proceso76539fb LOCAL ya probado con430 focalizadas Windows/Linux;
-requiere NUEVA autorización de push junto a continuidad a Desktop
-origin/feature/db-v2. Verificar CI propia/causa, sin borrar más artifacts ni
-reruns ciegos si continúa cuota. Después wiring opcional de AutomationView
-para lectura/crear/editar, reutilizando formularios/timers y misma sesión,
-sin habilitar/borrar/ejecutar horarios por inferencia. Resolver explícitamente
-los contratos aditivos mínimos para
-completitud/listado e historial (filtro/proyección), sin confundir una página
-con totales. API humana Smart Rules aún falta. No habilitar horarios ni activar
-Main por este slice. No reutilizar feed sync de dispositivo como CRUD humano
-ni inventar equivalencia entre modelos.
+Controller76539fb/053f828 YA publicados por autorización. Propia CI39500819490
+FAILURE ambos intento1 por cuota uploader,1689/1644 UI/API PASS (7 skips
+OpenAPI/job), scripts28 amd64/media27 ARM64 PASS; media amd64 SKIPPED. No nuevos
+borrados/reruns ni CI verde. Vista/editor API opcionales f6fa780 LOCAL probados:
+654 focalizadas Windows/Linux,96 finales y19 posteriores PASS. Requiere NUEVA
+autorización de push con continuidad a Desktop origin/feature/db-v2; verificar
+CI propia/causa sin desactivar uploader. Tras autorización: auditar/completar
+filtro y proyección mínima del historial de ejecuciones por automatización en
+API existente, con contrato/tests aditivos. No reconstruir acción histórica
+desde definición editable ni decir «sin ejecuciones» filtrando una página.
+Listado UI ya recorre cursores completos en worker, conteos consultados no
+atómicos; no backend agregado nuevo por este slice. API humana Smart Rules,
+duplicar/delete versionado y activación/Edge/scheduler siguen pendientes.
+No habilitar horarios ni activar Main por inferencia. No reutilizar feed sync
+de dispositivo como CRUD humano ni inventar equivalencia entre modelos.
 Actuadores/modal dosis YA admiten writer opcional probado, misma sesión/source,
 sin DB/gateway/actor Core ni WRITE retry/ml→tiempo. Sin writer siguen lectura.
 Vigencia manual5min coincide con Web auditado. No rehacer controller/consumer
