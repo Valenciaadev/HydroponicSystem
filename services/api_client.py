@@ -21,6 +21,7 @@ class APIError(Exception):
             "unauthorized": "La sesión API no es válida. Vuelve a iniciar sesión.",
             "forbidden": "La cuenta API no tiene acceso a este sitio.",
             "conflict": "No se pudo completar la operación por un conflicto.",
+            "version_conflict": "El recurso cambió desde que fue leído. Revisa su estado antes de modificarlo.",
             "invalid_response": "La API respondió con datos no válidos.",
             "cancelled": "La operación API fue cancelada.",
             "unavailable": "No se pudo conectar de forma segura con la API.",
@@ -122,7 +123,7 @@ class HTTPSJSONTransport:
 
 def _status_code(status):
     return {401: "unauthorized", 403: "forbidden", 404: "forbidden",
-            409: "conflict", 422: "invalid_response"}.get(status, "unavailable")
+            409: "conflict", 412: "version_conflict", 422: "invalid_response"}.get(status, "unavailable")
 
 
 def _page_parts(envelope):

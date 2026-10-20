@@ -1,15 +1,16 @@
-"""Worker-only reads of existing human Automation v1 resources.
+"""Worker-only reads and definition writes on existing human Automation v1.
 
-One explicit page, not a full-list snapshot or a polling owner. No CRUD,
-Core IDs/DB fallback, schedule calculation, Edge feed or physical execution.
+One explicit page or one POST/PATCH followed by GET, never a retry. No enable/
+delete, Core IDs/DB fallback, schedule calculation, Edge feed or UI/Main wiring.
 """
 from dataclasses import dataclass
 import re
+from uuid import uuid4
 
 import pytz
 
 from services.api_catalogs import ACTUATOR_KEYS, NUTRIENT_KEYS, _active, _integer, _key, _record
-from services.api_client import APIError, _page_parts, _text, _uuid
+from services.api_client import APIError, _expiry, _page_parts, _text, _uuid
 from services.api_control import _ml
 from services.api_monitoring import APIPage, _limited_string, _query, _timestamp
 
@@ -54,6 +55,20 @@ class APIAutomationExecution:
     scheduled_for: str
     status_key: str
     command_uuid: str | None
+
+
+@dataclass(frozen=True)
+class APIAutomationWriteResult:
+    rule_uuid: str
+    operation: str
+    expected_version: int | None
+    idempotency_key: str | None
+    write_status: str  # not_sent, confirmed (API definition), rejected, unconfirmed
+    registered: APIAutomation | None
+    current: APIAutomation | None
+    reconciled: bool
+    error_code: str | None
+    reconcile_error_code: str | None
 
 
 def _action(row):
@@ -127,6 +142,44 @@ def _execution(row):
                                   None if row['command_uuid'] is None else _uuid(row['command_uuid']))
 
 
+def _definition_fields(fields, *, partial):
+    """Detach/validate the call's JSON input before auth or any resource I/O."""
+    allowed = ('name', 'action', 'schedule')
+    _record(fields, () if partial else allowed, allowed if partial else ())
+    if not fields:
+        raise APIError('invalid_response')
+    payload = {}
+    if 'name' in fields:
+        payload['name'] = _text(fields['name'], 100).strip()
+    if 'action' in fields:
+        action = _action(fields['action'])
+        value = {'actuator_key': action.actuator_key, 'action_key': action.action_key}
+        if action.action_key == 'set_state':
+            value['target_state'] = action.target_state
+        elif action.action_key == 'run_for':
+            value['duration_seconds'] = action.duration_seconds
+        else:
+            value.update(nutrient_key=action.nutrient_key, amount_ml=action.amount_ml)
+        payload['action'] = value
+    if 'schedule' in fields:
+        schedule = _schedule(fields['schedule'])
+        value = {'schedule_type': schedule.schedule_type, 'misfire_grace_seconds': schedule.misfire_grace_seconds}
+        if schedule.schedule_type == 'once':
+            value['once_at'] = schedule.once_at
+        else:
+            value.update(time_of_day=schedule.time_of_day, timezone_name=schedule.timezone_name)
+            if schedule.schedule_type == 'weekdays':
+                value['iso_weekdays'] = sorted(schedule.iso_weekdays)
+        payload['schedule'] = value
+    return payload
+
+
+def _schedule_signature(value):
+    return (value.schedule_type, value.misfire_grace_seconds,
+            None if value.once_at is None else _expiry(value.once_at),
+            value.time_of_day, value.timezone_name, tuple(sorted(value.iso_weekdays)))
+
+
 class APIAutomations:
     def __init__(self, session):
         self.session, self.client, self.config = session, session.api, session.api.config
@@ -177,3 +230,89 @@ class APIAutomations:
         # v1 has only a global execution page, no rule_uuid filter or action snapshot.
         return self._read('automation-executions', _execution, expected_generation,
                           query=_query(limit, cursor), key_field='execution_uuid')
+
+    def create(self, name, action, schedule, *, expected_generation):
+        payload = _definition_fields({'name': name, 'action': action, 'schedule': schedule}, partial=False)
+        payload['rule_uuid'] = str(uuid4())
+        return self._submit(payload['rule_uuid'], payload, None, expected_generation)
+
+    def update(self, rule_uuid, expected_version, patch, *, expected_generation):
+        key, version = _uuid(rule_uuid), _integer(expected_version)
+        payload = _definition_fields(patch, partial=True)
+        # is_enabled is deliberately not accepted: this port edits definitions,
+        # it does not silently enable/disable autonomous execution.
+        return self._submit(key, payload, version, expected_generation)
+
+    @staticmethod
+    def _registered(row, key, payload, version):
+        item = _automation(row)
+        if item.rule_uuid != key or item.version != (1 if version is None else version + 1):
+            raise APIError('invalid_response')
+        if version is None and item.is_enabled:
+            raise APIError('invalid_response')  # Creation must be paused.
+        for field, value in payload.items():
+            if field == 'action':
+                matches = item.action == _action(value)
+            elif field == 'schedule':
+                matches = _schedule_signature(item.schedule) == _schedule_signature(_schedule(value))
+            else:
+                matches = getattr(item, field) == value
+            if not matches:
+                raise APIError('invalid_response')
+        return item
+
+    def _submit(self, key, payload, version, generation):
+        creating = version is None
+        idempotency = str(uuid4()) if creating else None
+        dispatched = False
+        registered = current = None
+        status, error_code, read_error, reconciled = 'not_sent', None, None, False
+
+        def operation(access):
+            nonlocal dispatched, registered
+            self._check(generation)
+            headers = {'Idempotency-Key': idempotency} if creating else {'If-Match': '"' + str(version) + '"'}
+            dispatched = True  # HTTP attempt, not proof of persistence or execution.
+            row = self.client._call(
+                'POST' if creating else 'PATCH',
+                'sites/' + self.config.site_key + '/automations' + ('' if creating else '/' + key),
+                bearer=access, payload=payload, headers=headers, expected=201 if creating else 200)
+            try:
+                registered = self._registered(row, key, payload, version)
+                return registered
+            except (KeyError, TypeError, ValueError, OverflowError):
+                raise APIError('invalid_response') from None
+
+        try:
+            self._check(generation)
+            self.session.write(operation, scope='automation:write', expected_generation=generation)
+            status = 'confirmed'
+        except APIError as error:
+            error_code = error.code
+            if registered is not None:
+                status = 'confirmed'  # Valid response before invalidation, not a rollback claim.
+            elif dispatched:
+                status = ('rejected' if error.code in ('unauthorized', 'forbidden', 'conflict', 'version_conflict')
+                          else 'unconfirmed')
+
+        try:
+            self._check(generation)
+        except APIError:
+            registered = None
+        else:
+            if dispatched:
+                try:
+                    # Current definition may have been edited by ANOTHER writer
+                    # since our response. Keep it separately, do not reclassify
+                    # an ambiguous POST/PATCH or demand that it matches our patch.
+                    current = self.rule(key, expected_generation=generation)
+                    reconciled = True
+                except APIError as error:
+                    read_error = error.code
+        try:
+            self._check(generation)
+        except APIError:
+            registered = current = None
+            reconciled = False
+        return APIAutomationWriteResult(key, 'create' if creating else 'update', version, idempotency,
+                                        status, registered, current, reconciled, error_code, read_error)
