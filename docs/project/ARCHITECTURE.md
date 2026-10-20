@@ -37,15 +37,25 @@ implica coste SQL constante/snapshot atómico. Recent nuevo permite all-missing
 readings={}; contrato del feed antiguo/ingesta/Mobile no se altera.257 Laravel/
 2676 aserciones y268 Desktop por plataforma PASS en su corte. Propias CI
 39390425777 Web y39390426376 Desktop verdes ambos intento1 (1490/1445 UI/API,
-4 OpenAPI skips/job). Nuevo91e871c LOCAL conecta api_source opcional en
+4 OpenAPI skips/job).91e871c publicado con d567256 conecta api_source opcional en
 Inicio/Sensores/Hortalizas/modal de sensor, con workers y timers existentes,
 contexto antes de encolar y sin fallback Core. Renderer acepta datos API sin
 consulta SQL; API missing no es barra0. Selección comparte controller de proceso,
-POST único+GET, key signal separado de ID Core.3db1c52 LOCAL permite reintentar
+POST único+GET, key signal separado de ID Core.3db1c52 publicado permite reintentar
 render fallido por timer incluso con datos iguales;438 Windows/Linux PASS.
 Sin fuente API se conserva ruta Core; Main aún NO inyecta API. En la ruta API
 opcional la cámara no abre el sidecar/login antiguo; owner compartido pendiente
-de integración Main. Publicación/CI propias de91e871c/3db1c52 pendientes.
+de integración Main. Propia CI39393262684 sobre d567256 SUCCESS ambos intento1,
+1524/1479 UI/API (4 OpenAPI skips/job),34 nuevas vistas por job/27 media ambos.
+Sucesor c13674d LOCAL añade Actuadores/características API opcionales, solo
+GET catalog con guardas de sesión/config y worker, sin actor/repositorio/gateway
+Core. Timer5s existente refresca página/modal y recupera fallos/vacío; ocultar
+o cambiar sesión descarta presentación. Deseado/reportado/null/disponibilidad
+separados; API disponible no es Edge conectado/ACK. Comandos/dosis explícitamente
+inhabilitados en esa rama aunque padre tenga controller Core: ports WRITE aún
+pendientes, no doble intención ni conversión ml→tiempo.521 Windows/Linux PASS,
+21 Qt+2 source nuevos; publicación/CI propias pendientes. Sin cambio Main,
+contrato Web/Mobile/schema/deps/hardware. Fuente sin API mantiene Core actual.
 Main y las vistas creadas por él todavía usan Core;
 no una sesión global API ni migración de dominio completa. Estado y alcance
 finito en DESKTOP_API_IDENTITY_MIGRATION.md. El diagrama inferior describe la

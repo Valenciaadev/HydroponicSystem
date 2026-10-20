@@ -303,7 +303,7 @@ Publicadas por autorización con2a9b55c: CI39390425777 Web SUCCESS ambos intento
 ambos intento1,1490/1445 UI/API (4 skips OpenAPI/job),source19 ejecutadas+1
 contrato cross-repo omitido/job,27 media ambos. No cubre el sucesor91e871c.
 
-## Vistas API opcionales conectadas:91e871c/3db1c52 LOCALES
+## Vistas API opcionales conectadas:91e871c/3db1c52 publicadas con d567256
 
 SummaryView/SensorView/CropManagementView y SensorInfoDialog admiten api_source
 explícito, usando la misma APIHumanSession. Contexto gen/UUID/cliente/config se
@@ -338,12 +338,40 @@ a reabrir la aplicación. Sin cambios al renderer Core/retry de WRITE.
 34 tests Qt nuevos+guarda ambos jobs;438 finales Windows16.648s/Linux34.634s
 PASS sin skips locales, compile8/pip check/diff PASS. API sintética y Qt offscreen, no aceptación
 manual ni servidor real. Linux efímero sin red/workspace readonly. No nuevos
-contratos Web/Mobile/SQL/deps ni hardware. Publicación/CI propias de91e871c/3db1c52 y
-continuidad pendientes. #27/Fase31 OPEN.
+contratos Web/Mobile/SQL/deps ni hardware. Push autorizado cumplido, propia
+CI39393262684 sobre d567256 SUCCESS ambos intento1,1524/1479 UI/API (4 skips
+OpenAPI/job),34 nuevas vistas y27 media ambos/scripts22 amd64/runtime/renders/
+artifacts PASS. No cubre sucesor c13674d. #27/Fase31 OPEN.
 
-Siguiente tras push autorizado/CI propia: lecturas Actuadores y características
-sobre la misma fuente/sesión API; commands/dosing y autoridad sistémica conservan
-su diseño/gates. Después resto de ports/cuentas y Main/cámara global, no otra
+## Actuadores y características API opcionales: c13674d LOCAL
+
+Misma fuente/sesión y GET catálogo de actuadores existentes. Lista activa por
+clave lógica, metadata por key, state frozen sin IDs Core. Constructor api_source
+explícito en página/modal no construye repositorios/servicio de órdenes Core ni
+consulta actor/gateway local. Main aún no lo suministra, ruta Core intacta.
+API se mantiene SOLO lectura: toggles deshabilitados, dosis directa rechazada,
+incluso si el padre conserva un controller Core o permisos. No doble INSERT/POST.
+
+Contexto capturado antes de worker y cotejado en entrega. Timer5s existente
+actualiza página y modal; timer1s existente invalida presentación de sesión
+anterior. No nueva arquitectura/timer/pager/cache ni polling de página oculta.
+Vacío/fallo READ/render se recuperan automáticamente, sin cerrar el modal ante
+fallo transitorio. No inventar orden/ACK a partir del catálogo; deseado/reportado,
+null y disponibilidad se presentan distintos, con fechas originales. Labels API
+plain text. Catálogo idéntico conserva widgets, no datos almacenados para omitir
+la consulta. API accesible no se presenta como Edge físico disponible.
+
+21 Qt+2 source nuevos, módulos ya cubiertos en ambos jobs CI.521 finales PASS
+Windows16.371s/Linux31.743s sin skips locales, compile5/pip check/diff PASS.
+API sintética/Qt offscreen/Linux efímero sin red/mount readonly; no aceptación
+manual ni servidor/hardware. Sin Web/Mobile/schema/deps nuevos. Publicación/CI
+propias de c13674d y continuidad pendientes; #27/Fase31 OPEN.
+
+Siguiente tras push autorizado/CI propia: consumidor API de commands/dosing
+existentes, UUID/idempotencia/GET de reconciliación y resultado incierto sin
+retry de WRITE. Web ya persiste pending/outbox, no ejecución física confirmada;
+completar auditoría de validación/estado antes de adapter, no convertir ml a tiempo.
+Autoridad sistémica OFF/scheduler conserva sus gates. Después resto de ports/cuentas y Main/cámara global, no otra
 API, pager, cache/spool ni refresco exclusivamente manual.
 
 ## Trabajo restante finito y orden
@@ -354,7 +382,8 @@ API, pager, cache/spool ni refresco exclusivamente manual.
 2. Migrar ports de lecturas/mutaciones Desktop a API con la misma sesión.
    Catálogos preparados en a5c0c2f y ciclos/telemetría en c30c98f; siguiente:
    fuentes d6b973c/Web874339c publicadas y wiring opcional de widgets/modal en
-   91e871c/3db1c52 locales. Siguiente Actuadores/características y resto de ports. Selección preparada en8370c18 sobre
+   91e871c/3db1c52 publicadas con d567256. Actuadores/características opcionales
+   solo lectura c13674d local; siguiente consumidor commands/dosing y resto de ports. Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
    alcance real de páginas/últimos datos.
    Conservar workers/guardas útiles, filtros y refresco automático; no convertir

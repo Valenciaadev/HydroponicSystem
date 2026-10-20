@@ -25,10 +25,14 @@ Web874339c y Desktopd6b973c/2a9b55c publicados por autorización. Propia CI Web
 39390425777 verde backend/frontend intento1,257 Laravel/2676 aserciones,20 Node,
 audits/build PASS. Propia CI Desktop39390426376 verde ambos intento1,1490/1445
 UI/API (4 OpenAPI skips/job),19 casos source ejecutados+1 omitido/job,27 media
-ambos.91e871c/3db1c52 LOCALES conectan fuentes a tres vistas/modal mediante
+ambos.91e871c/3db1c52 publicados con d567256 conectan fuentes a tres vistas/modal mediante
 inyección explícita y timers existentes, incluido recovery del render de gráfica
-con datos idénticos;438 Windows/Linux PASS. Publicación/CI propias y continuidad
-pendientes. Main no inyecta aún la fuente API.
+con datos idénticos;438 Windows/Linux PASS en su corte. Propia CI39393262684
+SUCCESS ambos intento1 sobre d567256:1524/1479 UI/API (4 skips OpenAPI/job),
+34 casos Qt nuevos y27 media por job; scripts22 amd64/runtime/renders/artifacts PASS.
+c13674d LOCAL añade lecturas API opcionales a Actuadores/características,
+solo lectura y refresco automático con timers existentes;521 Windows/Linux PASS.
+Publicación/CI propias del nuevo bloque pendientes. Main no inyecta aún API.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
 delimita el orden. Sin transporte físico, cambios de esquema DB ni cambios
 Mobile nuevos. Push nuevo pendiente.
@@ -41,7 +45,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `2a9b55c` autorizado; CI39390426376 SUCCESS ambos intento1,1490/1445 UI/API,4 skips OpenAPI/job | `91e871c`/`3db1c52` vistas API opcionales y recovery del render;438 Windows/Linux PASS, publicación/CI propias pendientes |
+| Desktop `feature/db-v2` | `d567256` autorizado; CI39393262684 SUCCESS ambos intento1,1524/1479 UI/API,4 skips OpenAPI/job | `c13674d` Actuadores/características API opcionales solo lectura;521 Windows/Linux PASS, publicación/CI propias pendientes |
 | Web `feature-valencia` | `874339c` autorizado; CI39390425777 SUCCESS backend/frontend intento1,257 Laravel/2676 aserciones,20 Node/audits/build PASS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -228,7 +232,7 @@ SUCCESS ambos intento1:1490/1445 UI/API (4 OpenAPI skips/job), source20
 enumeradas=19 ejecutadas+1 contrato cross-repo omitido por job;27 media ambos,
 runtime/lifecycle/renders/artifacts verdes. No atribuirlas al nuevo91e871c.
 
-91e871c LOCAL añade api_source opcional a Inicio/Sensores/Hortalizas y al modal
+91e871c publicado con d567256 añade api_source opcional a Inicio/Sensores/Hortalizas y al modal
 de sensor. Core permanece como ruta predeterminada explícita mientras Main no
 inyecta API; no es fallback ante error API. Workers capturan source/contexto
 (generación/UUID/cliente/config) antes de encolar, no QWidget/getter actor Core.
@@ -252,7 +256,7 @@ configurado». Cámara solo en ruta API opcional temporalmente deshabilitada par
 no abrir el login sidecar antiguo; cámara Core actual sin cambios. Conectar
 owner de cámara compartido al integrar Main, no dar B por terminada.
 
-3db1c52 LOCAL añade recovery del render por timer aun con payload idéntico:
+3db1c52 publicado con d567256 añade recovery del render por timer aun con payload idéntico:
 un presentationFailed no queda marcado como gráfica ya dibujada, ni pide abrir
 la aplicación para reintentar. No cambia la ruta Core ni repite escrituras.
 34 tests nuevos+guarda ambos jobs.438 finales PASS Windows16.648s/Linux34.634s
@@ -262,7 +266,46 @@ readonly; no DB persistente. Fallos iniciales detectaron compatibilidad del
 renderer Core, límites antiguos tras cambio de sitio y fixtures parent/rol;
 corregidos, suites finales verdes. Deprecaciones sip/matplotlib y avisos plugin
 offscreen conocidos, no fallos. No Web/Mobile/SQL/deps/hardware/servidor nuevos.
-Publicación/CI propias de91e871c/3db1c52 y continuidad pendientes; #27/Fase31 OPEN.
+Push autorizado91e871c/3db1c52/d567256 cumplido; remoto exacto
+d567256df6b83c6d5b52bca0f0e3c50d4fd533a6. Propia CI39393262684 SUCCESS
+amd64/ARM64 intento1,1524/1479 UI/API (4 skips OpenAPI por job),34 casos de
+vistas enumerados/ejecutados por job,27 media ambos; scripts22 amd64/runtime/
+lifecycle/renders/artifacts verdes. No atribuir esa CI al sucesor c13674d.
+
+### Actuadores API opcionales — c13674d LOCAL
+
+APIMonitoringSource reutiliza catálogo GET de actuadores, la misma APIHumanSession
+y guardas gen/UUID/cliente/config; filtra activos para la página y conserva
+metadata de elementos inactivos por clave. Sin ID Core ni nueva API/DB/cache.
+ActuatorView/ActuatorInfoDialog admiten api_source explícito: consultas fuera
+de Qt, contexto antes de encolar y comprobación antes de presentar. Default Core
+actual sin cambio de arranque. No construyen repositorio/servicio/controller
+Core ni consultan actor/gateway Core al recibir una fuente API.
+
+Reutiliza timer5s de página para catálogo/estado y modal abierto, más timer1s
+existente para invalidar presentación tras cambio de contexto. Sin polling de
+página oculta ni solapamiento; vacío/fallo READ/render se recuperan solos. Un
+fallo transitorio no obliga a cerrar/reabrir el modal; ocultar/cambiar sesión
+descarta respuesta tardía y limpia datos. Deseado/reportado/null/disponibilidad
+y fechas se conservan. GET exitoso no equivale a conexión Edge ni ACK. No se
+inventa historial de órdenes desde un catálogo que no lo contiene. Nombres
+API en texto plano. Catálogo idéntico evita recrear botones, no evita GET.
+
+Rama API explícitamente solo lectura aunque padre tenga ControlController o
+argumentos de permisos Core: toggles deshabilitados y entrada directa de dosis
+rechazada. No POST/control Core, ml→tiempo ni doble intención. Comandos y dosis
+API aún pendientes; Main no cambia para no exponer una migración incompleta.
+21 tests Qt+2 source nuevos en módulos ya incluidos por ambos jobs CI.
+521 finales PASS Windows16.371s/Linux31.743s, sin skips locales; compile5/pip
+check/diff PASS. Linux efímero sin red/mount readonly, Qt offscreen/HTTPS
+sintético; no prueba manual ni API desplegada. Sin nuevas dependencias/schema,
+Web/Mobile/hardware/servidor. #27/Fase31 OPEN; publicación/CI propias pendientes.
+
+Auditoría preliminar siguiente: Web/routes/api.php y Api/V1/ControlController
+ya exponen POST commands/dosing-requests y GET por UUID, Idempotency-Key,
+scope/rol/sitio y202; ControlRepository persiste pending/outbox, no ejecución
+confirmada. Próximo consumidor debe preservar esa autoridad y estado incierto,
+no reutilizar ActuatorCommandService/DosingService Core ni convertir ml a tiempo.
 
 ### Fuentes de monitoreo anteriores (publicadas con2a9b55c, CI arriba)
 
@@ -2578,11 +2621,14 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 ## Siguiente acción EXACTA
 
 Vigente2026-10-20: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Web874339c y
-Desktop2a9b55c YA publicados; CI39390425777/39390426376 propias verdes ambos
-intento1.91e871c/3db1c52 y continuidad Desktop locales requieren NUEVA autorización
+Desktopd567256 YA publicados; CI39390425777/39393262684 propias verdes ambos
+intento1. c13674d y continuidad Desktop locales requieren NUEVA autorización
 de push a Desktop origin/feature/db-v2. Verificar su propia CI y después
-auditar/adaptar lecturas de Actuadores y modal de características al mismo
-flujo API. Vistas de monitoreo/modal/selección ya admiten API por inyección;
+preparar/probar consumidor de comandos y solicitudes de dosis sobre la MISMA
+API v1/sesión, UUID/idempotencia/GET de reconciliación y resultado incierto
+sin retry de WRITE ni conversión ml→tiempo. No habilitar hardware/Main ni
+inventar autoridad OFF/scheduler. Lecturas Actuadores/características ya
+admiten API por inyección explícita solo lectura, como monitoreo/selección;
 Main aún NO la suministra: falta cubrir rutas de dominio antes de activar el
 root global. Sin nueva arquitectura/pager/cache ni refresco exclusivamente
 manual. Cámara compartida en Main, commands/dosing y autoridad OFF/scheduler

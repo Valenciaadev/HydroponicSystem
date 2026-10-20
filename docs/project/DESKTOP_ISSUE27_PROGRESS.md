@@ -17,16 +17,29 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 CI39390425777 Web SUCCESS backend/frontend intento1,257 Laravel/2676 aserciones,
 20 Node/audits/build. CI39390426376 Desktop SUCCESS ambos intento1,1490/1445
 UI/API (4 skips OpenAPI/job),source19 ejecutadas+1 omitida/job y27 media ambos.
-91e871c LOCAL conecta fuentes a tres vistas/modal por inyección opcional,
+91e871c publicado con d567256 conecta fuentes a tres vistas/modal por inyección opcional,
 reutilizando workers/timers. Últimos/fechas por sensor, gráficas API sin SQL,
 rangos ausentes no0, selección POST único/controller compartido/key signal.
-3db1c52 LOCAL corrige recovery automático del render con payload idéntico.
+3db1c52 publicado corrige recovery automático del render con payload idéntico.
 34 nuevas+guarda CI;438 Windows/Linux finales PASS,
 compile8/pip check/diff PASS. No fallback Core ante red/API; Core predeterminado
 permanece hasta que Main inyecte API después de cubrir otros dominios. Cámara
 API opcional no abre doble login: owner compartido aún pendiente; cámara Core
-actual intacta. Falta publicar/verificar CI propia y seguir lecturas Actuadores/
-características, luego resto de ports/cuentas/Main. No #27 cerrada, deployment,
+actual intacta. Propia CI39393262684 sobre d567256 SUCCESS ambos intento1,
+1524/1479 UI/API (4 skips OpenAPI/job),34 vistas nuevas/27 media por job,
+scripts22 amd64/runtime/lifecycle/renders/artifacts PASS.
+
+c13674d LOCAL prepara Actuadores/características con misma API/sesión explícita,
+workers/contexto por generación y timers existentes. Vacío/fallo READ/render se
+recuperan automáticamente sin exigir Actualizar/reabrir modal; no polling oculto.
+Deseado/reportado/null/disponibilidad separados, sin ACK/conectividad Edge
+fingidos ni datos de órdenes inventados. Rama API solo lectura, ni actor/DB/
+controller Core ni dosis directa/control físico aunque padre tenga permisos.
+Main actual intacto, aún Core.21 Qt+2 source nuevas;521 finales por plataforma
+Windows/Linux PASS, compile5/pip check/diff PASS. CI anterior no cubre este
+nuevo bloque. Publicación/CI propias pendientes; después consumidor API de
+commands/dosing con idempotencia/reconciliación sin retry de WRITE, no ml→tiempo,
+y resto de ports/cuentas/Main. No #27 cerrada, deployment,
 hardware ni aceptación real. No cambios nuevos Web/Mobile/esquema DB/deps.
 
 Los cortes locales siguientes quedan sustituidos por las publicaciones/CI
