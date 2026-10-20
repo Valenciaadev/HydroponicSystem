@@ -1079,8 +1079,13 @@ class SummaryView(QWidget):
             replacements = top, bottom
         else:
             top, bottom = create_bar_graph(averages=averages), create_line_graph(rows=rows)
-            replacements = (self._build_graph_panel(top, "Promedio de mediciones"),
-                            self._build_graph_panel(bottom, "Mediciones recientes"))
+            widgets = ((top, "Promedio de mediciones"), (bottom, "Mediciones recientes"))
+            replacements = tuple(
+                EmptyStateCard(title, "No se pudo dibujar la gráfica. Se reintentará automáticamente mientras Inicio esté abierto.")
+                if widget.property("presentationFailed") else self._build_graph_panel(widget, title)
+                for widget, title in widgets)
+            if any(widget.property("presentationFailed") for widget, _title in widgets):
+                self._api_graph_data = ("render-error",)  # The next timer retries rendering even for unchanged data.
         for old, new in zip(self._graph_panels, replacements):
             new.setMinimumHeight(240)
             self._graphs_layout.replaceWidget(old, new)

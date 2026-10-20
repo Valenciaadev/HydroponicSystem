@@ -459,6 +459,20 @@ class APIMonitoringViewTests(unittest.TestCase):
         self.wait(lambda: not crop_view._api_selection.busy and not crop_view._reader.running and not home._range_reader.running)
         self.assertEqual(home.ideal_ranges['Nivel pH del agua'], (4, 6.5))
 
+    def test_home_retries_failed_graph_render_with_unchanged_api_data(self):
+        view = self.view('home')
+        failed = QLabel('Render error')
+        failed.setProperty('presentationFailed', True)
+        view._api_graph_data = None
+        with patch.object(summary, 'create_bar_graph', side_effect=[failed, QLabel('Graph recovered')]) as builder:
+            view.freshness_timer.timeout.emit()
+            self.wait(lambda: not view._range_reader.running)
+            self.assertIn('reintentará automáticamente', view._graph_panels[0].message_label.text())
+            view.freshness_timer.timeout.emit()
+            self.wait(lambda: not view._range_reader.running)
+            self.assertEqual(builder.call_count, 2)
+        self.assertNotEqual(view._api_graph_data, ('render-error',))
+
 
 if __name__ == '__main__':
     unittest.main()
