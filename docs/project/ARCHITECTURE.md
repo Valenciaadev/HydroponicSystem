@@ -64,14 +64,25 @@ Dosis decimal(10,3) sin redondeo/conversión ml→tiempo, expires_at UTC explíc
 sin TTL nuevo inferido.411 focalizadas por plataforma Windows/Linux y8 Laravel
 memoria PASS; propia CI39396289732 SUCCESS ambos intento1 sobreff38b18,
 1571/1526 UI/API (5 OpenAPI skips/job), consumidor23 ejecutadas+1 omitida/job.
-a811ab3 LOCAL prepara APIControlController con owner aplicación y un worker
+a811ab3 publicado conabdca0f prepara APIControlController con owner aplicación y un worker
 para commands Y dosing. Busy conserva turno hasta I/O/reconciliación/entrega Qt,
 también durante señales; doble clic no encola/reemplaza. Desprender vista no
 aborta escritura/login. Guardas de generación/UUID/config y textos fijos, sin
 ACK fingido ni retry. close_admission solo impide nuevas solicitudes: root aún
 debe invalidar sesión/esperar busy/coordinar salida, no SAFE_OFF nuevo.434
-focalizadas Windows/Linux PASS; publicación/CI propias pendientes. Sin vistas.
-Sin cambio Main,
+focalizadas Windows/Linux PASS en su corte; propia CI39397734807 SUCCESS ambos
+intento1 sobreabdca0f,1593/1548 UI/API (5 OpenAPI skips/job),22 controller por job.
+73a23fc LOCAL conecta writer opcional en ActuatorView/modal dosis, misma sesión
+que source, UI/scopes/admin y autoridad revalidada por worker/servidor. Sin
+controller sigue lectura, sin fallback/actor/servicio Core. Un slot compartido,
+POST único+GET, consultas automáticas sin nuevo timer/cache ni WRITE retry;
+READ previo no pisa reconciliación. Modal resuelve nutriente por catálogo API,
+bomba y asociación activas/únicas, ml decimal(10,3) sin redondeo ni ms. Vigencia
+manual5min coincide con Web CoreScadaControlGateway auditado, no duración física.
+Guardas de página/identidad/señales reentrantes; cerrar formulario desprende UI,
+no el trabajo o login de proceso.26 Qt+2 helper/1 guarda nuevos;480 focalizadas
+Windows/Linux PASS sin skips locales, compile7/pip check/diff PASS. Publicación/
+CI propias pendientes. Sin cambio Main,
 contrato Web/Mobile/schema/deps/hardware. Fuente sin API mantiene Core actual.
 Main y las vistas creadas por él todavía usan Core;
 no una sesión global API ni migración de dominio completa. Estado y alcance

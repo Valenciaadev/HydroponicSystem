@@ -51,16 +51,29 @@ de Actuadores continúa solo lectura. Propia CI39396289732 SUCCESS ambos intento
 1571/1526 UI/API (5 OpenAPI skips/job), consumidor23 ejecutadas+1 omitida/job,
 27 media ambos/scripts23 amd64/runtime/renders/artifacts PASS.
 
-a811ab3 LOCAL prepara controller de proceso sobre misma sesión/APIControl,
+a811ab3 publicado conabdca0f prepara controller de proceso sobre misma sesión/APIControl,
 un worker para comandos Y dosis, busy hasta entrega Qt/señales y doble click
 bloqueado sin cola. Desprender/destruir vista no aborta lo iniciado ni login;
 guardas de sesión/config y mensajes sin falsa ejecución. close_admission solo
 cierra admisión, no logout/OFF/cancelación ni barrera Main ya integrada.
 22 nuevas+guarda CI;434 focalizadas Windows/Linux PASS, compile3/pip check/diff
-PASS. No Main/views/schema/Web/Mobile/deps/hardware nuevos. Publicación/CI
-propias pendientes; después writer opcional en Actuadores/modal dosis,
-misma sesión/keys/guardas, sin activar Main/hardware; luego resto de ports/
-cuentas/Main. No #27 cerrada, deployment,
+PASS en ese corte. Propia CI39397734807 SUCCESS ambos intento1 sobreabdca0f,
+1593/1548 UI/API (5 OpenAPI skips/job),22 controller por job,27 media ambos/
+scripts24 amd64/runtime/renders/artifacts PASS. No cubre sucesor73a23fc.
+
+73a23fc LOCAL conecta writer opcional Actuadores/modal dosis con misma sesión/
+source, sin actor/repositorio/servicio/gateway Core ni nuevo login. Un slot
+comandos Y dosis, UI/permisos y revalidación worker/servidor, POST único+GET y
+refresco automático existente sin WRITE retry. Catálogo resuelve asociación
+nutriente/bomba activa/única, ml validados sin redondear/duración; vigencia5min
+igual al flujo Web auditado. Guardas de intención/página/señales reentrantes,
+cerrar UI no cancela operación ni login; registro != ACK físico. Sin controller
+solo lectura.26 Qt+2 helper/1 guarda nuevos,480 focalizadas Windows/Linux PASS,
+compile7/pip check/diff PASS; API sintética/offscreen/Linux sin red/readonly.
+Publicación/CI propias pendientes. Siguiente tras push/CI: auditar contratos de
+Automatizaciones/ejecuciones/Reglas frente a Desktop antes de adaptar esos ports.
+Main aún Core, sin hardware/transporte nuevo; luego resto de ports/cuentas/Main.
+No #27 cerrada, deployment,
 hardware ni aceptación real. No cambios nuevos Web/Mobile/esquema DB/deps.
 
 Los cortes locales siguientes quedan sustituidos por las publicaciones/CI
@@ -708,8 +721,8 @@ no nuevas solicitudes de publicación):
    Verificar flujos concretos del cliente antes de dar por completa la
    matriz de errores/compatibilidad/accesibilidad y mantenimiento CI-01.
 2. **Transporte/operación:** CTRL-01 aún deja control productivo deshabilitado;
-   auditoría/propuesta local terminada, elección de identidad A/B pendiente;
-   falta implementación y validar OFF/Automation/timeout/calibración antes de
+   auditoría/propuesta local terminada, B elegida (DEC-086), migración parcial;
+   falta integrar root/ports y validar OFF/Automation/timeout/calibración antes de
    habilitarlo. No extender token de cámara ni mapear IDs implícitamente. OPS-01:
    captura/encoder/publicador Jetson, relay/TURN, red/PKI y deployment físico.
    Simulación no demuestra funcionamiento real de las tres aplicaciones.

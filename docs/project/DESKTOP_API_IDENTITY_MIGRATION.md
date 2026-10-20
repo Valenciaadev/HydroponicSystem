@@ -397,7 +397,7 @@ ambos intento1 sobreff38b18:1571/1526 UI/API (5 skips OpenAPI/job), consumidor
 23 ejecutadas+1 omitida/job,27 media ambos/scripts23 amd64/runtime/renders/
 artifacts PASS. No cubre sucesor a811ab3.
 
-## Controller de comandos/dosis: a811ab3 LOCAL
+## Controller de comandos/dosis: a811ab3 publicado conabdca0f
 
 APIControlController es owner aplicación, nunca formulario. Reutiliza un solo
 BackgroundCall para ambos tipos de intención, la misma sesión/APIControl y
@@ -417,15 +417,41 @@ ante kill. Caller aporta expiración, sin TTL nuevo ni conversión ml→tiempo.
 22 nuevas+guarda CI ambos jobs/paths,434 focalizadas Windows6.580s/Linux10.354s
 PASS sin skips locales, compile3/pip check/diff PASS. Qt offscreen/HTTPS sintético,
 Linux efímero sin red/mount readonly; sin Main/views/Web/Mobile/schema/deps/
-hardware/servidor nuevos. Actuadores API permanece solo lectura. Publicación/CI
-propias y continuidad pendientes; #27/Fase31 OPEN.
+hardware/servidor nuevos en ese corte. Push autorizado cumplido; propia CI39397734807
+SUCCESS ambos intento1 sobreabdca0f,1593/1548 UI/API (5 OpenAPI skips/job),22
+controller por job,27 media ambos/scripts24 amd64/runtime/renders/artifacts PASS.
+No cubre sucesor73a23fc; #27/Fase31 OPEN.
 
-Siguiente tras push autorizado/CI propia: writer opcional en Actuadores/modal
-dosis con la MISMA sesión/source, catálogo nutrientes/keys y guardas permisos/
-busy/página. Sin writer sigue lectura; no usar Core ante error ni abrir otro
-login. Revisar vigencia contra flujo Web existente; no activar Main/hardware.
-Autoridad sistémica OFF/scheduler conserva sus gates. Después resto de ports/cuentas y Main/cámara global, no otra
-API, pager, cache/spool ni refresco exclusivamente manual.
+## Writer opcional de Actuadores/dosis: 73a23fc LOCAL
+
+Página y modal reciben explícitamente APIControlController de la misma sesión
+que api_source; otra sesión se rechaza, sin controller solo lectura. Sin
+ActuatorRepository/ActuatorCommandService/DosingService ni actor/gateway Core
+en ruta API. UI guarda permisos/rol/busy; worker/API revalidan autoridad. No
+red/CA initialization en Qt ni otra instancia/login. No cambio de Main.
+
+Toggle espera estado de servidor, sin ejecución optimista. Un turno para
+commands/dosing, POST único+GET por UUID; resultado incierto no se reenvía por
+timers. Lecturas anteriores pierden entrega durante WRITE; al terminar se
+reconsulta con slots/timers existentes. Modal carga bomba/nutriente activos
+mediante catálogo/dosing_actuator_key, rechaza asociación ambigua y recupera
+automáticamente ausencia/fallo READ. No heurística por nombre/ID Core, ni
+conversión ml→duración: Decimal valida precisión antes de float. Vigencia5min
+replica Web CoreScadaControlGateway, no política de scheduler/OFF.
+
+Resultado/mensajes ligados a intención y contexto propios, no otro formulario,
+incluso ante navegación/logout durante señales de admisión. Ocultar/destruir
+UI no aborta WRITE/reconciliación ni sesión. Registro no equivale a evidencia
+física; hint sin recortes en modal API. Sin nueva cola/poller/cache/spool.
+
+26 Qt nuevas+2 helper/1 guarda CI ambos jobs/paths;480 finales PASS Windows7.959s/
+Linux12.172s sin skips locales, compile7/pip check/diff PASS. Qt offscreen/API
+sintética; Linux efímero sin red/mount readonly. No aceptación manual/servidor/
+hardware/Web/Mobile/schema/deps nuevos. Publicación/CI propias pendientes.
+Siguiente tras push/CI: auditar contratos API de Automatizaciones, ejecuciones
+y Reglas vs Desktop, antes de adaptar esos ports; no confundir feed sync de
+dispositivo con CRUD humano ni inventar equivalencia. Autoridad OFF/scheduler
+conserva gates; root Main/cámara, resto de ports/cuentas y aceptación pendientes.
 
 ## Trabajo restante finito y orden
 
@@ -437,8 +463,9 @@ API, pager, cache/spool ni refresco exclusivamente manual.
    fuentes d6b973c/Web874339c publicadas y wiring opcional de widgets/modal en
    91e871c/3db1c52 publicadas con d567256. Actuadores/características opcionales
    solo lectura c13674d publicada con6fb5f99. Consumidor commands/dosing c7d5941
-   publicado conff38b18; controller a811ab3 local. Siguiente vistas de control/
-   modal con writer opcional y luego resto de ports. Selección preparada en8370c18 sobre
+   publicado conff38b18; controller a811ab3 publicado conabdca0f. Writer opcional
+   Actuadores/modal73a23fc local probado; siguiente auditar/adaptar Automatizaciones,
+   ejecuciones y Reglas con contratos humanos apropiados. Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
    alcance real de páginas/últimos datos.
    Conservar workers/guardas útiles, filtros y refresco automático; no convertir
