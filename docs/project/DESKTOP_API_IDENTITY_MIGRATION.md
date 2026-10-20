@@ -477,7 +477,7 @@ de95 .deb/6724048363 bytes cumplida;94 artifacts restantes intactos por IDs,
 incluidos6 paquetes de3 últimos verdes y capturas/evidencias. No otros borrados
 ni uploader desactivado. Log indica recálculo6–12h, no CI integral verde.
 
-d36da49 LOCAL prepara create/update de definiciones sobre el CRUD existente:
+d36da49 publicado conc558d5d prepara create/update de definiciones sobre el CRUD existente:
 POST201 UUID e idempotencia separados, pausado/version1; PATCH200 If-Match entero
 fuerte/version+1 y412 version_conflict explícito. Admite solo nombre/acción/
 horario, no is_enabled/delete. JSON desligado antes de auth/I/O y sesión revalida
@@ -487,10 +487,20 @@ entre respuestas); GET coincidente no confirma una escritura ambigua. Logout
 descarta payload de cuenta, sin fingir rollback.24 nuevas+guarda CI,410
 focalizadas Windows6.670s/Linux8.752s PASS sin skips locales;6 Laravel/33
 aserciones memoria PASS2.25s, compile4/pip check/diff PASS. Su publicación/CI
-propias pendientes; no está cableado a controller/vistas/Main ni scheduler.
+propias: push cumplido, CI39495437655 FAILURE ambos intento1 por cuota uploader,
+1670/1625 UI/API PASS (7 skips OpenAPI/job), scripts27 amd64/media27 ARM64 PASS;
+media amd64 SKIPPED tras uploader, no CI verde integral. No wiring vistas/Main
+ni scheduler por ese bloque.
 
-Después de publicar con nueva autorización/verificar CI: controller de proceso
-para definiciones con patrón existente/busy hasta entrega, luego wiring opcional
+76539fb LOCAL prepara controller de proceso sobre esas definiciones: mismo
+patrón BackgroundCall/owner aplicación, un slot create/update con input desligado
+antes de encolar y generación/config/UUID guardados. Busy hasta entrega Qt,
+señales reentrantes no admiten otra intención; desprender formulario conserva
+WRITE/GET/login. close_admission no cancela lo iniciado ni sustituye logout/OFF.
+19 nuevas+guarda CI,430 focalizadas Windows7.395s/Linux8.267s PASS sin skips,
+compile3/pip check/diff PASS. No wiring UI/Main ni activación de horarios.
+
+Después de publicar con nueva autorización/verificar CI: wiring opcional
 y extensiones aditivas de completitud/listado/ejecuciones y gestión humana Smart
 Rules. Autoridad OFF/scheduler, root Main/cámara, cuentas, resto de ports y
 aceptación conservan límites/gates, no B completa.
@@ -509,8 +519,9 @@ aceptación conservan límites/gates, no B completa.
    Actuadores/modal73a23fc publicado cona58ef69 (CI bloqueada por cuota). Auditoría
    Automation/Reglas completada y lector7e309aa publicado conf300aeb, CI también
    bloqueada por cuota pese a limpieza autorizada/cumplida. Consumidor create/
-   update versionado d36da49 local probado; siguiente controller de proceso,
-   wiring opcional y contratos humanos faltantes según auditoría.
+   update versionado d36da49 publicado conc558d5d (CI39495437655 cuota uploader).
+   Controller76539fb local probado; siguiente wiring opcional y contratos humanos
+   faltantes según auditoría, sin totales/ausencias falsos por página parcial.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
    alcance real de páginas/últimos datos.

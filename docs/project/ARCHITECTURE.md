@@ -104,7 +104,7 @@ de CRUD humano Smart Rules ausente, ejecución global sin filtro/snapshot y
 feed/runner de calendarios Edge pendientes. is_enabled no acredita autonomía;
 next_run_at null se conserva. No segundo scheduler ni cambio de DEC-035/082.
 
-d36da49 LOCAL extiende ese mismo consumidor con create/update de definiciones,
+d36da49 publicado conc558d5d extiende ese mismo consumidor con create/update de definiciones,
 no otra API/backend: POST201 con UUID e Idempotency-Key distintos, create
 pausado/version1; PATCH200 con If-Match entero fuerte/version+1. Transporte
 clasifica412 como version_conflict. Misma APIHumanSession revalida admin/scopes/
@@ -115,7 +115,19 @@ ni repite WRITE. Invalidación conserva clasificación pero descarta payload de
 cuenta.24 nuevas+guarda CI,410 focalizadas Windows/Linux y6 Laravel/33 aserciones
 memoria PASS; compile4/pip check/diff PASS. No enable/delete, scheduler, Qt,
 fallback DB/Core, controller/vistas/Main nuevos ni ejecución física. Su CI
-propia aún pendiente de publicación; no atribuirle39493320734.
+propia39495437655 FAILURE ambos intento1 por cuota uploader,1670/1625 UI/API
+PASS (7 skips OpenAPI/job), scripts27 amd64/media27 ARM64 PASS; media amd64
+SKIPPED tras uploader. No CI verde ni nuevos borrados/reintentos.
+
+76539fb LOCAL prepara APIAutomationController parentado a QApplication con
+BackgroundCall existente, un slot create/update y busy hasta entrega Qt. JSON
+desligado antes de encolar, misma API/sesión/generación; callable sin QWidget.
+Desprender formulario no cancela WRITE/GET/login; close_admission idempotente no
+es logout/OFF y exige futura barrera root. Revalidación tras señales descarta
+payload de cuenta/sitio anterior; no retry/overwrite tras412/timeout.19 nuevas
++guarda CI,430 focalizadas Windows/Linux PASS, compile3/pip check/diff PASS.
+No wiring UI/Main, enable/delete/scheduler ni cambios de contrato/DB/hardware.
+Publicación/CI propia del controller pendiente, no cubierta por39495437655.
 
 Desktop integra localmente un único ApplicationControlRuntime/ControlController/
 ControlExecutor de proceso. Main y Views ya no poseen el gateway activo ni otro

@@ -57,10 +57,17 @@ de IDs, incluidos6 paquetes de los3 últimos runs verdes y capturas/evidencias.
 sesión/UUID/versión. Propia CI39493320734 FAILURE ambos intento1 por cuota aún
 rechazada tras limpieza:1646/1601 UI/API PASS (6 skips OpenAPI/job), scripts26 amd64,
 media27 ARM64 PASS/media amd64 SKIPPED tras uploader. No rerun ciego.
-d36da49 LOCAL prepara create/update de definiciones Automation: POST201 pausado,
+d36da49 publicado conc558d5d prepara create/update de definiciones Automation: POST201 pausado,
 UUID/idempotencia y PATCH200 con If-Match/version;412 explícito, GET automático
 por UUID sin retry WRITE.24 nuevas+guarda CI;410 focalizadas Windows6.670s y
 Linux8.752s PASS sin skips;6 Laravel/33 aserciones memoria PASS2.25s.
+Propia CI39495437655 sobrec558d5d FAILURE ambos intento1 por cuota uploader:
+1670/1625 UI/API PASS (7 skips OpenAPI/job), scripts27 amd64 PASS; media27 ARM64
+PASS/media amd64 SKIPPED tras uploader. Sin nuevos borrados/reruns ni CI verde.
+76539fb LOCAL prepara controller de proceso create/update con un BackgroundCall,
+sesión compartida, input desligado antes de encolar y busy hasta entrega Qt.
+19 nuevas+guarda CI;430 focalizadas Windows7.395s/Linux8.267s PASS sin skips,
+compile3/pip check/diff PASS. Sin wiring de formularios/Main ni activación física.
 Sin enable/delete/scheduler/wiring UI/Main. Auditoría identifica CRUD humano
 Smart Rules, filtro/proyección de ejecuciones y sync/runner de calendarios
 faltantes. DESKTOP_API_AUTOMATION_AUDIT.md detalla deuda y limpieza cumplida.
@@ -76,7 +83,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `f300aeb` autorizado; CI39493320734 FAILURE ambos por cuota uploader, UI/API1646/1601 PASS; CI integral bloqueada | `d36da49` create/update Automation versionado;410 focalizadas Windows/Linux y6 Laravel PASS, publicación/CI propias pendientes |
+| Desktop `feature/db-v2` | `c558d5d` autorizado; CI39495437655 FAILURE ambos por cuota uploader, UI/API1670/1625 PASS (7 skips/job); no verde integral | `76539fb` controller de definiciones de proceso;430 focalizadas Windows/Linux PASS, publicación/CI propias pendientes |
 | Web `feature-valencia` | `874339c` autorizado; CI39390425777 SUCCESS backend/frontend intento1,257 Laravel/2676 aserciones,20 Node/audits/build PASS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -469,7 +476,7 @@ comprobado saldo disponible después del recálculo ni se garantiza que baste.
 No repetir borrado ni CI a ciegas. Una candidata posterior debe pasar también
 media amd64/artifacts omitidos antes de declarar verde el mantenimiento.
 
-### Definiciones Automation versionadas — d36da49 LOCAL
+### Definiciones Automation versionadas — d36da49 publicado conc558d5d
 
 APIAutomations create/update sobre CRUD existente/misma sesión: POST201
 pausado/version1 con UUID e idempotencia separados, PATCH200 con If-Match fuerte
@@ -481,9 +488,32 @@ logout descarta payload de cuenta sin fingir rollback. No Qt/DB/Core ni wiring
 controller/vistas/Main.24 nuevas+guarda CI,410 focalizadas Windows6.670s y
 Linux8.752s PASS sin skips locales;6 Laravel/33 aserciones SQLite memoria
 PASS2.25s, compile4/pip check/diff PASS. Linux sin red/readonly/HTTPS sintético,
-no servidor/hardware real. Su publicación/CI propia pendiente. Siguiente:
-controller de proceso/patrón existente y wiring opcional, luego completitud/
-historial/Smart Rules humanos aditivos. No cerrar #27/Fase31 ni activar Main.
+no servidor/hardware real. Push autorizado cumplido, remoto exacto
+c558d5d6e5c3459827a62b748137f839bd134860. Propia CI39495437655 FAILURE ambos
+intento1 por cuota uploader: UI/API1670 amd64/1625 ARM64 PASS (7 OpenAPI skips/job),
+scripts27 amd64 PASS, media27 ARM64 PASS; media amd64 y paquete posterior
+SKIPPED tras uploader. Build/runtime/lifecycle/renders ejecutados PASS.
+No CI verde ni nuevos borrados/reintentos; log sigue indicando recálculo6–12h,
+sin comprobación de saldo posterior ni garantía de que la limpieza baste.
+
+### Controller de definiciones Automation — 76539fb LOCAL
+
+APIAutomationController sigue el patrón APIControlController/BackgroundCall
+existente. Owner QApplication, un slot para create Y update, busy incluye
+consulta posterior y entrega de señales. Sin otra arquitectura/runtime/cola.
+Captura generación/UUID/config antes de encolar y desliga JSON anidado del
+formulario; red solo en worker, no getters Qt ni actor Core. UI es guardia de
+presentación; sesión/servidor revalidan autoridad. Resultado confirma definición,
+no ejecución;412 muestra conflicto sin overwrite/retry, timeout no se promueve.
+Desprender/destruir formulario no cancela WRITE/GET ni login compartido.
+close_admission idempotente cierra admisión, no logout/OFF; root todavía debe
+invalidar sesión/esperar busy. Cambio de cuenta/sitio o señales reentrantes
+descarta presentación antigua y bloquea doble admisión durante entrega.
+19 nuevas+guarda CI ambos jobs/paths;430 focalizadas Windows7.395s/Linux8.267s
+PASS sin skips, compile3/pip check/diff PASS. Qt offscreen/HTTPS sintético,
+Linux efímero sin red/readonly; no backend desplegado ni DB/hardware reales.
+No wiring de formularios/vistas/Main, enable/delete/scheduler o cambios Web/
+Mobile. Su publicación/CI propia pendiente. No cerrar #27/Fase31 ni activar Main.
 
 ### Fuentes de monitoreo anteriores (publicadas con2a9b55c, CI arriba)
 
@@ -2808,14 +2838,19 @@ media amd64 SKIPPED tras uploader. GitHub indica recálculo6–12h; no garantía
 inmediata ni CI verde. No desactivar uploader ni repetir runs a ciegas. Verificar
 una CI nueva/rerun cuando cuota permita subida, incluyendo pasos omitidos;
 no es necesario repetir además a58ef69 si la candidata posterior cubre todo.
-d36da49 y continuidad Desktop requieren NUEVA autorización de push a
-Desktop origin/feature/db-v2. Consumidor WRITE ya preparado/probado: create
+d36da49/c558d5d YA publicados por autorización; propia CI39495437655 FAILURE
+ambos intento1 por cuota uploader, UI/API1670/1625 PASS (7 skips OpenAPI/job),
+scripts27 amd64/media27 ARM64 PASS; media amd64 SKIPPED tras uploader. No CI
+verde integral ni nuevos borrados/reruns. Consumidor WRITE preparado: create
 pausado/version1, PATCH If-Match/version+1,412 explícito, resultado incierto y
 GET automático separado sin retry.410 focalizadas Windows/Linux y6 Laravel PASS.
-Tras autorización, verificar su CI propia/causa y preparar controller de proceso
-para esas definiciones con red fuera de Qt, misma sesión y busy hasta entrega;
-reutilizar el patrón de control existente, no otro runtime/cache/scheduler.
-Después wiring opcional de AutomationView y contratos aditivos mínimos para
+Controller de proceso76539fb LOCAL ya probado con430 focalizadas Windows/Linux;
+requiere NUEVA autorización de push junto a continuidad a Desktop
+origin/feature/db-v2. Verificar CI propia/causa, sin borrar más artifacts ni
+reruns ciegos si continúa cuota. Después wiring opcional de AutomationView
+para lectura/crear/editar, reutilizando formularios/timers y misma sesión,
+sin habilitar/borrar/ejecutar horarios por inferencia. Resolver explícitamente
+los contratos aditivos mínimos para
 completitud/listado e historial (filtro/proyección), sin confundir una página
 con totales. API humana Smart Rules aún falta. No habilitar horarios ni activar
 Main por este slice. No reutilizar feed sync de dispositivo como CRUD humano

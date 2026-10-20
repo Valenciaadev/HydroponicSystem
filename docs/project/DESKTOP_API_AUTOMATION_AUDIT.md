@@ -1,7 +1,8 @@
 # Desktop B — Automatizaciones, ejecuciones y Reglas: auditoría contractual
 
 2026-10-20. Desktop #27/Fase31 OPEN. Web auditado en874339c, Desktop sobre
-a58ef69; lector posterior7e309aa publicado conf300aeb y writer d36da49 LOCAL.
+a58ef69; lector posterior7e309aa publicado conf300aeb y writer d36da49 publicado
+conc558d5d. Controller posterior76539fb LOCAL.
 No cambio de Main, backend, esquema,
 contrato compartido, scheduler o hardware por este bloque.
 
@@ -55,7 +56,7 @@ Laravel AutomationApiTest/33 aserciones PASS1.86s, SQLite en memoria con entorno
 testing sanitizado. No aceptación contra servidor/Jetson ni prueba de ejecución
 real. El test OpenAPI se omite explícitamente en checkout Desktop sin repo Web.
 
-## Definiciones create/update: d36da49 LOCAL
+## Definiciones create/update: d36da49 publicado conc558d5d
 
 Mismo APIAutomations/APIHumanSession/cliente/sitio, `automation:write` con
 admin/scopes revalidados. POST201 genera rule_uuid e Idempotency-Key distintos;
@@ -77,7 +78,27 @@ Linux8.752s sin skips locales; compile4/pip check/diff PASS.6 Laravel
 AutomationApiTest/33 aserciones PASS2.25s SQLite memoria. HTTPS sintético con
 sesión/transporte reales, contenedor Linux sin red/readonly; no prueba de
 integración contra servidor desplegado. Un OpenAPI adicional se omite cuando
-Web sibling no está presente. Nueva publicación/CI propia pendiente.
+Web sibling no está presente. Push autorizado cumplido; propia CI39495437655
+sobre c558d5d FAILURE ambos intento1 por cuota uploader: UI/API1670 amd64/1625
+ARM64 PASS (7 skips OpenAPI/job), scripts27 amd64 PASS, media27 ARM64 PASS.
+Build/runtime/lifecycle/renders ejecutados PASS; media amd64 y subida posterior
+de paquete SKIPPED tras uploader. No CI verde ni nuevos borrados/reruns; log
+sigue indicando recálculo6–12h sin garantizar saldo suficiente después.
+
+## Controller de definiciones:76539fb LOCAL
+
+APIAutomationController reutiliza patrón BackgroundCall/owner aplicación de
+APIControlController, sin crear otro framework. Un slot create/update, busy
+hasta respuesta/GET/entrega Qt; JSON desligado antes de encolar y generación
+capturada antes de worker. Red no usa QWidget. Desprender formulario no cancela
+WRITE/GET ni login; cierre de admisión no equivale a logout/OFF o abortar una
+operación admitida. Root futuro debe invalidar sesión/esperar busy. Guardas de
+sesión/config/UUID y después de señales reentrantes evitan resultado/admisión
+de otra cuenta. Textos distinguen registro de definición y ejecución,412 y
+resultado incierto sin retry/overwrite. No wiring vistas/Main ni scheduler.
+19 nuevas+guarda CI ambos jobs/paths,430 focalizadas Windows7.395s/Linux8.267s
+PASS sin skips, compile3/pip check/diff PASS. Qt offscreen/HTTPS sintético/Linux
+sin red/readonly, no servidor/DB/hardware reales. Su push/CI propios pendientes.
 
 ## CI del bloque publicado anterior y almacenamiento: bloqueo externo
 
@@ -124,11 +145,13 @@ No repetir run hasta tener motivo para esperar que cuota permita uploads.
    evidencia; cuando cuota permita, verificar CI completa de candidata posterior
    o rerun, incluidos media amd64 y artifacts omitidos. No hace falta repetir
    además a58ef69 si la candidata posterior cubre todo. No afirmar verde todavía.
-2. Publicar d36da49/continuidad solo con nueva autorización y verificar CI propia;
-   el run del lector no cubre estas escrituras.
-3. Consumidor create/update ya preparado: seguir con controller de proceso,
-   red fuera de Qt/busy hasta entrega/misma sesión y patrón existente; después
-   wiring opcional de AutomationView. No habilitar ejecución ni tocar Main.
+2. Push d36da49/c558d5d cumplido; CI39495437655 bloqueada por cuota también.
+   Publicar controller
+   76539fb/continuidad solo con nueva autorización y verificar su CI propia.
+3. Consumidor/controller create/update preparados: seguir con wiring opcional
+   de AutomationView/lectura y formularios, misma sesión/timers existentes.
+   Resolver completitud/listado antes de totales/ausencias falsas; no habilitar
+   ejecución ni tocar Main.
 4. Cubrir filtro/proyección de ejecuciones y CRUD humano Smart Rules con
    extensiones aditivas diseñadas/probadas, conservando feed Edge existente.
    Wiring UI conserva refresco automático y no presenta páginas parciales

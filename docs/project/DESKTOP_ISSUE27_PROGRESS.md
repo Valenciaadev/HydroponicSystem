@@ -88,7 +88,7 @@ CI39493320734 FAILURE ambos intento1 por cuota todavía rechazada tras limpieza:
 UI/API PASS (6 skips OpenAPI/job), scripts26 amd64, media27 ARM64 PASS/media
 amd64 SKIPPED tras uploader. No CI verde ni rerun ciego; recálculo6–12h según log.
 
-d36da49 LOCAL prepara create/update de definiciones Automation misma API/sesión:
+d36da49 publicado conc558d5d prepara create/update de definiciones Automation misma API/sesión:
 POST201 pausado/version1/UUID e idempotencia separados, PATCH200 If-Match/version+1,
 412 explícito y GET automático por UUID sin retry WRITE. Respuesta registrada
 y definición actual separadas, timeout conserva incertidumbre aunque GET coincida;
@@ -97,8 +97,18 @@ guardas de rol/scope/sitio/generación y payload de cuenta descartado tras logou
 PASS sin skips locales,6 Laravel/33 aserciones SQLite memoria PASS2.25s,
 compile4/pip check/diff PASS. Linux sin red/readonly y API HTTPS sintética;
 no prueba contra servidor real. No enable/delete/controller/vistas/Main nuevos,
-scheduler ni cambios Web/Mobile/contrato. Su push/CI propios pendientes.
-Después preparar controller de proceso para definiciones y wiring opcional,
+scheduler ni cambios Web/Mobile/contrato. Push cumplido; propia CI39495437655
+FAILURE ambos intento1 por cuota uploader:1670/1625 UI/API PASS (7 skips
+OpenAPI/job), scripts27 amd64/media27 ARM64 PASS; media amd64 SKIPPED tras
+uploader. No CI verde ni nuevos borrados/reruns. Recálculo6–12h según log.
+76539fb LOCAL prepara controller de proceso sobre esas definiciones: owner
+aplicación/BackgroundCall, un slot create/update/busy hasta entrega, input JSON
+desligado antes de encolar, guardas de cuenta/sitio y señales reentrantes.
+Destruir/desprender formulario no cancela WRITE/GET/login; close_admission
+idempotente no es logout/OFF ni barrera root integrada.19 nuevas+guarda CI,
+430 focalizadas Windows7.395s/Linux8.267s PASS sin skips, compile3/pip check/diff
+PASS. Sin wiring UI/Main, scheduler, DB/hardware o cambios Web/Mobile nuevos.
+Su publicación/CI propia pendiente. Después wiring opcional,
 resolviendo completitud/historial antes de presentar totales/ausencias falsas;
 extensiones humanas faltantes siguen pendientes, no registrarlas como realizadas.
 Main aún Core, sin hardware/transporte nuevo; luego resto de ports/cuentas/Main.
