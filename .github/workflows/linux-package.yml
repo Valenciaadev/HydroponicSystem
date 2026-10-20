@@ -23,6 +23,7 @@ on:
       - "tests/test_api_automation_writes.py"
       - "tests/test_api_automation_controller.py"
       - "tests/test_api_automation_views.py"
+      - "tests/test_api_automation_history.py"
       - "tests/test_api_crop_selection.py"
       - "tests/test_api_control.py"
       - "tests/test_api_control_controller.py"
@@ -128,6 +129,7 @@ on:
       - "tests/test_api_automation_writes.py"
       - "tests/test_api_automation_controller.py"
       - "tests/test_api_automation_views.py"
+      - "tests/test_api_automation_history.py"
       - "tests/test_api_crop_selection.py"
       - "tests/test_api_control.py"
       - "tests/test_api_control_controller.py"
@@ -372,6 +374,7 @@ jobs:
               tests.test_api_automation_writes \
               tests.test_api_automation_controller \
               tests.test_api_automation_views \
+              tests.test_api_automation_history \
               tests.test_api_crop_selection \
               tests.test_api_control \
               tests.test_api_control_controller \
@@ -484,6 +487,7 @@ jobs:
               tests.test_api_automation_writes \
               tests.test_api_automation_controller \
               tests.test_api_automation_views \
+              tests.test_api_automation_history \
               tests.test_api_crop_selection \
               tests.test_api_control \
               tests.test_api_control_controller \

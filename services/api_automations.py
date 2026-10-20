@@ -58,6 +58,11 @@ class APIAutomationExecution:
 
 
 @dataclass(frozen=True)
+class APIAutomationHistoryExecution(APIAutomationExecution):
+    action: APIAutomationAction
+
+
+@dataclass(frozen=True)
 class APIAutomationWriteResult:
     rule_uuid: str
     operation: str
@@ -140,6 +145,14 @@ def _execution(row):
     return APIAutomationExecution(_uuid(row['execution_uuid']), _uuid(row['rule_uuid']),
                                   _timestamp(row['scheduled_for']), status,
                                   None if row['command_uuid'] is None else _uuid(row['command_uuid']))
+
+
+def _history_execution(row):
+    _record(row, ('execution_uuid', 'rule_uuid', 'scheduled_for', 'status_key', 'command_uuid', 'action'),
+            ('error_message',))
+    execution = _execution({key: value for key, value in row.items() if key != 'action'})
+    return APIAutomationHistoryExecution(execution.execution_uuid, execution.rule_uuid, execution.scheduled_for,
+                                         execution.status_key, execution.command_uuid, _action(row['action']))
 
 
 def _definition_fields(fields, *, partial):
@@ -227,9 +240,24 @@ class APIAutomations:
         return self._read('automations/' + key, parse, expected_generation)
 
     def executions(self, *, limit=25, cursor=None, expected_generation):
-        # v1 has only a global execution page, no rule_uuid filter or action snapshot.
+        # Preserve the original lean response for existing consumers.
         return self._read('automation-executions', _execution, expected_generation,
                           query=_query(limit, cursor), key_field='execution_uuid')
+
+    def history(self, *, rule_uuid=None, limit=25, cursor=None, expected_generation):
+        query = {**_query(limit, cursor), 'projection': 'history'}
+        key = None if rule_uuid is None else _uuid(rule_uuid)
+        if key is not None:
+            query['rule_uuid'] = key
+
+        def parse(row):
+            item = _history_execution(row)
+            if key is not None and item.rule_uuid != key:
+                raise APIError('invalid_response')
+            return item
+
+        return self._read('automation-executions', parse, expected_generation,
+                          query=query, key_field='execution_uuid')
 
     def create(self, name, action, schedule, *, expected_generation):
         payload = _definition_fields({'name': name, 'action': action, 'schedule': schedule}, partial=False)
