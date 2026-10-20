@@ -525,6 +525,7 @@ class AutomationView(APIAutomationViewMixin, RuleReadLifecycle, QWidget):
         header.addLayout(heading, 1)
 
         history_button = QPushButton("Ver historial")
+        self.history_button = history_button
         history_button.setEnabled(api_source is None)
         history_button.clicked.connect(lambda: self.show_history())
         self.refresh_button = QPushButton("Actualizar")
@@ -748,8 +749,9 @@ class AutomationView(APIAutomationViewMixin, RuleReadLifecycle, QWidget):
             button.setProperty("automationAction", True)
             if self._api_source is not None:
                 button.setProperty('apiDefinitionEdit', text == 'Editar')
+                button.setProperty('apiExecutionHistory', text == 'Historial')
                 button.setEnabled(False)
-                if text != 'Editar':
+                if text not in ('Editar', 'Historial'):
                     button.setToolTip('Pendiente de integración API; no se usará el Core local.')
             button.clicked.connect(lambda _checked=False, cb=callback: cb())
             actions.addWidget(button)
@@ -970,8 +972,8 @@ class AutomationView(APIAutomationViewMixin, RuleReadLifecycle, QWidget):
             self._error(self, error, "delete")
 
     def show_history(self, rule=None):
-        if self._api_source is not None:
-            return self._api_unavailable()
+        if self._api_source is not None and not self._api_history_allowed():
+            return
         if self._active_rule_dialog is not None or self._mutation_active or self._rule_write_pending:
             return
         self._history_dialog = None
@@ -986,6 +988,8 @@ class AutomationView(APIAutomationViewMixin, RuleReadLifecycle, QWidget):
             self._history_dialog = None
 
     def _show_history(self, rule, context):
+        if self._api_source is not None:
+            return self._show_api_history(rule, context)
         if self._defer_load:
             query = self.service.list_history
             rule_uuid = rule["rule_uuid"] if rule else None

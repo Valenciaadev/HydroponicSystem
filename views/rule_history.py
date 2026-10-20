@@ -10,14 +10,16 @@ from views.ui_components import EmptyStateCard, configure_modal_window
 
 
 class RuleExecutionHistoryDialog(QDialog):
-    def __init__(self, view, query, context, rule=None):
+    def __init__(self, view, query, context, rule=None, *, api_mode=False):
         super().__init__(view)
         self.view, self.query, self.context = view, query, context
+        self.api_mode = api_mode
         self.rows = None
         self.read_status = "idle"
         self._started = False
         configure_modal_window(self)
-        self.setWindowTitle(f"Historial · {rule['name']}" if rule else "Historial de automatizaciones")
+        self.setWindowTitle("Historial de automatización" if api_mode and rule else
+                            f"Historial · {rule['name']}" if rule else "Historial de automatizaciones")
         self.resize(960, 520)
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -26,7 +28,9 @@ class RuleExecutionHistoryDialog(QDialog):
         body = QVBoxLayout()
         body.setContentsMargins(24, 8, 24, 22)
         body.setSpacing(14)
-        title = QLabel(f"Historial de {rule['name']}" if rule else "Historial de automatizaciones")
+        title = QLabel((f"Historial · Regla {rule['rule_uuid']}" if api_mode else
+                        f"Historial de {rule['name']}") if rule else "Historial de automatizaciones")
+        title.setWordWrap(True)
         title.setProperty("uiRole", "pageTitle")
         body.addWidget(title)
         self.notice = QLabel()
@@ -73,23 +77,32 @@ class RuleExecutionHistoryDialog(QDialog):
         self._clear()
         self.read_status = "error"
         self.progress.hide()
-        self.notice.setText("No fue posible cargar el historial. Comprueba la conexión y vuelve a intentar.")
+        self.notice.setText("No fue posible cargar el historial. " + (
+            "Se volverá a consultar automáticamente." if self.api_mode else
+            "Comprueba la conexión y vuelve a intentar."))
         self.refresh.setText("Actualizar")
         self.refresh.setEnabled(True)
-        self.content.addWidget(EmptyStateCard("Historial no disponible", "Actualiza para consultar las ejecuciones; no se ha confirmado una lista vacía."))
+        self.content.addWidget(EmptyStateCard("Historial no disponible", (
+            "Se volverá a consultar automáticamente; no se ha confirmado una lista vacía." if self.api_mode else
+            "Actualiza para consultar las ejecuciones; no se ha confirmado una lista vacía.")))
 
     def set_rows(self, rows):
+        if self.api_mode and self.read_status == "ready" and isinstance(rows, (list, tuple)) and list(rows) == self.rows:
+            self.refresh.setEnabled(True)  # No table rebuild/scroll jump on an unchanged poll.
+            return
         self._clear()
         if not isinstance(rows, (list, tuple)):
             raise ValueError("Invalid history snapshot")
         if rows:
             table = QTableWidget(len(rows), 4, self)
             try:
-                table.setHorizontalHeaderLabels(("Programada", "Regla", "Acción", "Resultado"))
+                table.setHorizontalHeaderLabels(("Programada", "Regla (UUID)", "Acción registrada", "Resultado")
+                                               if self.api_mode else ("Programada", "Regla", "Acción", "Resultado"))
                 table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
                 table.setEditTriggers(QTableWidget.NoEditTriggers)
                 for index, execution in enumerate(rows):
-                    values = (local_time(execution["scheduled_for"]), execution["rule_name"],
+                    values = (local_time(execution["scheduled_for"]),
+                              execution["rule_uuid" if self.api_mode else "rule_name"],
                               execution_action(execution), execution_result(execution))
                     for column, value in enumerate(values):
                         item = QTableWidgetItem(str(value))
@@ -106,12 +119,16 @@ class RuleExecutionHistoryDialog(QDialog):
         self.rows = list(rows)
         self.read_status = "ready"
         self.progress.hide()
-        self.notice.setText("Orden enviada no significa ejecución confirmada.")
+        self.notice.setText(("Hasta las 200 ejecuciones más recientes de esta consulta. Actualización automática. "
+                             if self.api_mode else "") + "Orden enviada no significa ejecución confirmada.")
         self.refresh.setEnabled(True)
         self.refresh.setText("Actualizar")
 
-    def request(self):
-        self.set_loading()
+    def request(self, _checked=False, *, background=False):
+        if not background or self.read_status != "ready":
+            self.set_loading()
+        else:
+            self.refresh.setEnabled(False)
         self.view.request_execution_history(self, self.query, self.context)
 
     def showEvent(self, event):

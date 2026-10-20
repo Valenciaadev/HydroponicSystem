@@ -7,17 +7,19 @@ from unittest.mock import Mock, patch
 
 from PyQt5.QtCore import QCoreApplication, QEvent, QTimer
 from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QApplication, QPushButton, QWidget
+from PyQt5.QtWidgets import QApplication, QPushButton, QTableWidget, QWidget
 
 from controllers.api_automation_controller import APIAutomationController
 from services.api_automation_source import APIAutomationSource
 from services.api_client import APIError
 from tests.test_api_automation_writes import AutomationWriteFixture
 from tests.test_api_automations import RULE
+from tests.test_api_automation_history import HISTORY
 from tests.test_api_catalogs import ACTUATOR, NUTRIENT
 from tests.test_api_monitoring import OTHER_UUID, page
 from tests.test_camera_api import KEY_UUID
 from views.automation_view import AutomationDialog, AutomationView
+from views.rule_history import RuleExecutionHistoryDialog
 
 
 class APIAutomationViewTests(unittest.TestCase):
@@ -38,10 +40,19 @@ class APIAutomationViewTests(unittest.TestCase):
         self.nutrients = [deepcopy(NUTRIENT)]
         self.pages = None
         self.list_hook = None
+        self.history_pages, self.history_hook = None, None
+        self.timers, self.history_errors = [], []
         self.threads, self.widgets, self.releases = [], [], []
         original = self.f.request
         def request(method, url, **kwargs):
             self.threads.append(get_ident())
+            if method == 'GET' and url.endswith('/automation-executions'):
+                value = self.history_pages.pop(0) if self.history_pages else page([deepcopy(HISTORY)])
+                if self.history_hook:
+                    self.history_hook()
+                if isinstance(value, Exception):
+                    raise value
+                return value
             if '/catalogs/' in url:
                 return deepcopy(self.actuators if url.endswith('/actuators') else self.nutrients)
             if method == 'GET' and url.endswith('/automations'):
@@ -63,11 +74,14 @@ class APIAutomationViewTests(unittest.TestCase):
             self.addCleanup(guard.stop)
 
     def tearDown(self):
+        for timer in self.timers:
+            timer.stop()
         for release in self.releases:
             release.set()
         for view in self.widgets:
             view.close()
-        self.wait(lambda: not self.controller.busy and all(not w._reader.running for w in self.widgets))
+        self.wait(lambda: not self.controller.busy and all(
+            not w._reader.running and not w._execution_history_reader.running for w in self.widgets))
         for view in self.widgets:
             view.deleteLater()
         self.controller.deleteLater()
@@ -99,6 +113,204 @@ class APIAutomationViewTests(unittest.TestCase):
             return dialog.Accepted
         return patch.object(AutomationDialog, 'exec_', execute), errors
 
+    def history_calls(self):
+        return [call for call in self.f.transport.request.call_args_list
+                if call.args[1].endswith('/automation-executions')]
+
+    def history_stage(self, view, condition, action):
+        timer = QTimer(self.parent)
+        self.timers.append(timer)
+        deadline = monotonic() + 4
+        def tick():
+            try:
+                if condition():
+                    timer.stop()
+                    action()
+                elif monotonic() >= deadline:
+                    raise AssertionError('API history stage timeout')
+            except BaseException as error:
+                timer.stop()
+                self.history_errors.append(error)
+                for release in self.releases:
+                    release.set()
+                view._close_rule_dialogs()
+        timer.timeout.connect(tick)
+        timer.start(5)
+
+    def history_status(self, view, state):
+        return (isinstance(view._history_dialog, RuleExecutionHistoryDialog)
+                and view._history_dialog.read_status == state and not view._execution_history_reader.running)
+
+    def inspect_history(self, view, inspect, rule=None):
+        self.history_stage(view, lambda: self.history_status(view, 'ready'), inspect)
+        view.show_history(rule)
+        self.assertEqual(self.history_errors, [])
+        self.assertIsNone(view._active_rule_dialog)
+
+    def test_history_uses_registered_action_and_uuid_not_current_rule_name_or_action(self):
+        self.f.rules[KEY_UUID]['name'] = 'Current edited name'
+        self.f.rules[KEY_UUID]['action'] = {**RULE['action'], 'target_state': 1}
+        view = self.view()
+        rule = view.rules[0]
+        def inspect():
+            dialog = view._history_dialog
+            table = dialog.findChild(QTableWidget)
+            self.assertEqual(table.horizontalHeaderItem(1).text(), 'Regla (UUID)')
+            self.assertEqual(table.item(0, 1).text(), KEY_UUID)
+            self.assertIn('Apagar', table.item(0, 2).text())
+            self.assertNotIn('Current edited name', dialog.windowTitle())
+            self.assertIn('200', dialog.notice.text())
+            self.assertEqual(table.editTriggers(), QTableWidget.NoEditTriggers)
+            self.assertIn('no significa ejecución confirmada', table.item(0, 3).toolTip())
+            dialog.reject()
+        self.inspect_history(view, inspect, rule)
+        self.assertEqual(self.history_calls()[0].kwargs['query'],
+                         {'limit': 100, 'rule_uuid': KEY_UUID, 'projection': 'history'})
+        self.assertTrue(all(thread != get_ident() for thread in self.threads))
+        self.assertFalse(self.f.calls('POST') + self.f.calls('PATCH') + self.f.calls('DELETE'))
+
+    def test_global_history_does_not_filter_against_present_rule_list(self):
+        self.history_pages = [page([{**HISTORY, 'rule_uuid': OTHER_UUID}])]
+        view = self.view()
+        def inspect():
+            table = view._history_dialog.findChild(QTableWidget)
+            self.assertEqual(table.item(0, 1).text(), OTHER_UUID)
+            view._history_dialog.reject()
+        self.inspect_history(view, inspect)
+        self.assertNotIn('rule_uuid', self.history_calls()[0].kwargs['query'])
+
+    def test_operator_without_writer_can_read_history(self):
+        self.f.identity['role_key'] = 'operator'
+        view = self.view(writer=False)
+        self.assertTrue(view.history_button.isEnabled())
+        self.assertFalse(view.create_button.isEnabled())
+        self.inspect_history(view, lambda: view._history_dialog.reject())
+        self.assertEqual(len(self.history_calls()), 1)
+
+    def test_history_amount_and_seconds_are_original_units(self):
+        self.history_pages = [page([
+            {**HISTORY, 'action': {'actuator_key': 'fan', 'action_key': 'run_for', 'duration_seconds': 123}},
+            {**HISTORY, 'execution_uuid': KEY_UUID, 'action': {'actuator_key': 'flora_grow_pump',
+                'action_key': 'nutrient_dose', 'nutrient_key': 'flora_grow', 'amount_ml': 1.125}},
+        ])]
+        view = self.view()
+        def inspect():
+            table = view._history_dialog.findChild(QTableWidget)
+            self.assertIn('123 segundos', table.item(0, 2).text())
+            self.assertIn('1.125 ml de flora_grow', table.item(1, 2).text())
+            view._history_dialog.reject()
+        self.inspect_history(view, inspect)
+
+    def test_history_error_and_render_failure_recover_by_existing_timer_without_manual_refresh(self):
+        for render_failure in (False, True):
+            view = self.view()
+            view._auto_refresh_timer.stop()
+            if not render_failure:
+                self.history_pages = [APIError('unavailable')]
+            original = RuleExecutionHistoryDialog.set_rows
+            fail_once = [render_failure]
+            def render(dialog, rows):
+                if fail_once and fail_once.pop():
+                    raise RuntimeError('private diagnostic')
+                return original(dialog, rows)
+            def failed():
+                dialog = view._history_dialog
+                self.assertIsNone(dialog.rows)
+                self.assertIn('automáticamente', dialog.notice.text())
+                self.assertNotIn('private', dialog.notice.text())
+                view._auto_refresh_timer.setInterval(20)
+                view._auto_refresh_timer.start()
+                self.history_stage(view, lambda: self.history_status(view, 'ready'), lambda: view._history_dialog.reject())
+            self.history_stage(view, lambda: self.history_status(view, 'error'), failed)
+            with patch.object(RuleExecutionHistoryDialog, 'set_rows', render), self.assertLogs('hydrobox', level='ERROR'):
+                view.show_history()
+            self.assertEqual(self.history_errors, [])
+            view._auto_refresh_timer.stop()
+
+    def test_unchanged_background_poll_preserves_table_and_does_not_need_refresh_click(self):
+        view = self.view()
+        view._auto_refresh_timer.stop()
+        def inspect():
+            dialog = view._history_dialog
+            table = dialog.findChild(QTableWidget)
+            before = len(self.history_calls())
+            view._poll_rules()
+            def refreshed():
+                self.assertIs(dialog.findChild(QTableWidget), table)
+                dialog.reject()
+            self.history_stage(view, lambda: self.history_status(view, 'ready')
+                               and len(self.history_calls()) > before, refreshed)
+        self.inspect_history(view, inspect)
+
+    def test_slow_history_keeps_qt_alive_and_late_logout_discards_delivery(self):
+        view = self.view()
+        entered, release = Event(), Event()
+        self.releases.append(release)
+        def hold():
+            entered.set()
+            release.wait(3)
+        self.history_hook = hold
+        def invalidate():
+            self.assertTrue(view._execution_history_reader.running)
+            self.assertIsNone(view._history_dialog.rows)
+            self.f.session.invalidate()
+            release.set()
+        self.history_stage(view, lambda: entered.is_set(), invalidate)
+        with patch.object(view, '_error'):
+            view.show_history()
+        self.assertEqual(self.history_errors, [])
+        self.wait(lambda: not view._execution_history_reader.running)
+        self.assertIsNone(view._history_dialog)
+
+    def test_closing_history_discards_late_result_without_invalidating_login(self):
+        view = self.view()
+        entered, release = Event(), Event()
+        self.releases.append(release)
+        self.history_hook = lambda: (entered.set(), release.wait(3))
+        self.history_stage(view, lambda: entered.is_set(), lambda: view._history_dialog.reject())
+        view.show_history()
+        self.assertEqual(self.history_errors, [])
+        self.assertIsNotNone(self.f.session.principal)
+        release.set()
+        self.wait(lambda: not view._execution_history_reader.running)
+        self.assertIsNone(view._history_dialog)
+
+    def test_history_filter_is_captured_before_external_rule_dict_changes(self):
+        view = self.view()
+        rule = dict(view.rules[0])
+        entered, release = Event(), Event()
+        self.releases.append(release)
+        self.history_hook = lambda: (entered.set(), release.wait(3))
+        def change():
+            rule['rule_uuid'] = OTHER_UUID
+            release.set()
+            self.history_stage(view, lambda: self.history_status(view, 'ready'), lambda: view._history_dialog.reject())
+        self.history_stage(view, lambda: entered.is_set(), change)
+        view.show_history(rule)
+        self.assertEqual(self.history_errors, [])
+        self.assertTrue(all(call.kwargs['query']['rule_uuid'] == KEY_UUID for call in self.history_calls()))
+
+    def test_reopened_history_waits_for_old_slot_and_never_adopts_its_rows(self):
+        view = self.view()
+        entered, release = Event(), Event()
+        self.releases.append(release)
+        self.history_hook = lambda: (entered.set(), release.wait(3))
+        self.history_stage(view, lambda: entered.is_set(), lambda: view._history_dialog.reject())
+        view.show_history()
+        self.assertTrue(view._execution_history_reader.running)
+        self.history_hook = None
+        self.history_pages = [page([{**HISTORY, 'rule_uuid': OTHER_UUID}])]
+        def reopen():
+            self.assertIsNone(view._history_dialog.rows)
+            release.set()
+            def inspect():
+                self.assertEqual(view._history_dialog.findChild(QTableWidget).item(0, 1).text(), OTHER_UUID)
+                view._history_dialog.reject()
+            self.history_stage(view, lambda: self.history_status(view, 'ready'), inspect)
+        self.history_stage(view, lambda: view._history_dialog is not None, reopen)
+        view.show_history()
+        self.assertEqual(self.history_errors, [])
+
     def test_page_uses_shared_api_off_qt_without_core_and_disables_unported_actions(self):
         view = self.view()
         self.assertEqual(len(view.rules), 1)
@@ -107,7 +319,9 @@ class APIAutomationViewTests(unittest.TestCase):
         self.assertTrue(view.create_button.isEnabled())
         buttons = {b.text(): b for b in view.rules_container.findChildren(QPushButton)}
         self.assertTrue(buttons['Editar'].isEnabled())
-        for text in ('Historial', 'Duplicar', 'Activar', 'Eliminar'):
+        self.assertTrue(buttons['Historial'].isEnabled())
+        self.assertTrue(view.history_button.isEnabled())
+        for text in ('Duplicar', 'Activar', 'Eliminar'):
             self.assertFalse(buttons[text].isEnabled())
         self.assertTrue(all(t != get_ident() for t in self.threads))
         self.parent.get_authenticated_user_id.assert_not_called()
@@ -271,7 +485,7 @@ class APIAutomationViewTests(unittest.TestCase):
 
     def test_disabled_api_methods_never_reach_core(self):
         view = self.view()
-        for method in (view.toggle_rule, view.delete_rule, view.duplicate_rule, view.show_history):
+        for method in (view.toggle_rule, view.delete_rule, view.duplicate_rule):
             method(view.rules[0])
             self.wait(lambda: not view._reader.running)
         self.assertEqual(self.f.calls('POST') + self.f.calls('PATCH') + self.f.calls('DELETE'), [])

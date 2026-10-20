@@ -62,3 +62,24 @@ class APIAutomationSource:
         actuators, nutrients = self.editor_catalogs(expected_generation=expected_generation)
         self.rules._check(expected_generation)
         return APIAutomationSnapshot(tuple(rows), actuators, nutrients)
+
+    def history(self, *, rule_uuid=None, expected_generation):
+        # Preserve the existing modal's latest-200 window, not a global total.
+        # Filter on the server, never discard another rule's first page locally.
+        rows, seen, cursors, cursor = [], set(), set(), None
+        while len(rows) < 200:
+            page = self.rules.history(rule_uuid=rule_uuid, limit=min(100, 200 - len(rows)),
+                                      cursor=cursor, expected_generation=expected_generation)
+            for item in page.items:
+                if item.execution_uuid in seen:
+                    raise APIError('invalid_response')
+                seen.add(item.execution_uuid)
+                rows.append(item)
+            if not page.has_more:
+                break
+            if not page.items or page.next_cursor in cursors:
+                raise APIError('invalid_response')
+            cursor = page.next_cursor
+            cursors.add(cursor)
+        self.rules._check(expected_generation)
+        return tuple(rows)

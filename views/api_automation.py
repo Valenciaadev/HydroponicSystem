@@ -6,6 +6,17 @@ from services.api_automation_source import APIAutomationSnapshot
 from services.api_automations import _definition_fields
 from services.api_client import APIError
 from views.ui_components import EmptyStateCard
+from views.rule_history import RuleExecutionHistoryDialog
+
+
+def history_fields(item):
+    action = item.action
+    return dict(execution_uuid=item.execution_uuid, rule_uuid=item.rule_uuid,
+                scheduled_for=datetime.fromisoformat(item.scheduled_for.replace('Z', '+00:00')),
+                status_key=item.status_key, command_uuid=item.command_uuid,
+                action_key=action.action_key, actuator_key=action.actuator_key,
+                target_state=action.target_state, duration_seconds=action.duration_seconds,
+                nutrient_name=action.nutrient_key, amount_ml=action.amount_ml)
 
 
 def rule_fields(item, actuators=(), nutrients=()):
@@ -61,7 +72,35 @@ class APIAutomationViewMixin:
                     self._auto_refresh_timer.start()
                     self.refresh_async()
                 return
+            dialog = self._history_dialog
+            if dialog is not None and dialog.isVisible():
+                if not self._execution_history_reader.running:
+                    dialog.request(background=True)
+                return
         return super()._poll_rules()
+
+    def _api_history_allowed(self):
+        try:
+            return (self._can_poll_rules() and self._read_status == 'ready'
+                    and self._read_owner == self._api_source.context()
+                    and (self._api_controller is None or not self._api_controller.busy))
+        except Exception:
+            return False
+
+    def _show_api_history(self, rule, context):
+        source, generation = self._api_source, context[0][0]
+        key = rule['rule_uuid'] if rule else None
+
+        def query():
+            return tuple(history_fields(item) for item in source.history(
+                rule_uuid=key, expected_generation=generation))
+
+        # Only stable UUIDs identify historical rules; do not imply that their
+        # present names/actions were stored in an old occurrence.
+        dialog = self._make_rule_dialog(lambda: RuleExecutionHistoryDialog(
+            self, query, context, {'rule_uuid': key} if key else None, api_mode=True))
+        self._history_dialog = dialog
+        self._run_rule_dialog(dialog, context)
 
     def refresh(self):
         if self._api_source is None:
@@ -158,8 +197,11 @@ class APIAutomationViewMixin:
         allowed = (self._accept_reads and self.isVisible() and self._read_status == 'ready'
                    and owned and controller is not None and controller.can_submit())
         self.create_button.setEnabled(allowed)
+        history_allowed = self._api_history_allowed()
+        self.history_button.setEnabled(history_allowed)
         for button in self.rules_container.findChildren(type(self.create_button)):
-            button.setEnabled(allowed and button.property('apiDefinitionEdit') is True)
+            button.setEnabled(history_allowed if button.property('apiExecutionHistory') is True else
+                              allowed and button.property('apiDefinitionEdit') is True)
         if controller is not None and self._api_write_context is not None:
             if self._api_write_context != (self._read_owner, self._interaction_epoch):
                 self._api_write_context = None

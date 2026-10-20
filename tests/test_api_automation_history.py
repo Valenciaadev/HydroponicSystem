@@ -9,6 +9,7 @@ from unittest.mock import Mock
 from urllib.parse import parse_qs, urlsplit
 
 from services.api_automations import APIAutomations
+from services.api_automation_source import APIAutomationSource
 from services.api_client import APIClient, APIError, HTTPSJSONTransport, _expiry
 from services.api_session import APIHumanSession
 from tests.test_api_automations import EXECUTION
@@ -209,6 +210,36 @@ class APIAutomationHistoryTests(unittest.TestCase):
         request = opener.open.call_args_list[-1].args[0]
         self.assertEqual(parse_qs(urlsplit(request.full_url).query),
                          {'limit': ['25'], 'rule_uuid': [KEY_UUID], 'projection': ['history'], 'cursor': ['opaque+/=&?']})
+
+    def test_source_preserves_latest_200_window_and_server_filter_without_catalog_reads(self):
+        rows = [{**HISTORY, 'execution_uuid': f'99999999-9999-4999-8999-{index:012d}'} for index in range(200)]
+        original = self.request
+        def paged(method, url, **kwargs):
+            if '/sites/' not in url:
+                return original(method, url, **kwargs)
+            self.assertEqual(kwargs['query']['rule_uuid'], KEY_UUID)
+            self.assertEqual(kwargs['query']['limit'], 100)
+            return page(rows[100:], True, 'more-than-200') if kwargs['query'].get('cursor') else page(rows[:100], True, 'second')
+        self.transport.request.side_effect = paged
+        result = APIAutomationSource(self.session).history(rule_uuid=KEY_UUID, expected_generation=self.session.generation)
+        self.assertEqual(len(result), 200)
+        self.assertEqual(len(self.resource_calls()), 2)
+        self.assertTrue(all(call.args[1].endswith('/automation-executions') for call in self.resource_calls()))
+
+    def test_source_duplicate_or_late_failure_does_not_return_partial_history(self):
+        original = self.request
+        for value in (APIError('unavailable'), page([HISTORY])):
+            def paged(method, url, **kwargs):
+                if '/sites/' not in url:
+                    return original(method, url, **kwargs)
+                if not kwargs['query'].get('cursor'):
+                    return page([HISTORY], True, 'second')
+                if isinstance(value, APIError):
+                    raise value
+                return value
+            self.transport.request.side_effect = paged
+            with self.subTest(value=value), self.assertRaises(APIError):
+                APIAutomationSource(self.session).history(expected_generation=self.session.generation)
 
     def test_openapi_keeps_lean_contract_and_documents_opt_in_history(self):
         specification = Path(__file__).resolve().parents[2] / 'Web/docs/api/openapi.json'
