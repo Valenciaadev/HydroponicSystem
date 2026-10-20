@@ -1,4 +1,5 @@
 import logging
+import math
 from datetime import datetime
 
 from matplotlib.figure import Figure
@@ -291,12 +292,14 @@ def get_monthly_averages(months, *, strict=False):
         return []
 
 
-def create_line_graph():
-    return _create_chart(_create_line_graph, "recent_chart")
+def create_line_graph(*, rows=None):
+    builder = _create_line_graph if rows is None else lambda: _create_line_graph(rows)
+    return _create_chart(builder, "recent_chart")
 
 
-def create_bar_graph():
-    return _create_chart(_create_bar_graph, "average_chart")
+def create_bar_graph(*, averages=None):
+    builder = _create_bar_graph if averages is None else lambda: _create_bar_graph(averages)
+    return _create_chart(builder, "average_chart")
 
 
 def _create_chart(builder, operation):
@@ -317,11 +320,12 @@ def _create_chart(builder, operation):
         return widget
 
 
-def _create_line_graph():
+def _create_line_graph(rows=None):
     """
-    Create the recent-measurements chart using HydroBox DB v2.
+    Render supplied UTC rows, or query Core only for compatibility callers.
     """
-    rows = MEASUREMENT_REPOSITORY.get_recent_snapshots(limit=10)
+    if rows is None:
+        rows = MEASUREMENT_REPOSITORY.get_recent_snapshots(limit=10)
 
     if not rows:
         return QLabel(
@@ -462,11 +466,11 @@ def _create_line_graph():
 
 
 
-def _create_bar_graph():
+def _create_bar_graph(averages=None):
     """
-    Create the aggregate-measurements chart using HydroBox DB v2.
+    Render supplied API averages (missing stays missing), or query Core.
     """
-    row = MEASUREMENT_REPOSITORY.get_averages()
+    row = MEASUREMENT_REPOSITORY.get_averages() if averages is None else averages
 
     if (
         not row
@@ -492,7 +496,7 @@ def _create_bar_graph():
         (
             float(row.get(key))
             if row.get(key) is not None
-            else 0.0
+            else (math.nan if averages is not None else 0.0)
         )
         for key in _MEASUREMENT_KEYS
     ]
@@ -530,6 +534,8 @@ def _create_bar_graph():
 
     for bar in bars:
         height = bar.get_height()
+        if not math.isfinite(height):
+            continue
 
         axes.text(
             bar.get_x()

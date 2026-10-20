@@ -1,13 +1,13 @@
 """Worker read sources for the three monitoring views during migration B.
 
 One shared human session, logical keys and immutable snapshots. No Qt/DB,
-polling/cache, history traversal, mutations or fallback. The root has not yet
-switched to API; existing view timers must own refresh when these are wired.
+polling/cache, history traversal, mutations or fallback. Views accept this
+source explicitly and reuse their timers; Main has not yet switched to API.
 """
 from dataclasses import dataclass
 
 from services.api_catalogs import APICatalogs, APICrop, APISensor
-from services.api_client import APIError
+from services.api_client import APIError, APIPrincipal
 from services.api_monitoring import APICycle, APIMonitoring, APITelemetrySummary
 
 
@@ -58,6 +58,19 @@ class APIMonitoringSource:
         self.session = session
         self._client, self._config = session.api, session.api.config
         self._catalogs, self._monitoring = APICatalogs(session), APIMonitoring(session)
+
+    def context(self):
+        """Capture on Qt before queuing; compare again before presenting."""
+        generation = self.session.generation
+        self._check(generation)
+        principal = self.session.principal
+        if not isinstance(principal, APIPrincipal):
+            raise APIError("unauthorized")
+        return generation, principal.principal_uuid, self._client, self._config
+
+    def sensor_info(self, sensor_key, *, expected_generation):
+        sensors = self._get(self._catalogs.sensors, expected_generation)
+        return next((item for item in sensors if item.sensor_key == sensor_key), None)
 
     def _check(self, generation):
         if (generation != self.session.generation or self.session.api is not self._client

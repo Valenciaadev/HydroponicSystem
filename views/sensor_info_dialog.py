@@ -40,15 +40,18 @@ class SensorInfoDialog(QDialog):
         self,
         parent_app,
         sensor_key=None,
-        *, defer_load=False, session_provider=None,
+        *, defer_load=False, session_provider=None, api_source=None,
     ):
         super().__init__(parent_app)
         self.setObjectName("SensorInfoDialog")
 
         self.sensor_key = sensor_key
+        self._api_source = api_source
+        defer_load = defer_load or api_source is not None
         self.parent_app = parent_app
         self._defer_load = defer_load
-        self._session_provider = session_provider or getattr(parent_app, "get_authenticated_user_id", None)
+        self._session_provider = (api_source.context if api_source is not None else
+                                  session_provider or getattr(parent_app, "get_authenticated_user_id", None))
         self._reader = BackgroundCall(self)
         self._reader.finished.connect(self._read_finished)
         self._read_generation = 0
@@ -342,6 +345,8 @@ class SensorInfoDialog(QDialog):
         return container
 
     def load_sensor_data(self):
+        if self._api_source is not None:
+            return self.load_sensor_data_async()
         self._invalidate_delivery()
         try:
             sensor = get_sensor_info(
@@ -402,11 +407,16 @@ class SensorInfoDialog(QDialog):
         try:
             session_id = self._session_id()
             query = get_sensor_info
+            source = self._api_source
             def loaded(sensor):
                 if not self._owns_result(generation, key, session_id):
                     self._stale_result()
                     return
                 try:
+                    if source is not None and sensor is not None:
+                        sensor = {"key": sensor.sensor_key, "name": sensor.name,
+                                  "unit": sensor.unit_symbol, "description": sensor.description,
+                                  "active": sensor.is_active}
                     if sensor is not None and sensor.get("key") != key:
                         raise ValueError("Metadata del sensor no corresponde a la consulta.")
                     self._apply_sensor_data(sensor)
@@ -417,7 +427,8 @@ class SensorInfoDialog(QDialog):
                     self._sensor_unavailable(error)
                 else:
                     self._stale_result()
-            return self._reader.start(lambda: query(key, strict=True), loaded, failed)
+            operation = (lambda: source.sensor_info(key, expected_generation=session_id[0])) if source is not None else (lambda: query(key, strict=True))
+            return self._reader.start(operation, loaded, failed)
         except Exception as error:
             self._sensor_unavailable(error)
             self._read_finished()

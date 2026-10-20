@@ -1,4 +1,6 @@
 import logging
+from datetime import datetime, timezone
+from html import escape
 
 from PyQt5.QtWidgets import (
     QFrame,
@@ -42,9 +44,14 @@ import math
 
 
 class SummaryView(QWidget):
-    def __init__(self, parent_app, embed=False, *, defer_load=False):
+    def __init__(self, parent_app, embed=False, *, defer_load=False, api_source=None):
         super().__init__()
         self.parent_app = parent_app
+        self._api_source = api_source
+        self._api_latest = {}
+        self._api_presented_context = None
+        self._api_graph_data = None
+        defer_load = defer_load or api_source is not None
         self._defer_ranges = defer_load
         self._range_reader = BackgroundCall(self)
         self._range_reader.finished.connect(self._range_read_finished)
@@ -170,7 +177,7 @@ class SummaryView(QWidget):
         self.dashboard_layout = dashboard_layout
 
         # 2.2 INICIO DE LA GRÁFICA DE BARRAS //////////////////////
-        self.graph_canvas_top = create_bar_graph()
+        self.graph_canvas_top = create_bar_graph(averages={}) if api_source is not None else create_bar_graph()
         graph_panel = self._build_graph_panel(
             self.graph_canvas_top,
             "Promedio de mediciones",
@@ -184,6 +191,11 @@ class SummaryView(QWidget):
         camera_frame.clicked.connect(self.show_camera_fullscreen)
         camera_frame.setAccessibleName("Ampliar cámara del cultivo")
         camera_frame.setToolTip("Pulsa para ver la cámara en pantalla completa. Esc permite volver.")
+        if api_source is not None:
+            # The old sidecar would open a second login. The shared camera
+            # owner is connected in the later Main migration, not implicitly.
+            camera_frame.setEnabled(False)
+            camera_frame.setToolTip("La cámara se conectará a la sesión API compartida al integrar Main.")
         camera_frame.setMinimumSize(220, 220)
         camera_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         camera_frame.setStyleSheet("""
@@ -215,7 +227,7 @@ class SummaryView(QWidget):
         camera_layout.addWidget(self.camera_label)
         self.camera_controller = CameraController(self)
 
-        self.graph_canvas_bottom = create_line_graph()
+        self.graph_canvas_bottom = create_line_graph(rows=[]) if api_source is not None else create_line_graph()
         recent_panel = self._build_graph_panel(
             self.graph_canvas_bottom,
             "Mediciones recientes",
@@ -227,6 +239,8 @@ class SummaryView(QWidget):
         graphs_layout.setSpacing(12)
         graphs_layout.addWidget(graph_panel, 1)
         graphs_layout.addWidget(recent_panel, 1)
+        self._graphs_layout = graphs_layout
+        self._graph_panels = (graph_panel, recent_panel)
         self.monitor_panel = QWidget()
         monitor_layout = QVBoxLayout(self.monitor_panel)
         monitor_layout.setContentsMargins(0, 0, 0, 0)
@@ -344,6 +358,8 @@ class SummaryView(QWidget):
             dialog.close()
 
     def show_camera_fullscreen(self):
+        if self._api_source is not None:
+            return  # Never open the old separate camera login from an API view.
         dialog = self._camera_fullscreen = QDialog(self.window())
         configure_modal_window(dialog)
         dialog.setWindowTitle("Cámara del cultivo")
@@ -577,6 +593,8 @@ class SummaryView(QWidget):
             self._apply_card_state(title, value)
 
     def receive_sensor_data(self, data):
+        if self._api_source is not None:
+            return  # Never mix Core/Edge signal payloads into an API presentation.
         controller = getattr(self.parent_app, "control_controller", None)
         if controller is not None and hasattr(self, "_control_session"):
             if (self._control_session is not controller.state.session or controller.state.closing):
@@ -630,6 +648,18 @@ class SummaryView(QWidget):
             self.gauges["Humedad Aire"].set_value(self.sensor_data["air_humidity"])
 
     def refresh_card_freshness(self):
+        if self._api_source is not None:
+            try:
+                context = self._api_source.context()
+            except Exception:
+                context = None
+            if context is None or (self._api_presented_context is not None and context != self._api_presented_context):
+                self._clear_api_monitoring()
+                self._clear_crop_ranges()
+            self._render_api_readings()
+            if self.isVisible() and self._range_accept and not self._range_reader.running:
+                self.refresh_ranges_async()
+            return
         # Reuse the existing tick for failed READs only. Never cancel a read,
         # queue retries, or resume a hidden/session-invalidated page.
         if (self.isVisible() and self._range_accept
@@ -824,6 +854,8 @@ class SummaryView(QWidget):
 
     @pyqtSlot()
     def refresh_ideal_ranges_from_db(self, crop_id=None):
+        if getattr(self, "_api_source", None) is not None:
+            return self.refresh_ranges_async()
         if hasattr(self, "_range_reader"):
             self._range_generation += 1
             self._range_pending = False
@@ -875,7 +907,15 @@ class SummaryView(QWidget):
         else:
             self.refresh_ideal_ranges_from_db(crop_id=crop_id)
 
+    @pyqtSlot(str)
+    def on_api_crop_changed(self, crop_key):
+        if self._api_source is not None and self._range_accept:
+            # Re-read server authority; the signal is not a local selection.
+            self.refresh_ranges_async()
+
     def _range_identity(self):
+        if self._api_source is not None:
+            return self._api_source.context()
         getter = getattr(self.parent_app, "get_authenticated_user_id", None)
         return getter() if callable(getter) else None
 
@@ -898,6 +938,8 @@ class SummaryView(QWidget):
         self._range_reader.cancel_delivery()
         self._range_status = "idle"
         self._clear_crop_ranges()
+        if self._api_source is not None:
+            self._clear_api_monitoring()
 
     def _stop_range_reads_safely(self):
         try:
@@ -912,7 +954,8 @@ class SummaryView(QWidget):
         self._range_crop_id = crop_id
         self._range_pending = True
         self._range_reader.cancel_delivery()
-        self._clear_crop_ranges("Consultando los rangos del cultivo actual…")
+        if self._api_source is None:
+            self._clear_crop_ranges("Consultando los rangos del cultivo actual…")
         if not self._range_accept:
             self._range_status = "idle"
             return False
@@ -924,6 +967,8 @@ class SummaryView(QWidget):
         return self._start_range_read()
 
     def _start_range_read(self):
+        if self._api_source is not None:
+            return self._start_api_monitoring_read()
         self._range_pending = False
         generation, crop_id = self._range_generation, self._range_crop_id
         try:
@@ -960,6 +1005,96 @@ class SummaryView(QWidget):
             self._ranges_failed(error)
             self._range_read_finished()
             return False
+
+    def _start_api_monitoring_read(self):
+        self._range_pending = False
+        generation = self._range_generation
+        try:
+            source, context = self._api_source, self._range_identity()
+            def loaded(snapshot):
+                if not self._owns_range_result(generation, context):
+                    self._clear_api_monitoring()
+                    self._range_status = "idle"
+                    return
+                try:
+                    if snapshot.crop is None:
+                        self._clear_crop_ranges("No hay rangos disponibles para el cultivo actual.")
+                    else:
+                        self._build_tooltips_from_sensors_data(escape(snapshot.crop.name), [
+                            {"key": item.sensor.sensor_key, "min": item.minimum, "max": item.maximum}
+                            for item in snapshot.ranges])
+                    self._api_latest = {item.sensor_key: item for item in snapshot.telemetry.latest}
+                    self._api_presented_context = context
+                    self._render_api_readings()
+                    self._set_api_graphs(snapshot.telemetry)
+                    self._range_status = "ready"
+                except Exception as error:
+                    failed(error)
+            def failed(error):
+                if self._owns_range_result(generation, context):
+                    self._clear_api_monitoring(failed=True)
+                    self._ranges_failed(error)
+                else:
+                    self._clear_api_monitoring()
+                    self._range_status = "idle"
+            return self._range_reader.start(
+                lambda: source.home(expected_generation=context[0]), loaded, failed)
+        except Exception as error:
+            self._clear_api_monitoring(failed=True)
+            self._ranges_failed(error)
+            self._range_read_finished()
+            return False
+
+    def _render_api_readings(self):
+        self.sensor_data = {key: self._api_latest[key].value if key in self._api_latest else None
+                            for key in self.title_to_key.values()}
+        units = {"ph": "pH", "orp": "mV", "water_temperature": "°C",
+                 "water_level": "cm", "air_temperature": "°C", "air_humidity": "%"}
+        for title, key in self.title_to_key.items():
+            value_label, time_label, freshness_label = self.card_labels[title]
+            item = self._api_latest.get(key)
+            value_label.setText("—" if item is None else f"{item.value:.2f} {units[key]}")
+            time_label.setText("Sin mediciones" if item is None else item.captured_at)
+            freshness_label.set_status(self.status_service.telemetry(
+                None if item is None else {"value": item.value, "captured_at": item.captured_at}))
+            self._apply_card_state(title, None if item is None else item.value)
+        for title, key in (("PH Agua", "ph"), ("ORP", "orp"), ("Temp. Agua", "water_temperature"),
+                           ("Nivel Agua", "water_level"), ("Temp. Aire", "air_temperature"), ("Humedad Aire", "air_humidity")):
+            self.gauges[title].set_value(self.sensor_data[key])
+
+    def _set_api_graphs(self, telemetry, *, failed=False):
+        data = ("error",) if failed else None if telemetry is None else (telemetry.averages, telemetry.recent)
+        if data == self._api_graph_data:
+            return  # Only avoid repainting identical widget data; no read cache.
+        self._api_graph_data = data
+        averages = {} if telemetry is None else {item.sensor_key: item.value for item in telemetry.averages}
+        rows = [] if telemetry is None else [
+            {**{key: next((item.value for item in measurement.readings if item.sensor_key == key), None)
+                for key in self.title_to_key.values()},
+             "captured_at": datetime.fromisoformat(measurement.captured_at.replace("Z", "+00:00")).astimezone(timezone.utc).replace(tzinfo=None)}
+            for measurement in telemetry.recent]
+        if failed:
+            message = "No se pudieron consultar las mediciones. Se reintentará automáticamente mientras Inicio esté abierto."
+            top, bottom = EmptyStateCard("Promedio de mediciones", message), EmptyStateCard("Mediciones recientes", message)
+            replacements = top, bottom
+        else:
+            top, bottom = create_bar_graph(averages=averages), create_line_graph(rows=rows)
+            replacements = (self._build_graph_panel(top, "Promedio de mediciones"),
+                            self._build_graph_panel(bottom, "Mediciones recientes"))
+        for old, new in zip(self._graph_panels, replacements):
+            new.setMinimumHeight(240)
+            self._graphs_layout.replaceWidget(old, new)
+            old.hide()
+            old.deleteLater()
+        self.graph_canvas_top, self.graph_canvas_bottom = top, bottom
+        self._graph_panels = replacements
+
+    def _clear_api_monitoring(self, *, failed=False):
+        self._api_latest = {}
+        self._api_presented_context = None
+        self._clear_crop_ranges()
+        self._render_api_readings()
+        self._set_api_graphs(None, failed=failed)
 
     def _ranges_failed(self, error):
         log_event(LOGGER, logging.ERROR, "desktop.summary.ranges.failed",

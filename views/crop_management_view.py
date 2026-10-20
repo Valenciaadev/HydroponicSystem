@@ -36,9 +36,15 @@ def format_range_value(value):
 
 class CropManagementView(CropWriteLifecycle, QWidget):
     crop_changed = pyqtSignal(int)
-    def __init__(self, parent_app, embed=None, *, defer_load=False):
+    api_crop_changed = pyqtSignal(str)
+    def __init__(self, parent_app, embed=None, *, defer_load=False, api_source=None, api_selection_controller=None):
         super().__init__(parent_app)
         self.parent_app = parent_app
+        self._api_source, self._api_selection = api_source, api_selection_controller
+        self._api_write_context = None
+        if api_selection_controller is not None and (api_source is None or api_selection_controller.session is not api_source.session):
+            raise ValueError("La selección y las lecturas deben compartir la misma sesión API.")
+        defer_load = defer_load or api_source is not None
         self.current_expanded = None
         self.arrow_buttons = {}
         self.details_frames = {}
@@ -64,6 +70,12 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self._auto_refresh_timer.setInterval(15000)
         self._auto_refresh_timer.timeout.connect(self._poll_crops)
         self.init_ui()
+        if self._api_selection is not None:
+            self._api_selection.changed.connect(self._api_selection_changed)
+            self._api_selection.completed.connect(self._api_selection_completed)
+            # Qt disconnects these bound methods when this view is destroyed;
+            # the process-owned controller continues any accepted write.
+            self._api_selection_changed()
 
 
     def init_ui(self):
@@ -230,6 +242,8 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self.update_button_text()
 
     def show_crop_selection_dialog(self):
+        if self._api_source is not None and (self._api_selection is None or self._api_selection.busy):
+            return
         if self._selection_writer.running:
             return
         self.dialog = QDialog(self)  # Guardar referencia
@@ -284,6 +298,8 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self.dialog.exec_()
 
     def load_crop_buttons(self):
+        if self._api_source is not None:
+            return self.load_crop_buttons_async()
         self.clear_layout(self.scroll_layout_dialog)
         crops = self._read_crops("selector")
         self._render_crop_buttons(crops, self.scroll_layout_dialog)
@@ -314,7 +330,14 @@ class CropManagementView(CropWriteLifecycle, QWidget):
                 self._render_crop_buttons(None, target_layout)
         try:
             user_id = self._current_user_id()
-            reader.start(lambda: query(strict=True), loaded, failed)
+            if self._api_source is not None:
+                source = self._api_source
+                # Do not capture a QWidget in worker code.
+                project = CropManagementView._api_crop_rows
+                operation = lambda: project(source.crops(expected_generation=user_id[0]))
+            else:
+                operation = lambda: query(strict=True)
+            reader.start(operation, loaded, failed)
         except Exception as error:
             log_event(LOGGER, logging.ERROR, "desktop.crop.selector.failed",
                       component="crop_management_view", operation="selector",
@@ -357,12 +380,15 @@ class CropManagementView(CropWriteLifecycle, QWidget):
                     border-left: 5px solid #D4F5F5;
                 }
             """)
-            btn.clicked.connect(lambda _, item_crop_id=crop['id']: self.handle_crop_selection(item_crop_id))
+            key = crop["key"] if self._api_source is not None else crop["id"]
+            btn.clicked.connect(lambda _, item_crop_id=key: self.handle_crop_selection(item_crop_id))
             target_layout.addWidget(btn)
 
         target_layout.addStretch()
 
     def handle_crop_selection(self, crop_id):
+        if self._api_source is not None:
+            return self._select_api_crop(crop_id)
         if self._selection_pending or self._selection_writer.running or (self._defer_load and not self._accept_reads):
             return
         if self._defer_load:
@@ -427,7 +453,9 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self.update()
 
     def finalize_db_update(self, crop_id, *, _context=None):
-        """Synchronous compatibility entrypoint; Home dispatches through its worker."""
+        """Compatibility entrypoint; API mode never reaches Core persistence."""
+        if self._api_source is not None:
+            return self._select_api_crop(crop_id)
         if self._selection_writer.running:
             return
         epoch = self._selection_epoch
@@ -495,6 +523,8 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self.select_crop_button.setText("Cambiar de cultivo" if selected else "Selecciona tu cultivo")
 
     def load_crops(self):
+        if self._api_source is not None:
+            return self.load_crops_async()
         if self._selection_writer.running:
             return self.load_crops_async()
         self._reader.cancel_delivery()
@@ -522,6 +552,8 @@ class CropManagementView(CropWriteLifecycle, QWidget):
             self.add_crop_card(crop['id'], crop['name'], crop['selected'])
 
     def _read_crops(self, operation):
+        if self._api_source is not None:
+            raise RuntimeError("La ruta API no utiliza catálogos Core.")
         try:
             return get_crops(strict=True)
         except Exception as error:
@@ -531,6 +563,8 @@ class CropManagementView(CropWriteLifecycle, QWidget):
             return None
 
     def _current_user_id(self):
+        if self._api_source is not None:
+            return self._api_source.context()
         getter = getattr(self.parent_app, "get_authenticated_user_id", None)
         return getter() if callable(getter) else None
 
@@ -552,6 +586,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
     def _can_poll_crops(self):
         return (self._accept_reads and self.isVisible() and not self._selection_pending
                 and not self._selection_writer.running
+                and (self._api_selection is None or not self._api_selection.busy)
                 and (self.dialog is None or not self.dialog.isVisible()))
 
     def _poll_crops(self):
@@ -559,6 +594,8 @@ class CropManagementView(CropWriteLifecycle, QWidget):
             self.load_crops_async(background=True)
 
     def load_crops_async(self, *, background=False):
+        if self._api_source is not None:
+            return self._load_api_crops(background=background)
         if not self._accept_reads:
             self._catalog_again = True
             return False
@@ -631,7 +668,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
             if not crops:
                 self.crops_layout.addWidget(EmptyStateCard("No hay cultivos disponibles", "El catálogo no contiene cultivos."))
             for crop in crops:
-                self.add_crop_card(crop["id"], crop["name"], crop["selected"])
+                self.add_crop_card(crop["key"] if self._api_source is not None else crop["id"], crop["name"], crop["selected"])
             if background:
                 if expanded in self.details_frames:
                     self.toggle_details(expanded)
@@ -650,6 +687,15 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self.crops_layout.addWidget(EmptyStateCard("No se pudo cargar el catálogo", "Se reintentará automáticamente mientras esta vista esté abierta."))
 
     def _catalog_finished(self):
+        if self._api_source is not None:
+            if self._reader.running:
+                return
+            if self._catalog_again and self._accept_reads and not (self._api_selection and self._api_selection.busy):
+                self._catalog_again = False
+                self.load_crops_async()
+                return
+            self._api_selection_changed()
+            return
         if self._reader.running or self._selection_writer.running:
             return
         if self._selection_pending and self._selection_refresh is None:
@@ -676,6 +722,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
                 self.selection_notice.show()
 
     def hideEvent(self, event):
+        self._api_write_context = None
         self._auto_refresh_timer.stop()
         self._selection_timer.stop()
         self._selection_callback = None
@@ -731,7 +778,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
 
         # --- Interior de la tarjeta ---
         inner_frame = QFrame()
-        header_name = f"CropHeader{int(crop_id)}"
+        header_name = f"CropHeader{crop_id}" if self._api_source is not None else f"CropHeader{int(crop_id)}"
         inner_frame.setObjectName(header_name)
         inner_frame.setStyleSheet(f"""
             QFrame#{header_name} {{
@@ -759,6 +806,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         icon_label.setStyleSheet("background: transparent;")
 
         name_label = QLabel(name)
+        name_label.setTextFormat(Qt.PlainText)
         name_label.setStyleSheet("""
             QLabel {
                 background: transparent;
@@ -811,6 +859,8 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         details_layout.setSpacing(15)
 
         try:
+            if self._api_source is not None and self._range_snapshots is None:
+                raise RuntimeError("Rangos API pendientes de consulta.")
             sensors_data = (get_sensors_data(crop_id, strict=True) or []) if self._range_snapshots is None else self._range_snapshots[crop_id]
             if sensors_data is None:
                 raise RuntimeError("Rangos no disponibles.")
@@ -864,6 +914,7 @@ class CropManagementView(CropWriteLifecycle, QWidget):
             card_layout.addStretch(1)
 
             name_label = QLabel(sensor.get('name', 'Sensor'))
+            name_label.setTextFormat(Qt.PlainText)
             name_label.setWordWrap(True)
             name_label.setObjectName("sensor_name")
             name_label.setAlignment(Qt.AlignCenter)
@@ -878,8 +929,9 @@ class CropManagementView(CropWriteLifecycle, QWidget):
             unit_suffix = f" {unit}" if unit else ""
 
             values_label = QLabel(
-                f"{format_range_value(sensor.get('min', 0))}{unit_suffix} - "
-                f"{format_range_value(sensor.get('max', 0))}{unit_suffix}"
+                "Sin rango configurado" if sensor.get('min') is None or sensor.get('max') is None else
+                f"{format_range_value(sensor['min'])}{unit_suffix} - "
+                f"{format_range_value(sensor['max'])}{unit_suffix}"
             )
             values_label.setObjectName("range_values")
             values_label.setAlignment(Qt.AlignCenter)
@@ -905,6 +957,96 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self.details_frames[crop_id] = details_frame
 
         arrow_button.clicked.connect(lambda _, item_crop_id=crop_id: self.toggle_details(item_crop_id))
+
+    @staticmethod
+    def _api_crop_rows(snapshot):
+        return [{"key": card.crop.crop_key, "name": card.crop.name, "selected": card.selected}
+                for card in snapshot.cards]
+
+    def _load_api_crops(self, *, background=False):
+        if not self._accept_reads:
+            return False
+        if self._api_selection is not None and self._api_selection.busy:
+            self._catalog_again = True
+            return False
+        if self._reader.running:
+            if not background:
+                self._catalog_again = True
+                self._reader.cancel_delivery()
+            return False
+        self._catalog_again = False
+        try:
+            source, context = self._api_source, self._current_user_id()
+            if not background:
+                self._catalog_status = "loading"
+                self.refresh_button.setEnabled(False)
+                self.select_crop_button.setEnabled(False)
+                self.update_button_text()
+            def loaded(snapshot):
+                try:
+                    ranges = {card.crop.crop_key: [
+                        {"key": item.sensor.sensor_key, "name": item.sensor.name, "unit": item.sensor.unit_symbol,
+                         "min": item.minimum, "max": item.maximum} for item in card.ranges] for card in snapshot.cards}
+                    self._catalog_loaded((self._api_crop_rows(snapshot), ranges), context, background=background)
+                except Exception as error:
+                    failed(error)
+            def failed(error):
+                if self._read_owner_matches(context):
+                    self._catalog_unavailable(error)
+                else:
+                    self._clear_catalog()
+                    self._loaded_crops = self._range_snapshots = None
+                    self._catalog_status = "idle"
+            return self._reader.start(lambda: source.crops(expected_generation=context[0]), loaded, failed)
+        except Exception as error:
+            self._catalog_unavailable(error)
+            self._catalog_finished()
+            return False
+
+    def _select_api_crop(self, crop_key):
+        controller = self._api_selection
+        if not self._accept_reads or controller is None or controller.busy:
+            return False
+        try:
+            context = self._current_user_id()
+            # The selector may have newer catalog data than the main cards.
+            # The API controller validates the canonical key; the server owns
+            # current activation/permissions. Never reinterpret a numeric ID.
+            if not isinstance(crop_key, str):
+                return False
+            self._api_write_context = context
+            self._reader.cancel_delivery()
+            if self.dialog is not None:
+                self.dialog.close()
+            return controller.submit(crop_key)
+        except Exception as error:
+            self._catalog_unavailable(error)
+            return False
+
+    def _api_selection_changed(self):
+        if self._api_source is None:
+            return
+        busy = self._api_selection is not None and self._api_selection.busy
+        principal = self._api_source.session.principal
+        permitted = principal is not None and principal.role_key == "administrator" and "cycle:write" in principal.scopes
+        self._selection_pending = busy
+        self.refresh_button.setEnabled(not busy and not self._reader.running)
+        self.select_crop_button.setEnabled(not busy and permitted and self._catalog_status == "ready" and self._api_selection is not None)
+        self.update_button_text()
+        if (not busy and self._api_write_context is None and self._catalog_again
+                and self._accept_reads and not self._reader.running):
+            self._catalog_again = False
+            self.load_crops_async()
+
+    def _api_selection_completed(self, result):
+        context, self._api_write_context = self._api_write_context, None
+        if context is None or not self._read_owner_matches(context):
+            return
+        self.selection_notice.setText(self._api_selection.message)
+        self.selection_notice.show()
+        self.load_crops_async()
+        if result.reconciled and result.current_cycle is not None and self._read_owner_matches(context):
+            self.api_crop_changed.emit(result.current_cycle.crop_key)
 
     def toggle_details(self, crop_id):
         for item_crop_id, frame in self.details_frames.items():

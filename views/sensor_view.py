@@ -44,17 +44,20 @@ class SensorView(QWidget):
         embed=False,
         measurement_repository=None,
         status_service=None,
-        *, defer_load=False,
+        *, defer_load=False, api_source=None,
     ):
         super().__init__(parent_app)
         self.parent_app = parent_app
+        self._api_source = api_source
+        self._api_catalog = None
         self.sensor_list_layout = None
-        self.measurement_repository = measurement_repository or MeasurementRepository()
+        self.measurement_repository = None if api_source is not None else (measurement_repository or MeasurementRepository())
         self.status_service = status_service or OperationalStatusService()
         self._sensor_widgets = {}
         self._sensor_units = {}
         self._status_reader = BackgroundCall(self)
         self._status_reader.finished.connect(self._read_finished)
+        defer_load = defer_load or api_source is not None
         self._defer_load = defer_load
         self._accept_reads = not defer_load
         self._read_generation = 0
@@ -162,6 +165,8 @@ class SensorView(QWidget):
         main_layout.addWidget(sensors_frame)
 
     def populate_sensors(self):
+        if self._api_source is not None:
+            return self.refresh_sensors_async()
         self._invalidate_delivery()
         self._clear_catalog()
         try:
@@ -178,6 +183,7 @@ class SensorView(QWidget):
                 widget.deleteLater()
         self._sensor_widgets.clear()
         self._sensor_units.clear()
+        self._api_catalog = None
 
     def _render_catalog(self, sensors):
         self._catalog_ready = True
@@ -236,6 +242,7 @@ class SensorView(QWidget):
         icon_label.setAlignment(Qt.AlignCenter)
 
         name_label = QLabel(name)
+        name_label.setTextFormat(Qt.PlainText)
         name_label.setStyleSheet(
             "color: white; font-weight: bold; font-size: 16px;"
         )
@@ -285,6 +292,12 @@ class SensorView(QWidget):
         # Timer ticks do not discard useful work or accumulate overlapping reads.
         if not self._accept_reads or not self.isVisible() or self._status_reader.running:
             return False
+        if self._api_source is not None:
+            dialog = getattr(self, "_active_dialog", None)
+            if (dialog is not None and dialog.isVisible() and not dialog._reader.running
+                    and dialog._metadata_status in ("error", "idle")):
+                dialog.load_sensor_data_async()
+            return self.refresh_sensors_async(include_catalog=False)
         if self._retry_catalog:
             return self.refresh_sensors_async()
         if not self._sensor_widgets:
@@ -297,6 +310,8 @@ class SensorView(QWidget):
         self._status_reader.cancel_delivery()
 
     def _user_id(self):
+        if self._api_source is not None:
+            return self._api_source.context()
         getter = getattr(self.parent_app, "get_authenticated_user_id", None)
         return getter() if callable(getter) else None
 
@@ -324,12 +339,15 @@ class SensorView(QWidget):
             self._catalog_ready = False
             self._clear_catalog()
             self.sensor_list_layout.addWidget(EmptyStateCard("Cargando sensores", "Espera mientras se consultan el catálogo y las mediciones."))
-        self._clear_readings("Actualizando mediciones", "Se está consultando la información de Core.")
+        if self._api_source is None or self._reload_catalog:
+            self._clear_readings("Actualizando mediciones", "Se está consultando la información del sistema.")
         if self._status_reader.running:
             return False
         return self._start_read()
 
     def _start_read(self):
+        if self._api_source is not None:
+            return self._start_api_read()
         self._pending_read = False
         include_catalog, self._reload_catalog = self._reload_catalog, False
         generation = self._read_generation
@@ -382,6 +400,40 @@ class SensorView(QWidget):
             self._read_finished()
             return False
 
+    def _start_api_read(self):
+        self._pending_read = self._reload_catalog = False
+        generation = self._read_generation
+        try:
+            source, context = self._api_source, self._user_id()
+            def loaded(snapshot):
+                if not self._owns_result(generation, context):
+                    self._clear_catalog()
+                    self._clear_readings("Mediciones pendientes", "La sesión ya no está disponible.")
+                    self._catalog_ready = False
+                    return
+                try:
+                    if self._api_catalog != snapshot.sensors:
+                        self._clear_catalog()
+                        self._render_catalog([{"key": item.sensor_key, "name": item.name, "unit": item.unit_symbol}
+                                              for item in snapshot.sensors])
+                        self._api_catalog = snapshot.sensors
+                    self._apply_readings({item.sensor_key: {"value": item.value, "captured_at": item.captured_at}
+                                          for item in snapshot.telemetry.latest})
+                except Exception as error:
+                    self._catalog_unavailable(error)
+            def failed(error):
+                if self._owns_result(generation, context):
+                    self._catalog_unavailable(error)
+                else:
+                    self._clear_catalog()
+                    self._catalog_ready = False
+            return self._status_reader.start(
+                lambda: source.sensors(expected_generation=context[0]), loaded, failed)
+        except Exception as error:
+            self._catalog_unavailable(error)
+            self._read_finished()
+            return False
+
     def _read_finished(self):
         if self._status_reader.running:
             return
@@ -390,7 +442,7 @@ class SensorView(QWidget):
             return
         self.refresh_button.setText("Actualizar")
         self.refresh_button.setEnabled(True)
-        if self._accept_reads and (self._retry_catalog or (self._catalog_ready and self._sensor_widgets)):
+        if self._accept_reads and (self._api_source is not None or self._retry_catalog or (self._catalog_ready and self._sensor_widgets)):
             self._freshness_timer.start()
         else:
             self._freshness_timer.stop()
@@ -410,6 +462,8 @@ class SensorView(QWidget):
         self._clear_readings("Mediciones no disponibles", "No fue posible actualizar las mediciones. Se reintentará automáticamente mientras esta vista esté abierta.")
 
     def refresh_freshness(self):
+        if self._api_source is not None:
+            return self.refresh_sensors_async()
         self._invalidate_delivery()
         try:
             readings = self.measurement_repository.get_latest_readings()
@@ -500,6 +554,7 @@ class SensorView(QWidget):
                 sensor_key,
                 defer_load=True,
                 session_provider=self._user_id,
+                api_source=self._api_source,
             )
             dialog.exec_()
         except Exception as error:
