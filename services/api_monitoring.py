@@ -1,7 +1,8 @@
 """Bounded cycle/telemetry GETs on the shared API identity, for worker use.
 
-One call reads one page, never silently truncates a full history or follows a
-server URL. No Qt, Core IDs, DB fallback, polling owner, cache or mutations.
+List calls read one explicit page; summary reads a fixed projection with SQL
+all-history aggregates. Neither silently truncates a full history nor follows
+a server URL. No Qt, Core IDs, DB fallback, polling owner, cache or mutations.
 """
 from dataclasses import dataclass
 import math
@@ -50,6 +51,28 @@ class APIMeasurement:
     readings: tuple
 
 
+@dataclass(frozen=True)
+class APILatestReading:
+    sensor_key: str
+    event_uuid: str
+    captured_at: str
+    value: float
+
+
+@dataclass(frozen=True)
+class APIAverage:
+    sensor_key: str
+    value: float | None
+    sample_count: int
+
+
+@dataclass(frozen=True)
+class APITelemetrySummary:
+    latest: tuple
+    averages: tuple
+    recent: tuple
+
+
 def _timestamp(value, nullable=False):
     if nullable and value is None:
         return None
@@ -79,11 +102,11 @@ def _cycle(row):
                     _timestamp(row["created_at"]), _timestamp(row.get("updated_at"), True))
 
 
-def _measurement(row):
+def _measurement(row, *, allow_empty=False):
     _record(row, ("event_uuid", "device_key", "source_record_key", "captured_at",
                   "ingested_at", "crop_key", "cycle_uuid", "readings"))
     readings = row["readings"]
-    if not isinstance(readings, dict) or not readings:
+    if not isinstance(readings, dict) or (not readings and not allow_empty):
         raise APIError("invalid_response")
     values = []
     for key, value in readings.items():
@@ -96,6 +119,42 @@ def _measurement(row):
                           None if row["crop_key"] is None else _key(row["crop_key"]),
                           None if row["cycle_uuid"] is None else _uuid(row["cycle_uuid"]),
                           tuple(values))
+
+
+def _number(value):
+    if type(value) not in (int, float) or not math.isfinite(value):
+        raise APIError("invalid_response")
+    return value
+
+
+def _summary(row):
+    _record(row, ("latest", "averages", "recent"))
+    for field, maximum in (("latest", 6), ("averages", 6), ("recent", 10)):
+        if not isinstance(row[field], list) or len(row[field]) > maximum:
+            raise APIError("invalid_response")
+    latest, averages = [], []
+    for item in row["latest"]:
+        _record(item, ("sensor_key", "event_uuid", "captured_at", "value"))
+        latest.append(APILatestReading(_key(item["sensor_key"], SENSOR_KEYS),
+                                       _uuid(item["event_uuid"]), _timestamp(item["captured_at"]),
+                                       _number(item["value"])))
+    for item in row["averages"]:
+        _record(item, ("sensor_key", "value", "sample_count"))
+        count = item["sample_count"]
+        if (type(count) is not int or count < 0
+                or (item["value"] is None) != (count == 0)):
+            raise APIError("invalid_response")
+        averages.append(APIAverage(_key(item["sensor_key"], SENSOR_KEYS),
+                                   None if count == 0 else _number(item["value"]), count))
+    if (len({item.sensor_key for item in latest}) != len(latest)
+            or len(averages) != 6 or {item.sensor_key for item in averages} != SENSOR_KEYS):
+        raise APIError("invalid_response")
+    recent = tuple(_measurement(item, allow_empty=True) for item in row["recent"])
+    order = [(_expiry(item.captured_at), item.event_uuid) for item in recent]
+    if (len({item.event_uuid for item in recent}) != len(recent)
+            or order != sorted(order, reverse=True)):
+        raise APIError("invalid_response")
+    return APITelemetrySummary(tuple(latest), tuple(averages), recent)
 
 
 def _query(limit, cursor):
@@ -166,6 +225,9 @@ class APIMonitoring:
     def active_cycle(self, *, expected_generation=None):
         page = self.cycles(active=True, limit=2, expected_generation=expected_generation)
         return page.items[0] if page.items else None
+
+    def summary(self, *, expected_generation=None):
+        return self._read("telemetry/summary", "telemetry:read", _summary, expected_generation)
 
     def cycle(self, cycle_uuid, *, expected_generation=None):
         key = _uuid(cycle_uuid)
