@@ -1,3 +1,5 @@
+from dataclasses import asdict
+
 from PyQt5.QtWidgets import (
     QDialog,
     QGridLayout,
@@ -25,6 +27,7 @@ from views.display import (
 
 
 ACTUATOR_TYPE_LABELS = {
+    "pump": "Bomba",
     "dosing_pump": "Bomba dosificadora",
     "water_pump": "Bomba de agua",
     "light": "Iluminación",
@@ -50,21 +53,33 @@ def _state_label(state):
     )
 
 
+def api_actuator_fields(item):
+    """Presentation only: preserve API state evidence, never invent a Core ID."""
+    return {"actuator_key": item.actuator_key, "name": item.name,
+            "actuator_type": item.actuator_type, "safe_state": item.safe_state,
+            **asdict(item.state)}
+
+
 class ActuatorInfoDialog(QDialog):
     def __init__(
         self,
         parent_app,
         actuator_key=None,
-        *, defer_load=False,
+        *, defer_load=False, api_source=None,
     ):
         super().__init__(parent_app)
         self.setObjectName("ActuatorInfoDialog")
 
         self.actuator_key = actuator_key
         self.parent_app = parent_app
+        self._api_source = api_source
+        self._accept_results = True
+        self._api_revision = 0
+        self._api_context = None
+        self._reader = BackgroundCall(self)
 
         self.actuator_repository = (
-            ActuatorRepository()
+            ActuatorRepository() if api_source is None else None
         )
 
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
@@ -281,9 +296,10 @@ class ActuatorInfoDialog(QDialog):
 
 
         if self.actuator_key is not None:
-            if defer_load:
+            if api_source is not None:
+                self.load_actuator_data_async()
+            elif defer_load:
                 self.name_input.input_field.setPlaceholderText("Cargando…")
-                self._reader = BackgroundCall(self)
                 query = self.actuator_repository.get_by_key
                 key = self.actuator_key
                 self._reader.start(lambda: query(key), self._apply_actuator_data,
@@ -389,6 +405,8 @@ class ActuatorInfoDialog(QDialog):
 
 
     def load_actuator_data(self):
+        if self._api_source is not None:
+            return self.load_actuator_data_async()
         try:
             row = (
                 self.actuator_repository
@@ -403,6 +421,62 @@ class ActuatorInfoDialog(QDialog):
 
 
         self._apply_actuator_data(row)
+
+    def _owns_api_result(self, revision, key, context):
+        if not self._accept_results or revision != self._api_revision or key != self.actuator_key:
+            return False
+        try:
+            return context == self._api_source.context()
+        except Exception:
+            return False
+
+    def load_actuator_data_async(self):
+        """Parent view's existing timer refreshes this optional API dialog too."""
+        if self._api_source is None or not self._accept_results or self._reader.running:
+            return False
+        try:
+            context = self._api_source.context()
+            if self._api_context != context:
+                self._clear_actuator_fields()
+            self._api_context = context
+            revision, key, source = self._api_revision, self.actuator_key, self._api_source
+            def loaded(item):
+                if not self._owns_api_result(revision, key, context):
+                    self._clear_actuator_fields()
+                    return
+                self._apply_actuator_data(None if item is None else api_actuator_fields(item))
+            def failed(error):
+                if self._owns_api_result(revision, key, context):
+                    self._actuator_unavailable(error)
+                else:
+                    self._clear_actuator_fields()
+            return self._reader.start(
+                lambda: source.actuator_info(key, expected_generation=context[0]), loaded, failed)
+        except Exception as error:
+            self._actuator_unavailable(error)
+            return False
+
+    def hideEvent(self, event):
+        if self._api_source is not None:
+            self._accept_results = False
+            self._api_revision += 1
+            self._reader.cancel_delivery()
+            self._clear_actuator_fields()
+        super().hideEvent(event)
+
+    def done(self, result):
+        if self._api_source is not None:
+            self._accept_results = False
+            self._api_revision += 1
+            self._reader.cancel_delivery()
+            self._clear_actuator_fields()
+        super().done(result)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if self._api_source is not None:
+            self._accept_results = True
+            self.load_actuator_data_async()
 
     def _clear_actuator_fields(self):
         for name in (

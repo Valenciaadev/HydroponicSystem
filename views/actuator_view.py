@@ -13,7 +13,7 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import QTimer, Qt, pyqtSlot
 from PyQt5.QtGui import QPixmap
 
-from views.actuator_info_dialog import ActuatorInfoDialog
+from views.actuator_info_dialog import ActuatorInfoDialog, api_actuator_fields
 from views.actuator_management_dialog import ActuatorManagementDialog
 from models.repositories.actuator_repository import ActuatorRepository
 from services.actuator_command_service import ActuatorCommandService
@@ -53,12 +53,16 @@ class ActuatorView(QWidget):
         can_control=True,
         actuator_repository=None,
         status_service=None,
+        *, api_source=None,
     ):
         super().__init__(parent_app)
         self.parent_app = parent_app
-        self.allow_dose_management = allow_dose_management
-        self.can_control = bool(can_control)
-        controller = getattr(parent_app, "control_controller", None)
+        self._api_source = api_source
+        self._api_context = None
+        self._api_catalog = None
+        self.allow_dose_management = allow_dose_management and api_source is None
+        self.can_control = bool(can_control) and api_source is None
+        controller = getattr(parent_app, "control_controller", None) if api_source is None else None
         self.control_controller = controller if isinstance(controller, ControlController) else None
         self._control_session = controller.state.session if self.control_controller else None
         self._active_catalog_loaded = False
@@ -76,9 +80,9 @@ class ActuatorView(QWidget):
         self._status_reader = BackgroundCall(self)
         self._catalog_reader = BackgroundCall(self)
 
-        self.actuator_repository = actuator_repository or ActuatorRepository()
+        self.actuator_repository = (actuator_repository or ActuatorRepository()) if api_source is None else None
         self.status_service = status_service or OperationalStatusService()
-        self.actuator_command_service = ActuatorCommandService(
+        self.actuator_command_service = None if api_source is not None else ActuatorCommandService(
             self.actuator_repository
         )
 
@@ -112,6 +116,8 @@ class ActuatorView(QWidget):
             self.refresh_operational_status()
 
     def _edge_available(self):
+        if self._api_source is not None:
+            return False
         checker = getattr(
             self.parent_app,
             "edge_available",
@@ -128,6 +134,8 @@ class ActuatorView(QWidget):
         self._refresh_edge_controls()
 
     def _capture_control_user_id(self):
+        if self._api_source is not None:
+            return _INVALID_CONTROL_USER
         try:
             getter = getattr(self.parent_app, "get_authenticated_user_id", None)
             user_id = getter() if callable(getter) else None
@@ -159,6 +167,19 @@ class ActuatorView(QWidget):
                 and self._toggle_buttons.get(actuator_key) is button)
 
     def _refresh_edge_controls(self):
+        if self._api_source is not None:
+            # No Core controller/gateway/actor is consulted by this API reader.
+            for widget in self._edge_controls:
+                widget.setEnabled(False)
+                widget.setToolTip("Modo lectura API: el control y las dosis aún no están integrados.")
+            if self._api_context is not None:
+                try:
+                    current = self._api_source.context() == self._api_context
+                except Exception:
+                    current = False
+                if not current:
+                    self._clear_api_actuators(close_dialog=True)
+            return
         available = self._edge_available()
         current = self._control_context_current()
         busy = self._toggle_pending
@@ -275,6 +296,8 @@ class ActuatorView(QWidget):
         actuators_layout.addWidget(self.edge_status_banner)
         if not self.can_control:
             permission_notice = QLabel(
+                "Modo lectura API: el control y las dosis aún no están integrados."
+                if self._api_source is not None else
                 "Modo lectura: tu cuenta puede consultar el sistema. Solo un administrador puede realizar cambios."
             )
             permission_notice.setProperty("notice", "info")
@@ -333,6 +356,7 @@ class ActuatorView(QWidget):
         icon_label.setAlignment(Qt.AlignCenter)
 
         name_label = QLabel(name)
+        name_label.setTextFormat(Qt.PlainText)
         name_label.setStyleSheet("color: white; font-weight: bold; font-size: 16px;")
 
         status_layout = QVBoxLayout()
@@ -596,6 +620,8 @@ class ActuatorView(QWidget):
         self._toggle_updaters.clear()
 
     def _populate_actuators(self):
+        if self._api_source is not None:
+            return self._refresh_api_status()
         self._clear_actuator_cards()
         if self.control_controller is not None:
             factory = self.parent_app.control_runtime.repository_factory
@@ -681,6 +707,8 @@ class ActuatorView(QWidget):
         widgets["command"].setVisible(command is not None)
 
     def refresh_operational_status_async(self):
+        if self._api_source is not None:
+            return self._refresh_api_status()
         if self.control_controller is not None:
             if (not self._active_catalog_loaded or not self._control_context_current()
                     or self.control_controller.state.busy):
@@ -717,6 +745,8 @@ class ActuatorView(QWidget):
             widgets["command"].setVisible(True)
 
     def refresh_operational_status(self):
+        if self._api_source is not None:
+            return self._refresh_api_status()
         if self.control_controller is not None:
             self.refresh_operational_status_async()
             return
@@ -727,6 +757,78 @@ class ActuatorView(QWidget):
             self._operational_unavailable(error)
             return
         self._apply_operational_data(actuators, commands)
+
+    def _clear_api_actuators(self, *, close_dialog=False):
+        self._api_context = self._api_catalog = None
+        self._clear_actuator_cards()
+        if close_dialog and self._active_dialog is not None:
+            self._active_dialog.reject()
+        self.edge_status_banner.set_status(StatusPresentation(
+            "unknown", "Estado no disponible", "Se consultará de nuevo automáticamente.", "muted"))
+
+    def _refresh_api_status(self):
+        if not self.isVisible() or not self._control_page_active or self._control_expired:
+            return False
+        if self._active_dialog is not None:
+            self._active_dialog.load_actuator_data_async()
+        if self._status_reader.running:
+            return False
+        try:
+            context = self._api_source.context()
+            if self._api_context is not None and self._api_context != context:
+                self._clear_api_actuators(close_dialog=True)
+            revision, source = self._control_revision, self._api_source
+            def current():
+                if not self._control_page_active or self._control_expired or revision != self._control_revision:
+                    return False
+                try:
+                    return context == source.context()
+                except Exception:
+                    return False
+            def failed(error):
+                owned = current()
+                self._clear_api_actuators(close_dialog=not owned)
+                if owned:
+                    report_control_failure(error, "actuator_catalog")
+                    self.actuators_list_layout.addWidget(EmptyStateCard(
+                        "No se pudo cargar el catálogo", "Se volverá a intentar automáticamente."))
+            def loaded(items):
+                nonlocal revision
+                if not current():
+                    self._clear_api_actuators(close_dialog=True)
+                    return
+                try:
+                    catalog = tuple((item.actuator_key, item.name, item.actuator_type) for item in items)
+                    if catalog != self._api_catalog:
+                        self._clear_actuator_cards()
+                        revision = self._control_revision
+                        for item in items:
+                            self.add_actuator_card(None, item.actuator_key, item.name, item.actuator_type,
+                                                   item.state.desired_state, actuator=api_actuator_fields(item))
+                        if not items:
+                            self.actuators_list_layout.addWidget(EmptyStateCard(
+                                "No hay actuadores disponibles", "Todavía no existen actuadores activos para mostrar."))
+                        self._api_catalog = catalog
+                    for item in items:
+                        key = item.actuator_key
+                        self._apply_actuator_status(key, api_actuator_fields(item), None)
+                        self._actuator_widgets[key]["availability"].show()
+                        updater = self._toggle_updaters.get(key)
+                        if updater is not None:
+                            updater(item.state.desired_state == 1)
+                    self._api_context = context
+                    # GET success is not gateway connectivity or a physical ACK.
+                    self.edge_status_banner.set_status(StatusPresentation(
+                        "unknown", "Consulta API · solo lectura",
+                        "Estado reportado por el servidor. No confirma conexión directa ni ejecución de órdenes.", "info"))
+                except Exception as error:
+                    failed(error)
+            return self._status_reader.start(
+                lambda: source.actuators(expected_generation=context[0]), loaded, failed)
+        except Exception as error:
+            self._clear_api_actuators(close_dialog=True)
+            report_control_failure(error, "actuator_catalog")
+            return False
 
     def _control_catalog_ready(self, items):
         try:
@@ -838,11 +940,13 @@ class ActuatorView(QWidget):
         if self._active_dialog is not None:
             return
         if dialog_type is ActuatorManagementDialog and (
-                self._toggle_pending or not self._control_context_current()
+                self._api_source is not None or self._toggle_pending or not self._control_context_current()
                 or (self.control_controller is not None and self.control_controller.state.busy)):
             return
         try:
             options = {"defer_load": True}
+            if self._api_source is not None:
+                options["api_source"] = self._api_source
             if dialog_type is ActuatorManagementDialog:
                 options.update(
                     control_owner=self.parent_app,
@@ -874,12 +978,14 @@ class ActuatorView(QWidget):
         self._refresh_edge_controls()
         if self._active_dialog is not None:
             self._active_dialog.reject()
+        if self._api_source is not None:
+            self._clear_api_actuators()
         super().hideEvent(event)
 
     def showEvent(self, event):
         self._control_page_active = True
         self._refresh_edge_controls()
-        if self.control_controller is not None:
+        if self.control_controller is not None or self._api_source is not None:
             self.refresh_operational_status_async()
         super().showEvent(event)
 

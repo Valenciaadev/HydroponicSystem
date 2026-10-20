@@ -1,4 +1,4 @@
-"""Worker read sources for the three monitoring views during migration B.
+"""Worker read sources for monitoring/actuator views during migration B.
 
 One shared human session, logical keys and immutable snapshots. No Qt/DB,
 polling/cache, history traversal, mutations or fallback. Views accept this
@@ -71,6 +71,14 @@ class APIMonitoringSource:
     def sensor_info(self, sensor_key, *, expected_generation):
         sensors = self._get(self._catalogs.sensors, expected_generation)
         return next((item for item in sensors if item.sensor_key == sensor_key), None)
+
+    def actuators(self, *, expected_generation):
+        items = self._get(self._catalogs.actuators, expected_generation)
+        return tuple(item for item in items if item.is_active)
+
+    def actuator_info(self, actuator_key, *, expected_generation):
+        items = self._get(self._catalogs.actuators, expected_generation)
+        return next((item for item in items if item.actuator_key == actuator_key), None)
 
     def _check(self, generation):
         if (generation != self.session.generation or self.session.api is not self._client

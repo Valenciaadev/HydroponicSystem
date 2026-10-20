@@ -14,7 +14,7 @@ from services.api_monitoring import APIMonitoring
 from services.api_monitoring_source import APIMonitoringSource
 from services.api_session import APIHumanSession
 from services.operational_status import OperationalStatusService
-from tests.test_api_catalogs import CONFIG, CROP, SENSOR, RANGE, CatalogResponse
+from tests.test_api_catalogs import CONFIG, CROP, SENSOR, RANGE, ACTUATOR, CatalogResponse
 from tests.test_api_monitoring import CYCLE, MEASUREMENT, STAMP, page
 from tests.test_camera_api import KEY_UUID, PRINCIPAL_DATA, TOKEN_DATA
 
@@ -69,6 +69,29 @@ class MonitoringSourceTests(unittest.TestCase):
             self.assertEqual(len(calls), count)
             self.assertTrue(all(call.args[0] == "GET" and call.kwargs['bearer'] == TOKEN_DATA['access_token'] for call in calls))
             self.assertFalse(any('/auth/token' in call.args[1] for call in self.transport.request.call_args_list))
+
+    def test_actuator_source_filters_inactive_without_losing_unconfirmed_or_zero(self):
+        self.data['catalogs/actuators'] = [deepcopy(ACTUATOR),
+            {**deepcopy(ACTUATOR), 'actuator_key': 'fan', 'is_active': False}]
+        result = self.read('actuators')
+        self.assertEqual([item.actuator_key for item in result], ['water_pump'])
+        self.assertIsNone(result[0].state.reported_state)
+        self.assertEqual(result[0].safe_state, 0)
+        detail = self.source.actuator_info('fan', expected_generation=self.session.generation)
+        self.assertFalse(detail.is_active)
+        self.assertFalse(hasattr(detail, 'actuator_id'))
+        self.assertIsNone(self.source.actuator_info('led_lamp', expected_generation=self.session.generation))
+
+    def test_actuator_source_context_change_rejects_before_network(self):
+        self.data['catalogs/actuators'] = [deepcopy(ACTUATOR)]
+        generation = self.session.generation
+        self.session.invalidate()
+        self.transport.request.reset_mock()
+        for operation in (lambda: self.source.actuators(expected_generation=generation),
+                          lambda: self.source.actuator_info('water_pump', expected_generation=generation)):
+            with self.assertRaises(APIError):
+                operation()
+        self.transport.request.assert_not_called()
 
     def test_sensor_source_keeps_zero_and_individual_capture_time(self):
         result = self.read('sensors')
