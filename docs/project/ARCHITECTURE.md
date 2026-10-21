@@ -120,11 +120,16 @@ exactos y actor Core null. Feed/schema Edge intactos, sin comandos ni enable.
 297 Laravel+3 MariaDB reales PASS locales; propia CI39658334073 SUCCESS
 backend/frontend intento1:297 Laravel/2965 aserciones,20 Node/audits/build PASS.
 Las3 Core reales no corren en CI standalone. Desktopb6d3083/99eb7e7 docs publicados
-sin run nuevo. Consumidor LOCAL b8ffcbf usa misma APIHumanSession, DTO Decimal,
+sin run nuevo en99eb7e7. Consumidor b8ffcbf publicado con7f58485 usa misma APIHumanSession, DTO Decimal,
 una página explícita/GET por UUID y create pausada/PATCH/DELETE versionados,
 WRITE único+GET separado sin retry ni falsa confirmación física.387 Windows/
 Linux focalizadas PASS, sin DB/hardware. No nueva API/session/scheduler/Core
-fallback. Nuevo push/CI y controller/fuente/UI pendientes; Main sigue Core,
+fallback. Propia CI39664964900 FAILURE ambos intento1 SOLO cuota uploader,
+1772/1727 UI/API ejecutadas PASS+9 omitidas/job, scripts31 amd64/media27 ARM64
+PASS; media amd64 SKIPPED, sin CI verde integral ni nuevos borrados/reruns.
+LOCAL6e685ea prepara controller heredando lifecycle existente con hooks de
+dominio y fuente completa/catálogos/DTO frozen.455 Windows/Linux PASS sin skips,
+sin DB/contratos/Edge nuevos. Nuevo push/CI y UI pendientes; Main sigue Core,
 B no está finalizada ni DEC-088 offline implementada.
 
 d36da49 publicado conc558d5d extiende ese mismo consumidor con create/update de definiciones,

@@ -548,10 +548,15 @@ incluido lock concurrente/412;48 finales/PHP-l8/Pint/diff PASS. Rutas/schemas
 OpenAPI previos/manifest Mobile/feed Edge intactos. Push autorizado cumplido
 Web0fda12f/Desktopb6d3083/99eb7e7. Propia CI Web39658334073 SUCCESS backend/frontend
 intento1:297 Laravel/2965 aserciones,20 Node/audits/build PASS; Desktop docs-only
-sin run nuevo. Consumidor LOCAL b8ffcbf usa misma sesión y Decimal exacto,
+sin run nuevo. Consumidor b8ffcbf publicado con7f58485 usa misma sesión y Decimal exacto,
 create pausada/PATCH/DELETE versionado, sin retry/DB.32 nuevas+guarda CI y387
-focalizadas Windows/Linux PASS sin skips; compile3/pip/diff PASS. Nuevo push/CI,
-controller/fuente/wiring Desktop pendientes. Autoridad OFF/scheduler,
+focalizadas Windows/Linux PASS sin skips; compile3/pip/diff PASS. Propia CI
+39664964900 FAILURE ambos intento1 por cuota uploader:1772/1727 UI/API ejecutadas
+PASS+9 omitidas/job, scripts31 amd64/media27 ARM64 PASS; media amd64 SKIPPED,
+sin verde integral/borrado/rerun. LOCAL6e685ea prepara controller heredando
+lifecycle existente y fuente completa/catálogos,32 nuevas+guarda CI y455
+Windows/Linux PASS, compile6/pip/diff PASS. Nuevo push/CI y wiring UI/Main
+pendientes, sin habilitación. Autoridad OFF/scheduler,
 root Main/cámara, cuentas, resto de ports y
 aceptación conservan límites/gates, no B completa.
 
@@ -585,9 +590,11 @@ implementados/aceptados en esta misma issue, no solo los ports online.
    Webbc289da publicado/CI verde.3f86568/a2c05eb duplicar/eliminar publicados,
    CI39631658185 bloqueada por cuota arriba. Gestión humana Smart Rules aceptada
    e implementada/publicada Web0fda12f con CI propia39658334073 verde, sin cambiar
-   feed Edge ni habilitación. Consumidor Desktop b8ffcbf LOCAL probado; publicar
-   con autorización/verificar su CI, después controller/fuente/UI con misma
-   sesión/worker existente, sin fallback ni otra identidad.
+   feed Edge ni habilitación. Consumidor Desktop b8ffcbf/7f58485 publicado;
+   CI39664964900 cuota uploader, sin fallo de tests ejecutados ni CI verde.
+   Controller/fuente LOCAL6e685ea probado; publicar con autorización/verificar CI,
+   después lista/editor opcionales con misma sesión/timer/worker, sin fallback,
+   enable/pause ni otra identidad.
    Contratos humanos restantes siguen pendientes según auditoría.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y

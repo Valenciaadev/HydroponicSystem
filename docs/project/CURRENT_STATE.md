@@ -1,19 +1,31 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-21 — consumidor humano Smart Rules preparado.** Push
+**Checkpoint2026-10-21 — controlador/fuente Smart Rules preparados.** Push
 autorizado cumplido: Web0fda12f y Desktopb6d3083/99eb7e7 en sus ramas remotas.
 Propia CI Web39658334073 SUCCESS backend/frontend intento1 sobre0fda12f:
 297 Laravel/2965 aserciones5.09s,20 Node, Composer/npm audit y build PASS.
-Desktop docs-only sin run nuevo; no cambia el bloqueo histórico de artifacts.
-Nuevo código LOCAL b8ffcbf: APISmartRules usa la misma APIHumanSession para
+Desktopb8ffcbf/7f58485 publicados por autorización posterior. Propia CI39664964900
+sobre7f58485 FAILURE ambos intento1 SOLO por cuota uploader: UI/API1781/1736
+enumeradas,9 OpenAPI omitidas/job (1772/1727 ejecutadas PASS),31 scripts amd64
+y27 media ARM64 PASS. Consumidor32 enumeradas=31 ejecutadas+1 omitida/job.
+Build/runtime/lifecycle/renders ejecutados PASS; media amd64 y su upload
+posterior SKIPPED. No CI verde integral ni nuevos borrados/reruns.
+b8ffcbf: APISmartRules usa la misma APIHumanSession para
 GET/lista y create pausada/PATCH/DELETE versionados. UUID propios, Decimal
 exacto, sin retry WRITE ni pérdida de incertidumbre, sin DB/Core/feed Edge.
 32 nuevas +guarda CI;387 focalizadas Windows3.153s/Linux2.403s PASS sin skips,
 compile3/pip check/diff PASS. Linux efímero sin red/DB/hardware y código readonly.
-Todavía sin controller/fuente/vistas/Main nuevos ni activación/pausa.
-Próximo gate: publicar este código y su checkpoint documental con autorización;
-después adaptar el controller/worker existente y la fuente de Reglas a estos
-DTO/operaciones, sin otra sesión, refresco manual obligatorio ni activar Main.
+Nuevo LOCAL6e685ea adapta lifecycle del controller existente mediante hooks
+de dominio y subclase Smart Rules, sin duplicar worker/guardas/entrega Qt.
+APISmartRuleSource lee páginas completas y catálogos activos para editor;
+lista conserva reglas activas/destinos inactivos, sin cache/cap ni snapshot
+global prometido.32 nuevas+guarda CI;455 focalizadas Windows6.370s/Linux7.099s
+PASS sin skips, incluidas vistas/controller previos; compile6/pip/diff PASS.
+Sin wiring vista/Main, enable/pause, contratos/DB/Edge/hardware nuevos.
+Próximo gate: publicar6e685ea y continuidad con autorización/verificar su CI.
+Después conectar fuente/controller opcionales a lista/editor existentes de
+Reglas, mismo login/worker/timer, conservando Decimal exacto y lectura de activas;
+sin refresco manual obligatorio, retry WRITE, enable/pause ni activar Main.
 #27/Fase31 OPEN; DEC-088/A13–A18 siguen obligatorios y pendientes.
 
 **Requisito de cierre #27 añadido/aceptado2026-10-21: operación local offline
@@ -158,7 +170,8 @@ en INNODB_LOCK_WAITS y rechazo del writer obsoleto. Helper efímero RAM/guard,
 sin DB persistente. PHP-l8/Pint/diff PASS; todas las rutas/schemas OpenAPI previas
 y manifest Mobile intactos. Propia CI39658334073 SUCCESS ambos intento1,
 297 Laravel/2965 aserciones y20 Node/audits/build PASS. Consumidor Desktop
-preparado después enb8ffcbf; controller/wiring aún pendientes, no Main/hardware.
+preparado después enb8ffcbf/publicado con7f58485, CI39664964900 cuota uploader.
+Controller/fuente LOCAL6e685ea probado; wiring UI/Main aún pendiente, no hardware.
 Sync/runner de calendarios siguen faltantes; la gestión humana API ya no es
 contrato ausente; consumidor preparado, falta conectarlo a la vista Desktop.
 DESKTOP_API_AUTOMATION_AUDIT.md detalla deuda y limpieza cumplida.
@@ -174,7 +187,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `99eb7e7` autorizado, docs-only sin CI nueva; código3f86568 CI39631658185 FAILURE por cuota,1741/1696 UI/API ejecutadas PASS+8 omitidas/job | `b8ffcbf` consumidor Smart Rules;387 Windows/Linux PASS, nuevo push/CI pendientes |
+| Desktop `feature/db-v2` | `7f58485` autorizado; propia CI39664964900 FAILURE cuota uploader,1772/1727 UI/API ejecutadas PASS+9 omitidas/job | `6e685ea` controlador/fuente Smart Rules;455 Windows/Linux PASS, nuevo push/CI pendientes |
 | Web `feature-valencia` | `0fda12f` autorizado; propia CI39658334073 SUCCESS backend/frontend intento1,297 Laravel/2965 aserciones,20 Node/audits/build PASS | limpio/sin nuevos commits |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -3010,12 +3023,17 @@ MariaDB reales25 aserciones PASS, precisión/CHECK/espera lock y412 observados;
 48 finales/PHP-l8/Pint/diff PASS. No cambios persistentes ni UI/Main nuevos.
 Push autorizado cumplido Web0fda12f/Desktopb6d3083/99eb7e7. Propia CI Web39658334073
 SUCCESS backend/frontend intento1; Desktop docs-only sin run nuevo. Consumidor
-Smart Rules LOCAL b8ffcbf con MISMA APIHumanSession/contrato humano, UUID/version/
+Smart Rules b8ffcbf publicado con7f58485: MISMA APIHumanSession/contrato humano, UUID/version/
 Decimal, sin IDs/DB/fallback/credencial Edge ni WRITE retry;387 Windows/Linux
-PASS. Solicitar NUEVO push Desktop de este bloque y su continuidad, verificar
-su propia CI sin atribuirle verde histórico. Después adaptar controller/worker
-existente y fuente de Reglas para UI opcional, misma sesión; no otro owner,
-cache/spool/timer ni dependencia de Actualizar. No activar Main
+PASS en su corte. Propia CI39664964900 FAILURE ambos intento1 SOLO cuota uploader,
+UI/API1781/1736 enumeradas,9 omitidas/job (1772/1727 ejecutadas PASS),31 scripts
+amd64/media27 ARM64 PASS; media amd64 SKIPPED. Sin nuevo borrado/rerun ni verde
+integral. Preparación posterior LOCAL6e685ea comparte lifecycle del controller
+existente y añade fuente de Reglas/catálogos:32 nuevas+guarda CI,455 focalizadas
+Windows/Linux PASS. Solicitar NUEVO push Desktop de este bloque y continuidad;
+verificar su propia CI sin atribuir verde histórico. Después conectar fuente/
+controller opcionales en lista/editor existentes, misma sesión/timer/worker;
+no otro owner/cache/spool/timer ni dependencia de Actualizar. No activar Main
 ni mutaciones de reglas activas. Cuentas/root/autoridad/aceptación pendientes.
 Acción de ejecución y UUID, no nombre/versión históricos inventados ni acción actual.
 No declarar «sin ejecuciones» filtrando solo una página global; no introducir

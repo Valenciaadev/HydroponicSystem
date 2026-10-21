@@ -422,7 +422,7 @@ intento1:297 Laravel/2965 aserciones5.09s,20 Node, audits/build PASS. Las3 Core
 adicionales anteriores NO se atribuyen a esa CI. Desktop docs-only sin run nuevo.
 #27/Fase31 y B siguen abiertos; esto no es integración Main ni aceptación física.
 
-## Consumidor Desktop b8ffcbf LOCAL,2026-10-21
+## Consumidor Desktop b8ffcbf publicado,2026-10-21
 
 APISmartRules llama al contrato humano publicado usando la MISMA
 APIHumanSession/cliente/config y revalidación de rol/sitio/scopes existentes.
@@ -446,8 +446,40 @@ Contraste OpenAPI humano con sibling Web incluido; standalone omitirá solo ese
 caso, como los demás consumidores. Un primer fixture HTTP envolvía dos veces
 data/meta y falló antes de login; corregido a CatalogResponse(data), sin cambiar
 runtime ni auth para acomodar la prueba. No prueba física, UI integrada ni CI
-remota de este código local. Nuevo push requiere autorización.
+remota de ese corte local. Publicación b8ffcbf/7f58485 posteriormente autorizada
+y cumplida. Propia CI39664964900 sobre7f58485 FAILURE ambos intento1 por cuota
+uploader: UI/API1781/1736 enumeradas,9 OpenAPI omitidas/job,1772/1727 ejecutadas
+PASS; las32 del consumidor son31 ejecutadas+1 omitida/job. Scripts31 amd64 y27
+media ARM64 PASS; build/runtime/lifecycle/renders ejecutados PASS, media amd64
+y upload posterior SKIPPED. No CI integral verde, rerun ni nuevo borrado.
 
-Después de su propia CI, adaptar controller/worker existente para operaciones
-Smart Rules y fuente de lectura/catálogos; conservar refresco automático en la
-UI posterior. #27 sigue OPEN y el alcance offline DEC-088/A13–A18 es obligatorio.
+## Controller/fuente Desktop6e685ea LOCAL,2026-10-21
+
+APISmartRuleController hereda el lifecycle de APIAutomationController mediante
+hooks acotados de servicio/validación/resultado/mensaje; default Automation
+conserva sus mensajes/operaciones. No se copia su executor ni se introduce otro
+login/persistencia/scheduler. Un BackgroundCall por controller, parent app;
+busy hasta WRITE+GET+entrega Qt, inputs planos desligados antes de encolar,
+guardas de contexto y señales reentrantes. Detach/hide no aborta lo iniciado
+ni logout; close_admission no sustituye barrera root ni OFF. Mensajes Smart
+Rules distinguen conflicto/pausa/persistencia de ejecución física, sin diagnósticos
+privados. No enable/pause humano.
+
+APISmartRuleSource usa esa misma sesión para listado completo por cursores y
+dos catálogos del editor. Regla activa/destino inactivo sigue visible; editor
+ofrece sensores activos y water_pump/light/fan activos, nunca dosis. Duplicado,
+cursor repetido o error tardío no devuelve lista parcial; lectura posterior
+puede recuperar sin reset manual. Datos frozen/Decimal/UUID/versión. Coste y
+memoria O(N), lecturas NO snapshot global atómico, sin recorte100/200 ni
+cache/spool/nuevo timer. No inventar historial Smart desde calendarios.
+
+19 controller+13 source+guarda CI;455 focalizadas Windows6.370s/Linux7.099s
+PASS sin skips, incluyendo vistas/controller Automation originales. Linux
+efímero sin red/DB/hardware, código readonly. Compile6/pip check/diff PASS.
+Ambos módulos añadidos a paths y suites de ambos jobs. Esa CI futura todavía
+NO ejecutó6e685ea; no confundirla con la del consumidor publicado.
+
+No cambios Main/vistas/contratos/DB/Edge todavía. Tras nuevo push autorizado y
+verificación de su CI, conectar opcionalmente fuente/controller a lista/editor
+existentes; mismo refresco automático/timer y login, con decimales exactos sin
+float/redondeo. #27/Fase31 OPEN; DEC-088/A13–A18 siguen obligatorios y pendientes.

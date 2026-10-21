@@ -15,12 +15,17 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 2026-10-21: push autorizado Web0fda12f/Desktopb6d3083/99eb7e7 cumplido. CI Web
 39658334073 SUCCESS backend/frontend intento1:297 Laravel/2965 aserciones,
-20 Node/audits/build PASS. Desktop docs-only sin run nuevo. Consumidor humano
-Smart Rules LOCAL b8ffcbf reutiliza sesión API: lecturas y create pausada/PATCH/
+20 Node/audits/build PASS. Desktop docs-only sin run nuevo en99eb7e7. Consumidor humano
+Smart Rules b8ffcbf publicado con7f58485 reutiliza sesión API: lecturas y create pausada/PATCH/
 DELETE con UUID/versión/Decimal, sin retry ni habilitación/DB.32 nuevas+guarda CI;
-387 focalizadas Windows/Linux PASS sin skips, compile3/pip/diff PASS. Pendientes
-su push/CI y controller/fuente/vistas; no Main ni operación física/offline ya
-implementada. Requisito obligatorio DEC-088/A13–A18 conservado.
+387 focalizadas Windows/Linux PASS sin skips, compile3/pip/diff PASS. Propia CI
+39664964900 FAILURE ambos intento1 SOLO cuota uploader:1772/1727 UI/API ejecutadas
+PASS+9 omitidas/job, scripts31 amd64/media27 ARM64 PASS; media amd64 SKIPPED,
+no CI integral verde ni nuevo borrado/rerun. Controller/fuente LOCAL6e685ea
+reutiliza lifecycle/worker, catálogos/lista completa sin cache ni truncación;
+32 nuevas+guarda CI y455 Windows/Linux PASS, compile6/pip/diff PASS. Pendientes
+su push/CI y wiring lista/editor/Main; no operación física/offline ya implementada.
+Requisito obligatorio DEC-088/A13–A18 conservado, #27/Fase31 OPEN.
 
 2026-10-20: Web874339c y Desktopd6b973c/2a9b55c publicados por autorización.
 CI39390425777 Web SUCCESS backend/frontend intento1,257 Laravel/2676 aserciones,
