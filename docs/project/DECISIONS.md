@@ -1535,3 +1535,31 @@ de activas conservan su deuda/gates; no es una restricción definitiva de produc
 ni cierre de B/#27. Evidencia en DESKTOP_API_AUTOMATION_AUDIT.md.
 
 Revisable: Yes
+
+## DEC-088 — Operación local offline y recuperación Jetson obligatorias en #27
+
+Status: Accepted
+
+Decision: Usuario acepta2026-10-21 y exige incluir en la misma #27 sensores
+locales en vivo, estado/control seguro de actuadores y previsualización de cámara
+sin Internet/servidor; reglas/horarios habilitados deben continuar en Edge sin
+UI. Reutilizar store durable/sync Edge. Cuenta de recuperación propia por
+Jetson, contraseña hasheada sin default universal, acceso local incluso tras
+reinicio sin sesión central. Solo sensores/cámara/control seguro, con registro;
+sin administración central ni edición de configuración/reglas compartidas.
+
+Reason: La interfaz reside en la Jetson conectada al sistema; una caída del
+servidor doméstico no debe impedir operación esencial del sitio. Un flujo SaaS
+compartido no sustituye autonomía física local (DEC-032/033/035).
+
+Consequences: Precisa excepción explícita y limitada a la identidad online B
+DEC-086, no otro login diario ni fallback DB implícito. No inventar API IDs,
+usar tokens vencidos, duplicar coordinadores o saltarse safety/calibración.
+Provisión/sesiones/protección del store y arbitraje requieren diseño antes de
+implementar. A13–A18 son criterios de cierre #27, no backlog posterior. SQLite
+y runner simulados existentes no acreditan UI/cámara/hardware offline. Nuevos
+endpoints/TTL/transporte concretos no se consideran ya aprobados o implementados.
+Detalle: DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md. Push/deployment/secretos/HIL
+conservan sus gates; nada se activa por esta decisión documental.
+
+Revisable: Yes

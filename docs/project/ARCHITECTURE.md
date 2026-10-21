@@ -4,6 +4,14 @@ Actualizado: 2026-10-21
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
+**Destino offline aceptado, no implementado:** DEC-088 / #27 requiere que la
+pantalla en Jetson conserve sensores actuales, estado/control seguro y cámara
+local sin API/Internet, con recuperación propia limitada tras reiniciar offline.
+Edge conserva ejecución autónoma y SQLite/sync; no se crea otro backend SaaS ni
+se reintroduce serial en UI. Es excepción explícita a identidad online B, no
+fallback silencioso a usuarios Core. Canal/provisión/seguridad/cámara local y
+calendarios/HIL siguen pendientes; ver DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md.
+
 ## A. CURRENT ARCHITECTURE
 
 ### Aplicaciones y datos actuales

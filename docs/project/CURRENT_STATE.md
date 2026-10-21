@@ -1,5 +1,17 @@
 # HydroBox — Estado actual
 
+**Requisito de cierre #27 añadido/aceptado2026-10-21: operación local offline
+en la Jetson (DEC-088).** Sensores en vivo, estado/control manual seguro de
+actuadores y cámara local sin servidor; usuario maestro de recuperación propio
+de cada Jetson, limitado y con contraseña hasheada, incluido reinicio sin sesión
+API válida. Autonomía de reglas/horarios y persistencia/reconexión sin replay.
+Todo sigue pendiente de integración/aceptación; SQLite/runner existentes no lo
+completan. Ver DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md y matriz A13–A18.
+No cerrar #27 ni activar Main solo con migración online. Esta petición actualiza
+contexto/issue, no autoriza pushes pendientes ni deployment/hardware.
+Issue #27 en GitHub actualizada y verificada OPEN con checklist A13–A18;
+contenido anterior y título conservados. Este registro solo cambia documentación.
+
 Actualizado: **2026-10-21**. Leer junto con `AGENTS.md`; Git y código real
 tienen prioridad. **HD-021 COMPLETADO y #26 CLOSED en el alcance operativo aceptado.
 HD-022 / Desktop #27: push autorizado c1c1cf2/4af999f cumplido. Guía de operación
@@ -2923,6 +2935,14 @@ temporal aislada y cleanup. #26 CLOSED / COMPLETED en GitHub, con DEC-079.
 El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
+
+Antes de reanudar implementación, conservar el alcance offline OBLIGATORIO de
+DEC-088 / DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md en esta misma #27. El acceso
+local de recuperación es excepción explícita/limitada, no otro login cotidiano,
+credencial universal ni permiso para fallback Core implícito. Concretar contrato,
+seguridad y arbitraje del canal local antes de cablear el root definitivo;
+cubrir A13–A18 antes del cierre. No confundir la aceptación de este requisito
+con autorización de push de Web0fda12f/Desktopb6d3083 o del nuevo checkpoint.
 
 Vigente2026-10-20: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Web874339c y
 Desktop7e309aa/f300aeb YA publicados. Limpieza95 .deb/6.72GB autorizada y cumplida;

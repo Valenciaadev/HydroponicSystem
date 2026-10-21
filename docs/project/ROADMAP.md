@@ -477,6 +477,13 @@ ejecución Linux/DB ni cierre de fase.
 
 ### Fase 31 — Pulido técnico — ACTUAL / AUDITORÍA PENDIENTE
 
+Ampliación aceptada2026-10-21 (DEC-088), **obligatoria antes de cerrar #27**:
+operación local Jetson sin servidor de sensores/actuadores/cámara y usuario
+maestro de recuperación limitado, incluido reinicio offline; autonomía
+reglas/horarios Edge y sync durable sin replay. Implementación/aceptación aún
+pendientes. Alcance en DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md y A13–A18; no
+trasladarlo a una issue posterior ni activar hardware por este registro.
+
 Checkpoint final: `f61704e` completa Preferencias; `76f3302` corrige fuente
 grande. 200/200 Python
 y 31/31 focales Windows/Linux. DEC-078 define cuenta propia; DEC-079 ajusta la

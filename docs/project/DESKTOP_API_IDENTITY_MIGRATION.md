@@ -552,6 +552,14 @@ aceptación conservan límites/gates, no B completa.
 
 ## Trabajo restante finito y orden
 
+DEC-088 amplía obligatoriamente el cierre de #27 con operación local offline
+en Jetson y cuenta de recuperación propia limitada, incluida entrada tras
+reinicio sin sesión API. Ver DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md / A13–A18.
+No es un segundo login cotidiano ni permiso para el fallback Core implícito
+prohibido por B. Diseñar la excepción local y su arbitraje antes del wiring
+definitivo; sensores/actuadores/cámara locales y autonomía Edge deben quedar
+implementados/aceptados en esta misma issue, no solo los ports online.
+
 1. Formulario/controller API preparado/probado en cf45fc1; integración Main
    pendiente hasta cubrir rutas de dominio. No usar su resultado en el setter
    Core actual ni activar un login que abra mutaciones incompatibles.

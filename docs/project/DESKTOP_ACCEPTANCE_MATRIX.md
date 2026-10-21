@@ -1,9 +1,13 @@
 # Desktop #27 — matriz de aceptación y trazabilidad
 
-Actualizado: 2026-10-19. Issue OPEN, fases 31–34 no cerradas. Ordena evidencia
+Actualizado: 2026-10-21. Issue OPEN, fases 31–34 no cerradas. Ordena evidencia
 existente y sesiones pendientes; no agrega funcionalidades ni acepta deuda
 crítica. Referencias: [guía operativa](DESKTOP_OPERATING_GUIDE.md),
 [deuda](RELEASE_DEBT_INVENTORY.md), [readiness](DEPLOYMENT_READINESS.md).
+
+Ampliación aceptada explícitamente2026-10-21: DEC-088 añade A13–A18 como
+condición de cierre, según [alcance offline](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md).
+No son resultados PASS ni una excepción implícita a pruebas físicas.
 
 ## Estados y baseline
 
@@ -38,11 +42,21 @@ modificar DB real ni accionar hardware para rellenar una casilla.
 | A07 Control/cierre | UI responde con I/O retenida; solicitado no es reportado; salida espera trabajos/seis OFF sin confirmar ejecución física ficticia. | [control](../../tests/test_application_control.py), [PDF/cierre](../../tests/test_application_pdf.py), [runtime](DESKTOP_CONTROL_RUNTIME.md) | Software cubierto; CTRL-01 P1 GATED: producción Disabled/DEV Simulated. HIL/parada física no aceptados por estos tests. |
 | A08 Avisos | «Ya la revisé» registra revisión, no resolución; error de ACK no se reenvía solo. | [revisión](../../tests/test_alert_review.py), [Main/avisos](../../tests/test_application_alerts.py), [READ](../../tests/test_alert_read_responsiveness.py) | Software cubierto; sesión apertura/revisión/recuperación real pendiente. Límite200, no histórico ilimitado. |
 | A09 Tiempo/calendario | Periodos civiles/UTC/DST coherentes; revisar zona OS/sitio y próximos horarios persistidos. | [periodos](../../tests/test_telemetry_period_timezone.py), [TZ-02](DESKTOP_TELEMETRY_PERIOD_TIMEZONE.md), [IANA](DESKTOP_TIMEZONE_DATA.md) | Cálculos corregidos/publicados; alineación OS/calendarios existentes pendiente operativa. No cambiar reloj ni recalcular DB sin autorización. |
-| A10 Cámara | Identidad API separada; expiración/cleanup no reviven vídeo ni exponen tokens; luego reproducción real en tres aplicaciones. | [controller](../../tests/test_camera_controller.py), [receptor](DESKTOP_CAMERA_RECEIVER.md), [diseño](CAMERA_STREAMING_DESIGN.md) | Receiver/codecs/auth software verificados. Captura Jetson, relay/TURN, red universidad↔casa y media end-to-end OPS-01 GATED. |
+| A10 Cámara | Identidad API humana compartida como destino B; expiración/cleanup no reviven vídeo ni exponen tokens; reproducción real en tres aplicaciones y local offline A15. | [controller](../../tests/test_camera_controller.py), [receptor](DESKTOP_CAMERA_RECEIVER.md), [diseño](CAMERA_STREAMING_DESIGN.md) | Receiver/codecs/auth software verificados en su corte; wiring compartido aún pendiente. Captura Jetson, relay/TURN, red universidad↔casa y media end-to-end OPS-01 GATED. |
 | A11 Instalación/restart/offline | Install/upgrade/remove/segunda instancia seguros; Core fresh/upgrade aislados; restart/offline sin fingir resultado físico. | [packaging](../../tests/test_linux_packaging.py), [verificador](../../verify-desktop.ps1), [harness](CONTRACT_SIMULATION_HARNESS.md), [Sync/offline](SYNC_OFFLINE_OPERATIONS.md) | Evidencia histórica por frontera/CI de paquetes; este corte no ejecuta Core/restore/HIL nuevos. Falta regresión oficial final y validar DB mantenida para servidor. |
 | A12 Rendimiento representativo | Lecturas/escrituras/PDF no congelan interacción; volumen realista termina/libera datos sin SLA inventado. | [gráficas](../../tests/test_history_graph_cooperative.py), [retención](../../tests/test_history_active_retention.py), [auditoría](DESKTOP_ISSUE27_FUNCTION_AUDIT.md) | Liveness/retención sintéticas, no RSS/latencia de producto. Falta acordar volumen/host y medir. DEC-085 retirada: spool/paging no son requisitos automáticos. |
+| A13 Sensores locales offline | Con Internet cortado y, por separado, servidor inaccesible, mostrar mediciones locales nuevas y freshness; sensor detenido no parece dato vivo. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), Edge SQLite/telemetría existentes | PENDIENTE canal/UI/prueba Jetson; store simulado no acredita lecturas físicas en pantalla. |
+| A14 Actuadores locales offline | Estado reportado separado del solicitado; control autorizado entra una vez al mismo coordinador Edge, safety/límites/calibración intactos. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), DEC-033/076/088 | PENDIENTE canal autenticado/arbitraje/UI y HIL autorizado. Sin ACK fingido, ejecución repetida o bypass por ser maestro. |
+| A15 Cámara local offline | Previsualización tras perder API/relay y al arrancar sin servidor; fallo cámara no derriba control; no doble captura ni grabación exigida. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), runtime cámara existente | PENDIENTE captura/previsualización local/autoridad y prueba física; WHEP con grant central no satisface este caso. |
+| A16 Recuperación local | Ingresar tras reiniciar offline sin sesión API válida con cuenta propia de Jetson; negar contraseña incorrecta/operaciones centrales y registrar sin secretos. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), DEC-088 | PENDIENTE diseño/provisión/hash/sesión/UI/tests. No usuario global/default, credencial en Git ni token vencido aceptado. |
+| A17 Autonomía local | Reglas y horarios habilitados/versionados continúan sin Internet/API/broker y con Desktop cerrado; reinicio recupera política segura sin duplicar ocurrencias. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), DEC-035 | PENDIENTE completar calendarios/sync/serial real y evidencia conjunta. Runner de umbrales simulado existente no cubre todo. |
+| A18 Persistencia/reconexión | Conservar mediciones/resultados durante corte/reinicio y sincronizar una vez; no repetir órdenes terminales/dosis ni ejecutar remotas caducadas; fallo de store visible. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), [operación Sync](SYNC_OFFLINE_OPERATIONS.md) | Base SQLite/outbox y15 pruebas simuladas sin red PASS; integración UI/operación física/aceptación PENDIENTES. No retención infinita garantizada. |
 
 ## Criterios finitos antes de cerrar #27
+
+**A13–A18 deben implementarse y validarse dentro de #27**, incluido el arranque
+offline y los casos negativos de seguridad. No dejarlos como backlog posterior;
+solo una nueva decisión expresa del usuario puede cambiar ese alcance.
 
 1. Conciliar deuda por severidad/capacidad; resolver críticas o llevar excepción
    explícita al responsable del release. CTRL-01 no desaparece por tener hilos

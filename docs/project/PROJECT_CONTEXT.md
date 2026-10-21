@@ -1,8 +1,18 @@
 # HydroBox — Contexto de proyecto
 
-Actualizado: 2026-09-27
+Actualizado: 2026-10-21 (requisito offline #27; resto conserva su corte histórico).
 
 ## Propósito
+
+**Aceptado, pendiente de implementar/validar:** Desktop estará en la propia
+Jetson y debe mantener sensores en vivo, estado/control seguro de actuadores
+y cámara local ante caída de Internet/servidor. Reglas/horarios siguen en Edge
+sin la pantalla; SQLite local conserva evidencia y sincroniza sin replay.
+Usuario maestro de recuperación exclusivo del equipo, contraseña hasheada,
+permisos locales limitados e ingreso tras reiniciar offline, sin administración
+central ni segundo login cotidiano. DEC-088 y
+[requisitos offline](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md) son obligatorios
+para cerrar #27, no funcionalidad ya entregada ni deuda de otra issue.
 
 HydroBox es un ecosistema para supervisar y controlar un sistema hidropónico. El producto completo abarca clientes Desktop, Web y Mobile; persistencia MariaDB; un Edge en Jetson; un controlador Arduino; sensores, actuadores y cámara; automatización temporal; conectividad API/MQTT; y, mucho más adelante, reglas inteligentes e IA predictiva.
 

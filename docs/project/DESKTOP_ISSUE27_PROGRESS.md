@@ -778,6 +778,14 @@ no nuevas solicitudes de publicación):
 
 ## Falta para poder cerrar #27
 
+**Ampliación aceptada2026-10-21 — obligatoria en esta misma issue:**
+[operación local offline Jetson](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md),
+DEC-088 y matriz A13–A18. Sensores actuales, estado/control seguro de actuadores
+y cámara local, recuperación con cuenta propia limitada tras reiniciar sin
+servidor/sesión API; reglas/calendarios autónomos Edge y persistencia/sync sin
+replay. Pendiente de implementación/aceptación. No cerrar #27 solo por completar
+la API online ni trasladar esto a una issue posterior sin decisión del usuario.
+
 1. **Deuda técnica restante:** Cultivos/Usuarios/registro/control conjunto ya
    publicados con evidencia arriba; no rehacerlos. Tick de avisos migrado
    junto con admisión ACK/cierre compuesto ya publicados/CI propia verde.

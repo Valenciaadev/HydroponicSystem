@@ -1,0 +1,86 @@
+# #27 — Operación local Jetson sin Internet ni servidor
+
+Aceptado por el usuario: **2026-10-21**. DEC-088. Requisito obligatorio de cierre
+de Desktop [#27 / HD-022](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+no backlog de una issue posterior. Estado: **PENDIENTE DE IMPLEMENTACIÓN E
+INTEGRACIÓN/ACEPTACIÓN**, salvo la base Edge identificada abajo.
+
+## Alcance aceptado
+
+Desktop estará instalado en la propia Jetson. Perder Internet, API, servidor o
+broker no debe impedir la operación local de sensores, actuadores y cámara ni
+la ejecución autónoma de reglas/automatizaciones ya recibidas y habilitadas.
+Esto presupone alimentación, almacenamiento y enlaces físicos funcionales;
+no promete continuidad ante avería/agotamiento de disco o corte eléctrico.
+
+- Sensores: lecturas locales actuales, timestamps/freshness y error/ausencia
+  explícitos; nunca presentar el último valor guardado como medición en vivo.
+- Actuadores: estado reportado local separado del solicitado; control manual
+  autorizado a través del MISMO coordinador/journal Edge, con UUID, dedupe,
+  límites/safety y evidencia real. No serial/GPIO directo desde la pantalla,
+  fake ACK, doble despacho o bypass de calibración/dosificación/HIL.
+- Cámara: previsualización local autenticada sin API/grant/relay central como
+  requisito de disponibilidad. Conservar un único owner de captura y separación
+  de fallos respecto al control; no se pide grabación automática de vídeo.
+- Autonomía: Edge debe ejecutar localmente las últimas reglas/horarios
+  habilitados/versionados recibidos, aunque Desktop esté cerrado. Completar
+  calendario headless/sync/dedupe; no dejarlo como deuda posterior al cierre.
+- Persistencia: reutilizar SQLite durable Edge para mediciones/resultados/
+  estados/reglas y eventos pendientes. No otra MariaDB réplica, multi-master
+  general ni guardar vídeo en la DB. Capacidad/fallos de guardado son visibles,
+  sin prometer retención offline infinita o recuperación garantizada de hardware.
+- Reconexión: sincronizar evidencia idempotente, conservar trazabilidad local
+  y reconciliar versiones sin merge silencioso. No repetir órdenes terminales,
+  dosis o solicitudes remotas caducadas ni sobrescribir una acción local válida.
+
+## Usuario maestro: recuperación local limitada, no backdoor
+
+Cuenta exclusiva de cada Jetson, provisionada explícitamente; contraseña propia
+guardada mediante hash, nunca texto plano/contraseña universal en código/Git.
+Permite entrar tras reiniciar sin servidor, aunque no haya sesión API vigente.
+No se hace pasar por una cuenta API/Core ni reutiliza tokens vencidos.
+
+Alcance: sensores, cámara y estado/control manual local seguro. Sin administrar
+cuentas centrales, resetear contraseñas remotas ni editar configuración/reglas
+compartidas. Entrada explícita y visible como recuperación/modo local; no un
+segundo login cotidiano ni fallback silencioso de la identidad online B.
+Acceso restringido al equipo local, sin exposición de red anónima; registrar
+localmente intentos y acciones, sin secretos. Protecciones físicas no anulables.
+
+Antes de implementar deben concretarse provisión/rotación/recuperación,
+protección del store, sesiones e intentos y arbitraje online↔local. No inventar
+valores de TTL ni afirmar revocación central instantánea sin conexión. El
+usuario aceptó la capacidad y límites, no credenciales reales ni parámetros
+criptográficos concretos. Cualquier decisión adicional importante conserva gate.
+
+## Base existente frente a faltantes
+
+`edge/.../adapters/sqlite/event_store.py` ya implementa SQLite/WAL, journal,
+outbox, telemetría, reported_states, smart_rules_local y estado del runner.
+SyncCoordinator difiere envíos fallidos y conserva eventos; hay feed/runner
+de umbrales con pruebas simuladas. **Eso no equivale a pantalla offline.**
+
+Faltan autenticación de recuperación, canal local autenticado Desktop↔Edge,
+lecturas/control UI, cámara local y completar autonomía de calendarios e
+integración física. Main sigue Core; producción fail-closed y serial real Edge
+todavía pendiente. El receptor de cámara actual usa grants/relay; no satisface
+por sí solo la previsualización offline. No duplicar ese flujo como solución.
+
+Auditoría2026-10-21:15 pruebas existentes SyncCoordinator/SmartRuleFeed/Runner
+PASS0.210s en contenedor Linux sin red, SQLite temporal/código readonly. No son
+pruebas del usuario maestro, pantalla/cámara offline ni hardware real.
+
+## Cierre y pruebas obligatorias
+
+La matriz [A13–A18](DESKTOP_ACCEPTANCE_MATRIX.md) exige: corte de Internet,
+servidor inaccesible con red local funcional, corte de broker, arranque/reinicio
+offline sin sesión central válida, salida de Desktop conservando autonomía,
+fallos del sensor/cámara, credenciales incorrectas y acciones no autorizadas,
+reconexión sin duplicar órdenes y trazabilidad hasta la API.
+
+Registrar candidato/entorno/pasos/resultados y autorización HIL; simulación no
+demuestra sensores/cámara/actuadores físicos. Dar al usuario los pasos Jetson
+cuando corresponda y solicitar autorización antes de accionar hardware. No
+cerrar #27 dejando estas capacidades como futuras, salvo nueva decisión expresa
+del usuario. Esta aceptación NO autoriza deployment, secretos, pruebas físicas
+ni los pushes de commits actualmente pendientes.
