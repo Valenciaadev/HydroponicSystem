@@ -106,20 +106,30 @@ sintético inspeccionado, no acceptance nativa/servidor/hardware. Push autorizad
 cumplido. Propia CI39569554043 FAILURE ambos intento1 por cuota uploader:
 1733/1688 UI/API PASS (8 skips/job), scripts30 amd64/media27 ARM64 PASS; media
 amd64 SKIPPED tras uploader. No CI verde integral ni nuevos borrados/reruns.
-Desktop3f86568 LOCAL conecta duplicación pausada (POST existente de definición
+Desktop3f86568 publicado cona2c05eb conecta duplicación pausada (POST existente de definición
 seleccionada/nuevo UUID, no muta original) y eliminación lógica versionada
 (DELETE204/If-Match, confirmación existente/historial conservado). Reutiliza
 sesión/worker/resultado/UI, sin backend nuevo.412 no sobrescribe, timeout/lista
 vacía/GET403-404 no confirman borrado ni disparan retry. Refresco READ automático.
 16 nuevas,496 focalizadas Windows13.919s/Linux27.955s PASS sin skips, compile7/
-pip check/diff PASS. Push/CI propios pendientes; después contrato humano de
-Reglas inteligentes en misma API, no activación/scheduler/Main/hardware.
+pip check/diff PASS. Push autorizado cumplido, remotoa2c05eb23f45f2b1cc2d1eff661dd4b6e1775413;
+propia CI39631658185 FAILURE ambos intento1 por cuota uploader: suites UI/API
+1749/1704 enumeradas,8 OpenAPI omitidas/job (1741/1696 ejecutadas PASS), scripts30
+amd64/media27 ARM64 PASS; media amd64 SKIPPED tras uploader. Runtime/build/
+lifecycle/renders ejecutados PASS, sin CI verde integral ni rerun/nuevo borrado.
+Auditoría/diseño humano de Reglas
+inteligentes completados en DESKTOP_API_AUTOMATION_AUDIT.md: extensión de la
+misma API/scopes/tabla existentes, lectura humana y CRUD solo PAUSADO propuesto;
+409 para editar/eliminar activas, sin enable/pause ni modificar feed Edge.
+Confirmar ese alcance antes de implementación.49 pruebas Desktop Windows/Linux,
+28 Laravel/225 aserciones SQLite memoria y8 Edge Linux simuladas PASS sobre
+código existente, no sobre endpoints nuevos. No activación/scheduler/Main/hardware.
 Sin cambios Web/Mobile/DB nuevos. CRUD humano
 Smart Rules y sync/runner de calendarios siguen faltantes.
 DESKTOP_API_AUTOMATION_AUDIT.md detalla deuda y limpieza cumplida.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
 delimita el orden. Sin transporte físico, cambios de esquema DB ni cambios
-Mobile nuevos. Publicación nueva Desktop pendiente de autorización.
+Mobile nuevos. Checkpoint documental nuevo local; publicación requiere autorización.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
 #27 sigue abierta; cierre de
 documentación/aceptación pendientes. Servidor doméstico inventariado; acceso
@@ -129,7 +139,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `4d38cd9` autorizado; CI39569554043 FAILURE ambos por cuota uploader, UI/API1733/1688 PASS (8 skips/job); no verde integral | `3f86568` duplicación pausada/eliminación versionada API;496 focalizadas Windows/Linux PASS, push/CI pendientes |
+| Desktop `feature/db-v2` | `a2c05eb` autorizado (código `3f86568`); CI39631658185 FAILURE ambos por cuota uploader;1741/1696 UI/API ejecutadas PASS+8 omitidas/job | auditoría/diseño humano Smart Rules, docs-only; alcance pausado propuesto pendiente de confirmar |
 | Web `feature-valencia` | `bc289da` autorizado; CI39569533585 SUCCESS backend/frontend intento1,262 Laravel/2736 aserciones,20 Node/audits/build PASS | sin cambios nuevos |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -2942,19 +2952,28 @@ fuera de Qt, límite previo200 explícito, refresco/recovery por timer15s existe
 480 focalizadas Windows/Linux y62 finales PASS. Propia CI39569554043 FAILURE
 ambos cuota uploader:1733/1688 UI/API PASS (8 skips/job), scripts30 amd64/media27
 ARM64 PASS; media amd64 SKIPPED. No repetir borrado/rerun ni declarar verde.
-3f86568 LOCAL conecta duplicación pausada/eliminación versionada mediante API
+3f86568 publicado cona2c05eb conecta duplicación pausada/eliminación versionada mediante API
 existente y writer/controller/confirmación, sin activar ejecución;496 focalizadas
-Windows/Linux, compile7/pip check/diff PASS. Pedir NUEVA autorización de push
-Desktop origin/feature/db-v2 con continuidad y verificar CI propia/causa.
-Después auditar/diseñar el CRUD humano de Reglas inteligentes en la misma API:
-permisos/validaciones/versionado, sin usar feed Edge como gestión humana ni
-modificar su contrato. Mantener pendientes cuentas/root/autoridad/aceptación.
+Windows/Linux, compile7/pip check/diff PASS. Push autorizado cumplido;
+propia CI39631658185 sobrea2c05eb FAILURE ambos intento1 por cuota uploader:
+1741/1696 UI/API ejecutadas PASS+8 omitidas/job, scripts30 amd64/media27 ARM64
+PASS; media amd64 SKIPPED tras uploader, no CI integral verde. Sin nuevos borrados/reruns.
+Auditoría/diseño Smart Rules humanos completados, propuesta detallada en
+DESKTOP_API_AUTOMATION_AUDIT.md. Solicitar confirmar gestión de definiciones
+pausadas: crear siempre pausada, PATCH/DELETE solo pausadas con If-Match;
+activas solo lectura/409 al mutar, sin pausa/habilitación implícita. Reutilizar
+scopes automation:read/write y tabla v7; sin segunda API/modelo ni cambiar feed.
+Con confirmación, implementar endpoints+OpenAPI/tests en Web existente; probar
+HTTP SQLite memoria y precisión/concurrencia en MariaDB10.6 temporal. Después
+consumidor/wiring Desktop con la misma sesión, no Core fallback. El checkpoint
+documental local requiere NUEVA autorización para push Desktop origin/feature/db-v2;
+docs-only puede no disparar CI por paths. Cuentas/root/autoridad/aceptación pendientes.
 Acción de ejecución y UUID, no nombre/versión históricos inventados ni acción actual.
 No declarar «sin ejecuciones» filtrando solo una página global; no introducir
 cache/spool/pager/arquitectura nueva, ejecución/ACK ni activar Main.
 Listado UI ya recorre cursores completos en worker, conteos consultados no
 atómicos; no backend agregado nuevo por este slice. API humana Smart Rules y
-activación/Edge/scheduler siguen pendientes; duplicar/delete locales aún sin CI.
+activación/Edge/scheduler siguen pendientes; duplicar/delete publicados, CI arriba.
 No habilitar horarios ni activar Main por inferencia. No reutilizar feed sync
 de dispositivo como CRUD humano ni inventar equivalencia entre modelos.
 Actuadores/modal dosis YA admiten writer opcional probado, misma sesión/source,

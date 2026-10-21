@@ -530,12 +530,20 @@ previa200 explícita y recuperación automática por timer15s, sin nombre/versi�
 históricos inventados ni Core fallback.480 focalizadas Windows/Linux PASS.
 Propia CI39569554043 FAILURE ambos cuota uploader,1733/1688 UI/API PASS (8 skips),
 scripts30 amd64/media27 ARM64 PASS; media amd64 SKIPPED, no verde global.
-3f86568 local añade copia pausada (POST de definición seleccionada/nuevo UUID)
+3f86568 publicado cona2c05eb añade copia pausada (POST de definición seleccionada/nuevo UUID)
 y DELETE versionado/204 con confirmación/READ automático y sin retry, mismo
 worker/resultado/API. Timeout o404/lista vacía no confirma borrado; no cancela
 físico ni pierde historial.496 focalizadas Windows/Linux PASS, compile7/pip/diff.
-Push/CI nuevos pendientes; después auditar/diseñar contrato de gestión
-humana Smart Rules aditiva. Autoridad OFF/scheduler,
+Push autorizado cumplido; CI39631658185 FAILURE ambos intento1 por cuota uploader:
+1741/1696 UI/API ejecutadas PASS+8 OpenAPI omitidas/job, scripts30 amd64/media27
+ARM64 PASS; media amd64 SKIPPED tras uploader. No CI verde ni nuevo borrado/rerun.
+Auditoría/diseño humano
+Smart Rules terminados en DESKTOP_API_AUTOMATION_AUDIT.md, aún propuesta:
+misma API/scopes/tabla v7, crear pausada y editar/eliminar solo pausadas;
+activas en lectura/409 al mutar, sin enable/pause ni efecto sobre feed Edge.
+Confirmar alcance antes de implementar.49 Desktop Windows/Linux,28 Laravel225
+aserciones memoria/8 Edge Linux simuladas PASS del código existente, no CRUD
+humano nuevo. Autoridad OFF/scheduler,
 root Main/cámara, cuentas, resto de ports y
 aceptación conservan límites/gates, no B completa.
 
@@ -558,8 +566,10 @@ aceptación conservan límites/gates, no B completa.
    Wiring opcional f6fa780/26529ea publicado (CI39509710857 cuota uploader).
    Datos de historial Web2256351/Desktop5135638 publicados conbf3ab65; modal
    existente88a370c publicado con4d38cd9, refresco automático probado.
-   Webbc289da publicado/CI verde.3f86568 duplicar/eliminar local probado, push
-   gate con continuidad; después gestión humana Smart Rules.
+   Webbc289da publicado/CI verde.3f86568/a2c05eb duplicar/eliminar publicados,
+   CI39631658185 bloqueada por cuota arriba. Gestión humana Smart Rules auditada/diseñada;
+   siguiente confirmar alcance pausado y luego endpoints+OpenAPI/tests Web,
+   sin modificar feed Edge ni habilitación, después consumidor/UI Desktop.
    Contratos humanos restantes siguen pendientes según auditoría.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y

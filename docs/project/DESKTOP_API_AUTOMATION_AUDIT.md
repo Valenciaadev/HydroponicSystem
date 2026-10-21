@@ -6,7 +6,9 @@ conc558d5d. Controller76539fb publicado con053f828; vista/editor f6fa780 publica
 con26529ea. Seguimiento publicado Web2256351/Desktop5135638 amplía contrato de
 lectura aditivamente en el mismo backend; sin cambio Main, esquema, scheduler
 o hardware. Sucesor88a370c publicado con4d38cd9 conecta el modal a esa proyección.
-Seguimiento2026-10-21:3f86568 local añade duplicar pausada/eliminar versionado.
+Seguimiento2026-10-21:3f86568 publicado cona2c05eb añade duplicar pausada/eliminar
+versionado. Auditoría humana Smart Rules completada abajo; contrato propuesto,
+todavía no implementado ni aceptado como habilitación física.
 
 ## Resultado y diferencias que sí impiden un wiring correcto
 
@@ -195,7 +197,7 @@ build/20 Node PASS locales; propia CI39569533585 SUCCESS ambos intento1,
 262 Laravel/2736 aserciones,20 Node/ambos audits/build PASS. No rebajar audit.
 Ver Web/docs/FRONTEND_TAILWIND4_IMPLEMENTATION.md.
 
-## Duplicación y eliminación:3f86568 LOCAL (2026-10-21)
+## Duplicación y eliminación:3f86568 publicado cona2c05eb (2026-10-21)
 
 Duplica la definición API seleccionada/consultada, no garantiza copiar cambios
 posteriores de otro cliente. Reutiliza POST/create/controller con UUID e
@@ -219,7 +221,14 @@ corte y compile7/pip check/diff PASS. HTTPS/Qt sintéticos/Linux sin red/readonl
 contrato OpenAPI DELETE existente contrastado, Core UI regresiones incluidas.
 Fixture ajustada para devolver204 vacío tras invalidar sesión (invalidate retorna
 ticket, no una respuesta HTTP). Sin pruebas servidor/hardware ni cambios
-Web/Mobile/DB/Edge. Push/CI propios pendientes. Activar sigue bloqueado.
+Web/Mobile/DB/Edge. Push autorizado cumplido; propia CI39631658185 sobrea2c05eb
+FAILURE ambos intento1 por cuota uploader. Suites UI/API1749/1704 enumeradas,
+8 OpenAPI omitidas/job por checkout standalone:1741/1696 ejecutadas PASS;
+scripts30 amd64/media27 ARM64 PASS, casos nuevos ejecutados en ambos. Build,
+runtime/lifecycle/renders ejecutados PASS; media amd64 y subida de paquete
+posterior SKIPPED tras uploader. No CI integral verde ni nuevos borrados/reruns.
+Activar sigue bloqueado. Warning Node20 del uploader no causó el fallo de cuota;
+su mantenimiento queda en CI-01, no autoriza cambiar actions ni ocultar el gate.
 
 ## CI del bloque publicado anterior y almacenamiento: bloqueo externo
 
@@ -269,14 +278,114 @@ No repetir run hasta tener motivo para esperar que cuota permita uploads.
 2. Push f6fa780/26529ea cumplido; CI39509710857 bloqueada por cuota también.
    Push Web2256351/Desktop5135638/bf3ab65 cumplido, runs propios arriba.
    Push Webbc289da/Desktop88a370c/4d38cd9 cumplido; runs propios arriba.
-   Publicar Desktop3f86568/continuidad solo con nueva autorización y verificar
-   su CI propia, sin prometer resolver cuota ni borrar/repetir runs ciegamente.
+   Push Desktop3f86568/a2c05eb cumplido por autorización; propia CI39631658185
+   sobrea2c05eb FAILURE ambos por cuota uploader; detalle/omisiones arriba.
+   No prometer resolver cuota ni borrar/repetir runs ciegamente.
 3. Listado/crear/editar/historial/duplicar/eliminar opcionales conectados, estos
-   últimos locales probados; activar calendarios sigue pendiente/gated. No Main.
-4. Auditar/diseñar y después cubrir CRUD humano Smart Rules con
-   extensiones aditivas diseñadas/probadas, conservando feed Edge existente.
+   últimos publicados/probados; activar calendarios sigue pendiente/gated. No Main.
+4. Auditoría/diseño humano Smart Rules completados abajo; confirmar alcance
+   de mutaciones pausadas y después implementar extensión aditiva en Web.
    Wiring UI conserva refresco automático y no presenta páginas parciales
    como totales ni errores como ausencia. No registrar esto como implementado.
 5. Completar ports/cuentas/root/cámara; sincronización/runner de horarios y
    autoridad OFF/offline siguen con sus gates y evidencia separada antes de
    habilitar control productivo. #27/Fase31 no se cierra con este lector.
+
+## Smart Rules humanas: auditoría y contrato mínimo PROPUESTO,2026-10-21
+
+Fuentes contrastadas: Webbc289da (`routes/api.php`, OpenAPI,
+`RequireApiV1Access`, `HumanTokenService`, `RequireConfiguredCoreSite`,
+`ApiV1Idempotency`, `SmartRuleFeedRepository`, `SyncApiTest`); Desktopa2c05eb
+(`SmartRuleService`, `SmartRuleRepository`, DDL30/migration007 y DEC-075/076);
+Edge `SmartRuleFeedCoordinator`, `SmartRuleRunner` y composición. Sin cambios
+de runtime, DB, contrato ejecutable, Main o hardware en este corte documental.
+
+Hallazgos que determinan el alcance:
+
+- Core v7 YA conserva `smart_rules`, UUID/version, claves mediante catálogos,
+  nombre, parámetros de umbral y baja lógica. No hace falta otra tabla/modelo
+  de dominio, migración ni lenguaje de reglas. La API Web aún no tiene CRUD
+  humano para esa tabla. Calendarios y umbrales son recursos distintos.
+- El feed Edge solo entrega activas/no eliminadas, omite nombre y está ligado
+  a dispositivo/sitio, revisión y cursor propios. No sirve como listado humano.
+  Edge instala la instantánea completa y evalúa reglas activas; un PATCH de
+  una activa, incluso sin tocar `is_enabled`, puede cambiar comportamiento
+  físico. Una baja no garantiza OFF inmediato ni cancela órdenes despachadas.
+- Reutilizar auth humana, membresía/sitio, throttles y scopes existentes
+  `automation:read`/`automation:write`: operador lee, solo admin escribe.
+  No scopes/token/login nuevos ni identidad Edge para Desktop. El backend
+  sigue ligado a UN Core/sitio configurado; esto no implementa multi-tenancy.
+- `created_by_user_id` referencia usuarios Core, no cuentas API. Mantener null
+  como Automation actual, nunca copiar IDs/API UUID allí. La idempotencia sí
+  conserva principal y sitio con su mecanismo existente; no afirmar auditoría
+  nueva del autor de cada regla.
+
+Propuesta acotada a confirmar antes de implementación:
+
+| Operación humana nueva en `/api/v1/sites/{site_key}` | Precondición / resultado |
+|---|---|
+| GET `smart-rules` | `automation:read`; activas y pausadas no eliminadas, páginas1..100/cursor ligado a recurso/sitio;200. Sin snapshot global prometido ni consulta al feed. |
+| GET `smart-rules/{rule_uuid}` | Mismo permiso;200 y ETag entero fuerte, desconocida/eliminada404. |
+| POST `smart-rules` | Admin+`automation:write`, UUID propio e Idempotency-Key UUID;201, versión1, SIEMPRE pausada. |
+| PATCH `smart-rules/{rule_uuid}` | Admin+scope, If-Match fuerte y regla PAUSADA;200/version+1. Validar definición combinada bajo lock, no actualizar otra versión. |
+| DELETE `smart-rules/{rule_uuid}` | Admin+scope, If-Match fuerte y regla PAUSADA;204 vacío, deleted_at/version+1, conservar evidencia existente. |
+
+No aceptar `is_enabled` en POST/PATCH, ni endpoint enable/pause en este tramo.
+PATCH/DELETE de activa:409 `smart_rule.active_mutation_blocked`, sin cambios.
+Comprobar existencia y versión bajo lock ANTES de esa guarda:404 si falta,
+412 `resource.version_conflict` si obsoleta. Precondición ausente/malformada422,
+como Automation. La limitación no modifica ni deshabilita reglas existentes:
+se muestran en lectura y siguen con la autoridad vigente. Cualquier operación
+sobre activas queda pendiente, no se sustituye silenciosamente por una pausa.
+
+Payload humano plano, separado de `SmartRuleDefinition` del feed:
+`rule_uuid`, `name`, `sensor_key`, `direction`, `threshold`, `hysteresis`,
+`debounce_seconds`, `cooldown_seconds`, `freshness_seconds`, `priority`,
+`actuator_key`, `active_state`, `inactive_state`. PATCH parcial sin UUID;
+rechazar claves desconocidas/IDs/actuator_type/procedencia/versión en body.
+Respuesta añade `version`, `actuator_type` derivado del catálogo, `is_enabled`,
+`deleted_at`, `created_at`, `updated_at`; nunca IDs numéricos. Definir schemas
+humanos NUEVOS, no ampliar el schema Edge `const:true` ni el manifest Mobile.
+
+Validación del mismo dominio DEC-075: nombre trim1..100; sensor/actuador activos
+al crear/editar; solo water_pump/light/fan; above/below; estados enteros0/1
+distintos; debounce0..3600/cooldown0..86400/freshness1..3600/prioridad0..100.
+Umbral finito ±99999999.9999, hysteresis0..99999999.9999. Propuesta decimal
+humana exacta: strings decimales con hasta4 lugares, normalizados a4 en READ;
+sin float/NaN/INF ni redondeo silencioso. No cambia los números del feed Edge
+ni el redondeo histórico del servicio Core. Campos requeridos explícitos al
+crear, sin introducir defaults divergentes. GET no exige catálogos activos:
+debe poder mostrar una regla antigua aunque su sensor/actuador esté inactivo.
+
+Reutilizar `ApiV1Idempotency` con operación propia `smart-rules.create` y
+payload validado/normalizado. Misma key+intención reproduce respuesta original;
+otra intención409. UUID ya existente, incluso eliminado,409: no resucitar ni
+adoptar una regla previa usando otra key. La respuesta reproducida NO acredita
+estado actual: cliente reconcilia por GET. Versionado/soft-delete transaccionales
+y UUID único existentes, sin segunda escritura Core desde el cliente.
+
+Pruebas mínimas para implementar, no confundir con evidencia ya ejecutada:
+auth/rol/scope/sitio/principal Edge rechazado; create pausado; replay/conflictos
+de key/UUID/tombstone; lectura de ambas clases; PATCH parcial/ETag412 y baja204;
+activa409 sin mutación; enteros/decimales/bordes/catálogos/inmutables inválidos;
+paginación y cursor de otro recurso/sitio rechazado; ninguna escritura en
+commands/outbox/estado físico. Comparar feed/revisión activos antes/después de
+CRUD pausado y pasar regresión Sync/OpenAPI/manifest Mobile sin modificarlos.
+SQLite en memoria verifica HTTP; locks/CHECK/precisión se verifican además en
+MariaDB10.6 efímera sobre Core v7, nunca en DB persistente. Desktop consumirá
+después la misma sesión/worker/timer existentes; sin retry WRITE ni Actualizar
+obligatorio, sin cache/spool/otro scheduler. No inventar historial de Smart
+Rules a partir de `automation_executions`, que pertenece a calendarios.
+
+Evidencia ejecutada sobre código EXISTENTE durante la auditoría:
+49 pruebas Desktop servicio/vistas/responsiveness PASS Windows2.314s/Linux2.238s;
+28 Laravel Automation/Sync/contrato Sync PASS225 aserciones3.23s con SQLite
+memoria y entorno testing sanitizado;8 Edge feed/runner PASS Linux0.086s,
+simulación/SQLite temporal, contenedor sin red/workspace readonly.
+No son tests de endpoints humanos todavía inexistentes ni HIL. Intentos
+iniciales:2 tests Repository no pudieron conectar sin fixture DB y NO se cuentan
+como PASS ni se ejecutó su CRUD; PHP fue bloqueado por sandbox y pasó con
+permiso nativo; suite Edge Windows se interrumpió sin resultado, sustituida por
+la comprobación Linux, sin atribuirle aceptación Windows. No se modificó DB
+persistente. Este diseño necesita confirmar alcance pausado antes de escribir
+contrato/API y no termina B ni #27.
