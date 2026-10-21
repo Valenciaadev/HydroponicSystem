@@ -171,6 +171,16 @@ class APIHumanSession:
             raise APIError("forbidden")
         return self._execute(operation, scope, expected_generation, administrator=True)
 
+    def acknowledge_alert(self, operation, *, expected_generation):
+        """One human review, allowed to operators by the existing Web contract.
+
+        This is not an administrative write or physical command. Keep its
+        fixed scope separate so command/definition writes remain admin-only.
+        The trusted adapter must POST once, never retry an uncertain response.
+        """
+        return self._execute(operation, "alert:acknowledge", expected_generation,
+                             administrator=False)
+
     def _execute(self, operation, scope, expected_generation, *, administrator):
         generation = self._version() if expected_generation is None else expected_generation
         with self._operation:
