@@ -13,7 +13,7 @@ from services.api_client import APIError, HTTPSJSONTransport
 from tests.test_api_automations import RULE
 from tests.test_api_catalogs import CONFIG
 from tests.test_api_control import ControlFixture
-from tests.test_camera_api import KEY_UUID
+from tests.test_camera_api import KEY_UUID, Response
 
 
 class AutomationWriteFixture(ControlFixture):
@@ -47,6 +47,13 @@ class AutomationWriteFixture(ControlFixture):
                 raise APIError('forbidden')  # Existing transport masks404.
             row = deepcopy(self.rules[key])
             return self.read_hook(row) if self.read_hook else row
+        elif method == 'DELETE':
+            if key not in self.rules:
+                raise APIError('forbidden')
+            if kwargs['headers']['If-Match'] != '"' + str(self.rules[key]['version']) + '"':
+                raise APIError('version_conflict')
+            del self.rules[key]  # Fixture hides the soft-deleted row, like GET.
+            return self.write_hook(None) if self.write_hook else None
         else:
             raise AssertionError('Unexpected method')
         return self.write_hook(row) if self.write_hook else row
@@ -63,6 +70,83 @@ class AutomationWriteFixture(ControlFixture):
 class APIAutomationWriteTests(unittest.TestCase):
     def setUp(self):
         self.f = AutomationWriteFixture()
+
+    def test_delete_uses_one_versioned_204_without_body_or_idempotency_and_does_not_infer_404(self):
+        result = self.f.port.delete(KEY_UUID, 7, expected_generation=self.f.session.generation)
+        call = self.f.calls('DELETE')[0]
+        self.assertEqual(call.kwargs['headers'], {'If-Match': '"7"'})
+        self.assertIsNone(call.kwargs['payload'])
+        self.assertEqual(call.kwargs['expected'], 204)
+        self.assertEqual((result.operation, result.expected_version, result.write_status), ('delete', 7, 'confirmed'))
+        self.assertIsNone(result.registered)
+        self.assertIsNone(result.idempotency_key)
+        self.assertFalse(result.reconciled)
+        self.assertEqual(result.reconcile_error_code, 'forbidden')  # 403/404 masking is NOT absence evidence.
+        self.assertEqual((len(self.f.calls('DELETE')), len(self.f.calls('GET'))), (1, 1))
+        self.assertEqual(self.f.calls('POST') + self.f.calls('PATCH'), [])
+
+    def test_delete_stale_version_rejects_without_overwrite_then_reads_current_definition(self):
+        self.f.rules[KEY_UUID]['version'] = 8
+        result = self.f.port.delete(KEY_UUID, 7, expected_generation=self.f.session.generation)
+        self.assertEqual((result.write_status, result.error_code), ('rejected', 'version_conflict'))
+        self.assertEqual(result.current.version, 8)
+        self.assertTrue(result.reconciled)
+        self.assertIn(KEY_UUID, self.f.rules)
+        self.assertEqual(len(self.f.calls('DELETE')), 1)
+
+    def test_lost_delete_or_invalid_success_stays_uncertain_even_when_get_is_masked_404(self):
+        for response in (APIError('unavailable'), {}):
+            self.f = AutomationWriteFixture()
+            def fail(_row):
+                if isinstance(response, APIError):
+                    raise response
+                return response
+            self.f.write_hook = fail
+            result = self.f.port.delete(KEY_UUID, 7, expected_generation=self.f.session.generation)
+            self.assertEqual(result.write_status, 'unconfirmed')
+            self.assertEqual(result.reconcile_error_code, 'forbidden')
+            self.assertFalse(result.reconciled)
+            self.assertEqual((len(self.f.calls('DELETE')), len(self.f.calls('GET'))), (1, 1))
+
+    def test_delete_validates_uuid_version_and_generation_before_any_io(self):
+        for key, version in (('../rule', 1), (KEY_UUID, True), (KEY_UUID, 0), (KEY_UUID, '7')):
+            with self.assertRaises(APIError):
+                self.f.port.delete(key, version, expected_generation=self.f.session.generation)
+        self.f.transport.request.assert_not_called()
+        result = self.f.port.delete(KEY_UUID, 7, expected_generation=-1)
+        self.assertEqual(result.write_status, 'not_sent')
+        self.f.transport.request.assert_not_called()
+
+    def test_delete_revalidates_role_and_drops_old_account_payload_after_valid_204(self):
+        self.f.identity['role_key'] = 'operator'
+        result = self.f.port.delete(KEY_UUID, 7, expected_generation=self.f.session.generation)
+        self.assertEqual(result.write_status, 'not_sent')
+        self.assertEqual(self.f.calls('DELETE'), [])
+        self.f = AutomationWriteFixture()
+        def detach(_row):
+            self.f.session.invalidate()
+            return None
+        self.f.write_hook = detach
+        result = self.f.port.delete(KEY_UUID, 7, expected_generation=self.f.session.generation)
+        self.assertEqual(result.write_status, 'confirmed')  # Valid response, not rollback; no UI ownership.
+        self.assertIsNone(result.current)
+        self.assertFalse(result.reconciled)
+        self.assertEqual(self.f.calls('GET'), [])
+
+    def test_real_delete_transport_accepts_only_empty_204_with_exact_precondition(self):
+        opener = Mock()
+        opener.open.return_value = Response(b'', status=204)
+        transport = HTTPSJSONTransport(CONFIG.base_url, opener)
+        self.assertIsNone(transport.request('DELETE', CONFIG.base_url + '/sites/university-lab/automations/' + KEY_UUID,
+                                            expected=204, headers={'If-Match': '"7"'}))
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.get_method(), 'DELETE')
+        self.assertEqual(request.get_header('If-match'), '"7"')
+        self.assertIsNone(request.data)
+        for raw, status in ((b'{}', 204), (b'', 200)):
+            opener.open.return_value = Response(raw, status=status)
+            with self.assertRaises(APIError):
+                transport.request('DELETE', CONFIG.base_url + '/sites/university-lab/automations/' + KEY_UUID, expected=204)
 
     def test_create_posts_once_with_new_uuid_and_idempotency_then_reads_same_paused_rule(self):
         result = self.f.create()
@@ -293,9 +377,14 @@ class APIAutomationWriteTests(unittest.TestCase):
         contract = json.loads(specification.read_text(encoding='utf-8'))
         create = contract['paths']['/api/v1/sites/{site_key}/automations']['post']
         patch = contract['paths']['/api/v1/sites/{site_key}/automations/{rule_uuid}']['patch']
+        delete = contract['paths']['/api/v1/sites/{site_key}/automations/{rule_uuid}']['delete']
         self.assertEqual(create['x-required-scopes'], ['automation:write'])
         self.assertEqual(patch['x-required-scopes'], ['automation:write'])
         self.assertIn('201', create['responses'])
         self.assertIn('412', patch['responses'])
         self.assertTrue(any('Idempotency' in str(item) for item in create['parameters']))
         self.assertTrue(any('IfMatch' in str(item) for item in patch['parameters']))
+        self.assertEqual(delete['x-required-scopes'], ['automation:write'])
+        self.assertIn('204', delete['responses'])
+        self.assertIn('412', delete['responses'])
+        self.assertTrue(any('IfMatch' in str(item) for item in delete['parameters']))

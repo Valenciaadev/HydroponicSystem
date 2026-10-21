@@ -1,7 +1,7 @@
 """Worker-only reads and definition writes on existing human Automation v1.
 
-One explicit page or one POST/PATCH followed by GET, never a retry. No enable/
-delete, Core IDs/DB fallback, schedule calculation, Edge feed or UI/Main wiring.
+One explicit page or one POST/PATCH/DELETE followed by GET, never a retry.
+No enable, Core IDs/DB fallback, schedule calculation, Edge feed or UI/Main wiring.
 """
 from dataclasses import dataclass
 import re
@@ -271,6 +271,10 @@ class APIAutomations:
         # it does not silently enable/disable autonomous execution.
         return self._submit(key, payload, version, expected_generation)
 
+    def delete(self, rule_uuid, expected_version, *, expected_generation):
+        key, version = _uuid(rule_uuid), _integer(expected_version)
+        return self._submit(key, None, version, expected_generation, deleting=True)
+
     @staticmethod
     def _registered(row, key, payload, version):
         item = _automation(row)
@@ -289,24 +293,31 @@ class APIAutomations:
                 raise APIError('invalid_response')
         return item
 
-    def _submit(self, key, payload, version, generation):
+    def _submit(self, key, payload, version, generation, *, deleting=False):
         creating = version is None
         idempotency = str(uuid4()) if creating else None
         dispatched = False
         registered = current = None
+        confirmed = False
         status, error_code, read_error, reconciled = 'not_sent', None, None, False
 
         def operation(access):
-            nonlocal dispatched, registered
+            nonlocal dispatched, registered, confirmed
             self._check(generation)
             headers = {'Idempotency-Key': idempotency} if creating else {'If-Match': '"' + str(version) + '"'}
             dispatched = True  # HTTP attempt, not proof of persistence or execution.
             row = self.client._call(
-                'POST' if creating else 'PATCH',
+                'DELETE' if deleting else 'POST' if creating else 'PATCH',
                 'sites/' + self.config.site_key + '/automations' + ('' if creating else '/' + key),
-                bearer=access, payload=payload, headers=headers, expected=201 if creating else 200)
+                bearer=access, payload=payload, headers=headers, expected=204 if deleting else 201 if creating else 200)
             try:
+                if deleting:
+                    if row is not None:
+                        raise APIError('invalid_response')
+                    confirmed = True  # Only an explicit valid 204 confirms deletion.
+                    return None
                 registered = self._registered(row, key, payload, version)
+                confirmed = True
                 return registered
             except (KeyError, TypeError, ValueError, OverflowError):
                 raise APIError('invalid_response') from None
@@ -317,7 +328,7 @@ class APIAutomations:
             status = 'confirmed'
         except APIError as error:
             error_code = error.code
-            if registered is not None:
+            if confirmed:
                 status = 'confirmed'  # Valid response before invalidation, not a rollback claim.
             elif dispatched:
                 status = ('rejected' if error.code in ('unauthorized', 'forbidden', 'conflict', 'version_conflict')
@@ -342,5 +353,7 @@ class APIAutomations:
         except APIError:
             registered = current = None
             reconciled = False
-        return APIAutomationWriteResult(key, 'create' if creating else 'update', version, idempotency,
+        # Existing transport masks 403/404 alike. A failed follow-up GET is NOT
+        # proof of deletion and never upgrades an ambiguous DELETE to confirmed.
+        return APIAutomationWriteResult(key, 'delete' if deleting else 'create' if creating else 'update', version, idempotency,
                                         status, registered, current, reconciled, error_code, read_error)

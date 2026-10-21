@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 
 from PyQt5.QtCore import QCoreApplication, QEvent, QTimer
 from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QApplication, QPushButton, QTableWidget, QWidget
+from PyQt5.QtWidgets import QApplication, QMessageBox, QPushButton, QTableWidget, QWidget
 
 from controllers.api_automation_controller import APIAutomationController
 from services.api_automation_source import APIAutomationSource
@@ -321,7 +321,9 @@ class APIAutomationViewTests(unittest.TestCase):
         self.assertTrue(buttons['Editar'].isEnabled())
         self.assertTrue(buttons['Historial'].isEnabled())
         self.assertTrue(view.history_button.isEnabled())
-        for text in ('Duplicar', 'Activar', 'Eliminar'):
+        for text in ('Duplicar', 'Eliminar'):
+            self.assertTrue(buttons[text].isEnabled())
+        for text in ('Activar',):
             self.assertFalse(buttons[text].isEnabled())
         self.assertTrue(all(t != get_ident() for t in self.threads))
         self.parent.get_authenticated_user_id.assert_not_called()
@@ -485,10 +487,86 @@ class APIAutomationViewTests(unittest.TestCase):
 
     def test_disabled_api_methods_never_reach_core(self):
         view = self.view()
-        for method in (view.toggle_rule, view.delete_rule, view.duplicate_rule):
+        for method in (view.toggle_rule,):
             method(view.rules[0])
             self.wait(lambda: not view._reader.running)
         self.assertEqual(self.f.calls('POST') + self.f.calls('PATCH') + self.f.calls('DELETE'), [])
+
+    def test_duplicate_selected_definition_is_paused_with_new_uuid_without_changing_original(self):
+        self.f.rules[KEY_UUID].update(name='A' * 100, is_enabled=True)
+        view = self.view()
+        view.duplicate_rule(view.rules[0])
+        self.wait(lambda: not self.controller.busy and not view._reader.running and len(view.rules) == 2)
+        payload = self.f.calls('POST')[0].kwargs['payload']
+        self.assertEqual(payload['name'], 'A' * 92 + ' (copia)')
+        self.assertNotEqual(payload['rule_uuid'], KEY_UUID)
+        self.assertNotIn('is_enabled', payload)
+        self.assertEqual(payload['action'], RULE['action'])
+        self.assertEqual(payload['schedule'], RULE['schedule'])
+        self.assertFalse(self.f.rules[payload['rule_uuid']]['is_enabled'])
+        self.assertTrue(self.f.rules[KEY_UUID]['is_enabled'])
+        self.assertEqual(self.f.calls('PATCH') + self.f.calls('DELETE'), [])
+
+    def test_duplicate_keeps_stored_pump_ml_and_once_subseconds_without_editor_catalog_remapping(self):
+        action = {'actuator_key': 'flora_grow_pump', 'action_key': 'nutrient_dose',
+                  'nutrient_key': 'flora_grow', 'amount_ml': 1.125}
+        schedule = {'schedule_type': 'once', 'once_at': '2030-01-01T12:00:00.123456Z', 'misfire_grace_seconds': 30}
+        self.f.rules[KEY_UUID].update(action=action, schedule=schedule)
+        view = self.view()
+        view.duplicate_rule(view.rules[0])
+        self.wait(lambda: not self.controller.busy and not view._reader.running and len(view.rules) == 2)
+        payload = self.f.calls('POST')[0].kwargs['payload']
+        self.assertEqual((payload['action'], payload['schedule']), (action, schedule))
+
+    def test_delete_cancel_has_no_write_and_confirm_uses_displayed_version_then_refreshes_automatically(self):
+        view = self.view()
+        rule = dict(view.rules[0])
+        with patch('views.automation_view.exec_message_box', return_value=QMessageBox.No):
+            view.delete_rule(rule)
+        self.wait(lambda: not view._reader.running)
+        self.assertEqual(self.f.calls('DELETE'), [])
+        with patch('views.automation_view.exec_message_box', return_value=QMessageBox.Yes):
+            view.delete_rule(rule)
+        self.wait(lambda: not self.controller.busy and not view._reader.running and view._read_status == 'ready')
+        self.assertEqual(view.rules, [])
+        self.assertEqual(self.f.calls('DELETE')[0].kwargs['headers'], {'If-Match': '"7"'})
+        self.assertIn('historial se conserva', view.notice.text())
+
+    def test_delete_session_change_during_confirmation_cannot_mutate_new_account(self):
+        view = self.view()
+        def confirm(*_args, **_kwargs):
+            self.f.session.invalidate()
+            return QMessageBox.Yes
+        with patch('views.automation_view.exec_message_box', confirm), patch.object(view, '_error'):
+            view.delete_rule(view.rules[0])
+        self.wait(lambda: not self.controller.busy and not view._reader.running)
+        self.assertEqual(self.f.calls('DELETE'), [])
+
+    def test_delete_conflict_keeps_newer_rule_and_lost_response_does_not_become_confirmed_after_empty_list(self):
+        view = self.view()
+        self.f.rules[KEY_UUID]['version'] = 8
+        with patch('views.automation_view.exec_message_box', return_value=QMessageBox.Yes):
+            view.delete_rule(view.rules[0])
+        self.wait(lambda: not self.controller.busy and not view._reader.running and view._read_status == 'ready')
+        self.assertEqual(view.rules[0]['version'], 8)
+        self.assertIn('No se sobrescribió', view.notice.text())
+        self.f.write_hook = lambda _row: (_ for _ in ()).throw(APIError('unavailable'))
+        with patch('views.automation_view.exec_message_box', return_value=QMessageBox.Yes):
+            view.delete_rule(view.rules[0])
+        self.wait(lambda: not self.controller.busy and not view._reader.running and view._read_status == 'ready')
+        self.assertEqual(view.rules, [])
+        self.assertIn('No se pudo confirmar la eliminación', view.notice.text())
+        self.assertEqual(len(self.f.calls('DELETE')), 2)
+
+    def test_operator_without_writer_cannot_duplicate_or_delete_even_by_direct_method(self):
+        view = self.view(writer=False)
+        rule = dict(view.rules[0])
+        for method in (view.duplicate_rule, view.delete_rule):
+            with patch('views.automation_view.exec_message_box') as confirmation:
+                method(rule)
+            self.wait(lambda: not view._reader.running)
+            confirmation.assert_not_called()
+        self.assertEqual(self.f.calls('POST') + self.f.calls('DELETE'), [])
 
     def test_render_failure_is_not_success_and_poll_recovers(self):
         view = self.view()

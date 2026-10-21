@@ -52,6 +52,53 @@ class APIAutomationControllerTests(unittest.TestCase):
             return self.controller.request_create(RULE['name'], RULE['action'], RULE['schedule'])
         return self.controller.request_update(KEY_UUID, 7, {'name': 'Editada'})
 
+    def test_delete_reuses_worker_and_reports_logical_deletion_not_physical_cancellation(self):
+        self.assertTrue(self.controller.request_delete(KEY_UUID, 7))
+        self.wait(lambda: not self.controller.busy)
+        self.assertEqual(self.events[0].operation, 'delete')
+        self.assertEqual(self.events[0].write_status, 'confirmed')
+        self.assertIn('historial se conserva', self.controller.message)
+        self.assertIn('No confirma', self.controller.message)
+        self.assertEqual(len(self.f.calls('DELETE')), 1)
+        self.assertTrue(all(thread != get_ident() for thread in self.threads))
+
+    def test_delete_occupies_same_slot_and_detachment_retains_operation_not_presentation(self):
+        entered, release = self.block('write')
+        self.assertTrue(self.controller.request_delete(KEY_UUID, 7))
+        self.wait(entered.is_set)
+        self.assertFalse(self.submit())
+        self.assertFalse(self.submit('update'))
+        self.assertFalse(self.controller.request_delete(KEY_UUID, 7))
+        self.controller.discard_presentation()
+        self.assertTrue(self.controller.busy)
+        release.set()
+        self.wait(lambda: not self.controller.busy)
+        self.assertEqual(self.events, [])
+        self.assertIsNotNone(self.f.session.principal)
+        self.assertEqual(len(self.f.calls('DELETE')), 1)
+
+    def test_delete_conflict_and_uncertain_response_do_not_report_success_or_replay(self):
+        self.f.rules[KEY_UUID]['version'] = 8
+        self.controller.request_delete(KEY_UUID, 7)
+        self.wait(lambda: not self.controller.busy)
+        self.assertIn('No se sobrescribió', self.controller.message)
+        self.f.write_hook = lambda _row: (_ for _ in ()).throw(APIError('unavailable'))
+        self.controller.request_delete(KEY_UUID, 8)
+        self.wait(lambda: not self.controller.busy)
+        self.assertEqual(self.events[-1].write_status, 'unconfirmed')
+        self.assertIn('No se pudo confirmar la eliminación', self.controller.message)
+        self.assertEqual(len(self.f.calls('DELETE')), 2)
+
+    def test_delete_invalid_parameters_or_rebound_context_never_admit_io(self):
+        self.assertFalse(self.controller.request_delete('../rule', 7))
+        self.assertFalse(self.controller.request_delete(KEY_UUID, True))
+        with patch.object(self.controller._worker, 'start', return_value=True) as start:
+            self.assertTrue(self.controller.request_delete(KEY_UUID, 7))
+        work = start.call_args.args[0]
+        self.f.session.invalidate()
+        self.assertEqual(work().write_status, 'not_sent')
+        self.f.transport.request.assert_not_called()
+
     def block(self, stage):
         entered, release = Event(), Event()
         self.releases.append(release)

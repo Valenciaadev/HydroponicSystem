@@ -35,7 +35,7 @@ def rule_fields(item, actuators=(), nutrients=()):
                 misfire_grace_seconds=schedule.misfire_grace_seconds, next_run_at=item.next_run_at)
 
 
-def definition_fields(flat, nutrients):
+def definition_fields(flat, nutrients=None):
     kind = flat['action_key']
     action = {'action_key': kind, 'actuator_key': flat['actuator_key']}
     if kind == 'set_state':
@@ -43,11 +43,14 @@ def definition_fields(flat, nutrients):
     elif kind == 'run_for':
         action['duration_seconds'] = flat['duration_seconds']
     elif kind == 'nutrient_dose':
-        matches = [n for n in nutrients if n.nutrient_key == flat['nutrient_key']]
-        if len(matches) != 1:
-            raise APIError('invalid_response')
-        action.update(actuator_key=matches[0].dosing_actuator_key,
-                      nutrient_key=matches[0].nutrient_key, amount_ml=flat['amount_ml'])
+        if nutrients is not None:  # Editor chooses a nutrient, not a pump.
+            matches = [n for n in nutrients if n.nutrient_key == flat['nutrient_key']]
+            if len(matches) != 1:
+                raise APIError('invalid_response')
+            action['actuator_key'] = matches[0].dosing_actuator_key
+        # Duplication copies the selected API action verbatim; server validates
+        # that its logical nutrient/pump association remains admissible.
+        action.update(nutrient_key=flat['nutrient_key'], amount_ml=flat['amount_ml'])
     schedule = {'schedule_type': flat['schedule_type'], 'misfire_grace_seconds': flat['misfire_grace_seconds']}
     if flat['schedule_type'] == 'once':
         schedule['once_at'] = flat['once_at_utc'].replace(tzinfo=timezone.utc).isoformat().replace('+00:00', 'Z')
@@ -201,7 +204,7 @@ class APIAutomationViewMixin:
         self.history_button.setEnabled(history_allowed)
         for button in self.rules_container.findChildren(type(self.create_button)):
             button.setEnabled(history_allowed if button.property('apiExecutionHistory') is True else
-                              allowed and button.property('apiDefinitionEdit') is True)
+                              allowed and button.property('apiDefinitionWrite') is True)
         if controller is not None and self._api_write_context is not None:
             if self._api_write_context != (self._read_owner, self._interaction_epoch):
                 self._api_write_context = None

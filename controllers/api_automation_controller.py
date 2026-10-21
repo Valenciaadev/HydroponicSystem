@@ -81,15 +81,18 @@ class APIAutomationController(QObject):
     def request_update(self, rule_uuid, expected_version, patch):
         return self._submit('update', rule_uuid, expected_version, patch)
 
+    def request_delete(self, rule_uuid, expected_version):
+        return self._submit('delete', rule_uuid, expected_version, None)
+
     def _submit(self, kind, key, version, fields):
         if self.busy or self._closing:
             return False
         try:
-            if kind == 'update':
+            if kind in ('update', 'delete'):
                 key, version = _uuid(key), _integer(version)
             # Detach nested JSON BEFORE queuing: do not read form widgets or
             # mutable input dictionaries from the worker.
-            payload = _definition_fields(fields, partial=kind == 'update')
+            payload = None if kind == 'delete' else _definition_fields(fields, partial=kind == 'update')
         except APIError:
             self.intent = self.result = None
             self.message = 'Revisa el nombre, la acción, el horario y la versión de la automatización.'
@@ -106,7 +109,7 @@ class APIAutomationController(QObject):
         self._generation += 1
         generation = self._generation
         self.intent, self.result = APIAutomationIntent(kind, key, version), None
-        self.message = 'Guardando definición en la API…'
+        self.message = 'Eliminando automatización en la API…' if kind == 'delete' else 'Guardando definición en la API…'
 
         def current():
             actor = session.principal
@@ -126,7 +129,8 @@ class APIAutomationController(QObject):
                     clear_stale()
                     return
                 self.result = None
-                self.message = 'No fue posible confirmar el guardado. No se reintentó automáticamente.'
+                self.message = ('No fue posible confirmar la eliminación.' if kind == 'delete' else
+                                'No fue posible confirmar el guardado.') + ' No se reintentó automáticamente.'
                 self.changed.emit()
                 if not current():
                     clear_stale()
@@ -145,7 +149,10 @@ class APIAutomationController(QObject):
                     failed(None)
                     return
                 self.result = result
-                if result.write_status == 'confirmed':
+                if result.write_status == 'confirmed' and kind == 'delete':
+                    self.message = ('Automatización eliminada en la API; el historial se conserva. '
+                                    'No confirma la cancelación de acciones ya despachadas.')
+                elif result.write_status == 'confirmed':
                     self.message = ('Definición guardada en la API; estado actual consultado. '
                                     if result.reconciled else
                                     'Definición guardada en la API; no se pudo consultar el estado actual. ')
@@ -154,11 +161,13 @@ class APIAutomationController(QObject):
                 elif result.error_code == 'version_conflict':
                     self.message = 'La automatización cambió en otro cliente. No se sobrescribió ni se reintentó.'
                 elif result.write_status == 'not_sent':
-                    self.message = 'No se envió la definición.'
+                    self.message = 'No se envió la eliminación.' if kind == 'delete' else 'No se envió la definición.'
                 elif result.write_status == 'rejected':
-                    self.message = 'La API rechazó el guardado de la definición.'
+                    self.message = ('La API rechazó la eliminación.' if kind == 'delete' else
+                                    'La API rechazó el guardado de la definición.')
                 else:
-                    self.message = 'No se pudo confirmar el guardado. No se reintentó automáticamente.'
+                    self.message = ('No se pudo confirmar la eliminación.' if kind == 'delete' else
+                                    'No se pudo confirmar el guardado.') + ' No se reintentó automáticamente.'
                     if result.reconciled:
                         self.message += ' Se consultó el estado actual.'
                 self.changed.emit()
@@ -172,6 +181,8 @@ class APIAutomationController(QObject):
         if kind == 'create':
             work = partial(service.create, payload['name'], payload['action'], payload['schedule'],
                            expected_generation=session_generation)
+        elif kind == 'delete':
+            work = partial(service.delete, key, version, expected_generation=session_generation)
         else:
             work = partial(service.update, key, version, payload, expected_generation=session_generation)
         if not self._worker.start(work, ready, failed):

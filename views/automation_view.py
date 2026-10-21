@@ -748,10 +748,10 @@ class AutomationView(APIAutomationViewMixin, RuleReadLifecycle, QWidget):
                 button.setProperty("variant", variant)
             button.setProperty("automationAction", True)
             if self._api_source is not None:
-                button.setProperty('apiDefinitionEdit', text == 'Editar')
+                button.setProperty('apiDefinitionWrite', text in ('Editar', 'Duplicar', 'Eliminar'))
                 button.setProperty('apiExecutionHistory', text == 'Historial')
                 button.setEnabled(False)
-                if text not in ('Editar', 'Historial'):
+                if text not in ('Editar', 'Historial', 'Duplicar', 'Eliminar'):
                     button.setToolTip('Pendiente de integración API; no se usará el Core local.')
             button.clicked.connect(lambda _checked=False, cb=callback: cb())
             actions.addWidget(button)
@@ -935,10 +935,19 @@ class AutomationView(APIAutomationViewMixin, RuleReadLifecycle, QWidget):
 
     @rule_list_mutation
     def duplicate_rule(self, rule):
-        if self._api_source is not None:
-            return self._api_unavailable()
         try:
             self._require_rule_context()
+            if self._api_source is not None:
+                controller = self._api_controller
+                if controller is None or not controller.can_submit():
+                    return self._api_unavailable()
+                value = definition_fields(dict(rule))
+                name = value['name'][:92] + ' (copia)'
+                self._api_write_context, self._api_write_notice = self._interaction_context, ''
+                if not controller.request_create(name, value['action'], value['schedule']):
+                    self._api_write_context = None
+                self._sync_api_actions()
+                return
             if self._defer_load:
                 self._start_rule_duplicate(self.service.duplicate, str(rule["rule_uuid"]))
                 return
@@ -949,11 +958,11 @@ class AutomationView(APIAutomationViewMixin, RuleReadLifecycle, QWidget):
 
     @rule_list_mutation
     def delete_rule(self, rule):
-        if self._api_source is not None:
+        if self._api_source is not None and (self._api_controller is None or not self._api_controller.can_submit()):
             return self._api_unavailable()
         try:
             target = dict(rule)
-            snapshot = AutomationDeleteSnapshot.capture(target) if self._defer_load else None
+            snapshot = AutomationDeleteSnapshot.capture(target) if self._defer_load and self._api_source is None else None
             answer = self._run_rule_confirmation(
                 exec_message_box, self, "Eliminar automatización",
                 f"¿Eliminar ‘{target['name']}’? El historial se conservará.",
@@ -963,6 +972,12 @@ class AutomationView(APIAutomationViewMixin, RuleReadLifecycle, QWidget):
             if answer != QMessageBox.Yes:
                 return
             self._require_rule_context()
+            if self._api_source is not None:
+                self._api_write_context, self._api_write_notice = self._interaction_context, ''
+                if not self._api_controller.request_delete(target['rule_uuid'], target['version']):
+                    self._api_write_context = None
+                self._sync_api_actions()
+                return
             if self._defer_load:
                 self._start_rule_delete(self.service.delete, snapshot)
                 return
