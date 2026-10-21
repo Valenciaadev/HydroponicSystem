@@ -1,12 +1,31 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-21 — lista/editor Smart Rules API opcionales preparados.**
+**Checkpoint2026-10-21 — Avisos API auditados y consumidor preparado.**
+Push autorizado e7c90a5/4ad81db cumplido. Propia CI39691397787 sobre4ad81db
+FAILURE ambos intento1 SOLO cuota uploader:1830/1785 UI/API enumeradas,
+9 omitidas/job (1821/1776 ejecutadas PASS),17 casos nuevos de vista/job,
+scripts33 amd64/media27 ARM64 PASS. Build/runtime/lifecycle ejecutados PASS;
+media amd64/upload posterior SKIPPED. Sin verde integral, borrados o reruns.
+Nuevo203c141 LOCAL: APIAlerts GET paginado y POST acuse humano una vez,
+misma sesión API y permiso fijo alert:acknowledge para operador/admin, sin
+relajar WRITE administrativo. Sin actor Core/otra API, retry ni falso ACK
+físico/resolución. No GET UUID de alertas existente: una lista posterior no
+confirma autoría tras timeout. DTO frozen/guardas de sesión/config; sin UI/Main.
+26 nuevas+guarda CI;677 finales Windows15.274s/Linux16.984s PASS sin skips,
+7 Laravel/contrato Mobile256 aserciones1.24s memoria PASS, compile4/pip/diff PASS.
+Web/Mobile limpios/sin cambios. Main sigue Core; DEC-088 pendiente, #27 OPEN.
+Detalle: DESKTOP_API_ALERTS_AUDIT.md. Próximo gate: publicar203c141 y continuidad
+con autorización/verificar CI; después conectar consumidor al panel Avisos
+existente, READ/ACK en worker y refresco automático, sin mezclar evaluación
+local/lease Core ni activar Main. No otra arquitectura o issue nueva.
+
+Checkpoint anterior — lista/editor Smart Rules API opcionales preparados.
 Push6e685ea/3e9efe6 autorizado y cumplido. Propia CI39689732207 sobre3e9efe6
 FAILURE ambos intento1 SOLO cuota uploader:1813/1768 UI/API enumeradas,
 9 omitidas/job (1804/1759 ejecutadas PASS),32 casos controller/source por job,
 scripts32 amd64/media27 ARM64 PASS; media amd64/upload posterior SKIPPED.
 Sin verde integral, nuevos borrados o reruns.
-Nuevo LOCALe7c90a5 conecta fuente/controller opcionales a SmartRuleView/editor
+e7c90a5 publicado con4ad81db conecta fuente/controller opcionales a SmartRuleView/editor
 existentes, misma sesión y lifecycle/timer15s reutilizados. Create pausada,
 PATCH parcial versionado/DELETE confirmado, activas solo lectura y sin toggle.
 Texto decimal exacto4 en editor/API, sin float/redondeo ni cambios de campos
@@ -16,9 +35,8 @@ automáticos y guardas de hide/editor/logout; WRITE nunca se reintenta.
 186 regresiones UI/Core Windows10.373s PASS; compile5/pip/diff PASS. Render
 Linux sintético Grafito/editor con espacio1080p inspeccionado; no HIL/aceptación
 nativa. Main sigue Core: todavía NO inyecta estos ports. DEC-088 pendiente.
-Próximo gate: publicar e7c90a5 y continuidad con autorización/verificar CI;
-después auditar el siguiente port pendiente, Avisos (lectura y ACK humano),
-reutilizando la API Web/sesión existentes, sin activar Main ni otra arquitectura.
+Su push/CI y auditoría Avisos ya se cumplieron, como registra el checkpoint
+superior; no repetirlos ni interpretar preparación opcional como Main migrado.
 
 Checkpoint previo, ya publicado: Push
 autorizado cumplido: Web0fda12f y Desktopb6d3083/99eb7e7 en sus ramas remotas.
@@ -41,7 +59,7 @@ APISmartRuleSource lee páginas completas y catálogos activos para editor;
 lista conserva reglas activas/destinos inactivos, sin cache/cap ni snapshot
 global prometido.32 nuevas+guarda CI;455 focalizadas Windows6.370s/Linux7.099s
 PASS sin skips, incluidas vistas/controller previos; compile6/pip/diff PASS.
-Wiring opcional de vista posterior e7c90a5 LOCAL arriba; sin Main/enable/pause,
+Wiring opcional de vista posterior e7c90a5 publicado arriba; sin Main/enable/pause,
 contratos/DB/Edge/hardware nuevos. No repetir pushes ya cumplidos.
 #27/Fase31 OPEN; DEC-088/A13–A18 siguen obligatorios y pendientes.
 

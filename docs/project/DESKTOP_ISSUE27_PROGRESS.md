@@ -13,6 +13,17 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-21: e7c90a5/4ad81db publicados por autorización. CI39691397787 FAILURE
+ambos intento1 SOLO cuota uploader:1821/1776 UI/API ejecutadas PASS+9 omitidas/job,
+17 vistas nuevas/job, scripts33 amd64/media27 ARM64 PASS; media amd64 SKIPPED.
+Avisos auditados: API existente permite lectura y revisión con identidad
+portable, también operador. Consumidor203c141 LOCAL misma sesión/permiso fijo,
+POST único sin retry/actor Core/GET UUID inventado; no resuelve ni fake ACK.
+26 nuevas+guarda CI,677 Windows/Linux PASS sin skips,7 Laravel256 aserciones
+memoria PASS; compile4/pip/diff PASS. Aún sin inyección Avisos/Main ni offline.
+Tras push autorizado/CI conectar panel existente opcionalmente y refresco
+automático, sin otra arquitectura/issue. Ver DESKTOP_API_ALERTS_AUDIT.md.
+
 2026-10-21: push autorizado Web0fda12f/Desktopb6d3083/99eb7e7 cumplido. CI Web
 39658334073 SUCCESS backend/frontend intento1:297 Laravel/2965 aserciones,
 20 Node/audits/build PASS. Desktop docs-only sin run nuevo en99eb7e7. Consumidor humano
@@ -27,11 +38,10 @@ reutiliza lifecycle/worker, catálogos/lista completa sin cache ni truncación;
 39689732207 FAILURE ambos intento1 SOLO cuota uploader,1804/1759 UI/API ejecutadas
 PASS+9 omitidas/job;32 casos nuevos/job, scripts32 amd64/media27 ARM64 PASS.
 Media amd64 SKIPPED; no rerun/borrado ni CI integral verde.
-LOCALe7c90a5 conecta lista/editor API opcionales con misma sesión/timer/worker,
+e7c90a5 publicado conecta lista/editor API opcionales con misma sesión/timer/worker,
 precisión decimal4 y control de pausadas, sin fallback;17 nuevas+guarda CI y477
-Windows/Linux finales PASS, compile5/pip/diff PASS. Pendientes su push/CI y Main;
-no operación física/offline ya implementada. Siguiente tras push/CI: auditar
-Avisos/ACK humano con la misma API, no habilitar Main ni iniciar otra issue.
+Windows/Linux finales PASS, compile5/pip/diff PASS. Su push/CI y auditoría Avisos
+cumplidos arriba; Main/operación física/offline siguen pendientes.
 Requisito obligatorio DEC-088/A13–A18 conservado, #27/Fase31 OPEN.
 
 2026-10-20: Web874339c y Desktopd6b973c/2a9b55c publicados por autorización.

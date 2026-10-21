@@ -483,7 +483,7 @@ enumeradas,9 omitidas/job (1804/1759 ejecutadas PASS),19 controller+13 source
 por job. Scripts32 amd64/media27 ARM64 PASS; media amd64/upload posterior
 SKIPPED. No CI verde integral, nuevos borrados ni reruns.
 
-## Lista/editor API opcionales Desktope7c90a5 LOCAL,2026-10-21
+## Lista/editor API opcionales Desktope7c90a5 publicado con4ad81db,2026-10-21
 
 SmartRuleView acepta source/controller de la MISMA sesión, sin construir Core
 ni pedir actor local en esa ruta; Main aún no los inyecta. Reutiliza lifecycle
@@ -511,6 +511,9 @@ de un hijo destruido, corregido en test sin modificar lifecycle productivo.
 Una invocación inicial incluyó test_rule_reads inexistente; corregida al módulo
 real test_rule_read_responsiveness, sin contar ese intento como suite verde.
 
-Nuevo push/CI propio pendiente. Después auditar Avisos/ACK humano y las rutas
-Core aún alcanzables, no habilitar Main por esta integración opcional.
+Push autorizado cumplido. Propia CI39691397787 FAILURE ambos intento1 SOLO
+cuota uploader:1821/1776 UI/API ejecutadas PASS+9 omitidas/job,17 nuevas vistas/job,
+scripts33 amd64/media27 ARM64 PASS; media amd64/upload posterior SKIPPED.
+Avisos/ACK auditados después, consumidor203c141 LOCAL sin panel/Main todavía;
+ver DESKTOP_API_ALERTS_AUDIT.md. No habilitar Main por esta integración opcional.
 #27/Fase31 OPEN; DEC-088/A13–A18 siguen obligatorios y pendientes.

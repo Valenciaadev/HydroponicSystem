@@ -132,11 +132,16 @@ dominio y fuente completa/catálogos/DTO frozen.455 Windows/Linux PASS sin skips
 sin DB/contratos/Edge nuevos. Propia CI39689732207 FAILURE ambos intento1 SOLO
 cuota uploader:1804/1759 UI/API ejecutadas PASS+9 omitidas/job,32 nuevas/job;
 scripts32 amd64/media27 ARM64 PASS, media amd64 SKIPPED. No verde integral.
-LOCALe7c90a5 conecta UI opcional reutilizando el lifecycle API de Automation,
+e7c90a5 publicado con4ad81db conecta UI opcional reutilizando el lifecycle API de Automation,
 mismo login/timer/workers y editor con texto decimal exacto, sin Core/fallback
 en esa rama.477 Windows/Linux finales PASS, sin enable/pause ni nuevo backend.
-Nuevo push/CI y wiring Main pendientes; Main sigue Core,
-B no está finalizada ni DEC-088 offline implementada.
+Propia CI39691397787 FAILURE ambos SOLO cuota uploader,1821/1776 ejecutadas
+PASS+9 omitidas/job; media amd64 SKIPPED. Main sigue Core: B no finalizada ni
+DEC-088 offline implementada. APIAlerts203c141 LOCAL prepara GET paginado y
+ACK humano sobre misma sesión/API; permiso fijo de revisión para operador/admin
+sin abrir WRITE administrativo. Sin actor Core, resolución, retry o GET UUID
+inexistente.677 Windows/Linux PASS; aún sin inyección en Avisos/Main. Ver
+DESKTOP_API_ALERTS_AUDIT.md para contrato/límite de incertidumbre y próximo panel.
 
 d36da49 publicado conc558d5d extiende ese mismo consumidor con create/update de definiciones,
 no otra API/backend: POST201 con UUID e Idempotency-Key distintos, create
