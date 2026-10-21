@@ -5,7 +5,8 @@ a58ef69; lector posterior7e309aa publicado conf300aeb y writer d36da49 publicado
 conc558d5d. Controller76539fb publicado con053f828; vista/editor f6fa780 publicado
 con26529ea. Seguimiento publicado Web2256351/Desktop5135638 amplía contrato de
 lectura aditivamente en el mismo backend; sin cambio Main, esquema, scheduler
-o hardware. Sucesor88a370c local conecta el modal a esa proyección.
+o hardware. Sucesor88a370c publicado con4d38cd9 conecta el modal a esa proyección.
+Seguimiento2026-10-21:3f86568 local añade duplicar pausada/eliminar versionado.
 
 ## Resultado y diferencias que sí impiden un wiring correcto
 
@@ -16,7 +17,7 @@ o hardware. Sucesor88a370c local conecta el modal a esa proyección.
 | Definiciones | API anida `action` y `schedule`; Desktop actual consume filas planas/datetime e IDs Core. Acciones set_state/run_for/nutrient_dose y horarios once/daily/weekdays. | Adaptación explícita por claves/UUID y unidades. No pasar DTO directamente a AutomationService Core, ni convertir dosis ml a duración. |
 | Próxima ejecución | Repositorio API crea/actualiza `next_run_at=null`, incluso al habilitar. Desktop Core actual calcula cursor al habilitar. | `is_enabled=true` no demuestra un horario ejecutable. Lector conserva null, no inventa próxima ejecución en UI ni activa otro scheduler. |
 | Listado | Páginas `limit`1..100/cursor firmado, descendentes por created_at/UUID; no total agregado ni snapshot fijo entre páginas. | f6fa780 publicado drena cursores en worker antes de render; duplicados/error tardío no dan lista parcial. Captions consultadas, no total global atómico. Coste/memoria O(N), sin cache/spool/pager UI ni agregado backend nuevo. |
-| Ejecuciones | Web2256351 publicado añade rule_uuid y projection=history al GET existente, con acción de la ejecución; default lean anterior intacto. No nombre/versión histórica almacenados. | Consumidor5135638 publicado; modal88a370c local global/por UUID, últimas200 explícitas, sin reconstruir acciones/nombres ni filtrar una página global. |
+| Ejecuciones | Web2256351 publicado añade rule_uuid y projection=history al GET existente, con acción de la ejecución; default lean anterior intacto. No nombre/versión histórica almacenados. | Consumidor5135638 y modal88a370c publicados, global/por UUID, últimas200 explícitas, sin reconstruir acciones/nombres ni filtrar una página global. |
 | Reglas inteligentes humanas | No existe CRUD humano en routes/api.php ni OpenAPI. `sync/smart-rules` exige identidad Edge/device, entrega solo activas y omite nombre/deleted para gestión. | No usar credencial/feed de dispositivo desde Desktop ni equiparar Automatizaciones con umbrales. Falta API humana aditiva de gestión versionada con validaciones del dominio v7. |
 | Ejecución autónoma | DEC-035/036 ya sitúan dominio headless en Edge; composición actual tiene SmartRuleRunner/feed, no runner/feed de calendarios. Web tampoco instala un scheduler de horarios en routes/console.php. | Sin feed versionado de horarios, dedupe de ocurrencias, equivalencia/rollback no hay prueba de autonomía programada. Mantener esa deuda/gate; no duplicar engine en cliente ni prometer operación física. |
 
@@ -159,7 +160,7 @@ CI Desktop39512267271 FAILURE ambos intento1 cuota uploader:1721/1676 UI/API
 PASS (8 skips/job), scripts30 amd64/media27 ARM64 PASS; media amd64 SKIPPED.
 No CI verde integral ni nuevos borrados/reruns.
 
-## Modal histórico:88a370c LOCAL
+## Modal histórico:88a370c publicado con4d38cd9
 
 Reutiliza RuleExecutionHistoryDialog/BackgroundCall/guardas y timer15s de la
 página, sin timer/pager/cache nuevo. APIAutomationSource.history reúne hasta
@@ -184,12 +185,41 @@ no adjudicar a un callback antiguo datos del request siguiente. Render Linux
 default960×520 inspeccionado (.hydrobox-review-20261020/api-history-linux.png,
 fuera de Git). Captura Windows offscreen salió sin glifos; no se usa como
 evidencia visual ni demuestra un fallo nativo de la aplicación; causa no
-determinada aquí. No acceptance manual/servidor/Jetson/hardware. Push/CI pendientes.
+determinada aquí. No acceptance manual/servidor/Jetson/hardware. Push cumplido;
+propia CI39569554043 FAILURE ambos intento1 cuota uploader:1733/1688 UI/API PASS
+(8 skips/job), scripts30 amd64/media27 ARM64 PASS; media amd64 SKIPPED. No verde.
 
-Webbc289da LOCAL corrige bloqueo npm audit con solo Vite7.3.7 y
+Webbc289da publicado corrige bloqueo npm audit con solo Vite7.3.7 y
 follow-redirects1.16.1; mismas majors/rangos, sin cambio assets/backend. audit0,
-build/20 Node PASS locales; CI nueva pendiente, no rebajar audit ni repetir run
-anterior a ciegas. Ver Web/docs/FRONTEND_TAILWIND4_IMPLEMENTATION.md.
+build/20 Node PASS locales; propia CI39569533585 SUCCESS ambos intento1,
+262 Laravel/2736 aserciones,20 Node/ambos audits/build PASS. No rebajar audit.
+Ver Web/docs/FRONTEND_TAILWIND4_IMPLEMENTATION.md.
+
+## Duplicación y eliminación:3f86568 LOCAL (2026-10-21)
+
+Duplica la definición API seleccionada/consultada, no garantiza copiar cambios
+posteriores de otro cliente. Reutiliza POST/create/controller con UUID e
+idempotencia nuevos, nombre total<=100 incluido« (copia)», acción/horario/segundos/ml/
+subsegundos conservados, siempre pausada. Nunca PATCH al original ni catálogo
+actual que cambie silenciosamente la asociación de bomba de esa copia; servidor
+valida admisibilidad. No endpoint/backend/versión de esquema nuevos.
+
+DELETE existente con If-Match de versión mostrada y confirmación actual; Core
+ya elimina lógicamente, pausa/limpia next_run_at y conserva ejecuciones.
+APIAutomations/APIAutomationController comparten slot/sesión y resultado previo,
+sin otro framework. Solo204 vacío valida eliminación;412 rechazado, timeout
+incierto sin retry. GET automático no eleva un404/403 enmascarado a confirmación,
+ni una lista vacía después del timeout. UI se refresca automáticamente, cambio
+de sesión invalida confirmación/entrega y desprender UI no cancela lo admitido.
+Eliminar definición no demuestra cancelar acciones despachadas ni ACK físico.
+
+16 nuevas:6 consumidor/4 controller/6 UI, módulos ya en ambos jobs y paths.
+496 focalizadas Windows13.919s/Linux27.955s sin skips,88 finales focales en su
+corte y compile7/pip check/diff PASS. HTTPS/Qt sintéticos/Linux sin red/readonly;
+contrato OpenAPI DELETE existente contrastado, Core UI regresiones incluidas.
+Fixture ajustada para devolver204 vacío tras invalidar sesión (invalidate retorna
+ticket, no una respuesta HTTP). Sin pruebas servidor/hardware ni cambios
+Web/Mobile/DB/Edge. Push/CI propios pendientes. Activar sigue bloqueado.
 
 ## CI del bloque publicado anterior y almacenamiento: bloqueo externo
 
@@ -238,12 +268,12 @@ No repetir run hasta tener motivo para esperar que cuota permita uploads.
    además a58ef69 si la candidata posterior cubre todo. No afirmar verde todavía.
 2. Push f6fa780/26529ea cumplido; CI39509710857 bloqueada por cuota también.
    Push Web2256351/Desktop5135638/bf3ab65 cumplido, runs propios arriba.
-   Publicar Webbc289da/Desktop88a370c con continuidad solo tras nueva
-   autorización y verificar sus CI propias; no cubiertas por esos runs.
-3. Listado/crear/editar e historial opcionales ya conectados. Siguiente duplicar
-   pausada/eliminar versionado con API existente y writer/controller previos,
-   sin activar horarios, reconstruir históricos ni cambiar Main.
-4. Cubrir CRUD humano Smart Rules con
+   Push Webbc289da/Desktop88a370c/4d38cd9 cumplido; runs propios arriba.
+   Publicar Desktop3f86568/continuidad solo con nueva autorización y verificar
+   su CI propia, sin prometer resolver cuota ni borrar/repetir runs ciegamente.
+3. Listado/crear/editar/historial/duplicar/eliminar opcionales conectados, estos
+   últimos locales probados; activar calendarios sigue pendiente/gated. No Main.
+4. Auditar/diseñar y después cubrir CRUD humano Smart Rules con
    extensiones aditivas diseñadas/probadas, conservando feed Edge existente.
    Wiring UI conserva refresco automático y no presenta páginas parciales
    como totales ni errores como ausencia. No registrar esto como implementado.

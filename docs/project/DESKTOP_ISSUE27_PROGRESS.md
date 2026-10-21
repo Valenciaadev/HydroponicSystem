@@ -1,6 +1,6 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-20. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+2026-10-21. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
@@ -129,11 +129,18 @@ y262 Laravel/2736 aserciones memoria PASS. CI propia Web39512254928 backend
 SUCCESS/frontend npm audit2 high; Desktop39512267271 FAILURE ambos por cuota
 uploader,1721/1676 UI/API PASS (8 skips/job), scripts30 amd64/media27 ARM64 PASS;
 media amd64 SKIPPED tras uploader. No verde integral ni nuevos borrados/reruns.
-Webbc289da local corrige dos parches compatibles; audit0/build/20 Node PASS.
-Desktop88a370c local conecta modal global/por UUID fuera de Qt, ventana200
+Webbc289da publicado corrige dos parches compatibles; propia CI39569533585
+SUCCESS backend/frontend intento1:262 Laravel/2736 aserciones,20 Node/audits/build.
+Desktop88a370c publicado con4d38cd9 conecta modal global/por UUID fuera de Qt, ventana200
 explícita, timer15s existente refresca/recover automático y guardas sin
 reconstrucción histórica.12 nuevas,480 focalizadas Windows/Linux PASS.
-Push/CI nuevos pendientes; después duplicar/eliminar versionado por API. Las
+Propia CI39569554043 FAILURE ambos por cuota uploader;1733/1688 UI/API PASS
+(8 skips/job), scripts30 amd64/media27 ARM64 PASS; media amd64 SKIPPED.
+3f86568 local añade duplicación pausada por POST y eliminación lógica con
+confirmación/If-Match/204, misma sesión/worker y READ automático. Original e
+historial conservados;412/timeout sin retry ni borrado inferido de ausencia.
+16 nuevas,496 focalizadas Windows/Linux PASS; push/CI propios pendientes.
+Después auditar/diseñar CRUD humano Smart Rules en API compartida. Las
 extensiones humanas restantes siguen pendientes, no registrarlas como realizadas.
 Main aún Core, sin hardware/transporte nuevo; luego resto de ports/cuentas/Main.
 No #27 cerrada, deployment,

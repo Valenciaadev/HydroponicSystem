@@ -1,6 +1,6 @@
 # Desktop — migración B: un mismo flujo API
 
-2026-10-20. **B aceptada por el usuario; migración parcial, no terminada.**
+2026-10-21. **B aceptada por el usuario; migración parcial, no terminada.**
 Desktop #27/Fase31 sigue OPEN. Sustituye como destino el doble login de DEC-080.
 No autoriza deployment, secretos, hardware ni contratos incompatibles.
 No implementar A como paso intermedio.
@@ -523,12 +523,18 @@ sin migración; default lean/cursor previo/Mobile intactos. No nombre/versión
 históricos inventados.406 focalizadas Windows/Linux y262 Laravel memoria PASS;
 CI Web39512254928 backend SUCCESS/frontend npm audit high; Desktop39512267271
 FAILURE por cuota uploader (1721/1676 UI/API PASS,8 skips/job), no verde global.
-Webbc289da local parchea dependencias compatibles, audit0/build/20 Node PASS.
-Desktop88a370c local conecta modal existente a worker por UUID/global, ventana
+Webbc289da publicado, propia CI39569533585 SUCCESS backend/frontend intento1,
+262 Laravel/2736 aserciones,20 Node/audits/build PASS.
+Desktop88a370c publicado con4d38cd9 conecta modal existente a worker por UUID/global, ventana
 previa200 explícita y recuperación automática por timer15s, sin nombre/versión
 históricos inventados ni Core fallback.480 focalizadas Windows/Linux PASS.
-Push/CI nuevos pendientes; después duplicar pausada/eliminar versionado con la
-API existente antes de gestión
+Propia CI39569554043 FAILURE ambos cuota uploader,1733/1688 UI/API PASS (8 skips),
+scripts30 amd64/media27 ARM64 PASS; media amd64 SKIPPED, no verde global.
+3f86568 local añade copia pausada (POST de definición seleccionada/nuevo UUID)
+y DELETE versionado/204 con confirmación/READ automático y sin retry, mismo
+worker/resultado/API. Timeout o404/lista vacía no confirma borrado; no cancela
+físico ni pierde historial.496 focalizadas Windows/Linux PASS, compile7/pip/diff.
+Push/CI nuevos pendientes; después auditar/diseñar contrato de gestión
 humana Smart Rules aditiva. Autoridad OFF/scheduler,
 root Main/cámara, cuentas, resto de ports y
 aceptación conservan límites/gates, no B completa.
@@ -551,8 +557,9 @@ aceptación conservan límites/gates, no B completa.
    Controller76539fb publicado con053f828 (CI39500819490 cuota uploader).
    Wiring opcional f6fa780/26529ea publicado (CI39509710857 cuota uploader).
    Datos de historial Web2256351/Desktop5135638 publicados conbf3ab65; modal
-   existente88a370c local por UUID/global y refresco automático probado.
-   Push gate con Webbc289da/fix audit; después duplicar/eliminar por API.
+   existente88a370c publicado con4d38cd9, refresco automático probado.
+   Webbc289da publicado/CI verde.3f86568 duplicar/eliminar local probado, push
+   gate con continuidad; después gestión humana Smart Rules.
    Contratos humanos restantes siguen pendientes según auditoría.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y

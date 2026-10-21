@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-10-20
+Actualizado: 2026-10-21
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -157,13 +157,22 @@ memoria PASS; contrato OpenAPI aditivo, Mobile sin cambios. Propias CI: Web
 39512254928 backend SUCCESS262/2736, frontend FAILURE npm audit2 high;
 Desktop39512267271 FAILURE ambos por cuota uploader,1721/1676 UI/API PASS
 (8 skips/job), scripts30 amd64/media27 ARM64 PASS; media amd64 SKIPPED.
-Sucesor88a370c LOCAL conecta modal a esa API fuera de Qt: límite anterior200
+Sucesor88a370c publicado con4d38cd9 conecta modal a esa API fuera de Qt: límite anterior200
 explícito, regla por UUID/acción almacenada, sin leer definición/catálogo actual;
 timer15s existente recupera READ/render y datos iguales conservan tabla. Guardas
 previas de sesión/cierre/reopen; operator también lee sin writer.12 nuevas,
-480 Windows/Linux PASS; sin Main/ejecución/hardware. Webbc289da LOCAL aplica
+480 Windows/Linux PASS; sin Main/ejecución/hardware. Webbc289da publicado aplica
 solo dos parches compatibles del lock para el audit, sin nueva arquitectura.
-Push/CI nueva pendientes; no verde integral ni nuevos borrados/reruns.
+Propia CI Web39569533585 SUCCESS ambos intento1 (262 Laravel/2736 aserciones,
+20 Node/audits/build); Desktop39569554043 FAILURE cuota uploader ambos,
+1733/1688 UI/API PASS (8 skips/job), scripts30 amd64/media27 ARM64 PASS;
+media amd64 SKIPPED. No verde integral ni nuevos borrados/reruns.
+3f86568 LOCAL reutiliza POST/create para duplicación pausada de definición
+seleccionada con nuevo UUID; original intacto. DELETE/If-Match/204 usa mismo
+worker/controller/sesión, confirmación actual y READ automático, sin retry ni
+404/lista vacía como prueba de borrado tras timeout. Lógico != cancelación
+física, historial conservado.496 Windows/Linux PASS; sin Main/enable/backend
+nuevo/DB/hardware. Push/CI propios pendientes.
 
 Desktop integra localmente un único ApplicationControlRuntime/ControlController/
 ControlExecutor de proceso. Main y Views ya no poseen el gateway activo ni otro
