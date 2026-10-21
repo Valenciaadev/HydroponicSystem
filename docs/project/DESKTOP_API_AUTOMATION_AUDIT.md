@@ -7,8 +7,8 @@ con26529ea. Seguimiento publicado Web2256351/Desktop5135638 amplía contrato de
 lectura aditivamente en el mismo backend; sin cambio Main, esquema, scheduler
 o hardware. Sucesor88a370c publicado con4d38cd9 conecta el modal a esa proyección.
 Seguimiento2026-10-21:3f86568 publicado cona2c05eb añade duplicar pausada/eliminar
-versionado. Auditoría humana Smart Rules completada abajo; contrato propuesto,
-todavía no implementado ni aceptado como habilitación física.
+versionado. Auditoría humana Smart Rules aceptada por el usuario2026-10-21;
+Web0fda12f local implementa el contrato pausado descrito abajo, sin habilitación física.
 
 ## Resultado y diferencias que sí impiden un wiring correcto
 
@@ -20,7 +20,7 @@ todavía no implementado ni aceptado como habilitación física.
 | Próxima ejecución | Repositorio API crea/actualiza `next_run_at=null`, incluso al habilitar. Desktop Core actual calcula cursor al habilitar. | `is_enabled=true` no demuestra un horario ejecutable. Lector conserva null, no inventa próxima ejecución en UI ni activa otro scheduler. |
 | Listado | Páginas `limit`1..100/cursor firmado, descendentes por created_at/UUID; no total agregado ni snapshot fijo entre páginas. | f6fa780 publicado drena cursores en worker antes de render; duplicados/error tardío no dan lista parcial. Captions consultadas, no total global atómico. Coste/memoria O(N), sin cache/spool/pager UI ni agregado backend nuevo. |
 | Ejecuciones | Web2256351 publicado añade rule_uuid y projection=history al GET existente, con acción de la ejecución; default lean anterior intacto. No nombre/versión histórica almacenados. | Consumidor5135638 y modal88a370c publicados, global/por UUID, últimas200 explícitas, sin reconstruir acciones/nombres ni filtrar una página global. |
-| Reglas inteligentes humanas | No existe CRUD humano en routes/api.php ni OpenAPI. `sync/smart-rules` exige identidad Edge/device, entrega solo activas y omite nombre/deleted para gestión. | No usar credencial/feed de dispositivo desde Desktop ni equiparar Automatizaciones con umbrales. Falta API humana aditiva de gestión versionada con validaciones del dominio v7. |
+| Reglas inteligentes humanas | Ausente en el corte original; Web0fda12f local añade5 operaciones humanas sobre Core v7/OpenAPI, separadas de sync/smart-rules. | Consumir ese contrato con sesión humana; no usar feed/credencial Edge. Crear pausada y mutar solo pausadas/versionadas, todavía sin consumidor Desktop. |
 | Ejecución autónoma | DEC-035/036 ya sitúan dominio headless en Edge; composición actual tiene SmartRuleRunner/feed, no runner/feed de calendarios. Web tampoco instala un scheduler de horarios en routes/console.php. | Sin feed versionado de horarios, dedupe de ocurrencias, equivalencia/rollback no hay prueba de autonomía programada. Mantener esa deuda/gate; no duplicar engine en cliente ni prometer operación física. |
 
 La API humana actual utiliza Core central ligado a un sitio, no un Core
@@ -283,15 +283,15 @@ No repetir run hasta tener motivo para esperar que cuota permita uploads.
    No prometer resolver cuota ni borrar/repetir runs ciegamente.
 3. Listado/crear/editar/historial/duplicar/eliminar opcionales conectados, estos
    últimos publicados/probados; activar calendarios sigue pendiente/gated. No Main.
-4. Auditoría/diseño humano Smart Rules completados abajo; confirmar alcance
-   de mutaciones pausadas y después implementar extensión aditiva en Web.
+4. Alcance humano pausado aceptado y extensión Web0fda12f local implementada.
+   Publicar con autorización/verificar CI propia y preparar consumidor Desktop.
    Wiring UI conserva refresco automático y no presenta páginas parciales
    como totales ni errores como ausencia. No registrar esto como implementado.
 5. Completar ports/cuentas/root/cámara; sincronización/runner de horarios y
    autoridad OFF/offline siguen con sus gates y evidencia separada antes de
    habilitar control productivo. #27/Fase31 no se cierra con este lector.
 
-## Smart Rules humanas: auditoría y contrato mínimo PROPUESTO,2026-10-21
+## Smart Rules humanas: auditoría y contrato mínimo ACEPTADO,2026-10-21
 
 Fuentes contrastadas: Webbc289da (`routes/api.php`, OpenAPI,
 `RequireApiV1Access`, `HumanTokenService`, `RequireConfiguredCoreSite`,
@@ -320,7 +320,7 @@ Hallazgos que determinan el alcance:
   conserva principal y sitio con su mecanismo existente; no afirmar auditoría
   nueva del autor de cada regla.
 
-Propuesta acotada a confirmar antes de implementación:
+Alcance propuesto eneca5d69 y después aceptado explícitamente por el usuario:
 
 | Operación humana nueva en `/api/v1/sites/{site_key}` | Precondición / resultado |
 |---|---|
@@ -387,5 +387,36 @@ iniciales:2 tests Repository no pudieron conectar sin fixture DB y NO se cuentan
 como PASS ni se ejecutó su CRUD; PHP fue bloqueado por sandbox y pasó con
 permiso nativo; suite Edge Windows se interrumpió sin resultado, sustituida por
 la comprobación Linux, sin atribuirle aceptación Windows. No se modificó DB
-persistente. Este diseño necesita confirmar alcance pausado antes de escribir
-contrato/API y no termina B ni #27.
+persistente. Evidencia histórica de auditoría, no de los endpoints posteriores.
+
+## Implementación Web0fda12f LOCAL,2026-10-21
+
+Cinco rutas humanas nuevas en backend existente; misma autenticación/scopes/
+sitio e idempotencia. SmartRuleRepository PHP usa la tabla canónica v7, no otro
+modelo persistido ni migración. DTO público sin IDs/created_by_user_id; actor
+Core null como Automation. POST201 pausado y version1; PATCH parcial combinado
+bajo lock/DELETE204 lógico de pausadas con If-Match.404/412/activa409 se resuelven
+en ese orden; versión UINT32 agotada409, no overflow. No enable/pause/hardware.
+Decimales strings exactos12,4, rangos/JSON integer estrictos, claves/catálogos
+activos para escribir; lectura conserva catálogos inactivos. UUID existente/
+tombstone409 sin resurrección; replay de key reproduce respuesta histórica.
+Páginas UUID ascendente/índice único existente, cursor firmado scoped; no total
+ni snapshot global. Ningún nuevo cache/worker/scheduler ni feed Edge modificado.
+
+34 nuevas HTTP+1 contractual incluidas en la suite de CI normal, aún sin run
+propio remoto. Suite local
+completa297 Laravel/2965 aserciones PASS15.02s SQLite memoria/sanitizado;
+48 finales PASS1232 aserciones2.36s. Tres adicionales MariaDB10.6.23/Core v7
+reales PASS25 aserciones1.80s: precisión/CHECK/soft-delete/estado físico intacto y
+writer concurrente realmente observado en INNODB_LOCK_WAITS, después412.
+Helper reproducible Web/scripts/verify-smart-rule-core.ps1 instala DDL/seeds
+canónicos en contenedor RAM propio/loopback aleatorio y guard UUID antes de
+mutar; retiro validado por label/nombre. Estas3 requieren sibling Desktop y no
+corren en CI Web standalone por defecto: no atribuirles CI futura automáticamente.
+El primer fixture de rol operator falló por usar ese nombre en users.role;
+corregido a usuario (rol público operator), sin alterar auth ni enum.
+PHP-l8/Pint/diff PASS; comparación de TODAS las rutas/schemas OpenAPI previas
+byte-shape igual, manifest Mobile intacto. No dependencias/assets/UI/código Edge
+ni DB persistente cambiados. Publicación y CI remota Web nuevas pendientes de
+autorización de push; después consumidor Desktop con sesión compartida.
+#27/Fase31 y B siguen abiertos; esto no es integración Main ni aceptación física.

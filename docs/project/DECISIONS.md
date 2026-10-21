@@ -1513,3 +1513,25 @@ comportamiento funcional aún no definido conserva su gate. #27 permanece OPEN.
 Alcance/evidencia: DESKTOP_API_IDENTITY_MIGRATION.md.
 
 Revisable: Yes
+
+## DEC-087 — Primer contrato humano Smart Rules limitado a definiciones pausadas
+
+Status: Accepted
+
+Decision: Usuario acepta explícitamente2026-10-21 reutilizar la API Web humana,
+scopes automation:read/write y tabla Core v7 para leer reglas activas/pausadas,
+crear siempre pausadas y editar/eliminar solo pausadas con versión fuerte.
+Mutar una activa devuelve409 sin pausarla; versión obsoleta412 tiene precedencia.
+No añadir enable/pause humano ni modificar el feed Edge en este tramo.
+
+Reason: Edge ya ejecuta definiciones activas; editar sus parámetros también
+puede cambiar ejecución aunque el cliente no toque is_enabled. La integración
+B no debe introducir efectos físicos implícitos ni otro backend/scheduler.
+
+Consequences: Extensión aditiva preparada en Web0fda12f, decimales humanos
+strings exactos4 y schemas distintos del feed numérico. Desktop debe usar la
+misma sesión API sin IDs/actor Core inferidos. Habilitación/pausa y operación
+de activas conservan su deuda/gates; no es una restricción definitiva de producto
+ni cierre de B/#27. Evidencia en DESKTOP_API_AUTOMATION_AUDIT.md.
+
+Revisable: Yes

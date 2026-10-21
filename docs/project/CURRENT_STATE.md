@@ -117,15 +117,20 @@ propia CI39631658185 FAILURE ambos intento1 por cuota uploader: suites UI/API
 1749/1704 enumeradas,8 OpenAPI omitidas/job (1741/1696 ejecutadas PASS), scripts30
 amd64/media27 ARM64 PASS; media amd64 SKIPPED tras uploader. Runtime/build/
 lifecycle/renders ejecutados PASS, sin CI verde integral ni rerun/nuevo borrado.
-Auditoría/diseño humano de Reglas
-inteligentes completados en DESKTOP_API_AUTOMATION_AUDIT.md: extensión de la
-misma API/scopes/tabla existentes, lectura humana y CRUD solo PAUSADO propuesto;
-409 para editar/eliminar activas, sin enable/pause ni modificar feed Edge.
-Confirmar ese alcance antes de implementación.49 pruebas Desktop Windows/Linux,
-28 Laravel/225 aserciones SQLite memoria y8 Edge Linux simuladas PASS sobre
-código existente, no sobre endpoints nuevos. No activación/scheduler/Main/hardware.
-Sin cambios Web/Mobile/DB nuevos. CRUD humano
-Smart Rules y sync/runner de calendarios siguen faltantes.
+Auditoría/diseño humano aceptados por el usuario2026-10-21 y checkpointeca5d69
+publicado por autorización (docs-only, sin run nuevo por paths). Web0fda12f LOCAL
+implementa5 endpoints humanos Smart Rules sobre misma API/scopes/tabla Core v7:
+lectura activas/pausadas, create pausado/version1, PATCH/DELETE solo pausadas con
+If-Match. Activas409/versión obsoleta412 sin mutar, sin enable/pause ni modificar
+feed Edge. Decimales exactos strings4, sin IDs Core ni actor API fingido.
+297 Laravel/2965 aserciones memoria PASS15.02s,48 focalizadas/1232 PASS2.36s;
+3 MariaDB10.6.23/Core v7 reales PASS25 aserciones1.80s, incluida espera observada
+en INNODB_LOCK_WAITS y rechazo del writer obsoleto. Helper efímero RAM/guard,
+sin DB persistente. PHP-l8/Pint/diff PASS; todas las rutas/schemas OpenAPI previas
+y manifest Mobile intactos. CI Web propia pendiente de push autorizado.
+No consumidor/controller/wiring Desktop nuevos ni activación/Main/hardware.
+Sync/runner de calendarios siguen faltantes; la gestión humana API ya no es
+contrato ausente, pero todavía falta consumirlo desde Desktop.
 DESKTOP_API_AUTOMATION_AUDIT.md detalla deuda y limpieza cumplida.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
 delimita el orden. Sin transporte físico, cambios de esquema DB ni cambios
@@ -139,8 +144,8 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `a2c05eb` autorizado (código `3f86568`); CI39631658185 FAILURE ambos por cuota uploader;1741/1696 UI/API ejecutadas PASS+8 omitidas/job | auditoría/diseño humano Smart Rules, docs-only; alcance pausado propuesto pendiente de confirmar |
-| Web `feature-valencia` | `bc289da` autorizado; CI39569533585 SUCCESS backend/frontend intento1,262 Laravel/2736 aserciones,20 Node/audits/build PASS | sin cambios nuevos |
+| Desktop `feature/db-v2` | `eca5d69` autorizado, docs-only sin CI nueva; código3f86568 CI39631658185 FAILURE por cuota,1741/1696 UI/API ejecutadas PASS+8 omitidas/job | continuidad de la implementación humana Web, docs-only |
+| Web `feature-valencia` | `bc289da` autorizado; CI39569533585 SUCCESS backend/frontend intento1,262 Laravel/2736 aserciones,20 Node/audits/build PASS | `0fda12f` endpoints humanos Smart Rules pausadas/OpenAPI/tests;297 Laravel+3 Core reales PASS, push/CI pendientes |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
@@ -2958,21 +2963,23 @@ Windows/Linux, compile7/pip check/diff PASS. Push autorizado cumplido;
 propia CI39631658185 sobrea2c05eb FAILURE ambos intento1 por cuota uploader:
 1741/1696 UI/API ejecutadas PASS+8 omitidas/job, scripts30 amd64/media27 ARM64
 PASS; media amd64 SKIPPED tras uploader, no CI integral verde. Sin nuevos borrados/reruns.
-Auditoría/diseño Smart Rules humanos completados, propuesta detallada en
-DESKTOP_API_AUTOMATION_AUDIT.md. Solicitar confirmar gestión de definiciones
-pausadas: crear siempre pausada, PATCH/DELETE solo pausadas con If-Match;
-activas solo lectura/409 al mutar, sin pausa/habilitación implícita. Reutilizar
-scopes automation:read/write y tabla v7; sin segunda API/modelo ni cambiar feed.
-Con confirmación, implementar endpoints+OpenAPI/tests en Web existente; probar
-HTTP SQLite memoria y precisión/concurrencia en MariaDB10.6 temporal. Después
-consumidor/wiring Desktop con la misma sesión, no Core fallback. El checkpoint
-documental local requiere NUEVA autorización para push Desktop origin/feature/db-v2;
-docs-only puede no disparar CI por paths. Cuentas/root/autoridad/aceptación pendientes.
+Alcance pausado confirmado por el usuario y checkpointeca5d69 YA publicado;
+sin CI propia nueva por paths documentales, no atribuirle un verde de runtime.
+Web0fda12f LOCAL completa5 endpoints humanos/OpenAPI sin modificar contratos
+previos/manifest Mobile/feed Edge.297 Laravel/2965 aserciones memoria y3 Core
+MariaDB reales25 aserciones PASS, precisión/CHECK/espera lock y412 observados;
+48 finales/PHP-l8/Pint/diff PASS. No cambios persistentes ni UI/Main nuevos.
+Solicitar NUEVA autorización para publicar Web0fda12f a origin/feature-valencia
+y el checkpoint documental Desktop a origin/feature/db-v2. Verificar CI Web
+propia; docs-only Desktop puede no disparar CI. Después preparar el consumidor
+Smart Rules Desktop con MISMA APIHumanSession y contrato humano, UUID/version/
+Decimal, sin IDs/DB/fallback/credencial Edge ni WRITE retry. No activar Main
+ni mutaciones de reglas activas. Cuentas/root/autoridad/aceptación pendientes.
 Acción de ejecución y UUID, no nombre/versión históricos inventados ni acción actual.
 No declarar «sin ejecuciones» filtrando solo una página global; no introducir
 cache/spool/pager/arquitectura nueva, ejecución/ACK ni activar Main.
 Listado UI ya recorre cursores completos en worker, conteos consultados no
-atómicos; no backend agregado nuevo por este slice. API humana Smart Rules y
+atómicos; no backend agregado nuevo por este slice. Consumo Desktop Smart Rules,
 activación/Edge/scheduler siguen pendientes; duplicar/delete publicados, CI arriba.
 No habilitar horarios ni activar Main por inferencia. No reutilizar feed sync
 de dispositivo como CRUD humano ni inventar equivalencia entre modelos.

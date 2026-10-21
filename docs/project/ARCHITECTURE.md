@@ -100,9 +100,17 @@ CI39493320734 FAILURE ambos intento1 por cuota uploader,1646/1601 UI/API PASS
 de95 .deb/6.72GB cumplida;94 artifacts restantes intactos, sin más borrados ni
 uploader desactivado. Subidas aún rechazadas; recálculo según log, no CI verde.
 DESKTOP_API_AUTOMATION_AUDIT.md distingue CRUD Automation existente
-de CRUD humano Smart Rules ausente, ejecución global sin filtro/snapshot y
+de CRUD humano Smart Rules originalmente ausente, ejecución global sin filtro/snapshot y
 feed/runner de calendarios Edge pendientes. is_enabled no acredita autonomía;
 next_run_at null se conserva. No segundo scheduler ni cambio de DEC-035/082.
+
+Web0fda12f LOCAL añade el contrato humano Smart Rules aceptado2026-10-21:
+5 operaciones en la API existente/scopes automation:read/write sobre smart_rules
+Core v7, sin migración/otra persistencia. Siempre crear pausada; PATCH/DELETE
+solo pausadas con If-Match/lock/version, activa409/stale412, decimales strings
+exactos y actor Core null. Feed/schema Edge intactos, sin comandos ni enable.
+297 Laravel+3 MariaDB reales PASS; CI nueva pendiente de push autorizado.
+Consumidor/wiring Desktop aún faltante; Main sigue Core, B no está finalizada.
 
 d36da49 publicado conc558d5d extiende ese mismo consumidor con create/update de definiciones,
 no otra API/backend: POST201 con UUID e Idempotency-Key distintos, create

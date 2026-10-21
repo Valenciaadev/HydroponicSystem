@@ -538,12 +538,15 @@ Push autorizado cumplido; CI39631658185 FAILURE ambos intento1 por cuota uploade
 1741/1696 UI/API ejecutadas PASS+8 OpenAPI omitidas/job, scripts30 amd64/media27
 ARM64 PASS; media amd64 SKIPPED tras uploader. No CI verde ni nuevo borrado/rerun.
 Auditoría/diseño humano
-Smart Rules terminados en DESKTOP_API_AUTOMATION_AUDIT.md, aún propuesta:
+Smart Rules terminados en DESKTOP_API_AUTOMATION_AUDIT.md y aceptados por usuario:
 misma API/scopes/tabla v7, crear pausada y editar/eliminar solo pausadas;
 activas en lectura/409 al mutar, sin enable/pause ni efecto sobre feed Edge.
-Confirmar alcance antes de implementar.49 Desktop Windows/Linux,28 Laravel225
-aserciones memoria/8 Edge Linux simuladas PASS del código existente, no CRUD
-humano nuevo. Autoridad OFF/scheduler,
+Checkpointeca5d69 publicado, docs-only sin run nuevo. Web0fda12f LOCAL implementa
+los5 endpoints humanos sobre Core v7 existente/OpenAPI, sin nueva DB/migración.
+297 Laravel/2965 aserciones memoria PASS,3 Core MariaDB reales25 aserciones PASS,
+incluido lock concurrente/412;48 finales/PHP-l8/Pint/diff PASS. Rutas/schemas
+OpenAPI previos/manifest Mobile/feed Edge intactos. Push/CI Web pendientes;
+falta consumidor/controller/wiring Desktop con la misma sesión. Autoridad OFF/scheduler,
 root Main/cámara, cuentas, resto de ports y
 aceptación conservan límites/gates, no B completa.
 
@@ -567,9 +570,10 @@ aceptación conservan límites/gates, no B completa.
    Datos de historial Web2256351/Desktop5135638 publicados conbf3ab65; modal
    existente88a370c publicado con4d38cd9, refresco automático probado.
    Webbc289da publicado/CI verde.3f86568/a2c05eb duplicar/eliminar publicados,
-   CI39631658185 bloqueada por cuota arriba. Gestión humana Smart Rules auditada/diseñada;
-   siguiente confirmar alcance pausado y luego endpoints+OpenAPI/tests Web,
-   sin modificar feed Edge ni habilitación, después consumidor/UI Desktop.
+   CI39631658185 bloqueada por cuota arriba. Gestión humana Smart Rules aceptada
+   e implementada local Web0fda12f/endpoints/OpenAPI/tests, sin modificar feed
+   Edge ni habilitación. Publicar/verificar CI Web con autorización, después
+   consumidor/UI Desktop con misma sesión, sin fallback ni otra identidad.
    Contratos humanos restantes siguen pendientes según auditoría.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
