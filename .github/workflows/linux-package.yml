@@ -20,6 +20,7 @@ on:
       - "tests/test_api_catalogs.py"
       - "tests/test_api_monitoring.py"
       - "tests/test_api_automations.py"
+      - "tests/test_api_smart_rules.py"
       - "tests/test_api_automation_writes.py"
       - "tests/test_api_automation_controller.py"
       - "tests/test_api_automation_views.py"
@@ -126,6 +127,7 @@ on:
       - "tests/test_api_catalogs.py"
       - "tests/test_api_monitoring.py"
       - "tests/test_api_automations.py"
+      - "tests/test_api_smart_rules.py"
       - "tests/test_api_automation_writes.py"
       - "tests/test_api_automation_controller.py"
       - "tests/test_api_automation_views.py"
@@ -371,6 +373,7 @@ jobs:
               tests.test_api_catalogs \
               tests.test_api_monitoring \
               tests.test_api_automations \
+              tests.test_api_smart_rules \
               tests.test_api_automation_writes \
               tests.test_api_automation_controller \
               tests.test_api_automation_views \
@@ -484,6 +487,7 @@ jobs:
               tests.test_api_catalogs \
               tests.test_api_monitoring \
               tests.test_api_automations \
+              tests.test_api_smart_rules \
               tests.test_api_automation_writes \
               tests.test_api_automation_controller \
               tests.test_api_automation_views \
