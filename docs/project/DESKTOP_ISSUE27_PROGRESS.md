@@ -13,6 +13,15 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-21: push autorizado Web0fda12f/Desktopb6d3083/99eb7e7 cumplido. CI Web
+39658334073 SUCCESS backend/frontend intento1:297 Laravel/2965 aserciones,
+20 Node/audits/build PASS. Desktop docs-only sin run nuevo. Consumidor humano
+Smart Rules LOCAL b8ffcbf reutiliza sesión API: lecturas y create pausada/PATCH/
+DELETE con UUID/versión/Decimal, sin retry ni habilitación/DB.32 nuevas+guarda CI;
+387 focalizadas Windows/Linux PASS sin skips, compile3/pip/diff PASS. Pendientes
+su push/CI y controller/fuente/vistas; no Main ni operación física/offline ya
+implementada. Requisito obligatorio DEC-088/A13–A18 conservado.
+
 2026-10-20: Web874339c y Desktopd6b973c/2a9b55c publicados por autorización.
 CI39390425777 Web SUCCESS backend/frontend intento1,257 Laravel/2676 aserciones,
 20 Node/audits/build. CI39390426376 Desktop SUCCESS ambos intento1,1490/1445

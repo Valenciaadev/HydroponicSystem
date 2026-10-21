@@ -1,5 +1,21 @@
 # HydroBox — Estado actual
 
+**Checkpoint2026-10-21 — consumidor humano Smart Rules preparado.** Push
+autorizado cumplido: Web0fda12f y Desktopb6d3083/99eb7e7 en sus ramas remotas.
+Propia CI Web39658334073 SUCCESS backend/frontend intento1 sobre0fda12f:
+297 Laravel/2965 aserciones5.09s,20 Node, Composer/npm audit y build PASS.
+Desktop docs-only sin run nuevo; no cambia el bloqueo histórico de artifacts.
+Nuevo código LOCAL b8ffcbf: APISmartRules usa la misma APIHumanSession para
+GET/lista y create pausada/PATCH/DELETE versionados. UUID propios, Decimal
+exacto, sin retry WRITE ni pérdida de incertidumbre, sin DB/Core/feed Edge.
+32 nuevas +guarda CI;387 focalizadas Windows3.153s/Linux2.403s PASS sin skips,
+compile3/pip check/diff PASS. Linux efímero sin red/DB/hardware y código readonly.
+Todavía sin controller/fuente/vistas/Main nuevos ni activación/pausa.
+Próximo gate: publicar este código y su checkpoint documental con autorización;
+después adaptar el controller/worker existente y la fuente de Reglas a estos
+DTO/operaciones, sin otra sesión, refresco manual obligatorio ni activar Main.
+#27/Fase31 OPEN; DEC-088/A13–A18 siguen obligatorios y pendientes.
+
 **Requisito de cierre #27 añadido/aceptado2026-10-21: operación local offline
 en la Jetson (DEC-088).** Sensores en vivo, estado/control manual seguro de
 actuadores y cámara local sin servidor; usuario maestro de recuperación propio
@@ -8,7 +24,8 @@ API válida. Autonomía de reglas/horarios y persistencia/reconexión sin replay
 Todo sigue pendiente de integración/aceptación; SQLite/runner existentes no lo
 completan. Ver DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md y matriz A13–A18.
 No cerrar #27 ni activar Main solo con migración online. Esta petición actualiza
-contexto/issue, no autoriza pushes pendientes ni deployment/hardware.
+contexto/issue, no autorizaba pushes pendientes ni deployment/hardware. El push
+documental99eb7e7 fue autorizado y cumplido después, como registra el checkpoint.
 Issue #27 en GitHub actualizada y verificada OPEN con checklist A13–A18;
 contenido anterior y título conservados. Este registro solo cambia documentación.
 
@@ -130,7 +147,7 @@ propia CI39631658185 FAILURE ambos intento1 por cuota uploader: suites UI/API
 amd64/media27 ARM64 PASS; media amd64 SKIPPED tras uploader. Runtime/build/
 lifecycle/renders ejecutados PASS, sin CI verde integral ni rerun/nuevo borrado.
 Auditoría/diseño humano aceptados por el usuario2026-10-21 y checkpointeca5d69
-publicado por autorización (docs-only, sin run nuevo por paths). Web0fda12f LOCAL
+publicado por autorización (docs-only, sin run nuevo por paths). Web0fda12f publicado
 implementa5 endpoints humanos Smart Rules sobre misma API/scopes/tabla Core v7:
 lectura activas/pausadas, create pausado/version1, PATCH/DELETE solo pausadas con
 If-Match. Activas409/versión obsoleta412 sin mutar, sin enable/pause ni modificar
@@ -139,14 +156,15 @@ feed Edge. Decimales exactos strings4, sin IDs Core ni actor API fingido.
 3 MariaDB10.6.23/Core v7 reales PASS25 aserciones1.80s, incluida espera observada
 en INNODB_LOCK_WAITS y rechazo del writer obsoleto. Helper efímero RAM/guard,
 sin DB persistente. PHP-l8/Pint/diff PASS; todas las rutas/schemas OpenAPI previas
-y manifest Mobile intactos. CI Web propia pendiente de push autorizado.
-No consumidor/controller/wiring Desktop nuevos ni activación/Main/hardware.
+y manifest Mobile intactos. Propia CI39658334073 SUCCESS ambos intento1,
+297 Laravel/2965 aserciones y20 Node/audits/build PASS. Consumidor Desktop
+preparado después enb8ffcbf; controller/wiring aún pendientes, no Main/hardware.
 Sync/runner de calendarios siguen faltantes; la gestión humana API ya no es
-contrato ausente, pero todavía falta consumirlo desde Desktop.
+contrato ausente; consumidor preparado, falta conectarlo a la vista Desktop.
 DESKTOP_API_AUTOMATION_AUDIT.md detalla deuda y limpieza cumplida.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
 delimita el orden. Sin transporte físico, cambios de esquema DB ni cambios
-Mobile nuevos. Checkpoint documental nuevo local; publicación requiere autorización.
+Mobile nuevos. Checkpointsb6d3083/99eb7e7 publicados; nuevo bloque local arriba.
 DEC-085 RETIRADA, nunca implementada: NO spool/cache/pager ni congelación manual.
 #27 sigue abierta; cierre de
 documentación/aceptación pendientes. Servidor doméstico inventariado; acceso
@@ -156,8 +174,8 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `eca5d69` autorizado, docs-only sin CI nueva; código3f86568 CI39631658185 FAILURE por cuota,1741/1696 UI/API ejecutadas PASS+8 omitidas/job | continuidad de la implementación humana Web, docs-only |
-| Web `feature-valencia` | `bc289da` autorizado; CI39569533585 SUCCESS backend/frontend intento1,262 Laravel/2736 aserciones,20 Node/audits/build PASS | `0fda12f` endpoints humanos Smart Rules pausadas/OpenAPI/tests;297 Laravel+3 Core reales PASS, push/CI pendientes |
+| Desktop `feature/db-v2` | `99eb7e7` autorizado, docs-only sin CI nueva; código3f86568 CI39631658185 FAILURE por cuota,1741/1696 UI/API ejecutadas PASS+8 omitidas/job | `b8ffcbf` consumidor Smart Rules;387 Windows/Linux PASS, nuevo push/CI pendientes |
+| Web `feature-valencia` | `0fda12f` autorizado; propia CI39658334073 SUCCESS backend/frontend intento1,297 Laravel/2965 aserciones,20 Node/audits/build PASS | limpio/sin nuevos commits |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
 El checkpoint `64ee095` + `1fd6f79` ya estaba publicado: se corrigió la
@@ -2942,7 +2960,8 @@ local de recuperación es excepción explícita/limitada, no otro login cotidian
 credencial universal ni permiso para fallback Core implícito. Concretar contrato,
 seguridad y arbitraje del canal local antes de cablear el root definitivo;
 cubrir A13–A18 antes del cierre. No confundir la aceptación de este requisito
-con autorización de push de Web0fda12f/Desktopb6d3083 o del nuevo checkpoint.
+con autorización general de pushes futuros. Web0fda12f y Desktopb6d3083/99eb7e7
+ya se publicaron por autorización posterior; no repetir ese gate.
 
 Vigente2026-10-20: B YA ACEPTADA (DEC-086), no volver a pedir A/B. Web874339c y
 Desktop7e309aa/f300aeb YA publicados. Limpieza95 .deb/6.72GB autorizada y cumplida;
@@ -2985,21 +3004,24 @@ propia CI39631658185 sobrea2c05eb FAILURE ambos intento1 por cuota uploader:
 PASS; media amd64 SKIPPED tras uploader, no CI integral verde. Sin nuevos borrados/reruns.
 Alcance pausado confirmado por el usuario y checkpointeca5d69 YA publicado;
 sin CI propia nueva por paths documentales, no atribuirle un verde de runtime.
-Web0fda12f LOCAL completa5 endpoints humanos/OpenAPI sin modificar contratos
+Web0fda12f publicado completa5 endpoints humanos/OpenAPI sin modificar contratos
 previos/manifest Mobile/feed Edge.297 Laravel/2965 aserciones memoria y3 Core
 MariaDB reales25 aserciones PASS, precisión/CHECK/espera lock y412 observados;
 48 finales/PHP-l8/Pint/diff PASS. No cambios persistentes ni UI/Main nuevos.
-Solicitar NUEVA autorización para publicar Web0fda12f a origin/feature-valencia
-y el checkpoint documental Desktop a origin/feature/db-v2. Verificar CI Web
-propia; docs-only Desktop puede no disparar CI. Después preparar el consumidor
-Smart Rules Desktop con MISMA APIHumanSession y contrato humano, UUID/version/
-Decimal, sin IDs/DB/fallback/credencial Edge ni WRITE retry. No activar Main
+Push autorizado cumplido Web0fda12f/Desktopb6d3083/99eb7e7. Propia CI Web39658334073
+SUCCESS backend/frontend intento1; Desktop docs-only sin run nuevo. Consumidor
+Smart Rules LOCAL b8ffcbf con MISMA APIHumanSession/contrato humano, UUID/version/
+Decimal, sin IDs/DB/fallback/credencial Edge ni WRITE retry;387 Windows/Linux
+PASS. Solicitar NUEVO push Desktop de este bloque y su continuidad, verificar
+su propia CI sin atribuirle verde histórico. Después adaptar controller/worker
+existente y fuente de Reglas para UI opcional, misma sesión; no otro owner,
+cache/spool/timer ni dependencia de Actualizar. No activar Main
 ni mutaciones de reglas activas. Cuentas/root/autoridad/aceptación pendientes.
 Acción de ejecución y UUID, no nombre/versión históricos inventados ni acción actual.
 No declarar «sin ejecuciones» filtrando solo una página global; no introducir
 cache/spool/pager/arquitectura nueva, ejecución/ACK ni activar Main.
 Listado UI ya recorre cursores completos en worker, conteos consultados no
-atómicos; no backend agregado nuevo por este slice. Consumo Desktop Smart Rules,
+atómicos; no backend agregado nuevo por este slice. Wiring UI Smart Rules,
 activación/Edge/scheduler siguen pendientes; duplicar/delete publicados, CI arriba.
 No habilitar horarios ni activar Main por inferencia. No reutilizar feed sync
 de dispositivo como CRUD humano ni inventar equivalencia entre modelos.

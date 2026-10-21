@@ -112,13 +112,20 @@ de CRUD humano Smart Rules originalmente ausente, ejecución global sin filtro/s
 feed/runner de calendarios Edge pendientes. is_enabled no acredita autonomía;
 next_run_at null se conserva. No segundo scheduler ni cambio de DEC-035/082.
 
-Web0fda12f LOCAL añade el contrato humano Smart Rules aceptado2026-10-21:
+Web0fda12f publicado añade el contrato humano Smart Rules aceptado2026-10-21:
 5 operaciones en la API existente/scopes automation:read/write sobre smart_rules
 Core v7, sin migración/otra persistencia. Siempre crear pausada; PATCH/DELETE
 solo pausadas con If-Match/lock/version, activa409/stale412, decimales strings
 exactos y actor Core null. Feed/schema Edge intactos, sin comandos ni enable.
-297 Laravel+3 MariaDB reales PASS; CI nueva pendiente de push autorizado.
-Consumidor/wiring Desktop aún faltante; Main sigue Core, B no está finalizada.
+297 Laravel+3 MariaDB reales PASS locales; propia CI39658334073 SUCCESS
+backend/frontend intento1:297 Laravel/2965 aserciones,20 Node/audits/build PASS.
+Las3 Core reales no corren en CI standalone. Desktopb6d3083/99eb7e7 docs publicados
+sin run nuevo. Consumidor LOCAL b8ffcbf usa misma APIHumanSession, DTO Decimal,
+una página explícita/GET por UUID y create pausada/PATCH/DELETE versionados,
+WRITE único+GET separado sin retry ni falsa confirmación física.387 Windows/
+Linux focalizadas PASS, sin DB/hardware. No nueva API/session/scheduler/Core
+fallback. Nuevo push/CI y controller/fuente/UI pendientes; Main sigue Core,
+B no está finalizada ni DEC-088 offline implementada.
 
 d36da49 publicado conc558d5d extiende ese mismo consumidor con create/update de definiciones,
 no otra API/backend: POST201 con UUID e Idempotency-Key distintos, create

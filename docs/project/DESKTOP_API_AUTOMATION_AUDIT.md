@@ -389,7 +389,7 @@ permiso nativo; suite Edge Windows se interrumpió sin resultado, sustituida por
 la comprobación Linux, sin atribuirle aceptación Windows. No se modificó DB
 persistente. Evidencia histórica de auditoría, no de los endpoints posteriores.
 
-## Implementación Web0fda12f LOCAL,2026-10-21
+## Implementación Web0fda12f publicada,2026-10-21
 
 Cinco rutas humanas nuevas en backend existente; misma autenticación/scopes/
 sitio e idempotencia. SmartRuleRepository PHP usa la tabla canónica v7, no otro
@@ -403,8 +403,7 @@ tombstone409 sin resurrección; replay de key reproduce respuesta histórica.
 Páginas UUID ascendente/índice único existente, cursor firmado scoped; no total
 ni snapshot global. Ningún nuevo cache/worker/scheduler ni feed Edge modificado.
 
-34 nuevas HTTP+1 contractual incluidas en la suite de CI normal, aún sin run
-propio remoto. Suite local
+34 nuevas HTTP+1 contractual incluidas en la suite de CI normal. Suite local
 completa297 Laravel/2965 aserciones PASS15.02s SQLite memoria/sanitizado;
 48 finales PASS1232 aserciones2.36s. Tres adicionales MariaDB10.6.23/Core v7
 reales PASS25 aserciones1.80s: precisión/CHECK/soft-delete/estado físico intacto y
@@ -417,6 +416,38 @@ El primer fixture de rol operator falló por usar ese nombre en users.role;
 corregido a usuario (rol público operator), sin alterar auth ni enum.
 PHP-l8/Pint/diff PASS; comparación de TODAS las rutas/schemas OpenAPI previas
 byte-shape igual, manifest Mobile intacto. No dependencias/assets/UI/código Edge
-ni DB persistente cambiados. Publicación y CI remota Web nuevas pendientes de
-autorización de push; después consumidor Desktop con sesión compartida.
+ni DB persistente cambiados. Publicación autorizada cumplida Web0fda12f y
+Desktopb6d3083/99eb7e7. Propia CI Web39658334073 SUCCESS backend/frontend
+intento1:297 Laravel/2965 aserciones5.09s,20 Node, audits/build PASS. Las3 Core
+adicionales anteriores NO se atribuyen a esa CI. Desktop docs-only sin run nuevo.
 #27/Fase31 y B siguen abiertos; esto no es integración Main ni aceptación física.
+
+## Consumidor Desktop b8ffcbf LOCAL,2026-10-21
+
+APISmartRules llama al contrato humano publicado usando la MISMA
+APIHumanSession/cliente/config y revalidación de rol/sitio/scopes existentes.
+Lecturas: una página explícita con cursor opaco o una definición por UUID;
+DTO frozen conserva Decimal exacto, enteros/cero y updated_at nullable.
+Create siempre pausada/201/version1 con UUID e Idempotency-Key propios;
+PATCH parcial/If-Match/version+1 y DELETE204 vacío. No enable/pause, scheduler,
+credencial Edge ni ID/DB Core. La API sigue rechazando activas409 y stale412.
+
+Validar/desligar entrada plana antes de auth/I/O, sin floats ni redondeo para
+DECIMAL(12,4). Un WRITE y GET posterior separado: registered != current, GET
+coincidente no confirma respuesta perdida,403/404 no prueba borrado, ningún
+retry de WRITE. Cambio de sesión/config descarta payload previo, sin inventar
+rollback de una respuesta válida. No fuente/controller/UI/Main nuevos aún.
+
+32 nuevas +una guarda de inclusión en ambos jobs/paths de Linux. Suite final
+387 Windows3.153s/Linux2.403s PASS sin skips; incluye sesión/login/catálogos/
+monitoreo/control/Automation y controllers existentes. Linux sin red, código
+readonly y /tmp efímero, sin DB/hardware. Compile3/pip check/diff PASS.
+Contraste OpenAPI humano con sibling Web incluido; standalone omitirá solo ese
+caso, como los demás consumidores. Un primer fixture HTTP envolvía dos veces
+data/meta y falló antes de login; corregido a CatalogResponse(data), sin cambiar
+runtime ni auth para acomodar la prueba. No prueba física, UI integrada ni CI
+remota de este código local. Nuevo push requiere autorización.
+
+Después de su propia CI, adaptar controller/worker existente para operaciones
+Smart Rules y fuente de lectura/catálogos; conservar refresco automático en la
+UI posterior. #27 sigue OPEN y el alcance offline DEC-088/A13–A18 es obligatorio.
