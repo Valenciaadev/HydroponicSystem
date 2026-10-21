@@ -127,9 +127,15 @@ Linux focalizadas PASS, sin DB/hardware. No nueva API/session/scheduler/Core
 fallback. Propia CI39664964900 FAILURE ambos intento1 SOLO cuota uploader,
 1772/1727 UI/API ejecutadas PASS+9 omitidas/job, scripts31 amd64/media27 ARM64
 PASS; media amd64 SKIPPED, sin CI verde integral ni nuevos borrados/reruns.
-LOCAL6e685ea prepara controller heredando lifecycle existente con hooks de
+6e685ea publicado con3e9efe6 prepara controller heredando lifecycle existente con hooks de
 dominio y fuente completa/catálogos/DTO frozen.455 Windows/Linux PASS sin skips,
-sin DB/contratos/Edge nuevos. Nuevo push/CI y UI pendientes; Main sigue Core,
+sin DB/contratos/Edge nuevos. Propia CI39689732207 FAILURE ambos intento1 SOLO
+cuota uploader:1804/1759 UI/API ejecutadas PASS+9 omitidas/job,32 nuevas/job;
+scripts32 amd64/media27 ARM64 PASS, media amd64 SKIPPED. No verde integral.
+LOCALe7c90a5 conecta UI opcional reutilizando el lifecycle API de Automation,
+mismo login/timer/workers y editor con texto decimal exacto, sin Core/fallback
+en esa rama.477 Windows/Linux finales PASS, sin enable/pause ni nuevo backend.
+Nuevo push/CI y wiring Main pendientes; Main sigue Core,
 B no está finalizada ni DEC-088 offline implementada.
 
 d36da49 publicado conc558d5d extiende ese mismo consumidor con create/update de definiciones,

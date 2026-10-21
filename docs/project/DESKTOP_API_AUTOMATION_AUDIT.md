@@ -453,7 +453,7 @@ PASS; las32 del consumidor son31 ejecutadas+1 omitida/job. Scripts31 amd64 y27
 media ARM64 PASS; build/runtime/lifecycle/renders ejecutados PASS, media amd64
 y upload posterior SKIPPED. No CI integral verde, rerun ni nuevo borrado.
 
-## Controller/fuente Desktop6e685ea LOCAL,2026-10-21
+## Controller/fuente Desktop6e685ea publicado,2026-10-21
 
 APISmartRuleController hereda el lifecycle de APIAutomationController mediante
 hooks acotados de servicio/validación/resultado/mensaje; default Automation
@@ -477,9 +477,40 @@ cache/spool/nuevo timer. No inventar historial Smart desde calendarios.
 PASS sin skips, incluyendo vistas/controller Automation originales. Linux
 efímero sin red/DB/hardware, código readonly. Compile6/pip check/diff PASS.
 Ambos módulos añadidos a paths y suites de ambos jobs. Esa CI futura todavía
-NO ejecutó6e685ea; no confundirla con la del consumidor publicado.
+NO había ejecutado6e685ea. Publicación autorizada6e685ea/3e9efe6 cumplida después;
+propia CI39689732207 FAILURE ambos intento1 SOLO cuota artifacts:1813/1768 UI/API
+enumeradas,9 omitidas/job (1804/1759 ejecutadas PASS),19 controller+13 source
+por job. Scripts32 amd64/media27 ARM64 PASS; media amd64/upload posterior
+SKIPPED. No CI verde integral, nuevos borrados ni reruns.
 
-No cambios Main/vistas/contratos/DB/Edge todavía. Tras nuevo push autorizado y
-verificación de su CI, conectar opcionalmente fuente/controller a lista/editor
-existentes; mismo refresco automático/timer y login, con decimales exactos sin
-float/redondeo. #27/Fase31 OPEN; DEC-088/A13–A18 siguen obligatorios y pendientes.
+## Lista/editor API opcionales Desktope7c90a5 LOCAL,2026-10-21
+
+SmartRuleView acepta source/controller de la MISMA sesión, sin construir Core
+ni pedir actor local en esa ruta; Main aún no los inyecta. Reutiliza lifecycle
+API de Automation con hooks mínimos de mapping/título y su timer15s/workers;
+sin historial Smart inventado, cache/spool ni Actualizar obligatorio. Ocultar/
+logout/editor obsoleto descarta presentación, no aborta WRITE de proceso.
+Operador/sin writer es lectura. Activas visibles pero edit/delete/toggle
+bloqueados en botones Y métodos; no habilitación implícita. Crear pausada,
+editar solo PATCH cambiado/versionado y DELETE con confirmación; READ automático
+no reclasifica respuesta perdida ni reintenta WRITE.
+
+Editor API usa texto decimal exacto hasta4 lugares y validación humana
+existente, no QDoubleSpinBox2/float. Mantiene números originales al editar solo
+nombre; sobreprecisión/exponentes/coma/fuera de rango se rechazan, sin recorte
+a un prefijo válido. Campos Core originales intactos. Destino inactivo no se
+sustituye silenciosamente; permanece visible por key cuando falta nombre.
+
+17 nuevas+guarda CI.477 finales Windows6.137s/Linux5.889s PASS sin skips;
+186 focalizadas UI/Core Windows10.373s PASS. Compile5/pip check/diff PASS. Linux
+sin red/DB/hardware/código readonly. Capturas sintéticas Grafito en
+workspace/.hydrobox-review-20261021, editor con espacio1080p simulado inspeccionado;
+no acceptance nativa. Primer render Windows offscreen sin texto no cuenta como
+QA aprobada; Linux verificado. Primer fixture de limpieza Qt duplicaba delete
+de un hijo destruido, corregido en test sin modificar lifecycle productivo.
+Una invocación inicial incluyó test_rule_reads inexistente; corregida al módulo
+real test_rule_read_responsiveness, sin contar ese intento como suite verde.
+
+Nuevo push/CI propio pendiente. Después auditar Avisos/ACK humano y las rutas
+Core aún alcanzables, no habilitar Main por esta integración opcional.
+#27/Fase31 OPEN; DEC-088/A13–A18 siguen obligatorios y pendientes.

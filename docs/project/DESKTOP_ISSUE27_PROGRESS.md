@@ -21,10 +21,17 @@ DELETE con UUID/versión/Decimal, sin retry ni habilitación/DB.32 nuevas+guarda
 387 focalizadas Windows/Linux PASS sin skips, compile3/pip/diff PASS. Propia CI
 39664964900 FAILURE ambos intento1 SOLO cuota uploader:1772/1727 UI/API ejecutadas
 PASS+9 omitidas/job, scripts31 amd64/media27 ARM64 PASS; media amd64 SKIPPED,
-no CI integral verde ni nuevo borrado/rerun. Controller/fuente LOCAL6e685ea
+no CI integral verde ni nuevo borrado/rerun. Controller/fuente6e685ea publicado con3e9efe6
 reutiliza lifecycle/worker, catálogos/lista completa sin cache ni truncación;
-32 nuevas+guarda CI y455 Windows/Linux PASS, compile6/pip/diff PASS. Pendientes
-su push/CI y wiring lista/editor/Main; no operación física/offline ya implementada.
+32 nuevas+guarda CI y455 Windows/Linux PASS, compile6/pip/diff PASS. Propia CI
+39689732207 FAILURE ambos intento1 SOLO cuota uploader,1804/1759 UI/API ejecutadas
+PASS+9 omitidas/job;32 casos nuevos/job, scripts32 amd64/media27 ARM64 PASS.
+Media amd64 SKIPPED; no rerun/borrado ni CI integral verde.
+LOCALe7c90a5 conecta lista/editor API opcionales con misma sesión/timer/worker,
+precisión decimal4 y control de pausadas, sin fallback;17 nuevas+guarda CI y477
+Windows/Linux finales PASS, compile5/pip/diff PASS. Pendientes su push/CI y Main;
+no operación física/offline ya implementada. Siguiente tras push/CI: auditar
+Avisos/ACK humano con la misma API, no habilitar Main ni iniciar otra issue.
 Requisito obligatorio DEC-088/A13–A18 conservado, #27/Fase31 OPEN.
 
 2026-10-20: Web874339c y Desktopd6b973c/2a9b55c publicados por autorización.

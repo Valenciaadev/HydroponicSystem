@@ -553,10 +553,14 @@ create pausada/PATCH/DELETE versionado, sin retry/DB.32 nuevas+guarda CI y387
 focalizadas Windows/Linux PASS sin skips; compile3/pip/diff PASS. Propia CI
 39664964900 FAILURE ambos intento1 por cuota uploader:1772/1727 UI/API ejecutadas
 PASS+9 omitidas/job, scripts31 amd64/media27 ARM64 PASS; media amd64 SKIPPED,
-sin verde integral/borrado/rerun. LOCAL6e685ea prepara controller heredando
+sin verde integral/borrado/rerun.6e685ea publicado con3e9efe6 prepara controller heredando
 lifecycle existente y fuente completa/catálogos,32 nuevas+guarda CI y455
-Windows/Linux PASS, compile6/pip/diff PASS. Nuevo push/CI y wiring UI/Main
-pendientes, sin habilitación. Autoridad OFF/scheduler,
+Windows/Linux PASS, compile6/pip/diff PASS. Propia CI39689732207 FAILURE ambos
+intento1 SOLO cuota uploader,1804/1759 UI/API ejecutadas PASS+9 omitidas/job,
+32 controller/source por job. LOCALe7c90a5 conecta lista/editor opcionales con
+misma sesión/timer, decimales exactos y control de pausadas;477 Windows/Linux
+PASS sin skips, compile5/pip/diff. Nuevo push/CI y Main pendientes; no habilitación.
+Autoridad OFF/scheduler,
 root Main/cámara, cuentas, resto de ports y
 aceptación conservan límites/gates, no B completa.
 
@@ -592,9 +596,10 @@ implementados/aceptados en esta misma issue, no solo los ports online.
    e implementada/publicada Web0fda12f con CI propia39658334073 verde, sin cambiar
    feed Edge ni habilitación. Consumidor Desktop b8ffcbf/7f58485 publicado;
    CI39664964900 cuota uploader, sin fallo de tests ejecutados ni CI verde.
-   Controller/fuente LOCAL6e685ea probado; publicar con autorización/verificar CI,
-   después lista/editor opcionales con misma sesión/timer/worker, sin fallback,
-   enable/pause ni otra identidad.
+   Controller/fuente6e685ea/3e9efe6 publicado/CI39689732207 cuota uploader.
+   Lista/editor opcionales LOCALe7c90a5 probado con misma sesión/timer/worker,
+   sin fallback/enable/pause/otra identidad. Publicar con autorización y verificar
+   CI; después auditar Avisos (lectura/ACK humano) y rutas Core restantes.
    Contratos humanos restantes siguen pendientes según auditoría.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y

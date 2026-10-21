@@ -1,6 +1,26 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-21 — controlador/fuente Smart Rules preparados.** Push
+**Checkpoint2026-10-21 — lista/editor Smart Rules API opcionales preparados.**
+Push6e685ea/3e9efe6 autorizado y cumplido. Propia CI39689732207 sobre3e9efe6
+FAILURE ambos intento1 SOLO cuota uploader:1813/1768 UI/API enumeradas,
+9 omitidas/job (1804/1759 ejecutadas PASS),32 casos controller/source por job,
+scripts32 amd64/media27 ARM64 PASS; media amd64/upload posterior SKIPPED.
+Sin verde integral, nuevos borrados o reruns.
+Nuevo LOCALe7c90a5 conecta fuente/controller opcionales a SmartRuleView/editor
+existentes, misma sesión y lifecycle/timer15s reutilizados. Create pausada,
+PATCH parcial versionado/DELETE confirmado, activas solo lectura y sin toggle.
+Texto decimal exacto4 en editor/API, sin float/redondeo ni cambios de campos
+no editados; sin Core/actor/fallback en ruta API. Refresco/recuperación READ
+automáticos y guardas de hide/editor/logout; WRITE nunca se reintenta.
+17 nuevas+guarda CI;477 finales Windows6.137s/Linux5.889s PASS sin skips,
+186 regresiones UI/Core Windows10.373s PASS; compile5/pip/diff PASS. Render
+Linux sintético Grafito/editor con espacio1080p inspeccionado; no HIL/aceptación
+nativa. Main sigue Core: todavía NO inyecta estos ports. DEC-088 pendiente.
+Próximo gate: publicar e7c90a5 y continuidad con autorización/verificar CI;
+después auditar el siguiente port pendiente, Avisos (lectura y ACK humano),
+reutilizando la API Web/sesión existentes, sin activar Main ni otra arquitectura.
+
+Checkpoint previo, ya publicado: Push
 autorizado cumplido: Web0fda12f y Desktopb6d3083/99eb7e7 en sus ramas remotas.
 Propia CI Web39658334073 SUCCESS backend/frontend intento1 sobre0fda12f:
 297 Laravel/2965 aserciones5.09s,20 Node, Composer/npm audit y build PASS.
@@ -15,17 +35,14 @@ GET/lista y create pausada/PATCH/DELETE versionados. UUID propios, Decimal
 exacto, sin retry WRITE ni pérdida de incertidumbre, sin DB/Core/feed Edge.
 32 nuevas +guarda CI;387 focalizadas Windows3.153s/Linux2.403s PASS sin skips,
 compile3/pip check/diff PASS. Linux efímero sin red/DB/hardware y código readonly.
-Nuevo LOCAL6e685ea adapta lifecycle del controller existente mediante hooks
+6e685ea publicado con3e9efe6 adapta lifecycle del controller existente mediante hooks
 de dominio y subclase Smart Rules, sin duplicar worker/guardas/entrega Qt.
 APISmartRuleSource lee páginas completas y catálogos activos para editor;
 lista conserva reglas activas/destinos inactivos, sin cache/cap ni snapshot
 global prometido.32 nuevas+guarda CI;455 focalizadas Windows6.370s/Linux7.099s
 PASS sin skips, incluidas vistas/controller previos; compile6/pip/diff PASS.
-Sin wiring vista/Main, enable/pause, contratos/DB/Edge/hardware nuevos.
-Próximo gate: publicar6e685ea y continuidad con autorización/verificar su CI.
-Después conectar fuente/controller opcionales a lista/editor existentes de
-Reglas, mismo login/worker/timer, conservando Decimal exacto y lectura de activas;
-sin refresco manual obligatorio, retry WRITE, enable/pause ni activar Main.
+Wiring opcional de vista posterior e7c90a5 LOCAL arriba; sin Main/enable/pause,
+contratos/DB/Edge/hardware nuevos. No repetir pushes ya cumplidos.
 #27/Fase31 OPEN; DEC-088/A13–A18 siguen obligatorios y pendientes.
 
 **Requisito de cierre #27 añadido/aceptado2026-10-21: operación local offline
@@ -171,9 +188,10 @@ sin DB persistente. PHP-l8/Pint/diff PASS; todas las rutas/schemas OpenAPI previ
 y manifest Mobile intactos. Propia CI39658334073 SUCCESS ambos intento1,
 297 Laravel/2965 aserciones y20 Node/audits/build PASS. Consumidor Desktop
 preparado después enb8ffcbf/publicado con7f58485, CI39664964900 cuota uploader.
-Controller/fuente LOCAL6e685ea probado; wiring UI/Main aún pendiente, no hardware.
+Controller/fuente6e685ea publicado con3e9efe6, propia CI39689732207 cuota uploader.
+UI opcional LOCALe7c90a5 probada; Main pendiente, no hardware.
 Sync/runner de calendarios siguen faltantes; la gestión humana API ya no es
-contrato ausente; consumidor preparado, falta conectarlo a la vista Desktop.
+contrato ausente; consumidor/vista opcional preparados, falta integración Main.
 DESKTOP_API_AUTOMATION_AUDIT.md detalla deuda y limpieza cumplida.
 Main aún Core: migración NO terminada. DESKTOP_API_IDENTITY_MIGRATION.md
 delimita el orden. Sin transporte físico, cambios de esquema DB ni cambios
@@ -187,7 +205,7 @@ Web/Mobile sin VPN confirmado, sin deployment ni cambios en servidor.**
 
 | Repo / rama | Publicado | Último bloque local |
 |---|---|---|
-| Desktop `feature/db-v2` | `7f58485` autorizado; propia CI39664964900 FAILURE cuota uploader,1772/1727 UI/API ejecutadas PASS+9 omitidas/job | `6e685ea` controlador/fuente Smart Rules;455 Windows/Linux PASS, nuevo push/CI pendientes |
+| Desktop `feature/db-v2` | `3e9efe6` autorizado; propia CI39689732207 FAILURE cuota uploader,1804/1759 UI/API ejecutadas PASS+9 omitidas/job | `e7c90a5` lista/editor API opcionales;477 Windows/Linux PASS, nuevo push/CI pendientes |
 | Web `feature-valencia` | `0fda12f` autorizado; propia CI39658334073 SUCCESS backend/frontend intento1,297 Laravel/2965 aserciones,20 Node/audits/build PASS | limpio/sin nuevos commits |
 | Mobile `feature-valencia` | `468dd11`; código `7edf927` CI `38107521544` SUCCESS Node/JVM/lint/APK | sin cambios nuevos |
 
@@ -3028,18 +3046,21 @@ Decimal, sin IDs/DB/fallback/credencial Edge ni WRITE retry;387 Windows/Linux
 PASS en su corte. Propia CI39664964900 FAILURE ambos intento1 SOLO cuota uploader,
 UI/API1781/1736 enumeradas,9 omitidas/job (1772/1727 ejecutadas PASS),31 scripts
 amd64/media27 ARM64 PASS; media amd64 SKIPPED. Sin nuevo borrado/rerun ni verde
-integral. Preparación posterior LOCAL6e685ea comparte lifecycle del controller
+integral. Preparación posterior6e685ea publicada con3e9efe6 comparte lifecycle del controller
 existente y añade fuente de Reglas/catálogos:32 nuevas+guarda CI,455 focalizadas
-Windows/Linux PASS. Solicitar NUEVO push Desktop de este bloque y continuidad;
-verificar su propia CI sin atribuir verde histórico. Después conectar fuente/
-controller opcionales en lista/editor existentes, misma sesión/timer/worker;
-no otro owner/cache/spool/timer ni dependencia de Actualizar. No activar Main
+Windows/Linux PASS en su corte. Propia CI39689732207 FAILURE ambos intento1 SOLO
+cuota uploader,1804/1759 UI/API ejecutadas PASS+9 omitidas/job;32 casos nuevos
+por job/scripts32 amd64/media27 ARM64 PASS, media amd64 SKIPPED. No rerun/borrado.
+Wiring opcional LOCALe7c90a5 de lista/editor terminado y477 Windows/Linux PASS;
+no otro owner/cache/spool/timer ni dependencia de Actualizar. Solicitar NUEVO
+push Desktop de e7c90a5 y continuidad, verificar CI propia; después auditar
+Avisos (lectura y ACK humano) con misma sesión API y rutas Core restantes. No activar Main
 ni mutaciones de reglas activas. Cuentas/root/autoridad/aceptación pendientes.
 Acción de ejecución y UUID, no nombre/versión históricos inventados ni acción actual.
 No declarar «sin ejecuciones» filtrando solo una página global; no introducir
 cache/spool/pager/arquitectura nueva, ejecución/ACK ni activar Main.
 Listado UI ya recorre cursores completos en worker, conteos consultados no
-atómicos; no backend agregado nuevo por este slice. Wiring UI Smart Rules,
+atómicos; no backend agregado nuevo por este slice. Wiring Main de Smart Rules,
 activación/Edge/scheduler siguen pendientes; duplicar/delete publicados, CI arriba.
 No habilitar horarios ni activar Main por inferencia. No reutilizar feed sync
 de dispositivo como CRUD humano ni inventar equivalencia entre modelos.
