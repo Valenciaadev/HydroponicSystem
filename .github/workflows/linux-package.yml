@@ -23,6 +23,7 @@ on:
       - "tests/test_api_smart_rules.py"
       - "tests/test_api_smart_rule_controller.py"
       - "tests/test_api_smart_rule_source.py"
+      - "tests/test_api_smart_rule_views.py"
       - "tests/test_api_automation_writes.py"
       - "tests/test_api_automation_controller.py"
       - "tests/test_api_automation_views.py"
@@ -132,6 +133,7 @@ on:
       - "tests/test_api_smart_rules.py"
       - "tests/test_api_smart_rule_controller.py"
       - "tests/test_api_smart_rule_source.py"
+      - "tests/test_api_smart_rule_views.py"
       - "tests/test_api_automation_writes.py"
       - "tests/test_api_automation_controller.py"
       - "tests/test_api_automation_views.py"
@@ -380,6 +382,7 @@ jobs:
               tests.test_api_smart_rules \
               tests.test_api_smart_rule_controller \
               tests.test_api_smart_rule_source \
+              tests.test_api_smart_rule_views \
               tests.test_api_automation_writes \
               tests.test_api_automation_controller \
               tests.test_api_automation_views \
@@ -496,6 +499,7 @@ jobs:
               tests.test_api_smart_rules \
               tests.test_api_smart_rule_controller \
               tests.test_api_smart_rule_source \
+              tests.test_api_smart_rule_views \
               tests.test_api_automation_writes \
               tests.test_api_automation_controller \
               tests.test_api_automation_views \

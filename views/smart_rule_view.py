@@ -1,4 +1,5 @@
 from decimal import Decimal
+from functools import partial
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
@@ -23,6 +24,10 @@ from PyQt5.QtWidgets import (
 from models.repositories.actuator_repository import ActuatorRepository
 from models.repositories.sensor_repository import SensorRepository
 from services.smart_rule_service import SmartRuleService
+from controllers.api_smart_rule_controller import APISmartRuleController
+from services.api_client import APIError
+from services.api_smart_rules import _fields
+from views.api_smart_rule import APISmartRuleViewMixin
 from views.display import sharp_pixmap
 from views.title_bar import TitleBar
 from views.rule_errors import RuleInteractionExpired, public_rule_error, report_rule_failure
@@ -41,8 +46,9 @@ _ALLOWED_ACTUATOR_TYPES = {"water_pump", "light", "fan"}
 class SmartRuleDialog(QDialog):
     """Compact editor for the choices an operator can meaningfully control."""
 
-    def __init__(self, parent, sensors, actuators, rule=None):
+    def __init__(self, parent, sensors, actuators, rule=None, *, api_mode=False):
         super().__init__(parent)
+        self._api_mode = api_mode
         self.rule = rule or {}
         configure_modal_window(self)
         self.setWindowTitle("Editar regla inteligente" if rule else "Nueva regla inteligente")
@@ -95,10 +101,15 @@ class SmartRuleDialog(QDialog):
         self.direction.addItem("Baja hasta o queda por debajo", "below")
         form.addRow("Condición", self.direction)
 
-        self.threshold = QDoubleSpinBox()
-        self.threshold.setRange(-99999999.9999, 99999999.9999)
-        self.threshold.setDecimals(2)
-        self.threshold.setSingleStep(0.5)
+        if api_mode:
+            self.threshold = QLineEdit('0.0000')
+            self.threshold.setMaxLength(64)  # Keep over-precision visible for validation, never trim to a valid prefix.
+            self.threshold.setPlaceholderText('Hasta 4 decimales, con punto')
+        else:
+            self.threshold = QDoubleSpinBox()
+            self.threshold.setRange(-99999999.9999, 99999999.9999)
+            self.threshold.setDecimals(2)
+            self.threshold.setSingleStep(0.5)
         form.addRow("Umbral", self.threshold)
 
         self.actuator = QComboBox()
@@ -128,10 +139,15 @@ class SmartRuleDialog(QDialog):
         advanced.setHorizontalSpacing(18)
         advanced.setVerticalSpacing(9)
 
-        self.hysteresis = QDoubleSpinBox()
-        self.hysteresis.setRange(0, 99999999.9999)
-        self.hysteresis.setDecimals(2)
-        self.hysteresis.setValue(0.5)
+        if api_mode:
+            self.hysteresis = QLineEdit('0.5000')
+            self.hysteresis.setMaxLength(64)
+            self.hysteresis.setPlaceholderText('Hasta 4 decimales, con punto')
+        else:
+            self.hysteresis = QDoubleSpinBox()
+            self.hysteresis.setRange(0, 99999999.9999)
+            self.hysteresis.setDecimals(2)
+            self.hysteresis.setValue(0.5)
         advanced.addRow("Margen anti-oscilación", self.hysteresis)
         self.debounce = self._seconds(0, 3600, 30)
         advanced.addRow("Persistencia de condición", self.debounce)
@@ -155,6 +171,7 @@ class SmartRuleDialog(QDialog):
         actions = QHBoxLayout()
         status = QLabel(
             "Los cambios se guardan pausados." if not rule else
+            "Guardar no activa la regla." if api_mode else
             "Se conservará el estado actual al guardar."
         )
         status.setProperty("uiRole", "muted")
@@ -191,10 +208,16 @@ class SmartRuleDialog(QDialog):
         self.name.setText(rule["name"])
         self._select(self.sensor, rule["sensor_key"])
         self._select(self.direction, rule["direction_key"])
-        self.threshold.setValue(float(rule["threshold_value"]))
+        if self._api_mode:
+            self.threshold.setText(format(rule['threshold_value'], 'f'))
+        else:
+            self.threshold.setValue(float(rule["threshold_value"]))
         self._select(self.actuator, rule["actuator_key"])
         self._select(self.active_state, int(rule["active_state"]))
-        self.hysteresis.setValue(float(rule["hysteresis"]))
+        if self._api_mode:
+            self.hysteresis.setText(format(rule['hysteresis'], 'f'))
+        else:
+            self.hysteresis.setValue(float(rule["hysteresis"]))
         self.debounce.setValue(int(rule["debounce_seconds"]))
         self.cooldown.setValue(int(rule["cooldown_seconds"]))
         self.freshness.setValue(int(rule["freshness_seconds"]))
@@ -219,6 +242,11 @@ class SmartRuleDialog(QDialog):
             message = "No hay sensores activos disponibles."
         elif not self.actuator.currentData():
             message = "No hay actuadores compatibles disponibles."
+        elif self._api_mode:
+            try:
+                self.definition(None)
+            except APIError:
+                message = 'Revisa los valores: usa punto y hasta cuatro decimales, sin exponentes ni redondeo.'
         if message:
             self.validation_message.setText(message)
             self.validation_message.show()
@@ -228,6 +256,13 @@ class SmartRuleDialog(QDialog):
 
     def definition(self, created_by_user_id):
         active = int(self.active_state.currentData())
+        if self._api_mode:
+            return _fields(dict(name=self.name.text().strip(), sensor_key=self.sensor.currentData(),
+                                direction=self.direction.currentData(), threshold=self.threshold.text(),
+                                hysteresis=self.hysteresis.text(), debounce_seconds=self.debounce.value(),
+                                cooldown_seconds=self.cooldown.value(), freshness_seconds=self.freshness.value(),
+                                priority=self.priority.value(), actuator_key=self.actuator.currentData(),
+                                active_state=active, inactive_state=1 - active), partial=False)
         return {
             "name": self.name.text().strip(),
             "sensor_key": self.sensor.currentData(),
@@ -246,7 +281,7 @@ class SmartRuleDialog(QDialog):
         }
 
 
-class SmartRuleView(RuleReadLifecycle, QWidget):
+class SmartRuleView(APISmartRuleViewMixin, RuleReadLifecycle, QWidget):
     _rule_query_name = "list_rules"
     _rule_component = "smart_rules"
 
@@ -259,12 +294,21 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
         sensor_repository=None,
         actuator_repository=None,
         defer_load=False,
+        api_source=None,
+        api_controller=None,
     ):
         super().__init__(parent_app if not embed else None)
         self.parent_app = parent_app
-        self.service = service or SmartRuleService()
-        self.sensor_repository = sensor_repository or SensorRepository()
-        self.actuator_repository = actuator_repository or ActuatorRepository()
+        self._api_source, self._api_controller = api_source, api_controller
+        if api_controller is not None and (api_source is None
+                or not isinstance(api_controller, APISmartRuleController)
+                or api_controller.session is not api_source.session):
+            raise ValueError('Smart Rule reads and writes must share one API session.')
+        self._api_write_context, self._api_write_notice = None, ''
+        self.service = (service or SmartRuleService()) if api_source is None else None
+        self.sensor_repository = (sensor_repository or SensorRepository()) if api_source is None else None
+        self.actuator_repository = (actuator_repository or ActuatorRepository()) if api_source is None else None
+        defer_load = defer_load or api_source is not None
         self.rules = []
         self._init_rule_reads(defer_load)
 
@@ -300,6 +344,7 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
         self.refresh_button = refresh
         refresh.clicked.connect(self.refresh_async)
         create = QPushButton("Nueva regla")
+        self.create_button = create
         create.setProperty("variant", "primary")
         # Keep the Qt checked flag out of the domain interaction arguments.
         create.clicked.connect(lambda _checked=False: self.create_rule())
@@ -316,6 +361,7 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
         self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.container = QWidget()
+        self.rules_container = self.container
         self.container.setStyleSheet("background: transparent;")
         self.rules_layout = QVBoxLayout(self.container)
         self.rules_layout.setContentsMargins(0, 0, 8, 0)
@@ -327,8 +373,15 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
             self._pending_rules(loading=False)
         else:
             self.refresh()
+        if api_source is not None:
+            if api_controller is not None:
+                api_controller.changed.connect(self._sync_api_actions)
+                api_controller.completed.connect(self._api_completed)
+            self._sync_api_actions()
 
     def _user_id(self):
+        if self._api_source is not None:
+            return self._api_source.context()
         getter = getattr(self.parent_app, "get_authenticated_user_id", None)
         return getter() if callable(getter) else None
 
@@ -351,6 +404,9 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
 
     @staticmethod
     def _error(parent, error, operation="mutation"):
+        if parent._api_source is not None and not isinstance(error, RuleInteractionExpired):
+            parent._show_notice('No fue posible completar esta acción mediante la API. No se reintentó el guardado.', error=True)
+            return
         if isinstance(error, RuleInteractionExpired):
             parent._notify_rule_context_expired(error)
             return
@@ -373,11 +429,16 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
         self.rules = list(rules)
         self._show_notice()
         if not rules:
-            self.rules_layout.addWidget(EmptyStateCard("Aún no hay reglas inteligentes", "Crea una regla; se guardará pausada hasta que decidas activarla."))
+            self.rules_layout.addWidget(EmptyStateCard("Aún no hay reglas inteligentes",
+                'Crea una regla; se guardará pausada. La activación por API aún no está disponible.'
+                if self._api_source is not None else
+                "Crea una regla; se guardará pausada hasta que decidas activarla."))
         for rule in rules:
             self.rules_layout.addWidget(self._rule_card(rule))
 
     def _failed_rules(self, error):
+        if self._api_source is not None:
+            return APISmartRuleViewMixin._failed_rules(self, error)
         self._read_status = "error"
         report_rule_failure(error, "smart_rules", "refresh")
         self.refresh_button.setText("Actualizar")
@@ -408,14 +469,15 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
         unit = rule.get("unit_symbol") or ""
         actuator = rule.get("actuator_name") or rule["actuator_key"]
         action = "Encender" if rule["active_state"] else "Apagar"
+        number = self._api_number if self._api_source is not None else self._number
         details = QLabel(
-            f"Si {sensor} {direction} {self._number(rule['threshold_value'])} {unit} "
+            f"Si {sensor} {direction} {number(rule['threshold_value'])} {unit} "
             f"→ {action.lower()} {actuator}"
         )
         details.setWordWrap(True)
         layout.addWidget(details)
         policy = QLabel(
-            f"Margen {self._number(rule['hysteresis'])} · persistencia "
+            f"Margen {number(rule['hysteresis'])} · persistencia "
             f"{rule['debounce_seconds']} s · espera {rule['cooldown_seconds']} s · "
             f"prioridad {rule['priority']}"
         )
@@ -433,6 +495,12 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
         delete = QPushButton("Eliminar")
         delete.setProperty("variant", "danger")
         delete.clicked.connect(lambda: self.delete_rule(rule))
+        if self._api_source is not None:
+            for button in (edit, delete):
+                button.setProperty('apiDefinitionWrite', not rule['is_enabled'])
+                if rule['is_enabled']:
+                    button.setToolTip('Solo se pueden editar o eliminar reglas pausadas mediante la API.')
+            toggle.setToolTip('La activación y pausa por API todavía no están disponibles.')
         actions.addWidget(edit)
         actions.addWidget(toggle)
         actions.addWidget(delete)
@@ -442,6 +510,49 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
     @staticmethod
     def _number(value):
         return f"{Decimal(str(value)):.2f}".rstrip("0").rstrip(".")
+
+    @staticmethod
+    def _api_number(value):
+        return format(value, '.4f').rstrip('0').rstrip('.')
+
+    def _save_api_definition(self, rule=None):
+        controller = self._api_controller
+        if controller is None or not controller.can_submit() or (rule is not None and rule['is_enabled']):
+            return self._api_unavailable()
+        try:
+            context = self._interaction_context
+            source, generation = self._api_source, context[0][0]
+            catalogs = self._load_editor_catalogs(partial(source.editor_catalogs, expected_generation=generation), context)
+            if catalogs is None:
+                return
+            self._require_rule_context(context)
+            sensors, actuators = catalogs
+            if rule is not None and (rule['sensor_key'] not in {s.sensor_key for s in sensors}
+                                     or rule['actuator_key'] not in {a.actuator_key for a in actuators}):
+                raise APIError('invalid_response')  # Never silently substitute inactive/missing choices.
+            dialog = self._make_rule_dialog(lambda: SmartRuleDialog(
+                self, [dict(name=s.name, sensor_key=s.sensor_key, unit_symbol=s.unit_symbol) for s in sensors],
+                [dict(name=a.name, actuator_key=a.actuator_key, actuator_type=a.actuator_type) for a in actuators],
+                rule, api_mode=True))
+            initial = dialog.definition(None) if rule is not None else None
+            value = self._run_rule_dialog(dialog, context, lambda _owner: dialog.definition(None))
+            if value is None:
+                return
+            self._require_rule_context(context)
+            self._api_write_context, self._api_write_notice = context, ''
+            if rule is None:
+                accepted = controller.request_create(value)
+            else:
+                patch = {key: field for key, field in value.items() if field != initial[key]}
+                if not patch:
+                    self._api_write_context = None
+                    return
+                accepted = controller.request_update(rule['rule_uuid'], rule['version'], patch)
+            if not accepted:
+                self._api_write_context = None
+            self._sync_api_actions()
+        except Exception as error:
+            self._error(self, error, 'edit' if rule else 'create')
 
     def _dialog_data(self, rule=None):
         context = self._interaction_context or self._capture_rule_context()
@@ -462,6 +573,8 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
 
     @rule_list_mutation
     def create_rule(self):
+        if self._api_source is not None:
+            return self._save_api_definition()
         try:
             definition = self._dialog_data()
             if definition is not None:
@@ -476,6 +589,8 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
 
     @rule_list_mutation
     def edit_rule(self, rule):
+        if self._api_source is not None:
+            return self._save_api_definition(dict(rule))
         try:
             rule = dict(rule)  # Target/version/state belong to the opened editor, not a mutable card.
             definition = self._dialog_data(rule)
@@ -493,6 +608,8 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
 
     @rule_list_mutation
     def toggle_rule(self, rule):
+        if self._api_source is not None:
+            return self._api_unavailable()
         try:
             self._require_rule_context()
             if self._defer_load:
@@ -507,18 +624,29 @@ class SmartRuleView(RuleReadLifecycle, QWidget):
 
     @rule_list_mutation
     def delete_rule(self, rule):
+        if self._api_source is not None and (self._api_controller is None
+                or not self._api_controller.can_submit() or rule['is_enabled']):
+            return self._api_unavailable()
         try:
             target = dict(rule)
-            snapshot = SmartRuleDeleteSnapshot.capture(target) if self._defer_load else None
+            snapshot = SmartRuleDeleteSnapshot.capture(target) if self._defer_load and self._api_source is None else None
             answer = self._run_rule_confirmation(
                 exec_message_box, self, "Eliminar regla inteligente",
-                f"¿Eliminar ‘{target['name']}’? El equipo dejará de usarla cuando reciba la siguiente actualización.",
+                (f"¿Eliminar la definición pausada ‘{target['name']}’? No confirma la cancelación de acciones ya despachadas."
+                 if self._api_source is not None else
+                 f"¿Eliminar ‘{target['name']}’? El equipo dejará de usarla cuando reciba la siguiente actualización."),
                 icon=QMessageBox.Question, buttons=QMessageBox.Yes | QMessageBox.No,
                 default_button=QMessageBox.No,
             )
             if answer != QMessageBox.Yes:
                 return
             self._require_rule_context()
+            if self._api_source is not None:
+                self._api_write_context, self._api_write_notice = self._interaction_context, ''
+                if not self._api_controller.request_delete(target['rule_uuid'], target['version']):
+                    self._api_write_context = None
+                self._sync_api_actions()
+                return
             if self._defer_load:
                 self._start_smart_rule_delete(self.service.delete, snapshot)
                 return

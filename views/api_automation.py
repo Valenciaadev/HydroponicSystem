@@ -62,6 +62,14 @@ def definition_fields(flat, nutrients=None):
 
 
 class APIAutomationViewMixin:
+    _api_unavailable_title = 'Automatizaciones no disponibles'
+    _api_read_notice = 'Datos consultados en la API. El listado no es una instantánea global atómica.'
+
+    def _api_rows(self, snapshot):
+        if not isinstance(snapshot, APIAutomationSnapshot):
+            raise APIError('invalid_response')
+        return [rule_fields(item, snapshot.actuators, snapshot.nutrients) for item in snapshot.rules]
+
     def _poll_rules(self):
         if self._api_source is not None and self._accept_reads:
             try:
@@ -143,15 +151,11 @@ class APIAutomationViewMixin:
             if not current():
                 return
             try:
-                if not isinstance(snapshot, APIAutomationSnapshot):
-                    raise APIError('invalid_response')
                 scroll = self.scroll.verticalScrollBar().value()
-                self._loaded_rules([rule_fields(item, snapshot.actuators, snapshot.nutrients)
-                                    for item in snapshot.rules])
+                self._loaded_rules(self._api_rows(snapshot))
                 if self._read_status != 'ready':
                     return  # Keep a render failure visible until the existing timer retries.
-                self._show_notice(self._api_write_notice or
-                                  'Datos consultados en la API. El listado no es una instantánea global atómica.')
+                self._show_notice(self._api_write_notice or self._api_read_notice)
                 self.scroll.verticalScrollBar().setValue(scroll)
                 self._sync_api_actions()
             except Exception as error:
@@ -170,12 +174,14 @@ class APIAutomationViewMixin:
         self._read_status = 'error'
         self._clear_rules()
         self.rules = []
-        for card in (self.total_stat, self.enabled_stat, self.next_stat):
-            card.value_label.setText('—')
+        for name in ('total_stat', 'enabled_stat', 'next_stat'):
+            card = getattr(self, name, None)
+            if card is not None:
+                card.value_label.setText('—')
         self.refresh_button.setEnabled(True)
         self.refresh_button.setText('Actualizar')
         self.rules_layout.addWidget(EmptyStateCard(
-            'Automatizaciones no disponibles', 'Se volverá a consultar automáticamente.'))
+            self._api_unavailable_title, 'Se volverá a consultar automáticamente.'))
         self._show_notice('No se pudo consultar la API; no se ha confirmado una lista vacía.', error=True)
         self._sync_api_actions()
 
@@ -200,8 +206,9 @@ class APIAutomationViewMixin:
         allowed = (self._accept_reads and self.isVisible() and self._read_status == 'ready'
                    and owned and controller is not None and controller.can_submit())
         self.create_button.setEnabled(allowed)
-        history_allowed = self._api_history_allowed()
-        self.history_button.setEnabled(history_allowed)
+        history_allowed = hasattr(self, 'history_button') and self._api_history_allowed()
+        if hasattr(self, 'history_button'):
+            self.history_button.setEnabled(history_allowed)
         for button in self.rules_container.findChildren(type(self.create_button)):
             button.setEnabled(history_allowed if button.property('apiExecutionHistory') is True else
                               allowed and button.property('apiDefinitionWrite') is True)
