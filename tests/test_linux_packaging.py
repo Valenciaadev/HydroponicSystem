@@ -8,6 +8,14 @@ PACKAGING = ROOT / "packaging" / "linux"
 
 
 class LinuxPackagingTests(unittest.TestCase):
+    def test_api_smart_rule_preparation_runs_in_both_jobs_and_triggers_ci(self):
+        workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
+        for module in ('test_api_smart_rule_controller', 'test_api_smart_rule_source'):
+            self.assertEqual(len(re.findall(
+                r'^      - "tests/' + module + r'.py"$', workflow, re.MULTILINE,
+            )), 2)
+            self.assertEqual(workflow.count('tests.' + module + ' \\\n'), 2)
+
     def test_api_smart_rules_run_in_both_jobs_and_trigger_ci(self):
         workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(
