@@ -479,11 +479,12 @@ ejecución Linux/DB ni cierre de fase.
 
 Política de cuentas B aceptada DEC-089: Web abf4922 publicado protege bajas
 lógicas/último admin concurrente y aprobación con membresía atómica explícita.
-Web df73bfc local prepara schema aditivo y perfil/password propios en API
-existente;350 Laravel,6 MariaDB Windows/Linux y96 Desktop PASS. CI previa
-39713772186 falló en detector wait y cliente npm, corregidos/reproducidos
-localmente; nueva publicación/CI pendientes. Sigue gestión administrativa por
-sitio, consumidores y Main. No cierra B/#27 ni sustituye offline obligatorio.
+Web df73bfc publicado/CI39722815597 verde ambos: perfil/password propios,
+detector wait Linux/npm audit corregidos. Web fc619d7 local prepara lista/
+consulta/alta administrativa por sitio con grant atómico y dedupe mínimo sin
+fingerprint de password;374 Laravel,8 MariaDB Windows/Linux y96 Desktop PASS.
+Publicación/CI nueva pendientes. Sigue edición/estado/baja/reset de otras cuentas,
+consumidores y Main. No cierra B/#27 ni sustituye offline obligatorio.
 
 Ampliación aceptada2026-10-21 (DEC-088), **obligatoria antes de cerrar #27**:
 operación local Jetson sin servidor de sensores/actuadores/cámara y usuario

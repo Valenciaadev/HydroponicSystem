@@ -1,36 +1,38 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-21 — Recuperación completada; perfil propio API listo localmente.**
-Git real: Web feature-valencia HEAD df73bfc LOCAL; remoto abf4922. Desktop
-feature/db-v2 parte de f613e0c publicado; este checkpoint es documental, sin
-cambio de runtime. Mobile feature-valencia468dd11 limpio, sin cambios.
-Push autorizado abf4922/f613e0c cumplido. CI Web39713772186 FAILURE ambos:
-312 Laravel PASS; backend falló al observar waits concurrentes y frontend
-audit recibió400 del endpoint quick de npm; build/media/style de ese job
-SKIPPED. No verde remoto nuevo ni rerun/borrado de artifacts.
-Linux PHP8.3/MariaDB10.6.23 reprodujo bloqueo real que INNODB_TRX/LOCK_WAITS
-no mostraban. Detector corregido exige thread exacto + LOCK WAIT en engine
-status, sin imprimir filas/credenciales ni relajar protección de último admin.
-Node22/npm10 reprodujo fallo quick503; npm11.17.0 auditó el mismo lock con0
-vulnerabilidades. CI fija ese cliente y mantiene audit obligatorio.
-df73bfc añade columnas personales nullable/versionado preservando name/UUID;
-GET/PATCH perfil y PUT password propios en la MISMA API Sanctum. Ambos roles,
-scope estrecho profile:write, ETag UUID:versión, PATCH parcial y reglas Blade
-compartidas. Password actual revalidada bajo lock; revoca familias/grants y
-exige login normal. Refresh concurrente no elude revocación; sin retry WRITE.
-Evidencia previa a interrupción confirmada, no suites repetidas por inercia:
-350 Laravel/3313 aserciones23.06s,6 MariaDB/50 aserciones Windows5.05s y
-Linux53.00s,96 Desktop identidad/login/cámara1.106s PASS. Pint/sintaxis,
-20 contratos frontend/build/audit PASS; locks y manifiesto Mobile intactos.
-Recuperación: sin procesos de test/containers propios pendientes; staging
-Web explícito revisado y commit creado. Helpers/imagen de test fuera de Git.
-Sin DB persistente/servidor/SMTP/hardware. Main continúa Core; DEC-088 pendiente,
-B parcial y #27/Fase31 OPEN. Gate actual: autorizar push Web df73bfc a
-origin/feature-valencia + checkpoint Desktop a origin/feature/db-v2, verificar
-su CI y después preparar gestión administrativa API por sitio (listar/crear/
-editar/desactivar/reset de OTRA cuenta), reutilizando servicios. Primero
-definir dedupe de alta en auth sin fingerprints de password. Después
-consumidores Desktop/Main y offline; no cerrar/iniciar otra issue.
+**Checkpoint2026-10-21 — Perfil publicado/CI verde; listado/alta API preparados.**
+Push autorizado Web df73bfc y Desktop4881113 cumplido en sus ramas vigentes.
+CI propia Web39722815597 SUCCESS backend/frontend intento1:350 Laravel/3313
+aserciones5.69s,6 MariaDB/50 aserciones1.00s,20 frontend/audits/build PASS.
+Corrige realmente el detector wait Linux y npm audit que fallaban antes.
+Desktop docs-only sin ejecución nueva sobre4881113; último runtime39697606288
+sigue FAILURE por cuota uploader, no se inventa verde Desktop ni se borra nada.
+Git real: Web feature-valencia HEAD fc619d7 LOCAL, remoto df73bfc. Desktop
+feature/db-v2 parte de4881113 publicado, este checkpoint solo documental;
+Mobile feature-valencia468dd11 limpio/sin cambios. No cambios runtime Desktop.
+fc619d7 prepara GET lista/UUID y POST alta de OTRAS cuentas por sitio en la
+MISMA API Sanctum. user:read/write se emiten solo a admin; rol/estado/token/
+membresía revalidados, misma barrera ordenada de administradores que las bajas.
+Lista excluye actor/cuentas con cualquier membresía ajena; incluye solicitudes
+sin provisión. Páginas1..100 con búsqueda/filtros y cursor firmado scoped,
+no snapshot global ni hashes/IDs numéricos expuestos.
+Alta crea identidad activa+membresía+comprobante mínimo en una transacción auth.
+Comprobante solo actor/sitio/UUID operación/UUID creado/fecha, SIN payload o
+fingerprint de password. Cualquier repetición completada409+Location, nunca
+otra alta ni password nuevo; GET no prueba contraseña actual. Sin retry WRITE.
+Reglas personales compartidas, sin adopción de email/Core; bcrypt NUL rechazado
+como validación, no ValueError. PATCH/DELETE/reset administrativos aún NO existen.
+Verificación final local:374 Laravel/3538 aserciones25.49s,8 MariaDB/69 aserciones
+Windows7.00s/Linux77.50s (incluye alta duplicada y actor desactivado concurrentes),
+96 Desktop identidad/login/cámara1.242s PASS. Pint/sintaxis,20 frontend/build/
+audit0 PASS; locks/manifiesto Mobile intactos. Fixtures sintéticas, sin DB real/
+SMTP/servidor/hardware. Contenedores propios retirados; helpers/imagen fuera de Git.
+Gate actual: autorizar push Web fc619d7 a origin/feature-valencia y checkpoint
+Desktop a origin/feature/db-v2 para verificar CI nueva. Después implementar
+PATCH de datos/estado y baja lógica de OTRA cuenta con versión fuerte y
+AccountLifecycleService, más reset administrativo separado sin bypass propio;
+probar sitio/último admin/revocación/concurrencia. Después consumidores/Main y
+DEC-088 offline, aún obligatoria pendiente. B parcial; #27/Fase31 OPEN.
 Detalle: DESKTOP_API_ACCOUNTS_AUDIT.md y Web/docs/API_ACCOUNTS_IMPLEMENTATION.md.
 
 Checkpoint histórico — Avisos publicado; auditoría Usuarios/Preferencias

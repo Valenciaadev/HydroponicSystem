@@ -13,6 +13,20 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-21: push autorizado df73bfc/4881113 cumplido. CI Web39722815597
+SUCCESS ambos intento1:350 Laravel/3313 aserciones,6 MariaDB/50 y20 frontend/
+audits/build PASS. Detector Linux/npm corregidos verificados remotamente.
+Web fc619d7 LOCAL añade lista/consulta/alta administrativa de otras cuentas por
+sitio: misma API/auth, scopes solo admin, DTO explícito, cursor scoped y grant
+atómico. Comprobante mínimo sin payload/password fingerprints; repeat409+
+Location, no credencial reaplicada.374 Laravel/3538,8 MariaDB/69 Windows/Linux,
+96 Desktop identidad/login/cámara PASS; build/20 frontend/audit0/Pint/sintaxis
+PASS, locks/manifest intactos. Sin Main/DB real/servidor/hardware/SMTP.
+Falta push/CI nueva; después edición/estado/baja lógica/reset separados con
+versión fuerte y defensa de último admin existente. Consumidores/Main y
+DEC-088 siguen pendientes; B/#27 no terminan con esta unidad.
+
+Checkpoint histórico de perfil antes del push/CI confirmados arriba:
 2026-10-21:36fa72f/f613e0c documentales y Web abf4922 publicados; DEC-089.
 abf4922 protege bajas lógicas/último admin global y por sitio,
 rechazo conserva UUID/historial; aprobación/activación otorga membresía en
