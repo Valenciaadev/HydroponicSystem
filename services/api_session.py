@@ -55,9 +55,12 @@ class APIHumanSession:
         self._clear_locked()
         return ticket
 
-    def invalidate(self):
+    def invalidate(self, expected_generation=None):
         """Non-blocking local logout; does not assert remote revocation."""
         with self._state:
+            if expected_generation is not None and (type(expected_generation) is not int
+                                                     or expected_generation != self._generation):
+                return None
             return self._detach_locked()
 
     def _expires_locked(self):
@@ -179,6 +182,15 @@ class APIHumanSession:
         The trusted adapter must POST once, never retry an uncertain response.
         """
         return self._execute(operation, "alert:acknowledge", expected_generation,
+                             administrator=False)
+
+    def change_profile(self, operation, *, expected_generation):
+        """Own personal/password update, not permission to manage other users.
+
+        The trusted adapter binds the resource UUID to the current principal.
+        Server authorization and current-password checks remain authoritative.
+        """
+        return self._execute(operation, "profile:write", expected_generation,
                              administrator=False)
 
     def _execute(self, operation, scope, expected_generation, *, administrator):

@@ -15,8 +15,11 @@ from config.api import https_origin
 
 class APIError(Exception):
     """Public diagnostics never include response text, URLs or credentials."""
-    def __init__(self, code="unavailable"):
+    def __init__(self, code="unavailable", *, http_status=None):
         self.code = code
+        # Preserve only the bounded status, never the response body. Adapters
+        # can distinguish an explicit validation rejection from lost I/O.
+        self.http_status = http_status if type(http_status) is int and 100 <= http_status <= 599 else None
         messages = {
             "unauthorized": "La sesión API no es válida. Vuelve a iniciar sesión.",
             "forbidden": "La cuenta API no tiene acceso a este sitio.",
@@ -74,7 +77,7 @@ class HTTPSJSONTransport:
             req = Request(url, data=body, headers=request_headers, method=method)
             with self._opener.open(req, timeout=8) as response:
                 if response.status != expected:
-                    raise APIError(_status_code(response.status))
+                    raise APIError(_status_code(response.status), http_status=response.status)
                 chunks, size = [], 0
                 # read1 limits each socket read; a trickling response cannot keep
                 # renewing the inactivity timeout indefinitely. Deadline is
@@ -113,7 +116,7 @@ class HTTPSJSONTransport:
                 return envelope["data"]
         except HTTPError as error:
             error.close()
-            raise APIError(_status_code(error.code)) from None
+            raise APIError(_status_code(error.code), http_status=error.code) from None
         except APIError:
             raise
         except Exception:
