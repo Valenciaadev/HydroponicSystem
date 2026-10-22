@@ -488,11 +488,17 @@ CI propia39726180266 verde ambos intento1 (374 Laravel/8 MariaDB/20 frontend).
 servicios/reglas compartidas, grant/revocación atómicos y último admin protegido.
 402 Laravel/10 MariaDB Windows/Linux/96 Desktop PASS; sin nuevo schema/roles/
 reset propio; CI propia39727051115 SUCCESS ambos intento1. Consumidor342c93c
-LOCAL prepara nueve operaciones de cuentas/perfil sobre misma sesión, scope fijo
+publicado con5d500de prepara nueve operaciones de cuentas/perfil sobre misma sesión, scope fijo
 propio sin WRITE administrativo al operador, secretos fuera de DTO/persistencia
 y versiones/rechazo/incertidumbre sin replay.33 nuevas+guarda CI,670 regresiones
-Windows/Linux PASS. Gate push/CI; después owner/controller de worker/intents
-single-use y READ automático, formularios y Main. No cierra B/#27 ni sustituye offline obligatorio.
+Windows/Linux PASS. CI propia39747876073 FAILURE ambos solo cuota uploader,
+pruebas/runtime ejecutados PASS; sin verde integral/borrados/reruns.
+4ae3648 LOCAL prepara owner/controller reutilizando BackgroundCall, intento
+single-use y READ automático tras WRITE/conflicto, sin retries ni secretos en
+DTO/persistencia.37 nuevas+guarda CI;708 regresiones Windows/Linux PASS.
+Gate push/CI; después formularios/lista existentes de Usuarios/Mi cuenta con
+inyección API opcional y refresco automático; Main/DEC-088 pendientes.
+No cierra B/#27 ni sustituye offline obligatorio.
 
 Ampliación aceptada2026-10-21 (DEC-088), **obligatoria antes de cerrar #27**:
 operación local Jetson sin servidor de sensores/actuadores/cámara y usuario

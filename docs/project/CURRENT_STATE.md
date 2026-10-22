@@ -1,38 +1,41 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-21 — Cuentas Web publicadas/CI verde; consumidor Desktop preparado.**
-Push autorizado Web4786844 y Desktopafa0198 cumplido en sus ramas vigentes.
-CI propia Web39727051115 SUCCESS backend/frontend intento1:402 Laravel/3764
-aserciones5.83s,10 MariaDB/90 aserciones1.47s,20 frontend/audits/build PASS.
-Desktopafa0198 docs-only sin CI nueva; último runtime39697606288 sigue FAILURE
-por cuota uploader, no se inventa verde Desktop ni se borra nada.
-Git real: Web feature-valencia4786844 publicado/limpio. Desktop feature/db-v2
-342c93c LOCAL sobre afa0198 publicado, más este checkpoint documental.
-Mobile feature-valencia468dd11 limpio/sin cambios.
-342c93c prepara APIAccounts sobre UNA APIHumanSession/cliente existente:
-lista/consulta/alta/edición/estado/baja lógica/reset de OTRAS cuentas y perfil/
-password propios. UUID:versión en If-Match, cursor/filtros/páginas1..100,
-DTO frozen sin password/ID Core y datos personales fuera de repr. No nueva
-API/login, cache/DB, retry WRITE ni wiring de vistas/Main.
-change_profile usa scope FIJO profile:write para ambos roles, sin abrir WRITE
-administrativo al operador. Revalida me y descarta datos de otra generación/
-cliente/sitio. Crear usa un UUID de comprobante; repetir409 no se vuelve éxito.
-Password propia confirmada o incierta desprende SOLO su generación y exige
-login normal; un422 explícito conserva sesión. Logout best-effort no demuestra
-resultado del cambio. APIError solo añade HTTP status acotado, nunca cuerpo.
-33 pruebas nuevas y guarda CI en ambos jobs. Regresión670 Windows11.199s y
-Linux12.043s PASS sin skips;275 focales previas y65 tras ajuste equivalente de
-selección de método HTTP PASS. Compilación5/pip check/diff PASS; todo sintético,
-sin DB/cuentas reales/SMTP/servidor/hardware ni actualización de dependencias.
-Backend de cuentas ya cubre DEC-089 con servicios/permisos/último admin y
-revocación compartidos. El consumidor aún NO está seleccionado por las vistas.
-Gate actual: autorizar push342c93c y checkpoint documental a Desktop
-origin/feature/db-v2 para comprobar CI propia. Después controller/owner de
-cuentas y perfil en BackgroundCall, intents de secretos single-use y READ
-automático posterior a escrituras/conflictos, antes de conectar formularios
-existentes. Sin botón Actualizar obligatorio ni replay de mutaciones.
-Main Core y DEC-088 offline obligatoria siguen pendientes. B parcial;
-#27/Fase31 OPEN. Detalle: DESKTOP_API_ACCOUNTS_AUDIT.md.
+**Checkpoint2026-10-22 — Consumidor publicado; controller cuentas/perfil LOCAL.**
+Push autorizado342c93c/5d500de cumplido a Desktop origin/feature/db-v2.
+Propia CI39747876073 sobre5d500de FAILURE ambos intento1 SOLO cuota uploader:
+1921 UI/1876 API enumeradas,11 omitidas/job (1910/1865 ejecutadas PASS),
+scripts36 amd64/media27 ARM64 PASS. Builds/runtime/lifecycle ejecutados PASS;
+media amd64/upload posterior SKIPPED. Sin verde integral, borrados ni reruns.
+Web4786844 sigue publicado/CI39727051115 SUCCESS ambos; Mobile468dd11 sin cambios.
+Git real: Desktop feature/db-v2 4ae3648 LOCAL sobre5d500de publicado, más este
+checkpoint documental; Web/Mobile limpios. Nueva unidad reutiliza UNA
+APIHumanSession y BackgroundCall existente, sin nueva API/login/executor/DB.
+APIAccountController de aplicación mantiene un único slot de READ o WRITE+READ
+automático, fuera de Qt, con resultado de escritura separado de observación.
+Alta refresca primera página acotada; edición/baja/reset consultan UUID;
+perfil y rechazo de password propio consultan perfil. READ posterior no prueba
+password, no adopta por email ni convierte timeout/409/412 en éxito.
+Intents solo operación/UUID/versión; APIAccountAttempt copia/valida escalares,
+consume payload una vez y libera referencias antes del READ. Hide/close previo
+al inicio libera secretos pendientes; no interrumpe WRITE ya iniciado ni
+libera slot temprano. No se promete borrado físico de memoria Python.
+Guardas sesión/cliente/sitio/actor y entrega reentrante; datos tardíos descartados.
+Password propia confirmada/incierta exige login normal SOLO de su generación;
+rechazo422 mantiene sesión. Owner entrega aviso seguro de reautenticación,
+nunca al siguiente login. Root futuro debe retener owner y esperar busy al salir.
+37 nuevas+guarda CI en ambos jobs. Regresión708 Windows12.170s y Linux12.696s
+PASS sin skips,98 focales previas por plataforma PASS; compile5/pip check/diff
+PASS. Todo sintético, Linux sin red/montajes readonly; sin DB/cuentas reales,
+SMTP/servidor/hardware ni dependencias nuevas. Un test reentrante bloqueó su
+propio lock de sesión: causa corregida en el test; procesos de esa prueba
+identificados y detenidos. Verificación final sin procesos pendientes.
+Gate actual: autorizar push4ae3648 y checkpoint documental a Desktop
+origin/feature/db-v2 para verificar CI propia; después conectar este controller
+a formularios/lista existentes de Usuarios y Mi cuenta mediante inyección API
+opcional, refresco automático conservando filtros/UUID y guardas de modal.
+No otro formulario/login, botón Actualizar obligatorio ni replay de mutaciones.
+Vistas/Main NO conectados en esta unidad; Main Core y DEC-088 offline obligatoria
+siguen pendientes. B parcial; #27/Fase31 OPEN. Detalle: DESKTOP_API_ACCOUNTS_AUDIT.md.
 
 Checkpoint histórico — Avisos publicado; auditoría Usuarios/Preferencias
 (estado previo al schema/perfil preparado arriba).

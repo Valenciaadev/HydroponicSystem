@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-10-21
+Actualizado: 2026-10-22
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -27,12 +27,19 @@ de sitio explícita.4786844 publicado añade edición/estado/baja lógica/reset 
 cuenta con versión fuerte y servicios compartidos. Sin nuevo schema/cambio de
 rol/reset propio; revocación transaccional, último admin y token revalidados
 bajo bloqueo. CI propia39727051115 verde ambos intento1:402 Laravel/10 MariaDB/
-20 frontend. Consumidor Desktop342c93c LOCAL usa la misma APIHumanSession con
+20 frontend. Consumidor Desktop342c93c publicado con5d500de usa la misma APIHumanSession con
 DTO/versiones, GET por página y nueve operaciones, perfil con scope fijo para
 ambos roles sin abrir administración al operador. Sin retry/persistencia/Qt;
 password propia confirmada/incierta desprende solo su generación.670 regresiones
-API/vistas Windows/Linux PASS. Owner/formularios/Main pendientes; sin inferencia
-por email/ID ni backfill. No CI propia del consumidor hasta push autorizado.
+API/vistas Windows/Linux PASS. CI propia39747876073 FAILURE ambos solo cuota
+uploader,1910/1865 UI/API ejecutadas PASS+11 omitidas/job; sin verde integral.
+4ae3648 LOCAL prepara owner/controller de aplicación y single-use attempt:
+BackgroundCall existente, mismo slot WRITE+READ automático, secretos liberados
+antes de readback/si no comenzó al cerrar. No aborta WRITE iniciado ni promete
+rollback; no replay ni prueba de password por GET. Guardas de generación/actor/
+cliente/sitio y aviso de relogin propio, sin entregarlo a otra sesión.
+708 regresiones Windows/Linux PASS sin skips. Formularios/Main pendientes;
+sin inferencia por email/ID, backfill, otro executor o cache/DB.
 Ver DESKTOP_API_ACCOUNTS_AUDIT.md.
 
 ### Aplicaciones y datos actuales

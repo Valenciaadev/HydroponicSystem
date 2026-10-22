@@ -1,6 +1,6 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-21. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+2026-10-22. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
@@ -29,16 +29,25 @@ y96 Desktop0.995s PASS;20 frontend/build/audit0/Pint/sintaxis/locks PASS.
 Carreras reales: reset obsoleto412 y admin suspendido401 sin dejar cero admins.
 Push4786844/afa0198 cumplido; CI propia Web39727051115 SUCCESS ambos intento1:
 402 Laravel/10 MariaDB/20 frontend/audits/build PASS.
-Consumidor Desktop342c93c LOCAL prepara cuentas/perfil sobre la misma sesión
+Consumidor Desktop342c93c publicado con5d500de prepara cuentas/perfil sobre la misma sesión
 API; scope fijo propio para ambos roles, admin solo otras cuentas, sin DTO de
 secretos/retry/DB ni otro login.33 pruebas nuevas+guarda CI;670 regresiones
 Windows11.199s/Linux12.043s PASS sin skips,65 finales tras ajuste equivalente
 de método HTTP/compile5/pip/diff PASS. Password propia confirmada/incierta exige
 login normal solo para su generación; rechazo422 conserva sesión.
-Falta autorización push/CI propia; después owner/controller en worker, intents
-de secretos single-use y READ automático tras escritura/conflicto, antes de
-formularios existentes. Main y
-DEC-088 siguen pendientes; B/#27 no terminan con esta unidad.
+Push342c93c/5d500de autorizado/cumplido; CI propia39747876073 FAILURE ambos
+solo cuota uploader,1910/1865 UI/API ejecutadas PASS+11 omitidas/job,
+scripts36 amd64/media27 ARM64 PASS; media amd64 SKIPPED, no verde integral.
+4ae3648 LOCAL prepara owner/controller en BackgroundCall existente, intento
+single-use de secretos y READ automático tras escritura/conflicto. Un slot,
+sin otro executor/cache/login ni replay. Cancelar presentación libera secretos
+si no comenzó; WRITE iniciado termina y slot sigue ocupado. Relogin propio
+solo para su generación, sin datos tardíos al siguiente usuario.
+37 nuevas+guarda CI;708 regresiones Windows12.170s/Linux12.696s PASS sin skips,
+compile5/pip/diff PASS. Sin DB/cuentas reales/SMTP/hardware.
+Gate push/CI propia; después conectar formularios/lista existentes de Usuarios
+y Mi cuenta por inyección API opcional/refresco automático. Main y DEC-088
+siguen pendientes; B/#27 no terminan con esta unidad.
 
 Checkpoint histórico de perfil antes del push/CI confirmados arriba:
 2026-10-21:36fa72f/f613e0c documentales y Web abf4922 publicados; DEC-089.
