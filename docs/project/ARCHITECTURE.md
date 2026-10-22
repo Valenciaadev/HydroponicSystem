@@ -20,12 +20,15 @@ membresía explícita entre entradas Blade; conexión auth, no Core. Schema y
 perfil propios publicados en Web df73bfc: columnas nullable sin
 inferir nombres, GET/PATCH profile y PUT password sobre Sanctum existente,
 ETag UUID:versión, reglas compartidas y revocación transaccional. Gestión API
-administrativa parcial fc619d7 LOCAL: GET lista/UUID y POST alta con grant
+administrativa fc619d7 publicada: GET lista/UUID y POST alta con grant
 atómico en auth; comprobante mínimo sin payload/password fingerprints, repeat
 completado409+Location sin reescribir credenciales. Scopes solo admin y frontera
-de sitio explícita. Edición/baja/reset/consumidores/Main siguen pendientes;
-no inferencia por email/ID ni backfill. CI39722815597 sobre df73bfc verde ambos;
-la propia de fc619d7 aún pendiente de push.
+de sitio explícita.4786844 LOCAL añade edición/estado/baja lógica/reset de OTRA
+cuenta con versión fuerte y servicios compartidos. Sin nuevo schema/cambio de
+rol/reset propio; revocación transaccional, último admin y token revalidados
+bajo bloqueo.402 Laravel,10 MariaDB Windows/Linux y96 Desktop PASS. Consumidores/
+Main pendientes; sin inferencia por email/ID ni backfill. CI propia fc619d7
+39726180266 verde ambos intento1; no acredita el código local4786844.
 Ver DESKTOP_API_ACCOUNTS_AUDIT.md.
 
 ### Aplicaciones y datos actuales

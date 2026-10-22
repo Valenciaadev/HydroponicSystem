@@ -1,16 +1,16 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-21 — Perfil publicado/CI verde; listado/alta API preparados.**
-Push autorizado Web df73bfc y Desktop4881113 cumplido en sus ramas vigentes.
-CI propia Web39722815597 SUCCESS backend/frontend intento1:350 Laravel/3313
-aserciones5.69s,6 MariaDB/50 aserciones1.00s,20 frontend/audits/build PASS.
-Corrige realmente el detector wait Linux y npm audit que fallaban antes.
-Desktop docs-only sin ejecución nueva sobre4881113; último runtime39697606288
+**Checkpoint2026-10-21 — Lista/alta publicadas/CI verde; mutaciones API de cuentas locales.**
+Push autorizado Web fc619d7 y Desktopd20b532 cumplido en sus ramas vigentes.
+CI propia Web39726180266 SUCCESS backend/frontend intento1:374 Laravel/3538
+aserciones5.73s,8 MariaDB/69 aserciones1.17s,20 frontend/audits/build PASS.
+La CI anterior39722815597 sobre df73bfc también verde, sin reruns.
+Desktop docs-only sin ejecución nueva sobre d20b532; último runtime39697606288
 sigue FAILURE por cuota uploader, no se inventa verde Desktop ni se borra nada.
-Git real: Web feature-valencia HEAD fc619d7 LOCAL, remoto df73bfc. Desktop
-feature/db-v2 parte de4881113 publicado, este checkpoint solo documental;
+Git real: Web feature-valencia HEAD4786844 LOCAL, remoto fc619d7. Desktop
+feature/db-v2 parte de d20b532 publicado, este checkpoint solo documental;
 Mobile feature-valencia468dd11 limpio/sin cambios. No cambios runtime Desktop.
-fc619d7 prepara GET lista/UUID y POST alta de OTRAS cuentas por sitio en la
+fc619d7 publica GET lista/UUID y POST alta de OTRAS cuentas por sitio en la
 MISMA API Sanctum. user:read/write se emiten solo a admin; rol/estado/token/
 membresía revalidados, misma barrera ordenada de administradores que las bajas.
 Lista excluye actor/cuentas con cualquier membresía ajena; incluye solicitudes
@@ -21,17 +21,24 @@ Comprobante solo actor/sitio/UUID operación/UUID creado/fecha, SIN payload o
 fingerprint de password. Cualquier repetición completada409+Location, nunca
 otra alta ni password nuevo; GET no prueba contraseña actual. Sin retry WRITE.
 Reglas personales compartidas, sin adopción de email/Core; bcrypt NUL rechazado
-como validación, no ValueError. PATCH/DELETE/reset administrativos aún NO existen.
-Verificación final local:374 Laravel/3538 aserciones25.49s,8 MariaDB/69 aserciones
-Windows7.00s/Linux77.50s (incluye alta duplicada y actor desactivado concurrentes),
-96 Desktop identidad/login/cámara1.242s PASS. Pint/sintaxis,20 frontend/build/
+como validación, no ValueError. Nuevo4786844 añade PATCH datos/estado, DELETE
+lógico y PUT reset de OTRA cuenta con If-Match UUID:versión. Comparte validación
+personal/perfil y AccountLifecycleService; no nuevo schema, cambio de rol,
+reset propio sin contraseña actual ni segunda autoridad. Approval/grant/save
+atómicos; versión avanza también al reactivar solo acceso. Baja/reset revocan
+familias/grants del destinatario, preservan identidad/historial y sesión admin.
+Revalidación bajo bloqueo rechaza actor revocado o versión antigua; sin replay.
+Verificación final local4786844:402 Laravel/3764 aserciones29.56s,10 MariaDB/90
+Windows9.15s/Linux120.81s, incluida espera real del reset obsoleto412 y dos
+administradores que intentan desactivarse mutuamente (perdedor401, queda uno).
+96 Desktop identidad/login/cámara0.995s PASS. Pint/sintaxis,20 frontend/build/
 audit0 PASS; locks/manifiesto Mobile intactos. Fixtures sintéticas, sin DB real/
 SMTP/servidor/hardware. Contenedores propios retirados; helpers/imagen fuera de Git.
-Gate actual: autorizar push Web fc619d7 a origin/feature-valencia y checkpoint
+Gate actual: autorizar push Web4786844 a origin/feature-valencia y checkpoint
 Desktop a origin/feature/db-v2 para verificar CI nueva. Después implementar
-PATCH de datos/estado y baja lógica de OTRA cuenta con versión fuerte y
-AccountLifecycleService, más reset administrativo separado sin bypass propio;
-probar sitio/último admin/revocación/concurrencia. Después consumidores/Main y
+consumidor Desktop de cuentas/perfil con UNA APIHumanSession, DTO/versiones y
+permisos propios vs administrativos, antes de conectar formularios existentes.
+Sin otro login, cache de contraseñas o DB directa. Después integración Main y
 DEC-088 offline, aún obligatoria pendiente. B parcial; #27/Fase31 OPEN.
 Detalle: DESKTOP_API_ACCOUNTS_AUDIT.md y Web/docs/API_ACCOUNTS_IMPLEMENTATION.md.
 

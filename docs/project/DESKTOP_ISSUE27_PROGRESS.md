@@ -13,17 +13,22 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-2026-10-21: push autorizado df73bfc/4881113 cumplido. CI Web39722815597
-SUCCESS ambos intento1:350 Laravel/3313 aserciones,6 MariaDB/50 y20 frontend/
-audits/build PASS. Detector Linux/npm corregidos verificados remotamente.
-Web fc619d7 LOCAL añade lista/consulta/alta administrativa de otras cuentas por
+2026-10-21: push autorizado fc619d7/d20b532 cumplido. CI Web39726180266
+SUCCESS ambos intento1:374 Laravel/3538 aserciones,8 MariaDB/69 y20 frontend/
+audits/build PASS. La anterior df73bfc/39722815597 también verde.
+Web fc619d7 publicado añade lista/consulta/alta administrativa de otras cuentas por
 sitio: misma API/auth, scopes solo admin, DTO explícito, cursor scoped y grant
 atómico. Comprobante mínimo sin payload/password fingerprints; repeat409+
 Location, no credencial reaplicada.374 Laravel/3538,8 MariaDB/69 Windows/Linux,
 96 Desktop identidad/login/cámara PASS; build/20 frontend/audit0/Pint/sintaxis
 PASS, locks/manifest intactos. Sin Main/DB real/servidor/hardware/SMTP.
-Falta push/CI nueva; después edición/estado/baja lógica/reset separados con
-versión fuerte y defensa de último admin existente. Consumidores/Main y
+Web4786844 LOCAL completa PATCH datos/estado, baja lógica y reset separado de
+OTRA cuenta, versión fuerte y servicios/último admin existentes. No cambio de
+rol/reset propio/schema.402 Laravel/3764,10 MariaDB/90 Windows9.15s/Linux120.81s
+y96 Desktop0.995s PASS;20 frontend/build/audit0/Pint/sintaxis/locks PASS.
+Carreras reales: reset obsoleto412 y admin suspendido401 sin dejar cero admins.
+Falta autorización push/CI propia; después consumidor Desktop de cuentas/perfil
+en la misma sesión API y formularios existentes. Main y
 DEC-088 siguen pendientes; B/#27 no terminan con esta unidad.
 
 Checkpoint histórico de perfil antes del push/CI confirmados arriba:

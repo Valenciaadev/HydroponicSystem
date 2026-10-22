@@ -575,11 +575,14 @@ PASS+10 omitidas/job, media amd64 SKIPPED. Auditoría Usuarios/Preferencias
 completada: DESKTOP_API_ACCOUNTS_AUDIT.md. Política de preservación/bajas/
 provisión aceptada DEC-089;36fa72f/f613e0c y Web abf4922 publicados.
 Web df73bfc y Desktop4881113 publicados; CI Web39722815597 SUCCESS ambos intento1:
-350 Laravel,6 MariaDB,20 frontend/audits/build. fc619d7 Web LOCAL prepara
+350 Laravel,6 MariaDB,20 frontend/audits/build. fc619d7 Web publicado añade
 lista/consulta/alta administrativa por sitio, misma auth y dedupe mínimo sin
 fingerprint de password.374 Laravel,8 MariaDB Windows/Linux y96 Desktop PASS.
-Falta push/CI nueva; edición/estado/baja/reset y consumidores pendientes;
-no Main migrado.
+CI propia39726180266 SUCCESS ambos intento1:374 Laravel,8 MariaDB,20 frontend.
+4786844 LOCAL completa edición/estado/baja lógica/reset de otras cuentas con
+ETag y servicios existentes;402 Laravel/10 MariaDB Windows/Linux/96 Desktop
+PASS. Gate push/CI nueva; después consumidor Desktop de cuentas/perfil y
+formularios existentes. No Main migrado.
 Autoridad OFF/scheduler,
 root Main/cámara, cuentas, resto de ports y
 aceptación conservan límites/gates, no B completa.
@@ -624,9 +627,9 @@ implementados/aceptados en esta misma issue, no solo los ports online.
    actualización automática, sin Main; CI39697606288 cuota uploader.
    Auditoría Usuarios/Preferencias completada; política aceptada DEC-089 en
    DESKTOP_API_ACCOUNTS_AUDIT.md. Web abf4922 publicado protege bajas/aprobación;
-   df73bfc publicado/CI verde prepara esquema/perfil propio; fc619d7 local
-   lista/consulta/alta. Edición/estado/baja/reset API y rutas Core restantes
-   pendientes.
+   df73bfc y fc619d7 publicados/CI verde preparan esquema/perfil propio y
+   lista/consulta/alta.4786844 local completa edición/estado/baja/reset API;
+   consumidor Desktop de cuentas/perfil y rutas Core restantes pendientes.
    Contratos humanos restantes siguen pendientes según auditoría.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
@@ -642,10 +645,12 @@ implementados/aceptados en esta misma issue, no solo los ports online.
    membresía corregidas en abf4922 publicado, con política DEC-089 aceptada.
    Schema personal y perfil/password propios compartiendo reglas Blade
    publicados en df73bfc/CI verde; campos nullable preservan datos sin inferencia.
-   fc619d7 local prepara lista/consulta/alta con dedupe en auth sin fingerprint
-   de password; repeat409+Location, no credenciales reaplicadas. Tras publicar/
-   verificar CI: edición/estado/baja/reset de otras cuentas con versiones fuertes
-   y defensa de último admin existente; después consumidor Desktop.
+   fc619d7 publicado/CI39726180266 verde prepara lista/consulta/alta con dedupe
+   en auth sin fingerprint de password; repeat409+Location, no credenciales
+   reaplicadas.4786844 local añade edición/estado/baja/reset de otras cuentas,
+   versiones fuertes, último admin y token revalidados bajo bloqueo. No schema/
+   roles/reset propio nuevos. Tras push autorizado/CI: consumidor Desktop de
+   cuentas/perfil con la misma sesión API, después formularios existentes.
 4. Integrar Main y cámara con UNA instancia API. Retirar del arranque normal
    login Core, selección de rol que pretenda autorizar y login API adicional
    de cámara; retirar DB directa de las rutas migradas. Probar ambos roles,
