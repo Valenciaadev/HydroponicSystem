@@ -40,12 +40,19 @@ rollback; no replay ni prueba de password por GET. Guardas de generación/actor/
 cliente/sitio y aviso de relogin propio, sin entregarlo a otra sesión.
 708 regresiones Windows/Linux PASS sin skips. CI39854211919 FAILURE ambos solo
 cuota uploader; pruebas ejecutadas PASS, sin verde integral.
-16b78f6 LOCAL conecta SettingsDialog existente al owner opcional: GET/PATCH perfil
+16b78f6 publicado condd476fa conecta SettingsDialog existente al owner opcional: GET/PATCH perfil
 versionado, refresh automático al guardar/conflicto y poll15s visible; preserva
 borradores/versiones, nombres legacy y QSettings local. Hide descarta entrega,
 no WRITE iniciado; guards contexto y destrucción reentrante.847 regresiones y24
-finales por Windows/Linux PASS. Formularios Usuarios/password propio UI/Main
-pendientes; sin inferencia por email/ID, backfill, otro executor o cache/DB.
+finales por Windows/Linux PASS. CI39857630592 FAILURE ambos solo cuota uploader;
+pruebas/runtime ejecutados PASS, sin verde integral.
+8d7b592 LOCAL conecta Usuarios existente al mismo owner/sesión: páginas50 con
+búsqueda/rol/cursor server-side, timer15s y refresco automático tras mutación,
+sin replay ni adoptar email. Alta/PATCH/baja/reset de OTRA cuenta usan formularios
+existentes, UUID/ETag y permisos admin; reset explícito separado del guardado.
+Hide libera entrega/payload pendiente, no WRITE iniciado.35 nuevas+guarda CI;
+881 regresiones y70 finales Windows/Linux PASS sin skips. Password propio UI/
+Main/cierre/DEC-088 pendientes; sin inferencia Core, backfill, executor/cache/DB.
 Ver DESKTOP_API_ACCOUNTS_AUDIT.md.
 
 ### Aplicaciones y datos actuales

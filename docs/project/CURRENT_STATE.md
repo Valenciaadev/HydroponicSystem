@@ -1,40 +1,43 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-22 — Controller publicado; formulario Mi cuenta API LOCAL.**
-Push autorizado4ae3648/12a2ad3 cumplido a Desktop origin/feature/db-v2.
-Propia CI39854211919 sobre12a2ad3 FAILURE ambos intento1 SOLO cuota uploader:
-1958 UI/1913 API enumeradas,11 omitidas/job (1947/1902 ejecutadas PASS),
-scripts37 amd64/media27 ARM64 PASS. Builds/runtime/lifecycle ejecutados PASS;
+**Checkpoint2026-10-22 — Mi cuenta publicado; formularios Usuarios API LOCALES.**
+Push autorizado16b78f6/dd476fa cumplido a Desktop origin/feature/db-v2.
+Propia CI39857630592 sobredd476fa FAILURE ambos intento1 SOLO cuota uploader:
+1982 UI/1937 API enumeradas,11 omitidas/job (1971/1926 ejecutadas PASS),
+scripts38 amd64/media27 ARM64 PASS. Builds/runtime/lifecycle ejecutados PASS;
 media amd64/upload posterior SKIPPED. Sin verde integral, borrados ni reruns.
 Web4786844 publicado/CI39727051115 SUCCESS ambos; Mobile468dd11 sin cambios.
-Git real: Desktop feature/db-v2 16b78f6 LOCAL sobre12a2ad3 publicado, más este
+Git real: Desktop feature/db-v2 8d7b592 LOCAL sobredd476fa publicado, más este
 checkpoint documental; Web/Mobile limpios. La demo Mobile de presentación quedó
 fuera de los repositorios y no acredita B, offline real ni cierre de #27.
 
-16b78f6 conecta por inyección opcional SettingsDialog EXISTENTE al mismo
-APIAccountController/APIHumanSession: GET perfil al abrir, PATCH parcial
-versionado una vez y READ automático tras escritura/conflicto. Sin Core dict/
-servicio en rama API, otro backend/login/executor/cache/DB ni password persistido.
-Poll15s solo visible recupera errores; conserva borrador y versión base al editar.
-Conflict/readback muestra verdad del servidor sin repetir WRITE ni convertir
-incertidumbre en éxito. Si falta READ posterior, deshabilita versión vieja hasta
-recuperación automática. Nombres legacy completos no se dividen por suposición;
-campos estructurados preservan apellidos. Apariencia sigue QSettings local.
-Hide libera entrega/PII, descarta solo su intención pendiente, nunca aborta
-WRITE iniciado ni libera busy temprano. Guards sesión/actor/cliente/sitio,
-destrucción durante señales y presentación descartada; otro login no se adopta.
-Root futuro conserva owner y espera busy al salir; Main sigue Core sin cambios.
+8d7b592 conecta por inyección opcional lista y formularios EXISTENTES Usuarios
+al mismo APIAccountController/APIHumanSession, no otro backend/login/executor/
+cache/DB/actor Core. APIUsersViewMixin presenta DTOs UUID/versiones, páginas50
+de activos (como Core previo), búsqueda/rol server-side y Anterior/Siguiente,
+sin falso total global. Reutiliza timer15s visible; debounce250ms de búsqueda.
+WRITE único con ETag; READ-back del owner y consulta automática de la página
+con los filtros/cursor actuales, también tras rechazo/incertidumbre. No replay,
+adopción por email ni password confirmado por GET. Error no es lista vacía
+exitosa. Modal abierto conserva borrador/versión; al cerrar refresca solo.
+Alta usa formulario existente; edición parcial conserva apellidos nullable y
+nombre legacy sin dividirlo. Desactivación reutiliza cadena de confirmaciones.
+Reset de OTRA cuenta explícito/separado, sin combinar PATCH y PUT ni cambiar rol.
+Password literal sin trim/hash/persistencia; campo limpiado al admitir también
+si está visible. Cierre libera payload aún no iniciado; WRITE iniciado termina
+sin liberar busy temprano. Guards generación/actor/cliente/sitio, filtros y
+destrucción reentrante. Main Core intacto; root futuro conserva owner/espera busy.
 
-24 nuevas+guarda CI ambos jobs. Regresión847 Windows59.726s/Linux98.145s PASS
-sin skips; después guardas finales,108 focales Windows13.719s/Linux17.893s y24
-finales Windows2.463s/Linux3.238s PASS sin skips. Compile3/pip check/diff PASS.
-Render Linux sintético Grafito/Océano a120% normal/conflicto inspeccionado;
-render Windows offscreen sin textos utilizables NO acredita QA visual.
+35 nuevas+guarda CI ambos jobs. Regresión881 Windows65.795s/Linux98.652s PASS
+sin skips;153 focales posteriores Windows7.277s/Linux10.618s y70 finales
+Windows3.630s/Linux5.647s PASS sin skips. Compile6/pip check/diff PASS.
+Render Linux sintético Grafito120% lista/alta/validación/editor inspeccionado;
+prueba de todas las paletas y progreso visible de desactivación PASS.
 Sin cuentas/DB reales/SMTP/servidor/hardware ni dependencias nuevas.
-Gate actual: autorizar push16b78f6 y checkpoint a Desktop origin/feature/db-v2
-para verificar CI propia. Después conectar lista/alta/edición/baja/reset de
-Usuarios a este owner compartido, conservando filtros/cursor/UUID y refresco
-automático. Cambio password propio UI y wiring Main/cámara/cierre siguen
+Gate actual: autorizar push8d7b592 y checkpoint a Desktop origin/feature/db-v2
+para verificar CI propia. Después completar cambio de contraseña PROPIA en
+Mi cuenta con actual+nueva/confirmación y regreso al login normal; no reset
+administrativo propio. Wiring Main/cámara/cierre y su auditoría aún siguen
 pendientes, además de DEC-088 offline obligatoria. B parcial; #27/Fase31 OPEN.
 Detalle: DESKTOP_API_ACCOUNTS_AUDIT.md. No otro formulario/login ni Actualizar
 obligatorio; la autorización anterior no incluye publicar estos nuevos commits.

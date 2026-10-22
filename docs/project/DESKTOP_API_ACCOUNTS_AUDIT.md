@@ -1,6 +1,6 @@
 # B / #27 — Usuarios y Preferencias: auditoría y política aceptada
 
-2026-10-22. **API/CONSUMIDOR/CONTROLLER PUBLICADOS; MI CUENTA16b78f6 LOCAL.**
+2026-10-22. **MI CUENTA PUBLICADO; USUARIOS8d7b592 LOCAL.**
 36fa72f/f613e0c y Web abf4922 publicados por autorización. Primera unidad protege
 bajas/aprobación existentes: desactivación con UUID/historial preservados,
 último administrador global/por sitio bajo bloqueo, grant explícito y atómico
@@ -9,13 +9,67 @@ Web/docs/API_ACCOUNTS_IMPLEMENTATION.md. Web df73bfc publicado/CI verde añade
 schema/perfil propio API y reglas Blade compartidas. fc619d7 publicado/CI verde
 añade lista/consulta/alta administrativas.4786844 publicado/CI verde añade
 edición/estado/baja lógica/reset versionados.342c93c publicado con5d500de prepara
-APIAccounts;4ae3648 publicado con12a2ad3 prepara controller.16b78f6 local conecta
-el formulario Mi cuenta existente; formularios administrativos y Main pendientes.
+APIAccounts;4ae3648 publicado con12a2ad3 prepara controller.16b78f6 publicado
+condd476fa conecta Mi cuenta;8d7b592 local conecta lista/formularios Usuarios.
+UI de password propio y Main pendientes.
 Baseline HISTÓRICA auditada: Web0fda12f y
 Desktopd6f677c/4d81286. Main sigue Core.
 No otro backend, vinculación Core/API por ID/email ni cambios en servidor real.
 
-## Formulario Mi cuenta: unidad local16b78f6
+## Lista y formularios Usuarios: unidad local8d7b592
+
+Push16b78f6/dd476fa autorizado/cumplido. CI39857630592 sobredd476fa FAILURE
+ambos intento1 solo cuota uploader:1982/1937 UI/API enumeradas,11 omitidas/job
+(1971/1926 ejecutadas PASS), scripts38 amd64/media27 ARM64 PASS. Build/runtime/
+lifecycle ejecutados PASS; media amd64/upload posterior SKIPPED. No verde
+integral, borrados o reruns; esta CI no valida el nuevo bloque Usuarios local.
+
+UserManagementView acepta APIAccountController opcional. APIUsersViewMixin
+adapta tarjetas y RegistrationView/EditDialog/cadena de desactivación existentes,
+con el mismo owner/sesión. No otro formulario/login/HTTP/backend/executor/store,
+hash local ni ID Core. Main no inyecta todavía estos ports opcionales.
+
+- GET por páginas50 explícitas, activos como la ruta anterior, sin incluir al
+  actor propio. Búsqueda/rol server-side, cursor opaco y Anterior/Siguiente;
+  conteo solo de página. Timer15s existente solo visible, debounce250ms para no
+  consultar por cada tecla. Lecturas de filtro anterior no reemplazan resultados.
+- Modal conserva su DTO/versión/borrador. No se refresca debajo de él; al cerrar
+  consulta automáticamente. Tras WRITE, el owner conserva su READ por UUID
+  (primera página al crear) y la vista consulta además la página con los filtros/
+  cursor ACTUALES; la primera página no filtrada del alta no se presenta como
+  resultado filtrado. Sin descargas completas ni reintentos de mutación.
+- Alta reutiliza formulario/selector de rol; PATCH solo campos cambiados con
+  ETag fuerte. Legacy name completo sin división ni duplicar apellidos; nullable
+  no se vuelve campo obligatorio artificial. Baja lógica usa confirmaciones
+  existentes. API sigue autorizando cada operación/último admin/sitio.
+- Reset de contraseña de OTRA cuenta es botón/confirmación explícitos en el
+  mismo editor; no PATCH+PUT implícitos ni promesa de atomicidad entre ambos.
+  Cambios de datos pendientes deben guardarse primero. No cambio de roles ni
+  reset propio. Valor literal sin trim/hash/persistencia; validación acotada
+  existente antes de preguntar. Un GET posterior no prueba una contraseña.
+- Campo secreto se limpia al admitir, incluso con el toggle de visibilidad.
+  Cierre antes de iniciar libera payload pendiente; después no aborta HTTP ni
+  libera busy. No garantía de borrado físico de memoria Python. Guards de
+  sesión/actor/cliente/sitio, target presente por UUID/DTO y señales reentrantes;
+  destruir la vista en admisión/entrega no ejecuta fallback Core ni otra WRITE.
+- Confirmado/rechazado/incierto conservan su significado pese al refresco.
+  Error de consulta no es página vacía exitosa; timer recupera sin Actualizar
+  obligatorio. Temas/filtros se conservan; editor con scroll y confirmación
+  pequeña ampliada solo en rama API para mostrar progreso sin recortar texto.
+
+35 nuevas+guarda CI ambos jobs.881 regresiones Windows65.795s/Linux98.652s PASS
+sin skips;153 focales posteriores Windows7.277s/Linux10.618s y70 finales
+Windows3.630s/Linux5.647s PASS sin skips. Compile6/pip check/diff PASS. Linux
+sin red con repositorios readonly; todas las cuentas/HTTP son sintéticos.
+Render Linux Grafito120% lista/alta/validación/editor inspeccionado; tests de
+todas las paletas y geometría de progreso de desactivación PASS. Sin DB/cuentas/
+SMTP/servidor/hardware reales, dependencias ni contratos compartidos nuevos.
+
+Gate push8d7b592/checkpoint y CI propia. Después password PROPIO en Mi cuenta
+con actual+nueva/confirmación y login normal, seguido de wiring/auditoría Main/
+cámara/cierre. DEC-088 offline sigue obligatorio y pendiente; B/#27 OPEN.
+
+## Formulario Mi cuenta: unidad publicada16b78f6
 
 Push4ae3648/12a2ad3 autorizado/cumplido. CI39854211919 sobre12a2ad3 FAILURE
 ambos intento1 solo cuota uploader:1958/1913 UI/API enumeradas,11 omitidas/job
@@ -53,10 +107,8 @@ sintético; sin DB/cuentas/SMTP/hardware reales. Render Linux Grafito/Océano120
 normal/conflicto inspeccionado, conservando temas y campos; Windows offscreen
 sin textos utilizables, no se presenta como validación visual Windows.
 
-Gate: publicar16b78f6/checkpoint con nueva autorización y comprobar CI propia.
-Después Usuarios lista/alta/edición/baja/reset con mismos formularios y owner,
-filtros/cursor/UUID y refresh automático. UI password propio, Main/cámara/cierre
-y DEC-088 offline siguen pendientes. #27/B OPEN. No otra issue/arquitectura.
+Gate histórico16b78f6/dd476fa cumplido; CI y Usuarios local arriba.
+UI password propio, Main/cámara/cierre y DEC-088 offline pendientes. #27/B OPEN.
 
 ## Controller cuentas/perfil: unidad publicada4ae3648
 
@@ -98,7 +150,8 @@ se corrigió para simular un login entre fin HTTP y entrega Qt, no se relajó
 el lock de producción. Sus procesos de prueba fueron identificados/detenidos.
 
 Gate histórico push4ae3648/checkpoint cumplido; CI y Mi cuenta arriba.
-Formularios administrativos/Main Core/DEC-088 pendientes; B/#27/Fase31 abiertos.
+Formularios administrativos opcionales8d7b592 locales; Main Core/DEC-088
+pendientes, B/#27/Fase31 abiertos.
 
 ## Qué existe y qué falta realmente
 
@@ -106,12 +159,12 @@ Formularios administrativos/Main Core/DEC-088 pendientes; B/#27/Fase31 abiertos.
 |---|---|---|
 | Identidad/API | token/refresh/logout/me ya funcionan; UUID portable, rol, estado, scopes y sitios. | Reutilizar UNA APIHumanSession. No cambiar el envelope de me para acomodar el perfil ni pedir segundo login. |
 | Apariencia | SettingsDialog/theme guardan paleta/tamaño/contraste en QSettings; aplican sin servidor. | Conservar local. No endpoint, sincronizador, cache ni tabla de preferencias nueva. |
-| Mi cuenta Desktop | Main aún Core;16b78f6 local conecta formulario existente opcional a controller4ae3648 publicado, ambos roles sin ID Core/scopes administrativos. | Publicar/verificar formulario; UI password propio y Main pendientes, no otro login. |
+| Mi cuenta Desktop | Main aún Core;16b78f6 publicado conecta formulario existente opcional a controller4ae3648 publicado, ambos roles sin ID Core/scopes administrativos. | UI password propio y Main pendientes, no otro login. |
 | Mi cuenta Web | df73bfc publicado: perfil/password Blade y API comparten servicio/reglas; cookie/CSRF conservados. API propia tiene ETag UUID:versión y actor bearer. | Consumidor Desktop estrecho con la misma sesión, sin segundo login ni suplantar cookie. |
 | Datos de cuenta | df73bfc publicado añade nombres/apellidos/teléfono nullable y account_version en users auth, conserva name/UUID/datos previos. Core sigue siendo otra autoridad/DB. | Migración solo probada en entornos temporales; no dividir nombres ni copiar perfiles Core por email. |
-| Gestión Desktop | Lista activos por rol/búsqueda, alta activa admin/operator, edición de nombres/email/password opcional, baja lógica; excluye al actor propio. | Listado/lectura/alta/edición/desactivación API por UUID y sitio. Contrato server-side antes de adaptar UI. |
+| Gestión Desktop | Core anterior conservado;8d7b592 local conecta lista/alta/edición/baja/reset a API, mismos formularios con filtros/cursor/UUID y refresh automático. | Publicar/verificar esta unidad; Main pendiente. No confundir integración opcional con arranque API ya migrado. |
 | Gestión Web | Gestión Blade admin de operadores: solicitudes, activar/suspender/rechazar. abf4922 publicado preserva identidad en rechazo/baja propia, protege último admin y asigna sitio explícito al aprobar. | AccountLifecycleService reutilizado por la API publicada4786844, no otro controller HTML ni API legacy. |
-| Gestión API | fc619d7/4786844 publicados/CI verde: listado/UUID/alta/edición/estado/baja/reset, solo admin, sitio y ETag.342c93c/4ae3648 publicados preparan consumidor/controller con READ automático. | Conectar formularios/lista Usuarios existentes con filtros/cursor/UUID, no duplicar reglas. |
+| Gestión API | fc619d7/4786844 publicados/CI verde;342c93c/4ae3648 publicados preparan consumidor/controller y8d7b592 local conecta Usuarios opcional. | No duplicar backend, reglas ni permisos; Main sigue pendiente. |
 | Password/recuperación | Laravel ya cambia password propia con contraseña actual/confirmación y tiene Password broker por correo. Observer revoca familias API ante password/rol/suspensión/baja y cierra grants de cámara. | Reutilizar hasher, broker y revocación. No reset offline de cuentas centrales, contraseña local clonada ni almacenamiento de password en Desktop. |
 
 La API v1 df73bfc publicada contiene perfil/password propios. fc619d7 publicado
@@ -299,7 +352,7 @@ Sin DB/credenciales/API desplegada/SMTP/hardware ni locks/manifiesto Mobile nuev
 Push342c93c/5d500de y CI propia cumplidos; resultado de cuota documentado arriba.
 4ae3648 publicado con12a2ad3 prepara owner/controller con BackgroundCall existente,
 intento single-use y READ automático. CI/gate nuevos de Mi cuenta16b78f6 arriba;
-formularios Usuarios sin Actualizar obligatorio y Main Core/DEC-088 pendientes.
+formularios Usuarios8d7b592 locales sin Actualizar obligatorio; Main Core/DEC-088 pendientes.
 
 ### Evidencia histórica de la auditoría previa (no del perfil nuevo)
 
@@ -320,7 +373,8 @@ PasswordResetLink/NewPasswordController, ApiV1Idempotency y migrations auth.
 Gate funcional cumplido: DEC-089 aceptada; bajas/aprobación Web publicadas.
 API de cuentas publicada/CI verde; consumidor342c93c publicado y controller
 4ae3648 publicado. CI propia consumidor/controller falló solo cuota uploader;
-Mi cuenta16b78f6 local pendiente de publicar/CI (arriba).
+Mi cuenta16b78f6 publicado/CI39857630592 con fallo solo de cuota; Usuarios8d7b592
+local pendiente de publicar/CI (arriba).
 No activar Main, otra issue/backend ni declarar B/#27 terminadas.
 La evidencia34/106/3 corresponde a la auditoría histórica, no a las features
 nuevas; usar el checkpoint actual de implementación.

@@ -497,12 +497,17 @@ pruebas/runtime ejecutados PASS; sin verde integral/borrados/reruns.
 single-use y READ automático tras WRITE/conflicto, sin retries ni secretos en
 DTO/persistencia.37 nuevas+guarda CI;708 regresiones Windows/Linux PASS.
 CI39854211919 FAILURE ambos solo cuota uploader; suites/runtime ejecutados PASS,
-sin verde integral.16b78f6 LOCAL conecta formulario Mi cuenta EXISTENTE por
+sin verde integral.16b78f6 publicado condd476fa conecta formulario Mi cuenta EXISTENTE por
 inyección opcional al mismo owner, GET/PATCH versionado y refresco automático;
 poll visible preserva borrador/versión, legacy name y apariencia local.
 24 nuevas+guarda CI;847 regresiones y24 finales Windows/Linux PASS sin skips.
-Gate push/CI nueva unidad; después formularios/lista Usuarios con filtros/cursor/
-UUID y refresh automático, UI password propio, Main/cierre y DEC-088 pendientes.
+CI39857630592 FAILURE ambos solo cuota uploader; suites/runtime ejecutados PASS,
+sin verde integral.8d7b592 LOCAL conecta lista/alta/edición/baja/reset Usuarios
+por inyección al mismo owner/sesión, formularios existentes, filtros/cursor/UUID,
+páginas50, refresh automático y sin replay. Reset de OTRA cuenta separado de
+PATCH; no permisos extra al operador ni hash/password persistido.
+35 nuevas+guarda CI;881 regresiones y70 finales Windows/Linux PASS sin skips.
+Gate push/CI nueva unidad; después UI password propio, Main/cierre y DEC-088.
 No cierra B/#27 ni sustituye offline obligatorio.
 
 Ampliación aceptada2026-10-21 (DEC-088), **obligatoria antes de cerrar #27**:

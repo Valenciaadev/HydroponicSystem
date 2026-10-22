@@ -48,14 +48,22 @@ compile5/pip/diff PASS. Sin DB/cuentas reales/SMTP/hardware.
 CI39854211919 sobre12a2ad3 FAILURE ambos solo cuota uploader:1958/1913 UI/API
 enumeradas,11 omitidas/job;1947/1902 ejecutadas PASS. Scripts37 amd64/media27
 ARM64 PASS; media amd64 SKIPPED. No verde integral, borrados ni reruns.
-16b78f6 LOCAL conecta formulario Mi cuenta existente al mismo owner/API sesión:
+16b78f6 publicado condd476fa conecta formulario Mi cuenta existente al mismo owner/API sesión:
 GET/PATCH versión fuerte/READ automático, poll visible15s sin pisar borrador ni
 adelantar su versión. Preserva nombres legacy/apellidos/QSettings local; hide
 descarta presentación, no WRITE iniciado. Guards contexto/destrucción reentrante;
 24 nuevas+guarda CI;847 regresiones y24 finales Windows/Linux PASS sin skips.
 Compile3/pip/diff PASS; render Linux Grafito/Océano120% normal/conflicto revisado.
-Gate push/CI nueva unidad; después lista/formularios Usuarios con filtros/cursor/
-UUID/refresco automático. UI password propio, Main/cierre y DEC-088 pendientes;
+CI39857630592 sobredd476fa FAILURE ambos solo cuota uploader:1982/1937 UI/API
+enumeradas,11 omitidas/job;1971/1926 ejecutadas PASS. Scripts38 amd64/media27
+ARM64 PASS; media amd64 SKIPPED. No verde integral, borrados ni reruns.
+8d7b592 LOCAL conecta lista/formularios Usuarios existentes al mismo owner/sesión:
+páginas50 con filtros/cursor/UUID, alta/PATCH/baja/reset de OTRA cuenta y refresh
+automático sin replay/adopción por email. Reset separado, no PATCH+PUT implícitos;
+password literal sin trim/hash/persistencia y liberación pendiente al cerrar.
+35 nuevas+guarda CI;881 regresiones y70 finales Windows/Linux PASS sin skips.
+Compile6/pip/diff PASS; render Linux Grafito120% lista/alta/editor revisado.
+Gate push/CI nueva unidad; después UI password propio, Main/cierre/DEC-088;
 B/#27 no terminan con esta unidad. La demo Mobile externa de presentación no
 cuenta como offline real ni integración de B.
 
