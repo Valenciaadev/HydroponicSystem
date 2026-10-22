@@ -46,13 +46,21 @@ borradores/versiones, nombres legacy y QSettings local. Hide descarta entrega,
 no WRITE iniciado; guards contexto y destrucción reentrante.847 regresiones y24
 finales por Windows/Linux PASS. CI39857630592 FAILURE ambos solo cuota uploader;
 pruebas/runtime ejecutados PASS, sin verde integral.
-8d7b592 LOCAL conecta Usuarios existente al mismo owner/sesión: páginas50 con
+8d7b592 publicado con918a46d conecta Usuarios existente al mismo owner/sesión: páginas50 con
 búsqueda/rol/cursor server-side, timer15s y refresco automático tras mutación,
 sin replay ni adoptar email. Alta/PATCH/baja/reset de OTRA cuenta usan formularios
 existentes, UUID/ETag y permisos admin; reset explícito separado del guardado.
 Hide libera entrega/payload pendiente, no WRITE iniciado.35 nuevas+guarda CI;
-881 regresiones y70 finales Windows/Linux PASS sin skips. Password propio UI/
-Main/cierre/DEC-088 pendientes; sin inferencia Core, backfill, executor/cache/DB.
+881 regresiones y70 finales Windows/Linux PASS sin skips. CI39867051872 sobre
+918a46d FAILURE ambos solo cuota uploader; suites/runtime ejecutados PASS,
+sin verde integral. e020d77 LOCAL completa password propio en Mi cuenta, página
+interna actual+nueva/confirmación sobre mismo controller/sesión, PUT versionado
+sin PATCH implícito ni reset admin propio. Confirmado/incierto exige login normal
+solo para su generación, aviso sin credenciales;422 conserva sesión/borrador.
+Cierre no aborta HTTP iniciado; secretos sin persistencia ni replay.17 nuevas,
+902 regresiones y195 finales Windows/Linux PASS sin skips; render Linux120%
+inspeccionado. Main/cámara/cierre/DEC-088 pendientes; no inferencia Core, backfill,
+executor/cache/DB. Root futuro retiene owner/espera busy y consume relogin.
 Ver DESKTOP_API_ACCOUNTS_AUDIT.md.
 
 ### Aplicaciones y datos actuales

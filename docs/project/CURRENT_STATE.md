@@ -1,6 +1,46 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-22 — Mi cuenta publicado; formularios Usuarios API LOCALES.**
+**Checkpoint2026-10-22 — Usuarios publicado; password propio UI LOCAL.**
+Push autorizado8d7b592/918a46d cumplido a Desktop origin/feature/db-v2.
+CI propia39867051872 sobre918a46d FAILURE ambos intento1 SOLO cuota uploader:
+2017 UI/1972 API enumeradas,11 omitidas/job (2006/1961 ejecutadas PASS),
+scripts39 amd64/media27 ARM64 PASS. Builds/runtime/lifecycle ejecutados PASS;
+media amd64/upload posterior SKIPPED. No verde integral, borrados ni reruns.
+Web4786844 publicado/CI39727051115 SUCCESS ambos; Mobile468dd11 sin cambios.
+
+e020d77 LOCAL completa password PROPIO en SettingsDialog opcional API, dentro
+de Mi cuenta con dos páginas, sin otro modal/login/backend/executor. Misma
+APIHumanSession/APIAccountController, actual+nueva/confirmación, PUT profile/
+password con UUID/ETag; ambos roles, sin reset administrativo propio. Guardado
+separado de datos personales: no PATCH implícito ni pérdida del borrador tras
+rechazo422. Contraseñas literales sin trim/hash/persistencia/DTO; campos limpios
+al admitir/volver/ocultar, incluso si se desocultaron. Cierre cancela lo aún no
+iniciado; HTTP iniciado termina y owner mantiene busy. No replay ni GET como
+prueba de password. Confirmado/incierto desprende su generación y entrega solo
+authentication_required sin credenciales para el login normal del futuro root;
+rechazado conserva sesión. Respuesta rápida antes de volver de admisión y
+destrucción reentrante cubiertas; aviso viejo no afecta otro login/cliente/sitio.
+Main NO inyecta aún estos puertos; Core/development conservado. No afirmar que
+el arranque normal ya usa B ni que se implementó DEC-088 offline.
+
+17 pruebas nuevas en módulo ya seleccionado por ambos jobs CI.902 regresiones
+Windows37.544s/Linux53.363s PASS sin skips;195 finales tras último ajuste
+Windows11.403s/Linux15.513s PASS sin skips. Compile2/pip check/diff PASS.
+Render Linux sintético Grafito/Océano120% perfil/password/validación/conflicto
+inspeccionado; todas las paletas probadas. Sin DB/cuentas/SMTP/servidor/hardware
+reales, dependencias nuevas ni modificación del contrato compartido.
+
+Git: Desktop feature/db-v2 e020d77 LOCAL sobre918a46d publicado, más este
+checkpoint; Web/Mobile limpios. Gate: autorizar push de ambos commits nuevos
+y comprobar CI propia. Después conectar arranque/composición Main al login y
+controladores API preparados, conservando espera de operaciones y liberación
+de cámara al cerrar/cambiar sesión. Requiere auditoría del lifecycle Core
+existente antes de modificarlo, sin adoptar cuentas por ID/email ni otro login.
+B parcial; #27/Fase31 OPEN. DEC-088 sigue obligatoria antes de cerrar #27.
+Detalle: DESKTOP_API_ACCOUNTS_AUDIT.md. Autorización previa no cubre push nuevo.
+
+Checkpoint histórico — Mi cuenta publicado; formularios Usuarios API locales
+(push y password propio completados arriba).
 Push autorizado16b78f6/dd476fa cumplido a Desktop origin/feature/db-v2.
 Propia CI39857630592 sobredd476fa FAILURE ambos intento1 SOLO cuota uploader:
 1982 UI/1937 API enumeradas,11 omitidas/job (1971/1926 ejecutadas PASS),

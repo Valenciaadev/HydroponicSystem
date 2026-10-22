@@ -57,13 +57,25 @@ Compile3/pip/diff PASS; render Linux Grafito/Océano120% normal/conflicto revisa
 CI39857630592 sobredd476fa FAILURE ambos solo cuota uploader:1982/1937 UI/API
 enumeradas,11 omitidas/job;1971/1926 ejecutadas PASS. Scripts38 amd64/media27
 ARM64 PASS; media amd64 SKIPPED. No verde integral, borrados ni reruns.
-8d7b592 LOCAL conecta lista/formularios Usuarios existentes al mismo owner/sesión:
+8d7b592 publicado con918a46d conecta lista/formularios Usuarios existentes al mismo owner/sesión:
 páginas50 con filtros/cursor/UUID, alta/PATCH/baja/reset de OTRA cuenta y refresh
 automático sin replay/adopción por email. Reset separado, no PATCH+PUT implícitos;
 password literal sin trim/hash/persistencia y liberación pendiente al cerrar.
 35 nuevas+guarda CI;881 regresiones y70 finales Windows/Linux PASS sin skips.
 Compile6/pip/diff PASS; render Linux Grafito120% lista/alta/editor revisado.
-Gate push/CI nueva unidad; después UI password propio, Main/cierre/DEC-088;
+CI39867051872 sobre918a46d FAILURE ambos intento1 solo cuota uploader:
+2017/1972 UI/API enumeradas,11 omitidas/job (2006/1961 ejecutadas PASS),
+scripts39 amd64/media27 ARM64 PASS. Media amd64/upload posterior SKIPPED;
+sin verde integral, borrados ni reruns.
+e020d77 LOCAL completa password propio dentro de Mi cuenta con página interna
+actual+nueva/confirmación, mismo owner/sesión y PUT versionado. No reset admin
+propio, PATCH implícito ni replay;422 conserva sesión/borrador. Confirmado/
+incierto exige login normal solo para su generación; aviso sin credenciales.
+Cierre libera lo pendiente, no aborta HTTP iniciado.17 nuevas;902 regresiones
+y195 finales Windows/Linux PASS sin skips; compile2/pip/diff PASS. Render Linux
+Grafito/Océano120% perfil/password/validación/conflicto revisado. Main aún Core.
+Gate push/CI nueva unidad; después composición Main/login API/cámara/cierre,
+esperando operaciones iniciadas; DEC-088 offline sigue pendiente y obligatorio;
 B/#27 no terminan con esta unidad. La demo Mobile externa de presentación no
 cuenta como offline real ni integración de B.
 
