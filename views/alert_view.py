@@ -8,6 +8,9 @@ from services.alert_service import AlertService
 from services.alert_review import AlertReviewRequest
 from controllers.alert_tick_controller import AlertTickController
 from controllers.control_controller import ControlController
+from controllers.api_alert_controller import APIAlertController
+from services.api_alerts import APIAlerts
+from views.api_alert import APIAlertViewMixin
 from views.presentation_text import local_time, notification_text
 from views.ui_components import EmptyStateCard
 from views.background import BackgroundCall
@@ -18,12 +21,26 @@ LOGGER = get_logger(__name__)
 STATUS_LABELS = {"open": "Pendiente de revisar", "acknowledged": "Ya revisada; el problema continúa", "resolved": "Problema resuelto"}
 SEVERITY_LABELS = {"critical": "Atención urgente", "warning": "Requiere atención", "info": "Información"}
 
-class AlertView(QWidget):
-    def __init__(self, parent_app, embed=False, *, service=None, defer_load=False):
+class AlertView(APIAlertViewMixin, QWidget):
+    def __init__(self, parent_app, embed=False, *, service=None, defer_load=False,
+                 api_source=None, api_controller=None):
         super().__init__(parent_app if not embed else None)
         self.parent_app = parent_app
-        self.service = service or AlertService()
-        self.repository = self.service.repository
+        if (api_source is not None and (not isinstance(api_source, APIAlerts) or service is not None)
+                or api_controller is not None and (api_source is None
+                    or not isinstance(api_controller, APIAlertController)
+                    or api_controller.session is not api_source.session)):
+            raise ValueError('Avisos API requires the same shared session and no Core service.')
+        self._api_source, self._api_controller = api_source, api_controller
+        self._api_cursor, self._api_page = None, None
+        self._api_previous = []
+        self._api_epoch = 0
+        self._api_owner = None
+        self._api_write_context = None
+        self._api_review_notice = ''
+        self.service = None if api_source is not None else service or AlertService()
+        self.repository = None if self.service is None else self.service.repository
+        defer_load = defer_load or api_source is not None
         self.alerts = []
         self.action_buttons = {}
         self._reader = BackgroundCall(self)
@@ -41,7 +58,7 @@ class AlertView(QWidget):
         self._ack_pending = False
         self._ack_result = None
         self._review_context = None
-        owner = getattr(parent_app, "alert_controller", None)
+        owner = getattr(parent_app, "alert_controller", None) if api_source is None else None
         self._review_controller = owner if isinstance(owner, AlertTickController) else None
         if self._review_controller is not None:
             self._review_controller.review_finished.connect(self._review_completed)
@@ -61,11 +78,15 @@ class AlertView(QWidget):
         hint.setProperty("uiRole", "muted")
         root.addWidget(hint)
         self.count_label = QLabel()
+        self.count_label.setWordWrap(True)
         root.addWidget(self.count_label)
         self.filter_combo = QComboBox()
-        for label, value in (("Problemas actuales", "active"), ("Pendientes de revisar", "open"), ("Resueltos", "resolved"), ("Todos", "all")):
+        filters = (("Pendientes de revisar", "open"), ("Revisados", "acknowledged"),
+                   ("Resueltos", "resolved"), ("Todos", "all")) if api_source is not None else (
+                   ("Problemas actuales", "active"), ("Pendientes de revisar", "open"), ("Resueltos", "resolved"), ("Todos", "all"))
+        for label, value in filters:
             self.filter_combo.addItem(label, value)
-        self.filter_combo.currentIndexChanged.connect(self.render_notifications)
+        self.filter_combo.currentIndexChanged.connect(self._filter_changed)
         root.addWidget(self.filter_combo)
         self.notice = QLabel()
         self.notice.setWordWrap(True)
@@ -80,16 +101,40 @@ class AlertView(QWidget):
         self.cards_layout.setAlignment(Qt.AlignTop)
         self.scroll.setWidget(container)
         root.addWidget(self.scroll, 1)
+        if api_source is not None:
+            pagination = QHBoxLayout()
+            self.previous_button, self.next_button = QPushButton('Anterior'), QPushButton('Siguiente')
+            self.previous_button.setProperty('variant', 'outline')
+            self.next_button.setProperty('variant', 'outline')
+            self.previous_button.clicked.connect(lambda: self._api_move_page(False))
+            self.next_button.clicked.connect(lambda: self._api_move_page(True))
+            pagination.addStretch()
+            pagination.addWidget(self.previous_button)
+            pagination.addWidget(self.next_button)
+            root.addLayout(pagination)
+            if api_controller is not None:
+                api_controller.changed.connect(self._api_controller_changed)
+                api_controller.completed.connect(self._api_review_completed)
         if defer_load:
             self.render_notifications()  # No DB read until the panel is shown.
         else:
             self.refresh()
 
+    def _filter_changed(self):
+        if self._api_source is not None:
+            self._api_filter_changed()
+        else:
+            self.render_notifications()
+
     def _user_id(self):
+        if self._api_source is not None:
+            return self._api_context()
         getter = getattr(self.parent_app, "get_authenticated_user_id", None)
         return getter() if callable(getter) else None
 
     def _session(self):
+        if self._api_source is not None:
+            return self._api_source.session
         controller = getattr(self.parent_app, "control_controller", None)
         return controller.state.session if isinstance(controller, ControlController) else None
 
@@ -113,6 +158,8 @@ class AlertView(QWidget):
             self.notice.style().polish(self.notice)
 
     def _acknowledge(self, alert):
+        if self._api_source is not None:
+            return self._api_acknowledge(alert)
         if self._ack_pending:
             return
         try:
@@ -260,10 +307,15 @@ class AlertView(QWidget):
                 "error": ("No se pudieron cargar las notificaciones", "Se reintentará automáticamente mientras este panel esté abierto."),
             }.get(self._load_status, ("Actualiza las notificaciones", "El panel consultará los avisos al abrirse."))
             self.cards_layout.addWidget(EmptyStateCard(title, detail))
+            if self._api_source is not None:
+                self._api_sync_actions()
             return
         active = sum(item["status_key"] != "resolved" for item in self.alerts)
         pending = sum(item["status_key"] == "open" for item in self.alerts)
         self.count_label.setText(f"{active} problemas actuales · {pending} pendientes de revisar")
+        if self._api_source is not None:
+            self.count_label.setText(f'Página {len(self._api_previous) + 1} · {len(self.alerts)} avisos consultados '
+                                     f'· {pending} pendientes en esta página (hasta 100 por página)')
         selected = self.filter_combo.currentData()
         visible = [item for item in self.alerts if selected == "all" or
                    (selected == "active" and item["status_key"] != "resolved") or item["status_key"] == selected]
@@ -276,12 +328,17 @@ class AlertView(QWidget):
             body = QVBoxLayout(card)
             body.setContentsMargins(16, 12, 16, 12)
             body.setSpacing(8)
-            title, detail = notification_text(alert)
-            heading = QLabel(title)
+            title, detail = ((alert['summary'], alert['detail']) if self._api_source is not None
+                             else notification_text(alert))
+            heading = QLabel()
+            heading.setTextFormat(Qt.PlainText)
+            heading.setText(title)
             heading.setProperty("uiRole", "sectionTitle")
             heading.setWordWrap(True)
             body.addWidget(heading)
-            message = QLabel(detail)
+            message = QLabel()
+            message.setTextFormat(Qt.PlainText)
+            message.setText(detail)
             message.setWordWrap(True)
             body.addWidget(message)
             state = QLabel(SEVERITY_LABELS.get(alert["severity_key"], "Información") + " · " + STATUS_LABELS.get(alert["status_key"], "Por comprobar"))
@@ -302,6 +359,8 @@ class AlertView(QWidget):
             actions.addWidget(button)
             body.addLayout(actions)
             self.cards_layout.addWidget(card)
+        if self._api_source is not None:
+            self._api_sync_actions()
 
     def _read_alerts(self):
         if not self.repository.is_schema_ready():
@@ -317,6 +376,30 @@ class AlertView(QWidget):
             self.refresh_async(background=True)
 
     def refresh_async(self, *, background=False):
+        if self._api_source is not None:
+            if not self._accept_reads or not self.isVisible():
+                return False
+            try:
+                owner = self._api_context()
+            except Exception:
+                owner = None
+            if owner != self._api_owner:
+                # A background poll under a new identity must not keep another
+                # account's cards/cursors/notices while its request is pending.
+                self._api_owner = owner
+                self._api_cursor = self._api_page = None
+                self._api_previous = []
+                self._api_write_context = None
+                self._api_review_notice = ''
+                self.alerts = []
+                self._snapshot_user_id = self._snapshot_session = None
+                self._load_status = 'idle'
+                self._show_notice()
+                self.render_notifications()
+                background = False
+            if self._api_controller is not None and self._api_controller.busy:
+                self._load_again = True
+                return False
         if self._review_context is not None:
             return False
         self._read_generation += 1
@@ -356,11 +439,14 @@ class AlertView(QWidget):
         try:
             user_id = self._user_id()
             session = self._session()
-            ready, query = self.repository.is_schema_ready, self.repository.list_alerts
-            def read():
-                if not ready():
-                    raise RuntimeError("Schema de avisos no disponible.")
-                return query(limit=200)
+            if self._api_source is not None:
+                read = self._api_read_work(user_id)
+            else:
+                ready, query = self.repository.is_schema_ready, self.repository.list_alerts
+                def read():
+                    if not ready():
+                        raise RuntimeError("Schema de avisos no disponible.")
+                    return query(limit=200)
             def loaded(rows):
                 if background and not self._can_poll_alerts():
                     return
@@ -408,8 +494,8 @@ class AlertView(QWidget):
 
     def _loaded(self, alerts):
         self._load_status = "ready"
-        self.alerts = alerts
-        self._show_notice()
+        self.alerts = self._api_load_page(alerts) if self._api_source is not None else alerts
+        self._show_notice(self._api_review_notice if self._api_source is not None else None)
         self.render_notifications()
 
     def _failed(self, error):
@@ -419,10 +505,14 @@ class AlertView(QWidget):
         self._load_status = "error"
         self._snapshot_user_id = None
         self.alerts = []
-        self._show_notice("Las notificaciones no están disponibles. Comprueba la conexión y la versión de la base de datos.", error=True)
+        self._show_notice((self._api_review_notice + ' No se pudo consultar la API; se reintentará la lectura automáticamente.').strip()
+                          if self._api_source is not None else
+                          "Las notificaciones no están disponibles. Comprueba la conexión y la versión de la base de datos.", error=True)
         self.render_notifications()
 
     def refresh(self):
+        if self._api_source is not None:
+            return self.refresh_async()
         if self._review_context is not None:
             return False
         self._read_generation += 1
@@ -438,6 +528,8 @@ class AlertView(QWidget):
             self._read_finished()
 
     def _read_finished(self):
+        if self._api_source is not None:
+            return self._api_read_finished()
         if self._reader.running:
             return
         if self._review_context is not None:
@@ -472,6 +564,15 @@ class AlertView(QWidget):
         self._load_status = "idle"
         self._show_notice()
         self.render_notifications()
+        if self._api_source is not None:
+            self._api_epoch += 1
+            self._api_write_context = None
+            self._api_review_notice = ''
+            self._api_cursor = self._api_page = None
+            self._api_owner = None
+            self._api_previous = []
+            if self._api_controller is not None:
+                self._api_controller.discard_presentation()
 
     def _stop_reads_safely(self):
         try:
