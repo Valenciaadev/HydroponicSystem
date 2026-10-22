@@ -1,46 +1,38 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-21 — Lista/alta publicadas/CI verde; mutaciones API de cuentas locales.**
-Push autorizado Web fc619d7 y Desktopd20b532 cumplido en sus ramas vigentes.
-CI propia Web39726180266 SUCCESS backend/frontend intento1:374 Laravel/3538
-aserciones5.73s,8 MariaDB/69 aserciones1.17s,20 frontend/audits/build PASS.
-La CI anterior39722815597 sobre df73bfc también verde, sin reruns.
-Desktop docs-only sin ejecución nueva sobre d20b532; último runtime39697606288
-sigue FAILURE por cuota uploader, no se inventa verde Desktop ni se borra nada.
-Git real: Web feature-valencia HEAD4786844 LOCAL, remoto fc619d7. Desktop
-feature/db-v2 parte de d20b532 publicado, este checkpoint solo documental;
-Mobile feature-valencia468dd11 limpio/sin cambios. No cambios runtime Desktop.
-fc619d7 publica GET lista/UUID y POST alta de OTRAS cuentas por sitio en la
-MISMA API Sanctum. user:read/write se emiten solo a admin; rol/estado/token/
-membresía revalidados, misma barrera ordenada de administradores que las bajas.
-Lista excluye actor/cuentas con cualquier membresía ajena; incluye solicitudes
-sin provisión. Páginas1..100 con búsqueda/filtros y cursor firmado scoped,
-no snapshot global ni hashes/IDs numéricos expuestos.
-Alta crea identidad activa+membresía+comprobante mínimo en una transacción auth.
-Comprobante solo actor/sitio/UUID operación/UUID creado/fecha, SIN payload o
-fingerprint de password. Cualquier repetición completada409+Location, nunca
-otra alta ni password nuevo; GET no prueba contraseña actual. Sin retry WRITE.
-Reglas personales compartidas, sin adopción de email/Core; bcrypt NUL rechazado
-como validación, no ValueError. Nuevo4786844 añade PATCH datos/estado, DELETE
-lógico y PUT reset de OTRA cuenta con If-Match UUID:versión. Comparte validación
-personal/perfil y AccountLifecycleService; no nuevo schema, cambio de rol,
-reset propio sin contraseña actual ni segunda autoridad. Approval/grant/save
-atómicos; versión avanza también al reactivar solo acceso. Baja/reset revocan
-familias/grants del destinatario, preservan identidad/historial y sesión admin.
-Revalidación bajo bloqueo rechaza actor revocado o versión antigua; sin replay.
-Verificación final local4786844:402 Laravel/3764 aserciones29.56s,10 MariaDB/90
-Windows9.15s/Linux120.81s, incluida espera real del reset obsoleto412 y dos
-administradores que intentan desactivarse mutuamente (perdedor401, queda uno).
-96 Desktop identidad/login/cámara0.995s PASS. Pint/sintaxis,20 frontend/build/
-audit0 PASS; locks/manifiesto Mobile intactos. Fixtures sintéticas, sin DB real/
-SMTP/servidor/hardware. Contenedores propios retirados; helpers/imagen fuera de Git.
-Gate actual: autorizar push Web4786844 a origin/feature-valencia y checkpoint
-Desktop a origin/feature/db-v2 para verificar CI nueva. Después implementar
-consumidor Desktop de cuentas/perfil con UNA APIHumanSession, DTO/versiones y
-permisos propios vs administrativos, antes de conectar formularios existentes.
-Sin otro login, cache de contraseñas o DB directa. Después integración Main y
-DEC-088 offline, aún obligatoria pendiente. B parcial; #27/Fase31 OPEN.
-Detalle: DESKTOP_API_ACCOUNTS_AUDIT.md y Web/docs/API_ACCOUNTS_IMPLEMENTATION.md.
+**Checkpoint2026-10-21 — Cuentas Web publicadas/CI verde; consumidor Desktop preparado.**
+Push autorizado Web4786844 y Desktopafa0198 cumplido en sus ramas vigentes.
+CI propia Web39727051115 SUCCESS backend/frontend intento1:402 Laravel/3764
+aserciones5.83s,10 MariaDB/90 aserciones1.47s,20 frontend/audits/build PASS.
+Desktopafa0198 docs-only sin CI nueva; último runtime39697606288 sigue FAILURE
+por cuota uploader, no se inventa verde Desktop ni se borra nada.
+Git real: Web feature-valencia4786844 publicado/limpio. Desktop feature/db-v2
+342c93c LOCAL sobre afa0198 publicado, más este checkpoint documental.
+Mobile feature-valencia468dd11 limpio/sin cambios.
+342c93c prepara APIAccounts sobre UNA APIHumanSession/cliente existente:
+lista/consulta/alta/edición/estado/baja lógica/reset de OTRAS cuentas y perfil/
+password propios. UUID:versión en If-Match, cursor/filtros/páginas1..100,
+DTO frozen sin password/ID Core y datos personales fuera de repr. No nueva
+API/login, cache/DB, retry WRITE ni wiring de vistas/Main.
+change_profile usa scope FIJO profile:write para ambos roles, sin abrir WRITE
+administrativo al operador. Revalida me y descarta datos de otra generación/
+cliente/sitio. Crear usa un UUID de comprobante; repetir409 no se vuelve éxito.
+Password propia confirmada o incierta desprende SOLO su generación y exige
+login normal; un422 explícito conserva sesión. Logout best-effort no demuestra
+resultado del cambio. APIError solo añade HTTP status acotado, nunca cuerpo.
+33 pruebas nuevas y guarda CI en ambos jobs. Regresión670 Windows11.199s y
+Linux12.043s PASS sin skips;275 focales previas y65 tras ajuste equivalente de
+selección de método HTTP PASS. Compilación5/pip check/diff PASS; todo sintético,
+sin DB/cuentas reales/SMTP/servidor/hardware ni actualización de dependencias.
+Backend de cuentas ya cubre DEC-089 con servicios/permisos/último admin y
+revocación compartidos. El consumidor aún NO está seleccionado por las vistas.
+Gate actual: autorizar push342c93c y checkpoint documental a Desktop
+origin/feature/db-v2 para comprobar CI propia. Después controller/owner de
+cuentas y perfil en BackgroundCall, intents de secretos single-use y READ
+automático posterior a escrituras/conflictos, antes de conectar formularios
+existentes. Sin botón Actualizar obligatorio ni replay de mutaciones.
+Main Core y DEC-088 offline obligatoria siguen pendientes. B parcial;
+#27/Fase31 OPEN. Detalle: DESKTOP_API_ACCOUNTS_AUDIT.md.
 
 Checkpoint histórico — Avisos publicado; auditoría Usuarios/Preferencias
 (estado previo al schema/perfil preparado arriba).

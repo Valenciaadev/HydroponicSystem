@@ -579,9 +579,14 @@ Web df73bfc y Desktop4881113 publicados; CI Web39722815597 SUCCESS ambos intento
 lista/consulta/alta administrativa por sitio, misma auth y dedupe mínimo sin
 fingerprint de password.374 Laravel,8 MariaDB Windows/Linux y96 Desktop PASS.
 CI propia39726180266 SUCCESS ambos intento1:374 Laravel,8 MariaDB,20 frontend.
-4786844 LOCAL completa edición/estado/baja lógica/reset de otras cuentas con
+4786844 publicado completa edición/estado/baja lógica/reset de otras cuentas con
 ETag y servicios existentes;402 Laravel/10 MariaDB Windows/Linux/96 Desktop
-PASS. Gate push/CI nueva; después consumidor Desktop de cuentas/perfil y
+PASS; propia CI39727051115 verde ambos intento1:402 Laravel/10 MariaDB/20 frontend.
+Consumidor Desktop342c93c LOCAL: APIAccounts/sesión común, nueve operaciones,
+perfil con scope fijo para ambos roles y WRITE administrativo separado.670
+regresiones Windows/Linux PASS;33 nuevas más guarda CI. Sin secretos en DTO ni
+replay;422 conserva sesión, password propia confirmada/incierta exige relogin
+sin afectar generación posterior. Gate push/CI; después owner/controller y
 formularios existentes. No Main migrado.
 Autoridad OFF/scheduler,
 root Main/cámara, cuentas, resto de ports y
@@ -628,8 +633,8 @@ implementados/aceptados en esta misma issue, no solo los ports online.
    Auditoría Usuarios/Preferencias completada; política aceptada DEC-089 en
    DESKTOP_API_ACCOUNTS_AUDIT.md. Web abf4922 publicado protege bajas/aprobación;
    df73bfc y fc619d7 publicados/CI verde preparan esquema/perfil propio y
-   lista/consulta/alta.4786844 local completa edición/estado/baja/reset API;
-   consumidor Desktop de cuentas/perfil y rutas Core restantes pendientes.
+   lista/consulta/alta.4786844 publicado/CI verde completa edición/estado/baja/
+   reset API; consumidor342c93c local, owner/formularios y rutas Core restantes pendientes.
    Contratos humanos restantes siguen pendientes según auditoría.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
@@ -647,10 +652,13 @@ implementados/aceptados en esta misma issue, no solo los ports online.
    publicados en df73bfc/CI verde; campos nullable preservan datos sin inferencia.
    fc619d7 publicado/CI39726180266 verde prepara lista/consulta/alta con dedupe
    en auth sin fingerprint de password; repeat409+Location, no credenciales
-   reaplicadas.4786844 local añade edición/estado/baja/reset de otras cuentas,
+   reaplicadas.4786844 publicado/CI39727051115 verde añade edición/estado/baja/reset de otras cuentas,
    versiones fuertes, último admin y token revalidados bajo bloqueo. No schema/
-   roles/reset propio nuevos. Tras push autorizado/CI: consumidor Desktop de
-   cuentas/perfil con la misma sesión API, después formularios existentes.
+   roles/reset propio nuevos. Consumidor342c93c local probado con sesión API
+   común y scope fijo profile:write sin abrir WRITE general al operador.
+   Tras push autorizado/CI: owner/controller BackgroundCall, intents single-use
+   de secretos y READ automático tras escritura/conflicto sin replay, después
+   formularios existentes. Recuperación sigue enlace al broker Web, no otro reset.
 4. Integrar Main y cámara con UNA instancia API. Retirar del arranque normal
    login Core, selección de rol que pretenda autorizar y login API adicional
    de cámara; retirar DB directa de las rutas migradas. Probar ambos roles,

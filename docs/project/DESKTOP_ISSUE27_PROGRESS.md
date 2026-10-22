@@ -22,13 +22,22 @@ atómico. Comprobante mínimo sin payload/password fingerprints; repeat409+
 Location, no credencial reaplicada.374 Laravel/3538,8 MariaDB/69 Windows/Linux,
 96 Desktop identidad/login/cámara PASS; build/20 frontend/audit0/Pint/sintaxis
 PASS, locks/manifest intactos. Sin Main/DB real/servidor/hardware/SMTP.
-Web4786844 LOCAL completa PATCH datos/estado, baja lógica y reset separado de
+Web4786844 publicado completa PATCH datos/estado, baja lógica y reset separado de
 OTRA cuenta, versión fuerte y servicios/último admin existentes. No cambio de
 rol/reset propio/schema.402 Laravel/3764,10 MariaDB/90 Windows9.15s/Linux120.81s
 y96 Desktop0.995s PASS;20 frontend/build/audit0/Pint/sintaxis/locks PASS.
 Carreras reales: reset obsoleto412 y admin suspendido401 sin dejar cero admins.
-Falta autorización push/CI propia; después consumidor Desktop de cuentas/perfil
-en la misma sesión API y formularios existentes. Main y
+Push4786844/afa0198 cumplido; CI propia Web39727051115 SUCCESS ambos intento1:
+402 Laravel/10 MariaDB/20 frontend/audits/build PASS.
+Consumidor Desktop342c93c LOCAL prepara cuentas/perfil sobre la misma sesión
+API; scope fijo propio para ambos roles, admin solo otras cuentas, sin DTO de
+secretos/retry/DB ni otro login.33 pruebas nuevas+guarda CI;670 regresiones
+Windows11.199s/Linux12.043s PASS sin skips,65 finales tras ajuste equivalente
+de método HTTP/compile5/pip/diff PASS. Password propia confirmada/incierta exige
+login normal solo para su generación; rechazo422 conserva sesión.
+Falta autorización push/CI propia; después owner/controller en worker, intents
+de secretos single-use y READ automático tras escritura/conflicto, antes de
+formularios existentes. Main y
 DEC-088 siguen pendientes; B/#27 no terminan con esta unidad.
 
 Checkpoint histórico de perfil antes del push/CI confirmados arriba:

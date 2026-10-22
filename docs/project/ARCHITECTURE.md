@@ -23,12 +23,16 @@ ETag UUID:versión, reglas compartidas y revocación transaccional. Gestión API
 administrativa fc619d7 publicada: GET lista/UUID y POST alta con grant
 atómico en auth; comprobante mínimo sin payload/password fingerprints, repeat
 completado409+Location sin reescribir credenciales. Scopes solo admin y frontera
-de sitio explícita.4786844 LOCAL añade edición/estado/baja lógica/reset de OTRA
+de sitio explícita.4786844 publicado añade edición/estado/baja lógica/reset de OTRA
 cuenta con versión fuerte y servicios compartidos. Sin nuevo schema/cambio de
 rol/reset propio; revocación transaccional, último admin y token revalidados
-bajo bloqueo.402 Laravel,10 MariaDB Windows/Linux y96 Desktop PASS. Consumidores/
-Main pendientes; sin inferencia por email/ID ni backfill. CI propia fc619d7
-39726180266 verde ambos intento1; no acredita el código local4786844.
+bajo bloqueo. CI propia39727051115 verde ambos intento1:402 Laravel/10 MariaDB/
+20 frontend. Consumidor Desktop342c93c LOCAL usa la misma APIHumanSession con
+DTO/versiones, GET por página y nueve operaciones, perfil con scope fijo para
+ambos roles sin abrir administración al operador. Sin retry/persistencia/Qt;
+password propia confirmada/incierta desprende solo su generación.670 regresiones
+API/vistas Windows/Linux PASS. Owner/formularios/Main pendientes; sin inferencia
+por email/ID ni backfill. No CI propia del consumidor hasta push autorizado.
 Ver DESKTOP_API_ACCOUNTS_AUDIT.md.
 
 ### Aplicaciones y datos actuales

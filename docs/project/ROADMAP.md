@@ -484,11 +484,15 @@ detector wait Linux/npm audit corregidos. Web fc619d7 publicado añade lista/
 consulta/alta administrativa por sitio con grant atómico y dedupe mínimo sin
 fingerprint de password;374 Laravel,8 MariaDB Windows/Linux y96 Desktop PASS.
 CI propia39726180266 verde ambos intento1 (374 Laravel/8 MariaDB/20 frontend).
-4786844 LOCAL añade edición/estado/baja lógica/reset de OTRAS cuentas con ETag,
+4786844 publicado añade edición/estado/baja lógica/reset de OTRAS cuentas con ETag,
 servicios/reglas compartidas, grant/revocación atómicos y último admin protegido.
 402 Laravel/10 MariaDB Windows/Linux/96 Desktop PASS; sin nuevo schema/roles/
-reset propio. Gate push/CI nueva; después consumidor Desktop de cuentas/perfil,
-formularios existentes y Main. No cierra B/#27 ni sustituye offline obligatorio.
+reset propio; CI propia39727051115 SUCCESS ambos intento1. Consumidor342c93c
+LOCAL prepara nueve operaciones de cuentas/perfil sobre misma sesión, scope fijo
+propio sin WRITE administrativo al operador, secretos fuera de DTO/persistencia
+y versiones/rechazo/incertidumbre sin replay.33 nuevas+guarda CI,670 regresiones
+Windows/Linux PASS. Gate push/CI; después owner/controller de worker/intents
+single-use y READ automático, formularios y Main. No cierra B/#27 ni sustituye offline obligatorio.
 
 Ampliación aceptada2026-10-21 (DEC-088), **obligatoria antes de cerrar #27**:
 operación local Jetson sin servidor de sensores/actuadores/cámara y usuario
