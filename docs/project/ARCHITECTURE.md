@@ -33,13 +33,19 @@ ambos roles sin abrir administración al operador. Sin retry/persistencia/Qt;
 password propia confirmada/incierta desprende solo su generación.670 regresiones
 API/vistas Windows/Linux PASS. CI propia39747876073 FAILURE ambos solo cuota
 uploader,1910/1865 UI/API ejecutadas PASS+11 omitidas/job; sin verde integral.
-4ae3648 LOCAL prepara owner/controller de aplicación y single-use attempt:
+4ae3648 publicado con12a2ad3 prepara owner/controller de aplicación y single-use attempt:
 BackgroundCall existente, mismo slot WRITE+READ automático, secretos liberados
 antes de readback/si no comenzó al cerrar. No aborta WRITE iniciado ni promete
 rollback; no replay ni prueba de password por GET. Guardas de generación/actor/
 cliente/sitio y aviso de relogin propio, sin entregarlo a otra sesión.
-708 regresiones Windows/Linux PASS sin skips. Formularios/Main pendientes;
-sin inferencia por email/ID, backfill, otro executor o cache/DB.
+708 regresiones Windows/Linux PASS sin skips. CI39854211919 FAILURE ambos solo
+cuota uploader; pruebas ejecutadas PASS, sin verde integral.
+16b78f6 LOCAL conecta SettingsDialog existente al owner opcional: GET/PATCH perfil
+versionado, refresh automático al guardar/conflicto y poll15s visible; preserva
+borradores/versiones, nombres legacy y QSettings local. Hide descarta entrega,
+no WRITE iniciado; guards contexto y destrucción reentrante.847 regresiones y24
+finales por Windows/Linux PASS. Formularios Usuarios/password propio UI/Main
+pendientes; sin inferencia por email/ID, backfill, otro executor o cache/DB.
 Ver DESKTOP_API_ACCOUNTS_AUDIT.md.
 
 ### Aplicaciones y datos actuales

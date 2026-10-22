@@ -38,16 +38,26 @@ login normal solo para su generación; rechazo422 conserva sesión.
 Push342c93c/5d500de autorizado/cumplido; CI propia39747876073 FAILURE ambos
 solo cuota uploader,1910/1865 UI/API ejecutadas PASS+11 omitidas/job,
 scripts36 amd64/media27 ARM64 PASS; media amd64 SKIPPED, no verde integral.
-4ae3648 LOCAL prepara owner/controller en BackgroundCall existente, intento
+4ae3648 publicado con12a2ad3 prepara owner/controller en BackgroundCall existente, intento
 single-use de secretos y READ automático tras escritura/conflicto. Un slot,
 sin otro executor/cache/login ni replay. Cancelar presentación libera secretos
 si no comenzó; WRITE iniciado termina y slot sigue ocupado. Relogin propio
 solo para su generación, sin datos tardíos al siguiente usuario.
 37 nuevas+guarda CI;708 regresiones Windows12.170s/Linux12.696s PASS sin skips,
 compile5/pip/diff PASS. Sin DB/cuentas reales/SMTP/hardware.
-Gate push/CI propia; después conectar formularios/lista existentes de Usuarios
-y Mi cuenta por inyección API opcional/refresco automático. Main y DEC-088
-siguen pendientes; B/#27 no terminan con esta unidad.
+CI39854211919 sobre12a2ad3 FAILURE ambos solo cuota uploader:1958/1913 UI/API
+enumeradas,11 omitidas/job;1947/1902 ejecutadas PASS. Scripts37 amd64/media27
+ARM64 PASS; media amd64 SKIPPED. No verde integral, borrados ni reruns.
+16b78f6 LOCAL conecta formulario Mi cuenta existente al mismo owner/API sesión:
+GET/PATCH versión fuerte/READ automático, poll visible15s sin pisar borrador ni
+adelantar su versión. Preserva nombres legacy/apellidos/QSettings local; hide
+descarta presentación, no WRITE iniciado. Guards contexto/destrucción reentrante;
+24 nuevas+guarda CI;847 regresiones y24 finales Windows/Linux PASS sin skips.
+Compile3/pip/diff PASS; render Linux Grafito/Océano120% normal/conflicto revisado.
+Gate push/CI nueva unidad; después lista/formularios Usuarios con filtros/cursor/
+UUID/refresco automático. UI password propio, Main/cierre y DEC-088 pendientes;
+B/#27 no terminan con esta unidad. La demo Mobile externa de presentación no
+cuenta como offline real ni integración de B.
 
 Checkpoint histórico de perfil antes del push/CI confirmados arriba:
 2026-10-21:36fa72f/f613e0c documentales y Web abf4922 publicados; DEC-089.

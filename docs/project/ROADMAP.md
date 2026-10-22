@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-10-15
+Actualizado: 2026-10-22
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -493,11 +493,16 @@ propio sin WRITE administrativo al operador, secretos fuera de DTO/persistencia
 y versiones/rechazo/incertidumbre sin replay.33 nuevas+guarda CI,670 regresiones
 Windows/Linux PASS. CI propia39747876073 FAILURE ambos solo cuota uploader,
 pruebas/runtime ejecutados PASS; sin verde integral/borrados/reruns.
-4ae3648 LOCAL prepara owner/controller reutilizando BackgroundCall, intento
+4ae3648 publicado con12a2ad3 prepara owner/controller reutilizando BackgroundCall, intento
 single-use y READ automático tras WRITE/conflicto, sin retries ni secretos en
 DTO/persistencia.37 nuevas+guarda CI;708 regresiones Windows/Linux PASS.
-Gate push/CI; después formularios/lista existentes de Usuarios/Mi cuenta con
-inyección API opcional y refresco automático; Main/DEC-088 pendientes.
+CI39854211919 FAILURE ambos solo cuota uploader; suites/runtime ejecutados PASS,
+sin verde integral.16b78f6 LOCAL conecta formulario Mi cuenta EXISTENTE por
+inyección opcional al mismo owner, GET/PATCH versionado y refresco automático;
+poll visible preserva borrador/versión, legacy name y apariencia local.
+24 nuevas+guarda CI;847 regresiones y24 finales Windows/Linux PASS sin skips.
+Gate push/CI nueva unidad; después formularios/lista Usuarios con filtros/cursor/
+UUID y refresh automático, UI password propio, Main/cierre y DEC-088 pendientes.
 No cierra B/#27 ni sustituye offline obligatorio.
 
 Ampliación aceptada2026-10-21 (DEC-088), **obligatoria antes de cerrar #27**:
