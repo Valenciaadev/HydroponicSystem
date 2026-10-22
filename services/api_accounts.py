@@ -79,6 +79,15 @@ def _password(values, own=False):
     return dict(values)
 
 
+def _create_values(values):
+    _record(values, ('email', 'role_key', 'password', 'password_confirmation'), PERSONAL)
+    personal = _personal({key: value for key, value in values.items() if key in PERSONAL})
+    if not ({'name', 'first_name'} & set(personal)):
+        raise APIError('invalid_response')
+    return {**personal, **_password({key: values[key] for key in ('password', 'password_confirmation')}),
+            'role_key': _choice(values['role_key'], _ROLES)}
+
+
 @dataclass(frozen=True)
 class APIAccount:
     user_uuid: str
@@ -194,13 +203,7 @@ class APIAccounts:
         return self._read(_uuid(user_uuid), expected_generation)
 
     def create(self, values, *, expected_generation):
-        _record(values, ('email', 'role_key', 'password', 'password_confirmation'), PERSONAL)
-        personal = _personal({key: value for key, value in values.items() if key in PERSONAL})
-        if not ({'name', 'first_name'} & set(personal)):
-            raise APIError('invalid_response')
-        payload = {**personal, **_password({key: values[key] for key in ('password', 'password_confirmation')}),
-                   'role_key': _choice(values['role_key'], _ROLES)}
-        return self._submit('create', None, None, payload, expected_generation)
+        return self._submit('create', None, None, _create_values(values), expected_generation)
 
     def update(self, user_uuid, expected_version, patch, *, expected_generation):
         return self._submit('update', _uuid(user_uuid), _version(expected_version), _patch(patch, True), expected_generation)
