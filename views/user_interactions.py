@@ -36,6 +36,10 @@ class UserInteraction:
         page = self.page()
         if page is not None and page._user_interaction is self:
             page._user_interaction = None
+        if page is not None:
+            closed = getattr(page, '_api_user_dialog_closed', None)
+            if callable(closed) and getattr(page, '_api_controller', None) is not None:
+                closed(self)
         if self.root is not None and not sip.isdeleted(self.root):
             for child in self.root.findChildren(QDialog):
                 child.reject()

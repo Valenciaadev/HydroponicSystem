@@ -289,6 +289,9 @@ class RegistrationView(QWidget):
     def register_action(self):
         interaction = self._user_interaction
         page = interaction.page() if interaction is not None else None
+        if page is not None and getattr(page, '_api_controller', None) is not None:
+            page._api_register_user(self)
+            return
         if page is not None and page._defer_load and page._user_write_pending:
             return  # Includes reconciliation; don't revalidate a cleared password.
         first_name = (

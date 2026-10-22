@@ -28,6 +28,8 @@ from controllers.auth_controller import (
 from models.repositories.user_repository import UserRepository
 from views.registration_view import RegistrationView
 from views.background import BackgroundCall
+from controllers.api_account_controller import APIAccountController
+from views.api_users import APIUsersViewMixin
 from views.user_writes import UserEditSnapshot, UserWriteLifecycle
 from views.user_interactions import (
     UserInteractionDialog, UserInteractionLifecycle, user_dialog_write,
@@ -114,14 +116,18 @@ def _to_legacy_user(row):
     }
 
 
-class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
+class UserManagementView(APIUsersViewMixin, UserWriteLifecycle, UserInteractionLifecycle, QWidget):
     authentication_required = pyqtSignal()
-    def __init__(self, parent_app, embed=False, *, defer_load=False):
+    def __init__(self, parent_app, embed=False, *, defer_load=False, api_controller=None):
+        if api_controller is not None and not isinstance(api_controller, APIAccountController):
+            raise ValueError('Users API requires the shared account controller.')
         super().__init__(parent_app)
+        self._api_controller = api_controller
+        self._init_api_users()
         self.parent_app = parent_app
         self.offset = None
         self.selected_user = None
-        self._defer_load = defer_load
+        self._defer_load = defer_load or api_controller is not None
         self._reader = BackgroundCall(self)
         self._reader.finished.connect(self._read_finished)
         self._accept_reads = True
@@ -133,6 +139,9 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
         self._auto_refresh_timer.setInterval(15000)
         self._auto_refresh_timer.timeout.connect(self._poll_users)
         self.init_ui()
+        if api_controller is not None:
+            api_controller.changed.connect(self._api_users_changed)
+            api_controller.completed.connect(self._api_users_completed)
 
     def init_ui(self):
         self.setStyleSheet("""
@@ -316,6 +325,8 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
 
         scroll_area.setWidget(scroll_content)
         container_layout.addWidget(scroll_area)
+        if self._api_controller is not None:
+            self._api_users_controls(container_layout)
 
         main_layout.addWidget(container_frame)
         self.all_users = []
@@ -399,6 +410,8 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
         return outer_frame
 
     def _current_user_id(self):
+        if self._api_controller is not None:
+            return self._api_users_context()  # API generation/UUID, never a Core ID.
         getter = getattr(self.parent_app, "get_authenticated_user_id", None)
         return getter() if callable(getter) else None
 
@@ -407,6 +420,8 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
         Load active HydroBox DB v2 users and preserve the
         existing UI dictionary contract.
         """
+        if getattr(self, '_api_controller', None) is not None:
+            return self._api_load_users()
         if getattr(self, "_user_write_pending", False):
             self._load_again = True
             return
@@ -461,10 +476,16 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
                 and self._user_interaction is None)
 
     def _poll_users(self):
+        if self._api_controller is not None:
+            if self._can_poll_users():
+                self._api_load_users(background=True)
+            return
         if self._can_poll_users() and not self._reader.running:
             self.load_data_async(background=True)
 
     def load_data_async(self, *, background=False):
+        if self._api_controller is not None:
+            return self._api_load_users(background=background)
         if self._user_write_request is not None:
             self._load_again = True
             if self._accept_reads:
@@ -564,6 +585,8 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
     def hideEvent(self, event):
         self._auto_refresh_timer.stop()
         self._accept_reads = False
+        if self._api_controller is not None:
+            self._hide_api_users()
         self._stop_user_interactions()
         self._load_again = False
         self._reader.cancel_delivery()
@@ -581,6 +604,9 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
 
     def filter_users(self):
         """Filtra usuarios por texto de búsqueda y tipo de usuario"""
+        if self._api_controller is not None:
+            self._api_users_filter_changed()
+            return
         if self._load_status != "ready":
             return
         search_text = self.input_field.input_field.text().strip().lower()
@@ -709,6 +735,8 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
             }
         """)
         edit_button.clicked.connect(lambda: self.open_edit_dialog(user))
+        if self._api_controller is not None:
+            edit_button.setEnabled(self._api_manage_allowed())
 
         # Botón Desactivar (estilo similar al de "Apagar")
         if user['tipo_usuario'].lower() == 'trabajador':
@@ -729,6 +757,8 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
                 }
             """)
             delete_button.clicked.connect(lambda: self.open_delete_dialog(user))
+            if self._api_controller is not None:
+                delete_button.setEnabled(self._api_manage_allowed())
             btn_layout.addWidget(delete_button)
 
         btn_layout.addWidget(edit_button)
@@ -770,15 +800,21 @@ class UserManagementView(UserWriteLifecycle, UserInteractionLifecycle, QWidget):
         self.scroll_layout.addWidget(frame)
 
     def open_edit_dialog(self, user):
+        if self._api_controller is not None and not self._api_target_allowed(user):
+            return
         dialog = self._open_user_dialog(
             lambda context: EditDialog(user, self, interaction=context))
         if dialog is None:
             return
         self.edit_dialog = dialog
+        if self._api_controller is not None:
+            self._api_configure_editor(dialog)
         self.edit_dialog.data_updated.connect(self.refresh_data)
         self.edit_dialog.show()
 
     def open_delete_dialog(self, user):
+        if self._api_controller is not None and not self._api_target_allowed(user):
+            return
         dialog = self._open_user_dialog(
             lambda context: DeleteDialog(user, self, interaction=context))
         if dialog is None:
@@ -1009,6 +1045,9 @@ class DeletionConfirmationDialog(UserInteractionDialog):
         """
         interaction = getattr(self, "_user_interaction", None)
         page = interaction.page() if interaction is not None else None
+        if page is not None and page._api_controller is not None:
+            page._api_deactivate_user(self)
+            return
         if page is not None and page._defer_load:
             if page._start_user_deactivation(
                     interaction, self.user["id"], USER_REPOSITORY.deactivate_user, _public_user_error):
@@ -1274,6 +1313,11 @@ class EditDialog(UserInteractionDialog):
 
     def validate_fields(self):
         """Valida que todos los campos estén completos y cumplan con los requisitos"""
+        interaction = self._user_interaction
+        page = interaction.page() if interaction is not None else None
+        if page is not None and page._api_controller is not None:
+            page._api_validate_edit(self)
+            return
         # Obtener valores de los campos
         first_name = self.first_name_input.input_field.text().strip()
         paternal_last_name = self.paternal_last_name_input.input_field.text().strip()
@@ -1478,6 +1522,11 @@ class EditDialog(UserInteractionDialog):
         Leaving the password field empty preserves the current
         password hash.
         """
+        interaction = getattr(self, '_user_interaction', None)
+        page = interaction.page() if interaction is not None else None
+        if page is not None and page._api_controller is not None:
+            page._api_edit_user(self)
+            return
         updated_data = {
             "id": self.user["id"],
             "first_name": (
