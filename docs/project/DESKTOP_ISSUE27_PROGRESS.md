@@ -13,16 +13,22 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
-2026-10-21:36fa72f documental publicado; política cuentas aceptada DEC-089.
-Web abf4922 LOCAL protege bajas lógicas/último admin global y por sitio,
+2026-10-21:36fa72f/f613e0c documentales y Web abf4922 publicados; DEC-089.
+abf4922 protege bajas lógicas/último admin global y por sitio,
 rechazo conserva UUID/historial; aprobación/activación otorga membresía en
 transacción auth. Listas/acciones respetan sitio y admin explícitamente
 provisionado, sin backfill; no cierre de sesión si última baja es rechazada.
-312 Laravel/3041 aserciones y MariaDB temporal3/22 (dos waits InnoDB observados)
-PASS, build/contratos/sintaxis/Pint/audit frontend PASS; sin DB real/hardware.
-CI Web prepara regresión concurrente, aún no publicada. Schema personal y
-API propia/perfil/password/gestión/consumidores siguen pendientes. No Main API
-ni DEC-088 implementados; próximo tramo es schema/perfil API, no cierre #27.
+CI Web39713772186 FAILURE:312 Laravel PASS, detector wait Linux y npm audit
+fallaron. Causas reproducidas: engine confirma espera aunque metadatos no;
+detector corregido por thread exacto, npm11.17.0 fijado sin desactivar audit.
+Web df73bfc LOCAL prepara schema personal aditivo y perfil/password propios
+en API existente; ETag UUID:versión/reglas Blade compartidas y revocación de
+familias/grants bajo lock.350 Laravel/3313 aserciones,6 MariaDB/50 Windows y
+Linux,96 Desktop identidad/login/cámara PASS;20 frontend/build/Pint/audit PASS.
+Locks/manifest Mobile intactos; sin DB real/servidor/hardware. Recuperación sin
+tests/containers pendientes; falta push y CI nueva, no repetir suites completas.
+Después: gestión administrativa por sitio/dedupe alta auth sin digest de
+password, consumidores y Main; DEC-088 pendiente. Continúa B, no cierre #27.
 Detalle: DESKTOP_API_ACCOUNTS_AUDIT.md y Web/docs/API_ACCOUNTS_IMPLEMENTATION.md.
 
 2026-10-21: d6f677c/4d81286 publicados por autorización. Propia CI39697606288

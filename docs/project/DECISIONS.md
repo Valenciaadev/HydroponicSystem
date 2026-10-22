@@ -1591,8 +1591,10 @@ actual propia. Reutilizar hasher/broker/revocación Laravel; recuperación prime
 en flujo Web HTTPS existente. No prometer cierre de todas las cookies ni SMTP
 real por pasar tests. Versionado/precondiciones y permisos se implementan en
 el backend existente, no otro API/login ni contraseñas persistidas en Desktop.
-La primera unidad local protege bajas/aprobación Blade; schema/perfil/API de
-gestión/consumidores siguen pendientes. Main Core, DEC-088 obligatorio y #27
-OPEN. Push/deployment/provisión real/hardware conservan sus gates.
+Implementación al2026-10-21: abf4922 publicado protege bajas/aprobación Blade;
+df73bfc local prepara schema/perfil/password propios API con validación Blade
+compartida. Gestión administrativa/consumidores siguen pendientes. Main Core,
+DEC-088 obligatorio y #27 OPEN. Push/deployment/provisión real/hardware
+conservan sus gates; la implementación local no acredita CI remota verde.
 
 Revisable: Yes

@@ -1,14 +1,14 @@
 # B / #27 — Usuarios y Preferencias: auditoría y política aceptada
 
-2026-10-21. **POLÍTICA ACEPTADA DEC-089; IMPLEMENTACIÓN PARCIAL LOCAL.**
-36fa72f documental publicado por autorización. Primera unidad Web protege
+2026-10-21. **POLÍTICA ACEPTADA DEC-089; PERFIL PREPARADO, GESTIÓN PENDIENTE.**
+36fa72f/f613e0c y Web abf4922 publicados por autorización. Primera unidad protege
 bajas/aprobación existentes: desactivación con UUID/historial preservados,
 último administrador global/por sitio bajo bloqueo, grant explícito y atómico
 al aprobar/activar y frontera de sitio/actor. Detalle y límites en
-Web/docs/API_ACCOUNTS_IMPLEMENTATION.md. Schema/perfil propio y gestión API
-todavía no implementados; no nuevos endpoints/scopes ni cambio Main.
-Baseline auditada: Web0fda12f y Desktopd6f677c/4d81286 publicados; primera
-corrección Web abf4922 local. Main sigue Core.
+Web/docs/API_ACCOUNTS_IMPLEMENTATION.md. Web df73bfc LOCAL añade schema/perfil
+propio API y reglas Blade compartidas; aún sin API administrativa/consumidores
+ni cambio Main. Baseline HISTÓRICA auditada: Web0fda12f y
+Desktopd6f677c/4d81286. Main sigue Core.
 No otro backend, vinculación Core/API por ID/email ni cambios en servidor real.
 
 ## Qué existe y qué falta realmente
@@ -18,20 +18,20 @@ No otro backend, vinculación Core/API por ID/email ni cambios en servidor real.
 | Identidad/API | token/refresh/logout/me ya funcionan; UUID portable, rol, estado, scopes y sitios. | Reutilizar UNA APIHumanSession. No cambiar el envelope de me para acomodar el perfil ni pedir segundo login. |
 | Apariencia | SettingsDialog/theme guardan paleta/tamaño/contraste en QSettings; aplican sin servidor. | Conservar local. No endpoint, sincronizador, cache ni tabla de preferencias nueva. |
 | Mi cuenta Desktop | ProfileService/Core: nombre de pila, email, teléfono; conserva apellidos/rol/password. Ambas clases de usuario. | Perfil API propio derivado del bearer; ningún ID editable. Conservar estos datos al migrar. |
-| Mi cuenta Web | Cookie/CSRF, PATCH /profile solo name/email; limpia email_verified_at al cambiar email. | Exponer perfil humano por API sin suplantar sesión Blade ni quitar su CSRF. |
-| Datos de cuenta | Web users tiene name completo, email y api_uuid; NO nombres/apellidos separados/teléfono. Core los tiene en user_profiles, otra autoridad/DB. | Migración aditiva en la DB de autenticación Web; conservar name y datos existentes. No dividir automáticamente nombres completos ni copiar perfiles Core por email. |
+| Mi cuenta Web | df73bfc local: perfil/password Blade y API comparten servicio/reglas; cookie/CSRF conservados. API propia tiene ETag UUID:versión y actor bearer. | Consumidor Desktop estrecho con la misma sesión, sin segundo login ni suplantar cookie. |
+| Datos de cuenta | df73bfc local añade nombres/apellidos/teléfono nullable y account_version en users auth, conserva name/UUID/datos previos. Core sigue siendo otra autoridad/DB. | Migración solo probada en entornos temporales; no dividir nombres ni copiar perfiles Core por email. |
 | Gestión Desktop | Lista activos por rol/búsqueda, alta activa admin/operator, edición de nombres/email/password opcional, baja lógica; excluye al actor propio. | Listado/lectura/alta/edición/desactivación API por UUID y sitio. Contrato server-side antes de adaptar UI. |
-| Gestión Web | Gestión Blade admin de operadores: solicitudes, activar/suspender/rechazar. abf4922 local preserva identidad en rechazo/baja propia, protege último admin y asigna sitio explícito al aprobar. | Reutilizar AccountLifecycleService desde la futura API; no copiar el controller HTML ni habilitar API legacy. |
+| Gestión Web | Gestión Blade admin de operadores: solicitudes, activar/suspender/rechazar. abf4922 publicado preserva identidad en rechazo/baja propia, protege último admin y asigna sitio explícito al aprobar. | Reutilizar AccountLifecycleService desde la futura API; no copiar el controller HTML ni habilitar API legacy. |
 | Password/recuperación | Laravel ya cambia password propia con contraseña actual/confirmación y tiene Password broker por correo. Observer revoca familias API ante password/rol/suspensión/baja y cierra grants de cámara. | Reutilizar hasher, broker y revocación. No reset offline de cuentas centrales, contraseña local clonada ni almacenamiento de password en Desktop. |
 
-La API v1 actual **no contiene** estas operaciones de gestión/perfil/password.
-La matriz API_SECURITY permite gestión solo a administrator, pero aún no emite
-scopes user:read/write o profile:write. GET me no es un perfil ampliado ni una
-autorización para escribir. APIHumanSession.write es administrativo: el perfil
+La API v1 en df73bfc local contiene perfil/password propios, **no gestión de
+otras cuentas**. profile:write estrecho se emite para ambos roles al crear o
+rotar tokens; user:read/write administrativos aún no. GET me no es un perfil
+ampliado ni autorización para escribir. APIHumanSession.write es administrativo: el perfil
 propio del operador requerirá una operación estrecha con scope fijo, como el
 acuse humano, sin abrir command/automation write a operadores.
 
-## Hallazgos reproducidos sin tocar datos reales
+## Hallazgos históricos reproducidos sin tocar datos reales
 
 Tres sondeos efímeros Laravel con SQLite en memoria y Mail::fake:
 
@@ -49,8 +49,8 @@ Sondeos: workspace/.hydrobox-review-20261021/account-audit.php, fuera de Git;
 de ese comportamiento ni tests permanentes que lo obliguen a permanecer**.
 La baja propia física estaba cubierta por ProfileTest previo; su expectativa
 se actualizó conscientemente a identidad preservada, no se presentó como fallo
-de la implementación nueva. Los hallazgos1/3 se corrigen en la primera unidad
-local de ciclo de cuentas; el2 continúa pendiente del schema/perfil aditivo.
+de la implementación nueva. Los hallazgos1/3 se corrigen en abf4922 publicado;
+el2 está cubierto por schema/perfil aditivo de df73bfc local.
 
 ## Política funcional aceptada (implementación incremental)
 
@@ -93,7 +93,7 @@ local de ciclo de cuentas; el2 continúa pendiente del schema/perfil aditivo.
 La cuenta de recuperación Jetson DEC-088 permanece separada y limitada; no
 administra cuentas SaaS, resetea contraseñas centrales ni sustituye esta API.
 
-## Superficie API mínima propuesta (no registrada todavía)
+## Superficie API mínima (perfil preparado; gestión propuesta)
 
 Prefijo /api/v1/sites/{site_key}; mismo Sanctum, binding Core/sitio,
 membresía activa, rate limits y Problem Details. UUID de usuario es el api_uuid
@@ -101,9 +101,9 @@ ya existente, no IDs Core o Laravel expuestos ni otro namespace de identidad.
 
 | Operación | Permiso y propósito |
 |---|---|
-| GET /profile | profile:read; solo el usuario del bearer, datos personales/versionados. |
-| PATCH /profile | profile:write; nombre/contacto propios, jamás rol/estado/UUID/password por mass assignment. |
-| PUT /profile/password | profile:write; contraseña actual+nueva/confirmación, revocación tras guardar. |
+| GET /profile | Preparado df73bfc: profile:read; solo el usuario del bearer, datos personales/versionados. |
+| PATCH /profile | Preparado df73bfc: profile:write; nombre/contacto propios, jamás rol/estado/UUID/password por mass assignment. |
+| PUT /profile/password | Preparado df73bfc: profile:write; contraseña actual+nueva/confirmación, revocación tras guardar. |
 | GET /users | user:read + administrator; páginas acotadas y búsqueda/rol/estado en servidor, sin hashes/tokens. |
 | POST /users | user:write + administrator; alta y membresía atómicas, password hasheado solo en servidor. |
 | GET /users/{user_uuid} | user:read + administrator, target perteneciente al sitio. |
@@ -115,13 +115,13 @@ No ampliar el manifiesto Mobile de26 operaciones ni cambiar me/envelopes/rutas
 actuales de forma incompatible. Consumidores antiguos siguen funcionando; la
 adopción de las capacidades nuevas será explícita. Nuevos scopes se emiten en
 token/rotación posterior, no aparecen mágicamente en access tokens existentes.
-DTO de cuenta propuesto: user_uuid, name visible compatible, first_name,
+DTO propio implementado (reutilizable para gestión): user_uuid, name visible compatible, first_name,
 paternal_last_name, maternal_last_name y phone nullable, email, role_key,
 status_key, email_verified_at y version. Nada de password/hash/token/IDs
 numéricos. PATCH parcial conserva lo no editado; los campos estructurados
 faltantes de una cuenta previa no se rellenan con una separación inventada.
 
-## Detalles técnicos que deben probarse al implementar, no nueva arquitectura
+## Detalles técnicos de implementación, no nueva arquitectura
 
 - Reusar reglas de cuenta en Blade/API: no añadir seguridad solo al endpoint
   nuevo mientras DELETE /profile o Gestión permiten eludirla. Mantener UI/theme
@@ -142,14 +142,28 @@ faltantes de una cuenta previa no se rellenan con una separación inventada.
   en worker, nunca password en snapshots de presentación/cache/repr/log/resultados.
   No hashing de password en cliente ni traslado de hashes Core al backend Web.
 - Probar upgrade/fresh install con cuentas previas y nombres no separables,
-  no migraciones sobre DB persistente. Validación de nombres/teléfono coherente
-  entre alta/perfil (hoy Desktop alta exige10 dígitos; perfil permite formato
-  opcional hasta20 caracteres). No truncar contraseñas por bytes/Unicode.
+  no migraciones sobre DB persistente. df73bfc prueba upgrade/fresh y comparte
+  nombres/teléfono opcional hasta20 caracteres entre perfil API/Blade; futura
+  alta deberá reutilizar esas reglas (Desktop Core exige10 dígitos). Passwords
+  bcrypt nuevos superiores a72 bytes se rechazan, sin truncar Unicode.
 - Probar ambos roles, actor/target/sitio, atributos extra, conflicto/timeout,
   último admin concurrente, revocación real y aceptación Web→API tras aprobación.
   SMTP/hardware/despliegue conservan sus gates y no se acreditan con mocks.
 
-## Evidencia y siguiente paso
+## Evidencia actual y siguiente paso
+
+df73bfc Web local:350 Laravel/3313 aserciones23.06s,6 MariaDB/50 aserciones
+Windows5.05s y Linux PHP8.3 53.00s,96 Desktop identidad/login/cámara1.106s PASS.
+20 contratos frontend, Vite, Pint/sintaxis y audit0 PASS. Locks/manifest Mobile
+sin cambios. No ejecución sobre datos reales, SMTP, servidor ni hardware.
+CI39713772186 de abf4922 falló por detector wait Linux y npm quick audit;
+ambas causas reproducidas/corregidas localmente sin relajar guardas/audit.
+Recuperación2026-10-21 confirma ausencia de procesos/containers propios de test
+pendientes. Falta autorización de push/CI de df73bfc y checkpoint Desktop;
+después API administrativa por sitio, definiendo primero dedupe en auth sin
+fingerprint de password, y consumidores Desktop. Main Core y DEC-088 pendientes.
+
+### Evidencia histórica de la auditoría previa (no del perfil nuevo)
 
 34 tests Laravel existentes PASS /485 aserciones3.66s: AuthTokenAPI,
 CameraSessionAPI, Profile, PasswordUpdate/Reset y manifiesto Mobile.106 tests
@@ -165,11 +179,8 @@ GestionController, RegisteredUserController, HumanTokenService,
 UserSecurityObserver, RequireApiV1Access/ConfiguredCoreSite, PasswordController,
 PasswordResetLink/NewPasswordController, ApiV1Idempotency y migrations auth.
 
-Gate funcional cumplido: política aceptada y36fa72f documental publicado.
-Primera unidad local protege bajas/aprobación Web con reglas compartibles;
-antes de publicarla revisar pruebas/commits actuales en CURRENT_STATE.
-Siguiente unidad: schema aditivo/perfil propio API/shared validation con pruebas
-de permisos, compatibilidad y revocación; después gestión administrativa y
-adaptación Desktop. No activar Main, otra issue/backend ni declarar B/#27
-terminadas. La evidencia34/106/3 anterior corresponde a la auditoría histórica,
-no acredita las features nuevas; ver checkpoint actual de implementación.
+Gate funcional cumplido: DEC-089 aceptada; bajas/aprobación Web publicadas.
+Perfil/password compartidos preparados arriba, publicación/CI propia pendientes.
+No activar Main, otra issue/backend ni declarar B/#27 terminadas.
+La evidencia34/106/3 corresponde a la auditoría histórica, no a las features
+nuevas; usar el checkpoint actual de implementación.

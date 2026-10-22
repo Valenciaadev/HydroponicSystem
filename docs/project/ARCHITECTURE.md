@@ -15,10 +15,14 @@ calendarios/HIL siguen pendientes; ver DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md.
 ## A. CURRENT ARCHITECTURE
 
 **Cuentas online B:** política aceptada DEC-089, no otro backend/login. Web
-abf4922 local comparte bajas lógicas/último administrador y aprobación con
+abf4922 publicado comparte bajas lógicas/último administrador y aprobación con
 membresía explícita entre entradas Blade; conexión auth, no Core. Schema y
-perfil/gestión API siguen pendientes; no inferencia de cuentas por email/ID,
-backfill de membresías ni Main migrado. Ver DESKTOP_API_ACCOUNTS_AUDIT.md.
+perfil propios preparados localmente en Web df73bfc: columnas nullable sin
+inferir nombres, GET/PATCH profile y PUT password sobre Sanctum existente,
+ETag UUID:versión, reglas compartidas y revocación transaccional. Gestión API
+administrativa/consumidores/Main siguen pendientes; no inferencia por email/ID
+ni backfill de membresías. CI propia de este commit aún pendiente de push.
+Ver DESKTOP_API_ACCOUNTS_AUDIT.md.
 
 ### Aplicaciones y datos actuales
 

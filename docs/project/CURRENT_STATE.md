@@ -1,32 +1,40 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-21 — Política de cuentas aceptada; bajas/aprobación Web protegidas localmente.**
-Push autorizado36fa72f documental cumplido; no nueva ejecución CI para ese SHA
-(consulta gh), no se inventa verde. DEC-089 registra política aceptada.
-Web abf4922 LOCAL en feature-valencia: AccountLifecycleService compartido con
-perfil/Gestión Blade; baja/rechazo conserva identidad/UUID/historial, revoca
-familias/grants existentes y protege último admin global/por sitio con bloqueo
-ordenado. Perfil no cierra sesión ante rechazo. Aprobación/activación otorga
-membresía explícita y atómica, sin backfill; conserva created_at previo.
-Actor/rol/estado revisados en transacción; no target propio por vía admin ni
-cuentas con membresías ajenas. Gestión requiere sitio configurado y membresía
-activa del admin; ausencias dan503/403 explícitos, no lista vacía engañosa.
-312 Laravel/3041 aserciones13.00s, MariaDB10.6.23 efímera3/22 aserciones3.04s
-PASS (2 waits InnoDB reales + upsert), Pint/sintaxis/build/contratos/audit frontend
-PASS, locks/manifest Mobile intactos. Una fixture antigua recibió403 por carecer
-de membresía: corregida explícitamente sin debilitar guardas. CI Web añade esa
-prueba concurrente; pendiente publicar/verificar sobre abf4922. Contenedores
-propios temporales retirados; no DB persistente/servidor/SMTP/hardware.
-Sin schema personal/perfil API/endpoints/scopes nuevos todavía; siguiente unidad
-es extensión aditiva y perfil/password propios compartiendo validación Blade,
-misma API/session Sanctum y precondiciones, no otro backend/login. Después
-gestión administrativa y consumidores Desktop. Main continúa Core; DEC-088
-obligatorio pendiente, B parcial y #27/Fase31 OPEN. Gate actual: autorizar push
-Web abf4922 + checkpoint documental Desktop a sus ramas vigentes; verificar CI
-y continuar con esa unidad de perfil, sin cerrar/iniciar otra issue.
+**Checkpoint2026-10-21 — Recuperación completada; perfil propio API listo localmente.**
+Git real: Web feature-valencia HEAD df73bfc LOCAL; remoto abf4922. Desktop
+feature/db-v2 parte de f613e0c publicado; este checkpoint es documental, sin
+cambio de runtime. Mobile feature-valencia468dd11 limpio, sin cambios.
+Push autorizado abf4922/f613e0c cumplido. CI Web39713772186 FAILURE ambos:
+312 Laravel PASS; backend falló al observar waits concurrentes y frontend
+audit recibió400 del endpoint quick de npm; build/media/style de ese job
+SKIPPED. No verde remoto nuevo ni rerun/borrado de artifacts.
+Linux PHP8.3/MariaDB10.6.23 reprodujo bloqueo real que INNODB_TRX/LOCK_WAITS
+no mostraban. Detector corregido exige thread exacto + LOCK WAIT en engine
+status, sin imprimir filas/credenciales ni relajar protección de último admin.
+Node22/npm10 reprodujo fallo quick503; npm11.17.0 auditó el mismo lock con0
+vulnerabilidades. CI fija ese cliente y mantiene audit obligatorio.
+df73bfc añade columnas personales nullable/versionado preservando name/UUID;
+GET/PATCH perfil y PUT password propios en la MISMA API Sanctum. Ambos roles,
+scope estrecho profile:write, ETag UUID:versión, PATCH parcial y reglas Blade
+compartidas. Password actual revalidada bajo lock; revoca familias/grants y
+exige login normal. Refresh concurrente no elude revocación; sin retry WRITE.
+Evidencia previa a interrupción confirmada, no suites repetidas por inercia:
+350 Laravel/3313 aserciones23.06s,6 MariaDB/50 aserciones Windows5.05s y
+Linux53.00s,96 Desktop identidad/login/cámara1.106s PASS. Pint/sintaxis,
+20 contratos frontend/build/audit PASS; locks y manifiesto Mobile intactos.
+Recuperación: sin procesos de test/containers propios pendientes; staging
+Web explícito revisado y commit creado. Helpers/imagen de test fuera de Git.
+Sin DB persistente/servidor/SMTP/hardware. Main continúa Core; DEC-088 pendiente,
+B parcial y #27/Fase31 OPEN. Gate actual: autorizar push Web df73bfc a
+origin/feature-valencia + checkpoint Desktop a origin/feature/db-v2, verificar
+su CI y después preparar gestión administrativa API por sitio (listar/crear/
+editar/desactivar/reset de OTRA cuenta), reutilizando servicios. Primero
+definir dedupe de alta en auth sin fingerprints de password. Después
+consumidores Desktop/Main y offline; no cerrar/iniciar otra issue.
 Detalle: DESKTOP_API_ACCOUNTS_AUDIT.md y Web/docs/API_ACCOUNTS_IMPLEMENTATION.md.
 
-Checkpoint anterior — Avisos publicado; auditoría Usuarios/Preferencias.
+Checkpoint histórico — Avisos publicado; auditoría Usuarios/Preferencias
+(estado previo al schema/perfil preparado arriba).
 Push autorizado d6f677c/4d81286 cumplido. Propia CI39697606288 sobre4d81286
 FAILURE ambos intento1 SOLO cuota uploader:1888/1843 UI/API enumeradas,
 10 omitidas/job (1878/1833 ejecutadas PASS), módulo panel32 cubierto,
