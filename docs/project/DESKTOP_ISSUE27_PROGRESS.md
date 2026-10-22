@@ -13,17 +13,28 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-21: d6f677c/4d81286 publicados por autorización. Propia CI39697606288
+FAILURE ambos intento1 SOLO cuota uploader:1878/1833 UI/API ejecutadas PASS+
+10 omitidas/job, módulo32 panel cubierto; scripts35 amd64/media27 ARM64 PASS.
+Media amd64/upload posterior SKIPPED; no verde integral/borrado/rerun.
+Auditoría Usuarios/Preferencias completada, solo documentación propuesta:
+DESKTOP_API_ACCOUNTS_AUDIT.md. Tres sondeos memoria/Mail fake reproducen baja
+física del último admin Web, campos faltantes y aprobación sin membresía API.
+34 Laravel485 aserciones y106 Desktop Windows PASS. No cambios runtime ni
+contratos/migrations implementados. Gate funcional antes de unificar bajas
+lógicas y preservar/provisionar cuentas; Main/DEC-088/#27 siguen pendientes.
+
 2026-10-21:203c141/59a8ff6 publicados por autorización. Propia CI39696266972
 FAILURE ambos intento1 SOLO cuota uploader:1846/1801 UI/API ejecutadas
 PASS+10 omitidas/job,25 casos consumidor PASS+1 omitido/job, scripts34 amd64/
 media27 ARM64 PASS; media amd64/upload posterior SKIPPED, no verde integral.
-d6f677c LOCAL conecta Avisos API opcional a misma sesión/reader/timer con owner
+d6f677c publicado conecta Avisos API opcional a misma sesión/reader/timer con owner
 de aplicación para POST único y READ automático, sin Core/lease ni root nuevo.
 Páginas100 explícitas/filtros/conteos, guardas de sesión y cierre de panel;
 710 Windows/Linux PASS sin skips,32 nuevas+guarda CI, compile5/pip/diff PASS.
 Renders Linux sintéticos Grafito normal/error inspeccionados; no aceptación
-nativa/HIL/offline ni Main migrado. Tras push autorizado/CI auditar contratos
-Usuarios/Preferencias; no otra issue. Ver DESKTOP_API_ALERTS_AUDIT.md.
+nativa/HIL/offline ni Main migrado. Su push/CI y audit de cuentas cumplidos arriba;
+no otra issue. Ver DESKTOP_API_ALERTS_AUDIT.md.
 
 2026-10-21: e7c90a5/4ad81db publicados por autorización. CI39691397787 FAILURE
 ambos intento1 SOLO cuota uploader:1821/1776 UI/API ejecutadas PASS+9 omitidas/job,

@@ -515,7 +515,9 @@ Push autorizado cumplido. Propia CI39691397787 FAILURE ambos intento1 SOLO
 cuota uploader:1821/1776 UI/API ejecutadas PASS+9 omitidas/job,17 nuevas vistas/job,
 scripts33 amd64/media27 ARM64 PASS; media amd64/upload posterior SKIPPED.
 Avisos/ACK auditados después, consumidor203c141/59a8ff6 publicado; propia
-CI39696266972 cuota uploader. Panel/owner opcionales d6f677c LOCAL,710
+CI39696266972 cuota uploader. Panel/owner opcionales d6f677c/4d81286 publicados,710
 Windows/Linux PASS sin skips; Main todavía Core. Ver DESKTOP_API_ALERTS_AUDIT.md.
 No habilitar Main por estas integraciones opcionales.
+Propia CI39697606288 cuota uploader. Auditoría posterior de cuentas y gate
+funcional propuesto en DESKTOP_API_ACCOUNTS_AUDIT.md; aún sin API de cuentas.
 #27/Fase31 OPEN; DEC-088/A13–A18 siguen obligatorios y pendientes.

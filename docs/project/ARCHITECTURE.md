@@ -142,12 +142,18 @@ ACK humano sobre misma sesión/API; permiso fijo de revisión para operador/admi
 sin abrir WRITE administrativo. Sin actor Core, resolución, retry o GET UUID
 inexistente.677 Windows/Linux PASS. Propia CI39696266972 FAILURE ambos SOLO
 cuota uploader,1846/1801 ejecutadas PASS+10 omitidas/job; media amd64 SKIPPED.
-d6f677c LOCAL conecta panel Avisos opcional al mismo API/identidad mediante
+d6f677c publicado con4d81286 conecta panel Avisos opcional al mismo API/identidad mediante
 owner de aplicación con BackgroundCall y reader/timer15s existentes. Páginas100
 explícitas, filtros servidor, conteos de página, READ posterior sin retry POST.
 Sin Core/lease local, Main nuevo ni resolución/ACK físico.710 Windows/Linux
 PASS sin skips; sin aceptación offline o root API ya activo. Ver
 DESKTOP_API_ALERTS_AUDIT.md para contrato/evidencia/límite de incertidumbre.
+Propia CI39697606288 FAILURE ambos SOLO cuota uploader,1878/1833 ejecutadas
+PASS+10 omitidas/job; media amd64 SKIPPED. Auditoría posterior de cuentas en
+DESKTOP_API_ACCOUNTS_AUDIT.md: API sin gestión/perfil/password, Web sin campos
+personales equivalentes y bajas/provisión distintas de Desktop. Solo propuesta
+documentada, NO runtime nuevo ni decisiones funcionales aceptadas por inferencia.
+Apariencia sigue local; no otro backend ni sincronizador de preferencias.
 
 d36da49 publicado conc558d5d extiende ese mismo consumidor con create/update de definiciones,
 no otra API/backend: POST201 con UUID e Idempotency-Key distintos, create

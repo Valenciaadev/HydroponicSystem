@@ -1,7 +1,7 @@
 # Desktop B — Avisos: lectura y revisión humana
 
 2026-10-21. #27/Fase31 OPEN. Web auditado en0fda12f; consumidor Desktop
-203c141 publicado con59a8ff6; panel opcional posterior d6f677c LOCAL. No cambio
+203c141 publicado con59a8ff6; panel opcional d6f677c publicado con4d81286. No cambio
 de API, Main, evaluación local o autoridad física.
 
 ## Contrato real y adaptación mínima
@@ -80,7 +80,7 @@ FAILURE ambos intento1 SOLO cuota upload-artifact.1856/1811 UI/API enumeradas,
 ARM64 PASS, builds/runtime/lifecycle ejecutados PASS. Media amd64/upload
 posterior SKIPPED. No CI verde integral ni nuevos borrados/reruns.
 
-## Panel/owner opcionales d6f677c LOCAL
+## Panel/owner opcionales d6f677c publicado con4d81286
 
 AlertView recibe APIAlerts y opcional APIAlertController de la MISMA sesión;
 rechaza mezclar servicio Core o sesión distinta. Sin API conserva su servicio,
@@ -119,8 +119,12 @@ No aceptación nativa, API desplegada, root Main migrado ni offline DEC-088.
 
 ## Próximo trabajo acotado
 
-Publicar d6f677c/continuidad con autorización y verificar su propia CI. Después
-auditar Usuarios/Preferencias y definir el mínimo contractual humano que falta
-en la API Web existente antes de implementar sus ports. No otro backend/login,
-activar Main o empezar otra issue. Root/cámara global, cuentas/perfil y DEC-088
-continúan pendientes en #27.
+Push autorizado d6f677c/4d81286 cumplido. Propia CI39697606288 sobre4d81286
+FAILURE ambos intento1 SOLO cuota uploader:1888/1843 UI/API enumeradas,
+10 omitidas/job (1878/1833 ejecutadas PASS), módulo32 panel cubierto,
+scripts35 amd64/media27 ARM64 PASS. Builds/runtime/lifecycle ejecutados PASS;
+media amd64/upload posterior SKIPPED. Sin verde integral, borrados o reruns.
+Auditoría posterior Usuarios/Preferencias terminada; alcance y gate funcional
+en DESKTOP_API_ACCOUNTS_AUDIT.md antes de implementar sus ports. No otro
+backend/login, activar Main o empezar otra issue. Root/cámara global,
+cuentas/perfil y DEC-088 continúan pendientes en #27.

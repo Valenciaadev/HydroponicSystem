@@ -1,13 +1,35 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-21 — panel Avisos API opcional preparado.**
+**Checkpoint2026-10-21 — Avisos publicado; auditoría Usuarios/Preferencias terminada.**
+Push autorizado d6f677c/4d81286 cumplido. Propia CI39697606288 sobre4d81286
+FAILURE ambos intento1 SOLO cuota uploader:1888/1843 UI/API enumeradas,
+10 omitidas/job (1878/1833 ejecutadas PASS), módulo panel32 cubierto,
+scripts35 amd64/media27 ARM64 PASS. Builds/runtime/lifecycle ejecutados PASS;
+media amd64/upload posterior SKIPPED. No verde integral, borrados o reruns.
+Auditoría documental nueva: DESKTOP_API_ACCOUNTS_AUDIT.md. API actual no tiene
+gestión de usuarios/perfil/password. Apariencia permanece local, sin endpoint.
+Web no almacena apellidos separados/teléfono. Tres sondeos aislados confirman:
+baja propia elimina físicamente al único admin; profile ignora campos ausentes;
+aceptar solicitud Web no asigna membresía API. NO corregidos en runtime todavía.
+Propuesta PENDIENTE de aceptación: preservar datos con schema Web aditivo,
+unificar bajas lógicas (también Web propia), impedir último admin, asignar
+sitio explícito al aprobar/crear y reutilizar revocación/recuperación Laravel.
+Mantener frontera de autogestión vs admin; no nuevos permisos al operador.
+34 Laravel/485 aserciones3.66s y106 Desktop Windows15.460s PASS, existentes;
+3 sondeos efímeros/13 aserciones0.99s, SQLite memoria/Mail fake. Sin código
+runtime/migrations/tests nuevos versionados, Web/Mobile intactos. Main Core;
+DEC-088 pendiente y #27/Fase31 OPEN. Próximo gate: aceptar política funcional
+de cuentas y autorizar push documental; después proteger bajas y preparar
+schema/perfil propio API con pruebas, sin activar Main ni otra issue/backend.
+
+Checkpoint anterior — panel Avisos API opcional preparado.
 Push autorizado203c141/59a8ff6 cumplido. Propia CI39696266972 sobre59a8ff6
 FAILURE ambos intento1 SOLO cuota uploader:1856/1811 UI/API enumeradas,
 10 omitidas/job (1846/1801 ejecutadas PASS), consumidor26 enumeradas/job
 (25 PASS+1 OpenAPI omitida), scripts34 amd64/media27 ARM64 PASS. Build/runtime/
 lifecycle ejecutados PASS; media amd64/upload posterior SKIPPED. No verde
 integral, nuevos borrados ni reruns.
-Nuevo LOCALd6f677c conecta APIAlerts al AlertView existente por inyección
+d6f677c publicado con4d81286 conecta APIAlerts al AlertView existente por inyección
 opcional y APIAlertController de aplicación: READ/POST fuera de Qt, misma
 sesión, sin Core/lease/fallback. Reutiliza timer15s/worker de lectura; página100
 con filtros/cursor/Anterior/Siguiente y conteos explícitos de página, no globales.
@@ -17,10 +39,8 @@ hide no aborta POST, sesión distinta descarta tarjetas/cursor/avisos antiguos.
 compile5/pip/diff PASS. Render Linux sintético Grafito normal/error inspeccionado;
 corregida fecha local desde UTC original, no hora de polling. Sin Web/Mobile/
 DB/hardware; Main sigue Core y DEC-088 sigue pendiente. #27/Fase31 OPEN.
-Detalle: DESKTOP_API_ALERTS_AUDIT.md. Próximo gate: publicar d6f677c y continuidad
-con autorización/verificar CI; después auditar Usuarios y Preferencias para
-concretar los contratos humanos que faltan en la API existente, sin activar
-Main ni iniciar otra issue/backend.
+Su push/CI y auditoría Usuarios/Preferencias se cumplieron arriba. Detalle:
+DESKTOP_API_ALERTS_AUDIT.md; no confundir estos ports opcionales con Main migrado.
 
 Checkpoint anterior — Avisos API auditados y consumidor preparado.
 Push autorizado e7c90a5/4ad81db cumplido. Propia CI39691397787 sobre4ad81db
