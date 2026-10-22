@@ -8,6 +8,13 @@ PACKAGING = ROOT / "packaging" / "linux"
 
 
 class LinuxPackagingTests(unittest.TestCase):
+    def test_api_profile_form_runs_in_both_jobs_and_triggers_ci(self):
+        workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(
+            r'^      - "tests/test_api_profile_view.py"$', workflow, re.MULTILINE,
+        )), 2)
+        self.assertEqual(workflow.count("tests.test_api_profile_view \\\n"), 2)
+
     def test_api_account_controller_runs_in_both_jobs_and_triggers_ci(self):
         workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(

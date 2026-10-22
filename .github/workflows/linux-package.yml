@@ -24,6 +24,7 @@ on:
       - "tests/test_api_alerts.py"
       - "tests/test_api_accounts.py"
       - "tests/test_api_account_controller.py"
+      - "tests/test_api_profile_view.py"
       - "tests/test_api_alert_views.py"
       - "tests/test_api_smart_rule_controller.py"
       - "tests/test_api_smart_rule_source.py"
@@ -138,6 +139,7 @@ on:
       - "tests/test_api_alerts.py"
       - "tests/test_api_accounts.py"
       - "tests/test_api_account_controller.py"
+      - "tests/test_api_profile_view.py"
       - "tests/test_api_alert_views.py"
       - "tests/test_api_smart_rule_controller.py"
       - "tests/test_api_smart_rule_source.py"
@@ -391,6 +393,7 @@ jobs:
               tests.test_api_alerts \
               tests.test_api_accounts \
               tests.test_api_account_controller \
+              tests.test_api_profile_view \
               tests.test_api_alert_views \
               tests.test_api_smart_rule_controller \
               tests.test_api_smart_rule_source \
@@ -512,6 +515,7 @@ jobs:
               tests.test_api_alerts \
               tests.test_api_accounts \
               tests.test_api_account_controller \
+              tests.test_api_profile_view \
               tests.test_api_alert_views \
               tests.test_api_smart_rule_controller \
               tests.test_api_smart_rule_source \

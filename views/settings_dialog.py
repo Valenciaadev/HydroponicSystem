@@ -1,8 +1,12 @@
 """Local appearance and session-bound own profile editing."""
+from PyQt5 import sip
 from PyQt5.QtCore import QSettings, QTimer, pyqtSignal
 from PyQt5.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog,
     QFormLayout, QLabel, QLineEdit, QPushButton, QTabWidget, QVBoxLayout, QWidget)
 from services.profile_service import ProfileService
+from controllers.api_account_controller import APIAccountController
+from services.api_accounts import APIAccount
+from services.api_client import APIPrincipal
 from views.background import BackgroundCall
 from views.identity_errors import profile_failure_message, report_identity_failure
 from views.title_bar import TitleBar
@@ -13,7 +17,11 @@ from views.ui_components import configure_modal_window
 class SettingsDialog(QDialog):
     profile_saved = pyqtSignal(object)
 
-    def __init__(self, parent, session=None, *, account=None, profile_service=None):
+    def __init__(self, parent, session=None, *, account=None, profile_service=None,
+                 api_controller=None):
+        if api_controller is not None and (not isinstance(api_controller, APIAccountController)
+                                          or profile_service is not None or account is not None):
+            raise ValueError('API profile requires the shared account controller and no Core data/service.')
         super().__init__(parent)
         configure_modal_window(self)
         self.setWindowTitle("Preferencias")
@@ -21,6 +29,14 @@ class SettingsDialog(QDialog):
         self._service = profile_service
         self._writer = BackgroundCall(self)
         self._account_ready = False
+        self._api_controller = api_controller
+        self._api_context = self._profile_context() if api_controller is not None else None
+        self._api_live = False
+        self._api_account = self._api_intent = None
+        self._api_notice = ''
+        self._profile_timer = QTimer(self)
+        self._profile_timer.setInterval(15000)
+        self._profile_timer.timeout.connect(self._poll_profile)
         root = QVBoxLayout(self)
         root.addWidget(TitleBar(self))
         title = QLabel("Preferencias")
@@ -64,12 +80,16 @@ class SettingsDialog(QDialog):
         account_layout.setContentsMargins(20, 16, 20, 20)
         account_layout.setSpacing(14)
         user = session if isinstance(session, dict) else {}
-        identity = QLabel({"administrator": "Administrador", "operator": "Trabajador"}.get(user.get("role_key"), "Sin usuario autenticado"))
-        account_layout.addWidget(identity)
+        self.identity = QLabel({"administrator": "Administrador", "operator": "Trabajador"}.get(user.get("role_key"), "Sin usuario autenticado"))
+        account_layout.addWidget(self.identity)
         profile_form = QFormLayout()
         profile_form.setSpacing(14)
         self.first_name, self.email, self.phone = QLineEdit(), QLineEdit(), QLineEdit()
         self.first_name.setMaxLength(80)
+        if api_controller is not None:
+            # Legacy API names are not split into guessed components. The field
+            # edits first_name only when structured components actually exist.
+            self.first_name.setMaxLength(255)
         self.email.setMaxLength(255)
         self.phone.setMaxLength(20)
         for caption, field in (("Nombre", self.first_name), ("Correo electrónico", self.email), ("Teléfono", self.phone)):
@@ -91,12 +111,19 @@ class SettingsDialog(QDialog):
         self._save_timer = QTimer(self)
         self._save_timer.setSingleShot(True)
         self._save_timer.timeout.connect(self._apply_preferences)
+        if api_controller is not None:
+            api_controller.changed.connect(self._api_profile_changed)
+            api_controller.completed.connect(self._api_profile_completed)
 
     def _enable_profile(self, enabled):
         for widget in (self.first_name, self.email, self.phone, self.profile_button):
             widget.setEnabled(enabled)
 
     def set_account(self, account):
+        if self._api_controller is not None:
+            self._enable_profile(False)
+            self.account_status.setText('Tu perfil se consultará al abrir este diálogo.')
+            return  # A Core dict must never become an API identity.
         self._account_ready = bool(account.get("id")) and self._service is not None and not account.get("unavailable")
         self._enable_profile(self._account_ready)
         self.first_name.setText(str(account.get("first_name") or ""))
@@ -110,6 +137,9 @@ class SettingsDialog(QDialog):
             self.account_status.setText("Los datos de tu cuenta se guardan con este botón, por separado de la apariencia.")
 
     def save_profile(self):
+        if self._api_controller is not None:
+            self._save_api_profile()
+            return
         if not self._account_ready or self._writer.running:
             return
         try:
@@ -166,6 +196,10 @@ class SettingsDialog(QDialog):
 
     def showEvent(self, event):
         super().showEvent(event)
+        if self._api_controller is not None:
+            self._api_live = True
+            self._poll_profile()
+            self._profile_timer.start()
         # Font/palette polish can raise the form's minimum after Qt chose its
         # initial size. Recompute it before painting either tab's fields.
         page_width = max(480, self.tabs.width() - 4)
@@ -182,3 +216,146 @@ class SettingsDialog(QDialog):
             event.ignore()
         else:
             super().closeEvent(event)
+
+    def hideEvent(self, event):
+        if self._api_controller is not None:
+            self._api_live = False
+            self._profile_timer.stop()
+            if self._api_intent is not None and self._api_controller.intent is self._api_intent:
+                self._api_controller.discard_presentation()
+            self._api_intent = None
+            self._clear_api_profile()
+        super().hideEvent(event)
+
+    def _profile_context(self):
+        controller = self._api_controller
+        session, service = controller.session, controller.service
+        principal = session.principal
+        if (not isinstance(principal, APIPrincipal) or not service._current(session.generation)
+                or service.config.site_key not in principal.site_keys):
+            return None
+        return session.generation, principal.principal_uuid, session.api, service.config
+
+    def _owns_api_profile(self):
+        return (not sip.isdeleted(self) and self._api_live and self.isVisible() and self._api_context is not None
+                and self._profile_context() == self._api_context
+                and not self._api_controller.closing)
+
+    def _clear_api_profile(self):
+        self._api_account = None
+        self._account_ready = False
+        for field in (self.first_name, self.email, self.phone):
+            field.clear()
+        self.identity.setText('Sin usuario autenticado')
+        self._enable_profile(False)
+        self.profile_button.setText('Guardar mis datos')
+        self.account_status.setText('Inicia sesión para consultar tu cuenta.')
+
+    def _api_profile_changed(self):
+        if sip.isdeleted(self) or not self._api_live:
+            return
+        if not self._owns_api_profile():
+            self._clear_api_profile()
+            return
+        controller = self._api_controller
+        if self._api_intent is not None and controller.intent is not self._api_intent:
+            self._api_intent = None
+            self._account_ready = False  # A discarded write may already have started.
+        writing = self._api_intent is not None and self._api_intent.operation == 'profile'
+        self._enable_profile(self._account_ready and not writing)
+        self.profile_button.setEnabled(self._account_ready and controller.can_submit('profile'))
+        if self._api_intent is not None:
+            self.profile_button.setText('Guardando datos…' if self._api_intent.operation == 'profile'
+                                        else 'Guardar mis datos')
+
+    def _start_api_profile(self, request):
+        controller = self._api_controller
+        if not self._owns_api_profile() or controller.busy or self._api_intent is not None:
+            return False
+        if not request():
+            return False
+        intent = controller.intent
+        # A changed signal can close the dialog synchronously while admission
+        # is returning. Drop queued work, but never abort a started mutation.
+        if not self._owns_api_profile():
+            if intent is controller.intent:
+                controller.discard_presentation()
+            return False
+        self._api_intent = intent
+        self._api_profile_changed()
+        return True
+
+    def _poll_profile(self):
+        if not self._owns_api_profile():
+            if self._api_live:
+                self._clear_api_profile()
+            return
+        controller = self._api_controller
+        if self._start_api_profile(controller.request_profile) and self._api_account is None:
+            self.account_status.setText('Consultando tu perfil…')
+
+    def _save_api_profile(self):
+        if not self._owns_api_profile() or not self._account_ready:
+            return
+        account = self._api_account
+        name = self.first_name.text().strip()
+        email, phone = self.email.text().strip(), self.phone.text().strip()
+        if not name or len(name) > (80 if account.first_name is not None else 255):
+            self.account_status.setText('Ingresa un nombre válido, sin exceder la longitud del campo.')
+            return
+        from controllers.auth_controller import is_valid_email
+        if not is_valid_email(email):
+            self.account_status.setText('Ingresa un correo electrónico válido.')
+            return
+        patch = {}
+        for key, value, old in ((('first_name' if account.first_name is not None else 'name'),
+                                name, account.first_name if account.first_name is not None else account.name),
+                               ('email', email, account.email), ('phone', phone or None, account.phone)):
+            if value != old:
+                patch[key] = value
+        if not patch:
+            self.account_status.setText('No hay cambios para guardar.')
+            return
+        controller = self._api_controller
+        if self._start_api_profile(lambda: controller.request_update_profile(account.user_uuid, account.version, patch)):
+            self._api_notice = ''
+            self.account_status.setText('Guardando tu perfil…')
+        elif self._owns_api_profile() and not controller.busy:
+            self.account_status.setText('Revisa los datos. El cambio no se envió.')
+
+    def _api_profile_completed(self, outcome):
+        controller, intent = self._api_controller, self._api_intent
+        if (intent is None or controller.intent is not intent
+                or controller.outcome is not outcome or not self._owns_api_profile()):
+            return
+        self._api_intent = None
+        account, result = outcome.current, outcome.result
+        if result is not None:
+            self._api_notice = controller.message
+        if isinstance(account, APIAccount) and account.user_uuid == self._api_context[1]:
+            # Polling does not overwrite an unsaved draft or advance its version.
+            # A conflict/read-back after an explicit save presents server truth,
+            # never silently replays the old patch against a newer version.
+            clean = self._api_account is None or not self._account_ready or not any(
+                field.isModified() for field in (self.first_name, self.email, self.phone))
+            if clean or result is not None:
+                self._api_account = account
+                self._account_ready = True
+                self.first_name.setMaxLength(80 if account.first_name is not None else 255)
+                self.first_name.setText(account.first_name if account.first_name is not None else account.name)
+                self.email.setText(account.email)
+                self.phone.setText(account.phone or '')
+                self.identity.setText({'administrator': 'Administrador', 'operator': 'Trabajador'}[account.role_key])
+            self.account_status.setText(self._api_notice or 'Tu perfil se actualiza automáticamente. La apariencia se guarda solo en este equipo.')
+            if result is not None and result.write_status == 'confirmed':
+                self.profile_saved.emit(account)  # API DTO, never a Core numeric ID.
+                if not self._owns_api_profile():
+                    return  # A receiver can hide/delete the form or switch login.
+        else:
+            self.account_status.setText(self._api_notice or 'No se pudo consultar tu perfil. Se reintentará automáticamente mientras el diálogo esté abierto.')
+            if result is not None:
+                self._account_ready = False  # Do not reuse a version after an unobserved write.
+        self.profile_button.setText('Guardar mis datos')
+        # completed is delivered while the owner is still busy; changed after
+        # worker completion will enable fields, not permit a reentrant write.
+        self._api_profile_changed()
