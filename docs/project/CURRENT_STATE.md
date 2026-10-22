@@ -1,5 +1,37 @@
 # HydroBox — Estado actual
 
+**Mantenimiento2026-10-22 — Actions depurado; cuota sigue bloqueando subida.**
+Usuario autoriza borrar Actions antiguo en los tres repos y reintentar la CI.
+Inventario/plan/DELETE/read-back verificados: Desktop130→9 runs (-121),
+Web19→3 (-16), Mobile26→4 (-22):159 ejecuciones antiguas retiradas.
+Desktop94→10 artefactos (-84),1.108.865.262 bytes retirados (~1,03 GiB);
+quedan321.616.686 bytes (306,72 MiB). Web/Mobile no tenían artefactos.
+Conservados registros de3 últimas verdes/workflow, runs recientes/HEAD y dos
+instaladores completos/arquitectura, matrices/evidencias seleccionadas. Todos
+los IDs protegidos presentes, todos los seleccionados ausentes. Workflows
+activos2/1/1 y cachés útiles2/2/0 intactos. Sin código/commits/ramas/releases
+borrados. Artefactos y logs/runs retirados NO recuperables; inventarios solo
+guardan metadatos, no copias de descargas. Evidencia local del workspace:
+.artifacts/actions-cleanup-20261022/RESULTADO.md y JSON/logs adyacentes.
+
+CI39867051872 sobre918a46d REINTENTADA por autorización, intento2 FAILURE
+ambos SOLO cuota uploader.2017/1972 UI/API enumeradas,11 omitidas/job,
+2006/1961 ejecutadas PASS; scripts39 amd64/media27 ARM64 PASS. Build/runtime/
+lifecycle ejecutados PASS; media amd64/upload posterior SKIPPED. Sin verde
+integral. API confirma todavía10 artefactos/306,72 MiB tras fallo; GitHub
+repite recálculo6–12h, sin garantizar desbloqueo del consumo acumulado.
+No pagos/configuración de facturación, otro rerun ni nuevo push. Web/Mobile
+últimas CI verdes conservadas, no repetidas innecesariamente.
+
+Código e020d77/checkpoint8a9543b siguen LOCALES sobre918a46d publicado; este
+registro es otro commit documental local. No hay cambios de aplicación en
+esta unidad. Gate push de los commits pendientes sigue requiriendo autorización.
+Siguiente verificación: reintentar cuando cambie el bloqueo/cuota, no repetir
+builds con idéntico fallo. Si persiste tras recálculo, revisar consumo de la
+cuenta antes de borrar lo protegido o proponer pago. Después, CI de nuevos
+commits autorizados y composición Main/login API/cierre/cámara según checkpoint
+inferior. DEC-088 y B/#27/Fase31 siguen abiertos; no se desplegó nada.
+
 **Checkpoint2026-10-22 — Usuarios publicado; password propio UI LOCAL.**
 Push autorizado8d7b592/918a46d cumplido a Desktop origin/feature/db-v2.
 CI propia39867051872 sobre918a46d FAILURE ambos intento1 SOLO cuota uploader:
