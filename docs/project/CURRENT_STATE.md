@@ -1,6 +1,32 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-21 — Avisos publicado; auditoría Usuarios/Preferencias terminada.**
+**Checkpoint2026-10-21 — Política de cuentas aceptada; bajas/aprobación Web protegidas localmente.**
+Push autorizado36fa72f documental cumplido; no nueva ejecución CI para ese SHA
+(consulta gh), no se inventa verde. DEC-089 registra política aceptada.
+Web abf4922 LOCAL en feature-valencia: AccountLifecycleService compartido con
+perfil/Gestión Blade; baja/rechazo conserva identidad/UUID/historial, revoca
+familias/grants existentes y protege último admin global/por sitio con bloqueo
+ordenado. Perfil no cierra sesión ante rechazo. Aprobación/activación otorga
+membresía explícita y atómica, sin backfill; conserva created_at previo.
+Actor/rol/estado revisados en transacción; no target propio por vía admin ni
+cuentas con membresías ajenas. Gestión requiere sitio configurado y membresía
+activa del admin; ausencias dan503/403 explícitos, no lista vacía engañosa.
+312 Laravel/3041 aserciones13.00s, MariaDB10.6.23 efímera3/22 aserciones3.04s
+PASS (2 waits InnoDB reales + upsert), Pint/sintaxis/build/contratos/audit frontend
+PASS, locks/manifest Mobile intactos. Una fixture antigua recibió403 por carecer
+de membresía: corregida explícitamente sin debilitar guardas. CI Web añade esa
+prueba concurrente; pendiente publicar/verificar sobre abf4922. Contenedores
+propios temporales retirados; no DB persistente/servidor/SMTP/hardware.
+Sin schema personal/perfil API/endpoints/scopes nuevos todavía; siguiente unidad
+es extensión aditiva y perfil/password propios compartiendo validación Blade,
+misma API/session Sanctum y precondiciones, no otro backend/login. Después
+gestión administrativa y consumidores Desktop. Main continúa Core; DEC-088
+obligatorio pendiente, B parcial y #27/Fase31 OPEN. Gate actual: autorizar push
+Web abf4922 + checkpoint documental Desktop a sus ramas vigentes; verificar CI
+y continuar con esa unidad de perfil, sin cerrar/iniciar otra issue.
+Detalle: DESKTOP_API_ACCOUNTS_AUDIT.md y Web/docs/API_ACCOUNTS_IMPLEMENTATION.md.
+
+Checkpoint anterior — Avisos publicado; auditoría Usuarios/Preferencias.
 Push autorizado d6f677c/4d81286 cumplido. Propia CI39697606288 sobre4d81286
 FAILURE ambos intento1 SOLO cuota uploader:1888/1843 UI/API enumeradas,
 10 omitidas/job (1878/1833 ejecutadas PASS), módulo panel32 cubierto,
@@ -8,19 +34,19 @@ scripts35 amd64/media27 ARM64 PASS. Builds/runtime/lifecycle ejecutados PASS;
 media amd64/upload posterior SKIPPED. No verde integral, borrados o reruns.
 Auditoría documental nueva: DESKTOP_API_ACCOUNTS_AUDIT.md. API actual no tiene
 gestión de usuarios/perfil/password. Apariencia permanece local, sin endpoint.
-Web no almacena apellidos separados/teléfono. Tres sondeos aislados confirman:
-baja propia elimina físicamente al único admin; profile ignora campos ausentes;
-aceptar solicitud Web no asigna membresía API. NO corregidos en runtime todavía.
-Propuesta PENDIENTE de aceptación: preservar datos con schema Web aditivo,
+Web no almacena apellidos separados/teléfono. Tres sondeos aislados confirmaron:
+baja propia eliminaba físicamente al único admin; profile ignoraba campos ausentes;
+aceptar solicitud Web no asignaba membresía API. Casos1/3 corregidos arriba;
+schema personal aún pendiente. Propuesta entonces pendiente, aceptada DEC-089:
+preservar datos con schema Web aditivo,
 unificar bajas lógicas (también Web propia), impedir último admin, asignar
 sitio explícito al aprobar/crear y reutilizar revocación/recuperación Laravel.
 Mantener frontera de autogestión vs admin; no nuevos permisos al operador.
 34 Laravel/485 aserciones3.66s y106 Desktop Windows15.460s PASS, existentes;
 3 sondeos efímeros/13 aserciones0.99s, SQLite memoria/Mail fake. Sin código
-runtime/migrations/tests nuevos versionados, Web/Mobile intactos. Main Core;
-DEC-088 pendiente y #27/Fase31 OPEN. Próximo gate: aceptar política funcional
-de cuentas y autorizar push documental; después proteger bajas y preparar
-schema/perfil propio API con pruebas, sin activar Main ni otra issue/backend.
+runtime/migrations/tests nuevos versionados EN ESA AUDITORÍA, Web/Mobile intactos
+entonces. Main Core; DEC-088 pendiente y #27/Fase31 OPEN. Aceptación/push
+documental cumplidos arriba; schema/perfil propio API siguen pendientes.
 
 Checkpoint anterior — panel Avisos API opcional preparado.
 Push autorizado203c141/59a8ff6 cumplido. Propia CI39696266972 sobre59a8ff6

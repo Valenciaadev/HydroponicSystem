@@ -13,16 +13,28 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-21:36fa72f documental publicado; política cuentas aceptada DEC-089.
+Web abf4922 LOCAL protege bajas lógicas/último admin global y por sitio,
+rechazo conserva UUID/historial; aprobación/activación otorga membresía en
+transacción auth. Listas/acciones respetan sitio y admin explícitamente
+provisionado, sin backfill; no cierre de sesión si última baja es rechazada.
+312 Laravel/3041 aserciones y MariaDB temporal3/22 (dos waits InnoDB observados)
+PASS, build/contratos/sintaxis/Pint/audit frontend PASS; sin DB real/hardware.
+CI Web prepara regresión concurrente, aún no publicada. Schema personal y
+API propia/perfil/password/gestión/consumidores siguen pendientes. No Main API
+ni DEC-088 implementados; próximo tramo es schema/perfil API, no cierre #27.
+Detalle: DESKTOP_API_ACCOUNTS_AUDIT.md y Web/docs/API_ACCOUNTS_IMPLEMENTATION.md.
+
 2026-10-21: d6f677c/4d81286 publicados por autorización. Propia CI39697606288
 FAILURE ambos intento1 SOLO cuota uploader:1878/1833 UI/API ejecutadas PASS+
 10 omitidas/job, módulo32 panel cubierto; scripts35 amd64/media27 ARM64 PASS.
 Media amd64/upload posterior SKIPPED; no verde integral/borrado/rerun.
-Auditoría Usuarios/Preferencias completada, solo documentación propuesta:
+En ese checkpoint, auditoría Usuarios/Preferencias solo documentación propuesta:
 DESKTOP_API_ACCOUNTS_AUDIT.md. Tres sondeos memoria/Mail fake reproducen baja
 física del último admin Web, campos faltantes y aprobación sin membresía API.
 34 Laravel485 aserciones y106 Desktop Windows PASS. No cambios runtime ni
-contratos/migrations implementados. Gate funcional antes de unificar bajas
-lógicas y preservar/provisionar cuentas; Main/DEC-088/#27 siguen pendientes.
+contratos/migrations implementados en esa auditoría. Gate funcional cumplido
+en DEC-089 y primer fix runtime arriba; Main/DEC-088/#27 siguen pendientes.
 
 2026-10-21:203c141/59a8ff6 publicados por autorización. Propia CI39696266972
 FAILURE ambos intento1 SOLO cuota uploader:1846/1801 UI/API ejecutadas

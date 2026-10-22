@@ -1,7 +1,14 @@
-# B / #27 — Usuarios y Preferencias: auditoría y propuesta mínima
+# B / #27 — Usuarios y Preferencias: auditoría y política aceptada
 
-2026-10-21. **AUDITADO; CAMBIO FUNCIONAL PROPUESTO, NO IMPLEMENTADO NI ACEPTADO.**
-Fuentes reales: Web0fda12f y Desktopd6f677c/4d81286 publicados. Main sigue Core.
+2026-10-21. **POLÍTICA ACEPTADA DEC-089; IMPLEMENTACIÓN PARCIAL LOCAL.**
+36fa72f documental publicado por autorización. Primera unidad Web protege
+bajas/aprobación existentes: desactivación con UUID/historial preservados,
+último administrador global/por sitio bajo bloqueo, grant explícito y atómico
+al aprobar/activar y frontera de sitio/actor. Detalle y límites en
+Web/docs/API_ACCOUNTS_IMPLEMENTATION.md. Schema/perfil propio y gestión API
+todavía no implementados; no nuevos endpoints/scopes ni cambio Main.
+Baseline auditada: Web0fda12f y Desktopd6f677c/4d81286 publicados; primera
+corrección Web abf4922 local. Main sigue Core.
 No otro backend, vinculación Core/API por ID/email ni cambios en servidor real.
 
 ## Qué existe y qué falta realmente
@@ -14,7 +21,7 @@ No otro backend, vinculación Core/API por ID/email ni cambios en servidor real.
 | Mi cuenta Web | Cookie/CSRF, PATCH /profile solo name/email; limpia email_verified_at al cambiar email. | Exponer perfil humano por API sin suplantar sesión Blade ni quitar su CSRF. |
 | Datos de cuenta | Web users tiene name completo, email y api_uuid; NO nombres/apellidos separados/teléfono. Core los tiene en user_profiles, otra autoridad/DB. | Migración aditiva en la DB de autenticación Web; conservar name y datos existentes. No dividir automáticamente nombres completos ni copiar perfiles Core por email. |
 | Gestión Desktop | Lista activos por rol/búsqueda, alta activa admin/operator, edición de nombres/email/password opcional, baja lógica; excluye al actor propio. | Listado/lectura/alta/edición/desactivación API por UUID y sitio. Contrato server-side antes de adaptar UI. |
-| Gestión Web | Gestión Blade admin de operadores: solicitudes, activar/suspender/rechazar; rechazo hace DELETE físico. | Compartir reglas de cuenta con API, no copiar el controller HTML ni habilitar API legacy. |
+| Gestión Web | Gestión Blade admin de operadores: solicitudes, activar/suspender/rechazar. abf4922 local preserva identidad en rechazo/baja propia, protege último admin y asigna sitio explícito al aprobar. | Reutilizar AccountLifecycleService desde la futura API; no copiar el controller HTML ni habilitar API legacy. |
 | Password/recuperación | Laravel ya cambia password propia con contraseña actual/confirmación y tiene Password broker por correo. Observer revoca familias API ante password/rol/suspensión/baja y cierra grants de cámara. | Reutilizar hasher, broker y revocación. No reset offline de cuentas centrales, contraseña local clonada ni almacenamiento de password en Desktop. |
 
 La API v1 actual **no contiene** estas operaciones de gestión/perfil/password.
@@ -40,11 +47,12 @@ Tres sondeos efímeros Laravel con SQLite en memoria y Mail::fake:
 Sondeos: workspace/.hydrobox-review-20261021/account-audit.php, fuera de Git;
 3 sondeos /13 aserciones reproducen el comportamiento existente, **no son una aprobación
 de ese comportamiento ni tests permanentes que lo obliguen a permanecer**.
-La baja propia física también está cubierta por ProfileTest actual: cambiarla
-requiere actualizar su expectativa conscientemente, no presentarlo como fallo
-de la implementación nueva. Estos hallazgos siguen sin corregir en runtime.
+La baja propia física estaba cubierta por ProfileTest previo; su expectativa
+se actualizó conscientemente a identidad preservada, no se presentó como fallo
+de la implementación nueva. Los hallazgos1/3 se corrigen en la primera unidad
+local de ciclo de cuentas; el2 continúa pendiente del schema/perfil aditivo.
 
-## Propuesta funcional para aprobación
+## Política funcional aceptada (implementación incremental)
 
 - Preservar nombres/apellidos/teléfono mediante extensión aditiva de users
   Web; mantener name como nombre visible compatible. Campos nuevos nullable
@@ -60,7 +68,7 @@ de la implementación nueva. Estos hallazgos siguen sin corregir en runtime.
   no borrado físico**, conservando identidad/historial. Rechazo de solicitud no
   debe borrar una identidad reutilizada; deja cuenta inactiva. Impedir dejar
   el sitio sin administrador activo, también bajo dos bajas concurrentes.
-  Esta diferencia funcional con Web requiere aceptación antes de implementarla.
+  Esta diferencia funcional con Web fue aceptada explícitamente (DEC-089).
 - Al aprobar/crear acceso, asignar explícitamente la membresía del sitio
   configurado dentro de la misma transacción. No regalar membresías a todos los
   usuarios existentes ni inferir acceso desde una cuenta Core/email coincidente.
@@ -157,9 +165,11 @@ GestionController, RegisteredUserController, HumanTokenService,
 UserSecurityObserver, RequireApiV1Access/ConfiguredCoreSite, PasswordController,
 PasswordResetLink/NewPasswordController, ApiV1Idempotency y migrations auth.
 
-HARD GATE funcional: aceptar la política propuesta de bajas lógicas también
-en Web, preservación de datos y protección de acceso antes de implementar.
-Tras aceptación y push documental autorizado, primer bloque acotado:
-proteger bajas y schema aditivo/perfil propio API/shared rules con pruebas de permisos,
-compatibilidad y revocación; después gestión administrativa y adaptación de
-Desktop. No activar Main, otra issue/backend ni declarar B/#27 terminadas.
+Gate funcional cumplido: política aceptada y36fa72f documental publicado.
+Primera unidad local protege bajas/aprobación Web con reglas compartibles;
+antes de publicarla revisar pruebas/commits actuales en CURRENT_STATE.
+Siguiente unidad: schema aditivo/perfil propio API/shared validation con pruebas
+de permisos, compatibilidad y revocación; después gestión administrativa y
+adaptación Desktop. No activar Main, otra issue/backend ni declarar B/#27
+terminadas. La evidencia34/106/3 anterior corresponde a la auditoría histórica,
+no acredita las features nuevas; ver checkpoint actual de implementación.

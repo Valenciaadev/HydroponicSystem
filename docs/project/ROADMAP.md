@@ -477,6 +477,12 @@ ejecución Linux/DB ni cierre de fase.
 
 ### Fase 31 — Pulido técnico — ACTUAL / AUDITORÍA PENDIENTE
 
+Política de cuentas B aceptada DEC-089: Web abf4922 local protege bajas
+lógicas/último admin concurrente y aprobación con membresía atómica explícita.
+312 Laravel y3 MariaDB temporal PASS, publicación/CI nuevas pendientes.
+Sigue schema aditivo/perfil propio en API existente; después gestión/consumidores
+y Main. No cierra B/#27 ni sustituye la operación offline obligatoria siguiente.
+
 Ampliación aceptada2026-10-21 (DEC-088), **obligatoria antes de cerrar #27**:
 operación local Jetson sin servidor de sensores/actuadores/cámara y usuario
 maestro de recuperación limitado, incluido reinicio offline; autonomía

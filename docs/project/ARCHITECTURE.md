@@ -14,6 +14,12 @@ calendarios/HIL siguen pendientes; ver DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md.
 
 ## A. CURRENT ARCHITECTURE
 
+**Cuentas online B:** política aceptada DEC-089, no otro backend/login. Web
+abf4922 local comparte bajas lógicas/último administrador y aprobación con
+membresía explícita entre entradas Blade; conexión auth, no Core. Schema y
+perfil/gestión API siguen pendientes; no inferencia de cuentas por email/ID,
+backfill de membresías ni Main migrado. Ver DESKTOP_API_ACCOUNTS_AUDIT.md.
+
 ### Aplicaciones y datos actuales
 
 DEC-086 acepta B: Desktop debe usar la misma identidad humana API que Web y

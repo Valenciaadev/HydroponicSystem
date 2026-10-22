@@ -572,9 +572,10 @@ conteos explícitos; acuse una vez+READ automático sin Core/lease/resolución.
 No habilitación física ni operación offline validada.
 Propia CI39697606288 FAILURE ambos SOLO cuota uploader:1878/1833 ejecutadas
 PASS+10 omitidas/job, media amd64 SKIPPED. Auditoría Usuarios/Preferencias
-completada, sin API/migrations nuevos: DESKTOP_API_ACCOUNTS_AUDIT.md. Preservar
-datos, baja lógica Web y protección/provisión coherentes son propuesta pendiente
-de aceptación; no convertir el audit en permiso para cambiar esa semántica.
+completada: DESKTOP_API_ACCOUNTS_AUDIT.md. Política de preservación/bajas/
+provisión aceptada DEC-089;36fa72f documental publicado. Web abf4922 local
+protege bajas/aprobación existentes, con312 Laravel y3 MariaDB temporal PASS.
+Schema/perfil/gestión API y consumidores aún pendientes; no Main migrado.
 Autoridad OFF/scheduler,
 root Main/cámara, cuentas, resto de ports y
 aceptación conservan límites/gates, no B completa.
@@ -617,9 +618,9 @@ implementados/aceptados en esta misma issue, no solo los ports online.
    Avisos auditados; consumidor203c141/59a8ff6 publicado/CI39696266972 cuota
    uploader. Panel opcional d6f677c/4d81286 publicado con READ/ACK en worker y
    actualización automática, sin Main; CI39697606288 cuota uploader.
-   Auditoría Usuarios/Preferencias completada y propuesta en
-   DESKTOP_API_ACCOUNTS_AUDIT.md. Esperar aceptación funcional de bajas/datos/
-   acceso antes de implementar; rutas Core restantes pendientes.
+   Auditoría Usuarios/Preferencias completada; política aceptada DEC-089 en
+   DESKTOP_API_ACCOUNTS_AUDIT.md. Web abf4922 local protege bajas/aprobación;
+   esquema/perfil/gestión API y rutas Core restantes pendientes.
    Contratos humanos restantes siguen pendientes según auditoría.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y
@@ -631,10 +632,10 @@ implementados/aceptados en esta misma issue, no solo los ports online.
    de perfil/password y recuperación. Reutilizar cuentas/servicios del backend
    Web; documentar autorización, validación y revocación, probar Laravel aislado
    y actualizar OpenAPI. No reset local ni cambios incompatibles para Mobile.
-   Auditoría2026-10-21 reproducida: único admin Web puede borrarse, teléfono/
-   nombres estructurados ausentes y aprobar no asigna membresía API. Propuesta
-   documental de bajas lógicas/datos/provisión requiere aceptación antes de
-   implementarla. Primer bloque tras gate: proteger bajas y schema/perfil API.
+   Auditoría2026-10-21 reproducida: baja física de único admin y aprobación sin
+   membresía corregidas localmente en abf4922, con política DEC-089 aceptada.
+   Próximo bloque tras push/CI: schema personal aditivo y perfil/password propios
+   compartiendo reglas con Blade; nombres estructurados/teléfono aún ausentes.
 4. Integrar Main y cámara con UNA instancia API. Retirar del arranque normal
    login Core, selección de rol que pretenda autorizar y login API adicional
    de cámara; retirar DB directa de las rutas migradas. Probar ambos roles,

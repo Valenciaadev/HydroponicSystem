@@ -1563,3 +1563,36 @@ Detalle: DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md. Push/deployment/secretos/HIL
 conservan sus gates; nada se activa por esta decisión documental.
 
 Revisable: Yes
+
+## DEC-089 — Ciclo de cuentas compartido y preservación de identidad
+
+Status: Accepted
+
+Decision: Usuario acepta2026-10-21 la propuesta de
+DESKTOP_API_ACCOUNTS_AUDIT.md y autoriza publicar36fa72f/continuar. Laravel
+Web conserva la autoridad de cuentas online B. Extender users aditivamente
+para nombres/apellidos/teléfono, preservando name previo sin dividirlo por
+suposición ni vincular Core por ID/email. Apariencia sigue local en QSettings.
+Las bajas normales, incluido perfil propio Web y rechazo de solicitud,
+desactivan sin borrar identidad/historial. Impedir último admin activo global
+y por sitio, también con bajas concurrentes. Alta/aprobación otorga membresía
+del sitio explícito en la misma transacción; no backfill general.
+
+Reason: Un flujo humano común entre clientes no debe perder datos ya útiles,
+dejar el sitio sin administración ni aprobar cuentas Web que no pueden acceder
+al sitio API. Corregir la frontera existente antes de migrar Main.
+
+Consequences: Admin gestiona OTRAS cuentas autorizadas en el sitio, sin cambio
+de roles existentes innecesario; operador solo perfil/password propios. Rechazar
+mutación global de cuentas con membresías ajenas, no prometer multitenancy.
+Password propia requiere actual+nueva/confirmación y nuevo login normal tras
+revocar familias/grants. Reset admin separado no permite saltarse la contraseña
+actual propia. Reutilizar hasher/broker/revocación Laravel; recuperación primero
+en flujo Web HTTPS existente. No prometer cierre de todas las cookies ni SMTP
+real por pasar tests. Versionado/precondiciones y permisos se implementan en
+el backend existente, no otro API/login ni contraseñas persistidas en Desktop.
+La primera unidad local protege bajas/aprobación Blade; schema/perfil/API de
+gestión/consumidores siguen pendientes. Main Core, DEC-088 obligatorio y #27
+OPEN. Push/deployment/provisión real/hardware conservan sus gates.
+
+Revisable: Yes
