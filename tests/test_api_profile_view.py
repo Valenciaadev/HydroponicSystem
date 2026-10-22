@@ -12,7 +12,7 @@ from unittest.mock import Mock, patch
 from PyQt5 import sip
 from PyQt5.QtCore import QCoreApplication, QEvent, QSettings
 from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QApplication
+from PyQt5.QtWidgets import QApplication, QLineEdit
 
 from controllers.api_account_controller import APIAccountController
 from services.api_client import APIError
@@ -390,6 +390,278 @@ class APIProfileViewTests(unittest.TestCase):
             settings.return_value.setValue.assert_any_call('palette', 'oceano')
         self.assertFalse(self.f.calls('PATCH'))
         self.assertFalse(dialog.isVisible())
+
+    def password_form(self, dialog, current='old-synthetic-password', new='new-synthetic-password', confirmation=None):
+        dialog.tabs.setCurrentIndex(1)
+        dialog.password_link.click()
+        dialog.current_password.setText(current)
+        dialog.new_password.setText(new)
+        dialog.password_confirmation.setText(new if confirmation is None else confirmation)
+
+    def assert_passwords_empty(self, dialog):
+        for field in (dialog.current_password, dialog.new_password, dialog.password_confirmation):
+            self.assertEqual(field.text(), '')
+            self.assertEqual(field.echoMode(), QLineEdit.Password)
+
+    def test_own_password_is_separate_versioned_put_off_qt_then_normal_relogin(self):
+        dialog = self.dialog()
+        self.edit(dialog.phone, '9876')  # Password does not implicitly save this draft.
+        self.password_form(dialog, current=' old-synthetic-password ', new=' new-synthetic-password ')
+        relogin, saved = [], []
+        dialog.authentication_required.connect(lambda: relogin.append(True))
+        dialog.profile_saved.connect(saved.append)
+        dialog.password_button.click()
+        self.assert_passwords_empty(dialog)
+        self.assertTrue(self.controller.busy)
+        self.assertFalse(dialog.profile_button.isEnabled())
+        self.assertFalse(dialog.password_button.isEnabled())
+        self.wait(lambda: not self.controller.busy)
+        call, = self.f.calls('PUT')
+        self.assertTrue(call.args[1].endswith('/profile/password'))
+        self.assertEqual(call.kwargs['payload'], dict(current_password=' old-synthetic-password ',
+                         password=' new-synthetic-password ', password_confirmation=' new-synthetic-password '))
+        self.assertEqual(call.kwargs['headers']['If-Match'], '"' + PRINCIPAL_UUID + ':1"')
+        self.assertFalse(self.f.calls('PATCH'))
+        self.assertEqual(len(self.f.calls('GET')), 1)  # Initial profile only, no password proof by GET.
+        self.assertEqual(relogin, [True])
+        self.assertEqual(saved, [])
+        self.assertIsNone(self.f.session.principal)
+        self.assertFalse(dialog._profile_timer.isActive())
+        self.assertIn('Contraseña cambiada', dialog.password_status.text())
+        self.assertIn('Inicia sesión', dialog.account_status.text())
+        self.assertTrue(all(thread != get_ident() for thread in self.threads))
+        self.assertNotIn('new-synthetic-password', repr(self.controller.outcome) + self.controller.message)
+
+    def test_operator_password_uses_profile_scope_not_admin_reset(self):
+        self.f.identity['role_key'] = self.f.own['role_key'] = 'operator'
+        self.f.session._principal = replace(self.f.session.principal, role_key='operator',
+            scopes=('profile:read', 'profile:write'))
+        dialog = self.dialog()
+        self.password_form(dialog)
+        dialog.password_button.click()
+        self.wait(lambda: not self.controller.busy)
+        self.assertEqual(len(self.f.calls('PUT')), 1)
+        self.assertTrue(self.f.calls('PUT')[0].args[1].endswith('/profile/password'))
+        self.assertIsNone(self.f.session.principal)
+
+    def test_own_password_invalid_fields_never_dispatch_or_echo_secrets(self):
+        dialog = self.dialog()
+        for current, new, confirmation in (('', 'new-synthetic-password', None),
+                ('old-synthetic-password', 'short', None),
+                ('old-synthetic-password', 'new-synthetic-password', 'mismatch'),
+                ('old-synthetic-password', 'á' * 37, None),
+                ('old-synthetic-password', 'synthetic\0password', None)):
+            with self.subTest(length=len(new)):
+                self.password_form(dialog, current, new, confirmation)
+                dialog.password_button.click()
+                self.assertIn('Revisa', dialog.password_status.text())
+                self.assertNotIn('synthetic', dialog.password_status.text())
+        self.assertFalse(self.f.calls('PUT'))
+        self.assertIsNotNone(self.f.session.principal)
+
+    def test_own_password_422_rejection_preserves_session_and_requires_reentry(self):
+        dialog = self.dialog()
+        self.edit(dialog.phone, '9876')
+        self.f.write_hook = lambda _: (_ for _ in ()).throw(APIError('invalid_response', http_status=422))
+        relogin = []
+        dialog.authentication_required.connect(lambda: relogin.append(True))
+        self.password_form(dialog)
+        dialog.password_button.click()
+        self.wait(lambda: not self.controller.busy)
+        self.assertEqual(relogin, [])
+        self.assertIsNotNone(self.f.session.principal)
+        self.assertIn('rechazó', dialog.password_status.text())
+        self.assertTrue(dialog.password_button.isEnabled())
+        self.assertEqual(dialog.phone.text(), '9876')  # Separate profile draft is not overwritten.
+        self.assert_passwords_empty(dialog)
+        dialog.password_button.click()
+        self.assertEqual(len(self.f.calls('PUT')), 1)  # No replay of consumed fields.
+        self.assertEqual(len(self.f.calls('GET')), 2)
+
+    def test_own_password_uncertain_requires_relogin_without_retry_or_readback(self):
+        dialog = self.dialog()
+        self.f.write_hook = lambda _: (_ for _ in ()).throw(APIError('unavailable'))
+        relogin = []
+        dialog.authentication_required.connect(lambda: relogin.append(True))
+        self.password_form(dialog)
+        dialog.password_button.click()
+        self.wait(lambda: not self.controller.busy)
+        dialog._poll_profile()
+        dialog.password_button.click()
+        self.assertEqual(relogin, [True])
+        self.assertIsNone(self.f.session.principal)
+        self.assertEqual(len(self.f.calls('PUT')), 1)
+        self.assertEqual(len(self.f.calls('GET')), 1)
+        self.assertIn('No se pudo confirmar', dialog.password_status.text())
+        self.assertNotIn('Contraseña cambiada', dialog.password_status.text())
+        self.assert_passwords_empty(dialog)
+
+    def test_own_password_disabled_without_write_scope(self):
+        self.f.identity['scopes'] = ['profile:read']
+        self.f.session._principal = replace(self.f.session.principal, scopes=('profile:read',))
+        dialog = self.dialog()
+        self.assertFalse(dialog.password_link.isEnabled())
+        self.password_form(dialog)
+        dialog._save_api_password()
+        self.assertFalse(dialog.password_button.isEnabled())
+        self.assertFalse(self.f.calls('PUT'))
+
+    def test_own_password_back_or_hide_clears_fields_even_if_unmasked(self):
+        dialog = self.dialog()
+        self.password_form(dialog)
+        dialog.new_password.setEchoMode(QLineEdit.Normal)
+        dialog.password_back.click()
+        self.assertEqual(dialog.account_pages.currentIndex(), 0)
+        self.assert_passwords_empty(dialog)
+        self.password_form(dialog)
+        dialog.hide()
+        self.assert_passwords_empty(dialog)
+        self.assertEqual(dialog.account_pages.currentIndex(), 0)
+        self.assertFalse(self.f.calls('PUT'))
+
+    def test_own_password_in_flight_cannot_overlap_profile_or_another_password(self):
+        dialog = self.dialog()
+        entered, release = self.block('write')
+        self.password_form(dialog)
+        dialog.password_button.click()
+        self.wait(entered.is_set)
+        dialog._save_api_password()
+        dialog.save_profile()
+        dialog._poll_profile()
+        self.assertTrue(self.controller.busy)
+        self.assertEqual(dialog.password_button.text(), 'Cambiando contraseña…')
+        release.set()
+        self.wait(lambda: not self.controller.busy)
+        self.assertEqual(len(self.f.calls('PUT')), 1)
+        self.assertFalse(self.f.calls('PATCH'))
+
+    def test_hiding_started_password_drops_delivery_not_started_http(self):
+        dialog = self.dialog()
+        entered, release = self.block('write')
+        relogin = []
+        dialog.authentication_required.connect(lambda: relogin.append(True))
+        self.password_form(dialog)
+        dialog.password_button.click()
+        self.wait(entered.is_set)
+        dialog.reject()
+        self.assertTrue(self.controller.busy)
+        self.assert_passwords_empty(dialog)
+        release.set()
+        self.wait(lambda: not self.controller.busy)
+        self.assertIsNone(self.f.session.principal)
+        self.assertEqual(len(self.f.calls('PUT')), 1)
+        self.assertEqual(relogin, [])
+
+    def test_queued_password_close_cancels_payload_and_never_sends(self):
+        dialog = self.dialog()
+        self.password_form(dialog)
+        with patch.object(self.controller._worker, 'start', return_value=True) as start:
+            dialog.password_button.click()
+        attempt = self.controller._attempt
+        dialog.reject()
+        outcome = start.call_args.args[0]()
+        self.assertIsNone(outcome.result)  # Cancelled before admission reaches HTTP.
+        self.assertNotIn('synthetic-password', repr(attempt))
+        self.assertFalse(self.f.calls('PUT'))
+        self.assertIsNotNone(self.f.session.principal)
+
+    def test_old_password_completion_cannot_request_logout_of_new_login(self):
+        dialog = self.dialog()
+        relogin = []
+        dialog.authentication_required.connect(lambda: relogin.append(True))
+        self.password_form(dialog)
+        with patch.object(self.controller._worker, 'start', return_value=True) as start:
+            dialog.password_button.click()
+        outcome = start.call_args.args[0]()
+        self.f.session.sign_in('synthetic@example.test', 'synthetic-password')
+        start.call_args.args[1](outcome)
+        self.assertEqual(relogin, [])
+        self.assertIsNotNone(self.f.session.principal)
+        self.assertNotIn('Contraseña cambiada', dialog.account_status.text())
+        self.assert_passwords_empty(dialog)
+
+    def test_relogin_receiver_can_destroy_password_form_during_delivery(self):
+        dialog = self.dialog()
+
+        def destroy():
+            dialog.deleteLater()
+            QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+        dialog.authentication_required.connect(destroy)
+        self.password_form(dialog)
+        dialog.password_button.click()
+        self.wait(lambda: not self.controller.busy)
+        self.assertTrue(sip.isdeleted(dialog))
+        self.assertEqual(len(self.f.calls('PUT')), 1)
+
+    def test_fast_password_detachment_before_admission_returns_preserves_relogin(self):
+        dialog = self.dialog()
+        relogin, deliveries = [], []
+        dialog.authentication_required.connect(lambda: relogin.append(True))
+        self.password_form(dialog)
+
+        def fast_worker(operation, ready, failed):
+            # Deterministic completion of HTTP before request() returns; Qt
+            # delivery is still later, like a very fast background worker.
+            deliveries.append((ready, operation()))
+            return True
+        with patch.object(self.controller._worker, 'start', side_effect=fast_worker):
+            dialog.password_button.click()
+        self.assertIsNone(self.f.session.principal)
+        self.assertIsNotNone(dialog._api_intent)
+        ready, outcome = deliveries[0]
+        ready(outcome)
+        self.controller.changed.emit()
+        self.assertEqual(relogin, [True])
+        self.assertIn('Contraseña cambiada', dialog.password_status.text())
+        self.assertEqual(len(self.f.calls('PUT')), 1)
+
+    def test_password_relogin_notice_is_not_reused_by_subsequent_session(self):
+        dialog = self.dialog()
+        self.password_form(dialog)
+        dialog.password_button.click()
+        self.wait(lambda: not self.controller.busy)
+        self.assertIn('Contraseña cambiada', dialog.account_status.text())
+        self.f.session.sign_in('synthetic@example.test', 'synthetic-password')
+        self.controller.changed.emit()
+        self.assertNotIn('Contraseña cambiada', dialog.account_status.text())
+        self.assertFalse(dialog.password_button.isEnabled())
+        self.assert_passwords_empty(dialog)
+
+    def test_password_admission_reentrant_destruction_never_touches_deleted_inputs(self):
+        dialog = self.dialog()
+        self.password_form(dialog)
+
+        def destroy():
+            if not sip.isdeleted(dialog):
+                dialog.deleteLater()
+                QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+        self.controller.changed.connect(destroy)
+        dialog.password_button.click()
+        self.wait(lambda: not self.controller.busy)
+        self.assertTrue(sip.isdeleted(dialog))
+        self.assertLessEqual(len(self.f.calls('PUT')), 1)
+
+    def test_core_preferences_do_not_offer_api_password_or_new_login(self):
+        dialog = SettingsDialog(None)
+        self.dialogs.append(dialog)
+        self.assertFalse(hasattr(dialog, 'password_button'))
+        self.assertFalse(hasattr(dialog, 'account_pages'))
+
+    def test_password_page_remains_themed_without_losing_fields(self):
+        from views.theme import PALETTES, apply_application_theme
+        dialog = self.dialog()
+        self.password_form(dialog)
+        for key in PALETTES:
+            with patch('views.theme.ui_preferences', return_value={
+                    'palette': key, 'font_percent': 120, 'contrast': False}):
+                apply_application_theme(self.app)
+                self.app.processEvents()
+                self.assertEqual(dialog.current_password.text(), 'old-synthetic-password')
+                self.assertEqual(dialog.new_password.echoMode(), QLineEdit.Password)
+                self.assertEqual(dialog.account_pages.currentIndex(), 1)
+        with patch('views.theme.ui_preferences', return_value={
+                'palette': 'hydrobox', 'font_percent': 100, 'contrast': False}):
+            apply_application_theme(self.app)
 
 
 if __name__ == '__main__':

@@ -1,8 +1,8 @@
-"""Local appearance and session-bound own profile editing."""
+"""Local appearance and session-bound own profile/password editing."""
 from PyQt5 import sip
 from PyQt5.QtCore import QSettings, QTimer, pyqtSignal
 from PyQt5.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog,
-    QFormLayout, QLabel, QLineEdit, QPushButton, QTabWidget, QVBoxLayout, QWidget)
+    QFormLayout, QLabel, QLineEdit, QPushButton, QStackedWidget, QTabWidget, QVBoxLayout, QWidget)
 from services.profile_service import ProfileService
 from controllers.api_account_controller import APIAccountController
 from services.api_accounts import APIAccount
@@ -16,6 +16,7 @@ from views.ui_components import configure_modal_window
 
 class SettingsDialog(QDialog):
     profile_saved = pyqtSignal(object)
+    authentication_required = pyqtSignal()  # Credential-free; the root owns normal login.
 
     def __init__(self, parent, session=None, *, account=None, profile_service=None,
                  api_controller=None):
@@ -34,6 +35,7 @@ class SettingsDialog(QDialog):
         self._api_live = False
         self._api_account = self._api_intent = None
         self._api_notice = ''
+        self._reauthentication_notice = ''
         self._profile_timer = QTimer(self)
         self._profile_timer.setInterval(15000)
         self._profile_timer.timeout.connect(self._poll_profile)
@@ -77,6 +79,12 @@ class SettingsDialog(QDialog):
         profile = QWidget()
         self.tabs.addTab(profile, "Mi cuenta")
         account_layout = QVBoxLayout(profile)
+        if api_controller is not None:
+            self.account_pages = QStackedWidget()
+            account_layout.addWidget(self.account_pages)
+            details = QWidget()
+            self.account_pages.addWidget(details)
+            account_layout = QVBoxLayout(details)
         account_layout.setContentsMargins(20, 16, 20, 20)
         account_layout.setSpacing(14)
         user = session if isinstance(session, dict) else {}
@@ -107,6 +115,11 @@ class SettingsDialog(QDialog):
         self.profile_button.setProperty("variant", "primary")
         self.profile_button.clicked.connect(self.save_profile)
         account_layout.addWidget(self.profile_button)
+        if api_controller is not None:
+            self.password_link = QPushButton('Cambiar mi contraseña…')
+            self.password_link.clicked.connect(lambda: self._password_page(True))
+            account_layout.addWidget(self.password_link)
+            self._build_password_page()
         self.set_account(account or {})
         self._save_timer = QTimer(self)
         self._save_timer.setSingleShot(True)
@@ -118,6 +131,91 @@ class SettingsDialog(QDialog):
     def _enable_profile(self, enabled):
         for widget in (self.first_name, self.email, self.phone, self.profile_button):
             widget.setEnabled(enabled)
+
+    def _build_password_page(self):
+        page = QWidget()
+        self.account_pages.addWidget(page)
+        body = QVBoxLayout(page)
+        body.setContentsMargins(20, 16, 20, 20)
+        body.setSpacing(14)
+        title = QLabel('Cambiar mi contraseña')
+        title.setProperty('uiRole', 'sectionTitle')
+        body.addWidget(title)
+        form = QFormLayout()
+        form.setSpacing(14)
+        self.current_password, self.new_password, self.password_confirmation = QLineEdit(), QLineEdit(), QLineEdit()
+        for caption, field, limit in (
+                ('Contraseña actual', self.current_password, 4096),
+                ('Nueva contraseña', self.new_password, 4096),
+                ('Confirmar nueva contraseña', self.password_confirmation, 4096)):
+            field.setEchoMode(QLineEdit.Password)
+            field.setMaxLength(limit)
+            field.setAccessibleName(caption)
+            form.addRow(caption, field)
+        body.addLayout(form)
+        hint = QLabel('La nueva contraseña requiere al menos 8 caracteres y como máximo 72 bytes UTF-8. '
+                      'No se guardarán cambios pendientes de tus datos. Después deberás iniciar sesión de nuevo; '
+                      'si no se puede confirmar el resultado, el cambio no se repetirá automáticamente.')
+        hint.setWordWrap(True)
+        hint.setProperty('uiRole', 'muted')
+        body.addWidget(hint)
+        self.password_status = QLabel()
+        self.password_status.setWordWrap(True)
+        body.addWidget(self.password_status)
+        self.password_button = QPushButton('Cambiar contraseña e iniciar sesión de nuevo')
+        self.password_button.setProperty('variant', 'primary')
+        self.password_button.clicked.connect(self._save_api_password)
+        body.addWidget(self.password_button)
+        self.password_back = QPushButton('Volver a mis datos')
+        self.password_back.clicked.connect(lambda: self._password_page(False))
+        body.addWidget(self.password_back)
+        self._enable_password(False)
+
+    def _clear_password(self):
+        if self._api_controller is not None:
+            for field in (self.current_password, self.new_password, self.password_confirmation):
+                field.clear()
+                field.setEchoMode(QLineEdit.Password)
+
+    def _enable_password(self, enabled):
+        for field in (self.current_password, self.new_password, self.password_confirmation, self.password_button):
+            field.setEnabled(enabled)
+
+    def _password_page(self, opened):
+        if opened and (not self._owns_api_profile() or not self._account_ready or self._api_controller.busy):
+            return
+        self._clear_password()
+        self.password_status.setText('')
+        self.account_pages.setCurrentIndex(1 if opened else 0)
+
+    def _save_api_password(self):
+        if not self._owns_api_profile() or not self._account_ready:
+            return
+        controller, account = self._api_controller, self._api_account
+        if not controller.can_submit('password') or self._api_intent is not None:
+            return
+        # Validate through the same consumer policy; do not normalize, hash,
+        # persist or emit passwords through Qt. The attempt owns a private copy.
+        from services.api_accounts import _password
+        from services.api_client import APIError
+        try:
+            values = _password(dict(current_password=self.current_password.text(),
+                                    password=self.new_password.text(),
+                                    password_confirmation=self.password_confirmation.text()), True)
+        except APIError:
+            self.password_status.setText('Revisa la contraseña actual y la nueva contraseña: '
+                                         '8 caracteres mínimo, 72 bytes UTF-8 máximo y confirmación idéntica.')
+            return
+        admitted = self._start_api_profile(lambda: controller.request_change_password(
+            account.user_uuid, account.version, values))
+        values.clear()
+        if sip.isdeleted(self):
+            return
+        self._clear_password()
+        if admitted:
+            self.password_status.setText('Cambiando tu contraseña…')
+        elif self._owns_api_profile():
+            self.password_status.setText('El cambio no se envió. Vuelve a ingresar las contraseñas para intentarlo.')
 
     def set_account(self, account):
         if self._api_controller is not None:
@@ -225,6 +323,7 @@ class SettingsDialog(QDialog):
                 self._api_controller.discard_presentation()
             self._api_intent = None
             self._clear_api_profile()
+            self.account_pages.setCurrentIndex(0)
         super().hideEvent(event)
 
     def _profile_context(self):
@@ -241,6 +340,15 @@ class SettingsDialog(QDialog):
                 and self._profile_context() == self._api_context
                 and not self._api_controller.closing)
 
+    def _password_detached_context(self):
+        if sip.isdeleted(self) or not self._api_live or not self.isVisible():
+            return False
+        controller, context = self._api_controller, self._api_context
+        session = controller.session
+        return (not controller.closing and context is not None and session.principal is None
+                and session.generation == context[0] + 1 and session.api is context[2]
+                and controller.service.config == context[3] and session.api.config == context[3])
+
     def _clear_api_profile(self):
         self._api_account = None
         self._account_ready = False
@@ -248,8 +356,15 @@ class SettingsDialog(QDialog):
             field.clear()
         self.identity.setText('Sin usuario autenticado')
         self._enable_profile(False)
+        self._clear_password()
+        self._enable_password(False)
+        self.password_link.setEnabled(False)
+        self.password_button.setText('Cambiar contraseña e iniciar sesión de nuevo')
         self.profile_button.setText('Guardar mis datos')
-        self.account_status.setText('Inicia sesión para consultar tu cuenta.')
+        notice = (self._reauthentication_notice if self._password_detached_context() else '')
+        notice = notice or 'Inicia sesión para consultar tu cuenta.'
+        self.account_status.setText(notice)
+        self.password_status.setText(notice)
 
     def _api_profile_changed(self):
         if sip.isdeleted(self) or not self._api_live:
@@ -261,9 +376,13 @@ class SettingsDialog(QDialog):
         if self._api_intent is not None and controller.intent is not self._api_intent:
             self._api_intent = None
             self._account_ready = False  # A discarded write may already have started.
-        writing = self._api_intent is not None and self._api_intent.operation == 'profile'
+        writing = self._api_intent is not None and self._api_intent.operation in ('profile', 'password')
         self._enable_profile(self._account_ready and not writing)
         self.profile_button.setEnabled(self._account_ready and controller.can_submit('profile'))
+        self._enable_password(self._account_ready and controller.can_submit('password'))
+        self.password_link.setEnabled(self._account_ready and controller.can_submit('password'))
+        self.password_button.setText('Cambiando contraseña…' if writing and self._api_intent.operation == 'password'
+                                     else 'Cambiar contraseña e iniciar sesión de nuevo')
         if self._api_intent is not None:
             self.profile_button.setText('Guardando datos…' if self._api_intent.operation == 'profile'
                                         else 'Guardar mis datos')
@@ -277,7 +396,11 @@ class SettingsDialog(QDialog):
         intent = controller.intent
         # A changed signal can close the dialog synchronously while admission
         # is returning. Drop queued work, but never abort a started mutation.
-        if not self._owns_api_profile():
+        # A fast password worker may detach before request() returns, ahead of
+        # queued Qt delivery. Completion must still pass the owner's relogin checks.
+        detached_password = (intent is not None and intent.operation == 'password'
+                             and self._password_detached_context())
+        if not self._owns_api_profile() and not detached_password:
             if intent is controller.intent:
                 controller.discard_presentation()
             return False
@@ -326,19 +449,34 @@ class SettingsDialog(QDialog):
     def _api_profile_completed(self, outcome):
         controller, intent = self._api_controller, self._api_intent
         if (intent is None or controller.intent is not intent
-                or controller.outcome is not outcome or not self._owns_api_profile()):
+                or controller.outcome is not outcome):
+            return
+        result = outcome.result
+        session = controller.session
+        if (intent.operation == 'password' and result is not None and result.reauthentication_required
+                and self._password_detached_context() and outcome.session_generation == session.generation):
+            self._api_intent = None
+            self._reauthentication_notice = controller.message
+            self._profile_timer.stop()
+            self._clear_api_profile()
+            self.authentication_required.emit()
+            return  # A receiver may delete this form or begin normal login.
+        if not self._owns_api_profile():
             return
         self._api_intent = None
         account, result = outcome.current, outcome.result
         if result is not None:
             self._api_notice = controller.message
+            if intent.operation == 'password':
+                self._clear_password()
+                self.password_status.setText(controller.message)
         if isinstance(account, APIAccount) and account.user_uuid == self._api_context[1]:
             # Polling does not overwrite an unsaved draft or advance its version.
             # A conflict/read-back after an explicit save presents server truth,
             # never silently replays the old patch against a newer version.
             clean = self._api_account is None or not self._account_ready or not any(
                 field.isModified() for field in (self.first_name, self.email, self.phone))
-            if clean or result is not None:
+            if clean or result is not None and intent.operation == 'profile':
                 self._api_account = account
                 self._account_ready = True
                 self.first_name.setMaxLength(80 if account.first_name is not None else 255)
@@ -347,7 +485,7 @@ class SettingsDialog(QDialog):
                 self.phone.setText(account.phone or '')
                 self.identity.setText({'administrator': 'Administrador', 'operator': 'Trabajador'}[account.role_key])
             self.account_status.setText(self._api_notice or 'Tu perfil se actualiza automáticamente. La apariencia se guarda solo en este equipo.')
-            if result is not None and result.write_status == 'confirmed':
+            if result is not None and result.write_status == 'confirmed' and intent.operation == 'profile':
                 self.profile_saved.emit(account)  # API DTO, never a Core numeric ID.
                 if not self._owns_api_profile():
                     return  # A receiver can hide/delete the form or switch login.
