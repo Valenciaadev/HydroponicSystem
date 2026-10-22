@@ -1,12 +1,34 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-21 — Avisos API auditados y consumidor preparado.**
+**Checkpoint2026-10-21 — panel Avisos API opcional preparado.**
+Push autorizado203c141/59a8ff6 cumplido. Propia CI39696266972 sobre59a8ff6
+FAILURE ambos intento1 SOLO cuota uploader:1856/1811 UI/API enumeradas,
+10 omitidas/job (1846/1801 ejecutadas PASS), consumidor26 enumeradas/job
+(25 PASS+1 OpenAPI omitida), scripts34 amd64/media27 ARM64 PASS. Build/runtime/
+lifecycle ejecutados PASS; media amd64/upload posterior SKIPPED. No verde
+integral, nuevos borrados ni reruns.
+Nuevo LOCALd6f677c conecta APIAlerts al AlertView existente por inyección
+opcional y APIAlertController de aplicación: READ/POST fuera de Qt, misma
+sesión, sin Core/lease/fallback. Reutiliza timer15s/worker de lectura; página100
+con filtros/cursor/Anterior/Siguiente y conteos explícitos de página, no globales.
+Acuse humano una vez, READ automático posterior sin reclasificar incertidumbre;
+hide no aborta POST, sesión distinta descarta tarjetas/cursor/avisos antiguos.
+32 nuevas+guarda CI;710 finales Windows16.740s/Linux17.553s PASS sin skips,
+compile5/pip/diff PASS. Render Linux sintético Grafito normal/error inspeccionado;
+corregida fecha local desde UTC original, no hora de polling. Sin Web/Mobile/
+DB/hardware; Main sigue Core y DEC-088 sigue pendiente. #27/Fase31 OPEN.
+Detalle: DESKTOP_API_ALERTS_AUDIT.md. Próximo gate: publicar d6f677c y continuidad
+con autorización/verificar CI; después auditar Usuarios y Preferencias para
+concretar los contratos humanos que faltan en la API existente, sin activar
+Main ni iniciar otra issue/backend.
+
+Checkpoint anterior — Avisos API auditados y consumidor preparado.
 Push autorizado e7c90a5/4ad81db cumplido. Propia CI39691397787 sobre4ad81db
 FAILURE ambos intento1 SOLO cuota uploader:1830/1785 UI/API enumeradas,
 9 omitidas/job (1821/1776 ejecutadas PASS),17 casos nuevos de vista/job,
 scripts33 amd64/media27 ARM64 PASS. Build/runtime/lifecycle ejecutados PASS;
 media amd64/upload posterior SKIPPED. Sin verde integral, borrados o reruns.
-Nuevo203c141 LOCAL: APIAlerts GET paginado y POST acuse humano una vez,
+203c141 publicado con59a8ff6: APIAlerts GET paginado y POST acuse humano una vez,
 misma sesión API y permiso fijo alert:acknowledge para operador/admin, sin
 relajar WRITE administrativo. Sin actor Core/otra API, retry ni falso ACK
 físico/resolución. No GET UUID de alertas existente: una lista posterior no
@@ -14,10 +36,8 @@ confirma autoría tras timeout. DTO frozen/guardas de sesión/config; sin UI/Mai
 26 nuevas+guarda CI;677 finales Windows15.274s/Linux16.984s PASS sin skips,
 7 Laravel/contrato Mobile256 aserciones1.24s memoria PASS, compile4/pip/diff PASS.
 Web/Mobile limpios/sin cambios. Main sigue Core; DEC-088 pendiente, #27 OPEN.
-Detalle: DESKTOP_API_ALERTS_AUDIT.md. Próximo gate: publicar203c141 y continuidad
-con autorización/verificar CI; después conectar consumidor al panel Avisos
-existente, READ/ACK en worker y refresco automático, sin mezclar evaluación
-local/lease Core ni activar Main. No otra arquitectura o issue nueva.
+Su push/CI y panel opcional ya están cubiertos por el checkpoint superior.
+No repetirlos ni interpretar preparación opcional como Main migrado.
 
 Checkpoint anterior — lista/editor Smart Rules API opcionales preparados.
 Push6e685ea/3e9efe6 autorizado y cumplido. Propia CI39689732207 sobre3e9efe6

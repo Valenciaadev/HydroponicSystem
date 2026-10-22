@@ -561,10 +561,15 @@ intento1 SOLO cuota uploader,1804/1759 UI/API ejecutadas PASS+9 omitidas/job,
 misma sesión/timer, decimales exactos y control de pausadas;477 Windows/Linux
 PASS sin skips, compile5/pip/diff. Propia CI39691397787 FAILURE ambos SOLO cuota
 uploader,1821/1776 ejecutadas PASS+9 omitidas/job; media amd64 SKIPPED.
-Avisos auditados y consumidor203c141 LOCAL, misma sesión y permiso específico
+Avisos auditados y consumidor203c141 publicado con59a8ff6, misma sesión y permiso específico
 de revisión humana para operador/admin, no WRITE administrativo ni resolución.
 677 Windows/Linux PASS sin skips y7 Laravel256 aserciones memoria PASS.
-Aún sin panel/Main; ver DESKTOP_API_ALERTS_AUDIT.md. No habilitación física.
+Propia CI39696266972 FAILURE ambos SOLO cuota uploader,1846/1801 ejecutadas
+PASS+10 omitidas/job; media amd64 SKIPPED. Panel/owner API opcionales d6f677c
+LOCAL: misma sesión, BackgroundCall/reader/timer existentes, páginas100 y
+conteos explícitos; acuse una vez+READ automático sin Core/lease/resolución.
+710 Windows/Linux PASS sin skips. Main aún Core; ver DESKTOP_API_ALERTS_AUDIT.md.
+No habilitación física ni operación offline validada.
 Autoridad OFF/scheduler,
 root Main/cámara, cuentas, resto de ports y
 aceptación conservan límites/gates, no B completa.
@@ -604,9 +609,10 @@ implementados/aceptados en esta misma issue, no solo los ports online.
    Controller/fuente6e685ea/3e9efe6 publicado/CI39689732207 cuota uploader.
    Lista/editor opcionales e7c90a5/4ad81db publicados con misma sesión/timer/worker,
    sin fallback/enable/pause/otra identidad. CI39691397787 cuota uploader.
-   Avisos auditados; consumidor203c141 LOCAL, sin panel/Main aún. Publicarlo con
-   autorización/verificar CI, después conectar panel Avisos opcional existente
-   con READ/ACK en worker y actualización automática; rutas Core restantes pendientes.
+   Avisos auditados; consumidor203c141/59a8ff6 publicado/CI39696266972 cuota
+   uploader. Panel opcional d6f677c LOCAL con READ/ACK en worker y actualización
+   automática, sin Main. Publicarlo con autorización/verificar CI; después
+   auditar contratos de Usuarios/Preferencias en API existente. Rutas Core restantes pendientes.
    Contratos humanos restantes siguen pendientes según auditoría.
    Selección preparada en8370c18 sobre
    la extensión atómica Web4cbe5a8 publicada. Revisar readings vacías y

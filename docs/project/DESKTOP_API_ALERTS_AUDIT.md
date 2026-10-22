@@ -1,7 +1,8 @@
 # Desktop B — Avisos: lectura y revisión humana
 
 2026-10-21. #27/Fase31 OPEN. Web auditado en0fda12f; consumidor Desktop
-203c141 LOCAL. No cambio de API, Main, evaluación local o autoridad física.
+203c141 publicado con59a8ff6; panel opcional posterior d6f677c LOCAL. No cambio
+de API, Main, evaluación local o autoridad física.
 
 ## Contrato real y adaptación mínima
 
@@ -30,7 +31,7 @@ Fuentes: Web routes/api.php, AlertController, Core/AlertRepository,
 RequireApiV1Access, AlertApiTest, HD_016_ALERTS_IMPLEMENTATION, OpenAPI;
 Desktop AlertView, AlertReviewRequest/AlertTickController, APIHumanSession.
 
-## Implementado en203c141, aún sin UI/Main
+## Consumidor203c141 publicado, sin wiring Main
 
 APIAlerts usa APIHumanSession/cliente/config/sitio compartidos. Lectura de una
 página explícita, DTO frozen/UUID/keys/fechas UTC, validación de todos los
@@ -49,8 +50,9 @@ not_sent/confirmed/rejected/unconfirmed y registered al instante de respuesta,
 no current inventado. Sin retry ni GET posterior interno. Una lectura del
 panel podrá actualizarse automáticamente después, sin reclasificar timeout.
 Sesión/config anterior descarta payload; invalidación tras201 válida no afirma
-rollback. Consumidor para worker, no I/O en Qt; todavía no controller/source,
-inyección AlertView o Main. No sustituye DEC-088/offline ni aceptación real.
+rollback. Consumidor para worker, no I/O en Qt; en su corte todavía sin
+controller/panel, implementados opcionalmente en d6f677c abajo. Main pendiente.
+No sustituye DEC-088/offline ni aceptación real.
 
 ## Evidencia
 
@@ -69,12 +71,56 @@ test_camera_session en comando amplio. PHP sandbox informaba autoload existente
 no legible (is_file=true/is_readable=false): pruebas autorizadas fuera del
 sandbox PASS; dump-autoload sin scripts/plugins solo regeneró archivos ignorados.
 
+## Publicación y CI del consumidor
+
+Push203c141/59a8ff6 autorizado y cumplido. Propia CI39696266972 sobre59a8ff6
+FAILURE ambos intento1 SOLO cuota upload-artifact.1856/1811 UI/API enumeradas,
+10 omitidas/job (1846/1801 ejecutadas PASS); consumidor26 enumeradas/job,
+25 ejecutadas PASS+1 OpenAPI omitida sin Web sibling. Scripts34 amd64/media27
+ARM64 PASS, builds/runtime/lifecycle ejecutados PASS. Media amd64/upload
+posterior SKIPPED. No CI verde integral ni nuevos borrados/reruns.
+
+## Panel/owner opcionales d6f677c LOCAL
+
+AlertView recibe APIAlerts y opcional APIAlertController de la MISMA sesión;
+rechaza mezclar servicio Core o sesión distinta. Sin API conserva su servicio,
+actor/lease, filtros y evaluación actuales. Main aún no inyecta este port.
+APIAlertController usa BackgroundCall y parent QApplication, no otro ejecutor:
+un slot por revisión, ocupado hasta entrega Qt/reentrante. Sin retry, persistencia,
+cancelación, logout ni autoridad OFF. Root futuro debe retenerlo y esperar busy.
+
+El panel reutiliza su reader/timer15s y recuperación READ, no otro polling.
+Páginas100/filtro servidor (pendientes/revisados/resueltos/todos), cursor opaco
+y botones Anterior/Siguiente. Conteos rotulados «en esta página», no globales;
+no drena todos los incidentes cada15s ni limita silenciosamente el total a200.
+Al cambiar filtro reinicia cursor; al cambiar sesión/ocultar descarta tarjetas,
+cursores y aviso de revisión. Datos API se presentan como texto plano ANTES de
+asignarlos a QLabel; fechas UTC originales adaptadas a datetime aware para
+formato local, no reemplazadas por hora de lectura ni «—».
+
+Acuse disponible solo para tarjeta actual abierta con permiso y owner libre.
+POST en worker; cerrar/destruir panel no aborta lo admitido ni permite segundo
+acuse mientras termina. READ automático posterior, sin reinterpretar resultado
+incierto como éxito aunque la alerta aparezca revisada por otro actor. Error
+READ conserva advertencia de revisión confirmada si existió, pero no muestra
+lista vacía confirmada. Error/estado de red recuperable por timer sin Actualizar
+obligatorio; acción humana «Ya la revisé» y navegación antigua siguen explícitas.
+
+32 pruebas nuevas+guarda CI ambos jobs/paths;710 finales Windows16.740s y
+Linux17.553s PASS sin skips. Todos los test_api_*, CameraAPI, Avisos locales,
+lectura/review/controller y packaging. Incluyen heartbeat Qt durante READ/POST,
+reentrancia, scopes, sesión obsoleta, conflicto/timeout sin retry, render/error
+con datos idénticos, páginas/fechas/texto, hide/destrucción/retención de owner.
+Compile5/pip/diff PASS. Linux aislado sin red/DB/hardware/workspace readonly.
+Renders sintéticos Grafito normal/error inspeccionados en
+workspace/.hydrobox-review-20261021/alert-api-{panel,unavailable}.png. Primer
+render detectó fechas«—», corregidas/probadas/rerenderizadas antes de commit.
+No aceptación nativa, API desplegada, root Main migrado ni offline DEC-088.
+
 ## Próximo trabajo acotado
 
-Publicar consumidor/continuidad con autorización y verificar su propia CI.
-Después conectar opcionalmente el panel Avisos existente a este consumidor,
-con READ/ACK fuera de Qt y owner que sobreviva al cierre del panel, misma
-sesión, refresco automático y separación de lease/evaluación Core. Sin otro
-backend, cache/cola/retry de ACK ni activar Main. Rotular paginación/conteos
-consultados honestamente; no convertir Actualizar en requisito de uso normal.
-Root/cámara global, cuentas/perfil y DEC-088 continúan pendientes en #27.
+Publicar d6f677c/continuidad con autorización y verificar su propia CI. Después
+auditar Usuarios/Preferencias y definir el mínimo contractual humano que falta
+en la API Web existente antes de implementar sus ports. No otro backend/login,
+activar Main o empezar otra issue. Root/cámara global, cuentas/perfil y DEC-088
+continúan pendientes en #27.

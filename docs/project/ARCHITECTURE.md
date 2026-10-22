@@ -137,11 +137,17 @@ mismo login/timer/workers y editor con texto decimal exacto, sin Core/fallback
 en esa rama.477 Windows/Linux finales PASS, sin enable/pause ni nuevo backend.
 Propia CI39691397787 FAILURE ambos SOLO cuota uploader,1821/1776 ejecutadas
 PASS+9 omitidas/job; media amd64 SKIPPED. Main sigue Core: B no finalizada ni
-DEC-088 offline implementada. APIAlerts203c141 LOCAL prepara GET paginado y
+DEC-088 offline implementada. APIAlerts203c141 publicado con59a8ff6 prepara GET paginado y
 ACK humano sobre misma sesión/API; permiso fijo de revisión para operador/admin
 sin abrir WRITE administrativo. Sin actor Core, resolución, retry o GET UUID
-inexistente.677 Windows/Linux PASS; aún sin inyección en Avisos/Main. Ver
-DESKTOP_API_ALERTS_AUDIT.md para contrato/límite de incertidumbre y próximo panel.
+inexistente.677 Windows/Linux PASS. Propia CI39696266972 FAILURE ambos SOLO
+cuota uploader,1846/1801 ejecutadas PASS+10 omitidas/job; media amd64 SKIPPED.
+d6f677c LOCAL conecta panel Avisos opcional al mismo API/identidad mediante
+owner de aplicación con BackgroundCall y reader/timer15s existentes. Páginas100
+explícitas, filtros servidor, conteos de página, READ posterior sin retry POST.
+Sin Core/lease local, Main nuevo ni resolución/ACK físico.710 Windows/Linux
+PASS sin skips; sin aceptación offline o root API ya activo. Ver
+DESKTOP_API_ALERTS_AUDIT.md para contrato/evidencia/límite de incertidumbre.
 
 d36da49 publicado conc558d5d extiende ese mismo consumidor con create/update de definiciones,
 no otra API/backend: POST201 con UUID e Idempotency-Key distintos, create

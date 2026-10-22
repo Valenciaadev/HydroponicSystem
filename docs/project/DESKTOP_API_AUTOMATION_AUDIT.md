@@ -514,6 +514,8 @@ real test_rule_read_responsiveness, sin contar ese intento como suite verde.
 Push autorizado cumplido. Propia CI39691397787 FAILURE ambos intento1 SOLO
 cuota uploader:1821/1776 UI/API ejecutadas PASS+9 omitidas/job,17 nuevas vistas/job,
 scripts33 amd64/media27 ARM64 PASS; media amd64/upload posterior SKIPPED.
-Avisos/ACK auditados después, consumidor203c141 LOCAL sin panel/Main todavía;
-ver DESKTOP_API_ALERTS_AUDIT.md. No habilitar Main por esta integración opcional.
+Avisos/ACK auditados después, consumidor203c141/59a8ff6 publicado; propia
+CI39696266972 cuota uploader. Panel/owner opcionales d6f677c LOCAL,710
+Windows/Linux PASS sin skips; Main todavía Core. Ver DESKTOP_API_ALERTS_AUDIT.md.
+No habilitar Main por estas integraciones opcionales.
 #27/Fase31 OPEN; DEC-088/A13–A18 siguen obligatorios y pendientes.

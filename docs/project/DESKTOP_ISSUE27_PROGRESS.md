@@ -13,16 +13,27 @@ por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
 
 ## Ya aplicado y verificado en software
 
+2026-10-21:203c141/59a8ff6 publicados por autorización. Propia CI39696266972
+FAILURE ambos intento1 SOLO cuota uploader:1846/1801 UI/API ejecutadas
+PASS+10 omitidas/job,25 casos consumidor PASS+1 omitido/job, scripts34 amd64/
+media27 ARM64 PASS; media amd64/upload posterior SKIPPED, no verde integral.
+d6f677c LOCAL conecta Avisos API opcional a misma sesión/reader/timer con owner
+de aplicación para POST único y READ automático, sin Core/lease ni root nuevo.
+Páginas100 explícitas/filtros/conteos, guardas de sesión y cierre de panel;
+710 Windows/Linux PASS sin skips,32 nuevas+guarda CI, compile5/pip/diff PASS.
+Renders Linux sintéticos Grafito normal/error inspeccionados; no aceptación
+nativa/HIL/offline ni Main migrado. Tras push autorizado/CI auditar contratos
+Usuarios/Preferencias; no otra issue. Ver DESKTOP_API_ALERTS_AUDIT.md.
+
 2026-10-21: e7c90a5/4ad81db publicados por autorización. CI39691397787 FAILURE
 ambos intento1 SOLO cuota uploader:1821/1776 UI/API ejecutadas PASS+9 omitidas/job,
 17 vistas nuevas/job, scripts33 amd64/media27 ARM64 PASS; media amd64 SKIPPED.
 Avisos auditados: API existente permite lectura y revisión con identidad
-portable, también operador. Consumidor203c141 LOCAL misma sesión/permiso fijo,
+portable, también operador. Consumidor203c141 publicado misma sesión/permiso fijo,
 POST único sin retry/actor Core/GET UUID inventado; no resuelve ni fake ACK.
 26 nuevas+guarda CI,677 Windows/Linux PASS sin skips,7 Laravel256 aserciones
-memoria PASS; compile4/pip/diff PASS. Aún sin inyección Avisos/Main ni offline.
-Tras push autorizado/CI conectar panel existente opcionalmente y refresco
-automático, sin otra arquitectura/issue. Ver DESKTOP_API_ALERTS_AUDIT.md.
+memoria PASS; compile4/pip/diff PASS. Su push/CI y panel opcional cumplidos
+arriba, aún sin Main/offline. Ver DESKTOP_API_ALERTS_AUDIT.md.
 
 2026-10-21: push autorizado Web0fda12f/Desktopb6d3083/99eb7e7 cumplido. CI Web
 39658334073 SUCCESS backend/frontend intento1:297 Laravel/2965 aserciones,
