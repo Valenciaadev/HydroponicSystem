@@ -1605,3 +1605,27 @@ DEC-088 obligatorio y #27 OPEN. Push/deployment/provisión real/hardware
 conservan sus gates; la implementación local no acredita CI remota verde.
 
 Revisable: Yes
+
+## DEC-090 — Cerrar la interfaz B no apaga el cultivo
+
+Status: Accepted (2026-10-23, respuesta explícita del usuario)
+
+Decision: En B, cerrar sesión o la ventana desconecta al usuario y el vídeo,
+corta nuevas admisiones, descarta lo no iniciado y espera el trabajo iniciado
+sin replay. No solicita los seis OFF por el mero cierre de la interfaz.
+Reglas y automatizaciones habilitadas deben continuar en Edge. El apagado
+seguro se reserva a una acción explícita autorizada con safety y evidencia;
+no se presenta una solicitud como ACK físico.
+
+Reason: La interfaz no es el interruptor del cultivo. La continuidad local
+de la Jetson debe ser independiente de una sesión humana y del servidor.
+
+Consequences: Sustituye para B únicamente el OFF automático de DEC-082/083;
+conserva sus barreras de trabajo, descarte, persistencia y cierre coordinado.
+El runtime Core legacy no cambia por registrar esta decisión. Composición B,
+autonomía Edge/DEC-088 y acción explícita de apagado siguen pendientes de
+implementación/verificación. No autoriza hardware, deployment, push, un
+principal de servicio inventado ni usar tokens humanos revocados. Tampoco
+define comportamiento eléctrico ante apagar Jetson o perder alimentación.
+
+Revisable: Yes

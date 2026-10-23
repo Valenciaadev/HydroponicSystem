@@ -663,10 +663,19 @@ implementados/aceptados en esta misma issue, no solo los ports online.
    login Core, selección de rol que pretenda autorizar y login API adicional
    de cámara; retirar DB directa de las rutas migradas. Probar ambos roles,
    cambio de cuenta/sitio, expiración/revocación y caída de red.
-5. Verificar cierre/operación conjunta. OFF sistémicos/Automation sin usuario y
-   Edge offline conservan sus límites de autoridad de la propuesta CTRL-01;
-   B no autoriza usar tokens humanos revocados ni inventar un principal de
-   servicio. No activar un wiring productivo que contradiga DEC-082.
+5. Verificar cierre/operación conjunta según DEC-090 aceptada2026-10-23:
+   logout/exit B no apaga cultivo; desconecta UI/vídeo, corta admisión y espera
+   trabajo iniciado. Apagado explícito autorizado/Edge autónomo por verificar;
+   B no autoriza usar tokens humanos revocados ni inventar principal de servicio.
+   Conserva barreras DEC-082/083; solo sustituye sus OFF automáticos en B.
+
+Historial/PDF preparado2026-10-23 en e1504da: misma fuente API/sesión y vista
+existente, sin Core fallback; recorrido completo por cursores, periodos locales,
+ausencia sin ceros, refresh60s visible y PDF del clic en coordinador existente.
+1203 regresiones/179 finales Windows/Linux PASS; no Main ni CI propia publicada.
+Pendientes de activación: alinear readings vacío de feed/schema Web, cámara con
+identidad compartida y root/espera. Coste O(N)/backfills, no snapshot SQL global;
+ver DESKTOP_API_HISTORY.md. No cerrar B/#27 por completar este puerto.
 
 No finalizar B por mostrar un login exitoso: todas las rutas alcanzables deben
 respetar identidad API, sin fallback Core implícito. Producción sigue Disabled

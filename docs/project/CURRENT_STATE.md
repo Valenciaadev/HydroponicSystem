@@ -1,6 +1,51 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — password propio publicado; auditoría Main con gate funcional.**
+**Checkpoint2026-10-23 — cierre B aceptado; Historial/PDF API preparado, no activado en Main.**
+Usuario responde explícitamente «Sí: cerrar la interfaz no debe apagar el
+cultivo». DEC-090 aceptada: logout/exit B desconecta identidad/vídeo, corta
+admisión, descarta no iniciado y espera lo iniciado sin replay; no seis OFF
+por mero cierre. Apagado seguro explícito autorizado y autonomía Edge siguen
+pendientes. Sustituye solo el OFF automático B de DEC-082/083, no sus barreras.
+**Main Core actual conserva su conducta anterior; no se activó B ni se
+demostró continuidad física por este cambio documental.**
+
+IMPLEMENT local e1504da: APIMonitoringSource.history sobre misma sesión/sitio,
+GET existentes por páginas100 hasta fin explícito, corte temporal fijo UTC y
+periodos civiles locales existentes. Validación de orden/duplicados/cursor y
+cancelación entre páginas; fallos no son historial parcial/vacío exitoso.
+HistoryView existente acepta puerto API opcional, fuerza worker y exige el
+HistoryPDFController del proceso; sin SQL fallback ni nuevo executor/caché.
+Refresh visible60s al terminar, sin solapamiento ni obligación de Actualizar;
+conserva tabla/página y snapshot del PDF al refrescar. Contexto API propio
+además de token opaco antes de selector/admisión/presentación. Ausencias son
+rayas/huecos, no ceros; PDF soporta faltantes. Intervalos vacíos y encabezados
+al120% corregidos y render Linux grafito/océano inspeccionado.
+
+TEST:31 casos nuevos Historial+1 mapa vacío+1 guarda CI. Regresión amplia1203
+Windows134.146s/Linux165.170s PASS sin skips;179 focales finales28.844s/38.726s
+PASS por plataforma;12 py_compile, pip check y diff checks PASS. Contenedores
+sin red, repos solo lectura y respuestas sintéticas; no DB/servidor/hardware.
+Primer ensayo Windows usó TEMP restringido y no pudo reemplazar archivos;
+TEMP de pruebas dentro del workspace resolvió esos fallos sin tocar el guardado.
+Prueba previa que exigía rechazo del mapa vacío se alineó a la salida real
+del repository; arrays no vacíos/valores inválidos siguen rechazados.
+
+Límites: lectura completa O(N), no snapshot transaccional entre páginas ni
+capacidad acreditada para años a15s; backfills concurrentes pueden verse al
+siguiente refresh. OpenAPI Web aún exige minProperties=1 en Readings del feed,
+aunque su repository puede producir mapas vacíos. Alinear salida/schema/tests
+en API existente antes de activar Main, sin relajar ingestión ni romper Mobile.
+Detalle: DESKTOP_API_HISTORY.md. Después adaptar cámara a identidad humana
+compartida (cerrar/expirar vídeo NO logout), luego composición Main y espera
+de owners según DEC-090. No duplicar Core/API runtimes ni ocultar rutas.
+
+Git Desktop feature/db-v2: e530cb5 auditoría y e1504da implementación locales
+sobre origin4265613; esta continuidad agrega decisión/docs, push pendiente de
+aprobación específica. No se publicó ni ejecutó CI de este código. Última CI
+39923970396 sigue FAILURE solo uploader/cuota; no rerun/borrado/pago nuevos.
+Web4786844/Mobile468dd11 sin cambios. B/#27/Fase31/DEC-088 OPEN; no nueva issue.
+
+**Histórico del checkpoint previo2026-10-23 — pregunta de cierre ya resuelta por DEC-090.**
 Usuario autoriza push/CI y continuar integración Main mediante anotación del
 checkpoint previo. Push e020d77/8a9543b/4265613 cumplido a origin/feature/db-v2;
 repo limpio tras publicación. Web4786844 y Mobile468dd11 sin cambios/limpios.

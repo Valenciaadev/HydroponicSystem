@@ -514,12 +514,15 @@ confirmado/incierto pide login normal,422 conserva sesión/borrador, sin replay
 ni PATCH implícito/reset admin propio.17 nuevas;902 regresiones y195 finales
 Windows/Linux PASS sin skips; render Linux120% inspeccionado.
 CI39923970396 propia de4265613 FAILURE ambos solo uploader/cuota, pruebas y
-runtime ejecutados PASS. Auditoría Main2026-10-23 encuentra Historial/PDF aún
-DB directa y cámara sin owner humano común; no activar root incompleto.
-Gate funcional: elegir si cerrar sesión/ventana solo desconecta UI y Edge sigue,
-reservando apagado seguro a acción explícita, o conservar seis OFF automáticos
-con autoridad sistémica aún por definir. Propuesta NO aceptada; DEC-082/083 siguen
-vigentes. Después Historial/PDF/cámara y composición Main/espera; DEC-088 sigue
+runtime ejecutados PASS. Auditoría Main2026-10-23 encontró Historial/PDF solo
+DB directa; e1504da prepara puerto API opcional en vista/exportador existentes,
+sin Main. Cámara sin owner humano común; no activar root incompleto.
+Gate funcional resuelto2026-10-23 por DEC-090: cerrar sesión/ventana B no apaga
+el cultivo; desconecta identidad/vídeo y espera trabajo iniciado. Apagado seguro
+explícito autorizado y autonomía Edge siguen pendientes. Core legacy sin cambiar.
+Historial/PDF opcional probado1203+179 Windows/Linux PASS; falta alinear mapa
+vacío de feed/schema Web, cámara compartida y composición Main/espera. Coste
+O(N), no prueba de carga de producción; DESKTOP_API_HISTORY.md. DEC-088 sigue
 obligatoria. Detalle CTRL-01 §7. No nuevo login/backend ni adopción Core.
 No cierra B/#27 ni sustituye offline obligatorio.
 

@@ -1,6 +1,6 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-22. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+2026-10-23. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
@@ -10,6 +10,15 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 terminado documentación final ni aceptación integral. El inventario ya existe;
 se corrigen bloques acotados con evidencia, no se considera cerrada la issue
 por sumar commits/tests. No hay porcentaje medido ni se inventa uno.
+
+Actualización2026-10-23: DEC-090 aceptada: cerrar UI/sesión B no apaga cultivo;
+Edge debe continuar; apagado explícito autorizado y autonomía siguen pendientes.
+Main legacy no cambia aún. e1504da prepara Historial/PDF API en la vista y
+coordinador existentes, worker/cursor completo, refresh60s visible, ausencia sin
+ceros y PDF del clic independiente.1203+179 Windows/Linux PASS sin skips.
+No activado en Main ni publicado. Antes de integrar root: alinear mapa vacío
+del feed/schema Web, cámara humana compartida y espera de owners. Coste O(N)
+todavía por medir con carga real; DESKTOP_API_HISTORY.md. #27/DEC-088 OPEN.
 
 ## Ya aplicado y verificado en software
 

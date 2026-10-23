@@ -64,14 +64,22 @@ executor/cache/DB. Root futuro retiene owner/espera busy y consume relogin.
 Ver DESKTOP_API_ACCOUNTS_AUDIT.md.
 
 Auditoría Main2026-10-23: no es un cambio de formulario aislado. Historial/PDF
-continúa en DB directa sin fuente API; cámara legacy posee otro login/grant cuya
+tenía solo DB directa; e1504da prepara fuente API opcional y conserva coordinador
+PDF existente, todavía sin inyección Main. Cámara legacy posee otro login/grant cuya
 expiración cierra identidad, mientras preview API está bloqueado. Main inicia
 runtime/tick Core y Home no inyecta los puertos. CI39923970396 de4265613 falla
 solo uploader/cuota, suites/runtime ejecutados PASS. No se activó Main API.
-DEC-082/083 conserva seis OFF al logout/exit; su autoridad sin sesión humana no
-está resuelta por B. Propuesta de separar cerrar UI y apagar cultivo presentada,
-NO aceptada/implementada todavía: ver CTRL-01 §7. No inventar service principal,
-usar token revocado, duplicar runtimes ni ocultar Historial para evitar migrarlo.
+DEC-090 aceptada2026-10-23 separa cerrar UI de apagar cultivo en B: logout/exit
+no pide seis OFF; corta admisión y espera lo iniciado, vídeo/identidad se
+desconectan. Autonomía Edge y acción explícita autorizada de apagado aún por
+implementar/verificar. Core legacy no cambia por este registro. No inventar
+service principal ni usar token revocado; ver CTRL-01 §7.
+Historial API: worker recorre páginas100 y proyecta periodos/promedios desde la
+misma observación, sin SQL; refresco60s visible y PDF del clic independiente.
+Ausencias sin cero ficticio; contexto API/token opaco antes de admisión.1203
+regresiones y179 finales Windows/Linux PASS sin skips; no CI publicada de este
+puerto. O(N), no snapshot transaccional ni carga productiva acreditada. Alinear
+Readings vacío de feed/schema Web antes de activar B; ver DESKTOP_API_HISTORY.md.
 
 ### Aplicaciones y datos actuales
 

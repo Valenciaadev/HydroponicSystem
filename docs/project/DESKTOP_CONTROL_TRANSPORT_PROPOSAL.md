@@ -90,10 +90,10 @@ HTTP aislado como CTRL-01 terminado:
    automático ficticios. 202 significa pending; GET/404 no autoriza crear otra
    dosis con UUID nuevo. No inventar status público ni ampliar contratos sin gate.
 3. **Vida del proceso:** mantener owner/slot/join y guardas de sesión sin widget
-   en worker. Definir antes de integrar cómo se autorizan seis OFF al logout/
-   salida y Automation sin usuario. No usar una sesión humana revocada ni
-   introducir un principal de servicio/mapping por conveniencia. DEC-082 conserva
-   sus garantías y exige una decisión explícita si se pretende cambiarlas.
+   en worker. DEC-090 acepta que logout/exit B no solicite seis OFF; aplicar
+   esa separación sin perder las barreras de DEC-082/083. Definir autoridad de
+   apagado explícito/Automation sin usuario; no usar una sesión revocada ni
+   introducir un principal de servicio/mapping por conveniencia.
 4. **Dosis y autonomía:** API puede guardar intención en ml; Edge actual la deja
    pendiente de calibración. Resolver calibración/HIL y correlación antes de
    habilitar dosis físicas. Automation headless y entrada offline tienen autoridad
@@ -131,7 +131,7 @@ La aceptación no autoriza deployment, credenciales,
 hardware, nuevo schema o contratos incompatibles. Producción sigue Disabled y
 CTRL-01/#27 OPEN mientras esas fronteras no estén verificadas y aceptadas.
 
-## 7. Auditoría de Main2026-10-23: dependencias reales y decisión pendiente
+## 7. Auditoría de Main2026-10-23: dependencias reales y decisión aceptada
 
 Tras publicar por autorización e020d77/8a9543b/4265613, se revisó el arranque
 real antes de cambiarlo. La frase anterior «después conectar Main» omitía
@@ -147,7 +147,12 @@ no el arranque API integrado.
 | Cámara | CameraController legacy crea/posee CameraSession y login adicional; stop invalida esa identidad y expire_if_due incluye expiración del grant. En Summary API el preview está explícitamente deshabilitado hasta el owner común. | Usar la identidad humana compartida y separar cierre/expiración de vídeo de logout global; conservar limpieza/espera del receptor. No basta inyectar la instancia humana en el controller legacy. |
 | Cierre/autonomía | DEC-082/083 y ApplicationControlRuntime solicitan seis OFF al logout/exit. Las escrituras humanas API requieren sesión/rol/scopes/sitio; no son autoridad sistémica sin usuario. | Elegir semántica de cerrar interfaz frente a apagar el cultivo; después concretar el canal/autoridad necesario. No reutilizar tokens revocados ni inventar principal de servicio o transportes. |
 
-**Propuesta funcional pendiente, NO aceptada ni implementada:** en el flujo B,
+Actualización posterior a la auditoría: e1504da prepara el puerto opcional API
+de Historial/PDF y conserva el coordinador existente; no está inyectado en Main.
+Readings vacío del feed/schema Web y carga O(N) siguen por alinear/medir.
+Ver DESKTOP_API_HISTORY.md. La semántica de cierre ya está aceptada a continuación.
+
+**Política aceptada por el usuario2026-10-23 (DEC-090), aún no activada:** en el flujo B,
 cerrar sesión/ventana desconecta usuario y vídeo, corta nuevas admisiones,
 descarta lo aún no iniciado y espera trabajo ya iniciado sin replay; no solicita
 seis OFF por el mero cierre de UI. Edge sigue ejecutando reglas/horarios
@@ -157,12 +162,11 @@ eléctrico ante apagado de Jetson o pérdida de energía, ni implementa calibrac
 o ejecución Edge de horarios todavía pendiente. No supone que la política Core
 actual pause permanentemente las reglas: DEC-082 permite continuar tras OFF.
 
-Si el usuario desea conservar seis OFF al cerrar, también es válido como
-elección de producto, pero requiere definir autoridad sistémica y transporte
-antes de conectarlos al root API. Hasta una decisión explícita, DEC-082/083
-siguen vigentes; esta auditoría/autorización de push no las modifica.
+El usuario respondió «Sí: cerrar la interfaz no debe apagar el cultivo».
+DEC-090 sustituye para B el OFF automático de DEC-082/083, no sus barreras
+de trabajo y cierre. La ruta Core legacy no ha cambiado. La autoridad y el
+contrato de la acción explícita de apagado todavía deben concretarse.
 
-Pregunta presentada al usuario durante la verificación de CI: separar cierre
-de UI y apagado físico, o conservar los seis OFF automáticos. No activar Main
+Continuar Historial/PDF, cámara compartida y composición root. No activar Main
 incompleto, deshabilitar Historial como sustituto de migrarlo ni introducir
 otro executor/cache/backend para eludir este gate. B/#27/DEC-088 siguen abiertos.
