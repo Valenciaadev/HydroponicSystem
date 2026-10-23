@@ -248,15 +248,22 @@ class APIHistoryViewTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
 
     def tearDown(self):
+        from PyQt5 import sip
+        from PyQt5.QtCore import QCoreApplication, QEvent
         for release in self.releases:
             release.set()
         for view in self.views:
             view.close()
             self.wait(lambda: not view._reader.running)
         self.wait(lambda: not self.parent.history_pdf_controller.state.busy)
+        self.parent.history_pdf_controller.request_exit()
+        self.wait(lambda: self.parent.history_pdf_controller.state.closed)
         self.parent.close()
         self.parent.deleteLater()
+        QCoreApplication.sendPostedEvents(self.parent, QEvent.DeferredDelete)
         self.app.processEvents()
+        self.assertTrue(sip.isdeleted(self.parent))
+        self.assertTrue(all(sip.isdeleted(view) for view in self.views))
         self.directory.cleanup()
 
     def wait(self, condition):
@@ -281,8 +288,11 @@ class APIHistoryViewTests(unittest.TestCase):
         self.assertEqual(self.f.calls, [])
         self.parent.get_authenticated_user_id.assert_not_called()
         self.parent.history_pdf_controller = None
+        from PyQt5.QtWidgets import QWidget
+        children = set(self.parent.findChildren(QWidget))
         with self.assertRaises(ValueError):
             HistoryView(self.parent, api_source=self.f.source)
+        self.assertEqual(set(self.parent.findChildren(QWidget)), children)
         # Restore for cleanup (the retained QObject still belongs to parent).
         from controllers.history_pdf_controller import HistoryPDFController
         self.parent.history_pdf_controller = self.parent.findChild(HistoryPDFController)

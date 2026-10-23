@@ -71,11 +71,15 @@ class SensorReadResponsivenessTests(unittest.TestCase):
 
     def test_lazy_constructor_has_no_queries_and_delayed_catalog_keeps_ui_alive(self):
         read, entered, release = self.delayed(CATALOG)
+        catalog_returned = Event()
         workers, caller = [], get_ident()
         def catalog(**kwargs):
             self.assertEqual(kwargs, {"strict": True})
             workers.append(get_ident())
-            return read()
+            try:
+                return read()
+            finally:
+                catalog_returned.set()
         def latest():
             workers.append(get_ident())
             return self.repository.readings
@@ -94,9 +98,12 @@ class SensorReadResponsivenessTests(unittest.TestCase):
             timer = QTimer()
             timer.timeout.connect(lambda: ticks.append(get_ident()))
             timer.start(5)
-            QTest.qWait(80)
-            timer.stop()
+            try:
+                self.wait(lambda: len(ticks) >= 3)
+            finally:
+                timer.stop()
             self.assertGreaterEqual(len(ticks), 3)
+            self.assertFalse(catalog_returned.is_set(), "Heartbeats must occur while catalog I/O is still blocked")
             self.assertEqual(set(ticks), {caller})
             applied, original = [], view._apply_readings
             view._apply_readings = lambda rows: (applied.append(get_ident()), original(rows))

@@ -55,14 +55,15 @@ LOGGER = get_logger(__name__)
 
 class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecycle, QWidget):
     def __init__(self, parent_app, embed=None, *, defer_load=False, api_source=None):
-        super().__init__(parent_app)
-        self.parent_app = parent_app
-        self._api_source = api_source
-        defer_load = defer_load or api_source is not None
         if api_source is not None:
             from controllers.history_pdf_controller import HistoryPDFController
             if not isinstance(getattr(parent_app, "history_pdf_controller", None), HistoryPDFController):
                 raise ValueError("API History requires the application PDF coordinator")
+        # Reject invalid composition before constructing a partial QObject child.
+        super().__init__(parent_app)
+        self.parent_app = parent_app
+        self._api_source = api_source
+        defer_load = defer_load or api_source is not None
         self.current_filter = None
         self._init_pdf_export(defer_load)
         self._init_history_reads(defer_load)
