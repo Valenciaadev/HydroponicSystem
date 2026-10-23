@@ -101,7 +101,7 @@ sin pipeline captura/WHIP real compuesto ni servicio instalado. UI independiente
 no equivale a continuidad de vídeo físicamente verificada. Ver Web
 docs/CAMERA_CLIENT_LIFECYCLE.md y matriz A10.
 
-a8e1475 LOCAL prepara owner playback en la identidad humana existente:
+a8e1475 publicado prepara owner playback en la identidad humana existente:
 APICameraPlayback reutiliza transporte/config/sesión; crea/cierra solo su grant,
 sin segundo login ni logout por expiry de media. Generaciones/contexto impiden
 adopción por otro usuario; API401 real conserva invalidación auth. El controller
@@ -110,7 +110,16 @@ y limpieza worker esperan receiver/API, no se destruyen con la vista. Summary
 acepta puerto solo para la misma sesión y abre fullscreen sin credenciales;
 sin puerto no activa sidecar Core.345 regresiones+125 finales Windows/Linux PASS.
 Spine39988987270 de b37e404 pasa6 unidades funcionales; run falla solo cuota.
-Web39988963062/Mobile39988975138 verdes; NO cubren a8e1475. HomeView/Main aún
+Web39988963062/Mobile39988975138 verdes; NO cubren a8e1475. Su propia
+CI39995850506 de bb56101 pasa AMD64 runtime/tests (uploader cuota), pero ARM64
+termina139 al sustituir stylesheet global. Reproducción aislada Windows/Linux
+identifica liberación de ventanas cíclicas durante callbacks del repolish nativo.
+5abc2c0 LOCAL retiene temporalmente wrappers allWidgets antes de toda
+mutación global; no otro owner/registro permanente ni desactivar GC. Prueba
+verifica liberación posterior;64 focales Windows y2034 enumerados Linux
+(11 omitidos, mismo orden106 módulos CI) PASS. ARM64 nativo aún requiere CI
+de la corrección; no equivalente a hardware Jetson ni Main integrado.
+HomeView/Main aún
 sin inyección/composición B; el resto de autonomía/offline/streaming sigue pendiente.
 
 ### Aplicaciones y datos actuales

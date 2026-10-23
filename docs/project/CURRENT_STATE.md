@@ -1,49 +1,51 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — puerto cámara B compartido LOCAL; spine funcional PASS.**
-Push autorizado Webde771ea, Mobile196229b y Desktopb37e404 cumplido, en ese orden.
-CI propias Web39988963062 y Mobile39988975138 SUCCESS intento1. El mapa vacío
-queda publicado sin relajar ingestión:415 Laravel/3866 Windows/Linux,85 Mobile
-lint/build y contratos compartidos verificados. No nuevas DB/endpoints/locks.
-Spine39988987270 sobreb37e404: paso funcional SUCCESS,6 unidades acotadas,
-incluidos2243 tests Core/Desktop enumerados (2 omitidos), adapters HTTPS/MQTT
-efímeros y Mobile build.
-Run FAILURE SOLO uploader/cuota. Los4 contratos fallidos por pin antiguo ya no
-fallan con los SHA nuevos. Sin rerun/borrado/pago/deployment ni hardware.
-Paquete último39971990580 de2e91119: runtime AMD64/ARM64 PASS, solo cuota;
-NO atribuirlo al código local nuevo ni declarar verde integral de artefactos.
+**Checkpoint2026-10-23 — cámara compartida PUBLICADA; fallo Qt reproducido y corrección LOCAL.**
+Push autorizado a8e1475/bb56101 cumplido a Desktop origin/feature/db-v2.
+CI propia39995850506 sobrebb56101 FAILURE: AMD64 build/runtime/lifecycle y2086
+tests enumerados PASS (11 omitidos), uploader bloqueado por cuota; media opcional
+AMD64 no ejecutada después de ese fallo. ARM64 build PASS, runtime/tests termina
+139 en apply_application_theme → QApplication.setStyleSheet durante
+test_registration_actions_are_compact_right_aligned_in_both_column_layouts.
+NO es solo cuota ni verde integral; el run verde ARM anterior no cerró la causa.
+Sin rerun, limpieza Actions, pago, deployment ni hardware.
 
-a8e1475 LOCAL prepara APICameraPlayback sobre MISMA APIHumanSession/transport/
-CA/base/sitio, origen relay explícito y scope camera:read publicado para ambos
-roles. No otro login/store/API backend ni uso de read(GET) para POST/DELETE.
-Stop/hide/expiry/fallo retiran solo SU grant/receptor; no logout humano. API401
-real mantiene política auth. Generación de humano y playback/contexto antes de
-admitir/entregar; ticket sin bearer humano no presta sesión nueva a cleanup.
-Grant tardío conocido se cierra una vez si sigue autorizado; respuesta perdida
-sin UUID depende de familia/TTL, sin replay ni rollback prometido.
+Reproducción aislada:30 ventanas con ciclos Python; un eventFilter hace
+gc.collect durante StyleChange. Código anterior produce corrupción heap Windows
+3221226356 y segfault Linux-11 en el mismo repolish global, sin API/DB/threads.
+5abc2c0 LOCAL: retener allWidgets ANTES de cambiar estilo/paleta y
+reusar esa lista en la adaptación local. No desactivar GC, ocultar excepción,
+reordenar/saltar tests ni guardar registro permanente de ventanas. Nuevo test
+en test_visual_test_isolation (ya incluido en CI) verifica callback real,
+supervivencia durante repolish y liberación posterior de TODAS las referencias.
+Caso corregido final PASS Windows/Linux. Regresiones Windows36/108.092s y
+28/40.028s PASS sin omisiones; secuencia Linux completa de106 módulos en orden
+del perfil CI:2034 enumerados/471.156s PASS (11 omitidos). Linux local AMD64,
+NO runner ARM64/Jetson ni paquete nuevo. El ensayo emite un traceback sintético
+de Matplotlib.draw sustituido por un mock de fallo de prueba; unittest termina
+OK, no es error real de DB/API ni evidencia de exposición de secretos reales.
+2 py_compile, pip check, revisión/diff/staging PASS. Sin salto/reordenación de
+la secuencia CI; el nuevo caso también ejecutado aisladamente tras fijar sus
+preferencias iniciales para no depender de las preferencias locales del usuario.
+No declarar resuelto ARM64 nativo hasta verificar CI de la corrección.
 
-CameraController compartido pertenece a QApplication y usa BackgroundCalls
-existentes. close_admission corta nuevas conexiones; stop retira frames/flags
-en Qt, wait_stopped hace join fuera de Qt; busy cubre entrega y cleanup hasta
-terminar. View destruida no revive vídeo ni borra el owner. SummaryView acepta
-puerto opcional solo con la misma sesión que APIMonitoringSource; fullscreen
-existente sin formulario extra. Sin puerto B no crea sidecar/login legacy.
-Main/Home aún no inyectan estos puertos; Core actual conserva comportamiento.
+a8e1475 publicado prepara playback sobre MISMA APIHumanSession/transport/CA/
+base/sitio, sin segundo login; stop/hide/expiry retiran solo SU grant/receptor,
+sin logout humano. Controller retenido por QApplication, limpieza y join fuera
+de Qt; Summary acepta puerto solo con misma sesión.345+125 regresiones previas
+Windows/Linux PASS; no streaming físico acreditado. Home/Main siguen Core,
+todavía sin inyección B. Sin nuevo cambio Web/Mobile ni servidor/DB real.
+Webde771ea/Mobile196229b limpios y CI propias verdes; spine39988987270 de
+b37e404 funcional PASS, fallo solo cuota, sin atribuirlo a código nuevo.
 
-21 casos nuevos;345 regresiones Windows63.601s/Linux90.418s PASS sin skips,
-incluyen codecs VP8/H264 sintéticos y cierre/control/PDF/temas.125 focales finales
-Windows3.602s/Linux5.170s PASS tras ajuste de identidad visible sin scope cámara.
-9 py_compile, pip check, diff/staging revisados PASS; no servidor ni DB real.
-Sin renovación automática del playback: se puede reconectar sin otro login
-si la identidad sigue válida. Captura/WHIP/relay/servicio Jetson reales pendientes.
-
-Git: Desktop feature/db-v2 originb37e404 +a8e1475 y este registro locales;
-Web originde771ea y Mobile origin196229b limpios/sin nuevos cambios.
-Siguiente: push propio autorizado/CI; luego inyectar puertos existentes en
-HomeView (ambos roles) y componer Main API/login/cierre DEC-090: cortar admisión,
-esperar owners y después retirar identidad, sin ID Core fingido/runtimes dobles.
-Autonomía/offline DEC-088, apagado explícito seguro y aceptación física siguen
-obligatorios. B/#27/Fase31 OPEN, no nueva issue ni continuidad real acreditada.
+Git: originbb56101 +5abc2c0 y este registro locales; Web/Mobile sin cambios.
+Siguiente: pedir push propio de ambos commits para CI ARM64; después inyectar
+puertos existentes en HomeView (ambos roles) y
+componer Main API/login/cierre DEC-090 sin Core ID/runtimes dobles ni seis OFF
+por cerrar UI. Esperar owners y retirar solo SU playback/identidad; captura
+Edge y viewers Web/Mobile deben continuar. Core actual conserva conducta previa.
+DEC-088 offline, apagado explícito seguro, captura/WHIP/relay/servicio Jetson y
+aceptación física siguen obligatorios. B/#27/Fase31 OPEN; no nueva issue.
 
 **Histórico del checkpoint anterior2026-10-23 — publicado en2e91119/d45ebbc.**
 Push autorizado e530cb5/e1504da/3b8036e cumplido a Desktop origin/feature/db-v2.

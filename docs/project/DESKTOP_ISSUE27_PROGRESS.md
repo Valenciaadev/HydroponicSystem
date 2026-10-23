@@ -37,10 +37,21 @@ Mobile locales alinean mapa vacío/missing sin alterar ingestión:415 Laravel
 ambos,85 Mobile+lint/build y61 Desktop ambos PASS. Pendientes CI de este corte,
 owner cámara común, luego Main; no grabación/streaming real acreditados.
 Ese corte ya se publicó: Web39988963062/Mobile39988975138 verdes; spine39988987270
-funcional PASS, solo falla cuota uploader. a8e1475 LOCAL añade owner cámara
+funcional PASS, solo falla cuota uploader. a8e1475 publicado añade owner cámara
 compartido, puerto Summary, stop/expiry sin logout humano y limpieza worker
 esperada;21 nuevas,345 regresiones+125 finales Windows/Linux PASS sin skips.
-Main/Home siguen Core: falta inyección/cierre integral y CI propia de esta unidad.
+Main/Home siguen Core: falta inyección/cierre integral. Su CI39995850506 sobre
+bb56101 pasa runtime AMD64/2086 tests enumerados (11 omitidos), falla uploader
+por cuota; ARM64 build PASS pero runtime/tests139 durante repolish de temas.
+Se reprodujo el mismo riesgo sin dominios: GC reentrante libera ventanas cíclicas
+mientras Qt recorre punteros nativos; heap corrupto Windows/segfault Linux.
+5abc2c0 LOCAL conserva wrappers solo durante cambio global de tema;
+prueba aislada verifica supervivencia durante repolish y liberación posterior.
+64 focales Windows PASS; Linux106 módulos en orden CI:2034 enumerados/471.156s
+PASS (11 omitidos); no es validación ARM64 nativa. Compilación/pip check/diff
+PASS. No saltar/reordenar tests ni considerar ARM resuelto hasta su propia CI.
+Siguiente: publicación autorizada de la corrección, CI y luego Home/Main API;
+no nueva issue ni cierre de #27 por este ajuste.
 
 ## Ya aplicado y verificado en software
 
