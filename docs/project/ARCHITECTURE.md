@@ -114,13 +114,27 @@ Web39988963062/Mobile39988975138 verdes; NO cubren a8e1475. Su propia
 CI39995850506 de bb56101 pasa AMD64 runtime/tests (uploader cuota), pero ARM64
 termina139 al sustituir stylesheet global. Reproducción aislada Windows/Linux
 identifica liberación de ventanas cíclicas durante callbacks del repolish nativo.
-5abc2c0 LOCAL retiene temporalmente wrappers allWidgets antes de toda
+5abc2c0 publicado retiene temporalmente wrappers allWidgets antes de toda
 mutación global; no otro owner/registro permanente ni desactivar GC. Prueba
 verifica liberación posterior;64 focales Windows y2034 enumerados Linux
-(11 omitidos, mismo orden106 módulos CI) PASS. ARM64 nativo aún requiere CI
-de la corrección; no equivalente a hardware Jetson ni Main integrado.
-HomeView/Main aún
-sin inyección/composición B; el resto de autonomía/offline/streaming sigue pendiente.
+(11 omitidos, mismo orden106 módulos CI) PASS. Su CI39998633550 de1dcf84b pasa
+build/runtime/lifecycle ambos,2087/2034 enumerados (11 omitidos/job), prueba
+repolish ambos y36 media ARM64; solo falla uploader/cuota. No Jetson físico.
+
+4d8617d LOCAL compone opcionalmente HomeView con HomeAPIPorts, un agrupador de
+puertos existentes sobre la misma APIHumanSession, no otro runtime/executor.
+Todos los dominios accesibles y Mi cuenta usan sus fuentes/controllers API;
+rol del servidor, sin ProfileService/SQL fallback ni UUID→ID Core. Home exige
+root API/PDF compatibles antes de QWidget y conserva contexto para no abrir
+formularios o cerrar otra sesión. READ/timers se retiran aun sin showEvent;
+espera de owners/READ/PDF/media/frames modales propios antes de destruir Home.
+Avisos pertenece a Home aun sin modal. Controller Cultivos mantiene busy
+durante entrega y cierra admisión como los demás owners. Factory sin HTTP/TLS,
+mutaciones iniciadas sin abort/retry, captura Edge no pertenece a la vista.
+487 finales Windows/Linux PASS sin omisiones;16+2 pruebas nuevas. Dos timeouts
+Linux anteriores de READ en editor no concluyentes, añadidos diagnósticos sin
+ampliar espera; observar CI propia. Main todavía no selecciona composición API;
+login/cierre integral, autonomía/offline/streaming siguen pendientes.
 
 ### Aplicaciones y datos actuales
 

@@ -1,51 +1,54 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — cámara compartida PUBLICADA; fallo Qt reproducido y corrección LOCAL.**
-Push autorizado a8e1475/bb56101 cumplido a Desktop origin/feature/db-v2.
-CI propia39995850506 sobrebb56101 FAILURE: AMD64 build/runtime/lifecycle y2086
-tests enumerados PASS (11 omitidos), uploader bloqueado por cuota; media opcional
-AMD64 no ejecutada después de ese fallo. ARM64 build PASS, runtime/tests termina
-139 en apply_application_theme → QApplication.setStyleSheet durante
-test_registration_actions_are_compact_right_aligned_in_both_column_layouts.
-NO es solo cuota ni verde integral; el run verde ARM anterior no cerró la causa.
-Sin rerun, limpieza Actions, pago, deployment ni hardware.
+**Checkpoint2026-10-23 — corrección Qt PUBLICADA/CI nativa verificada; Home API LOCAL.**
+Push autorizado5abc2c0/1dcf84b cumplido a Desktop origin/feature/db-v2.
+CI propia39998633550 sobre1dcf84b FAILURE SOLO cuota uploader: build/runtime/
+lifecycle AMD64/ARM64 PASS;2087/2034 tests enumerados respectivamente (11
+omitidos/job), nueva prueba de repolish PASS ambos.36 media ARM64 PASS; media
+AMD64 SKIPPED después del uploader. No se repite139 Qt, pero NO CI integral
+verde ni aceptación física Jetson. Sin rerun/borrado/pago/deployment/hardware.
 
-Reproducción aislada:30 ventanas con ciclos Python; un eventFilter hace
-gc.collect durante StyleChange. Código anterior produce corrupción heap Windows
-3221226356 y segfault Linux-11 en el mismo repolish global, sin API/DB/threads.
-5abc2c0 LOCAL: retener allWidgets ANTES de cambiar estilo/paleta y
-reusar esa lista en la adaptación local. No desactivar GC, ocultar excepción,
-reordenar/saltar tests ni guardar registro permanente de ventanas. Nuevo test
-en test_visual_test_isolation (ya incluido en CI) verifica callback real,
-supervivencia durante repolish y liberación posterior de TODAS las referencias.
-Caso corregido final PASS Windows/Linux. Regresiones Windows36/108.092s y
-28/40.028s PASS sin omisiones; secuencia Linux completa de106 módulos en orden
-del perfil CI:2034 enumerados/471.156s PASS (11 omitidos). Linux local AMD64,
-NO runner ARM64/Jetson ni paquete nuevo. El ensayo emite un traceback sintético
-de Matplotlib.draw sustituido por un mock de fallo de prueba; unittest termina
-OK, no es error real de DB/API ni evidencia de exposición de secretos reales.
-2 py_compile, pip check, revisión/diff/staging PASS. Sin salto/reordenación de
-la secuencia CI; el nuevo caso también ejecutado aisladamente tras fijar sus
-preferencias iniciales para no depender de las preferencias locales del usuario.
-No declarar resuelto ARM64 nativo hasta verificar CI de la corrección.
+4d8617d LOCAL compone HomeView existente mediante HomeAPIPorts: agrupa fuentes
+y controllers existentes sobre UNA APIHumanSession, sin otro runtime/executor/
+login/TLS/DB. Factory inerte; las vistas conservan sus READ en worker/timers.
+Inyección completa Inicio/Sensores/Actuadores/Historial/Usuarios/Cultivos/
+Automatizaciones/Reglas/Avisos y Mi cuenta. Rol del principal servidor, no bool
+local; operador no adquiere administración/control por pasarlo como admin.
+Validación antes de QWidget rechaza mezclas y owner Core/PDF incompatible.
+Preferencias API reutiliza accounts controller, no ProfileService Core; cambio
+de cultivo usa señal lógica API, no ID numérico. Cámara recibe playback común
+opcional; sin él no crea login sidecar. Mantiene temas/filtros/refresco existentes.
 
-a8e1475 publicado prepara playback sobre MISMA APIHumanSession/transport/CA/
-base/sitio, sin segundo login; stop/hide/expiry retiran solo SU grant/receptor,
-sin logout humano. Controller retenido por QApplication, limpieza y join fuera
-de Qt; Summary acepta puerto solo con misma sesión.345+125 regresiones previas
-Windows/Linux PASS; no streaming físico acreditado. Home/Main siguen Core,
-todavía sin inyección B. Sin nuevo cambio Web/Mobile ni servidor/DB real.
-Webde771ea/Mobile196229b limpios y CI propias verdes; spine39988987270 de
-b37e404 funcional PASS, fallo solo cuota, sin atribuirlo a código nuevo.
+Home delega logout/exit al root API y conserva generación/actor/cliente/sitio
+para impedir formularios/logout desde un Home anterior. detach_api_views corta
+READ/timers incluso de páginas nunca mostradas; stop_reads público en Usuarios/
+Cultivos reutiliza su limpieza previa. api_work_pending cubre controllers,
+READs, PDF, media y frames modales propios hasta volver del exec; retirement
+prematuro rechazado. Avisos pertenece a Home aunque su modal nunca abra.
+Cultivos owner añade close_admission y busy durante entrega/reentrada; rechaza
+otra admisión hasta acabar la entrega, luego admite nuevo intento explícito.
+No aborta/repite WRITE iniciado, no logout humano ni OFF/captura Edge desde Home.
 
-Git: originbb56101 +5abc2c0 y este registro locales; Web/Mobile sin cambios.
-Siguiente: pedir push propio de ambos commits para CI ARM64; después inyectar
-puertos existentes en HomeView (ambos roles) y
-componer Main API/login/cierre DEC-090 sin Core ID/runtimes dobles ni seis OFF
-por cerrar UI. Esperar owners y retirar solo SU playback/identidad; captura
-Edge y viewers Web/Mobile deben continuar. Core actual conserva conducta previa.
+16 pruebas Home nuevas+2 Cultivos;487 finales Windows73.339s/Linux88.699s PASS,
+sin omisiones.9 py_compile, pip check, diff/staging revisados PASS. CI incluye
+nuevo módulo en ambos jobs y guarda de cobertura. Respuestas sintéticas/Qt,
+contenedor sin red, sin DB persistente ni servidor/hardware. No HIL/stream real.
+Dos ensayos Linux previos agotaron5s al READ inicial de test_account_change_poll_
+closes_real_editor_without_write; caso aislado y prefijos27/176/242 PASS, final
+487 PASS con diagnóstico adicional de estado, sin ampliar espera ni saltar caso.
+Causa intermitente NO concluyente: no atribuir CPU ni declararla corregida;
+vigilar CI propia. Primer ensayo PDF Windows usó TEMP restringido: Win5 resuelto
+solo usando TEMP/TMP de pruebas dentro del workspace, sin cambiar producto.
+
+Git: origin1dcf84b +4d8617d y este registro locales; Webde771ea/Mobile196229b
+limpios/sin cambios nuevos. Main.py aún Core: NO selecciona esta composición.
+Siguiente: push propio/CI de Home; luego Main API con CA/login fuera Qt, rol/
+sitio backend, token opaco PDF por login, sin tick/runtime Core ni SQL fallback.
+Coordinar admisión/descarte no iniciado, espera READ/WRITE/PDF/media/modales,
+cleanup y nuevo login. DEC-090: cerrar UI no solicita6OFF ni detiene captura
+Edge/viewers Web/Mobile. Core actual conserva conducta anterior hasta migrar.
 DEC-088 offline, apagado explícito seguro, captura/WHIP/relay/servicio Jetson y
-aceptación física siguen obligatorios. B/#27/Fase31 OPEN; no nueva issue.
+aceptación física siguen pendientes obligatorios. B/#27/Fase31 OPEN.
 
 **Histórico del checkpoint anterior2026-10-23 — publicado en2e91119/d45ebbc.**
 Push autorizado e530cb5/e1504da/3b8036e cumplido a Desktop origin/feature/db-v2.

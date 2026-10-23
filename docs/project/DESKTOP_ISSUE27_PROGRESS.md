@@ -45,13 +45,25 @@ bb56101 pasa runtime AMD64/2086 tests enumerados (11 omitidos), falla uploader
 por cuota; ARM64 build PASS pero runtime/tests139 durante repolish de temas.
 Se reprodujo el mismo riesgo sin dominios: GC reentrante libera ventanas cíclicas
 mientras Qt recorre punteros nativos; heap corrupto Windows/segfault Linux.
-5abc2c0 LOCAL conserva wrappers solo durante cambio global de tema;
+5abc2c0 publicado conserva wrappers solo durante cambio global de tema;
 prueba aislada verifica supervivencia durante repolish y liberación posterior.
 64 focales Windows PASS; Linux106 módulos en orden CI:2034 enumerados/471.156s
 PASS (11 omitidos); no es validación ARM64 nativa. Compilación/pip check/diff
-PASS. No saltar/reordenar tests ni considerar ARM resuelto hasta su propia CI.
-Siguiente: publicación autorizada de la corrección, CI y luego Home/Main API;
-no nueva issue ni cierre de #27 por este ajuste.
+PASS. Su propia CI39998633550 sobre1dcf84b pasa build/runtime/lifecycle ambos,
+2087/2034 enumerados (11 omitidos/job), prueba nueva ambos y36 media ARM64;
+solo falla cuota uploader, sin segfault ni aceptación Jetson física.
+
+4d8617d LOCAL integra Home opcional completo sobre puertos API existentes y una
+sesión: ambos roles, todos los dominios y Mi cuenta, sin Core fallback. Rol del
+servidor, contexto retenido contra Home viejo; delegación de logout/exit y
+barrera READ/WRITE/PDF/media/modales antes de destruir vistas. Stop público
+Usuarios/Cultivos aun nunca mostrados; owner Cultivos busy durante entrega y
+cierre de admisión.16+2 nuevas;487 finales por plataforma Windows/Linux PASS,
+sin omisiones; compile/pip/diff PASS. Dos timeouts Linux previos de READ inicial
+en editor no concluyentes, nuevo diagnóstico y ensayo final PASS sin ampliar
+espera: vigilar su CI propia. Main aún Core, no selecciona esta composición.
+Siguiente: push propio/CI y composición Main/login/cierre API, después DEC-088
+y aceptación pendiente; no nueva issue ni cierre de #27 por este ajuste.
 
 ## Ya aplicado y verificado en software
 
