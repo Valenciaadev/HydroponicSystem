@@ -1,15 +1,13 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — Home PUBLICADO/CI verificada; Main API LOCAL8cc27c2.**
-Push autorizado4d8617d/fc804a1 cumplido a Desktop origin/feature/db-v2.
-CI propia40019922356 sobre fc804a1 FAILURE SOLO uploader/cuota: build/runtime/
-lifecycle AMD64/ARM64 PASS,2105/2052 tests enumerados (11 omitidos/job),36 media
-ARM64 PASS; media AMD64 SKIPPED después de uploader. No CI integral verde ni
-aceptación Jetson física. Test READ inicial de editor pasa ambos; causa del
-intermitente anterior NO demostrada/corregida por este run. Sin rerun/borrado/
-pago/deployment/hardware. Home mantiene evidencia487 finales Windows/Linux.
+**Checkpoint2026-10-23 — Main PUBLICADO/CI propia verificada; recuperación/aceptación LOCALcc29cd4.**
+Push autorizado8cc27c2/5085ea2 cumplido a Desktop origin/feature/db-v2.
+CI propia40024818286 sobre5085ea2 FAILURE SOLO uploader/cuota: build/runtime/
+lifecycle AMD64/ARM64 PASS,2131/2078 tests enumerados (11 omitidos/job),40 scripts
+y36 media ARM64 PASS; media AMD64 SKIPPED después de uploader. No CI integral
+verde ni aceptación Jetson física. Sin rerun/borrado/pago/deployment/hardware.
 
-Main API8cc27c2 LOCAL selecciona APIAuthenticationWindow con ajustes compartidos
+Main API8cc27c2 PUBLICADO selecciona APIAuthenticationWindow con ajustes compartidos
 HYDROBOX_API_BASE_URL + HYDROBOX_API_SITE_KEY. CA/cliente/sesión inicializados
 en BackgroundCall, luego login existente y HomeAPIPorts sobre UNA identidad
 humana API. Rol/sitio/scopes servidor; development NO omite auth. Sin otro
@@ -30,27 +28,35 @@ el no admitido se cancela. Error de logout remoto visible, sin reintento; salida
 con error espera cierre explícito del aviso. finally conserva Qt/instance lock.
 DEC-090 sin6OFF ni detener fuente cámara Edge; no acredita servicio físico.
 
-24 nuevas Main +2 worker.380 regresiones finales Windows50.442s PASS sin
-omisiones;38 focales Windows8.890s PASS antes del texto final de cierre.
-377 previas Windows/Linux PASS antes de los tres últimos casos de salida/PDF.
-Linux AMD64 aislado:107 módulos multilínea del job ARM en suborden CI,2028
-enumerados/408.062s PASS (10 omisiones); la extracción no incluía camera_api
-inicial inline. Se ejecutó aparte junto a media/controller:86/1.565s PASS,
-1 omitido por OpenAPI cross-repo al no montar Web. No es runner ARM64 nativo
-ni el comando completo en un único proceso/orden exacto. Sin fallo/assert/crash;
-se observó stderr de Matplotlib con PRIVATE sintético de tests Historial/draw;
-no secretos reales. Dos casos de reentrada/draw focales Windows PASS; origen
-literal identificado en fixtures, emisión concreta no aislada ni corregida.
-7 py_compile/pip check/diff/staging PASS. Tests usan APIClient/transporte sintético,
-receptor simulado y PDF real en temporales; no Laravel desplegado/DB persistente/
-WHIP/cámara física. Documento DESKTOP_API_MAIN.md describe selección y límites.
+cc29cd4 LOCAL añade recuperación Web desde el mismo login: URL HTTPS del backend
+y prefijo de instalación, sin email/password/tokens; limpia contraseña, no abre
+desde formulario terminado/oculto ni durante login pendiente. Reutiliza broker
+Web existente, sin nuevo reset/API/almacén de identidad ni cambiar Web/Mobile.
+5 pruebas nuevas;85 finales Windows9.709s/Linux13.852s PASS sin omisiones.
+182 regresiones Linux previas PASS;38 Laravel/190 aserciones de recuperación/
+perfil PASS con SQLite memoria/mail array. Primer focal Windows usó TEMP
+restringido y falló PDF; misma suite con TEMP workspace PASS, sin parche producto.
 
-Git: originfc804a1;8cc27c2 y este registro locales, sin publicar. Webde771ea/
+Aceptación7/7 Windows64.615s PASS: Root/APIClient/HTTPS reales→Laravel PHP8.3→
+Core v7 MariaDB10.6 canónico en tmpfs; auth SQLite memoria/migraciones explícitas,
+marcas de propiedad, CA de test solo del proceso y localhost IPv4. Ambos roles,
+8 páginas admin, perfil/alta+GET automático, orden pendiente y cierre sin6OFF,
+respuesta perdida sin replay/ACK ficticio, otro visor misma cuenta sobrevive,
+password exige login nuevo y broker Web GET200. Receptor simulado; no WHEP real.
+Verificador scripts/verify-desktop-api.ps1 opt-in; soporte solo tests, no se
+empaqueta en .deb ni agrega otro servidor/runtime al producto. Diagnóstico de
+montaje corrigió UTF8 SQL/rutas caché Laravel Windows/localhost IPv6; no se amplió
+timeout producto. Un contenedor propio quedó tras fallo inicial de cleanup y
+se retiró comprobando label exacto; cleanup corregido, no quedan fixtures activos.
+5 py_compile/PHP lint/parser PS/pip check/diff PASS. No DB persistente del usuario,
+SMTP real ni Jetson.
+
+Git: origin5085ea2;cc29cd4 y este registro locales, sin publicar. Webde771ea/
 Mobile196229b limpios/sin cambios nuevos. No quedan procesos de pruebas activos.
-Siguiente unidad segura: push solo con nuevo permiso. Después CI propia del
-wiring y aceptación B contra backend aislado,
-revisar rutas humanas restantes/acceso al broker Web, luego diseño/conexión
-DEC-088 sin duplicar coordinador Edge. No declarar B finalizada por login/Home.
+Siguiente unidad segura: push solo con nuevo permiso; verificar CI propia de
+recuperación. Después revisar/diseñar canal local y recuperación limitada
+DEC-088 sobre coordinador/store Edge existentes; parámetros/autoridad adicionales
+requieren diseño/gate antes de implementar. No declarar B/#27 cerradas por estos7 casos.
 Offline obligatorio, apagado explícito seguro, captura/WHIP/relay/servicio Jetson,
 auditoría/manuales y aceptación física siguen pendientes. B/#27/Fase31 OPEN.
 

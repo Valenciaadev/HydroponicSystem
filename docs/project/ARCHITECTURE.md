@@ -137,15 +137,18 @@ ampliar espera. CI propia40019922356 de fc804a1 pasa runtime/tests AMD64/ARM64,
 2105/2052 enumerados (11 omitidos/job) y36 media ARM64; fallo solo uploader/cuota.
 El caso de READ inicial pasa ambos, no prueba causa corregida del intermitente.
 
-Main API implementado localmente2026-10-23: configuración común explícita
+Main API8cc27c2 publicado2026-10-23: configuración común explícita
 selecciona APIAuthenticationWindow, CA/login en workers y Home con la misma
 sesión humana. Development no omite auth; fallo API no cae en Core. Sin ajustes
 compartidos conserva entrada legacy anterior, no satisface B/offline. PDF usa
 coordinador existente/token opaco por login. Cierre corta admisión, descarta
 runnables aún no reclamados y espera READ/WRITE/PDF/media/modales; luego cleanup
 de su familia humana y retorno a login/exit, sin seis OFF ni parar fuente Edge.
-No otro executor/runtime/DB/scheduler. Configuración real sin cambiar; aceptación
-con backend, recuperación y autonomía/offline/streaming pendientes. Detalle
+No otro executor/runtime/DB/scheduler. CI40024818286 de5085ea2 runtime/tests
+ambos PASS, falla solo cuota uploader. cc29cd4 local enlaza recuperación Web y
+valida7 casos con HTTPS/Laravel/Core v7 temporales, sin simular endpoints. No
+otro API ni desplegar el harness: soporte solo tests, fuera del .deb. Configuración
+real sin cambiar; autonomía/offline/streaming y aceptación operativa pendientes. Detalle
 DESKTOP_API_MAIN.md; CURRENT_STATE conserva evidencia y commits del corte.
 
 ### Aplicaciones y datos actuales

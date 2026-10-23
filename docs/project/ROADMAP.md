@@ -543,12 +543,15 @@ cámara con la misma sesión humana, stop/expiry sin logout y owner/espera de me
 fuera de Qt. Summary acepta puerto opcional;345+125 Windows/Linux PASS sin skips.
 Actualización posterior2026-10-23: cámara/Home publicados y runtime/tests de
 su CI40019922356 PASS ambos; fallo solo uploader/cuota, no verde integral.
-Main API local ya selecciona composición común con configuración API explícita,
+Main API ya selecciona composición común con configuración API explícita,
 login/CA worker y salida coordinada sin seis OFF/captura Edge. Sin configuración
 compartida sigue entrada legacy, no es fallback ante una caída API. Cierre espera
 trabajo iniciado, descarta runnables no reclamados y conserva PDF/media/modales;
-no otro runtime. Falta CI propia de este wiring, aceptación B/backend aislado,
-recuperación humana y DEC-088; ver DESKTOP_API_MAIN.md. No cierre de #27 ni
+no otro runtime. Wiring8cc27c2 publicado con5085ea2: CI40024818286 ejecución
+ambos PASS, fallo solo cuota. cc29cd4 local conecta recuperación Web y prueba7
+casos con HTTPS/Laravel/Core v7 temporales;85 finales Windows/Linux y38 Laravel
+PASS. Faltan CI propia de este corte, operación real y DEC-088;
+ver DESKTOP_API_MAIN.md. No cierre de #27 ni
 evidencia física por estos tests; CURRENT_STATE registra el corte.
 
 Ampliación aceptada2026-10-21 (DEC-088), **obligatoria antes de cerrar #27**:

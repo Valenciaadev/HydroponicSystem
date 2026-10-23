@@ -1,6 +1,7 @@
 # Main online B — composición y cierre
 
-2026-10-23. Implementación local8cc27c2; no deployment ni aceptación física. Desktop
+2026-10-23. Main8cc27c2 publicado con5085ea2; recuperación/aceptación localcc29cd4.
+No deployment ni aceptación física. Desktop
 #27/Fase31 sigue OPEN. Ver CURRENT_STATE para hashes y CI del corte exacto.
 
 ## Selección y alcance
@@ -84,10 +85,52 @@ el slot ni capturas prematuramente. CI incluye el módulo en AMD64 y ARM64.
 enumerados/107 módulos multilínea en suborden del job ARM PASS,10 omitidos;
 no incluía camera_api inline, ejecutado aparte junto a media/controller:86
 PASS,1 omitido por OpenAPI sin checkout Web montado. No runner ARM nativo ni
-todos en un único comando idéntico a CI; CI propia del wiring pendiente.
+todos en un único comando idéntico a CI. CI propia40024818286 sobre5085ea2
+pasa ejecución/runtime AMD64/ARM64:2131/2078 enumerados (11 omitidos/job),36
+media ARM64; falla solo uploader/cuota, sin verde integral.
 
 No prueba Laravel desplegado, credenciales reales, migraciones productivas,
-publicación remota ni hardware. Faltan aceptación conjunta B contra un backend
-aislado, revisión de rutas humanas restantes (incluido acceso al broker de
-recuperación Web), y DEC-088 con canal/cuenta local limitada, sensores/control/
-cámara local y autonomía Edge. No cerrar B/#27 ni prometer offline por este wiring.
+publicación remota ni hardware. Aceptación aislada posterior descrita abajo;
+DEC-088, publicación/operación real y aceptación conjunta con hardware pendientes.
+No cerrar B/#27 ni prometer offline por este wiring.
+
+## Recuperación y aceptación con Laravel real
+
+cc29cd4 añade al login existente un botón de recuperación Web. Abre únicamente
+`/forgot-password` bajo la misma base/prefijo Laravel HTTPS, sin email ni tokens
+en URL, y limpia el password escrito. Bloqueado durante login y en formularios
+finalizados/ocultos; no invalida la sesión ni crea otro flujo de reset. Error al
+abrir navegador es público/fijo. Conserva tema y muestra la URL API ya existente.
+5 pruebas nuevas y85 finales Windows/Linux PASS. Broker Web ya existente:
+38 Laravel/190 aserciones de recuperación/perfil PASS, sin correo real.
+
+Para repetir la aceptación explícita desde Desktop:
+
+```powershell
+./scripts/verify-desktop-api.ps1
+```
+
+Requiere Docker con `mariadb:10.6.23`, Web/vendor del lock, PHP con pdo_mysql/
+pdo_sqlite, venv Desktop y cryptography de tests (disponible con el receptor
+opcional). Admite PythonPath/PhpPath/WebRoot explícitos. El script resuelve el
+shim Herd a PHP_BINARY, usa TEMP/TMP del workspace, restaura variables al salir
+y no carga la configuración real de ninguna aplicación. No usar como servidor.
+
+Prueba7/7 Windows64.615s PASS: inicializa Core v7 desde SQL canónico en un
+contenedor MariaDB tmpfs propio, puerto IPv4 loopback aleatorio y label/marker
+antes de escribir/limpiar; auth Laravel SQLite `:memory:` con migraciones
+explícitas, DB_URL anulada y clave solo sintética. Sirve HTTPS loopback con CA
+efímera confiada solo por el proceso de prueba; conserva validación de cert/IP.
+No reemplaza APIClient/transporte/sesión ni respuestas de endpoints Laravel.
+
+Verifica roles y ocho páginas, perfil/alta con GET automático, comando `pending`
+y cierre sin seis OFF, respuesta perdida tras commit sin POST repetido/ACK,
+otro grant/familia de la misma cuenta que sobrevive al logout Desktop, cambio
+de password con rechazo de la antigua y login normal nuevo, y GET200 del broker
+Web abierto por el botón. Solo receptor físico, fullscreen y rutas Core locales
+prohibidas se sustituyen en el test. No WHEP/WHIP, SMTP ni dispositivo reales.
+
+El soporte vive en tests/support y no se incluye en el .deb. El opt-in
+HYDROBOX_API_WEB_INTEGRATION=1 evita iniciar servicios en suites normales.
+Todos los contenedores propios se limpian por marca; no usa volúmenes ni DB
+del usuario, no cambia confianza TLS del sistema ni prepara deployment real.
