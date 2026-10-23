@@ -1,4 +1,6 @@
 """One-at-a-time background work, with result delivery on the Qt UI thread."""
+from threading import Lock
+
 from PyQt5.QtCore import QObject, QRunnable, QThreadPool, Qt, pyqtSignal, pyqtSlot
 
 
@@ -23,17 +25,29 @@ class _Work(QRunnable):
     def __init__(self, operation):
         super().__init__()
         self.operation = operation
+        self._claim = Lock()
         self.signals = _Signals()
 
+    def cancel_pending(self):
+        with self._claim:
+            pending = self.operation is not None
+            self.operation = None
+            return pending
+
     def run(self):
+        with self._claim:
+            operation, self.operation = self.operation, None
+        if operation is None:
+            self.signals.done.emit((True, None))
+            return
         try:
-            result = (True, self.operation())
+            result = (True, operation())
         except Exception as error:
             result = (False, _detach_error_frames(error))
         finally:
             # Qt or a queued result can outlive the actual operation. Release
             # its captured snapshot/resources now, without waiting for cyclic GC.
-            self.operation = None
+            operation = None
         self.signals.done.emit(result)
 
 
@@ -63,6 +77,15 @@ class BackgroundCall(QObject):
         interrupt a transaction, or allow overlapping jobs by releasing early.
         """
         self._success = self._failure = None
+
+    def cancel_pending(self):
+        """Retire delivery and an unclaimed job, never interrupt started work.
+
+        Keep running/owner until the queued runnable delivers completion. This
+        is used at the API application boundary, not as transaction rollback.
+        """
+        self.cancel_delivery()
+        return self._job.cancel_pending() if self._job is not None else False
 
     @pyqtSlot(object)
     def _complete(self, result):

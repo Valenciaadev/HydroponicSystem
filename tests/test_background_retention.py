@@ -3,6 +3,7 @@ import gc
 import os
 import unittest
 import weakref
+from unittest.mock import patch
 from threading import Event, get_ident
 from time import monotonic
 
@@ -170,6 +171,40 @@ class QueuedBackgroundRetentionTests(unittest.TestCase):
         self.reader.cancel_delivery()
         self.assertTrue(self.reader.running)
         self.assertFalse(self.reader.start(lambda: 1, received.append, received.append))
+        release.set()
+        self.wait(lambda: not self.reader.running)
+        self.assertEqual(received, [])
+        self.assertIsNone(references[0]())
+
+    def test_cancel_pending_releases_queued_capture_but_retains_owner_until_delivery(self):
+        class Operation:
+            def __init__(self):
+                self.payload = Payload()
+            def __call__(self):
+                raise AssertionError('Cancelled queued operation must not run')
+        operation = Operation()
+        reference = weakref.ref(operation.payload)
+        jobs, received = [], []
+        with patch.object(QThreadPool, 'start', side_effect=jobs.append):
+            self.reader.start(operation, received.append, received.append)
+        del operation
+        self.assertTrue(self.reader.cancel_pending())
+        self.assertFalse(self.reader.cancel_pending())
+        self.assertIsNone(reference())
+        self.assertTrue(self.reader.running)
+        self.assertFalse(self.reader.start(lambda: None, received.append, received.append))
+        jobs[0].run()
+        self.wait(lambda: not self.reader.running)
+        self.assertEqual(received, [])
+
+    def test_cancel_pending_does_not_interrupt_claimed_operation_or_release_slot(self):
+        query, entered, release, references, _ = self.delayed_failure()
+        received = []
+        self.reader.start(query, received.append, received.append)
+        self.assertTrue(entered.wait(1))
+        self.assertFalse(self.reader.cancel_pending())
+        self.assertTrue(self.reader.running)
+        self.assertIsNotNone(references[0]())
         release.set()
         self.wait(lambda: not self.reader.running)
         self.assertEqual(received, [])

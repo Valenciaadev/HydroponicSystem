@@ -1,5 +1,6 @@
 import atexit
 import logging
+import os
 import signal
 import sys
 
@@ -12,6 +13,7 @@ from PyQt5.QtWidgets import (
 )
 
 from config.runtime import DEVELOPMENT_MODE, HYDROBOX_MODE
+from config.api import APIConfig
 from config.logging_config import configure_logging, get_logger, log_event
 from models.repositories.actuator_repository import ActuatorRepository
 from services.actuator_command_service import ActuatorCommandService
@@ -43,8 +45,8 @@ SAFE_OFF_ACTUATOR_KEYS = (
     "water_pump",
 )
 
-ACTUATOR_REPOSITORY = ActuatorRepository()
-ACTUATOR_COMMAND_SERVICE = ActuatorCommandService(ACTUATOR_REPOSITORY)
+# Legacy fallback only. Selecting the API root must not construct Core ports.
+ACTUATOR_REPOSITORY = ACTUATOR_COMMAND_SERVICE = None
 
 _app_closing = False  # evita limpieza duplicada
 
@@ -66,6 +68,10 @@ def request_safe_off(edge_gateway, reason="salida"):
         )
         return False
 
+    global ACTUATOR_REPOSITORY, ACTUATOR_COMMAND_SERVICE
+    if ACTUATOR_COMMAND_SERVICE is None:
+        ACTUATOR_REPOSITORY = ActuatorRepository()
+        ACTUATOR_COMMAND_SERVICE = ActuatorCommandService(ACTUATOR_REPOSITORY)
     all_accepted = True
     for actuator_key in SAFE_OFF_ACTUATOR_KEYS:
         try:
@@ -453,6 +459,10 @@ def _shutdown_safely(
     window: AuthenticationWindow,
     reason="aboutToQuit/atexit/signal",
 ):
+    from views.api_application import APIAuthenticationWindow
+    if isinstance(window, APIAuthenticationWindow):
+        window.request_exit()
+        return  # Never fall through to Core six-OFF/gateway shutdown.
     runtime = getattr(window, "control_runtime", None)
     if isinstance(runtime, ApplicationControlRuntime):
         if not runtime.closed:
@@ -493,11 +503,21 @@ def _shutdown_safely(
             _log_lifecycle_failure(error, "close_gateway")
 
 
+def create_authentication_window():
+    """Explicit B opt-in; malformed settings never select a local fallback."""
+    config = APIConfig.from_environment(os.environ)
+    if config is None:
+        return AuthenticationWindow()  # Transitional, unconfigured legacy path.
+    from views.api_application import APIAuthenticationWindow
+    relay = os.environ.get('HYDROBOX_CAMERA_RELAY_ORIGIN', '').strip() or None
+    return APIAuthenticationWindow(config, relay_origin=relay)
+
+
 def run_desktop_application(
     argv=None,
     *,
     application_factory=QApplication,
-    window_factory=AuthenticationWindow,
+    window_factory=None,
     instance_lock_factory=ApplicationInstanceLock,
     logging_configurator=configure_logging,
 ):
@@ -521,11 +541,15 @@ def run_desktop_application(
 
         # The lock is held before this constructor schedules Automation
         # recovery or creates any hardware-facing application state.
-        window = window_factory()
+        window = (window_factory or create_authentication_window)()
 
         LOGGER.info("HYDROBOX_MODE=%s", HYDROBOX_MODE)
 
-        if DEVELOPMENT_MODE:
+        from views.api_application import APIAuthenticationWindow
+        if isinstance(window, APIAuthenticationWindow):
+            LOGGER.info("Acceso API compartido; development no omite la autenticación.")
+            window.show()
+        elif DEVELOPMENT_MODE:
             LOGGER.info("Modo development: entrada directa al panel Admin.")
             LOGGER.info("Gateway Edge simulado activo; no existe I/O físico.")
             window.show_admin_panel()
@@ -555,6 +579,9 @@ def run_desktop_application(
         if window is not None:
             try:
                 _shutdown_safely(window, reason="finally")
+                from views.api_application import APIAuthenticationWindow
+                if isinstance(window, APIAuthenticationWindow) and not window.closed:
+                    window.wait_for_shutdown()
                 runtime = getattr(window, "control_runtime", None)
                 if isinstance(runtime, ApplicationControlRuntime) and not runtime.closed:
                     # Defensive fallback for direct third-party QApplication.quit

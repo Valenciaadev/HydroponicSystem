@@ -44,6 +44,7 @@ on:
       - "tests/test_desktop_ux_regressions.py"
       - "tests/test_home_view_smoke.py"
       - "tests/test_api_home_view.py"
+      - "tests/test_api_application.py"
       - "tests/test_visual_followup.py"
       - "tests/test_theme_compatibility.py"
       - "tests/test_desktop_review_followup.py"
@@ -162,6 +163,7 @@ on:
       - "tests/test_desktop_ux_regressions.py"
       - "tests/test_home_view_smoke.py"
       - "tests/test_api_home_view.py"
+      - "tests/test_api_application.py"
       - "tests/test_visual_followup.py"
       - "tests/test_theme_compatibility.py"
       - "tests/test_desktop_review_followup.py"
@@ -308,6 +310,7 @@ jobs:
               tests.test_desktop_ux_regressions \
               tests.test_home_view_smoke \
               tests.test_api_home_view \
+              tests.test_api_application \
               tests.test_responsive_hidpi \
               tests.test_visual_review \
               tests.test_visual_followup \
@@ -604,6 +607,7 @@ jobs:
               tests.test_visual_followup \
               tests.test_home_view_smoke \
               tests.test_api_home_view \
+              tests.test_api_application \
               tests.test_schedule_calculator \
               tests.test_exit_export_error_boundary \
               tests.test_user_read_responsiveness \

@@ -1,4 +1,4 @@
-"""Single API login form, prepared but not yet selected by Main's Core root."""
+"""Single API login form selected by Main when shared API settings are explicit."""
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
     QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout,
