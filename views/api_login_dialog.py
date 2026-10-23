@@ -1,5 +1,6 @@
 """Single API login form selected by Main when shared API settings are explicit."""
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QUrl
+from PyQt5.QtGui import QDesktopServices
 from PyQt5.QtWidgets import (
     QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout,
 )
@@ -48,6 +49,12 @@ class APILoginDialog(QDialog):
         self.feedback.setTextFormat(Qt.PlainText)
         self.feedback.setWordWrap(True)
         layout.addWidget(self.feedback)
+        self.recover_button = QPushButton("Recuperar contraseña en Web")
+        self.recover_button.setAutoDefault(False)
+        self.recover_button.setProperty("variant", "outline")
+        self.recover_button.setToolTip("Abre la recuperación segura de la misma cuenta en el navegador.")
+        self.recover_button.clicked.connect(self._recover_password)
+        layout.addWidget(self.recover_button, alignment=Qt.AlignRight)
         buttons = QHBoxLayout()
         buttons.addStretch()
         self.cancel_button = QPushButton("Cancelar")
@@ -81,8 +88,17 @@ class APILoginDialog(QDialog):
         self.email.setEnabled(not busy)
         self.password.setEnabled(not busy)
         self.submit.setEnabled(not busy)
+        self.recover_button.setEnabled(not busy)
         self.submit.setText("Conectando…" if busy else "Iniciar sesión")
         self.feedback.setText(self.controller.message)
+
+    def _recover_password(self):
+        if (not self._bound or self._accepted_login or not self.isVisible()
+                or self.controller.busy):
+            return
+        self.password.clear()
+        if not QDesktopServices.openUrl(QUrl(self.controller.config.password_recovery_url)):
+            self.feedback.setText("No se pudo abrir el navegador. Abre HydroBox Web y elige recuperar contraseña.")
 
     def _authenticated(self, principal):
         if not self.isVisible():

@@ -7,7 +7,7 @@ from pathlib import Path
 from threading import Event, get_ident
 import time
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, PropertyMock, patch
 
 from PyQt5.QtCore import QCoreApplication, QEvent, QThreadPool, QTimer, Qt
 from PyQt5.QtTest import QTest
@@ -200,6 +200,46 @@ class APILoginTests(unittest.TestCase):
             self.assertFalse(self.controller.submit(email, password))
         self.assertFalse(self.controller.busy)
         self.api.issue.assert_not_called()
+
+    def test_recovery_opens_existing_web_broker_without_credentials_or_api_requests(self):
+        self.dialog.email.setText('api@example.invalid')
+        self.dialog.password.setText('synthetic-password')
+        with patch('views.api_login_dialog.QDesktopServices.openUrl', return_value=True) as opening:
+            self.dialog.recover_button.click()
+        self.assertEqual(opening.call_args.args[0].toString(), 'https://api.example.invalid/forgot-password')
+        self.assertEqual(self.dialog.password.text(), '')
+        self.assertEqual(self.dialog.email.text(), 'api@example.invalid')
+        self.assertTrue(self.dialog.isVisible())
+        self.api.issue.assert_not_called()
+        self.api.logout.assert_not_called()
+
+    def test_recovery_preserves_the_laravel_deployment_prefix(self):
+        config = APIConfig('https://api.example.invalid/hydrobox/api/v1', 'university-lab')
+        self.assertEqual(config.password_recovery_url, 'https://api.example.invalid/hydrobox/forgot-password')
+
+    def test_recovery_cannot_interrupt_an_inflight_login(self):
+        with patch.object(APILoginController, 'busy', new_callable=PropertyMock, return_value=True), \
+                patch('views.api_login_dialog.QDesktopServices.openUrl') as opening:
+            self.dialog._render()
+            self.assertFalse(self.dialog.recover_button.isEnabled())
+            self.dialog._recover_password()
+        opening.assert_not_called()
+        self.api.issue.assert_not_called()
+
+    def test_recovery_reports_browser_failure_without_echoing_inputs(self):
+        self.dialog.password.setText('synthetic-private-password')
+        with patch('views.api_login_dialog.QDesktopServices.openUrl', return_value=False):
+            self.dialog.recover_button.click()
+        self.assertIn('No se pudo abrir', self.dialog.feedback.text())
+        self.assertNotIn('synthetic-private', self.dialog.feedback.text())
+        self.assertEqual(self.dialog.password.text(), '')
+
+    def test_finished_form_cannot_open_recovery_for_a_new_login(self):
+        self.submit()
+        self.wait(lambda: not self.controller.busy)
+        with patch('views.api_login_dialog.QDesktopServices.openUrl') as opening:
+            self.dialog._recover_password()
+        opening.assert_not_called()
 
     def test_double_click_does_not_queue_another_login(self):
         entered, release = Event(), Event()

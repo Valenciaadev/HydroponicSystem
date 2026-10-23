@@ -33,6 +33,12 @@ class APIConfig:
                 or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", self.site_key)):
             raise ValueError("Configuración API inválida.")
 
+    @property
+    def password_recovery_url(self):
+        # The same Laravel application owns the existing Web password broker.
+        # Keep a deployment prefix, without adding email, tokens or credentials.
+        return self.base_url[:-len('/api/v1')] + '/forgot-password'
+
     @classmethod
     def from_environment(cls, environ):
         values = [str(environ.get(name, "")).strip() for name in
