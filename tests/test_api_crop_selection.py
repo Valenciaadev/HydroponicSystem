@@ -366,20 +366,48 @@ class CropSelectionControllerTests(unittest.TestCase):
         self.assertIn("No se pudo confirmar", self.controller.message)
         self.assertIn("sin repetirlo", self.controller.message)
 
-    def test_reentrant_new_submit_does_not_publish_the_previous_result(self):
+    def test_reentrant_new_submit_is_rejected_until_delivery_finishes(self):
         submitted = []
         def select_new_crop():
             if self.controller.result is not None and not submitted:
                 submitted.append(True)
                 self.f.response = deepcopy(CYCLE)
-                self.assertTrue(self.controller.submit("lettuce"))
+                self.assertTrue(self.controller.busy)
+                self.assertFalse(self.controller.submit("lettuce"))
         self.controller.changed.connect(select_new_crop)
         self.assertTrue(self.controller.submit("basil"))
         self.wait(lambda: not self.controller.busy)
-        self.assertEqual([result.crop_key for result in self.events], ["lettuce"])
+        self.assertEqual([result.crop_key for result in self.events], ["basil"])
+        self.assertTrue(self.controller.submit("lettuce"))
+        self.wait(lambda: not self.controller.busy)
+        self.assertEqual([result.crop_key for result in self.events], ["basil", "lettuce"])
         self.assertEqual(len(self.f.calls("POST")), 2)
         keys = [call.kwargs["headers"]["Idempotency-Key"] for call in self.f.calls("POST")]
         self.assertNotEqual(keys[0], keys[1])  # Two explicit intents, not a retry.
+
+    def test_reentrant_close_keeps_delivery_busy_and_discards_old_presentation(self):
+        states = []
+        def close():
+            if self.controller.result is not None:
+                self.controller.close_admission()
+                states.append(self.controller.busy)
+        self.controller.changed.connect(close)
+        self.assertTrue(self.controller.submit('basil'))
+        self.wait(lambda: not self.controller.busy)
+        self.assertEqual(states, [True])
+        self.assertTrue(self.controller.closing)
+        self.assertFalse(self.controller.submit('lettuce'))
+        self.assertEqual(self.events, [])
+        self.assertIsNone(self.controller.result)
+        self.assertIsNotNone(self.f.session.principal)
+
+    def test_close_admission_is_inert_and_does_not_logout_or_write(self):
+        self.controller.close_admission()
+        self.controller.close_admission()
+        self.assertFalse(self.controller.busy)
+        self.assertFalse(self.controller.submit('basil'))
+        self.f.transport.request.assert_not_called()
+        self.assertIsNotNone(self.f.session.principal)
 
     def test_read_failure_message_preserves_confirmed_write(self):
         self.f.get_hook = lambda: (_ for _ in ()).throw(APIError("unavailable"))

@@ -30,6 +30,7 @@ from views.background import BackgroundCall
 from services.profile_service import ProfileService
 from controllers.control_controller import ControlController
 from views.control_status import ControlStatusPanel
+from views.api_home import HomeAPIPorts
 import logging
 from config.logging_config import get_logger, log_event
 
@@ -44,9 +45,26 @@ def _logout_failed(error, operation):
 
 
 class HomeView(QWidget):
-    def __init__(self, parent_app, is_admin=False):
+    def __init__(self, parent_app, is_admin=False, *, api_ports=None):
+        api_context = None
+        if api_ports is not None:
+            from controllers.history_pdf_controller import HistoryPDFController
+            if not isinstance(api_ports, HomeAPIPorts):
+                raise ValueError('Home requires an explicit API composition.')
+            principal = api_ports.validate()
+            if (not isinstance(getattr(parent_app, 'history_pdf_controller', None), HistoryPDFController)
+                    or not callable(getattr(parent_app, 'get_authenticated_session_token', None))
+                    or not callable(getattr(parent_app, 'request_logout', None))
+                    or not callable(getattr(parent_app, 'request_exit', None))
+                    or isinstance(getattr(parent_app, 'control_controller', None), ControlController)):
+                raise ValueError('API Home requires its application PDF and lifecycle owners, not Core control.')
+            is_admin = principal.role_key == 'administrator'
+            api_context = api_ports.monitoring.context()
         super().__init__()
         self.parent_app = parent_app
+        self._api_ports = api_ports
+        self._api_context = api_context
+        self._modal_depth = 0
         self.is_admin = bool(is_admin)
         self._retiring = False
         self.setWindowTitle("Panel Principal")
@@ -270,23 +288,44 @@ class HomeView(QWidget):
         # the sidebar's surrounding horizontal space appear asymmetric.
         self.stacked_layout.setContentsMargins(0, 0, 0, 0)
 
-        self.summary_widget = SummaryView(self.parent_app, embed=True, defer_load=True)
+        reads = {'api_source': api_ports.monitoring} if api_ports is not None else {}
+        self.summary_widget = SummaryView(
+            self.parent_app, embed=True, defer_load=True,
+            **reads, **({'camera_playback': api_ports.camera} if api_ports is not None else {}))
         self.actuator_widget = ActuatorView(
             self.parent_app,
             embed=True,
             allow_dose_management=self.is_admin,
             can_control=self.is_admin,
+            **reads, **({'api_controller': api_ports.control} if api_ports is not None else {}),
         )
-        self.sensor_widget = SensorView(self.parent_app, embed=True, defer_load=True)
-        self.history_widget = HistoryView(self.parent_app, embed=True, defer_load=True)
-        self.alert_widget = AlertView(self.parent_app, embed=True, defer_load=True)
+        self.sensor_widget = SensorView(self.parent_app, embed=True, defer_load=True, **reads)
+        self.history_widget = HistoryView(self.parent_app, embed=True, defer_load=True, **reads)
+        self.alert_widget = AlertView(self.parent_app, embed=True, defer_load=True,
+            **({'api_source': api_ports.alerts, 'api_controller': api_ports.alert_writer}
+               if api_ports is not None else {}))
+        if api_ports is not None:
+            # This page is outside the stack. Retain it with Home even if its
+            # modal is never opened, rather than leaking it under the root.
+            self.alert_widget.setParent(self)
+            self.alert_widget.hide()
         if self.is_admin:
-            self.user_management_widget = UserManagementView(self.parent_app, embed=True, defer_load=True)
-            self.user_management_widget.authentication_required.connect(lambda: self.log_out(sign_in=True))
-            self.crop_management_widget = CropManagementView(self.parent_app, embed=True, defer_load=True)
-            self.crop_management_widget.crop_changed.connect(self.summary_widget.on_crop_changed)
-            self.automation_widget = AutomationView(self.parent_app, embed=True, defer_load=True)
-            self.smart_rule_widget = SmartRuleView(self.parent_app, embed=True, defer_load=True)
+            self.user_management_widget = UserManagementView(self.parent_app, embed=True, defer_load=True,
+                **({'api_controller': api_ports.accounts} if api_ports is not None else {}))
+            self.user_management_widget.authentication_required.connect(
+                self.parent_app.request_logout if api_ports is not None else lambda: self.log_out(sign_in=True))
+            self.crop_management_widget = CropManagementView(self.parent_app, embed=True, defer_load=True,
+                **reads, **({'api_selection_controller': api_ports.crop_selection} if api_ports is not None else {}))
+            if api_ports is not None:
+                self.crop_management_widget.api_crop_changed.connect(self.summary_widget.on_api_crop_changed)
+            else:
+                self.crop_management_widget.crop_changed.connect(self.summary_widget.on_crop_changed)
+            self.automation_widget = AutomationView(self.parent_app, embed=True, defer_load=True,
+                **({'api_source': api_ports.automations, 'api_controller': api_ports.automation_writer}
+                   if api_ports is not None else {}))
+            self.smart_rule_widget = SmartRuleView(self.parent_app, embed=True, defer_load=True,
+                **({'api_source': api_ports.smart_rules, 'api_controller': api_ports.smart_rule_writer}
+                   if api_ports is not None else {}))
 
         self.content_scroll = self._scroll_page(self.summary_widget)
         self.stacked_layout.addWidget(self.content_scroll)
@@ -347,6 +386,23 @@ class HomeView(QWidget):
         return scroll
 
     def open_settings(self):
+        if not self._api_home_current():
+            return
+        if self._api_ports is not None:
+            dialog = SettingsDialog(self, api_controller=self._api_ports.accounts)
+            dialog.authentication_required.connect(self.parent_app.request_logout)
+            self._settings_dialog = dialog
+            self._modal_depth += 1
+            try:
+                dialog.exec_()
+            finally:
+                try:
+                    self._settings_dialog = None
+                    dialog.deleteLater()
+                    self._apply_sidebar_size()
+                finally:
+                    self._modal_depth -= 1
+            return
         session = getattr(self.parent_app, "current_user", None)
         service = ProfileService(session)
         dialog = SettingsDialog(self, session, profile_service=service)
@@ -366,6 +422,8 @@ class HomeView(QWidget):
         dialog.deleteLater()
 
     def open_notifications(self):
+        if not self._api_home_current():
+            return
         dialog = getattr(self, "_notifications_dialog", None)
         if dialog is None:
             dialog = self._notifications_dialog = QDialog(self)
@@ -377,10 +435,14 @@ class HomeView(QWidget):
             layout.addWidget(TitleBar(dialog))
             layout.addWidget(self.alert_widget, 1)
         self.alert_widget.show()
+        self._modal_depth += 1
         try:
             dialog.exec_()
         finally:
-            self.alert_widget._stop_reads_safely()
+            try:
+                self.alert_widget._stop_reads_safely()
+            finally:
+                self._modal_depth -= 1
 
 
     def log_out(self, _checked=False, *, sign_in=False):
@@ -398,7 +460,8 @@ class HomeView(QWidget):
         content_layout = QVBoxLayout()
 
         label = QLabel(
-            "No hay una sesión autenticada. ¿Deseas volver al selector de usuario para iniciar sesión?"
+            ("No hay una sesión autenticada. ¿Deseas volver a iniciar sesión?" if self._api_ports is not None else
+             "No hay una sesión autenticada. ¿Deseas volver al selector de usuario para iniciar sesión?")
             if sign_in else "¿Está seguro que desea cerrar sesión?"
         )
         label.setWordWrap(True)
@@ -445,13 +508,23 @@ class HomeView(QWidget):
         main_layout.addLayout(content_layout)
 
         dialog.setLayout(main_layout)
+        self._modal_depth += 1
         try:
             dialog.exec_()
         finally:
-            dialog.deleteLater()
+            try:
+                dialog.deleteLater()
+            finally:
+                self._modal_depth -= 1
 
     def confirm_logout(self, dialog):
         dialog.accept()
+        if isinstance(getattr(self, '_api_ports', None), HomeAPIPorts):
+            # The API root, not this page, orders admission/media/identity
+            # retirement. Do not invoke the Core logout/OFF fallback.
+            if self._api_home_current():
+                self.parent_app.request_logout()
+            return
         self.hide()
         try:
             self.parent_app.clear_authenticated_user()
@@ -478,6 +551,8 @@ class HomeView(QWidget):
                 _logout_failed(close_error, "close_home")
 
     def change_view(self, index):
+        if not self._api_home_current():
+            return
         self.stacked_layout.setCurrentIndex(index)
 
         if self.is_admin:
@@ -508,7 +583,63 @@ class HomeView(QWidget):
         elif self.is_admin and index == 7:
             self.btn_smart_rules.setChecked(True)
 
+    def _api_home_current(self):
+        if self._api_ports is None:
+            return True
+        try:
+            return (not self._retiring and self.isEnabled()
+                    and self._api_ports.monitoring.context() == self._api_context
+                    and (self._api_ports.session.principal.role_key == 'administrator') == self.is_admin)
+        except Exception:
+            return False  # Lost identity/config cannot open another user's forms.
+
+    def _api_pages(self):
+        names = ('summary_widget', 'actuator_widget', 'sensor_widget', 'history_widget',
+                 'alert_widget', 'user_management_widget', 'crop_management_widget',
+                 'automation_widget', 'smart_rule_widget')
+        return tuple(getattr(self, name) for name in names if hasattr(self, name))
+
+    @property
+    def api_work_pending(self):
+        """Root's retirement barrier; never wait or join on the Qt thread."""
+        if self._api_ports is None:
+            return False
+        if (self._modal_depth or getattr(self.summary_widget, '_camera_fullscreen', None) is not None
+                or any(controller.busy for controller in self._api_ports.controllers)
+                or self.summary_widget.camera_controller.busy
+                or self.parent_app.history_pdf_controller.state.busy):
+            return True
+        return any(reader.running for reader in self.findChildren(BackgroundCall))
+
+    def detach_api_views(self):
+        """Cut presentation/READ timers, not identity or initiated mutations.
+
+        The root separately closes controller admission and waits for
+        api_work_pending before retiring widgets and their shared identity.
+        """
+        if self._api_ports is None:
+            return
+        from PyQt5.QtCore import QTimer
+        self.setEnabled(False)
+        self.summary_widget.camera_controller.close_admission()
+        self.summary_widget.stop_range_reads()
+        self.actuator_widget.close()
+        for page in self._api_pages()[2:]:
+            page.stop_reads()
+        for dialog in self.findChildren(QDialog):
+            dialog.reject()
+            dialog.hide()
+        for timer in self.findChildren(QTimer):
+            timer.stop()
+        for reader in self.findChildren(BackgroundCall):
+            reader.cancel_delivery()
+        for page in self._api_pages():
+            page.hide()
+        self.hide()
+
     def retire_control_view(self):
+        if isinstance(getattr(self, '_api_ports', None), HomeAPIPorts) and self.api_work_pending:
+            raise RuntimeError('The application must await API work before retiring Home.')
         self._retiring = True
         panel = getattr(self, "control_status_panel", None)
         if panel is not None:
@@ -522,6 +653,10 @@ class HomeView(QWidget):
         self.deleteLater()
 
     def closeEvent(self, event):
+        if isinstance(getattr(self, '_api_ports', None), HomeAPIPorts) and not self._retiring:
+            event.ignore()
+            self.parent_app.request_exit()
+            return
         controller = getattr(self.parent_app, "control_controller", None)
         if isinstance(controller, ControlController) and not self._retiring:
             event.ignore()

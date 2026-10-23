@@ -721,7 +721,8 @@ class CropManagementView(CropWriteLifecycle, QWidget):
                 self.selection_notice.setText("No se pudo confirmar el cambio de cultivo. Revisa la selección actual antes de volver a intentarlo.")
                 self.selection_notice.show()
 
-    def hideEvent(self, event):
+    def stop_reads(self):
+        """Detach even a page never shown; do not abort accepted writes."""
         self._api_write_context = None
         self._auto_refresh_timer.stop()
         self._selection_timer.stop()
@@ -743,6 +744,9 @@ class CropManagementView(CropWriteLifecycle, QWidget):
         self._loaded_crops = self._range_snapshots = None
         self._catalog_status = "idle"
         self._clear_catalog()
+
+    def hideEvent(self, event):
+        self.stop_reads()
         super().hideEvent(event)
 
     def showEvent(self, event):

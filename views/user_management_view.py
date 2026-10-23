@@ -582,7 +582,8 @@ class UserManagementView(APIUsersViewMixin, UserWriteLifecycle, UserInteractionL
             self._load_again = False
             self.load_data_async()
 
-    def hideEvent(self, event):
+    def stop_reads(self):
+        """Detach even a page never shown; do not abort accepted writes."""
         self._auto_refresh_timer.stop()
         self._accept_reads = False
         if self._api_controller is not None:
@@ -593,6 +594,9 @@ class UserManagementView(APIUsersViewMixin, UserWriteLifecycle, UserInteractionL
         self.all_users = []
         self._load_status = "idle"
         self.clear_user_list()
+
+    def hideEvent(self, event):
+        self.stop_reads()
         super().hideEvent(event)
 
     def showEvent(self, event):

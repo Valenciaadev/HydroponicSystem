@@ -92,7 +92,12 @@ class APIAutomationViewTests(unittest.TestCase):
         deadline = monotonic() + 5
         while not condition() and monotonic() < deadline:
             QTest.qWait(5)
-        self.assertTrue(condition())
+        self.assertTrue(condition(), [
+            dict(status=view._read_status, reading=view._reader.running,
+                 visible=view.isVisible(), accepting=view._accept_reads,
+                 queued=view._read_again, generation=view._read_generation)
+            for view in self.widgets
+        ])
 
     def view(self, writer=True):
         view = AutomationView(self.parent, embed=True, api_source=self.source,

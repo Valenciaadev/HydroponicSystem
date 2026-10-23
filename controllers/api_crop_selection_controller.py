@@ -18,12 +18,23 @@ class APICropSelectionController(QObject):
         self.result = None
         self.message = ""
         self._generation = 0
+        self._closing = False
+        self._delivering = 0
         self._worker = BackgroundCall(self)
         self._worker.finished.connect(self.changed)
 
     @property
     def busy(self):
-        return self._worker.running
+        return self._worker.running or self._delivering != 0
+
+    @property
+    def closing(self):
+        return self._closing
+
+    def close_admission(self):
+        if not self._closing:
+            self._closing = True
+            self.discard_presentation()
 
     def discard_presentation(self):
         """Detach old-page delivery, not the accepted write or shared login."""
@@ -33,7 +44,7 @@ class APICropSelectionController(QObject):
         self.changed.emit()
 
     def submit(self, crop_key):
-        if self.busy:
+        if self.busy or self.closing:
             return False
         try:
             key = _key(crop_key, CROP_KEYS)
@@ -56,7 +67,7 @@ class APICropSelectionController(QObject):
 
         def current():
             actor = session.principal
-            return (generation == self._generation and service._current(session_generation)
+            return (not self.closing and generation == self._generation and service._current(session_generation)
                     and isinstance(actor, APIPrincipal)
                     and actor.principal_uuid == principal.principal_uuid)
 
@@ -92,11 +103,22 @@ class APICropSelectionController(QObject):
             elif generation == self._generation:
                 self.result, self.message = None, ""
 
+        def delivery(callback):
+            def guarded(value):
+                # Keep the process owner busy through nested Qt callbacks, not
+                # only until BackgroundCall releases its worker slot.
+                self._delivering += 1
+                try:
+                    callback(value)
+                finally:
+                    self._delivering -= 1
+            return guarded
+
         # Only immutable input and the service/session, never a QWidget or Core
         # actor getter, are captured by the network callable. Owner must outlive
         # forms and include busy in shutdown when wiring the API root.
         if not self._worker.start(lambda: service.select(key, expected_generation=session_generation),
-                                  ready, failed):
+                                  delivery(ready), delivery(failed)):
             return False
         self.changed.emit()
         return True
