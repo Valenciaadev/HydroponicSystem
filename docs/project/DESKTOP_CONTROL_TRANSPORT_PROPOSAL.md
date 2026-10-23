@@ -130,3 +130,39 @@ concretar lifecycle/autoridad de OFF/Automation antes de su wiring productivo.
 La aceptación no autoriza deployment, credenciales,
 hardware, nuevo schema o contratos incompatibles. Producción sigue Disabled y
 CTRL-01/#27 OPEN mientras esas fronteras no estén verificadas y aceptadas.
+
+## 7. Auditoría de Main2026-10-23: dependencias reales y decisión pendiente
+
+Tras publicar por autorización e020d77/8a9543b/4265613, se revisó el arranque
+real antes de cambiarlo. La frase anterior «después conectar Main» omitía
+dependencias todavía sin migrar; no se deben saltar ni reemplazar con un
+fallback Core. La UI de password propio publicada sigue siendo opcional,
+no el arranque API integrado.
+
+| Frontera | Evidencia real | Trabajo necesario antes de activar B |
+|---|---|---|
+| Identidad/root | main.py AuthenticationWindow crea ApplicationControlRuntime y AlertTickController; set_authenticated_user exige ID Core numérico. | Un owner con la sesión API, UUID/rol/sitio autorizados, inicialización TLS fuera de Qt y espera de workers; sin convertir UUID a ID ni iniciar ambos runtimes. |
+| Páginas | HomeView construye todavía las páginas sin sus puertos API opcionales y abre Preferencias con ProfileService. | Inyectar los controllers/fuentes compartidos ya publicados en todas las rutas alcanzables, sin otro login ni actor Core. |
+| Historial/PDF | HistoryView no acepta fuente API; _history_read_ports selecciona funciones de models.database. El PDF usa esa observación y su coordinador de proceso. | Migrar consultas/periodos/promedios y el origen del PDF sin DB directa, sin truncar a una página HTTP ni presentar ausencia como cero. Reutilizar la reserva/guardas de exportación existentes. |
+| Cámara | CameraController legacy crea/posee CameraSession y login adicional; stop invalida esa identidad y expire_if_due incluye expiración del grant. En Summary API el preview está explícitamente deshabilitado hasta el owner común. | Usar la identidad humana compartida y separar cierre/expiración de vídeo de logout global; conservar limpieza/espera del receptor. No basta inyectar la instancia humana en el controller legacy. |
+| Cierre/autonomía | DEC-082/083 y ApplicationControlRuntime solicitan seis OFF al logout/exit. Las escrituras humanas API requieren sesión/rol/scopes/sitio; no son autoridad sistémica sin usuario. | Elegir semántica de cerrar interfaz frente a apagar el cultivo; después concretar el canal/autoridad necesario. No reutilizar tokens revocados ni inventar principal de servicio o transportes. |
+
+**Propuesta funcional pendiente, NO aceptada ni implementada:** en el flujo B,
+cerrar sesión/ventana desconecta usuario y vídeo, corta nuevas admisiones,
+descarta lo aún no iniciado y espera trabajo ya iniciado sin replay; no solicita
+seis OFF por el mero cierre de UI. Edge sigue ejecutando reglas/horarios
+habilitados. El apagado seguro se reserva a una acción explícita autorizada,
+con su contrato/safety/receipts, sin fingir ACK. Esto no decide el comportamiento
+eléctrico ante apagado de Jetson o pérdida de energía, ni implementa calibración
+o ejecución Edge de horarios todavía pendiente. No supone que la política Core
+actual pause permanentemente las reglas: DEC-082 permite continuar tras OFF.
+
+Si el usuario desea conservar seis OFF al cerrar, también es válido como
+elección de producto, pero requiere definir autoridad sistémica y transporte
+antes de conectarlos al root API. Hasta una decisión explícita, DEC-082/083
+siguen vigentes; esta auditoría/autorización de push no las modifica.
+
+Pregunta presentada al usuario durante la verificación de CI: separar cierre
+de UI y apagado físico, o conservar los seis OFF automáticos. No activar Main
+incompleto, deshabilitar Historial como sustituto de migrarlo ni introducir
+otro executor/cache/backend para eludir este gate. B/#27/DEC-088 siguen abiertos.

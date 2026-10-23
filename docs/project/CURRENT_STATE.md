@@ -1,5 +1,43 @@
 # HydroBox — Estado actual
 
+**Checkpoint2026-10-23 — password propio publicado; auditoría Main con gate funcional.**
+Usuario autoriza push/CI y continuar integración Main mediante anotación del
+checkpoint previo. Push e020d77/8a9543b/4265613 cumplido a origin/feature/db-v2;
+repo limpio tras publicación. Web4786844 y Mobile468dd11 sin cambios/limpios.
+CI propia39923970396 sobre4265613 FAILURE ambos intento1 SOLO cuota uploader:
+2034 UI/1989 API enumeradas,11 omitidas/job (2023/1978 ejecutadas PASS),
+scripts39 amd64/media27 ARM64 PASS. Builds/runtime/lifecycle ejecutados PASS;
+media amd64/upload posterior SKIPPED. Sin verde integral ni nuevo rerun/borrado/
+pago. Esta CI sí incluye las17 pruebas de UI password propio publicadas.
+
+AUDIT de Main/Home/Historial/cámara confirma que el anuncio anterior «después
+conectar Main» omitía dependencias aún no portadas: HistoryView no tiene fuente
+API, _history_read_ports usa models.database; PDF usa esa observación. Preview
+API de Summary está deshabilitado hasta owner compartido; CameraController
+legacy crea otra CameraSession/login y stop/expire invalida esa identidad.
+AuthenticationWindow crea ejecutor/tick Core, exige ID numérico y Home construye
+páginas sin puertos API. No inyectar UUID como ID, duplicar runtimes, ocultar
+Historial para aparentar integración ni activar fallback Core.
+
+Gate funcional explícito DEC-082/083/086/CTRL-01: el cierre anterior solicita
+seis OFF, pero token humano no da autoridad sistémica tras logout; B no resolvió
+esa política ni permite inventar un principal de servicio. Pregunta presentada
+al usuario: en B, cerrar sesión/ventana solo desconecta identidad/vídeo, espera
+lo iniciado sin replay y deja continuar Edge, reservando apagado seguro a acción
+explícita autorizada, ¿o conservar seis OFF automáticos? Propuesta NO aceptada
+todavía. DEC-082/083 vigentes hasta respuesta; no afirmar que ya cambió el código
+ni que el comportamiento Core pausa reglas permanentemente (pueden continuar
+tras la barrera). Alcance/evidencia en DESKTOP_CONTROL_TRANSPORT_PROPOSAL.md §7.
+
+Unidad actual SOLO auditoría/documentación, sin código ejecutable nuevo, DB,
+credenciales, servidor, hardware ni contratos modificados. Verificación de docs:
+diff/staging explícito. Siguiente: resolver elección de cierre; después migrar
+Historial/PDF y cámara compartida, y componer Main sin rutas Core alcanzables.
+Conservar barrera de workers y root-owned PDF existente; diseñar contratos
+faltantes antes de implementarlos, sin otra arquitectura. Nuevos documentos
+quedan en commit local sobre4265613; push posterior requiere aprobación propia.
+B/#27/Fase31 y DEC-088 offline siguen OPEN. No se cerró ni inició otra issue.
+
 **Mantenimiento2026-10-22 — Actions depurado; cuota sigue bloqueando subida.**
 Usuario autoriza borrar Actions antiguo en los tres repos y reintentar la CI.
 Inventario/plan/DELETE/read-back verificados: Desktop130→9 runs (-121),

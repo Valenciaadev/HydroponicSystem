@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-10-22
+Actualizado: 2026-10-23
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -53,7 +53,7 @@ existentes, UUID/ETag y permisos admin; reset explícito separado del guardado.
 Hide libera entrega/payload pendiente, no WRITE iniciado.35 nuevas+guarda CI;
 881 regresiones y70 finales Windows/Linux PASS sin skips. CI39867051872 sobre
 918a46d FAILURE ambos solo cuota uploader; suites/runtime ejecutados PASS,
-sin verde integral. e020d77 LOCAL completa password propio en Mi cuenta, página
+sin verde integral. e020d77 publicado con8a9543b/4265613 completa password propio en Mi cuenta, página
 interna actual+nueva/confirmación sobre mismo controller/sesión, PUT versionado
 sin PATCH implícito ni reset admin propio. Confirmado/incierto exige login normal
 solo para su generación, aviso sin credenciales;422 conserva sesión/borrador.
@@ -62,6 +62,16 @@ Cierre no aborta HTTP iniciado; secretos sin persistencia ni replay.17 nuevas,
 inspeccionado. Main/cámara/cierre/DEC-088 pendientes; no inferencia Core, backfill,
 executor/cache/DB. Root futuro retiene owner/espera busy y consume relogin.
 Ver DESKTOP_API_ACCOUNTS_AUDIT.md.
+
+Auditoría Main2026-10-23: no es un cambio de formulario aislado. Historial/PDF
+continúa en DB directa sin fuente API; cámara legacy posee otro login/grant cuya
+expiración cierra identidad, mientras preview API está bloqueado. Main inicia
+runtime/tick Core y Home no inyecta los puertos. CI39923970396 de4265613 falla
+solo uploader/cuota, suites/runtime ejecutados PASS. No se activó Main API.
+DEC-082/083 conserva seis OFF al logout/exit; su autoridad sin sesión humana no
+está resuelta por B. Propuesta de separar cerrar UI y apagar cultivo presentada,
+NO aceptada/implementada todavía: ver CTRL-01 §7. No inventar service principal,
+usar token revocado, duplicar runtimes ni ocultar Historial para evitar migrarlo.
 
 ### Aplicaciones y datos actuales
 

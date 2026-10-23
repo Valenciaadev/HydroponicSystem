@@ -508,13 +508,19 @@ páginas50, refresh automático y sin replay. Reset de OTRA cuenta separado de
 PATCH; no permisos extra al operador ni hash/password persistido.
 35 nuevas+guarda CI;881 regresiones y70 finales Windows/Linux PASS sin skips.
 CI39867051872 sobre918a46d FAILURE ambos solo cuota uploader; suites/runtime
-ejecutados PASS, sin verde integral. e020d77 LOCAL completa UI password propio
+ejecutados PASS, sin verde integral. e020d77 publicado con8a9543b/4265613 completa UI password propio
 en Mi cuenta con actual+nueva/confirmación, mismo owner/sesión y PUT/ETag;
 confirmado/incierto pide login normal,422 conserva sesión/borrador, sin replay
 ni PATCH implícito/reset admin propio.17 nuevas;902 regresiones y195 finales
 Windows/Linux PASS sin skips; render Linux120% inspeccionado.
-Gate push/CI nueva unidad; después composición Main/login API/espera de
-operaciones/cámara/cierre y DEC-088. No nuevo login/backend ni adopción Core.
+CI39923970396 propia de4265613 FAILURE ambos solo uploader/cuota, pruebas y
+runtime ejecutados PASS. Auditoría Main2026-10-23 encuentra Historial/PDF aún
+DB directa y cámara sin owner humano común; no activar root incompleto.
+Gate funcional: elegir si cerrar sesión/ventana solo desconecta UI y Edge sigue,
+reservando apagado seguro a acción explícita, o conservar seis OFF automáticos
+con autoridad sistémica aún por definir. Propuesta NO aceptada; DEC-082/083 siguen
+vigentes. Después Historial/PDF/cámara y composición Main/espera; DEC-088 sigue
+obligatoria. Detalle CTRL-01 §7. No nuevo login/backend ni adopción Core.
 No cierra B/#27 ni sustituye offline obligatorio.
 
 Ampliación aceptada2026-10-21 (DEC-088), **obligatoria antes de cerrar #27**:
