@@ -19,6 +19,60 @@ THEME_CASE = (
 
 
 class VisualTestIsolationTests(unittest.TestCase):
+    def test_palette_repolish_retains_widgets_during_reentrant_collection(self):
+        # Qt walks native widget pointers when replacing its global stylesheet.
+        # A Python callback must not collect another cyclic top-level widget in
+        # the middle of that walk. Keep a crash in this probe out of the runner.
+        probe = '''
+import gc, weakref
+from unittest.mock import patch
+from PyQt5.QtCore import QObject, QEvent
+from PyQt5.QtWidgets import QApplication, QWidget
+from views.theme import apply_application_theme
+app = QApplication([])
+with patch('views.theme.ui_preferences', return_value={
+        'font_percent': 100, 'contrast': False, 'palette': 'hydrobox'}):
+    apply_application_theme(app)
+gc.disable()
+references, destroyed, callbacks = [], [], []
+for index in range(30):
+    widget = QWidget()
+    widget.cycle = widget
+    widget.setStyleSheet('background: black;')
+    widget.show()
+    widget.destroyed.connect(lambda: destroyed.append(True))
+    references.append(weakref.ref(widget))
+del widget
+class Collector(QObject):
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.StyleChange:
+            callbacks.append(True)
+            gc.collect()
+        return False
+collector = Collector()
+app.installEventFilter(collector)
+try:
+    with patch('views.theme.ui_preferences', return_value={
+            'font_percent': 110, 'contrast': False, 'palette': 'grafito'}):
+        apply_application_theme(app)
+    assert callbacks, 'the native repolish did not exercise reentrant collection'
+    assert not destroyed, 'a native widget died during global repolish'
+finally:
+    app.removeEventFilter(collector)
+    gc.enable()
+gc.collect()
+assert all(reference() is None for reference in references), 'temporary retention leaked widgets'
+print('repolish lifetime verified')
+'''
+        environment = {**os.environ, 'QT_QPA_PLATFORM': 'offscreen'}
+        completed = subprocess.run(
+            [sys.executable, '-X', 'faulthandler', '-c', probe],
+            cwd=ROOT, env=environment, text=True, encoding='utf-8', errors='replace',
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30, check=False,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stdout)
+        self.assertIn('repolish lifetime verified', completed.stdout)
+
     def test_form_assertion_before_and_after_application_theme_in_fresh_processes(self):
         with TemporaryDirectory(prefix="hydrobox-test-order-") as directory:
             environment = dict(os.environ)

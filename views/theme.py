@@ -521,6 +521,12 @@ class ThemeFilter(QObject):
 
 def apply_application_theme(application):
     """Apply one palette and stylesheet before any Desktop view is built."""
+    # Native repolish walks raw QWidget pointers and can invoke Python event
+    # filters. A collection triggered by those callbacks must not destroy a
+    # different top-level widget with only cyclic Python owners mid-walk.
+    # Retain wrappers across ALL global style/palette mutations, not just the
+    # local-sheet pass. This is temporary ownership, not a widget registry.
+    widgets = application.allWidgets()
     first = not hasattr(application, "hydrobox_theme_filter")
     if first:
         application.setStyle("Fusion")
@@ -547,7 +553,7 @@ def apply_application_theme(application):
         application.installEventFilter(application.hydrobox_theme_filter)
     application.hydrobox_theme_filter.preferences = preferences
     if not first:
-        for widget in application.allWidgets():
+        for widget in widgets:
             # Inherited global styles already scale plain widgets. Revisit only
             # widgets with a local sheet, not every label in every hidden page.
             if widget.styleSheet():
