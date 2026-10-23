@@ -1628,4 +1628,12 @@ implementación/verificación. No autoriza hardware, deployment, push, un
 principal de servicio inventado ni usar tokens humanos revocados. Tampoco
 define comportamiento eléctrico ante apagar Jetson o perder alimentación.
 
+Aclaración explícita del usuario2026-10-23: tampoco se detiene la cámara al
+cerrar sesión o la ventana Desktop. Solo termina SU receptor/grant de playback;
+la captura/publicación Edge no pertenece al proceso UI. Web/Mobile conservan
+sus sesiones autorizadas, incluso para la misma cuenta. Esto no pide grabación
+continua ni quita expiración, permisos o revocación global por seguridad. La
+disponibilidad remota requiere Jetson/red/relay operativos; independencia de UI
+no garantiza reproducción remota durante una caída de Internet/servidor.
+
 Revisable: Yes

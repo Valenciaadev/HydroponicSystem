@@ -67,8 +67,9 @@ Auditoría Main2026-10-23: no es un cambio de formulario aislado. Historial/PDF
 tenía solo DB directa; e1504da prepara fuente API opcional y conserva coordinador
 PDF existente, todavía sin inyección Main. Cámara legacy posee otro login/grant cuya
 expiración cierra identidad, mientras preview API está bloqueado. Main inicia
-runtime/tick Core y Home no inyecta los puertos. CI39923970396 de4265613 falla
-solo uploader/cuota, suites/runtime ejecutados PASS. No se activó Main API.
+runtime/tick Core y Home no inyecta los puertos. Push autorizado hasta3b8036e
+cumplido; CI39930051765 falla: AMD64 solo uploader/cuota, ARM64 segfault Qt en
+setStyleSheet durante tests. No se activó Main API ni se afirma CI verde.
 DEC-090 aceptada2026-10-23 separa cerrar UI de apagar cultivo en B: logout/exit
 no pide seis OFF; corta admisión y espera lo iniciado, vídeo/identidad se
 desconectan. Autonomía Edge y acción explícita autorizada de apagado aún por
@@ -77,9 +78,22 @@ service principal ni usar token revocado; ver CTRL-01 §7.
 Historial API: worker recorre páginas100 y proyecta periodos/promedios desde la
 misma observación, sin SQL; refresco60s visible y PDF del clic independiente.
 Ausencias sin cero ficticio; contexto API/token opaco antes de admisión.1203
-regresiones y179 finales Windows/Linux PASS sin skips; no CI publicada de este
-puerto. O(N), no snapshot transaccional ni carga productiva acreditada. Alinear
-Readings vacío de feed/schema Web antes de activar B; ver DESKTOP_API_HISTORY.md.
+regresiones y179 finales Windows/Linux PASS sin skips en su corte.3132ded LOCAL
+evita QObject parcial al rechazar composición y retira owners de tests antes
+de temas;56 focales finales Windows/Linux y1981 principal Linux PASS. Confirmar
+en ARM64 nativo; no atribuir causa definitiva al segfault. O(N), no snapshot
+transaccional ni carga productiva acreditada. Alinear Readings vacío de feed/
+schema Web y Mobile (rechaza vacío) antes de B; ver DESKTOP_API_HISTORY.md.
+
+DEC-090 también exige fuente de cámara independiente de UI. Web d45ebbc LOCAL
+asocia grants API nuevos a familia auth y hace logout selectivo, conservando
+SCADA cookie/otras familias de la cuenta; revocación global sigue global. Campo
+nullable/indexado no migra ownership histórico: requiere migration y drenaje
+antes de activar, no aplicados realmente.411 Laravel/12 MariaDB por plataforma
+PASS. Edge14 tests cámara PASS con fakes; su entrada aún solo check/self-test,
+sin pipeline captura/WHIP real compuesto ni servicio instalado. UI independiente
+no equivale a continuidad de vídeo físicamente verificada. Ver Web
+docs/CAMERA_CLIENT_LIFECYCLE.md y matriz A10; Main/owner compartido pendientes.
 
 ### Aplicaciones y datos actuales
 

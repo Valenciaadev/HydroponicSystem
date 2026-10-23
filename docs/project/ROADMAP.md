@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-10-22
+Actualizado: 2026-10-23
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -525,6 +525,16 @@ vacío de feed/schema Web, cámara compartida y composición Main/espera. Coste
 O(N), no prueba de carga de producción; DESKTOP_API_HISTORY.md. DEC-088 sigue
 obligatoria. Detalle CTRL-01 §7. No nuevo login/backend ni adopción Core.
 No cierra B/#27 ni sustituye offline obligatorio.
+Actualización del corte: push autorizado hasta3b8036e cumplido. CI39930051765
+FAILURE: AMD64 cuota uploader, ARM64 segfault Qt en test de temas; no verde
+integral.3132ded LOCAL previene QWidget parcial y retira owners en tests;
+56 focales ambos/1981 principal Linux PASS, confirmación ARM nativa pendiente.
+DEC-090 incluye fuente de cámara independiente y viewers Web/Mobile aun sin
+Desktop. Web d45ebbc LOCAL corrige logout global accidental por familia auth,
+con migration aditiva no aplicada realmente;411 Laravel/12 MariaDB ambos PASS.
+Edge14 pruebas cámara sintéticas PASS; fuente/WHIP/servicio real pendientes.
+Alinear mapa vacío también en Mobile antes de cámara compartida/Main. No cierre
+de #27 ni evidencia física por estos tests; CURRENT_STATE registra el corte.
 
 Ampliación aceptada2026-10-21 (DEC-088), **obligatoria antes de cerrar #27**:
 operación local Jetson sin servidor de sensores/actuadores/cámara y usuario

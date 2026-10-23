@@ -1,6 +1,48 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — cierre B aceptado; Historial/PDF API preparado, no activado en Main.**
+**Checkpoint2026-10-23 — cámara independiente de UI; logout selectivo corregido LOCAL.**
+Push autorizado e530cb5/e1504da/3b8036e cumplido a Desktop origin/feature/db-v2.
+CI propia39930051765 sobre3b8036e FAILURE: AMD64 pruebas/build/runtime PASS,
+uploader bloqueado por cuota; ARM64 build PASS pero runtime/tests termina139
+en application.setStyleSheet durante test_theme_compatibility. NO es solo cuota
+ni verde integral; no rerun/borrado/pago. La corrección nativa ARM aún por validar.
+
+Usuario aclara DEC-090: salir de UI/sesión tampoco detiene fuente de cámara
+Edge ni viewers Web/Mobile, incluso misma cuenta. Solo cierra SU playback/grant;
+sin grabación permanente obligatoria ni anular TTL/revocación global. Descubierto
+logout backend que cerraba TODOS los grants de la cuenta; Web d45ebbc LOCAL lo
+limita a familia auth emitida por servidor. Refresh conserva ownership; reuse/
+logout revocan esa familia; password/suspensión/baja conservan cierre global.
+Migration nullable/indexada aditiva, sin inferir familia de grants antiguos.
+Antes de activar: aplicar migration autorizada y drenar/expirar grants antiguos.
+No aplicada a DB real; detalle Web docs/CAMERA_CLIENT_LIFECYCLE.md.
+
+Desktop3132ded LOCAL rechaza composición API inválida antes de crear QWidget
+parcial, y tests de Historial destruyen sus owners antes de cambiar temas.
+Se identificó ese riesgo de lifetime; no se atribuye aún causa definitiva del
+segfault ARM. Test Sensores espera3 heartbeats aún con catálogo bloqueado en
+vez de exigir80ms fijos.56 focales finales PASS Windows22.874s/Linux30.626s;
+suite principal1981 PASS Linux450.665s. Windows1981 previo:1 fallo de ese test
+de timing, corregido/verificado focalmente, no se afirma nuevo PASS completo.
+Entorno local: asyncio Windows necesita sockets loopback permitidos; imagen
+Linux antigua pytz2022.1 sustituida SOLO en verificador por pin2026.5 existente.
+No rebajar dependencias/guards ni combinar suite media separada con orden CI.
+
+Web411 Laravel/3830 aserciones y12 MariaDB/100 por Windows/Linux PASS;20 JS PASS.
+Un ensayo MariaDB Windows bajo carga agotó arranque de subprocess15s; repetición
+aislada9.58s PASS sin ampliar timeout. Edge14 cámara PASS ambos (fakes), incluido
+2→1 viewers sin cerrar fuente. Ninguno acredita cámara/relay/HIL desplegados.
+
+Main sigue Core y su conducta anterior; no se activó B. Entrada cámara Edge
+solo check-config/self-test, sin pipeline real compuesto ni servicio instalado.
+Siguiente unidad: alinear feed/schema Web con mapa vacío y consumidor Mobile
+(hoy lo rechaza), manteniendo ingestión válida; después owner cámara con sesión
+humana común y Main/espera sin runtimes duplicados. Autonomía/offline DEC-088,
+captura/relay y aceptación física pendientes; B/#27/Fase31 OPEN, no nueva issue.
+Web origin4786844 + d45ebbc LOCAL; Desktop origin3b8036e +3132ded y este registro
+LOCAL; Mobile468dd11 sin cambios/limpio. Push nuevo requiere autorización propia.
+
+**Histórico del checkpoint anterior2026-10-23 — ya publicado en3b8036e.**
 Usuario responde explícitamente «Sí: cerrar la interfaz no debe apagar el
 cultivo». DEC-090 aceptada: logout/exit B desconecta identidad/vídeo, corta
 admisión, descarta no iniciado y espera lo iniciado sin replay; no seis OFF

@@ -1,4 +1,5 @@
 import asyncio
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 import unittest
 
@@ -52,6 +53,26 @@ class CameraDomainTests(unittest.TestCase):
 
 
 class CameraRuntimeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_one_viewer_leaving_does_not_stop_capture_for_remaining_viewers(self) -> None:
+        demand = active_demand()
+        capture = FakeCaptureDevice([frame(1), frame(2), frame(3)])
+        publisher = FakeMediaPublisher()
+        runtime = CameraRuntime(
+            control_plane=FakeControlPlane([replace(demand, active_sessions=2), demand, demand]),
+            capture=capture, publisher=publisher, clock=FakeClock(NOW),
+        )
+        await runtime.step()
+        initial_closes = capture.close_calls, publisher.close_calls
+        await runtime.step()
+        remaining = await runtime.step()
+        self.assertEqual(remaining.state, CameraLifecycleState.READY)
+        self.assertEqual(remaining.active_sessions, 1)
+        self.assertEqual(remaining.frames_published, 3)
+        self.assertEqual((capture.open_calls, publisher.open_calls), (1, 1))
+        self.assertEqual((capture.close_calls, publisher.close_calls), initial_closes)
+        self.assertTrue(capture.is_open and publisher.is_open)
+        await runtime.close()
+
     async def test_demand_opens_once_publishes_and_idle_closes(self) -> None:
         capture = FakeCaptureDevice([frame(1), frame(2)])
         publisher = FakeMediaPublisher()

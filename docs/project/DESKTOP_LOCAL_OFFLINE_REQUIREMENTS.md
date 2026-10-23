@@ -22,6 +22,11 @@ no promete continuidad ante avería/agotamiento de disco o corte eléctrico.
 - Cámara: previsualización local autenticada sin API/grant/relay central como
   requisito de disponibilidad. Conservar un único owner de captura y separación
   de fallos respecto al control; no se pide grabación automática de vídeo.
+  Aclaración2026-10-23/DEC-090: cerrar sesión/ventana Desktop solo cierra su
+  playback, nunca el servicio Edge de captura/publicación ni los viewers Web/
+  Mobile autorizados. Probar también la misma cuenta en varios clientes; logout
+  local no es revocación global. El servicio puede esperar demanda cuando no
+  hay viewers; no convertirlo en grabación permanente por esta aclaración.
 - Autonomía: Edge debe ejecutar localmente las últimas reglas/horarios
   habilitados/versionados recibidos, aunque Desktop esté cerrado. Completar
   calendario headless/sync/dedupe; no dejarlo como deuda posterior al cierre.

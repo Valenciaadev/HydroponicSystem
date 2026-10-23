@@ -16,9 +16,20 @@ Edge debe continuar; apagado explícito autorizado y autonomía siguen pendiente
 Main legacy no cambia aún. e1504da prepara Historial/PDF API en la vista y
 coordinador existentes, worker/cursor completo, refresh60s visible, ausencia sin
 ceros y PDF del clic independiente.1203+179 Windows/Linux PASS sin skips.
-No activado en Main ni publicado. Antes de integrar root: alinear mapa vacío
+Publicado hasta3b8036e, no activado en Main. Antes de integrar root: alinear mapa vacío
 del feed/schema Web, cámara humana compartida y espera de owners. Coste O(N)
 todavía por medir con carga real; DESKTOP_API_HISTORY.md. #27/DEC-088 OPEN.
+
+Mismo día: aclaración DEC-090 exige que tampoco se detenga cámara Edge ni
+viewers Web/Mobile al cerrar Desktop, incluida misma cuenta. Web d45ebbc LOCAL
+corrige logout que cerraba todos sus grants; ownership por familia auth con
+migration aditiva, todavía sin aplicar en DB real.411 Laravel/12 MariaDB PASS
+por plataforma; Edge14 tests sintéticos PASS, no streaming físico acreditado.
+CI39930051765 de3b8036e FAILURE: AMD64 cuota uploader, ARM64 segfault Qt en
+temas.3132ded LOCAL corrige lifetime parcial/cleanup tests;56 focales Windows/
+Linux y1981 principal Linux PASS. No afirmar solución nativa hasta nueva CI.
+Entrada cámara Edge no compone aún captura/WHIP real ni servicio instalado.
+Próximo: mapa vacío feed/schema y Mobile, owner cámara común, luego Main.
 
 ## Ya aplicado y verificado en software
 
