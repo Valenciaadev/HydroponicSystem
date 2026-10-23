@@ -149,7 +149,9 @@ no el arranque API integrado.
 
 Actualización posterior a la auditoría: e1504da prepara el puerto opcional API
 de Historial/PDF y conserva el coordinador existente; no está inyectado en Main.
-Readings vacío del feed/schema Web y carga O(N) siguen por alinear/medir.
+Readings vacío ya alineado en Webde771ea/Mobile196229b publicados; carga O(N)
+sigue por medir. a8e1475 LOCAL prepara cámara con identidad compartida y espera
+de receiver/API worker, sin logout por media; puerto Summary aún sin Main/Home.
 Ver DESKTOP_API_HISTORY.md. La semántica de cierre ya está aceptada a continuación.
 
 **Política aceptada por el usuario2026-10-23 (DEC-090), aún no activada:** en el flujo B,

@@ -533,11 +533,15 @@ DEC-090 incluye fuente de cámara independiente y viewers Web/Mobile aun sin
 Desktop. Web d45ebbc publicado corrige logout global accidental por familia auth,
 con migration aditiva no aplicada realmente;411 Laravel/12 MariaDB ambos PASS.
 Edge14 pruebas cámara sintéticas PASS; fuente/WHIP/servicio real pendientes.
-Webde771ea/Mobile196229b LOCAL alinean mapa vacío/parser sin relajar ingestión;
+Webde771ea/Mobile196229b publicados alinean mapa vacío/parser sin relajar ingestión;
 415 Laravel por plataforma/85 Mobile+lint/build PASS. Web39972003927 verde.
 Spine39971990571 falla4 contratos por pin
 Web antiguo, alineado localmente con guard;169 Windows/163 Linux focales PASS.
-Falta CI de nuevos pins, cámara compartida y Main. No cierre
+Push posterior b37e404/de771ea/196229b cumplido: Web/Mobile CI verdes y paso
+funcional spine39988987270 PASS; fallo solo cuota uploader. a8e1475 LOCAL prepara
+cámara con la misma sesión humana, stop/expiry sin logout y owner/espera de media
+fuera de Qt. Summary acepta puerto opcional;345+125 Windows/Linux PASS sin skips.
+Faltan CI propia de cámara, puertos HomeView y composición Main. No cierre
 de #27 ni evidencia física por estos tests; CURRENT_STATE registra el corte.
 
 Ampliación aceptada2026-10-21 (DEC-088), **obligatoria antes de cerrar #27**:

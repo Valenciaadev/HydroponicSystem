@@ -1,45 +1,49 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — telemetría vacía alineada LOCAL; CI ARM64 runtime PASS.**
-Push autorizado Desktop3132ded/2e91119 y Webd45ebbc cumplido a sus ramas.
-Web CI39972003927 SUCCESS ambos intento1. Desktop paquete39971990580 FAILURE
-SOLO cuota uploader: build/lifecycle/runtime PASS ambos, sin repetir segfault
-Qt ARM.2066 AMD64/2021 ARM64 enumeradas,11 skips/job;40 scripts AMD64 y27 media
-ARM PASS. Media AMD64 posterior al uploader SKIPPED; no verde integral.
-No nuevo rerun, borrado de Actions, cambio de facturación ni deployment.
+**Checkpoint2026-10-23 — puerto cámara B compartido LOCAL; spine funcional PASS.**
+Push autorizado Webde771ea, Mobile196229b y Desktopb37e404 cumplido, en ese orden.
+CI propias Web39988963062 y Mobile39988975138 SUCCESS intento1. El mapa vacío
+queda publicado sin relajar ingestión:415 Laravel/3866 Windows/Linux,85 Mobile
+lint/build y contratos compartidos verificados. No nuevas DB/endpoints/locks.
+Spine39988987270 sobreb37e404: paso funcional SUCCESS,6 unidades acotadas,
+incluidos2243 tests Core/Desktop enumerados (2 omitidos), adapters HTTPS/MQTT
+efímeros y Mobile build.
+Run FAILURE SOLO uploader/cuota. Los4 contratos fallidos por pin antiguo ya no
+fallan con los SHA nuevos. Sin rerun/borrado/pago/deployment ni hardware.
+Paquete último39971990580 de2e91119: runtime AMD64/ARM64 PASS, solo cuota;
+NO atribuirlo al código local nuevo ni declarar verde integral de artefactos.
 
-CI transversal39971990571 FAILURE:4 errores de contratos (users, summary,
-historial Automation, Smart Rules), además de cuota. Causa verificada: workflow
-fijaba Webc5c7b8d, anterior a esos consumidores, no fallo del dominio/Core.
-Guard extendido reproduce fallo con pin antiguo y pasa con nuevas versiones.
-Workflow LOCAL fija Webde771ea/Mobile196229b por SHA completo; publicar ambos
-PRIMERO, después Desktop. No ramas flotantes ni omitir casos para obtener verde.
-Pruebas focales169 Windows/163 Linux PASS (los6 EcosystemContractTests solo Windows);
-incluyen los4 contratos fallidos, API Historial y monitoreo. Mirrors Sync/MQTT/
-manifest Mobile byte-idénticos,28 operaciones, compilación/diff checks PASS.
-No se repitió aún la spine completa con estos pins, requiere push autorizado.
+a8e1475 LOCAL prepara APICameraPlayback sobre MISMA APIHumanSession/transport/
+CA/base/sitio, origen relay explícito y scope camera:read publicado para ambos
+roles. No otro login/store/API backend ni uso de read(GET) para POST/DELETE.
+Stop/hide/expiry/fallo retiran solo SU grant/receptor; no logout humano. API401
+real mantiene política auth. Generación de humano y playback/contexto antes de
+admitir/entregar; ticket sin bearer humano no presta sesión nueva a cleanup.
+Grant tardío conocido se cierra una vez si sigue autorizado; respuesta perdida
+sin UUID depende de familia/TTL, sin replay ni rollback prometido.
 
-Webde771ea LOCAL normaliza SOLO salida GET de measurements a readings={} si
-Core no proyecta valores. SnapshotReadings de salida permite objeto vacío y es
-compartido con summary; Readings de ingestión conserva minProperties=1. Pruebas
-POST vacío→422 sin persistencia, GET vacío→cero real paginado, UUID/UTC/cursor
-conservados.415 Laravel/3866 aserciones PASS Windows17.59s/Linux277.13s; Pint PASS.
-Mobile196229b LOCAL acepta objeto vacío/missing y caché GET existente sin ceros
-ficticios; rechaza arrays/null/texto/bool/no finitos/claves ajenas.3 tests nuevos,
-baseline85 sin skips +12 JS +lint0 errores/25 warnings +assembleDebug PASS offline
-con toolchain local. No cambios de endpoints, locks, DB o manifest compartido.
-Desktop ya soporta {} y solo [] vacío de backend previo;61 focales de telemetría/
-Historial PASS Windows6.869s/Linux19.654s. Primer ensayo Windows sin TEMP de
-pruebas falló reemplazo de PDF en sandbox; con TEMP de workspace PASS sin cambio
-de producto. Toda evidencia sintética; no DB real, hardware ni servidor usado.
+CameraController compartido pertenece a QApplication y usa BackgroundCalls
+existentes. close_admission corta nuevas conexiones; stop retira frames/flags
+en Qt, wait_stopped hace join fuera de Qt; busy cubre entrega y cleanup hasta
+terminar. View destruida no revive vídeo ni borra el owner. SummaryView acepta
+puerto opcional solo con la misma sesión que APIMonitoringSource; fullscreen
+existente sin formulario extra. Sin puerto B no crea sidecar/login legacy.
+Main/Home aún no inyectan estos puertos; Core actual conserva comportamiento.
 
-Estado: Web origind45ebbc +de771ea LOCAL; Mobile origin468dd11 +196229b LOCAL;
-Desktop origin2e91119 +este checkpoint LOCAL. Repos sin cambios ajenos.
-Siguiente: publicar este corte con permiso y comprobar CI propia/transversal;
-después adaptar owner de cámara a la misma sesión humana (stop/expiry NO logout),
-luego composición Main/espera DEC-090 sin runtimes Core duplicados. Main sigue
-Core; captura/WHIP/servicio Jetson reales, autonomía y offline DEC-088 pendientes.
-B/#27/Fase31 OPEN; no nueva issue ni continuidad física acreditada.
+21 casos nuevos;345 regresiones Windows63.601s/Linux90.418s PASS sin skips,
+incluyen codecs VP8/H264 sintéticos y cierre/control/PDF/temas.125 focales finales
+Windows3.602s/Linux5.170s PASS tras ajuste de identidad visible sin scope cámara.
+9 py_compile, pip check, diff/staging revisados PASS; no servidor ni DB real.
+Sin renovación automática del playback: se puede reconectar sin otro login
+si la identidad sigue válida. Captura/WHIP/relay/servicio Jetson reales pendientes.
+
+Git: Desktop feature/db-v2 originb37e404 +a8e1475 y este registro locales;
+Web originde771ea y Mobile origin196229b limpios/sin nuevos cambios.
+Siguiente: push propio autorizado/CI; luego inyectar puertos existentes en
+HomeView (ambos roles) y componer Main API/login/cierre DEC-090: cortar admisión,
+esperar owners y después retirar identidad, sin ID Core fingido/runtimes dobles.
+Autonomía/offline DEC-088, apagado explícito seguro y aceptación física siguen
+obligatorios. B/#27/Fase31 OPEN, no nueva issue ni continuidad real acreditada.
 
 **Histórico del checkpoint anterior2026-10-23 — publicado en2e91119/d45ebbc.**
 Push autorizado e530cb5/e1504da/3b8036e cumplido a Desktop origin/feature/db-v2.

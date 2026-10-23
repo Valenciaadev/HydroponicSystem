@@ -4,6 +4,41 @@
 **Implementado, publicado y verificado en CI Linux amd64/ARM64.**
 No equivale a cámara/relay/servidor funcionando en producción.
 
+## Puerto B de sesión compartida — implementado local2026-10-23
+
+Main todavía usa Core. Solo al inyectar explícitamente `APICameraPlayback` en
+SummaryView API se activa este puerto; exige el mismo APIHumanSession que su
+APIMonitoringSource. Sin puerto no crea un CameraSession/login legacy oculto.
+El fullscreen existente reutiliza un receptor y no solicita credenciales.
+
+APICameraPlayback usa el transporte/CA/base/sitio del cliente humano y el origen
+relay explícito; no carga otro almacén, token humano ni TLS en Qt. El grant de
+vídeo sigue siendo privado/en memoria. APIHumanSession autoriza create/close
+con el scope publicado camera:read para ambos roles, sin usarlos como GET ni
+dar permiso de actuadores. HTTP iniciado termina sin replay. Una respuesta
+perdida sin UUID conocido puede dejar un grant hasta TTL; no promete rollback.
+
+Desconectar, hide, expiry o fallo retiran únicamente su receptor/grant, no la
+identidad humana. Cleanup DELETE apunta solo a ese UUID; una generación nueva
+no presta su bearer a un ticket antiguo. API401 real sí conserva la invalidación
+de auth. Si el logout humano ocurre antes, cleanup es best-effort y no recupera
+tokens: revocación de familia del backend/TTL retiran el grant. No hay renovación
+automática del playback: expirar permite reconectar sin otro login mientras la
+identidad siga válida; continuidad indefinida no está acreditada.
+
+El CameraController compartido pertenece a QApplication, no a la vista. Al
+destruirla cierra admisión y no pinta en widgets eliminados. busy incluye entrega
+y los BackgroundCall existentes hasta que termina limpieza de receptor y API.
+Stop solo marca flags/retira frames en Qt; wait_stopped hace join en worker.
+Main debe retener este owner, cortar admisión y esperar busy junto con los demás
+owners ANTES de destruirlos/retirar identidad; aún no está conectado en Main.
+Cerrar UI no detiene fuente/publicación Edge ni viewers Web/Mobile (DEC-090).
+
+Verificación sintética:21 casos nuevos de generación, scope, expiry, cancelación,
+reentrancia, view destruida, espera de media y puerto Summary;345 regresiones
+PASS Windows63.601s/Linux90.418s sin skips, codecs VP8/H264 locales incluidos.
+No nueva DB/endpoint/cola, captura, grabación, servidor ni hardware real.
+
 ## Qué está conectado
 
 Inicio mantiene sus tarjetas/gráficas y el recuadro blanco. Clic abre pantalla
@@ -56,8 +91,10 @@ frame cada 66 ms. No se escala de nuevo un pixmap si frame y viewport no cambian
   alcanzables; NAT/TURN/firewall institucional permanecen por configurar/probar.
 - Cleanup remoto es best-effort, sin prometer revocación durante caída/expiry.
   Peer/frame/tokens locales se descartan de inmediato; el servidor conserva TTL.
-  Logout API existente cierra todas las cámaras de ese usuario, incluso de otro
-  cliente; no se cambió ese comportamiento Web.
+  Web d45ebbc publicado corrige logout a su familia auth: conserva otros clientes
+  de la cuenta. Requiere su migration antes de activar y drenar grants históricos
+  sin ownership; no aplicada aquí a DB real. Password/baja/revocación global
+  conservan el cierre global por seguridad. Ver Web CAMERA_CLIENT_LIFECYCLE.md.
 
 ## Runtime opcional y compatibilidad
 

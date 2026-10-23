@@ -70,8 +70,9 @@ expiración cierra identidad, mientras preview API está bloqueado. Main inicia
 runtime/tick Core y Home no inyecta los puertos. Push autorizado hasta2e91119
 cumplido; CI39971990580 build/runtime PASS ambos, sin repetir segfault Qt ARM
 del corte3b8036e. Run FAILURE solo cuota uploader; no se activó Main API ni se
-afirma CI verde integral. Spine39971990571 falla4 contratos por pin Web antiguo;
-workflow local alinea SHA Webde771ea/Mobile196229b, aún no publicada su corrección.
+afirma CI verde integral. Spine39971990571 falló4 contratos por pin Web antiguo;
+b37e404 publicado alinea SHA Webde771ea/Mobile196229b y su spine39988987270 pasa
+la verificación funcional; falla solo la subida de evidencia por cuota.
 DEC-090 aceptada2026-10-23 separa cerrar UI de apagar cultivo en B: logout/exit
 no pide seis OFF; corta admisión y espera lo iniciado, vídeo/identidad se
 desconectan. Autonomía Edge y acción explícita autorizada de apagado aún por
@@ -85,7 +86,7 @@ evita QObject parcial al rechazar composición y retira owners de tests antes
 de temas;56 focales Windows/Linux y1981 principal Linux PASS. Runtime ARM nativo
 posterior PASS; no atribuir causa definitiva al segfault por un run. O(N), no
 snapshot transaccional ni carga productiva acreditada. Webde771ea/Mobile196229b
-LOCAL alinean objeto vacío de feed/schema/parser, sin cambiar ingestión.
+publicados alinean objeto vacío de feed/schema/parser, sin cambiar ingestión.
 415 Laravel ambos/85 Mobile lint+build y169 Windows/163 Linux consumidores PASS;
 ver DESKTOP_API_HISTORY.md. Coordinación Main y aceptación real pendientes.
 
@@ -98,7 +99,19 @@ PASS; CI39972003927 verde ambos. Edge14 tests cámara PASS con fakes; su entrada
 aún solo check/self-test,
 sin pipeline captura/WHIP real compuesto ni servicio instalado. UI independiente
 no equivale a continuidad de vídeo físicamente verificada. Ver Web
-docs/CAMERA_CLIENT_LIFECYCLE.md y matriz A10; Main/owner compartido pendientes.
+docs/CAMERA_CLIENT_LIFECYCLE.md y matriz A10.
+
+a8e1475 LOCAL prepara owner playback en la identidad humana existente:
+APICameraPlayback reutiliza transporte/config/sesión; crea/cierra solo su grant,
+sin segundo login ni logout por expiry de media. Generaciones/contexto impiden
+adopción por otro usuario; API401 real conserva invalidación auth. El controller
+Qt existente pertenece a QApplication en modo compartido; busy/close_admission
+y limpieza worker esperan receiver/API, no se destruyen con la vista. Summary
+acepta puerto solo para la misma sesión y abre fullscreen sin credenciales;
+sin puerto no activa sidecar Core.345 regresiones+125 finales Windows/Linux PASS.
+Spine39988987270 de b37e404 pasa6 unidades funcionales; run falla solo cuota.
+Web39988963062/Mobile39988975138 verdes; NO cubren a8e1475. HomeView/Main aún
+sin inyección/composición B; el resto de autonomía/offline/streaming sigue pendiente.
 
 ### Aplicaciones y datos actuales
 

@@ -36,6 +36,11 @@ alinea SHA Webde771ea/Mobile196229b,169 Windows/163 Linux focales PASS. Web y
 Mobile locales alinean mapa vacío/missing sin alterar ingestión:415 Laravel
 ambos,85 Mobile+lint/build y61 Desktop ambos PASS. Pendientes CI de este corte,
 owner cámara común, luego Main; no grabación/streaming real acreditados.
+Ese corte ya se publicó: Web39988963062/Mobile39988975138 verdes; spine39988987270
+funcional PASS, solo falla cuota uploader. a8e1475 LOCAL añade owner cámara
+compartido, puerto Summary, stop/expiry sin logout humano y limpieza worker
+esperada;21 nuevas,345 regresiones+125 finales Windows/Linux PASS sin skips.
+Main/Home siguen Core: falta inyección/cierre integral y CI propia de esta unidad.
 
 ## Ya aplicado y verificado en software
 
