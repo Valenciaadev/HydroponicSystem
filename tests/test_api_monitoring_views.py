@@ -77,9 +77,11 @@ class APIMonitoringViewTests(unittest.TestCase):
                 if reader is not None:
                     self.wait(lambda: not reader.running)
             view.deleteLater()
+            QCoreApplication.sendPostedEvents(view, QEvent.DeferredDelete)
         for controller in self.controllers:
             self.wait(lambda: not controller.busy)
             controller.deleteLater()
+            QCoreApplication.sendPostedEvents(controller, QEvent.DeferredDelete)
         self.parent.deleteLater()
         self.app.processEvents()
         for operation in self.forbidden:
@@ -225,6 +227,29 @@ class APIMonitoringViewTests(unittest.TestCase):
             view.show_camera_fullscreen()
             login.assert_not_called()
         self.assertFalse(view.camera_frame.isEnabled())
+        self.assertIsNone(view.camera_controller.session)
+
+    def test_home_camera_port_reuses_monitoring_identity_and_enables_only_shared_controls(self):
+        from services.api_camera_playback import APICameraPlayback
+        playback = APICameraPlayback(self.f.session, 'https://relay.example.invalid')
+        view = summary.SummaryView(self.parent, api_source=self.f.source, camera_playback=playback)
+        self.views.append(view)
+        self.controllers.append(view.camera_controller)
+        self.assertTrue(view.camera_frame.isEnabled())
+        self.assertIs(view.camera_controller.session.session, self.f.source.session)
+        with patch.object(view.camera_controller, 'open_login') as login, \
+                patch.object(summary.QDialog, 'exec_', return_value=summary.QDialog.Rejected):
+            view.show_camera_fullscreen()
+            login.assert_not_called()  # Viewing the dialog never collects credentials.
+        self.assertIsNone(view.camera_controller._login)
+
+    def test_home_rejects_camera_from_another_human_session_before_building_widgets(self):
+        from services.api_camera_playback import APICameraPlayback
+        other = contracts.MonitoringSourceTests()
+        other.setUp()
+        playback = APICameraPlayback(other.session, 'https://relay.example.invalid')
+        with self.assertRaises(ValueError):
+            summary.SummaryView(self.parent, api_source=self.f.source, camera_playback=playback)
 
     def test_home_failure_clears_old_values_and_timer_recovers(self):
         view = self.view('home')

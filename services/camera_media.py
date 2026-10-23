@@ -193,6 +193,11 @@ class CameraReceiver:
         self.frames.finish()
         self._stop.set()
 
+    def wait_stopped(self):
+        """Worker-only barrier; stopping the UI never joins on the Qt thread."""
+        if self._thread is not None:
+            self._thread.join()
+
     def _run(self):
         try:
             asyncio.run(self._receive())

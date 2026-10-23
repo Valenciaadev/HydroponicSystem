@@ -5,7 +5,7 @@ import importlib.util
 import io
 from pathlib import Path
 import time
-from threading import Event
+from threading import Event, Thread
 import unittest
 from unittest.mock import Mock, patch
 
@@ -159,6 +159,30 @@ class FrameTests(unittest.TestCase):
         receiver._thread.join(3)
         self.assertFalse(receiver._thread.is_alive())
         self.assertEqual(receiver.frames.state, "unavailable")
+        self.assertIsNone(receiver._grant)
+
+    def test_worker_barrier_waits_for_receiver_cleanup_after_nonblocking_stop(self):
+        entered, release, done = Event(), Event(), Event()
+        def delayed_runtime():
+            entered.set()
+            if not release.wait(3):
+                raise TimeoutError('synthetic worker gate')
+            raise ImportError('synthetic missing codec')
+        receiver = CameraReceiver(grant(), RELAY, runtime=delayed_runtime)
+        receiver.start()
+        waiter = Thread(target=lambda: (receiver.wait_stopped(), done.set()))
+        try:
+            self.assertTrue(entered.wait(2))
+            receiver.stop()
+            waiter.start()
+            self.assertFalse(done.wait(0.05))
+            self.assertEqual(receiver.frames.take(), (None, 'closed'))
+        finally:
+            release.set()
+            receiver._thread.join(4)
+            if waiter.ident is not None:
+                waiter.join(4)
+        self.assertTrue(done.is_set())
         self.assertIsNone(receiver._grant)
 
     def test_media_and_view_sources_never_open_local_capture_or_record_video(self):

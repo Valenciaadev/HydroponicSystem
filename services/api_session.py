@@ -193,6 +193,16 @@ class APIHumanSession:
         return self._execute(operation, "profile:write", expected_generation,
                              administrator=False)
 
+    def camera_playback(self, operation, *, expected_generation):
+        """One viewer grant create/close, not a GET or actuator mutation.
+
+        The published API authorizes both with camera:read for either human
+        role. No retry or logout for local media expiry; a real API 401 still
+        follows the shared authentication invalidation policy.
+        """
+        return self._execute(operation, "camera:read", expected_generation,
+                             administrator=False)
+
     def _execute(self, operation, scope, expected_generation, *, administrator):
         generation = self._version() if expected_generation is None else expected_generation
         with self._operation:

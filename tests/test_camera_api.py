@@ -14,6 +14,10 @@ from config.camera_api import CameraAPIConfig, https_origin
 from services.camera_api import (CameraAPI, CameraAPIError, CameraGrant,
                                  CameraPrincipal, HTTPSJSONTransport, TokenPair, _NoRedirects)
 from services.camera_session import CameraSession
+from config.api import APIConfig
+from services.api_client import APIClient
+from services.api_session import APIHumanSession
+from services.api_camera_playback import APICameraPlayback
 
 
 CONFIG = CameraAPIConfig("https://api.example.invalid/api/v1", "university-lab",
@@ -37,6 +41,162 @@ GRANT_DATA = {
     "expires_at": "2030-01-01T00:05:00Z",
     "playback_url": "https://relay.example.invalid/whep/sites/university-lab/" + SESSION_UUID,
 }
+
+
+class SharedPlaybackTests(unittest.TestCase):
+    def setUp(self):
+        self.now = 1893456000.0  # Synthetic 2030-01-01 UTC.
+        self.transport = Mock()
+        self.transport.request.side_effect = self.respond
+        self.identity = dict(PRINCIPAL_DATA)
+        self.grant = dict(GRANT_DATA)
+        self.client = APIClient(APIConfig(CONFIG.base_url, CONFIG.site_key), self.transport)
+        self.human = APIHumanSession(self.client, clock=lambda: self.now)
+        self.human.sign_in("api@example.invalid", "synthetic-password")
+        self.playback = APICameraPlayback(self.human, CONFIG.relay_origin)
+        self.transport.request.reset_mock()
+
+    def respond(self, method, url, **kwargs):
+        if url.endswith('/auth/token'):
+            return dict(TOKEN_DATA)
+        if url.endswith('/auth/refresh'):
+            return {**TOKEN_DATA, 'access_token': 'synthetic-refreshed-' + 'r' * 32,
+                    'access_expires_at': '2030-01-01T00:30:00Z'}
+        if url.endswith('/me'):
+            return dict(self.identity)
+        if method == 'POST' and url.endswith('/camera-sessions'):
+            return dict(self.grant)
+        if method == 'DELETE' or url.endswith('/auth/logout'):
+            return None
+        raise AssertionError('Unexpected synthetic operation')
+
+    def open(self):
+        return self.playback.open_camera(expected_generation=self.playback.generation,
+                                         expected_session_generation=self.human.generation)
+
+    def assert_no_logout(self):
+        self.assertFalse(any(call.args[1].endswith('/auth/logout') for call in self.transport.request.call_args_list))
+
+    def test_reuses_transport_identity_and_only_closes_this_viewer(self):
+        principal, generation = self.human.principal, self.human.generation
+        self.assertIs(self.playback.api.transport, self.client.transport)
+        grant = self.open()
+        self.assertIs(self.open(), grant)
+        ticket = self.playback.invalidate()
+        self.assertNotIn(grant.access_token, repr(ticket))
+        self.assertTrue(self.playback.cleanup(ticket))
+        self.assertIsNone(self.playback.invalidate())
+        self.assertEqual((self.human.principal, self.human.generation), (principal, generation))
+        calls = self.transport.request.call_args_list
+        self.assertEqual(sum(call.args[0] == 'POST' for call in calls), 1)
+        self.assertEqual([call.args[1] for call in calls if call.args[0] == 'DELETE'],
+                         [CONFIG.base_url + '/sites/' + CONFIG.site_key + '/camera-sessions/' + SESSION_UUID])
+        self.assert_no_logout()
+
+    def test_expiry_detaches_only_video_and_does_not_erase_human_identity(self):
+        self.open()
+        self.now += 300
+        ticket = self.playback.expire_if_due()
+        self.assertIsNotNone(ticket)
+        self.assertFalse(self.playback.active())
+        self.assertIsNotNone(self.human.principal)
+        self.assertTrue(self.playback.cleanup(ticket))
+        self.assertIsNone(self.playback.expire_if_due())
+        self.assert_no_logout()
+
+    def test_scope_denial_or_invalid_media_response_does_not_log_out_human(self):
+        for mode in ('scope', 'media'):
+            with self.subTest(mode=mode):
+                self.identity = {**PRINCIPAL_DATA, 'scopes': ['profile:read']} if mode == 'scope' else dict(PRINCIPAL_DATA)
+                self.grant['playback_url'] = 'https://other.invalid/whep/' + SESSION_UUID
+                with self.assertRaises(CameraAPIError):
+                    self.open()
+                self.assertIsNotNone(self.human.principal)
+                self.assertIs(self.playback.principal, self.human.principal)
+                self.assert_no_logout()
+
+    def test_unauthorized_human_is_still_invalidated_by_shared_auth_policy(self):
+        def response(method, url, **kwargs):
+            if url.endswith('/camera-sessions'):
+                raise CameraAPIError('unauthorized')
+            return self.respond(method, url, **kwargs)
+        self.transport.request.side_effect = response
+        with self.assertRaises(CameraAPIError):
+            self.open()
+        self.assertIsNone(self.human.principal)
+
+    def test_queued_open_cancelled_before_execution_never_contacts_api(self):
+        generation = self.playback.generation
+        self.playback.invalidate()
+        with self.assertRaises(CameraAPIError):
+            self.playback.open_camera(expected_generation=generation, expected_session_generation=self.human.generation)
+        self.transport.request.assert_not_called()
+        self.assertIsNotNone(self.human.principal)
+
+    def test_stop_during_create_closes_late_grant_without_revoking_human(self):
+        entered, release = Event(), Event()
+        errors = []
+        def response(method, url, **kwargs):
+            if url.endswith('/camera-sessions'):
+                entered.set()
+                self.assertTrue(release.wait(3))
+            return self.respond(method, url, **kwargs)
+        self.transport.request.side_effect = response
+        def open_late():
+            try:
+                self.open()
+            except CameraAPIError as error:
+                errors.append(error.code)
+        thread = Thread(target=open_late)
+        thread.start()
+        try:
+            self.assertTrue(entered.wait(2))
+            self.playback.invalidate()
+        finally:
+            release.set()
+            thread.join(4)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(errors, ['cancelled'])
+        self.assertFalse(self.playback.active())
+        self.assertIsNotNone(self.human.principal)
+        self.assertEqual(sum(call.args[0] == 'DELETE' for call in self.transport.request.call_args_list), 1)
+        self.assert_no_logout()
+
+    def test_old_cleanup_cannot_borrow_a_new_login(self):
+        self.open()
+        ticket = self.playback.invalidate()
+        self.human.invalidate()
+        self.human.sign_in('api@example.invalid', 'synthetic-password')
+        self.transport.request.reset_mock()
+        self.assertFalse(self.playback.cleanup(ticket))
+        self.transport.request.assert_not_called()
+        self.assertIsNotNone(self.human.principal)
+
+    def test_replaced_human_context_never_reuses_old_grant(self):
+        self.open()
+        self.human.invalidate()
+        self.human.sign_in('api@example.invalid', 'synthetic-password')
+        self.grant['session_uuid'] = KEY_UUID
+        self.grant['playback_url'] = CONFIG.relay_origin + '/whep/sites/' + CONFIG.site_key + '/' + KEY_UUID
+        self.assertEqual(self.open().session_uuid, KEY_UUID)
+        self.assert_no_logout()
+
+    def test_client_or_configuration_replacement_rejects_without_network(self):
+        self.client.config = APIConfig('https://other.invalid/api/v1', CONFIG.site_key)
+        with self.assertRaises(CameraAPIError):
+            self.open()
+        self.transport.request.assert_not_called()
+
+    def test_cleanup_refreshes_same_human_session_instead_of_holding_an_old_bearer(self):
+        self.grant['expires_at'] = '2030-01-01T01:00:00Z'
+        self.open()
+        self.now += 880
+        generation = self.human.generation
+        self.assertTrue(self.playback.cleanup(self.playback.invalidate()))
+        close = next(call for call in self.transport.request.call_args_list if call.args[0] == 'DELETE')
+        self.assertTrue(close.kwargs['bearer'].startswith('synthetic-refreshed-'))
+        self.assertEqual(self.human.generation, generation)
+        self.assert_no_logout()
 
 
 class Response(io.BytesIO):

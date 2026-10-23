@@ -44,7 +44,9 @@ import math
 
 
 class SummaryView(QWidget):
-    def __init__(self, parent_app, embed=False, *, defer_load=False, api_source=None):
+    def __init__(self, parent_app, embed=False, *, defer_load=False, api_source=None, camera_playback=None):
+        if camera_playback is not None and (api_source is None or camera_playback.session is not api_source.session):
+            raise ValueError("Camera and monitoring must use the same human API session.")
         super().__init__()
         self.parent_app = parent_app
         self._api_source = api_source
@@ -191,7 +193,7 @@ class SummaryView(QWidget):
         camera_frame.clicked.connect(self.show_camera_fullscreen)
         camera_frame.setAccessibleName("Ampliar cámara del cultivo")
         camera_frame.setToolTip("Pulsa para ver la cámara en pantalla completa. Esc permite volver.")
-        if api_source is not None:
+        if api_source is not None and camera_playback is None:
             # The old sidecar would open a second login. The shared camera
             # owner is connected in the later Main migration, not implicitly.
             camera_frame.setEnabled(False)
@@ -225,7 +227,9 @@ class SummaryView(QWidget):
         self.camera_label.setMinimumSize(0, 180)
         self.camera_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
         camera_layout.addWidget(self.camera_label)
-        self.camera_controller = CameraController(self)
+        self.camera_controller = (CameraController(self, playback=camera_playback) if camera_playback is not None
+                                  else CameraController(self, configuration=None) if api_source is not None
+                                  else CameraController(self))
 
         self.graph_canvas_bottom = create_line_graph(rows=[]) if api_source is not None else create_line_graph()
         recent_panel = self._build_graph_panel(
@@ -351,14 +355,14 @@ class SummaryView(QWidget):
         return panel
 
     def release_camera(self):
-        """Stop remote playback/API session; Desktop never owns a capture device."""
+        """Stop this playback, not B identity or Edge capture/publication."""
         self.camera_controller.stop()
         dialog = getattr(self, "_camera_fullscreen", None)
         if dialog is not None:
             dialog.close()
 
     def show_camera_fullscreen(self):
-        if self._api_source is not None:
+        if self._api_source is not None and not self.camera_controller.shared:
             return  # Never open the old separate camera login from an API view.
         dialog = self._camera_fullscreen = QDialog(self.window())
         configure_modal_window(dialog)
