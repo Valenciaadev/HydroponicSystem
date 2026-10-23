@@ -19,12 +19,14 @@ todavía no lo inyecta. No es la activación de B ni el cierre de #27.
 - Los promedios usan las mismas filas observadas, por sensor y muestras
   presentes; faltantes/intervalos vacíos son None. Tabla API muestra raya y
   gráficas/PDF muestran huecos, nunca ceros ficticios. Una lectura real de cero
-  sigue siendo cero. El feed PHP existente puede serializar readings vacío como
-  `[]`; se acepta únicamente esa variante vacía y `{}`, no arrays con valores.
-  Discrepancia pendiente de alinear antes de activar B: OpenAPI Web todavía
-  reutiliza Readings(minProperties=1) para el feed, pese a que el repository
-  realmente devuelve mapas vacíos para eventos sin valores proyectados. Este
-  consumidor tolerante no cambia el schema de ingestión ni modifica Web/Mobile.
+  sigue siendo cero. Web de771ea LOCAL corrige el feed a objeto `{}` y comparte
+  SnapshotReadings con summary; ingestión mantiene Readings(minProperties=1).
+  Mobile196229b LOCAL acepta ese objeto sin perder cursor/caché y rechaza valores
+  malformados. Desktop conserva compatibilidad con `{}` y solo `[]` vacío de
+  servidores anteriores, nunca arrays con valores. No nuevos endpoints/DB ni
+  relajación de ingestión; coordinar publicación de los tres repos antes de
+  aceptación conjunta.415 Laravel Windows/Linux,85 Mobile+lint/build y61
+  consumidores Desktop Windows/Linux PASS; todavía no inyectado en Main.
 
 ## Vida útil y exportación
 

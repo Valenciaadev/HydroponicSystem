@@ -1,6 +1,47 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — cámara independiente de UI; logout selectivo corregido LOCAL.**
+**Checkpoint2026-10-23 — telemetría vacía alineada LOCAL; CI ARM64 runtime PASS.**
+Push autorizado Desktop3132ded/2e91119 y Webd45ebbc cumplido a sus ramas.
+Web CI39972003927 SUCCESS ambos intento1. Desktop paquete39971990580 FAILURE
+SOLO cuota uploader: build/lifecycle/runtime PASS ambos, sin repetir segfault
+Qt ARM.2066 AMD64/2021 ARM64 enumeradas,11 skips/job;40 scripts AMD64 y27 media
+ARM PASS. Media AMD64 posterior al uploader SKIPPED; no verde integral.
+No nuevo rerun, borrado de Actions, cambio de facturación ni deployment.
+
+CI transversal39971990571 FAILURE:4 errores de contratos (users, summary,
+historial Automation, Smart Rules), además de cuota. Causa verificada: workflow
+fijaba Webc5c7b8d, anterior a esos consumidores, no fallo del dominio/Core.
+Guard extendido reproduce fallo con pin antiguo y pasa con nuevas versiones.
+Workflow LOCAL fija Webde771ea/Mobile196229b por SHA completo; publicar ambos
+PRIMERO, después Desktop. No ramas flotantes ni omitir casos para obtener verde.
+Pruebas focales169 Windows/163 Linux PASS (los6 EcosystemContractTests solo Windows);
+incluyen los4 contratos fallidos, API Historial y monitoreo. Mirrors Sync/MQTT/
+manifest Mobile byte-idénticos,28 operaciones, compilación/diff checks PASS.
+No se repitió aún la spine completa con estos pins, requiere push autorizado.
+
+Webde771ea LOCAL normaliza SOLO salida GET de measurements a readings={} si
+Core no proyecta valores. SnapshotReadings de salida permite objeto vacío y es
+compartido con summary; Readings de ingestión conserva minProperties=1. Pruebas
+POST vacío→422 sin persistencia, GET vacío→cero real paginado, UUID/UTC/cursor
+conservados.415 Laravel/3866 aserciones PASS Windows17.59s/Linux277.13s; Pint PASS.
+Mobile196229b LOCAL acepta objeto vacío/missing y caché GET existente sin ceros
+ficticios; rechaza arrays/null/texto/bool/no finitos/claves ajenas.3 tests nuevos,
+baseline85 sin skips +12 JS +lint0 errores/25 warnings +assembleDebug PASS offline
+con toolchain local. No cambios de endpoints, locks, DB o manifest compartido.
+Desktop ya soporta {} y solo [] vacío de backend previo;61 focales de telemetría/
+Historial PASS Windows6.869s/Linux19.654s. Primer ensayo Windows sin TEMP de
+pruebas falló reemplazo de PDF en sandbox; con TEMP de workspace PASS sin cambio
+de producto. Toda evidencia sintética; no DB real, hardware ni servidor usado.
+
+Estado: Web origind45ebbc +de771ea LOCAL; Mobile origin468dd11 +196229b LOCAL;
+Desktop origin2e91119 +este checkpoint LOCAL. Repos sin cambios ajenos.
+Siguiente: publicar este corte con permiso y comprobar CI propia/transversal;
+después adaptar owner de cámara a la misma sesión humana (stop/expiry NO logout),
+luego composición Main/espera DEC-090 sin runtimes Core duplicados. Main sigue
+Core; captura/WHIP/servicio Jetson reales, autonomía y offline DEC-088 pendientes.
+B/#27/Fase31 OPEN; no nueva issue ni continuidad física acreditada.
+
+**Histórico del checkpoint anterior2026-10-23 — publicado en2e91119/d45ebbc.**
 Push autorizado e530cb5/e1504da/3b8036e cumplido a Desktop origin/feature/db-v2.
 CI propia39930051765 sobre3b8036e FAILURE: AMD64 pruebas/build/runtime PASS,
 uploader bloqueado por cuota; ARM64 build PASS pero runtime/tests termina139

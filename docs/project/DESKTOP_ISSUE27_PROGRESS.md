@@ -29,7 +29,13 @@ CI39930051765 de3b8036e FAILURE: AMD64 cuota uploader, ARM64 segfault Qt en
 temas.3132ded LOCAL corrige lifetime parcial/cleanup tests;56 focales Windows/
 Linux y1981 principal Linux PASS. No afirmar solución nativa hasta nueva CI.
 Entrada cámara Edge no compone aún captura/WHIP real ni servicio instalado.
-Próximo: mapa vacío feed/schema y Mobile, owner cámara común, luego Main.
+Actualización posterior:3132ded/2e91119/d45ebbc publicados con permiso. Web
+CI39972003927 verde; runtime ARM64/AMD64 PASS en39971990580, fallo solo cuota.
+Spine39971990571 encontró4 contratos ausentes por pin Web antiguo; fix local
+alinea SHA Webde771ea/Mobile196229b,169 Windows/163 Linux focales PASS. Web y
+Mobile locales alinean mapa vacío/missing sin alterar ingestión:415 Laravel
+ambos,85 Mobile+lint/build y61 Desktop ambos PASS. Pendientes CI de este corte,
+owner cámara común, luego Main; no grabación/streaming real acreditados.
 
 ## Ya aplicado y verificado en software
 

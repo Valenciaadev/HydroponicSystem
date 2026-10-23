@@ -32,7 +32,7 @@ class EcosystemContractTests(unittest.TestCase):
             contracts.append(result.stdout)
         self.assertEqual(contracts[0], contracts[1], "Pinned Mobile and Web must agree byte for byte.")
 
-    def test_default_web_ci_pin_contains_the_camera_contract(self):
+    def test_default_web_ci_pin_contains_current_desktop_consumer_contracts(self):
         desktop = Path(__file__).resolve().parents[1]
         workflow = (desktop / ".github/workflows/ecosystem-integration.yml").read_text(encoding="utf-8")
         match = re.search(r"inputs\.web_ref\s*\|\|\s*'([0-9a-f]{40})'", workflow)
@@ -46,10 +46,22 @@ class EcosystemContractTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, "The pinned Web contract must be available in the checkout.")
         manifest = json.loads(result.stdout)
-        for path, method in (("/api/v1/sites/{site_key}/camera-sessions", "post"),
-                             ("/api/v1/sites/{site_key}/camera-sessions/{session_uuid}", "delete")):
-            self.assertIn(path, manifest["paths"], "Pinned Web predates the Desktop camera consumer.")
-            self.assertIn(method, manifest["paths"][path])
+        prefix = "/api/v1/sites/{site_key}/"
+        for route, methods in (("camera-sessions", ("post",)),
+                               ("camera-sessions/{session_uuid}", ("delete",)),
+                               ("users", ("get", "post")),
+                               ("users/{user_uuid}", ("get", "patch", "delete")),
+                               ("users/{user_uuid}/password", ("put",)),
+                               ("profile", ("get", "patch")),
+                               ("profile/password", ("put",)),
+                               ("telemetry/summary", ("get",)),
+                               ("smart-rules", ("get", "post"))):
+            self.assertTrue(prefix + route in manifest["paths"], "Pinned Web predates Desktop route: " + route)
+            for method in methods:
+                self.assertIn(method, manifest["paths"][prefix + route])
+        parameters = manifest["paths"][prefix + "automation-executions"]["get"]["parameters"]
+        rule_filter = next(item for item in parameters if item.get("name") == "rule_uuid")
+        self.assertFalse(rule_filter["required"])
         self.assertIn("CameraSession", manifest["components"]["schemas"])
 
     def test_ci_covers_edge_and_boots_web_as_testing(self):
