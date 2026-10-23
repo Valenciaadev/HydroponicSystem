@@ -5,6 +5,11 @@ de Desktop [#27 / HD-022](https://github.com/Valenciaadev/HydroponicSystem/issue
 no backlog de una issue posterior. Estado: **PENDIENTE DE IMPLEMENTACIÓN E
 INTEGRACIÓN/ACEPTACIÓN**, salvo la base Edge identificada abajo.
 
+Auditoría/diseño2026-10-23: [propuesta mínima](DESKTOP_LOCAL_OFFLINE_DESIGN.md)
+contrasta el código vigente y ordena seis unidades finitas dentro de #27.
+Canal IPC, seguridad concreta y contrato de registro local son propuestas,
+no implementaciones ni decisiones adicionales ya aprobadas.
+
 ## Alcance aceptado
 
 Desktop estará instalado en la propia Jetson. Perder Internet, API, servidor o

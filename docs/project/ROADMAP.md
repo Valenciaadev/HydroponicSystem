@@ -548,9 +548,10 @@ login/CA worker y salida coordinada sin seis OFF/captura Edge. Sin configuració
 compartida sigue entrada legacy, no es fallback ante una caída API. Cierre espera
 trabajo iniciado, descarta runnables no reclamados y conserva PDF/media/modales;
 no otro runtime. Wiring8cc27c2 publicado con5085ea2: CI40024818286 ejecución
-ambos PASS, fallo solo cuota. cc29cd4 local conecta recuperación Web y prueba7
+ambos PASS, fallo solo cuota. cc29cd4 publicado conecta recuperación Web y prueba7
 casos con HTTPS/Laravel/Core v7 temporales;85 finales Windows/Linux y38 Laravel
-PASS. Faltan CI propia de este corte, operación real y DEC-088;
+PASS. Su CI propia40037547116 sobre0e48062 pasa ejecución2136/2083 enumerados
+y falla solo cuota uploader. Faltan operación real y DEC-088;
 ver DESKTOP_API_MAIN.md. No cierre de #27 ni
 evidencia física por estos tests; CURRENT_STATE registra el corte.
 

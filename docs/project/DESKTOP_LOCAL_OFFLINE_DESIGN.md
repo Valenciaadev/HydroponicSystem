@@ -1,0 +1,190 @@
+# #27 — Diseño mínimo del acceso local Jetson
+
+2026-10-23. **AUDITADO / PROPUESTO, NO IMPLEMENTADO NI ACTIVADO.**
+Aplica DEC-032/033/035/036/037/088/090. El alcance funcional offline está
+aceptado; este documento no convierte transporte, credenciales, parámetros de
+sesión ni contratos nuevos en decisiones aprobadas. No autoriza deployment/HIL.
+
+## Resultado para la persona usuaria
+
+La entrada normal sigue usando la misma cuenta API que Web y Mobile. Ante una
+caída, la pantalla informa el estado y ofrece una entrada explícita de
+recuperación local, con la contraseña propia de esa Jetson. No hay fallback
+oculto a Core ni obligación de pulsar Actualizar para ver mediciones nuevas.
+
+En recuperación solo se muestran sensores, estado/control manual seguro y
+cámara local. Cuentas, cultivos, edición de reglas/horarios y administración
+central no quedan habilitados. Una respuesta 401/403 no se transforma en permiso
+local ni se trata como caída de Internet. Volver a online requiere login API
+normal; una operación en curso nunca se copia/reintenta por el otro canal.
+
+Cerrar Desktop o su sesión retira su visor y permisos humanos, no el proceso
+Edge, las reglas/horarios ni la captura/publicación utilizada por otros visores.
+La continuidad de vídeo remoto presupone red/API/relay funcionales; sin ellos
+se exige previsualización local, no disponibilidad remota imposible.
+
+## 1. Qué reutilizar y qué falta realmente
+
+Auditoría estática sobre Desktop `0e48062` y Web `de771ea`:
+
+| Capacidad | Base existente | Trabajo necesario para #27 |
+|---|---|---|
+| Persistencia local | `edge/.../adapters/sqlite/event_store.py`, schema v5, WAL, journal/outbox/receipts | No otra DB. Proyecciones acotadas, identidad/auditoría local y migraciones aditivas donde sean necesarias. |
+| Sensores/estado | `latest_telemetry`, `reported_state`, sesión física y health | Snapshot local autenticado que compare sesión/boot/freshness. El último valor persistido por sí solo no demuestra señal viva. |
+| Control | `CommandCoordinator`, `PhysicalSession`, un writer serial y `DesktopCommandIngress` interno | Autorización humana local y admisión auditada; el ingress actual NO autentica y no debe exponerse directamente. |
+| Reconexión | `SyncCoordinator`, mapper v1 e inbox compartido MQTT/catch-up | Registrar órdenes nacidas localmente antes de proyectar sus resultados centrales; no recrearlas como solicitudes de ejecución. |
+| Reglas | `SmartRuleFeedCoordinator`, `SmartRuleRunner`, runtime/holds durables | Conservar umbrales existentes; completar calendario headless/versiones/ocurrencias, sin reutilizar el scheduler UI como segundo owner. |
+| Cámara | Proceso opcional separado, `CameraRuntime`, captura/publicación por ports | Captura real, demanda local y fan-out local/remoto independientes. Actualmente `step()` consulta demanda central antes de abrir captura. |
+| Seguridad | Validadores POSIX de archivos privados, lock del proceso y configuración fail-closed | Credencial de recuperación, sesiones/intentos, canal autenticado y pruebas negativas. Un permiso de archivo no sustituye autorización humana. |
+
+### Dependencia concreta de sincronización
+
+`Web/app/Repositories/Core/SyncIngestRepository.php::command()` rechaza UUIDs
+ausentes en `actuator_commands`. `command.received/accepted/completed/failed`
+actuales actualizan órdenes preexistentes; no crean una intención local. El
+schema/mapper tampoco proporciona hoy una identidad humana de recuperación.
+Esto afecta al diseño de control local y al registro central de órdenes
+generadas por reglas Edge; no invalida las pruebas de sincronización de órdenes
+centrales ya existentes. Hallazgo de código, no una prueba nueva end-to-end.
+
+Antes de habilitar WRITE local se necesita un contrato aditivo de registro de
+intención Edge: sitio/dispositivo autenticado, UUID original, origen, acción,
+identidad local inequívoca y evidencia temporal. Su ingestión registra hechos,
+**no publica MQTT ni vuelve a ejecutar**. No inventar API user/Core ID, no
+introducir un evento desconocido en la outbox v1 y no marcar rechazo como éxito.
+Forma/versionado y migraciones Core se revisarán como contrato separado antes
+de implementarlos. También deben probarse orden de llegada, retries y restart.
+Confirmar primero el registro central de la intención antes de enviar resultados
+que dependan de ella: un receipt `rejected` actual es terminal, no un retry
+pendiente que se arreglará solo después. No regenerar UUIDs para sortearlo.
+
+## 2. Canal propuesto: IPC solo dentro de la Jetson
+
+Preferir un socket Unix de filesystem para control/lecturas, servido como
+componente del **mismo Edge core**, no otro backend HTTP, proceso coordinador,
+MariaDB ni listener TCP. Desktop solicita DTOs y Edge accede a su propio store;
+la pantalla no recibe acceso directo al SQLite ni al serial.
+
+El directorio IPC será distinto del directorio privado de DB. Su acceso mínimo
+para el usuario/grupo UI se provisionará explícitamente; validar también las
+credenciales del proceso peer y el propietario del endpoint. No aceptar UID,
+sitio o rol declarados por el cliente como autoridad. No socket abstracto ni
+puerto abierto a LAN. El administrador root del SO queda fuera de esta barrera.
+No cambiar permisos reales durante esta fase.
+
+Contrato local pequeño y versionado, con correlación, mensajes y conexiones
+acotados y deadline; operaciones desconocidas fallan cerradas. No transferir
+objetos Python, SQL, paths arbitrarios ni ejecutar código recibido. La caída de
+un cliente no debe terminar el worker físico. Hash/verificación costosa y media
+no bloquearán el event loop de comandos.
+
+Es una propuesta ajustada al equipo objetivo Linux. `asyncio` 3.10 documenta
+`open_unix_connection/start_unix_server` como Unix-only: [documentación oficial](https://docs.python.org/3.10/library/asyncio-stream.html#unix-sockets).
+Windows verificará dominio/DTOs con ports simulados; la implementación IPC y
+permisos deberán probarse en Linux real. No prometer soporte Windows del socket
+ni cambiar baseline Python/dependencias por esta auditoría.
+
+## 3. Recuperación limitada
+
+- Provisión/rotación mediante herramienta administrativa local explícita, no
+  botón sin autenticar ni alta automática desde correo/token API. Sin password
+  universal; hash con salt/parámetros versionados y sin texto plano en DB/logs.
+- El algoritmo/coste, límites de intento y TTL absoluto/inactividad se fijan
+  con perfil y pruebas de recursos antes del slice de autenticación. No adoptar
+  valores mágicos ni cambiar el hasher online Laravel. La provisión real requiere
+  permiso, pero los tests usarán solo credenciales sintéticas.
+- Permisos fijos: leer sensores/estado y autorizar visor/control local seguro.
+  No `admin` central, gestión de cuentas, dosing/calibración implícitos ni
+  edición de reglas compartidas. Registrar principal local, no API user inventado.
+- Sesión local opaca, solo memoria y vinculada al peer/canal; cierre, reinicio
+  de Edge o rotación la invalidan. La DB no persiste tokens humanos centrales.
+  Limitar intentos/recursos sin bloquear indefinidamente al operador legítimo.
+- Intentos y acciones quedan auditados sin secretos. Si no puede persistirse
+  la admisión de una mutación, no se despacha. Disco lleno/lectura fallida deben
+  mostrarse; no eludir el store por estar en emergencia.
+
+## 4. Lecturas y control sin trabajo manual innecesario
+
+Un snapshot pequeño incluye health de Edge/Arduino/cámara/remoto por separado,
+boot/sesión actuales, seis lecturas canónicas, observado/freshness, estado
+reportado y solicitudes pendientes. Missing/error/zero siguen distintos. Una
+muestra de otra sesión o tiempo futuro no se etiqueta como live.
+
+Desktop actualiza automáticamente mientras la pantalla está visible, con una
+sola lectura pendiente y sin acumular polling. Puede reconectar/releer; nunca
+reenvía una mutación por haber perdido la respuesta. Ocultar/cerrar cancela solo
+presentación/lecturas no iniciadas, no una escritura admitida por Edge.
+
+Las órdenes manuales entran al coordinador actual una vez, con UUID estable y
+huella del payload; ante respuesta perdida se consulta el UUID. Edge verifica
+autorización/estado físico/safety antes de admisión y persiste auditoría antes
+de I/O. `sent`, aceptación, ACK y `reported` continúan separados. No pasar al
+canal local automáticamente un POST online ambiguo.
+
+Arbitraje local/remoto requiere especificación y casos de reconexión antes de
+WRITE: los holds existentes no demuestran que una orden remota antigua jamás
+pueda desplazar una local más reciente. Deben definirse precondiciones/orden de
+autoridad y rechazo visible, sin replay tardío ni prioridades implícitas nuevas.
+El botón explícito de apagado seguro es una acción autorizada separada, no
+efecto de logout; no queda implementado por disponer de `ALL_OFF` en el dominio.
+
+## 5. Cámara y autonomía: no atajos
+
+Mantener un solo owner de captura en el proceso cámara separado. Proponer dos
+consumidores aislados: preview local autenticado y publicación remota WHIP con
+sus grants vigentes. Un fallo/ausencia de API, relay o grant remoto no cierra
+preview local. Terminar preview local tampoco cierra publicación remota con
+demanda válida. Sin consumidores puede quedar idle; no grabación automática.
+
+No fabricar un `CameraDemand` remoto ni saltarse su TTL para simular demanda
+local. Hace falta separar esas políticas y elegir el transporte/decoder local
+compatible con JetPack/cámara; no fijarlo sin inspeccionar el equipo. Nunca
+transportar vídeo dentro del journal/SQLite ni bloquear control con frames.
+
+Umbrales usan el runner ya existente. Calendarios necesitan copia activa
+versionada, zona horaria, ledger durable de ocurrencias y autoridad del mismo
+coordinador. Feed y recuperación temporal deben probar reloj atrasado/DST,
+reinicio, reglas modificadas y ocurrencias vencidas; no ejecutar todo lo perdido
+al reconectar ni duplicar con un scheduler Desktop/API. Eliminar el owner
+transicional solo tras equivalencia y rollback comprobados.
+
+## 6. Secuencia finita y gates
+
+1. Aprobar el canal IPC y preparar la proyección pura de lecturas y sus tests:
+   seis sensores/estado/freshness, sin abrir endpoint ni habilitar control.
+2. Concretar perfil de recuperación, provisión de test y autenticación/canal;
+   conectar vistas esenciales con actualización automática y permisos negativos.
+3. Revisar contrato aditivo de intención local y arbitraje; solo después admitir
+   control manual en simulación y probar sync/restart sin ejecución duplicada.
+4. Completar calendario headless/feed y pruebas de coexistencia con umbrales.
+5. Completar captura/fan-out/preview local con perfil Jetson autorizado.
+6. Hacer aceptación conjunta A13–A18 y A10: API/broker/Internet caídos por separado,
+   reinicio offline, Desktop cerrado, viewer Web/Mobile abierto desde otro cliente,
+   respuesta perdida, disco lleno y credenciales inválidas. HIL solo autorizado.
+
+No son seis nuevas issues ni otro framework. Todo sigue dentro de #27. No se
+declara B/#27 cerrado por aprobar este diseño o pasar tests simulados. Deployment,
+secretos, serial físico, servicios y cargas reales conservan sus gates.
+
+## 7. Evidencia de esta auditoría
+
+CI propia [40037547116](https://github.com/Valenciaadev/HydroponicSystem/actions/runs/40037547116)
+de `0e48062`: ejecución/build/lifecycle PASS en AMD64/ARM64; 2136/2083 tests
+enumerados, 11 omitidos por job; 40 scripts y 36 media ARM64 PASS. Resultado global
+FAILURE solo por cuota de upload-artifact. Media opcional AMD64 SKIPPED después
+de uploader; sin reintentos, pago, borrado ni aceptación física nuevos.
+
+Base Edge sin cambios: `./edge/scripts/verify.ps1 -PythonPath ./.venv/Scripts/python.exe`
+pasa 184 enumerados/180 PASS/4 skips en Windows, 20.570 s.
+Los cuatro opt-in son dos peer firmware, MQTT y Sync cross-repo;
+no son cuatro pruebas físicas omitidas que podamos dar por aprobadas. La
+primera ejecución restringida se detuvo antes de los casos async; se verificaron
+y terminaron solo sus PID propios. El mismo comando fuera de la restricción
+pasó sin parche, sin afirmar una causa interna de asyncio no diagnosticada.
+
+Linux aislado: imagen local `hydrobox-camera-verify:local`, sin red, código
+readonly y SQLite temporal; `PYTHONPATH=/app/edge/src:/runtime`, Paho del lock
+montado readonly, `python -X faulthandler -m unittest discover -q -s tests -t .`
+desde `/app/edge`: 184 enumerados/180 PASS/4 skips, 20.418 s. No prueba IPC nuevo,
+recuperación, calendario, serial, cámara local ni Jetson. No hay cambios runtime,
+SQL, dependencias, permisos reales o configuración por este documento.

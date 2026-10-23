@@ -1,9 +1,9 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — Main PUBLICADO/CI propia verificada; recuperación/aceptación LOCALcc29cd4.**
-Push autorizado8cc27c2/5085ea2 cumplido a Desktop origin/feature/db-v2.
-CI propia40024818286 sobre5085ea2 FAILURE SOLO uploader/cuota: build/runtime/
-lifecycle AMD64/ARM64 PASS,2131/2078 tests enumerados (11 omitidos/job),40 scripts
+**Checkpoint2026-10-23 — recuperación PUBLICADA/CI verificada; diseño offline PROPUESTO.**
+Push autorizado cc29cd4/0e48062 cumplido a Desktop origin/feature/db-v2.
+CI propia40037547116 sobre0e48062 FAILURE SOLO uploader/cuota: build/runtime/
+lifecycle AMD64/ARM64 PASS,2136/2083 tests enumerados (11 omitidos/job),40 scripts
 y36 media ARM64 PASS; media AMD64 SKIPPED después de uploader. No CI integral
 verde ni aceptación Jetson física. Sin rerun/borrado/pago/deployment/hardware.
 
@@ -28,7 +28,7 @@ el no admitido se cancela. Error de logout remoto visible, sin reintento; salida
 con error espera cierre explícito del aviso. finally conserva Qt/instance lock.
 DEC-090 sin6OFF ni detener fuente cámara Edge; no acredita servicio físico.
 
-cc29cd4 LOCAL añade recuperación Web desde el mismo login: URL HTTPS del backend
+cc29cd4 PUBLICADO añade recuperación Web desde el mismo login: URL HTTPS del backend
 y prefijo de instalación, sin email/password/tokens; limpia contraseña, no abre
 desde formulario terminado/oculto ni durante login pendiente. Reutiliza broker
 Web existente, sin nuevo reset/API/almacén de identidad ni cambiar Web/Mobile.
@@ -51,12 +51,28 @@ se retiró comprobando label exacto; cleanup corregido, no quedan fixtures activ
 5 py_compile/PHP lint/parser PS/pip check/diff PASS. No DB persistente del usuario,
 SMTP real ni Jetson.
 
-Git: origin5085ea2;cc29cd4 y este registro locales, sin publicar. Webde771ea/
+Auditoría offline sobre0e48062: documento DESKTOP_LOCAL_OFFLINE_DESIGN.md local,
+PROPUESTO, no implementado. Reusar store/coordinador Edge; proponer IPC Unix
+interno a Jetson, sin otra API HTTP/DB/runtime. Recuperación explícita y limitada,
+lecturas automáticas; nunca fallback de WRITE online ambiguo. No decisiones
+aceptadas de endpoint/hash/TTL/permisos por este diseño. Hallazgo estático:
+SyncIngestRepository exige command_uuid previo en Core; órdenes locales/reglas
+Edge necesitan registro aditivo de intención como hecho, NO reenviar ejecución.
+Antes de WRITE: contrato/arbitraje/identidad local y receipt antes de resultados.
+CameraRuntime consulta demanda central antes de captura; falta separar preview
+local/remoto en único owner. Runner actual umbrales, calendario aún pendiente.
+Base Edge sin cambios:184 enumerados/180 PASS/4 opt-in skips Windows20.570s y
+Linux sin red20.418s. Primera suite Windows restringida bloqueó antes de async;
+PID propios verificados/detenidos; mismo comando escalado PASS sin parche ni
+causa interna adjudicada. Sin procesos de pruebas activos ni cambios productivos.
+
+Git: origin0e48062; diseño y este registro locales, sin publicar. Webde771ea/
 Mobile196229b limpios/sin cambios nuevos. No quedan procesos de pruebas activos.
-Siguiente unidad segura: push solo con nuevo permiso; verificar CI propia de
-recuperación. Después revisar/diseñar canal local y recuperación limitada
-DEC-088 sobre coordinador/store Edge existentes; parámetros/autoridad adicionales
-requieren diseño/gate antes de implementar. No declarar B/#27 cerradas por estos7 casos.
+Siguiente gate: aprobar canal IPC propuesto antes de conectarlo. Primera unidad:
+proyección pura de sensores/estado/freshness con tests, sin listener/WRITE/hardware;
+después concretar recuperación y canal autenticado. Publicar documentos solo con
+nuevo permiso; docs-only no dispara package CI, no fabricar rerun. Parámetros/
+autoridad adicionales requieren diseño/gate antes de implementar.
 Offline obligatorio, apagado explícito seguro, captura/WHIP/relay/servicio Jetson,
 auditoría/manuales y aceptación física siguen pendientes. B/#27/Fase31 OPEN.
 

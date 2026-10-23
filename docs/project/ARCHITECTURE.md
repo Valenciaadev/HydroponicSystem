@@ -11,6 +11,11 @@ Edge conserva ejecución autónoma y SQLite/sync; no se crea otro backend SaaS n
 se reintroduce serial en UI. Es excepción explícita a identidad online B, no
 fallback silencioso a usuarios Core. Canal/provisión/seguridad/cámara local y
 calendarios/HIL siguen pendientes; ver DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md.
+Auditoría2026-10-23: DESKTOP_LOCAL_OFFLINE_DESIGN.md propone IPC Unix dentro
+de Jetson y reutilizar store/coordinador, sin otro backend. Identifica dependencia
+central de órdenes preexistentes para Sync v1, separación de demanda local/
+remota de cámara y calendario pendiente. Propuesta, no endpoint/autoridad nuevos
+implementados;184 Edge enumerados/180 PASS/4 skips Windows/Linux sin red.
 
 ## A. CURRENT ARCHITECTURE
 
@@ -145,11 +150,13 @@ coordinador existente/token opaco por login. Cierre corta admisión, descarta
 runnables aún no reclamados y espera READ/WRITE/PDF/media/modales; luego cleanup
 de su familia humana y retorno a login/exit, sin seis OFF ni parar fuente Edge.
 No otro executor/runtime/DB/scheduler. CI40024818286 de5085ea2 runtime/tests
-ambos PASS, falla solo cuota uploader. cc29cd4 local enlaza recuperación Web y
+ambos PASS, falla solo cuota uploader. cc29cd4 publicado enlaza recuperación Web y
 valida7 casos con HTTPS/Laravel/Core v7 temporales, sin simular endpoints. No
 otro API ni desplegar el harness: soporte solo tests, fuera del .deb. Configuración
 real sin cambiar; autonomía/offline/streaming y aceptación operativa pendientes. Detalle
 DESKTOP_API_MAIN.md; CURRENT_STATE conserva evidencia y commits del corte.
+Su CI40037547116 sobre0e48062 pasa ejecución2136/2083 enumerados (11 omitidos
+por job) y falla solo cuota uploader; no verde integral ni media AMD64 nueva.
 
 ### Aplicaciones y datos actuales
 

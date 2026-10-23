@@ -11,9 +11,12 @@ ya compone login/Home/cámara/PDF compartidos con ajustes API explícitos,
 sin runtime Core, bypass Admin development ni fallback por fallo de red. Sin
 ajustes compartidos conserva la ruta legacy anterior, todavía no retirada.
 Salida/cambio de sesión drena trabajo y cierra solo UI/playback/familia humana,
-sin OFF ni detener fuente Edge. cc29cd4 local añade acceso al broker Web y pasa
+sin OFF ni detener fuente Edge. cc29cd4 publicado añade acceso al broker Web y pasa
 7 casos contra HTTPS/Laravel/Core canónico temporales. No prueba SMTP, vídeo
-físico ni operación offline DEC-088. [Detalle vigente](DESKTOP_API_MAIN.md);
+físico ni operación offline DEC-088. CI propia40037547116 sobre0e48062 pasa
+ejecución2136/2083 enumerados y falla solo cuota uploader. El diseño posterior
+DESKTOP_LOCAL_OFFLINE_DESIGN.md es PROPUESTO, sin canal/autoridad local activos.
+[Detalle vigente](DESKTOP_API_MAIN.md);
 las secciones siguientes conservan la evidencia histórica de cada puerto.
 
 ## Resultado exigido

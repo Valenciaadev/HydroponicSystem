@@ -1,8 +1,12 @@
 # Main online B — composición y cierre
 
-2026-10-23. Main8cc27c2 publicado con5085ea2; recuperación/aceptación localcc29cd4.
+2026-10-23. Main8cc27c2 y recuperación/aceptación cc29cd4 publicados con0e48062.
 No deployment ni aceptación física. Desktop
 #27/Fase31 sigue OPEN. Ver CURRENT_STATE para hashes y CI del corte exacto.
+CI propia40037547116 sobre0e48062: ejecución/build/lifecycle AMD64/ARM64 PASS,
+2136/2083 enumerados (11 omitidos/job),40 scripts y36 media ARM64 PASS. Fallo
+solo uploader/cuota; media AMD64 SKIPPED, no verde integral. Diseño offline
+posterior PROPUESTO en DESKTOP_LOCAL_OFFLINE_DESIGN.md, todavía sin implementar.
 
 ## Selección y alcance
 
