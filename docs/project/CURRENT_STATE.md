@@ -1,7 +1,8 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — recuperación PUBLICADA/CI verificada; diseño offline PROPUESTO.**
-Push autorizado cc29cd4/0e48062 cumplido a Desktop origin/feature/db-v2.
+**Checkpoint2026-10-23 — IPC aceptado; proyección de lecturas LOCAL774f3e0.**
+Push autorizado 7e9337f cumplido a Desktop origin/feature/db-v2. Solo docs, no
+disparó nueva CI de paquetes/spine; no rerun fabricado. Última CI de código:
 CI propia40037547116 sobre0e48062 FAILURE SOLO uploader/cuota: build/runtime/
 lifecycle AMD64/ARM64 PASS,2136/2083 tests enumerados (11 omitidos/job),40 scripts
 y36 media ARM64 PASS; media AMD64 SKIPPED después de uploader. No CI integral
@@ -51,8 +52,8 @@ se retiró comprobando label exacto; cleanup corregido, no quedan fixtures activ
 5 py_compile/PHP lint/parser PS/pip check/diff PASS. No DB persistente del usuario,
 SMTP real ni Jetson.
 
-Auditoría offline sobre0e48062: documento DESKTOP_LOCAL_OFFLINE_DESIGN.md local,
-PROPUESTO, no implementado. Reusar store/coordinador Edge; proponer IPC Unix
+Auditoría offline sobre0e48062: DESKTOP_LOCAL_OFFLINE_DESIGN.md publicado7e9337f;
+usuario acepta canal IPC Unix (DEC-091), todavía no activo. Reusar store/coordinador
 interno a Jetson, sin otra API HTTP/DB/runtime. Recuperación explícita y limitada,
 lecturas automáticas; nunca fallback de WRITE online ambiguo. No decisiones
 aceptadas de endpoint/hash/TTL/permisos por este diseño. Hallazgo estático:
@@ -61,18 +62,29 @@ Edge necesitan registro aditivo de intención como hecho, NO reenviar ejecución
 Antes de WRITE: contrato/arbitraje/identidad local y receipt antes de resultados.
 CameraRuntime consulta demanda central antes de captura; falta separar preview
 local/remoto en único owner. Runner actual umbrales, calendario aún pendiente.
-Base Edge sin cambios:184 enumerados/180 PASS/4 opt-in skips Windows20.570s y
-Linux sin red20.418s. Primera suite Windows restringida bloqueó antes de async;
-PID propios verificados/detenidos; mismo comando escalado PASS sin parche ni
-causa interna adjudicada. Sin procesos de pruebas activos ni cambios productivos.
+Auditoría previa7e9337f:184 enumerados/180 PASS/4 opt-in skips Windows/Linux.
+Su evidencia y límites están en DESKTOP_LOCAL_OFFLINE_DESIGN.md, sección7.
 
-Git: origin0e48062; diseño y este registro locales, sin publicar. Webde771ea/
+774f3e0 LOCAL: domain/local_snapshot.py, DTOs inmutables de seis sensores/seis
+actuadores, sin I/O/SQL/Qt/WRITE/composition ni listener. Sensor live solo con
+boot/sesión actual+enlace físico+UTC no futuro+edad monotónica coincidente del
+TelemetryCoordinator existente; sin confiar en timestamp persistido tras restart,
+refrescar duplicados ni convertir ausencia/error en cero. STATE v5 conserva
+valor/basis pero pierde boot/sesión: frame canónico→router→SQLite lo confirma;
+por tanto solo unverified, sin desired→reported/ACK inventados. Completar esos
+metadatos/antigüedad antes de presentar actuadores actuales en la UI.
+24 nuevas;208 finales enumerados/204 PASS/4 skips Windows9.871s y Linux sin
+red19.875s; mismos cuatro opt-in históricos. Compileall/3 py_compile/pip check/
+diff PASS. Sin cambios Web/Mobile/runtime activo/dependencias/DB persistentes.
+
+Git: origin7e9337f;774f3e0 y este registro locales, sin publicar. Webde771ea/
 Mobile196229b limpios/sin cambios nuevos. No quedan procesos de pruebas activos.
-Siguiente gate: aprobar canal IPC propuesto antes de conectarlo. Primera unidad:
-proyección pura de sensores/estado/freshness con tests, sin listener/WRITE/hardware;
-después concretar recuperación y canal autenticado. Publicar documentos solo con
-nuevo permiso; docs-only no dispara package CI, no fabricar rerun. Parámetros/
-autoridad adicionales requieren diseño/gate antes de implementar.
+Siguiente gate: push nuevo con permiso; verificar CI ecosystem propia (edge/**),
+no reclamar CI anterior como nueva. El spine ya ejecuta verificador completo Edge
+por verify-contract-simulation; no otro workflow requerido. Después preservar
+identidad/antigüedad de STATE con compatibilidad de datos previos y tests antes
+de conectar lecturas; concretar perfil de recuperación y canal autenticado.
+Parámetros/autoridad adicionales requieren diseño/gate antes de implementar.
 Offline obligatorio, apagado explícito seguro, captura/WHIP/relay/servicio Jetson,
 auditoría/manuales y aceptación física siguen pendientes. B/#27/Fase31 OPEN.
 

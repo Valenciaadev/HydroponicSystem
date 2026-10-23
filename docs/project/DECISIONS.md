@@ -1644,3 +1644,26 @@ con backend/hardware pendientes; detalle y evidencia en DESKTOP_API_MAIN.md y
 CURRENT_STATE. No amplía autoridad ni declara autonomía física verificada.
 
 Revisable: Yes
+
+## DEC-091 — Canal local Jetson mediante IPC Unix dentro de Edge
+
+Status: Accepted (2026-10-23, autorización explícita del usuario)
+
+Decision: Usuario aprueba publicar7e9337f y el canal de
+DESKTOP_LOCAL_OFFLINE_DESIGN.md: socket Unix de filesystem exclusivo del equipo,
+componente del mismo Edge core, con control de acceso del SO y autenticación
+humana local limitada. No otro backend HTTP, listener LAN, DB ni coordinador.
+Desktop consume datos, no abre el SQLite/serial. Comenzar por la proyección pura
+de sensores/estado con pruebas, sin listener ni control físico.
+
+Reason: Mantener operación esencial en la Jetson sin depender de servidor/red
+y sin duplicar la arquitectura de control ya existente.
+
+Consequences: La aprobación del canal no fija aún RPC, hash/coste, TTL/intentos,
+provisión real ni arbitraje de WRITE; tampoco resuelve el registro central de
+intenciones nacidas en Edge o el transporte local de vídeo. Esos puntos conservan
+su diseño previo a implementación. Windows prueba el dominio por ports; IPC/
+permisos se verifican en Linux. Nada habilita acceso anónimo, usa tokens API
+vencidos o cambia los gates de push/deployment/hardware. #27 sigue abierta.
+
+Revisable: Yes

@@ -7,8 +7,9 @@ INTEGRACIÓN/ACEPTACIÓN**, salvo la base Edge identificada abajo.
 
 Auditoría/diseño2026-10-23: [propuesta mínima](DESKTOP_LOCAL_OFFLINE_DESIGN.md)
 contrasta el código vigente y ordena seis unidades finitas dentro de #27.
-Canal IPC, seguridad concreta y contrato de registro local son propuestas,
-no implementaciones ni decisiones adicionales ya aprobadas.
+El canal IPC fue aprobado después (DEC-091). Seguridad concreta y contrato de
+registro local siguen pendientes; no listener ni autenticación activos.
+774f3e0 local implementa solo la proyección pura de lecturas, no la pantalla.
 
 ## Alcance aceptado
 

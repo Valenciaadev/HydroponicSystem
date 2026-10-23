@@ -11,11 +11,14 @@ Edge conserva ejecución autónoma y SQLite/sync; no se crea otro backend SaaS n
 se reintroduce serial en UI. Es excepción explícita a identidad online B, no
 fallback silencioso a usuarios Core. Canal/provisión/seguridad/cámara local y
 calendarios/HIL siguen pendientes; ver DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md.
-Auditoría2026-10-23: DESKTOP_LOCAL_OFFLINE_DESIGN.md propone IPC Unix dentro
-de Jetson y reutilizar store/coordinador, sin otro backend. Identifica dependencia
+Auditoría2026-10-23: DESKTOP_LOCAL_OFFLINE_DESIGN.md define IPC Unix aceptado
+dentro de Jetson y reutiliza store/coordinador, sin otro backend. Identifica dependencia
 central de órdenes preexistentes para Sync v1, separación de demanda local/
-remota de cámara y calendario pendiente. Propuesta, no endpoint/autoridad nuevos
-implementados;184 Edge enumerados/180 PASS/4 skips Windows/Linux sin red.
+remota de cámara y calendario pendiente. DEC-091 aprueba el canal, no sus
+parámetros ni activación.774f3e0 local añade DTOs/proyección pura read-only,
+sin socket/UI/SQL; sensores requieren identidad+evidencia monotónica y UTC,
+STATE v5 queda unverified por no conservar identidad física.208 Edge enumerados/
+204 PASS/4 skips Windows/Linux sin red; no aceptación física ni offline completa.
 
 ## A. CURRENT ARCHITECTURE
 

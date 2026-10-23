@@ -62,7 +62,12 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   acotado y lifecycle cancelable están implementados. Captura/encoder/publicador
   WHIP físicos siguen pendientes de Jetson/cámara/relay reales.
 
-Verificación vigente por defecto: **183 tests Edge** (**179 pass + 4 skipped**)
+La proyección local de lecturas (`domain/local_snapshot.py`) prepara DTOs
+inmutables de sensores/estado sin I/O ni controlar hardware. No hay aún canal
+IPC/UI offline activos. Un reporte de actuador v5 no se etiqueta como actual
+sin identidad de sesión; ver `../docs/project/DESKTOP_LOCAL_OFFLINE_DESIGN.md`.
+
+Verificación vigente por defecto: **208 tests Edge** (**204 pass + 4 skipped**)
 y compileall con Python 3.10.11; los harnesses cross-repo MQTT y Sync v1 pasan
 **1/1** cada uno cuando se habilitan explícitamente.
 El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python,

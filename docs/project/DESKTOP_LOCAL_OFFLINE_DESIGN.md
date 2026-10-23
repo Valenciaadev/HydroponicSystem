@@ -1,9 +1,10 @@
 # #27 — Diseño mínimo del acceso local Jetson
 
-2026-10-23. **AUDITADO / PROPUESTO, NO IMPLEMENTADO NI ACTIVADO.**
+2026-10-23. **CANAL IPC ACEPTADO (DEC-091); PROYECCIÓN PURA LOCAL774f3e0.**
 Aplica DEC-032/033/035/036/037/088/090. El alcance funcional offline está
-aceptado; este documento no convierte transporte, credenciales, parámetros de
-sesión ni contratos nuevos en decisiones aprobadas. No autoriza deployment/HIL.
+aceptado y el usuario aprobó el canal IPC descrito en sección2. No hay listener
+ni UI offline conectados; seguridad concreta, parámetros de sesión y contratos
+adicionales siguen sujetos a diseño. No autoriza deployment/HIL.
 
 ## Resultado para la persona usuaria
 
@@ -58,7 +59,7 @@ Confirmar primero el registro central de la intención antes de enviar resultado
 que dependan de ella: un receipt `rejected` actual es terminal, no un retry
 pendiente que se arreglará solo después. No regenerar UUIDs para sortearlo.
 
-## 2. Canal propuesto: IPC solo dentro de la Jetson
+## 2. Canal aceptado: IPC solo dentro de la Jetson
 
 Preferir un socket Unix de filesystem para control/lecturas, servido como
 componente del **mismo Edge core**, no otro backend HTTP, proceso coordinador,
@@ -78,7 +79,7 @@ objetos Python, SQL, paths arbitrarios ni ejecutar código recibido. La caída d
 un cliente no debe terminar el worker físico. Hash/verificación costosa y media
 no bloquearán el event loop de comandos.
 
-Es una propuesta ajustada al equipo objetivo Linux. `asyncio` 3.10 documenta
+La elección está ajustada al equipo objetivo Linux. `asyncio` 3.10 documenta
 `open_unix_connection/start_unix_server` como Unix-only: [documentación oficial](https://docs.python.org/3.10/library/asyncio-stream.html#unix-sockets).
 Windows verificará dominio/DTOs con ports simulados; la implementación IPC y
 permisos deberán probarse en Linux real. No prometer soporte Windows del socket
@@ -150,8 +151,9 @@ transicional solo tras equivalencia y rollback comprobados.
 
 ## 6. Secuencia finita y gates
 
-1. Aprobar el canal IPC y preparar la proyección pura de lecturas y sus tests:
-   seis sensores/estado/freshness, sin abrir endpoint ni habilitar control.
+1. Canal IPC aprobado y proyección pura local774f3e0: seis sensores/estado/
+   freshness, sin abrir endpoint ni habilitar control. Completar identidad y
+   antigüedad de STATE antes de presentar estados físicos como actuales.
 2. Concretar perfil de recuperación, provisión de test y autenticación/canal;
    conectar vistas esenciales con actualización automática y permisos negativos.
 3. Revisar contrato aditivo de intención local y arbitraje; solo después admitir
@@ -188,3 +190,30 @@ montado readonly, `python -X faulthandler -m unittest discover -q -s tests -t .`
 desde `/app/edge`: 184 enumerados/180 PASS/4 skips, 20.418 s. No prueba IPC nuevo,
 recuperación, calendario, serial, cámara local ni Jetson. No hay cambios runtime,
 SQL, dependencias, permisos reales o configuración por este documento.
+
+## 8. Primer bloque de lecturas — LOCAL774f3e0
+
+`edge/src/hydrobox_edge/domain/local_snapshot.py` convierte copias del owner
+Edge en DTOs inmutables de seis sensores y seis actuadores. Sin I/O, SQL, Qt,
+timers, sockets, WRITE ni cambios a composition. No se añade al paquete Desktop.
+No es una API nueva ni una pantalla offline ya disponible.
+
+Sensor live exige identidad boot/sesión física, conexión física observada,
+timestamp UTC no futuro y evidencia monotónica coincidente del coordinador
+existente; ambas edades deben estar dentro de la política recibida, sin inventar
+otro threshold. Ausencia, error, cero y caché siguen distintos. Leer o recibir
+un duplicado no refresca el instante de medición; reiniciar no recupera liveness
+solo desde la DB. Sin referencia a salud API/broker para decidir enlace físico.
+
+Hallazgo confirmado con frame STATE canónico→router→SQLite temporal: schema v5
+descarta boot_id/edge_session de reported_states. Se conserva el valor y basis
+(`output_applied/feedback_verified/safe_state_applied`) como **unverified**;
+nunca se deduce estado de desired ni se crea ACK. Antes de conectarlo a UI falta
+preservar identidad/antigüedad del reporte con compatibilidad de datos anteriores.
+
+24 pruebas nuevas, incluidas seis SQLite/routers existentes. Suite completa
+Edge final208 enumerados/204 PASS/4 opt-in skips en Windows9.871s y Linux sin
+red19.875s; mismos cuatro skips históricos. Compileall/verificador Windows,
+3 py_compile, pip check y diff PASS. La CI remota de este commit sigue pendiente:
+el próximo push afectará ecosystem-integration por edge/**; el spine ya ejecuta
+verify-contract-simulation→edge/scripts/verify.ps1, sin añadir otro workflow.
