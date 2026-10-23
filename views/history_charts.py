@@ -4,6 +4,11 @@ import numpy as np
 
 def draw_history_graphs(self, filter_name, values, labels):
     """self is an axes owner: Qt caller or a plain renderer namespace."""
+    # NaN is Matplotlib's gap marker, never a synthetic zero. JSON/PDF input
+    # retains None; normalize only in this renderer, not in the data snapshot.
+    missing = lambda value: np.nan if value is None else float(value)
+    values = ([missing(value) for value in values] if filter_name == "Todo" else
+              [[missing(value) for value in row] for row in values])
     for axis in (self.ax1, self.ax1_orp, self.ax2, self.ax3):
         axis.clear()
     if filter_name == "Todo":
@@ -27,8 +32,10 @@ def draw_history_graphs(self, filter_name, values, labels):
             self._set_dual_axis_legend()
 
             # Añadir etiquetas de valores
-            self.ax1.text(0, avg_ph, f"{avg_ph:.2f}", ha='center', va='bottom', color='white')
-            self.ax1_orp.text(1, avg_orp, f"{avg_orp:.2f}", ha='center', va='bottom', color='white')
+            if np.isfinite(avg_ph):
+                self.ax1.text(0, avg_ph, f"{avg_ph:.2f}", ha='center', va='bottom', color='white')
+            if np.isfinite(avg_orp):
+                self.ax1_orp.text(1, avg_orp, f"{avg_orp:.2f}", ha='center', va='bottom', color='white')
 
             # Gráfica 2 (Temperaturas)
             self.ax2.bar(index[0], avg_water_temperature, bar_width, color='#60D4B8', label='Temp Agua')
@@ -40,7 +47,8 @@ def draw_history_graphs(self, filter_name, values, labels):
 
             # Añadir etiquetas de valores
             for i, val in enumerate([avg_water_temperature, avg_air_temperature]):
-                self.ax2.text(i, val, f"{val:.2f}", ha='center', va='bottom', color='white')
+                if np.isfinite(val):
+                    self.ax2.text(i, val, f"{val:.2f}", ha='center', va='bottom', color='white')
 
             # Gráfica 3 (Humedad y Nivel)
             self.ax3.bar(index[0], avg_air_humidity, bar_width, color='#60D4B8', label='Humedad')
@@ -52,7 +60,8 @@ def draw_history_graphs(self, filter_name, values, labels):
 
             # Añadir etiquetas de valores
             for i, val in enumerate([avg_air_humidity, avg_water_level]):
-                self.ax3.text(i, val, f"{val:.2f}", ha='center', va='bottom', color='white')
+                if np.isfinite(val):
+                    self.ax3.text(i, val, f"{val:.2f}", ha='center', va='bottom', color='white')
 
     elif filter_name == "Mes anterior":
         weeks_data = values
@@ -75,7 +84,7 @@ def draw_history_graphs(self, filter_name, values, labels):
 
             # Añadir etiquetas de valores
             for i, (ph, orp) in enumerate(zip(ph_values, orp_values)):
-                if ph is not None and orp is not None:
+                if np.isfinite(ph) and np.isfinite(orp):
                     self.ax1.annotate(
                         f"{ph:.2f}", (i, ph), xytext=(0, 8),
                         textcoords="offset points", ha='center', color='white'
@@ -93,7 +102,7 @@ def draw_history_graphs(self, filter_name, values, labels):
 
             # Añadir etiquetas de valores
             for i, (water_temperature, air_temperature) in enumerate(zip(water_temperature_values, air_temperature_values)):
-                if water_temperature is not None and air_temperature is not None:
+                if np.isfinite(water_temperature) and np.isfinite(air_temperature):
                     self.ax2.text(i, water_temperature, f"{water_temperature:.2f}", ha='center', va='bottom', color='white')
                     self.ax2.text(i, air_temperature, f"{air_temperature:.2f}", ha='center', va='bottom', color='white')
 
@@ -105,7 +114,7 @@ def draw_history_graphs(self, filter_name, values, labels):
 
             # Añadir etiquetas de valores
             for i, (humidity, water_level) in enumerate(zip(humidity_values, water_level_values)):
-                if humidity is not None and water_level is not None:
+                if np.isfinite(humidity) and np.isfinite(water_level):
                     self.ax3.text(i, humidity, f"{humidity:.2f}", ha='center', va='bottom', color='white')
                     self.ax3.text(i, water_level, f"{water_level:.2f}", ha='center', va='bottom', color='white')
 
@@ -131,7 +140,7 @@ def draw_history_graphs(self, filter_name, values, labels):
 
             # Añadir etiquetas de valores
             for i, (ph, orp) in enumerate(zip(ph_values, orp_values)):
-                if ph is not None and orp is not None:
+                if np.isfinite(ph) and np.isfinite(orp):
                     self.ax1.annotate(
                         f"{ph:.2f}", (i, ph), xytext=(0, 8),
                         textcoords="offset points", ha='center', color='white'
@@ -149,7 +158,7 @@ def draw_history_graphs(self, filter_name, values, labels):
 
             # Añadir etiquetas de valores
             for i, (water_temperature, air_temperature) in enumerate(zip(water_temperature_values, air_temperature_values)):
-                if water_temperature is not None and air_temperature is not None:
+                if np.isfinite(water_temperature) and np.isfinite(air_temperature):
                     self.ax2.text(i, water_temperature, f"{water_temperature:.2f}", ha='center', va='bottom', color='white')
                     self.ax2.text(i, air_temperature, f"{air_temperature:.2f}", ha='center', va='bottom', color='white')
 
@@ -161,12 +170,17 @@ def draw_history_graphs(self, filter_name, values, labels):
 
             # Añadir etiquetas de valores
             for i, (humidity, water_level) in enumerate(zip(humidity_values, water_level_values)):
-                if humidity is not None and water_level is not None:
+                if np.isfinite(humidity) and np.isfinite(water_level):
                     self.ax3.text(i, humidity, f"{humidity:.2f}", ha='center', va='bottom', color='white')
                     self.ax3.text(i, water_level, f"{water_level:.2f}", ha='center', va='bottom', color='white')
 
     # Configuración común para todas las gráficas
     for ax in [self.ax1, self.ax2, self.ax3]:
+        if filter_name != "Todo" and labels:
+            # Autoscaling to finite samples alone would hide empty intervals.
+            ax.set_xlim(-0.5, len(labels) - 0.5)
+            ax.set_xticks(np.arange(len(labels)))
+            ax.set_xticklabels(labels)
         ax.grid(True, color='#403A59', linewidth=0.7, alpha=0.65)
         ax.set_facecolor('#1f2232')
         ax.tick_params(axis='x', colors='white', rotation=0)  # Texto horizontal

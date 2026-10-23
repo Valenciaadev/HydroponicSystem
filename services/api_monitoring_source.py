@@ -1,7 +1,7 @@
 """Worker read sources for monitoring/actuator views during migration B.
 
 One shared human session, logical keys and immutable snapshots. No Qt/DB,
-polling/cache, history traversal, mutations or fallback. Views accept this
+polling/cache, mutations or fallback. Views accept this
 source explicitly and reuse their timers; Main has not yet switched to API.
 """
 from dataclasses import dataclass
@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from services.api_catalogs import APICatalogs, APICrop, APISensor
 from services.api_client import APIError, APIPrincipal
 from services.api_monitoring import APICycle, APIMonitoring, APITelemetrySummary
+from services.api_history import read_api_history
 
 
 @dataclass(frozen=True)
@@ -111,6 +112,14 @@ class APIMonitoringSource:
         sensors = self._sensors(expected_generation)
         telemetry = self._get(self._monitoring.summary, expected_generation)
         return APISensorsSnapshot(sensors, telemetry)
+
+    def history(self, filter_name, *, expected_generation, now=None, cancelled=None):
+        self._check(expected_generation)
+        snapshot = read_api_history(self._monitoring, filter_name,
+                                    expected_generation=expected_generation,
+                                    now=now, cancelled=cancelled)
+        self._check(expected_generation)
+        return snapshot
 
     def crops(self, *, expected_generation):
         self._check(expected_generation)

@@ -13,6 +13,7 @@ class HistoryPDFRuntime:
         candidate = getattr(self.parent_app, "history_pdf_controller", None) if defer_load else None
         self._pdf_process = candidate if isinstance(candidate, HistoryPDFController) else None
         self._pdf_context = self._pdf_source = self._pdf_session = self._pdf_lease = None
+        self._pdf_api_context = None
         self._pdf_dialog_open = False
         self._pdf_exporting = bool(self._pdf_process and self._pdf_process.state.busy)
         if self._pdf_process is None:
@@ -45,6 +46,7 @@ class HistoryPDFRuntime:
                     and self._accept_reads and self._pdf_source is not None
                     and self._pdf_session is not None
                     and self._pdf_session is self._issued_pdf_session()
+                    and (self._api_source is None or self._pdf_api_context == self._api_source.context())
                     and context.filter_name == self._pdf_source["filter"]
                     and context.filter_name == self.filter_combo.currentText().strip())
         except Exception:
@@ -53,6 +55,7 @@ class HistoryPDFRuntime:
     def _invalidate_process_pdf(self):
         context, self._pdf_context = self._pdf_context, None
         self._pdf_source = self._pdf_session = None
+        self._pdf_api_context = None
         self._pdf_process.invalidate(context)
         # The process, NOT the page, retains selector/job/delivery until join.
         self._pdf_exporting = self._pdf_process.state.busy
@@ -84,6 +87,7 @@ class HistoryPDFRuntime:
         year = datetime.now().year
         context = controller.bind_context(session, self, self._read_generation, self.current_filter)
         self._pdf_context, self._pdf_source, self._pdf_session = context, source, session
+        self._pdf_api_context = self._read_owner if self._api_source is not None else None
         if not self._process_pdf_current(context):
             self._invalidate_process_pdf()
             return

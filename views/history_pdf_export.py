@@ -38,7 +38,7 @@ def write_history_pdf_json(snapshot, cancelled, stream):
     if cancelled.is_set():
         raise RuntimeError("Report rendering cancelled")
     values = snapshot["values"]
-    numeric = lambda value: float(value)
+    numeric = lambda value: None if value is None else float(value)
     normalized = ([numeric(v) for v in values] if snapshot["filter"] == "Todo"
                   else [[numeric(v) for v in row] for row in values])
     metadata = {"filter": snapshot["filter"], "values": normalized,

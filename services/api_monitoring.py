@@ -106,6 +106,10 @@ def _measurement(row, *, allow_empty=False):
     _record(row, ("event_uuid", "device_key", "source_record_key", "captured_at",
                   "ingested_at", "crop_key", "cycle_uuid", "readings"))
     readings = row["readings"]
+    # TelemetryRepository.page serializes its empty PHP map as []. Only the
+    # empty wire form is compatible; arbitrary arrays remain invalid.
+    if allow_empty and readings == []:
+        readings = {}
     if not isinstance(readings, dict) or (not readings and not allow_empty):
         raise APIError("invalid_response")
     values = []
@@ -169,11 +173,13 @@ def _query(limit, cursor):
 class APIMonitoring:
     def __init__(self, session):
         self.session = session
+        self._client, self._config = session.api, session.api.config
 
     def _read(self, resource, scope, parser, expected_generation, *, query=None,
               key_field=None):
-        client = self.session.api
-        config = client.config
+        client, config = self._client, self._config
+        if self.session.api is not client or client.config != config:
+            raise APIError("cancelled")
         path = "sites/" + config.site_key + "/" + resource
 
         def operation(access):
@@ -249,5 +255,6 @@ class APIMonitoring:
         if (captured_from is not None and captured_before is not None
                 and _expiry(captured_from) >= _expiry(captured_before)):
             raise APIError("invalid_response")
-        return self._read("telemetry/measurements", "telemetry:read", _measurement,
+        return self._read("telemetry/measurements", "telemetry:read",
+                          lambda row: _measurement(row, allow_empty=True),
                           expected_generation, query=query, key_field="event_uuid")

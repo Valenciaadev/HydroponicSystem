@@ -202,13 +202,12 @@ class MonitoringSourceTests(unittest.TestCase):
         self.assertIsNotNone(self.session.principal)
         self.assertFalse(any('/auth/token' in call.args[1] for call in self.transport.request.call_args_list))
 
-    def test_all_missing_snapshot_is_supported_only_in_new_summary_contract(self):
+    def test_all_missing_snapshot_keeps_absence_in_summary_and_existing_feed_wire(self):
         self.data['telemetry/summary']['recent'][0]['readings'] = {}
         result = self.read('sensors')
         self.assertEqual(result.telemetry.recent[0].readings, ())
         self.data['telemetry/measurements'] = page([{**MEASUREMENT, 'readings': {}}])
-        with self.assertRaises(APIError):
-            APIMonitoring(self.session).measurements()
+        self.assertEqual(APIMonitoring(self.session).measurements().items[0].readings, ())
 
     def test_empty_latest_and_recent_do_not_fabricate_values(self):
         self.data['telemetry/summary'] = {'latest': [], 'recent': [], 'averages': [

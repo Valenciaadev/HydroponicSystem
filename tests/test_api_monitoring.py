@@ -210,12 +210,18 @@ class MonitoringAdapterTests(unittest.TestCase):
 
     def test_measurements_do_not_coerce_missing_null_bool_nonfinite_or_unknown_readings(self):
         self.sign_in()
-        for readings in ({}, [], None, {"ph": None}, {"ph": True}, {"ph": "0"},
+        for readings in ([1], None, {"ph": None}, {"ph": True}, {"ph": "0"},
                          {"ph": float("nan")}, {"ph": float("inf")}, {"ph": 10 ** 400},
                          {"legacy_ce": 2.1}):
             self.measurement_page = page([{**MEASUREMENT, "readings": readings}])
             with self.subTest(readings=readings), self.assertRaises(APIError):
                 self.reader.measurements()
+
+    def test_empty_measurement_readings_keep_missing_not_synthetic_values(self):
+        self.sign_in()
+        for readings in ({}, []):
+            self.measurement_page = page([{**MEASUREMENT, "readings": readings}])
+            self.assertEqual(self.reader.measurements().items[0].readings, ())
 
     def test_measurement_nullable_cycle_and_crop_do_not_gain_local_ids(self):
         self.measurement_page = page([{**MEASUREMENT, "cycle_uuid": None, "crop_key": None}])

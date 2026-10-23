@@ -54,9 +54,15 @@ from views.history_graphs import HistoryGraphLifecycle
 LOGGER = get_logger(__name__)
 
 class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecycle, QWidget):
-    def __init__(self, parent_app, embed=None, *, defer_load=False):
+    def __init__(self, parent_app, embed=None, *, defer_load=False, api_source=None):
         super().__init__(parent_app)
         self.parent_app = parent_app
+        self._api_source = api_source
+        defer_load = defer_load or api_source is not None
+        if api_source is not None:
+            from controllers.history_pdf_controller import HistoryPDFController
+            if not isinstance(getattr(parent_app, "history_pdf_controller", None), HistoryPDFController):
+                raise ValueError("API History requires the application PDF coordinator")
         self.current_filter = None
         self._init_pdf_export(defer_load)
         self._init_history_reads(defer_load)
@@ -302,8 +308,8 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
                 border: none;
             }
         """)
-        self.table.setHorizontalHeaderLabels(["pH", "ORP", "Temperatura del agua", "Nivel del agua",
-                                            "Temperatura ambiente", "Humedad", "Fecha y hora"])
+        self.table.setHorizontalHeaderLabels(["pH", "ORP", "Temp. del agua", "Nivel del agua",
+                                            "Temp. ambiente", "Humedad", "Fecha y hora"])
         self.table.horizontalHeader().setFixedHeight(35)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.table.verticalHeader().setVisible(False)
@@ -778,7 +784,7 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
 
         for i, row in enumerate(page_data):
             for j, value in enumerate(row):
-                item = QTableWidgetItem(str(value))
+                item = QTableWidgetItem("—" if self._api_source is not None and value is None else str(value))
                 item.setTextAlignment(Qt.AlignCenter)
                 self.table.setItem(i, j, item)
 
