@@ -541,8 +541,15 @@ Push posterior b37e404/de771ea/196229b cumplido: Web/Mobile CI verdes y paso
 funcional spine39988987270 PASS; fallo solo cuota uploader. a8e1475 LOCAL prepara
 cámara con la misma sesión humana, stop/expiry sin logout y owner/espera de media
 fuera de Qt. Summary acepta puerto opcional;345+125 Windows/Linux PASS sin skips.
-Faltan CI propia de cámara, puertos HomeView y composición Main. No cierre
-de #27 ni evidencia física por estos tests; CURRENT_STATE registra el corte.
+Actualización posterior2026-10-23: cámara/Home publicados y runtime/tests de
+su CI40019922356 PASS ambos; fallo solo uploader/cuota, no verde integral.
+Main API local ya selecciona composición común con configuración API explícita,
+login/CA worker y salida coordinada sin seis OFF/captura Edge. Sin configuración
+compartida sigue entrada legacy, no es fallback ante una caída API. Cierre espera
+trabajo iniciado, descarta runnables no reclamados y conserva PDF/media/modales;
+no otro runtime. Falta CI propia de este wiring, aceptación B/backend aislado,
+recuperación humana y DEC-088; ver DESKTOP_API_MAIN.md. No cierre de #27 ni
+evidencia física por estos tests; CURRENT_STATE registra el corte.
 
 Ampliación aceptada2026-10-21 (DEC-088), **obligatoria antes de cerrar #27**:
 operación local Jetson sin servidor de sensores/actuadores/cámara y usuario

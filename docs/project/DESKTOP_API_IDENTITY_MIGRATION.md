@@ -5,6 +5,16 @@ Desktop #27/Fase31 sigue OPEN. Sustituye como destino el doble login de DEC-080.
 No autoriza deployment, secretos, hardware ni contratos incompatibles.
 No implementar A como paso intermedio.
 
+**Estado vigente2026-10-23:** Home4d8617d publicado con fc804a1; su CI
+40019922356 pasa ejecución AMD64/ARM64 y falla solo uploader/cuota. Main API
+local ya compone login/Home/cámara/PDF compartidos con ajustes API explícitos,
+sin runtime Core, bypass Admin development ni fallback por fallo de red. Sin
+ajustes compartidos conserva la ruta legacy anterior, todavía no retirada.
+Salida/cambio de sesión drena trabajo y cierra solo UI/playback/familia humana,
+sin OFF ni detener fuente Edge. Aceptación B contra backend aislado, acceso al
+broker Web y DEC-088 pendientes. [Detalle vigente](DESKTOP_API_MAIN.md);
+las secciones siguientes conservan la evidencia histórica de cada puerto.
+
 ## Resultado exigido
 
 Desktop, Web y Mobile usan la misma autoridad de cuentas, permisos y sitio del

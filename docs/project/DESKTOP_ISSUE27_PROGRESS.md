@@ -6,6 +6,17 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
+**Último corte2026-10-23:** Home4d8617d/fc804a1 publicados; CI40019922356
+runtime/tests PASS ambos, fallo solo uploader/cuota. Main API implementado
+localmente con misma sesión para login/Home/cámara/PDF y salida coordinada
+sin OFF/cerrar captura Edge. Activo solo con configuración API compartida;
+sin ella conserva entrada legacy, no es fallback ante fallo del servidor.
+Faltan CI propia/aceptación conjunta B con backend aislado, revisión de acceso
+al broker Web y DEC-088 obligatorio (operación local/autonomía/recuperación),
+despliegue/cámara real, auditoría/manuales/aceptación final. No nueva issue ni
+cierre de #27 por el wiring. Detalle DESKTOP_API_MAIN.md y CURRENT_STATE.
+Los párrafos siguientes son el registro cronológico de cortes previos.
+
 **Fase 31: cierre de deuda técnica y matriz de errores/rendimiento.** No hemos
 terminado documentación final ni aceptación integral. El inventario ya existe;
 se corrigen bloques acotados con evidencia, no se considera cerrada la issue

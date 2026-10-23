@@ -121,7 +121,7 @@ verifica liberación posterior;64 focales Windows y2034 enumerados Linux
 build/runtime/lifecycle ambos,2087/2034 enumerados (11 omitidos/job), prueba
 repolish ambos y36 media ARM64; solo falla uploader/cuota. No Jetson físico.
 
-4d8617d LOCAL compone opcionalmente HomeView con HomeAPIPorts, un agrupador de
+4d8617d publicado compone opcionalmente HomeView con HomeAPIPorts, un agrupador de
 puertos existentes sobre la misma APIHumanSession, no otro runtime/executor.
 Todos los dominios accesibles y Mi cuenta usan sus fuentes/controllers API;
 rol del servidor, sin ProfileService/SQL fallback ni UUID→ID Core. Home exige
@@ -133,8 +133,20 @@ durante entrega y cierra admisión como los demás owners. Factory sin HTTP/TLS,
 mutaciones iniciadas sin abort/retry, captura Edge no pertenece a la vista.
 487 finales Windows/Linux PASS sin omisiones;16+2 pruebas nuevas. Dos timeouts
 Linux anteriores de READ en editor no concluyentes, añadidos diagnósticos sin
-ampliar espera; observar CI propia. Main todavía no selecciona composición API;
-login/cierre integral, autonomía/offline/streaming siguen pendientes.
+ampliar espera. CI propia40019922356 de fc804a1 pasa runtime/tests AMD64/ARM64,
+2105/2052 enumerados (11 omitidos/job) y36 media ARM64; fallo solo uploader/cuota.
+El caso de READ inicial pasa ambos, no prueba causa corregida del intermitente.
+
+Main API implementado localmente2026-10-23: configuración común explícita
+selecciona APIAuthenticationWindow, CA/login en workers y Home con la misma
+sesión humana. Development no omite auth; fallo API no cae en Core. Sin ajustes
+compartidos conserva entrada legacy anterior, no satisface B/offline. PDF usa
+coordinador existente/token opaco por login. Cierre corta admisión, descarta
+runnables aún no reclamados y espera READ/WRITE/PDF/media/modales; luego cleanup
+de su familia humana y retorno a login/exit, sin seis OFF ni parar fuente Edge.
+No otro executor/runtime/DB/scheduler. Configuración real sin cambiar; aceptación
+con backend, recuperación y autonomía/offline/streaming pendientes. Detalle
+DESKTOP_API_MAIN.md; CURRENT_STATE conserva evidencia y commits del corte.
 
 ### Aplicaciones y datos actuales
 

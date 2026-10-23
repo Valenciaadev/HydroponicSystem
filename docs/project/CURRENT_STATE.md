@@ -1,54 +1,58 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — corrección Qt PUBLICADA/CI nativa verificada; Home API LOCAL.**
-Push autorizado5abc2c0/1dcf84b cumplido a Desktop origin/feature/db-v2.
-CI propia39998633550 sobre1dcf84b FAILURE SOLO cuota uploader: build/runtime/
-lifecycle AMD64/ARM64 PASS;2087/2034 tests enumerados respectivamente (11
-omitidos/job), nueva prueba de repolish PASS ambos.36 media ARM64 PASS; media
-AMD64 SKIPPED después del uploader. No se repite139 Qt, pero NO CI integral
-verde ni aceptación física Jetson. Sin rerun/borrado/pago/deployment/hardware.
+**Checkpoint2026-10-23 — Home PUBLICADO/CI verificada; Main API LOCAL8cc27c2.**
+Push autorizado4d8617d/fc804a1 cumplido a Desktop origin/feature/db-v2.
+CI propia40019922356 sobre fc804a1 FAILURE SOLO uploader/cuota: build/runtime/
+lifecycle AMD64/ARM64 PASS,2105/2052 tests enumerados (11 omitidos/job),36 media
+ARM64 PASS; media AMD64 SKIPPED después de uploader. No CI integral verde ni
+aceptación Jetson física. Test READ inicial de editor pasa ambos; causa del
+intermitente anterior NO demostrada/corregida por este run. Sin rerun/borrado/
+pago/deployment/hardware. Home mantiene evidencia487 finales Windows/Linux.
 
-4d8617d LOCAL compone HomeView existente mediante HomeAPIPorts: agrupa fuentes
-y controllers existentes sobre UNA APIHumanSession, sin otro runtime/executor/
-login/TLS/DB. Factory inerte; las vistas conservan sus READ en worker/timers.
-Inyección completa Inicio/Sensores/Actuadores/Historial/Usuarios/Cultivos/
-Automatizaciones/Reglas/Avisos y Mi cuenta. Rol del principal servidor, no bool
-local; operador no adquiere administración/control por pasarlo como admin.
-Validación antes de QWidget rechaza mezclas y owner Core/PDF incompatible.
-Preferencias API reutiliza accounts controller, no ProfileService Core; cambio
-de cultivo usa señal lógica API, no ID numérico. Cámara recibe playback común
-opcional; sin él no crea login sidecar. Mantiene temas/filtros/refresco existentes.
+Main API8cc27c2 LOCAL selecciona APIAuthenticationWindow con ajustes compartidos
+HYDROBOX_API_BASE_URL + HYDROBOX_API_SITE_KEY. CA/cliente/sesión inicializados
+en BackgroundCall, luego login existente y HomeAPIPorts sobre UNA identidad
+humana API. Rol/sitio/scopes servidor; development NO omite auth. Sin otro
+runtime/DB/scheduler/tick/gateway, ni segundo login de cámara. Sin ajustes
+comunes sigue entrada legacy anterior, NO fallback ante fallo TLS/login/red;
+legacy aún no retirado ni equivalente a offline. Configuración real sin cambiar.
+Relay opcional HYDROBOX_CAMERA_RELAY_ORIGIN usa base/sitio/transporte común.
 
-Home delega logout/exit al root API y conserva generación/actor/cliente/sitio
-para impedir formularios/logout desde un Home anterior. detach_api_views corta
-READ/timers incluso de páginas nunca mostradas; stop_reads público en Usuarios/
-Cultivos reutiliza su limpieza previa. api_work_pending cubre controllers,
-READs, PDF, media y frames modales propios hasta volver del exec; retirement
-prematuro rechazado. Avisos pertenece a Home aunque su modal nunca abra.
-Cultivos owner añade close_admission y busy durante entrega/reentrada; rechaza
-otra admisión hasta acabar la entrega, luego admite nuevo intento explícito.
-No aborta/repite WRITE iniciado, no logout humano ni OFF/captura Edge desde Home.
+Root conserva coordinador PDF existente y token opaco por login; observa estado
+local100ms sin HTTP adicional. Logout/exit corta admisiones/contexto, detacha
+vistas/timers/formularios; BackgroundCall.cancel_pending descarta entrega y
+libera callable si runnable aún no reclamó la operación, sin liberar running
+hasta entrega Qt. Trabajo ya reclamado termina, incluido lock/HTTP/readback;
+no abort/replay/rollback ficticio. Retiene owners/READ/PDF/media/modales y
+frames hasta drenaje, limpia SU playback antes de logout humano y solo entonces
+retira widgets/controllers y ofrece login/exit. PDF admitido se guarda una vez;
+el no admitido se cancela. Error de logout remoto visible, sin reintento; salida
+con error espera cierre explícito del aviso. finally conserva Qt/instance lock.
+DEC-090 sin6OFF ni detener fuente cámara Edge; no acredita servicio físico.
 
-16 pruebas Home nuevas+2 Cultivos;487 finales Windows73.339s/Linux88.699s PASS,
-sin omisiones.9 py_compile, pip check, diff/staging revisados PASS. CI incluye
-nuevo módulo en ambos jobs y guarda de cobertura. Respuestas sintéticas/Qt,
-contenedor sin red, sin DB persistente ni servidor/hardware. No HIL/stream real.
-Dos ensayos Linux previos agotaron5s al READ inicial de test_account_change_poll_
-closes_real_editor_without_write; caso aislado y prefijos27/176/242 PASS, final
-487 PASS con diagnóstico adicional de estado, sin ampliar espera ni saltar caso.
-Causa intermitente NO concluyente: no atribuir CPU ni declararla corregida;
-vigilar CI propia. Primer ensayo PDF Windows usó TEMP restringido: Win5 resuelto
-solo usando TEMP/TMP de pruebas dentro del workspace, sin cambiar producto.
+24 nuevas Main +2 worker.380 regresiones finales Windows50.442s PASS sin
+omisiones;38 focales Windows8.890s PASS antes del texto final de cierre.
+377 previas Windows/Linux PASS antes de los tres últimos casos de salida/PDF.
+Linux AMD64 aislado:107 módulos multilínea del job ARM en suborden CI,2028
+enumerados/408.062s PASS (10 omisiones); la extracción no incluía camera_api
+inicial inline. Se ejecutó aparte junto a media/controller:86/1.565s PASS,
+1 omitido por OpenAPI cross-repo al no montar Web. No es runner ARM64 nativo
+ni el comando completo en un único proceso/orden exacto. Sin fallo/assert/crash;
+se observó stderr de Matplotlib con PRIVATE sintético de tests Historial/draw;
+no secretos reales. Dos casos de reentrada/draw focales Windows PASS; origen
+literal identificado en fixtures, emisión concreta no aislada ni corregida.
+7 py_compile/pip check/diff/staging PASS. Tests usan APIClient/transporte sintético,
+receptor simulado y PDF real en temporales; no Laravel desplegado/DB persistente/
+WHIP/cámara física. Documento DESKTOP_API_MAIN.md describe selección y límites.
 
-Git: origin1dcf84b +4d8617d y este registro locales; Webde771ea/Mobile196229b
-limpios/sin cambios nuevos. Main.py aún Core: NO selecciona esta composición.
-Siguiente: push propio/CI de Home; luego Main API con CA/login fuera Qt, rol/
-sitio backend, token opaco PDF por login, sin tick/runtime Core ni SQL fallback.
-Coordinar admisión/descarte no iniciado, espera READ/WRITE/PDF/media/modales,
-cleanup y nuevo login. DEC-090: cerrar UI no solicita6OFF ni detiene captura
-Edge/viewers Web/Mobile. Core actual conserva conducta anterior hasta migrar.
-DEC-088 offline, apagado explícito seguro, captura/WHIP/relay/servicio Jetson y
-aceptación física siguen pendientes obligatorios. B/#27/Fase31 OPEN.
+Git: originfc804a1;8cc27c2 y este registro locales, sin publicar. Webde771ea/
+Mobile196229b limpios/sin cambios nuevos. No quedan procesos de pruebas activos.
+Siguiente unidad segura: push solo con nuevo permiso. Después CI propia del
+wiring y aceptación B contra backend aislado,
+revisar rutas humanas restantes/acceso al broker Web, luego diseño/conexión
+DEC-088 sin duplicar coordinador Edge. No declarar B finalizada por login/Home.
+Offline obligatorio, apagado explícito seguro, captura/WHIP/relay/servicio Jetson,
+auditoría/manuales y aceptación física siguen pendientes. B/#27/Fase31 OPEN.
 
 **Histórico del checkpoint anterior2026-10-23 — publicado en2e91119/d45ebbc.**
 Push autorizado e530cb5/e1504da/3b8036e cumplido a Desktop origin/feature/db-v2.

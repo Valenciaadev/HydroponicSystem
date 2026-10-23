@@ -1636,4 +1636,11 @@ continua ni quita expiración, permisos o revocación global por seguridad. La
 disponibilidad remota requiere Jetson/red/relay operativos; independencia de UI
 no garantiza reproducción remota durante una caída de Internet/servidor.
 
+Aplicación local2026-10-23: Main selecciona root online B con configuración API
+compartida explícita; implementa drenaje de owners y logout/playback propios,
+sin seis OFF ni apagar fuente Edge. Sin configuración conserva entrada legacy
+previa; no es fallback por fallo API ni satisface DEC-088. CI propia y aceptación
+con backend/hardware pendientes; detalle y evidencia en DESKTOP_API_MAIN.md y
+CURRENT_STATE. No amplía autoridad ni declara autonomía física verificada.
+
 Revisable: Yes

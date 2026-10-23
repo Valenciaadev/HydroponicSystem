@@ -67,8 +67,10 @@ de umbrales con pruebas simuladas. **Eso no equivale a pantalla offline.**
 
 Faltan autenticación de recuperación, canal local autenticado Desktop↔Edge,
 lecturas/control UI, cámara local y completar autonomía de calendarios e
-integración física. Main sigue Core; producción fail-closed y serial real Edge
-todavía pendiente. El receptor de cámara actual usa grants/relay; no satisface
+integración física. Main ofrece localmente una ruta API explícita y conserva
+la entrada legacy sin ajustes compartidos; ninguna es la recuperación offline
+aceptada. Producción fail-closed y serial real Edge todavía pendientes. El
+receptor de cámara actual usa grants/relay; no satisface
 por sí solo la previsualización offline. No duplicar ese flujo como solución.
 
 Auditoría2026-10-21:15 pruebas existentes SyncCoordinator/SmartRuleFeed/Runner
