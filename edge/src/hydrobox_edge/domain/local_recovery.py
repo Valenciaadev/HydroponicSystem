@@ -36,6 +36,11 @@ class RecoveryBusy(RecoveryError):
         super().__init__("local recovery verifier is busy")
 
 
+class RecoveryConflict(RecoveryError):
+    def __init__(self):
+        super().__init__("local recovery credential generation changed")
+
+
 class RecoveryThrottled(RecoveryError):
     def __init__(self, retry_after_ms: int):
         self.retry_after_ms = retry_after_ms
@@ -119,3 +124,10 @@ class RecoveryPrincipal:
 class RecoveryGrant:
     principal: RecoveryPrincipal
     token: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class RecoveryProvisionReceipt:
+    principal_uuid: str
+    generation: str
+    operation_uuid: str

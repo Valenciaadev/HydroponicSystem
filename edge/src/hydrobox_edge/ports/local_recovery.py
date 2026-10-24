@@ -23,4 +23,6 @@ class RecoveryStore(Protocol):
 
 
 class RecoveryHasher(Protocol):
+    def create(self, password: str, *, principal_uuid: str | None = None) -> RecoveryCredential: ...
+
     def verify(self, password: str, credential: RecoveryCredential) -> bool: ...

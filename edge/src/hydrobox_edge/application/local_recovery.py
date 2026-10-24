@@ -11,15 +11,17 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import timedelta
+from functools import partial
 import hashlib
 import secrets
+from uuid import UUID, uuid4
 
 from ..domain.errors import StoreError
 from ..domain.local_recovery import (
     ABSOLUTE_MS, COOLDOWN_MS, IDLE_MS, MAX_FAILURES, MAX_SESSIONS, WINDOW_SECONDS,
-    RecoveryBusy, RecoveryCredential, RecoveryDenied, RecoveryError, RecoveryGrant,
+    RecoveryBusy, RecoveryConflict, RecoveryCredential, RecoveryDenied, RecoveryError, RecoveryGrant,
     RecoveryGuard, RecoveryPrincipal, RecoveryThrottled, RecoveryUnavailable,
-    parse_utc, utc_text,
+    RecoveryProvisionReceipt, parse_utc, password_bytes, utc_text,
 )
 from ..ports.clock import Clock
 from ..ports.local_recovery import RecoveryHasher, RecoveryStore
@@ -67,12 +69,84 @@ class LocalRecoveryAccess:
             raise RecoveryUnavailable()
         try:
             with self._store.transaction():
-                self._store.replace_recovery_credential(credential, changed_at=utc_text(self._clock.now_utc()))
-                self._audit("rotated", credential)
+                self._replace_credential(credential)
         except (StoreError, ValueError, TypeError):
             raise RecoveryUnavailable() from None
         self._sessions.clear()
         self._cooldown = None
+
+    def _replace_credential(self, credential: RecoveryCredential) -> None:
+        # Caller owns the transaction and clears sessions only AFTER commit.
+        self._store.replace_recovery_credential(credential, changed_at=utc_text(self._clock.now_utc()))
+        self._audit("rotated", credential)
+
+    def _provision_state(self, expected_generation: str | None) -> RecoveryCredential | None:
+        try:
+            state = self._store.recovery_state()
+        except (StoreError, ValueError, TypeError):
+            raise RecoveryUnavailable() from None
+        current = state[0] if state is not None else None
+        if (current.generation if current else None) != expected_generation:
+            raise RecoveryConflict()
+        return current
+
+    async def provision_for_owner(
+        self, password: str, *, expected_generation: str | None,
+    ) -> RecoveryProvisionReceipt:
+        """Trusted owner ONLY; the future adapter must authorize the OS admin.
+
+        No exposed RPC/CLI. Cancellation of the requester does not abort an
+        admitted operation; shutdown still drains it before closing the store.
+        """
+        if self._closed:
+            raise RecoveryUnavailable()
+        if self._pending is not None and not self._pending.done():
+            raise RecoveryBusy()
+        password_bytes(password)  # bounded validation before any admission/hash
+        if expected_generation is not None:
+            try:
+                if not isinstance(expected_generation, str) or str(UUID(expected_generation)) != expected_generation:
+                    raise ValueError
+            except (ValueError, TypeError, AttributeError):
+                raise ValueError("invalid expected recovery generation") from None
+        operation_uuid = str(uuid4())
+        try:
+            with self._store.transaction():
+                previous = self._provision_state(expected_generation)
+                self._store.append_journal("local.recovery.provision.started",
+                    {"operation_uuid": operation_uuid, "expected_generation": expected_generation},
+                    aggregate_id=previous.principal_uuid if previous else operation_uuid)
+        except (StoreError, ValueError, TypeError):
+            raise RecoveryUnavailable() from None
+        task = asyncio.create_task(self._provision(password, previous, operation_uuid))
+        self._pending, self._attempt = task, None
+        task.add_done_callback(self._consume_result)
+        return await asyncio.shield(task)
+
+    async def _provision(self, password, previous, operation_uuid) -> RecoveryProvisionReceipt:
+        try:
+            credential = await asyncio.get_running_loop().run_in_executor(
+                self._executor, partial(self._hasher.create, password,
+                    principal_uuid=previous.principal_uuid if previous else None))
+        except Exception:
+            raise RecoveryUnavailable() from None
+        if self._closed:
+            raise RecoveryUnavailable()
+        if not isinstance(credential, RecoveryCredential):
+            raise RecoveryUnavailable()
+        receipt = RecoveryProvisionReceipt(credential.principal_uuid, credential.generation, operation_uuid)
+        try:
+            with self._store.transaction():
+                self._provision_state(previous.generation if previous else None)
+                self._replace_credential(credential)
+                self._store.append_journal("local.recovery.provision.completed",
+                    {"operation_uuid": operation_uuid, "principal_uuid": receipt.principal_uuid,
+                     "generation": receipt.generation}, aggregate_id=receipt.principal_uuid)
+        except (StoreError, ValueError, TypeError):
+            raise RecoveryUnavailable() from None
+        self._sessions.clear()
+        self._cooldown = None
+        return receipt
 
     def _audit(self, outcome: str, credential: RecoveryCredential) -> None:
         self._store.append_journal(
