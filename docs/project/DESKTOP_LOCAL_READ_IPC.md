@@ -180,7 +180,7 @@ cierre coordinado, sin dependencia de botones Actualizar. Runtime/provisión
 reales, WRITE, cámara local, calendario/headless y aceptación física siguen
 pendientes. No cierra B/#27/Fase31 ni sustituye A13–A18.
 
-## Entrada UI explícita74f0d0b — implementada local
+## Entrada UI explícita74f0d0b — publicada en9f7c28e
 
 Configuración no secreta opt-in `HYDROBOX_LOCAL_READ_SOCKET` y
 `HYDROBOX_LOCAL_READ_SERVER_UID`: ambos obligatorios, sin autodetectar UID del
@@ -208,7 +208,7 @@ todavía no se declara offline físico terminado.
 
 ### Evidencia y límites de este corte
 
-74f0d0b local añade config/local_read.py, LocalReadController/LocalReadDialog y
+74f0d0b añade config/local_read.py, LocalReadController/LocalReadDialog y
 composición opcional en Main/APIAuthenticationWindow. En producción la cuenta
 API sigue siendo la misma; el botón local es separado y no importa un usuario
 Web/Core, sus tokens o permisos. Configuración inválida falla cerrada antes de
@@ -244,9 +244,77 @@ Web131/2152 aserciones y Android BUILD SUCCESSFUL9m19s; global FAILURE solo cuot
 uploader. Nativa40062866118: AMD64/ARM64 build/runtime PASS;2136/11 skips202.086s
 y2083/11 skips206.977s respectivamente, más40 y36 focales PASS. Uploader/cuota
 falla ambos; media opcional AMD64 SKIPPED después. Sin rerun/borrado/pago. Estas
-CI NO cubren74f0d0b local ni acreditan deployment/hardware.
+CI NO cubrían74f0d0b ni acreditan deployment/hardware. La CI propia posterior
+de9f7c28e se registra en la sección siguiente.
 
 Siguiente: publicar/verificar este corte y auditar/conectar el canal al owner
 de arranque Edge con configuración explícita y drenaje, sin otro proceso de
 control/store. Provisión real/activación Jetson y WRITE/cámara/calendario/HIL
 siguen pendientes y conservan sus gates. #27/Fase31 continúa abierta.
+
+## Arranque Edge — implementación2026-10-24
+
+Opt-in por par no secreto `HYDROBOX_EDGE_LOCAL_READ_SOCKET` y
+`HYDROBOX_EDGE_LOCAL_READ_ALLOWED_UIDS` (1–4 UID canónicos distintos). Ambos
+vacíos conserva el runtime previo. Solo `--run` compone el componente; check/
+self-test/diagnostics no abren IPC. Ruta absoluta y acotada, fuera de los
+directorios privados de estado/DB, sin autodetección ni crear el directorio IPC.
+El mismo bootstrap exige su SQLite privado también en test/development cuando
+se selecciona recuperación. No otra DB ni contraseña en env/CLI.
+
+El componente carga una credencial YA provisionada del mismo store: si falta,
+informa LOCAL_READ_UNPROVISIONED, no crea cuenta ni escucha. Si existe, conecta
+LocalRecoveryAccess/ScryptRecoveryHasher y UnixLocalReadServer con una fuente
+del store/sesión/link ya existentes. Sin serial activo devuelve evidencia no
+verificada, nunca inventa enlace físico ni reader. Freshness conserva5s del
+coordinador existente. Serial real sigue sin habilitarse por esta composición.
+
+Un error del endpoint se contiene en ese componente y se informa con código
+estático en health/log; no solicita stop global, no reintenta bind, no elimina
+un path ajeno y no detiene el cultivo por culpa de una pantalla. La salud física
+y de los transports mantiene sus reglas anteriores. Una configuración inválida
+se rechaza antes del arranque, como las otras configuraciones Edge.
+
+Al salir de Edge se cierra el listener/los canales y después se drena el hash
+iniciado antes de cerrar store/lock. El cleanup se protege frente a cancelación:
+el plazo previo del runtime puede marcar shutdown fallido, pero no libera SQLite
+antes de terminar ese trabajo ni bloquea el event loop esperando un thread.
+Esto no cambia el cierre Desktop, no añade OFF ni promete recuperación frente a
+kill/corte eléctrico. Sin provisión ni deployment real.
+
+### Evidencia del arranque y límites
+
+18 casos nuevos: configuración5 y composición/lifecycle13. Suite Edge completa
+313 enumerados: Windows281 PASS/32 skips17.217s; Linux root aislado309 PASS/
+4 opt-in skips50.773s. Windows omite28 casos Linux-only además de los4 previos;
+Linux no-root omite además los2 fixtures históricos de UID distinto. Focales
+config/runtime25/25 Linux PASS15.926s. Cliente/UI/fronteras Desktop34 enumerados:
+Windows33 PASS/1 skip2.563s, Linux34 PASS4.845s. Compileall/pip check/diff PASS.
+
+Pruebas usan SQLite privado temporal y credencial/hasher sintéticos; sin nuevo
+benchmark scrypt, parámetros debilitados o cuenta persistente. Runtime compuesto
+recibe TELEMETRY por SU PhysicalLink simulado y sirve cero real como live al
+cliente Desktop; otro visor y enlace sobreviven al logout, sin commands. Prueba
+de cierre fuerza plazo corto SOLO en fixture: listener cerrado y canal revocado,
+store/lock retenidos hasta terminar hash, socket propio retirado al drenar.
+Una aserción inicial esperaba retirar inode antes de drenar clientes; se corrigió
+el orden esperado y cleanup del fixture, sin ampliar timeouts del producto.
+No se valida serial físico ni se incorpora un segundo lector para esta prueba.
+
+Push autorizado74f0d0b/9f7c28e cumplido. CI propia de9f7c28e:
+- ecosystem40075522802: verificaciones PASS, Edge295/6 skips5.667s,
+  Desktop2353/9 skips173.830s, Protocol18/peer2 PASS, Web131/2152 aserciones,
+  Android BUILD SUCCESSFUL6m42s, contrato7/ecosistema6 pasos PASS.
+- nativa40075522703: build/lifecycle/runtime/instance lock PASS ambos;
+  AMD64 2168/12 skips273.168s y40 focales; ARM64 2115/12 skips210.155s y36 focales.
+  Media opcional AMD64 SKIPPED tras uploader.
+Ambas corridas/global FAILURE exclusivamente uploader/cuota, NO verde integral.
+Sin rerun, borrado ni cambios de pago. Estas CI cubren UI publicada, no este
+nuevo arranque local. El spine ya descubre la suite Edge, sin otro workflow.
+
+Siguiente: publicar/verificar este arranque y preparar la provisión administrativa
+segura (autoridad OS, ciclo de credencial/directorio y recuperación), sin crear
+cuentas/grupos/directorios reales ni desplegar. El puerto interno de instalación
+no es todavía una herramienta administrativa validada. WRITE/registro de intención
+antes de resultados Sync, preview local de cámara, calendario/headless, manuales
+y aceptación física siguen pendientes; #27/Fase31 continúa abierta.

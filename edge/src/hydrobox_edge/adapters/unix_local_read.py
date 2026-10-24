@@ -1,7 +1,7 @@
 """Linux-only filesystem IPC adapter, supplied to the existing Edge owner.
 
-No runtime composition, directory provisioning, central identity or WRITE API.
-The UI client/endpoint-server verification is deliberately not implemented here.
+Runtime ownership is separate; no directory provisioning, central identity or
+WRITE API. Desktop's endpoint/server verification lives in its own client.
 """
 
 from __future__ import annotations

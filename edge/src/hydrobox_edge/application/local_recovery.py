@@ -1,6 +1,6 @@
-"""Owner-local read-only recovery service, not wired to runtime or IPC yet.
+"""Owner-local read-only recovery service, independent of its IPC adapter.
 
-The future transport must authenticate OS peers and supply a unique, server-owned
+The transport must authenticate OS peers and supply a unique, server-owned
 channel object. A client must never choose that object. Credential installation
 is a trusted owner operation, NOT an exposed password-reset endpoint.
 """

@@ -36,6 +36,35 @@ class RetryConfig:
 
 
 @dataclass(frozen=True)
+class LocalReadConfig:
+    socket_path: Path
+    allowed_uids: frozenset[int]
+
+    def __post_init__(self):
+        if (not isinstance(self.socket_path, Path) or not self.socket_path.is_absolute()
+                or ".." in self.socket_path.parts or "\0" in str(self.socket_path)
+                or len(os.fsencode(self.socket_path)) >= 108
+                or type(self.allowed_uids) is not frozenset or not 1 <= len(self.allowed_uids) <= 4
+                or any(type(uid) is not int or not 0 <= uid <= 0x7FFFFFFF for uid in self.allowed_uids)):
+            raise ConfigurationError("invalid local read settings")
+
+    @classmethod
+    def from_environment(cls, values):
+        path = values.get(f"{PREFIX}LOCAL_READ_SOCKET", "").strip()
+        uids = values.get(f"{PREFIX}LOCAL_READ_ALLOWED_UIDS", "").strip()
+        if not path and not uids:
+            return None
+        parts = uids.split(",")
+        if (not path or not 1 <= len(parts) <= 4 or len(set(parts)) != len(parts)
+                or any(not re.fullmatch(r"0|[1-9][0-9]{0,9}", uid) for uid in parts)):
+            raise ConfigurationError("local read requires a socket and explicit UID allowlist")
+        try:
+            return cls(Path(path), frozenset(int(uid) for uid in parts))
+        except (ValueError, UnicodeError):
+            raise ConfigurationError("invalid local read settings") from None
+
+
+@dataclass(frozen=True)
 class EdgeConfig:
     site_id: str
     device_id: str
@@ -61,6 +90,7 @@ class EdgeConfig:
     log_level: str
     log_format: str
     retry: RetryConfig
+    local_read: LocalReadConfig | None = None
 
     @classmethod
     def from_environment(cls, source: Mapping[str, str] | None = None) -> "EdgeConfig":
@@ -80,6 +110,12 @@ class EdgeConfig:
         database_path = Path(database_value).expanduser() if database_value else state_dir / "edge.sqlite3"
         if not database_path.is_absolute():
             raise ConfigurationError(f"{PREFIX}DATABASE_PATH must be an absolute path")
+        local_read = LocalReadConfig.from_environment(values)
+        if local_read is not None:
+            # Lexical normalization only: --check-config never probes filesystem.
+            private_paths = (Path(os.path.abspath(state_dir)), Path(os.path.abspath(database_path.parent)))
+            if any(local_read.socket_path.is_relative_to(path) for path in private_paths):
+                raise ConfigurationError("local read socket must be outside private state/database directories")
 
         serial_adapter = _choice(values, "SERIAL_ADAPTER", _SERIAL_ADAPTERS, "fake")
         message_bus_adapter = _choice(values, "MESSAGE_BUS_ADAPTER", _MESSAGE_BUS_ADAPTERS, "fake")
@@ -168,6 +204,7 @@ class EdgeConfig:
             log_level=log_level,
             log_format=log_format,
             retry=retry,
+            local_read=local_read,
         )
 
 

@@ -17,6 +17,7 @@ from .adapters.simulation import (
 from .application.catch_up_coordinator import CatchUpCoordinator
 from .application.command_coordinator import CommandCoordinator
 from .application.desktop_command_ingress import DesktopCommandIngress
+from .application.local_snapshot_source import EdgeLocalSnapshotSource
 from .application.mqtt_consumer import MqttMessageBusSession
 from .application.mqtt_ingress import MqttIntentIngress
 from .application.physical_session import PhysicalSession
@@ -29,6 +30,7 @@ from .bootstrap import EdgeResources
 from .domain.errors import ConfigurationError
 from .health import ComponentState
 from .lifecycle import AdapterSupervisor
+from .local_read_runtime import LocalReadWorker
 from .ports.central_api import CentralApi
 from .ports.message_bus import MessageBus
 from .runtime import (
@@ -49,6 +51,7 @@ class RuntimeAssembly:
     message_bus: MessageBus | None
     mqtt_ingress: MqttIntentIngress | None
     central_api: CentralApi | None
+    local_read: LocalReadWorker | None = None
 
 
 def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
@@ -197,12 +200,21 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             backoff=_sync_backoff(resources),
             interval_ms=10_000,
         )
+    local_read = None
+    if config.local_read is not None:
+        local_read = LocalReadWorker(config=config.local_read, store=resources.store,
+            clock=clock, health=resources.health,
+            source=EdgeLocalSnapshotSource(store=resources.store,
+                session=link.session if link is not None else None, physical=link,
+                clock=clock, freshness_ms=5_000))
+        components["local-read"] = local_read
     return RuntimeAssembly(
         runtime=EdgeRuntime(resources=resources, components=components),
         physical_link=link,
         message_bus=message_bus,
         mqtt_ingress=mqtt_ingress,
         central_api=api,
+        local_read=local_read,
     )
 
 
