@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
+from urllib.request import Request
 
 from hydrobox_edge.adapters.https import HttpsCentralApi
 from hydrobox_edge.adapters.simulation import FakeClock
@@ -21,6 +22,8 @@ from hydrobox_edge.application.sync_coordinator import SyncCoordinator
 from hydrobox_edge.application.sync_v1_mapper import SyncV1EventMapper
 from hydrobox_edge.config import EdgeConfig
 from hydrobox_edge.domain.errors import TransientAdapterError
+from hydrobox_edge.domain.local_command_registration import validate_receipt
+from hydrobox_edge.domain.sync_v1 import canonical_json
 
 
 ENABLED = os.environ.get("HYDROBOX_SYNC_CROSS_REPO_INTEGRATION") == "1"
@@ -179,6 +182,36 @@ class SyncWebCrossRepoHarnessTests(unittest.IsolatedAsyncioTestCase):
         self.store.close()
         self.bridge.close()
         self.directory.cleanup()
+
+    async def test_local_registration_lost_response_returns_receipt_without_dispatch(self):
+        fixtures = json.loads((
+            DESKTOP_ROOT / "protocol/local-command/v1/golden_registrations.json"
+        ).read_text(encoding="utf-8"))
+        intent = fixtures["valid"][0]["registration"]
+        intent["admitted_at"] = NOW_ISO
+        request = Request(
+            f"https://hydrobox.test/api/v1/sites/{SITE_KEY}/sync/local-commands",
+            data=canonical_json(intent).encode("ascii"), method="POST",
+            headers={
+                "Authorization": f"Bearer {TEST_TOKEN}",
+                "Content-Type": "application/json",
+                "Idempotency-Key": intent["command_uuid"],
+            },
+        )
+        self.opener.drop_response_after_send = True
+        with self.assertRaises(URLError):
+            self.opener.open(request, timeout=5)
+        with self.opener.open(request, timeout=5) as response:
+            self.assertEqual(response.getcode(), 200)
+            receipt = json.loads(response.read(4096))["data"]
+        validate_receipt(receipt, registration=intent)
+        self.assertEqual(receipt["status"], "duplicate")
+        snapshot = self.bridge.snapshot()
+        self.assertEqual(snapshot["local_registrations"], 1)
+        self.assertEqual(snapshot["command_count"], 3)
+        self.assertEqual(snapshot["mqtt_outbox_count"], 0)
+        self.assertEqual(snapshot["fan_desired_state"], 0)
+        self.assertIsNone(self.store.command_record(intent["command_uuid"]))
 
     async def test_reconciles_catch_up_retry_restart_duplicates_and_mixed_receipts(self):
         catch_up = self._catch_up(self.store)

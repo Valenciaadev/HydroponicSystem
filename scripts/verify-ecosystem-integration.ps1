@@ -230,10 +230,20 @@ try {
             ) `
             -WorkingDirectory $desktopRoot
 
+        Invoke-BoundedProcess `
+            -Name 'Local command registration races on canonical temporary Core' `
+            -FilePath $powerShell `
+            -Arguments @(
+                '-NoLogo', '-NoProfile', '-File',
+                (Join-Path $web 'scripts/verify-local-command-registration.ps1'),
+                '-PhpPath', $php
+            ) `
+            -WorkingDirectory $web
+
         $webTests = @(
             'vendor/bin/pest',
             'tests/Unit/LocalCommandRegistrationContractTest.php',
-            'tests/Feature/Api/V1/LocalCommandContractOnlyTest.php',
+            'tests/Feature/Api/V1/LocalCommandRegistrationApiTest.php',
             'tests/Feature/Api/V1/AuthTokenApiTest.php',
             'tests/Feature/Api/V1/CatalogApiTest.php',
             'tests/Feature/Api/V1/CycleApiTest.php',
