@@ -39,6 +39,20 @@ MIRRORS = (
         "docs/mqtt/v1/golden_messages.json",
     ),
     ContractMirror(
+        "Local command registration schema",
+        "desktop",
+        "protocol/local-command/v1/contract.schema.json",
+        "web",
+        "docs/sync/local-command/v1/contract.schema.json",
+    ),
+    ContractMirror(
+        "Local command registration fixtures",
+        "desktop",
+        "protocol/local-command/v1/golden_registrations.json",
+        "web",
+        "docs/sync/local-command/v1/golden_registrations.json",
+    ),
+    ContractMirror(
         "Mobile API v1 operations",
         "web",
         "docs/api/mobile_v1_operations.json",

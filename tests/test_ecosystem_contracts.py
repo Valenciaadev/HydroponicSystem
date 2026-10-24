@@ -75,6 +75,22 @@ class EcosystemContractTests(unittest.TestCase):
         self.assertIn('      - "edge/**"', workflow)
         self.assertIn("    env:\n      APP_ENV: testing", workflow)
 
+    def test_default_web_ci_pin_matches_local_registration_contract(self):
+        desktop = Path(__file__).resolve().parents[1]
+        web = desktop.parent / "Web"
+        if not (web / "docs/api/openapi.json").is_file():
+            self.skipTest("Pinned local contract check requires the sibling Web checkout.")
+        workflow = (desktop / ".github/workflows/ecosystem-integration.yml").read_text(encoding="utf-8")
+        match = re.search(r"inputs\.web_ref\s*\|\|\s*'([0-9a-f]{40})'", workflow)
+        self.assertIsNotNone(match)
+        for name in ("contract.schema.json", "golden_registrations.json"):
+            result = subprocess.run(
+                ["git", "-C", str(web), "show", match.group(1) + ":docs/sync/local-command/v1/" + name],
+                capture_output=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, "Pinned Web predates the local command contract.")
+            self.assertEqual(result.stdout, (desktop / "protocol/local-command/v1" / name).read_bytes())
+
     def _workspace(self, root: Path) -> tuple[Path, Path, Path]:
         roots = {
             "desktop": root / "Desktop",
@@ -84,6 +100,8 @@ class EcosystemContractTests(unittest.TestCase):
         documents = {
             "Sync v1 golden batches": {"valid": [{"name": "sync"}]},
             "MQTT v1 golden messages": {"contract_version": 1, "valid": []},
+            "Local command registration schema": {"$defs": {"registration": {"type": "object"}}},
+            "Local command registration fixtures": {"schema": "hydrobox.local-command-registration-fixtures.v1", "valid": []},
             "Mobile API v1 operations": {
                 "schema": "hydrobox.mobile-api-consumer.v1",
                 "api_version": "1",
@@ -107,7 +125,7 @@ class EcosystemContractTests(unittest.TestCase):
             roots = self._workspace(Path(directory))
             evidence = verify_contracts(*roots)
 
-        self.assertEqual(4, len(evidence))
+        self.assertEqual(6, len(evidence))
         self.assertIn("operations=1", evidence[-1])
 
     def test_rejects_format_only_drift(self):
