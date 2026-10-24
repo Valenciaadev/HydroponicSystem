@@ -1,6 +1,7 @@
 import asyncio
 from dataclasses import replace
 import json
+import importlib.util
 import os
 from pathlib import Path
 import socket
@@ -22,6 +23,18 @@ from hydrobox_edge.domain.local_snapshot import project_local_snapshot
 from tests.integration.test_local_recovery_access import SyntheticHasher
 from tests.integration.test_physical_link import ScriptedSerial
 from tests.unit.test_local_recovery import PASSWORD, credential
+
+
+def desktop_client_module():
+    # Integration fixture only: the shipped Desktop client does not import Edge.
+    name = "_desktop_local_read_integration"
+    if name not in sys.modules:
+        path = Path(__file__).resolve().parents[3] / "services" / "local_read_client.py"
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return sys.modules[name]
 
 
 async def until(predicate):
@@ -110,6 +123,115 @@ class UnixLocalReadTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(list(self.store.pending_commands(10)), [])
         self.assertEqual(list(self.store.pending_outbox(10)), [])
         self.assertEqual(self.access._sessions, {})
+
+    async def test_desktop_client_real_socket_login_read_logout_and_other_viewer_survives(self):
+        module = desktop_client_module()
+        client = module.LocalReadClient(self.path, os.geteuid())
+        self.addCleanup(client.close)
+        other = await self.connect()
+        other_token = await self.login(other)
+        principal = await asyncio.to_thread(client.login, PASSWORD)
+        self.assertEqual(principal.scopes, ("sensors.read", "actuators.state.read"))
+        data = await asyncio.to_thread(client.snapshot)
+        self.assertEqual((len(data.sensors), len(data.actuators)), (6, 6))
+        self.assertTrue(all(s.evidence.freshness == "absent" for s in data.sensors))
+        await asyncio.to_thread(client.logout)
+        self.assertTrue((await self.request(other, "snapshot", token=other_token))["ok"])
+        self.assertEqual(list(self.store.pending_commands(10)), [])
+        self.assertEqual(list(self.store.pending_outbox(10)), [])
+
+    async def test_desktop_client_close_during_hash_cannot_deliver_late_session(self):
+        module = desktop_client_module()
+        client = module.LocalReadClient(self.path, os.geteuid())
+        self.addCleanup(client.close)
+        self.hasher.release.clear()
+        task = asyncio.create_task(asyncio.to_thread(client.login, PASSWORD))
+        await until(self.hasher.started.is_set)
+        client.close()
+        with self.assertRaises(module.LocalReadError):
+            await task
+        self.hasher.release.set()
+        await until(lambda: self.access._pending is None)
+        self.assertEqual(self.access._sessions, {})
+        self.assertIsNone(client._token)
+
+    async def test_desktop_client_rejects_real_insecure_endpoint_without_hashing(self):
+        module = desktop_client_module()
+        for mutate, restore in (
+                (lambda: self.path.chmod(0o666), lambda: self.path.chmod(0o660)),
+                (lambda: self.ipc.chmod(0o770), lambda: self.ipc.chmod(0o750))):
+            mutate()
+            try:
+                client = module.LocalReadClient(self.path, os.geteuid())
+                with self.assertRaises(module.LocalReadError) as caught:
+                    await asyncio.to_thread(client.login, PASSWORD)
+                self.assertEqual(caught.exception.code, "untrusted")
+            finally:
+                restore()
+        client = module.LocalReadClient(self.path, os.geteuid() + 1)
+        with self.assertRaises(module.LocalReadError):
+            await asyncio.to_thread(client.login, PASSWORD)
+        alias = self.root / "alias"
+        alias.symlink_to(self.ipc, target_is_directory=True)
+        client = module.LocalReadClient(alias / "read.sock", os.geteuid())
+        with self.assertRaises(module.LocalReadError):
+            await asyncio.to_thread(client.login, PASSWORD)
+        self.assertEqual(self.hasher.calls, 0)
+
+    async def test_desktop_client_no_reconnection_after_server_loss(self):
+        module = desktop_client_module()
+        client = module.LocalReadClient(self.path, os.geteuid())
+        self.addCleanup(client.close)
+        await asyncio.to_thread(client.login, PASSWORD)
+        await self.server.close()
+        with self.assertRaises(module.LocalReadError):
+            await asyncio.to_thread(client.snapshot)
+        self.assertIsNone(client._token)
+        self.assertEqual(self.hasher.calls, 1)
+        with self.assertRaises(module.LocalReadError):
+            await asyncio.to_thread(client.snapshot)
+
+    @unittest.skipUnless(getattr(os, "geteuid", lambda: -1)() == 0,
+                         "different-UID server fixture requires disposable root container")
+    async def test_desktop_client_checks_kernel_server_uid_even_with_trusted_path_owner(self):
+        module = desktop_client_module()
+        forged = self.ipc / "forged.sock"
+        self.root.chmod(0o750)
+        self.ipc.chmod(0o770)  # temporary fixture permits the child to bind
+        script = """import os,socket,sys
+os.setgid(0)
+os.setuid(65534)
+s=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)
+s.bind(sys.argv[1])
+s.listen(1)
+s.settimeout(3)
+print('ready',flush=True)
+c,_=s.accept()
+c.settimeout(3)
+print(len(c.recv(4096)),flush=True)
+c.close()
+s.close()
+"""
+        process = await asyncio.create_subprocess_exec(sys.executable, "-c", script, str(forged),
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        try:
+            self.assertEqual(await asyncio.wait_for(process.stdout.readline(), 3), b"ready\n")
+            self.ipc.chmod(0o750)
+            os.chown(forged, 0, 0)
+            forged.chmod(0o660)  # filesystem now looks trusted, but kernel peer is not root
+            client = module.LocalReadClient(forged, 0)
+            with self.assertRaises(module.LocalReadError) as caught:
+                await asyncio.to_thread(client.login, PASSWORD)
+            self.assertEqual(caught.exception.code, "untrusted")
+            output, error = await asyncio.wait_for(process.communicate(), 4)
+            self.assertEqual(process.returncode, 0, error.decode())
+            self.assertEqual(output, b"0\n")  # no password/request reached the false server
+            self.assertEqual(self.hasher.calls, 0)
+        finally:
+            self.ipc.chmod(0o750)
+            if process.returncode is None:
+                process.kill()
+                await process.wait()
 
     async def test_another_connection_cannot_reuse_or_logout_others_token(self):
         first, other = await self.connect(), await self.connect()
