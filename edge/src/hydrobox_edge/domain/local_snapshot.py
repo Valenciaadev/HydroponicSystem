@@ -69,12 +69,12 @@ def project_local_snapshot(
     reported_states: Mapping,
     telemetry_freshness: Mapping,
     freshness_ms: int,
+    reported_freshness: Mapping | None = None,
 ) -> LocalSnapshot:
     """Project bounded canonical readings without refreshing their timestamps.
 
     TelemetryCoordinator's monotonic evidence must match the durable sample.
-    SQLite v5 reported_states lack boot/session and monotonic evidence: retain
-    them only as unverified history, even when their wall timestamp is recent.
+    Migrated/legacy reports and restart caches cannot prove current evidence.
     link_online describes the physical link, independently of API/broker health.
     """
     if not isinstance(now, datetime) or now.utcoffset() is None:
@@ -86,8 +86,10 @@ def project_local_snapshot(
     if any(value is not None and (not isinstance(value, str) or not value)
            for value in (boot_id, edge_session)):
         raise ValueError("physical identity must be a nonempty string or None")
+    if reported_freshness is None:
+        reported_freshness = {}
     if not all(isinstance(value, Mapping) for value in
-               (telemetry, reported_states, telemetry_freshness)):
+               (telemetry, reported_states, telemetry_freshness, reported_freshness)):
         raise ValueError("snapshot inputs must be mappings")
     now = now.astimezone(timezone.utc)
     sensors = []
@@ -127,8 +129,10 @@ def project_local_snapshot(
         elif not valid or observed is None:
             evidence = Evidence(None, None, "unverified", "invalid_report")
         else:
-            reason = "clock_future" if age is None else "session_unverified"
-            evidence = Evidence(observed, age, "unverified", reason)
+            evidence = _report_evidence(
+                record, reported_freshness.get(key), observed, age,
+                boot_id, edge_session, link_online, freshness_ms,
+            )
         actuators.append(ActuatorSnapshot(
             key, record["state"] if valid else None,
             record["basis"] if valid else None,
@@ -186,6 +190,36 @@ def _sensor_evidence(
     if elapsed >= limit or monotonic.get("freshness") != "fresh":
         return Evidence(observed, elapsed, "stale", "expired")
     return Evidence(observed, elapsed, "current", "current_session_sample")
+
+
+def _report_evidence(record, monotonic, observed, age, boot, session, online, limit) -> Evidence:
+    if age is None:
+        return Evidence(observed, None, "unverified", "clock_future")
+    if not boot or not session or any(record.get(key) is None for key in
+                                     ("boot_id", "edge_session", "uptime_ms", "frame_seq")):
+        return Evidence(observed, age, "unverified", "session_unverified")
+    if any(type(record[key]) is not int or not 0 <= record[key] <= 0xFFFFFFFF
+           for key in ("uptime_ms", "frame_seq")):
+        return Evidence(observed, age, "unverified", "invalid_report_identity")
+    if record["boot_id"] != boot or record["edge_session"] != session:
+        return Evidence(observed, age, "stale", "different_session")
+    if not online:
+        return Evidence(observed, age, "stale", "link_offline")
+    if age >= limit:
+        return Evidence(observed, age, "stale", "expired")
+    if not isinstance(monotonic, Mapping):
+        return Evidence(observed, age, "unverified", "no_monotonic_evidence")
+    fields = ("actuator_key", "state", "basis", "command_uuid", "boot_id",
+              "edge_session", "uptime_ms", "frame_seq", "observed_at")
+    if any(type(monotonic.get(key)) is not type(record.get(key))
+           or monotonic.get(key) != record.get(key) for key in fields):
+        return Evidence(observed, age, "unverified", "evidence_mismatch")
+    elapsed = monotonic.get("age_ms")
+    if type(elapsed) is not int or elapsed < 0:
+        return Evidence(observed, age, "unverified", "invalid_monotonic_age")
+    if elapsed >= limit:
+        return Evidence(observed, elapsed, "stale", "expired")
+    return Evidence(observed, elapsed, "current", "current_session_report")
 
 
 def _finite(value: int | float) -> bool:

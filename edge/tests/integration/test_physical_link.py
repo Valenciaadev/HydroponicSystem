@@ -140,6 +140,21 @@ class PhysicalLinkTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(list(self.store.pending_outbox(10))), 1)
         self.assertEqual(self.serial.max_readers, 1)
 
+    async def test_reported_freshness_uses_existing_reader_and_disappears_on_disconnect(self):
+        await self.open_link()
+        await self.serial.emit("STATE", {
+            "actuator_key": "water_pump", "state": "1", "basis": "output_applied",
+            "boot_id": self.serial.boot_id, "edge_session": self.session.edge_session,
+            "uptime_ms": "100",
+        })
+        await eventually(lambda: bool(self.link.reported_state_freshness()))
+        self.clock.advance_ms(100)
+        self.assertEqual(self.link.reported_state_freshness()["water_pump"]["age_ms"], 100)
+        self.assertEqual(self.serial.max_readers, 1)
+        self.assertEqual([wire for wire in self.serial.sent if decode_frame(wire).message_type == "COMMAND"], [])
+        await self.link.close()
+        self.assertEqual(self.link.reported_state_freshness(), {})
+
     async def test_supervised_reconnect_changes_session_without_replaying_command(self):
         health = HealthMonitor(self.clock.now_utc)
         stop = asyncio.Event()

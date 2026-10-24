@@ -60,6 +60,9 @@ class PhysicalLink:
     def telemetry_freshness(self) -> Mapping[str, Mapping[str, Any]]:
         return self._router.telemetry_freshness()
 
+    def reported_state_freshness(self) -> Mapping[str, Mapping[str, Any]]:
+        return self._router.reported_state_freshness()
+
     async def connect(self) -> None:
         if not self._closing:
             raise PermanentAdapterError("physical link already has an owner")

@@ -23,6 +23,7 @@ class PhysicalEventRouter:
         self._telemetry = telemetry or TelemetryCoordinator(
             store=store, clock=session.clock
         )
+        self._reported_freshness: dict[str, tuple[int, dict[str, Any]]] = {}
 
     def expire_telemetry_batches(self) -> int:
         return self._telemetry.expire()
@@ -32,6 +33,16 @@ class PhysicalEventRouter:
 
     def telemetry_freshness(self) -> Mapping[str, Mapping[str, Any]]:
         return self._telemetry.freshness_snapshot()
+
+    def reported_state_freshness(self) -> Mapping[str, Mapping[str, Any]]:
+        """Monotonic evidence only for reports committed by this router lifetime."""
+        now_ms = self._session.clock.monotonic_ms()
+        return {
+            key: {**report, "age_ms": now_ms - received_ms}
+            for key, (received_ms, report) in self._reported_freshness.items()
+            if report["boot_id"] == self._session.boot_id
+            and report["edge_session"] == self._session.edge_session
+        }
 
     def handle(self, wire: bytes) -> ProtocolFrame:
         return self.handle_frame(self._session.codec.decode(wire))
@@ -151,6 +162,7 @@ class PhysicalEventRouter:
         }
         if "command_uuid" in frame.fields:
             payload["command_uuid"] = frame.fields["command_uuid"]
+        received_ms = self._session.clock.monotonic_ms()
         observed_at = (
             self._session.clock.now_utc()
             .astimezone(timezone.utc)
@@ -158,8 +170,20 @@ class PhysicalEventRouter:
             .replace("+00:00", "Z")
         )
         with self._store.transaction():
-            self._store.record_reported_state(payload, observed_at=observed_at)
+            disposition = self._store.record_reported_state(
+                payload, observed_at=observed_at, frame_seq=frame.seq
+            )
+            if disposition == "conflict":
+                raise ProtocolViolation("reported state identity conflict")
+            if disposition in {"duplicate", "out_of_order"}:
+                return
+            if disposition != "inserted":
+                raise ProtocolViolation("reported state admission was not confirmed")
             self._store.enqueue_outbox("reported_state", payload, self._event_key(frame))
+        self._reported_freshness[payload["actuator_key"]] = (
+            received_ms,
+            {**payload, "observed_at": observed_at, "frame_seq": frame.seq},
+        )
 
     def _handle_telemetry(self, frame: ProtocolFrame) -> None:
         self._session.verify_active_frame(frame)

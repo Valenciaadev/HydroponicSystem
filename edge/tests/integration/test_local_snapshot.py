@@ -78,14 +78,15 @@ class LocalSnapshotStoreTests(unittest.TestCase):
         self.assertEqual(item.evidence.reason, "expired")
         self.assertEqual(item.evidence.age_ms, 10_000)
 
-    def test_v5_report_preserves_output_but_does_not_invent_physical_session(self):
+    def test_partial_report_preserves_output_but_cannot_invent_complete_evidence(self):
         payload = {
             "actuator_key": "fan", "state": 1, "basis": "output_applied",
             "boot_id": self.payload["boot_id"], "edge_session": self.payload["edge_session"],
         }
         self.store.record_reported_state(payload, observed_at=self.clock.now_utc().isoformat())
         report = self.store.reported_state("fan")
-        self.assertNotIn("boot_id", report)
+        self.assertEqual(report["boot_id"], self.payload["boot_id"])
+        self.assertIsNone(report["frame_seq"])
         fan = self.snapshot().actuators[0]
         self.assertEqual(fan.reported_state, 1)
         self.assertEqual(fan.evidence.reason, "session_unverified")

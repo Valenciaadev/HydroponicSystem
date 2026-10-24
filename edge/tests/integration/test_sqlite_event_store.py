@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
-from hydrobox_edge.adapters.sqlite.event_store import _MIGRATION_1
+from hydrobox_edge.adapters.sqlite.event_store import _MIGRATION_1, _MIGRATIONS
 from hydrobox_edge.domain.errors import StoreError
 from hydrobox_edge.security import InsecurePermissionsError
 
@@ -23,7 +23,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
     def test_open_migrates_wal_store_and_survives_restart(self) -> None:
         self.store.open()
         self.assertTrue(self.store.integrity_check())
-        self.assertEqual(self.store.schema_version, 5)
+        self.assertEqual(self.store.schema_version, 6)
         journal_id = self.store.append_journal("runtime.started", {"safe": True})
         self.store.close()
 
@@ -168,7 +168,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
             "query_count": 1, "last_query_uptime_ms": 20,
         })
 
-    def test_existing_schema_v1_upgrades_to_v5_without_losing_journal(self) -> None:
+    def test_existing_schema_v1_upgrades_to_v6_without_losing_journal(self) -> None:
         self.path.parent.mkdir(parents=True)
         connection = sqlite3.connect(self.path)
         connection.executescript(_MIGRATION_1)
@@ -185,9 +185,55 @@ class SQLiteEventStoreTests(unittest.TestCase):
 
         self.store.open()
 
-        self.assertEqual(self.store.schema_version, 5)
+        self.assertEqual(self.store.schema_version, 6)
         self.assertEqual(list(self.store.journal_events())[0]["event_type"], "before.upgrade")
         self.assertEqual(list(self.store.open_telemetry_batches(10)), [])
+
+    def _create_v5(self):
+        self.path.parent.mkdir(parents=True)
+        connection = sqlite3.connect(self.path)
+        for version in range(1, 6):
+            connection.executescript(_MIGRATIONS[version])
+            connection.execute("INSERT INTO edge_schema_versions VALUES (?, ?)",
+                               (version, "2026-01-01T00:00:00.000Z"))
+            connection.commit()
+        return connection
+
+    def test_v5_upgrade_preserves_report_and_outbox_without_fabricating_identity(self):
+        connection = self._create_v5()
+        connection.execute("INSERT INTO reported_states VALUES (?, ?, ?, ?, ?)",
+                           ("fan", 1, "output_applied", "2026-01-01T00:00:00.000Z", None))
+        connection.execute("INSERT INTO outbox(topic, payload_json, idempotency_key, created_at) "
+                           "VALUES ('health', '{}', 'old-key', '2026-01-01T00:00:00.000Z')")
+        connection.commit()
+        connection.close()
+        self.store.open()
+        self.assertEqual(self.store.schema_version, 6)
+        report = self.store.reported_state("fan")
+        self.assertEqual(report["state"], 1)
+        self.assertEqual(report["observed_at"], "2026-01-01T00:00:00.000Z")
+        for key in ("boot_id", "edge_session", "uptime_ms", "frame_seq"):
+            self.assertIsNone(report[key])
+        self.assertEqual(list(self.store.pending_outbox(10))[0]["idempotency_key"], "old-key")
+        self.store.close()
+        self.store.open()
+        self.assertEqual(self.store.reported_state("fan"), report)
+        self.assertTrue(self.store.integrity_check())
+
+    def test_failed_v6_migration_rolls_back_columns_and_version(self):
+        connection = self._create_v5()
+        connection.execute("ALTER TABLE reported_states ADD COLUMN uptime_ms INTEGER")
+        connection.commit()
+        connection.close()
+        with self.assertRaises(StoreError):
+            self.store.open()
+        self.assertIsNone(self.store._connection)
+        with sqlite3.connect(self.path) as connection:
+            self.assertEqual(connection.execute("SELECT MAX(version) FROM edge_schema_versions").fetchone()[0], 5)
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(reported_states)")}
+            self.assertIn("uptime_ms", columns)
+            self.assertNotIn("boot_id", columns)
+            self.assertNotIn("edge_session", columns)
 
     def test_smart_rule_snapshot_runtime_holds_and_intents_survive_restart(self) -> None:
         self.store.open()

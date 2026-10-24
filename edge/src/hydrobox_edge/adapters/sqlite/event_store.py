@@ -20,7 +20,7 @@ from ...security import (
 )
 
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -170,12 +170,22 @@ CREATE TABLE smart_rule_intents (
 );
 """
 
+_MIGRATION_6 = """
+ALTER TABLE reported_states ADD COLUMN boot_id TEXT;
+ALTER TABLE reported_states ADD COLUMN edge_session TEXT;
+ALTER TABLE reported_states ADD COLUMN uptime_ms INTEGER
+    CHECK (uptime_ms IS NULL OR uptime_ms BETWEEN 0 AND 4294967295);
+ALTER TABLE reported_states ADD COLUMN frame_seq INTEGER
+    CHECK (frame_seq IS NULL OR frame_seq BETWEEN 0 AND 4294967295);
+"""
+
 _MIGRATIONS = {
     1: _MIGRATION_1,
     2: _MIGRATION_2,
     3: _MIGRATION_3,
     4: _MIGRATION_4,
     5: _MIGRATION_5,
+    6: _MIGRATION_6,
 }
 
 
@@ -912,8 +922,8 @@ class SQLiteEventStore:
         return None if row is None else dict(row)
 
     def record_reported_state(
-        self, payload: Mapping[str, Any], *, observed_at: str
-    ) -> None:
+        self, payload: Mapping[str, Any], *, observed_at: str, frame_seq: int | None = None
+    ) -> str:
         actuator_key = payload.get("actuator_key")
         state = payload.get("state")
         basis = payload.get("basis")
@@ -926,17 +936,43 @@ class SQLiteEventStore:
             or not basis
         ):
             raise ValueError("invalid reported state")
+        boot, session, uptime = (payload.get(key) for key in ("boot_id", "edge_session", "uptime_ms"))
+        if any(value is not None and (not isinstance(value, str) or not value)
+               for value in (boot, session)) or any(
+            value is not None and (type(value) is not int or not 0 <= value <= 0xFFFFFFFF)
+            for value in (uptime, frame_seq)
+        ):
+            raise ValueError("invalid reported state identity")
+        previous = self.reported_state(actuator_key)
+        if (previous is not None and boot is not None and session is not None
+                and previous["boot_id"] == boot and previous["edge_session"] == session
+                and all(value is not None for value in
+                        (uptime, frame_seq, previous["uptime_ms"], previous["frame_seq"]))):
+            if frame_seq == previous["frame_seq"]:
+                same = (uptime == previous["uptime_ms"] and state == previous["state"]
+                        and basis == previous["basis"]
+                        and payload.get("command_uuid") == previous["command_uuid"])
+                return "duplicate" if same else "conflict"
+            if (((frame_seq - previous["frame_seq"]) & 0xFFFFFFFF) >= 0x80000000
+                    or ((uptime - previous["uptime_ms"]) & 0xFFFFFFFF) >= 0x80000000):
+                return "out_of_order"
         self._execute(
-            "INSERT INTO reported_states(actuator_key, state, basis, observed_at, command_uuid) "
-            "VALUES (?, ?, ?, ?, ?) ON CONFLICT(actuator_key) DO UPDATE SET "
+            "INSERT INTO reported_states(actuator_key, state, basis, observed_at, command_uuid, "
+            "boot_id, edge_session, uptime_ms, frame_seq) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(actuator_key) DO UPDATE SET "
             "state = excluded.state, basis = excluded.basis, observed_at = excluded.observed_at, "
-            "command_uuid = excluded.command_uuid",
-            (actuator_key, state, basis, observed_at, payload.get("command_uuid")),
+            "command_uuid = excluded.command_uuid, boot_id = excluded.boot_id, "
+            "edge_session = excluded.edge_session, uptime_ms = excluded.uptime_ms, "
+            "frame_seq = excluded.frame_seq",
+            (actuator_key, state, basis, observed_at, payload.get("command_uuid"),
+             boot, session, uptime, frame_seq),
         )
+        return "inserted"
 
     def reported_state(self, actuator_key: str) -> Mapping[str, Any] | None:
         row = self._execute(
-            "SELECT actuator_key, state, basis, observed_at, command_uuid "
+            "SELECT actuator_key, state, basis, observed_at, command_uuid, "
+            "boot_id, edge_session, uptime_ms, frame_seq "
             "FROM reported_states WHERE actuator_key = ?",
             (actuator_key,),
         ).fetchone()

@@ -207,9 +207,48 @@ class LocalSnapshotTests(unittest.TestCase):
         for changes in ({"freshness_ms": True}, {"freshness_ms": 0},
                         {"now": NOW.replace(tzinfo=None)}, {"link_online": "yes"},
                         {"boot_id": True}, {"edge_session": ""},
-                        {"telemetry": []}, {"reported_states": None}, {"telemetry_freshness": []}):
+                        {"telemetry": []}, {"reported_states": None}, {"telemetry_freshness": []},
+                        {"reported_freshness": []}):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 self.snapshot(**changes)
+
+    def current_report(self, *, age=0, record_changes=None, cache_changes=None, **changes):
+        report = {**self.report, "boot_id": BOOT, "edge_session": SESSION,
+                  "uptime_ms": 100, "frame_seq": 2, **(record_changes or {})}
+        cache = {**report, "age_ms": age, **(cache_changes or {})}
+        return self.snapshot(reported_states={"fan": report}, reported_freshness={"fan": cache},
+                             **changes).actuators[0]
+
+    def test_current_report_requires_correlated_committed_monotonic_evidence(self):
+        fan = self.current_report()
+        self.assertEqual(fan.reported_state, 1)
+        self.assertEqual(fan.basis, "output_applied")
+        self.assertEqual(fan.evidence.freshness, "current")
+        self.assertFalse(hasattr(fan, "acknowledged"))
+
+    def test_report_mismatch_and_invalid_ages_do_not_borrow_freshness(self):
+        for field, value in (("state", 0), ("basis", "feedback_verified"),
+                             ("command_uuid", None), ("frame_seq", 3), ("uptime_ms", True),
+                             ("observed_at", "other")):
+            with self.subTest(field=field):
+                fan = self.current_report(cache_changes={field: value})
+                self.assertEqual(fan.evidence.reason, "evidence_mismatch")
+        for age in (-1, None, True, "0"):
+            with self.subTest(age=age):
+                self.assertEqual(self.current_report(age=age).evidence.reason, "invalid_monotonic_age")
+        self.assertEqual(self.current_report(record_changes={"frame_seq": True}).evidence.reason,
+                         "invalid_report_identity")
+
+    def test_report_future_expired_other_session_and_offline_are_not_current(self):
+        for options, reason in (
+            ({"now": NOW + timedelta(seconds=5)}, "expired"),
+            ({"age": 5_000}, "expired"),
+            ({"now": NOW - timedelta(microseconds=1)}, "clock_future"),
+            ({"edge_session": COMMAND}, "different_session"),
+            ({"link_online": False}, "link_offline"),
+        ):
+            with self.subTest(reason=reason):
+                self.assertEqual(self.current_report(**options).evidence.reason, reason)
 
 
 if __name__ == "__main__":
