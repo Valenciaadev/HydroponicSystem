@@ -1,10 +1,11 @@
 # #27 — Perfil de recuperación local
 
-2026-10-23. **PERFIL FUNCIONAL ACEPTADO; BASE LOCAL8b83755, NO ACTIVADA.**
+2026-10-23. **PERFIL FUNCIONAL ACEPTADO; BASE PUBLICADA8b83755, NO ACTIVADA.**
 Usuario responde explícitamente que acepta sesión/intentos y primera conexión
 solo lectura (DEC-092). Continúa DEC-088/091; no sustituye el login API B.
-Sin provisión real, listener, sesión local disponible en UI, control físico ni
-credenciales reales nuevas. La base interna no demuestra permisos IPC del SO.
+Sin provisión real, listener activo en runtime, sesión en UI, control físico ni
+credenciales reales nuevas. La base interna por sí sola no acredita permisos
+del SO; el adapter95aeecf añade pruebas IPC Linux, no aceptación Jetson.
 
 ## 1. Qué cambia y qué no
 
@@ -123,13 +124,13 @@ credenciales reales para ejecutar este probe sintético.
 ## 5. Base implementada y siguiente integración
 
 8b83755 implementa formato/credencial, persistencia aditiva y política de
-sesiones/intentos, todavía sin composition root ni listener. El store vacío no
+sesiones/intentos, todavía sin composition root ni activación. El store vacío no
 crea cuenta. La instalación interna es un puerto confiable del owner, NO un
 endpoint de reset ni una comprobación de privilegios del SO ya disponible.
 La futura herramienta debe comprobar autoridad administrativa antes de usarlo.
 
 Un worker de hash, sin cola; hasta cuatro sesiones en memoria sin expulsar las
-anteriores para admitir otra. El canal es un objeto opaco emitido por el futuro
+anteriores para admitir otra. El canal es un objeto opaco emitido por el
 servidor después de validar peer, no un UID/rol proporcionado por el cliente.
 Reserva de intento y journal se confirman antes del hash; éxito limpia la reserva
 solo tras confirmar auditoría. Cancelación/error/restart dejan evidencia, no
@@ -143,11 +144,12 @@ sin omitir casos ni ampliar timeouts. No son fallos ajenos al nuevo código.
 
 Siguiente unidad:
 
-1. Verificar CI propia tras push autorizado; no atribuir la CI2cbdb28 a8b83755.
-2. Conectar IPC autenticado solo lectura: contrato acotado/versionado, permisos/
-   peer de Linux real, sesiones
-   no transferibles y snapshots de sensores/estado; UI con refresco automático.
-   No control físico, reset administrativo o cámara local implícitos.
+1. Base publicada con94b6ba8; CI40058966477 pasó verificaciones y falló solo
+   uploader/cuota, detalle CURRENT_STATE. No cubre95aeecf local.
+2. Adapter IPC read-only implementado local95aeecf con permisos/peer de Linux;
+   pruebas/contrato en DESKTOP_LOCAL_READ_IPC.md. Falta cliente que autentique
+   endpoint antes de enviar contraseña, activación/entrada UI y refresco automático.
+   Sin control físico, reset administrativo o cámara local implícitos.
 
 Pruebas del probe usan derivación simulada para no cargar cada CI con hashes de
 128 MiB. Comprueban coste/memoria fijos, un worker, métricas sin secretos,
@@ -157,7 +159,7 @@ las ejecuciones opt-in descritas. Eso no prueba autenticación, IPC o Jetson.
 Validación final local: seis pruebas nuevas; suite Edge233 enumerados/229 PASS/
 4 opt-in skips Windows14.007s y Linux sin red24.538s. Compilación/pip check/diff
 PASS. Las cuatro omisiones históricas siguen siendo dos peers firmware, MQTT
-y Sync cross-repo; no se añadieron skips. CI del probe aún no publicada.
+y Sync cross-repo; no se añadieron skips en ese corte. Publicado en94b6ba8.
 
 Base8b83755:30 casos nuevos;263 enumerados/259 PASS/4 opt-in skips en
 Windows13.466s/Linux sin red27.108s. Las mismas cuatro omisiones históricas.

@@ -1,12 +1,12 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — perfil aceptado; base de recuperación LOCAL8b83755.**
-Push autorizado479f2a1/c4ce197/2cbdb28 cumplido a Desktop origin/feature/db-v2.
-CI propia40054742928 sobre2cbdb28 terminó: verificaciones del ecosistema PASS,
+**Checkpoint2026-10-23 — recuperación publicada; IPC de lectura LOCAL95aeecf.**
+Push autorizado72d6ee2/9992414/8b83755/94b6ba8 cumplido a Desktop origin/feature/db-v2.
+CI propia40058966477 sobre94b6ba8 terminó: verificaciones del ecosistema PASS,
 job/global FAILURE SOLO uploader/cuota. Mirrors/Sync v1/MQTT mTLS/Protocol18
-PASS; Edge227 enumerados/4 skips5.395s, Desktop2321/9 skips247.192s, peer2 PASS,
-Web131/2152 aserciones y Android BUILD SUCCESSFUL8m48s; contrato7/ecosistema6
-pasos PASS. No rerun/borrado/pago. No cubre72d6ee2/9992414/8b83755 locales.
+PASS; Edge263 enumerados/4 skips5.319s, Desktop2321/9 skips240.949s, peer2 PASS,
+Web131/2152 aserciones y Android BUILD SUCCESSFUL8m45s; contrato7/ecosistema6
+pasos PASS. No rerun/borrado/pago. No cubre95aeecf local.
 Sin nueva CI nativa por estos paths. Última nativa40037547116
 sobre0e48062: build/runtime/lifecycle AMD64/ARM64 PASS, uploader/cuota FAILURE,
 media AMD64 SKIPPED después del uploader. Sin rerun/borrado/pago/deployment/HIL.
@@ -100,7 +100,7 @@ Upgrade real exige respaldo SQLite consistente; binarios anteriores rechazan
 schema posterior. Rollback requiere respaldo compatible preservando evidencia
 posterior, no borrar tablas/columnas. El nuevo corte local usa v7, descrito abajo.
 
-72d6ee2 LOCAL añade solo probe opt-in de scrypt128/64 MiB, sin Edge/DB/red ni
+72d6ee2 PUBLICADO añade solo probe opt-in de scrypt128/64 MiB, sin Edge/DB/red ni
 credenciales reales, configuración/dependencias o selección/fallback automáticos.
 Cinco muestras por candidato +warmup/negativo: Windows medianas350.755/325.479ms;
 Linux414.098/352.105ms. Memoria estimada, NO RSS ni aceptación Jetson. Seis tests
@@ -113,7 +113,7 @@ password15–128 caracteres, sesión8h/idle30min con polling válido como uso, c
 fallos/5min => espera30s sin bloqueo permanente; un hash off-loop sin cola.
 No altera login API ni detiene cultivo/cámara por logout/expiración.
 
-8b83755 LOCAL implementa formato validado, hasher por puerto, sesiones opacas
+8b83755 PUBLICADO implementa formato validado, hasher por puerto, sesiones opacas
 solo memoria ligadas a canal/generación, tiempos monotónicos y hasta4 sesiones.
 SQLite v7 añade una tabla vacía, sin crear usuario por defecto; cuenta propia y
 guard durable reutilizan único store/journal, sin nuevos eventos Sync/outbox.
@@ -121,8 +121,9 @@ Admisión de intento se persiste antes del hash, sin mantener tx durante worker;
 cancelar no libera el slot ni borra el intento. Éxito confirma auditoría antes
 de grant. Giro de credencial/cierre durante verificación no crea permiso tardío.
 Cancelación al entregar elimina solo grant nuevo, conserva otro visor.
-Instalar credencial es puerto confiable de owner: NO CLI/root/peer OS validados
-ni reset expuesto. Sin composition runtime/IPC/UI/provisión real/hardware nuevos.
+Instalar credencial es puerto confiable de owner: NO CLI/admin OS ni reset
+expuesto. La validación peer añadida después NO autoriza provisión administrativa.
+Sin composition runtime/UI/provisión real/hardware nuevos.
 
 30 casos nuevos:263 enumerados/259 PASS/4 skips Windows13.466s y Linux sin
 red27.108s. Sin nuevas omisiones; fakes para carga del KDF en suite. Scrypt real+
@@ -133,12 +134,30 @@ check/diff PASS. Inicial importación de adapter desde application detectada por
 guarda de capas y corregida; cancelación al entregar reprodujo grant huérfano
 y se corrigió. No fallos ocultados ni timeout ampliado. Ninguna DB persistente.
 
-Git: origin2cbdb28;72d6ee2/9992414/8b83755 y este registro locales, sin publicar.
+95aeecf LOCAL conecta LocalRecoveryAccess con fuente owner existente y socket
+Unix Linux de filesystem: JSON v1 login/snapshot/logout,4 KiB/32 KiB,4 clientes,
+deadlines, SO_PEERCRED/allowlist y directorio/inode controlados. No HTTP/TCP,
+segundo store/reader/runtime, SQL/WRITE o reset remoto. Solo tests abren endpoint;
+no Main/CLI/env/servicio/provisión real o cliente Desktop activos todavía.
+Snapshot6+6, sin refrescar evidencia al leer/desired→reported/ACK ficticios.
+EOF/cancelación/timeout/pipelining durante login retira solo SU canal, espera
+slot del hash ya iniciado; cerrar listener no cierra Edge/fuente física.
+
+27 casos nuevos;290 finales: Windows268 PASS/22 skips14.879s (4 opt-in previos+
+18 Linux-only). Linux aislado UID0:286 PASS/4 skips54.438s, incluido hijo de otro
+UID/GID compartido rechazado. Linux no-root omite explícitamente ese único caso
+privilegiado adicional. Compilación/4 py_compile/pip check/diff PASS. Primer focal
+17 detectó cleanup de path NUL y confusión freshness/watchdog del test; corregidos
+sin ampliar timeout producto, focal17 PASS y suite final PASS. Detalle/límites:
+DESKTOP_LOCAL_READ_IPC.md. Sin nueva aceptación Jetson/HIL/cámara.
+
+Git: origin94b6ba8;95aeecf y este registro locales, sin publicar.
 Webde771ea/Mobile196229b limpios/sin cambios nuevos. Sin tests/observador locales
-activos. Gate: autorización de push nuevo; verificar SU CI ecosystem antes de
-conectar canal. Después contrato IPC acotado/versionado de autenticación/lectura
-y pruebas Linux de peer/permisos; integrar servicio sin segundo owner/DB/API.
-Pantalla con actualización automática después; no WRITE o preview local implícitos.
+activos. Gate: autorización de push nuevo y verificar SU CI ecosystem. Después
+cliente local Desktop que valide endpoint/servidor antes de enviar contraseña,
+con contrato/correlación/timeout/session binding comprobados en Linux. Entrada
+explícita y pantalla con actualización automática después; sin WRITE, cámara
+local/provisión reales implícitos. No login fallido API convertido en permiso local.
 El spine ya ejecuta verificador completo Edge; no otro workflow requerido.
 Offline obligatorio, apagado explícito seguro, captura/WHIP/relay/servicio Jetson,
 auditoría/manuales y aceptación física siguen pendientes. B/#27/Fase31 OPEN.

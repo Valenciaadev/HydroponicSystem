@@ -75,10 +75,16 @@ hashes costosos a cada CI. Ver `../docs/project/DESKTOP_LOCAL_RECOVERY_PROFILE.m
 
 La base interna `application/local_recovery.py` implementa credencial y sesiones
 solo lectura (DEC-092), con un hash off-loop, intentos durables y SQLite v7 sin
-cuenta por defecto. No está conectada a runtime/IPC/UI y no provisiona el equipo.
+cuenta por defecto. El adapter `adapters/unix_local_read.py` conecta ese servicio
+con snapshots del owner; solo Linux, UID del kernel/allowlist y filesystem
+validado. No arranca desde runtime/CLI ni existe cliente UI/provisión real aún.
+Ver `../docs/project/DESKTOP_LOCAL_READ_IPC.md`.
 
-Verificación vigente por defecto: **263 tests Edge** (**259 pass + 4 skipped**)
-y compileall con Python 3.10.11; los harnesses cross-repo MQTT y Sync v1 pasan
+Verificación vigente: **290 tests Edge**; Linux root aislado **286 pass +4 skipped**,
+Windows **268 pass +22 skipped** (18 Linux-only; en Linux no-root un caso de
+UID distinto requiere además skip explícito). Los cuatro opt-in previos siguen
+siendo peers firmware/MQTT/Sync. Compileall con Python 3.10; los harnesses
+cross-repo MQTT y Sync v1 pasan
 **1/1** cada uno cuando se habilitan explícitamente.
 El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python,
 mapper durable de los nueve eventos y coordinador local de catch-up. El mapper

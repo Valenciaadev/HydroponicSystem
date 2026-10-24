@@ -24,12 +24,16 @@ cache monotónica del router, con upgrade/filas antiguas no verificadas.479f2a1
 publicado difiere órdenes durante negociación, sin cambiar validación posterior.
 227 enumerados/223 PASS/4 skips Windows/Linux; sin listener/UI offline ni HIL.
 Perfil de recuperación DEC-092 Accepted, todavía sin activación.
-72d6ee2 local solo añade probe sintético opt-in; no carga hashes en runtime/CI.
+72d6ee2 publicado solo añade probe sintético opt-in; no carga hashes en runtime/CI.
 233 enumerados/229 PASS/4 skips Windows/Linux con tests del probe, no auth real.
-8b83755 local implementa credencial/sesiones/intentos con SQLite v7 aditivo y
+8b83755 publicado implementa credencial/sesiones/intentos con SQLite v7 aditivo y
 hasher por puerto, un worker acotado.263 enumerados/259 PASS/4 skips Windows/
 Linux; scrypt real con SQLite temporal PASS ambos. Sin composition/IPC/UI ni
 credenciales reales; conserva el único owner/store. Provisión OS pendiente.
+95aeecf local conecta servicio/fuente a adapter Unix read-only con SO_PEERCRED,
+allowlist, framing/recursos acotados y permisos/inode validados. Sin arranque
+automático/cliente UI/provisión;290 enumerados:286 PASS/4 skips Linux root,
+268 PASS/22 skips Windows (18 Linux-only). Detalle DESKTOP_LOCAL_READ_IPC.md.
 
 ## A. CURRENT ARCHITECTURE
 

@@ -1,6 +1,11 @@
 # HD-007 — Evidencia de cierre y límites
 
-Actualización operativa2026-10-23 / #27:8b83755 LOCAL añade credencial/sesiones/
+Actualización operativa2026-10-23 / #27:95aeecf LOCAL añade IPC de lectura
+conectado al servicio y fuente existentes, con kernel peer/allowlist, permisos/
+inode y recursos acotados.290 enumerados:286 PASS/4 skips Linux root,268 PASS/
+22 skips Windows (18 Linux-only). Sin arranque/cliente UI/provisión real/HIL.
+
+Corte previo8b83755 PUBLICADO añade credencial/sesiones/
 intentos de recuperación y SQLite v7 aditivo, sin provisionar cuenta ni conectar
 runtime/IPC/UI. Perfil funcional DEC-092 aceptado por el usuario.263 enumerados/
 259 PASS/4 skips Windows/Linux; scrypt real+SQLite temporal1/1 PASS ambos.

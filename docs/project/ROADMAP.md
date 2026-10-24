@@ -571,13 +571,17 @@ monotónica.479f2a1 corrige clasificación de handshake incompleto antes de
 validar capabilities.227 enumerados/223 PASS/4 skips Windows/Linux y harness
 Sync v1 real1/1 PASS. No listener/UI offline ni deployment; perfil de
 recuperación/canal autenticado siguen pendientes. DEC-092 Accepted concreta
-perfil/recursos;72d6ee2 local añade probe opt-in, no
+perfil/recursos;72d6ee2 publicado añade probe opt-in, no
 autenticación.233 enumerados/229 PASS/4 skips Windows/Linux. Perfil y pruebas
 en DESKTOP_LOCAL_RECOVERY_PROFILE.md; no nueva issue ni permisos activos.
-8b83755 local implementa credencial, sesiones/intentos y SQLite v7 aditivo;
+8b83755 publicado implementa credencial, sesiones/intentos y SQLite v7 aditivo;
 263 enumerados/259 PASS/4 skips Windows/Linux; scrypt real+store temporal PASS.
 Sin composition/IPC/UI offline ni provisión real. Siguiente slice: canal
 autenticado solo lectura, no control físico ni cierre de #27.
+95aeecf local implementa ese adapter/fuente con validación peer Linux y contrato
+acotado;290 enumerados:286 PASS/4 skips Linux root,268 PASS/22 skips Windows.
+Sin arranque ni UI/cliente/provisión. Próximo slice: cliente que valide servidor
+antes de transmitir contraseña, después entrada y refresco UI. No otra issue.
 
 Checkpoint final: `f61704e` completa Preferencias; `76f3302` corrige fuente
 grande. 200/200 Python
