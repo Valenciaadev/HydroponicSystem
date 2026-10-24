@@ -2,6 +2,11 @@
 
 2026-10-24. Desktop base `1ff9034`, Web base `de771ea`.
 Estado: **auditoría completada; registro local propuesto, no implementado ni aceptado por este documento**.
+Actualización posterior2026-10-24: usuario autoriza preparar el contrato y
+publicar el checkpoint; DEC-094 acepta ese alcance, no WRITE. Contrato puro
+Web591f9f9/Desktop5527208 preparado localmente; DESKTOP_LOCAL_COMMAND_CONTRACT.md
+describe evidencia, CI previa y siguiente unidad. Las secciones siguientes
+conservan el corte de auditoría anterior, no un registro de ejecución ya activo.
 #27/Fase31 sigue abierta. Ningún acceso WRITE local, despliegue o hardware habilitado.
 
 ## 1. Resultado verificable

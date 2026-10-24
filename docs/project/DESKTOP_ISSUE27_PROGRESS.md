@@ -6,6 +6,15 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
+**Último corte2026-10-24 (registro local):** auditoría/fix publicados y Web CI verde;
+ecosystem Desktop funcional PASS, cuota uploader bloqueada. Web591f9f9 y
+Desktop5527208 LOCAL preparan contrato compartido, identidad original/actor y
+recibo sin ACK/replay, validadores puros/fixtures/guardas. Sin endpoint ni DB/WRITE.
+423 Laravel Windows y43 focales Linux,38 Edge ambos y7 contratos/pin PASS.
+Sigue evolución aditiva Core fresh+upgrade temporal y exclusión de despacho,
+antes del endpoint/productor/control. DEC-094/DESKTOP_LOCAL_COMMAND_CONTRACT.md.
+#27 sigue abierta; cámaras/calendarios/arbitraje/HIL/manuales aún pendientes.
+
 **Último corte2026-10-24:** sudo097d9a2/1ff9034 publicados; CI propia40088922331
 funcional PASS, fallo exclusivamente uploader/cuota (detalle en CURRENT_STATE).
 Recuperación local aún solo

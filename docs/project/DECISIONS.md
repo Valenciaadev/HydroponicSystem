@@ -1725,3 +1725,25 @@ CURRENT_STATE para CI y límites vigentes. El párrafo anterior describe el cort
 interno93f959b, no una herramienta todavía ausente del código actual.
 
 Revisable: Yes
+
+## DEC-094 — Registrar intenciones locales como hechos, no nuevas ejecuciones
+
+Status: Accepted (alcance autorizado2026-10-24; contrato preparado, runtime pendiente)
+
+Decision: Continuar #27 preparando el registro de órdenes nacidas en Jetson con
+su identificador original y actor, para sincronizar resultados sin volver a
+ejecutarlas. Misma API Web, no otro backend/DB/coordinador. Registro de un hecho
+no significa envío, aceptación física ni ACK. Nunca usar la creación de una
+orden central ejecutable para importar ese historial.
+
+Reason: Sync v1 actual exige que Core conozca la intención antes de sus resultados;
+reenviarla como orden nueva rompería idempotencia y podría repetir efectos.
+
+Consequences: Contrato Web591f9f9/Desktop5527208 preparado y probado, aún sin ruta,
+migración ni productor activo. Proveniencia antes de I/O, recibo ligado a cuerpo/
+UUID y exclusión de feeds/publicadores son requisitos de la siguiente unidad.
+El permiso de preparar este contrato no habilita control offline ni resuelve
+arbitraje; deployment, secretos, hardware y nuevos push conservan sus gates.
+Ver DESKTOP_LOCAL_COMMAND_CONTRACT.md y especificación Web para límites actuales.
+
+Revisable: Yes

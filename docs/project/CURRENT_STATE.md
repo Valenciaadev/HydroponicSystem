@@ -1,6 +1,34 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-24 — sudo publicado; auditoría sync local y fix de recibos preparados.**
+**Checkpoint2026-10-24 — auditoría publicada; contrato de registro local preparado.**
+Ramas Desktop feature/db-v2 y Web feature-valencia; base local5527208/Web591f9f9.
+Push autorizado Web754c685 y Desktop084e147/dd944b7 cumplido. Web40122680835
+SUCCESS backend/frontend:416 Laravel/3877 aserciones,12 MariaDB/100,20 frontend,
+build/audit0. Desktop40122687575 sobredd944b7 TERMINADA: ecosystem PASS, job/global
+FAILURE solo uploader/cuota19:08:10Z. Protocol18, Edge354/7 skips7.099s, peer2,
+Desktop2353/9 skips234.643s, Web131/2152, Android BUILD SUCCESSFUL9m28s,
+harness Sync real2 PASS0.825s y mirrors/Sync/MQTT mTLS/contrato7/ecosistema6 PASS.
+No verde integral, rerun/borrado/pago ni otra CI nativa por esta unidad Edge.
+
+Nuevos LOCAL Web591f9f9 y Desktop5527208: contrato local-command-registration.v1,
+schema/46 negativos/digests espejo, validadores puros/receipt ligado a contenido,
+OpenAPI CONTRACT_ONLY sin ruta y guarda de no activación. DEC-094 registra alcance
+aceptado; no endpoint, migración, productor, control físico ni permisos reales.
+No cambia Sync/MQTT previos, Mobile ni dependencias. CI pin nuevo requiere Web primero.
+Laravel completo423 PASS/3992 aserciones Windows24.38s; focal43/1485 Linux41.23s.
+Edge contrato+fronteras38 PASS Windows1.437s/Linux2.355s; contratos/pin7 PASS0.368s,
+PS ContractsOnly/mirrors/Pint/compileall/diff PASS. Una corrida quiet sin salida
+cerrada solo en sus PID; mismos38 PASS y probe acotado no reprodujo causa. Detalle
+DESKTOP_LOCAL_COMMAND_CONTRACT.md; no atribuirlo a TEMP ni retocar producto/skips.
+
+Siguiente: solicitar push de estos nuevos commits a las mismas ramas, Web primero;
+comprobar CI propia y después revisar install/upgrade Core v7 para evolución
+aditiva de proveniencia/recibo y exclusión de TODO despacho en MariaDB temporal
+fresh+upgrade, antes del endpoint/consumidor y de exponer WRITE local. Arbitraje,
+cámara/calendarios/HIL/manuales/aceptación siguen pendientes. #27/Fase31 OPEN.
+No acción Jetson ni DB persistente/hardware real en este corte.
+
+**Corte anterior (histórico) — auditoría/fix entonces locales, ya publicados:**
 Push autorizado097d9a2/1ff9034 cumplido a Desktop origin/feature/db-v2.
 CI propia40088922331 sobre1ff9034 TERMINADA: verificaciones ecosystem PASS;
 job/global FAILURE solo uploader/cuota11:27:07Z. Protocol18, Edge353/6 skips

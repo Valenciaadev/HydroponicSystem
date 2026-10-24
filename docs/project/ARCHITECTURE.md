@@ -61,12 +61,18 @@ CI de UI9f7c28e pasó verificaciones nativas/ecosystem, cuota bloquea artifacts.
 compartido con login y transacción/auditoría atómicas. No endpoint administrativo,
 autoridad OS/CLI o cambio de SQLite v7. Edge330 enumerados Windows/Linux y
 scrypt real/DB temporal PASS ambos. Autoridad sudo/UID0 aceptada DEC-093; contrato/
-TTY/canal administrativo separado097d9a2 LOCAL implementados, no desplegados.
+TTY/canal administrativo separado097d9a2 PUBLICADOS, no desplegados.
 Opt-in separado root-only: directorio0700/socket0600, un cliente y frames/deadlines
 acotados. CLI verifica servicio antes de frase oculta en TTY; mismo acceso/worker/
 store para crear/rotar y lectores. Edge353 enumerados Windows/Linux PASS con
 skips previstos; CLI/IPC/scrypt temporal Linux PASS. No configuración/credencial
 real, control local, calendario/cámara ni serial físico por esta implementación.
+
+DEC-094 autoriza preparar registro de hechos locales sin volver a ejecutarlos.
+Web591f9f9/Desktop5527208 LOCALES definen contrato/validadores puros con UUID/actor,
+digests y recibo separados de ACK; no endpoint, productor ni persistencia nuevos.
+La exclusión por origen del despacho y schema aditivo siguen pendientes antes
+de integrar. No otra API/DB ni WRITE habilitado; DESKTOP_LOCAL_COMMAND_CONTRACT.md.
 
 ## A. CURRENT ARCHITECTURE
 
