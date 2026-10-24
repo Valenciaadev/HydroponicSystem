@@ -1,17 +1,12 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — proyección publicada; estado reportado v6 LOCAL.**
-Push autorizado774f3e0/9bab172 cumplido a Desktop origin/feature/db-v2.
-CI propia40052978170 sobre9bab172: verificación completa del ecosistema PASS;
-job/global FAILURE SOLO uploader/cuota. Mirrors canónicos, Sync v1 Edge↔Laravel,
-Web→MQTT mTLS/ACL→Edge→SQLite y Protocol18 PASS. Edge208 enumerados/4 skips,
-Desktop2321 enumerados/9 skips, peer firmware2 PASS; Web131/2152 aserciones,
-Android BUILD SUCCESSFUL9m2s, simulación contrato7 y ecosistema6 pasos PASS.
-No nueva CI de paquetes nativos por estos paths. Última CI nativa40037547116
-sobre0e48062: build/runtime/lifecycle AMD64/ARM64 PASS, uploader/cuota FAILURE;
-media AMD64 SKIPPED después de uploader. No ejecución remota integral verde,
-artefactos nuevos ni aceptación Jetson física. Sin rerun/borrado/pago/deployment/
-hardware. Esta CI aún no cubre479f2a1/c4ce197 locales.
+**Checkpoint2026-10-23 — STATE v6 publicado; recuperación local PROPUESTA.**
+Push autorizado479f2a1/c4ce197/2cbdb28 cumplido a Desktop origin/feature/db-v2.
+CI propia40054742928 sobre2cbdb28 EN CURSO; no adjudicar resultado previo.
+CI anterior40052978170 sobre9bab172 pasó verificaciones del ecosistema y falló
+solo uploader/cuota. Sin nueva CI nativa por estos paths. Última nativa40037547116
+sobre0e48062: build/runtime/lifecycle AMD64/ARM64 PASS, uploader/cuota FAILURE,
+media AMD64 SKIPPED después del uploader. Sin rerun/borrado/pago/deployment/HIL.
 
 Main API8cc27c2 PUBLICADO selecciona APIAuthenticationWindow con ajustes compartidos
 HYDROBOX_API_BASE_URL + HYDROBOX_API_SITE_KEY. CA/cliente/sesión inicializados
@@ -77,7 +72,7 @@ TelemetryCoordinator existente; sin confiar en timestamp persistido tras restart
 refrescar duplicados ni convertir ausencia/error en cero.208 enumerados/204 PASS/
 4 skips Windows/Linux en ese corte publicado; no pantalla offline conectada.
 
-c4ce197 LOCAL conserva boot_id/edge_session/uptime_ms/frame_seq en SQLite v6
+c4ce197 PUBLICADO conserva boot_id/edge_session/uptime_ms/frame_seq en SQLite v6
 aditivo. Fresh/upgrade v1/v5/reopen/rollback de DDL fallido probados; filas
 anteriores conservadas, sin identidad inventada. Router expone edad monotónica
 desde recepción, solo después del commit con outbox. Duplicados/reordenados no
@@ -86,7 +81,7 @@ disconnect/cambio de sesión no resucitan datos actuales. Proyección exige
 correlación exacta y enlace físico; reported actual no equivale a ACK. Payload
 Sync v1 intacto. Sin migrar DB persistente ni activar listener/UI/WRITE.
 
-479f2a1 LOCAL corrige carrera preexistente detectada en Linux y reproducida
+479f2a1 PUBLICADO corrige carrera preexistente detectada en Linux y reproducida
 determinísticamente en cuatro fases de handshake: exigir ACTIVE antes de validar
 capabilities evita error permanente por negociación incompleta. Ingress usa su
 error transitorio existente, sin enviar/persistir comando antes de activación
@@ -100,14 +95,29 @@ la carrera se corrigió, no se añadieron skips. Evidencia/límites en diseño s
 Upgrade real exige respaldo SQLite consistente; binario v5 rechaza v6, rollback
 requiere respaldo compatible preservando evidencia posterior, no borrar columnas.
 
-Git: origin9bab172;479f2a1/c4ce197 y este registro locales, sin publicar.
-Webde771ea/Mobile196229b limpios/sin cambios nuevos. No procesos de tests activos.
-Siguiente gate: push nuevo con permiso; verificar CI ecosystem propia (edge/**),
-sin reclamar CI anterior como nueva. El spine ya ejecuta verificador completo
-Edge por verify-contract-simulation; no otro workflow requerido. Después concretar
-perfil de recuperación local (hash/coste, sesiones, intentos y provisión de test),
-con pruebas sintéticas antes de conectar canal autenticado de solo lectura.
-Parámetros/autoridad adicionales requieren diseño/gate antes de implementar.
+72d6ee2 LOCAL añade solo probe opt-in de scrypt128/64 MiB, sin Edge/DB/red ni
+credenciales reales, configuración/dependencias o selección/fallback automáticos.
+Cinco muestras por candidato +warmup/negativo: Windows medianas350.755/325.479ms;
+Linux414.098/352.105ms. Memoria estimada, NO RSS ni aceptación Jetson. Seis tests
+del probe usan KDF simulado; final233 enumerados/229 PASS/4 opt-in skips ambos:
+Windows14.007s/Linux24.538s. Compileall/2 py_compile/pip check/diff PASS.
+
+DESKTOP_LOCAL_RECOVERY_PROFILE.md / DEC-092 Proposed: scrypt64 MiB fijo (stdlib),
+password15–128 caracteres, sesión8h/idle30min con polling válido como uso, cinco
+fallos/5min => espera30s sin bloqueo permanente; un hash off-loop sin cola.
+Confirmación funcional solicitada al usuario, aún no recibida; no implementar
+auth/credenciales o declarar estos parámetros aceptados por este registro.
+Primer slice tras aceptación: formato/credencial/migración aditiva y política
+de sesiones/intentos con fakes/SQLite temporal, sin listener/provisión real.
+Después IPC autenticado solo lectura de sensores/estado, con refresco automático;
+no arbitraje WRITE/control físico o preview local implícitos. Detalle en perfil.
+
+Git: origin2cbdb28;72d6ee2 y este registro locales, sin publicar.
+Webde771ea/Mobile196229b limpios/sin cambios nuevos. Sin tests/observador locales
+activos; CI remota propia en curso al checkpoint (02:44UTC/20:44 local).
+Gates: confirmación del perfil funcional; push nuevo con permiso. Releer resultado
+de40054742928 antes de publicar otro checkpoint, sin duplicar ejecuciones.
+El spine ya ejecuta verificador completo Edge; no otro workflow requerido.
 Offline obligatorio, apagado explícito seguro, captura/WHIP/relay/servicio Jetson,
 auditoría/manuales y aceptación física siguen pendientes. B/#27/Fase31 OPEN.
 

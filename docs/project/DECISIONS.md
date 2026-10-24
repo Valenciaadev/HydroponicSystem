@@ -1667,3 +1667,25 @@ permisos se verifican en Linux. Nada habilita acceso anónimo, usa tokens API
 vencidos o cambia los gates de push/deployment/hardware. #27 sigue abierta.
 
 Revisable: Yes
+
+## DEC-092 — Perfil limitado de recuperación local
+
+Status: Proposed (2026-10-23; confirmación funcional solicitada, no recibida)
+
+Decision: Propuesta en DESKTOP_LOCAL_RECOVERY_PROFILE.md: credencial exclusiva
+por Jetson con scrypt fijo64 MiB, salt aleatorio y sin nueva dependencia;
+sesión8h/idle30min, refrescos automáticos cuentan como uso; cinco contraseñas
+incorrectas/5min implican espera30s, sin bloqueo permanente. Un hash off-loop,
+sin cola, sesiones ligadas al peer/canal/generación. Primera conexión solo
+sensores/estado read-only. No cambia login API ni añade control físico.
+
+Reason: Concretar recursos/abuso y comportamiento visible sin convertir acceso
+de recuperación en otro administrador central o fuente de trabajo bloqueante.
+
+Consequences:72d6ee2 solo mide dos candidatos sintéticos; no activa hash/login/
+credenciales en producto. Laptop Windows/Linux no valida recursos Jetson. Los
+límites funcionales y perfil se someten a aceptación antes de implementarlos;
+provisión real, IPC administrativo, arbitraje WRITE/cámara y hardware conservan
+sus gates. No tokens API guardados, fallback silencioso o segunda DB.
+
+Revisable: Yes

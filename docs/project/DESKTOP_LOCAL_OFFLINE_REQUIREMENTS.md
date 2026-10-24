@@ -9,9 +9,11 @@ Auditoría/diseño2026-10-23: [propuesta mínima](DESKTOP_LOCAL_OFFLINE_DESIGN.m
 contrasta el código vigente y ordena seis unidades finitas dentro de #27.
 El canal IPC fue aprobado después (DEC-091). Seguridad concreta y contrato de
 registro local siguen pendientes; no listener ni autenticación activos.
-774f3e0 publicado implementa la proyección pura; c4ce197 local conserva
+774f3e0 publicado implementa la proyección pura; c4ce197 publicado conserva
 identidad/edad del estado reportado en SQLite v6 y cache monotónica. No pantalla
 offline disponible ni acceso autenticado ya conectado. Detalle en el diseño.
+DEC-092 Proposed concreta perfil de recuperación, pendiente de aceptación;
+medición sintética72d6ee2 no instala credenciales ni implementa el acceso.
 
 ## Alcance aceptado
 

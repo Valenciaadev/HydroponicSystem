@@ -566,11 +566,14 @@ prepara proyección pura con24 pruebas nuevas;208 enumerados/204 PASS/4 skips
 Windows/Linux. Sin listener/UI/WRITE ni cambio SQL; completar identidad/edad de
 STATE persistido, recuperación y canal autenticado antes de declarar pantalla
 offline disponible. Detalle en DESKTOP_LOCAL_OFFLINE_DESIGN.md.
-c4ce197 local completa metadatos/edad de STATE con SQLite v6 aditivo y cache
+c4ce197 publicado completa metadatos/edad de STATE con SQLite v6 aditivo y cache
 monotónica.479f2a1 corrige clasificación de handshake incompleto antes de
 validar capabilities.227 enumerados/223 PASS/4 skips Windows/Linux y harness
 Sync v1 real1/1 PASS. No listener/UI offline ni deployment; perfil de
-recuperación/canal autenticado siguen pendientes de concretar.
+recuperación/canal autenticado siguen pendientes. DEC-092 Proposed concreta
+perfil/recursos, pendiente de aceptación;72d6ee2 local añade probe opt-in, no
+autenticación.233 enumerados/229 PASS/4 skips Windows/Linux. Perfil y pruebas
+en DESKTOP_LOCAL_RECOVERY_PROFILE.md; no nueva issue ni permisos activos.
 
 Checkpoint final: `f61704e` completa Preferencias; `76f3302` corrige fuente
 grande. 200/200 Python

@@ -19,10 +19,13 @@ parámetros ni activación.774f3e0 publicado añade DTOs/proyección pura read-o
 sin socket/UI/SQL; sensores requieren identidad+evidencia monotónica y UTC,
 STATE v5 queda unverified por no conservar identidad física.208 Edge enumerados/
 204 PASS/4 skips Windows/Linux sin red, evidencia de ese corte.
-c4ce197 local conserva identidad física/edad de STATE mediante SQLite v6 y
+c4ce197 publicado conserva identidad física/edad de STATE mediante SQLite v6 y
 cache monotónica del router, con upgrade/filas antiguas no verificadas.479f2a1
-local difiere órdenes durante negociación, sin cambiar validación posterior.
+publicado difiere órdenes durante negociación, sin cambiar validación posterior.
 227 enumerados/223 PASS/4 skips Windows/Linux; sin listener/UI offline ni HIL.
+Perfil de recuperación DEC-092 Proposed, sin aceptación funcional ni activación.
+72d6ee2 local solo añade probe sintético opt-in; no carga hashes en runtime/CI.
+233 enumerados/229 PASS/4 skips Windows/Linux con tests del probe, no auth real.
 
 ## A. CURRENT ARCHITECTURE
 

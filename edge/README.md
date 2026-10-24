@@ -68,7 +68,12 @@ IPC/UI offline activos. Schema v6 conserva identidad del reporte y el router
 expone edad monotónica, sin renovar duplicados ni datos tras reinicio. Filas
 anteriores quedan unverified; ver `../docs/project/DESKTOP_LOCAL_OFFLINE_DESIGN.md`.
 
-Verificación vigente por defecto: **227 tests Edge** (**223 pass + 4 skipped**)
+`scripts/profile_recovery_password.py` es un probe opt-in de recursos para el
+perfil de recuperación **propuesto**, no un login ni una selección automática.
+Solo datos sintéticos, sin DB/red/Edge; tests usan un KDF simulado, sin sumar
+hashes costosos a cada CI. Ver `../docs/project/DESKTOP_LOCAL_RECOVERY_PROFILE.md`.
+
+Verificación vigente por defecto: **233 tests Edge** (**229 pass + 4 skipped**)
 y compileall con Python 3.10.11; los harnesses cross-repo MQTT y Sync v1 pasan
 **1/1** cada uno cuando se habilitan explícitamente.
 El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python,
