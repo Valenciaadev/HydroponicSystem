@@ -205,7 +205,13 @@ class SmartRuleRunner:
                 state=winner.target_state,
             )
             await self._coordinator.submit(
-                command, ttl_ms=self._command_ttl_ms, origin="smart_rule"
+                command, ttl_ms=self._command_ttl_ms, origin="smart_rule",
+                local_actor={
+                    "kind": "smart_rule",
+                    "rule_uuid": winner.rule.rule_uuid,
+                    "rule_version": winner.rule.version,
+                    "evidence_key": winner.evidence_key,
+                },
             )
             if winner.target_state == 1:
                 self._store.save_smart_rule_runtime(

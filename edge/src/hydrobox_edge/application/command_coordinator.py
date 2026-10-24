@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from datetime import timedelta, timezone
 from typing import Any
 
 from ..domain.commands import CommandOperation, PhysicalCommand
 from ..domain.errors import CommandHandoffBlocked, StoreError
+from ..domain.local_command_registration import SCHEMA, intent_hash
+from ..domain.sync_v1 import _require_key
 from ..ports.event_store import EventStore
 from ..ports.serial_transport import FrameSender
 from .physical_session import PhysicalSession
@@ -27,6 +30,8 @@ class CommandCoordinator:
         serial: FrameSender,
         store: EventStore,
         session: PhysicalSession,
+        device_key: str | None = None,
+        site_key: str | None = None,
         maximum_ttl_ms: int = 60_000,
         retry_after_ms: int = 750,
         query_after_ms: int = 2_000,
@@ -44,6 +49,8 @@ class CommandCoordinator:
         self._serial = serial
         self._store = store
         self._session = session
+        self._device_key = device_key
+        self._site_key = site_key
         self._maximum_ttl_ms = maximum_ttl_ms
         self._retry_after_ms = retry_after_ms
         self._query_after_ms = query_after_ms
@@ -55,12 +62,20 @@ class CommandCoordinator:
         *,
         ttl_ms: int,
         origin: str = "external",
+        local_actor: Mapping[str, Any] | None = None,
     ) -> CommandDispatch:
         command.validate()
         if type(ttl_ms) is not int or not 100 <= ttl_ms <= self._maximum_ttl_ms:
             raise ValueError("command TTL is outside configured policy")
         if origin not in {"external", "smart_rule"}:
             raise ValueError("unsupported command origin")
+        # Only the existing rule runner supplies local authority here. Recovery
+        # WRITE still needs its separate authentication/arbitration gate.
+        if local_actor is not None and (
+            origin != "smart_rule" or not isinstance(local_actor, Mapping)
+            or local_actor.get("kind") != "smart_rule"
+        ):
+            raise CommandHandoffBlocked("unsupported local command actor")
 
         request = _request_payload(command)
         existing = self._store.command_record(command.command_uuid)
@@ -72,6 +87,31 @@ class CommandCoordinator:
             wire_fields = self._session.command_envelope(ttl_ms)
             wire_fields.update(_wire_request(command))
             payload: dict[str, Any] = {"request": request, "ttl_ms": ttl_ms, "wire_fields": wire_fields}
+            if origin == "smart_rule":
+                _require_key(self._site_key, "site_key")
+                registration = {
+                    "schema": SCHEMA,
+                    "device_key": self._device_key,
+                    "command_uuid": command.command_uuid,
+                    "actuator_key": command.actuator_key,
+                    "command_key": command.operation.value,
+                    "target_state": command.state,
+                    "admitted_at": _timestamp(self._session.clock.now_utc().astimezone(timezone.utc)),
+                    "ttl_ms": ttl_ms,
+                    "physical_session": {
+                        "boot_id": wire_fields["boot_id"],
+                        "edge_session": wire_fields["edge_session"],
+                        "uptime_ms": self._session.current_uptime_ms(),
+                    },
+                    "actor": dict(local_actor) if local_actor is not None else None,
+                }
+                # Existing inbox hashes/stores the entire payload atomically.
+                # No second table, actor backfill or mutable last-intent lookup.
+                payload["local_registration"] = registration
+                payload["local_intent_hash"] = intent_hash(registration)
+                # Site is the authenticated HTTP path, not part of the shared
+                # body/hash. Preserve it too, rather than retargeting history.
+                payload["local_site_key"] = self._site_key
             with self._store.transaction():
                 record = self._store.register_command(
                     command.command_uuid,
@@ -99,6 +139,22 @@ class CommandCoordinator:
             ):
                 raise CommandHandoffBlocked("command idempotency conflict")
             wire_fields = dict(payload["wire_fields"])
+            registration = payload.get("local_registration")
+            if registration is not None:
+                if (
+                    local_actor is None
+                    or registration.get("device_key") != self._device_key
+                    or payload.get("local_site_key") != self._site_key
+                    or payload.get("local_intent_hash") != intent_hash(registration)
+                    or payload["local_intent_hash"] != intent_hash({
+                        **registration, "actor": dict(local_actor),
+                    })
+                ):
+                    raise CommandHandoffBlocked("local command provenance conflict")
+            elif local_actor is not None:
+                # Old records remain explicitly unprovenanced. Never attribute
+                # them using today's rule, user, credential or device settings.
+                raise CommandHandoffBlocked("cannot backfill local command provenance")
 
         status = str(record["status"])
         if status in {"completed", "failed", "expired"}:
@@ -208,6 +264,7 @@ class CommandCoordinator:
                     command,
                     ttl_ms=int(payload["ttl_ms"]),
                     origin=str(record.get("origin", "external")),
+                    local_actor=payload.get("local_registration", {}).get("actor"),
                 )
             )
         return results

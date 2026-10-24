@@ -96,7 +96,10 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             backoff=_backoff(resources),
             after_connect=link.handshake,
         )
-        coordinator = CommandCoordinator(serial=link, store=resources.store, session=session)
+        coordinator = CommandCoordinator(
+            serial=link, store=resources.store, session=session,
+            device_key=config.device_id, site_key=config.site_id,
+        )
         command_ingress = DesktopCommandIngress(coordinator)
         components["command-recovery"] = CommandRecoveryWorker(
             coordinator=coordinator, link=link, clock=clock
