@@ -2,8 +2,10 @@
 
 Actualización2026-10-24: este contrato ya fue publicado (Web591f9f9/Desktop5527208)
 y CI propia funcional pasó; uploader Desktop sigue fallando por cuota. Core v8 y
-guardas de no despacho locales d92f07c/c3a538a verificados: consultar
-DESKTOP_LOCAL_COMMAND_STORAGE.md. Endpoint/transacción/productor siguen pendientes.
+guardas d92f07c/c3a538a ya publicados/verificados. Web66b1333 LOCAL implementa
+endpoint/transacción de registro, Desktop53aa1df valida recibo real con Python.
+Productor Edge/proveniencia antes de I/O siguen pendientes. Detalle actual:
+DESKTOP_LOCAL_COMMAND_STORAGE.md.
 El resto de este archivo conserva la evidencia del corte contractual previo.
 
 2026-10-24. #27/Fase31 abierta. Alcance autorizado: registrar la intención

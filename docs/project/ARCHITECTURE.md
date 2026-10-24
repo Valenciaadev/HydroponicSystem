@@ -70,10 +70,13 @@ real, control local, calendario/cámara ni serial físico por esta implementaci�
 
 DEC-094 autoriza preparar registro de hechos locales sin volver a ejecutarlos.
 Web591f9f9/Desktop5527208 PUBLICADOS definen contrato/validadores puros UUID/actor,
-digests y recibo separado de ACK. Desktopd92f07c/Webc3a538a LOCALES preparan Core v8
+digests y recibo separado de ACK. Desktopd92f07c/Webc3a538a PUBLICADOS preparan Core v8
 aditivo y exclusión por origen del feed/MQTT/selector Core, con recibo inmutable.
-Fresh/upgrade temporales verificados; no DB real, endpoint/productor ni WRITE
-habilitado. Misma API/DB; DESKTOP_LOCAL_COMMAND_STORAGE.md. El despliegue Web nuevo
+Fresh/upgrade temporales verificados. Web66b1333 LOCAL añade endpoint en misma API,
+auth Edge/site/device antes de duplicados y orden histórica+recibo atómicos;
+sin MQTT/desired/ACK.35 HTTP/5 MariaDB por plataforma y harness Python/PHP3 PASS.
+No DB real, productor Edge ni WRITE habilitados; DESKTOP_LOCAL_COMMAND_STORAGE.md.
+El despliegue Web nuevo
 requiere Core v8 explícito antes de activarlo, no migración automática.
 
 ## A. CURRENT ARCHITECTURE

@@ -1,5 +1,61 @@
 # Registro local — almacenamiento Core v8 y frontera de despacho
 
+## Actualización: endpoint API implementado localmente
+
+2026-10-24. Almacenamiento/guardas c3a538a/d92f07c/cfc5049 ya PUBLICADOS y su CI
+funcional pasó; solo falla subida de artefactos por cuota. Web66b1333 y
+Desktop53aa1df LOCALES añaden el endpoint y su prueba transversal, sin deployment.
+
+POST /api/v1/sites/{site_key}/sync/local-commands reutiliza Sanctum, principal
+Edge, scope sync:write, vínculo Core site/device y rate limit existentes.
+Comprueba autoridad antes de buscar incluso un duplicado. Guarda orden histórica
+edge_local+recibo en una transacción; no ControlRepository, MQTT, desired/reported
+ni ACK inferido. Recibo registered201/duplicate200, mismo UUID/hash/fecha original.
+Actor/identidad/cuerpo distinto o UUID central/origen local sin recibo dan409.
+Solo una violación real de unicidad consulta el ganador después de rollback;
+no captura cualquier error como un supuesto duplicado exitoso.
+
+Primer registro usa30d; duplicado exitoso se busca después de auth y antes de edad.
+Cuerpo>4096 da413; contrato/JSON/clave inválidos422; mismatch de dispositivo del
+cuerpo403, binding no autorizado404/config incompleta503. Fallos PDO/SQL503 sin
+diagnósticos privados ni recibo ficticio. Expiración conserva admitted_at+TTL,
+incluido intent vencido; overflow DATETIME se rechaza, no retima historia.
+Sin política adicional de reloj futuro sobre Sync v1. Web exige Core v8 explícito
+antes de desplegar, no auto-migración ni nuevo schema en esta unidad.
+
+Pruebas finales:
+
+- Laravel completo Windows462 PASS/4197 aserciones20.81s. Linux completo461
+  PASS/4192 en238.55s antes de añadir el caso PDO final; luego35 casos HTTP finales
+  PASS/168 en38.68s Linux, incluido PDO. Sin omisiones nuevas.
+- 35 casos HTTP incluyen ambos actores,46 mutaciones compartidas, token sintético
+  REAL revocado, scope/clase/sitio/dispositivo,30d/retry, payload, rollback,
+  conflictos y Sync físico separado que no cambia reported/desired ni recibo.
+- MariaDB10.6.23 con SQL Core canónico:5 pruebas/34 aserciones PASS Windows4.53s
+  y Linux55.93s. Procesos PHP separados intercalan tras SELECT vacío real: duplicado
+  idéntico, otro actor, central/local en ambos sentidos y fallo de recibo.
+  DB RAM/guard de propiedad, sin env real, volúmenes persistentes ni SQL simulado.
+  Linux usa solo loopback compartido entre contenedores, sin puertos publicados.
+- Harness Edge→Laravel existente ampliado:3 PASS2.543s Windows con recibo real
+  validado por Python después de perder respuesta. Un registro central, cero
+  MQTT, desired intacto y ningún command en ejecutor Edge. Stdin/kernel Laravel,
+  no red HTTP/TLS/hardware. Nuevo caso comparte opt-in del harness, no se oculta
+  en su ejecución explícita; la suite Edge normal lo omite como sus otros casos.
+- Contratos/pins7 PASS0.467s, mirrors/ContractsOnly/Pint/py_compile/PS syntax/diff
+  PASS. CI existente añade MariaDB/PDO MySQL y reemplaza ausencia de ruta por
+  pruebas de autorización/registro; no workflow ni dependencia de aplicación nuevos.
+
+Primer negativo HTTP se codificaba con postJson, que transformaba1.0 en1; fixture
+corregido para preservar el token decimal, sin relajar producto. Fixture Sync
+manual falló422 por UUID de batch arbitrario; usa batchUuidFor existente y pasa,
+sin modificar el contrato. No errores pendientes de este bloque.
+
+No productor Edge, WRITE manual ni I/O físico activados. Sigue publicación/CI
+propia y proveniencia inmutable antes de I/O en el owner/store existente; luego
+consumidor de recibo y gate de resultados. No inferir actores viejos. #27 abierta.
+
+## Corte anterior: almacenamiento (evidencia histórica)
+
 2026-10-24. #27/Fase31 OPEN. Webc3a538a y Desktopd92f07c LOCALES, sin publicar.
 Continúan DEC-094; no habilitan endpoint, WRITE, arbitraje ni hardware offline.
 SQL canónico en database/core; especificación Web docs/sync/local-command/v1/STORAGE.md.

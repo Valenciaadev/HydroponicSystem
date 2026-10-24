@@ -6,12 +6,13 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Vigente2026-10-24:** contrato publicado y CI propia funcional PASS (uploader
-Desktop falla solo por cuota). Core v8/recibo inmutable y guardas no replay
-preparados localmente en Desktopd92f07c/Webc3a538a:42 integridad+45 SQL nuevas,
-428 Laravel Windows/42 focales Linux y fronteras PASS. Sin DB real ni endpoint/
-productor/WRITE activos. Sigue push/CI y transacción de registro en misma API;
-no nueva arquitectura. DESKTOP_LOCAL_COMMAND_STORAGE.md detalla evidencia/gates.
+**Vigente2026-10-24:** Core v8 y guardas publicados; CI propia funcional PASS,
+cuota impide artifacts. Web66b1333/Desktop53aa1df LOCALES implementan registro
+transaccional en MISMA API y harness de recibos sin replay.462 Laravel Windows,
+Linux completo461+35 focales finales,5 MariaDB por plataforma y3 cross-repo PASS.
+Sin DB real, productor Edge, WRITE ni hardware activos. Sigue push/CI y persistir
+intención/autor en owner/SQLite Edge ANTES de I/O, no otra arquitectura.
+DESKTOP_LOCAL_COMMAND_STORAGE.md detalla evidencia/gates. #27 sigue abierta.
 Los apartados siguientes conservan el historial de cortes anteriores.
 
 **Último corte2026-10-24 (registro local):** auditoría/fix publicados y Web CI verde;

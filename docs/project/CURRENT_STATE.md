@@ -1,6 +1,45 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-24 — Core v8 local y exclusión de despacho verificados.**
+**Checkpoint 2026-10-24 — registro API local implementado, productor Edge pendiente.**
+Base publicada Desktop cfc5049/Web c3a538a. Nuevos LOCALES Web 66b1333 y Desktop
+53aa1df; este commit actualiza continuidad. Mobile 196229b sin cambios. No DB
+persistente, credencial, servidor, Jetson ni hardware modificados.
+
+Push autorizado c3a538a + d92f07c/cfc5049 cumplido. Web CI40133079217 SUCCESS:
+428 Laravel/4029 aserciones,12 MariaDB/100,20 frontend,build/audit0.
+Desktop ecosystem40133086327 sobre cfc5049: verificaciones SUCCESS; job/global
+FAILURE solo cuota uploader21:22:41Z. Protocol18,Edge359/7 skips7.035s,peer2,
+Desktop2356/9 skips157.686s,Web166/2506,45 SQL fresh/upgrade PASS y Android
+BUILD SUCCESSFUL6m32s; harness2 PASS0.528s,contrato7/ecosistema7 pasos PASS.
+CI nativa40133086309: AMD64 lifecycle/build/runtime/instance lock PASS,40 focales
+y2168/12 skips273.476s; ARM64 build/runtime PASS,2115/12 skips215.884s+36 focales.
+Ambos jobs fallan SOLO uploader/cuota; media opcional AMD64 no ejecutada tras él.
+Sin rerun/borrado/pago ni verde integral. Estas CI NO cubren los commits nuevos.
+
+Web66b1333 implementa POST sync/local-commands en MISMA API: principal Edge,
+scope/vínculo sitio/dispositivo antes de consultar duplicados; no cuenta humana.
+Orden histórica+recibo atómicos; UUID/cuerpo/actor ajenos409. Reintento idéntico
+devuelve fecha/hash originales incluso tras30d; primer registro conserva ventana.
+Sin MQTT/desired/reported/ACK fabricado ni despacho. SQL/PDO503 sanitizado, rollback
+y Core v8 requerido. Sin migración SQL nueva ni otra API/DB/dependencia de app.
+
+Windows Laravel final462 PASS/4197 aserciones20.81s; Linux completo461/4192
+238.55s antes del caso PDO final, luego35 focales finales/168 PASS38.68s.
+MariaDB real canónico5/34 PASS Windows4.53s/Linux55.93s (carreras y rollback,
+workers separados, sin simular SQL). Harness Edge/Laravel real stdin/SQLite3
+PASS2.543s: recibo PHP validado por Python tras respuesta perdida, cero despacho.
+Contratos/pin7 PASS0.467s; Pint/py_compile/PS syntax/diff/ContractsOnly PASS.
+CI existente incorpora5 MariaDB,35 HTTP y PDO MySQL en su entorno, sin workflow nuevo.
+Detalle y fallos de fixtures corregidos: DESKTOP_LOCAL_COMMAND_STORAGE.md.
+
+Siguiente: solicitar push Web66b1333 y Desktop53aa1df + continuidad (Web primero
+por pin), comprobar CI propia y después persistir intención/actor originales
+en el MISMO owner/SQLite Edge antes de I/O. Consumidor/recibo durable antes de
+resultados siguen pendientes; no reconstruir actores antiguos ni bloquear
+telemetría. Arbitraje WRITE/control manual/cámara/calendarios/HIL/manuales y
+aceptación siguen pendientes. #27/Fase31 OPEN; no necesitas actuar en Jetson.
+
+**Corte anterior (histórico) — almacenamiento entonces local, ya publicado:**
 Ramas Desktop feature/db-v2/Web feature-valencia. Nuevos LOCALES Desktopd92f07c
 y Webc3a538a; continuidad en este commit. Árboles limpios al cerrar, Mobile196229b
 sin cambios. No DB persistente, Jetson, credencial ni hardware modificados.
