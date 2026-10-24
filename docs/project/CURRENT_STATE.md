@@ -1,10 +1,13 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — STATE v6 publicado; recuperación local PROPUESTA.**
+**Checkpoint2026-10-23 — perfil aceptado; base de recuperación LOCAL8b83755.**
 Push autorizado479f2a1/c4ce197/2cbdb28 cumplido a Desktop origin/feature/db-v2.
-CI propia40054742928 sobre2cbdb28 EN CURSO; no adjudicar resultado previo.
-CI anterior40052978170 sobre9bab172 pasó verificaciones del ecosistema y falló
-solo uploader/cuota. Sin nueva CI nativa por estos paths. Última nativa40037547116
+CI propia40054742928 sobre2cbdb28 terminó: verificaciones del ecosistema PASS,
+job/global FAILURE SOLO uploader/cuota. Mirrors/Sync v1/MQTT mTLS/Protocol18
+PASS; Edge227 enumerados/4 skips5.395s, Desktop2321/9 skips247.192s, peer2 PASS,
+Web131/2152 aserciones y Android BUILD SUCCESSFUL8m48s; contrato7/ecosistema6
+pasos PASS. No rerun/borrado/pago. No cubre72d6ee2/9992414/8b83755 locales.
+Sin nueva CI nativa por estos paths. Última nativa40037547116
 sobre0e48062: build/runtime/lifecycle AMD64/ARM64 PASS, uploader/cuota FAILURE,
 media AMD64 SKIPPED después del uploader. Sin rerun/borrado/pago/deployment/HIL.
 
@@ -56,7 +59,8 @@ Auditoría offline sobre0e48062: DESKTOP_LOCAL_OFFLINE_DESIGN.md publicado7e9337
 usuario acepta canal IPC Unix (DEC-091), todavía no activo. Reusar store/coordinador
 interno a Jetson, sin otra API HTTP/DB/runtime. Recuperación explícita y limitada,
 lecturas automáticas; nunca fallback de WRITE online ambiguo. No decisiones
-aceptadas de endpoint/hash/TTL/permisos por este diseño. Hallazgo estático:
+aceptadas de endpoint/hash/TTL/permisos por esa auditoría inicial; DEC-092 fija
+después el perfil de recuperación limitado. Hallazgo estático:
 SyncIngestRepository exige command_uuid previo en Core; órdenes locales/reglas
 Edge necesitan registro aditivo de intención como hecho, NO reenviar ejecución.
 Antes de WRITE: contrato/arbitraje/identidad local y receipt antes de resultados.
@@ -92,8 +96,9 @@ Final227 enumerados/223 PASS/4 opt-in skips Windows13.362s/Linux sin red33.053s;
 real contra Laravel/SQLite temporal1/1 PASS2.970s. Compileall/6 py_compile/pip
 check/diff PASS. El primer fallo de aserción CLI schema5 fue corregido a6;
 la carrera se corrigió, no se añadieron skips. Evidencia/límites en diseño sección9.
-Upgrade real exige respaldo SQLite consistente; binario v5 rechaza v6, rollback
-requiere respaldo compatible preservando evidencia posterior, no borrar columnas.
+Upgrade real exige respaldo SQLite consistente; binarios anteriores rechazan
+schema posterior. Rollback requiere respaldo compatible preservando evidencia
+posterior, no borrar tablas/columnas. El nuevo corte local usa v7, descrito abajo.
 
 72d6ee2 LOCAL añade solo probe opt-in de scrypt128/64 MiB, sin Edge/DB/red ni
 credenciales reales, configuración/dependencias o selección/fallback automáticos.
@@ -102,21 +107,38 @@ Linux414.098/352.105ms. Memoria estimada, NO RSS ni aceptación Jetson. Seis tes
 del probe usan KDF simulado; final233 enumerados/229 PASS/4 opt-in skips ambos:
 Windows14.007s/Linux24.538s. Compileall/2 py_compile/pip check/diff PASS.
 
-DESKTOP_LOCAL_RECOVERY_PROFILE.md / DEC-092 Proposed: scrypt64 MiB fijo (stdlib),
+DESKTOP_LOCAL_RECOVERY_PROFILE.md / DEC-092 Accepted por respuesta explícita:
+scrypt64 MiB fijo (stdlib),
 password15–128 caracteres, sesión8h/idle30min con polling válido como uso, cinco
 fallos/5min => espera30s sin bloqueo permanente; un hash off-loop sin cola.
-Confirmación funcional solicitada al usuario, aún no recibida; no implementar
-auth/credenciales o declarar estos parámetros aceptados por este registro.
-Primer slice tras aceptación: formato/credencial/migración aditiva y política
-de sesiones/intentos con fakes/SQLite temporal, sin listener/provisión real.
-Después IPC autenticado solo lectura de sensores/estado, con refresco automático;
-no arbitraje WRITE/control físico o preview local implícitos. Detalle en perfil.
+No altera login API ni detiene cultivo/cámara por logout/expiración.
 
-Git: origin2cbdb28;72d6ee2 y este registro locales, sin publicar.
+8b83755 LOCAL implementa formato validado, hasher por puerto, sesiones opacas
+solo memoria ligadas a canal/generación, tiempos monotónicos y hasta4 sesiones.
+SQLite v7 añade una tabla vacía, sin crear usuario por defecto; cuenta propia y
+guard durable reutilizan único store/journal, sin nuevos eventos Sync/outbox.
+Admisión de intento se persiste antes del hash, sin mantener tx durante worker;
+cancelar no libera el slot ni borra el intento. Éxito confirma auditoría antes
+de grant. Giro de credencial/cierre durante verificación no crea permiso tardío.
+Cancelación al entregar elimina solo grant nuevo, conserva otro visor.
+Instalar credencial es puerto confiable de owner: NO CLI/root/peer OS validados
+ni reset expuesto. Sin composition runtime/IPC/UI/provisión real/hardware nuevos.
+
+30 casos nuevos:263 enumerados/259 PASS/4 skips Windows13.466s y Linux sin
+red27.108s. Sin nuevas omisiones; fakes para carga del KDF en suite. Scrypt real+
+servicio+SQLite privado temporal1/1 PASS ambos, solo frase sintética. Fresh/v1/
+v5/v6 upgrade y rollback DDL fallido PASS.15 fronteras Desktop↔Edge PASS0.163s,
+Sync v1 real contra Laravel temporal1/1 PASS1.157s; compileall/5 py_compile/pip
+check/diff PASS. Inicial importación de adapter desde application detectada por
+guarda de capas y corregida; cancelación al entregar reprodujo grant huérfano
+y se corrigió. No fallos ocultados ni timeout ampliado. Ninguna DB persistente.
+
+Git: origin2cbdb28;72d6ee2/9992414/8b83755 y este registro locales, sin publicar.
 Webde771ea/Mobile196229b limpios/sin cambios nuevos. Sin tests/observador locales
-activos; CI remota propia en curso al checkpoint (02:44UTC/20:44 local).
-Gates: confirmación del perfil funcional; push nuevo con permiso. Releer resultado
-de40054742928 antes de publicar otro checkpoint, sin duplicar ejecuciones.
+activos. Gate: autorización de push nuevo; verificar SU CI ecosystem antes de
+conectar canal. Después contrato IPC acotado/versionado de autenticación/lectura
+y pruebas Linux de peer/permisos; integrar servicio sin segundo owner/DB/API.
+Pantalla con actualización automática después; no WRITE o preview local implícitos.
 El spine ya ejecuta verificador completo Edge; no otro workflow requerido.
 Offline obligatorio, apagado explícito seguro, captura/WHIP/relay/servicio Jetson,
 auditoría/manuales y aceptación física siguen pendientes. B/#27/Fase31 OPEN.

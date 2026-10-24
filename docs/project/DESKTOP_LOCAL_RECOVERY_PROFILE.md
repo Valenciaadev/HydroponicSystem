@@ -1,9 +1,10 @@
-# #27 — Perfil propuesto de recuperación local
+# #27 — Perfil de recuperación local
 
-2026-10-23. **PROPUESTO, NO ACTIVADO.** Continúa DEC-088/091; no sustituye
-el login API B. Los límites visibles al operador se enviaron al usuario para
-confirmación antes de implementar autenticación. Sin provisión real, listener,
-sesión local disponible en UI, control físico ni credenciales nuevas.
+2026-10-23. **PERFIL FUNCIONAL ACEPTADO; BASE LOCAL8b83755, NO ACTIVADA.**
+Usuario responde explícitamente que acepta sesión/intentos y primera conexión
+solo lectura (DEC-092). Continúa DEC-088/091; no sustituye el login API B.
+Sin provisión real, listener, sesión local disponible en UI, control físico ni
+credenciales reales nuevas. La base interna no demuestra permisos IPC del SO.
 
 ## 1. Qué cambia y qué no
 
@@ -17,16 +18,16 @@ Cerrar/vencer esta sesión solo retira sus permisos y su visor. Edge, reglas y
 fuente de cámara para otros consumidores siguen independientes, como DEC-090.
 No apagar seis actuadores, detener cultivo o revocar familias API de terceros.
 
-## 2. Credencial y almacenamiento propuestos
+## 2. Credencial y almacenamiento
 
 - Sin contraseña universal ni creación al primer login. Provisión/rotación
   explícita por administrador del SO, con permiso para actuar sobre ese equipo.
-  La herramienta no acepta contraseña por argumento, URL o variable de entorno;
+  La futura herramienta no debe aceptar contraseña por argumento, URL o variable de entorno;
   entrada oculta/confirmada o descriptor seguro, nunca logs/Git/JSON de diagnóstico.
 - Contraseña/frase de 15–128 caracteres, hasta 512 bytes UTF-8; permitir espacios
   y Unicode, sin trim/truncamiento/normalización implícita ni reglas arbitrarias
   de mayúsculas/símbolos. Recomendar una frase única guardada fuera del equipo.
-- Perfil fijo candidato: `scrypt`, `N=65536`, `r=8`, `p=2`; salt aleatorio de
+- Perfil fijo implementado localmente: `scrypt`, `N=65536`, `r=8`, `p=2`; salt aleatorio de
   16 bytes, derivado de 32 bytes, comparación constante con `compare_digest`.
   OpenSSL `maxmem=96 MiB` explícito. Memoria principal estimada de 64 MiB, NO
   garantía de RSS total. No SHA simple, copia de password Laravel ni token API.
@@ -35,7 +36,7 @@ No apagar seis actuadores, detener cultivo o revocar familias API de terceros.
   declara Paho: la elección evita sumar otra biblioteca para una única cuenta.
   No es una alegación de superioridad de scrypt ni certificación FIPS.
 - Salt, derivado, versión del formato/perfil y generación de credencial se
-  guardarán en el SQLite privado existente; no DB nueva. Validar tamaños/perfil
+  guardan mediante el SQLite existente (v7); no DB nueva. Validar tamaños/perfil
   exactos antes de derivar: una fila corrupta no elige coste ilimitado ni algoritmo.
   No credencial válida => recuperación no disponible, nunca alta automática.
 - Provisión/rotación será serializada por el único owner Edge, con autorización
@@ -50,16 +51,16 @@ Referencia criptográfica: [OWASP Password Storage](https://cheatsheetseries.owa
 y [hashlib de Python 3.10](https://docs.python.org/3.10/library/hashlib.html).
 El límite de longitud se apoya en [OWASP Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html).
 
-## 3. Sesiones e intentos: propuesta funcional pendiente de aceptación
+## 3. Sesiones e intentos aceptados
 
-| Comportamiento | Propuesta | Motivo y límite |
+| Comportamiento | Política | Motivo y límite |
 |---|---|---|
 | Duración máxima | 8 horas desde autenticación | Limita sesión abandonada; después se vuelve a autenticar, nunca detiene Edge. |
 | Inactividad | 30 minutos desde petición autenticada válida | El refresco automático cuenta: observar sensores no exige pulsar Actualizar o simular actividad. Ocultar/cerrar deja de renovar. Límite absoluto sigue vigente. |
 | Intentos | Cinco contraseñas incorrectas dentro de cinco minutos => espera de 30 segundos | Frena ensayo local sin reset remoto ni bloqueo permanente. Una nueva contraseña incorrecta durante la ventana repite la espera; peticiones durante espera no la prolongan. |
 | Coste simultáneo | Un hash en segundo plano, sin cola de hashes | Peticiones extra reciben ocupado; desconectar/cancelar no libera el slot hasta terminar la derivación iniciada. No hash en event loop de comandos. |
 
-Estos tiempos son decisiones propuestas para HydroBox, NO números prescritos
+Estos tiempos son decisiones aceptadas para HydroBox, NO números prescritos
 por OWASP. La recomendación general es limitar intentos y aplicar expiración
 por servidor; [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
 
@@ -119,16 +120,32 @@ Si no cumple, revisar perfil/recursos: no bajar coste o cambiar a hash débil
 automáticamente. No se solicita instalar librerías, cambiar JetPack o provisionar
 credenciales reales para ejecutar este probe sintético.
 
-## 5. Secuencia inmediata y pruebas de aceptación
+## 5. Base implementada y siguiente integración
 
-1. Confirmar comportamiento de sección3 y perfil técnico de sección2. La
-   propuesta no equivale a aprobación del usuario por estar en un commit.
-2. Implementar credencial/formato, persistencia/migración aditiva y política de
-   sesión/intentos con fakes y SQLite temporal, sin listener ni provisión real.
-3. Probar contraseña incorrecta, corrupción, coste desconocido, límites exactos,
-   giro/retroceso de reloj, restart, busy/cancelación, logout/rotación durante
-   verificación y storage lleno. Verificación en worker sin bloquear heartbeat.
-4. Conectar IPC autenticado solo lectura: permisos/peer de Linux real, sesiones
+8b83755 implementa formato/credencial, persistencia aditiva y política de
+sesiones/intentos, todavía sin composition root ni listener. El store vacío no
+crea cuenta. La instalación interna es un puerto confiable del owner, NO un
+endpoint de reset ni una comprobación de privilegios del SO ya disponible.
+La futura herramienta debe comprobar autoridad administrativa antes de usarlo.
+
+Un worker de hash, sin cola; hasta cuatro sesiones en memoria sin expulsar las
+anteriores para admitir otra. El canal es un objeto opaco emitido por el futuro
+servidor después de validar peer, no un UID/rol proporcionado por el cliente.
+Reserva de intento y journal se confirman antes del hash; éxito limpia la reserva
+solo tras confirmar auditoría. Cancelación/error/restart dejan evidencia, no
+reinician el contador. Desconectar no libera el worker hasta que termina.
+Una cancelación justo al entregar retira únicamente el grant nuevo.
+
+El primer verificador detectó una importación de adapter desde application indebida;
+se corrigió exigiendo hasher por puerto. La prueba de cancelación al entregar
+reprodujo un grant huérfano antes de la corrección; ambos fallos quedan corregidos,
+sin omitir casos ni ampliar timeouts. No son fallos ajenos al nuevo código.
+
+Siguiente unidad:
+
+1. Verificar CI propia tras push autorizado; no atribuir la CI2cbdb28 a8b83755.
+2. Conectar IPC autenticado solo lectura: contrato acotado/versionado, permisos/
+   peer de Linux real, sesiones
    no transferibles y snapshots de sensores/estado; UI con refresco automático.
    No control físico, reset administrativo o cámara local implícitos.
 
@@ -141,3 +158,13 @@ Validación final local: seis pruebas nuevas; suite Edge233 enumerados/229 PASS/
 4 opt-in skips Windows14.007s y Linux sin red24.538s. Compilación/pip check/diff
 PASS. Las cuatro omisiones históricas siguen siendo dos peers firmware, MQTT
 y Sync cross-repo; no se añadieron skips. CI del probe aún no publicada.
+
+Base8b83755:30 casos nuevos;263 enumerados/259 PASS/4 opt-in skips en
+Windows13.466s/Linux sin red27.108s. Las mismas cuatro omisiones históricas.
+Fresh/upgrade v1/v5/v6 y rollback de DDL fallido comprobados con SQLite temporal.
+Scrypt real + servicio + SQLite privado temporal pasan1/1 Windows y1/1 Linux:
+contraseña incorrecta/correcta, scopes, cierre y outbox vacía. Ninguna frase se
+instaló en una DB persistente.15 fronteras Desktop↔Edge y harness Sync v1 contra
+Laravel temporal1/1 PASS1.157s; compileall/5 py_compile/pip check/diff PASS.
+Upgrade real exige respaldo consistente; binarios v6 rechazan v7. No rollback
+mediante DROP de tabla ni pérdida silenciosa de auditoría posterior.

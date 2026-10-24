@@ -570,10 +570,14 @@ c4ce197 publicado completa metadatos/edad de STATE con SQLite v6 aditivo y cache
 monotónica.479f2a1 corrige clasificación de handshake incompleto antes de
 validar capabilities.227 enumerados/223 PASS/4 skips Windows/Linux y harness
 Sync v1 real1/1 PASS. No listener/UI offline ni deployment; perfil de
-recuperación/canal autenticado siguen pendientes. DEC-092 Proposed concreta
-perfil/recursos, pendiente de aceptación;72d6ee2 local añade probe opt-in, no
+recuperación/canal autenticado siguen pendientes. DEC-092 Accepted concreta
+perfil/recursos;72d6ee2 local añade probe opt-in, no
 autenticación.233 enumerados/229 PASS/4 skips Windows/Linux. Perfil y pruebas
 en DESKTOP_LOCAL_RECOVERY_PROFILE.md; no nueva issue ni permisos activos.
+8b83755 local implementa credencial, sesiones/intentos y SQLite v7 aditivo;
+263 enumerados/259 PASS/4 skips Windows/Linux; scrypt real+store temporal PASS.
+Sin composition/IPC/UI offline ni provisión real. Siguiente slice: canal
+autenticado solo lectura, no control físico ni cierre de #27.
 
 Checkpoint final: `f61704e` completa Preferencias; `76f3302` corrige fuente
 grande. 200/200 Python

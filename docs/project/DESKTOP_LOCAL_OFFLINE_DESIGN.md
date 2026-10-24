@@ -3,8 +3,9 @@
 2026-10-23. **CANAL IPC ACEPTADO; PROYECCIÓN Y ESTADO v6 PUBLICADOS.**
 Aplica DEC-032/033/035/036/037/088/090. El alcance funcional offline está
 aceptado y el usuario aprobó el canal IPC descrito en sección2. No hay listener
-ni UI offline conectados; seguridad concreta, parámetros de sesión y contratos
-adicionales siguen sujetos a diseño. No autoriza deployment/HIL.
+ni UI offline conectados. Perfil de credencial/sesión aceptado DEC-092 y base
+interna local8b83755; RPC/provisión y contratos adicionales siguen sujetos a
+diseño. No autoriza deployment/HIL.
 
 ## Resultado para la persona usuaria
 
@@ -30,7 +31,7 @@ Auditoría estática sobre Desktop `0e48062` y Web `de771ea`:
 
 | Capacidad | Base existente | Trabajo necesario para #27 |
 |---|---|---|
-| Persistencia local | `edge/.../adapters/sqlite/event_store.py`, WAL, journal/outbox/receipts; v6 publicado c4ce197 | No otra DB. Proyecciones acotadas y futura identidad/auditoría local. |
+| Persistencia local | `edge/.../adapters/sqlite/event_store.py`, WAL, journal/outbox/receipts; v6 publicado c4ce197, v7 local8b83755 | No otra DB. Credencial/intentos locales con base implementada; falta conectar acceso. |
 | Sensores/estado | `latest_telemetry`, `reported_state`, sesión física y health | Snapshot local autenticado que compare sesión/boot/freshness. El último valor persistido por sí solo no demuestra señal viva. |
 | Control | `CommandCoordinator`, `PhysicalSession`, un writer serial y `DesktopCommandIngress` interno | Autorización humana local y admisión auditada; el ingress actual NO autentica y no debe exponerse directamente. |
 | Reconexión | `SyncCoordinator`, mapper v1 e inbox compartido MQTT/catch-up | Registrar órdenes nacidas localmente antes de proyectar sus resultados centrales; no recrearlas como solicitudes de ejecución. |
@@ -88,7 +89,8 @@ ni cambiar baseline Python/dependencias por esta auditoría.
 ## 3. Recuperación limitada
 
 Perfil concreto propuesto, medición sintética y gates: [perfil de recuperación](DESKTOP_LOCAL_RECOVERY_PROFILE.md),
-DEC-092 Proposed. No está aceptado/activado ni cambia las restricciones siguientes.
+DEC-092 Accepted (perfil funcional), base interna local8b83755. Aún sin
+listener/UI/provisión real; no cambia las restricciones siguientes.
 
 - Provisión/rotación mediante herramienta administrativa local explícita, no
   botón sin autenticar ni alta automática desde correo/token API. Sin password

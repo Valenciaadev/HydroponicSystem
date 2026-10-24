@@ -1670,22 +1670,26 @@ Revisable: Yes
 
 ## DEC-092 — Perfil limitado de recuperación local
 
-Status: Proposed (2026-10-23; confirmación funcional solicitada, no recibida)
+Status: Accepted (2026-10-23, respuesta explícita del usuario al perfil funcional)
 
-Decision: Propuesta en DESKTOP_LOCAL_RECOVERY_PROFILE.md: credencial exclusiva
+Decision: Usuario acepta el comportamiento de DESKTOP_LOCAL_RECOVERY_PROFILE.md:
+contraseña propia de al menos15 caracteres, sesión8h/idle30min con refrescos
+automáticos como uso, cinco fallos/5min => espera30s sin bloqueo permanente.
+Comenzar por sensores/estado solo lectura, sin control físico. Credencial exclusiva
 por Jetson con scrypt fijo64 MiB, salt aleatorio y sin nueva dependencia;
-sesión8h/idle30min, refrescos automáticos cuentan como uso; cinco contraseñas
-incorrectas/5min implican espera30s, sin bloqueo permanente. Un hash off-loop,
+un hash off-loop,
 sin cola, sesiones ligadas al peer/canal/generación. Primera conexión solo
 sensores/estado read-only. No cambia login API ni añade control físico.
 
 Reason: Concretar recursos/abuso y comportamiento visible sin convertir acceso
 de recuperación en otro administrador central o fuente de trabajo bloqueante.
 
-Consequences:72d6ee2 solo mide dos candidatos sintéticos; no activa hash/login/
-credenciales en producto. Laptop Windows/Linux no valida recursos Jetson. Los
-límites funcionales y perfil se someten a aceptación antes de implementarlos;
-provisión real, IPC administrativo, arbitraje WRITE/cámara y hardware conservan
-sus gates. No tokens API guardados, fallback silencioso o segunda DB.
+Consequences:72d6ee2 solo mide candidatos sintéticos;8b83755 implementa localmente
+credencial, SQLite v7 aditivo y servicio de sesiones/intentos sin listener ni UI.
+Hasher por puerto explícito, un worker sin cola y reserva durable antes del hash;
+reinicio/cancelación no borran intentos. Datos de sesiones solo memoria. Perfil
+de coste fijo stdlib; no downgrade automático. Laptop Windows/Linux no valida
+recursos Jetson. Provisión real, IPC administrativo, arbitraje WRITE/cámara y
+hardware conservan sus gates. No tokens API guardados, fallback o segunda DB.
 
 Revisable: Yes

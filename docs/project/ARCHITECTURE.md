@@ -23,9 +23,13 @@ c4ce197 publicado conserva identidad física/edad de STATE mediante SQLite v6 y
 cache monotónica del router, con upgrade/filas antiguas no verificadas.479f2a1
 publicado difiere órdenes durante negociación, sin cambiar validación posterior.
 227 enumerados/223 PASS/4 skips Windows/Linux; sin listener/UI offline ni HIL.
-Perfil de recuperación DEC-092 Proposed, sin aceptación funcional ni activación.
+Perfil de recuperación DEC-092 Accepted, todavía sin activación.
 72d6ee2 local solo añade probe sintético opt-in; no carga hashes en runtime/CI.
 233 enumerados/229 PASS/4 skips Windows/Linux con tests del probe, no auth real.
+8b83755 local implementa credencial/sesiones/intentos con SQLite v7 aditivo y
+hasher por puerto, un worker acotado.263 enumerados/259 PASS/4 skips Windows/
+Linux; scrypt real con SQLite temporal PASS ambos. Sin composition/IPC/UI ni
+credenciales reales; conserva el único owner/store. Provisión OS pendiente.
 
 ## A. CURRENT ARCHITECTURE
 
@@ -539,7 +543,7 @@ relay, captura/publicación física, Jetson y deployment siguen gated.
 ### Edge moderno actual — IMPLEMENTADO / SIMULATION ONLY
 
 `edge/` es un paquete independiente del Desktop: configuración tipada, health,
-SQLite v6 journal/inbox MQTT+commands/outbox/batches/Smart Rules y codec v1
+SQLite v7 journal/inbox MQTT+commands/outbox/batches/Smart Rules/recuperación local y codec v1
 propio contra golden fixtures.
 Los coordinadores de sesión, comandos, ACK/ERROR, reported state, telemetría y
 sync se prueban con fakes. `PhysicalLink` ya compone un único reader serial,

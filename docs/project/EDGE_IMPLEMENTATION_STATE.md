@@ -1,9 +1,15 @@
 # HD-007 — Evidencia de cierre y límites
 
-Actualización operativa2026-10-23 / #27: c4ce197 LOCAL añade SQLite v6 y edad
+Actualización operativa2026-10-23 / #27:8b83755 LOCAL añade credencial/sesiones/
+intentos de recuperación y SQLite v7 aditivo, sin provisionar cuenta ni conectar
+runtime/IPC/UI. Perfil funcional DEC-092 aceptado por el usuario.263 enumerados/
+259 PASS/4 skips Windows/Linux; scrypt real+SQLite temporal1/1 PASS ambos.
+No nueva aceptación HIL ni servicio de recuperación activo en la Jetson.
+
+Corte previo: c4ce197 PUBLICADO añade SQLite v6 y edad
 monotónica de STATE; datos anteriores conservados sin identidad inventada,
-upgrade probado desde v1/v5 y rollback del DDL fallido.479f2a1 LOCAL difiere
-órdenes durante handshake antes de validar capabilities. Suite Edge actual:
+upgrade probado desde v1/v5 y rollback del DDL fallido.479f2a1 PUBLICADO difiere
+órdenes durante handshake antes de validar capabilities. Suite Edge en ese corte:
 227 enumerados/223 PASS/4 opt-in skips Windows y Linux sin red; Sync v1 contra
 Laravel temporal1/1 PASS. Sin listener local, UI offline ni deployment/HIL.
 El historial siguiente conserva los cortes de cada fase, no conteos vigentes.

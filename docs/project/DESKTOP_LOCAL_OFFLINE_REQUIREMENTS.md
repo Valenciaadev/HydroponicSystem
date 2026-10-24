@@ -12,8 +12,9 @@ registro local siguen pendientes; no listener ni autenticación activos.
 774f3e0 publicado implementa la proyección pura; c4ce197 publicado conserva
 identidad/edad del estado reportado en SQLite v6 y cache monotónica. No pantalla
 offline disponible ni acceso autenticado ya conectado. Detalle en el diseño.
-DEC-092 Proposed concreta perfil de recuperación, pendiente de aceptación;
-medición sintética72d6ee2 no instala credenciales ni implementa el acceso.
+DEC-092 Accepted concreta perfil de recuperación; base interna8b83755 añade
+credencial/sesiones/intentos con SQLite v7 aditivo. No conecta IPC/UI ni instala
+credenciales reales; pruebas/margen operativo en DESKTOP_LOCAL_RECOVERY_PROFILE.md.
 
 ## Alcance aceptado
 

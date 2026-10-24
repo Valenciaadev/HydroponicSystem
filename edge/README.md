@@ -14,7 +14,7 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
-- SQLite local con WAL, schema v6, journal, inbox MQTT/commands, batches, outbox
+- SQLite local con WAL, schema v7, journal, inbox MQTT/commands, batches, outbox
   idempotente, retry, receipts terminales y copia/runtime durable de Smart Rules.
 - Health separa storage, hardware y conectividad remota.
 - Logging JSON/texto redacta campos sensibles.
@@ -64,16 +64,20 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 
 La proyección local de lecturas (`domain/local_snapshot.py`) prepara DTOs
 inmutables de sensores/estado sin I/O ni controlar hardware. No hay aún canal
-IPC/UI offline activos. Schema v6 conserva identidad del reporte y el router
+IPC/UI offline activos. Desde schema v6 se conserva identidad del reporte y el router
 expone edad monotónica, sin renovar duplicados ni datos tras reinicio. Filas
 anteriores quedan unverified; ver `../docs/project/DESKTOP_LOCAL_OFFLINE_DESIGN.md`.
 
 `scripts/profile_recovery_password.py` es un probe opt-in de recursos para el
-perfil de recuperación **propuesto**, no un login ni una selección automática.
+perfil de recuperación aceptado, no un login ni una selección automática.
 Solo datos sintéticos, sin DB/red/Edge; tests usan un KDF simulado, sin sumar
 hashes costosos a cada CI. Ver `../docs/project/DESKTOP_LOCAL_RECOVERY_PROFILE.md`.
 
-Verificación vigente por defecto: **233 tests Edge** (**229 pass + 4 skipped**)
+La base interna `application/local_recovery.py` implementa credencial y sesiones
+solo lectura (DEC-092), con un hash off-loop, intentos durables y SQLite v7 sin
+cuenta por defecto. No está conectada a runtime/IPC/UI y no provisiona el equipo.
+
+Verificación vigente por defecto: **263 tests Edge** (**259 pass + 4 skipped**)
 y compileall con Python 3.10.11; los harnesses cross-repo MQTT y Sync v1 pasan
 **1/1** cada uno cuando se habilitan explícitamente.
 El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python,
