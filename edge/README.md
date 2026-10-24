@@ -91,8 +91,14 @@ Cliente Desktop e116de8 valida servidor antes del password; UI74f0d0b publicada
 se conecta con opt-in explícito y lecturas automáticas, sin crear listener/cuenta.
 Ver `../docs/project/DESKTOP_LOCAL_READ_IPC.md`.
 
-Verificación vigente: **313 tests Edge**; Linux root aislado **309 pass +4 skipped**,
-Windows **281 pass +32 skipped** (28 Linux-only; en Linux no-root dos casos de
+`provision_for_owner` prepara alta/rotación mediante el MISMO worker de login:
+generación esperada, hash off-loop y commit/auditoría atómicos; no endpoint/CLI
+ni prueba de autoridad OS. No se expone desde el IPC read-only. La futura
+herramienta administrativa se diseña en `../docs/project/DESKTOP_LOCAL_PROVISIONING.md`;
+no ejecutar provisión real por disponer de este puerto interno.
+
+Verificación vigente: **330 tests Edge**; Linux root aislado **326 pass +4 skipped**,
+Windows **298 pass +32 skipped** (28 Linux-only; en Linux no-root dos casos de
 UID distinto requieren además skip explícito). Los cuatro opt-in previos siguen
 siendo peers firmware/MQTT/Sync. Compileall con Python 3.10; los harnesses
 cross-repo MQTT y Sync v1 pasan

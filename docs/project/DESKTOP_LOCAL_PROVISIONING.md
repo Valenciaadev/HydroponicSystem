@@ -1,7 +1,9 @@
 # #27 — Provisión de recuperación local
 
 2026-10-24. Preparación del owner; NO herramienta administrativa activa.
-Continúa DEC-091/092. No despliegue, cuenta real, reset por UI ni otro escritor
+Continúa DEC-091/092/093. Usuario acepta2026-10-24 exigir sudo en la Jetson para
+instalar/cambiar contraseña, separado de Web/lectura y sin detener Edge.
+No despliegue, cuenta real, reset por UI ni otro escritor
 SQLite. La cuenta API online no participa en esta operación.
 
 ## Auditoría y unidad implementable
@@ -33,7 +35,7 @@ confiable del owner; los tests usan DB temporal y frases sintéticas.
 
 - Herramienta local explícita y canal Unix administrativo separado, DENTRO
   del mismo Edge. No daemon, HTTP/TCP, conexión SQLite de CLI ni detener cultivo.
-- Autoridad administrativa propuesta: UID efectivo 0 verificado por kernel;
+- Autoridad administrativa aceptada DEC-093: UID efectivo 0 verificado por kernel;
   contraseña de recuperación, rol API y grupo de lectores NO autorizan reset.
   Debe poder instalar la primera credencial sin que exista cuenta previa.
 - Directorio administrativo privado separado del IPC de lectura, socket0600
@@ -50,8 +52,8 @@ confiable del owner; los tests usan DB temporal y frases sintéticas.
 - Fallos administrativos aislados del control físico. Frase perdida se cambia
   con autoridad del SO, no borrando DB/historial ni debilitando KDF.
 
-El contrato/CLI aún no están implementados ni se da por aceptado un reset
-administrativo remoto. Antes de conectar el adapter se revisarán negativos de
+La autoridad sudo está aceptada; contrato/CLI aún no implementados, sin reset
+administrativo Web/remoto. Antes de conectar el adapter se revisarán negativos de
 peer no root, servidor falso, permisos, concurrencia, cierre y respuesta perdida.
 Aceptación Jetson/RSS/heartbeat, provisión real, WRITE/cámara/calendario y A13–A18
 siguen pendientes; este corte no cierra #27.

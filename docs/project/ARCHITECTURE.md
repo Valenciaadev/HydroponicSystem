@@ -48,7 +48,7 @@ visores y drena su worker.143 regresiones enumeradas Windows142 PASS/1 skip,
 Linux143 PASS; incluye Qt→IPC→Edge/store temporal. Sin activar servicio Edge,
 provisión real/WRITE/cámara. Diseño/evidencia en DESKTOP_LOCAL_READ_IPC.md.
 
-e8fa1e5 LOCAL compone opcionalmente ese canal en el owner Edge existente, sin
+e8fa1e5 PUBLICADO compone opcionalmente ese canal en el owner Edge existente, sin
 proceso/store/reader duplicado. Config par explícito de socket/UID; exige SQLite
 privado y directorio IPC separado ya seguro. Sin credencial provisionada no
 escucha ni crea cuenta. Endpoint fallido no detiene el cultivo ni reintenta bind;
@@ -56,6 +56,13 @@ cierre drena hash/canales antes de liberar DB/lock. Sin serial, solo evidencia
 ausente/no verificada. Suite Edge313:281 PASS/32 skips Windows,309 PASS/4 skips
 Linux root; no provisión administrativa/deployment ni pyserial físico activados.
 CI de UI9f7c28e pasó verificaciones nativas/ecosystem, cuota bloquea artifacts.
+
+93f959b LOCAL prepara alta/rotación interna, con generación esperada, un worker
+compartido con login y transacción/auditoría atómicas. No endpoint administrativo,
+autoridad OS/CLI o cambio de SQLite v7. Edge330 enumerados Windows/Linux y
+scrypt real/DB temporal PASS ambos. Autoridad sudo/UID0 aceptada DEC-093; contrato/
+TTY/canal administrativo separado pendientes en DESKTOP_LOCAL_PROVISIONING.md.
+No despliegue ni credencial real por aceptar esa política.
 
 ## A. CURRENT ARCHITECTURE
 

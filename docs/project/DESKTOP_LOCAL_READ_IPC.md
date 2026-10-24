@@ -312,9 +312,20 @@ Ambas corridas/global FAILURE exclusivamente uploader/cuota, NO verde integral.
 Sin rerun, borrado ni cambios de pago. Estas CI cubren UI publicada, no este
 nuevo arranque local. El spine ya descubre la suite Edge, sin otro workflow.
 
-Siguiente: publicar/verificar este arranque y preparar la provisión administrativa
-segura (autoridad OS, ciclo de credencial/directorio y recuperación), sin crear
-cuentas/grupos/directorios reales ni desplegar. El puerto interno de instalación
-no es todavía una herramienta administrativa validada. WRITE/registro de intención
+Arranque e8fa1e5 PUBLICADO ena94b40c por autorización posterior. CI propia
+ecosystem40077075313: ejecución PASS; job/global FAILURE exclusivamente cuota
+uploader. Protocol18/Edge313 enumerados6 skips8.130s/peer2 PASS, Desktop2353/
+9 skips255.362s, Web131/2152 aserciones y Android BUILD SUCCESSFUL9m12s;
+mirrors/Sync/MQTT mTLS y contrato7/ecosistema6 pasos PASS. No nueva corrida
+nativa: paths Edge no cambian paquete Desktop ni incluyen Edge dentro del .deb.
+Sin rerun/borrado/pago ni verde integral. Esta CI no cubre provisión93f959b local.
+
+93f959b prepara provisión interna en mismo worker/store, con generación esperada
+y commit/auditoría atómicos, sin otro endpoint.17 casos nuevos; Edge330 enumerados
+Windows/Linux y scrypt real temporal PASS; DESKTOP_LOCAL_PROVISIONING.md.
+Siguiente: concretar/conectar herramienta administrativa root-only (sudo aceptado
+DEC-093), TTY y canal Unix separado; sin crear cuentas/
+grupos/directorios reales ni desplegar. El puerto interno NO es una herramienta
+administrativa validada. WRITE/registro de intención
 antes de resultados Sync, preview local de cámara, calendario/headless, manuales
 y aceptación física siguen pendientes; #27/Fase31 continúa abierta.

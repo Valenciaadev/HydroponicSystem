@@ -1,7 +1,39 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-24 — UI publicada; arranque local Edge e8fa1e5 LOCAL.**
-Push autorizado74f0d0b/9f7c28e cumplido a Desktop origin/feature/db-v2.
+**Checkpoint2026-10-24 — arranque publicado; provisión interna93f959b LOCAL.**
+Push autorizadoe8fa1e5/a94b40c cumplido a Desktop origin/feature/db-v2.
+CI propia40077075313 sobrea94b40c TERMINADA: verificaciones ecosystem PASS;
+job/global FAILURE exclusivamente uploader/cuota (08:27:58Z). Protocol18,
+Edge313 enumerados/6 skips8.130s, peer2, Desktop2353/9 skips255.362s,
+Web131/2152 aserciones y Android BUILD SUCCESSFUL9m12s; mirrors/Sync v1/MQTT
+mTLS PASS, contrato7/ecosistema6 pasos PASS. Solo ecosystem corresponde a paths
+Edge; paquete Desktop no contiene Edge ni cambió, sin otra corrida nativa.
+No verde integral, rerun/borrado/pago/deployment/HIL. Cubre arranque publicado,
+NO93f959b local; Linux CI no-root omite2 fixtures UID además de4 opt-in.
+
+93f959b prepara provisión/rotación en MISMO LocalRecoveryAccess/worker/store,
+sin RPC/CLI/credenciales reales. Alta exige versión nula; rotar generación exacta
+y conserva principal. Valida frase antes de admitir; journal sin secretos antes
+del hash, deriva fuera del loop sin tx abierta, revalida generación y confirma
+credencial/auditoría juntas. Recibo solo UUID/principal/generación. Sin cola,
+otro threadpool/DB/migración/contrato Sync. Login comparte slot; lecturas vigentes
+continúan durante derivación. Rotación confirmada revoca solo recuperación.
+Cancelar solicitante no libera slot ni aborta admisión: puede confirmar sin
+recibo, no replay automático. Stop del owner drena y no instala después de cerrar.
+Puerto interno confiable NO equivale a comprobación de autoridad OS.
+
+17 casos nuevos;48 focales PASS Windows2.754s/Linux4.657s. Edge330 enumerados:
+Windows298 PASS/32 skips16.076s; Linux root326 PASS/4 skips49.812s, sin nuevas
+omisiones. Cliente/UI/fronteras34:33 PASS/1 skip Windows2.699s,34 PASS Linux3.829s.
+Scrypt REAL con alta/login/rotación y rechazo de contraseña/sesión vieja PASS
+Windows/Linux, solo frases sintéticas y SQLite privado temporal; sin commands/
+outbox. Compileall/pip check/diff PASS. Primer focal usó namespace/cwd incorrecto
+y no cargó tests; corregido, sin fallo de producto/timeout ampliado.
+Usuario acepta sudo en Jetson para instalar/cambiar contraseña (DEC-093),
+separado de Web/lectura y sin detener Edge. Contrato/TTY/IPC administrativos aún
+sin exponer/implementar. DESKTOP_LOCAL_PROVISIONING.md. #27 sigue OPEN.
+
+**Evidencia anterior de UI publicada9f7c28e, no CI del nuevo owner/provisión:**
 CI propia40075522802 sobre9f7c28e: verificaciones ecosistema PASS; job/global
 FAILURE SOLO uploader/cuota. Mirrors/Sync v1/MQTT mTLS/Protocol18 PASS;
 Edge295 enumerados/6 skips5.667s, Desktop2353/9 skips173.830s, peer2 PASS,
@@ -13,7 +45,7 @@ AMD64 lifecycle/build/runtime/instance lock PASS,40 focales y2168 enumerados/
 Media opcional AMD64 SKIPPED después del uploader. No rerun/borrado/pago ni
 verde integral. Estas CI cubren74f0d0b publicado, NO el nuevo arranque e8fa1e5.
 
-e8fa1e5 conecta opcionalmente IPC al MISMO owner Edge: par explícito de ruta/
+e8fa1e5 PUBLICADO conecta opcionalmente IPC al MISMO owner Edge: par explícito de ruta/
 allowlist de UID, sin defaults ni nueva DB/proceso/lector. Bootstrap conserva
 SQLite privado; directorio IPC separado debe existir y credencial propia debe
 estar provisionada. Sin ella: health UNPROVISIONED y ningún listener/cuenta.
@@ -220,11 +252,12 @@ de widgets, distinto de Main: fixture corregido, no parche global/skip oculto.
 Seis PNG Linux de login/lecturas en3 paletas inspeccionados; captura Windows sin
 glifos del entorno headless no se usa para acreditar revisión visual. No HIL.
 
-Git: origin9f7c28e; e8fa1e5 y este registro locales, sin publicar.
+Git: origina94b40c;93f959b y este registro locales, sin publicar.
 Webde771ea/Mobile196229b limpios/sin cambios nuevos. Gate: autorización de push
-nuevo y verificar SU CI nativa/ecosystem. Después preparar provisión administrativa
-segura: autoridad OS, ciclo de credencial/directorio y recuperación. El puerto
-interno de instalación NO es todavía una herramienta administrativa validada.
+nuevo y verificar SU CI ecosystem. Después concretar/conectar herramienta
+administrativa (autoridad sudo/UID0 aceptada DEC-093, TTY y canal Unix separado,
+mismo owner/store/worker). El puerto
+interno preparado NO es todavía una herramienta administrativa validada.
 No provisionar cuentas/grupos/directorios reales, desplegar listener
 o activar hardware sin su gate. UI lista por composición explícita NO equivale
 a servicio Jetson ya disponible. WRITE/cámara/calendario siguen pendientes;
@@ -3516,13 +3549,14 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-24: entrada UI74f0d0b PUBLICADA en9f7c28e; su CI propia nativa/
-ecosystem pasa verificaciones pero falla uploader/cuota, no verde integral.
-Arranque opt-in en owner existente e8fa1e5 LOCAL probado (Edge313 enumerados
-Windows/Linux); no repetir implementación ni activar en Jetson. Push nuevo
-requiere autorización. Después definir provisión administrativa segura de la
-credencial/directorio local; autoridad OS y recuperación antes de implementar
-herramienta de instalación. Sin secretos/deployment/hardware reales. WRITE exige
+Vigente2026-10-24: arranque e8fa1e5 PUBLICADO ena94b40c; CI propia40077075313
+pasó verificaciones ecosystem y falla exclusivamente uploader/cuota, no verde
+integral. Base de provisión93f959b LOCAL probada (Edge330
+enumerados Windows/Linux), sin endpoint administrativo activo. No repetir base
+ni activar Jetson. Push nuevo requiere autorización. Después concretar/conectar
+IPC/herramienta administrativa root-only, separada de lectura, sin otra DB/worker/
+controlador. Usuario aceptó sudo/UID0 por respuesta explícita, DEC-093; falta
+implementar/verificar contrato/TTY/peer. Sin secretos/deployment/hardware reales. WRITE exige
 registro aditivo de intención antes de resultados Sync; preview cámara local,
 calendario/headless, auditoría/manuales y aceptación A13–A18 siguen pendientes.
 Las instrucciones históricas inferiores no sustituyen este siguiente paso.

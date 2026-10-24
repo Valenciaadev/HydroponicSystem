@@ -144,16 +144,24 @@ sin omitir casos ni ampliar timeouts. No son fallos ajenos al nuevo código.
 
 Siguiente unidad:
 
-1. Base/IPC/cliente/UI publicados hasta9f7c28e; CI40075522802/40075522703 pasaron
-   verificaciones y fallaron solo uploader/cuota, detalle CURRENT_STATE.
+1. Base/IPC/cliente/UI/arranque publicados hastaa94b40c; CI propia40077075313 pasó
+   verificaciones ecosystem y falló solo uploader/cuota. CI nativa40075522703
+   anterior corresponde a UI9f7c28e, no se repitió por paths Edge. CURRENT_STATE.
 2. Adapter IPC read-only95aeecf publicado; cliente Desktop publicadoe116de8 valida
    endpoint/kernel UID antes del password. Pruebas/contrato en
    DESKTOP_LOCAL_READ_IPC.md.74f0d0b publicado conecta entrada UI/refresco automático;
-   e8fa1e5 LOCAL compone arranque opt-in y cleanup en mismo owner/store/link.
+   e8fa1e5 PUBLICADO compone arranque opt-in y cleanup en mismo owner/store/link.
    Edge313:281 PASS/32 skips Windows,309 PASS/4 skips Linux root. Todavía faltan
    provisión administrativa segura, credencial/directorio reales y aceptación
    Jetson; no crear cuenta por defecto ni usar puerto interno sin autoridad OS.
    Sin control físico, reset administrativo o cámara local implícitos.
+
+3. 93f959b LOCAL prepara provisión/rotación con generación esperada, worker
+   compartido y commit/auditoría atómicos.17 nuevas; Edge330 enumerados:
+   Windows298 PASS/32 skips, Linux root326 PASS/4 skips. Scrypt real/DB temporal
+   PASS ambos. No autorización OS/RPC/CLI activos; autoridad sudo/UID0 aceptada
+   DEC-093, sin cuenta Web/lector como admin. Contrato/TTY/IPC separado pendientes
+   en DESKTOP_LOCAL_PROVISIONING.md. Provisión real/aceptación Jetson con gates.
 
 Pruebas del probe usan derivación simulada para no cargar cada CI con hashes de
 128 MiB. Comprueban coste/memoria fijos, un worker, métricas sin secretos,

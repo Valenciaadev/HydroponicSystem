@@ -19,9 +19,12 @@ credenciales reales. Cliente publicadoe116de8 valida servidor antes del password
 74f0d0b publicado conecta entrada/formulario y lecturas automáticas con configuración
 explícita; probado Qt→IPC→Edge temporal Linux, no servicio Jetson activo ni
 offline completo. WRITE/cámara/calendario/provisión siguen pendientes.
-e8fa1e5 LOCAL compone IPC opt-in en owner/store/link existente, sin crear cuenta
+e8fa1e5 PUBLICADO compone IPC opt-in en owner/store/link existente, sin crear cuenta
 ni directorio; falta provisión administrativa real y aceptación Jetson. Fallo de
 endpoint no detiene cultivo; cierre drena hash/canales antes de DB/lock.
+93f959b LOCAL prepara provisión/rotación interna con precondición y auditoría
+atómicas en mismo worker/store; todavía sin herramienta/autoridad administrativa
+OS. Ver propuesta DESKTOP_LOCAL_PROVISIONING.md, no activación real.
 Detalle DESKTOP_LOCAL_READ_IPC.md.
 
 ## Alcance aceptado

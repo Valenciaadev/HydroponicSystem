@@ -1693,3 +1693,28 @@ recursos Jetson. Provisión real, IPC administrativo, arbitraje WRITE/cámara y
 hardware conservan sus gates. No tokens API guardados, fallback o segunda DB.
 
 Revisable: Yes
+
+## DEC-093 — Provisión de recuperación reservada al administrador Linux
+
+Status: Accepted (2026-10-24, respuesta explícita «Sí, exigir sudo en la Jetson»)
+
+Decision: Instalar/cambiar la contraseña de recuperación requiere autoridad
+administrativa de Linux mediante sudo en la Jetson (UID efectivo0 comprobado
+por kernel). La cuenta Web ni la contraseña de recuperación autorizan ese reset.
+El acceso administrativo es separado del acceso de lectura y no detiene Edge
+ni el cultivo. No se configura nada real por aceptar esta política.
+
+Reason: Poder recuperar el acceso local sin servidor, sin convertir al lector
+offline en administrador ni abrir una segunda vía de reset de cuentas centrales.
+
+Consequences: Reutilizar el mismo owner/store/worker; no CLI escritor de SQLite,
+proceso de control adicional ni stop del cultivo para cambiar contraseña.
+93f959b solo prepara operación interna con versión/auditoría, no prueba autoridad
+OS ni expone herramienta. El adapter/CLI deben autenticar ambos extremos del
+canal local antes del secreto, mantener contraseña fuera de argv/env/logs y
+probar permisos, concurrencia/cancelación y respuesta perdida. Diseño técnico
+en DESKTOP_LOCAL_PROVISIONING.md. Contrato administrativo/TTY/IPC y provisión
+real siguen pendientes de implementar/verificar, con gates de push, secretos,
+deployment y hardware intactos. No altera recuperación online B ni cierra #27.
+
+Revisable: Yes

@@ -1,13 +1,23 @@
 # HD-007 — Evidencia de cierre y límites
 
-Actualización operativa2026-10-24 / #27: e8fa1e5 LOCAL compone canal de lectura
+Actualización operativa2026-10-24 / #27:93f959b LOCAL prepara provisión atómica
+de credencial en el único worker/store de recuperación, con versión esperada,
+admisión auditada y drenaje; sin RPC/CLI/autoridad OS expuestos.17 nuevas;
+Edge330 enumerados:298 PASS/32 skips Windows,326 PASS/4 skips Linux root.
+Scrypt real+DB privada temporal PASS ambos. DESKTOP_LOCAL_PROVISIONING.md.
+Arranque e8fa1e5 PUBLICADO ena94b40c; CI propia40077075313 verifica ecosystem
+PASS (Edge313/6 skips, Desktop2353/9 skips, Web131/2152 aserciones, Android
+BUILD SUCCESSFUL9m12s), FAILURE exclusivamente uploader/cuota. No cubre provisión
+local ni es verde integral; sin nuevo run nativo por paths solo Edge.
+
+Corte de arranque: e8fa1e5 compone canal de lectura
 en el mismo runtime/store/link Edge con opt-in explícito, privado y sin cuenta
 por defecto. Sin provisión administrativa ni servicio Jetson desplegado.
 Fallo de endpoint aislado; stop drena hash/canales antes de SQLite/lock.
 Edge313 enumerados: Windows281 PASS/32 skips17.217s, Linux root309 PASS/4 skips
 50.773s; cliente/UI/fronteras34:33 PASS/1 skip Windows y34 PASS Linux.
 CI de UI publicada9f7c28e40075522703/40075522802 pasó verificaciones, solo cuota
-uploader falla; no verde integral ni CI propia del arranque local todavía.
+uploader falla; no verde integral. No confundir con CI propia del arranque.
 Detalle operativo/pendientes en CURRENT_STATE y DESKTOP_LOCAL_READ_IPC.md.
 
 Cortes previos:95aeecf PUBLICADO añade IPC de lectura

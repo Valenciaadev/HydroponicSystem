@@ -585,14 +585,18 @@ de transmitir contraseña;19 focales PASS Windows/Linux y Edge295 enumerados:
 291 PASS/4 skips Linux root,268 PASS/27 skips Windows.74f0d0b publicado conecta
 entrada/formulario explícito y lecturas automáticas con worker existente, sin
 depender de Actualizar.143 regresiones:142 PASS/1 skip Windows,143 PASS Linux,
-incluido Qt→IPC real→Edge/store temporal. e8fa1e5 LOCAL completa composición de
+incluido Qt→IPC real→Edge/store temporal. e8fa1e5 PUBLICADO completa composición de
 arranque Edge opt-in en mismo owner/store/link; sin cuenta crea solo health
 UNPROVISIONED, no listener. Endpoint fallido no detiene cultivo; cleanup drena
 hash/canales antes de DB/lock. Edge313:281 PASS/32 skips Windows,309 PASS/4 skips
 Linux root; cliente/UI/fronteras34:33 PASS/1 skip Windows,34 PASS Linux.
 CI de9f7c28e pasa verificaciones nativas/ecosystem, uploader/cuota bloqueado.
-Próximo slice: provisión administrativa segura, sin cuentas/directorios reales,
-deployment/WRITE/cámara implícitos. Ver DESKTOP_LOCAL_READ_IPC.md.
+93f959b LOCAL prepara provisión interna con worker compartido, generación y
+auditoría atómicas;17 nuevas y Edge330 enumerados Windows/Linux PASS con skips
+previstos, scrypt real temporal PASS ambos. Próximo slice: contrato/herramienta
+administrativa root-only/TTY/IPC separado, autoridad sudo aceptada DEC-093.
+Sin cuentas/directorios reales, deployment/WRITE/cámara implícitos.
+Ver DESKTOP_LOCAL_READ_IPC.md y DESKTOP_LOCAL_PROVISIONING.md.
 No otra issue ni cierre de #27.
 
 Checkpoint final: `f61704e` completa Preferencias; `76f3302` corrige fuente
