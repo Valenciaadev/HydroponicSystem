@@ -6,12 +6,14 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Vigente2026-10-24:** Core v8 y guardas publicados; CI propia funcional PASS,
-cuota impide artifacts. Web66b1333/Desktop53aa1df LOCALES implementan registro
-transaccional en MISMA API y harness de recibos sin replay.462 Laravel Windows,
-Linux completo461+35 focales finales,5 MariaDB por plataforma y3 cross-repo PASS.
-Sin DB real, productor Edge, WRITE ni hardware activos. Sigue push/CI y persistir
-intención/autor en owner/SQLite Edge ANTES de I/O, no otra arquitectura.
+**Vigente2026-10-24:** Web66b1333/Desktop53aa1df/b153f8f publicados; registro
+transaccional en MISMA API y harness sin replay. Web CI40135284765 SUCCESS;
+estado conjunto en CURRENT_STATE. Desktopb9a11f0 LOCAL conserva intención/autor
+de reglas ANTES de I/O en inbox/SQLite v7 existente, sin otra tabla/migración.
+377 Edge enumerados por plataforma, Windows334 PASS/43 skips, Linux371 PASS/6
+skips; rollback/reinicio/no backfill. Sin DB real, productor HTTP de registro,
+WRITE manual ni hardware activos. Sigue push/CI y envío/recibo durable antes
+de exportar resultados dependientes, sin bloquear telemetría ajena.
 DESKTOP_LOCAL_COMMAND_STORAGE.md detalla evidencia/gates. #27 sigue abierta.
 Los apartados siguientes conservan el historial de cortes anteriores.
 

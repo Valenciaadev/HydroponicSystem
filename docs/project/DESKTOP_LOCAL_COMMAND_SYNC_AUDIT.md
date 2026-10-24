@@ -85,7 +85,11 @@ de red/TLS real; reloj/credenciales sintéticos, sin serial ni hardware.
    no admitirlos por analogía. No interpretar esta primera unidad como todo offline.
 
 Core necesitará evolución **aditiva**, con fresh install y upgrade desde versión7
-en MariaDB temporal; SQLite Edge también necesitará migración si añade proveniencia.
+en MariaDB temporal; SQLite Edge necesitaría migración solo si añade estructuras.
+Auditoría de implementación posterior2026-10-24: b9a11f0 reutiliza payload/hash
+idempotentes de command_inbox para procedencia original, por lo que Edge sigue
+v7 sin tabla ni migración nuevas. Ver DESKTOP_LOCAL_COMMAND_STORAGE.md para
+estado/evidencia vigente; esta sección conserva la propuesta del corte inicial.
 No aplicar nada a DB persistentes ni activar UI WRITE como efecto de aprobar el
 registro. No otro repositorio API ni transporte de ejecución.
 

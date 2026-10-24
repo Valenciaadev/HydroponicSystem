@@ -1728,7 +1728,7 @@ Revisable: Yes
 
 ## DEC-094 — Registrar intenciones locales como hechos, no nuevas ejecuciones
 
-Status: Accepted (alcance autorizado2026-10-24; API local implementada, productor Edge pendiente)
+Status: Accepted (2026-10-24; API publicada, procedencia Edge local, productor HTTP pendiente)
 
 Decision: Continuar #27 preparando el registro de órdenes nacidas en Jetson con
 su identificador original y actor, para sincronizar resultados sin volver a
@@ -1742,11 +1742,14 @@ reenviarla como orden nueva rompería idempotencia y podría repetir efectos.
 Consequences: Contrato Web591f9f9/Desktop5527208 publicado y probado, aún sin ruta
 ni productor activo en ese corte. Desktopd92f07c/Webc3a538a PUBLICADOS preparan
 Core v8 aditivo, recibo inmutable y exclusión de feeds/publicadores, probados
-fresh+upgrade temporal. Web66b1333 LOCAL implementa registro transaccional con
+fresh+upgrade temporal. Web66b1333 PUBLICADO implementa registro transaccional con
 principal Edge, recibo original, conflictos y sin despacho.35 casos HTTP y5
 MariaDB por plataforma lo verifican; Desktop53aa1df añade prueba transversal.
 Sin migración real; Web nuevo requiere Core v8 antes del deployment autorizado.
-Proveniencia Edge antes de I/O, envío/recibo durables y gate de resultados siguen pendientes.
+Desktopb9a11f0 LOCAL conserva procedencia antes de I/O en el payload inmutable
+existente de command_inbox, sin otra tabla/migración (SQLite v7).17 casos nuevos
+y suite377 Windows/Linux verifican atomicidad/reinicio y ausencia de backfill.
+Envío/recibo durables y gate de resultados siguen pendientes.
 El permiso de preparar este contrato no habilita control offline ni resuelve
 arbitraje; deployment, secretos, hardware y nuevos push conservan sus gates.
 Ver DESKTOP_LOCAL_COMMAND_CONTRACT.md y especificación Web para límites actuales.

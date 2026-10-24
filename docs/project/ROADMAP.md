@@ -26,7 +26,9 @@ de ingestión Sync v1. Core v7 añade definiciones Smart Rules versionadas; su
 runtime Edge/UI/API se completa en Fase 29.
 Core v8 añade registro local inmutable y origen no despachable (código preparado
 en Fase31, no migrado a DB persistente). Endpoint de registro Web implementado
-localmente en66b1333, sin productor Edge ni WRITE; pruebas en DB temporal.
+publicado en66b1333. Procedencia original Edge antes de I/O implementada localmente
+enb9a11f0 usando inbox/SQLite v7 existente, sin tabla nueva. Sin productor HTTP
+de registro ni WRITE manual; pruebas en DB temporal.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
 

@@ -1,6 +1,69 @@
 # Registro local — almacenamiento Core v8 y frontera de despacho
 
-## Actualización: endpoint API implementado localmente
+## Vigente: procedencia durable Edge antes del envío
+
+2026-10-24. Endpoint Web66b1333 y harness Desktop53aa1df/b153f8f PUBLICADOS.
+Web CI40135284765 SUCCESS:462 Laravel/4197 aserciones,12 MariaDB cuentas/100,
+backend/frontend/build/audit0. CI conjunta40135296595 sobreb153f8f TERMINADA:
+spine SUCCESS, job/global FAILURE solo uploader/cuota21:57:26Z. Protocol18,
+Edge360/8 skips7.965s, peer2, Desktop2356/9 skips243.623s, Core45 checks,
+MariaDB registro5/34, Web200/2674 PASS; Android BUILD SUCCESSFUL9m5s y8 pasos
+spine PASS. Harness real Python/PHP3 PASS1.121s. Sin rerun/borrado/pago ni verde
+integral, ni CI nativa nueva por ese push. No cubre b9a11f0 local.
+Nuevo LOCAL Desktopb9a11f0, sin deployment ni activación física/manual offline.
+
+CommandCoordinator recibe identidad configurada del owner y actor smart_rule de
+SmartRuleRunner ANTES de submit: UUID/versión/evidencia. Guarda en el payload
+existente de command_inbox local_registration (cuerpo contractual),
+local_intent_hash y local_site_key. Sitio está fuera del hash compartido porque
+es el path HTTP autenticado; también queda conservado para no trasladar historia
+al cambiar configuración. UTC milisegundos, TTL y sesión/uptime se capturan una
+vez durante admisión. Sin secretos/usuario Core/token; actor es atribución Edge,
+no autoridad humana API.
+
+Auditoría del store/installers: payload_json y payload_hash ya conservan intención
+completa con conflicto de UUID/contenido dentro de transaction BEGIN/COMMIT.
+transition_command solo cambia estado/evidencia. NO hace falta otra tabla ni
+migración: Edge SQLite sigue v7, distinto de Core MariaDB v8. Fresh, upgrade
+anterior y registros v7 reabiertos conservan compatibilidad. No reconstruir autor
+de filas viejas desde smart_rule_intents ni añadirlo retroactivamente.
+
+Reintento conserva actor/cuerpo/hash/fecha/sitio/dispositivo originales; tipado
+estricto también al reintentar (True/1.0 no son versión1). Recovery usa el actor
+guardado, sin consultar la regla actual. Conserva dedupe/reintento físico previo
+dentro de sesión y prohibición de replay entre sesiones. Importar historia al
+servidor NO llama submit. Estado terminal no altera intención. Sin nuevo productor
+HTTP, recibo durable ni gate de resultados en esta unidad; siguen como próximo
+tramo. Órdenes externas permanecen sin etiqueta local, local_recovery WRITE
+se rechaza hasta su gate propio. No cambia prioridad/hold.
+
+Verificación FINAL: Edge377 enumerados, Windows334 PASS/43 skips16.432s,
+Linux371 PASS/6 skips57.071s sin red, fuentes read-only y SQLite efímero.17 casos
+nuevos incluyen observador DB separado antes de send, rollback de admisión/COMMIT,
+envío incierto, reinicio, conflicto de actor/sitio/dispositivo y no backfill.
+Incluye upgrade v1→v7/fresh y protección de recuperación local previos. Skips
+Linux: peer Firmware no configurado y harnesses Sync/MQTT opt-in; Windows añade
+casos Unix no aplicables. Sin nuevos skips. Frontera Desktop→Edge2 PASS Windows
+0.085s/Linux0.108s,
+contratos/pin7 PASS0.523s, py_compile/diff/ContractsOnly PASS.
+
+Focal inicial52: un caso RUN_FOR esperaba llegar al contrato local, pero el
+simulador solo anunciaba set_state y lo rechazó antes correctamente. Se amplió
+SOLO el anuncio del fixture y52 PASS Windows2.651s/Linux3.435s. Windows sandbox
+se detuvo creando socketpair del event loop (traceback acotado lo confirmó);
+mismos tests fuera del sandbox pasan. Se cerraron solo sus dos PID propios
+comprobados23248/14584. No timeouts/skips relajados en producto.
+
+Próximo tramo: extender CentralApi/adapter HTTPS existentes para enviar solo el
+registro de hechos; guardar su recibo validado con el mismo store/owner antes
+de liberar eventos dependientes en Sync. No usar pending_commands como inventario
+de sincronización: excluye terminales físicos y registrar historia no depende de
+que la orden siga ejecutable. No llamar recovery/submit desde ese envío ni
+rellenar autores viejos. Conflictos/errores de autoridad visibles, reintentos del
+registro con el mismo cuerpo; telemetría ajena y órdenes centrales no deben
+quedar detrás de una intención local sin recibo. Aún sin WRITE manual ni HIL.
+
+## Corte anterior: endpoint API implementado y después publicado
 
 2026-10-24. Almacenamiento/guardas c3a538a/d92f07c/cfc5049 ya PUBLICADOS y su CI
 funcional pasó; solo falla subida de artefactos por cuota. Web66b1333 y
@@ -50,9 +113,9 @@ corregido para preservar el token decimal, sin relajar producto. Fixture Sync
 manual falló422 por UUID de batch arbitrario; usa batchUuidFor existente y pasa,
 sin modificar el contrato. No errores pendientes de este bloque.
 
-No productor Edge, WRITE manual ni I/O físico activados. Sigue publicación/CI
-propia y proveniencia inmutable antes de I/O en el owner/store existente; luego
-consumidor de recibo y gate de resultados. No inferir actores viejos. #27 abierta.
+En ese corte no había productor Edge, WRITE manual ni I/O físico activados.
+La sección vigente actualiza publicación/procedencia; consumidor de recibo y
+gate de resultados siguen pendientes. No inferir actores viejos. #27 abierta.
 
 ## Corte anterior: almacenamiento (evidencia histórica)
 

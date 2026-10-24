@@ -72,10 +72,15 @@ DEC-094 autoriza preparar registro de hechos locales sin volver a ejecutarlos.
 Web591f9f9/Desktop5527208 PUBLICADOS definen contrato/validadores puros UUID/actor,
 digests y recibo separado de ACK. Desktopd92f07c/Webc3a538a PUBLICADOS preparan Core v8
 aditivo y exclusión por origen del feed/MQTT/selector Core, con recibo inmutable.
-Fresh/upgrade temporales verificados. Web66b1333 LOCAL añade endpoint en misma API,
+Fresh/upgrade temporales verificados. Web66b1333 PUBLICADO añade endpoint en misma API,
 auth Edge/site/device antes de duplicados y orden histórica+recibo atómicos;
 sin MQTT/desired/ACK.35 HTTP/5 MariaDB por plataforma y harness Python/PHP3 PASS.
-No DB real, productor Edge ni WRITE habilitados; DESKTOP_LOCAL_COMMAND_STORAGE.md.
+Desktopb9a11f0 LOCAL guarda cuerpo/actor originales y sitio en el payload
+idempotente de command_inbox antes de I/O, sin otra tabla/migración (SQLite v7).
+Reglas aportan UUID/versión/evidencia; no backfill ni traslado de historia a otro
+sitio/dispositivo.377 casos Edge Windows/Linux con skips previstos verifican
+rollback, reinicio y fronteras previas. No DB real, productor HTTP ni WRITE manual
+habilitados; DESKTOP_LOCAL_COMMAND_STORAGE.md.
 El despliegue Web nuevo
 requiere Core v8 explícito antes de activarlo, no migración automática.
 
