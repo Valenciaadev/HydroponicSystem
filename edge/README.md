@@ -14,7 +14,7 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
-- SQLite local con WAL, schema v5, journal, inbox MQTT/commands, batches, outbox
+- SQLite local con WAL, schema v6, journal, inbox MQTT/commands, batches, outbox
   idempotente, retry, receipts terminales y copia/runtime durable de Smart Rules.
 - Health separa storage, hardware y conectividad remota.
 - Logging JSON/texto redacta campos sensibles.
@@ -64,10 +64,11 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 
 La proyección local de lecturas (`domain/local_snapshot.py`) prepara DTOs
 inmutables de sensores/estado sin I/O ni controlar hardware. No hay aún canal
-IPC/UI offline activos. Un reporte de actuador v5 no se etiqueta como actual
-sin identidad de sesión; ver `../docs/project/DESKTOP_LOCAL_OFFLINE_DESIGN.md`.
+IPC/UI offline activos. Schema v6 conserva identidad del reporte y el router
+expone edad monotónica, sin renovar duplicados ni datos tras reinicio. Filas
+anteriores quedan unverified; ver `../docs/project/DESKTOP_LOCAL_OFFLINE_DESIGN.md`.
 
-Verificación vigente por defecto: **208 tests Edge** (**204 pass + 4 skipped**)
+Verificación vigente por defecto: **227 tests Edge** (**223 pass + 4 skipped**)
 y compileall con Python 3.10.11; los harnesses cross-repo MQTT y Sync v1 pasan
 **1/1** cada uno cuando se habilitan explícitamente.
 El contrato HTTPS Sync v1 ya tiene schema/fixtures canónicos, validador Python,

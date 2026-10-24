@@ -561,11 +561,16 @@ maestro de recuperación limitado, incluido reinicio offline; autonomía
 reglas/horarios Edge y sync durable sin replay. Implementación/aceptación aún
 pendientes. Alcance en DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md y A13–A18; no
 trasladarlo a una issue posterior ni activar hardware por este registro.
-2026-10-23: canal IPC aceptado DEC-091, diseño7e9337f publicado.774f3e0 local
+2026-10-23: canal IPC aceptado DEC-091, diseño7e9337f y774f3e0 publicados.774f3e0
 prepara proyección pura con24 pruebas nuevas;208 enumerados/204 PASS/4 skips
 Windows/Linux. Sin listener/UI/WRITE ni cambio SQL; completar identidad/edad de
 STATE persistido, recuperación y canal autenticado antes de declarar pantalla
 offline disponible. Detalle en DESKTOP_LOCAL_OFFLINE_DESIGN.md.
+c4ce197 local completa metadatos/edad de STATE con SQLite v6 aditivo y cache
+monotónica.479f2a1 corrige clasificación de handshake incompleto antes de
+validar capabilities.227 enumerados/223 PASS/4 skips Windows/Linux y harness
+Sync v1 real1/1 PASS. No listener/UI offline ni deployment; perfil de
+recuperación/canal autenticado siguen pendientes de concretar.
 
 Checkpoint final: `f61704e` completa Preferencias; `76f3302` corrige fuente
 grande. 200/200 Python

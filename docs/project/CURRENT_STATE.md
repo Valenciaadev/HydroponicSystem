@@ -1,12 +1,17 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — IPC aceptado; proyección de lecturas LOCAL774f3e0.**
-Push autorizado 7e9337f cumplido a Desktop origin/feature/db-v2. Solo docs, no
-disparó nueva CI de paquetes/spine; no rerun fabricado. Última CI de código:
-CI propia40037547116 sobre0e48062 FAILURE SOLO uploader/cuota: build/runtime/
-lifecycle AMD64/ARM64 PASS,2136/2083 tests enumerados (11 omitidos/job),40 scripts
-y36 media ARM64 PASS; media AMD64 SKIPPED después de uploader. No CI integral
-verde ni aceptación Jetson física. Sin rerun/borrado/pago/deployment/hardware.
+**Checkpoint2026-10-23 — proyección publicada; estado reportado v6 LOCAL.**
+Push autorizado774f3e0/9bab172 cumplido a Desktop origin/feature/db-v2.
+CI propia40052978170 sobre9bab172: verificación completa del ecosistema PASS;
+job/global FAILURE SOLO uploader/cuota. Mirrors canónicos, Sync v1 Edge↔Laravel,
+Web→MQTT mTLS/ACL→Edge→SQLite y Protocol18 PASS. Edge208 enumerados/4 skips,
+Desktop2321 enumerados/9 skips, peer firmware2 PASS; Web131/2152 aserciones,
+Android BUILD SUCCESSFUL9m2s, simulación contrato7 y ecosistema6 pasos PASS.
+No nueva CI de paquetes nativos por estos paths. Última CI nativa40037547116
+sobre0e48062: build/runtime/lifecycle AMD64/ARM64 PASS, uploader/cuota FAILURE;
+media AMD64 SKIPPED después de uploader. No ejecución remota integral verde,
+artefactos nuevos ni aceptación Jetson física. Sin rerun/borrado/pago/deployment/
+hardware. Esta CI aún no cubre479f2a1/c4ce197 locales.
 
 Main API8cc27c2 PUBLICADO selecciona APIAuthenticationWindow con ajustes compartidos
 HYDROBOX_API_BASE_URL + HYDROBOX_API_SITE_KEY. CA/cliente/sesión inicializados
@@ -65,25 +70,43 @@ local/remoto en único owner. Runner actual umbrales, calendario aún pendiente.
 Auditoría previa7e9337f:184 enumerados/180 PASS/4 opt-in skips Windows/Linux.
 Su evidencia y límites están en DESKTOP_LOCAL_OFFLINE_DESIGN.md, sección7.
 
-774f3e0 LOCAL: domain/local_snapshot.py, DTOs inmutables de seis sensores/seis
+774f3e0 PUBLICADO: domain/local_snapshot.py, DTOs inmutables de seis sensores/seis
 actuadores, sin I/O/SQL/Qt/WRITE/composition ni listener. Sensor live solo con
 boot/sesión actual+enlace físico+UTC no futuro+edad monotónica coincidente del
 TelemetryCoordinator existente; sin confiar en timestamp persistido tras restart,
-refrescar duplicados ni convertir ausencia/error en cero. STATE v5 conserva
-valor/basis pero pierde boot/sesión: frame canónico→router→SQLite lo confirma;
-por tanto solo unverified, sin desired→reported/ACK inventados. Completar esos
-metadatos/antigüedad antes de presentar actuadores actuales en la UI.
-24 nuevas;208 finales enumerados/204 PASS/4 skips Windows9.871s y Linux sin
-red19.875s; mismos cuatro opt-in históricos. Compileall/3 py_compile/pip check/
-diff PASS. Sin cambios Web/Mobile/runtime activo/dependencias/DB persistentes.
+refrescar duplicados ni convertir ausencia/error en cero.208 enumerados/204 PASS/
+4 skips Windows/Linux en ese corte publicado; no pantalla offline conectada.
 
-Git: origin7e9337f;774f3e0 y este registro locales, sin publicar. Webde771ea/
-Mobile196229b limpios/sin cambios nuevos. No quedan procesos de pruebas activos.
+c4ce197 LOCAL conserva boot_id/edge_session/uptime_ms/frame_seq en SQLite v6
+aditivo. Fresh/upgrade v1/v5/reopen/rollback de DDL fallido probados; filas
+anteriores conservadas, sin identidad inventada. Router expone edad monotónica
+desde recepción, solo después del commit con outbox. Duplicados/reordenados no
+renuevan edad; contradicciones se rechazan, wrap uint32 soportado. Restart/
+disconnect/cambio de sesión no resucitan datos actuales. Proyección exige
+correlación exacta y enlace físico; reported actual no equivale a ACK. Payload
+Sync v1 intacto. Sin migrar DB persistente ni activar listener/UI/WRITE.
+
+479f2a1 LOCAL corrige carrera preexistente detectada en Linux y reproducida
+determinísticamente en cuatro fases de handshake: exigir ACTIVE antes de validar
+capabilities evita error permanente por negociación incompleta. Ingress usa su
+error transitorio existente, sin enviar/persistir comando antes de activación
+ni ampliar timeouts/retries. Se conservan guardas posteriores de seguridad.
+
+Final227 enumerados/223 PASS/4 opt-in skips Windows13.362s/Linux sin red33.053s;
+34 focales coordinator/ingress/runtime y15 fronteras Desktop↔Edge PASS. Sync v1
+real contra Laravel/SQLite temporal1/1 PASS2.970s. Compileall/6 py_compile/pip
+check/diff PASS. El primer fallo de aserción CLI schema5 fue corregido a6;
+la carrera se corrigió, no se añadieron skips. Evidencia/límites en diseño sección9.
+Upgrade real exige respaldo SQLite consistente; binario v5 rechaza v6, rollback
+requiere respaldo compatible preservando evidencia posterior, no borrar columnas.
+
+Git: origin9bab172;479f2a1/c4ce197 y este registro locales, sin publicar.
+Webde771ea/Mobile196229b limpios/sin cambios nuevos. No procesos de tests activos.
 Siguiente gate: push nuevo con permiso; verificar CI ecosystem propia (edge/**),
-no reclamar CI anterior como nueva. El spine ya ejecuta verificador completo Edge
-por verify-contract-simulation; no otro workflow requerido. Después preservar
-identidad/antigüedad de STATE con compatibilidad de datos previos y tests antes
-de conectar lecturas; concretar perfil de recuperación y canal autenticado.
+sin reclamar CI anterior como nueva. El spine ya ejecuta verificador completo
+Edge por verify-contract-simulation; no otro workflow requerido. Después concretar
+perfil de recuperación local (hash/coste, sesiones, intentos y provisión de test),
+con pruebas sintéticas antes de conectar canal autenticado de solo lectura.
 Parámetros/autoridad adicionales requieren diseño/gate antes de implementar.
 Offline obligatorio, apagado explícito seguro, captura/WHIP/relay/servicio Jetson,
 auditoría/manuales y aceptación física siguen pendientes. B/#27/Fase31 OPEN.

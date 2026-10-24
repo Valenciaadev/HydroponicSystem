@@ -1,6 +1,6 @@
 # #27 — Diseño mínimo del acceso local Jetson
 
-2026-10-23. **CANAL IPC ACEPTADO (DEC-091); PROYECCIÓN PURA LOCAL774f3e0.**
+2026-10-23. **CANAL IPC ACEPTADO; PROYECCIÓN PUBLICADA; ESTADO v6 LOCALc4ce197.**
 Aplica DEC-032/033/035/036/037/088/090. El alcance funcional offline está
 aceptado y el usuario aprobó el canal IPC descrito en sección2. No hay listener
 ni UI offline conectados; seguridad concreta, parámetros de sesión y contratos
@@ -30,7 +30,7 @@ Auditoría estática sobre Desktop `0e48062` y Web `de771ea`:
 
 | Capacidad | Base existente | Trabajo necesario para #27 |
 |---|---|---|
-| Persistencia local | `edge/.../adapters/sqlite/event_store.py`, schema v5, WAL, journal/outbox/receipts | No otra DB. Proyecciones acotadas, identidad/auditoría local y migraciones aditivas donde sean necesarias. |
+| Persistencia local | `edge/.../adapters/sqlite/event_store.py`, WAL, journal/outbox/receipts; v6 local c4ce197 | No otra DB. Proyecciones acotadas y futura identidad/auditoría local. |
 | Sensores/estado | `latest_telemetry`, `reported_state`, sesión física y health | Snapshot local autenticado que compare sesión/boot/freshness. El último valor persistido por sí solo no demuestra señal viva. |
 | Control | `CommandCoordinator`, `PhysicalSession`, un writer serial y `DesktopCommandIngress` interno | Autorización humana local y admisión auditada; el ingress actual NO autentica y no debe exponerse directamente. |
 | Reconexión | `SyncCoordinator`, mapper v1 e inbox compartido MQTT/catch-up | Registrar órdenes nacidas localmente antes de proyectar sus resultados centrales; no recrearlas como solicitudes de ejecución. |
@@ -151,9 +151,9 @@ transicional solo tras equivalencia y rollback comprobados.
 
 ## 6. Secuencia finita y gates
 
-1. Canal IPC aprobado y proyección pura local774f3e0: seis sensores/estado/
-   freshness, sin abrir endpoint ni habilitar control. Completar identidad y
-   antigüedad de STATE antes de presentar estados físicos como actuales.
+1. Canal IPC aprobado y proyección pura publicada774f3e0. Identidad/antigüedad
+   de STATE completadas localmente en c4ce197, sin abrir endpoint ni habilitar
+   control. Falta autenticación/conexión UI; no pantalla offline ya operativa.
 2. Concretar perfil de recuperación, provisión de test y autenticación/canal;
    conectar vistas esenciales con actualización automática y permisos negativos.
 3. Revisar contrato aditivo de intención local y arbitraje; solo después admitir
@@ -191,7 +191,7 @@ desde `/app/edge`: 184 enumerados/180 PASS/4 skips, 20.418 s. No prueba IPC nuev
 recuperación, calendario, serial, cámara local ni Jetson. No hay cambios runtime,
 SQL, dependencias, permisos reales o configuración por este documento.
 
-## 8. Primer bloque de lecturas — LOCAL774f3e0
+## 8. Primer bloque de lecturas — PUBLICADO774f3e0
 
 `edge/src/hydrobox_edge/domain/local_snapshot.py` convierte copias del owner
 Edge en DTOs inmutables de seis sensores y seis actuadores. Sin I/O, SQL, Qt,
@@ -205,7 +205,7 @@ otro threshold. Ausencia, error, cero y caché siguen distintos. Leer o recibir
 un duplicado no refresca el instante de medición; reiniciar no recupera liveness
 solo desde la DB. Sin referencia a salud API/broker para decidir enlace físico.
 
-Hallazgo confirmado con frame STATE canónico→router→SQLite temporal: schema v5
+Hallazgo de ese corte, confirmado con STATE canónico→router→SQLite temporal: v5
 descarta boot_id/edge_session de reported_states. Se conserva el valor y basis
 (`output_applied/feedback_verified/safe_state_applied`) como **unverified**;
 nunca se deduce estado de desired ni se crea ACK. Antes de conectarlo a UI falta
@@ -214,6 +214,48 @@ preservar identidad/antigüedad del reporte con compatibilidad de datos anterior
 24 pruebas nuevas, incluidas seis SQLite/routers existentes. Suite completa
 Edge final208 enumerados/204 PASS/4 opt-in skips en Windows9.871s y Linux sin
 red19.875s; mismos cuatro skips históricos. Compileall/verificador Windows,
-3 py_compile, pip check y diff PASS. La CI remota de este commit sigue pendiente:
-el próximo push afectará ecosystem-integration por edge/**; el spine ya ejecuta
-verify-contract-simulation→edge/scripts/verify.ps1, sin añadir otro workflow.
+3 py_compile, pip check y diff PASS. Publicado con9bab172, propia CI40052978170;
+estado vigente en CURRENT_STATE. El spine ya ejecuta verify-contract-simulation→
+edge/scripts/verify.ps1 por edge/**, sin añadir otro workflow. Esa CI no cubre
+los commits locales posteriores c4ce197/479f2a1.
+
+## 9. Estado reportado local y arranque — LOCALc4ce197 / 479f2a1
+
+c4ce197 añade cuatro columnas nullable a reported_states (SQLite v6): boot_id,
+edge_session, uptime_ms y frame_seq. Instalación fresh, upgrade desde v1/v5,
+reapertura y rollback de DDL fallido están probados con SQLite temporal. Filas
+anteriores conservan estado/basis/timestamp y quedan sin identidad inventada.
+No se migró ninguna DB persistente del usuario ni se cambió Core MariaDB.
+
+El router admite STATE en la transacción existente con su outbox y solo publica
+evidencia monotónica en memoria después del commit. La edad parte de la recepción,
+incluido tiempo de guardado. Duplicados/reordenados no renuevan timestamp/cache;
+identidad contradictoria se rechaza. Contadores uint32 admiten wrap y progreso
+distinto en el mismo milisegundo. Disconnect/cambio de sesión/restart impiden
+resucitar liveness desde DB o un duplicado; hace falta un nuevo reporte válido.
+El snapshot exige correlación exacta de identidad, valor/basis, timestamp y edad;
+un reporte actual sigue sin equivaler a ACK. Payload Sync v1 queda intacto:
+frame_seq es metadata local, no se inyecta en su envelope ni crea un evento nuevo.
+
+En Linux apareció una carrera preexistente del coordinador: durante handshake
+incompleto validaba capabilities aún vacías y levantaba ProtocolViolation,
+que el ingress no difiere. La prueba negativa reproduce las cuatro fases previas
+a ACTIVE.479f2a1 exige primero sesión activa: devuelve el error transitorio ya
+admitido por el ingress, sin persistir/enviar comando ni ampliar timeout/retries.
+La activación conserva validación real de actuador/capacidades/safety. No se
+atribuyó el fallo a Linux ni se omitió/reintentó CI para ocultarlo.
+
+19 pruebas nuevas respecto a208 (18 de metadata y1 de negociación). Verificación
+final227 enumerados/223 PASS/4 opt-in skips Windows13.362s y Linux sin red33.053s.
+34 focales de coordinador/ingress/runtime y15 fronteras Desktop↔Edge PASS;
+harness Sync v1 existente contra
+Laravel/SQLite temporal1/1 PASS2.970s, bridge por stdin, sin servidor productivo.
+Compileall/6 py_compile/pip check/diff PASS. Aserción CLI se actualizó para exigir
+schema6; el fallo inicial schema5 y la carrera Linux no son resultados verdes.
+La CI de estos commits locales sigue pendiente de autorización de push.
+
+La aplicación real de v6 requiere respaldo SQLite consistente antes de upgrade.
+Un binario v5 rechaza v6 por diseño: rollback no es simplemente bajar el paquete;
+requiere restaurar un respaldo compatible, preservando evidencia más reciente.
+No se autoriza borrar columnas/DB para volver atrás. No hay listener local,
+provisión real, credenciales humanas nuevas, cámara física ni UI offline activa.

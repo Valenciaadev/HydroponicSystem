@@ -1,5 +1,13 @@
 # HD-007 — Evidencia de cierre y límites
 
+Actualización operativa2026-10-23 / #27: c4ce197 LOCAL añade SQLite v6 y edad
+monotónica de STATE; datos anteriores conservados sin identidad inventada,
+upgrade probado desde v1/v5 y rollback del DDL fallido.479f2a1 LOCAL difiere
+órdenes durante handshake antes de validar capabilities. Suite Edge actual:
+227 enumerados/223 PASS/4 opt-in skips Windows y Linux sin red; Sync v1 contra
+Laravel temporal1/1 PASS. Sin listener local, UI offline ni deployment/HIL.
+El historial siguiente conserva los cortes de cada fase, no conteos vigentes.
+
 Actualizado: 2026-09-23. **HD-007, WB-007, HD-012 Y HD-015 COMPLETADOS LOCALMENTE / DEPLOYMENT GATED**.
 
 ## Bloques verificables

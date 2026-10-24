@@ -15,10 +15,14 @@ Auditoría2026-10-23: DESKTOP_LOCAL_OFFLINE_DESIGN.md define IPC Unix aceptado
 dentro de Jetson y reutiliza store/coordinador, sin otro backend. Identifica dependencia
 central de órdenes preexistentes para Sync v1, separación de demanda local/
 remota de cámara y calendario pendiente. DEC-091 aprueba el canal, no sus
-parámetros ni activación.774f3e0 local añade DTOs/proyección pura read-only,
+parámetros ni activación.774f3e0 publicado añade DTOs/proyección pura read-only,
 sin socket/UI/SQL; sensores requieren identidad+evidencia monotónica y UTC,
 STATE v5 queda unverified por no conservar identidad física.208 Edge enumerados/
-204 PASS/4 skips Windows/Linux sin red; no aceptación física ni offline completa.
+204 PASS/4 skips Windows/Linux sin red, evidencia de ese corte.
+c4ce197 local conserva identidad física/edad de STATE mediante SQLite v6 y
+cache monotónica del router, con upgrade/filas antiguas no verificadas.479f2a1
+local difiere órdenes durante negociación, sin cambiar validación posterior.
+227 enumerados/223 PASS/4 skips Windows/Linux; sin listener/UI offline ni HIL.
 
 ## A. CURRENT ARCHITECTURE
 
@@ -532,7 +536,7 @@ relay, captura/publicación física, Jetson y deployment siguen gated.
 ### Edge moderno actual — IMPLEMENTADO / SIMULATION ONLY
 
 `edge/` es un paquete independiente del Desktop: configuración tipada, health,
-SQLite v5 journal/inbox MQTT+commands/outbox/batches/Smart Rules y codec v1
+SQLite v6 journal/inbox MQTT+commands/outbox/batches/Smart Rules y codec v1
 propio contra golden fixtures.
 Los coordinadores de sesión, comandos, ACK/ERROR, reported state, telemetría y
 sync se prueban con fakes. `PhysicalLink` ya compone un único reader serial,
