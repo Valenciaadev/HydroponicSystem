@@ -47,6 +47,10 @@ CREATE TABLE `actuator_commands` (
 
     `status_key` VARCHAR(20) NOT NULL DEFAULT 'pending',
 
+    -- edge_local is historical evidence, NEVER a central dispatch candidate.
+    `origin_key` VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin
+        NOT NULL DEFAULT 'central',
+
     `requested_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     `sent_at` DATETIME(6) NULL,
     `acknowledged_at` DATETIME(6) NULL,
@@ -63,6 +67,9 @@ CREATE TABLE `actuator_commands` (
 
     CONSTRAINT `actuator_commands_uq_id_actuator`
         UNIQUE (`actuator_command_id`, `actuator_id`),
+
+    CONSTRAINT `actuator_commands_uq_id_origin`
+        UNIQUE (`actuator_command_id`, `origin_key`),
 
     CONSTRAINT `actuator_commands_uq_id_uuid_actuator`
         UNIQUE (`actuator_command_id`, `command_uuid`, `actuator_id`),
@@ -106,6 +113,9 @@ CREATE TABLE `actuator_commands` (
                 'expired'
             )
         ),
+
+    CONSTRAINT `actuator_commands_ck_origin`
+        CHECK (`origin_key` IN ('central', 'edge_local')),
 
     CONSTRAINT `actuator_commands_ck_sent_at`
         CHECK (

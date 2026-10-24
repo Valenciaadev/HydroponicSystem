@@ -221,6 +221,15 @@ try {
             ) `
             -WorkingDirectory $desktopRoot
 
+        Invoke-BoundedProcess `
+            -Name 'Local command provenance fresh and upgrade without dispatch' `
+            -FilePath $powerShell `
+            -Arguments @(
+                '-NoLogo', '-NoProfile', '-File',
+                (Join-Path $desktopRoot 'database/scripts/verify/verify-local-command-registration.ps1')
+            ) `
+            -WorkingDirectory $desktopRoot
+
         $webTests = @(
             'vendor/bin/pest',
             'tests/Unit/LocalCommandRegistrationContractTest.php',
@@ -230,6 +239,8 @@ try {
             'tests/Feature/Api/V1/CycleApiTest.php',
             'tests/Feature/Api/V1/TelemetryApiTest.php',
             'tests/Feature/Api/V1/ControlApiTest.php',
+            'tests/Feature/Api/V1/SyncApiTest.php',
+            'tests/Feature/MqttV1/MqttOutboxWorkerTest.php',
             'tests/Feature/Api/V1/AutomationApiTest.php',
             'tests/Feature/Api/V1/MobileApiConsumerContractTest.php',
             'tests/Unit/OpenApiV1DesignTest.php',

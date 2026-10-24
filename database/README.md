@@ -1,6 +1,6 @@
 # HydroBox Database
 
-Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 7.
+Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 8.
 
 Este directorio contiene la definición reproducible del dominio compartido de HydroBox y constituye la fuente de verdad para el esquema Core de la plataforma.
 
@@ -8,11 +8,11 @@ Este directorio contiene la definición reproducible del dominio compartido de H
 
 HydroBox DB v2 utiliza la base de datos `hydrobox`. “DB v2” identifica
 el fresh restart del proyecto; la versión evolutiva actual del esquema Core
-es 7.
+es 8. Una DB existente no se migra automáticamente.
 
 El Core inicial está compuesto por:
 
-- 30 tablas.
+- 31 tablas.
 - 1 vista.
 - 7 archivos de catálogos.
 - 2 seeds de inicialización.
@@ -45,7 +45,7 @@ La estructura principal es:
 - `core/ddl/views`: vistas del dominio.
 - `core/ddl/functions`: reservado para funciones futuras.
 - `core/ddl/procedures`: reservado para procedimientos futuros.
-- `core/ddl/triggers`: reservado para triggers futuros.
+- `core/ddl/triggers`: inmutabilidad de evidencia/recibos y origen de órdenes.
 - `core/dml/catalogs`: catálogos oficiales.
 - `core/dml/seeds`: datos bootstrap requeridos.
 - `core/tests/schema`: verificaciones de estructura.
@@ -91,6 +91,7 @@ Actualmente definen:
 28. `alert_acknowledgements`
 29. `alert_notification_attempts`
 30. `smart_rules`
+31. `local_command_registrations`
 
 La vista `measurement_snapshots` proporciona una representación tabular de cada evento de captura con los valores de los sensores conocidos.
 
@@ -156,9 +157,10 @@ Una instalación nueva debe contener:
 | alert_acknowledgements | 0 |
 | alert_notification_attempts | 0 |
 | smart_rules | 0 |
-| schema_versions | 7 |
+| local_command_registrations | 0 |
+| schema_versions | 8 |
 
-Además deben existir 30 tablas base, 1 vista y `current_schema_version = 7`.
+Además deben existir 31 tablas base, 1 vista y `current_schema_version = 8`.
 
 ## Instalación del Core
 
@@ -361,7 +363,7 @@ La versión 6 agrega alertas durables, eventos inmutables, ACK humano idempotent
 y trazabilidad de intentos de notificación. Mantiene separados ACK humano,
 resolución del incidente y ACK físico de hardware.
 
-La versión actual es:
+La versión 7 es:
 
 - `version_number = 7`
 - `version_key = core-v7-smart-rules`
@@ -370,6 +372,25 @@ La versión 7 agrega definiciones centrales versionadas de Smart Rules v1. Solo
 admite umbrales reversibles `above|below` sobre sensores canónicos y acciones
 `set_state` sobre actuadores no dosificadores; la ejecución física pertenece a
 Edge y no al esquema SQL.
+
+La versión actual es 8 (`core-v8-local-command-receipts`): `origin_key` distingue
+`central` de `edge_local` sin alterar estados de evidencia. Las órdenes existentes
+siguen centrales. `local_command_registrations` liga por FK un padre local a su
+sitio/dispositivo, cuerpo canónico con actor, SHA-256 y fecha original de registro;
+recibo y origen son inmutables. No crea órdenes ejecutables, usuarios, MQTT ni
+cambia `desired_state`. SQL verifica JSON/size/hash y relaciones; el validador
+versionado y la futura transacción API aún deben verificar dominio/identidad/edad.
+El endpoint y productor Edge siguen sin implementar; no habilita WRITE offline.
+
+Upgrade explícito desde v7: `core/migrations/008_local_command_registration.sql`.
+No ejecutar fresh sobre DB existente. Las guardas Web de este checkpoint requieren
+Core v8 antes del despliegue; no hay migración automática ni fallback al v7.
+MariaDB DDL no garantiza rollback transaccional; deployment real exige su gate.
+
+`scripts/verify/verify-local-command-registration.ps1` crea solo contenedores
+sin red/puertos/volúmenes y verifica fresh + reconstrucción v7 + migration 008,
+preservación de datos, hash golden, inmutabilidad, exclusión y rollback del par
+orden/registro. La batería `verify-core.ps1` lo incluye junto a los upgrades previos.
 
 Para una instalación existente en versión 1, la actualización se
 encuentra en:
@@ -471,6 +492,10 @@ La ruta aislada de upgrade v6→v7 es:
 
     & .\database\scripts\verify\verify-upgrade-v6-to-v7.ps1
 
+La ruta aislada fresh + upgrade v7→v8 y sus invariantes es:
+
+    & .\database\scripts\verify\verify-local-command-registration.ps1
+
 Una versión existente no debe actualizarse silenciosamente mediante un seed.
 
 ## Regla de desarrollo
@@ -491,3 +516,4 @@ El cambio no debe considerarse válido si la batería completa no finaliza con:
     Upgrade v4->v5:  OK
     Upgrade v5->v6:  OK
     Upgrade v6->v7:  OK
+    Local receipts fresh/v7->v8: OK

@@ -650,6 +650,7 @@ class ActuatorRepository(RepositoryBase):
                        ac.actuator_id
 
                 WHERE ac.status_key = 'pending'
+                  AND ac.origin_key = 'central'
 
                 ORDER BY
                     ac.requested_at,

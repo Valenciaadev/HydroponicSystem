@@ -13,6 +13,10 @@ on:
       - "firmware/scripts/verify-docker.ps1"
       - "database/scripts/install/install-core.ps1"
       - "database/scripts/verify/verify-automation-repository.ps1"
+      - "database/core/**"
+      - "database/scripts/verify/**"
+      - "models/repositories/actuator_repository.py"
+      - "tests/test_local_command_dispatch.py"
       - "edge/**"
       - "requirements/**"
       - "tests/test_ecosystem_contracts.py"
@@ -60,7 +64,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Luisgabrielmancillas/HydroBoxWeb
-          ref: ${{ inputs.web_ref || '591f9f94ad286284902bdf35db5e17981a2026a4' }}
+          ref: ${{ inputs.web_ref || 'c3a538af2f796307ceec428ec91ba5ea4f0fdc86' }}
           token: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
           path: Web
           persist-credentials: false

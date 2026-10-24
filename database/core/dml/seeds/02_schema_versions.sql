@@ -55,4 +55,9 @@ VALUES
     7,
     'core-v7-smart-rules',
     'Agrega definiciones versionadas de Smart Rules deterministas.'
+),
+(
+    8,
+    'core-v8-local-command-receipts',
+    'Separa origen de órdenes y conserva registro local inmutable sin despacho.'
 );

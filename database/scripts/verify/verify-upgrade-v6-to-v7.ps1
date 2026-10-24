@@ -37,6 +37,8 @@ function Invoke-SortedSqlDirectory {
     param([Parameter(Mandatory = $true)][string]$Path)
     if (-not (Test-Path $Path)) { return }
     foreach ($File in @(Get-ChildItem $Path -File -Filter "*.sql" | Sort-Object Name)) {
+        # This historical baseline must not install the Core v8-only triggers.
+        if ($File.Name -eq '05_local_command_registration_immutable.sql') { continue }
         Invoke-ContainerSqlFile -Path $File.FullName
     }
 }
@@ -82,6 +84,10 @@ try {
     $V6CompatibilitySql = @"
 USE ``hydrobox``;
 ALTER TABLE ``actuators`` DROP INDEX ``actuators_uq_id_type``;
+ALTER TABLE ``actuator_commands``
+    DROP CONSTRAINT ``actuator_commands_ck_origin``,
+    DROP INDEX ``actuator_commands_uq_id_origin``,
+    DROP COLUMN ``origin_key``;
 "@
     $V6CompatibilitySql | docker exec -i $TestContainer sh -lc 'mariadb -uroot'
     if ($LASTEXITCODE -ne 0) {
@@ -141,7 +147,7 @@ DELETE FROM ``alerts`` WHERE ``alert_uuid`` = '70000000-0000-4000-8000-000000000
     $CleanupSql | docker exec -i $TestContainer sh -lc 'mariadb -uroot'
     if ($LASTEXITCODE -ne 0) { throw "No fue posible limpiar el fixture Core v6." }
 
-    & $FreshVerifyScript -ContainerName $TestContainer
+    & $FreshVerifyScript -ContainerName $TestContainer -SchemaVersion 7
     $Succeeded = $true
     Write-Host "Upgrade Core v6 -> v7 validado"
 }

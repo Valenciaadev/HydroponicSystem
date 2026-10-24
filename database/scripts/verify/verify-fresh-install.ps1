@@ -1,5 +1,7 @@
 param(
-    [string]$ContainerName = "hydrobox-mariadb-dev"
+    [string]$ContainerName = "hydrobox-mariadb-dev",
+    [ValidateSet(7, 8)]
+    [int]$SchemaVersion = 8
 )
 
 Set-StrictMode -Version Latest
@@ -17,10 +19,15 @@ if (
     throw "El contenedor '$ContainerName' no existe o no está ejecutándose."
 }
 
+$ExpectedTables = 23 + $SchemaVersion
+$LocalRegistrationMetric = if ($SchemaVersion -eq 8) {
+    "UNION ALL SELECT 'local_command_registrations', COUNT(*), 0 FROM hydrobox.local_command_registrations"
+} else { '' }
+
 $sql = @"
 SELECT 'base_tables',
        COUNT(*),
-       30
+       $ExpectedTables
 FROM information_schema.TABLES
 WHERE TABLE_SCHEMA = 'hydrobox'
   AND TABLE_TYPE = 'BASE TABLE'
@@ -99,7 +106,7 @@ SELECT 'sync_outbox', COUNT(*), 0
 FROM hydrobox.sync_outbox
 
 UNION ALL
-SELECT 'schema_versions', COUNT(*), 7
+SELECT 'schema_versions', COUNT(*), $SchemaVersion
 FROM hydrobox.schema_versions
 
 UNION ALL
@@ -155,11 +162,13 @@ UNION ALL
 SELECT 'smart_rules', COUNT(*), 0
 FROM hydrobox.smart_rules
 
+$LocalRegistrationMetric
+
 UNION ALL
 
 SELECT 'current_schema_version',
        COALESCE(MAX(version_number), 0),
-       7
+       $SchemaVersion
 FROM hydrobox.schema_versions;
 "@
 
