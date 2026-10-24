@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 
@@ -251,6 +252,51 @@ class SyncWebCrossRepoHarnessTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(snapshot["sync_events"], 3)
         self.assertEqual(snapshot["sync_receipts"], 3)
         self.assertEqual(snapshot["command_status"], "sent")
+        self.assertEqual(snapshot["dosing_status"], "pending")
+
+    async def test_unknown_command_result_rejection_survives_lost_response_and_restart(self):
+        command_uuid = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        # Match the Laravel bridge clock; do not invent a local receipt transport.
+        with patch(
+            "hydrobox_edge.adapters.sqlite.event_store._utc_now", return_value=NOW_ISO
+        ):
+            item_id = self.store.enqueue_outbox(
+                "command_result",
+                {
+                    "command_uuid": command_uuid,
+                    "status": "expired",
+                    "code": "COMMAND_EXPIRED_LOCAL",
+                    "uptime_ms": 100,
+                },
+                f"command:{command_uuid}:expired",
+            )
+        self.opener.drop_response_after_send = True
+        with self.assertRaises(TransientAdapterError):
+            await self._sync(self.store).flush_once()
+        self.assertEqual(self.bridge.snapshot()["sync_events"], 0)
+        self.assertEqual(self.bridge.snapshot()["sync_receipts"], 1)
+        self.assertEqual(self.store.outbox_record(item_id)["status"], "pending")
+
+        self.store.close()
+        self.clock.advance_ms(1_000)
+        self.store = self._open_store(self.database_path)
+        result = await self._sync(self.store).flush_once()
+
+        self.assertEqual(
+            (result.accepted, result.duplicate, result.rejected), (0, 0, 1)
+        )
+        record = self.store.outbox_record(item_id)
+        self.assertEqual(record["receipt_status"], "rejected")
+        self.assertEqual(record["receipt"]["error"]["code"], "sync.event_payload_conflict")
+        self.assertEqual(list(self.store.pending_outbox(10)), [])
+        self.assertEqual((await self._sync(self.store).flush_once()).attempted, 0)
+        self.assertIsNone(self.store.command_record(command_uuid))
+        snapshot = self.bridge.snapshot()
+        self.assertEqual(
+            (snapshot["sync_batches"], snapshot["sync_events"], snapshot["sync_receipts"]),
+            (1, 0, 1),
+        )
+        self.assertEqual(snapshot["command_status"], "pending")
         self.assertEqual(snapshot["dosing_status"], "pending")
 
     def _open_store(self, path):
