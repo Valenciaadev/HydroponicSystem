@@ -144,12 +144,15 @@ sin omitir casos ni ampliar timeouts. No son fallos ajenos al nuevo código.
 
 Siguiente unidad:
 
-1. Base/IPC/cliente publicados hastad07863b; CI40062866119/40062866118 pasaron
+1. Base/IPC/cliente/UI publicados hasta9f7c28e; CI40075522802/40075522703 pasaron
    verificaciones y fallaron solo uploader/cuota, detalle CURRENT_STATE.
 2. Adapter IPC read-only95aeecf publicado; cliente Desktop publicadoe116de8 valida
    endpoint/kernel UID antes del password. Pruebas/contrato en
-   DESKTOP_LOCAL_READ_IPC.md.74f0d0b local conecta entrada UI/refresco automático;
-   faltan composición de arranque Edge/provisión real y aceptación Jetson.
+   DESKTOP_LOCAL_READ_IPC.md.74f0d0b publicado conecta entrada UI/refresco automático;
+   e8fa1e5 LOCAL compone arranque opt-in y cleanup en mismo owner/store/link.
+   Edge313:281 PASS/32 skips Windows,309 PASS/4 skips Linux root. Todavía faltan
+   provisión administrativa segura, credencial/directorio reales y aceptación
+   Jetson; no crear cuenta por defecto ni usar puerto interno sin autoridad OS.
    Sin control físico, reset administrativo o cámara local implícitos.
 
 Pruebas del probe usan derivación simulada para no cargar cada CI con hashes de

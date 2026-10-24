@@ -1,6 +1,16 @@
 # HD-007 — Evidencia de cierre y límites
 
-Actualización operativa2026-10-23 / #27:95aeecf PUBLICADO añade IPC de lectura
+Actualización operativa2026-10-24 / #27: e8fa1e5 LOCAL compone canal de lectura
+en el mismo runtime/store/link Edge con opt-in explícito, privado y sin cuenta
+por defecto. Sin provisión administrativa ni servicio Jetson desplegado.
+Fallo de endpoint aislado; stop drena hash/canales antes de SQLite/lock.
+Edge313 enumerados: Windows281 PASS/32 skips17.217s, Linux root309 PASS/4 skips
+50.773s; cliente/UI/fronteras34:33 PASS/1 skip Windows y34 PASS Linux.
+CI de UI publicada9f7c28e40075522703/40075522802 pasó verificaciones, solo cuota
+uploader falla; no verde integral ni CI propia del arranque local todavía.
+Detalle operativo/pendientes en CURRENT_STATE y DESKTOP_LOCAL_READ_IPC.md.
+
+Cortes previos:95aeecf PUBLICADO añade IPC de lectura
 conectado al servicio y fuente existentes, con kernel peer/allowlist, permisos/
 inode y recursos acotados.290 enumerados:286 PASS/4 skips Linux root,268 PASS/
 22 skips Windows (18 Linux-only). Sin arranque/cliente UI/provisión real/HIL.
@@ -8,10 +18,10 @@ Cliente publicadoe116de8 valida servidor/kernel UID antes del password, sin Edge
 importado en Desktop ni entrada UI.19 focales PASS Windows/Linux;295 Edge:
 291 PASS/4 skips Linux root,268 PASS/27 skips Windows. Dos fixtures de UID
 distinto requieren root; no-root los omite explícitamente. Sin activación real.
-74f0d0b local conecta formulario/controlador y lecturas automáticas con opt-in
+74f0d0b publicado conecta formulario/controlador y lecturas automáticas con opt-in
 explícito, sin importar Edge en producto UI.143 regresiones:142 PASS/1 skip Windows,
-143 PASS Linux, Qt→IPC→Edge/store temporal incluido. Runtime/provisión Edge reales
-todavía no conectados; no nuevo control/cámara/HIL.
+143 PASS Linux, Qt→IPC→Edge/store temporal incluido. Provisión Edge real todavía
+pendiente; no nuevo control/cámara/HIL.
 
 Corte previo8b83755 PUBLICADO añade credencial/sesiones/
 intentos de recuperación y SQLite v7 aditivo, sin provisionar cuenta ni conectar

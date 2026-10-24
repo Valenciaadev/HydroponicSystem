@@ -63,8 +63,9 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   WHIP físicos siguen pendientes de Jetson/cámara/relay reales.
 
 La proyección local de lecturas (`domain/local_snapshot.py`) prepara DTOs
-inmutables de sensores/estado sin I/O ni controlar hardware. No hay aún canal
-IPC/UI offline activos. Desde schema v6 se conserva identidad del reporte y el router
+inmutables de sensores/estado sin I/O ni controlar hardware. IPC/UI están
+implementados con opt-in explícito; no hay servicio Jetson desplegado.
+Desde schema v6 se conserva identidad del reporte y el router
 expone edad monotónica, sin renovar duplicados ni datos tras reinicio. Filas
 anteriores quedan unverified; ver `../docs/project/DESKTOP_LOCAL_OFFLINE_DESIGN.md`.
 
@@ -77,13 +78,21 @@ La base interna `application/local_recovery.py` implementa credencial y sesiones
 solo lectura (DEC-092), con un hash off-loop, intentos durables y SQLite v7 sin
 cuenta por defecto. El adapter `adapters/unix_local_read.py` conecta ese servicio
 con snapshots del owner; solo Linux, UID del kernel/allowlist y filesystem
-validado. No arranca desde runtime/CLI. Cliente Desktop e116de8 valida servidor
-antes del password; UI read-only local74f0d0b se conecta con opt-in explícito,
-sin crear listener/cuenta ni cambiar provisión real.
+validado. El runtime existente lo compone SOLO con el par no secreto
+`HYDROBOX_EDGE_LOCAL_READ_SOCKET` / `HYDROBOX_EDGE_LOCAL_READ_ALLOWED_UIDS`;
+ambos vacíos conservan el comportamiento anterior. Requiere directorio IPC
+seguro separado del estado/DB privados y credencial YA provisionada. No crea
+cuenta ni directorio IPC; si falta credencial informa UNPROVISIONED sin escuchar.
+Fallo de endpoint se contiene, sin detener cultivo ni reintentar bind. El cierre
+drena canales/hash antes de SQLite/lock, también bajo cancelación. Los modos
+check-config/self-test/diagnostics no lo arrancan. Sin serial, lecturas persistidas
+son no verificadas, nunca live. Config/provisión/deployment reales no cambiados.
+Cliente Desktop e116de8 valida servidor antes del password; UI74f0d0b publicada
+se conecta con opt-in explícito y lecturas automáticas, sin crear listener/cuenta.
 Ver `../docs/project/DESKTOP_LOCAL_READ_IPC.md`.
 
-Verificación vigente: **295 tests Edge**; Linux root aislado **291 pass +4 skipped**,
-Windows **268 pass +27 skipped** (23 Linux-only; en Linux no-root dos casos de
+Verificación vigente: **313 tests Edge**; Linux root aislado **309 pass +4 skipped**,
+Windows **281 pass +32 skipped** (28 Linux-only; en Linux no-root dos casos de
 UID distinto requieren además skip explícito). Los cuatro opt-in previos siguen
 siendo peers firmware/MQTT/Sync. Compileall con Python 3.10; los harnesses
 cross-repo MQTT y Sync v1 pasan

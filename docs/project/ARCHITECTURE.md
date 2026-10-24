@@ -1,6 +1,6 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-10-23
+Actualizado: 2026-10-24
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
@@ -40,13 +40,22 @@ valida DTOs6+6/correlación y cierra solo su conexión ante error/cancelación.
 17 pruebas nuevas de cliente y5 IPC:19 focales con fronteras PASS Windows/Linux;
 Edge295 enumerados:291 PASS/4 skips Linux root,268 PASS/27 skips Windows.
 Sin polling propio/relogin automático/control físico; entrada UI todavía pendiente.
-74f0d0b local conecta UI de recuperación explícita al mismo root de Main,
+74f0d0b publicado conecta UI de recuperación explícita al mismo root de Main,
 config no secreta opt-in, BackgroundCall/un slot y polling1s. Sin API configurada
 pero con par local explícito no construye Core; error API nunca hace fallback.
 Muestra6+6 con evidencia de respuesta, no ACK/control; cierre conserva Edge/otros
 visores y drena su worker.143 regresiones enumeradas Windows142 PASS/1 skip,
 Linux143 PASS; incluye Qt→IPC→Edge/store temporal. Sin activar servicio Edge,
 provisión real/WRITE/cámara. Diseño/evidencia en DESKTOP_LOCAL_READ_IPC.md.
+
+e8fa1e5 LOCAL compone opcionalmente ese canal en el owner Edge existente, sin
+proceso/store/reader duplicado. Config par explícito de socket/UID; exige SQLite
+privado y directorio IPC separado ya seguro. Sin credencial provisionada no
+escucha ni crea cuenta. Endpoint fallido no detiene el cultivo ni reintenta bind;
+cierre drena hash/canales antes de liberar DB/lock. Sin serial, solo evidencia
+ausente/no verificada. Suite Edge313:281 PASS/32 skips Windows,309 PASS/4 skips
+Linux root; no provisión administrativa/deployment ni pyserial físico activados.
+CI de UI9f7c28e pasó verificaciones nativas/ecosystem, cuota bloquea artifacts.
 
 ## A. CURRENT ARCHITECTURE
 

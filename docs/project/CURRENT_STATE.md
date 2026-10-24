@@ -1,17 +1,40 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — cliente publicado; entrada/lecturas UI LOCAL74f0d0b.**
-Push autorizadoe116de8/d07863b cumplido a Desktop origin/feature/db-v2.
-CI propia40062866119 sobred07863b terminó: verificaciones del ecosistema PASS,
-job/global FAILURE SOLO uploader/cuota. Mirrors/Sync v1/MQTT mTLS/Protocol18
-PASS; Edge295 enumerados/6 skips7.120s, Desktop2338/9 skips249.529s, peer2 PASS,
-Web131/2152 aserciones y Android BUILD SUCCESSFUL9m19s; contrato7/ecosistema6
-pasos PASS. Linux CI no-root omite dos fixtures de UID distinto además de cuatro
-opt-in. CI nativa propia40062866118 sobred07863b: ambos jobs FAILURE solo cuota
-uploader. AMD64 lifecycle/build/runtime/instance lock PASS,40 focales y2136
-enumerados/11 skips202.086s; ARM64 build/runtime PASS,2083/11 skips206.977s y
-36 focales PASS. Media opcional AMD64 SKIPPED después del uploader. No rerun/
-borrado/pago/deployment/HIL. Ninguna CI anterior cubre74f0d0b local.
+**Checkpoint2026-10-24 — UI publicada; arranque local Edge e8fa1e5 LOCAL.**
+Push autorizado74f0d0b/9f7c28e cumplido a Desktop origin/feature/db-v2.
+CI propia40075522802 sobre9f7c28e: verificaciones ecosistema PASS; job/global
+FAILURE SOLO uploader/cuota. Mirrors/Sync v1/MQTT mTLS/Protocol18 PASS;
+Edge295 enumerados/6 skips5.667s, Desktop2353/9 skips173.830s, peer2 PASS,
+Web131/2152 aserciones y Android BUILD SUCCESSFUL6m42s; contrato7/ecosistema6
+pasos PASS. Linux CI no-root omite dos fixtures UID además de cuatro opt-in.
+CI nativa propia40075522703 mismo SHA: ambos jobs FAILURE solo cuota uploader;
+AMD64 lifecycle/build/runtime/instance lock PASS,40 focales y2168 enumerados/
+12 skips273.168s; ARM64 build/runtime PASS,2115/12 skips210.155s y36 focales.
+Media opcional AMD64 SKIPPED después del uploader. No rerun/borrado/pago ni
+verde integral. Estas CI cubren74f0d0b publicado, NO el nuevo arranque e8fa1e5.
+
+e8fa1e5 conecta opcionalmente IPC al MISMO owner Edge: par explícito de ruta/
+allowlist de UID, sin defaults ni nueva DB/proceso/lector. Bootstrap conserva
+SQLite privado; directorio IPC separado debe existir y credencial propia debe
+estar provisionada. Sin ella: health UNPROVISIONED y ningún listener/cuenta.
+Fallo de endpoint: código estático, sin bind retry ni detener serial/cultivo.
+Solo --run compone; check/self-test/diagnostics no abren IPC. Config/servicios/
+permisos reales sin cambiar; producción/pyserial sigue fail-closed.
+Al cerrar Edge, listener/canales se cierran y hash iniciado se drena antes de
+liberar SQLite/lock, incluso cancelado; plazo previo puede informar fallo de
+cierre, no garantiza recuperación ante kill/corte eléctrico. Cerrar Desktop
+continúa sin OFF ni detener Edge/fuente cámara/otros visores (DEC-090).
+
+18 nuevas pruebas. Edge313 enumerados: Windows281 PASS/32 skips17.217s;
+Linux root sin red309 PASS/4 skips50.773s. Windows omite28 Linux-only; Linux
+no-root omite además2 fixtures UID históricos. Focales config/runtime25 PASS
+Linux15.926s; UI/cliente/fronteras Desktop34: Windows33 PASS/1 skip2.563s,
+Linux34 PASS4.845s. Compileall/pip check/diff PASS. Simulación usa una sola
+sesión/link/store, TELEMETRY cero comprobada como live en cliente real y otro
+visor sobrevive a logout; sin commands. Credencial/KDF sintéticos en fixtures,
+no nuevo benchmark ni provisión persistente. Se corrigió aserción de orden de
+retirada del inode y cleanup del fixture, no timeouts de producto ni skips.
+Diseño/evidencia completa: DESKTOP_LOCAL_READ_IPC.md. #27/Fase31 OPEN.
 
 Main API8cc27c2 PUBLICADO selecciona APIAuthenticationWindow con ajustes compartidos
 HYDROBOX_API_BASE_URL + HYDROBOX_API_SITE_KEY. CA/cliente/sesión inicializados
@@ -173,7 +196,7 @@ incorrectos, corregidos; sin ampliar tiempos ni añadir skips para ocultar fallo
 Dos procesos asyncio bloqueados por sandbox Windows se identificaron/detuvieron
 por PID exacto; repetición fuera de esa restricción PASS, sin modificar producto.
 
-74f0d0b LOCAL conecta formulario local read-only, LocalReadController y Main/root
+74f0d0b PUBLICADO conecta formulario local read-only, LocalReadController y Main/root
 existente. Config opcional explícita HYDROBOX_LOCAL_READ_SOCKET +
 HYDROBOX_LOCAL_READ_SERVER_UID, sin defaults/autodetección ni cambios reales de
 configuración. Sin ajustes locales no cambia el login/API/legacy anterior. Con
@@ -197,11 +220,12 @@ de widgets, distinto de Main: fixture corregido, no parche global/skip oculto.
 Seis PNG Linux de login/lecturas en3 paletas inspeccionados; captura Windows sin
 glifos del entorno headless no se usa para acreditar revisión visual. No HIL.
 
-Git: origind07863b;74f0d0b y este registro locales, sin publicar.
+Git: origin9f7c28e; e8fa1e5 y este registro locales, sin publicar.
 Webde771ea/Mobile196229b limpios/sin cambios nuevos. Gate: autorización de push
-nuevo y verificar SU CI nativa/ecosystem. Después auditar/conectar canal de
-lectura al owner de arranque Edge con opt-in/configuración explícitos y cierre
-coordinado. No provisionar cuentas/grupos/directorios reales, desplegar listener
+nuevo y verificar SU CI nativa/ecosystem. Después preparar provisión administrativa
+segura: autoridad OS, ciclo de credencial/directorio y recuperación. El puerto
+interno de instalación NO es todavía una herramienta administrativa validada.
+No provisionar cuentas/grupos/directorios reales, desplegar listener
 o activar hardware sin su gate. UI lista por composición explícita NO equivale
 a servicio Jetson ya disponible. WRITE/cámara/calendario siguen pendientes;
 no login fallido API convertido en permiso local ni dependencia de Actualizar.
@@ -3491,6 +3515,17 @@ temporal aislada y cleanup. #26 CLOSED / COMPLETED en GitHub, con DEC-079.
 El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
+
+Vigente2026-10-24: entrada UI74f0d0b PUBLICADA en9f7c28e; su CI propia nativa/
+ecosystem pasa verificaciones pero falla uploader/cuota, no verde integral.
+Arranque opt-in en owner existente e8fa1e5 LOCAL probado (Edge313 enumerados
+Windows/Linux); no repetir implementación ni activar en Jetson. Push nuevo
+requiere autorización. Después definir provisión administrativa segura de la
+credencial/directorio local; autoridad OS y recuperación antes de implementar
+herramienta de instalación. Sin secretos/deployment/hardware reales. WRITE exige
+registro aditivo de intención antes de resultados Sync; preview cámara local,
+calendario/headless, auditoría/manuales y aceptación A13–A18 siguen pendientes.
+Las instrucciones históricas inferiores no sustituyen este siguiente paso.
 
 Antes de reanudar implementación, conservar el alcance offline OBLIGATORIO de
 DEC-088 / DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md en esta misma #27. El acceso

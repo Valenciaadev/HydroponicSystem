@@ -8,7 +8,7 @@ INTEGRACIÓN/ACEPTACIÓN**, salvo la base Edge identificada abajo.
 Auditoría/diseño2026-10-23: [propuesta mínima](DESKTOP_LOCAL_OFFLINE_DESIGN.md)
 contrasta el código vigente y ordena seis unidades finitas dentro de #27.
 El canal IPC fue aprobado después (DEC-091). Seguridad concreta y contrato de
-registro local siguen pendientes; no listener ni autenticación activos.
+registro local estaban pendientes en esa auditoría; avances concretos abajo.
 774f3e0 publicado implementa la proyección pura; c4ce197 publicado conserva
 identidad/edad del estado reportado en SQLite v6 y cache monotónica. No pantalla
 offline disponible ni acceso autenticado ya conectado. Detalle en el diseño.
@@ -16,9 +16,12 @@ DEC-092 Accepted concreta perfil de recuperación; base interna8b83755 añade
 credencial/sesiones/intentos con SQLite v7 aditivo, publicada.95aeecf publicado
 conecta adapter IPC de lectura con validación peer Linux; sin activar arranque,
 credenciales reales. Cliente publicadoe116de8 valida servidor antes del password.
-74f0d0b local conecta entrada/formulario y lecturas automáticas con configuración
+74f0d0b publicado conecta entrada/formulario y lecturas automáticas con configuración
 explícita; probado Qt→IPC→Edge temporal Linux, no servicio Jetson activo ni
 offline completo. WRITE/cámara/calendario/provisión siguen pendientes.
+e8fa1e5 LOCAL compone IPC opt-in en owner/store/link existente, sin crear cuenta
+ni directorio; falta provisión administrativa real y aceptación Jetson. Fallo de
+endpoint no detiene cultivo; cierre drena hash/canales antes de DB/lock.
 Detalle DESKTOP_LOCAL_READ_IPC.md.
 
 ## Alcance aceptado

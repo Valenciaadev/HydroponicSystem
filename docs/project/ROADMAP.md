@@ -582,11 +582,17 @@ autenticado solo lectura, no control físico ni cierre de #27.
 acotado;290 enumerados:286 PASS/4 skips Linux root,268 PASS/22 skips Windows.
 Sin arranque/provisión. Cliente publicadoe116de8 valida también servidor antes
 de transmitir contraseña;19 focales PASS Windows/Linux y Edge295 enumerados:
-291 PASS/4 skips Linux root,268 PASS/27 skips Windows.74f0d0b local conecta
+291 PASS/4 skips Linux root,268 PASS/27 skips Windows.74f0d0b publicado conecta
 entrada/formulario explícito y lecturas automáticas con worker existente, sin
 depender de Actualizar.143 regresiones:142 PASS/1 skip Windows,143 PASS Linux,
-incluido Qt→IPC real→Edge/store temporal. Próximo slice: composición de arranque
-Edge opt-in y cierre del canal, sin provisión real/WRITE/cámara implícitos.
+incluido Qt→IPC real→Edge/store temporal. e8fa1e5 LOCAL completa composición de
+arranque Edge opt-in en mismo owner/store/link; sin cuenta crea solo health
+UNPROVISIONED, no listener. Endpoint fallido no detiene cultivo; cleanup drena
+hash/canales antes de DB/lock. Edge313:281 PASS/32 skips Windows,309 PASS/4 skips
+Linux root; cliente/UI/fronteras34:33 PASS/1 skip Windows,34 PASS Linux.
+CI de9f7c28e pasa verificaciones nativas/ecosystem, uploader/cuota bloqueado.
+Próximo slice: provisión administrativa segura, sin cuentas/directorios reales,
+deployment/WRITE/cámara implícitos. Ver DESKTOP_LOCAL_READ_IPC.md.
 No otra issue ni cierre de #27.
 
 Checkpoint final: `f61704e` completa Preferencias; `76f3302` corrige fuente
