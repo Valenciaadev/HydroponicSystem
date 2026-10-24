@@ -63,6 +63,27 @@ class ApplicationFlowTests(unittest.IsolatedAsyncioTestCase):
         self.store.close()
         self.temp_dir.cleanup()
 
+    async def test_incomplete_handshake_defers_new_command_before_capability_validation(self):
+        command = PhysicalCommand(
+            COMMAND_UUID, CommandOperation.SET_STATE, actuator_key="water_pump", state=1
+        )
+        self.session.start()
+        for phase in (SessionPhase.DISCONNECTED, SessionPhase.AWAIT_READY,
+                      SessionPhase.AWAIT_CAPABILITIES, SessionPhase.AWAIT_ACTIVATION):
+            self.session.phase = phase
+            with self.subTest(phase=phase), self.assertRaises(TransientAdapterError):
+                await self.coordinator.submit(command, ttl_ms=500)
+            self.assertIsNone(self.store.command_record(COMMAND_UUID))
+            self.assertEqual(self.serial.sent, [])
+        activate_session(self.session)
+        self.session.observe_heartbeat(decode_frame(encode_frame("HEARTBEAT", 5, {
+            "boot_id": BOOT_ID, "edge_session": self.session.edge_session, "role": "arduino",
+            "safety": "armed", "uptime_ms": "100",
+        })))
+        result = await self.coordinator.submit(command, ttl_ms=500)
+        self.assertTrue(result.sent)
+        self.assertEqual(self.store.command_record(COMMAND_UUID)["status"], "received")
+
     async def test_sent_is_not_ack_and_retry_reuses_the_persisted_envelope(self) -> None:
         command = PhysicalCommand(
             COMMAND_UUID,

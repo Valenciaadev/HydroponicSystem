@@ -65,6 +65,9 @@ class CommandCoordinator:
         request = _request_payload(command)
         existing = self._store.command_record(command.command_uuid)
         if existing is None:
+            # Missing capabilities during handshake mean not ready, not an
+            # invalid actuator. Existing ingress already defers this condition.
+            self._session.require_active()
             self._session.validate_command(command)
             wire_fields = self._session.command_envelope(ttl_ms)
             wire_fields.update(_wire_request(command))
