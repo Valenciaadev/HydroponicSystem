@@ -1717,4 +1717,11 @@ en DESKTOP_LOCAL_PROVISIONING.md. Contrato administrativo/TTY/IPC y provisión
 real siguen pendientes de implementar/verificar, con gates de push, secretos,
 deployment y hardware intactos. No altera recuperación online B ni cierra #27.
 
+Actualización2026-10-24:097d9a2/1ff9034 publicados implementan/verifican canal
+administrativo root-only y CLI status/init/rotate sin acceso directo al SQLite.
+Provisión persistente y aceptación TTY/recursos/hardware Jetson siguen pendientes;
+esta evidencia no activa control offline. Ver DESKTOP_LOCAL_PROVISIONING.md y
+CURRENT_STATE para CI y límites vigentes. El párrafo anterior describe el corte
+interno93f959b, no una herramienta todavía ausente del código actual.
+
 Revisable: Yes

@@ -1,6 +1,38 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-24 — base publicada; canal/CLI sudo097d9a2 LOCAL.**
+**Checkpoint2026-10-24 — sudo publicado; auditoría sync local y fix de recibos preparados.**
+Push autorizado097d9a2/1ff9034 cumplido a Desktop origin/feature/db-v2.
+CI propia40088922331 sobre1ff9034 TERMINADA: verificaciones ecosystem PASS;
+job/global FAILURE solo uploader/cuota11:27:07Z. Protocol18, Edge353/6 skips
+6.951s, peer2, Desktop2353/9 skips229.928s, Web131/2152 aserciones, Android
+BUILD SUCCESSFUL8m51s; mirrors/Sync/MQTT mTLS/contrato7/ecosistema6 pasos PASS.
+Sin rerun/borrado/pago ni verde integral. Cubre sudo publicado, NO el fix nuevo.
+Web754c685 LOCAL preserva rejected al repetir un batch previamente rechazado:
+antes devolvía duplicate+error, inválido para Edge. FAIL reproducido antes del
+fix; Laravel completo416 PASS/3877 aserciones en Windows20.76s y Linux185.43s;
+focal18/149 Windows2.90s
+y Linux23.91s. Sin cambio de schema/fixtures, nueva orden, ACK ni ejecución.
+Primera suite Linux18 fallos/398 PASS por cache Blade ausente en tmpfs; causa
+reproducida, carpetas temporales preparadas y416 PASS sin cambiar producto/skips.
+Harness Edge/Laravel real en memoria2 PASS1.710s: respuesta perdida/reapertura,
+rechazo terminal guardado, cero items pendientes y órdenes centrales sin cambiar.
+Bridge stdin, no red/TLS/serial/HIL. Sync/reglas/ingress28 PASS Windows1.188s/
+Linux1.467s; contratos/pin6 PASS0.243s, py_compile/diff PASS. Desktop084e147
+LOCAL contiene test/pin Web754c685, aún sin publicar ambos; Mobile sin cambios.
+
+DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md documenta hallazgos y propuesta NO aceptada:
+proveniencia inmutable antes de I/O; registro de hechos con UUID original y actor
+local, sin MQTT/desired/replay; exclusión explícita de feed; recibo antes de
+resultados. No otro backend/DB. No exponer WRITE ni reconstruir actores viejos.
+La fila smart_rule_intents mutable por actuador y escrita tras submit no sirve
+como proveniencia histórica garantizada. El arbitraje remoto/local sigue gate.
+Siguiente: solicitar publicación Web754c685 y Desktop test/pin/docs; publicar Web
+primero, pues el pin Desktop requiere ese SHA. Después formalizar contrato aditivo
+de registro/proveniencia y migraciones fresh+upgrade en DB temporal, antes de
+implementar control local. Ninguna Jetson/configuración/credencial real modificada.
+#27/Fase31 OPEN; cámara/calendarios/autonomía física/manuales/aceptación pendientes.
+
+**Corte anterior (histórico) — canal/CLI sudo097d9a2 entonces LOCAL, ya publicado:**
 Push autorizado93f959b/cc7eda1 cumplido a Desktop origin/feature/db-v2.
 CI propia40079357703 sobrecc7eda1 TERMINADA: verificaciones ecosystem PASS;
 job/global FAILURE exclusivamente uploader/cuota09:02:29Z. Protocol18,

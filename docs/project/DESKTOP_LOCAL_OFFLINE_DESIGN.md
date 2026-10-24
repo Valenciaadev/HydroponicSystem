@@ -48,6 +48,11 @@ Auditoría estática sobre Desktop `0e48062` y Web `de771ea`:
 
 ### Dependencia concreta de sincronización
 
+Auditoría detallada2026-10-24 y propuesta del siguiente tramo:
+[órdenes locales y registro sin replay](DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md).
+Incluye regresión reproducida/corregida de recibos rechazados al repetir batch;
+no habilita control ni da por aceptado un contrato nuevo de registro.
+
 `Web/app/Repositories/Core/SyncIngestRepository.php::command()` rechaza UUIDs
 ausentes en `actuator_commands`. `command.received/accepted/completed/failed`
 actuales actualizan órdenes preexistentes; no crean una intención local. El

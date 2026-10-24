@@ -1,10 +1,24 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-23. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+2026-10-24. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
+
+**Último corte2026-10-24:** sudo097d9a2/1ff9034 publicados; CI propia40088922331
+funcional PASS, fallo exclusivamente uploader/cuota (detalle en CURRENT_STATE).
+Recuperación local aún solo
+sensores/estado; no control físico ni provisión real. Auditoría de órdenes locales
+terminada en DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md: registro/proveniencia antes de
+sync de resultados, sin reenviar ejecución ni crear otro backend. Propuesta aún
+no aceptada; arbitraje WRITE separado. Web754c685 LOCAL corrige rechazo repetido
+incompatible con Edge;416 Laravel PASS por plataforma,18 focales Windows/Linux, harness real
+2 PASS y28 fronteras por plataforma. Test/pin/docs Desktop locales preparados,
+sin nueva API ni migración. Pendientes registro local, WRITE/arbitraje, cámara/
+calendarios reales y aceptación/documentación final. No cerrar #27.
+
+Los apartados siguientes conservan el historial anterior, no el estado vigente.
 
 **Último corte2026-10-23:** Home4d8617d/fc804a1 publicados; CI40019922356
 runtime/tests PASS ambos, fallo solo uploader/cuota. Main API implementado
