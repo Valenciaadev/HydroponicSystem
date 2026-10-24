@@ -578,10 +578,13 @@ en DESKTOP_LOCAL_RECOVERY_PROFILE.md; no nueva issue ni permisos activos.
 263 enumerados/259 PASS/4 skips Windows/Linux; scrypt real+store temporal PASS.
 Sin composition/IPC/UI offline ni provisión real. Siguiente slice: canal
 autenticado solo lectura, no control físico ni cierre de #27.
-95aeecf local implementa ese adapter/fuente con validación peer Linux y contrato
+95aeecf publicado implementa ese adapter/fuente con validación peer Linux y contrato
 acotado;290 enumerados:286 PASS/4 skips Linux root,268 PASS/22 skips Windows.
-Sin arranque ni UI/cliente/provisión. Próximo slice: cliente que valide servidor
-antes de transmitir contraseña, después entrada y refresco UI. No otra issue.
+Sin arranque ni UI/provisión. Cliente locale116de8 valida también servidor antes
+de transmitir contraseña;19 focales PASS Windows/Linux y Edge295 enumerados:
+291 PASS/4 skips Linux root,268 PASS/27 skips Windows. Próximo slice: entrada/
+formulario explícito y controlador de lecturas automáticas con worker existente,
+sin depender de Actualizar. Sin WRITE/cámara/provisión reales. No otra issue.
 
 Checkpoint final: `f61704e` completa Preferencias; `76f3302` corrige fuente
 grande. 200/200 Python

@@ -70,9 +70,9 @@ No se crea/chmod/chown el directorio del usuario ni se configura un grupo real.
 Ruta absoluta normalizada, no abstracta, menor que sun_path108 bytes. Si ya hay
 archivo/socket/symlink, rechazar: no borrar un socket "viejo" por suposición.
 Al cerrar se elimina únicamente el inode de socket creado por esta instancia;
-si alguien reemplazó el path, conservarlo. El cliente Desktop deberá comprobar
-también endpoint/servidor antes de transmitir la contraseña: aún no se implementa
-un cliente UI ni se declara esa dirección de la autenticación ya resuelta.
+si alguien reemplazó el path, conservarlo. El cliente Desktop e116de8 comprueba
+también endpoint/servidor antes de transmitir la contraseña (sección siguiente).
+No hay entrada UI ni configuración/provisión real activa todavía.
 
 Referencias primarias: [Python3.10 asyncio streams](https://docs.python.org/3.10/library/asyncio-stream.html#asyncio.start_unix_server)
 y [Linux unix(7)](https://man7.org/linux/man-pages/man7/unix.7.html).
@@ -118,7 +118,63 @@ sin ampliar el timeout de producto. Focal17 posterior PASS6.246s y suite final
 anterior PASS. No reintentos/omisión para ocultar fallos. Compileall/4 py_compile/
 pip check/diff PASS. No cambio SQL/API/MQTT ni DB/permisos persistentes del usuario.
 
-Siguiente slice tras push/CI propia: cliente local Desktop que compruebe path/
-servidor antes de enviar la contraseña y respete correlación, límites y sesión
-no transferible. Después entrada explícita de recuperación/lecturas automáticas.
-No WRITE, cámara local ni provisión administrativa reales implícitos.
+Publicados95aeecf/ed088f2. CI40061647996: verificación ecosystem PASS; global/job
+FAILURE solo uploader/cuota. Edge290 enumerados/5 skips Linux no-root4.694s;
+Desktop2321/9 skips140.486s; Protocol18, peer2, Web131/2152 aserciones y Android
+BUILD SUCCESSFUL6min. Sin rerun/borrado/pago. No prueba el cliente local posterior.
+
+## Cliente Desktop e116de8 — implementado local, aún sin UI
+
+`services/local_read_client.py` no importa Edge, Qt, DB o cliente API. El cliente
+es síncrono para BackgroundCall existente: no crea worker/timer/cola propios.
+Una operación admitida por vez, una conexión y token privado en memoria; login
+devuelve solo principal/scopes locales. Ningún token API ni identidad Core se
+utiliza como recuperación. No retiene el password después de la llamada; como
+otras strings Python, no promete borrado criptográfico de memoria.
+
+Antes de escribir login valida ruta absoluta filesystem, sin NUL/.., longitud,
+ancestros sin symlinks/escritura ajena (excepción root sticky para tests), parent
+del UID Edge sin acceso de otros ni escritura de grupo. Socket0660, UID Edge y
+GID del directorio. Captura inode/dev antes y después de conectar y exige PID
+positivo/UID kernel esperado por SO_PEERCRED. El UID esperado es parámetro
+confiable explícito: NO se deduce del propietario del endpoint recibido ni de
+JSON remoto. Sin TCP/HTTP/Windows fallback, chmod/chown/unlink del cliente.
+Root o proceso comprometido del mismo UID siguen fuera de la barrera.
+
+Conexión hasta5s; envío+lectura de cada intercambio comparten deadline monotónico
+de hasta5s, no renovado por fragmentos. Límites4/32 KiB, framing/correlación,
+claves únicas y validación estricta de respuesta v1. DTOs inmutables6+6, keys y
+unidades canónicas, UUID/scopes fijos, UTC, números finitos/no boolean, evidencia
+actual con timestamp no futuro. Missing/error no se convierten en cero; estado
+reportado no es desired ni ACK. Errores públicos estáticos, sin cuerpos/path/
+password/token. Un error invalida la conexión: no retry/relogin/replay oculto.
+Una nueva conexión exige otra acción explícita de login, no otra pulsación para
+cada lectura; el polling de lecturas se integrará en el controlador UI existente.
+
+close no espera el slot ocupado: desprende token/cierra socket para cancelar una
+lectura/login ya conectado. Durante connect, el worker termina dentro de su
+timeout y comprueba cierre ANTES del password. Una respuesta tardía no admite
+sesión ni lectura después del cierre. Logout/EOF solo retiran SU canal humano,
+no envían COMMAND/OFF ni cierran owner físico/cámara/otros visores.
+
+17 tests Desktop nuevos +2 fronteras existentes:19/19 Windows0.086s y Linux0.165s.
+Cinco casos IPC nuevos;295 Edge enumerados: Windows268 PASS/27 skips15.796s
+(4 opt-in previos+23 Linux-only), Linux root aislado291 PASS/4 skips36.946s;
+Linux no-root omite dos fixtures privilegiados adicionales. IPC focal final23/23
+PASS7.747s. Un servidor real UID65534 con socket cambiado a owner confiable por
+el fixture privilegiado recibe CERO bytes: la comprobación kernel es efectiva
+y no se sustituye por stat. Rechazo de permisos/symlinks/UID incorrecto sin hash,
+EOF durante hash sin grant tardío, pérdida de servidor sin reconexión y otro
+visor intacto tras logout. Sin nuevos hashes reales/credenciales/hardware.
+
+Primeros focales corrigieron fixtures Windows Path/AF_UNIX y un nombre privado
+de servicio incorrecto; no cambio de límites ni skips para ocultar fallos.
+Windows asyncio bloqueado en sandbox: dos procesos de prueba identificados y
+detenidos por PID exacto; ejecución con permisos adecuados PASS. Compileall/
+3 py_compile/pip check/diff PASS. No migración/dependencia/configuración nueva.
+
+Siguiente slice tras push/CI propia: entrada/formulario explícito de recuperación
+y controlador con BackgroundCall existente, refresco automático de lecturas y
+cierre coordinado, sin dependencia de botones Actualizar. Runtime/provisión
+reales, WRITE, cámara local, calendario/headless y aceptación física siguen
+pendientes. No cierra B/#27/Fase31 ni sustituye A13–A18.

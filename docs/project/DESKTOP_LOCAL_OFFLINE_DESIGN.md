@@ -4,8 +4,8 @@
 Aplica DEC-032/033/035/036/037/088/090. El alcance funcional offline está
 aceptado y el usuario aprobó el canal IPC descrito en sección2. No hay listener
 activo en runtime ni UI offline conectada. Perfil aceptado DEC-092 y base
-interna publicada8b83755. IPC read-only local95aeecf, contrato/pruebas en
-DESKTOP_LOCAL_READ_IPC.md; sin activación runtime ni cliente UI. Provisión,
+interna publicada8b83755. IPC read-only publicado95aeecf, cliente locale116de8;
+contrato/pruebas en DESKTOP_LOCAL_READ_IPC.md; sin activación runtime/UI. Provisión,
 WRITE/cámara y contratos adicionales siguen sujetos a diseño. No deployment/HIL.
 
 ## Resultado para la persona usuaria
@@ -32,13 +32,13 @@ Auditoría estática sobre Desktop `0e48062` y Web `de771ea`:
 
 | Capacidad | Base existente | Trabajo necesario para #27 |
 |---|---|---|
-| Persistencia local | `edge/.../adapters/sqlite/event_store.py`, WAL, journal/outbox/receipts; v6 publicado c4ce197, v7 publicado8b83755 | No otra DB. Credencial/intentos locales implementados; falta cliente/activación del acceso. |
+| Persistencia local | `edge/.../adapters/sqlite/event_store.py`, WAL, journal/outbox/receipts; v6 publicado c4ce197, v7 publicado8b83755 | No otra DB. Credencial/intentos y cliente read-only implementados; falta activación del acceso. |
 | Sensores/estado | `latest_telemetry`, `reported_state`, sesión física y health | Snapshot local autenticado que compare sesión/boot/freshness. El último valor persistido por sí solo no demuestra señal viva. |
 | Control | `CommandCoordinator`, `PhysicalSession`, un writer serial y `DesktopCommandIngress` interno | Autorización humana local y admisión auditada; el ingress actual NO autentica y no debe exponerse directamente. |
 | Reconexión | `SyncCoordinator`, mapper v1 e inbox compartido MQTT/catch-up | Registrar órdenes nacidas localmente antes de proyectar sus resultados centrales; no recrearlas como solicitudes de ejecución. |
 | Reglas | `SmartRuleFeedCoordinator`, `SmartRuleRunner`, runtime/holds durables | Conservar umbrales existentes; completar calendario headless/versiones/ocurrencias, sin reutilizar el scheduler UI como segundo owner. |
 | Cámara | Proceso opcional separado, `CameraRuntime`, captura/publicación por ports | Captura real, demanda local y fan-out local/remoto independientes. Actualmente `step()` consulta demanda central antes de abrir captura. |
-| Seguridad | Validadores POSIX/lock, credencial/sesiones8b83755; adapter Unix95aeecf con peer Linux probado | Cliente que autentique servidor antes de enviar secreto, provisión y activación pendientes. Un permiso de archivo no sustituye autorización humana. |
+| Seguridad | Validadores POSIX/lock, credencial/sesiones8b83755; adapter Unix95aeecf y cliente e116de8 con peer Linux comprobado en ambos sentidos | Provisión y activación pendientes. Un permiso de archivo no sustituye autorización humana. |
 
 ### Dependencia concreta de sincronización
 
@@ -90,7 +90,7 @@ ni cambiar baseline Python/dependencias por esta auditoría.
 ## 3. Recuperación limitada
 
 Perfil concreto propuesto, medición sintética y gates: [perfil de recuperación](DESKTOP_LOCAL_RECOVERY_PROFILE.md),
-DEC-092 Accepted (perfil funcional), base publicada8b83755/adapter local95aeecf.
+DEC-092 Accepted (perfil funcional), base publicada8b83755/adapter95aeecf y cliente local e116de8.
 Aún sin activación runtime/UI/provisión real; no cambia las restricciones siguientes.
 
 - Provisión/rotación mediante herramienta administrativa local explícita, no

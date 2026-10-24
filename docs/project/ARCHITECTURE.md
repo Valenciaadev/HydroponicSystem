@@ -30,10 +30,16 @@ Perfil de recuperación DEC-092 Accepted, todavía sin activación.
 hasher por puerto, un worker acotado.263 enumerados/259 PASS/4 skips Windows/
 Linux; scrypt real con SQLite temporal PASS ambos. Sin composition/IPC/UI ni
 credenciales reales; conserva el único owner/store. Provisión OS pendiente.
-95aeecf local conecta servicio/fuente a adapter Unix read-only con SO_PEERCRED,
+95aeecf publicado conecta servicio/fuente a adapter Unix read-only con SO_PEERCRED,
 allowlist, framing/recursos acotados y permisos/inode validados. Sin arranque
 automático/cliente UI/provisión;290 enumerados:286 PASS/4 skips Linux root,
 268 PASS/22 skips Windows (18 Linux-only). Detalle DESKTOP_LOCAL_READ_IPC.md.
+e116de8 local añade cliente Desktop síncrono sin dependencia Edge/Qt/API/DB ni
+activación Main. Comprueba también servidor/path/kernel UID antes del secreto,
+valida DTOs6+6/correlación y cierra solo su conexión ante error/cancelación.
+17 pruebas nuevas de cliente y5 IPC:19 focales con fronteras PASS Windows/Linux;
+Edge295 enumerados:291 PASS/4 skips Linux root,268 PASS/27 skips Windows.
+Sin polling propio/relogin automático/control físico; entrada UI todavía pendiente.
 
 ## A. CURRENT ARCHITECTURE
 

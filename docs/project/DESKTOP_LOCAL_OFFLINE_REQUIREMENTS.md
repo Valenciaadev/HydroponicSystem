@@ -13,9 +13,10 @@ registro local siguen pendientes; no listener ni autenticación activos.
 identidad/edad del estado reportado en SQLite v6 y cache monotónica. No pantalla
 offline disponible ni acceso autenticado ya conectado. Detalle en el diseño.
 DEC-092 Accepted concreta perfil de recuperación; base interna8b83755 añade
-credencial/sesiones/intentos con SQLite v7 aditivo, publicada.95aeecf local
+credencial/sesiones/intentos con SQLite v7 aditivo, publicada.95aeecf publicado
 conecta adapter IPC de lectura con validación peer Linux; sin activar arranque,
-cliente/UI ni credenciales reales. Detalle DESKTOP_LOCAL_READ_IPC.md.
+UI ni credenciales reales. Cliente locale116de8 valida servidor antes del
+password; aún sin entrada visible. Detalle DESKTOP_LOCAL_READ_IPC.md.
 
 ## Alcance aceptado
 

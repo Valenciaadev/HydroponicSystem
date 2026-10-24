@@ -144,11 +144,11 @@ sin omitir casos ni ampliar timeouts. No son fallos ajenos al nuevo código.
 
 Siguiente unidad:
 
-1. Base publicada con94b6ba8; CI40058966477 pasó verificaciones y falló solo
-   uploader/cuota, detalle CURRENT_STATE. No cubre95aeecf local.
-2. Adapter IPC read-only implementado local95aeecf con permisos/peer de Linux;
-   pruebas/contrato en DESKTOP_LOCAL_READ_IPC.md. Falta cliente que autentique
-   endpoint antes de enviar contraseña, activación/entrada UI y refresco automático.
+1. Base e IPC publicados hastaed088f2; CI40061647996 pasó verificaciones y falló
+   solo uploader/cuota, detalle CURRENT_STATE. No cubre el cliente posterior.
+2. Adapter IPC read-only95aeecf publicado; cliente Desktop locale116de8 valida
+   endpoint/kernel UID antes del password. Pruebas/contrato en
+   DESKTOP_LOCAL_READ_IPC.md. Faltan activación/entrada UI y refresco automático.
    Sin control físico, reset administrativo o cámara local implícitos.
 
 Pruebas del probe usan derivación simulada para no cargar cada CI con hashes de

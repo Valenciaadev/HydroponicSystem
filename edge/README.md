@@ -77,12 +77,13 @@ La base interna `application/local_recovery.py` implementa credencial y sesiones
 solo lectura (DEC-092), con un hash off-loop, intentos durables y SQLite v7 sin
 cuenta por defecto. El adapter `adapters/unix_local_read.py` conecta ese servicio
 con snapshots del owner; solo Linux, UID del kernel/allowlist y filesystem
-validado. No arranca desde runtime/CLI ni existe cliente UI/provisión real aún.
+validado. No arranca desde runtime/CLI. Cliente Desktop e116de8 valida servidor
+antes del password; no hay entrada UI/provisión real aún.
 Ver `../docs/project/DESKTOP_LOCAL_READ_IPC.md`.
 
-Verificación vigente: **290 tests Edge**; Linux root aislado **286 pass +4 skipped**,
-Windows **268 pass +22 skipped** (18 Linux-only; en Linux no-root un caso de
-UID distinto requiere además skip explícito). Los cuatro opt-in previos siguen
+Verificación vigente: **295 tests Edge**; Linux root aislado **291 pass +4 skipped**,
+Windows **268 pass +27 skipped** (23 Linux-only; en Linux no-root dos casos de
+UID distinto requieren además skip explícito). Los cuatro opt-in previos siguen
 siendo peers firmware/MQTT/Sync. Compileall con Python 3.10; los harnesses
 cross-repo MQTT y Sync v1 pasan
 **1/1** cada uno cuando se habilitan explícitamente.

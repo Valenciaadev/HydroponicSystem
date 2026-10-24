@@ -1,12 +1,13 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — recuperación publicada; IPC de lectura LOCAL95aeecf.**
-Push autorizado72d6ee2/9992414/8b83755/94b6ba8 cumplido a Desktop origin/feature/db-v2.
-CI propia40058966477 sobre94b6ba8 terminó: verificaciones del ecosistema PASS,
+**Checkpoint2026-10-23 — IPC publicado; cliente Desktop LOCALe116de8.**
+Push autorizado95aeecf/ed088f2 cumplido a Desktop origin/feature/db-v2.
+CI propia40061647996 sobreed088f2 terminó: verificaciones del ecosistema PASS,
 job/global FAILURE SOLO uploader/cuota. Mirrors/Sync v1/MQTT mTLS/Protocol18
-PASS; Edge263 enumerados/4 skips5.319s, Desktop2321/9 skips240.949s, peer2 PASS,
-Web131/2152 aserciones y Android BUILD SUCCESSFUL8m45s; contrato7/ecosistema6
-pasos PASS. No rerun/borrado/pago. No cubre95aeecf local.
+PASS; Edge290 enumerados/5 skips4.694s, Desktop2321/9 skips140.486s, peer2 PASS,
+Web131/2152 aserciones y Android BUILD SUCCESSFUL6min; contrato7/ecosistema6
+pasos PASS. Linux CI no-root omite el caso de UID distinto privilegiado además
+de cuatro opt-in. No rerun/borrado/pago. No cubree116de8 local.
 Sin nueva CI nativa por estos paths. Última nativa40037547116
 sobre0e48062: build/runtime/lifecycle AMD64/ARM64 PASS, uploader/cuota FAILURE,
 media AMD64 SKIPPED después del uploader. Sin rerun/borrado/pago/deployment/HIL.
@@ -134,7 +135,7 @@ check/diff PASS. Inicial importación de adapter desde application detectada por
 guarda de capas y corregida; cancelación al entregar reprodujo grant huérfano
 y se corrigió. No fallos ocultados ni timeout ampliado. Ninguna DB persistente.
 
-95aeecf LOCAL conecta LocalRecoveryAccess con fuente owner existente y socket
+95aeecf PUBLICADO conecta LocalRecoveryAccess con fuente owner existente y socket
 Unix Linux de filesystem: JSON v1 login/snapshot/logout,4 KiB/32 KiB,4 clientes,
 deadlines, SO_PEERCRED/allowlist y directorio/inode controlados. No HTTP/TCP,
 segundo store/reader/runtime, SQL/WRITE o reset remoto. Solo tests abren endpoint;
@@ -151,13 +152,32 @@ privilegiado adicional. Compilación/4 py_compile/pip check/diff PASS. Primer fo
 sin ampliar timeout producto, focal17 PASS y suite final PASS. Detalle/límites:
 DESKTOP_LOCAL_READ_IPC.md. Sin nueva aceptación Jetson/HIL/cámara.
 
-Git: origin94b6ba8;95aeecf y este registro locales, sin publicar.
-Webde771ea/Mobile196229b limpios/sin cambios nuevos. Sin tests/observador locales
-activos. Gate: autorización de push nuevo y verificar SU CI ecosystem. Después
-cliente local Desktop que valide endpoint/servidor antes de enviar contraseña,
-con contrato/correlación/timeout/session binding comprobados en Linux. Entrada
-explícita y pantalla con actualización automática después; sin WRITE, cámara
-local/provisión reales implícitos. No login fallido API convertido en permiso local.
+e116de8 LOCAL añade services/local_read_client.py, sin importar Edge/Qt/DB/API.
+Cliente síncrono para worker existente, un slot sin cola y una conexión/sesión.
+Valida path/permisos/owner/inode y SO_PEERCRED contra UID esperado explícito
+ANTES de enviar password. DTOs inmutables6+6, correlación/esquema/tipos/JSON y
+deadline total por intercambio; no retiene password ni exporta token. EOF/error/
+cierre invalida SU sesión, sin reconectar/relogin/replay automático ni OFF.
+Sin integración Main/config/formulario/timer, nueva dependencia o DB real.
+
+17 pruebas nuevas Desktop +2 fronteras previas:19/19 Windows0.086s/Linux0.165s.
+Cinco casos nuevos IPC:295 Edge enumerados; Windows268 PASS/27 skips15.796s
+(4 opt-in+23 Linux-only); Linux root aislado291 PASS/4 skips36.946s. No-root
+omite dos fixtures de UID distinto adicionales. Focal IPC final23/23 Linux7.747s.
+Servidor falso UID65534 con path de owner confiable recibe CERO bytes; logout
+preserva otro visor, cancelación durante hash no entrega grant tardío, pérdida
+de servidor no reconecta. Compileall/3 py_compile/pip check/diff PASS. Primeros
+focales detectaron fixtures Windows Path/AF_UNIX y nombre privado del servicio
+incorrectos, corregidos; sin ampliar tiempos ni añadir skips para ocultar fallos.
+Dos procesos asyncio bloqueados por sandbox Windows se identificaron/detuvieron
+por PID exacto; repetición fuera de esa restricción PASS, sin modificar producto.
+
+Git: origined088f2; e116de8 y este registro locales, sin publicar.
+Webde771ea/Mobile196229b limpios/sin cambios nuevos. Gate: autorización de push
+nuevo y verificar SU CI nativa/ecosystem. Después conectar entrada/formulario
+explícito de recuperación con controlador BackgroundCall existente y lecturas
+automáticas, sin depender de pulsar Actualizar. No activar/provisionar servicio
+real ni WRITE/cámara implícitos. No login fallido API convertido en permiso local.
 El spine ya ejecuta verificador completo Edge; no otro workflow requerido.
 Offline obligatorio, apagado explícito seguro, captura/WHIP/relay/servicio Jetson,
 auditoría/manuales y aceptación física siguen pendientes. B/#27/Fase31 OPEN.

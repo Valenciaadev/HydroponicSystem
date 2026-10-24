@@ -1,9 +1,13 @@
 # HD-007 — Evidencia de cierre y límites
 
-Actualización operativa2026-10-23 / #27:95aeecf LOCAL añade IPC de lectura
+Actualización operativa2026-10-23 / #27:95aeecf PUBLICADO añade IPC de lectura
 conectado al servicio y fuente existentes, con kernel peer/allowlist, permisos/
 inode y recursos acotados.290 enumerados:286 PASS/4 skips Linux root,268 PASS/
 22 skips Windows (18 Linux-only). Sin arranque/cliente UI/provisión real/HIL.
+Cliente locale116de8 valida servidor/kernel UID antes del password, sin Edge
+importado en Desktop ni entrada UI.19 focales PASS Windows/Linux;295 Edge:
+291 PASS/4 skips Linux root,268 PASS/27 skips Windows. Dos fixtures de UID
+distinto requieren root; no-root los omite explícitamente. Sin activación real.
 
 Corte previo8b83755 PUBLICADO añade credencial/sesiones/
 intentos de recuperación y SQLite v7 aditivo, sin provisionar cuenta ni conectar
