@@ -65,6 +65,20 @@ class LocalReadConfig:
 
 
 @dataclass(frozen=True)
+class LocalAdminConfig:
+    socket_path: Path
+
+    def __post_init__(self):
+        # Same bounded filesystem path syntax, no configurable admin allowlist.
+        LocalReadConfig(self.socket_path, frozenset({0}))
+
+    @classmethod
+    def from_environment(cls, values):
+        path = values.get(f"{PREFIX}LOCAL_ADMIN_SOCKET", "").strip()
+        return cls(Path(path)) if path else None
+
+
+@dataclass(frozen=True)
 class EdgeConfig:
     site_id: str
     device_id: str
@@ -91,6 +105,7 @@ class EdgeConfig:
     log_format: str
     retry: RetryConfig
     local_read: LocalReadConfig | None = None
+    local_admin: LocalAdminConfig | None = None
 
     @classmethod
     def from_environment(cls, source: Mapping[str, str] | None = None) -> "EdgeConfig":
@@ -111,11 +126,18 @@ class EdgeConfig:
         if not database_path.is_absolute():
             raise ConfigurationError(f"{PREFIX}DATABASE_PATH must be an absolute path")
         local_read = LocalReadConfig.from_environment(values)
-        if local_read is not None:
+        local_admin = LocalAdminConfig.from_environment(values)
+        for endpoint in (local_read, local_admin):
+            if endpoint is None:
+                continue
             # Lexical normalization only: --check-config never probes filesystem.
             private_paths = (Path(os.path.abspath(state_dir)), Path(os.path.abspath(database_path.parent)))
-            if any(local_read.socket_path.is_relative_to(path) for path in private_paths):
-                raise ConfigurationError("local read socket must be outside private state/database directories")
+            if any(endpoint.socket_path.is_relative_to(path) for path in private_paths):
+                raise ConfigurationError("local socket must be outside private state/database directories")
+        if local_read is not None and local_admin is not None:
+            parents = local_read.socket_path.parent, local_admin.socket_path.parent
+            if parents[0].is_relative_to(parents[1]) or parents[1].is_relative_to(parents[0]):
+                raise ConfigurationError("local admin and reader directories must be separate")
 
         serial_adapter = _choice(values, "SERIAL_ADAPTER", _SERIAL_ADAPTERS, "fake")
         message_bus_adapter = _choice(values, "MESSAGE_BUS_ADAPTER", _MESSAGE_BUS_ADAPTERS, "fake")
@@ -205,6 +227,7 @@ class EdgeConfig:
             log_format=log_format,
             retry=retry,
             local_read=local_read,
+            local_admin=local_admin,
         )
 
 

@@ -90,6 +90,16 @@ class LocalRecoveryAccess:
             raise RecoveryConflict()
         return current
 
+    def provision_generation_for_owner(self) -> str | None:
+        """Non-secret status, only for an OS-authorized administrative adapter."""
+        if self._closed:
+            raise RecoveryUnavailable()
+        try:
+            state = self._store.recovery_state()
+            return state[0].generation if state is not None else None
+        except (StoreError, ValueError, TypeError):
+            raise RecoveryUnavailable() from None
+
     async def provision_for_owner(
         self, password: str, *, expected_generation: str | None,
     ) -> RecoveryProvisionReceipt:

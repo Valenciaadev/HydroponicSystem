@@ -36,7 +36,8 @@ def bootstrap_resources(config: EdgeConfig) -> EdgeResources:
     """Open only the durable store; transports are built by the runtime later."""
 
     configure_logging(config.log_level, config.log_format)
-    private_state = config.environment is Environment.PRODUCTION or config.local_read is not None
+    private_state = (config.environment is Environment.PRODUCTION
+                     or config.local_read is not None or config.local_admin is not None)
     if private_state:
         try:
             ensure_private_directory(config.state_dir)

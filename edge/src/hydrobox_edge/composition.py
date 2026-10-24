@@ -201,8 +201,9 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             interval_ms=10_000,
         )
     local_read = None
-    if config.local_read is not None:
+    if config.local_read is not None or config.local_admin is not None:
         local_read = LocalReadWorker(config=config.local_read, store=resources.store,
+            admin_config=config.local_admin,
             clock=clock, health=resources.health,
             source=EdgeLocalSnapshotSource(store=resources.store,
                 session=link.session if link is not None else None, physical=link,

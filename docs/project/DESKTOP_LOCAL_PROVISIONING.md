@@ -1,6 +1,6 @@
 # #27 — Provisión de recuperación local
 
-2026-10-24. Preparación del owner; NO herramienta administrativa activa.
+2026-10-24. Canal/CLI implementados localmente; NO activados en Jetson.
 Continúa DEC-091/092/093. Usuario acepta2026-10-24 exigir sudo en la Jetson para
 instalar/cambiar contraseña, separado de Web/lectura y sin detener Edge.
 No despliegue, cuenta real, reset por UI ni otro escritor
@@ -31,7 +31,7 @@ Rotación confirmada revoca solo sesiones de recuperación; no sesión API, Edge
 No se conecta este método al protocolo de lectura. Solo puede llamarlo código
 confiable del owner; los tests usan DB temporal y frases sintéticas.
 
-## Siguiente contrato administrativo — propuesta, sin activar
+## Contrato administrativo — implementación local, sin activar
 
 - Herramienta local explícita y canal Unix administrativo separado, DENTRO
   del mismo Edge. No daemon, HTTP/TCP, conexión SQLite de CLI ni detener cultivo.
@@ -52,13 +52,74 @@ confiable del owner; los tests usan DB temporal y frases sintéticas.
 - Fallos administrativos aislados del control físico. Frase perdida se cambia
   con autoridad del SO, no borrando DB/historial ni debilitando KDF.
 
-La autoridad sudo está aceptada; contrato/CLI aún no implementados, sin reset
+La autoridad sudo está aceptada; contrato/CLI implementados localmente, sin reset
 administrativo Web/remoto. Antes de conectar el adapter se revisarán negativos de
 peer no root, servidor falso, permisos, concurrencia, cierre y respuesta perdida.
 Aceptación Jetson/RSS/heartbeat, provisión real, WRITE/cámara/calendario y A13–A18
 siguen pendientes; este corte no cierra #27.
 
 ## Evidencia de la preparación interna
+
+### Contrato del canal/CLI2026-10-24 (implementado localmente)
+
+Opt-in independiente `HYDROBOX_EDGE_LOCAL_ADMIN_SOCKET`, sin default. Ruta
+absoluta fuera de estado/DB y del árbol IPC de lectores. Parent0700 existente,
+socket0600 del servicio; UID0 del kernel requerido, un cliente, frames4 KiB y
+deadline I/O5s. Tras status se permiten hasta300s para escribir la frase en TTY.
+No token administrativo, campos rol/UID del cliente, listener LAN ni reset Web.
+
+En una conexión: status mínimo (generación nullable), luego como máximo una
+provisión con password y generación esperada. Comparación antes/después del hash
+y receipt existentes. EOF/cancelar no aborta cambio admitido; sin replay. Un
+error de lectura posterior NO transforma un commit de contraseña en fallo.
+El owner comparte acceso/worker con lectores aun antes de primera credencial;
+tras alta confirmada inicia lectura SOLO si ya estaba configurada explícitamente.
+Bind fallido no se reintenta ni repara permisos; stop evita bind tardío.
+
+CLI `hydrobox-edge-recovery` con status/init/rotate, ruta/UID servidor explícitos;
+Linux+sudo y peer/path/inode servidor verificados antes de pedir secreto. Init
+rechaza cuenta existente y rotate cuenta ausente. Frase oculta/confirmada en
+TTY real, sin fallback con eco, argumento/env/stdin ordinario ni errores que
+impriman argumentos. Ningún acceso SQLite, hash, daemon o segundo Edge desde CLI.
+Pruebas usarán root solo DENTRO del contenedor desechable, nunca sudo/credenciales
+reales de la Jetson. Este diseño no activa servicios/directorios/grupos reales.
+
+### Implementación y evidencia del canal/CLI
+
+`UnixLocalAdminServer`, `LocalAdminClient` y `recovery_main` implementan ese
+contrato. Entry point declarado en pyproject, sin instalar servicios/editar env
+real. Se reutiliza el lifecycle filesystem/drain del servidor de lectura;
+protocolos separados. Un mismo LocalRecoveryAccess/worker/store; la lectura se
+inicia tras alta solo por configuración previa explícita y una sola vez. Error
+de bind de lectura conserva receipt confirmado de contraseña y health visible.
+Sin arranque/permiso/credencial implícitos. Producción/pyserial siguen fail-closed.
+
+23 pruebas nuevas:14 unitarias/config/CLI/cliente y9 de integración Linux. Suite
+Edge353 enumerados: Windows312 PASS/41 skips19.262s; Linux root349 PASS/4 opt-in
+skips64.644s. Windows omite37 Linux-only además de4 opt-in; Linux no-root conserva
+los2 skips UID históricos. Focal no-root36/36 PASS16.173s: solo identidad OS
+autorizada de casos positivos simulada; rechazo a peer real no-root no se simula.
+Container root comprueba positivos sin suplantar identidad y child UID65534 real
+rechazado aun con acceso filesystem deliberadamente relajado SOLO en fixture.
+
+Fixtures cubren owner/permiso/servidor/correlación falsos antes de secreto,
+framing estricto, no echo por argv ni fallback getpass, TTY/confirmación, versión,
+disconnect/respuesta perdida sin replay, revocación de lector al rotar, error de
+bind sin fingir fallo del commit y stop/drenaje sin bind tardío. La prueba de
+cierre se sincronizó con el inicio real del drenaje en vez de inferirlo de un
+sleep; no timeout producto ampliado. Un fixture Windows necesitaba AF_UNIX
+simulado además de SO_PEERCRED; corregido, sin cambio producto/skip adicional.
+
+CLI real→socket real→scrypt real→SQLite privado temporal PASS Linux root aislado:
+init, lectura autenticada y rotate conservan identidad; sesión anterior rechazada,
+serial simulado continúa y cero commands. Entrada TTY/getpass simulada con frases
+sintéticas; NO prueba manual de terminal Jetson, RSS/serial/cámara físicos ni
+provisión persistente. Regresiones Desktop34: Windows33 PASS/1 skip2.591s y
+Linux34 PASS4.185s. Compileall/pip check/diff PASS. Sin dependencia nueva ni schema.
+
+Siguiente tras publicación/CI propia: auditar registro aditivo de intenciones
+nacidas localmente y sync de sus resultados sin volver a ejecutar. WRITE aún no
+expuesto al acceso local. Provisión real/servicios Jetson conservan sus gates.
 
 17 casos nuevos. Focales48/48 PASS Windows2.754s y Linux4.657s; incluyen alta,
 rotación sin perder identidad, versión obsoleta y carrera durante hash, un solo

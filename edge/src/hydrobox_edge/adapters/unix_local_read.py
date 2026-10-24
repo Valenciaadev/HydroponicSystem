@@ -60,15 +60,19 @@ def _peer_uid(writer: asyncio.StreamWriter) -> int:
     return uid
 
 
-class UnixLocalReadServer:
+class UnixLocalEndpoint:
+    """Filesystem ownership/client drain shared by the two distinct protocols."""
     def __init__(self, *, path: Path, allowed_uids: frozenset[int],
-                 access: LocalRecoveryAccess, source: LocalSnapshotSource, io_timeout: float = 5.0):
+                 io_timeout: float = 5.0, private: bool = False, max_clients: int = MAX_CONNECTIONS):
         if (not isinstance(path, Path) or type(allowed_uids) is not frozenset or not allowed_uids
                 or any(type(uid) is not int or not 0 <= uid < 2**32 for uid in allowed_uids)
-                or not math.isfinite(io_timeout) or io_timeout <= 0):
+                or not math.isfinite(io_timeout) or io_timeout <= 0
+                or type(max_clients) is not int or not 1 <= max_clients <= MAX_CONNECTIONS):
             raise ValueError("invalid local endpoint settings")
         self._path, self._allowed_uids = path, allowed_uids
-        self._access, self._source, self._io_timeout = access, source, io_timeout
+        self._io_timeout = io_timeout
+        self._private, self._max_clients = private, max_clients
+        self._mode = 0o600 if private else 0o660
         self._server: asyncio.AbstractServer | None = None
         self._identity: tuple[int, int] | None = None
         self._clients: dict[asyncio.Task, asyncio.StreamWriter] = {}
@@ -80,6 +84,8 @@ class UnixLocalReadServer:
         native = None
         try:
             directory = _validate_parent(self._path)
+            if self._private and stat.S_IMODE(directory.st_mode) != 0o700:
+                raise LocalIPCError()
             if self._path.exists() or self._path.is_symlink():
                 raise LocalIPCError()
             native = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -91,10 +97,10 @@ class UnixLocalReadServer:
             self._identity = (details.st_dev, details.st_ino)
             if details.st_gid != directory.st_gid:
                 os.chown(self._path, -1, directory.st_gid)
-            os.chmod(self._path, 0o660)
+            os.chmod(self._path, self._mode)
             details = self._path.lstat()
             if ((details.st_dev, details.st_ino) != self._identity
-                    or stat.S_IMODE(details.st_mode) != 0o660 or details.st_gid != directory.st_gid):
+                    or stat.S_IMODE(details.st_mode) != self._mode or details.st_gid != directory.st_gid):
                 raise LocalIPCError()
             self._server = await asyncio.start_unix_server(
                 self._accept, sock=native, backlog=MAX_CONNECTIONS,
@@ -131,10 +137,10 @@ class UnixLocalReadServer:
             allowed = _peer_uid(writer) in self._allowed_uids
         except (OSError, ValueError, struct.error, LocalIPCError):
             allowed = False
-        if self._closing or len(self._clients) >= MAX_CONNECTIONS or not allowed:
+        if self._closing or len(self._clients) >= self._max_clients or not allowed:
             writer.close()
             return
-        task = asyncio.create_task(self._serve(reader, writer), name="edge-local-read-client")
+        task = asyncio.create_task(self._serve(reader, writer), name="edge-local-ipc-client")
         self._clients[task] = writer
         task.add_done_callback(self._finished)
 
@@ -142,6 +148,31 @@ class UnixLocalReadServer:
         self._clients.pop(task, None)
         if not task.cancelled():
             task.exception()
+
+    async def _serve(self, reader, writer):
+        raise NotImplementedError
+
+    async def close(self) -> None:
+        self._closing = True
+        if self._server is not None:
+            self._server.close()
+            await self._server.wait_closed()
+            self._server = None
+        clients = tuple(self._clients.items())
+        for task, writer in clients:
+            writer.close()
+            task.cancel()
+        try:
+            await asyncio.gather(*(task for task, _ in clients), return_exceptions=True)
+        finally:
+            self._remove_owned_socket()
+
+
+class UnixLocalReadServer(UnixLocalEndpoint):
+    def __init__(self, *, path: Path, allowed_uids: frozenset[int],
+                 access: LocalRecoveryAccess, source: LocalSnapshotSource, io_timeout: float = 5.0):
+        super().__init__(path=path, allowed_uids=allowed_uids, io_timeout=io_timeout)
+        self._access, self._source = access, source
 
     async def _line(self, reader, authenticated):
         timeout = IDLE_MS / 1000 if authenticated else self._io_timeout
@@ -240,18 +271,3 @@ class UnixLocalReadServer:
                 await asyncio.wait_for(writer.wait_closed(), self._io_timeout)
             except (OSError, asyncio.TimeoutError):
                 pass
-
-    async def close(self) -> None:
-        self._closing = True
-        if self._server is not None:
-            self._server.close()
-            await self._server.wait_closed()
-            self._server = None
-        clients = tuple(self._clients.items())
-        for task, writer in clients:
-            writer.close()
-            task.cancel()
-        try:
-            await asyncio.gather(*(task for task, _ in clients), return_exceptions=True)
-        finally:
-            self._remove_owned_socket()

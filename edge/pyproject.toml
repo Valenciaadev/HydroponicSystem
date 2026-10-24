@@ -12,6 +12,7 @@ dependencies = ["paho-mqtt==2.1.0"]
 [project.scripts]
 hydrobox-edge = "hydrobox_edge.__main__:main"
 hydrobox-edge-camera = "hydrobox_edge.camera_main:main"
+hydrobox-edge-recovery = "hydrobox_edge.recovery_main:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
