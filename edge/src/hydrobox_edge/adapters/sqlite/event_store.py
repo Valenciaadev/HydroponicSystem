@@ -13,6 +13,7 @@ from threading import RLock
 from typing import Any
 
 from ...domain.errors import StoreError
+from ...domain.local_recovery import RecoveryCredential, RecoveryGuard, parse_utc
 from ...security import (
     InsecurePermissionsError,
     prepare_private_database,
@@ -20,7 +21,7 @@ from ...security import (
 )
 
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -179,6 +180,20 @@ ALTER TABLE reported_states ADD COLUMN frame_seq INTEGER
     CHECK (frame_seq IS NULL OR frame_seq BETWEEN 0 AND 4294967295);
 """
 
+_MIGRATION_7 = """
+CREATE TABLE local_recovery (
+    singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+    principal_uuid TEXT NOT NULL CHECK (length(principal_uuid) = 36),
+    generation TEXT NOT NULL CHECK (length(generation) = 36),
+    profile TEXT NOT NULL CHECK (profile = 'scrypt-64m-v1'),
+    salt BLOB NOT NULL CHECK (typeof(salt) = 'blob' AND length(salt) = 16),
+    verifier BLOB NOT NULL CHECK (typeof(verifier) = 'blob' AND length(verifier) = 32),
+    changed_at TEXT NOT NULL,
+    failures_json TEXT NOT NULL DEFAULT '[]' CHECK (length(failures_json) <= 256),
+    blocked_until TEXT
+);
+"""
+
 _MIGRATIONS = {
     1: _MIGRATION_1,
     2: _MIGRATION_2,
@@ -186,6 +201,7 @@ _MIGRATIONS = {
     4: _MIGRATION_4,
     5: _MIGRATION_5,
     6: _MIGRATION_6,
+    7: _MIGRATION_7,
 }
 
 
@@ -1174,6 +1190,56 @@ class SQLiteEventStore:
             raise ValueError("metadata key is required")
         row = self._execute("SELECT value FROM metadata WHERE key = ?", (key,)).fetchone()
         return None if row is None else str(row["value"])
+
+    def recovery_state(self) -> tuple[RecoveryCredential, RecoveryGuard] | None:
+        row = self._execute("SELECT * FROM local_recovery WHERE singleton = 1").fetchone()
+        if row is None:
+            return None
+        try:
+            credential = RecoveryCredential(
+                row["principal_uuid"], row["generation"], row["salt"], row["verifier"], row["profile"],
+            )
+            raw = row["failures_json"]
+            if not isinstance(raw, str) or len(raw) > 256:
+                raise ValueError
+            failures = json.loads(raw)
+            if type(failures) is not list:
+                raise ValueError
+            guard = RecoveryGuard(tuple(failures), row["blocked_until"])
+        except (ValueError, TypeError, KeyError):
+            raise StoreError("invalid local recovery state") from None
+        return credential, guard
+
+    def replace_recovery_credential(self, credential: RecoveryCredential, *, changed_at: str) -> None:
+        if not self._transaction_depth:
+            raise StoreError("local recovery update requires owner transaction")
+        parse_utc(changed_at)
+        previous = self.recovery_state()
+        if previous is not None and (
+            previous[0].principal_uuid != credential.principal_uuid
+            or previous[0].generation == credential.generation
+        ):
+            raise StoreError("local recovery rotation must preserve principal and change generation")
+        self._execute(
+            "INSERT INTO local_recovery(singleton, principal_uuid, generation, profile, salt, "
+            "verifier, changed_at) VALUES (1, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(singleton) DO UPDATE SET generation = excluded.generation, "
+            "profile = excluded.profile, salt = excluded.salt, verifier = excluded.verifier, "
+            "changed_at = excluded.changed_at, failures_json = '[]', blocked_until = NULL",
+            (credential.principal_uuid, credential.generation, credential.profile,
+             credential.salt, credential.verifier, changed_at),
+        )
+
+    def save_recovery_guard(self, generation: str, guard: RecoveryGuard) -> None:
+        if not self._transaction_depth:
+            raise StoreError("local recovery update requires owner transaction")
+        cursor = self._execute(
+            "UPDATE local_recovery SET failures_json = ?, blocked_until = ? "
+            "WHERE singleton = 1 AND generation = ?",
+            (json.dumps(guard.failures, separators=(",", ":")), guard.blocked_until, generation),
+        )
+        if cursor.rowcount != 1:
+            raise StoreError("local recovery generation changed")
 
     def set_metadata(self, key: str, value: str) -> None:
         if not isinstance(key, str) or not key:

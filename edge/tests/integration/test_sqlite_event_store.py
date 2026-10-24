@@ -23,7 +23,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
     def test_open_migrates_wal_store_and_survives_restart(self) -> None:
         self.store.open()
         self.assertTrue(self.store.integrity_check())
-        self.assertEqual(self.store.schema_version, 6)
+        self.assertEqual(self.store.schema_version, 7)
         journal_id = self.store.append_journal("runtime.started", {"safe": True})
         self.store.close()
 
@@ -168,7 +168,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
             "query_count": 1, "last_query_uptime_ms": 20,
         })
 
-    def test_existing_schema_v1_upgrades_to_v6_without_losing_journal(self) -> None:
+    def test_existing_schema_v1_upgrades_to_v7_without_losing_journal(self) -> None:
         self.path.parent.mkdir(parents=True)
         connection = sqlite3.connect(self.path)
         connection.executescript(_MIGRATION_1)
@@ -185,7 +185,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
 
         self.store.open()
 
-        self.assertEqual(self.store.schema_version, 6)
+        self.assertEqual(self.store.schema_version, 7)
         self.assertEqual(list(self.store.journal_events())[0]["event_type"], "before.upgrade")
         self.assertEqual(list(self.store.open_telemetry_batches(10)), [])
 
@@ -208,7 +208,7 @@ class SQLiteEventStoreTests(unittest.TestCase):
         connection.commit()
         connection.close()
         self.store.open()
-        self.assertEqual(self.store.schema_version, 6)
+        self.assertEqual(self.store.schema_version, 7)
         report = self.store.reported_state("fan")
         self.assertEqual(report["state"], 1)
         self.assertEqual(report["observed_at"], "2026-01-01T00:00:00.000Z")
