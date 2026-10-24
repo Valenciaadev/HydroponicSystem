@@ -1,6 +1,14 @@
 # HD-007 — Evidencia de cierre y límites
 
-Actualización operativa2026-10-24 / #27:93f959b LOCAL prepara provisión atómica
+Actualización operativa2026-10-24 / #27:097d9a2 LOCAL implementa canal/CLI sudo
+de recuperación local, separados de lectura y cuentas API. Un owner/store/worker,
+permisos/UID kernel, confirmación TTY sin secretos argv/env/logs. No configuración
+Jetson real; Edge353 enumerados: Windows312 PASS/41 skips, Linux349 PASS/4 skips.
+Focal no-root36 PASS, CLI real/IPC/scrypt/SQLite temporal PASS Linux root aislado.
+CI propia de base publicada cc7eda1/40079357703: ejecución ecosystem PASS,
+solo uploader/cuota falla; no verde integral ni CI del nuevo canal local.
+
+Corte previo93f959b PUBLICADO prepara provisión atómica
 de credencial en el único worker/store de recuperación, con versión esperada,
 admisión auditada y drenaje; sin RPC/CLI/autoridad OS expuestos.17 nuevas;
 Edge330 enumerados:298 PASS/32 skips Windows,326 PASS/4 skips Linux root.

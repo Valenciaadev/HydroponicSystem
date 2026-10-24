@@ -591,10 +591,14 @@ UNPROVISIONED, no listener. Endpoint fallido no detiene cultivo; cleanup drena
 hash/canales antes de DB/lock. Edge313:281 PASS/32 skips Windows,309 PASS/4 skips
 Linux root; cliente/UI/fronteras34:33 PASS/1 skip Windows,34 PASS Linux.
 CI de9f7c28e pasa verificaciones nativas/ecosystem, uploader/cuota bloqueado.
-93f959b LOCAL prepara provisión interna con worker compartido, generación y
+93f959b PUBLICADO prepara provisión interna con worker compartido, generación y
 auditoría atómicas;17 nuevas y Edge330 enumerados Windows/Linux PASS con skips
-previstos, scrypt real temporal PASS ambos. Próximo slice: contrato/herramienta
-administrativa root-only/TTY/IPC separado, autoridad sudo aceptada DEC-093.
+previstos, scrypt real temporal PASS ambos.097d9a2 LOCAL completa canal/CLI
+root-only/TTY/IPC separado, autoridad sudo DEC-093; un owner/store/worker.
+Edge353 enumerados Windows/Linux con skips previstos, focal no-root36 y CLI
+real/scrypt temporal PASS. CI40079357703 decc7eda1 pasa ejecución ecosystem y
+falla solo uploader/cuota. Próximo slice: auditar intención local/registro central
+aditivo antes de resultados Sync y antes de exponer WRITE, sin repetir ejecución.
 Sin cuentas/directorios reales, deployment/WRITE/cámara implícitos.
 Ver DESKTOP_LOCAL_READ_IPC.md y DESKTOP_LOCAL_PROVISIONING.md.
 No otra issue ni cierre de #27.

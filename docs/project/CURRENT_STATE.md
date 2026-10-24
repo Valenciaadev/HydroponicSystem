@@ -1,6 +1,38 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-24 — arranque publicado; provisión interna93f959b LOCAL.**
+**Checkpoint2026-10-24 — base publicada; canal/CLI sudo097d9a2 LOCAL.**
+Push autorizado93f959b/cc7eda1 cumplido a Desktop origin/feature/db-v2.
+CI propia40079357703 sobrecc7eda1 TERMINADA: verificaciones ecosystem PASS;
+job/global FAILURE exclusivamente uploader/cuota09:02:29Z. Protocol18,
+Edge330/6 skips7.429s, peer2, Desktop2353/9 skips252.858s, Web131/2152 aserciones,
+Android BUILD SUCCESSFUL9m2s, mirrors/Sync/MQTT mTLS/contrato7/ecosistema6 pasos
+PASS. Sin otra corrida nativa por paths Edge, rerun/borrado/pago ni verde integral.
+Esta CI cubre base publicada, NO097d9a2 local.
+
+097d9a2 implementa canal Unix administrativo separado y herramienta sudo para
+RECUPERACIÓN LOCAL, no cuentas API/Linux. Opt-in LOCAL_ADMIN_SOCKET, parent0700
+preexistente/socket0600 creado por owner, UID0 kernel, un cliente,4 KiB/deadline5s y300s de entrada
+TTY tras status. CLI status/init/rotate comprueba peer/path/inode del servidor
+antes del secreto; frase oculta/confirmada, sin argv/env/stdin ni eco de errores.
+Un solo owner/store/hashworker con lectores; alta inicia lectura SOLO si ya
+configurada explícitamente. Bind fallido no convierte commit en fallo; sin
+retries/reparación de permisos, stop evita bind tardío y drena. Ningún ajuste,
+cuenta, directorio/grupo o servicio real modificado; producción/pyserial gated.
+
+23 nuevas pruebas. Edge353 enumerados: Windows312 PASS/41 skips19.262s, Linux
+root349 PASS/4 skips64.644s. Windows omite37 Linux-only+4 opt-in; Linux no-root
+conserva2 skips UID históricos. Focal no-root36 PASS16.173s: positivos simulan
+solo autoridad OS; rechazo real no-root no simulado. ChildUID65534 real se rechaza
+aun con permisos relajados SOLO en fixture; container root positivos sin parches.
+CLI real→IPC→scrypt real→SQLite privado temporal PASS Linux: init/read/rotate,
+identidad conservada/sesión antigua inválida, serial simulado sigue y cero commands.
+Entrada TTY sintética, no aceptación terminal/RSS/hardware Jetson. Fronteras/UI34:
+Windows33 PASS/1 skip2.591s, Linux34 PASS4.185s. Compileall/pip check/diff PASS.
+Se corrigieron fixture Windows AF_UNIX y sincronización del inicio de drenaje;
+sin relajar producto/timeouts ni ocultar fallos con skips.
+Detalle DESKTOP_LOCAL_PROVISIONING.md. #27/Fase31 sigue OPEN.
+
+**Corte anterior de base93f959b — publicado concc7eda1:**
 Push autorizadoe8fa1e5/a94b40c cumplido a Desktop origin/feature/db-v2.
 CI propia40077075313 sobrea94b40c TERMINADA: verificaciones ecosystem PASS;
 job/global FAILURE exclusivamente uploader/cuota (08:27:58Z). Protocol18,
@@ -11,7 +43,7 @@ Edge; paquete Desktop no contiene Edge ni cambió, sin otra corrida nativa.
 No verde integral, rerun/borrado/pago/deployment/HIL. Cubre arranque publicado,
 NO93f959b local; Linux CI no-root omite2 fixtures UID además de4 opt-in.
 
-93f959b prepara provisión/rotación en MISMO LocalRecoveryAccess/worker/store,
+93f959b PUBLICADO prepara provisión/rotación en MISMO LocalRecoveryAccess/worker/store,
 sin RPC/CLI/credenciales reales. Alta exige versión nula; rotar generación exacta
 y conserva principal. Valida frase antes de admitir; journal sin secretos antes
 del hash, deriva fuera del loop sin tx abierta, revalida generación y confirma
@@ -252,12 +284,12 @@ de widgets, distinto de Main: fixture corregido, no parche global/skip oculto.
 Seis PNG Linux de login/lecturas en3 paletas inspeccionados; captura Windows sin
 glifos del entorno headless no se usa para acreditar revisión visual. No HIL.
 
-Git: origina94b40c;93f959b y este registro locales, sin publicar.
+Git: origincc7eda1;097d9a2 y este registro locales, sin publicar.
 Webde771ea/Mobile196229b limpios/sin cambios nuevos. Gate: autorización de push
-nuevo y verificar SU CI ecosystem. Después concretar/conectar herramienta
-administrativa (autoridad sudo/UID0 aceptada DEC-093, TTY y canal Unix separado,
-mismo owner/store/worker). El puerto
-interno preparado NO es todavía una herramienta administrativa validada.
+nuevo y verificar SU CI ecosystem. Después auditar registro aditivo de intenciones
+nacidas localmente y sincronización de resultados SIN reenviar ejecución, antes
+de exponer control local. Canal/CLI administrativos ya implementados localmente;
+no repetirlos ni inferir provisión Jetson por esta evidencia de laboratorio.
 No provisionar cuentas/grupos/directorios reales, desplegar listener
 o activar hardware sin su gate. UI lista por composición explícita NO equivale
 a servicio Jetson ya disponible. WRITE/cámara/calendario siguen pendientes;
@@ -3549,14 +3581,13 @@ El aviso Node 20 del uploader es deuda no bloqueante para inventario #27.
 
 ## Siguiente acción EXACTA
 
-Vigente2026-10-24: arranque e8fa1e5 PUBLICADO ena94b40c; CI propia40077075313
-pasó verificaciones ecosystem y falla exclusivamente uploader/cuota, no verde
-integral. Base de provisión93f959b LOCAL probada (Edge330
-enumerados Windows/Linux), sin endpoint administrativo activo. No repetir base
-ni activar Jetson. Push nuevo requiere autorización. Después concretar/conectar
-IPC/herramienta administrativa root-only, separada de lectura, sin otra DB/worker/
-controlador. Usuario aceptó sudo/UID0 por respuesta explícita, DEC-093; falta
-implementar/verificar contrato/TTY/peer. Sin secretos/deployment/hardware reales. WRITE exige
+Vigente2026-10-24: base93f959b PUBLICADA encc7eda1; CI propia40079357703 pasa
+verificaciones ecosystem, falla exclusivamente uploader/cuota, no verde integral.
+Canal/CLI administrativos097d9a2 LOCAL probados (Edge353 Windows/Linux), sin
+activar configuración/servicios ni credenciales Jetson. Push nuevo requiere
+autorización. Después auditar registro aditivo de intenciones locales antes de
+resultados Sync, sin reejecución ni nuevo contrato incompatible implícito. No
+repetir herramienta sudo ni activar hardware/provisión reales. WRITE exige
 registro aditivo de intención antes de resultados Sync; preview cámara local,
 calendario/headless, auditoría/manuales y aceptación A13–A18 siguen pendientes.
 Las instrucciones históricas inferiores no sustituyen este siguiente paso.

@@ -1,6 +1,6 @@
 # #27 — Diseño mínimo del acceso local Jetson
 
-2026-10-24. **ARRANQUE IPC/CLIENTE/UI PUBLICADOS; PROVISIÓN INTERNA LOCAL.**
+2026-10-24. **BASE/ARRANQUE PUBLICADOS; CANAL/CLI ADMINISTRATIVO LOCAL.**
 Aplica DEC-032/033/035/036/037/088/090. El alcance funcional offline está
 aceptado y el usuario aprobó el canal IPC descrito en sección2. No hay listener
 desplegado en Jetson. Perfil aceptado DEC-092 y base
@@ -8,8 +8,9 @@ interna publicada8b83755. IPC read-only publicado95aeecf, cliente publicadoe116d
 74f0d0b publicado conecta UI y polling read-only con opt-in explícito.
 e8fa1e5 PUBLICADO conecta arranque opcional en el mismo owner Edge y drena recursos;
 no crea cuenta ni directorio IPC. Provisión administrativa todavía pendiente.
-93f959b LOCAL prepara alta/rotación dentro del owner y worker existentes; no
-autoridad OS/CLI activos. Propuesta en DESKTOP_LOCAL_PROVISIONING.md.
+93f959b PUBLICADO prepara alta/rotación;097d9a2 LOCAL implementa canal/CLI sudo
+con permisos/peer/TTY, mismo owner/worker/store. Sin activación Jetson real;
+detalle DESKTOP_LOCAL_PROVISIONING.md. WRITE/cámara/calendario siguen pendientes.
 Contrato/pruebas en DESKTOP_LOCAL_READ_IPC.md; sin activar servicio real. Provisión,
 WRITE/cámara y contratos adicionales siguen sujetos a diseño. No deployment/HIL.
 

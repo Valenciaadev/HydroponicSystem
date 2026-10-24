@@ -156,12 +156,19 @@ Siguiente unidad:
    Jetson; no crear cuenta por defecto ni usar puerto interno sin autoridad OS.
    Sin control físico, reset administrativo o cámara local implícitos.
 
-3. 93f959b LOCAL prepara provisión/rotación con generación esperada, worker
+3. 93f959b PUBLICADO prepara provisión/rotación con generación esperada, worker
    compartido y commit/auditoría atómicos.17 nuevas; Edge330 enumerados:
    Windows298 PASS/32 skips, Linux root326 PASS/4 skips. Scrypt real/DB temporal
    PASS ambos. No autorización OS/RPC/CLI activos; autoridad sudo/UID0 aceptada
    DEC-093, sin cuenta Web/lector como admin. Contrato/TTY/IPC separado pendientes
    en DESKTOP_LOCAL_PROVISIONING.md. Provisión real/aceptación Jetson con gates.
+
+4. 097d9a2 LOCAL conecta canal/CLI administrativos separados, sudo/UID0 real,
+   TTY y comprobación de servidor antes del secreto, mismo owner/store/worker.
+   Edge353:312 PASS/41 skips Windows,349 PASS/4 skips Linux; focal no-root36 PASS.
+   CLI/IPC/scrypt real temporal PASS Linux. Configuración real no alterada.
+   Detalle DESKTOP_LOCAL_PROVISIONING.md. CI40079357703 de base cc7eda1 pasa
+   verificaciones y falla solo cuota; no cubre este nuevo canal/CLI local.
 
 Pruebas del probe usan derivación simulada para no cargar cada CI con hashes de
 128 MiB. Comprueban coste/memoria fijos, un worker, métricas sin secretos,

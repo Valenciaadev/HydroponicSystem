@@ -320,12 +320,15 @@ mirrors/Sync/MQTT mTLS y contrato7/ecosistema6 pasos PASS. No nueva corrida
 nativa: paths Edge no cambian paquete Desktop ni incluyen Edge dentro del .deb.
 Sin rerun/borrado/pago ni verde integral. Esta CI no cubre provisión93f959b local.
 
-93f959b prepara provisión interna en mismo worker/store, con generación esperada
+93f959b PUBLICADO prepara provisión interna en mismo worker/store, con generación esperada
 y commit/auditoría atómicos, sin otro endpoint.17 casos nuevos; Edge330 enumerados
 Windows/Linux y scrypt real temporal PASS; DESKTOP_LOCAL_PROVISIONING.md.
-Siguiente: concretar/conectar herramienta administrativa root-only (sudo aceptado
-DEC-093), TTY y canal Unix separado; sin crear cuentas/
-grupos/directorios reales ni desplegar. El puerto interno NO es una herramienta
-administrativa validada. WRITE/registro de intención
+097d9a2 LOCAL implementa canal/CLI administrativos root-only (DEC-093), TTY y
+socket separado; mismo owner/store/worker, sin cambios reales. Edge353 Windows/
+Linux con skips previstos y CLI/IPC/scrypt temporal Linux PASS. Ver evidencia y
+límites en DESKTOP_LOCAL_PROVISIONING.md. CI de base cc7eda1/40079357703 pasa
+ecosystem y falla solo cuota; NO cubre nuevo canal/CLI local.
+Siguiente: auditar registro aditivo de intención local antes de resultados Sync,
+sin reejecutar órdenes ni exponer WRITE todavía. WRITE/registro de intención
 antes de resultados Sync, preview local de cámara, calendario/headless, manuales
 y aceptación física siguen pendientes; #27/Fase31 continúa abierta.

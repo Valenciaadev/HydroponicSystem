@@ -22,9 +22,9 @@ offline completo. WRITE/cámara/calendario/provisión siguen pendientes.
 e8fa1e5 PUBLICADO compone IPC opt-in en owner/store/link existente, sin crear cuenta
 ni directorio; falta provisión administrativa real y aceptación Jetson. Fallo de
 endpoint no detiene cultivo; cierre drena hash/canales antes de DB/lock.
-93f959b LOCAL prepara provisión/rotación interna con precondición y auditoría
-atómicas en mismo worker/store; todavía sin herramienta/autoridad administrativa
-OS. Ver propuesta DESKTOP_LOCAL_PROVISIONING.md, no activación real.
+93f959b PUBLICADO prepara provisión/rotación interna;097d9a2 LOCAL implementa
+canal/CLI sudo separados de lectores, con peer/permiso/TTY y mismo owner/store/
+worker. Sin activación/provisión Jetson real; DESKTOP_LOCAL_PROVISIONING.md.
 Detalle DESKTOP_LOCAL_READ_IPC.md.
 
 ## Alcance aceptado

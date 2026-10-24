@@ -57,12 +57,16 @@ ausente/no verificada. Suite Edge313:281 PASS/32 skips Windows,309 PASS/4 skips
 Linux root; no provisión administrativa/deployment ni pyserial físico activados.
 CI de UI9f7c28e pasó verificaciones nativas/ecosystem, cuota bloquea artifacts.
 
-93f959b LOCAL prepara alta/rotación interna, con generación esperada, un worker
+93f959b PUBLICADO prepara alta/rotación interna, con generación esperada, un worker
 compartido con login y transacción/auditoría atómicas. No endpoint administrativo,
 autoridad OS/CLI o cambio de SQLite v7. Edge330 enumerados Windows/Linux y
 scrypt real/DB temporal PASS ambos. Autoridad sudo/UID0 aceptada DEC-093; contrato/
-TTY/canal administrativo separado pendientes en DESKTOP_LOCAL_PROVISIONING.md.
-No despliegue ni credencial real por aceptar esa política.
+TTY/canal administrativo separado097d9a2 LOCAL implementados, no desplegados.
+Opt-in separado root-only: directorio0700/socket0600, un cliente y frames/deadlines
+acotados. CLI verifica servicio antes de frase oculta en TTY; mismo acceso/worker/
+store para crear/rotar y lectores. Edge353 enumerados Windows/Linux PASS con
+skips previstos; CLI/IPC/scrypt temporal Linux PASS. No configuración/credencial
+real, control local, calendario/cámara ni serial físico por esta implementación.
 
 ## A. CURRENT ARCHITECTURE
 
