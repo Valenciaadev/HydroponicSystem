@@ -34,12 +34,19 @@ credenciales reales; conserva el único owner/store. Provisión OS pendiente.
 allowlist, framing/recursos acotados y permisos/inode validados. Sin arranque
 automático/cliente UI/provisión;290 enumerados:286 PASS/4 skips Linux root,
 268 PASS/22 skips Windows (18 Linux-only). Detalle DESKTOP_LOCAL_READ_IPC.md.
-e116de8 local añade cliente Desktop síncrono sin dependencia Edge/Qt/API/DB ni
+e116de8 publicado añade cliente Desktop síncrono sin dependencia Edge/Qt/API/DB ni
 activación Main. Comprueba también servidor/path/kernel UID antes del secreto,
 valida DTOs6+6/correlación y cierra solo su conexión ante error/cancelación.
 17 pruebas nuevas de cliente y5 IPC:19 focales con fronteras PASS Windows/Linux;
 Edge295 enumerados:291 PASS/4 skips Linux root,268 PASS/27 skips Windows.
 Sin polling propio/relogin automático/control físico; entrada UI todavía pendiente.
+74f0d0b local conecta UI de recuperación explícita al mismo root de Main,
+config no secreta opt-in, BackgroundCall/un slot y polling1s. Sin API configurada
+pero con par local explícito no construye Core; error API nunca hace fallback.
+Muestra6+6 con evidencia de respuesta, no ACK/control; cierre conserva Edge/otros
+visores y drena su worker.143 regresiones enumeradas Windows142 PASS/1 skip,
+Linux143 PASS; incluye Qt→IPC→Edge/store temporal. Sin activar servicio Edge,
+provisión real/WRITE/cámara. Diseño/evidencia en DESKTOP_LOCAL_READ_IPC.md.
 
 ## A. CURRENT ARCHITECTURE
 

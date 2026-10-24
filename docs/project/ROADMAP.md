@@ -580,11 +580,14 @@ Sin composition/IPC/UI offline ni provisión real. Siguiente slice: canal
 autenticado solo lectura, no control físico ni cierre de #27.
 95aeecf publicado implementa ese adapter/fuente con validación peer Linux y contrato
 acotado;290 enumerados:286 PASS/4 skips Linux root,268 PASS/22 skips Windows.
-Sin arranque ni UI/provisión. Cliente locale116de8 valida también servidor antes
+Sin arranque/provisión. Cliente publicadoe116de8 valida también servidor antes
 de transmitir contraseña;19 focales PASS Windows/Linux y Edge295 enumerados:
-291 PASS/4 skips Linux root,268 PASS/27 skips Windows. Próximo slice: entrada/
-formulario explícito y controlador de lecturas automáticas con worker existente,
-sin depender de Actualizar. Sin WRITE/cámara/provisión reales. No otra issue.
+291 PASS/4 skips Linux root,268 PASS/27 skips Windows.74f0d0b local conecta
+entrada/formulario explícito y lecturas automáticas con worker existente, sin
+depender de Actualizar.143 regresiones:142 PASS/1 skip Windows,143 PASS Linux,
+incluido Qt→IPC real→Edge/store temporal. Próximo slice: composición de arranque
+Edge opt-in y cierre del canal, sin provisión real/WRITE/cámara implícitos.
+No otra issue ni cierre de #27.
 
 Checkpoint final: `f61704e` completa Preferencias; `76f3302` corrige fuente
 grande. 200/200 Python

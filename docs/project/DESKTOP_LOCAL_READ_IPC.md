@@ -1,8 +1,9 @@
 # #27 — Canal local de lectura v1
 
 2026-10-23. Diseño del slice autorizado por el usuario al publicar94b6ba8.
-Continúa DEC-091/092. Sin HTTP/TCP, daemon adicional, UI conectada, provisión real
-o control físico. Implementación/pruebas y CI se registran al final del documento.
+Continúa DEC-091/092. Sin HTTP/TCP, daemon adicional, provisión real ni control
+físico. El diseño inicial no incluía UI; su conexión opcional y evidencia actual
+se registran al final del documento.
 
 ## Contrato mínimo
 
@@ -123,7 +124,7 @@ FAILURE solo uploader/cuota. Edge290 enumerados/5 skips Linux no-root4.694s;
 Desktop2321/9 skips140.486s; Protocol18, peer2, Web131/2152 aserciones y Android
 BUILD SUCCESSFUL6min. Sin rerun/borrado/pago. No prueba el cliente local posterior.
 
-## Cliente Desktop e116de8 — implementado local, aún sin UI
+## Cliente Desktop e116de8 — publicado; evidencia de su corte sin UI
 
 `services/local_read_client.py` no importa Edge, Qt, DB o cliente API. El cliente
 es síncrono para BackgroundCall existente: no crea worker/timer/cola propios.
@@ -178,3 +179,74 @@ y controlador con BackgroundCall existente, refresco automático de lecturas y
 cierre coordinado, sin dependencia de botones Actualizar. Runtime/provisión
 reales, WRITE, cámara local, calendario/headless y aceptación física siguen
 pendientes. No cierra B/#27/Fase31 ni sustituye A13–A18.
+
+## Entrada UI explícita74f0d0b — implementada local
+
+Configuración no secreta opt-in `HYDROBOX_LOCAL_READ_SOCKET` y
+`HYDROBOX_LOCAL_READ_SERVER_UID`: ambos obligatorios, sin autodetectar UID del
+endpoint, defaults ni provisión. Main valida antes de elegir root. Con API
+configurada conserva el login habitual y ofrece un botón separado; un error
+API nunca lo invoca automáticamente. Sin API pero con configuración local
+explícita abre el mismo owner de cierre, sin construir el runtime Core legacy.
+Nada modifica variables/credenciales, grupos, servicios o permisos reales.
+
+El formulario separado identifica recuperación local, contraseña propia y solo
+lectura. El controlador usa BackgroundCall existente, un slot y un timer de
+lecturas1s; factory/login/snapshot fuera de Qt, password single-use descartable
+si no comenzó. No reintenta login ni reconecta automáticamente ante pérdida del
+canal. Un fallo retira valores/principal y requiere nuevo login explícito;
+no pulsar Actualizar para cada lectura. Evidencia y hora de respuesta visibles,
+sin presentar missing como0, desired como reported o reported como ACK.
+
+Cerrar/hide/Volver cancela la entrega, limpia el password y cierra SU socket;
+el owner retiene formulario/controlador hasta terminar el worker. Main mantiene
+su barrera/instance lock en exit, incluida recuperación local sin sesión API.
+Sin RPC de control, shutdown Edge, cámara, acceso admin o escritura local.
+La activación del servicio Edge/provisión real sigue pendiente: configurar una
+ruta no crea un listener ni una cuenta. Evidencia y límites a continuación;
+todavía no se declara offline físico terminado.
+
+### Evidencia y límites de este corte
+
+74f0d0b local añade config/local_read.py, LocalReadController/LocalReadDialog y
+composición opcional en Main/APIAuthenticationWindow. En producción la cuenta
+API sigue siendo la misma; el botón local es separado y no importa un usuario
+Web/Core, sus tokens o permisos. Configuración inválida falla cerrada antes de
+Core. Sin ajustes locales, no cambia el flujo habitual. Ningún ajuste real se
+modificó ni existe listener iniciado por haber abierto este formulario.
+
+15 casos nuevos (14 config/UI +1 de integración Linux/Edge);143 regresiones
+finales enumeradas: Windows142 PASS/1 skip44.479s, Linux143 PASS67.075s sin skips.
+La omisión Windows exige socket Linux y dependencia Edge separada. Native .deb
+no incluye Edge por diseño y omitirá ese mismo caso si se ejecuta sin él; el
+spine instala ambos y cubre la integración. Guardas de packaging comprueban las
+tres suites en AMD64/ARM64; nuevos paths activan también ecosystem, sin otro job.
+
+Incluye credenciales pendientes canceladas sin construir cliente, factory/login/
+READ fuera de Qt, no solapamiento, primer READ automático y polling posterior,
+datos retirados ante error, hide/Volver/exit durante trabajo y retorno explícito
+local-only/API. Qt→cliente→socket real→LocalRecoveryAccess/store temporal pasó;
+otro canal autenticado continúa, sin comandos/outbox. Focal real final1/1
+PASS1.196s con destrucción DeferredDelete explícita. KDF simulado, no nueva
+prueba de scrypt/serial/cámara/HIL. Compileall/8 py_compile/pip check/diff PASS.
+
+El primer caso de tema instaló el filtro global después de los widgets, distinto
+del bootstrap Main; fixture corregido y suite repetida PASS, sin cambiar tema
+global de producto ni ocultar fallo con skip. Se inspeccionaron seis PNG Linux
+de login/lecturas en HydroBox/Océano/Grafito, sin cortes de acciones; scroll para
+filas adicionales según altura. Capturas Windows headless sin glifos no se usan
+como QA visual ni motivan un cambio de fuentes de producto. Evidencias locales
+en workspace .artifacts/local-read-review/, fuera del repo y sin credenciales.
+
+CI del cliente publicado d07863b: ecosystem40062866119 pasó verificaciones,
+Edge295/6 skips Linux no-root7.120s, Desktop2338/9 skips249.529s, Protocol18/peer2,
+Web131/2152 aserciones y Android BUILD SUCCESSFUL9m19s; global FAILURE solo cuota
+uploader. Nativa40062866118: AMD64/ARM64 build/runtime PASS;2136/11 skips202.086s
+y2083/11 skips206.977s respectivamente, más40 y36 focales PASS. Uploader/cuota
+falla ambos; media opcional AMD64 SKIPPED después. Sin rerun/borrado/pago. Estas
+CI NO cubren74f0d0b local ni acreditan deployment/hardware.
+
+Siguiente: publicar/verificar este corte y auditar/conectar el canal al owner
+de arranque Edge con configuración explícita y drenaje, sin otro proceso de
+control/store. Provisión real/activación Jetson y WRITE/cámara/calendario/HIL
+siguen pendientes y conservan sus gates. #27/Fase31 continúa abierta.

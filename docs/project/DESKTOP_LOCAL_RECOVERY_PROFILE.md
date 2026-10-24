@@ -144,11 +144,12 @@ sin omitir casos ni ampliar timeouts. No son fallos ajenos al nuevo código.
 
 Siguiente unidad:
 
-1. Base e IPC publicados hastaed088f2; CI40061647996 pasó verificaciones y falló
-   solo uploader/cuota, detalle CURRENT_STATE. No cubre el cliente posterior.
-2. Adapter IPC read-only95aeecf publicado; cliente Desktop locale116de8 valida
+1. Base/IPC/cliente publicados hastad07863b; CI40062866119/40062866118 pasaron
+   verificaciones y fallaron solo uploader/cuota, detalle CURRENT_STATE.
+2. Adapter IPC read-only95aeecf publicado; cliente Desktop publicadoe116de8 valida
    endpoint/kernel UID antes del password. Pruebas/contrato en
-   DESKTOP_LOCAL_READ_IPC.md. Faltan activación/entrada UI y refresco automático.
+   DESKTOP_LOCAL_READ_IPC.md.74f0d0b local conecta entrada UI/refresco automático;
+   faltan composición de arranque Edge/provisión real y aceptación Jetson.
    Sin control físico, reset administrativo o cámara local implícitos.
 
 Pruebas del probe usan derivación simulada para no cargar cada CI con hashes de

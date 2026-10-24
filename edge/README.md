@@ -78,7 +78,8 @@ solo lectura (DEC-092), con un hash off-loop, intentos durables y SQLite v7 sin
 cuenta por defecto. El adapter `adapters/unix_local_read.py` conecta ese servicio
 con snapshots del owner; solo Linux, UID del kernel/allowlist y filesystem
 validado. No arranca desde runtime/CLI. Cliente Desktop e116de8 valida servidor
-antes del password; no hay entrada UI/provisión real aún.
+antes del password; UI read-only local74f0d0b se conecta con opt-in explícito,
+sin crear listener/cuenta ni cambiar provisión real.
 Ver `../docs/project/DESKTOP_LOCAL_READ_IPC.md`.
 
 Verificación vigente: **295 tests Edge**; Linux root aislado **291 pass +4 skipped**,

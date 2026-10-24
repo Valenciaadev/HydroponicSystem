@@ -15,8 +15,11 @@ offline disponible ni acceso autenticado ya conectado. Detalle en el diseño.
 DEC-092 Accepted concreta perfil de recuperación; base interna8b83755 añade
 credencial/sesiones/intentos con SQLite v7 aditivo, publicada.95aeecf publicado
 conecta adapter IPC de lectura con validación peer Linux; sin activar arranque,
-UI ni credenciales reales. Cliente locale116de8 valida servidor antes del
-password; aún sin entrada visible. Detalle DESKTOP_LOCAL_READ_IPC.md.
+credenciales reales. Cliente publicadoe116de8 valida servidor antes del password.
+74f0d0b local conecta entrada/formulario y lecturas automáticas con configuración
+explícita; probado Qt→IPC→Edge temporal Linux, no servicio Jetson activo ni
+offline completo. WRITE/cámara/calendario/provisión siguen pendientes.
+Detalle DESKTOP_LOCAL_READ_IPC.md.
 
 ## Alcance aceptado
 

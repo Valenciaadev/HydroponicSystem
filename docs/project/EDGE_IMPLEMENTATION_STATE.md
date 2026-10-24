@@ -4,10 +4,14 @@ Actualización operativa2026-10-23 / #27:95aeecf PUBLICADO añade IPC de lectura
 conectado al servicio y fuente existentes, con kernel peer/allowlist, permisos/
 inode y recursos acotados.290 enumerados:286 PASS/4 skips Linux root,268 PASS/
 22 skips Windows (18 Linux-only). Sin arranque/cliente UI/provisión real/HIL.
-Cliente locale116de8 valida servidor/kernel UID antes del password, sin Edge
+Cliente publicadoe116de8 valida servidor/kernel UID antes del password, sin Edge
 importado en Desktop ni entrada UI.19 focales PASS Windows/Linux;295 Edge:
 291 PASS/4 skips Linux root,268 PASS/27 skips Windows. Dos fixtures de UID
 distinto requieren root; no-root los omite explícitamente. Sin activación real.
+74f0d0b local conecta formulario/controlador y lecturas automáticas con opt-in
+explícito, sin importar Edge en producto UI.143 regresiones:142 PASS/1 skip Windows,
+143 PASS Linux, Qt→IPC→Edge/store temporal incluido. Runtime/provisión Edge reales
+todavía no conectados; no nuevo control/cámara/HIL.
 
 Corte previo8b83755 PUBLICADO añade credencial/sesiones/
 intentos de recuperación y SQLite v7 aditivo, sin provisionar cuenta ni conectar

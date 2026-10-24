@@ -1,16 +1,17 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-23 — IPC publicado; cliente Desktop LOCALe116de8.**
-Push autorizado95aeecf/ed088f2 cumplido a Desktop origin/feature/db-v2.
-CI propia40061647996 sobreed088f2 terminó: verificaciones del ecosistema PASS,
+**Checkpoint2026-10-23 — cliente publicado; entrada/lecturas UI LOCAL74f0d0b.**
+Push autorizadoe116de8/d07863b cumplido a Desktop origin/feature/db-v2.
+CI propia40062866119 sobred07863b terminó: verificaciones del ecosistema PASS,
 job/global FAILURE SOLO uploader/cuota. Mirrors/Sync v1/MQTT mTLS/Protocol18
-PASS; Edge290 enumerados/5 skips4.694s, Desktop2321/9 skips140.486s, peer2 PASS,
-Web131/2152 aserciones y Android BUILD SUCCESSFUL6min; contrato7/ecosistema6
-pasos PASS. Linux CI no-root omite el caso de UID distinto privilegiado además
-de cuatro opt-in. No rerun/borrado/pago. No cubree116de8 local.
-Sin nueva CI nativa por estos paths. Última nativa40037547116
-sobre0e48062: build/runtime/lifecycle AMD64/ARM64 PASS, uploader/cuota FAILURE,
-media AMD64 SKIPPED después del uploader. Sin rerun/borrado/pago/deployment/HIL.
+PASS; Edge295 enumerados/6 skips7.120s, Desktop2338/9 skips249.529s, peer2 PASS,
+Web131/2152 aserciones y Android BUILD SUCCESSFUL9m19s; contrato7/ecosistema6
+pasos PASS. Linux CI no-root omite dos fixtures de UID distinto además de cuatro
+opt-in. CI nativa propia40062866118 sobred07863b: ambos jobs FAILURE solo cuota
+uploader. AMD64 lifecycle/build/runtime/instance lock PASS,40 focales y2136
+enumerados/11 skips202.086s; ARM64 build/runtime PASS,2083/11 skips206.977s y
+36 focales PASS. Media opcional AMD64 SKIPPED después del uploader. No rerun/
+borrado/pago/deployment/HIL. Ninguna CI anterior cubre74f0d0b local.
 
 Main API8cc27c2 PUBLICADO selecciona APIAuthenticationWindow con ajustes compartidos
 HYDROBOX_API_BASE_URL + HYDROBOX_API_SITE_KEY. CA/cliente/sesión inicializados
@@ -152,7 +153,7 @@ privilegiado adicional. Compilación/4 py_compile/pip check/diff PASS. Primer fo
 sin ampliar timeout producto, focal17 PASS y suite final PASS. Detalle/límites:
 DESKTOP_LOCAL_READ_IPC.md. Sin nueva aceptación Jetson/HIL/cámara.
 
-e116de8 LOCAL añade services/local_read_client.py, sin importar Edge/Qt/DB/API.
+e116de8 PUBLICADO añade services/local_read_client.py, sin importar Edge/Qt/DB/API.
 Cliente síncrono para worker existente, un slot sin cola y una conexión/sesión.
 Valida path/permisos/owner/inode y SO_PEERCRED contra UID esperado explícito
 ANTES de enviar password. DTOs inmutables6+6, correlación/esquema/tipos/JSON y
@@ -172,12 +173,38 @@ incorrectos, corregidos; sin ampliar tiempos ni añadir skips para ocultar fallo
 Dos procesos asyncio bloqueados por sandbox Windows se identificaron/detuvieron
 por PID exacto; repetición fuera de esa restricción PASS, sin modificar producto.
 
-Git: origined088f2; e116de8 y este registro locales, sin publicar.
+74f0d0b LOCAL conecta formulario local read-only, LocalReadController y Main/root
+existente. Config opcional explícita HYDROBOX_LOCAL_READ_SOCKET +
+HYDROBOX_LOCAL_READ_SERVER_UID, sin defaults/autodetección ni cambios reales de
+configuración. Sin ajustes locales no cambia el login/API/legacy anterior. Con
+API, botón separado en login/preparación fallida; sin API y con par local explícito
+abre el mismo owner de cierre sin Core. Error API NO invoca recuperación.
+Factory/login/lecturas en BackgroundCall existente, un slot y polling1s visible;
+sin nuevo threadpool/cola/relogin/replay automático. Password single-use y campo
+limpio; seis sensores/seis estados con evidencia/hora al recibir, no ACK/desired.
+Fallo retira datos/sesión; hide/Volver/logout/exit cierra SU canal y drena worker
+antes de destruir widgets/liberar instance lock, sin OFF ni cámara/otros visores.
+
+15 pruebas nuevas (14 de configuración/UI +1 Linux/Edge). Regresiones finales143
+enumeradas: Windows142 PASS/1 skip44.479s (socket Linux), Linux aislado143 PASS
+sin omisiones67.075s; incluye login/cierre API, temas, packaging, lifecycle,
+auth y fronteras Edge. Qt→cliente real→socket→Edge→SQLite temporal PASS; otro
+visor sobrevive, cero comandos/outbox. Focal real final1/1 PASS1.196s. Guardas
+CI nativas añaden las tres suites y ecosystem se dispara por sus paths; native
+sin dependencia Edge omitirá explícitamente solo ese caso separado. Compileall/
+8 py_compile/pip check/diff PASS. Primer test de tema instalaba filtro después
+de widgets, distinto de Main: fixture corregido, no parche global/skip oculto.
+Seis PNG Linux de login/lecturas en3 paletas inspeccionados; captura Windows sin
+glifos del entorno headless no se usa para acreditar revisión visual. No HIL.
+
+Git: origind07863b;74f0d0b y este registro locales, sin publicar.
 Webde771ea/Mobile196229b limpios/sin cambios nuevos. Gate: autorización de push
-nuevo y verificar SU CI nativa/ecosystem. Después conectar entrada/formulario
-explícito de recuperación con controlador BackgroundCall existente y lecturas
-automáticas, sin depender de pulsar Actualizar. No activar/provisionar servicio
-real ni WRITE/cámara implícitos. No login fallido API convertido en permiso local.
+nuevo y verificar SU CI nativa/ecosystem. Después auditar/conectar canal de
+lectura al owner de arranque Edge con opt-in/configuración explícitos y cierre
+coordinado. No provisionar cuentas/grupos/directorios reales, desplegar listener
+o activar hardware sin su gate. UI lista por composición explícita NO equivale
+a servicio Jetson ya disponible. WRITE/cámara/calendario siguen pendientes;
+no login fallido API convertido en permiso local ni dependencia de Actualizar.
 El spine ya ejecuta verificador completo Edge; no otro workflow requerido.
 Offline obligatorio, apagado explícito seguro, captura/WHIP/relay/servicio Jetson,
 auditoría/manuales y aceptación física siguen pendientes. B/#27/Fase31 OPEN.
