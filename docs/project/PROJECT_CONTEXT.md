@@ -190,8 +190,9 @@ Mobile nunca accede directamente a MariaDB.
 ### DB
 
 **IMPLEMENTADO:** HydroBox DB v2 usa MariaDB 10.6 y la base canónica `hydrobox`.
-Es un fresh restart. El Core canónico actual contiene 30 tablas, una vista y
-schema version 7. La fuente de verdad está en `Desktop/database/`. La DB DEV
+Es un fresh restart. El Core canónico actual contiene 31 tablas, una vista y
+schema version 8: origen y recibo local inmutables, no nuevas ejecuciones. La
+fuente de verdad está en `Desktop/database/`. La DB DEV
 persistente puede permanecer en una versión anterior hasta una actualización
 operacional explícita y verificada.
 

@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-10-23
+Actualizado: 2026-10-24
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -20,10 +20,12 @@ Código recuperado y sanitizado como referencia. No está modernizado ni despleg
 
 ### Fase 3 — DB v2 Core — IMPLEMENTADO
 
-Core MariaDB con 30 tablas, una vista, versionado 1–7 e integridad base,
+Core MariaDB con 31 tablas, una vista, versionado 1–8 e integridad base,
 incluidos Automation versionado, intenciones durables de dosificación y stores
 de ingestión Sync v1. Core v7 añade definiciones Smart Rules versionadas; su
 runtime Edge/UI/API se completa en Fase 29.
+Core v8 añade registro local inmutable y origen no despachable (código preparado
+en Fase31, no migrado a DB persistente); no habilita endpoint/productor/WRITE.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
 

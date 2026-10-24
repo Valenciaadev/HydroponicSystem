@@ -1739,9 +1739,11 @@ orden central ejecutable para importar ese historial.
 Reason: Sync v1 actual exige que Core conozca la intención antes de sus resultados;
 reenviarla como orden nueva rompería idempotencia y podría repetir efectos.
 
-Consequences: Contrato Web591f9f9/Desktop5527208 preparado y probado, aún sin ruta,
-migración ni productor activo. Proveniencia antes de I/O, recibo ligado a cuerpo/
-UUID y exclusión de feeds/publicadores son requisitos de la siguiente unidad.
+Consequences: Contrato Web591f9f9/Desktop5527208 publicado y probado, aún sin ruta
+ni productor activo. Desktopd92f07c/Webc3a538a LOCALES preparan Core v8 aditivo,
+recibo inmutable y exclusión de feeds/publicadores, probados fresh+upgrade temporal.
+Sin migración real; Web nuevo requiere Core v8 antes del deployment autorizado.
+Proveniencia Edge antes de I/O y transacción API ligada a cuerpo/UUID siguen pendientes.
 El permiso de preparar este contrato no habilita control offline ni resuelve
 arbitraje; deployment, secretos, hardware y nuevos push conservan sus gates.
 Ver DESKTOP_LOCAL_COMMAND_CONTRACT.md y especificación Web para límites actuales.

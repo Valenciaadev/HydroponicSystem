@@ -1,5 +1,11 @@
 # Registro local sin replay — contrato preparado
 
+Actualización2026-10-24: este contrato ya fue publicado (Web591f9f9/Desktop5527208)
+y CI propia funcional pasó; uploader Desktop sigue fallando por cuota. Core v8 y
+guardas de no despacho locales d92f07c/c3a538a verificados: consultar
+DESKTOP_LOCAL_COMMAND_STORAGE.md. Endpoint/transacción/productor siguen pendientes.
+El resto de este archivo conserva la evidencia del corte contractual previo.
+
 2026-10-24. #27/Fase31 abierta. Alcance autorizado: registrar la intención
 original y su actor al reconectar, nunca volver a ejecutarla. DEC-094 registra
 ese alcance; no activa control local ni acepta hardware por pasar pruebas.

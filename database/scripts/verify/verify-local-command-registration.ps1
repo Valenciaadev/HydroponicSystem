@@ -139,7 +139,9 @@ COMMIT;
     }
     finally {
         if ($created) {
-            docker rm -f $Container | Out-Null
+            # MariaDB's image declares an anonymous data volume: remove only
+            # the volume attached to this newly-created disposable container.
+            docker rm -f -v $Container | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "Cannot remove own temporary container $Container" }
         }
     }

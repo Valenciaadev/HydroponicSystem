@@ -6,6 +6,14 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
+**Vigente2026-10-24:** contrato publicado y CI propia funcional PASS (uploader
+Desktop falla solo por cuota). Core v8/recibo inmutable y guardas no replay
+preparados localmente en Desktopd92f07c/Webc3a538a:42 integridad+45 SQL nuevas,
+428 Laravel Windows/42 focales Linux y fronteras PASS. Sin DB real ni endpoint/
+productor/WRITE activos. Sigue push/CI y transacción de registro en misma API;
+no nueva arquitectura. DESKTOP_LOCAL_COMMAND_STORAGE.md detalla evidencia/gates.
+Los apartados siguientes conservan el historial de cortes anteriores.
+
 **Último corte2026-10-24 (registro local):** auditoría/fix publicados y Web CI verde;
 ecosystem Desktop funcional PASS, cuota uploader bloqueada. Web591f9f9 y
 Desktop5527208 LOCAL preparan contrato compartido, identidad original/actor y

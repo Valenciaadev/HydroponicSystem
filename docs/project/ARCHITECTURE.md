@@ -69,10 +69,12 @@ skips previstos; CLI/IPC/scrypt temporal Linux PASS. No configuración/credencia
 real, control local, calendario/cámara ni serial físico por esta implementación.
 
 DEC-094 autoriza preparar registro de hechos locales sin volver a ejecutarlos.
-Web591f9f9/Desktop5527208 LOCALES definen contrato/validadores puros con UUID/actor,
-digests y recibo separados de ACK; no endpoint, productor ni persistencia nuevos.
-La exclusión por origen del despacho y schema aditivo siguen pendientes antes
-de integrar. No otra API/DB ni WRITE habilitado; DESKTOP_LOCAL_COMMAND_CONTRACT.md.
+Web591f9f9/Desktop5527208 PUBLICADOS definen contrato/validadores puros UUID/actor,
+digests y recibo separado de ACK. Desktopd92f07c/Webc3a538a LOCALES preparan Core v8
+aditivo y exclusión por origen del feed/MQTT/selector Core, con recibo inmutable.
+Fresh/upgrade temporales verificados; no DB real, endpoint/productor ni WRITE
+habilitado. Misma API/DB; DESKTOP_LOCAL_COMMAND_STORAGE.md. El despliegue Web nuevo
+requiere Core v8 explícito antes de activarlo, no migración automática.
 
 ## A. CURRENT ARCHITECTURE
 
@@ -491,7 +493,7 @@ DESKTOP_ALERT_REVIEW_RESPONSIVENESS.md y CURRENT_STATE.
 
 ```mermaid
 flowchart LR
-    D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7 + alertas + Smart Rules| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v7)]
+    D[Desktop<br/>Python + PyQt5] -->|repositories Domains 1-7 + alertas + Smart Rules| DB2[(MariaDB<br/>hydrobox DB v2<br/>Core schema v8)]
     D -. adaptadores/defaults legacy .-> DB1[(hydrophonic_sys<br/>LEGACY)]
     W[Web/Backend<br/>Laravel 12] --> WDB[(Esquema Web legacy)]
     W -. /api/v1 + auth humana<br/>implementado, no desplegado .-> DB2
@@ -783,7 +785,8 @@ flowchart TB
     Users --> Commands
 ```
 
-Son 30 tablas y una vista, Core schema version 7. Automation conserva
+Son 31 tablas y una vista, Core schema version 8 en código; DB existentes no
+se migran automáticamente. Origen/recibo local no son cola de ejecución. Automation conserva
 definición, calendario, versión y ejecuciones por separado. `dosing_requests`
 conserva la intención en ml sin calibración y solo enlaza command/aplicación
 cuando Edge y la evidencia física lo permiten; el `command_uuid` físico puede

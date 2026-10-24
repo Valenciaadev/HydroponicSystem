@@ -1,6 +1,37 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-24 — auditoría publicada; contrato de registro local preparado.**
+**Checkpoint2026-10-24 — Core v8 local y exclusión de despacho verificados.**
+Ramas Desktop feature/db-v2/Web feature-valencia. Nuevos LOCALES Desktopd92f07c
+y Webc3a538a; continuidad en este commit. Árboles limpios al cerrar, Mobile196229b
+sin cambios. No DB persistente, Jetson, credencial ni hardware modificados.
+
+Push autorizado Web591f9f9 y Desktop5527208/c7de763 cumplido. CI Web40127213085
+SUCCESS backend/frontend:423 Laravel/3992,12 MariaDB/100,20 frontend,build/audit0.
+Desktop40127219173 sobrec7de763 TERMINADA: ecosystem SUCCESS; job/global FAILURE
+SOLO uploader/cuota20:02:40Z. Protocol18, Edge359/7 skips5.905s, peer2,
+Desktop2354/9 skips152.251s, Web138/2267, Android BUILD SUCCESSFUL6m4s,
+harness Sync2 PASS0.491s y mirrors/Sync/MQTT mTLS/contrato7/ecosistema6 PASS.
+Sin rerun/borrado/pago ni verde integral. Esta CI no cubre los commits nuevos.
+
+Nuevo bloque: origin central/edge_local, una tabla de cuerpo/actor/hash/recibo
+inmutable, fresh31 tablas/Core v8 y migration008 aditiva. Guardas feed/MQTT y
+selector Core impiden reejecutar historia pending/sent; lectura/historial intactos.
+No endpoint/productor aún. SQL valida integridad, no autoridad/dominio completos.
+Core completo PASS:42 integridad/upgrades anteriores/fresh y45 comprobaciones
+fresh+upgrade v7→v8. Verificador v7 final y45 finales revalidados. Laravel completo
+428 PASS/4029 Windows36.44s, focal Linux42/371 en54.24s; Python5 ambos/12 con pins,
+harness real2 PASS1.777s. Pint/compile/diff/ContractsOnly PASS. Fallos SQL/fixture
+reproducidos y corregidos; DESKTOP_LOCAL_COMMAND_STORAGE.md contiene detalle.
+
+Siguiente: solicitar publicación Webc3a538a y Desktopd92f07c + continuidad,
+Web primero por pin; comprobar CI propia. Después implementar registro
+transaccional/idempotente en la MISMA API, con principal Edge y autoridad actual,
+UUID original/conflictos/recibo estable; pruebas temporales, sin desired/MQTT.
+No migración real: estas guardas Web requieren Core v8 antes de desplegar.
+Arbitraje WRITE/productor/cámara/calendarios/HIL/manuales/aceptación pendientes.
+#27/Fase31 OPEN; no necesitas actuar en Jetson ahora.
+
+**Corte anterior (histórico) — contrato entonces local, ya publicado:**
 Ramas Desktop feature/db-v2 y Web feature-valencia; base local5527208/Web591f9f9.
 Push autorizado Web754c685 y Desktop084e147/dd944b7 cumplido. Web40122680835
 SUCCESS backend/frontend:416 Laravel/3877 aserciones,12 MariaDB/100,20 frontend,
