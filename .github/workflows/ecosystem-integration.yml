@@ -16,6 +16,7 @@ on:
       - "edge/**"
       - "requirements/**"
       - "tests/test_ecosystem_contracts.py"
+      - "tests/test_local_read_*.py"
       - "protocol/mqtt/v1/**"
       - "protocol/sync/v1/**"
   workflow_dispatch:

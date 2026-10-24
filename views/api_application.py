@@ -1,4 +1,4 @@
-"""Main's online composition and retirement barrier, without a Core runtime.
+"""Main's explicit API/local composition and retirement barrier, without Core.
 
 Only this UI's human session/playback are retired. Edge, scheduling, capture
 and other viewers are not owned here. No network or TLS initialization on Qt.
@@ -7,14 +7,17 @@ from PyQt5.QtCore import QEventLoop, QTimer, Qt, pyqtSignal
 from PyQt5.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QVBoxLayout
 
 from config.api import APIConfig
+from config.local_read import LocalReadConfig
 from config.camera_api import CameraAPIConfig
 from controllers.api_login_controller import APILoginController
+from controllers.local_read_controller import LocalReadController, create_local_client
 from controllers.history_pdf_controller import HistoryPDFController
 from services.api_camera_playback import APICameraPlayback
 from services.api_client import APIClient
 from services.api_session import APIHumanSession
 from views.api_home import HomeAPIPorts
 from views.api_login_dialog import APILoginDialog
+from views.local_read_dialog import LocalReadDialog
 from views.background import BackgroundCall
 from views.history_pdf_export import compute_history_pdf
 from views.home_view import HomeView
@@ -36,16 +39,22 @@ class APIAuthenticationWindow(QDialog):
     shutdown_ready = pyqtSignal()
 
     def __init__(self, config, *, relay_origin=None, session_factory=create_api_session,
-                 home_factory=HomeView):
-        if not isinstance(config, APIConfig):
+                 home_factory=HomeView, local_config=None, local_client_factory=create_local_client):
+        if not isinstance(config, APIConfig) and not (config is None and isinstance(local_config, LocalReadConfig)):
             raise ValueError('An explicit shared API configuration is required.')
+        if local_config is not None and not isinstance(local_config, LocalReadConfig):
+            raise ValueError('Explicit local recovery configuration required.')
         if relay_origin is not None:
+            if config is None:
+                raise ValueError('Camera relay requires shared API settings.')
             CameraAPIConfig(config.base_url, config.site_key, relay_origin)
         super().__init__()
         configure_modal_window(self)
-        self.setWindowTitle('HydroBox — Acceso API')
+        self.setWindowTitle('HydroBox — Acceso API' if config is not None else 'HydroBox — Acceso local')
         self.config, self.relay_origin = config, relay_origin
         self._session_factory, self._home_factory = session_factory, home_factory
+        self.local_config, self._local_client_factory = local_config, local_client_factory
+        self.local_controller = self.local_dialog = None
         self.session = self.login_controller = self.login_dialog = None
         self.home = self.ports = None
         self._session_token = self._authority = None
@@ -68,6 +77,11 @@ class APIAuthenticationWindow(QDialog):
         self.retry.clicked.connect(self._initialize)
         self.retry.hide()
         layout.addWidget(self.retry)
+        self.local_button = QPushButton('Recuperación local en esta Jetson')
+        self.local_button.setProperty('variant', 'outline')
+        self.local_button.setVisible(local_config is not None)
+        self.local_button.clicked.connect(self.open_local_recovery)
+        layout.addWidget(self.local_button)
         self.exit_button = QPushButton('Salir')
         self.exit_button.setProperty('variant', 'outline')
         self.exit_button.clicked.connect(self.request_exit)
@@ -89,7 +103,12 @@ class APIAuthenticationWindow(QDialog):
         return self._session_token if self.phase == 'active' else None
 
     def _initialize(self):
-        if self._exit_requested or self._initializer.running or self.session is not None:
+        if (self._exit_requested or self._initializer.running or self.session is not None
+                or self.local_controller is not None):
+            return
+        if self.config is None:
+            self.phase = 'local_available'
+            self.status.setText('Acceso local configurado. Elige recuperación local para leer esta Jetson.')
             return
         self.phase = 'initializing'
         self.retry.hide()
@@ -117,10 +136,45 @@ class APIAuthenticationWindow(QDialog):
         self.phase = 'login'
         self.status.setText('Inicia sesión con la misma cuenta que en Web y Mobile.')
         self.show()
-        dialog = self.login_dialog = APILoginDialog(self.login_controller, self)
+        dialog = self.login_dialog = APILoginDialog(self.login_controller, self,
+                                                   local_available=self.local_config is not None)
         dialog.accepted.connect(self._login_accepted)
         dialog.rejected.connect(self.request_exit)
+        dialog.local_recovery_requested.connect(self.open_local_recovery)
         dialog.open()  # No nested authentication event loop.
+
+    def open_local_recovery(self):
+        if (self.local_config is None or self._exit_requested or self._initializer.running
+                or self.phase not in ('login', 'initialization_failed', 'local_available')
+                or (self.login_controller is not None and self.login_controller.busy)
+                or (self.session is not None and self.session.principal is not None)):
+            return
+        # Explicit choice only, never invoked by an API rejection/error handler.
+        self.phase = 'local_read'
+        if self.login_dialog is not None:
+            self.login_dialog.rejected.disconnect(self.request_exit)
+            self.login_dialog.reject()
+            self._dispose_login()
+        self.retry.hide()
+        self.status.setText('Recuperación local de solo lectura; la sesión API no está iniciada.')
+        self.local_controller = LocalReadController(self.local_config,
+            client_factory=self._local_client_factory, parent=self)
+        self.local_dialog = LocalReadDialog(self.local_controller, self)
+        self.local_dialog.retired.connect(self._local_retired)
+        self.local_dialog.open()
+
+    def _local_retired(self):
+        if self.phase == 'local_read':
+            self.phase = 'local_draining'
+            self.status.setText('Cerrando solo esta conexión local…')
+
+    def _dispose_local(self):
+        dialog, self.local_dialog = self.local_dialog, None
+        controller, self.local_controller = self.local_controller, None
+        if dialog is not None:
+            dialog.deleteLater()
+        if controller is not None:
+            controller.deleteLater()
 
     def _login_accepted(self):
         if self.phase == 'login' and not self._exit_requested:
@@ -200,9 +254,14 @@ class APIAuthenticationWindow(QDialog):
             self.login_controller.cancel()
         if self.login_dialog is not None and not self.login_dialog._accepted_login:
             self.login_dialog.reject()
+        if self.local_controller is not None:
+            self.local_controller.close()
+        if self.local_dialog is not None:
+            self.local_dialog.reject()
 
     def _pending(self):
         return (self._opening_home or self._initializer.running or self._cleaner.running
+                or (self.local_controller is not None and self.local_controller.busy)
                 or (self.login_controller is not None and self.login_controller.busy)
                 or self.history_pdf_controller.state.busy
                 or (self.home is not None and self.home.api_work_pending)
@@ -213,6 +272,12 @@ class APIAuthenticationWindow(QDialog):
             return
         self._advancing = True
         try:
+            if self.phase == 'local_draining' and not self._pending():
+                self._dispose_local()
+                if self.session is not None:
+                    self._show_login()
+                else:
+                    self._initialize()
             if self.phase == 'opening' and not self.login_controller.busy:
                 self._open_home()
             if self.phase == 'active':
@@ -242,6 +307,7 @@ class APIAuthenticationWindow(QDialog):
 
     def _cleaned(self, confirmed):
         self.cleanup_confirmed = bool(confirmed)
+        self._dispose_local()
         if self.home is not None:
             camera = self.home.summary_widget.camera_controller
             self.home.retire_control_view()
@@ -268,8 +334,11 @@ class APIAuthenticationWindow(QDialog):
                 self.exit_button.setText('Cerrar')
                 self.show()  # Do not hide an unconfirmed outcome before it can be read.
         else:
-            self._show_login()
-            if not confirmed:
+            if self.session is not None:
+                self._show_login()
+            else:
+                self._initialize()
+            if not confirmed and self.login_dialog is not None:
                 self.login_dialog.feedback.setText('La sesión anterior se cerró localmente; '
                                                    'su cierre remoto no fue confirmado.')
 

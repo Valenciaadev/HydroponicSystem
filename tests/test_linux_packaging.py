@@ -265,6 +265,7 @@ class LinuxPackagingTests(unittest.TestCase):
                                'tests.test_history_stream_read', 'tests.test_history_pdf_page_volume',
                                'tests.test_background_retention', 'tests.test_visual_followup',
                                'tests.test_home_view_smoke', 'tests.test_api_home_view', 'tests.test_api_application',
+                               'tests.test_local_read_client', 'tests.test_local_read_ui', 'tests.test_local_read_linux',
                                'tests.test_profile_error_boundary',
                                'tests.test_theme_compatibility', 'tests.test_history_pdf_stage_retention',
                                'tests.test_desktop_review_followup',

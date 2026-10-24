@@ -14,6 +14,7 @@ from PyQt5.QtWidgets import (
 
 from config.runtime import DEVELOPMENT_MODE, HYDROBOX_MODE
 from config.api import APIConfig
+from config.local_read import LocalReadConfig
 from config.logging_config import configure_logging, get_logger, log_event
 from models.repositories.actuator_repository import ActuatorRepository
 from services.actuator_command_service import ActuatorCommandService
@@ -504,13 +505,14 @@ def _shutdown_safely(
 
 
 def create_authentication_window():
-    """Explicit B opt-in; malformed settings never select a local fallback."""
+    """Explicit API/local settings; errors never select an implicit fallback."""
     config = APIConfig.from_environment(os.environ)
-    if config is None:
+    local_config = LocalReadConfig.from_environment(os.environ)
+    if config is None and local_config is None:
         return AuthenticationWindow()  # Transitional, unconfigured legacy path.
     from views.api_application import APIAuthenticationWindow
     relay = os.environ.get('HYDROBOX_CAMERA_RELAY_ORIGIN', '').strip() or None
-    return APIAuthenticationWindow(config, relay_origin=relay)
+    return APIAuthenticationWindow(config, relay_origin=relay, local_config=local_config)
 
 
 def run_desktop_application(
@@ -547,7 +549,7 @@ def run_desktop_application(
 
         from views.api_application import APIAuthenticationWindow
         if isinstance(window, APIAuthenticationWindow):
-            LOGGER.info("Acceso API compartido; development no omite la autenticación.")
+            LOGGER.info("Acceso explícito API/local; development no omite la autenticación.")
             window.show()
         elif DEVELOPMENT_MODE:
             LOGGER.info("Modo development: entrada directa al panel Admin.")

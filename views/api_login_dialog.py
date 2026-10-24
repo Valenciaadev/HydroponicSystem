@@ -1,5 +1,5 @@
 """Single API login form selected by Main when shared API settings are explicit."""
-from PyQt5.QtCore import Qt, QUrl
+from PyQt5.QtCore import Qt, QUrl, pyqtSignal
 from PyQt5.QtGui import QDesktopServices
 from PyQt5.QtWidgets import (
     QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout,
@@ -11,7 +11,9 @@ from views.ui_components import configure_modal_window
 
 
 class APILoginDialog(QDialog):
-    def __init__(self, controller, parent=None):
+    local_recovery_requested = pyqtSignal()
+
+    def __init__(self, controller, parent=None, *, local_available=False):
         super().__init__(parent)
         configure_modal_window(self)
         self.setWindowTitle("Iniciar sesión — HydroBox")
@@ -55,6 +57,12 @@ class APILoginDialog(QDialog):
         self.recover_button.setToolTip("Abre la recuperación segura de la misma cuenta en el navegador.")
         self.recover_button.clicked.connect(self._recover_password)
         layout.addWidget(self.recover_button, alignment=Qt.AlignRight)
+        self.local_button = QPushButton("Recuperación local en esta Jetson")
+        self.local_button.setAutoDefault(False)
+        self.local_button.setProperty("variant", "outline")
+        self.local_button.setVisible(local_available)
+        self.local_button.clicked.connect(self._request_local)
+        layout.addWidget(self.local_button, alignment=Qt.AlignRight)
         buttons = QHBoxLayout()
         buttons.addStretch()
         self.cancel_button = QPushButton("Cancelar")
@@ -89,8 +97,15 @@ class APILoginDialog(QDialog):
         self.password.setEnabled(not busy)
         self.submit.setEnabled(not busy)
         self.recover_button.setEnabled(not busy)
+        self.local_button.setEnabled(not busy)
         self.submit.setText("Conectando…" if busy else "Iniciar sesión")
         self.feedback.setText(self.controller.message)
+
+    def _request_local(self):
+        if (self._bound and not self._accepted_login and self.isVisible()
+                and self.local_button.isVisible() and not self.controller.busy):
+            self.password.clear()
+            self.local_recovery_requested.emit()
 
     def _recover_password(self):
         if (not self._bound or self._accepted_login or not self.isVisible()
