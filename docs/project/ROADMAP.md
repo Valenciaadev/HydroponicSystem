@@ -40,10 +40,14 @@ productor activo de intervenciones ni recuperación física de ese origen.
 Webbd7e31c PUBLICADO prepara creador central atómico con precondición ORIGINAL
 aun sin MQTT, sin conexión HTTP/SCADA. Webe5dd6d8 PUBLICADO conecta envelope/
 outbox/feed v2 desde snapshot original con misma infraestructura y sin activar
-escritor humano;585 Laravel/27 MariaDB Windows/Linux/harness6 PASS. Nueva unidad
-LOCAL Edge prepara recepción/rechazo terminal v2 común MQTT/HTTPS en mismo inbox,
+escritor humano;585 Laravel/27 MariaDB Windows/Linux/harness6 PASS. Desktop6b78065
+PUBLICADO prepara recepción/rechazo terminal v2 común MQTT/HTTPS en mismo inbox,
 sin entregar al ingreso físico v1.457 pruebas Edge Windows/Linux PASS;14 nuevas.
-Siguiente: publicación del rechazo sin falsa evidencia y admisión/recovery físico
+Publicación del rechazo: diseño exacto ACCEPTED en DESKTOP_COMMAND_REJECTION_DESIGN.md;
+usuario aprobó después del rechazo automático inicial, ver DEC-096. Cambio
+compartido y ampliación del CHECK Core10 aún NO implementados ni migrados.
+CI40233823371 falló por timeout de simulación y cuota; resolver primero. Después:
+publicación del rechazo sin falsa evidencia y admisión/recovery físico
 con precondición original, exclusión de bypass v1 y productor/timer/WRITE seguro.
 No DB persistente migrada. Estado CI exacto en CURRENT_STATE.
 

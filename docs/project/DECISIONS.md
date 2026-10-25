@@ -1796,13 +1796,38 @@ transacción que intención/desired aun con MQTT apagado. Sin llamadas HTTP/SCAD
 flag, transporte v2 o activación. Reintentos no recapturan ni convierten UUID v1;
 feed/append/worker v1 evitan downgrade.39 casos nuevos y MariaDB concurrente
 Windows/Linux verificados; detalle en auditoría. Esto no activa el control offline.
-Webe5dd6d8 LOCAL prepara envelope/outbox/feed v2 en MISMA infraestructura, con
+Webe5dd6d8 PUBLICADO prepara envelope/outbox/feed v2 en MISMA infraestructura, con
 scope y bytes originales, sin lookup de cabeza o conversión v1.585 Laravel,
 27 MariaDB Windows/Linux y harness6 verificados. Sin llamadas HTTP/SCADA ni
-ingreso v2 Edge: este sigue rechazado hasta conectar admisión/rechazo durable.
+admisión física v2 Edge. Desktop6b78065 PUBLICADO prepara recepción/rechazo terminal
+durable común MQTT/HTTPS; matching v2 solo received, nunca handoff físico v1.
+Publicación central del rechazo todavía pendiente de implementación; el diseño
+exacto Sync/Core10 fue aprobado explícitamente después del rechazo automático
+inicial. Ver DEC-096 y DESKTOP_COMMAND_REJECTION_DESIGN.md.
 No worker/cola/servicio/schema/flag nuevo ni actuación autorizada por metadata.
 DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md
 documenta hallazgos, fix de DEC-076 separado y siguiente contrato mínimo.
 Sin deployment, hardware, provisión ni cambios incompatibles autorizados.
+
+Revisable: Yes
+
+## DEC-096 — Rechazo de admisión como evento Sync propio, sin evidencia física inventada
+
+Status: Accepted (2026-10-25; «Sí, apruebo ese diseño y su implementación local»)
+
+Decision: Implementar LOCALMENTE el diseño exacto de
+DESKTOP_COMMAND_REJECTION_DESIGN.md. Extender Sync existente con command.rejected:
+command_uuid, actuator_key, authority_change_uuid original, reason y rejected_at.
+Solo authority_conflict→failed y message_expired→expired, sin boot/uptime/ACK
+inventados. Core10 amplía el CHECK del catálogo; SQLite Edge permanece9.
+
+Reason: Un rechazo anterior al envío no es una respuesta física; command.failed
+requiere uptime. El estado central debe salir de pending/sent sin repetir acciones.
+
+Consequences: Mismos inbox/outbox/Sync/API, identidad Edge y scope; servidor y
+esquema compatibles primero, Edge después. Conservar decisión/recibos originales,
+validar snapshot/tiempos/terminales y no sobrescribir aceptación física. Fresh10/
+upgrade9→10 y pruebas solo en DB efímera. NO IMPLEMENTADO en este corte; resolver
+timeout CI antes. Sin autorización de deployment, DB real, hardware ni push nuevo.
 
 Revisable: Yes

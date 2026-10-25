@@ -2,12 +2,19 @@
 
 ## Corte vigente2026-10-25 — recepción/rechazo durable v2 en inbox existente
 
-Webe5dd6d8/Desktop5d411c9 PUBLICADOS tras autorización. Web CI40229842157 SUCCESS;
-Desktop40229849611 spine SUCCESS/nueve pasos, job/global FAILURE SOLO uploader/
-cuota20:30:31Z. Protocol18, Edge443/11 skips, peer2, Desktop2357/9 skips,
-MariaDB27/162 PASS, Laravel323/3273 PASS, harness6 PASS y Android BUILD SUCCESSFUL
-8m23s. Sin rerun/borrado/pago/verde integral; no cubre nueva unidad. Weba76fa34 LOCAL
-actualiza solo continuidad; nueva unidad runtime/test/pin Desktop LOCAL.
+Weba76fa34/Desktop6b78065 PUBLICADOS tras autorización. Web CI40233815483 SUCCESS;
+Desktop CI40233823371 FAILURE por timeout1200s de simulación Y uploader/cuota.
+Laravel harness6 PASS2.018s/MQTT TLS1 PASS1.803s; posteriores no acreditados. No
+rerun ni deadlines ampliados. Investigar primero. No cambios funcionales posteriores.
+LOCAL9f8cb86 mejora diagnóstico sin alterar app/contrato: helper de salida en vivo
+con redirección explícita Windows/Linux y mismo deadline.2 métodos/10 escenarios
+PASS Windows15.973s/Linux15.622s;10 contratos y espejos PASS. No afirmar que esto
+resuelve ya la espera original. Estado de reproducción completa en CURRENT_STATE.
+Reproducción FINAL local PASS: siete bloques, Protocol18, Edge457/46 skips,
+firmware/oráculo39 frames, peer2 y Desktop2359/8 skips450.299s/Core9 temporal.
+Contenedores propios limpiados. Nuevo push del diagnóstico aún requiere aprobación.
+Diseño DESKTOP_COMMAND_REJECTION_DESIGN.md ACCEPTED / NO IMPLEMENTADO: usuario
+aprobó explícitamente la extensión Sync/Core10 tras el rechazo automático inicial.
 
 MISMO MqttIntentIngress para MQTT/HTTPS v2, sin cola/schema/worker/config nuevo.
 Comparte solo parser JSON estricto; no relaja validador v1 ni reetiqueta mensajes.
@@ -21,7 +28,7 @@ avanzar el feed. JSON inválido no se confunde con una orden válida ya vencida.
 Matching v2 todavía queda received: jamás pasa su payload al ingreso físico v1,
 que perdería la precondición. No command_inbox físico/serial/external hold/reported
 ni resultado/ACK inventado. Solo command.received se sincroniza como transporte;
-el rechazo permanece local en inbox/journal. Falta publicar su semántica sin
+el rechazo permanece local en inbox/journal. Falta implementar/publicar su semántica sin
 falsear command.failed/uptime y conectar handoff/recovery físico con fence original.
 Después: productor/timer/restart, exclusión de bypass legacy, IPC/UI WRITE.
 

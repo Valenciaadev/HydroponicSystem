@@ -6,19 +6,26 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Checkpoint2026-10-25:** Webe5dd6d8 y Desktop5d411c9 PUBLICADOS; Web CI40229842157
-SUCCESS. Desktop CI40229849611 spine SUCCESS/nueve pasos, job/global FAILURE solo
-uploader/cuota20:30:31Z; sin rerun/borrado/verde integral. Detalle en CURRENT_STATE. La siguiente
-unidad LOCAL añade recepción/rechazo terminal v2 en MISMO inbox/owner SQLite,
+**Checkpoint2026-10-25:** Weba76fa34 y Desktop6b78065 PUBLICADOS; Web CI40233815483
+SUCCESS. Desktop CI40233823371 falló por timeout1200s de simulación Y cuota;
+harness6/TLS1 PASS, etapas posteriores sin acreditar. LOCAL9f8cb86 corrige pérdida/
+retención de logs de verificadores;10 escenarios Windows/Linux PASS y reproducción
+local final siete bloques PASS, Desktop2359/8 skips sobre Core9 temporal. CI nueva
+aún no acreditada; no afirmar causa original resuelta. Detalle en CURRENT_STATE. La unidad
+PUBLICADA añade recepción/rechazo terminal v2 en MISMO inbox/owner SQLite,
 compartido por MQTT/HTTPS. Conserva UUID/cuerpo original, rechaza sin cabeza/en
 modo local/con generación antigua y no revive tras reinicio/devolución. Expiry
 válido no envenena el cursor; errores de persistencia no permiten ACK/avance.
 No tablas/colas/config nuevas.457 pruebas Edge Windows/Linux PASS;14 nuevas,
-42 focales y6 harness Laravel real PASS. Weba76fa34 LOCAL es solo documentación.
+42 focales y6 harness Laravel real PASS. Weba76fa34 es solo documentación.
 
 Un match v2 aún queda received, sin ingresar al coordinador físico v1 ni perder
 su precondición. command.received solo prueba transporte; el rechazo durable
-local aún no se publica como estado al servidor. Falta esa publicación sin
+local aún no se publica como estado al servidor. Revisión automática bloqueó
+el parche del nuevo evento compartido; diseño exacto Sync/Core10 en
+DESKTOP_COMMAND_REJECTION_DESIGN.md ya fue aprobado explícitamente por el usuario,
+ACCEPTED / NO IMPLEMENTADO; ver DEC-096. Resolver primero el timeout. No se aplicó
+funcionalidad nueva ni se migró una DB. Falta esa publicación sin
 inventar uptime/ACK y admisión/recovery físico con fence original, antes de
 productor/timer/restart, exclusión de bypass legacy e IPC/UI WRITE. Cámara/
 calendarios/HIL/manuales/aceptación siguen pendientes; #27/Fase31 OPEN. Sin

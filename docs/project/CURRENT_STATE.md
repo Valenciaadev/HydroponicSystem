@@ -1,14 +1,15 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-25 — recepción/rechazo v2 durable, sin handoff físico.**
-Push autorizado cumplido: Webe5dd6d8 y Desktop5d411c9 PUBLICADOS, Web primero.
-Web CI40229842157 SUCCESS. Desktop CI40229849611 TERMINADA: spine SUCCESS/nueve
-pasos; job/global FAILURE SOLO uploader/cuota2026-10-25T20:30:31Z. Protocol18,
-Edge443/11 skips10.198s, peer2, Desktop2357/9 skips209.807s; MariaDB27/162 PASS
-3.05s, Laravel perfil323/3273 PASS5.30s, harness real6/2.051s y Android BUILD
-SUCCESSFUL8m23s. Sin rerun/borrado/pago/verde integral; no cubre cambios siguientes.
-Weba76fa34 LOCAL solo continuidad;
-Desktop runtime/test/pin/continuidad en esta unidad LOCAL. Mobile196229b intacto.
+**Checkpoint2026-10-25 — recepción publicada; diseño de rechazo aprobado; timeout CI en investigación.**
+Push autorizado cumplido: Weba76fa34 y Desktop6b78065 PUBLICADOS, Web primero.
+Web CI40233815483 SUCCESS. Desktop CI40233823371 FAILURE: timeout1200s del bloque
+de simulación21:27:19Z Y uploader/cuota. Espejos/harness Laravel6 PASS2.018s y
+MQTT TLS1 PASS1.803s; simulación/etapas posteriores NO acreditadas en esta CI.
+No afirmar fallo solo por cuota. No rerun ni deadlines ampliados. Nuevo LOCAL
+9f8cb86 corrige observabilidad de CI: salida redirigida en vivo compartida por
+ambos orquestadores, sin callbacks PowerShell/hilos nuevos ni espera EOF sin límite.
+La causa del timeout ORIGINAL aún no está confirmada. Diseño/continuidad en este
+checkpoint local. Weba76fa34 y Mobile196229b limpios; runtime/contratos API intactos.
 #27/Fase31 OPEN. Sin DB persistente, servidor, Jetson, credenciales, firmware,
 serial o hardware modificados. Ningún workflow/cola/servicio/config nuevo.
 
@@ -35,8 +36,34 @@ serial ni HIL. Diez contratos/pin/frontera PASS0.845s, ocho espejos/manifiesto y
 compile/diff PASS. El fixture inicial intentó vaciar metadata del cursor: corregido
 aislando las dos pruebas de orden de transporte, sin relajar producción/deadlines.
 
-Siguiente tras publicar/verificar: definir y conectar publicación del rechazo
-anterior al despacho sin evidencia física falsa, y admisión/recovery del coordinador
+Verificación de CI local nueva:2 métodos/10 escenarios de procesos sintéticos
+PASS Windows15.973s y Linux15.622s (CPython3.10/PowerShell real). Prueban entrega
+antes de liberar un hijo, éxito/exit7/timeout/salida continua y evidencia de fallo.
+Negativos reprodujeron pérdida de salida en timeout y ausencia de entrega en vivo.
+Redirección heredada no funciona en Windows: solución final usa StreamReader
+explícito, presupuesto64 líneas/turno y mismo deadline, limpieza5s si EOF no cierra.
+Diez contratos/pin PASS1.180s y ocho espejos/manifiesto/ContractsOnly PASS con helper
+real. Linux Edge sin root457/11 skips PASS63.590s; Windows457/46 PASS37.217s.
+Reproducciones anteriores interrumpidas para diagnóstico NO son PASS. Reproducción
+FINAL portable PASS/siete bloques: Protocol18/0.041s, Edge457/46 skips31.270s,
+firmware host+oráculo39 frames, peer2/3.654s y Desktop2359/8 skips450.299s sobre
+Core9 temporal recién instalado. Contenedores propios eliminados. Log:
+.artifacts/history-api-tests/ci40233823371-portable-simulation.log. Sin deadline
+ampliado/skips añadidos a pruebas existentes. No acredita aún la CI remota nueva.
+
+La revisión automática rechazó el primer parche por exigir autorización del diseño
+exacto compartido; NO se aplicó parcialmente ni se intentó otra vía. El usuario
+respondió después «Sí, apruebo ese diseño y su implementación local». Diseño
+DESKTOP_COMMAND_REJECTION_DESIGN.md ACCEPTED / NO IMPLEMENTADO: evento de cinco
+campos, dos motivos, proyección failed/expired sin ACK y Core10 para ampliar CHECK.
+SQLite Edge sigue9. No deployment/migración persistente/hardware/push nuevo autorizado.
+
+Siguiente: solicitar push del diagnóstico9f8cb86 y continuidad a origin/feature/db-v2;
+comprobar CI propia, resolviendo causa concreta si reaparece el timeout. Diseño
+de rechazo YA APROBADO conserva autorización local; después implementar contrato/receptor/SQL fresh10 y
+upgrade9→10 temporales PRIMERO; después productor Edge en MISMO Sync/inbox/outbox,
+con recuperación de rechazos anteriores basada en evidencia original. Probar
+receipts/respuestas perdidas y no actuación; solo después admisión/recovery físico
 que conserve y compruebe la precondición original hasta el envío. Después productor/
 timer/restart y exclusión de bypass v1/legacy antes de IPC/UI WRITE. Cámara/
 calendarios/HIL/manuales/aceptación siguen pendientes; ninguna acción Jetson ahora.
