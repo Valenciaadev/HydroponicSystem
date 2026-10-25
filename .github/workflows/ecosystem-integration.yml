@@ -24,6 +24,7 @@ on:
       - "protocol/mqtt/v1/**"
       - "protocol/sync/v1/**"
       - "protocol/local-command/v1/**"
+      - "protocol/control-authority/v1/**"
   workflow_dispatch:
     inputs:
       web_ref:
@@ -64,7 +65,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Luisgabrielmancillas/HydroBoxWeb
-          ref: ${{ inputs.web_ref || '66b1333d27e02f7283f9f5487a621d2a72e97a9e' }}
+          ref: ${{ inputs.web_ref || '5e203a75b4a1caa249e44dbac5f0e3bfba8b7181' }}
           token: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
           path: Web
           persist-credentials: false

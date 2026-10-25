@@ -59,6 +59,16 @@ MIRRORS = (
         "mobile",
         "docs/api/v1/mobile_v1_operations.json",
     ),
+    ContractMirror(
+        "Control authority schema",
+        "desktop", "protocol/control-authority/v1/contract.schema.json",
+        "web", "docs/sync/control-authority/v1/contract.schema.json",
+    ),
+    ContractMirror(
+        "Control authority fixtures",
+        "desktop", "protocol/control-authority/v1/golden_authority.json",
+        "web", "docs/sync/control-authority/v1/golden_authority.json",
+    ),
 )
 
 
