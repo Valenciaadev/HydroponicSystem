@@ -221,6 +221,15 @@ class CommandCoordinator:
             current_uptime, int(last_dispatch), self._retry_after_ms
         ):
             return CommandDispatch(command.command_uuid, status, False)
+        # DEC-076 applies in the coordinator's dispatch path too: recovery must
+        # not resend an older rule intent over a newer external intervention.
+        # Keep its evidence unresolved; expiry/QUERY above still progress, and
+        # neither the original intent nor its dispatch budget is rewritten.
+        if origin == "smart_rule" and self._store.active_external_hold(
+            command.actuator_key or "*",
+            now=_timestamp(self._session.clock.now_utc().astimezone(timezone.utc)),
+        ) is not None:
+            return CommandDispatch(command.command_uuid, status, False)
         wire = self._session.codec.encode("COMMAND", self._session.next_seq(), wire_fields)
         # Commit intent before the irreversible I/O boundary, including failed
         # or cancelled sends. Recovery must assume bytes could have escaped.

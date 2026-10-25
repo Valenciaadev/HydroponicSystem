@@ -214,6 +214,81 @@ class SmartRuleRunnerTests(unittest.IsolatedAsyncioTestCase):
         self.telemetry(35.0)
         self.assertEqual((await self.runner.tick()).dispatched, 1)
 
+    async def test_external_hold_also_blocks_pending_rule_redispatch_after_restart(self):
+        self.install(rule())
+        self.telemetry(35.0)
+        await self.runner.tick()
+        rule_uuid = decode_frame(self.serial.sent[-1]).fields["command_uuid"]
+        original = self.store.command_record(rule_uuid)
+        await self.coordinator.submit(
+            PhysicalCommand(
+                "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+                CommandOperation.SET_STATE, actuator_key="fan", state=0,
+            ), ttl_ms=10_000,
+        )
+        sent_before = len(self.serial.sent)
+        self.store.close()
+        self.store.open()
+        self.clock.advance_ms(800)
+        self.heartbeat()
+
+        results = await self.coordinator.recover_pending()
+
+        recovered = next(item for item in results if item.command_uuid == rule_uuid)
+        self.assertFalse(recovered.sent)
+        self.assertEqual(self.store.command_attempt_count(rule_uuid), 1)
+        self.assertEqual(self.store.command_record(rule_uuid), original)
+        retried = [decode_frame(wire) for wire in self.serial.sent[sent_before:]]
+        self.assertTrue(retried)  # The external OFF still advances normally.
+        self.assertTrue(all(frame.fields["command_uuid"] != rule_uuid for frame in retried))
+        self.assertTrue(all(frame.fields["state"] == "0" for frame in retried))
+
+        # Once the rule TTL elapsed, uncertainty is queried, not hidden by the hold.
+        self.clock.advance_ms(5_000)
+        self.heartbeat()
+        sent_before = len(self.serial.sent)
+        await self.coordinator.recover_pending()
+        rule_frames = [
+            decode_frame(wire) for wire in self.serial.sent[sent_before:]
+            if decode_frame(wire).fields.get("command_uuid") == rule_uuid
+        ]
+        self.assertEqual([frame.message_type for frame in rule_frames], ["QUERY"])
+        self.assertEqual(self.store.command_record(rule_uuid)["status"], "received")
+
+    async def test_external_hold_is_scoped_to_its_actuator_during_rule_recovery(self):
+        self.install(rule())
+        self.telemetry(35.0)
+        await self.runner.tick()
+        rule_uuid = decode_frame(self.serial.sent[-1]).fields["command_uuid"]
+        self.store.record_external_hold(
+            "water_pump", "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+            hold_until="2026-01-01T00:05:00.000Z", updated_at=self._now_text(),
+        )
+        self.clock.advance_ms(800)
+        self.heartbeat()
+
+        results = await self.coordinator.recover_pending()
+
+        self.assertTrue(next(item for item in results if item.command_uuid == rule_uuid).sent)
+        self.assertEqual(self.store.command_attempt_count(rule_uuid), 2)
+
+    async def test_rule_recovery_cannot_bypass_an_unreadable_authority_hold(self):
+        self.install(rule())
+        self.telemetry(35.0)
+        await self.runner.tick()
+        rule_uuid = decode_frame(self.serial.sent[-1]).fields["command_uuid"]
+        sent_before = len(self.serial.sent)
+        self.clock.advance_ms(800)
+        self.heartbeat()
+
+        with patch.object(self.store, "active_external_hold", side_effect=StoreError("unavailable")):
+            with self.assertRaises(StoreError):
+                await self.coordinator.recover_pending()
+
+        self.assertEqual(len(self.serial.sent), sent_before)
+        self.assertEqual(self.store.command_attempt_count(rule_uuid), 1)
+        self.assertEqual(self.store.command_record(rule_uuid)["status"], "received")
+
     async def test_conflict_prefers_priority_then_off_then_uuid(self) -> None:
         low_priority_on = rule(priority=10)
         high_priority_off = rule(
