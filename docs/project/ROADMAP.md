@@ -20,7 +20,7 @@ Código recuperado y sanitizado como referencia. No está modernizado ni despleg
 
 ### Fase 3 — DB v2 Core — IMPLEMENTADO
 
-Core MariaDB con 31 tablas, una vista, versionado 1–8 e integridad base,
+Core MariaDB con 34 tablas, una vista, versionado 1–9 e integridad base,
 incluidos Automation versionado, intenciones durables de dosificación y stores
 de ingestión Sync v1. Core v7 añade definiciones Smart Rules versionadas; su
 runtime Edge/UI/API se completa en Fase 29.
@@ -30,8 +30,10 @@ publicado en66b1333. Procedencia original Edge antes de I/O implementada localme
 enb9a11f0 PUBLICADO usando inbox/SQLite v7 existente, sin tabla nueva. ecc259d PUBLICADO
 integra productor HTTP/recibo durable en Sync y enlace de orden en outbox mediante
 SQLite Edge v8 (independiente de Core v8). Sin WRITE manual; pruebas en DB temporal.
-Contrato puro de autoridad causal preparado localmente Web5e203a7/Desktop05165e3,
-DEC-095; no evolución SQL/endpoint ni ejecución v2 activados por este contrato.
+Contrato puro de autoridad causal Web5e203a7/Desktop05165e3 PUBLICADO, DEC-095.
+Core v9 y repository Web2c91463 LOCALES preparan cadena/recibos/cabezas y snapshot
+original; fresh/upgrade/rollback y concurrencia probados en DB temporales. Ningún
+endpoint, writer/feed v2, timer o WRITE humano activado. No DB persistente migrada.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
 

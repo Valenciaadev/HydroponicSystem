@@ -1,6 +1,52 @@
 # HydroBox — Estado actual
 
-**Checkpoint 2026-10-24 — contrato causal de autoridad preparado, inactivo.**
+**Checkpoint2026-10-24 — almacenamiento central de autoridad preparado, inactivo.**
+Rama feature/db-v2; HEAD de implementación76df5ea y continuidad en este commit.
+Web LOCAL2c91463 en feature-valencia; Mobile196229b sin cambios. Push autorizado
+Web5e203a7 y Desktop05165e3/00f6232 cumplido, Web primero. No push de los nuevos
+commits todavía. Sin DB del usuario, servidor, Jetson, credenciales o hardware
+modificados; contenedores de pruebas propios eliminados. #27/Fase31 OPEN.
+
+CI Web40153085531 sobre5e203a7 SUCCESS:478 Laravel/4336, cuentas MariaDB12/100,
+frontend/build/audit0 PASS. Propia Desktop40153096908 sobre00f6232 TERMINADA:
+Verify ecosystem integration spine SUCCESS; job/global FAILURE SOLO uploader:
+Artifact storage quota has been hit (2026-10-25T02:22:01Z). Protocol18, Edge416
+9.131s, peer2, Desktop2357/251.685s, MariaDB registro5/34, Laravel perfil216/2813
+PASS; harness real4/1.504s y Android BUILD SUCCESSFUL9m17s. Spine8 pasos PASS.
+Sin rerun, borrado o pago; no verde integral. No cubre el nuevo almacenamiento.
+
+Core v9:34 tablas/una vista, migration009 aditiva desde v8 y fresh equivalentes.
+Hecho/receipt/cabeza atómicos con catálogo bloqueado incluso al inicializar;
+duplicado antiguo devuelve receipt original sin retroceder cabeza. Actor recovery
+y scope contrastados con registro DEC-094, command original único en historial.
+Helper de snapshot exige transacción y cabeza automática, conserva versión
+original aun sin MQTT. Sin backfill de v1. NO endpoint ni escritores conectados,
+timer, productor SQLite Edge, v2 MQTT/ingress/feed o WRITE humano activos.
+DEC-095 sigue aceptada; no otro backend/owner/cola. Evidencia y límites en
+DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md, especificación Web/docs/sync/control-authority/v1.
+
+Verificación local: Core oficial COMPLETO42/42 integridad, schema/limpieza,
+upgrades históricos v2→v7, registro fresh/v7→v8 (45 checks) y autoridad
+fresh/v8→v9 (27 checks) PASS. Rollback es de DATOS; DDL MariaDB no transaccional.
+MariaDB API Windows19/109 PASS16.70s, Linux autoridad14/75 PASS99.18s;
+PHP completo478/4336 PASS33.79s. Detector de carrera corregido con evidencia
+SHOW ENGINE INNODB STATUS por thread ID (INNODB_TRX omitía esperas reales);
+sin aumentar deadlines ni relajar asserts. Linux readonly advirtió cache Pest
+al terminar con exit0. Contratos/frontera10 PASS0.698s, ocho checks de espejos/
+manifiesto, cuatro bloques DDL fresh/upgrade idénticos y siete parsers PowerShell
+PASS; Pint/diff PASS. Primer verificador Python restringido quedó detenido;
+solo sus procesos propios cancelados, ejecución nativa pasó sin cambios de tests.
+Incidencias históricas de arranque Edge no declaradas resueltas por estas pruebas.
+
+Siguiente: pedir push Web2c91463 PRIMERO, después Desktop76df5ea+continuidad (CI
+pin2c91463); comprobar CI propia. Luego implementar endpoint autenticado Edge de
+autoridad en MISMA API, JSON UTF-8 estricto/4096bytes, scope sitio/dispositivo,
+recibos originales y conflictos; probar antes del productor Edge. Posteriormente
+SQLite/outbox ordenados, writers/feed/ingress v2, timer/restart e IPC/UI simulados,
+sin bypass v1 ni retag. Cámara/calendarios/HIL/manuales/aceptación siguen pendientes.
+Ninguna acción Jetson requerida ahora.
+
+**Corte anterior2026-10-24 — contrato causal de autoridad preparado, inactivo.**
 Rama feature/db-v2; push autorizado4a7a68c/e5eba23 cumplido. Nuevos LOCALES
 Web5e203a7 (feature-valencia) y Desktop05165e3, más continuidad en este commit.
 Mobile196229b sin cambios. Sin SQL, DB del usuario, servidor, credenciales,

@@ -6,7 +6,19 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Vigente2026-10-24:** Web66b1333/Desktop53aa1df/b153f8f publicados; registro
+**Checkpoint almacenamiento2026-10-24:** contrato Web5e203a7 y Desktop05165e3/
+00f6232 PUBLICADOS. Web CI40153085531 SUCCESS (478/4336); CI Desktop40153096908
+spine SUCCESS, job/global FAILURE SOLO uploader/cuota. Nuevos locales: Web2c91463
+y Desktop76df5ea/Core v9, sin endpoint ni WRITE activos. Guarda hechos/recibos/cabeza
+en transacción, no retrocede al repetir recibos antiguos y conserva snapshot
+original de futuras órdenes. Core oficial42/42 y upgrades históricos PASS;
+v9 fresh/upgrade27 checks PASS, registro45 checks PASS. Windows MariaDB19/109
+PASS16.70s; Linux autoridad14/75 PASS99.18s. Laravel completo478/4336 PASS33.79s.
+Siguiente: publicar/verificar y conectar endpoint Edge autenticado de autoridad
+en la MISMA API, con JSON estricto/recibos/conflictos, antes del productor Edge.
+Sin cambios al servidor/Jetson/DB persistente. #27/Fase31 OPEN.
+
+**Corte anterior2026-10-24:** Web66b1333/Desktop53aa1df/b153f8f publicados; registro
 transaccional en MISMA API y harness sin replay. Web CI40135284765 SUCCESS;
 estado conjunto en CURRENT_STATE. Desktopb9a11f0 PUBLICADO conserva intención/autor
 de reglas ANTES de I/O en inbox/SQLite v7 existente, sin otra tabla/migración.

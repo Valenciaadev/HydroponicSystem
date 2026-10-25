@@ -1,6 +1,63 @@
 # Órdenes nacidas en Edge: auditoría y siguiente cambio mínimo
 
-## Corte vigente2026-10-24 — contrato de autoridad preparado, todavía inactivo
+## Corte vigente2026-10-24 — Core v9 y almacenamiento central preparados
+
+Push autorizado Web5e203a7 y Desktop05165e3/00f6232 cumplido, Web primero para
+el pin compartido. Web CI40153085531 SUCCESS:478/4336, cuentas MariaDB12/100,
+frontend/audit/build PASS. Desktop propia40153096908 TERMINADA: spine SUCCESS,
+job/global FAILURE SOLO uploader/cuota. Protocol18, Edge416/9.131s, peer2,
+Desktop2357/251.685s, MariaDB registro5/34, Laravel216/2813 PASS;
+harness real4/1.504s y Android BUILD SUCCESSFUL9m17s, spine8 pasos PASS. No rerun.
+
+Web2c91463 LOCAL implementa `ControlAuthorityRepository` todavía SIN ruta ni
+writer activo. Desktop76df5ea LOCAL prepara fresh Core v9/migration009 aditiva, tres tablas:
+hechos/recibos inmutables, cabeza scoped y snapshots originales de órdenes.
+Catálogo bloqueado incluso al inicializar; recibo exacto resuelto ANTES del
+predecesor. Duplicado antiguo no retrocede la cabeza ni cambia su timestamp.
+Actor local_recovery y scope se contrastan con registro DEC-094 ya admitido;
+un command original no renueva dos veces en todo el historial. Snapshot exige
+transacción de creación y cabeza automática, conserva la versión original
+incluso con MQTT apagado. Helper NO conectado a escritores antiguos, sin backfill,
+despacho, desired/reported o ACK. No prueba todavía temporizador ni I/O manual.
+
+Fresh y upgrade v8→v9:27 checks PASS, conserva orden v1/fechas/outbox y no rellena
+generaciones. Core oficial COMPLETO:42/42 integridad, esquema y limpieza PASS,
+upgrades v2→v7 y registro fresh/v7→v8 (45 checks) PASS; autoridad incluida en
+verificador oficial. Rollback probado de DATOS (hecho+receipt+cabeza y nueva orden
+con snapshot); DDL MariaDB NO es transaccional ni se anunció downgrade automático.
+
+MariaDB API Windows19/109 PASS16.70s (cinco previos+14 nuevos), Linux14/75
+PASS99.18s. Casos: inicialización/sucesores concurrentes con espera real InnoDB,
+recibo perdido, duplicado histórico, actor/scope incorrectos, reutilización de
+comando, falla en INSERT/UPDATE cabeza, snapshot congelado, falta de cabeza/local,
+rollback y status físico separado. PHP full478/4336 PASS33.79s; Pint/diff PASS.
+Linux readonly advirtió al escribir cache Pest al terminar, tests/exit0; sin
+permisos vendor alterados ni timeout ampliado. No código Edge runtime modificado.
+
+Incidencias: primer harness paralelo tuvo un timeout de worker (12/13), seguido
+de13 PASS7.53s. Se reforzó bombeo de ambos stdin y prueba explícita de contención,
+sin usar ese PASS como demostración de solapamiento. Detector INNODB_TRX devolvió
+cero aunque SHOW PROCESSLIST mostraba consultas Statistics. Contraste directo
+SHOW ENGINE INNODB STATUS confirmó DOS transacciones LOCK WAIT sobre índice
+actuators_uq_actuator_key, con thread IDs exactos. Detector pasó a esa evidencia,
+conservando deadline10s/worker30s y resultado201/409 o201/200. Windows13/72
+PASS10.82s antes del caso adicional UPDATE; suite final19/109 y Linux14/75 arriba.
+Esto explica el fallo del detector, no atribuye todos los timeouts históricos a
+una causa única. No aserciones debilitadas ni reintentos CI.
+
+Contratos/frontera10 PASS0.698s, ocho espejos/manifiesto PASS; cuatro bloques DDL
+fresh idénticos a migration009 y siete parsers PowerShell PASS. Primera ejecución
+Python restringida quedó detenida: cancelados solo procesos propios del verificador;
+ejecución nativa autorizada pasó. No se interpretó como fallo de producto.
+
+CI existente reutiliza fixture MariaDB con opción All para las dos suites y añade
+v9 fresh/upgrade al spine; pin inmutable Web2c91463. No workflow/job/artefacto nuevo.
+Próximo tramo: endpoint de autoridad en misma API con autorización Edge/site/device,
+JSON UTF-8 estricto/4096bytes, receipts originales y conflictos; luego publicación
+ordenada Edge/SQLite existente, writers/feed/ingress v2, timer/restart e IPC/UI.
+NO human WRITE, servidor, Jetson, credenciales ni DB del usuario modificados.
+
+## Corte anterior2026-10-24 — contrato de autoridad preparado, todavía inactivo
 
 Push4a7a68c/e5eba23 cumplido; propia CI40151191083 sobree5eba23 terminó con spine
 SUCCESS y job/global FAILURE solo uploader/cuota. Edge400/9 skips8.888s,
