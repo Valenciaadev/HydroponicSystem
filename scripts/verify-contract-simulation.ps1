@@ -9,6 +9,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib/process-output.ps1')
 
 $repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 if (-not $PythonPath) {
@@ -62,27 +63,10 @@ function Invoke-BoundedProcess {
     if (-not $process.Start()) {
         throw "$Name could not be started."
     }
-    $stdoutTask = $process.StandardOutput.ReadToEndAsync()
-    $stderrTask = $process.StandardError.ReadToEndAsync()
-    if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
-        try {
-            $process.Kill($true)
-            $process.WaitForExit()
-        }
-        catch {
-            Write-Warning "$Name process tree could not be drained cleanly: $_"
-        }
+    if (-not (Wait-ProcessWithOutput -Process $process -TimeoutSeconds $TimeoutSeconds)) {
         throw "$Name exceeded its $TimeoutSeconds second timeout."
     }
 
-    $stdout = $stdoutTask.GetAwaiter().GetResult()
-    $stderr = $stderrTask.GetAwaiter().GetResult()
-    if ($stdout) {
-        [Console]::Out.Write($stdout)
-    }
-    if ($stderr) {
-        [Console]::Error.Write($stderr)
-    }
     if ($process.ExitCode -ne 0) {
         throw "$Name failed with exit code $($process.ExitCode)."
     }

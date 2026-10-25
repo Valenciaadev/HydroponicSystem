@@ -16,6 +16,9 @@ eggs/
 .eggs/
 lib/
 lib64/
+# Verification source, not a generated Python library directory.
+!scripts/lib/
+!scripts/lib/process-output.ps1
 parts/
 sdist/
 var/
