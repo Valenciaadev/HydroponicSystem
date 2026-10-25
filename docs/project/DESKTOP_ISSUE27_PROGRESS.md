@@ -6,7 +6,21 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Checkpoint Edge2026-10-25:** Web6663fd3 y Desktop30a8ef3 PUBLICADOS. Web
+**Checkpoint2026-10-25:** Web4dd112d y Desktop512b7ab/b117c63 PUBLICADOS; Web CI
+40184480494 SUCCESS, Desktop40184487581 TERMINADA: spine SUCCESS/nueve pasos,
+job/global FAILURE SOLO uploader/cuota10:35:30Z; Edge442, Desktop2357 enumerados,
+MariaDB19/109, Laravel perfil267/3063, harness5 y Android BUILD SUCCESSFUL6m45s.
+Sin rerun/borrado/verde integral; esa CI no cubre los cambios siguientes.
+Webbd7e31c LOCAL prepara creación central con autoridad original atómica en
+MISMO ControlRepository; sin llamada HTTP/SCADA ni flag/servicio nuevo. No rebase,
+backfill o downgrade v1; sin activar WRITE.561 Laravel/4700 PASS;128 regresiones
+Linux/739 PASS;26 MariaDB/153 PASS Windows/Linux incluidas ambas carreras contra
+intervención. Harness5 y contratos10/ocho espejos PASS. Siguiente: publicar/
+verificar checkpoint, conectar transporte v2 desde snapshot original y después
+ingress/rechazo durable Edge antes de habilitar escritor/UI. Timer/restart,
+cámara/calendarios/HIL/manuales/aceptación siguen pendientes; #27/Fase31 OPEN.
+
+**Corte anterior Edge2026-10-25:** Web6663fd3 y Desktop30a8ef3 PUBLICADOS. Web
 CI40182634361 SUCCESS; Desktop40182648686 spine SUCCESS/nueve pasos, job/global
 FAILURE solo uploader/cuota. Sin rerun/borrado/verde integral.
 Nuevos LOCALES Desktop512b7ab y Web4dd112d: SQLite Edge v9 prepara cadena/cabeza

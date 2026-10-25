@@ -65,7 +65,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Luisgabrielmancillas/HydroBoxWeb
-          ref: ${{ inputs.web_ref || '4dd112dbfa0c67ae07d524e8ca72fa5bab44a9a0' }}
+          ref: ${{ inputs.web_ref || 'bd7e31cfbba5c9a18517133a8643f3079d8ed117' }}
           token: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
           path: Web
           persist-credentials: false

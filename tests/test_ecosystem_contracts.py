@@ -175,6 +175,18 @@ class EcosystemContractTests(unittest.TestCase):
         self.assertEqual(operation["security"], [{"edgeBearer": []}])
         self.assertEqual(operation["x-required-scopes"], ["sync:write"])
         self.assertEqual(operation["x-hydrobox-implementation"], "IMPLEMENTED")
+        for relative_path in (
+            "app/Repositories/Core/ControlRepository.php",
+            "tests/Feature/Api/V1/ControlAuthorityCommandTest.php",
+        ):
+            result = subprocess.run(
+                ["git", "-C", str(web), "show", match.group(1) + ":" + relative_path],
+                capture_output=True, text=True, encoding="utf-8", timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, "Pinned Web predates atomic authority command creation.")
+            self.assertIn("createAuthorityCommand", result.stdout)
+        profile = (desktop / "scripts/verify-ecosystem-integration.ps1").read_text(encoding="utf-8")
+        self.assertIn("tests/Feature/Api/V1/ControlAuthorityCommandTest.php", profile)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,47 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-25 — persistencia/publicación causal Edge preparadas, sin WRITE.**
+**Checkpoint2026-10-25 — creación central con precondición original preparada.**
+Rama feature/db-v2 sobre b117c63 PUBLICADO; continuidad/pin en este commit.
+Web feature-valencia bd7e31c LOCAL; Mobile196229b intacto. Push autorizado Web4dd112d
+y Desktop512b7ab/b117c63 cumplido, Web primero. Web CI40184480494 SUCCESS ambos
+jobs. Propia Desktop40184487581 TERMINADA: spine SUCCESS/nueve pasos; job/global
+FAILURE SOLO uploader/cuota2026-10-25T10:35:30Z. Protocol18, Edge442/10 skips8.660s,
+peer2, Desktop2357/9 skips180.519s; MariaDB19/109 PASS2.14s, autoridad fresh/upgrade
+27 checks PASS, registro45 checks PASS. Laravel perfil267/3063 PASS3.23s, harness
+real5/1.508s, Android BUILD SUCCESSFUL6m45s. Sin rerun/borrado/pago/verde integral.
+#27/Fase31 OPEN; sin DB persistente, servidor, Jetson, credenciales, firmware,
+serial o hardware modificados. Contenedores propios efímeros terminados.
+
+Web bd7e31c reutiliza ControlRepository/una transacción para crear intención,
+snapshot de autoridad automática ORIGINAL y desired. Mismo catálogo lock antes
+de insertar; sin cabeza/local/fallo de snapshot o desired => rollback completo.
+Sirve con MQTT ON/OFF, pero no encola v1 ni tiene llamadas HTTP/SCADA activas.
+Reintentos requieren snapshot/scope/intención originales: no rebase, backfill,
+restauración de desired o adopción de UUID v1/local. API/SCADA normales siguen v1.
+Feed v1 excluye snapshots ANTES de LIMIT; append/worker bloquean downgrade.
+No nuevo schema/flag/worker/cola/API; Core v9 ya preparado. Auditoría detallada
+de escritores y límites en DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md y canon Web.
+
+Verificación nueva:561 Laravel/4700 PASS Windows23.40s;128 regresiones Linux/739
+PASS74.27s. MariaDB26/153 PASS Windows13.54s/Linux107.00s, con siete casos nuevos
+de creador real/rollback y ambas carreras contra intervención.32 casos Feature
+nuevos (39 junto a MariaDB). Harness real Edge–Laravel5 PASS5.008s. Diez contratos/
+pin/frontera PASS0.746s, ocho espejos/manifiesto PASS; Pint/sintaxis/diff PASS.
+Linux necesita VIEW_COMPILED_PATH temporal por montaje solo lectura; advertencia
+Pest de cache no escribible tras PASS/exit0. Primer fixture tenía scope equivocado;
+corregido sin tocar goldens. Detector nuevo usa índice PRIMARY o unique real por
+consulta. Un timeout30s de worker anterior no reapareció al repetir suite completa;
+no causa única confirmada ni deadlines ampliados/skips añadidos.
+
+Siguiente: solicitar push Webbd7e31c
+PRIMERO y Desktop checkpoint después. Tras CI, conectar envelope/feed/publicador
+v2 desde snapshot persistido ORIGINAL y scope, sin usar cabeza actual ni actualizar
+órdenes v1. Después ingress/rechazo durable Edge y exclusión de bypass legacy,
+antes de activar creador HTTP/SCADA o WRITE humano. Timer/restart/admisión IPC/UI,
+cámara/calendarios/HIL/manuales/aceptación siguen pendientes. Ninguna acción Jetson
+requerida ahora. El pin nuevo no está publicado y no lo cubre la CI de b117c63.
+
+**Corte anterior2026-10-25 — persistencia/publicación causal Edge preparadas, sin WRITE.**
 Rama feature/db-v2, implementación LOCAL512b7ab y continuidad en este commit.
 Web feature-valencia LOCAL4dd112d (bridge test-only/docs); Mobile196229b sin cambios.
 Push autorizado Web6663fd3 y Desktop30a8ef3 cumplido, Web primero. Nuevos commits

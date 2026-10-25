@@ -35,9 +35,14 @@ Core v9 y repository Web2c91463 PUBLICADOS preparan cadena/recibos/cabezas y sna
 original; fresh/upgrade/rollback y concurrencia probados en DB temporales. Ningún
 writer/feed v2, timer o WRITE humano activado. Web6663fd3 PUBLICADO añade endpoint
 Edge de registro de autoridad en MISMA API, sin efectos físicos. Desktop512b7ab
-LOCAL prepara cadena/recibos y publicación SQLite Edge v9/Sync ordenada; no
+PUBLICADO prepara cadena/recibos y publicación SQLite Edge v9/Sync ordenada; no
 productor activo de intervenciones ni recuperación física de ese origen. Pendiente
-CI propia, writers v2 y admisión/timer. No DB persistente migrada.
+writers v2 y admisión/timer. CI propia40184487581: spine SUCCESS/nueve pasos,
+job/global FAILURE solo uploader/cuota, no verde integral. Webbd7e31c LOCAL prepara creador central
+atómico con precondición ORIGINAL aun sin MQTT, sin conexión HTTP/SCADA ni
+transporte v2 activo. Feed/worker v1 no degradan snapshots.561 Laravel y26 MariaDB
+Windows/Linux verificados. Siguiente: transporte v2 desde snapshot, ingreso/rechazo
+Edge y solo después activación coordinada. No DB persistente migrada.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
 

@@ -1785,12 +1785,17 @@ sin alterar lectores v1. Core v9/repository Web2c91463 PUBLICADOS y
 probados en DB temporales: historial/recibos/cabeza atómicos y precondición original
 sin backfill. Web6663fd3 PUBLICADO añade registro HTTP Edge autenticado en MISMA API,
 JSON estricto/4096bytes/recibo original, sin despacho ni privilegios humanos.
-Desktop512b7ab LOCAL prepara persistencia causal/recibos y publicación ordenada
+Desktop512b7ab PUBLICADO prepara persistencia causal/recibos y publicación ordenada
 en SQLite Edge v9/outbox/Sync existentes, sin otro owner/worker. Origen recovery
 explícito queda excluido de recuperación física; no productor activo ni permiso
 de actuación.26 casos nuevos,442 Edge por plataforma y harness real5 verificados.
 No writers v2 conectados; productor de intervenciones, timer y UI WRITE siguen
 pendientes. No ejecución habilitada por registrar metadata.
+Webbd7e31c LOCAL prepara creación central con snapshot original en MISMA
+transacción que intención/desired aun con MQTT apagado. Sin llamadas HTTP/SCADA,
+flag, transporte v2 o activación. Reintentos no recapturan ni convierten UUID v1;
+feed/append/worker v1 evitan downgrade.39 casos nuevos y MariaDB concurrente
+Windows/Linux verificados; detalle en auditoría. Esto no activa el control offline.
 DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md
 documenta hallazgos, fix de DEC-076 separado y siguiente contrato mínimo.
 Sin deployment, hardware, provisión ni cambios incompatibles autorizados.

@@ -255,6 +255,7 @@ try {
             'tests/Unit/ControlAuthorityContractTest.php',
             'tests/Feature/Api/V1/LocalCommandRegistrationApiTest.php',
             'tests/Feature/Api/V1/ControlAuthorityApiTest.php',
+            'tests/Feature/Api/V1/ControlAuthorityCommandTest.php',
             'tests/Feature/Api/V1/AuthTokenApiTest.php',
             'tests/Feature/Api/V1/CatalogApiTest.php',
             'tests/Feature/Api/V1/CycleApiTest.php',

@@ -1,6 +1,65 @@
 # Órdenes nacidas en Edge: auditoría y siguiente cambio mínimo
 
-## Corte vigente2026-10-25 — cadena y publicación Edge preparadas
+## Corte vigente2026-10-25 — intención central y precondición ORIGINAL atómicas
+
+Web4dd112d/Desktop512b7ab+b117c63 PUBLICADOS tras autorización. Web40184480494
+SUCCESS backend/frontend; Desktop40184487581 TERMINADA: spine SUCCESS/nueve pasos,
+job/global FAILURE SOLO uploader/cuota10:35:30Z. Edge442/10 skips8.660s,
+Desktop2357/9 skips180.519s, MariaDB19/109 PASS2.14s, autoridad27 checks y registro45
+checks PASS; Laravel perfil267/3063 PASS3.23s, harness5/1.508s y Android BUILD
+SUCCESSFUL6m45s. Sin rerun/borrado/pago/verde integral. No cubre el nuevo commit.
+Webbd7e31c LOCAL prepara createAuthorityCommand dentro del MISMO
+ControlRepository: comparte creador privado/conexión/transacción con v1, no otra
+API/servicio/worker/cola. No rutas ni flag nuevo; HTTP/SCADA siguen llamando v1.
+
+Se bloquea catálogo antes de insertar intención; captura cabeza automática scoped
+y snapshot original, actualiza desired y confirma todo junto. Sin cabeza o con
+modo local/fallo de persistencia revierte todo. TTL/actuador activo y reversibles
+set_state entero0/1; identidad de configuración, no autoridad elegida por usuario.
+Repetir UUID exige intención/scope/snapshot YA existentes; no llama a capture ni
+usa la cabeza actual, no cambia desired ni adopta filas antiguas v1/edge_local.
+Core v9 canónico no cambia; pruebas exclusivamente temporales.
+
+Transporte aún no conectado: v2 no encola v1 con MQTT encendido o apagado. Feed v1
+excluye filas con snapshot ANTES de LIMIT para no degradarlas/hambrunar otras.
+Append y worker v1 bloquean payload v1 de una intención versionada antes de red.
+Guardas de v1 compatibles con Core anterior sin tabla; errores DB no se absorben.
+La creación preparada exige v9. Metadata/sent/desired nunca equivalen a ACK físico.
+
+Auditoría para activación, sin fingir barrera completa:
+
+| Camino real | Resultado |
+|---|---|
+| Web ControlController API y CoreScadaControlGateway | Ambos llaman a ControlRepository::createCommand; un único escritor a conectar tras transporte/ingress v2. |
+| AutomationRepository/SmartRuleRepository Web | Guardan definiciones; no INSERT de actuator_commands. |
+| Dosing | dosing_requests, fuera del primer WRITE reversible; no convertir ml/run_for a set_state. |
+| LocalCommandRegistrationRepository | Importación edge_local histórica, no solicitud central ejecutable. |
+| Desktop API B | Consume la misma API; no escritor SQL nuevo. |
+| Desktop models/repositories/actuator_repository.py | Legacy Core aún inserta set_state/run_for: deberá excluirse de una instalación con autoridad activada. No se cambia aquí. |
+| Web LegacyScadaControlGateway | MQTT transicional de rollback; no puede permanecer habilitado al activar la barrera. |
+
+39 casos nuevos:32 Feature y7 MariaDB.561 Laravel/4700 PASS Windows23.40s;
+128 regresiones Linux/739 PASS74.27s.26 MariaDB/153 PASS Windows13.54s y
+Linux107.00s; carreras con InnoDB confirman ambas ordenaciones, no sleeps como
+prueba. Creación antes de intervención conserva snapshot antiguo; después de
+intervención falla sin fila pendiente. Rollback de snapshot/desired y exclusión
+feed/outbox/worker probados. Harness real5 PASS5.008s,10 contratos/pin PASS0.746s,
+ocho espejos/manifiesto PASS; Pint/sintaxis/diff PASS. No cambios JSON compartidos.
+
+Incidencias: fixture inicial conservaba site_main en vez del sitio sintético,
+corregido sin cambiar goldens. Detector nuevo ahora comprueba índice real PRIMARY
+o unique según consulta; mismo deadline10s/worker30s. Timeout aislado de worker
+anterior no reapareció en suite completa posterior, no causa única confirmada.
+Linux Blade no puede escribir montaje readonly: se dirige a /tmp efímero, sin
+editar producción/aflojar tests. Cache Pest readonly avisa después de PASS/exit0.
+
+Siguiente: publicar/verificar checkpoint y conectar envelope/feed/publicador v2
+desde snapshot original, no cabeza actual. Luego ingress/rechazos durables Edge
+sin bypass v1/legacy y solo después activación de escritores/WRITE. Timer/restart,
+IPC/UI, cámara/calendarios/HIL/manuales/aceptación siguen pendientes. #27 OPEN;
+sin DB real, deployment, provisión, serial ni actuación física.
+
+## Corte anterior2026-10-25 — cadena y publicación Edge preparadas
 
 Push Web6663fd3/Desktop30a8ef3 cumplido en ese orden. Web CI40182634361 SUCCESS;
 Desktop40182648686 spine SUCCESS/nueve pasos, job/global FAILURE SOLO uploader/
