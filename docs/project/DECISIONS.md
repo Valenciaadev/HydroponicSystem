@@ -1781,10 +1781,12 @@ iniciada antes de admitir otra contradictoria, sin cancelación/ACK fingidos.
 Limitar primer WRITE a set_state reversible, misma autoridad/coordinador/store.
 Contrato puro de precondición API–Edge publicado en Web5e203a7/
 Desktop05165e3: UUIDs causales por actuador, recibos ligados y command-request v2,
-sin alterar lectores v1. Core v9/repository Web2c91463 preparados localmente y
+sin alterar lectores v1. Core v9/repository Web2c91463 PUBLICADOS y
 probados en DB temporales: historial/recibos/cabeza atómicos y precondición original
-sin backfill. No endpoint ni writers conectados; persistencia/productor Edge,
-reconexión, timer y UI WRITE siguen pendientes. No ejecución habilitada por el DTO.
+sin backfill. Web6663fd3 LOCAL añade registro HTTP Edge autenticado en MISMA API,
+JSON estricto/4096bytes/recibo original, sin despacho ni privilegios humanos.
+No writers v2 conectados; persistencia/productor Edge, reconexión, timer y UI
+WRITE siguen pendientes. No ejecución habilitada por registrar metadata.
 DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md
 documenta hallazgos, fix de DEC-076 separado y siguiente contrato mínimo.
 Sin deployment, hardware, provisión ni cambios incompatibles autorizados.

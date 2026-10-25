@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-10-24
+Actualizado: 2026-10-25
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -31,9 +31,11 @@ enb9a11f0 PUBLICADO usando inbox/SQLite v7 existente, sin tabla nueva. ecc259d P
 integra productor HTTP/recibo durable en Sync y enlace de orden en outbox mediante
 SQLite Edge v8 (independiente de Core v8). Sin WRITE manual; pruebas en DB temporal.
 Contrato puro de autoridad causal Web5e203a7/Desktop05165e3 PUBLICADO, DEC-095.
-Core v9 y repository Web2c91463 LOCALES preparan cadena/recibos/cabezas y snapshot
+Core v9 y repository Web2c91463 PUBLICADOS preparan cadena/recibos/cabezas y snapshot
 original; fresh/upgrade/rollback y concurrencia probados en DB temporales. Ningún
-endpoint, writer/feed v2, timer o WRITE humano activado. No DB persistente migrada.
+writer/feed v2, timer o WRITE humano activado. Web6663fd3 LOCAL añade endpoint
+Edge de registro de autoridad en MISMA API, sin efectos físicos. Pendiente
+productor SQLite/Sync ordenado y CI propia. No DB persistente migrada.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
 

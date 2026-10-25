@@ -165,6 +165,16 @@ class EcosystemContractTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, "Pinned Web predates the control authority contract.")
             self.assertEqual(result.stdout, (desktop / "protocol/control-authority/v1" / name).read_bytes())
+        result = subprocess.run(
+            ["git", "-C", str(web), "show", match.group(1) + ":docs/api/openapi.json"],
+            capture_output=True, text=True, encoding="utf-8", timeout=10,
+        )
+        self.assertEqual(result.returncode, 0)
+        manifest = json.loads(result.stdout)
+        operation = manifest["paths"]["/api/v1/sites/{site_key}/sync/control-authority"]["post"]
+        self.assertEqual(operation["security"], [{"edgeBearer": []}])
+        self.assertEqual(operation["x-required-scopes"], ["sync:write"])
+        self.assertEqual(operation["x-hydrobox-implementation"], "IMPLEMENTED")
 
 
 if __name__ == "__main__":

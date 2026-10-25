@@ -1,22 +1,26 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-24. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+2026-10-25. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Checkpoint almacenamiento2026-10-24:** contrato Web5e203a7 y Desktop05165e3/
-00f6232 PUBLICADOS. Web CI40153085531 SUCCESS (478/4336); CI Desktop40153096908
-spine SUCCESS, job/global FAILURE SOLO uploader/cuota. Nuevos locales: Web2c91463
-y Desktop76df5ea/Core v9, sin endpoint ni WRITE activos. Guarda hechos/recibos/cabeza
-en transacción, no retrocede al repetir recibos antiguos y conserva snapshot
-original de futuras órdenes. Core oficial42/42 y upgrades históricos PASS;
-v9 fresh/upgrade27 checks PASS, registro45 checks PASS. Windows MariaDB19/109
-PASS16.70s; Linux autoridad14/75 PASS99.18s. Laravel completo478/4336 PASS33.79s.
-Siguiente: publicar/verificar y conectar endpoint Edge autenticado de autoridad
-en la MISMA API, con JSON estricto/recibos/conflictos, antes del productor Edge.
-Sin cambios al servidor/Jetson/DB persistente. #27/Fase31 OPEN.
+**Checkpoint endpoint2026-10-25:** Web2c91463 y Desktop76df5ea/690c3e9 PUBLICADOS.
+CI Web40179030526 SUCCESS; propia Desktop40179043202 spine SUCCESS (nueve pasos),
+job/global FAILURE solo uploader/cuota. Sin rerun, borrado ni verde integral.
+Web6663fd3 LOCAL implementa POST sync/control-authority en la MISMA API:
+Edge autorizado/site/device, JSON estricto4096bytes sin claves duplicadas,
+recibos originales y conflicto sin rebase. No publica MQTT ni cambia estado
+físico.50 casos HTTP nuevos y OpenAPI; Laravel completo529/4586 PASS Windows,
+86 focales/1645 PASS Windows/Linux, diez contratos/fronteras y ocho espejos PASS.
+No SQL nuevo; Core v9 fresh/upgrade/concurrencia ya probados y publicados.
+CI existente añade cobertura/pin; ningún nuevo backend/worker o privilegio humano.
+Siguiente: publicación/verificación y productor causal con SQLite/outbox/Sync
+Edge existentes, con registro antes de autoridad y recibos durables sin replay.
+Writers/feed/ingress v2, timer/restart, control offline IPC/UI, cámara/calendarios,
+HIL/manuales/aceptación aún pendientes. Sin servidor/Jetson/DB persistente
+modificados; no WRITE activado. #27/Fase31 OPEN.
 
 **Corte anterior2026-10-24:** Web66b1333/Desktop53aa1df/b153f8f publicados; registro
 transaccional en MISMA API y harness sin replay. Web CI40135284765 SUCCESS;

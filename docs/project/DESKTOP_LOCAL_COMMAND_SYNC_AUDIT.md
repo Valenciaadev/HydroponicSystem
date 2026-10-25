@@ -1,6 +1,59 @@
 # Órdenes nacidas en Edge: auditoría y siguiente cambio mínimo
 
-## Corte vigente2026-10-24 — Core v9 y almacenamiento central preparados
+## Corte vigente2026-10-25 — endpoint de autoridad central implementado
+
+Push autorizado Web2c91463 y Desktop76df5ea/690c3e9 cumplido en ese orden.
+CI Web40179030526 SUCCESS backend/frontend; propia Desktop40179043202 terminó
+con spine SUCCESS y job/global FAILURE SOLO uploader/cuota09:20:02Z. Protocol18,
+Edge416/9.035s, peer2, Desktop2357/249.552s enumerados; MariaDB19/109 PASS2.98s,
+fresh/upgrade registro45 checks y autoridad27 checks PASS, Laravel perfil216/2813
+PASS3.50s, harness real4/1.603s y Android BUILD SUCCESSFUL8m48s, spine9 pasos PASS.
+Sin rerun/borrado/pago ni verde integral. El endpoint permanece LOCAL6663fd3 y NO
+está cubierto por esa CI publicada. Pin inmutable/cobertura preparados en CI
+Desktop existente, sin nuevos workflows/jobs/artefactos. #27/Fase31 OPEN.
+
+POST /api/v1/sites/{site_key}/sync/control-authority usa autorización Edge
+existente, sync:write y sitio/dispositivo configurados antes del cuerpo o lookup
+de recibos. Humano admin no sustituye al dispositivo; credencial revocada no
+recupera duplicados. JSON UTF-8 estricto, objeto cerrado/plano, máximo4096bytes,
+sin claves duplicadas (incluidos escapes equivalentes) ni enteros coercionados.
+Idempotency-Key canónico debe igualar change_uuid. Respuestas201/200 originales;
+409 no rebasa,422/413 no persisten,503 sanitizado,429/Retry-After existente.
+No desired/reported, órdenes ejecutables, MQTT ni ACK por aceptar metadata.
+
+50 escenarios HTTP nuevos y un contrato OpenAPI: initialize→local→renew→return,
+recibo histórico/respuesta perdida, UTC no causal, autorización antes de parsing,
+28 mutaciones compartidas, revocación real bearer, scope/body/config, idempotencia,
+4096 exactos/4097, JSON malformado/UTF8/surrogate/profundidad/claves repetidas,
+actor recovery/ámbito/actuador/facto ausente, command único en todo historial,
+rollback INSERT/UPDATE cabeza y Core v9 ausente sin auto-migración. Comprueba
+commands/outbox/estados físicos intactos, no solo HTTP status.
+
+Laravel completo529 PASS/4586 aserciones Windows30.26s. Focal contrato/API/OpenAPI
+86/1645 PASS Windows3.72s y Linux70.30s sin red. Warning Linux de cache Pest al
+finalizar en vendor readonly, exit0; no permisos modificados. Pint/sintaxis/diff
+PASS. Diez pruebas contratos/pins/frontera PASS1.567s, ocho checks espejos/
+manifiesto PASS y parser PowerShell PASS. Sin SQL ni dependencias nuevas;
+repository transaccional solo actualiza su comentario. Pruebas previas MariaDB
+fresh/upgrade/rollback/concurrencia conservadas abajo, no repetidas sin cambios.
+
+Próximo tramo: persistencia causal y publicación ordenada en SQLite/outbox/Sync
+Edge ya existentes; no otro store de ejecución, owner, backend o worker. Primero
+registro de intención local y recibo durable; después transición y recibo durable,
+preservando cuerpo/UUID ante reinicio/respuesta perdida y bloqueando dependientes
+cuando haya conflicto. Después writers/feed/ingress v2 y rechazo durable, timer/
+restart/admisión IPC/UI. No activar WRITE humano ni hardware antes de completar
+la barrera. Cámara/calendarios/HIL/manuales/aceptación siguen pendientes.
+
+Contraste de código para ese tramo: `SyncCoordinator.flush_once` ya registra
+un hecho local acotado antes del batch; `SqliteEventStore.register_command`
+conserva payload/hash originales y outbox dentro de transacción. Reutilizar
+esa transacción/flush y el adapter HTTPS `CentralApi`, no otro worker. El origen
+local admitido actualmente es `smart_rule`, NO recuperación humana: no etiquetar
+una orden humana como regla para eludirlo. Toda ampliación de admisión/actor debe
+ser explícita y probada antes de conectar IPC WRITE. Este corte no la implementa.
+
+## Corte anterior2026-10-24 — Core v9 y almacenamiento central preparados
 
 Push autorizado Web5e203a7 y Desktop05165e3/00f6232 cumplido, Web primero para
 el pin compartido. Web CI40153085531 SUCCESS:478/4336, cuentas MariaDB12/100,
