@@ -6,7 +6,11 @@
 SUCCESS y job/global FAILURE solo uploader/cuota2026-10-25T00:21:20Z. Edge377/8
 skips9.490s, Desktop2356/9 skips209.642s, Protocol18,peer2, MariaDB registro5/34,
 Web200/2674, harness3 PASS0.932s, Android BUILD SUCCESSFUL8m30s y spine8 PASS.
-Sin rerun/borrado/pago ni verde integral. No cubre nuevo LOCAL Desktopecc259d.
+Sin rerun/borrado/pago ni verde integral. Esa CI no cubre Desktopecc259d,
+PUBLICADO con00ec5a2 y verificado en propia CI40146797973: spine SUCCESS,
+job/global FAILURE solo uploader/cuota00:44:49Z. Edge397/9 skips9.058s,
+Desktop2356/9 skips247.133s, harness4 PASS1.385s y Android BUILD SUCCESSFUL9m3s;
+resto de resultados exactos en CURRENT_STATE. Sin rerun/borrado/pago nuevos.
 
 ecc259d integra registro en el MISMO SyncCoordinator/adapter HTTPS/CentralApi:
 uno por tick con timeout/TLS/token Edge previos. Envía exclusivamente los hechos
@@ -58,8 +62,10 @@ corregirlos. Linux inicial: esos dos fixtures y dos timeouts READY del runtime
 67.101s sin ampliar timeouts ni cambiar runtime. No se demostró una causa estable
 de esos timeouts; no atribuirlos de forma concluyente a carga o al producto.
 
-Sigue publicación/CI propia y auditoría de arbitraje de WRITE local/central antes
-de preparar control manual. Recuperación permanece read-only; sin deployment,
+Auditoría de arbitraje terminada; contrato técnico siguiente en
+DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md. CI del registro ya verificada; política
+cinco minutos/devolución automática aceptada DEC-095. Falta contrato/admisión/UI
+antes de preparar control manual. Recuperación permanece read-only; sin deployment,
 hardware, cámara/calendarios reales ni cierre #27. Versiones SQLite Edge8 y Core8
 son independientes; no se migró ninguna instalación persistente del usuario.
 

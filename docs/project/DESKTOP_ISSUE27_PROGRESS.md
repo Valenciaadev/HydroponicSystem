@@ -11,11 +11,15 @@ transaccional en MISMA API y harness sin replay. Web CI40135284765 SUCCESS;
 estado conjunto en CURRENT_STATE. Desktopb9a11f0 PUBLICADO conserva intención/autor
 de reglas ANTES de I/O en inbox/SQLite v7 existente, sin otra tabla/migración.
 377 Edge enumerados por plataforma, Windows334 PASS/43 skips, Linux371 PASS/6
-skips; rollback/reinicio/no backfill. Desktopecc259d LOCAL integra envío/recibo
+skips; rollback/reinicio/no backfill. Desktopecc259d PUBLICADO integra envío/recibo
 durable antes de resultados en Sync existente, SQLite Edge v8 aditivo sin tabla
 nueva.397 casos por plataforma y harness Laravel real4 PASS; telemetría ajena
 sigue tras conflictos locales. Sin DB real, WRITE manual ni hardware activos.
-Sigue push/CI propia y auditar arbitraje central/local antes de control offline.
+Push00ec5a2 cumplido, CI propia40146797973 en CURRENT_STATE. Arbitraje auditado;
+política cinco minutos/devolución automática aceptada DEC-095. Fix local4a7a68c
+impide que recuperación de reglas eluda hold externo (400 casos por plataforma);
+no habilita WRITE. Contrato aditivo de precondición por actuador siguiente;
+DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md detalla diagnóstico y límites.
 DESKTOP_LOCAL_COMMAND_STORAGE.md detalla evidencia/gates. #27 sigue abierta.
 Los apartados siguientes conservan el historial de cortes anteriores.
 

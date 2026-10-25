@@ -1728,7 +1728,7 @@ Revisable: Yes
 
 ## DEC-094 — Registrar intenciones locales como hechos, no nuevas ejecuciones
 
-Status: Accepted (2026-10-24; API/procedencia publicadas, registro/recibo Edge local verificado)
+Status: Accepted (2026-10-24; API/procedencia y registro/recibo Edge publicados)
 
 Decision: Continuar #27 preparando el registro de órdenes nacidas en Jetson con
 su identificador original y actor, para sincronizar resultados sin volver a
@@ -1749,12 +1749,39 @@ Sin migración real; Web nuevo requiere Core v8 antes del deployment autorizado.
 Desktopb9a11f0 PUBLICADO conserva procedencia antes de I/O en el payload inmutable
 existente de command_inbox, sin otra tabla/migración (SQLite v7).17 casos nuevos
 y suite377 Windows/Linux verifican atomicidad/reinicio y ausencia de backfill.
-Desktopecc259d LOCAL integra envío/recibo durable y gate en Sync existente.
+Desktopecc259d PUBLICADO con00ec5a2 integra envío/recibo durable y gate en Sync existente.
 SQLite Edge v8 añade enlace de orden en outbox, sin tabla/owner/worker nuevos;
 no modifica Core v8.397 casos Edge Windows/Linux y harness real4 verifican
 registro→recibo→resultados sin replay; no autoriza WRITE humano ni deployment.
 El permiso de preparar este contrato no habilita control offline ni resuelve
 arbitraje; deployment, secretos, hardware y nuevos push conservan sus gates.
 Ver DESKTOP_LOCAL_COMMAND_CONTRACT.md y especificación Web para límites actuales.
+
+Revisable: Yes
+
+## DEC-095 — Prioridad manual local acotada y devolución automática
+
+Status: Accepted (2026-10-24; respuesta explícita «Sí, cinco minutos y devolución automática»)
+
+Decision: Cada nueva orden manual local autenticada admitida tiene prioridad
+durante cinco minutos únicamente sobre ese actuador. Durante ese periodo se
+suprimen reglas/horarios de ese actuador y se rechazan solicitudes centrales,
+sin dejarlas en espera para ejecutar después. Otros actuadores y cámara siguen
+operando. Al vencer vuelve automáticamente a reglas/horarios con información
+actual; no hay que pulsar Actualizar ni devolver control manualmente.
+
+Reason: Permitir una intervención presencial sin que otro cliente la revierta,
+sin suspender todo el cultivo ni dejarlo dependiendo de acciones manuales extra.
+
+Consequences: Los cinco minutos son prioridad, no duración garantizada de ON;
+safety físico siempre preempta. Logout/cierre UI no envía OFF ni adelanta el
+vencimiento; polling/duplicar UUID no lo renuevan. Rechazar también órdenes
+remotas antiguas que lleguen después. Resolver evidencia de una orden ya
+iniciada antes de admitir otra contradictoria, sin cancelación/ACK fingidos.
+Limitar primer WRITE a set_state reversible, misma autoridad/coordinador/store.
+Contrato de precondición API–Edge, persistencia/reconexión y UI WRITE aún pendientes;
+no están implementados por aceptar esta política. DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md
+documenta hallazgos, fix de DEC-076 separado y siguiente contrato mínimo.
+Sin deployment, hardware, provisión ni cambios incompatibles autorizados.
 
 Revisable: Yes

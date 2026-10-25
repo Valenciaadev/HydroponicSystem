@@ -1,9 +1,50 @@
 # HydroBox — Estado actual
 
-**Checkpoint 2026-10-24 — envío de hechos locales y recibo durable integrados en Sync.**
-Rama feature/db-v2; base publicada Desktop8d72c7b/Web66b1333. Nuevo LOCAL
-ecc259d; este commit actualiza continuidad. Mobile196229b sin cambios. No DB
-del usuario, credencial, servidor, Jetson ni hardware modificados.
+**Checkpoint 2026-10-24 — registro publicado; auditoría de arbitraje terminada.**
+Rama feature/db-v2; push autorizado ecc259d/00ec5a2 cumplido, publicado00ec5a2.
+Nuevo LOCAL4a7a68c corrige recuperación de reglas, más continuidad. Web66b1333/
+Mobile196229b sin cambios y limpios. No contratos, SQL, DB del usuario, servidor,
+credenciales, Jetson ni hardware modificados. CI propia40146797973 sobre00ec5a2
+TERMINADA: Verify ecosystem integration spine SUCCESS; job/global FAILURE solo
+uploader/cuota2026-10-25T00:44:49Z. Protocol18, Edge397/9 skips9.058s, peer2,
+Desktop2356/9 skips247.133s, MariaDB registro5/34, Web200/2674 PASS; harness real4
+PASS1.385s, Android BUILD SUCCESSFUL9m3s y spine8 pasos PASS. Sin rerun/borrado/
+pago ni verde integral. CI NO cubre nuevo4a7a68c local.
+
+Auditoría actual en DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md: DEC-076 suprime reglas
+con hold externo300s, pero no arbitra órdenes externas entre sí. Diagnóstico
+sintético real del coordinador: fan ON→OFF y recuperación800ms sin ACK genera
+wires1,0,1,0. No prueba ejecución física; sí ausencia de barrera por autoridad.
+CommandHandoffBlocked difiere MQTT, no rechaza terminalmente. TTL/dedupe no
+prueban que una orden remota en tránsito sea posterior a la intervención local.
+
+Política aceptada explícitamente DEC-095: prioridad manual local cinco minutos
+por actuador y devolución automática a reglas/horarios actuales; resto sigue
+operativo. Rechazo durable de conflictos remotos, nunca ejecución tardía; resolver
+órdenes iniciadas ambiguas antes de otra contradictoria. Falta especificar fence/
+precondición verificable API–Edge, no ordenar por relojes ni alterar MQTT v1
+silenciosamente. No activar WRITE humano antes de esa barrera. No nueva decisión
+de duración pendiente: el usuario eligió cinco minutos y devolución automática.
+
+4a7a68c aplica DEC-076 también a reenvío de smart_rule, no solo al runner:
+nueve líneas, misma consulta/tabla. Tres regresiones (la principal falla antes
+del fix): hold durable tras reopen, permite QUERY/no fake terminal, scope por
+actuador y StoreError sin bypass.79 focales Windows PASS4.317s. Edge400 completo:
+Windows356 PASS/44 skips29.282s; Linux393 PASS/7 skips61.652s; compile/diff PASS.
+Contratos/frontera9 PASS0.503s.
+Primera Linux400 falló por timeout READY simulado;20 focales instrumentadas PASS
+41.032s y completa con tracing PASS sin cambiar deadlines. Causa estable no
+determinada, incidencia NO resuelta; detalle auditoría. No replay físico probado.
+
+Siguiente: push4a7a68c + continuidad solo con aprobación, propia CI; después
+preparar contrato aditivo de generación por actuador al CREAR orden central,
+conservada por MQTT/catch-up y renovada al iniciar/terminar intervención. Sin
+reetiquetar órdenes antiguas con la versión actual, tocar DEC-094 o habilitar
+WRITE prematuro. Solo luego productores/rechazos/admisión/UI manual simulada.
+Sin nuevas colas/owners ni dependencia del botón Actualizar.
+#27/Fase31 OPEN; cámara/calendarios/HIL/manuales/aceptación siguen pendientes.
+
+**Corte anterior (registro ecc259d, ya publicado con00ec5a2):**
 
 Push autorizado b9a11f0/8d72c7b cumplido. Ecosystem40145357070 sobre8d72c7b
 TERMINADA: verificaciones SUCCESS; job/global FAILURE solo uploader/cuota
@@ -37,11 +78,9 @@ credencial sintética PASS. Primera suite Linux tuvo dos timeouts runtime; focal
 PASS4.973s y repetición completa PASS sin ampliar límites. Detalle/fixtures
 corregidos en DESKTOP_LOCAL_COMMAND_STORAGE.md. No aceptación Jetson/HIL/TLS real.
 
-Siguiente: solicitar push ecc259d + continuidad a Desktop origin/feature/db-v2,
-comprobar su CI; después auditar arbitraje entre órdenes centrales y manuales
-locales para preparar el control offline mínimo. No activar WRITE antes de
-concretar esa política. Cámara/calendarios/HIL/manuales/aceptación siguen pendientes.
-#27/Fase31 OPEN; no necesitas actuar en Jetson.
+Siguiente de ese corte: push y auditoría, ya realizados; resultado de su CI y
+gate funcional actuales arriba. No activar WRITE antes de concretar política y
+contrato. Cámara/calendarios/HIL/manuales/aceptación siguen pendientes.
 
 **Corte anterior (histórico) — almacenamiento entonces local, ya publicado:**
 Ramas Desktop feature/db-v2/Web feature-valencia. Nuevos LOCALES Desktopd92f07c

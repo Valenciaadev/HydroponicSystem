@@ -1,5 +1,142 @@
 # Órdenes nacidas en Edge: auditoría y siguiente cambio mínimo
 
+## Corte vigente2026-10-24 — registro publicado; arbitraje WRITE pendiente
+
+Desktopecc259d/00ec5a2 PUBLICADOS en feature/db-v2; registro original y recibo
+durable antes de resultados implementados. La auditoría histórica de secciones
+1–3 describe el punto anterior al registro, no su ausencia actual. Evidencia
+de esa implementación: DESKTOP_LOCAL_COMMAND_STORAGE.md. CI propia40146797973;
+resultado exacto en CURRENT_STATE. Este corte NO habilita control humano local.
+
+### Lo comprobado en el código actual
+
+- DEC-076 y CommandCoordinator::submit: un command external crea un hold por
+  actuador de300s por defecto. SmartRuleRunner lo consulta antes de solicitar
+  una orden. No es un bloqueo entre dos órdenes externas ni entre transportes.
+  Fix local4a7a68c añade esa consulta también ANTES de reenvíos del coordinador
+  de origen smart_rule; no habilita autoridad humana ni cancela I/O ya iniciado.
+- DesktopCommandIngress es interno, sin autenticación humana. MQTT/HTTPS
+  catch-up pasan por él como external; v1 no distingue manual de calendario.
+  La recuperación humana solo autoriza lecturas; no reinterpretar external
+  como local_recovery ni habilitar run_for/dosificación por analogía.
+- MqttIntentIngress conserva solicitudes no despachadas para recuperación.
+  CommandHandoffBlocked también las difiere: usar ese error para rechazar una
+  orden por autoridad permitiría que reapareciera después. Haría falta un
+  rechazo durable diferenciado y su resultado central, no solo otro mensaje UI.
+- CommandCoordinator::recover_pending reintenta con UUID/TTL/sesión originales.
+  No arbitra external contra external ni compara una revisión por actuador.
+  Fix4a7a68c solo añade el hold externo para smart_rule. Una orden posiblemente
+  enviada no puede declararse cancelada ni reemplazada solo por perder respuesta.
+- MQTT v1 valida expires_at, identidad y UUID, no una generación de autoridad.
+  Catch-up comparte inbox/dedupe; ninguno prueba que una solicitud central
+  todavía vigente sea posterior a una intervención local. Comparar relojes
+  servidor/Jetson o confiar en que la cola ya se vació no resuelve esa frontera.
+- La tabla actuator_authority_holds existente solo conserva actuador, UUID,
+  hold_until y updated_at. No contiene propietario local, generación o fence
+  remoto. El registro de hechos aceptado por DEC-094 no añade esos permisos.
+
+Diagnóstico reproducido con el fixture real SmartRuleRunnerTests, SQLite
+temporal, FakeClock/FakeSerialTransport y sesión física simulada activa:
+dos órdenes external distintas fan ON→OFF son admitidas pese al hold activo.
+Sin ACK, avanzar800ms y llamar recover_pending produce estados de wire
+`1,0,1,0`. No prueba un fallo del Arduino ni ejecución física, pero demuestra
+que ese hold NO es arbitraje entre escritores ni una barrera contra reintentos
+anteriores. No se envió ninguna orden local_recovery ni se cambió runtime.
+
+### Política funcional aceptada — implementación WRITE todavía pendiente
+
+Respuesta explícita del usuario2026-10-24: «Sí, cinco minutos y devolución
+automática». DEC-095. La política siguiente está aceptada, no implementada;
+el mecanismo de precondición/versionado aún debe concretarse y probarse.
+
+Mantener la precedencia safety física y la clase external de DEC-076. Para el
+primer control humano local limitarse a set_state de water_pump/led_lamp/fan:
+
+1. Una orden local autenticada admitida reserva **solo ese actuador durante
+   cinco minutos**, reutilizando la duración por defecto actual. Durante ese
+   periodo reglas/calendarios no lo cambian y las solicitudes centrales de ese
+   actuador se rechazan de forma durable/visible, no se encolan para ejecutarse
+   después. Los otros actuadores y la cámara siguen operando normalmente.
+2. Al vencer se devuelve automáticamente a la automatización con información
+   actual, sin obligar a pulsar Actualizar o devolver control. No reproducir
+   ocurrencias perdidas. Cerrar UI/sesión no envía OFF ni adelanta ese vencimiento;
+   tampoco mantiene encendido un actuador contra sus límites físicos.
+3. Antes de admitir la intervención resolver la evidencia de órdenes ya
+   iniciadas del mismo actuador. Si su resultado es incierto, consultar y mostrar
+   pendiente/no disponible; no enviar una orden contradictoria fingiendo cancelación.
+4. Rechazar después también solicitudes remotas antiguas todavía en tránsito.
+   Concretar una precondición/versionado de autoridad verificable por API y Edge,
+   sin deducir prioridad por UTC. MQTT v1 estricto no admite campos silenciosos:
+   revisar el contrato aditivo antes de implementarlo; sin vía legacy que eluda
+   esa barrera. Hasta demostrarla, WRITE humano continúa deshabilitado.
+
+Se descarta exigir una liberación manual como flujo normal: impediría que las
+reglas recuperaran ese actuador sin otra acción. Un UUID repetido o el polling
+de sensores no renuevan el periodo; otra orden humana nueva requiere admisión
+autenticada propia. Aceptar esta política no autoriza hardware,
+deployment, provisión real ni cambios incompatibles de contratos.
+
+Verificación de la base sin modificar código:52 casos focalizados PASS Windows
+3.013s/Linux aislado sin red4.009s (runner, MQTT ingress, catch-up, registro Sync,
+ingress Desktop).24 adicionales de application_flow/physical_session PASS
+Windows1.044s: evidencia incierta/QUERY, TTL, retries y sesiones anteriores.
+No son pruebas del control humano aún ausente. Para implementarlo:
+probar conflictos/concurrencia y UUID estable, respuesta perdida, rechazo sin
+replay, vencimiento y cambios de reloj, reinicio/rotación/logout, órdenes ya
+iniciadas, scope por actuador y sincronización central del rechazo sin fake ACK.
+No se añade otro coordinador, DB, cola, worker ni botón de actualización.
+
+### Corrección local de DEC-076 durante esta auditoría
+
+4a7a68c añade nueve líneas al coordinador existente, sin SQL/contrato nuevo.
+Antes, una regla ON pendiente podía reenviarse desde recover_pending tras un
+external OFF, aunque el runner ya respetara el hold. La regresión nueva falló
+en assertFalse(recovered.sent) sobre el código anterior. Ahora conserva la
+intención/autor/estado/contador, no reenvía COMMAND mientras exista hold del
+mismo actuador y deja progresar expiración/QUERY de resultados inciertos.
+No afecta otros actuadores ni permite enviar si falla la lectura de autoridad.
+No pretende cancelar bytes ya entregados/en espera dentro del transporte,
+arbitrar external contra external ni implementar la futura prioridad humana.
+
+Tres regresiones nuevas: reopen+hold+QUERY sin fake terminal, scope por actuador
+y error del store sin bypass.79 focales PASS Windows4.317s. Suite completa400
+enumerados: Windows356 PASS/44 skips29.282s; Linux393 PASS/7 skips61.652s.
+Compileall/diff y contratos/frontera9 PASS0.503s. Sin cambios a fixtures/espejos
+compartidos, DB persistentes,
+Web/Mobile, hardware o Jetson. Propia publicación/CI de4a7a68c aún pendientes.
+
+Incidencia conservada: primera suite Linux400 tuvo un timeout READY del runtime
+simulado (66.219s); ya había ocurrido en el corte397.20 ejecuciones focalizadas
+instrumentadas PASS41.032s, y suite completa repetida con health/exception tracing
+PASS61.652s. Las excepciones impresas por ese tracing corresponden a casos que
+inyectan fallos deliberados; el runner final no reportó fallos. No hubo cambio a
+deadlines, tests omitidos, runtime o fixtures para conseguir el PASS. No se logró
+reproducir con diagnóstico ni determinar una causa estable: NO dar esa incidencia
+por resuelta ni atribuirla a SO/carga. No se reejecutó CI remota.
+
+### Siguiente contrato técnico acotado (diseño; no implementado)
+
+Auditoría read-only Web66b1333: ControlRepository::createCommand guarda intención
+y llama MqttIntentOutbox en la misma transacción; SyncCommandFeedRepository
+reconstruye el envelope desde actuator_commands, incluso sin MQTT habilitado.
+Por eso la precondición debe guardarse **al crear** cada solicitud central y
+conservarse tanto en MQTT como en catch-up. No adjuntar la versión más reciente
+al publicar/releer: convertiría una orden vieja en vigente de forma silenciosa.
+
+Preparar generación durable por actuador, reconocida por la misma API con
+identidad Edge. Cambiarla al iniciar una intervención y al devolver control:
+de lo contrario una solicitud creada durante el hold podría llegar justo después
+y pasar. Sin cambio a desired/reported ni despacho por publicar esa generación;
+el registro histórico DEC-094 mantiene su significado y esquema intactos.
+Orden/reintento de publicación deben impedir regresión tras reconexión; una
+respuesta perdida no crea otra intervención. MQTT v1 queda estricto, sin campos
+injertados: evolución explícita y acotada para ejecución con precondición.
+Órdenes sin esa evidencia no pueden eludir el arbitraje una vez activado.
+Concretar DTOs/fixtures, rollout, conservación ante restart y recibo de rechazo
+antes de SQL/productores; no otro backend, réplica general o flujo humano API.
+
+## Auditoría histórica anterior al registro
+
 2026-10-24. Desktop base `1ff9034`, Web base `de771ea`.
 Estado: **auditoría completada; registro local propuesto, no implementado ni aceptado por este documento**.
 Actualización posterior2026-10-24: usuario autoriza preparar el contrato y
