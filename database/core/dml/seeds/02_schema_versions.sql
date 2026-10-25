@@ -60,4 +60,9 @@ VALUES
     8,
     'core-v8-local-command-receipts',
     'Separa origen de órdenes y conserva registro local inmutable sin despacho.'
+),
+(
+    9,
+    'core-v9-control-authority',
+    'Conserva autoridad causal y precondiciones originales sin activar despacho v2.'
 );

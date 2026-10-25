@@ -231,14 +231,23 @@ try {
             -WorkingDirectory $desktopRoot
 
         Invoke-BoundedProcess `
-            -Name 'Local command registration races on canonical temporary Core' `
+            -Name 'Local provenance and authority transactions on canonical temporary Core' `
             -FilePath $powerShell `
             -Arguments @(
                 '-NoLogo', '-NoProfile', '-File',
                 (Join-Path $web 'scripts/verify-local-command-registration.ps1'),
-                '-PhpPath', $php
+                '-PhpPath', $php, '-TestFile', 'All'
             ) `
             -WorkingDirectory $web
+
+        Invoke-BoundedProcess `
+            -Name 'Control authority storage fresh and v8 upgrade without activation' `
+            -FilePath $powerShell `
+            -Arguments @(
+                '-NoLogo', '-NoProfile', '-File',
+                (Join-Path $desktopRoot 'database/scripts/verify/verify-control-authority.ps1')
+            ) `
+            -WorkingDirectory $desktopRoot
 
         $webTests = @(
             'vendor/bin/pest',

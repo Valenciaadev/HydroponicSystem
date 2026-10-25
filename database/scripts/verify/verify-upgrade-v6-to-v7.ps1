@@ -37,8 +37,8 @@ function Invoke-SortedSqlDirectory {
     param([Parameter(Mandatory = $true)][string]$Path)
     if (-not (Test-Path $Path)) { return }
     foreach ($File in @(Get-ChildItem $Path -File -Filter "*.sql" | Sort-Object Name)) {
-        # This historical baseline must not install the Core v8-only triggers.
-        if ($File.Name -eq '05_local_command_registration_immutable.sql') { continue }
+        # Historical v6 must not install triggers requiring newer tables.
+        if ($File.Name -in @('05_local_command_registration_immutable.sql', '06_control_authority_immutable.sql')) { continue }
         Invoke-ContainerSqlFile -Path $File.FullName
     }
 }

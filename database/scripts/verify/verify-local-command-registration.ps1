@@ -72,6 +72,14 @@ foreach ($mode in @('fresh', 'upgrade')) {
             # Reconstruct v7 exactly from current fresh DDL before applying 008.
             Invoke-TestSql @'
 USE hydrobox;
+DROP TRIGGER authority_changes_bu_immutable;
+DROP TRIGGER authority_changes_bd_immutable;
+DROP TRIGGER command_authority_bu_immutable;
+DROP TRIGGER command_authority_bd_immutable;
+DROP TRIGGER command_authority_bi_central;
+DROP TRIGGER actuator_commands_bu_authority;
+DROP TABLE command_authority_preconditions, control_authority_heads, control_authority_changes;
+DELETE FROM schema_versions WHERE version_number = 9;
 DROP TRIGGER local_command_registrations_bu_immutable;
 DROP TRIGGER local_command_registrations_bd_immutable;
 DROP TRIGGER actuator_commands_bu_origin;
@@ -89,6 +97,7 @@ VALUES ('80000000-0000-4000-8000-000000000000', 'mqtt.command.requested', 'actua
 '@ | Out-Null
             Assert-TestSql "SELECT MAX(version_number), (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='hydrobox' AND TABLE_NAME='actuator_commands' AND COLUMN_NAME='origin_key') FROM schema_versions;" "7`t0"
             Invoke-TestSql (Get-Content (Join-Path $DatabaseRoot 'core/migrations/008_local_command_registration.sql') -Raw) | Out-Null
+            Invoke-TestSql (Get-Content (Join-Path $DatabaseRoot 'core/migrations/009_control_authority.sql') -Raw) | Out-Null
             Assert-TestSql "SELECT origin_key, status_key, target_state, requested_at, expires_at FROM actuator_commands WHERE actuator_command_id=800;" "central`tpending`t0`t2026-10-23 12:00:00.000000`t2026-10-23 12:00:05.000000"
             Assert-TestSql "SELECT payload, status_key, attempt_count FROM sync_outbox;" ('{"preserve":true}' + "`tpending`t0")
             Invoke-TestSql 'USE hydrobox; DELETE FROM sync_outbox; DELETE FROM actuator_commands WHERE actuator_command_id=800;' | Out-Null

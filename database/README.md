@@ -1,6 +1,6 @@
 # HydroBox Database
 
-Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 8.
+Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 9.
 
 Este directorio contiene la definición reproducible del dominio compartido de HydroBox y constituye la fuente de verdad para el esquema Core de la plataforma.
 
@@ -8,11 +8,11 @@ Este directorio contiene la definición reproducible del dominio compartido de H
 
 HydroBox DB v2 utiliza la base de datos `hydrobox`. “DB v2” identifica
 el fresh restart del proyecto; la versión evolutiva actual del esquema Core
-es 8. Una DB existente no se migra automáticamente.
+es 9. Una DB existente no se migra automáticamente.
 
 El Core inicial está compuesto por:
 
-- 31 tablas.
+- 34 tablas.
 - 1 vista.
 - 7 archivos de catálogos.
 - 2 seeds de inicialización.
@@ -92,6 +92,9 @@ Actualmente definen:
 29. `alert_notification_attempts`
 30. `smart_rules`
 31. `local_command_registrations`
+32. `control_authority_changes`
+33. `control_authority_heads`
+34. `command_authority_preconditions`
 
 La vista `measurement_snapshots` proporciona una representación tabular de cada evento de captura con los valores de los sensores conocidos.
 
@@ -158,9 +161,33 @@ Una instalación nueva debe contener:
 | alert_notification_attempts | 0 |
 | smart_rules | 0 |
 | local_command_registrations | 0 |
-| schema_versions | 8 |
+| control_authority_changes | 0 |
+| control_authority_heads | 0 |
+| command_authority_preconditions | 0 |
+| schema_versions | 9 |
 
-Además deben existir 31 tablas base, 1 vista y `current_schema_version = 8`.
+Además deben existir 34 tablas base, 1 vista y `current_schema_version = 9`.
+
+Core v9 prepara almacenamiento causal; NO activa endpoint, control humano offline
+ni MQTT v2. `009_control_authority.sql` es un upgrade aditivo explícito desde v8:
+crea historial/recibos inmutables, cabeza por sitio/dispositivo/actuador y snapshot
+original de las órdenes futuras. No rellena órdenes v1 con la cabeza actual, no
+emite MQTT ni modifica desired/reported. Una instalación fresca ya incluye v9;
+no ejecutar después la migration sobre ella. MariaDB DDL no ofrece rollback
+transaccional del esquema: respaldar y verificar versión antes de un despliegue
+autorizado. Las pruebas de rollback citadas son de DATOS, no de DDL.
+
+Verificación aislada fresh + upgrade v8→v9 y rollback de datos:
+
+    & .\database\scripts\verify\verify-control-authority.ps1
+
+Las reglas de cadena, actor `local_recovery`, recibos originales y captura bajo
+transacción se aplican en `Web/app/Repositories/Core/ControlAuthorityRepository.php`.
+Las constraints SQL respaldan scope/FK, un sucesor por predecesor, uso único del
+comando y modo automático de snapshots; no reemplazan el validador completo del
+DTO. El repository todavía no está conectado a rutas ni a escritores v1. Los
+futuros escritores v2 deben capturar dentro de la transacción ORIGINAL de creación,
+sin publicar o reconstruir un comando antiguo con una precondición nueva.
 
 ## Instalación del Core
 
@@ -214,16 +241,17 @@ Este comando:
 
 1. Crea un contenedor MariaDB temporal y aislado.
 2. Espera al servidor MariaDB definitivo.
-3. Instala HydroBox Core schema v6 desde cero.
+3. Instala HydroBox Core schema v9 desde cero.
 4. Ejecuta la verificación de fresh install.
 5. Ejecuta el test permanente de esquema.
-6. Ejecuta los 39 tests permanentes de integridad.
+6. Ejecuta los 42 tests permanentes de integridad.
 7. Verifica nuevamente que la base haya quedado limpia.
 8. Construye un baseline v2 aislado y valida migration 003 a v3.
 9. Construye un baseline v3 aislado, preserva un fixture y valida migration 004 a v4.
 10. Construye un baseline v4, preserva un fixture y valida migration 005 a v5.
 11. Construye un baseline v5, preserva un fixture y valida migration 006 a v6.
-12. Elimina los contenedores temporales.
+12. Valida upgrade v6→v7, recibos locales fresh/v7→v8 y autoridad fresh/v8→v9.
+13. Elimina los contenedores temporales.
 
 El contenedor de pruebas no publica puertos y no utiliza la base DEV existente.
 
@@ -470,7 +498,7 @@ reinstala Core, no borra datos y nunca debe apuntar a `hydrophonic_sys`.
 
 Una instalación fresca no necesita ejecutar esa migración: el DDL
 actual ya contiene todas las estructuras y el seed registra las versiones
-1, 2, 3, 4, 5, 6 y 7.
+1 a 9.
 
 La ruta aislada de upgrade v2→v3 puede ejecutarse de forma independiente:
 
@@ -517,3 +545,4 @@ El cambio no debe considerarse válido si la batería completa no finaliza con:
     Upgrade v5->v6:  OK
     Upgrade v6->v7:  OK
     Local receipts fresh/v7->v8: OK
+    Authority fresh/v8->v9: OK

@@ -676,6 +676,7 @@ try {
     Write-Host ""
 
     & (Join-Path $RepoRoot 'database/scripts/verify/verify-local-command-registration.ps1') -Image $Image
+    & (Join-Path $RepoRoot 'database/scripts/verify/verify-control-authority.ps1') -Image $Image
 
     $Succeeded = $true
 
@@ -693,6 +694,7 @@ try {
     Write-Host "Upgrade v5->v6:  OK"
     Write-Host "Upgrade v6->v7:  OK"
     Write-Host "Local receipts fresh/v7->v8: OK"
+    Write-Host "Authority fresh/v8->v9: OK"
     Write-Host ""
 }
 finally {
