@@ -39,6 +39,9 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   dosing state machine solo como referencia transicional; `main.py`, Views y
   Services ya no lo importan ni ejecutan.
 - Views presentan; repositories persisten; services aplican dominio; Edge/Firmware ejecutan lo físico.
+- Edge SQLite v9 es independiente de Core v9: prepara historial/recibos de autoridad
+  en inbox/outbox/Sync existentes. El origen local_recovery NO entra a recuperación
+  física ni a IPC WRITE; no activar por disponer de metadata. Ver DEC-095.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 
 ## Protección vigente

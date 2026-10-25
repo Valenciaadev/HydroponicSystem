@@ -14,7 +14,7 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
-- SQLite local con WAL, schema v8, journal, inbox MQTT/commands, batches, outbox
+- SQLite local con WAL, schema v9, journal, inbox MQTT/commands, batches, outbox
   idempotente, retry, receipts terminales y copia/runtime durable de Smart Rules.
 - Órdenes de reglas guardan intención/autor originales antes de I/O; Sync registra
   ese hecho en la misma API y guarda su recibo antes de exportar resultados.
@@ -22,6 +22,11 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   orden, sin tabla/DB nuevas; upgrade conserva datos y NO infiere actores antiguos.
   El bloqueo de un registro no retiene telemetría ajena. Control humano local
   sigue pendiente de arbitraje/activación; este flujo no lo autoriza.
+- Autoridad causal preparada en SQLite v9: historial/cabeza y publicación en el
+  mismo Sync/HTTPS/outbox, con registro original y recibos durables antes de
+  resultados recovery. Origen local_recovery explícito, fuera del recorrido
+  físico antes del límite; sin productor humano/timer/IPC WRITE activos. Upgrade
+  conserva datos originales, no rellena generaciones y no modifica Core v9.
 - Health separa storage, hardware y conectividad remota.
 - Logging JSON/texto redacta campos sensibles.
 - Codec Edge independiente validado contra todos los fixtures físicos v1.

@@ -6,21 +6,22 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Checkpoint endpoint2026-10-25:** Web2c91463 y Desktop76df5ea/690c3e9 PUBLICADOS.
-CI Web40179030526 SUCCESS; propia Desktop40179043202 spine SUCCESS (nueve pasos),
-job/global FAILURE solo uploader/cuota. Sin rerun, borrado ni verde integral.
-Web6663fd3 LOCAL implementa POST sync/control-authority en la MISMA API:
-Edge autorizado/site/device, JSON estricto4096bytes sin claves duplicadas,
-recibos originales y conflicto sin rebase. No publica MQTT ni cambia estado
-físico.50 casos HTTP nuevos y OpenAPI; Laravel completo529/4586 PASS Windows,
-86 focales/1645 PASS Windows/Linux, diez contratos/fronteras y ocho espejos PASS.
-No SQL nuevo; Core v9 fresh/upgrade/concurrencia ya probados y publicados.
-CI existente añade cobertura/pin; ningún nuevo backend/worker o privilegio humano.
-Siguiente: publicación/verificación y productor causal con SQLite/outbox/Sync
-Edge existentes, con registro antes de autoridad y recibos durables sin replay.
-Writers/feed/ingress v2, timer/restart, control offline IPC/UI, cámara/calendarios,
-HIL/manuales/aceptación aún pendientes. Sin servidor/Jetson/DB persistente
-modificados; no WRITE activado. #27/Fase31 OPEN.
+**Checkpoint Edge2026-10-25:** Web6663fd3 y Desktop30a8ef3 PUBLICADOS. Web
+CI40182634361 SUCCESS; Desktop40182648686 spine SUCCESS/nueve pasos, job/global
+FAILURE solo uploader/cuota. Sin rerun/borrado/verde integral.
+Nuevos LOCALES Desktop512b7ab y Web4dd112d: SQLite Edge v9 prepara cadena/cabeza
+y origen recovery explícito, publica en MISMO Sync/API con recibos durables
+antes de resultados y conserva UUID/cuerpo tras reinicio/respuesta perdida.
+Conflictos no rebasan ni repiten actuación; otros actuadores/telemetría drenan.
+No otro backend/worker, control físico o actor humano inventado. Origen recovery
+fuera del recorrido físico legacy; IPC/UI aún solo lectura.
+442 Edge enumerados por plataforma (Windows397 PASS/45 skips, Linux434 PASS/8
+skips),26 casos nuevos, harness Laravel real5 PASS,10 contratos y ocho espejos
+PASS. Fresh/upgrade v8→v9 y rollback temporales; no Core SQL o DB real cambiados.
+Siguiente: publicar/verificar propios commits y fijar precondición ORIGINAL al
+crear solicitudes centrales v2, antes de feeds/ingress/rechazo durable. Timer/
+restart/control offline IPC/UI, cámara/calendarios/HIL/manuales/aceptación aún
+pendientes. No Jetson/servidor tocados ni WRITE activado. #27/Fase31 OPEN.
 
 **Corte anterior2026-10-24:** Web66b1333/Desktop53aa1df/b153f8f publicados; registro
 transaccional en MISMA API y harness sin replay. Web CI40135284765 SUCCESS;

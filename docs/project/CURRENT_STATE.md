@@ -1,47 +1,49 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-25 — endpoint central de autoridad implementado localmente.**
-Rama feature/db-v2, base publicada690c3e9 (incluye76df5ea); cambios de CI y
-continuidad en este commit. Web feature-valencia LOCAL6663fd3; Mobile196229b
-sin cambios. Push autorizado Web2c91463 y Desktop76df5ea/690c3e9 cumplido, Web
-primero. Nuevos commits NO publicados. #27/Fase31 OPEN; no DB persistente,
-servidor, Jetson, credenciales, firmware o hardware modificados.
+**Checkpoint2026-10-25 — persistencia/publicación causal Edge preparadas, sin WRITE.**
+Rama feature/db-v2, implementación LOCAL512b7ab y continuidad en este commit.
+Web feature-valencia LOCAL4dd112d (bridge test-only/docs); Mobile196229b sin cambios.
+Push autorizado Web6663fd3 y Desktop30a8ef3 cumplido, Web primero. Nuevos commits
+NO publicados. #27/Fase31 OPEN. Sin DB persistente, servidor, Jetson, credenciales,
+firmware, serial o hardware modificados. Contenedores propios efímeros eliminados.
 
-CI Web40179030526 sobre2c91463 SUCCESS backend/frontend. Propia Desktop40179043202
-sobre690c3e9 TERMINADA: spine SUCCESS, job/global FAILURE SOLO uploader/cuota
-(2026-10-25T09:20:02Z). Protocol18, Edge416/9.035s, peer2, Desktop2357/249.552s
-enumerados; MariaDB registro/autoridad19/109, fresh/v7→v8 45 checks y fresh/v8→v9
-27 checks PASS. Web perfil216/2813 PASS3.50s; harness Laravel real4/1.603s,
-Android BUILD SUCCESSFUL8m48s, spine9 pasos PASS. No rerun/borrado/pago ni verde
-integral. La CI publicada NO cubre el endpoint nuevo.
+CI Web40182634361 sobre6663fd3 SUCCESS backend/frontend. Propia Desktop40182648686
+sobre30a8ef3 TERMINADA: spine SUCCESS, job/global FAILURE SOLO uploader/cuota
+2026-10-25T10:11:53Z. Protocol18, Edge416/9.310s, peer2, Desktop2357/245.149s
+enumerados; MariaDB19/109 PASS2.84s y autoridad fresh/upgrade27 checks PASS.
+Web perfil267/3063 PASS4.70s, harness real4/1.831s; Android BUILD SUCCESSFUL8m50s,
+spine9 pasos PASS. Sin rerun/borrado/pago ni verde integral. No cubre512b7ab local.
 
-POST /api/v1/sites/{site_key}/sync/control-authority en MISMA API: principal Edge
-activo/sync:write/configuración antes del cuerpo o recibo, no humano admin.
-JSON UTF-8 cerrado/plano, máximo4096bytes, claves duplicadas incluso escapadas
-rechazadas, enteros estrictos, Idempotency-Key igual al UUID original.201/200
-devuelven recibo durable; conflicto409 sin rebase, fallo DB503 sanitizado,
-throttle429/Retry-After existente. Repository conserva hecho/recibo/cabeza
-atómicos y duplicados históricos no retroceden cabeza. No MQTT, control,
-desired/reported, órdenes ejecutables ni ACK por registrar metadata.
+SQLite Edge v9 (independiente de Core v9) conserva hechos/cabeza causal y usa
+MISMO inbox/outbox/Sync/HTTPS. Origen local_recovery explícito, validado contra
+actor/hash originales; excluido del recorrido físico ANTES del límite. Migración
+reconstruye inbox solo para ampliar CHECK, copiando todas sus columnas/estados;
+dos tablas de autoridad, sin backfill de hechos o autores. Fresh/v8→v9 y rollback
+probados SOLO temporales. Reutiliza owner/BEGIN IMMEDIATE, no backend/worker nuevo.
 
-Verificación NUEVA: Laravel completo529/4586 PASS30.26s Windows;86 focales
-contrato/API/OpenAPI/1645 aserciones PASS Windows3.72s y Linux70.30s sin red.
-Linux readonly advirtió cache Pest al finalizar (exit0); permisos sin cambios.
-50 casos HTTP nuevos: cadena/renovación/retorno, JSON/28 mutaciones compartidas,
-identidad/revocación/throttle, byte límite, rollback de cabeza/recibo y ausencia
-de efectos físicos. Pint/sintaxis/diff PASS. Contratos/pins/frontera10 PASS1.567s,
-ocho espejos/manifiesto PASS y parser PowerShell PASS. Perfil CI existente añade
-API test y pin inmutable Web6663fd3; sin workflow/job/artefactos nuevos.
-Core v9/storage ya publicados; pruebas previas fresh/upgrade/concurrencia
-MariaDB documentadas en DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md, sin SQL nuevo ahora.
+Publicación acotada: registro original→recibo durable→cambio causal→recibo durable
+antes de resultados recovery. Predecesores filtrados ANTES de LIMIT; conflictos
+retienen descendientes/resultados, sin rebase ni replay; otros actuadores y
+telemetría continúan. UUID/cuerpo originales tras reinicio/respuesta perdida,
+401/403 sin fallback,429/backoff existentes. Recibos no son ACK ni vencen holds.
+NO productor de intervenciones, timer, v2 writer/feed/ingress o IPC/UI WRITE activos.
 
-Siguiente: solicitar push Web6663fd3 PRIMERO y Desktop CI/continuidad después,
-verificar sus propias CI. Luego preparar persistencia causal y publicación
-ordenada desde SQLite/outbox/Sync Edge EXISTENTES: registro local→recibo→cambio
-de autoridad→recibo, con reinicio/respuesta perdida sin replay ni worker nuevo.
-Después writers/feed/ingress v2, timer/restart e IPC/UI seguros, sin bypass v1.
-WRITE humano, cámara/calendarios/HIL/manuales/aceptación siguen pendientes;
-no habilitar control ni configurar Jetson como efecto de este checkpoint.
+Verificación NUEVA:442 Edge enumerados completos Windows397 PASS/45 skips25.910s,
+Linux434 PASS/8 skips33.796s (copia nativa efímera, red deshabilitada, wheel paho
+fijado/hash).26 casos nuevos:21 storage/sync/migración,4 HTTPS,1 harness.69 focales
+PASS Windows4.001s/Linux5.088s antes de guarda física final; suites completas
+finales incluyen esa guarda. Harness Laravel real5 PASS4.157s sobre estado final.
+Diez contratos/pins/frontera
+PASS0.690s y ocho espejos/manifiesto PASS. Compile/Pint/sintaxis/diff PASS.
+Primeros fixtures Windows dejaron conexiones SQLite abiertas: corregidos con
+closing, sin relajar tests. Guardas de versión CLI/futuro actualizadas a9/10.
+
+Siguiente: solicitar push Web4dd112d PRIMERO y Desktop512b7ab+continuidad después,
+comprobar CI propia. Luego auditar escritores centrales y conectar la precondición
+original a creación v2 (misma transacción aun con MQTT apagado), antes de feed/
+ingress/rechazos. Sin actualizar órdenes v1 ni rebasar al publicar. Después timer/
+restart/admisión IPC/UI segura. Cámara/calendarios/HIL/manuales/aceptación siguen
+pendientes. #27 no cerrada; ninguna acción Jetson requerida ahora.
 
 **Corte anterior2026-10-24 — contrato causal de autoridad preparado, inactivo.**
 Rama feature/db-v2; push autorizado4a7a68c/e5eba23 cumplido. Nuevos LOCALES

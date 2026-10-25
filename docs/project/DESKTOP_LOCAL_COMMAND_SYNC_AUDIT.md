@@ -1,6 +1,68 @@
 # Órdenes nacidas en Edge: auditoría y siguiente cambio mínimo
 
-## Corte vigente2026-10-25 — endpoint de autoridad central implementado
+## Corte vigente2026-10-25 — cadena y publicación Edge preparadas
+
+Push Web6663fd3/Desktop30a8ef3 cumplido en ese orden. Web CI40182634361 SUCCESS;
+Desktop40182648686 spine SUCCESS/nueve pasos, job/global FAILURE SOLO uploader/
+cuota10:11:53Z. Protocol18, Edge416/9.310s, peer2, Desktop2357/245.149s enumerados;
+MariaDB19/109 PASS2.84s y autoridad fresh/upgrade27 checks PASS. Laravel perfil
+267/3063 PASS4.70s, harness4/1.831s y Android BUILD SUCCESSFUL8m50s. Sin rerun,
+borrado/pago o verde integral. NO cubre los cambios nuevos.
+
+Desktop512b7ab LOCAL prepara SQLite Edge v9 y publicación causal por actuador,
+sin otro backend, owner, cola ni worker. Dos tablas de metadata: historial/cabeza;
+recibos e intentos se conservan en outbox existente, registro original en inbox.
+Migration9 reconstruye inbox dentro de BEGIN IMMEDIATE para ampliar CHECK con
+origen local_recovery, copiando TODAS las columnas/estados/fechas/hash originales.
+No backfill de autoridad, autores o generación actual para órdenes antiguas.
+Fresh/upgrade v8, fallos antes de commit y rollback de migración/datos probados
+en SQLite efímero. Core MariaDB no cambia. Preparación de datos no es deployment.
+
+Origen recovery exige actor/hash/UUID/actuador originales y transacción; no se
+disfraza de smart_rule. Cambio y cabeza exacta+outbox se guardan juntos. Un
+duplicado viejo conserva publicación original sin restaurar cabeza, reutilizar
+command_uuid para renovar otra vez falla. Dos inicializaciones concurrentes no
+pueden ganar ambas. Los métodos son metadata, no permiso humano ni prueba de hold.
+
+El mismo flush publica máximo un cambio listo después del registro local y su
+recibo durable. Filtra predecesor y hecho registrado ANTES de LIMIT; luego valida
+identidad/hash/recibos originales otra vez. Solo después de commit del recibo de
+autoridad libera resultados recovery. Una cabeza posterior ya guardada no
+reescribe publicaciones anteriores. Respuesta perdida/reinicio repite hecho
+original, no actuación; API recibe metadata en ruta ya existente. Conflicto/
+rechazo/recibo inválido termina esa entrega con diagnóstico fijo y retiene
+dependientes pendientes, sin rebase. Otros actuadores/telemetría continúan;
+401/403 no hacen fallback y429/transitorios usan backoff/Retry-After previos.
+
+Guarda de activación: origen recovery excluido de pending_commands ANTES del
+límite, no entra a recuperación física legacy. CommandCoordinator.submit sigue
+rechazándolo; IPC/UI solo lectura. No inicializador/timer/productor humano ni
+writer/feed/ingress v2 activados. Ese control necesita la barrera COMPLETA.
+
+26 casos nuevos (21 store/sync/migración,4 HTTPS,1 harness).442 Edge enumerados
+completos FINAL Windows397 PASS/45 skips25.910s, Linux434 PASS/8 skips33.796s;
+copia Linux nativa temporal/red apagada y paho fijado con hash, sin instalar en
+host.69 focales PASS Windows4.001s/Linux5.088s antes de última guarda, luego
+suites completas incluyen guarda. Harness real Laravel5 PASS4.157s sobre estado
+final; DB temporales y bridge
+stdin, no TLS/serial/HIL. Web4dd112d LOCAL prepara el fixture de autoridad y
+snapshot de recibos/cabeza, sin nuevo endpoint ni API humana.10 contratos/frontera
+PASS0.690s, ocho espejos/manifiesto PASS, compile/Pint/sintaxis/diff PASS.
+
+Incidencias corregidas: conexiones SQLite de dos fixtures Windows quedaban
+abiertas porque context manager sqlite3 no las cierra; se usa closing explícito.
+Primera suite completa detectó dos expectativas viejas de versión: self-test
+ahora9 y versión futura rechazada10, mismas guardas. Son cambios por schema9,
+no omisiones nuevas ni deadlines ampliados. No atribuimos timeouts históricos
+de arranque Edge a estas correcciones.
+
+Siguiente: publicar/verificar propios commits (Web primero por el pin del bridge),
+auditar creadores centrales y fijar snapshot original dentro de creación v2 aun
+sin MQTT; después feed/ingress/rechazo durable sin bypass v1, timer/restart e
+IPC/UI autorizados. #27/Fase31 OPEN; cámara/calendarios/HIL/manuales/aceptación
+pendientes. Ninguna DB del usuario, Jetson, servidor, credencial o hardware tocado.
+
+## Corte anterior2026-10-25 — endpoint de autoridad central implementado
 
 Push autorizado Web2c91463 y Desktop76df5ea/690c3e9 cumplido en ese orden.
 CI Web40179030526 SUCCESS backend/frontend; propia Desktop40179043202 terminó

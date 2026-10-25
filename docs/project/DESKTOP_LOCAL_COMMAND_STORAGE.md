@@ -1,6 +1,31 @@
 # Registro local — almacenamiento Core v8 y frontera de despacho
 
-## Vigente: registro/recibo durables y exportación selectiva de resultados
+## Vigente2026-10-25: metadata de autoridad, no control manual activado
+
+Desktop512b7ab LOCAL prepara SQLite Edge v9 (independiente de Core v9).
+Mantiene el mismo owner/SQLite/inbox/outbox/Sync/HTTPS: dos tablas de autoridad
+para historial/cabeza, sin segunda cola ni proceso de ejecución. Migration9
+reconstruye inbox transaccionalmente copiando sus nueve columnas originales
+para ampliar CHECK de origin; conserva payload/hash/status/fechas e IDs.
+No backfill de generaciones/autores. Fresh/v8→v9 y rollback de esquema/datos,
+reinicio y contención concurrente verificados solo en SQLite temporal.
+
+Origen local_recovery exige procedencia original y transacción; no se hace
+pasar por regla. Está EXCLUIDO de pending_commands antes del límite: no puede
+entrar al recorrido físico legacy ni quitar turnos a órdenes externas por
+existir como metadata preparada. CommandCoordinator.submit no lo admite aún.
+
+Historial/cabeza/publicación se guardan atómicamente. Sync valida recibos del
+predecesor y registro original antes de publicar un cambio, uno por flush.
+Luego persiste recibo de autoridad antes de exportar resultados recovery.
+Resultados de reglas conservan su contrato previo. Recibos genéricos no pueden
+liberar autoridad; repetir un cambio no retrocede cabeza ni renueva el periodo.
+Conflictos retienen descendientes/resultados y otros actuadores/telemetría drenan.
+Los detalles de pruebas/CI y limitaciones vigentes están en CURRENT_STATE y
+DESKTOP_LOCAL_COMMAND_SYNC_AUDIT. No timer, v2 ejecutable, IPC WRITE ni hardware
+activados por estos métodos. No schema Core ni contratos JSON compartidos cambiados.
+
+## Corte anterior: registro/recibo durables y exportación selectiva de resultados
 
 2026-10-24. Desktopb9a11f0/8d72c7b PUBLICADOS; CI40145357070 terminó con spine
 SUCCESS y job/global FAILURE solo uploader/cuota2026-10-25T00:21:20Z. Edge377/8
