@@ -26,6 +26,10 @@ class CentralApi(Protocol):
         self, batch: Mapping[str, Any]
     ) -> Sequence[Mapping[str, Any]]: ...
 
+    async def register_local_command(
+        self, registration: Mapping[str, Any], *, site_key: str
+    ) -> Mapping[str, Any]: ...
+
     async def fetch_commands(self, cursor: str | None) -> tuple[Sequence[Mapping[str, Any]], str | None]: ...
 
     async def fetch_smart_rules(

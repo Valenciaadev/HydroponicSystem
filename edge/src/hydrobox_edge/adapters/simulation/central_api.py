@@ -9,6 +9,7 @@ import json
 from typing import Any
 
 from ...domain.errors import ConflictAdapterError, TransientAdapterError
+from ...domain.local_command_registration import intent_hash, validate_registration
 from ...ports.central_api import SmartRulePage
 
 
@@ -29,6 +30,10 @@ class FakeCentralApi:
         self.next_ingest_receipts: Sequence[Mapping[str, Any]] | None = None
         self._smart_rules: list[Mapping[str, Any]] = []
         self._smart_rule_revision = "0" * 64
+        self.registration_calls: list[Mapping[str, Any]] = []
+        self.fail_next_registration: Exception | None = None
+        self.next_registration_receipt: Mapping[str, Any] | None = None
+        self._local_registered: dict[tuple[str, str], Mapping[str, Any]] = {}
 
     async def connect(self) -> None:
         self.connect_attempts += 1
@@ -105,6 +110,31 @@ class FakeCentralApi:
             }
             for event in copied["events"]
         ]
+
+    async def register_local_command(self, registration: Mapping[str, Any], *, site_key: str) -> Mapping[str, Any]:
+        if not self.connected:
+            raise TransientAdapterError("central API is disconnected")
+        validate_registration(registration)
+        self.registration_calls.append(json.loads(json.dumps(registration)))
+        if self.fail_next_registration is not None:
+            error = self.fail_next_registration
+            self.fail_next_registration = None
+            raise error
+        if self.next_registration_receipt is not None:
+            receipt = self.next_registration_receipt
+            self.next_registration_receipt = None
+            return receipt
+        key = (site_key, registration["command_uuid"])
+        digest = intent_hash(registration)
+        existing = self._local_registered.get(key)
+        if existing is not None:
+            if existing["intent_hash"] != digest:
+                raise ConflictAdapterError("registration conflict")
+            return {**existing, "status": "duplicate"}
+        receipt = {"command_uuid": registration["command_uuid"], "intent_hash": digest,
+                   "status": "registered", "registered_at": registration["admitted_at"]}
+        self._local_registered[key] = receipt
+        return dict(receipt)
 
     async def fetch_smart_rules(
         self, cursor: str | None, revision: str | None

@@ -13,11 +13,16 @@ from .sync_v1 import (
 
 
 SCHEMA = "hydrobox.local-command-registration.v1"
+OUTBOX_TOPIC = "local_command_registration"
 REVERSIBLE_ACTUATORS = frozenset({"water_pump", "led_lamp", "fan"})
 _FIELDS = frozenset({
     "schema", "device_key", "command_uuid", "actuator_key", "command_key",
     "target_state", "admitted_at", "ttl_ms", "physical_session", "actor",
 })
+
+
+def registration_key(command_uuid: str) -> str:
+    return f"local-command-registration:{command_uuid}"
 
 
 def validate_registration(value: object, *, expected_device_key: str | None = None) -> None:

@@ -439,7 +439,7 @@ class SmartRuleRunnerTests(unittest.IsolatedAsyncioTestCase):
         removed = deepcopy(original)
         del removed["local_registration"]
         for payload in (altered, removed):
-            with self.subTest(payload=payload), self.assertRaises(StoreError):
+            with self.subTest(payload=payload), self.store.transaction(), self.assertRaisesRegex(StoreError, "idempotency conflict"):
                 self.store.register_command(self.local_command().command_uuid, payload,
                                             origin="smart_rule", actuator_key="fan")
         self.assertEqual(self.store.command_record(self.local_command().command_uuid)["payload"],
@@ -450,7 +450,7 @@ class SmartRuleRunnerTests(unittest.IsolatedAsyncioTestCase):
         original = self.store.command_record(self.local_command().command_uuid)["payload"]
         self.store.close()
         self.store.open()
-        self.assertEqual(self.store.schema_version, 7)
+        self.assertEqual(self.store.schema_version, 8)
         self.clock.advance_ms(800)
         await self.coordinator.recover_pending()
         self.assertEqual(len(self.serial.sent), 2)

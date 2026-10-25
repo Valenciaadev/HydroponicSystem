@@ -8,7 +8,11 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import random
 
-from ..domain.errors import ProtocolViolation, RateLimitedError, TransientAdapterError
+from ..domain.errors import (
+    AuthenticationError, ConflictAdapterError, PermanentAdapterError,
+    ProtocolViolation, RateLimitedError, TransientAdapterError,
+)
+from ..domain.local_command_registration import OUTBOX_TOPIC, intent_hash, validate_receipt
 from ..ports.central_api import CentralApi
 from ..ports.clock import Clock
 from ..ports.event_store import EventStore
@@ -58,6 +62,7 @@ class SyncCoordinator:
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("sync batch limit must be between 1 and 100")
         now = self._clock.now_utc()
+        await self._register_local_command(now)
         mapped = self._mapper.pending_batch(limit=limit, due_at=_timestamp(now))
         if mapped is None:
             return SyncBatchResult(0, 0, 0, 0, 0)
@@ -85,6 +90,48 @@ class SyncCoordinator:
             counts["rejected"],
             len(mapped.item_ids),
         )
+
+    async def _register_local_command(self, now: datetime) -> None:
+        # One bounded registration per tick; not another worker/queue/coordinator.
+        items = list(self._store.pending_outbox(1, due_at=_timestamp(now), topic=OUTBOX_TOPIC))
+        if not items:
+            return
+        item = items[0]
+        command_uuid = item["payload"]["command_uuid"]
+        command = self._store.command_record(command_uuid)
+        with self._store.transaction():
+            self._store.record_outbox_attempts([item["id"]])
+        try:
+            if command is None or command["origin"] != "smart_rule":
+                raise ProtocolViolation("local original intent absent")
+            original = command["payload"]
+            registration = original["local_registration"]
+            digest = intent_hash(registration)
+            if (original.get("local_site_key") != self._mapper.site_key
+                    or registration.get("device_key") != self._mapper.device_key
+                    or registration["command_uuid"] != command_uuid
+                    or registration["actuator_key"] != command["actuator_key"]
+                    or original.get("local_intent_hash") != digest):
+                raise ProtocolViolation("local original identity or hash mismatch")
+            receipt = await self._central_api.register_local_command(
+                registration, site_key=original["local_site_key"]
+            )
+            validate_receipt(receipt, registration=registration)
+        except AuthenticationError:
+            raise  # Current device authority failed; never fall back to a human login.
+        except TransientAdapterError as error:
+            self._defer([item["id"]], now=now, error=error)
+            return  # Unrelated events can still drain this tick.
+        except (ConflictAdapterError, PermanentAdapterError, ProtocolViolation, KeyError):
+            with self._store.transaction():
+                self._store.block_local_command_registration(item["id"], error_code="registration.intervention_required")
+                self._store.append_journal("local_command.registration_blocked",
+                                           {"code": "registration.intervention_required"}, aggregate_id=command_uuid)
+            return
+        with self._store.transaction():
+            self._store.record_local_command_receipt(item["id"], receipt)
+            self._store.append_journal("local_command.registered", {"intent_hash": receipt["intent_hash"]},
+                                       aggregate_id=command_uuid)
 
     def _defer(
         self, item_ids: Sequence[int], *, now: datetime, error: TransientAdapterError

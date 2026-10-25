@@ -8,6 +8,7 @@ from typing import Any
 
 from ..domain.errors import ProtocolViolation, StoreError
 from ..domain.sync_v1 import batch_uuid_for, event_uuid_for, validate_batch
+from ..domain.local_command_registration import validate_receipt
 from ..ports.event_store import EventStore
 
 
@@ -33,12 +34,20 @@ class SyncV1EventMapper:
         self._site_key = site_key
         self._device_key = device_key
 
+    @property
+    def site_key(self) -> str:
+        return self._site_key
+
+    @property
+    def device_key(self) -> str:
+        return self._device_key
+
     def pending_batch(
         self, *, limit: int = 100, due_at: str | None = None
     ) -> MappedSyncBatch | None:
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("sync v1 event limit must be between 1 and 100")
-        records = list(self._store.pending_outbox(1000))
+        records = list(self._store.pending_sync_outbox(1000))
         telemetry_items = [item for item in records if item["topic"] == "telemetry"]
         events: list[Mapping[str, Any]] = []
         item_ids_by_event: dict[str, tuple[int, ...]] = {}
@@ -49,6 +58,17 @@ class SyncV1EventMapper:
                 continue
             if not _is_due(item, due_at):
                 break
+            if item["topic"] in {"command_received", "command_accepted", "command_result"}:
+                command = self._store.command_record(item["payload"].get("command_uuid", ""))
+                if command is not None and command["origin"] == "smart_rule":
+                    registration = self._store.local_command_registration(command["command_uuid"])
+                    if registration is None or registration["receipt"] is None:
+                        continue
+                    original = command["payload"]
+                    if (original.get("local_site_key") != self._site_key
+                            or original["local_registration"].get("device_key") != self._device_key):
+                        raise ProtocolViolation("local command result identity mismatch")
+                    validate_receipt(registration["receipt"], registration=original["local_registration"])
             event, covered = self._map_item(item, telemetry_items)
             event_uuid = str(event["event_uuid"])
             events.append(event)

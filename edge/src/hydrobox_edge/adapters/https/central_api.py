@@ -27,6 +27,7 @@ from ...domain.errors import (
     TransientAdapterError,
 )
 from ...domain.sync_v1 import validate_batch
+from ...domain.local_command_registration import validate_registration, validate_receipt
 from ...domain.smart_rules import SmartRuleDefinition
 from ...ports.central_api import SmartRulePage
 from ...security import InsecurePermissionsError, require_private_file
@@ -110,6 +111,20 @@ class HttpsCentralApi:
         if [str(receipt["event_uuid"]) for receipt in receipts] != expected:
             raise ProtocolViolation("sync receipt identities or order do not match the submitted batch")
         return receipts
+
+    async def register_local_command(self, registration: Mapping[str, Any], *, site_key: str) -> Mapping[str, Any]:
+        if site_key != self._config.site_id:
+            raise ProtocolViolation("local registration site mismatch")
+        validate_registration(registration, expected_device_key=self._config.device_id)
+        response = await self._request_response(
+            "POST", self._site_path("sync/local-commands"), body=_json_bytes(registration),
+            headers={"Content-Type": "application/json", "Idempotency-Key": registration["command_uuid"]},
+        )
+        data, _ = _success_envelope(response.body, paged=False)
+        validate_receipt(data, registration=registration)
+        if response.status != (201 if data["status"] == "registered" else 200):
+            raise ProtocolViolation("local registration HTTP status mismatch")
+        return dict(data)
 
     async def fetch_commands(
         self, cursor: str | None

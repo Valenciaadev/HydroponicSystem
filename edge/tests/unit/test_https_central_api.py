@@ -18,6 +18,7 @@ from hydrobox_edge.domain.errors import (
     TransientAdapterError,
 )
 from hydrobox_edge.security import InsecurePermissionsError
+from hydrobox_edge.domain.local_command_registration import intent_hash
 
 
 FIXTURES = (
@@ -114,6 +115,67 @@ class HttpsCentralApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(request.get_header("Idempotency-key"), self.batch["batch_uuid"])
         self.assertEqual(json.loads(request.data), self.batch)
         await adapter.close()
+
+    def registration(self):
+        path = Path(__file__).parents[3] / "protocol/local-command/v1/golden_registrations.json"
+        return json.loads(path.read_text(encoding="utf-8"))["valid"][1]["registration"]
+
+    async def test_registers_local_fact_with_same_tls_auth_and_original_uuid(self):
+        registration = self.registration()
+        for status, code in (("registered", 201), ("duplicate", 200)):
+            receipt = {"command_uuid": registration["command_uuid"], "status": status,
+                       "intent_hash": intent_hash(registration), "registered_at": registration["admitted_at"]}
+            opener = FakeOpener(FakeResponse(_success(receipt), status=code))
+            adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+            await adapter.connect()
+            self.assertEqual(await adapter.register_local_command(registration, site_key="university-lab"), receipt)
+            request, timeout = opener.requests[0]
+            self.assertTrue(request.full_url.endswith("/api/v1/sites/university-lab/sync/local-commands"))
+            self.assertEqual(request.get_header("Idempotency-key"), registration["command_uuid"])
+            self.assertEqual(request.get_header("Authorization"), "Bearer test-bearer-token")
+            self.assertEqual(timeout, 9)
+            self.assertEqual(json.loads(request.data), registration)
+            await adapter.close()
+
+    async def test_local_fact_cannot_be_retargeted_before_http(self):
+        opener = FakeOpener()
+        adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+        await adapter.connect()
+        with self.assertRaises(ProtocolViolation):
+            await adapter.register_local_command(self.registration(), site_key="other-site")
+        registration = self.registration()
+        registration["device_key"] = "other_device"
+        with self.assertRaises(ProtocolViolation):
+            await adapter.register_local_command(registration, site_key="university-lab")
+        self.assertEqual(opener.requests, [])
+        await adapter.close()
+
+    async def test_local_fact_requires_bound_receipt_and_correct_http_status(self):
+        registration = self.registration()
+        receipt = {"command_uuid": registration["command_uuid"], "status": "registered",
+                   "intent_hash": intent_hash(registration), "registered_at": registration["admitted_at"]}
+        for body, status in (({**receipt, "intent_hash": "0" * 64}, 201), (receipt, 200),
+                             ({**receipt, "status": "accepted"}, 201)):
+            opener = FakeOpener(FakeResponse(_success(body), status=status))
+            adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+            await adapter.connect()
+            with self.assertRaises(ProtocolViolation):
+                await adapter.register_local_command(registration, site_key="university-lab")
+            await adapter.close()
+
+    async def test_local_fact_preserves_auth_conflict_and_retry_after_categories(self):
+        for code, error_type in ((401, AuthenticationError), (403, AuthenticationError),
+                                 (409, ConflictAdapterError), (422, PermanentAdapterError),
+                                 (429, RateLimitedError), (503, TransientAdapterError)):
+            opener = FakeOpener(HTTPError("https://example.invalid", code, "not logged", {"Retry-After": "12"}, None))
+            adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+            await adapter.connect()
+            with self.assertRaises(error_type) as caught:
+                await adapter.register_local_command(self.registration(), site_key="university-lab")
+            if code == 429:
+                self.assertEqual(caught.exception.retry_after_seconds, 12)
+            self.assertEqual(len(opener.requests), 1)
+            await adapter.close()
 
     async def test_fetches_a_scoped_command_page_and_preserves_opaque_cursor(self):
         command = json.loads(

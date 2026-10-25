@@ -14,6 +14,7 @@ from typing import Any
 
 from ...domain.errors import StoreError
 from ...domain.local_recovery import RecoveryCredential, RecoveryGuard, parse_utc
+from ...domain.local_command_registration import OUTBOX_TOPIC, registration_key, validate_receipt
 from ...security import (
     InsecurePermissionsError,
     prepare_private_database,
@@ -21,7 +22,7 @@ from ...security import (
 )
 
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -194,6 +195,12 @@ CREATE TABLE local_recovery (
 );
 """
 
+_MIGRATION_8 = """
+ALTER TABLE outbox ADD COLUMN command_uuid TEXT;
+CREATE INDEX idx_outbox_command ON outbox(command_uuid, topic, status);
+CREATE INDEX idx_outbox_topic_due ON outbox(topic, status, next_attempt_at, id);
+"""
+
 _MIGRATIONS = {
     1: _MIGRATION_1,
     2: _MIGRATION_2,
@@ -202,6 +209,7 @@ _MIGRATIONS = {
     5: _MIGRATION_5,
     6: _MIGRATION_6,
     7: _MIGRATION_7,
+    8: _MIGRATION_8,
 }
 
 
@@ -403,6 +411,8 @@ class SQLiteEventStore:
             raise ValueError("command_uuid is required")
         if origin not in {"external", "smart_rule"}:
             raise ValueError("unsupported command origin")
+        if origin == "smart_rule" and payload.get("local_registration") is not None and not self._transaction_depth:
+            raise StoreError("local command admission requires owner transaction")
         if actuator_key is not None and (
             not isinstance(actuator_key, str) or not actuator_key
         ):
@@ -433,6 +443,9 @@ class SQLiteEventStore:
             or row["actuator_key"] != actuator_key
         ):
             raise StoreError("command idempotency conflict")
+        if origin == "smart_rule" and payload.get("local_registration") is not None:
+            self.enqueue_outbox(OUTBOX_TOPIC, {"command_uuid": command_uuid},
+                                registration_key(command_uuid))
         return _command_row(row)
 
     def transition_command(
@@ -1045,8 +1058,9 @@ class SQLiteEventStore:
             raise ValueError("topic and idempotency_key are required")
         try:
             cursor = self._execute(
-                "INSERT INTO outbox(topic, payload_json, idempotency_key, created_at) VALUES (?, ?, ?, ?)",
-                (topic, _canonical_json(payload), idempotency_key, _utc_now()),
+                "INSERT INTO outbox(topic, payload_json, idempotency_key, created_at, command_uuid) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (topic, _canonical_json(payload), idempotency_key, _utc_now(), _command_link(topic, payload)),
                 allow_integrity_error=True,
             )
         except sqlite3.IntegrityError:
@@ -1060,7 +1074,7 @@ class SQLiteEventStore:
         return int(cursor.lastrowid)
 
     def pending_outbox(
-        self, limit: int, *, due_at: str | None = None
+        self, limit: int, *, due_at: str | None = None, topic: str | None = None
     ) -> Iterator[Mapping[str, Any]]:
         if limit < 1 or limit > 1000:
             raise ValueError("limit must be between 1 and 1000")
@@ -1068,10 +1082,13 @@ class SQLiteEventStore:
             raise ValueError("due_at must be a nonempty timestamp when present")
         due_clause = "" if due_at is None else "AND (next_attempt_at IS NULL OR next_attempt_at <= ?) "
         parameters: tuple[Any, ...] = (limit,) if due_at is None else (due_at, limit)
+        topic_clause = "" if topic is None else "AND topic = ? "
+        if topic is not None:
+            parameters = (*parameters[:-1], topic, limit)
         rows = self._execute(
             "SELECT id, topic, payload_json, idempotency_key, attempts, created_at, "
             "next_attempt_at, last_error_code, receipt_status, receipt_json, terminal_at "
-            "FROM outbox WHERE status = 'pending' " + due_clause + "ORDER BY id LIMIT ?",
+            "FROM outbox WHERE status = 'pending' " + due_clause + topic_clause + "ORDER BY id LIMIT ?",
             parameters,
         ).fetchall()
         for row in rows:
@@ -1085,6 +1102,60 @@ class SQLiteEventStore:
                 "next_attempt_at": row["next_attempt_at"],
                 "last_error_code": row["last_error_code"],
             }
+
+    def pending_sync_outbox(self, limit: int) -> Iterator[Mapping[str, Any]]:
+        """Filter dependent results BEFORE LIMIT, so local conflicts cannot starve telemetry."""
+        if type(limit) is not int or not 1 <= limit <= 1000:
+            raise ValueError("sync outbox limit must be between 1 and 1000")
+        rows = self._execute(
+            "SELECT o.id FROM outbox o WHERE o.status = 'pending' AND o.topic <> ? "
+            "AND NOT EXISTS (SELECT 1 FROM command_inbox c WHERE c.command_uuid = o.command_uuid "
+            "AND c.origin = 'smart_rule' AND NOT EXISTS (SELECT 1 FROM outbox r "
+            "WHERE r.idempotency_key = ? || c.command_uuid AND r.topic = ? "
+            "AND r.status = 'sent' AND r.receipt_status IN ('accepted', 'duplicate') "
+            "AND r.receipt_json IS NOT NULL)) ORDER BY o.id LIMIT ?",
+            (OUTBOX_TOPIC, registration_key(""), OUTBOX_TOPIC, limit),
+        ).fetchall()
+        for row in rows:
+            yield self.outbox_record(int(row["id"]))
+
+    def local_command_registration(self, command_uuid: str) -> Mapping[str, Any] | None:
+        row = self._execute("SELECT id FROM outbox WHERE topic = ? AND idempotency_key = ?",
+                            (OUTBOX_TOPIC, registration_key(command_uuid))).fetchone()
+        return None if row is None else self.outbox_record(int(row["id"]))
+
+    def record_local_command_receipt(self, item_id: int, receipt: Mapping[str, Any]) -> None:
+        item = self.outbox_record(item_id)
+        if item is None or item["topic"] != OUTBOX_TOPIC or not self._transaction_depth:
+            raise StoreError("local receipt requires registration and owner transaction")
+        command = self.command_record(item["payload"]["command_uuid"])
+        if command is None or command["origin"] != "smart_rule":
+            raise StoreError("local receipt lacks original intent")
+        validate_receipt(receipt, registration=command["payload"]["local_registration"])
+        raw = _canonical_json(receipt)
+        if item["status"] == "sent":
+            if item["receipt"] != receipt:
+                raise StoreError("conflicting local command receipt")
+            return
+        # receipt_status describes delivery in the shared queue, NOT physical ACK.
+        # Preserve the actual registered/duplicate receipt verbatim in receipt_json.
+        self._execute(
+            "UPDATE outbox SET status = 'sent', receipt_status = ?, receipt_json = ?, "
+            "terminal_at = ?, next_attempt_at = NULL, last_error_code = NULL WHERE id = ?",
+            ("accepted" if receipt["status"] == "registered" else "duplicate", raw,
+             receipt["registered_at"], item_id),
+        )
+
+    def block_local_command_registration(self, item_id: int, *, error_code: str) -> None:
+        item = self.outbox_record(item_id)
+        if (not self._transaction_depth or item is None or item["topic"] != OUTBOX_TOPIC
+                or item["status"] != "pending"):
+            raise StoreError("local registration block requires pending item and owner transaction")
+        self._execute(
+            "UPDATE outbox SET status = 'sent', receipt_status = 'rejected', "
+            "last_error_code = ?, terminal_at = ? WHERE id = ?",
+            (error_code, _utc_now(), item_id),
+        )
 
     def outbox_record(self, item_id: int) -> Mapping[str, Any] | None:
         row = self._execute(
@@ -1160,6 +1231,9 @@ class SQLiteEventStore:
     ) -> None:
         if type(item_id) is not int or item_id < 1:
             raise ValueError("outbox item id must be a positive integer")
+        item = self.outbox_record(item_id)
+        if item is not None and item["topic"] == OUTBOX_TOPIC:
+            raise StoreError("local registrations require their own validated receipt")
         status = receipt.get("status")
         if status not in {"accepted", "duplicate", "rejected"}:
             raise ValueError("unsupported sync receipt status")
@@ -1268,21 +1342,44 @@ class SQLiteEventStore:
         if version_table is not None:
             existing_version = int(existing[0])
         for version in range(existing_version + 1, SCHEMA_VERSION + 1):
-            timestamp = _utc_now().replace("'", "''")
-            script = (
-                "BEGIN IMMEDIATE;\n"
-                + _MIGRATIONS[version]
-                + f"\nINSERT INTO edge_schema_versions(version, applied_at) "
-                f"VALUES ({version}, '{timestamp}');\nCOMMIT;"
-            )
             try:
-                connection.executescript(script)
-            except sqlite3.Error:
+                connection.executescript("BEGIN IMMEDIATE;\n" + _MIGRATIONS[version])
+                if version == 8:
+                    self._migrate_command_links(connection)
+                connection.execute("INSERT INTO edge_schema_versions(version, applied_at) VALUES (?, ?)",
+                                   (version, _utc_now()))
+                connection.execute("COMMIT")
+            except BaseException:
                 if connection.in_transaction:
                     connection.execute("ROLLBACK")
                 raise
         if self.schema_version != SCHEMA_VERSION:
             raise StoreError(f"unsupported Edge store schema version {self.schema_version}")
+
+    def _migrate_command_links(self, connection: sqlite3.Connection) -> None:
+        # Python JSON avoids requiring an optional SQLite JSON extension on Jetson.
+        for row in connection.execute("SELECT id, topic, payload_json FROM outbox"):
+            payload = _migration_payload(row["payload_json"])
+            connection.execute("UPDATE outbox SET command_uuid = ? WHERE id = ?",
+                               (_command_link(row["topic"], payload), row["id"]))
+        for row in connection.execute(
+            "SELECT command_uuid, payload_json, received_at FROM command_inbox WHERE origin = 'smart_rule'"
+        ):
+            payload = _migration_payload(row["payload_json"])
+            if isinstance(payload.get("local_registration"), dict):
+                # Only copy already recorded facts from v7; NEVER invent an actor.
+                connection.execute(
+                    "INSERT INTO outbox(topic, payload_json, idempotency_key, created_at, command_uuid) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (OUTBOX_TOPIC, _canonical_json({"command_uuid": row["command_uuid"]}),
+                     registration_key(row["command_uuid"]), row["received_at"], row["command_uuid"]),
+                )
+            else:
+                connection.execute(
+                    "INSERT INTO journal(event_type,aggregate_id,payload_json,created_at) VALUES (?, ?, ?, ?)",
+                    ("local_command.registration_unavailable", row["command_uuid"],
+                     _canonical_json({"code": "registration.provenance_unavailable"}), _utc_now()),
+                )
 
     def _require_connection(self) -> sqlite3.Connection:
         if self._connection is None:
@@ -1313,6 +1410,23 @@ def _canonical_json(payload: Mapping[str, Any]) -> str:
         return json.dumps(payload, separators=(",", ":"), sort_keys=True, ensure_ascii=True, allow_nan=False)
     except (TypeError, ValueError) as error:
         raise ValueError("payload must be JSON serializable") from error
+
+
+def _command_link(topic: str, payload: Mapping[str, Any]) -> str | None:
+    if topic in {OUTBOX_TOPIC, "command_received", "command_accepted", "command_result"}:
+        value = payload.get("command_uuid")
+        return value if isinstance(value, str) and value else None
+    return None
+
+
+def _migration_payload(raw: str) -> Mapping[str, Any]:
+    try:
+        payload = json.loads(raw)
+    except (ValueError, TypeError):
+        raise StoreError("malformed Edge payload during upgrade") from None
+    if not isinstance(payload, Mapping):
+        raise StoreError("malformed Edge payload during upgrade")
+    return payload
 
 
 def _utc_now() -> str:

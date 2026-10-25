@@ -22,7 +22,7 @@ from hydrobox_edge.application.sync_coordinator import SyncCoordinator
 from hydrobox_edge.application.sync_v1_mapper import SyncV1EventMapper
 from hydrobox_edge.config import EdgeConfig
 from hydrobox_edge.domain.errors import TransientAdapterError
-from hydrobox_edge.domain.local_command_registration import validate_receipt
+from hydrobox_edge.domain.local_command_registration import validate_receipt, intent_hash
 from hydrobox_edge.domain.sync_v1 import canonical_json
 
 
@@ -212,6 +212,39 @@ class SyncWebCrossRepoHarnessTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(snapshot["mqtt_outbox_count"], 0)
         self.assertEqual(snapshot["fan_desired_state"], 0)
         self.assertIsNone(self.store.command_record(intent["command_uuid"]))
+
+    async def test_sync_registers_original_fact_before_result_after_response_loss_and_restart(self):
+        fixtures = json.loads((DESKTOP_ROOT / "protocol/local-command/v1/golden_registrations.json").read_text(encoding="utf-8"))
+        intent = fixtures["valid"][1]["registration"]
+        intent["actuator_key"] = "fan"
+        intent["admitted_at"] = NOW_ISO
+        uuid = intent["command_uuid"]
+        original = {"local_registration": intent, "local_intent_hash": intent_hash(intent), "local_site_key": SITE_KEY}
+        with self.store.transaction():
+            self.store.register_command(uuid, original, origin="smart_rule", actuator_key="fan")
+        result_id = self.store.enqueue_outbox("command_result", {
+            "command_uuid": uuid, "status": "expired", "code": "COMMAND_EXPIRED_LOCAL", "uptime_ms": 100,
+        }, f"command:{uuid}:expired")
+        self.opener.drop_response_after_send = True
+        result = await self._sync(self.store).flush_once()
+        self.assertEqual(result.attempted, 0)
+        self.assertEqual(self.bridge.snapshot()["local_registrations"], 1)
+        self.assertEqual(self.bridge.snapshot()["sync_events"], 0)
+        self.assertEqual(self.store.outbox_record(result_id)["attempts"], 0)
+        self.store.close()
+        self.store = self._open_store(self.database_path)
+        self.clock.advance_ms(1_000)
+        result = await self._sync(self.store).flush_once()
+        self.assertEqual((result.accepted, result.rejected), (1, 0))
+        saved = self.store.local_command_registration(uuid)
+        self.assertEqual(saved["receipt"]["status"], "duplicate")
+        validate_receipt(saved["receipt"], registration=intent)
+        self.assertEqual(self.bridge.snapshot()["local_registrations"], 1)
+        self.assertEqual(self.bridge.snapshot()["sync_events"], 1)
+        self.assertEqual(self.bridge.snapshot()["mqtt_outbox_count"], 0)
+        self.assertEqual(self.bridge.snapshot()["fan_desired_state"], 0)
+        self.assertEqual(self.store.command_record(uuid)["payload"], original)
+        self.assertEqual(self.store.command_attempt_count(uuid), 0)
 
     async def test_reconciles_catch_up_retry_restart_duplicates_and_mixed_receipts(self):
         catch_up = self._catch_up(self.store)
