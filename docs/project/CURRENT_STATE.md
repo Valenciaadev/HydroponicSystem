@@ -1,48 +1,43 @@
 # HydroBox — Estado actual
 
-**Checkpoint 2026-10-24 — registro publicado; auditoría de arbitraje terminada.**
-Rama feature/db-v2; push autorizado ecc259d/00ec5a2 cumplido, publicado00ec5a2.
-Nuevo LOCAL4a7a68c corrige recuperación de reglas, más continuidad. Web66b1333/
-Mobile196229b sin cambios y limpios. No contratos, SQL, DB del usuario, servidor,
-credenciales, Jetson ni hardware modificados. CI propia40146797973 sobre00ec5a2
-TERMINADA: Verify ecosystem integration spine SUCCESS; job/global FAILURE solo
-uploader/cuota2026-10-25T00:44:49Z. Protocol18, Edge397/9 skips9.058s, peer2,
-Desktop2356/9 skips247.133s, MariaDB registro5/34, Web200/2674 PASS; harness real4
-PASS1.385s, Android BUILD SUCCESSFUL9m3s y spine8 pasos PASS. Sin rerun/borrado/
-pago ni verde integral. CI NO cubre nuevo4a7a68c local.
+**Checkpoint 2026-10-24 — contrato causal de autoridad preparado, inactivo.**
+Rama feature/db-v2; push autorizado4a7a68c/e5eba23 cumplido. Nuevos LOCALES
+Web5e203a7 (feature-valencia) y Desktop05165e3, más continuidad en este commit.
+Mobile196229b sin cambios. Sin SQL, DB del usuario, servidor, credenciales,
+Jetson ni hardware modificados; sin endpoint/MQTT v2/WRITE humano activados.
 
-Auditoría actual en DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md: DEC-076 suprime reglas
-con hold externo300s, pero no arbitra órdenes externas entre sí. Diagnóstico
-sintético real del coordinador: fan ON→OFF y recuperación800ms sin ACK genera
-wires1,0,1,0. No prueba ejecución física; sí ausencia de barrera por autoridad.
-CommandHandoffBlocked difiere MQTT, no rechaza terminalmente. TTL/dedupe no
-prueban que una orden remota en tránsito sea posterior a la intervención local.
+CI propia40151191083 sobree5eba23 TERMINADA: Verify ecosystem integration spine
+SUCCESS; job/global FAILURE SOLO uploader/cuota. Protocol18, Edge400/9 skips
+8.888s, peer2, Desktop2356/9 skips244.731s, MariaDB registro5/34 PASS; harness real4
+PASS1.287s, Android BUILD SUCCESSFUL8m53s y spine8 pasos PASS. Sin rerun/borrado/
+pago ni verde integral. Esta CI NO cubre los nuevos contratos locales.
 
-Política aceptada explícitamente DEC-095: prioridad manual local cinco minutos
-por actuador y devolución automática a reglas/horarios actuales; resto sigue
-operativo. Rechazo durable de conflictos remotos, nunca ejecución tardía; resolver
-órdenes iniciadas ambiguas antes de otra contradictoria. Falta especificar fence/
-precondición verificable API–Edge, no ordenar por relojes ni alterar MQTT v1
-silenciosamente. No activar WRITE humano antes de esa barrera. No nueva decisión
-de duración pendiente: el usuario eligió cinco minutos y devolución automática.
+DEC-095 sigue aceptada: prioridad local cinco minutos por actuador y devolución
+automática. Web5e203a7/Desktop05165e3 preparan schema, fixtures idénticos y
+validadores puros: cambios UUID enlazados por predecesor (no orden UTC), receipt
+ligado al hash original y command-request v2 con precondición por actuador.
+Renovar generación también al terminar intervención impide aceptar mensajes
+creados durante ella. MQTT v1/registro DEC-094 y serial quedan intactos.
+No autorización humana ni timer/persistencia/ejecución implementados por validar
+este DTO. Canon: Web/docs/sync/control-authority/v1/README.md; auditoría/evidencia
+en DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md. No API nueva fuera del backend existente.
 
-4a7a68c aplica DEC-076 también a reenvío de smart_rule, no solo al runner:
-nueve líneas, misma consulta/tabla. Tres regresiones (la principal falla antes
-del fix): hold durable tras reopen, permite QUERY/no fake terminal, scope por
-actuador y StoreError sin bypass.79 focales Windows PASS4.317s. Edge400 completo:
-Windows356 PASS/44 skips29.282s; Linux393 PASS/7 skips61.652s; compile/diff PASS.
-Contratos/frontera9 PASS0.503s.
-Primera Linux400 falló por timeout READY simulado;20 focales instrumentadas PASS
-41.032s y completa con tracing PASS sin cambiar deadlines. Causa estable no
-determinada, incidencia NO resuelta; detalle auditoría. No replay físico probado.
+16 casos nuevos por runtime;478 Laravel/4336 PASS Windows19.62s,31 focales PHP
+Linux/308 PASS20.96s. Edge416 enumerados: Windows372 PASS/44 skips25.975s;
+Linux nativo/copia temporal409 PASS/7 skips20.456s. Montaje Windows inicial:
+dos timeouts de arranque95.848s; contraste nativo primero falló por copia
+incompleta sin services, corregida SIN editar tests. No causa única confirmada,
+no timeouts ampliados ni skips nuevos; no declarar resuelta la incidencia.
+Contratos/frontera10 PASS0.663s; ocho checks espejos/manifiesto PASS. Compile/Pint/
+diff PASS. Pin de CI ahora Web5e203a7 y perfil incluye sus16 pruebas; no job nuevo.
 
-Siguiente: push4a7a68c + continuidad solo con aprobación, propia CI; después
-preparar contrato aditivo de generación por actuador al CREAR orden central,
-conservada por MQTT/catch-up y renovada al iniciar/terminar intervención. Sin
-reetiquetar órdenes antiguas con la versión actual, tocar DEC-094 o habilitar
-WRITE prematuro. Solo luego productores/rechazos/admisión/UI manual simulada.
-Sin nuevas colas/owners ni dependencia del botón Actualizar.
-#27/Fase31 OPEN; cámara/calendarios/HIL/manuales/aceptación siguen pendientes.
+Siguiente: solicitar push Web5e203a7 PRIMERO y Desktop05165e3+continuidad después,
+verificar sus CI. Luego preparar almacenamiento transaccional de autoridad/recibos
+y precondición original, con fresh+upgrade/rollback en DB temporales antes del
+endpoint/productores. Releer instaladores reales antes de SQL. Posteriormente
+admisión/rechazos v2, timer/restart e IPC/UI manual simulados, sin bypass v1 ni
+re-etiquetar órdenes antiguas. #27/Fase31 OPEN; cámara/calendarios/HIL/manuales/
+aceptación siguen pendientes. Ninguna acción Jetson requerida ahora.
 
 **Corte anterior (registro ecc259d, ya publicado con00ec5a2):**
 

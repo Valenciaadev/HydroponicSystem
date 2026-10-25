@@ -1779,8 +1779,11 @@ vencimiento; polling/duplicar UUID no lo renuevan. Rechazar también órdenes
 remotas antiguas que lleguen después. Resolver evidencia de una orden ya
 iniciada antes de admitir otra contradictoria, sin cancelación/ACK fingidos.
 Limitar primer WRITE a set_state reversible, misma autoridad/coordinador/store.
-Contrato de precondición API–Edge, persistencia/reconexión y UI WRITE aún pendientes;
-no están implementados por aceptar esta política. DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md
+Contrato puro de precondición API–Edge preparado localmente en Web5e203a7/
+Desktop05165e3: UUIDs causales por actuador, recibos ligados y command-request v2,
+sin alterar lectores v1. Persistencia/reconexión, endpoint, timer y UI WRITE aún
+pendientes; no están implementados por aceptar esta política o validar un DTO.
+DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md
 documenta hallazgos, fix de DEC-076 separado y siguiente contrato mínimo.
 Sin deployment, hardware, provisión ni cambios incompatibles autorizados.
 

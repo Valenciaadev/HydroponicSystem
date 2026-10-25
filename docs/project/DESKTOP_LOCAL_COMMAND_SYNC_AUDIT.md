@@ -1,6 +1,58 @@
 # Órdenes nacidas en Edge: auditoría y siguiente cambio mínimo
 
-## Corte vigente2026-10-24 — registro publicado; arbitraje WRITE pendiente
+## Corte vigente2026-10-24 — contrato de autoridad preparado, todavía inactivo
+
+Push4a7a68c/e5eba23 cumplido; propia CI40151191083 sobree5eba23 terminó con spine
+SUCCESS y job/global FAILURE solo uploader/cuota. Edge400/9 skips8.888s,
+Desktop2356/9 skips244.731s, Protocol18/peer2/MariaDB registro5/34 PASS;
+harness real4 PASS1.287s, Android BUILD SUCCESSFUL8m53s y spine8 pasos PASS.
+Sin reintentos remotos, borrados o pago. No cubre los contratos nuevos.
+
+Web5e203a7/Desktop05165e3 LOCALES implementan schema/fixtures espejados y
+validadores puros de control-authority v1 + command-request v2. Especificación
+canónica: `Web/docs/sync/control-authority/v1/README.md`; copia JSON Desktop en
+`protocol/control-authority/v1/`. No listener, API activa, DB nueva, temporizador,
+producer, writer MQTT o permiso humano añadidos. No cambia v1/DEC-094/serial.
+
+Una generación opaca UUID enlaza al predecesor exacto por sitio/dispositivo/
+actuador. Inicialización, intervención y devolución automática son cambios
+distintos; otra orden humana NUEVA puede renovar, repetir UUID/polling no.
+Receipt validado liga UUID/hash original, no ACK ni vigencia de cabeza actual.
+Precondición en command-request v2 debe guardarse al crear la solicitud; una
+versión anterior o local falla aunque el mensaje conserve TTL. Cambiar también
+la versión al devolver a automático invalida órdenes creadas durante el periodo.
+No ordenar relojes/UUIDs, rebasar silenciosamente ni convertir v1 recibido a v2.
+Estos tests no prueban que una DB ya lo persista o que un actuador lo ejecute.
+
+Verificación:16 pruebas nuevas Python y16 PHP con mismos goldens/hashes,28
+mutaciones inválidas compartidas y10 escenarios causales.478 Laravel/4336 PASS
+Windows19.62s;31 focales PHP Linux/308 PASS20.96s (contrato, registro y MQTT).
+El perfil Linux readonly emitió warning de cache Pest al terminar; tests PASS,
+sin hacer escribible vendor. Edge416 completos: Windows372 PASS/44 skips25.975s;
+Linux en filesystem nativo409 PASS/7 skips20.456s. Contratos/frontera10 PASS0.663s,
+ocho checks de espejo/manifiesto PASS; compileall/Pint/diff PASS. Sin frontend,
+SQL, dependencias, Core persistente, Mobile, hardware o Jetson modificados.
+CI existente agrega mirrors/pin inmutable de Web y su test; no workflow nuevo.
+
+Incidencias de esta verificación (no ocultar): primer test Python intentaba
+fracción .1, no admitida por ISO parser Python3.10/v1; contrato nuevo se concretó
+sin fracción/con3/con6, preservando precisión canónica existente y sin cambiar v1.
+Primera llamada PHP restringida no pudo abrir bootstrap; ejecución nativa
+autorizada pasó sin instalar/cambiar vendor. Linux desde montaje Windows:
+dos timeouts de arranque simulado (admin parent y endpoint fallido),416 casos/
+95.848s; ninguno en el contrato nuevo. Contraste temporal nativo inicial omitía
+services/local_read_client.py y terminó con ocho errores29.104s, incluidos fallos
+al cargar ese cliente. Incluir services corrigió la copia, no los tests, y416
+pasó20.456s. Se mantuvieron
+debug, asserts, deadlines y skips. El contraste muestra sensibilidad al entorno,
+no demuestra causa única ni resuelve definitivamente la incidencia de arranque.
+
+Pendiente de autorización push de ambos repos y CI propia. Después: storage
+durable/recibos/cabeza por actuador y precondición original con instalación/upgrade
+temporal; solo después endpoint/orden de publicación, v2 ingreso/rechazos,
+timer/restart y admisión IPC/UI. No hay WRITE humano ni aceptación física nueva.
+
+## Corte anterior2026-10-24 — registro publicado; auditoría de arbitraje
 
 Desktopecc259d/00ec5a2 PUBLICADOS en feature/db-v2; registro original y recibo
 durable antes de resultados implementados. La auditoría histórica de secciones

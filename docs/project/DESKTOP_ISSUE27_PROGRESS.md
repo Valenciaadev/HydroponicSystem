@@ -16,9 +16,11 @@ durable antes de resultados en Sync existente, SQLite Edge v8 aditivo sin tabla
 nueva.397 casos por plataforma y harness Laravel real4 PASS; telemetría ajena
 sigue tras conflictos locales. Sin DB real, WRITE manual ni hardware activos.
 Push00ec5a2 cumplido, CI propia40146797973 en CURRENT_STATE. Arbitraje auditado;
-política cinco minutos/devolución automática aceptada DEC-095. Fix local4a7a68c
+política cinco minutos/devolución automática aceptada DEC-095. Fix publicado4a7a68c
 impide que recuperación de reglas eluda hold externo (400 casos por plataforma);
-no habilita WRITE. Contrato aditivo de precondición por actuador siguiente;
+no habilita WRITE. Contrato aditivo puro preparado LOCAL Web5e203a7/Desktop05165e3;
+416 Edge/478 Laravel verificados, no endpoints/control activos. Sigue publicación/
+CI propia y storage transaccional de autoridad, con fresh/upgrade temporales;
 DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md detalla diagnóstico y límites.
 DESKTOP_LOCAL_COMMAND_STORAGE.md detalla evidencia/gates. #27 sigue abierta.
 Los apartados siguientes conservan el historial de cortes anteriores.
