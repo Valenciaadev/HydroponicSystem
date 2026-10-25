@@ -14,6 +14,7 @@ from .sync_v1 import (
 
 SCHEMA = "hydrobox.local-command-registration.v1"
 OUTBOX_TOPIC = "local_command_registration"
+LOCAL_ORIGINS = frozenset({"smart_rule", "local_recovery"})
 REVERSIBLE_ACTUATORS = frozenset({"water_pump", "led_lamp", "fan"})
 _FIELDS = frozenset({
     "schema", "device_key", "command_uuid", "actuator_key", "command_key",

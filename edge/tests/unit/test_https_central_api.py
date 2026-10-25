@@ -19,6 +19,7 @@ from hydrobox_edge.domain.errors import (
 )
 from hydrobox_edge.security import InsecurePermissionsError
 from hydrobox_edge.domain.local_command_registration import intent_hash
+from hydrobox_edge.domain import control_authority as authority
 
 
 FIXTURES = (
@@ -115,6 +116,61 @@ class HttpsCentralApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(request.get_header("Idempotency-key"), self.batch["batch_uuid"])
         self.assertEqual(json.loads(request.data), self.batch)
         await adapter.close()
+
+    def authority_change(self):
+        path = Path(__file__).parents[3] / "protocol/control-authority/v1/golden_authority.json"
+        value = json.loads(path.read_text())["valid"][0]["change"]
+        return {**value, "site_key": "university-lab"}
+
+    async def test_authority_uses_same_tls_bearer_uuid_body_and_bounded_timeout(self):
+        change = self.authority_change()
+        for status, code in (("registered", 201), ("duplicate", 200)):
+            receipt = {"change_uuid": change["change_uuid"], "change_hash": authority.change_hash(change),
+                       "status": status, "registered_at": change["occurred_at"]}
+            opener = FakeOpener(FakeResponse(_success(receipt), status=code))
+            adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+            await adapter.connect()
+            self.assertEqual(await adapter.register_control_authority(change), receipt)
+            request, timeout = opener.requests[0]
+            self.assertTrue(request.full_url.endswith("/api/v1/sites/university-lab/sync/control-authority"))
+            self.assertEqual(request.get_header("Idempotency-key"), change["change_uuid"])
+            self.assertEqual(request.get_header("Authorization"), "Bearer test-bearer-token")
+            self.assertEqual(json.loads(request.data), change)
+            self.assertEqual(timeout, 9)
+            await adapter.close()
+
+    async def test_authority_rejects_retargeting_or_invalid_contract_before_http(self):
+        opener = FakeOpener()
+        adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+        await adapter.connect()
+        for field, value in (("site_key", "other-site"), ("device_key", "other_device"), ("hold_ms", 0.0)):
+            with self.assertRaises(ProtocolViolation):
+                await adapter.register_control_authority({**self.authority_change(), field: value})
+        self.assertEqual(opener.requests, [])
+        await adapter.close()
+
+    async def test_authority_rejects_mismatched_receipt_or_http_status(self):
+        change = self.authority_change()
+        receipt = {"change_uuid": change["change_uuid"], "change_hash": authority.change_hash(change),
+                   "status": "registered", "registered_at": change["occurred_at"]}
+        for body, code in (({**receipt, "change_hash": "0" * 64}, 201), (receipt, 200), ({**receipt, "extra": 1}, 201)):
+            opener = FakeOpener(FakeResponse(_success(body), status=code))
+            adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+            await adapter.connect()
+            with self.assertRaises(ProtocolViolation):
+                await adapter.register_control_authority(change)
+            await adapter.close()
+
+    async def test_authority_preserves_transport_failure_categories_without_replay(self):
+        for code, expected in ((401, AuthenticationError), (403, AuthenticationError), (409, ConflictAdapterError),
+                               (422, PermanentAdapterError), (429, RateLimitedError), (503, TransientAdapterError)):
+            opener = FakeOpener(HTTPError("https://example.invalid", code, "not logged", {"Retry-After": "12"}, None))
+            adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+            await adapter.connect()
+            with self.assertRaises(expected):
+                await adapter.register_control_authority(self.authority_change())
+            self.assertEqual(len(opener.requests), 1)
+            await adapter.close()
 
     def registration(self):
         path = Path(__file__).parents[3] / "protocol/local-command/v1/golden_registrations.json"

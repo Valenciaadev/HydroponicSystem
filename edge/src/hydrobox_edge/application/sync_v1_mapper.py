@@ -8,7 +8,8 @@ from typing import Any
 
 from ..domain.errors import ProtocolViolation, StoreError
 from ..domain.sync_v1 import batch_uuid_for, event_uuid_for, validate_batch
-from ..domain.local_command_registration import validate_receipt
+from ..domain.local_command_registration import LOCAL_ORIGINS, validate_receipt
+from ..domain import control_authority as authority
 from ..ports.event_store import EventStore
 
 
@@ -60,7 +61,7 @@ class SyncV1EventMapper:
                 break
             if item["topic"] in {"command_received", "command_accepted", "command_result"}:
                 command = self._store.command_record(item["payload"].get("command_uuid", ""))
-                if command is not None and command["origin"] == "smart_rule":
+                if command is not None and command["origin"] in LOCAL_ORIGINS:
                     registration = self._store.local_command_registration(command["command_uuid"])
                     if registration is None or registration["receipt"] is None:
                         continue
@@ -69,6 +70,15 @@ class SyncV1EventMapper:
                             or original["local_registration"].get("device_key") != self._device_key):
                         raise ProtocolViolation("local command result identity mismatch")
                     validate_receipt(registration["receipt"], registration=original["local_registration"])
+                    if command["origin"] == "local_recovery":
+                        publication = self._store.local_command_authority(command["command_uuid"])
+                        if publication is None or publication["receipt"] is None:
+                            continue
+                        change = publication["payload"]
+                        if (change["command_uuid"] != command["command_uuid"] or change["site_key"] != self._site_key
+                                or change["device_key"] != self._device_key or change["actuator_key"] != command["actuator_key"]):
+                            raise ProtocolViolation("local result authority identity mismatch")
+                        authority.validate_receipt(publication["receipt"], change=change)
             event, covered = self._map_item(item, telemetry_items)
             event_uuid = str(event["event_uuid"])
             events.append(event)

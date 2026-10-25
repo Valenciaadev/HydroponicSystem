@@ -14,7 +14,8 @@ from typing import Any
 
 from ...domain.errors import StoreError
 from ...domain.local_recovery import RecoveryCredential, RecoveryGuard, parse_utc
-from ...domain.local_command_registration import OUTBOX_TOPIC, registration_key, validate_receipt
+from ...domain.local_command_registration import LOCAL_ORIGINS, OUTBOX_TOPIC, intent_hash, registration_key, validate_receipt
+from ...domain import control_authority as authority
 from ...security import (
     InsecurePermissionsError,
     prepare_private_database,
@@ -22,7 +23,7 @@ from ...security import (
 )
 
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -201,6 +202,42 @@ CREATE INDEX idx_outbox_command ON outbox(command_uuid, topic, status);
 CREATE INDEX idx_outbox_topic_due ON outbox(topic, status, next_attempt_at, id);
 """
 
+_MIGRATION_9 = """
+CREATE TABLE command_inbox_v9 (
+    command_uuid TEXT PRIMARY KEY,
+    payload_hash TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('received', 'accepted', 'completed', 'failed', 'expired')),
+    result_json TEXT,
+    received_at TEXT NOT NULL,
+    expires_at TEXT,
+    origin TEXT NOT NULL DEFAULT 'external' CHECK (origin IN ('external', 'smart_rule', 'local_recovery')),
+    actuator_key TEXT
+);
+INSERT INTO command_inbox_v9 SELECT command_uuid, payload_hash, payload_json, status,
+    result_json, received_at, expires_at, origin, actuator_key FROM command_inbox;
+DROP TABLE command_inbox;
+ALTER TABLE command_inbox_v9 RENAME TO command_inbox;
+CREATE TABLE control_authority_changes (
+    change_uuid TEXT PRIMARY KEY,
+    site_key TEXT NOT NULL,
+    device_key TEXT NOT NULL,
+    actuator_key TEXT NOT NULL CHECK (actuator_key IN ('water_pump', 'led_lamp', 'fan')),
+    previous_change_uuid TEXT REFERENCES control_authority_changes(change_uuid),
+    command_uuid TEXT UNIQUE REFERENCES command_inbox(command_uuid),
+    payload_hash TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    outbox_id INTEGER NOT NULL UNIQUE REFERENCES outbox(id)
+);
+CREATE TABLE control_authority_heads (
+    site_key TEXT NOT NULL,
+    device_key TEXT NOT NULL,
+    actuator_key TEXT NOT NULL,
+    change_uuid TEXT NOT NULL REFERENCES control_authority_changes(change_uuid),
+    PRIMARY KEY (site_key, device_key, actuator_key)
+);
+"""
+
 _MIGRATIONS = {
     1: _MIGRATION_1,
     2: _MIGRATION_2,
@@ -210,6 +247,7 @@ _MIGRATIONS = {
     6: _MIGRATION_6,
     7: _MIGRATION_7,
     8: _MIGRATION_8,
+    9: _MIGRATION_9,
 }
 
 
@@ -409,10 +447,20 @@ class SQLiteEventStore:
     ) -> Mapping[str, Any]:
         if not command_uuid:
             raise ValueError("command_uuid is required")
-        if origin not in {"external", "smart_rule"}:
+        if origin not in {"external", *LOCAL_ORIGINS}:
             raise ValueError("unsupported command origin")
-        if origin == "smart_rule" and payload.get("local_registration") is not None and not self._transaction_depth:
+        if origin in LOCAL_ORIGINS and payload.get("local_registration") is not None and not self._transaction_depth:
             raise StoreError("local command admission requires owner transaction")
+        if origin == "local_recovery":
+            registration = payload.get("local_registration")
+            if not self._transaction_depth or not isinstance(registration, Mapping):
+                raise StoreError("local recovery storage requires original provenance")
+            digest = intent_hash(registration)
+            if (registration["actor"]["kind"] != origin
+                    or registration.get("command_uuid") != command_uuid
+                    or registration.get("actuator_key") != actuator_key
+                    or payload.get("local_intent_hash") != digest):
+                raise StoreError("local recovery storage requires original provenance")
         if actuator_key is not None and (
             not isinstance(actuator_key, str) or not actuator_key
         ):
@@ -443,7 +491,7 @@ class SQLiteEventStore:
             or row["actuator_key"] != actuator_key
         ):
             raise StoreError("command idempotency conflict")
-        if origin == "smart_rule" and payload.get("local_registration") is not None:
+        if origin in LOCAL_ORIGINS and payload.get("local_registration") is not None:
             self.enqueue_outbox(OUTBOX_TOPIC, {"command_uuid": command_uuid},
                                 registration_key(command_uuid))
         return _command_row(row)
@@ -515,7 +563,10 @@ class SQLiteEventStore:
         rows = self._execute(
             "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at, "
             "origin, actuator_key "
-            "FROM command_inbox WHERE status IN ('received', 'accepted') ORDER BY received_at, command_uuid LIMIT ?",
+            # Recovery-origin storage is prepared metadata, NOT an activated
+            # physical admission path. Do not replay it through legacy recovery.
+            "FROM command_inbox WHERE status IN ('received', 'accepted') "
+            "AND origin IN ('external', 'smart_rule') ORDER BY received_at, command_uuid LIMIT ?",
             (limit,),
         ).fetchall()
         for row in rows:
@@ -1053,6 +1104,109 @@ class SQLiteEventStore:
         result["rule_version"] = int(result["rule_version"])
         return result
 
+    def authority_change(self, change_uuid: str) -> Mapping[str, Any] | None:
+        row = self._execute("SELECT payload_json, payload_hash FROM control_authority_changes WHERE change_uuid = ?",
+                            (change_uuid,)).fetchone()
+        if row is None:
+            return None
+        change = json.loads(row["payload_json"])
+        if authority.change_hash(change) != row["payload_hash"] or change["change_uuid"] != change_uuid:
+            raise StoreError("control authority history is inconsistent")
+        return change
+
+    def authority_head(self, site_key: str, device_key: str, actuator_key: str) -> Mapping[str, Any] | None:
+        row = self._execute("SELECT change_uuid FROM control_authority_heads WHERE site_key = ? AND device_key = ? AND actuator_key = ?",
+                            (site_key, device_key, actuator_key)).fetchone()
+        if row is None:
+            return None
+        change = self.authority_change(row["change_uuid"])
+        if change is None or (change["site_key"], change["device_key"], change["actuator_key"]) != (site_key, device_key, actuator_key):
+            raise StoreError("control authority head is inconsistent")
+        return change
+
+    def record_authority_change(self, change: Mapping[str, Any]) -> int:
+        """Prepared metadata only. Future admission must include this BEFORE physical I/O."""
+        if not self._transaction_depth:
+            raise StoreError("control authority requires owner transaction")
+        digest = authority.change_hash(change)
+        existing = self.authority_change(change["change_uuid"])
+        if existing is not None:
+            if _canonical_json(existing) != _canonical_json(change):
+                raise StoreError("control authority idempotency conflict")
+            item = self.authority_publication(change["change_uuid"])
+            if item is None or item["payload"] != change or item["topic"] != authority.OUTBOX_TOPIC:
+                raise StoreError("control authority publication is inconsistent")
+            return item["id"]
+        current = self.authority_head(change["site_key"], change["device_key"], change["actuator_key"])
+        authority.validate_transition(change, current=current)
+        if change["reason"] == "local_command":
+            if self.local_command_authority(change["command_uuid"]) is not None:
+                raise StoreError("original command already changed authority")
+            command = self.command_record(change["command_uuid"])
+            if command is None or command["origin"] != "local_recovery":
+                raise StoreError("control authority requires original recovery intent")
+            original = command["payload"]
+            registration = original["local_registration"]
+            if (original.get("local_site_key") != change["site_key"]
+                    or registration["device_key"] != change["device_key"]
+                    or command["actuator_key"] != change["actuator_key"]
+                    or registration["actor"]["kind"] != "local_recovery"
+                    or original.get("local_intent_hash") != intent_hash(registration)):
+                raise StoreError("control authority provenance conflict")
+        item_id = self.enqueue_outbox(authority.OUTBOX_TOPIC, change, authority.publication_key(change["change_uuid"]))
+        self._execute("INSERT INTO control_authority_changes(change_uuid, site_key, device_key, actuator_key, "
+                      "previous_change_uuid, command_uuid, payload_hash, payload_json, outbox_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                      (change["change_uuid"], change["site_key"], change["device_key"], change["actuator_key"],
+                       change["previous_change_uuid"], change["command_uuid"], digest, _canonical_json(change), item_id))
+        self._execute("INSERT INTO control_authority_heads(site_key, device_key, actuator_key, change_uuid) VALUES (?, ?, ?, ?) "
+                      "ON CONFLICT(site_key, device_key, actuator_key) DO UPDATE SET change_uuid = excluded.change_uuid",
+                      (change["site_key"], change["device_key"], change["actuator_key"], change["change_uuid"]))
+        return item_id
+
+    def authority_publication(self, change_uuid: str) -> Mapping[str, Any] | None:
+        row = self._execute("SELECT outbox_id FROM control_authority_changes WHERE change_uuid = ?", (change_uuid,)).fetchone()
+        return None if row is None else self.outbox_record(int(row["outbox_id"]))
+
+    def local_command_authority(self, command_uuid: str) -> Mapping[str, Any] | None:
+        row = self._execute("SELECT outbox_id FROM control_authority_changes WHERE command_uuid = ?", (command_uuid,)).fetchone()
+        return None if row is None else self.outbox_record(int(row["outbox_id"]))
+
+    def pending_authority_publications(self, *, due_at: str) -> Iterator[Mapping[str, Any]]:
+        # Dependencies filtered BEFORE LIMIT: one blocked actuator cannot starve others.
+        rows = self._execute(
+            "SELECT o.id FROM control_authority_changes c JOIN outbox o ON o.id = c.outbox_id "
+            "WHERE o.status = 'pending' AND (o.next_attempt_at IS NULL OR o.next_attempt_at <= ?) "
+            "AND (c.previous_change_uuid IS NULL OR EXISTS (SELECT 1 FROM control_authority_changes p "
+            "JOIN outbox r ON r.id = p.outbox_id WHERE p.change_uuid = c.previous_change_uuid "
+            "AND r.status = 'sent' AND r.receipt_status IN ('accepted', 'duplicate') AND r.receipt_json IS NOT NULL)) "
+            "AND (c.command_uuid IS NULL OR EXISTS (SELECT 1 FROM outbox r WHERE r.idempotency_key = ? || c.command_uuid "
+            "AND r.topic = ? AND r.status = 'sent' AND r.receipt_status IN ('accepted', 'duplicate') AND r.receipt_json IS NOT NULL)) "
+            "ORDER BY o.id LIMIT 1", (due_at, registration_key(""), OUTBOX_TOPIC)).fetchall()
+        for row in rows:
+            yield self.outbox_record(int(row["id"]))
+
+    def record_authority_receipt(self, item_id: int, receipt: Mapping[str, Any]) -> None:
+        item = self.outbox_record(item_id)
+        if not self._transaction_depth or item is None or item["topic"] != authority.OUTBOX_TOPIC:
+            raise StoreError("authority receipt requires publication and owner transaction")
+        change = self.authority_change(item["payload"]["change_uuid"])
+        if change is None or change != item["payload"] or item["idempotency_key"] != authority.publication_key(change["change_uuid"]):
+            raise StoreError("authority publication differs from original history")
+        authority.validate_receipt(receipt, change=change)
+        if item["status"] == "sent":
+            if item["receipt"] != receipt:
+                raise StoreError("conflicting authority receipt")
+            return
+        self._execute("UPDATE outbox SET status = 'sent', receipt_status = ?, receipt_json = ?, terminal_at = ?, next_attempt_at = NULL, last_error_code = NULL WHERE id = ?",
+                      ("accepted" if receipt["status"] == "registered" else "duplicate", _canonical_json(receipt), receipt["registered_at"], item_id))
+
+    def block_authority_publication(self, item_id: int) -> None:
+        item = self.outbox_record(item_id)
+        if not self._transaction_depth or item is None or item["topic"] != authority.OUTBOX_TOPIC or item["status"] != "pending":
+            raise StoreError("authority block requires pending publication and owner transaction")
+        self._execute("UPDATE outbox SET status = 'sent', receipt_status = 'rejected', last_error_code = 'authority.intervention_required', terminal_at = ? WHERE id = ?",
+                      (_utc_now(), item_id))
+
     def enqueue_outbox(self, topic: str, payload: Mapping[str, Any], idempotency_key: str) -> int:
         if not topic or not idempotency_key:
             raise ValueError("topic and idempotency_key are required")
@@ -1108,13 +1262,17 @@ class SQLiteEventStore:
         if type(limit) is not int or not 1 <= limit <= 1000:
             raise ValueError("sync outbox limit must be between 1 and 1000")
         rows = self._execute(
-            "SELECT o.id FROM outbox o WHERE o.status = 'pending' AND o.topic <> ? "
+            "SELECT o.id FROM outbox o WHERE o.status = 'pending' AND o.topic NOT IN (?, ?) "
             "AND NOT EXISTS (SELECT 1 FROM command_inbox c WHERE c.command_uuid = o.command_uuid "
-            "AND c.origin = 'smart_rule' AND NOT EXISTS (SELECT 1 FROM outbox r "
+            "AND c.origin IN ('smart_rule', 'local_recovery') AND NOT EXISTS (SELECT 1 FROM outbox r "
             "WHERE r.idempotency_key = ? || c.command_uuid AND r.topic = ? "
             "AND r.status = 'sent' AND r.receipt_status IN ('accepted', 'duplicate') "
-            "AND r.receipt_json IS NOT NULL)) ORDER BY o.id LIMIT ?",
-            (OUTBOX_TOPIC, registration_key(""), OUTBOX_TOPIC, limit),
+            "AND r.receipt_json IS NOT NULL)) "
+            "AND NOT EXISTS (SELECT 1 FROM command_inbox c WHERE c.command_uuid = o.command_uuid "
+            "AND c.origin = 'local_recovery' AND NOT EXISTS (SELECT 1 FROM control_authority_changes a "
+            "JOIN outbox r ON r.id = a.outbox_id WHERE a.command_uuid = c.command_uuid AND r.status = 'sent' "
+            "AND r.receipt_status IN ('accepted', 'duplicate') AND r.receipt_json IS NOT NULL)) ORDER BY o.id LIMIT ?",
+            (OUTBOX_TOPIC, authority.OUTBOX_TOPIC, registration_key(""), OUTBOX_TOPIC, limit),
         ).fetchall()
         for row in rows:
             yield self.outbox_record(int(row["id"]))
@@ -1129,7 +1287,7 @@ class SQLiteEventStore:
         if item is None or item["topic"] != OUTBOX_TOPIC or not self._transaction_depth:
             raise StoreError("local receipt requires registration and owner transaction")
         command = self.command_record(item["payload"]["command_uuid"])
-        if command is None or command["origin"] != "smart_rule":
+        if command is None or command["origin"] not in LOCAL_ORIGINS:
             raise StoreError("local receipt lacks original intent")
         validate_receipt(receipt, registration=command["payload"]["local_registration"])
         raw = _canonical_json(receipt)
@@ -1232,7 +1390,7 @@ class SQLiteEventStore:
         if type(item_id) is not int or item_id < 1:
             raise ValueError("outbox item id must be a positive integer")
         item = self.outbox_record(item_id)
-        if item is not None and item["topic"] == OUTBOX_TOPIC:
+        if item is not None and item["topic"] in {OUTBOX_TOPIC, authority.OUTBOX_TOPIC}:
             raise StoreError("local registrations require their own validated receipt")
         status = receipt.get("status")
         if status not in {"accepted", "duplicate", "rejected"}:

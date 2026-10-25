@@ -23,6 +23,7 @@ from hydrobox_edge.application.sync_v1_mapper import SyncV1EventMapper
 from hydrobox_edge.config import EdgeConfig
 from hydrobox_edge.domain.errors import TransientAdapterError
 from hydrobox_edge.domain.local_command_registration import validate_receipt, intent_hash
+from hydrobox_edge.domain import control_authority as authority
 from hydrobox_edge.domain.sync_v1 import canonical_json
 
 
@@ -364,6 +365,59 @@ class SyncWebCrossRepoHarnessTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(snapshot["command_status"], "pending")
         self.assertEqual(snapshot["dosing_status"], "pending")
+
+    async def test_authority_receipt_loss_restart_and_return_never_replay_local_control(self):
+        changes = json.loads((DESKTOP_ROOT / "protocol/control-authority/v1/golden_authority.json").read_text())["valid"]
+        initial = {**changes[0]["change"], "site_key": SITE_KEY, "occurred_at": NOW_ISO}
+        local = {**changes[1]["change"], "site_key": SITE_KEY, "occurred_at": NOW_ISO}
+        returned = {**changes[3]["change"], "site_key": SITE_KEY, "occurred_at": NOW_ISO,
+                    "previous_change_uuid": local["change_uuid"]}
+        intent = json.loads((DESKTOP_ROOT / "protocol/local-command/v1/golden_registrations.json").read_text())["valid"][0]["registration"]
+        intent.update(command_uuid=local["command_uuid"], admitted_at=NOW_ISO)
+        with self.store.transaction():
+            self.store.record_authority_change(initial)
+            self.store.register_command(intent["command_uuid"], {
+                "local_registration": intent, "local_intent_hash": intent_hash(intent), "local_site_key": SITE_KEY,
+            }, origin="local_recovery", actuator_key="fan")
+            self.store.record_authority_change(local)
+            self.store.record_authority_change(returned)
+        with patch("hydrobox_edge.adapters.sqlite.event_store._utc_now", return_value=NOW_ISO):
+            result_id = self.store.enqueue_outbox("command_result", {
+                "command_uuid": intent["command_uuid"], "status": "expired", "code": "COMMAND_EXPIRED_LOCAL", "uptime_ms": 100,
+            }, "authority-result:expired")
+        publish = self.api.register_control_authority
+
+        async def lose_response(change):
+            self.opener.drop_response_after_send = True
+            return await publish(change)
+
+        with patch.object(self.api, "register_control_authority", side_effect=lose_response):
+            await self._sync(self.store).flush_once()
+        snapshot = self.bridge.snapshot()
+        self.assertEqual(snapshot["authority_changes"], 1)
+        self.assertEqual(snapshot["local_registrations"], 1)
+        self.assertEqual(self.store.outbox_record(result_id)["attempts"], 0)
+        self.store.close()
+        self.store = self._open_store(self.database_path)
+        self.clock.advance_ms(1000)
+        await self._sync(self.store).flush_once()
+        receipt = self.store.authority_publication(initial["change_uuid"])["receipt"]
+        authority.validate_receipt(receipt, change=initial)
+        self.assertEqual(receipt["status"], "duplicate")
+        await self._sync(self.store).flush_once()
+        self.assertEqual(self.store.outbox_record(result_id)["receipt_status"], "accepted")
+        await self._sync(self.store).flush_once()
+        snapshot = self.bridge.snapshot()
+        self.assertEqual(snapshot["authority_changes"], 3)
+        self.assertEqual(snapshot["fan_authority"], returned["change_uuid"])
+        old = await self.api.register_control_authority(initial)
+        self.assertEqual(old["status"], "duplicate")
+        self.assertEqual(self.bridge.snapshot()["fan_authority"], returned["change_uuid"])
+        self.assertEqual(snapshot["command_count"], 3)
+        self.assertEqual(snapshot["mqtt_outbox_count"], 0)
+        self.assertEqual(snapshot["fan_desired_state"], 0)
+        self.assertEqual(self.store.command_attempt_count(intent["command_uuid"]), 0)
+        self.assertIsNone(self.store.reported_state("fan"))
 
     def _open_store(self, path):
         store = SQLiteEventStore(path)

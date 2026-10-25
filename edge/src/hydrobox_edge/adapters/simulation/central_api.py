@@ -10,6 +10,7 @@ from typing import Any
 
 from ...domain.errors import ConflictAdapterError, TransientAdapterError
 from ...domain.local_command_registration import intent_hash, validate_registration
+from ...domain import control_authority as authority
 from ...ports.central_api import SmartRulePage
 
 
@@ -34,6 +35,9 @@ class FakeCentralApi:
         self.fail_next_registration: Exception | None = None
         self.next_registration_receipt: Mapping[str, Any] | None = None
         self._local_registered: dict[tuple[str, str], Mapping[str, Any]] = {}
+        self.authority_calls: list[Mapping[str, Any]] = []
+        self._authority_receipts: dict[str, Mapping[str, Any]] = {}
+        self._authority_heads: dict[tuple[str, str, str], Mapping[str, Any]] = {}
 
     async def connect(self) -> None:
         self.connect_attempts += 1
@@ -134,6 +138,26 @@ class FakeCentralApi:
         receipt = {"command_uuid": registration["command_uuid"], "intent_hash": digest,
                    "status": "registered", "registered_at": registration["admitted_at"]}
         self._local_registered[key] = receipt
+        return dict(receipt)
+
+    async def register_control_authority(self, change: Mapping[str, Any]) -> Mapping[str, Any]:
+        if not self.connected:
+            raise TransientAdapterError("central API is disconnected")
+        digest = authority.change_hash(change)
+        self.authority_calls.append(json.loads(json.dumps(change)))
+        existing = self._authority_receipts.get(change["change_uuid"])
+        if existing is not None:
+            if existing["change_hash"] != digest:
+                raise ConflictAdapterError("control authority conflict")
+            return {**existing, "status": "duplicate"}
+        scope = tuple(change[key] for key in ("site_key", "device_key", "actuator_key"))
+        authority.validate_transition(change, current=self._authority_heads.get(scope))
+        if change["command_uuid"] is not None and (change["site_key"], change["command_uuid"]) not in self._local_registered:
+            raise ConflictAdapterError("local fact absent")
+        receipt = {"change_uuid": change["change_uuid"], "change_hash": digest,
+                   "status": "registered", "registered_at": change["occurred_at"]}
+        self._authority_heads[scope] = json.loads(json.dumps(change))
+        self._authority_receipts[change["change_uuid"]] = receipt
         return dict(receipt)
 
     async def fetch_smart_rules(

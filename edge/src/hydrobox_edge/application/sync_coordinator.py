@@ -12,7 +12,8 @@ from ..domain.errors import (
     AuthenticationError, ConflictAdapterError, PermanentAdapterError,
     ProtocolViolation, RateLimitedError, TransientAdapterError,
 )
-from ..domain.local_command_registration import OUTBOX_TOPIC, intent_hash, validate_receipt
+from ..domain.local_command_registration import LOCAL_ORIGINS, OUTBOX_TOPIC, intent_hash, validate_receipt
+from ..domain import control_authority as authority
 from ..ports.central_api import CentralApi
 from ..ports.clock import Clock
 from ..ports.event_store import EventStore
@@ -63,6 +64,7 @@ class SyncCoordinator:
             raise ValueError("sync batch limit must be between 1 and 100")
         now = self._clock.now_utc()
         await self._register_local_command(now)
+        await self._publish_authority(now)
         mapped = self._mapper.pending_batch(limit=limit, due_at=_timestamp(now))
         if mapped is None:
             return SyncBatchResult(0, 0, 0, 0, 0)
@@ -102,7 +104,7 @@ class SyncCoordinator:
         with self._store.transaction():
             self._store.record_outbox_attempts([item["id"]])
         try:
-            if command is None or command["origin"] != "smart_rule":
+            if command is None or command["origin"] not in LOCAL_ORIGINS:
                 raise ProtocolViolation("local original intent absent")
             original = command["payload"]
             registration = original["local_registration"]
@@ -111,6 +113,7 @@ class SyncCoordinator:
                     or registration.get("device_key") != self._mapper.device_key
                     or registration["command_uuid"] != command_uuid
                     or registration["actuator_key"] != command["actuator_key"]
+                    or registration["actor"]["kind"] != command["origin"]
                     or original.get("local_intent_hash") != digest):
                 raise ProtocolViolation("local original identity or hash mismatch")
             receipt = await self._central_api.register_local_command(
@@ -132,6 +135,55 @@ class SyncCoordinator:
             self._store.record_local_command_receipt(item["id"], receipt)
             self._store.append_journal("local_command.registered", {"intent_hash": receipt["intent_hash"]},
                                        aggregate_id=command_uuid)
+
+    async def _publish_authority(self, now: datetime) -> None:
+        # Same bounded flush/transport/outbox; no physical dispatch or new worker.
+        items = list(self._store.pending_authority_publications(due_at=_timestamp(now)))
+        if not items:
+            return
+        item = items[0]
+        change = item["payload"]
+        with self._store.transaction():
+            self._store.record_outbox_attempts([item["id"]])
+        try:
+            authority.validate_change(change)
+            if (change["site_key"] != self._mapper.site_key or change["device_key"] != self._mapper.device_key
+                    or item["idempotency_key"] != authority.publication_key(change["change_uuid"])
+                    or self._store.authority_change(change["change_uuid"]) != change):
+                raise ProtocolViolation("authority original identity mismatch")
+            if change["previous_change_uuid"] is not None:
+                previous = self._store.authority_publication(change["previous_change_uuid"])
+                if previous is None or previous["receipt"] is None:
+                    raise ProtocolViolation("authority predecessor receipt absent")
+                authority.validate_receipt(previous["receipt"], change=previous["payload"])
+            if change["command_uuid"] is not None:
+                original = self._store.command_record(change["command_uuid"])
+                registration = self._store.local_command_registration(change["command_uuid"])
+                if original is None or original["origin"] != "local_recovery" or registration is None or registration["receipt"] is None:
+                    raise ProtocolViolation("authority lacks recovery original")
+                intent = original["payload"]["local_registration"]
+                if (original["payload"]["local_site_key"] != change["site_key"]
+                        or intent["device_key"] != change["device_key"] or intent["actuator_key"] != change["actuator_key"]
+                        or intent["actor"]["kind"] != "local_recovery"):
+                    raise ProtocolViolation("authority recovery identity mismatch")
+                validate_receipt(registration["receipt"], registration=intent)
+            receipt = await self._central_api.register_control_authority(change)
+            authority.validate_receipt(receipt, change=change)
+        except AuthenticationError:
+            raise
+        except TransientAdapterError as error:
+            self._defer([item["id"]], now=now, error=error)
+            return
+        except (ConflictAdapterError, PermanentAdapterError, ProtocolViolation, KeyError):
+            with self._store.transaction():
+                self._store.block_authority_publication(item["id"])
+                self._store.append_journal("control_authority.publication_blocked",
+                                           {"code": "authority.intervention_required"}, aggregate_id=change.get("change_uuid"))
+            return
+        with self._store.transaction():
+            self._store.record_authority_receipt(item["id"], receipt)
+            self._store.append_journal("control_authority.registered", {"change_hash": receipt["change_hash"]},
+                                       aggregate_id=change["change_uuid"])
 
     def _defer(
         self, item_ids: Sequence[int], *, now: datetime, error: TransientAdapterError

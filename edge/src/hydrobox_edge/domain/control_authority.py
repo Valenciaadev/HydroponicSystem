@@ -15,6 +15,7 @@ from .sync_v1 import SyncContractError, _require_key, _require_uuid, canonical_j
 SCHEMA = "hydrobox.control-authority-change.v1"
 COMMAND_SCHEMA = "hydrobox.command-request.v2"
 LOCAL_HOLD_MS = 300_000
+OUTBOX_TOPIC = "control_authority_change"
 _CHANGE_FIELDS = {
     "schema", "site_key", "device_key", "actuator_key", "change_uuid",
     "previous_change_uuid", "mode", "reason", "command_uuid", "occurred_at", "hold_ms",
@@ -23,6 +24,10 @@ _COMMAND_FIELDS = {
     "schema", "message_id", "site_key", "device_key", "source_key", "occurred_at",
     "correlation_id", "causation_id", "expires_at", "payload", "authority_change_uuid",
 }
+
+
+def publication_key(change_uuid: str) -> str:
+    return f"control-authority:{change_uuid}"
 
 
 def validate_change(value: object) -> None:

@@ -28,6 +28,7 @@ from ...domain.errors import (
 )
 from ...domain.sync_v1 import validate_batch
 from ...domain.local_command_registration import validate_registration, validate_receipt
+from ...domain import control_authority as authority
 from ...domain.smart_rules import SmartRuleDefinition
 from ...ports.central_api import SmartRulePage
 from ...security import InsecurePermissionsError, require_private_file
@@ -124,6 +125,20 @@ class HttpsCentralApi:
         validate_receipt(data, registration=registration)
         if response.status != (201 if data["status"] == "registered" else 200):
             raise ProtocolViolation("local registration HTTP status mismatch")
+        return dict(data)
+
+    async def register_control_authority(self, change: Mapping[str, Any]) -> Mapping[str, Any]:
+        authority.validate_change(change)
+        if change["site_key"] != self._config.site_id or change["device_key"] != self._config.device_id:
+            raise ProtocolViolation("control authority identity mismatch")
+        response = await self._request_response(
+            "POST", self._site_path("sync/control-authority"), body=_json_bytes(change),
+            headers={"Content-Type": "application/json", "Idempotency-Key": change["change_uuid"]},
+        )
+        data, _ = _success_envelope(response.body, paged=False)
+        authority.validate_receipt(data, change=change)
+        if response.status != (201 if data["status"] == "registered" else 200):
+            raise ProtocolViolation("control authority HTTP status mismatch")
         return dict(data)
 
     async def fetch_commands(
