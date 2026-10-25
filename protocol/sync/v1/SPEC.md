@@ -22,6 +22,30 @@ The Python Edge validator is `hydrobox_edge.domain.sync_v1`. Server-side PHP
 validation must accept and reject every case in `fixtures/golden_batches.json`
 before the HTTP endpoint is considered compatible.
 
+## Pre-dispatch command rejection (Core 10 required)
+
+`command.rejected` reports a durable Edge admission decision, without physical
+acceptance, uptime or an ACK. Its closed payload contains `command_uuid`,
+`actuator_key` (water_pump/led_lamp/fan), the ORIGINAL `authority_change_uuid`,
+`reason` and `rejected_at`. Correlation equals the command UUID, causation is null,
+and rejected_at is the same instant as occurred_at. Only authority_conflict and
+message_expired are allowed. The server projects them to failed/
+CONTROL_AUTHORITY_CONFLICT and expired/COMMAND_EXPIRED_BEFORE_DISPATCH.
+
+The original central reversible set_state command and immutable scoped snapshot
+must exist. Rejection cannot precede its request; expiration cannot precede its
+original expiry. Current authority heads do not reinterpret historical decisions.
+Physical acceptance/completion conflicts explicitly. Existing terminal causes and
+times remain unchanged. Projection, event and receipt use the same transaction;
+retries preserve original identities and do not reproject. Desired/reported state
+and availability are unaffected. The nine original event payloads remain closed.
+
+Install/verify Core10 and the compatible receiver before publishing this event.
+Core9's SQL CHECK rejects it. No downgrade to command.failed or fabricated uptime
+is permitted. This extension alone does not activate a human v2 writer, physical
+dispatch, local WRITE or automatic authority timers. Edge production/recovery of
+the rejection is a separate implementation step; SQLite Edge remains version9.
+
 This contract does not make HTTP 202, MQTT PUBACK, or `command.accepted` a
 physical completion ACK. Only validated completion evidence may advance the
 central command to acknowledged.

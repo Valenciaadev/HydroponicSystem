@@ -29,7 +29,7 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.
 - MariaDB 10.6; DB v2 canónica `hydrobox`; fuente de verdad SQL en `database/`.
 - Domains 1–7 están implementados sobre DB v2; el Core canónico está en schema
-  version 9 (almacenamiento de autoridad preparado, sin activar v2). Una DB DEV existente puede permanecer en una versión anterior hasta
+  version 10 (autoridad y rechazo de admisión Sync preparados, sin activar envío físico v2). Una DB DEV existente puede permanecer en una versión anterior hasta
   aplicar sus migrations de forma explícita y no destructiva.
 - HD-016 añade alertas durables y ACK humano. `open`, `acknowledged` y
   `resolved` son estados distintos; ACK humano no resuelve ni equivale a ACK
@@ -39,7 +39,7 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   dosing state machine solo como referencia transicional; `main.py`, Views y
   Services ya no lo importan ni ejecutan.
 - Views presentan; repositories persisten; services aplican dominio; Edge/Firmware ejecutan lo físico.
-- Edge SQLite v9 es independiente de Core v9: prepara historial/recibos de autoridad
+- Edge SQLite v9 es independiente de Core v10: prepara historial/recibos de autoridad
   en inbox/outbox/Sync existentes. El origen local_recovery NO entra a recuperación
   física ni a IPC WRITE; no activar por disponer de metadata. Ver DEC-095.
 - El inbox MQTT/HTTPS prepara recepción v2 con precondición original y rechazo/

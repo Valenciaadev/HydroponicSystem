@@ -159,6 +159,11 @@ def validate_event(event: Mapping[str, Any], *, device_key: str) -> None:
             "device health aggregate_key does not match source device",
         )
     validate_payload(payload, aggregate_key, str(event["occurred_at"]))
+    if event_type == "command.rejected" and (
+        event["correlation_uuid"] != payload["command_uuid"]
+        or event["causation_uuid"] is not None
+    ):
+        _invalid("command rejection correlation must identify the command without causation")
 
 
 def _validate_telemetry(payload: Mapping[str, Any], aggregate_key: str, occurred_at: str) -> None:
@@ -268,6 +273,28 @@ def _validate_command_failed(payload: Mapping[str, Any], aggregate_key: str, occ
     if not isinstance(payload.get("code"), str) or _ERROR_CODE.fullmatch(str(payload["code"])) is None:
         _invalid("command failure code is invalid")
     _uptime(payload.get("uptime_ms"))
+
+
+def _validate_command_rejected(payload: Mapping[str, Any], aggregate_key: str, occurred_at: str) -> None:
+    _require_fields(
+        payload,
+        frozenset({"command_uuid", "actuator_key", "authority_change_uuid", "reason", "rejected_at"}),
+        "command rejection",
+    )
+    _matching_uuid(payload, aggregate_key, "command_uuid")
+    _require_uuid(payload.get("authority_change_uuid"), "authority_change_uuid")
+    if (
+        not isinstance(payload.get("actuator_key"), str)
+        or payload["actuator_key"] not in {"water_pump", "led_lamp", "fan"}
+    ):
+        _invalid("command rejection actuator is not reversible")
+    if (
+        not isinstance(payload.get("reason"), str)
+        or payload["reason"] not in {"authority_conflict", "message_expired"}
+    ):
+        _invalid("command rejection reason is invalid")
+    if _timestamp(payload.get("rejected_at")) != _timestamp(occurred_at):
+        _invalid("rejected_at must equal occurred_at")
 
 
 def _validate_reported_state(payload: Mapping[str, Any], aggregate_key: str, occurred_at: str) -> None:
@@ -431,6 +458,7 @@ _EVENT_VALIDATORS: dict[str, tuple[str, Callable[[Mapping[str, Any], str, str], 
         lambda payload, key, occurred: _validate_command_stage(payload, key, occurred, completed=True),
     ),
     "command.failed": ("command", _validate_command_failed),
+    "command.rejected": ("command", _validate_command_rejected),
     "actuator.state_reported": ("actuator", _validate_reported_state),
     "dosing_request.received": ("dosing_request", _validate_dosing_received),
     "nutrient.applied": ("nutrient_application", _validate_nutrient_applied),

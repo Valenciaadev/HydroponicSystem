@@ -101,7 +101,8 @@ CREATE TABLE `sync_ingest_events` (
                     'command.received',
                     'command.accepted',
                     'command.completed',
-                    'command.failed'
+                    'command.failed',
+                    'command.rejected'
                 ) AND `aggregate_type` = 'command')
             OR (`event_type` = 'actuator.state_reported'
                 AND `aggregate_type` = 'actuator')

@@ -10,6 +10,7 @@ from hydrobox_edge.domain.sync_v1 import (
     canonical_json,
     event_uuid_for,
     validate_batch,
+    validate_event,
 )
 from hydrobox_edge.domain.telemetry import SENSOR_UNITS
 
@@ -59,7 +60,7 @@ class SyncV1ContractTests(unittest.TestCase):
             with self.subTest(case=case["name"]):
                 validate_batch(case["batch"], expected_device_key="edge_main")
                 event_types = {event["event_type"] for event in case["batch"]["events"]}
-                self.assertEqual(event_types, SYNC_EVENT_TYPES)
+                self.assertEqual(event_types, SYNC_EVENT_TYPES - {"command.rejected"})
                 self.assertIn('"value":0.0', canonical_json(case["batch"]))
                 self.assertEqual(
                     case["batch"]["batch_uuid"],
@@ -78,6 +79,21 @@ class SyncV1ContractTests(unittest.TestCase):
                 with self.assertRaises(SyncContractError) as caught:
                     validate_batch(batch, expected_device_key="edge_main")
                 self.assertEqual(caught.exception.code, case["code"])
+
+    def test_pre_dispatch_rejections_and_closed_negative_golden_cases(self):
+        fixtures = load_fixtures()
+        for event in fixtures["rejections"]:
+            validate_event(event, device_key="edge_main")
+        for case in fixtures["invalid_rejections"]:
+            with self.subTest(case=case["name"]):
+                with self.assertRaises(SyncContractError) as caught:
+                    validate_event(mutate(fixtures["rejections"][0], case), device_key="edge_main")
+                self.assertEqual(caught.exception.code, "sync.payload_invalid")
+        self.assertEqual(
+            {e["event_type"] for c in fixtures["valid"] for e in c["batch"]["events"]}
+            | {e["event_type"] for e in fixtures["rejections"]},
+            SYNC_EVENT_TYPES,
+        )
 
     def test_event_and_batch_identities_are_stable_across_retries(self):
         event_uuid = event_uuid_for("university_lab", "edge_main", "outbox:42")

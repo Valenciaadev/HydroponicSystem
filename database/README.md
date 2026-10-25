@@ -1,6 +1,14 @@
 # HydroBox Database
 
-Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 9.
+Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 10.
+
+Core10 amplía únicamente el CHECK de tipos/agregados Sync para aceptar
+`command.rejected` como `command`; conserva las 34 tablas y una vista.
+Upgrade explícito desde Core9: `core/migrations/010_command_rejections.sql`.
+Verificación aislada fresh/upgrade con CHECK v9 real:
+`scripts/verify/verify-command-rejections.ps1`. El DDL MariaDB no es rollback
+transaccional. No auto-migrar DB existente; instalar/verificar Core10 y receptor
+compatible antes de publicar rechazos Edge. No activa envío físico ni WRITE.
 
 Este directorio contiene la definición reproducible del dominio compartido de HydroBox y constituye la fuente de verdad para el esquema Core de la plataforma.
 
@@ -164,9 +172,9 @@ Una instalación nueva debe contener:
 | control_authority_changes | 0 |
 | control_authority_heads | 0 |
 | command_authority_preconditions | 0 |
-| schema_versions | 9 |
+| schema_versions | 10 |
 
-Además deben existir 34 tablas base, 1 vista y `current_schema_version = 9`.
+Además deben existir 34 tablas base, 1 vista y `current_schema_version = 10`.
 
 Core v9 prepara almacenamiento causal; NO activa endpoint, control humano offline
 ni MQTT v2. `009_control_authority.sql` es un upgrade aditivo explícito desde v8:

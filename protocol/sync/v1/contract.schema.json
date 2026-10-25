@@ -46,7 +46,7 @@
         "event_type": {
           "enum": [
             "telemetry.measurement_captured", "command.received", "command.accepted",
-            "command.completed", "command.failed", "actuator.state_reported",
+            "command.completed", "command.failed", "command.rejected", "actuator.state_reported",
             "dosing_request.received", "nutrient.applied", "device.health_reported"
           ]
         },
@@ -82,6 +82,16 @@
         {
           "if": { "properties": { "event_type": { "const": "command.failed" } } },
           "then": { "properties": { "aggregate_type": { "const": "command" }, "payload": { "$ref": "#/$defs/commandFailedPayload" } } }
+        },
+        {
+          "if": { "properties": { "event_type": { "const": "command.rejected" } } },
+          "then": { "properties": {
+            "aggregate_type": { "const": "command" },
+            "aggregate_key": { "$ref": "#/$defs/uuid" },
+            "correlation_uuid": { "$ref": "#/$defs/uuid" },
+            "causation_uuid": { "type": "null" },
+            "payload": { "$ref": "#/$defs/commandRejectedPayload" }
+          } }
         },
         {
           "if": { "properties": { "event_type": { "const": "actuator.state_reported" } } },
@@ -144,6 +154,17 @@
     "sensorKey": {
       "type": "string",
       "enum": ["air_humidity", "air_temperature", "orp", "ph", "water_level", "water_temperature"]
+    },
+    "commandRejectedPayload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["command_uuid", "actuator_key", "authority_change_uuid", "reason", "rejected_at"],
+      "properties": {
+        "command_uuid": { "$ref": "#/$defs/uuid" },
+        "actuator_key": { "enum": ["water_pump", "led_lamp", "fan"] },
+        "authority_change_uuid": { "$ref": "#/$defs/uuid" },
+        "reason": { "enum": ["authority_conflict", "message_expired"] },
+        "rejected_at": { "$ref": "#/$defs/timestamp" }
+      }
     },
     "commandReceivedPayload": {
       "type": "object", "additionalProperties": false,

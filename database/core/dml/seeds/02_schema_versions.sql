@@ -65,4 +65,9 @@ VALUES
     9,
     'core-v9-control-authority',
     'Conserva autoridad causal y precondiciones originales sin activar despacho v2.'
+),
+(
+    10,
+    'core-v10-command-rejections',
+    'Admite rechazos previos al despacho en Sync sin inventar evidencia física.'
 );
