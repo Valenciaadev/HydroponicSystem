@@ -1,6 +1,48 @@
 # Órdenes nacidas en Edge: auditoría y siguiente cambio mínimo
 
-## Corte vigente2026-10-25 — intención central y precondición ORIGINAL atómicas
+## Corte vigente2026-10-25 — transporte v2 conserva precondición ORIGINAL
+
+Push autorizado Webbd7e31c/Desktopd7a9d8a cumplido; Web40186266259 SUCCESS.
+Desktop40186271717 spine SUCCESS/nueve pasos, job/global FAILURE SOLO uploader/
+cuota11:02:32Z: Edge442/10 skips8.496s, Desktop2357/9 skips178.641s; MariaDB26/153
+PASS2.77s, autoridad27/registro45 checks PASS, Laravel299/3177 PASS3.88s, harness5/
+1.255s y Android BUILD SUCCESSFUL7m31s. Sin rerun/borrado/pago/verde integral.
+
+Webe5dd6d8 LOCAL conecta outbox v2 en la creación atómica preparada, dentro de
+la misma transacción intención/snapshot/desired. Mismos cola/worker/puerto TLS y
+backoff; ningún servicio/proceso/flag/schema/ruta nuevo. Reconstruye envelope desde
+fila y snapshot originales, no cabeza actual/config nueva ni campo de cliente.
+Worker valida shape/metadata/versión2/UUID/scope/TTL y bytes deterministas exactos
+contra DB antes de publicar; así detecta claves JSON duplicadas que json_decode
+ocultaría. No retoca bytes o fechas al reintentar; PUBACK solo sent/transporte,
+no ACK/estado físico. Rechaza ausencia de snapshot y origen edge_local; jamás
+convierte un v1 antiguo ni adopta su UUID. Fallo de outbox revierte también desired.
+
+Feed existente mezcla v1/v2 según la fila original. Conserva cursor/order/lectura;
+filtra sitio/dispositivo de snapshot ANTES de LIMIT, sin lookup de cabeza ni N+1.
+Otro scope no se degrada a v1. MQTT apagado no pierde la precondición: permite
+catch-up; habilitarlo después no genera otra orden/outbox retrospectivo. OpenAPI
+referencia contrato canónico externo, no copia/relaja los schemas compartidos.
+
+26 casos nuevos:23 Feature,1 Unit OpenAPI,1 MariaDB rollback outbox,1 harness.
+585 Laravel/4796 PASS Windows29.01s;159 regresiones Linux/841 PASS106.54s y2
+focales/7 PASS25.92s para guardas finales.27 MariaDB/162 PASS Windows13.82s/
+Linux133.23s; cuerpo MQTT y feed idénticos al snapshot tras intervención.
+Harness real6 PASS5.648s: PHP→feed HTTP autenticado→adapter/puro Python conserva
+UUID original después de devolución, rechaza ese antiguo ante autoridad nueva y
+demuestra que ingreso/catch-up v1 no convierten/despachan v2. No cambio runtime
+Edge. Diez contratos/pin PASS0.777s y ocho espejos/manifiesto PASS; compile/Pint/
+sintaxis/diff PASS. Errores iniciales de nombres de reloj/topic solo en nuevo
+fixture corregidos sin cambiar contrato/validadores; ningún deadline relajado.
+
+Límite de activación: HTTP/SCADA siguen v1 y no llaman a createAuthorityCommand.
+Edge todavía no admite v2; se requiere ingreso/rechazo DURABLE y dedupe común a
+MQTT/HTTPS, después productor/timer/manual y exclusión de bypass legacy. ACL/
+broker/Jetson/HIL v2 no configurados ni probados por un publisher PHP simulado.
+No DB real, credenciales, deployment ni hardware. #27 sigue OPEN. Siguiente:
+publicar/verificar checkpoint y conectar ese ingreso en mismo owner/store.
+
+## Corte anterior2026-10-25 — intención central y precondición ORIGINAL atómicas
 
 Web4dd112d/Desktop512b7ab+b117c63 PUBLICADOS tras autorización. Web40184480494
 SUCCESS backend/frontend; Desktop40184487581 TERMINADA: spine SUCCESS/nueve pasos,

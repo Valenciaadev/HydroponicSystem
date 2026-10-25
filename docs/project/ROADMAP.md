@@ -36,13 +36,14 @@ original; fresh/upgrade/rollback y concurrencia probados en DB temporales. Ning�
 writer/feed v2, timer o WRITE humano activado. Web6663fd3 PUBLICADO añade endpoint
 Edge de registro de autoridad en MISMA API, sin efectos físicos. Desktop512b7ab
 PUBLICADO prepara cadena/recibos y publicación SQLite Edge v9/Sync ordenada; no
-productor activo de intervenciones ni recuperación física de ese origen. Pendiente
-writers v2 y admisión/timer. CI propia40184487581: spine SUCCESS/nueve pasos,
-job/global FAILURE solo uploader/cuota, no verde integral. Webbd7e31c LOCAL prepara creador central
-atómico con precondición ORIGINAL aun sin MQTT, sin conexión HTTP/SCADA ni
-transporte v2 activo. Feed/worker v1 no degradan snapshots.561 Laravel y26 MariaDB
-Windows/Linux verificados. Siguiente: transporte v2 desde snapshot, ingreso/rechazo
-Edge y solo después activación coordinada. No DB persistente migrada.
+productor activo de intervenciones ni recuperación física de ese origen.
+Webbd7e31c PUBLICADO prepara creador central atómico con precondición ORIGINAL
+aun sin MQTT, sin conexión HTTP/SCADA. Webe5dd6d8 LOCAL conecta envelope/
+outbox/feed v2 desde snapshot original con misma infraestructura y sin activar
+escritor humano;585 Laravel/27 MariaDB Windows/Linux/harness6 PASS. CI40186271717
+del checkpoint anterior: spine SUCCESS, fallo global solo uploader/cuota.
+Siguiente: ingreso/rechazo durable y dedupe v2 en Edge, sin bypass v1; después
+productor/timer/WRITE seguro. No DB persistente migrada.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
 

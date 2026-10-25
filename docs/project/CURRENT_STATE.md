@@ -1,45 +1,45 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-25 — creación central con precondición original preparada.**
-Rama feature/db-v2 sobre b117c63 PUBLICADO; continuidad/pin en este commit.
-Web feature-valencia bd7e31c LOCAL; Mobile196229b intacto. Push autorizado Web4dd112d
-y Desktop512b7ab/b117c63 cumplido, Web primero. Web CI40184480494 SUCCESS ambos
-jobs. Propia Desktop40184487581 TERMINADA: spine SUCCESS/nueve pasos; job/global
-FAILURE SOLO uploader/cuota2026-10-25T10:35:30Z. Protocol18, Edge442/10 skips8.660s,
-peer2, Desktop2357/9 skips180.519s; MariaDB19/109 PASS2.14s, autoridad fresh/upgrade
-27 checks PASS, registro45 checks PASS. Laravel perfil267/3063 PASS3.23s, harness
-real5/1.508s, Android BUILD SUCCESSFUL6m45s. Sin rerun/borrado/pago/verde integral.
+**Checkpoint2026-10-25 — transporte central v2 desde autorización original preparado.**
+Rama feature/db-v2 sobre d7a9d8a PUBLICADO; test/pin/continuidad en este commit.
+Web feature-valencia e5dd6d8 LOCAL; Mobile196229b intacto. Push autorizado Webbd7e31c
+y Desktopd7a9d8a cumplido, Web primero. Web CI40186266259 SUCCESS. Propia Desktop
+40186271717 TERMINADA: spine SUCCESS/nueve pasos; job/global FAILURE SOLO uploader/
+cuota2026-10-25T11:02:32Z. Protocol18, Edge442/10 skips8.496s, peer2, Desktop2357/
+9 skips178.641s; MariaDB26/153 PASS2.77s, autoridad27 checks y registro45 checks
+PASS. Laravel perfil299/3177 PASS3.88s, harness real5/1.255s, Android BUILD
+SUCCESSFUL7m31s. Sin rerun/borrado/pago/verde integral. NO cubre e5dd6d8 local.
 #27/Fase31 OPEN; sin DB persistente, servidor, Jetson, credenciales, firmware,
 serial o hardware modificados. Contenedores propios efímeros terminados.
 
-Web bd7e31c reutiliza ControlRepository/una transacción para crear intención,
-snapshot de autoridad automática ORIGINAL y desired. Mismo catálogo lock antes
-de insertar; sin cabeza/local/fallo de snapshot o desired => rollback completo.
-Sirve con MQTT ON/OFF, pero no encola v1 ni tiene llamadas HTTP/SCADA activas.
-Reintentos requieren snapshot/scope/intención originales: no rebase, backfill,
-restauración de desired o adopción de UUID v1/local. API/SCADA normales siguen v1.
-Feed v1 excluye snapshots ANTES de LIMIT; append/worker bloquean downgrade.
-No nuevo schema/flag/worker/cola/API; Core v9 ya preparado. Auditoría detallada
-de escritores y límites en DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md y canon Web.
+Web e5dd6d8 añade outbox v2 dentro de creación original y usa MISMO worker/puerto
+TLS/backoff/cola. Reconstruye desde intención/snapshot originales, no cabeza ni
+config actual. Verifica bytes exactos antes de publicar; rechaza alteraciones,
+JSON con claves duplicadas, ausencia de snapshot, downgrade e historia edge_local.
+PUBACK solo sent, nunca ACK físico. Feed existente mixto v1/v2 conserva versión,
+cursor y scope (filtrado ANTES de LIMIT), sin lookup de cabeza ni N+1 por fila.
+MQTT apagado conserva snapshot y permite catch-up; no backfill/rebase de órdenes.
+OpenAPI referencia mismo schema canónico v2 sin duplicarlo/cambiar goldens.
+Sin nuevas rutas/flags/schema/worker/cola; HTTP/SCADA normales siguen v1.
 
-Verificación nueva:561 Laravel/4700 PASS Windows23.40s;128 regresiones Linux/739
-PASS74.27s. MariaDB26/153 PASS Windows13.54s/Linux107.00s, con siete casos nuevos
-de creador real/rollback y ambas carreras contra intervención.32 casos Feature
-nuevos (39 junto a MariaDB). Harness real Edge–Laravel5 PASS5.008s. Diez contratos/
-pin/frontera PASS0.746s, ocho espejos/manifiesto PASS; Pint/sintaxis/diff PASS.
-Linux necesita VIEW_COMPILED_PATH temporal por montaje solo lectura; advertencia
-Pest de cache no escribible tras PASS/exit0. Primer fixture tenía scope equivocado;
-corregido sin tocar goldens. Detector nuevo usa índice PRIMARY o unique real por
-consulta. Un timeout30s de worker anterior no reapareció al repetir suite completa;
-no causa única confirmada ni deadlines ampliados/skips añadidos.
+Verificación nueva:585 Laravel/4796 PASS Windows29.01s;159 regresiones Linux/841
+PASS106.54s y2 focales/7 PASS25.92s para guardas finales. MariaDB27/162 PASS
+Windows13.82s/Linux133.23s, incluyendo rollback del outbox y reconstrucción
+original del feed. Harness Laravel real6 PASS5.648s valida v2 en Python y prueba
+que ingreso/catch-up v1 NO lo despachan ni convierten. Solo test Python cambia;
+no runtime Edge.26 casos nuevos (23 Feature,1 Unit,1 MariaDB,1 harness).
+Diez contratos/pin/frontera PASS0.777s, ocho espejos/manifiesto PASS; Pint/sintaxis/
+compile/diff PASS. Cache Pest readonly avisa tras PASS/exit0; vistas Linux en /tmp.
+El fixture nuevo usó primero nombres de reloj/topic equivocados: corregidos sin
+tocar validadores/contrato, ampliar deadlines o añadir skips a pruebas existentes.
 
-Siguiente: solicitar push Webbd7e31c
-PRIMERO y Desktop checkpoint después. Tras CI, conectar envelope/feed/publicador
-v2 desde snapshot persistido ORIGINAL y scope, sin usar cabeza actual ni actualizar
-órdenes v1. Después ingress/rechazo durable Edge y exclusión de bypass legacy,
-antes de activar creador HTTP/SCADA o WRITE humano. Timer/restart/admisión IPC/UI,
-cámara/calendarios/HIL/manuales/aceptación siguen pendientes. Ninguna acción Jetson
-requerida ahora. El pin nuevo no está publicado y no lo cubre la CI de b117c63.
+Siguiente: solicitar push Webe5dd6d8 PRIMERO y Desktop checkpoint después. Tras CI,
+conectar ingreso/rechazo DURABLE v2 y dedupe en MISMO inbox/coordinador Edge para
+MQTT/HTTPS, sin convertir v1 ni fabricar evidencia física. Validar persistencia/
+reinicio/repetición/autoridad antigua antes de activar escritor humano. Ingreso
+actual sigue v1 y rechaza v2; no activar por disponer del transporte backend.
+Timer/restart/admisión IPC/UI, exclusión de bypass legacy, cámara/calendarios/HIL/
+manuales/aceptación siguen pendientes. Ninguna acción Jetson requerida ahora.
 
 **Corte anterior2026-10-25 — persistencia/publicación causal Edge preparadas, sin WRITE.**
 Rama feature/db-v2, implementación LOCAL512b7ab y continuidad en este commit.

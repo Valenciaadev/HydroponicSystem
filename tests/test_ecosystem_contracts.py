@@ -175,9 +175,14 @@ class EcosystemContractTests(unittest.TestCase):
         self.assertEqual(operation["security"], [{"edgeBearer": []}])
         self.assertEqual(operation["x-required-scopes"], ["sync:write"])
         self.assertEqual(operation["x-hydrobox-implementation"], "IMPLEMENTED")
+        self.assertIn(
+            {"$ref": "../sync/control-authority/v1/contract.schema.json#/$defs/commandEnvelope"},
+            manifest["components"]["schemas"]["CatchUpIntent"]["oneOf"],
+        )
         for relative_path in (
             "app/Repositories/Core/ControlRepository.php",
             "tests/Feature/Api/V1/ControlAuthorityCommandTest.php",
+            "scripts/sync-v1-test-bridge.php",
         ):
             result = subprocess.run(
                 ["git", "-C", str(web), "show", match.group(1) + ":" + relative_path],

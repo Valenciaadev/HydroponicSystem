@@ -21,10 +21,11 @@ from hydrobox_edge.application.mqtt_ingress import MqttIntentIngress
 from hydrobox_edge.application.sync_coordinator import SyncCoordinator
 from hydrobox_edge.application.sync_v1_mapper import SyncV1EventMapper
 from hydrobox_edge.config import EdgeConfig
-from hydrobox_edge.domain.errors import TransientAdapterError
+from hydrobox_edge.domain.errors import ProtocolViolation, TransientAdapterError
+from hydrobox_edge.domain.mqtt_v1 import MqttContractError
 from hydrobox_edge.domain.local_command_registration import validate_receipt, intent_hash
 from hydrobox_edge.domain import control_authority as authority
-from hydrobox_edge.domain.sync_v1 import canonical_json
+from hydrobox_edge.domain.sync_v1 import SyncContractError, canonical_json
 
 
 ENABLED = os.environ.get("HYDROBOX_SYNC_CROSS_REPO_INTEGRATION") == "1"
@@ -423,6 +424,44 @@ class SyncWebCrossRepoHarnessTests(unittest.IsolatedAsyncioTestCase):
         store = SQLiteEventStore(path)
         store.open()
         return store
+
+    async def test_v2_feed_preserves_original_authority_and_old_ingress_never_downgrades_it(self):
+        changes = json.loads((DESKTOP_ROOT / "protocol/control-authority/v1/golden_authority.json").read_text())["valid"]
+        initial = {**changes[0]["change"], "site_key": SITE_KEY, "occurred_at": NOW_ISO}
+        local = {**changes[1]["change"], "site_key": SITE_KEY, "occurred_at": NOW_ISO}
+        returned = {**changes[3]["change"], "site_key": SITE_KEY, "occurred_at": NOW_ISO,
+                    "previous_change_uuid": local["change_uuid"]}
+        await self.api.register_control_authority(initial)
+        command_uuid = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+        self.bridge._exchange({"operation": "create_authority_command", "command": {
+            "command_uuid": command_uuid, "actuator_key": "fan", "command_key": "set_state",
+            "target_state": 1, "expires_at": "2026-09-09T09:01:00.000Z",
+        }})
+        page, _ = await self.api.fetch_commands(None)
+        original = next(item for item in page if item["message_id"] == command_uuid)
+        topic = authority.fenced_command_topic(SITE_KEY, DEVICE_KEY)
+        authority.authorize_fenced_command(topic, original, current=initial, now=self.clock.now_utc())
+        self.assertEqual(original["authority_change_uuid"], initial["change_uuid"])
+        intent = json.loads((DESKTOP_ROOT / "protocol/local-command/v1/golden_registrations.json").read_text())["valid"][0]["registration"]
+        intent.update(command_uuid=local["command_uuid"], admitted_at=NOW_ISO)
+        await self.api.register_local_command(intent, site_key=SITE_KEY)
+        await self.api.register_control_authority(local)
+        await self.api.register_control_authority(returned)
+        later, _ = await self.api.fetch_commands(None)
+        self.assertEqual(next(item for item in later if item["message_id"] == command_uuid), original)
+        with self.assertRaises(SyncContractError):
+            authority.authorize_fenced_command(topic, original, current=returned, now=self.clock.now_utc())
+        with self.assertRaises(MqttContractError):
+            await MqttIntentIngress(store=self.store, site_key=SITE_KEY, device_key=DEVICE_KEY).handle(
+                topic, canonical_json(original).encode("ascii"), now=self.clock.now_utc(), transport="https")
+        with self.assertRaises(ProtocolViolation):
+            CatchUpCoordinator._topic(original)
+        self.assertIsNone(self.store.command_record(command_uuid))
+        self.assertIsNone(self.store.metadata("sync.commands.cursor.v1"))
+        self.assertIsNone(self.store.reported_state("fan"))
+        snapshot = self.bridge.snapshot()
+        self.assertEqual(snapshot["fan_authority"], returned["change_uuid"])
+        self.assertEqual(snapshot["mqtt_outbox_count"], 0)
 
     def _catch_up(self, store):
         return CatchUpCoordinator(

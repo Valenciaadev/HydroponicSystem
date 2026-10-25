@@ -1791,11 +1791,16 @@ explícito queda excluido de recuperación física; no productor activo ni permi
 de actuación.26 casos nuevos,442 Edge por plataforma y harness real5 verificados.
 No writers v2 conectados; productor de intervenciones, timer y UI WRITE siguen
 pendientes. No ejecución habilitada por registrar metadata.
-Webbd7e31c LOCAL prepara creación central con snapshot original en MISMA
+Webbd7e31c PUBLICADO prepara creación central con snapshot original en MISMA
 transacción que intención/desired aun con MQTT apagado. Sin llamadas HTTP/SCADA,
 flag, transporte v2 o activación. Reintentos no recapturan ni convierten UUID v1;
 feed/append/worker v1 evitan downgrade.39 casos nuevos y MariaDB concurrente
 Windows/Linux verificados; detalle en auditoría. Esto no activa el control offline.
+Webe5dd6d8 LOCAL prepara envelope/outbox/feed v2 en MISMA infraestructura, con
+scope y bytes originales, sin lookup de cabeza o conversión v1.585 Laravel,
+27 MariaDB Windows/Linux y harness6 verificados. Sin llamadas HTTP/SCADA ni
+ingreso v2 Edge: este sigue rechazado hasta conectar admisión/rechazo durable.
+No worker/cola/servicio/schema/flag nuevo ni actuación autorizada por metadata.
 DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md
 documenta hallazgos, fix de DEC-076 separado y siguiente contrato mínimo.
 Sin deployment, hardware, provisión ni cambios incompatibles autorizados.
