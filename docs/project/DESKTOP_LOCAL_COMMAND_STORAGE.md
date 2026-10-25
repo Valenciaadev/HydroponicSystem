@@ -1,6 +1,69 @@
 # Registro local — almacenamiento Core v8 y frontera de despacho
 
-## Vigente: procedencia durable Edge antes del envío
+## Vigente: registro/recibo durables y exportación selectiva de resultados
+
+2026-10-24. Desktopb9a11f0/8d72c7b PUBLICADOS; CI40145357070 terminó con spine
+SUCCESS y job/global FAILURE solo uploader/cuota2026-10-25T00:21:20Z. Edge377/8
+skips9.490s, Desktop2356/9 skips209.642s, Protocol18,peer2, MariaDB registro5/34,
+Web200/2674, harness3 PASS0.932s, Android BUILD SUCCESSFUL8m30s y spine8 PASS.
+Sin rerun/borrado/pago ni verde integral. No cubre nuevo LOCAL Desktopecc259d.
+
+ecc259d integra registro en el MISMO SyncCoordinator/adapter HTTPS/CentralApi:
+uno por tick con timeout/TLS/token Edge previos. Envía exclusivamente los hechos
+originales de inbox; no llama submit/recovery ni serial. El recibo válido liga
+UUID+hash, queda en el outbox existente bajo transacción y solo después se
+exportan command_received/accepted/result dependientes. El estado físico puede
+ser terminal antes de registrar: no se usa pending_commands como inventario.
+
+SQLite Edge v8 añade UNA columna nullable command_uuid a outbox e índices.
+Permite filtrar resultados retenidos ANTES del límite de1000, sin analizar claves
+textuales ni depender de JSON1 de SQLite. Sin tabla/cola/owner/worker/dependencia
+adicional. Upgrade v7 enlaza eventos anteriores conservando IDs/payload/hash y
+encola solo intenciones cuyo cuerpo original YA existía. No crea autores antiguos;
+la ausencia de proveniencia deja advertencia local_command.registration_unavailable
+y retiene sus resultados. Fresh, upgrade v1/v5/v6/v7, rollback y credencial/guard
+sintéticos se verifican; Core MariaDB v8 y sus instaladores NO cambian.
+
+La cola reutiliza status sent como TERMINAL de entrega, no envío/ACK físico.
+receipt_status accepted representa registered en esa cola; receipt_json conserva
+el recibo registered/duplicate ORIGINAL sin convertir su contrato. Un recibo
+genérico de evento no puede liberar registro. Rechazo permanente/conflicto/
+recibo inválido: receipt_status rejected, recibo NULL, diagnóstico fijo
+registration.intervention_required + journal; resultados siguen pendientes.
+No falsifica rechazo físico ni descarta evidencia. Otro registro/telemetría/
+orden central puede continuar. Retry-After/transitorios usan backoff existente,
+sin intervención manual rutinaria.401/403 conservan fallo de autoridad global,
+sin fallback a cuenta humana. Reconfigurar sitio/dispositivo no traslada el hecho.
+
+Verificación: Edge397 enumerados FINAL, Windows353 PASS/44 skips25.162s,
+Linux390 PASS/7 skips67.101s.15 casos sync/upgrade,4 HTTPS nuevos y1 harness
+nuevo; este último comparte opt-in previo y se EJECUTA en harness explícito.
+Harness Python→adapter→kernel Laravel/SQLite temporal Windows4 PASS3.511s:
+registro perdido tras COMMIT, reinicio, duplicado original y luego resultado
+aceptado, un registro central, cero COMMAND/MQTT/desired fabricados. No red TLS/HIL.
+Caso con1002 resultados retenidos demuestra paso de telemetría parcial con0.0
+y salud ajenas. Rollback local de recibo/admisión no libera resultados; reintentos
+no cambian actor/fecha. Retry-After durable, otra intención tras conflicto y
+credencial/guard preservados. Contratos/frontera9 PASS0.916s; compileall/diff/
+ContractsOnly PASS. No cambios Web/Mobile/fixtures compartidos ni DB del usuario.
+
+Incidencias de pruebas: cuatro expectativas v7 de focal inicial se actualizaron
+por evolución explícita; guard de schema futuro usa9, no se elimina. Context
+manager sqlite3 del fixture no cerraba conexión Windows: cierre explícito, sin
+reintentos de borrado. Primer cambio saltaba barrera due de eventos centrales:
+se conservó la barrera previa y el test original, filtrando solo dependencias
+locales. Suite Windows inicial encontró otros dos fixtures de schema y pasó al
+corregirlos. Linux inicial: esos dos fixtures y dos timeouts READY del runtime
+(80.158s). Focal16 PASS4.973s y repetición completa congelada397 PASS con7 skips
+67.101s sin ampliar timeouts ni cambiar runtime. No se demostró una causa estable
+de esos timeouts; no atribuirlos de forma concluyente a carga o al producto.
+
+Sigue publicación/CI propia y auditoría de arbitraje de WRITE local/central antes
+de preparar control manual. Recuperación permanece read-only; sin deployment,
+hardware, cámara/calendarios reales ni cierre #27. Versiones SQLite Edge8 y Core8
+son independientes; no se migró ninguna instalación persistente del usuario.
+
+## Corte anterior: procedencia durable Edge antes del envío
 
 2026-10-24. Endpoint Web66b1333 y harness Desktop53aa1df/b153f8f PUBLICADOS.
 Web CI40135284765 SUCCESS:462 Laravel/4197 aserciones,12 MariaDB cuentas/100,

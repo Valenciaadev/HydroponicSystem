@@ -4,9 +4,11 @@ Actualización2026-10-24: este contrato ya fue publicado (Web591f9f9/Desktop5527
 y CI propia funcional pasó; uploader Desktop sigue fallando por cuota. Core v8 y
 guardas d92f07c/c3a538a ya publicados/verificados. Web66b1333 PUBLICADO implementa
 endpoint/transacción de registro, Desktop53aa1df valida recibo real con Python.
-Desktopb9a11f0 LOCAL conserva procedencia de reglas antes de I/O usando el inbox
-existente/SQLite v7, sin tabla nueva ni backfill. Productor HTTP/recibo durable
-y gate de resultados siguen pendientes; sin WRITE manual. Detalle actual:
+Desktopb9a11f0 PUBLICADO conserva procedencia de reglas antes de I/O usando inbox
+existente/SQLite v7. ecc259d LOCAL integra productor HTTP, recibo durable y gate
+de resultados con outbox/Sync existentes; SQLite Edge v8 añade enlace nullable,
+sin tabla nueva ni actores inferidos.397 Edge ambos/harness real4 PASS, sin WRITE
+manual ni cambios al contrato compartido. Detalle actual:
 DESKTOP_LOCAL_COMMAND_STORAGE.md.
 El resto de este archivo conserva la evidencia del corte contractual previo.
 

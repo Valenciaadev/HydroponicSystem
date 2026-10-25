@@ -27,8 +27,9 @@ runtime Edge/UI/API se completa en Fase 29.
 Core v8 añade registro local inmutable y origen no despachable (código preparado
 en Fase31, no migrado a DB persistente). Endpoint de registro Web implementado
 publicado en66b1333. Procedencia original Edge antes de I/O implementada localmente
-enb9a11f0 usando inbox/SQLite v7 existente, sin tabla nueva. Sin productor HTTP
-de registro ni WRITE manual; pruebas en DB temporal.
+enb9a11f0 PUBLICADO usando inbox/SQLite v7 existente, sin tabla nueva. ecc259d LOCAL
+integra productor HTTP/recibo durable en Sync y enlace de orden en outbox mediante
+SQLite Edge v8 (independiente de Core v8). Sin WRITE manual; pruebas en DB temporal.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
 

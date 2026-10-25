@@ -1,45 +1,47 @@
 # HydroBox — Estado actual
 
-**Checkpoint 2026-10-24 — procedencia de reglas durable antes de I/O.**
-Base publicada Desktop b153f8f/Web66b1333. Nuevo LOCAL Desktopb9a11f0;
-este commit actualiza continuidad. Mobile196229b sin cambios. No DB
-persistente, credencial, servidor, Jetson ni hardware modificados.
+**Checkpoint 2026-10-24 — envío de hechos locales y recibo durable integrados en Sync.**
+Rama feature/db-v2; base publicada Desktop8d72c7b/Web66b1333. Nuevo LOCAL
+ecc259d; este commit actualiza continuidad. Mobile196229b sin cambios. No DB
+del usuario, credencial, servidor, Jetson ni hardware modificados.
 
-Push autorizado Web66b1333 + Desktop53aa1df/b153f8f cumplido, Web primero por pin.
-Web CI40135284765 SUCCESS backend/frontend:462 Laravel/4197 aserciones,
-12 MariaDB cuentas/100, build y audit0. Ecosystem40135296595 sobreb153f8f TERMINADA:
-verificaciones SUCCESS, job/global FAILURE SOLO cuota uploader21:57:26Z.
-Protocol18, Edge360/8 skips7.965s, peer2, Desktop2356/9 skips243.623s,
-Core45 comprobaciones fresh/upgrade, MariaDB registro5/34, Web200/2674 PASS;
-Android BUILD SUCCESSFUL9m5s y spine8 pasos PASS. Harness Python/PHP3 PASS1.121s.
-No rerun/borrado/pago ni verde integral. No CI nativa nueva por ese push.
-Estas CI cubren b153f8f/66b1333, NO el nuevo b9a11f0 local.
+Push autorizado b9a11f0/8d72c7b cumplido. Ecosystem40145357070 sobre8d72c7b
+TERMINADA: verificaciones SUCCESS; job/global FAILURE solo uploader/cuota
+2026-10-25T00:21:20Z. Protocol18, Edge377/8 skips9.490s, peer2,
+Desktop2356/9 skips209.642s, MariaDB registro5/34, Web200/2674 PASS;
+Android BUILD SUCCESSFUL8m30s, harness Python/PHP3 PASS0.932s y spine8 pasos PASS.
+Sin rerun/borrado/pago ni verde integral. CI no cubre ecc259d local.
 
-b9a11f0 guarda cuerpo contractual original, actor regla/versión/evidencia,
-UTC/TTL/sesión física, hash y sitio original en el payload YA existente de
-command_inbox, en la misma transacción antes del primer serial.send. Auditoría
-del store confirmó que hash/idempotencia y campos JSON ya bastan: SQLite sigue
-v7, sin tabla/migración/owner adicionales. No confundir con Core MariaDB v8.
-Runner aporta autor antes de submit, no desde la fila mutable del último actuador.
-Reintentos/recovery conservan hechos originales y no permiten cambiar actor,
-sitio/dispositivo. Filas viejas quedan sin autor comprobable, sin backfill.
-Órdenes externas conservan comportamiento previo; recuperación manual WRITE
-sigue rechazada. No HTTP productor, registro central ni ACK inventados.
+ecc259d reutiliza SyncCoordinator y adapter HTTPS/TLS/auth Edge existentes:
+un registro local por tick, UUID/cuerpo/autor originales, sin COMMAND/submit.
+Guarda recibo contractual validado en outbox ANTES de exportar sus resultados.
+Pérdida de respuesta/reinicio repite registro de hechos, no ejecución. Backoff/
+Retry-After son durables; conflicto/protocolo/rechazo permanente cierran solo
+ese registro con diagnóstico, sin recibo inventado ni liberar resultados.
+401/403 conservan fallo de autoridad, sin fallback humano. Telemetría/órdenes
+centrales y otras intenciones locales no quedan detrás del registro bloqueado.
 
-Suite Edge FINAL377 enumerados: Windows334 PASS/43 skips16.432s y Linux371
-PASS/6 skips57.071s. Incluye17 nuevos casos, fresh/upgrade/reopen v7, rollback
-de INSERT/COMMIT con cero I/O, observador SQLite independiente antes del envío,
-actor estricto, envío incierto/reinicio y no replay entre sesiones físicas.
-Focal previo52 PASS ambos; frontera Desktop→Edge2 PASS Windows0.085s/Linux0.108s; contratos/pin7
-PASS0.523s; py_compile/diff/ContractsOnly PASS. Skips previstos por plataforma
-y harness opt-in, sin nuevos skips; detalle DESKTOP_LOCAL_COMMAND_STORAGE.md.
-Pruebas sintéticas, no Jetson/HIL.
+SQLite Edge ahora v8 ADITIVO: columna nullable command_uuid e índices en outbox,
+sin tabla/DB/owner/worker nuevos. Permite filtrar dependencias ANTES de LIMIT.
+Upgrade v7 preserva payload/hash/IDs/credencial/guard y encola SOLO hechos ya
+guardados; no inventa actores. Filas antiguas sin proveniencia quedan retenidas
+con advertencia de journal. No cambiar Core MariaDB v8 ni confundir sus versiones.
+El schema/fixtures compartidos no cambian. Órdenes externas conservan orden/retry.
 
-Siguiente: solicitar push b9a11f0 + continuidad a Desktop origin/feature/db-v2,
-comprobar su CI y después implementar envío de registro/recibo durable en el
-mismo flujo Sync, antes de liberar resultados dependientes, sin reenviar COMMAND
-ni bloquear telemetría ajena. Arbitraje WRITE/control manual/cámara/calendarios/
-HIL/manuales y aceptación siguen pendientes. #27/Fase31 OPEN; no actuar en Jetson.
+Edge397 enumerados FINAL: Windows353 PASS/44 skips25.162s; Linux390 PASS/7 skips
+67.101s.20 casos nuevos (uno en harness opt-in existente). Harness real Laravel
+Windows4 PASS3.511s, incluido registro→respuesta perdida→reinicio→recibo→resultado
+aceptado, un registro central y cero MQTT/desired/dispatch. Contratos/frontera9
+PASS0.916s; compileall/diff/ContractsOnly PASS. Tests de upgrade/rollback y
+credencial sintética PASS. Primera suite Linux tuvo dos timeouts runtime; focal16
+PASS4.973s y repetición completa PASS sin ampliar límites. Detalle/fixtures
+corregidos en DESKTOP_LOCAL_COMMAND_STORAGE.md. No aceptación Jetson/HIL/TLS real.
+
+Siguiente: solicitar push ecc259d + continuidad a Desktop origin/feature/db-v2,
+comprobar su CI; después auditar arbitraje entre órdenes centrales y manuales
+locales para preparar el control offline mínimo. No activar WRITE antes de
+concretar esa política. Cámara/calendarios/HIL/manuales/aceptación siguen pendientes.
+#27/Fase31 OPEN; no necesitas actuar en Jetson.
 
 **Corte anterior (histórico) — almacenamiento entonces local, ya publicado:**
 Ramas Desktop feature/db-v2/Web feature-valencia. Nuevos LOCALES Desktopd92f07c

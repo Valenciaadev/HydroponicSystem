@@ -14,8 +14,14 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
-- SQLite local con WAL, schema v7, journal, inbox MQTT/commands, batches, outbox
+- SQLite local con WAL, schema v8, journal, inbox MQTT/commands, batches, outbox
   idempotente, retry, receipts terminales y copia/runtime durable de Smart Rules.
+- Órdenes de reglas guardan intención/autor originales antes de I/O; Sync registra
+  ese hecho en la misma API y guarda su recibo antes de exportar resultados.
+  Respuesta perdida no reejecuta comandos. Outbox v8 añade enlace nullable a la
+  orden, sin tabla/DB nuevas; upgrade conserva datos y NO infiere actores antiguos.
+  El bloqueo de un registro no retiene telemetría ajena. Control humano local
+  sigue pendiente de arbitraje/activación; este flujo no lo autoriza.
 - Health separa storage, hardware y conectividad remota.
 - Logging JSON/texto redacta campos sensibles.
 - Codec Edge independiente validado contra todos los fixtures físicos v1.

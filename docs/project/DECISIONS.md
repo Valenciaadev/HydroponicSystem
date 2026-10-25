@@ -1728,7 +1728,7 @@ Revisable: Yes
 
 ## DEC-094 — Registrar intenciones locales como hechos, no nuevas ejecuciones
 
-Status: Accepted (2026-10-24; API publicada, procedencia Edge local, productor HTTP pendiente)
+Status: Accepted (2026-10-24; API/procedencia publicadas, registro/recibo Edge local verificado)
 
 Decision: Continuar #27 preparando el registro de órdenes nacidas en Jetson con
 su identificador original y actor, para sincronizar resultados sin volver a
@@ -1746,10 +1746,13 @@ fresh+upgrade temporal. Web66b1333 PUBLICADO implementa registro transaccional c
 principal Edge, recibo original, conflictos y sin despacho.35 casos HTTP y5
 MariaDB por plataforma lo verifican; Desktop53aa1df añade prueba transversal.
 Sin migración real; Web nuevo requiere Core v8 antes del deployment autorizado.
-Desktopb9a11f0 LOCAL conserva procedencia antes de I/O en el payload inmutable
+Desktopb9a11f0 PUBLICADO conserva procedencia antes de I/O en el payload inmutable
 existente de command_inbox, sin otra tabla/migración (SQLite v7).17 casos nuevos
 y suite377 Windows/Linux verifican atomicidad/reinicio y ausencia de backfill.
-Envío/recibo durables y gate de resultados siguen pendientes.
+Desktopecc259d LOCAL integra envío/recibo durable y gate en Sync existente.
+SQLite Edge v8 añade enlace de orden en outbox, sin tabla/owner/worker nuevos;
+no modifica Core v8.397 casos Edge Windows/Linux y harness real4 verifican
+registro→recibo→resultados sin replay; no autoriza WRITE humano ni deployment.
 El permiso de preparar este contrato no habilita control offline ni resuelve
 arbitraje; deployment, secretos, hardware y nuevos push conservan sus gates.
 Ver DESKTOP_LOCAL_COMMAND_CONTRACT.md y especificación Web para límites actuales.

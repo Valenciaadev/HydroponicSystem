@@ -75,12 +75,15 @@ aditivo y exclusión por origen del feed/MQTT/selector Core, con recibo inmutabl
 Fresh/upgrade temporales verificados. Web66b1333 PUBLICADO añade endpoint en misma API,
 auth Edge/site/device antes de duplicados y orden histórica+recibo atómicos;
 sin MQTT/desired/ACK.35 HTTP/5 MariaDB por plataforma y harness Python/PHP3 PASS.
-Desktopb9a11f0 LOCAL guarda cuerpo/actor originales y sitio en el payload
+Desktopb9a11f0 PUBLICADO guarda cuerpo/actor originales y sitio en el payload
 idempotente de command_inbox antes de I/O, sin otra tabla/migración (SQLite v7).
 Reglas aportan UUID/versión/evidencia; no backfill ni traslado de historia a otro
 sitio/dispositivo.377 casos Edge Windows/Linux con skips previstos verifican
-rollback, reinicio y fronteras previas. No DB real, productor HTTP ni WRITE manual
-habilitados; DESKTOP_LOCAL_COMMAND_STORAGE.md.
+rollback, reinicio y fronteras previas. ecc259d LOCAL integra registro y recibo
+durable con Sync/HTTPS existentes: SQLite Edge v8 añade enlace nullable en outbox
+para retener solo resultados dependientes antes de LIMIT, sin tabla/worker nuevo.
+397 Edge Windows/Linux y harness real4 PASS; no serial/COMMAND por registrar.
+Sin DB real, deployment ni WRITE manual habilitados; DESKTOP_LOCAL_COMMAND_STORAGE.md.
 El despliegue Web nuevo
 requiere Core v8 explícito antes de activarlo, no migración automática.
 
