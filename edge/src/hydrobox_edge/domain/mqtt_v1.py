@@ -72,6 +72,13 @@ def dosing_topic(site_key: str, device_key: str) -> str:
 
 
 def decode_message(topic: str, wire: bytes, *, now: datetime | None = None) -> Mapping[str, Any]:
+    value = decode_payload(wire)
+    validate_message(topic, value, now=now)
+    return value
+
+
+def decode_payload(wire: bytes) -> Mapping[str, Any]:
+    """Strict JSON boundary shared by versioned validators, without retagging."""
     if not isinstance(wire, bytes) or not wire or len(wire) > MAX_MESSAGE_BYTES:
         _invalid("MQTT payload size is invalid")
     try:
@@ -81,7 +88,6 @@ def decode_message(topic: str, wire: bytes, *, now: datetime | None = None) -> M
         raise MqttContractError("mqtt.payload_invalid", "MQTT payload is not strict JSON UTF-8") from error
     if not isinstance(value, dict):
         _invalid("MQTT envelope must be an object")
-    validate_message(topic, value, now=now)
     return value
 
 

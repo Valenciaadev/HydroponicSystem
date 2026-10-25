@@ -1,6 +1,37 @@
 # Órdenes nacidas en Edge: auditoría y siguiente cambio mínimo
 
-## Corte vigente2026-10-25 — transporte v2 conserva precondición ORIGINAL
+## Corte vigente2026-10-25 — recepción/rechazo durable v2 en inbox existente
+
+Webe5dd6d8/Desktop5d411c9 PUBLICADOS tras autorización. Web CI40229842157 SUCCESS;
+Desktop40229849611 spine SUCCESS/nueve pasos, job/global FAILURE SOLO uploader/
+cuota20:30:31Z. Protocol18, Edge443/11 skips, peer2, Desktop2357/9 skips,
+MariaDB27/162 PASS, Laravel323/3273 PASS, harness6 PASS y Android BUILD SUCCESSFUL
+8m23s. Sin rerun/borrado/pago/verde integral; no cubre nueva unidad. Weba76fa34 LOCAL
+actualiza solo continuidad; nueva unidad runtime/test/pin Desktop LOCAL.
+
+MISMO MqttIntentIngress para MQTT/HTTPS v2, sin cola/schema/worker/config nuevo.
+Comparte solo parser JSON estricto; no relaja validador v1 ni reetiqueta mensajes.
+La recepción conserva cuerpo/UUID originales; su recibo de transporte, comprobación
+de cabeza automática/scope/actuador/generación/TTL y rechazo/expiración se guardan
+en una transacción SQLite. Duplicado no añade recibo ni revive un rechazo tras
+reiniciar, devolver a automático o cambiar de transporte. Recovery reevalúa cada
+received; errores de persistencia abortan ACK/cursor. Un rechazo válido sí permite
+avanzar el feed. JSON inválido no se confunde con una orden válida ya vencida.
+
+Matching v2 todavía queda received: jamás pasa su payload al ingreso físico v1,
+que perdería la precondición. No command_inbox físico/serial/external hold/reported
+ni resultado/ACK inventado. Solo command.received se sincroniza como transporte;
+el rechazo permanece local en inbox/journal. Falta publicar su semántica sin
+falsear command.failed/uptime y conectar handoff/recovery físico con fence original.
+Después: productor/timer/restart, exclusión de bypass legacy, IPC/UI WRITE.
+
+457 Edge enumerados: Windows31.114s/46 skips, Linux36.410s/9 skips, ambos PASS.
+14 casos nuevos;42 focales PASS1.655s. Harness real Laravel6 PASS8.297s, ahora
+incluye rechazo durable/cursor/reapertura/dedupe tras devolución, sin TLS/HIL.
+No deadlines ampliados/skips nuevos sobre pruebas existentes. Pruebas/DB/contenedor
+efímeros; no deploy Jetson/servidor ni cambios en hardware. #27/Fase31 OPEN.
+
+## Corte anterior2026-10-25 — transporte v2 conserva precondición ORIGINAL
 
 Push autorizado Webbd7e31c/Desktopd7a9d8a cumplido; Web40186266259 SUCCESS.
 Desktop40186271717 spine SUCCESS/nueve pasos, job/global FAILURE SOLO uploader/

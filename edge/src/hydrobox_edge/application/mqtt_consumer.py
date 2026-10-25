@@ -6,6 +6,7 @@ import asyncio
 
 from ..domain.errors import TransientAdapterError
 from ..domain.mqtt_v1 import MqttContractError
+from ..domain.sync_v1 import SyncContractError
 from ..ports.event_store import EventStore
 from ..ports.message_bus import MessageBus, MessageBusMessage
 from .mqtt_ingress import MqttIntentIngress
@@ -51,7 +52,7 @@ class MqttMessageBusSession:
             try:
                 self._validate_delivery(message)
                 await self._ingress.handle(message.topic, message.payload)
-            except MqttContractError as error:
+            except (MqttContractError, SyncContractError) as error:
                 self._store.append_journal(
                     "mqtt.message.rejected", {"code": error.code}
                 )

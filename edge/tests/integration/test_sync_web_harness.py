@@ -21,8 +21,7 @@ from hydrobox_edge.application.mqtt_ingress import MqttIntentIngress
 from hydrobox_edge.application.sync_coordinator import SyncCoordinator
 from hydrobox_edge.application.sync_v1_mapper import SyncV1EventMapper
 from hydrobox_edge.config import EdgeConfig
-from hydrobox_edge.domain.errors import ProtocolViolation, TransientAdapterError
-from hydrobox_edge.domain.mqtt_v1 import MqttContractError
+from hydrobox_edge.domain.errors import TransientAdapterError
 from hydrobox_edge.domain.local_command_registration import validate_receipt, intent_hash
 from hydrobox_edge.domain import control_authority as authority
 from hydrobox_edge.domain.sync_v1 import SyncContractError, canonical_json
@@ -425,7 +424,7 @@ class SyncWebCrossRepoHarnessTests(unittest.IsolatedAsyncioTestCase):
         store.open()
         return store
 
-    async def test_v2_feed_preserves_original_authority_and_old_ingress_never_downgrades_it(self):
+    async def test_v2_feed_preserves_original_authority_and_durable_ingress_never_downgrades_it(self):
         changes = json.loads((DESKTOP_ROOT / "protocol/control-authority/v1/golden_authority.json").read_text())["valid"]
         initial = {**changes[0]["change"], "site_key": SITE_KEY, "occurred_at": NOW_ISO}
         local = {**changes[1]["change"], "site_key": SITE_KEY, "occurred_at": NOW_ISO}
@@ -451,13 +450,29 @@ class SyncWebCrossRepoHarnessTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(next(item for item in later if item["message_id"] == command_uuid), original)
         with self.assertRaises(SyncContractError):
             authority.authorize_fenced_command(topic, original, current=returned, now=self.clock.now_utc())
-        with self.assertRaises(MqttContractError):
-            await MqttIntentIngress(store=self.store, site_key=SITE_KEY, device_key=DEVICE_KEY).handle(
-                topic, canonical_json(original).encode("ascii"), now=self.clock.now_utc(), transport="https")
-        with self.assertRaises(ProtocolViolation):
-            CatchUpCoordinator._topic(original)
+        with self.store.transaction():
+            self.store.record_authority_change(initial)
+            self.store.register_command(intent["command_uuid"], {
+                "local_registration": intent, "local_intent_hash": intent_hash(intent), "local_site_key": SITE_KEY,
+            }, origin="local_recovery", actuator_key="fan")
+            self.store.record_authority_change(local)
+            self.store.record_authority_change(returned)
+        ingress = MqttIntentIngress(store=self.store, site_key=SITE_KEY, device_key=DEVICE_KEY)
+        catch_up = CatchUpCoordinator(store=self.store, central_api=self.api, ingress=ingress,
+                                      site_key=SITE_KEY, device_key=DEVICE_KEY)
+        result = await catch_up.pull_once(now=self.clock.now_utc())
+        self.assertTrue(result.cursor_advanced)
+        self.assertEqual(self.store.mqtt_message_record(command_uuid)["status"], "rejected")
+        # Lost response/restart retains the same receipt; no physical command
+        # or fabricated uptime/ACK can be inferred from transport reception.
+        body = self.store.mqtt_message_record(command_uuid)["payload"]
+        self.store.close()
+        self.store = self._open_store(self.database_path)
+        repeated = await MqttIntentIngress(store=self.store, site_key=SITE_KEY, device_key=DEVICE_KEY).handle(
+            topic, body, now=self.clock.now_utc())
+        self.assertEqual((repeated.disposition, repeated.status), ("duplicate", "rejected"))
         self.assertIsNone(self.store.command_record(command_uuid))
-        self.assertIsNone(self.store.metadata("sync.commands.cursor.v1"))
+        self.assertIsNotNone(self.store.metadata("sync.commands.cursor.v1"))
         self.assertIsNone(self.store.reported_state("fan"))
         snapshot = self.bridge.snapshot()
         self.assertEqual(snapshot["fan_authority"], returned["change_uuid"])

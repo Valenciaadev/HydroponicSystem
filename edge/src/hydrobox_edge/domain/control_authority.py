@@ -8,7 +8,7 @@ import hashlib
 import re
 
 from .local_command_registration import REVERSIBLE_ACTUATORS, _fields, _utc
-from .mqtt_v1 import MqttContractError, command_topic, validate_message
+from .mqtt_v1 import MqttContractError, command_topic, decode_payload, validate_message
 from .sync_v1 import SyncContractError, _require_key, _require_uuid, canonical_json
 
 
@@ -111,6 +111,19 @@ def validate_receipt(receipt: object, *, change: object) -> None:
 
 def fenced_command_topic(site_key: str, device_key: str) -> str:
     return command_topic(site_key, device_key).replace("hydrobox/v1/", "hydrobox/v2/", 1)
+
+
+def decode_fenced_command(topic: str, wire: bytes) -> Mapping:
+    """Validate shape at original creation time, retaining expired valid intents.
+
+    Admission must still check the real clock and current authority. Decoding
+    alone grants nothing; it lets an expired delivery receive a durable denial.
+    """
+    value = decode_payload(wire)
+    _command_utc(value.get("occurred_at"))
+    created_at = datetime.fromisoformat(value["occurred_at"][:-1] + "+00:00")
+    validate_fenced_command(topic, value, now=created_at)
+    return value
 
 
 def validate_fenced_command(topic: str, value: object, *, now: datetime) -> None:

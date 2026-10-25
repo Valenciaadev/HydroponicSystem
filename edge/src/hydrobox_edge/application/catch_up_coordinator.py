@@ -10,6 +10,7 @@ import json
 from typing import Any
 
 from ..domain.errors import ProtocolViolation
+from ..domain.control_authority import COMMAND_SCHEMA, fenced_command_topic
 from ..domain.mqtt_v1 import command_topic, dosing_topic
 from ..ports.central_api import CentralApi
 from ..ports.event_store import EventStore
@@ -99,6 +100,8 @@ class CatchUpCoordinator:
             raise ProtocolViolation("catch-up intent identity is invalid")
         if schema == "hydrobox.command-request.v1":
             return command_topic(site_key, device_key)
+        if schema == COMMAND_SCHEMA:
+            return fenced_command_topic(site_key, device_key)
         if schema == "hydrobox.dosing-request.v1":
             return dosing_topic(site_key, device_key)
         raise ProtocolViolation("catch-up intent schema is unsupported")

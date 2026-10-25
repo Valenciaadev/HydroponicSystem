@@ -38,12 +38,14 @@ Edge de registro de autoridad en MISMA API, sin efectos físicos. Desktop512b7ab
 PUBLICADO prepara cadena/recibos y publicación SQLite Edge v9/Sync ordenada; no
 productor activo de intervenciones ni recuperación física de ese origen.
 Webbd7e31c PUBLICADO prepara creador central atómico con precondición ORIGINAL
-aun sin MQTT, sin conexión HTTP/SCADA. Webe5dd6d8 LOCAL conecta envelope/
+aun sin MQTT, sin conexión HTTP/SCADA. Webe5dd6d8 PUBLICADO conecta envelope/
 outbox/feed v2 desde snapshot original con misma infraestructura y sin activar
-escritor humano;585 Laravel/27 MariaDB Windows/Linux/harness6 PASS. CI40186271717
-del checkpoint anterior: spine SUCCESS, fallo global solo uploader/cuota.
-Siguiente: ingreso/rechazo durable y dedupe v2 en Edge, sin bypass v1; después
-productor/timer/WRITE seguro. No DB persistente migrada.
+escritor humano;585 Laravel/27 MariaDB Windows/Linux/harness6 PASS. Nueva unidad
+LOCAL Edge prepara recepción/rechazo terminal v2 común MQTT/HTTPS en mismo inbox,
+sin entregar al ingreso físico v1.457 pruebas Edge Windows/Linux PASS;14 nuevas.
+Siguiente: publicación del rechazo sin falsa evidencia y admisión/recovery físico
+con precondición original, exclusión de bypass v1 y productor/timer/WRITE seguro.
+No DB persistente migrada. Estado CI exacto en CURRENT_STATE.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO
 

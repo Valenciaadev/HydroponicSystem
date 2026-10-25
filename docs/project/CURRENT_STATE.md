@@ -1,45 +1,45 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-25 — transporte central v2 desde autorización original preparado.**
-Rama feature/db-v2 sobre d7a9d8a PUBLICADO; test/pin/continuidad en este commit.
-Web feature-valencia e5dd6d8 LOCAL; Mobile196229b intacto. Push autorizado Webbd7e31c
-y Desktopd7a9d8a cumplido, Web primero. Web CI40186266259 SUCCESS. Propia Desktop
-40186271717 TERMINADA: spine SUCCESS/nueve pasos; job/global FAILURE SOLO uploader/
-cuota2026-10-25T11:02:32Z. Protocol18, Edge442/10 skips8.496s, peer2, Desktop2357/
-9 skips178.641s; MariaDB26/153 PASS2.77s, autoridad27 checks y registro45 checks
-PASS. Laravel perfil299/3177 PASS3.88s, harness real5/1.255s, Android BUILD
-SUCCESSFUL7m31s. Sin rerun/borrado/pago/verde integral. NO cubre e5dd6d8 local.
-#27/Fase31 OPEN; sin DB persistente, servidor, Jetson, credenciales, firmware,
-serial o hardware modificados. Contenedores propios efímeros terminados.
+**Checkpoint2026-10-25 — recepción/rechazo v2 durable, sin handoff físico.**
+Push autorizado cumplido: Webe5dd6d8 y Desktop5d411c9 PUBLICADOS, Web primero.
+Web CI40229842157 SUCCESS. Desktop CI40229849611 TERMINADA: spine SUCCESS/nueve
+pasos; job/global FAILURE SOLO uploader/cuota2026-10-25T20:30:31Z. Protocol18,
+Edge443/11 skips10.198s, peer2, Desktop2357/9 skips209.807s; MariaDB27/162 PASS
+3.05s, Laravel perfil323/3273 PASS5.30s, harness real6/2.051s y Android BUILD
+SUCCESSFUL8m23s. Sin rerun/borrado/pago/verde integral; no cubre cambios siguientes.
+Weba76fa34 LOCAL solo continuidad;
+Desktop runtime/test/pin/continuidad en esta unidad LOCAL. Mobile196229b intacto.
+#27/Fase31 OPEN. Sin DB persistente, servidor, Jetson, credenciales, firmware,
+serial o hardware modificados. Ningún workflow/cola/servicio/config nuevo.
 
-Web e5dd6d8 añade outbox v2 dentro de creación original y usa MISMO worker/puerto
-TLS/backoff/cola. Reconstruye desde intención/snapshot originales, no cabeza ni
-config actual. Verifica bytes exactos antes de publicar; rechaza alteraciones,
-JSON con claves duplicadas, ausencia de snapshot, downgrade e historia edge_local.
-PUBACK solo sent, nunca ACK físico. Feed existente mixto v1/v2 conserva versión,
-cursor y scope (filtrado ANTES de LIMIT), sin lookup de cabeza ni N+1 por fila.
-MQTT apagado conserva snapshot y permite catch-up; no backfill/rebase de órdenes.
-OpenAPI referencia mismo schema canónico v2 sin duplicarlo/cambiar goldens.
-Sin nuevas rutas/flags/schema/worker/cola; HTTP/SCADA normales siguen v1.
+MqttIntentIngress usa MISMO inbox/owner/transacción para MQTT y HTTPS v2.
+Decodifica JSON estricto sin cambiar contratos/lectores v1; guarda bytes originales,
+UUID, recibo de transporte y decisión atómicos. Comprueba sitio/dispositivo/
+actuador/generación/cabeza automática y TTL. Sin cabeza, modo local o generación
+antigua: rejected terminal; vencimiento: expired. Duplicados tras reinicio o cambio
+de transporte no reviven la orden, renuevan autoridad ni añaden otro recibo.
+Recuperación reevalúa deferred contra cabeza/reloj actuales. Errores de SQLite
+revocan la transacción y no permiten ACK/cursor. Rechazos válidos sí permiten
+avanzar catch-up: no quedan esperando a que termine el periodo local.
 
-Verificación nueva:585 Laravel/4796 PASS Windows29.01s;159 regresiones Linux/841
-PASS106.54s y2 focales/7 PASS25.92s para guardas finales. MariaDB27/162 PASS
-Windows13.82s/Linux133.23s, incluyendo rollback del outbox y reconstrucción
-original del feed. Harness Laravel real6 PASS5.648s valida v2 en Python y prueba
-que ingreso/catch-up v1 NO lo despachan ni convierten. Solo test Python cambia;
-no runtime Edge.26 casos nuevos (23 Feature,1 Unit,1 MariaDB,1 harness).
-Diez contratos/pin/frontera PASS0.777s, ocho espejos/manifiesto PASS; Pint/sintaxis/
-compile/diff PASS. Cache Pest readonly avisa tras PASS/exit0; vistas Linux en /tmp.
-El fixture nuevo usó primero nombres de reloj/topic equivocados: corregidos sin
-tocar validadores/contrato, ampliar deadlines o añadir skips a pruebas existentes.
+Un match todavía queda received y NO se pasa al ingreso físico v1, que perdería
+la precondición. command.received solo acredita transporte; rechazo durable en
+inbox/journal local, aún NO publicado como resultado al servidor. command.failed
+presupone evidencia física: no inventar uptime/ACK para representar un rechazo
+previo al envío. HTTP/SCADA normales siguen v1; broker/ACL v2 sin activar.
 
-Siguiente: solicitar push Webe5dd6d8 PRIMERO y Desktop checkpoint después. Tras CI,
-conectar ingreso/rechazo DURABLE v2 y dedupe en MISMO inbox/coordinador Edge para
-MQTT/HTTPS, sin convertir v1 ni fabricar evidencia física. Validar persistencia/
-reinicio/repetición/autoridad antigua antes de activar escritor humano. Ingreso
-actual sigue v1 y rechaza v2; no activar por disponer del transporte backend.
-Timer/restart/admisión IPC/UI, exclusión de bypass legacy, cámara/calendarios/HIL/
-manuales/aceptación siguen pendientes. Ninguna acción Jetson requerida ahora.
+Verificación:457 Edge enumerados Windows31.114s/46 skips y Linux36.410s/9 skips,
+PASS ambos;14 casos nuevos,42 focales/1.655s PASS. Harness Laravel real6 PASS
+8.297s incluye feed mixto/rechazo tras devolución/reapertura/dedupe. No TLS real,
+serial ni HIL. Diez contratos/pin/frontera PASS0.845s, ocho espejos/manifiesto y
+compile/diff PASS. El fixture inicial intentó vaciar metadata del cursor: corregido
+aislando las dos pruebas de orden de transporte, sin relajar producción/deadlines.
+
+Siguiente tras publicar/verificar: definir y conectar publicación del rechazo
+anterior al despacho sin evidencia física falsa, y admisión/recovery del coordinador
+que conserve y compruebe la precondición original hasta el envío. Después productor/
+timer/restart y exclusión de bypass v1/legacy antes de IPC/UI WRITE. Cámara/
+calendarios/HIL/manuales/aceptación siguen pendientes; ninguna acción Jetson ahora.
 
 **Corte anterior2026-10-25 — persistencia/publicación causal Edge preparadas, sin WRITE.**
 Rama feature/db-v2, implementación LOCAL512b7ab y continuidad en este commit.

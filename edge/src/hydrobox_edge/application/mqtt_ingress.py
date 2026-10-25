@@ -1,4 +1,4 @@
-"""Durable MQTT v1 ingress before any physical command handoff."""
+"""Shared durable MQTT/HTTPS inbox; fenced v2 never enters legacy dispatch."""
 
 from __future__ import annotations
 
@@ -7,7 +7,11 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from ..domain.errors import CommandHandoffBlocked, StoreError, TransientAdapterError
+from ..domain.control_authority import (
+    COMMAND_SCHEMA, authorize_fenced_command, decode_fenced_command,
+)
 from ..domain.mqtt_v1 import MqttContractError, decode_message
+from ..domain.sync_v1 import SyncContractError
 from ..ports.event_store import EventStore
 from .desktop_command_ingress import DesktopCommandIngress
 
@@ -47,7 +51,13 @@ class MqttIntentIngress:
         if transport not in {"mqtt", "https"}:
             raise ValueError("intent transport must be mqtt or https")
         clock = now or datetime.now(timezone.utc)
-        envelope = decode_message(topic, wire, now=clock)
+        if clock.tzinfo is None or clock.utcoffset() is None:
+            raise ValueError("intent clock must be timezone-aware")
+        envelope = (
+            decode_fenced_command(topic, wire)
+            if topic.startswith("hydrobox/v2/")
+            else decode_message(topic, wire, now=clock)
+        )
         if (
             envelope["site_key"] != self._site_key
             or envelope["device_key"] != self._device_key
@@ -79,13 +89,57 @@ class MqttIntentIngress:
                     },
                     f"{'dosing' if is_dosing else 'command'}:{aggregate_uuid}:received",
                 )
+            if (
+                record["disposition"] != "conflict"
+                and record["status"] == "received"
+                and envelope["schema"] == COMMAND_SCHEMA
+            ):
+                # Same owner transaction as first receipt/outbox. Re-check a
+                # deferred receipt after restart; a denial can never be revived
+                # by a later head, cursor retry or a different transport.
+                status = "received"
+                try:
+                    authorize_fenced_command(
+                        topic, envelope,
+                        current=self._store.authority_head(
+                            self._site_key, self._device_key,
+                            envelope["payload"]["actuator_key"],
+                        ),
+                        now=clock,
+                    )
+                except SyncContractError as error:
+                    status = "expired" if error.code == "mqtt.message_expired" else "rejected"
+                    self._store.transition_mqtt_message(message_id, status)
+                    self._store.append_journal(
+                        f"mqtt.message.{status}",
+                        {
+                            "message_id": message_id, "code": error.code,
+                            "authority_change_uuid": envelope["authority_change_uuid"],
+                        },
+                        aggregate_id=message_id,
+                    )
+                if status == "received" and record["disposition"] == "inserted":
+                    self._store.append_journal(
+                        "mqtt.command.deferred",
+                        {"message_id": message_id, "reason": "fenced_physical_admission_pending"},
+                        aggregate_id=message_id,
+                    )
+                record = {**record, "status": status}
         if record["disposition"] == "conflict":
             raise MqttContractError(
                 "mqtt.payload_conflict", "MQTT message_id already has different bytes or metadata"
             )
         if record["status"] != "received":
             return MqttIngressResult(
-                message_id, "duplicate", str(record["status"]), False
+                message_id, str(record["disposition"]), str(record["status"]), False
+            )
+
+        if envelope["schema"] == COMMAND_SCHEMA:
+            # A v2 fence is NOT permission to drop its envelope and call the
+            # v1 payload-only path. Physical admission/recovery must retain and
+            # re-check this original fence before that path can be activated.
+            return MqttIngressResult(
+                message_id, str(record["disposition"]), "received", False
             )
 
         if envelope["schema"] == "hydrobox.dosing-request.v1":
@@ -150,7 +204,7 @@ class MqttIntentIngress:
                 results.append(
                     await self.handle(record["topic"], record["payload"], now=clock)
                 )
-            except MqttContractError as error:
+            except (MqttContractError, SyncContractError) as error:
                 status = "expired" if error.code == "mqtt.message_expired" else "rejected"
                 with self._store.transaction():
                     self._store.transition_mqtt_message(record["message_id"], status)

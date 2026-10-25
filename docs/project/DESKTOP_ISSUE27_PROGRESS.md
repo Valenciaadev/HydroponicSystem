@@ -6,20 +6,23 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Checkpoint2026-10-25:** Webbd7e31c y Desktopd7a9d8a PUBLICADOS; Web CI40186266259
-SUCCESS. Desktop40186271717 spine SUCCESS/nueve pasos, job/global FAILURE SOLO
-uploader/cuota11:02:32Z; Edge442, Desktop2357 enumerados, MariaDB26/153,
-Laravel299/3177, harness5 y Android BUILD SUCCESSFUL7m31s. Sin rerun/borrado/verde
-integral; esa CI no cubre los cambios siguientes.
-Webe5dd6d8 LOCAL prepara outbox/feed/publicador v2 desde intención/snapshot
-originales en MISMA infraestructura. No rebase/cambio de scope/conversión v1;
-sin rutas/flag/servicio nuevo ni llamada HTTP/SCADA.585 Laravel/4796 PASS;
-159 regresiones Linux+2 focales PASS,27 MariaDB/162 Windows/Linux PASS.
-Harness6 y contratos10/ocho espejos PASS: ingreso viejo NO convierte/despacha v2.
-Siguiente: publicar/verificar checkpoint y conectar admisión/rechazo DURABLE y
-dedupe v2 común a MQTT/HTTPS en Edge antes de activar escritor/UI. Timer/restart,
-exclusión de bypass legacy, cámara/calendarios/HIL/manuales/aceptación siguen
-pendientes; #27/Fase31 OPEN. Sin Jetson/servidor/DB real/hardware modificados.
+**Checkpoint2026-10-25:** Webe5dd6d8 y Desktop5d411c9 PUBLICADOS; Web CI40229842157
+SUCCESS. Desktop CI40229849611 spine SUCCESS/nueve pasos, job/global FAILURE solo
+uploader/cuota20:30:31Z; sin rerun/borrado/verde integral. Detalle en CURRENT_STATE. La siguiente
+unidad LOCAL añade recepción/rechazo terminal v2 en MISMO inbox/owner SQLite,
+compartido por MQTT/HTTPS. Conserva UUID/cuerpo original, rechaza sin cabeza/en
+modo local/con generación antigua y no revive tras reinicio/devolución. Expiry
+válido no envenena el cursor; errores de persistencia no permiten ACK/avance.
+No tablas/colas/config nuevas.457 pruebas Edge Windows/Linux PASS;14 nuevas,
+42 focales y6 harness Laravel real PASS. Weba76fa34 LOCAL es solo documentación.
+
+Un match v2 aún queda received, sin ingresar al coordinador físico v1 ni perder
+su precondición. command.received solo prueba transporte; el rechazo durable
+local aún no se publica como estado al servidor. Falta esa publicación sin
+inventar uptime/ACK y admisión/recovery físico con fence original, antes de
+productor/timer/restart, exclusión de bypass legacy e IPC/UI WRITE. Cámara/
+calendarios/HIL/manuales/aceptación siguen pendientes; #27/Fase31 OPEN. Sin
+Jetson/servidor/DB persistente/hardware modificados. No aceptación física probada.
 
 **Corte anterior Edge2026-10-25:** Web6663fd3 y Desktop30a8ef3 PUBLICADOS. Web
 CI40182634361 SUCCESS; Desktop40182648686 spine SUCCESS/nueve pasos, job/global

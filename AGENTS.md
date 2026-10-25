@@ -42,6 +42,10 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
 - Edge SQLite v9 es independiente de Core v9: prepara historial/recibos de autoridad
   en inbox/outbox/Sync existentes. El origen local_recovery NO entra a recuperación
   física ni a IPC WRITE; no activar por disponer de metadata. Ver DEC-095.
+- El inbox MQTT/HTTPS prepara recepción v2 con precondición original y rechazo/
+  expiración terminal durable. Un match solo queda received: NO entregar al
+  ingreso físico v1 que perdería la precondición. Falta handoff/recovery físico,
+  publicación semántica del rechazo y exclusión de bypass legacy antes de WRITE.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 
 ## Protección vigente
