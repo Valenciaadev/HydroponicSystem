@@ -1,5 +1,33 @@
 # HydroBox — Estado actual
 
+**SCADA WEB — recortes y distribución corregidos, checkpoint local 2026-10-26.**
+Implementado en Web local74bf944; pendiente de publicación, sin push en este tramo.
+Usuario solicitó transparencia limpia, retirar columna derecha, cámara dentro
+del panel central titulado SCADA y animaciones de actuadores. Once SVG regenerados
+con imagegen:fan/lamp/nft-rack/reservoir, peristaltic-{fg,fb,fm},tank-{fg,fb,fm},
+water-pump. Mismas rutas públicas, WebP embebido y alfa idéntico al PNG generado.
+Sin fondos blancos fingidos por mezcla. Prompts/procedencia en
+Web/docs/SCADA_ASSET_PROMPTS_20261026.md; integración en
+Web/docs/SCADA_MODERNIZATION_20261026.md.
+Dos columnas: variables y SCADA; cámara acoplada al área central y reubicada
+bajo el lienzo en anchos menores. Controles y estados por componente en diálogo
+nativo; consulta puede inspeccionar detalles pero no accionar equipos. Conserva
+endpoints/CSRF/UUID/permisos y cámaraWHEP. Animación de ventilador/peristálticas,
+flujo de agua y brillo de lámpara solo con reportedON y online/legacy;
+OFF/desconocido/offline/stale detienen. Pending separado de confirmación física,
+sin fakeACK, y reduced-motion respetado. No otro scheduler/escritor/cola.
+Verificado:Laravel615/5002; tras último ajuste, focalSCADA9/112 y frontend32
+(23 cámara/arranque/SCADA,7estilos,2gráficas); Vite/diff/Pint PHPmodificadoPASS.
+Pint global señala formato ajeno al cambio; sin reformateo masivo. UI1920/1366/
+768/390sin overflow ni cámara sobre depósito, imágenes completas y ambos temas.
+EstadosON/OFF/pending simulados correctos; consulta conserva6acciones disabled.
+Aceptación/rechazo de dosis simulados, error visible dentro del modal y foco
+Tab/Shift+Tab/Escape comprobados. Evidencia .artifacts/scada-cleanup-20261026/.
+Pruebas UI con Blade real/lecturas locales/usuarioQA no persistido y POSTs
+simulados:sin DBwrites del usuario ni órdenes físicas. Cambios locales; sin
+push/despliegue. #27 y Desktop/offline siguen PAUSADOS en el mismo checkpoint;
+no adelantarA19–A21. El bloque siguiente registra la primera integración.
+
 **SCADA WEB — maqueta del usuario integrada, 2026-10-26.**
 Petición urgente de sustituir diseño con HydroBox-SCADA-Modernized-main.zip.
 COMPLETADO en Web local8a89be8: nuevo layout Blade con variables a la izquierda,
