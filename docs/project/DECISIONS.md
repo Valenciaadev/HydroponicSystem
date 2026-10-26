@@ -1828,7 +1828,11 @@ Consequences: Mismos inbox/outbox/Sync/API, identidad Edge y scope; servidor y
 esquema compatibles primero, Edge después. Conservar decisión/recibos originales,
 validar snapshot/tiempos/terminales y no sobrescribir aceptación física. Fresh10/
 upgrade9→10 y pruebas solo en DB efímera. Receptor, contratos y Core10 implementados
-LOCALMENTE en el siguiente corte, productor/recuperación Edge aún pendientes.
+LOCALMENTE en el siguiente corte y después publicados. Productor/mapper/recovery
+Edge LOCALa7c6886 completa esta decisión en mismo Sync/inbox/outbox, SQLite9;
+470 Edge Windows/Linux y harness Laravel6 PASS. Corrupción falla explícitamente,
+no fabrica otro motivo ni ACK. No nueva DB/worker/cola. Publicación/CI del productor
+y handoff físico siguen pendientes distintos; no activar WRITE por completar Sync.
 CI40240775435 del diagnóstico pasó spine/nueve etapas; global falla SOLO cuota.
 No demuestra causa única del timeout anterior. Sin deployment, DB real ni hardware;
 los nuevos commits conservan su gate de push.

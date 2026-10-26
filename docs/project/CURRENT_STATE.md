@@ -1,5 +1,55 @@
 # HydroBox — Estado actual
 
+**Checkpoint2026-10-25 — productor de rechazos durable implementado localmente.**
+Push autorizado CUMPLIDO, Web primero: e3a73e9 y Desktop9e6e55a/32b1b3d PUBLICADOS.
+Web CI40254819556 SUCCESS. Desktop CI40254826161 TERMINADA: spine SUCCESS/nueve
+etapas, job/global FAILURE SOLO uploader/cuota01:52:15Z (UTC26; local25).
+Protocol18, Edge458/10.270s, peer2, Desktop2359/267.110s sobre Core10 temporal;
+MariaDB API30/184 PASS, SQL procedencia45/autoridad27/rechazos35 PASS, Laravel
+perfil349/3426 PASS y Android BUILD SUCCESSFUL9m32s. Sin rerun, limpieza ni pago.
+No verde integral ni causa única anterior de timeout confirmada.
+
+Nuevos LOCALES: Web8ef3c13 solo bridge de pruebas/docs, runtime siguee3a73e9;
+Desktopa7c6886 productor/mapper/recovery y pin CI a Web8ef3c13. Conserva MISMO
+owner, transacción, inbox/journal/outbox/Sync y API; no tabla/worker/servicio nuevo.
+El rechazo guarda decisión/hora y outbox atómicos con recibo de transporte. Duplicar
+MQTT/HTTPS no reevalúa autoridad, fecha ni UUID. Mapper comprueba bytes/hash/scope,
+actuador/precondición/decisión originales y ausencia de comando físico admitido.
+Corrupción de autoridad NO se etiqueta como rechazo válido ni permite ACK MQTT.
+
+Sync recupera automáticamente terminales6b sin outbox, filtrando v2/terminal/no
+publicado ANTES de LIMIT. Solo usa envelope/journal originales, incluido created_at
+histórico cuando no había rejected_at. Sin rebase/retime/cabeza actual. Falta de
+evidencia falla explícitamente y conserva registros. Reintentos/recibos por evento
+existentes: HTTP202 sin recibo no basta; rechazo permanente queda terminal, no se
+recrea. SQLite sigue9; Core10/receptor compatibles primero. Ninguna DB real migrada.
+
+Verificación NUEVA:470 Edge enumerados PASS Windows24.557s/46 skips y Linux
+nativo28.300s/9 skips, CPython3.10 sin red.12 métodos nuevos, negativos/subcasos
+incluidos: rollback journal/outbox, MQTT ACK, ambos transportes, reinicios, expiración
+histórica, selección limitada, corrupción/forja/UUID físico, respuesta perdida y
+recibo permanente. Harness Laravel real6 FINAL PASS5.483s: nuevo tramo verifica failed/
+CONTROL_AUTHORITY_CONFLICT, ACK null, misma batch tras respuesta perdida/reapertura,
+duplicate sin reproyección ni estado físico/MQTT extra. No TLS/HIL nuevo.
+Diez contratos/pin/frontera PASS0.861s; ocho espejos/manifiesto Mobile28 PASS.
+Compile/Pint/diff PASS. Primera copia Linux falló por CRLF en manifiesto temporal;
+corregida la copia, no producto/tests/deadlines. Logs en .artifacts/history-api-tests.
+
+#27/Fase31 OPEN. Sin servidor, Jetson, credenciales, hardware, firmware, serial,
+writer humano v2, timer o IPC/UI WRITE activados. v2 matching sigue received,
+NO handoff físico v1. DEC-096 implementada localmente; no implica offline completo.
+
+Siguiente: solicitar push Web8ef3c13 PRIMERO, Desktopa7c6886+continuidad DESPUÉS,
+comprobar CI propia. Después auditar/preparar admisión y recuperación física v2
+con la precondición ORIGINAL hasta el envío real. Hallazgo confirmado: ingreso
+Desktop actual reduce al payload y coordinador/recovery no conservan ese fence;
+no conectar v2 a ese bypass. Revisar también la espera de la cola serial antes
+de considerar autorizada una actuación. Mantener serial/protocolo físico existentes,
+sin otro backend/worker ni actuación real. Luego productor/timer/devolución causal
+y exclusión v1/legacy antes de WRITE. Cámara/calendarios/HIL/aceptación pendientes.
+
+**Corte anterior — receptor/Core10 antes de publicar y conectar productor:**
+
 **Checkpoint2026-10-25 — receptor de rechazos/Core10 local; productor Edge pendiente.**
 Push autorizado9f8cb86+0179c9c CUMPLIDO a origin/feature/db-v2. CI propia40240775435
 TERMINADA: spine SUCCESS/nueve etapas; job/global FAILURE SOLO uploader/cuota.

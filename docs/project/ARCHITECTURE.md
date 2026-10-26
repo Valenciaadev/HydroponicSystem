@@ -7,7 +7,10 @@ command.rejected con decisión original previa al despacho y snapshot central
 inmutable; proyecta failed/expired sin evidencia física inventada. Core10 amplía
 solo el CHECK del catálogo, conservando34 tablas/una vista. Fresh/upgrade temporales
 verificados; ninguna DB persistente migrada. El contrato PHP/Python está preparado,
-pero productor/recuperación Edge siguen pendientes en MISMO inbox/outbox/Sync.
+receptor/SQL ya publicados y productor/recuperación Edge implementados LOCALMENTE
+en a7c6886 en MISMO inbox/journal/outbox/Sync. Hora/precondición originales y
+recibos por evento sobreviven reinicios; histórico sin publicación se recupera
+con evidencia original, no con cabeza actual.470 Edge Windows/Linux/harness6 PASS.
 No activa escritor humano v2, timer, IPC WRITE ni handoff físico. Ver
 DESKTOP_COMMAND_REJECTION_DESIGN.md y CURRENT_STATE para evidencia y límites.
 

@@ -1,6 +1,26 @@
 # Órdenes nacidas en Edge: auditoría y siguiente cambio mínimo
 
-## Corte vigente2026-10-25 — receptor/Core10 local antes del productor
+## Corte vigente — productor LOCALa7c6886 verificado
+
+Push autorizado Webe3a73e9 y Desktop9e6e55a/32b1b3d cumplido. CI Web40254819556
+SUCCESS, Desktop40254826161 spine SUCCESS/nueve etapas; global falla SOLO cuota.
+LOCALWeb8ef3c13 da evidencia central al harness; no cambia endpoint de producto.
+Productor en MISMO owner/inbox/journal/outbox/Sync, SQLite9: rechazo y hora atómicos,
+duplicados conservan decisión; recupera terminales6b sin publicación usando solo
+envelope y journal originales. Filtro antes de LIMIT, no nueva cabeza/fecha/UUID.
+Mapper exige hash/scope/generación/actuador/decisión e inexistencia de orden física.
+Corrupción no es un motivo válido y no permite ACK MQTT.470 Edge Windows/Linux
+PASS; harness6 PASS confirma failed central y duplicate tras respuesta perdida/
+reinicio sin reproyección ni física. Contratos/compilación/Pint/diff PASS. Sin
+nueva migración, worker, API, hardware ni WRITE. DEC-096 implementada localmente.
+
+Siguiente después de push/CI: admisión y recuperación física v2. Frontera aún
+incompleta: DesktopCommandIngress reduce envelope a payload y CommandCoordinator
+no guarda/comprueba el fence original durante recovery/espera serial. No conectar
+v2 a esa ruta. Auditar el guard justo antes del envío, conservar intención/TTL/
+evidencia originales y excluir bypass v1 antes de escritor/timer/UI WRITE.
+
+## Corte anterior2026-10-25 — receptor/Core10 local antes del productor
 
 Push9f8cb86/0179c9c cumplido; CI40240775435 spine SUCCESS/nueve etapas, fallo
 global SOLO cuota. Receptor Web LOCALe3a73e9 y Core10 local implementan primera

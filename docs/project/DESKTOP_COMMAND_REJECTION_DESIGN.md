@@ -1,6 +1,6 @@
 # Rechazo de órdenes antes del envío físico — diseño aceptado
 
-Fecha: 2026-10-25. Estado: **ACCEPTED / RECEPTOR Y CORE10 IMPLEMENTADOS LOCALMENTE / PRODUCTOR PENDIENTE**.
+Fecha: 2026-10-25. Estado: **ACCEPTED / IMPLEMENTACIÓN LOCAL VERIFICADA / SIN DEPLOYMENT NI HANDOFF FÍSICO**.
 Respuesta explícita del usuario a la pregunta del diseño exacto:
 «Sí, apruebo ese diseño y su implementación local» (2026-10-25).
 Continúa DEC-095 y Desktop #27/Fase31. No activa control local ni envío v2.
@@ -20,8 +20,9 @@ del MISMO batch y endpoint Sync, sin otra API, tabla, cola, servicio o worker.
 La revisión automática rechazó aplicar el parche funcional: considera el nuevo
 evento un cambio incompatible de contrato compartido y exige autorización de
 este diseño exacto. El usuario ya lo aprobó explícitamente; el rechazo anterior
-no autoriza omitir sus límites. El receptor/validadores/Core10 ya están implementados
-localmente; el productor y su recuperación todavía no.
+no autoriza omitir sus límites. Receptor/validadores/Core10 publicados en
+Webe3a73e9/Desktop9e6e55a/32b1b3d; productor/mapper/recovery implementados en el
+checkpoint LOCALa7c6886. No activa envío físico ni WRITE.
 Además, la auditoría encontró que el CHECK de Core9 en `sync_ingest_events`
 enumeraba los nueve eventos anteriores: no bastaba con modificar PHP/Python.
 
@@ -194,6 +195,9 @@ Core9→10 del CHECK, con pruebas aisladas y orden servidor→Edge. No implica p
 de nuevos commits, migración/despliegue real ni actuación física. La CI propia
 40240775435 del diagnóstico publicado pasó las nueve etapas de integración;
 fallo global SOLO uploader/cuota. No prueba una causa única del timeout anterior.
-Receptor/contrato/Core10 local preparados primero; continuar productor Edge y
-recuperación histórica en los mismos inbox/outbox/Sync después de verificar
-el checkpoint compatible. El diseño completo aún NO está implementado; #27 abierta.
+Receptor/Core10 preparados y publicados primero; CI40254826161 spine SUCCESS,
+global falla SOLO cuota. Productor y recuperación histórica locales en mismos
+inbox/outbox/Sync:470 pruebas Edge Windows/Linux PASS y harness Laravel6 PASS,
+incluye rechazo central y retry idéntico tras respuesta perdida/reapertura.
+DEC-096 implementada localmente; falta publicar ese productor y verificar su CI.
+Handoff/recovery físico y offline completo son pendientes distintos; #27 abierta.

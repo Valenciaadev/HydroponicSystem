@@ -6,7 +6,20 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Checkpoint vigente2026-10-25:** diagnóstico9f8cb86+0179c9c PUBLICADO. CI40240775435
+**Vigente: productor LOCALa7c6886; receptor/Core10 PUBLICADOS.** Webe3a73e9 y
+Desktop9e6e55a/32b1b3d publicados con autorización. Web CI40254819556 SUCCESS;
+Desktop CI40254826161 spine SUCCESS/nueve etapas, global falla SOLO cuota.
+Web LOCAL8ef3c13 amplía snapshot del harness, no API de producto. Productor Edge
+conserva decisión/journal/outbox atómicos y la misma publicación Sync; recupera
+terminales antiguos desde envelope/journal originales, antes de LIMIT. Mapper
+verifica hash/scope/actuador/generación/tiempo y ausencia de comando físico; no
+rebase, nueva fecha ni ACK. Recibos durables/permanentes no recrean resultados.
+470 Edge enumerados PASS Windows/Linux y harness Laravel6 PASS (rechazo central,
+respuesta perdida y mismo evento tras reinicio). Falta push/CI del productor y
+después admisión/recovery físico v2 con fence hasta el envío, antes de WRITE.
+#27/Fase31 sigue OPEN; SQLite9/Core10 sin DB persistente migrada ni hardware.
+
+**Checkpoint anterior2026-10-25:** diagnóstico9f8cb86+0179c9c PUBLICADO. CI40240775435
 pasó spine/nueve etapas, global falla SOLO uploader/cuota; no timeout nuevo ni
 causa única anterior confirmada. Web LOCALe3a73e9 y Desktop local preparan receptor
 command.rejected y Core10, sin productor/mapper/recovery Edge activados. Misma API/
