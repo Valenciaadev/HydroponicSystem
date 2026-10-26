@@ -1,5 +1,28 @@
 # HydroBox — Estado actual
 
+**ACTUALIZACIÓN LOCAL 2026-10-25 — Web unificada en MariaDB Docker.**
+El usuario solicitó trasladar auth SQLite a la DB local de Docker, además de
+mantener pausada #27 para revisión de interfaces. COMPLETADO: Laravel usa
+`hydrobox_web` (prefijo `web_`) y Core `hydrobox_core` (sin prefijo), MISMA
+base `hydrobox`, MISMO contenedor `hydrobox-mariadb-dev`/localhost3306.
+Se conservaron2cuentas/1membresía, IDs/UUID/hashes/roles/fechas y31 filas/batches
+de migraciones. Veinticinco tablas Laravel cotejadas íntegramente con SQLite;
+idempotencia API vacía pertenece a Core y permanece sin prefijo. Conteos Core
+previos sin cambios, Core10. MariaDB y SQLite respaldadas privadamente en
+`.artifacts/web-presentation-20261025/`; SQLite original queda inactivo.
+Se cambiaron solo DB_CONNECTION/DB_DATABASE locales; credenciales/APP_KEY
+conservadas. Mantenimiento retirado; Perfil/SCADA reales renderizan con las
+cuentas migradas abriendo SOLO dos conexiones MariaDB, ninguna SQLite.
+Laravel608/4929 PASS; MariaDB13/121 PASS en harness efímero, incluidos login/
+logout/perfil/tokens/prefijo, listado administrativo/permisos y coexistencia
+Core. Pint/diff PASS. No fresh/reset/seed: estos
+comandos borrarían Core aunque la conexión auth tenga prefijo. Pruebas SOLO
+con bases efímeras guardadas. Ver Web/docs/LOCAL_SHARED_MARIADB.md.
+Web guardado localmente en c3438b3; el ajuste de entorno local no se versiona.
+No push, deployment, hardware ni continuación del offline autorizados por
+esta petición. Esperar la revisión del usuario; checkpoints inferiores
+describen su momento histórico y no sustituyen esta configuración actual.
+
 **PAUSA SOLICITADA 2026-10-25 — revisión de aplicaciones para presentación.**
 El usuario pausa explícitamente el offline/#27 y revisará Web, Mobile y Desktop
 uno por uno. NO retomar su siguiente slice ni publicar b2a0907/328e96d por esta
