@@ -13,6 +13,7 @@ from ..domain.control_authority import (
 from ..domain.mqtt_v1 import MqttContractError, decode_message
 from ..domain.sync_v1 import SyncContractError
 from ..ports.event_store import EventStore
+from .command_rejections import enqueue_original_rejection
 from .desktop_command_ingress import DesktopCommandIngress
 
 
@@ -108,6 +109,8 @@ class MqttIntentIngress:
                         now=clock,
                     )
                 except SyncContractError as error:
+                    if error.code not in {"mqtt.message_expired", "sync.authority_conflict"}:
+                        raise StoreError("fenced admission authority evidence is invalid") from error
                     status = "expired" if error.code == "mqtt.message_expired" else "rejected"
                     self._store.transition_mqtt_message(message_id, status)
                     self._store.append_journal(
@@ -115,6 +118,7 @@ class MqttIntentIngress:
                         {
                             "message_id": message_id, "code": error.code,
                             "authority_change_uuid": envelope["authority_change_uuid"],
+                            "rejected_at": clock.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z"),
                         },
                         aggregate_id=message_id,
                     )
@@ -125,6 +129,11 @@ class MqttIntentIngress:
                         aggregate_id=message_id,
                     )
                 record = {**record, "status": status}
+            if (record["disposition"] != "conflict" and envelope["schema"] == COMMAND_SCHEMA
+                    and record["status"] in {"rejected", "expired"}):
+                enqueue_original_rejection(
+                    self._store, record, site_key=self._site_key, device_key=self._device_key,
+                )
         if record["disposition"] == "conflict":
             raise MqttContractError(
                 "mqtt.payload_conflict", "MQTT message_id already has different bytes or metadata"
@@ -205,6 +214,8 @@ class MqttIntentIngress:
                     await self.handle(record["topic"], record["payload"], now=clock)
                 )
             except (MqttContractError, SyncContractError) as error:
+                if record["schema"] == COMMAND_SCHEMA:
+                    raise StoreError("stored fenced command evidence is invalid") from error
                 status = "expired" if error.code == "mqtt.message_expired" else "rejected"
                 with self._store.transaction():
                     self._store.transition_mqtt_message(record["message_id"], status)

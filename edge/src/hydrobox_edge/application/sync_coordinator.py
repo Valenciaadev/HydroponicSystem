@@ -17,6 +17,7 @@ from ..domain import control_authority as authority
 from ..ports.central_api import CentralApi
 from ..ports.clock import Clock
 from ..ports.event_store import EventStore
+from .command_rejections import enqueue_original_rejection
 from .sync_v1_mapper import SyncV1EventMapper
 
 
@@ -63,6 +64,13 @@ class SyncCoordinator:
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("sync batch limit must be between 1 and 100")
         now = self._clock.now_utc()
+        # Recover pre-upgrade terminal decisions in the same bounded automatic
+        # flush. Never reauthorize them against today's head or replace their time.
+        for record in list(self._store.unpublished_mqtt_rejections(limit)):
+            with self._store.transaction():
+                enqueue_original_rejection(
+                    self._store, record, site_key=self._mapper.site_key, device_key=self._mapper.device_key,
+                )
         await self._register_local_command(now)
         await self._publish_authority(now)
         mapped = self._mapper.pending_batch(limit=limit, due_at=_timestamp(now))

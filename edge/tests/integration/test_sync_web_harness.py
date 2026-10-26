@@ -478,6 +478,40 @@ class SyncWebCrossRepoHarnessTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(snapshot["fan_authority"], returned["change_uuid"])
         self.assertEqual(snapshot["mqtt_outbox_count"], 0)
 
+        sent = []
+        ingest = self.api.ingest_events
+
+        async def send(batch):
+            sent.append(json.loads(json.dumps(batch)))
+            return await ingest(batch)
+
+        async def lose_response(batch):
+            self.opener.drop_response_after_send = True
+            return await send(batch)
+
+        with patch.object(self.api, "ingest_events", side_effect=lose_response):
+            with self.assertRaises(TransientAdapterError):
+                await self._sync(self.store).flush_once()
+        snapshot = self.bridge.snapshot()
+        self.assertEqual(snapshot["command_states"][command_uuid], "failed")
+        self.assertEqual(snapshot["command_errors"][command_uuid], "CONTROL_AUTHORITY_CONFLICT")
+        self.assertIsNone(snapshot["command_acknowledged_at"][command_uuid])
+        self.store.close()
+        self.store = self._open_store(self.database_path)
+        self.clock.advance_ms(2_000)
+        with patch.object(self.api, "ingest_events", side_effect=send):
+            retried = await self._sync(self.store).flush_once()
+        self.assertGreater(retried.duplicate, 0)
+        self.assertEqual(sent[0], sent[1])
+        self.assertTrue(any(event["event_type"] == "command.rejected" for event in sent[0]["events"]))
+        after = self.bridge.snapshot()
+        self.assertEqual(after["sync_events"], snapshot["sync_events"])
+        self.assertEqual(after["command_states"][command_uuid], "failed")
+        self.assertEqual(after["fan_desired_state"], snapshot["fan_desired_state"])
+        self.assertEqual(after["mqtt_outbox_count"], 0)
+        self.assertIsNone(self.store.command_record(command_uuid))
+        self.assertIsNone(self.store.reported_state("fan"))
+
     def _catch_up(self, store):
         return CatchUpCoordinator(
             store=store,

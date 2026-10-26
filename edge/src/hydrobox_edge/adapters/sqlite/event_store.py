@@ -632,6 +632,19 @@ class SQLiteEventStore:
         for row in rows:
             yield _mqtt_row(row)
 
+    def unpublished_mqtt_rejections(self, limit: int) -> Iterator[Mapping[str, Any]]:
+        """Select v2 terminal decisions without any outbox identity BEFORE LIMIT."""
+        if type(limit) is not int or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        rows = self._execute(
+            "SELECT m.* FROM mqtt_inbox m WHERE m.schema_name = 'hydrobox.command-request.v2' "
+            "AND m.status IN ('rejected', 'expired') AND NOT EXISTS (SELECT 1 FROM outbox o "
+            "WHERE o.idempotency_key = 'command:' || m.message_id || ':rejected') "
+            "ORDER BY m.received_at, m.message_id LIMIT ?", (limit,),
+        ).fetchall()
+        for row in rows:
+            yield _mqtt_row(row)
+
     def transition_mqtt_message(self, message_id: str, status: str) -> None:
         allowed = {
             "handed_off": {"received", "handed_off"},
@@ -1571,7 +1584,7 @@ def _canonical_json(payload: Mapping[str, Any]) -> str:
 
 
 def _command_link(topic: str, payload: Mapping[str, Any]) -> str | None:
-    if topic in {OUTBOX_TOPIC, "command_received", "command_accepted", "command_result"}:
+    if topic in {OUTBOX_TOPIC, "command_received", "command_accepted", "command_result", "command_rejected"}:
         value = payload.get("command_uuid")
         return value if isinstance(value, str) and value else None
     return None

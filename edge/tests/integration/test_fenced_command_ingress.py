@@ -252,6 +252,7 @@ class FencedCommandIngressTests(unittest.IsolatedAsyncioTestCase):
 
         async def inspect_ack(message):
             self.assertEqual(self.store.mqtt_message_record(self.command["message_id"])["status"], "rejected")
+            self.assertEqual(len([item for item in self.store.pending_outbox(100) if item["topic"] == "command_rejected"]), 1)
             await original_ack(message)
             if len(bus.acknowledged) == 2:
                 await bus.disconnect()

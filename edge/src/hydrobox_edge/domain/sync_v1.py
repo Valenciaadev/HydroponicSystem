@@ -275,7 +275,7 @@ def _validate_command_failed(payload: Mapping[str, Any], aggregate_key: str, occ
     _uptime(payload.get("uptime_ms"))
 
 
-def _validate_command_rejected(payload: Mapping[str, Any], aggregate_key: str, occurred_at: str) -> None:
+def validate_command_rejection(payload: Mapping[str, Any], aggregate_key: str, occurred_at: str) -> None:
     _require_fields(
         payload,
         frozenset({"command_uuid", "actuator_key", "authority_change_uuid", "reason", "rejected_at"}),
@@ -458,7 +458,7 @@ _EVENT_VALIDATORS: dict[str, tuple[str, Callable[[Mapping[str, Any], str, str], 
         lambda payload, key, occurred: _validate_command_stage(payload, key, occurred, completed=True),
     ),
     "command.failed": ("command", _validate_command_failed),
-    "command.rejected": ("command", _validate_command_rejected),
+    "command.rejected": ("command", validate_command_rejection),
     "actuator.state_reported": ("actuator", _validate_reported_state),
     "dosing_request.received": ("dosing_request", _validate_dosing_received),
     "nutrient.applied": ("nutrient_application", _validate_nutrient_applied),

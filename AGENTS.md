@@ -45,7 +45,10 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
 - El inbox MQTT/HTTPS prepara recepción v2 con precondición original y rechazo/
   expiración terminal durable. Un match solo queda received: NO entregar al
   ingreso físico v1 que perdería la precondición. Falta handoff/recovery físico,
-  publicación semántica del rechazo y exclusión de bypass legacy antes de WRITE.
+  y exclusión de bypass legacy antes de WRITE. Productor local command.rejected
+  implementado en el mismo inbox/journal/outbox/Sync; recupera terminales antiguos
+  desde la decisión original, nunca desde la cabeza/reloj actuales. Core10/receptor
+  compatibles primero; SQLite sigue9. Evidencia corrupta falla explícitamente.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 
 ## Protección vigente

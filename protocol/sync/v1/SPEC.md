@@ -43,8 +43,15 @@ and availability are unaffected. The nine original event payloads remain closed.
 Install/verify Core10 and the compatible receiver before publishing this event.
 Core9's SQL CHECK rejects it. No downgrade to command.failed or fabricated uptime
 is permitted. This extension alone does not activate a human v2 writer, physical
-dispatch, local WRITE or automatic authority timers. Edge production/recovery of
-the rejection is a separate implementation step; SQLite Edge remains version9.
+dispatch, local WRITE or automatic authority timers. Edge production/recovery is
+implemented in the existing inbox/journal/outbox/Sync transaction/owner. New
+decisions retain their original clock; older terminal rows use the original
+journal time and generation. Selection excludes v1, received and already queued
+decisions before LIMIT. Missing/corrupt evidence fails explicitly without a fake
+rejection or physical ACK. Mapper rechecks original bytes/hash, identity, decision
+and absence of a physical command. Event identity and per-event receipts survive
+restart/response loss; terminal rejected receipts are retained, not recreated.
+SQLite Edge remains version9; physical v2 handoff/WRITE remain inactive.
 
 This contract does not make HTTP 202, MQTT PUBACK, or `command.accepted` a
 physical completion ACK. Only validated completion evidence may advance the

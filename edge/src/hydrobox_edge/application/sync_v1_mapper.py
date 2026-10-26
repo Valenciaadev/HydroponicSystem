@@ -11,6 +11,7 @@ from ..domain.sync_v1 import batch_uuid_for, event_uuid_for, validate_batch
 from ..domain.local_command_registration import LOCAL_ORIGINS, validate_receipt
 from ..domain import control_authority as authority
 from ..ports.event_store import EventStore
+from .command_rejections import original_rejection, rejection_key
 
 
 @dataclass(frozen=True)
@@ -110,6 +111,7 @@ class SyncV1EventMapper:
                 return self._telemetry(item, payload, telemetry_items)
             mapping = {
                 "command_received": self._command_received,
+                "command_rejected": self._command_rejected,
                 "command_accepted": self._command_accepted,
                 "command_result": self._command_result,
                 "reported_state": self._reported_state,
@@ -186,6 +188,22 @@ class SyncV1EventMapper:
             aggregate_key=command_uuid,
             correlation_uuid=command_uuid,
             payload=dict(payload),
+        )
+
+    def _command_rejected(self, item, payload):
+        command_uuid = payload.get("command_uuid", "")
+        record = self._store.mqtt_message_record(command_uuid)
+        if record is None:
+            raise StoreError("command rejection lacks its original inbox")
+        original = original_rejection(
+            self._store, record, site_key=self._site_key, device_key=self._device_key,
+        )
+        if dict(payload) != original or item["idempotency_key"] != rejection_key(command_uuid):
+            raise StoreError("command rejection outbox does not match original evidence")
+        return self._event(
+            item, event_type="command.rejected", aggregate_type="command",
+            aggregate_key=command_uuid, correlation_uuid=command_uuid,
+            occurred_at=original["rejected_at"], payload=original,
         )
 
     def _command_accepted(self, item, payload):
