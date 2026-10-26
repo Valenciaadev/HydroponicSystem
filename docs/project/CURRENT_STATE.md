@@ -1,5 +1,27 @@
 # HydroBox — Estado actual
 
+**SCADA WEB — maqueta del usuario integrada, 2026-10-26.**
+Petición urgente de sustituir diseño con HydroBox-SCADA-Modernized-main.zip.
+COMPLETADO en Web local8a89be8: nuevo layout Blade con variables a la izquierda,
+diagrama NFT/depósito/nutrientes/equipo central y controles/cámara a la derecha;
+14imágenes revisadas del ZIP, CSS encapsulado claro/oscuro y responsive. Navbar
+auténtica conservada; sin dependencias, otra app o traducción. Datos reales de
+snapshot/partial10s y estados5s, mismos endpoints/CSRF/UUIDs/permisos/intents.
+Conserva deseado/reportado/disponibilidad; sin Arduino/serial/ACK inventados.
+Controles del diagrama delegan a los existentes. Lámpara usa clave Coreled_lamp
+si el catálogo la expone, light para rollback existente. Dosingdecimal Core
+conservado/legacyentero/límite10ml; pestaña automática sin próximo lunes falso,
+sin nuevo scheduler ni resolución deA20. Cámara conserva lifecycleWHEP seguro.
+Laravel614/4995PASS, frontend24PASS, Vite/Pint/diffPASS. Navegador Blade real con
+lecturas locales y usuarioQA no persistido; mutaciones interceptadas únicamente
+en localhost:fan/led_lamp y dosis2.5ml correctas,11ml bloqueado, visor no fabrica
+estado físico. Sololectura deshabilita6controles y acciones del diagrama.
+1920/1366/768/390px sin overflow,10cables e imágenes completas, ambos temas sin
+errores. Evidencia privada .artifacts/scada-redesign-20261026/{scada-light.png,
+scada-dark.png,responsive.json}; QA cerrado/tema y viewport restaurados. Sin DB,
+hardware ni push. Ver Web/docs/SCADA_MODERNIZATION_20261026.md.
+Desktop/offline sigue PAUSADO en el checkpoint existente; no adelantarA19–A21.
+
 **RESUMEN WEB — ORP corregido en ambas gráficas, 2026-10-26.**
 Promedio y mediciones recientes buscaban ce aunque API Core/legacy entregan orp.
 Corregidas dos referencias de vista, sin mutar datos/API/unidades. Regresión JS
