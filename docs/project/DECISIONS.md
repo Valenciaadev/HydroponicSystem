@@ -1827,7 +1827,10 @@ requiere uptime. El estado central debe salir de pending/sent sin repetir accion
 Consequences: Mismos inbox/outbox/Sync/API, identidad Edge y scope; servidor y
 esquema compatibles primero, Edge después. Conservar decisión/recibos originales,
 validar snapshot/tiempos/terminales y no sobrescribir aceptación física. Fresh10/
-upgrade9→10 y pruebas solo en DB efímera. NO IMPLEMENTADO en este corte; resolver
-timeout CI antes. Sin autorización de deployment, DB real, hardware ni push nuevo.
+upgrade9→10 y pruebas solo en DB efímera. Receptor, contratos y Core10 implementados
+LOCALMENTE en el siguiente corte, productor/recuperación Edge aún pendientes.
+CI40240775435 del diagnóstico pasó spine/nueve etapas; global falla SOLO cuota.
+No demuestra causa única del timeout anterior. Sin deployment, DB real ni hardware;
+los nuevos commits conservan su gate de push.
 
 Revisable: Yes

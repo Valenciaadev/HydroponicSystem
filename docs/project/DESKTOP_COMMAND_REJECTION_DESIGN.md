@@ -1,6 +1,6 @@
 # Rechazo de órdenes antes del envío físico — diseño aceptado
 
-Fecha: 2026-10-25. Estado: **ACCEPTED / IMPLEMENTACIÓN LOCAL AUTORIZADA / NO IMPLEMENTADO**.
+Fecha: 2026-10-25. Estado: **ACCEPTED / RECEPTOR Y CORE10 IMPLEMENTADOS LOCALMENTE / PRODUCTOR PENDIENTE**.
 Respuesta explícita del usuario a la pregunta del diseño exacto:
 «Sí, apruebo ese diseño y su implementación local» (2026-10-25).
 Continúa DEC-095 y Desktop #27/Fase31. No activa control local ni envío v2.
@@ -20,9 +20,10 @@ del MISMO batch y endpoint Sync, sin otra API, tabla, cola, servicio o worker.
 La revisión automática rechazó aplicar el parche funcional: considera el nuevo
 evento un cambio incompatible de contrato compartido y exige autorización de
 este diseño exacto. El usuario ya lo aprobó explícitamente; el rechazo anterior
-no autoriza omitir sus límites. No se modificaron todavía validadores, productores ni proyecciones.
-Además, la auditoría encontró que el CHECK canónico de `sync_ingest_events`
-enumera los nueve eventos actuales: no basta con modificar PHP/Python.
+no autoriza omitir sus límites. El receptor/validadores/Core10 ya están implementados
+localmente; el productor y su recuperación todavía no.
+Además, la auditoría encontró que el CHECK de Core9 en `sync_ingest_events`
+enumeraba los nueve eventos anteriores: no bastaba con modificar PHP/Python.
 
 Ejemplo funcional: una solicitud central para encender el ventilador llega durante
 la prioridad manual local y Edge la descarta. Al recuperar la conexión, comunica
@@ -190,5 +191,9 @@ esta extensión. La guarda en el coordinador físico sigue siendo otro pendiente
 
 Se autorizó implementar LOCALMENTE este evento exacto, su proyección y la ampliación
 Core9→10 del CHECK, con pruebas aisladas y orden servidor→Edge. No implica push
-de nuevos commits, migración/despliegue real ni actuación física. Continuar la
-unidad después de resolver el timeout CI detectado; #27 permanece abierta.
+de nuevos commits, migración/despliegue real ni actuación física. La CI propia
+40240775435 del diagnóstico publicado pasó las nueve etapas de integración;
+fallo global SOLO uploader/cuota. No prueba una causa única del timeout anterior.
+Receptor/contrato/Core10 local preparados primero; continuar productor Edge y
+recuperación histórica en los mismos inbox/outbox/Sync después de verificar
+el checkpoint compatible. El diseño completo aún NO está implementado; #27 abierta.

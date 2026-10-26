@@ -1,5 +1,66 @@
 # HydroBox — Estado actual
 
+**Checkpoint2026-10-25 — receptor de rechazos/Core10 local; productor Edge pendiente.**
+Push autorizado9f8cb86+0179c9c CUMPLIDO a origin/feature/db-v2. CI propia40240775435
+TERMINADA: spine SUCCESS/nueve etapas; job/global FAILURE SOLO uploader/cuota.
+Simulación siete bloques PASS: Protocol18, Edge457/11 skips16.060s, peer2,
+Desktop2359/9 skips198.201s/Core9 temporal. MariaDB27/162 PASS, perfil Laravel
+323/3273 PASS y Android BUILD SUCCESSFUL7m7s. No timeout nuevo ni rerun/borrado/pago.
+No afirmar causa única del timeout anterior ni verde integral.
+
+Web LOCALe3a73e9 prepara command.rejected en MISMO batch/endpoint Sync: cinco
+campos, dos motivos, UUID/scope/snapshot ORIGINAL, tiempos y contradicción con
+aceptación física; failed/expired sin ACK ni estado físico inventados. Evidencia
+serializada sobre la fila de orden antes del event log. Proyección/recibo atómicos,
+terminales/causas/tiempos conservados, sin cambios desired/reported/MQTT ni API nueva.
+Contrato Python, schema/OpenAPI y goldens espejados amplían catálogo sin alterar
+los nueve casos antiguos. Productor/mapper/recovery Edge todavía NO modificados.
+
+Desktop LOCAL9e6e55a prepara Core10: mismo CHECK ampliado en fresh y migration010 explícita,
+34 tablas/una vista, semillas/métricas/versiones ajustadas, instalador dinámico
+existente y verificadores reales auditados. Nuevo verifier se integra al de
+autoridad existente; perfil CI incluye pruebas del receptor y pin exacto Webe3a73e9.
+No packaging paralelo ni auto-migración. SQLite Edge sigue9. DEC-096 parcial:
+receptor/SQL primero; publicación durable y recuperación histórica aún pendientes.
+
+Verificación nueva: Laravel607/4927 PASS Windows46.64s y Linux443.54s; después,
+34 contratos/OpenAPI PASS Windows1347 assertions; final Linux34/1349 PASS13.40s
+incluye nuevo ejemplo cerrado y últimos dos negativos.
+Los dos negativos JSON estructurados añadidos al final pasan PHP4/31 y Python6
+Windows/Linux3.10; no TypeError. Edge458 enumerados Windows49.644s/46 skips PASS;
+harness Laravel existente6 PASS8.769s (regresión, aún no productor de rechazo).
+Core10 fresh/verdadero CHECK9→10 temporales35 checks PASS; autoridad27+rechazos35
+PASS al encadenarlos y procedencia fresh/v7→10 existente45 checks PASS. MariaDB
+API30/184 PASS Windows16.15s, Linux nativo4.79s.
+Contrastes anteriores: Windows tres corridas29/30 con un timeout cada una en casos
+antiguos diferentes; Linux sobre bind Windows28/30, dos timeouts222.93s. Mismos
+tests/deadlines, sin skips ni cambios al worker: contraste nativo mejora startup/I/O,
+pero no confirma una causa única de todos los timeouts Windows. No contar intentos
+fallidos como PASS. Suites generales incluyeron un fallo inicial de conteo OpenAPI
+9→10 corregido; fixtures HTTP inicialmente sin header/ruta de receipt corregidos.
+Build Vite/Pint/diff PASS. Diez contratos/pin/frontera y ocho espejos/manifiesto
+PASS; Mobile conserva28 operaciones. Evidencia temporal en .artifacts/history-api-tests.
+
+Ninguna DB persistente, servidor, Jetson, secreto, firmware, serial ni hardware
+modificados. Contenedores propios de pruebas eliminados al terminar. No activar
+writer humano v2, broker/ACL, timer ni IPC/UI WRITE por tener este receptor.
+#27/Fase31 OPEN. Web ahead1 limpio; Mobile196229b intacto. Commits Desktop y
+continuidad se identifican con Git; este checkpoint no autoriza nuevos push.
+
+Recuperación tras interrupción: código ya commiteado y pruebas confirmadas en logs;
+solo faltaba este commit de continuidad. Sin contenedores temporales propios
+remanentes. No se repitieron suites ni se publicó trabajo nuevo.
+
+Siguiente: solicitar push de Webe3a73e9 PRIMERO y Desktop9e6e55a+este checkpoint
+después; verificar CI propia. Luego implementar productor de rechazos
+en MISMO inbox/outbox/Sync: decisión/journal/outbox atómicos, hora y precondición
+originales, recuperación acotada ANTES de LIMIT de terminales6b sin publicación,
+duplicados/respuesta perdida y recibos durables, sin recaptura ni envío físico.
+Después admisión/recovery físico con precondición hasta envío y exclusión de bypass
+v1, productor/timer/WRITE seguro. Cámara/calendarios/HIL/aceptación siguen pendientes.
+
+**Corte anterior, diagnóstico antes de publicar y preparar receptor:**
+
 **Checkpoint2026-10-25 — recepción publicada; diseño de rechazo aprobado; timeout CI en investigación.**
 Push autorizado cumplido: Weba76fa34 y Desktop6b78065 PUBLICADOS, Web primero.
 Web CI40233815483 SUCCESS. Desktop CI40233823371 FAILURE: timeout1200s del bloque

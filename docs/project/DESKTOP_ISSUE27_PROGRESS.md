@@ -6,7 +6,19 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Checkpoint2026-10-25:** Weba76fa34 y Desktop6b78065 PUBLICADOS; Web CI40233815483
+**Checkpoint vigente2026-10-25:** diagnóstico9f8cb86+0179c9c PUBLICADO. CI40240775435
+pasó spine/nueve etapas, global falla SOLO uploader/cuota; no timeout nuevo ni
+causa única anterior confirmada. Web LOCALe3a73e9 y Desktop local preparan receptor
+command.rejected y Core10, sin productor/mapper/recovery Edge activados. Misma API/
+Sync, identidad/precondición originales, failed/expired sin ACK ni estado físico.
+Core10 conserva34 tablas/una vista; fresh/verdadero CHECK9→10 temporales35 checks
+PASS. Laravel607 Windows/Linux PASS, contratos finales, Edge458 Windows/harness6,
+MariaDB30 Windows/Linux nativo PASS. Contrastes montados anteriores tuvieron
+timeouts en casos antiguos; detalle exacto en CURRENT_STATE, sin deadlines/skips
+relajados. Falta push/CI de este receptor y después productor/históricos/recibos
+en el mismo inbox/outbox/Sync, antes de handoff físico/WRITE. #27 sigue OPEN.
+
+**Checkpoint anterior2026-10-25:** Weba76fa34 y Desktop6b78065 PUBLICADOS; Web CI40233815483
 SUCCESS. Desktop CI40233823371 falló por timeout1200s de simulación Y cuota;
 harness6/TLS1 PASS, etapas posteriores sin acreditar. LOCAL9f8cb86 corrige pérdida/
 retención de logs de verificadores;10 escenarios Windows/Linux PASS y reproducción

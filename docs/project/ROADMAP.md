@@ -20,7 +20,7 @@ Código recuperado y sanitizado como referencia. No está modernizado ni despleg
 
 ### Fase 3 — DB v2 Core — IMPLEMENTADO
 
-Core MariaDB con 34 tablas, una vista, versionado 1–9 e integridad base,
+Core MariaDB con 34 tablas, una vista, versionado 1–10 e integridad base,
 incluidos Automation versionado, intenciones durables de dosificación y stores
 de ingestión Sync v1. Core v7 añade definiciones Smart Rules versionadas; su
 runtime Edge/UI/API se completa en Fase 29.
@@ -45,8 +45,10 @@ PUBLICADO prepara recepción/rechazo terminal v2 común MQTT/HTTPS en mismo inbo
 sin entregar al ingreso físico v1.457 pruebas Edge Windows/Linux PASS;14 nuevas.
 Publicación del rechazo: diseño exacto ACCEPTED en DESKTOP_COMMAND_REJECTION_DESIGN.md;
 usuario aprobó después del rechazo automático inicial, ver DEC-096. Cambio
-compartido y ampliación del CHECK Core10 aún NO implementados ni migrados.
-CI40233823371 falló por timeout de simulación y cuota; resolver primero. Después:
+compartido/receptor y CHECK Core10 implementados LOCALMENTE, sin DB persistente
+migrada ni productor Edge. Fresh10 y verdadero CHECK9→10 temporales35 checks PASS.
+CI40240775435 del diagnóstico publicado pasó spine/nueve etapas; fallo SOLO cuota.
+No acredita los nuevos cambios locales ni una causa única del timeout anterior. Después:
 publicación del rechazo sin falsa evidencia y admisión/recovery físico
 con precondición original, exclusión de bypass v1 y productor/timer/WRITE seguro.
 No DB persistente migrada. Estado CI exacto en CURRENT_STATE.

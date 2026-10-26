@@ -2,6 +2,15 @@
 
 Actualizado: 2026-10-24
 
+Actualización local2026-10-25 (DEC-096): el mismo endpoint/batch Sync acepta
+command.rejected con decisión original previa al despacho y snapshot central
+inmutable; proyecta failed/expired sin evidencia física inventada. Core10 amplía
+solo el CHECK del catálogo, conservando34 tablas/una vista. Fresh/upgrade temporales
+verificados; ninguna DB persistente migrada. El contrato PHP/Python está preparado,
+pero productor/recuperación Edge siguen pendientes en MISMO inbox/outbox/Sync.
+No activa escritor humano v2, timer, IPC WRITE ni handoff físico. Ver
+DESKTOP_COMMAND_REJECTION_DESIGN.md y CURRENT_STATE para evidencia y límites.
+
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.
 
 **Destino offline aceptado, no implementado:** DEC-088 / #27 requiere que la

@@ -1,6 +1,21 @@
 # Órdenes nacidas en Edge: auditoría y siguiente cambio mínimo
 
-## Corte vigente2026-10-25 — recepción/rechazo durable v2 en inbox existente
+## Corte vigente2026-10-25 — receptor/Core10 local antes del productor
+
+Push9f8cb86/0179c9c cumplido; CI40240775435 spine SUCCESS/nueve etapas, fallo
+global SOLO cuota. Receptor Web LOCALe3a73e9 y Core10 local implementan primera
+parte DEC-096, con snapshot/UUID/scope/tiempos originales, exclusión de contradicción
+física, proyección/recibo atómicos y terminales conservados. Mismos batch/endpoint;
+no ACK/uptime ni desired/reported/MQTT ficticios. Catálogo Python/PHP/OpenAPI y
+goldens cerrados compartidos, originales intactos. Core10 amplía CHECK, sin nueva
+tabla/columna; fresh/verdadero CHECK9→10 temporales35 checks PASS. MariaDB30 PASS
+Windows/Linux nativo y suites/contratos en CURRENT_STATE. No DB persistente ni
+productor Edge todavía: falta transacción decisión/journal/outbox, mapper y
+recuperación limitada de evidencia histórica, más respuestas perdidas/receipts.
+No recapturar cabeza ni renovar fechas; no envío v2/WRITE antes de completar
+guardas físicas. Este checkpoint local requiere nueva autorización de push.
+
+## Corte anterior2026-10-25 — recepción/rechazo durable v2 en inbox existente
 
 Weba76fa34/Desktop6b78065 PUBLICADOS tras autorización. Web CI40233815483 SUCCESS;
 Desktop CI40233823371 FAILURE por timeout1200s de simulación Y uploader/cuota.
