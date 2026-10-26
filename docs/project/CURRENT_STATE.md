@@ -1,5 +1,26 @@
 # HydroBox — Estado actual
 
+**REVISIÓN WEB 2026-10-26 — arranque Vite corregido y carga de gráficas acotada.**
+El usuario reportó persistencia de tema/perfil/logout intermitentes y lentitud
+al cambiar de vista. Causa REAL reproducida en login de Herd: Object.freeze
+sobre namespace ESM nativo de cámara lanza TypeError/mediaFetch antes de Alpine
+y tema. La revisión anterior con build no cubría este modo. Se congela una copia
+ordinaria, conservando funciones y protecciones; responsive anterior permanece.
+Chart.js retirado del layout global: una copia defer solo en Resumen/Historial,
+sin duplicado de Historial. Su init espera DOMContentLoaded. Navegación sigue
+siendo Blade de página completa; parcial/SPA excede ajuste sencillo solicitado
+por lifecycle de scripts/timers/cámara. No otra arquitectura ni latencia fingida.
+VERIFICADO: Laravel609/4934, Node22, build/Pint/diff PASS. Herd real landing→login
+→landing, tema/persistencia PASS sin introducir credenciales. Blade real con
+usuario sintético no persistido:6vistas en Vite nativo y build, tema/menú por
+vista y logout simulado→tema landing PASS;14 comprobaciones, sin errores JS.
+QA usa solo lecturas Core e intercepta todas las mutaciones: sin actuaciones
+físicas, cambios de cuentas ni migraciones. Evidencias privadas en
+`.artifacts/web-ui-20261026/`; ver Web/docs/WEB_UI_INITIALIZATION_20261026.md.
+Web guardado localmente en542e6c1. QA PHP/Vite y pestañas temporales cerrados;
+Herd y MariaDB del usuario se conservan. Sin push. #27/offline sigue PAUSADA.
+Los checkpoints inferiores son históricos; no reanudar offline automáticamente.
+
 **ACTUALIZACIÓN LOCAL 2026-10-25 — Web unificada en MariaDB Docker.**
 El usuario solicitó trasladar auth SQLite a la DB local de Docker, además de
 mantener pausada #27 para revisión de interfaces. COMPLETADO: Laravel usa
