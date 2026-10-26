@@ -1,5 +1,15 @@
 # HydroBox — Estado actual
 
+**LANDING — guía anterior recuperada y degradados, última revisión 2026-10-26.**
+Usuario pidió devolver la sección anterior bajo la hortaliza seleccionada:
+restaurada «Guía de cultivo por especie» desde542e6c1, seis tarjetas/etiquetas,
+rangos de configuración y referencias orientativas; nutrientes según plan.
+Enlace de navegación recuperado. Fondos diagonales suaves esmeralda/cielo,
+adaptados al oscuro y alternados, con divisores conservados. Build/7tests estilos/
+render landing/Pint/diff PASS; Herd claro/oscuro y390px sin overflow/enlaces rotos
+ni errores. Evidencia landing-guide-gradients-{dark,light}.png privada en carpeta
+de presentación. Sin DB/hardware/videos/push; Desktop sigue pausado igual.
+
 **AJUSTE LANDING — 2026-10-26, posterior al bloque de presentación.**
 Usuario rechazó la sección «Hortalizas del catálogo»: retirada con sus enlaces
 y preparación exclusiva en controller; rangos del cultivo seleccionado intactos.
