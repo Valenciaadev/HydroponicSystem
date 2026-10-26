@@ -1,5 +1,31 @@
 # HydroBox — Estado actual
 
+**PRESENTACIÓN — últimos ajustes solicitados completados, 2026-10-26.**
+Usuario considera presentables las tres apps y pospone refinamiento individual
+amplio hasta terminar las issues. Petición actual: poblar MariaDB DEV existente
+y actualizar landing con sus videos; COMPLETADA en Web local35edb98.
+Respaldo completo privado antes de escribir; Core10/DB Dockerhydrobox conservada.
+Añadidos2663batches/15978valores sintéticos de6sensores/6cultivos, unos31días;
+4automatizaciones y3reglas inteligentes DEMO PAUSADAS,10historiales skipped
+explícitamente ilustrativos. Sin commands/outbox/estado físico/dosing nuevo;
+cuentas, membresías y ciclos intactos. Repetición al mismo instante idempotente.
+Seeder explícito local-only/MariaDBlocalhost/Core10/MQTTdisabled; no simulador
+continuo ni seeder general. Comando para refrescar datos antes de presentar en
+Web/docs/PRESENTATION_DEMO_20261026.md. Clientes conectados al backend local
+ven esos datos; una APK demo aislada no consume automáticamente esta MariaDB.
+Landing: Invernadero.mp4 sustituye imagen de arquitectura; Servidor.mp4 en nueva
+sección inmediatamente inferior, información real de infraestructura y despliegue
+pendiente. Videos16:9/muted/loop/playsinline/controles, responsive320–1366px,
+temas claro/oscuro y reproducción comprobados. Catálogo/rangos reales de
+configuración, texto sin promesas de cosecha ni horarios/dosis fijos.
+Laravel612/4977, Node22, build/Pint/diff PASS; gráficas Dashboard con20puntos e
+Historial327capturas del mes, navegador sin errores. Evidencia privada en
+.artifacts/presentation-demo-20261026/. Servidor QA/pestañas cerrados, tema y
+viewport originales restaurados; Herd y MariaDB conservados. SIN PUSH.
+Desktop funcional/Mobile sin cambios. No se reanudó offline por esta tarea:
+al volver al desarrollo, continuar el checkpoint Desktop indicado abajo antes
+de A19–A21; #27 sigue abierta. No iniciar otra arquitectura ni refinamiento global.
+
 **ORDEN DE TRABAJO ACLARADO POR EL USUARIO — 2026-10-26.**
 1. AHORA: terminar la revisión de interfaces Web/Mobile/Desktop y atender las
    correcciones que indique el usuario. Desktop principal sigue PAUSADO.
