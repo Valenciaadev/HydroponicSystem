@@ -1,5 +1,22 @@
 # HydroBox — Estado actual
 
+**ALCANCE DE CIERRE #27 — aceptado por usuario 2026-10-26.**
+Se exige paridad funcional Web/Mobile/Desktop y preparación conjunta para piloto
+antes de cerrar #27. A19 automatizaciones/reglas con mismos datos/API, acciones
+por rol, estados/horarios/validaciones y actualización coherente; A20 revisar
+modal y pestaña de automatización de dosificación SCADA para integrarla/sustituir
+opciones legacy, sin otro scheduler; A21 evidencia de candidata de tres clientes
+y aceptación conjunta, además de A01–A18/offline. Ver matriz de aceptación,
+ROADMAP fase34 y DESKTOP_ISSUE27_PROGRESS. PENDIENTE de inventario, implementación
+y aceptación: no afirmar igualdad actual ni cerrar por Desktop/API listos.
+Cambios en repos propietarios; se coordina Web #10/Mobile #10 sin posponer el
+requisito de #27. No se autorizan operaciones físicas/despliegue/push por esta
+ampliación; #27 sigue PAUSADA para revisión de interfaces.
+Issue GitHub #27 ACTUALIZADA y verificada OPEN: bloque obligatorio A19–A21
+añadido sin alterar el cuerpo previo. URL:
+https://github.com/Valenciaadev/HydroponicSystem/issues/27.
+Documentación local alineada; no push de commits por esta petición.
+
 **REVISIÓN WEB 2026-10-26 — arranque Vite corregido y carga de gráficas acotada.**
 El usuario reportó persistencia de tema/perfil/logout intermitentes y lentitud
 al cambiar de vista. Causa REAL reproducida en login de Herd: Object.freeze

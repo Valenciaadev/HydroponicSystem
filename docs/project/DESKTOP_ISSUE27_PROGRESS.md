@@ -6,7 +6,20 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Vigente: productor PUBLICADO; coordinador físico v2 preparado LOCALb2a0907.**
+**Ampliación obligatoria 2026-10-26 — paridad entre clientes y piloto.**
+El usuario exige que antes de cerrar ESTA issue Web/Mobile/Desktop estén al
+mismo nivel funcional del alcance acordado. Se añaden A19 automatizaciones/
+reglas con acciones y permisos coherentes, A20 modal/pestaña de dosificación
+SCADA integrada al flujo común, y A21 candidata conjunta validada para piloto.
+DESKTOP_ACCEPTANCE_MATRIX detalla criterios; estado PENDIENTE de inventario por
+acción/cliente, implementación y evidencia. No basta Desktop/API listos ni
+trasladar diferencias a otra issue. Coordinar Web #10/Mobile #10 existentes.
+Se mantiene la pausa de #27 para revisión de interfaces; esto documenta alcance,
+no inicia implementación, autoriza pushes ni acredita despliegue/HIL.
+CURRENT_STATE contiene la revisión Web y la unificación MariaDB locales más
+recientes; los checkpoints siguientes describen el trabajo previo a la pausa.
+
+**Checkpoint previo a la pausa: productor PUBLICADO; coordinador físico v2 preparado LOCALb2a0907.**
 Push autorizado Web8ef3c13 y Desktopa7c6886/b10076b cumplido. Web CI40260138713
 SUCCESS; Desktop40260167294 spine SUCCESS/nueve etapas, global SOLO cuota.
 Productor mantiene decisión original/recibos y MISMO inbox/journal/outbox/Sync.
@@ -1130,6 +1143,11 @@ la API online ni trasladar esto a una issue posterior sin decisión del usuario.
 5. **Aceptación integral antes del piloto (fase 34):** checklist y evidencia
    end-to-end en entorno acordado. Deuda crítica aceptada para release cerrada,
    no solo todos los tests de host verdes.
+6. **Equivalencia de las tres aplicaciones (A19–A21, aceptada 2026-10-26):**
+   automatizaciones/reglas y dosificación SCADA coherentes entre Web, Mobile y
+   Desktop, según rol y el mismo flujo/API. Inventario por cliente, implementación,
+   validación cruzada y aceptación de candidata para piloto pendientes. No cerrar
+   #27 con una sola interfaz completa o con pestañas legacy sin integración.
 
 ## Orden y gates
 

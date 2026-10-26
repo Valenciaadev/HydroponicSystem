@@ -1,6 +1,6 @@
 # Desktop #27 — matriz de aceptación y trazabilidad
 
-Actualizado: 2026-10-23. Issue OPEN, fases 31–34 no cerradas. Ordena evidencia
+Actualizado: 2026-10-26. Issue OPEN, fases 31–34 no cerradas. Ordena evidencia
 existente y sesiones pendientes; no agrega funcionalidades ni acepta deuda
 crítica. Referencias: [guía operativa](DESKTOP_OPERATING_GUIDE.md),
 [deuda](RELEASE_DEBT_INVENTORY.md), [readiness](DEPLOYMENT_READINESS.md).
@@ -8,6 +8,10 @@ crítica. Referencias: [guía operativa](DESKTOP_OPERATING_GUIDE.md),
 Ampliación aceptada explícitamente2026-10-21: DEC-088 añade A13–A18 como
 condición de cierre, según [alcance offline](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md).
 No son resultados PASS ni una excepción implícita a pruebas físicas.
+
+Ampliación aceptada explícitamente 2026-10-26: A19–A21 exigen equivalencia
+funcional Web/Mobile/Desktop y candidata preparada para piloto antes de cerrar
+#27. Es requisito pendiente, no una declaración de paridad ya implementada.
 
 ## Estados y baseline
 
@@ -25,6 +29,38 @@ DB/hardware; QA `.hydrobox-review-20261019/pdf-live-export/` fuera de Git.
 CI propia: [39297712097](https://github.com/Valenciaadev/HydroponicSystem/actions/runs/39297712097);
 resultado/logs en CURRENT_STATE. No atribuir el run39285507387 del padre
 `dc17b95` al nuevo fix. Los módulos enlazados contienen casos positivos/negativos.
+
+## Paridad de clientes y candidata para piloto — A19–A21
+
+- **A19 Automatizaciones y reglas inteligentes:** inventariar y completar las
+  acciones de cada cliente según rol y contrato vigente: consultar, crear,
+  modificar y activar/pausar o eliminar cuando estén permitidas. Mismos datos,
+  identidad/sitio, validaciones, estados, horarios/zona y tratamiento de errores
+  sobre la API común. Cambios visibles entre clientes sin depender de pulsar
+  continuamente Actualizar. Diseños adaptados a cada dispositivo con terminología
+  y recorridos coherentes; no se exige identidad de píxeles. **PENDIENTE de
+  inventario por acción/cliente, implementación y aceptación cruzada.**
+- **A20 Dosificación SCADA:** revisar el modal de bombas peristálticas y su
+  pestaña de automatización en Web/Mobile/Desktop. Conectar o sustituir las
+  opciones transicionales para usar el flujo común vigente, sin otro scheduler
+  ni funciones antiguas que aparenten integración. Conservar permisos, unidades,
+  límites, calibración y distinción solicitado/reportado. No ampliar acciones
+  físicas admitidas por las reglas ni activar dosificación automática por este
+  criterio documental. **PENDIENTE de auditoría, homologación y pruebas.**
+- **A21 Aceptación conjunta para piloto:** demostrar A19/A20 y A01–A18 en una
+  candidata con referencias de las tres aplicaciones y entorno acordado.
+  Registrar recorridos entre clientes, permisos/errores, propagación de cambios,
+  autonomía Edge, cámara y recuperación aplicables; trazabilidad a pruebas y
+  evidencia, defectos bloqueantes cerrados y aceptación del usuario. API/builds
+  o Desktop por sí solos no acreditan paridad ni preparación integral. **PENDIENTE.**
+
+La paridad no convierte Web/Mobile en controladores físicos offline: la
+recuperación local de Jetson conserva A13–A18. El código se implementa en su repo
+propietario, pero #27 no se cierra dejando estas diferencias para después salvo
+decisión expresa del usuario. Coordinar los checkpoints Web #10/Mobile #10 ya
+previstos; no sustituir evidencia por cerrar enlaces. Piloto preparado no equivale
+a operación estable ya desplegada: servidor/Jetson, HIL y despliegue conservan
+sus autorizaciones y evidencias; fase 35 no se declara ejecutada aquí.
 
 ## Matriz software / usuario
 
@@ -66,7 +102,7 @@ solo una nueva decisión expresa del usuario puede cambiar ese alcance.
 3. Registrar CI propia y verificación oficial final con DB temporal, contratos,
    seguridad/offline/restart, artefactos y cleanup. No repetir suites completas
    tras cada cambio documental; sí antes del corte de release acordado.
-4. Completar sesiones A01/A02/A04/A05/A06/A08/A09/A12 con datos/cuentas de prueba
+4. Completar sesiones A01/A02/A04/A05/A06/A08/A09/A12 y A19–A21 con datos/cuentas de prueba
    y resultados positivos/negativos. Reutilizar aceptación visual válida sin
    pedir monitores excluidos.
 5. Resolver gate de transporte y coordinar HIL/calibración de #18 al disponer

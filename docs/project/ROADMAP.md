@@ -1291,6 +1291,15 @@ Unit, integración, DB, contratos, hardware-in-the-loop, seguridad y regresión.
 
 Aceptación end-to-end y criterios operativos del ecosistema.
 
+Ampliación explícita del usuario 2026-10-26, obligatoria en Desktop #27:
+equivalencia funcional Web/Mobile/Desktop para automatizaciones/reglas y
+dosificación SCADA mediante el flujo/API compartidos; retirar o integrar las
+opciones UI transicionales. Matriz de acciones por cliente/rol, validaciones,
+horarios/estados y evidencia cruzada; candidata preparada para piloto y aceptación
+conjunta. Ver DESKTOP_ACCEPTANCE_MATRIX A19–A21. Todo PENDIENTE; no cerrar #27
+solo con Desktop o endpoints listos ni posponer la paridad sin nueva decisión
+del usuario. Respeta A13–A18 y las autorizaciones de hardware/despliegue.
+
 El checkpoint coordinado de software listo para piloto se alcanza al cerrar
 Desktop #27 (`HD-022`), Web #10 (`WB-009`) y Mobile #10 (`MB-009`). La
 integración contractual cerrada en Desktop #32 (`HD-027`) es su baseline, no
