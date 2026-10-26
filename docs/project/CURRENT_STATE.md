@@ -1,5 +1,15 @@
 # HydroBox — Estado actual
 
+**AJUSTE LANDING — 2026-10-26, posterior al bloque de presentación.**
+Usuario rechazó la sección «Hortalizas del catálogo»: retirada con sus enlaces
+y preparación exclusiva en controller; rangos del cultivo seleccionado intactos.
+Secciones delimitadas por líneas y fondos alternados en claro/oscuro, footer
+incluido; videos originales conservados. Build/7tests estilos/render landing/
+Pint/sintaxis/diff PASS; Herd ambos temas y390px sin overflow ni enlaces rotos,
+videos16:9 sin errores. Evidencias landing-sections-{dark,light}.png privadas
+en .artifacts/presentation-demo-20261026/. Sin DB/hardware/push. Desktop sigue
+pausado en el mismo checkpoint; este ajuste no adelanta A19–A21.
+
 **PRESENTACIÓN — últimos ajustes solicitados completados, 2026-10-26.**
 Usuario considera presentables las tres apps y pospone refinamiento individual
 amplio hasta terminar las issues. Petición actual: poblar MariaDB DEV existente
