@@ -1,5 +1,28 @@
 # HydroBox — Estado actual
 
+**PAUSA SOLICITADA 2026-10-25 — revisión de aplicaciones para presentación.**
+El usuario pausa explícitamente el offline/#27 y revisará Web, Mobile y Desktop
+uno por uno. NO retomar su siguiente slice ni publicar b2a0907/328e96d por esta
+petición. Trabajo autorizado ahora: actualizar DB local, retirar traducción Web
+y reparar acceso a tema/perfil/logout. Ambos respaldos privados guardados en
+.artifacts/web-presentation-20261025; MariaDB DEV existente iniciado, Core7→10
+por migrations008/009/010 y auth SQLite27→31 por cuatro migrations Laravel.
+Conteos previos conservados salvo filas de historial de migración/versionado.
+No cambio de contraseñas/cuentas, servidor doméstico, Jetson o hardware.
+Revisión Web terminada localmente: traducción externa retirada (selector,
+observador del DOM, endpoint, controlador y doce dependencias exclusivas).
+Navegación compacta hasta xl para evitar recorte de tema/perfil; tema robusto
+ante carga tardía y logout con formulario POST nativo. Build y veinte pruebas
+frontend PASS; Laravel608 PASS/4929assertions; Pint/diff PASS. Navegador sobre
+Blade real con usuario sintético no persistido a390/1024/1366px: tema y su
+persistencia, menú, enlace Perfil y POST logout verificados. Auth/Profile
+backend cubierto por suite Laravel aislada, sin cerrar sesiones reales.
+Web guardado en commit local de72076; assets compilados actualizados para Herd.
+Sin push de esta revisión ni de los
+commits offline. Esperar correcciones del usuario en las tres aplicaciones;
+NO continuar offline por defecto. Ver Web/docs/WEB_PRESENTATION_REVIEW_20261025.md.
+El checkpoint offline inferior es histórico y conserva sus commits pendientes.
+
 **Checkpoint2026-10-25 — productor publicado; admisión física v2 preparada localmente.**
 Autorización CUMPLIDA, Web primero:8ef3c13 y Desktopa7c6886/b10076b PUBLICADOS.
 Web CI40260138713 SUCCESS backend/frontend. Desktop CI40260167294 TERMINADA:
