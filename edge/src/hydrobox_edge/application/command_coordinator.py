@@ -5,15 +5,18 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from datetime import timedelta, timezone
+import hashlib
 from typing import Any
 
 from ..domain.commands import CommandOperation, PhysicalCommand
-from ..domain.errors import CommandHandoffBlocked, StoreError
+from ..domain.control_authority import COMMAND_SCHEMA, authorize_fenced_command, decode_fenced_command
+from ..domain.errors import CommandHandoffBlocked, ProtocolViolation, StoreError
 from ..domain.local_command_registration import SCHEMA, intent_hash
-from ..domain.sync_v1 import _require_key
+from ..domain.sync_v1 import SyncContractError, _require_key, canonical_json
 from ..ports.event_store import EventStore
 from ..ports.serial_transport import FrameSender
 from .physical_session import PhysicalSession
+from .command_rejections import enqueue_original_rejection
 
 
 @dataclass(frozen=True)
@@ -79,6 +82,10 @@ class CommandCoordinator:
 
         request = _request_payload(command)
         existing = self._store.command_record(command.command_uuid)
+        inbox = self._store.mqtt_message_record(command.command_uuid)
+        if ((inbox is not None and inbox["schema"] == COMMAND_SCHEMA)
+                or (existing is not None and "fenced_source" in existing["payload"])):
+            raise CommandHandoffBlocked("fenced command cannot enter payload-only dispatch")
         if existing is None:
             # Missing capabilities during handshake mean not ready, not an
             # invalid actuator. Existing ingress already defers this condition.
@@ -189,22 +196,7 @@ class CommandCoordinator:
         if status == "accepted" or (attempts and (_deadline_reached(current_uptime, deadline) or attempts >= 3)):
             # Expiry limits acceptance, not execution. An uncertain write may
             # have reached Arduino: query evidence, never invent a terminal.
-            last_query = attempt_state["last_query_uptime_ms"]
-            if last_query is not None and not _elapsed(current_uptime, int(last_query), self._query_after_ms):
-                return CommandDispatch(command.command_uuid, status, False)
-            query = {
-                "boot_id": wire_fields["boot_id"], "edge_session": wire_fields["edge_session"],
-                "command_uuid": command.command_uuid, "target": "command",
-            }
-            self._store.append_journal(
-                "command.query_attempt",
-                {"attempt": int(attempt_state["query_count"]) + 1, "uptime_ms": current_uptime},
-                aggregate_id=command.command_uuid,
-            )
-            await self._serial.send(
-                self._session.codec.encode("QUERY", self._session.next_seq(), query)
-            )
-            return CommandDispatch(command.command_uuid, status, False)
+            return await self._query(command.command_uuid, status, wire_fields, current_uptime, attempt_state)
         if _deadline_reached(current_uptime, deadline):
             result = {"code": "COMMAND_EXPIRED_LOCAL", "uptime_ms": current_uptime}
             with self._store.transaction():
@@ -246,6 +238,200 @@ class CommandCoordinator:
         )
         return CommandDispatch(command.command_uuid, status, True)
 
+    async def submit_fenced(self, message_id: str, *, ttl_ms: int = 5_000) -> CommandDispatch:
+        """Prepared v2 handoff from original durable inbox, not activated ingress.
+
+        Admission + first dispatch-attempt commit inside the one serial writer,
+        after queueing and before I/O. Once attempted, a changed fence only
+        permits QUERY; uncertainty cannot become a pre-dispatch rejection.
+        """
+        if type(ttl_ms) is not int or not 100 <= ttl_ms <= self._maximum_ttl_ms:
+            raise ValueError("command TTL is outside configured policy")
+        inbox, envelope, source = self._fenced_source(message_id)
+        command = PhysicalCommand(message_id, CommandOperation.SET_STATE,
+                                  actuator_key=envelope["payload"]["actuator_key"],
+                                  state=envelope["payload"]["target_state"])
+        command.validate()
+        request = _request_payload(command)
+        record = self._fenced_record(message_id, source, request)
+        if inbox["status"] in {"rejected", "expired"}:
+            if record is not None:
+                raise StoreError("fenced terminal denial contradicts physical admission")
+            return CommandDispatch(message_id, inbox["status"], False)
+        if inbox["status"] not in {"received", "handed_off"}:
+            raise StoreError("fenced inbox is not eligible for physical admission")
+        if record is None and inbox["status"] == "handed_off":
+            raise StoreError("fenced handoff lacks durable physical admission")
+        if record is not None and record["status"] in {"completed", "failed", "expired"}:
+            return CommandDispatch(message_id, record["status"], False)
+        denial = self._fence_denial(inbox, envelope)
+        if record is None and denial is not None:
+            with self._store.transaction():
+                return self._deny_fenced(inbox, envelope, denial)
+        guarded_send = getattr(self._serial, "send_guarded", None)
+        if not callable(guarded_send):
+            raise CommandHandoffBlocked("fenced command requires guarded physical writer")
+        self._session.require_active()
+        self._session.validate_command(command)
+        if record is None:
+            wire_fields = self._session.command_envelope(ttl_ms)
+            wire_fields.update(_wire_request(command))
+            payload = {"request": request, "ttl_ms": ttl_ms,
+                       "wire_fields": wire_fields, "fenced_source": source}
+        else:
+            payload = record["payload"]
+            wire_fields = payload["wire_fields"]
+        if (wire_fields["boot_id"] != self._session.boot_id
+                or wire_fields["edge_session"] != self._session.edge_session):
+            raise CommandHandoffBlocked("automatic command replay across physical sessions is forbidden")
+        now_ms = self._session.current_uptime_ms()
+        attempts = self._store.command_attempt_state(message_id)
+        if record is not None:
+            if record["status"] == "accepted":
+                result = record.get("result") or {}
+                try:
+                    accepted_uptime = int(result["uptime_ms"])
+                except (KeyError, TypeError, ValueError) as error:
+                    raise StoreError("accepted command lacks valid durable uptime evidence") from error
+                if not _elapsed(now_ms, accepted_uptime, self._query_after_ms):
+                    return CommandDispatch(message_id, record["status"], False)
+            if (record["status"] == "accepted" or denial is not None
+                    or _deadline_reached(now_ms, int(wire_fields["expires_uptime_ms"]))
+                    or attempts["dispatch_count"] >= 3):
+                return await self._query(message_id, record["status"], wire_fields, now_ms, attempts)
+
+        def admit() -> bool:
+            nonlocal record
+            with self._store.transaction():
+                current_inbox, original, current_source = self._fenced_source(message_id)
+                if current_source != source:
+                    raise StoreError("fenced original source changed while awaiting physical writer")
+                record = self._fenced_record(message_id, source, request)
+                if current_inbox["status"] in {"rejected", "expired"}:
+                    if record is not None:
+                        raise StoreError("fenced denial contradicts physical admission")
+                    return False
+                if (current_inbox["status"] not in {"received", "handed_off"}
+                        or (current_inbox["status"] == "handed_off" and record is None)):
+                    raise StoreError("fenced inbox changed without physical admission")
+                reason = self._fence_denial(current_inbox, original)
+                if reason is not None:
+                    if record is None:
+                        self._deny_fenced(current_inbox, original, reason)
+                    return False
+                state = self._store.command_attempt_state(message_id)
+                uptime = self._session.current_uptime_ms()
+                if record is not None:
+                    if (record["status"] != "received" or record["payload"]["wire_fields"] != wire_fields
+                            or state["dispatch_count"] >= 3):
+                        return False
+                    last = state["last_dispatch_uptime_ms"]
+                    if last is not None and not _elapsed(uptime, last, self._retry_after_ms):
+                        return False
+                else:
+                    record = self._store.register_command(message_id, payload, origin="external",
+                                                          actuator_key=command.actuator_key)
+                    now = self._session.clock.now_utc().astimezone(timezone.utc)
+                    self._store.record_external_hold(command.actuator_key, message_id,
+                        hold_until=_timestamp(now + timedelta(seconds=self._external_hold_seconds)),
+                        updated_at=_timestamp(now))
+                    # Crash after this commit is already ambiguous. Ingress
+                    # recovery must not classify it as a pre-dispatch denial.
+                    self._store.transition_mqtt_message(message_id, "handed_off")
+                    self._store.append_journal("mqtt.command.handed_off", {
+                        "message_id": message_id, "command_status": "received",
+                        "serial_write_attempted": True,
+                    }, aggregate_id=message_id)
+                self._store.append_journal("command.dispatch_attempt",
+                    {"attempt": state["dispatch_count"] + 1, "uptime_ms": uptime}, aggregate_id=message_id)
+            # Disk commit may consume the remaining UTC validity. Keep its
+            # conservative attempt evidence, but offer no bytes if it elapsed.
+            return self._fence_denial(current_inbox, original) is None
+
+        wire = self._session.codec.encode("COMMAND", self._session.next_seq(), wire_fields)
+        sent = await guarded_send(wire, before_write=admit)
+        if type(sent) is not bool:
+            raise StoreError("guarded physical writer returned invalid evidence")
+        if sent:
+            self._store.append_journal("command.dispatched", {"status": "received"}, aggregate_id=message_id)
+        latest = self._store.command_record(message_id)
+        status = latest["status"] if latest is not None else self._store.mqtt_message_record(message_id)["status"]
+        return CommandDispatch(message_id, status, sent)
+
+    def _fenced_source(self, message_id):
+        inbox = self._store.mqtt_message_record(message_id)
+        if inbox is None or inbox["schema"] != COMMAND_SCHEMA:
+            raise StoreError("fenced dispatch requires its original durable inbox")
+        if hashlib.sha256(inbox["payload"]).hexdigest() != inbox["payload_hash"]:
+            raise StoreError("fenced inbox original bytes failed their hash")
+        try:
+            envelope = decode_fenced_command(inbox["topic"], inbox["payload"])
+        except (ValueError, TypeError, KeyError, ProtocolViolation) as error:
+            raise StoreError("fenced inbox evidence is invalid") from error
+        if (envelope["message_id"] != message_id or envelope["site_key"] != self._site_key
+                or envelope["device_key"] != self._device_key or inbox["expires_at"] != envelope["expires_at"]):
+            raise StoreError("fenced original identity does not match this coordinator")
+        source = {key: envelope[key] for key in ("message_id", "site_key", "device_key", "authority_change_uuid")}
+        source.update(topic=inbox["topic"], payload_hash=inbox["payload_hash"])
+        return inbox, envelope, source
+
+    def _fenced_record(self, message_id, source, request):
+        record = self._store.command_record(message_id)
+        if record is None:
+            return None
+        payload = record["payload"]
+        wire = payload.get("wire_fields")
+        expected = {"command_uuid": message_id, "operation": request["operation"],
+                    "actuator_key": request["actuator_key"], "state": str(request["state"])}
+        if (record["command_uuid"] != message_id or record["origin"] != "external"
+                or record["actuator_key"] != request["actuator_key"]
+                or set(payload) != {"request", "ttl_ms", "wire_fields", "fenced_source"}
+                or type(payload.get("ttl_ms")) is not int or not 100 <= payload["ttl_ms"] <= self._maximum_ttl_ms
+                or not isinstance(wire, Mapping)
+                or set(wire) != {*expected, "boot_id", "edge_session", "expires_uptime_ms"}
+                or any(wire[key] != value for key, value in expected.items())
+                or payload.get("fenced_source") != source or payload.get("request") != request
+                or hashlib.sha256(canonical_json(payload).encode("ascii")).hexdigest() != record["payload_hash"]
+                or self._store.command_attempt_count(message_id) < 1):
+            raise StoreError("fenced physical admission lacks its original dispatch evidence")
+        return record
+
+    def _fence_denial(self, inbox, envelope):
+        try:
+            authorize_fenced_command(inbox["topic"], envelope,
+                current=self._store.authority_head(self._site_key, self._device_key, envelope["payload"]["actuator_key"]),
+                now=self._session.clock.now_utc())
+        except SyncContractError as error:
+            if error.code not in {"mqtt.message_expired", "sync.authority_conflict"}:
+                raise StoreError("fenced admission authority evidence is invalid") from error
+            return error.code
+        return None
+
+    def _deny_fenced(self, inbox, envelope, code):
+        # Caller owns the same transaction as the admission decision.
+        message_id = envelope["message_id"]
+        status = "expired" if code == "mqtt.message_expired" else "rejected"
+        self._store.transition_mqtt_message(message_id, status)
+        self._store.append_journal(f"mqtt.message.{status}", {
+            "message_id": message_id, "code": code,
+            "authority_change_uuid": envelope["authority_change_uuid"],
+            "rejected_at": self._session.clock.now_utc().astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z"),
+        }, aggregate_id=message_id)
+        enqueue_original_rejection(self._store, {**inbox, "status": status},
+                                   site_key=self._site_key, device_key=self._device_key)
+        return CommandDispatch(message_id, status, False)
+
+    async def _query(self, command_uuid, status, wire_fields, current_uptime, attempt_state):
+        last_query = attempt_state["last_query_uptime_ms"]
+        if last_query is not None and not _elapsed(current_uptime, int(last_query), self._query_after_ms):
+            return CommandDispatch(command_uuid, status, False)
+        query = {"boot_id": wire_fields["boot_id"], "edge_session": wire_fields["edge_session"],
+                 "command_uuid": command_uuid, "target": "command"}
+        self._store.append_journal("command.query_attempt",
+            {"attempt": int(attempt_state["query_count"]) + 1, "uptime_ms": current_uptime}, aggregate_id=command_uuid)
+        await self._serial.send(self._session.codec.encode("QUERY", self._session.next_seq(), query))
+        return CommandDispatch(command_uuid, status, False)
+
     async def recover_pending(self, *, limit: int = 100) -> list[CommandDispatch]:
         """Advance durable commands using the same safe submit path."""
         results: list[CommandDispatch] = []
@@ -269,6 +455,8 @@ class CommandCoordinator:
                 results.append(CommandDispatch(command.command_uuid, str(record["status"]), False))
                 continue
             results.append(
+                await self.submit_fenced(record["command_uuid"], ttl_ms=int(payload["ttl_ms"]))
+                if "fenced_source" in payload else
                 await self.submit(
                     command,
                     ttl_ms=int(payload["ttl_ms"]),

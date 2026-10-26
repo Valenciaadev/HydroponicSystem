@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import math
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from ...application.event_router import PhysicalEventRouter
 from ...application.physical_session import PhysicalSession, SessionPhase
@@ -95,23 +95,45 @@ class PhysicalLink:
         await asyncio.shield(self._reader)
 
     async def send(self, wire: bytes) -> None:
+        await self._send(wire)
+
+    async def send_guarded(self, wire: bytes, *, before_write: Callable[[], bool]) -> bool:
+        if not callable(before_write):
+            raise TypeError("physical admission must be synchronous and callable")
+        return await self._send(wire, before_write=before_write)
+
+    async def _send(self, wire: bytes, *, before_write: Callable[[], bool] | None = None) -> bool:
         frame = decode_frame(wire)
         if frame.message_type not in {"COMMAND", "QUERY"}:
             raise ProtocolViolation("coordinators may only send COMMAND or QUERY")
+        if before_write is not None and frame.message_type != "COMMAND":
+            raise ProtocolViolation("guarded physical admission is only for COMMAND")
         if self._pending_sends >= self._send_limit:
             raise TransientAdapterError("physical send queue is full")
         self._pending_sends += 1
         try:
             async with self._write_lock:
-                if not self.ready:
-                    raise TransientAdapterError("physical link is not ready")
-                self.session.verify_active_frame(frame)
-                uptime = self.session.current_uptime_ms()
-                if frame.message_type == "COMMAND":
-                    deadline = int(frame.fields["expires_uptime_ms"])
-                    if ((uptime - deadline) & 0xFFFFFFFF) < 0x80000000:
-                        raise TransientAdapterError("command deadline elapsed before physical write")
-                await self._send_locked(wire)
+                def require_current() -> None:
+                    if not self.ready:
+                        raise TransientAdapterError("physical link is not ready")
+                    self.session.verify_active_frame(frame)
+                    uptime = self.session.current_uptime_ms()
+                    if frame.message_type == "COMMAND":
+                        deadline = int(frame.fields["expires_uptime_ms"])
+                        if ((uptime - deadline) & 0xFFFFFFFF) < 0x80000000:
+                            raise TransientAdapterError("command deadline elapsed before physical write")
+
+                def admit() -> bool:
+                    # wait_for starts a child task. Check inside that task too:
+                    # no await/scheduling gap between admission and transport.
+                    require_current()
+                    decision = True if before_write is None else before_write()
+                    # A synchronous durable commit can itself take time.
+                    if decision is True:
+                        require_current()
+                    return decision
+
+                return await self._send_locked(wire, before_write=admit)
         finally:
             self._pending_sends -= 1
 
@@ -139,11 +161,28 @@ class PhysicalLink:
                 raise TransientAdapterError("physical link is closing")
             await self._send_locked(wire)
 
-    async def _send_locked(self, wire: bytes) -> None:
+    async def _send_locked(self, wire: bytes, *, before_write: Callable[[], bool] | None = None) -> bool:
+        started = False
+
+        async def write() -> bool:
+            nonlocal started
+            if before_write is not None:
+                admitted = before_write()
+                if type(admitted) is not bool:
+                    raise ProtocolViolation("physical admission must return a boolean")
+                if not admitted:
+                    return False
+            started = True
+            await self.transport.send(wire)
+            return True
+
         try:
-            await asyncio.wait_for(self.transport.send(wire), self._send_timeout)
+            return await asyncio.wait_for(write(), self._send_timeout)
         except BaseException:
-            self._write_failed = True
+            # Policy/storage rejection before I/O does not break the physical
+            # connection. Once send began, failure/cancel remains ambiguous.
+            if started:
+                self._write_failed = True
             raise
 
     async def _receive(self) -> None:
