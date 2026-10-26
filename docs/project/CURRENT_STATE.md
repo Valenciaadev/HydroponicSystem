@@ -1,5 +1,15 @@
 # HydroBox — Estado actual
 
+**RESUMEN WEB — ORP corregido en ambas gráficas, 2026-10-26.**
+Promedio y mediciones recientes buscaban ce aunque API Core/legacy entregan orp.
+Corregidas dos referencias de vista, sin mutar datos/API/unidades. Regresión JS
+con funciones reales:2fallos antes→2PASS después, claro/oscuro, carga inicial y
+refresh/valor0; enlazada a npm/CI/verificador. Laravel ChartLibraryLoading PASS/
+5aserciones. Navegador sobre Blade real y lecturas MariaDB con usuario QA no
+persistido/soloGET:barra y línea ORP visibles/sin errores. Evidencia privada
+.artifacts/presentation-demo-20261026/dashboard-orp-fixed.png. QA cerrado;
+sin DB/hardware/push, Desktop principal permanece pausado.
+
 **LANDING — guía anterior recuperada y degradados, última revisión 2026-10-26.**
 Usuario pidió devolver la sección anterior bajo la hortaliza seleccionada:
 restaurada «Guía de cultivo por especie» desde542e6c1, seis tarjetas/etiquetas,
