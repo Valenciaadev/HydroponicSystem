@@ -1,5 +1,14 @@
 # HydroBox — Estado actual
 
+**SCADA WEB — alineación de conexiones, 2026-10-26.**
+Web local e17a867; pendiente de publicación.
+Depósitos/peristálticas 15–16px más abajo y puertos ajustados. Corregido filtro
+SVG que ocultaba las entradas horizontales; agua40px a izquierda y conexiones
+hidráulicas recalculadas a las boquillas. Retiradas2flechas azules ascendentes.
+VitePASS, SCADA9/112 y frontend30PASS. UIambos temas/4anchos sin overflow,
+5uniones dibujadas. Evidencia .artifacts/scada-alignment-20261026/.
+Sin nuevas imágenes/DBwrites/hardware/push. #27/Desktopoffline siguen PAUSADOS.
+
 **SCADA WEB — recortes y distribución corregidos, checkpoint local 2026-10-26.**
 Implementado en Web local74bf944; pendiente de publicación, sin push en este tramo.
 Usuario solicitó transparencia limpia, retirar columna derecha, cámara dentro
