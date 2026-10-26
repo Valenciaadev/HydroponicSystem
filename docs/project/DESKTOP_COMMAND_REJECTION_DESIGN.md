@@ -199,5 +199,11 @@ Receptor/Core10 preparados y publicados primero; CI40254826161 spine SUCCESS,
 global falla SOLO cuota. Productor y recuperación histórica locales en mismos
 inbox/outbox/Sync:470 pruebas Edge Windows/Linux PASS y harness Laravel6 PASS,
 incluye rechazo central y retry idéntico tras respuesta perdida/reapertura.
-DEC-096 implementada localmente; falta publicar ese productor y verificar su CI.
-Handoff/recovery físico y offline completo son pendientes distintos; #27 abierta.
+DEC-096 implementada y productor publicado con autorización posterior:
+Web8ef3c13/Desktopa7c6886-b10076b. Web CI40260138713 SUCCESS; Desktop40260167294
+spine SUCCESS/global SOLO cuota. LOCALb2a0907 prepara admisión/recovery fenced
+en coordinador/escritor existentes, aún sin conectar la entrada automática.
+No amplía el contrato de rechazo a intentos físicos: la incertidumbre se consulta
+mediante QUERY, no se etiqueta como command.rejected. Ver
+DESKTOP_FENCED_PHYSICAL_ADMISSION.md. Integración de transportes/exclusión de bypass
+y offline completo siguen pendientes distintos; #27 abierta.

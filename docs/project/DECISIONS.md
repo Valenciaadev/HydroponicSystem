@@ -1801,10 +1801,12 @@ scope y bytes originales, sin lookup de cabeza o conversión v1.585 Laravel,
 27 MariaDB Windows/Linux y harness6 verificados. Sin llamadas HTTP/SCADA ni
 admisión física v2 Edge. Desktop6b78065 PUBLICADO prepara recepción/rechazo terminal
 durable común MQTT/HTTPS; matching v2 solo received, nunca handoff físico v1.
-Publicación central del rechazo todavía pendiente de implementación; el diseño
+En ese checkpoint la publicación central del rechazo seguía pendiente; el diseño
 exacto Sync/Core10 fue aprobado explícitamente después del rechazo automático
 inicial. Ver DEC-096 y DESKTOP_COMMAND_REJECTION_DESIGN.md.
-No worker/cola/servicio/schema/flag nuevo ni actuación autorizada por metadata.
+DEC-096 registra después su implementación/publicación. Coordinador fenced
+preparado LOCALb2a0907; no entrada automática ni exclusión global de bypass
+todavía. No worker/cola/servicio/schema/flag nuevo ni actuación autorizada por metadata.
 DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md
 documenta hallazgos, fix de DEC-076 separado y siguiente contrato mínimo.
 Sin deployment, hardware, provisión ni cambios incompatibles autorizados.
@@ -1829,12 +1831,20 @@ esquema compatibles primero, Edge después. Conservar decisión/recibos original
 validar snapshot/tiempos/terminales y no sobrescribir aceptación física. Fresh10/
 upgrade9→10 y pruebas solo en DB efímera. Receptor, contratos y Core10 implementados
 LOCALMENTE en el siguiente corte y después publicados. Productor/mapper/recovery
-Edge LOCALa7c6886 completa esta decisión en mismo Sync/inbox/outbox, SQLite9;
+Edge a7c6886 PUBLICADO completa esta decisión en mismo Sync/inbox/outbox, SQLite9;
 470 Edge Windows/Linux y harness Laravel6 PASS. Corrupción falla explícitamente,
-no fabrica otro motivo ni ACK. No nueva DB/worker/cola. Publicación/CI del productor
-y handoff físico siguen pendientes distintos; no activar WRITE por completar Sync.
+no fabrica otro motivo ni ACK. No nueva DB/worker/cola. Al preparar ese bloque,
+publicación/CI del productor y handoff físico eran pendientes distintos; no activar
+WRITE por completar Sync.
 CI40240775435 del diagnóstico pasó spine/nueve etapas; global falla SOLO cuota.
 No demuestra causa única del timeout anterior. Sin deployment, DB real ni hardware;
 los nuevos commits conservan su gate de push.
+Checkpoint siguiente: Web8ef3c13 y Desktopb10076b publicados con autorización;
+Web CI40260138713 SUCCESS y Desktop40260167294 spine SUCCESS/global SOLO cuota.
+LOCALb2a0907 prepara coordinador/recovery fenced y guarda del escritor sin conectar
+ingress automático: misma evidencia original, intento/handoff atómicos y QUERY
+tras incertidumbre.495 Edge Windows/Linux con skips existentes; no nueva decisión
+de producto, contrato público, migración, WRITE ni hardware. Ver
+DESKTOP_FENCED_PHYSICAL_ADMISSION.md; exclusión global de bypass aún pendiente.
 
 Revisable: Yes

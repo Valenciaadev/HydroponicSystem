@@ -7,11 +7,19 @@ command.rejected con decisión original previa al despacho y snapshot central
 inmutable; proyecta failed/expired sin evidencia física inventada. Core10 amplía
 solo el CHECK del catálogo, conservando34 tablas/una vista. Fresh/upgrade temporales
 verificados; ninguna DB persistente migrada. El contrato PHP/Python está preparado,
-receptor/SQL ya publicados y productor/recuperación Edge implementados LOCALMENTE
-en a7c6886 en MISMO inbox/journal/outbox/Sync. Hora/precondición originales y
+receptor/SQL y productor/recuperación Edge a7c6886 ya PUBLICADOS en MISMO
+inbox/journal/outbox/Sync. Hora/precondición originales y
 recibos por evento sobreviven reinicios; histórico sin publicación se recupera
 con evidencia original, no con cabeza actual.470 Edge Windows/Linux/harness6 PASS.
-No activa escritor humano v2, timer, IPC WRITE ni handoff físico. Ver
+CI40260138713 Web SUCCESS; Desktop40260167294 spine SUCCESS/global falla SOLO cuota.
+LOCALb2a0907 prepara admisión/recovery fenced en mismo coordinador/escritor:
+referencia original, guarda tras cola dentro de la tarea de I/O y commit atómico
+antes de transporte. Tras intento incierto y autoridad inválida solo QUERY,
+sin replay/ACK/rechazo inventado.495 Edge por Windows/Linux verificados.
+MqttIntentIngress todavía no lo conecta: sigue received. No exclusión global
+de bypass v1/legacy ni WRITE por esta preparación. Ver
+DESKTOP_FENCED_PHYSICAL_ADMISSION.md. No activa escritor humano v2, timer,
+IPC WRITE, adapter físico real ni handoff automático. Ver
 DESKTOP_COMMAND_REJECTION_DESIGN.md y CURRENT_STATE para evidencia y límites.
 
 Este documento separa estrictamente lo que existe de la arquitectura objetivo. Las flechas objetivo son conceptuales mientras no exista un contrato versionado. El inventario verificable de keys, estados y adaptaciones cross-repo vive en `CONTRACTS.md`.

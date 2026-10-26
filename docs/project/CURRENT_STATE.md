@@ -1,52 +1,51 @@
 # HydroBox — Estado actual
 
-**Checkpoint2026-10-25 — productor de rechazos durable implementado localmente.**
-Push autorizado CUMPLIDO, Web primero: e3a73e9 y Desktop9e6e55a/32b1b3d PUBLICADOS.
-Web CI40254819556 SUCCESS. Desktop CI40254826161 TERMINADA: spine SUCCESS/nueve
-etapas, job/global FAILURE SOLO uploader/cuota01:52:15Z (UTC26; local25).
-Protocol18, Edge458/10.270s, peer2, Desktop2359/267.110s sobre Core10 temporal;
-MariaDB API30/184 PASS, SQL procedencia45/autoridad27/rechazos35 PASS, Laravel
-perfil349/3426 PASS y Android BUILD SUCCESSFUL9m32s. Sin rerun, limpieza ni pago.
-No verde integral ni causa única anterior de timeout confirmada.
+**Checkpoint2026-10-25 — productor publicado; admisión física v2 preparada localmente.**
+Autorización CUMPLIDA, Web primero:8ef3c13 y Desktopa7c6886/b10076b PUBLICADOS.
+Web CI40260138713 SUCCESS backend/frontend. Desktop CI40260167294 TERMINADA:
+spine SUCCESS/nueve etapas; job/global FAILURE SOLO uploader/cuota02:56:59Z del26
+(fecha local25). Protocol18, Edge470/11.492s, peer2, Desktop2359/270.854s;
+MariaDB API30/184, perfil Laravel349/3426 y Android BUILD SUCCESSFUL8m49s.
+Logs propios guardados; sin rerun, borrar artefactos, pago ni verde integral.
 
-Nuevos LOCALES: Web8ef3c13 solo bridge de pruebas/docs, runtime siguee3a73e9;
-Desktopa7c6886 productor/mapper/recovery y pin CI a Web8ef3c13. Conserva MISMO
-owner, transacción, inbox/journal/outbox/Sync y API; no tabla/worker/servicio nuevo.
-El rechazo guarda decisión/hora y outbox atómicos con recibo de transporte. Duplicar
-MQTT/HTTPS no reevalúa autoridad, fecha ni UUID. Mapper comprueba bytes/hash/scope,
-actuador/precondición/decisión originales y ausencia de comando físico admitido.
-Corrupción de autoridad NO se etiqueta como rechazo válido ni permite ACK MQTT.
+LOCALb2a0907 prepara submit_fenced y recovery en MISMO coordinador/store/escritor.
+Carga bytes/hash/scope y precondición originales desde inbox; conserva referencia,
+request/envelope/TTL originales en command_inbox, sin schema/migración/tabla nueva.
+Guarda después de espera de lock Y dentro de tarea de envío: una transacción
+registra admisión/hold externo/handoff MQTT/intento antes de ofrecer bytes.
+Duplicados no renuevan prioridad/deadline/presupuesto. Comprueba vigencia tras
+commit lento también. Física/protocolo v1 siguen intactos; SQLite9/Core10.
 
-Sync recupera automáticamente terminales6b sin outbox, filtrando v2/terminal/no
-publicado ANTES de LIMIT. Solo usa envelope/journal originales, incluido created_at
-histórico cuando no había rejected_at. Sin rebase/retime/cabeza actual. Falta de
-evidencia falla explícitamente y conserva registros. Reintentos/recibos por evento
-existentes: HTTP202 sin recibo no basta; rechazo permanente queda terminal, no se
-recrea. SQLite sigue9; Core10/receptor compatibles primero. Ninguna DB real migrada.
+Antes del primer intento: rechazo atómico original en mismo journal/outbox/Sync,
+sin comando físico ni ACK. Tras intento incierto/accepted: cambio de autoridad,
+vencimiento o presupuesto agotado solo permiten QUERY acotado, no COMMAND ni
+rechazo/expiración inventados. Reinicio conserva envelope/presupuesto y otra
+sesión física no hace replay. Payload-only rechaza el mismo UUID v2; hash de
+payload físico alterado no autoriza cambiar acción. No otro owner/cola/worker.
 
-Verificación NUEVA:470 Edge enumerados PASS Windows24.557s/46 skips y Linux
-nativo28.300s/9 skips, CPython3.10 sin red.12 métodos nuevos, negativos/subcasos
-incluidos: rollback journal/outbox, MQTT ACK, ambos transportes, reinicios, expiración
-histórica, selección limitada, corrupción/forja/UUID físico, respuesta perdida y
-recibo permanente. Harness Laravel real6 FINAL PASS5.483s: nuevo tramo verifica failed/
-CONTROL_AUTHORITY_CONFLICT, ACK null, misma batch tras respuesta perdida/reapertura,
-duplicate sin reproyección ni estado físico/MQTT extra. No TLS/HIL nuevo.
-Diez contratos/pin/frontera PASS0.861s; ocho espejos/manifiesto Mobile28 PASS.
-Compile/Pint/diff PASS. Primera copia Linux falló por CRLF en manifiesto temporal;
-corregida la copia, no producto/tests/deadlines. Logs en .artifacts/history-api-tests.
+Verificación final nueva CPython3.10:495 Edge enumerados por plataforma,
+Windows449 PASS/46 skips38.025s; Linux486 PASS/9 skips40.773s, copia nativa
+efímera sin red.25 métodos nuevos, cero skips añadidos. Ocho contratos0.814s y
+ocho espejos/manifiesto Mobile28 PASS; compile/diff PASS. Los primeros comandos
+discover sin -t . dieron dos errores de importación: corregido el comando,
+no tests/deadlines/skips. Se corrigieron transacción anidada inicial, fixture del
+mapper y lectura de uptime ACK conforme al protocolo existente. Invocaciones
+Windows en sandbox interrumpidas sin resultado; suites efectivas con loopback
+asyncio permitido. Logs: .artifacts/history-api-tests/fenced-physical-*-verified.log.
+Detalle: DESKTOP_FENCED_PHYSICAL_ADMISSION.md. Web/Mobile runtime sin cambios.
 
-#27/Fase31 OPEN. Sin servidor, Jetson, credenciales, hardware, firmware, serial,
-writer humano v2, timer o IPC/UI WRITE activados. v2 matching sigue received,
-NO handoff físico v1. DEC-096 implementada localmente; no implica offline completo.
+#27/Fase31 OPEN. MqttIntentIngress sigue dejando matching v2 received: todavía
+NO conecta al método nuevo ni al físico v1. Sin servidor, Jetson, credenciales,
+DB persistente, hardware/firmware, adapter serial real, writer humano v2, timer,
+IPC/UI WRITE o cámara activados. No aceptación física ni offline completo.
 
-Siguiente: solicitar push Web8ef3c13 PRIMERO, Desktopa7c6886+continuidad DESPUÉS,
-comprobar CI propia. Después auditar/preparar admisión y recuperación física v2
-con la precondición ORIGINAL hasta el envío real. Hallazgo confirmado: ingreso
-Desktop actual reduce al payload y coordinador/recovery no conservan ese fence;
-no conectar v2 a ese bypass. Revisar también la espera de la cola serial antes
-de considerar autorizada una actuación. Mantener serial/protocolo físico existentes,
-sin otro backend/worker ni actuación real. Luego productor/timer/devolución causal
-y exclusión v1/legacy antes de WRITE. Cámara/calendarios/HIL/aceptación pendientes.
+Siguiente: solicitar push Desktopb2a0907+continuidad a origin/feature/db-v2 y
+verificar CI propia. Después conectar MQTT/HTTPS/recovery a submit_fenced,
+probando handoff/ACK/cancelación/reinicio y cerrando vías v1/legacy del mismo
+actuador antes de activar el recorrido. La guarda por UUID aún no excluye una
+orden legacy distinta. Mantener MISMO transporte/protocolo, sin otro servicio ni
+hardware real. Luego productor local autenticado/timer/devolución causal/WRITE.
+Cámara/calendarios/HIL/manuales/aceptación siguen pendientes; no cierre de #27.
 
 **Corte anterior — receptor/Core10 antes de publicar y conectar productor:**
 

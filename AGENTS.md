@@ -44,8 +44,12 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   física ni a IPC WRITE; no activar por disponer de metadata. Ver DEC-095.
 - El inbox MQTT/HTTPS prepara recepción v2 con precondición original y rechazo/
   expiración terminal durable. Un match solo queda received: NO entregar al
-  ingreso físico v1 que perdería la precondición. Falta handoff/recovery físico,
-  y exclusión de bypass legacy antes de WRITE. Productor local command.rejected
+  ingreso físico v1 que perdería la precondición. Coordinador submit_fenced y
+  recovery preparados localmente: referencia original, guarda dentro del escritor,
+  admisión/intento atómicos; tras incertidumbre solo QUERY si cambia autoridad.
+  Entrada automática aún sin conectar; exclusión global de bypass v1/legacy
+  pendiente antes de WRITE. Ver DESKTOP_FENCED_PHYSICAL_ADMISSION.md.
+  Productor local command.rejected
   implementado en el mismo inbox/journal/outbox/Sync; recupera terminales antiguos
   desde la decisión original, nunca desde la cabeza/reloj actuales. Core10/receptor
   compatibles primero; SQLite sigue9. Evidencia corrupta falla explícitamente.

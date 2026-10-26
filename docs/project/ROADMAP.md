@@ -49,13 +49,20 @@ compartido/receptor y CHECK Core10 implementados LOCALMENTE, sin DB persistente
 migrada. Fresh10 y verdadero CHECK9→10 temporales35 checks PASS. Receptor y SQL
 PUBLICADOS: Webe3a73e9/Desktop9e6e55a/32b1b3d. Web CI40254819556 SUCCESS; Desktop
 CI40254826161 spine SUCCESS/nueve etapas, global falla SOLO cuota. Productor Edge
-LOCALa7c6886 publica decisiones originales y recupera terminales históricos en
+PUBLICADOa7c6886 publica decisiones originales y recupera terminales históricos en
 MISMO inbox/journal/outbox/Sync, sin retime/rebase ni física;470 Edge Windows/Linux
-y harness Laravel6 PASS. Falta publicar/verificar ese productor antes de handoff.
+y harness Laravel6 PASS. Web8ef3c13/ Desktopb10076b publicados y verificados:
+Web CI40260138713 SUCCESS; Desktop40260167294 spine SUCCESS/global SOLO cuota.
+LOCALb2a0907 prepara handoff/recovery fenced en MISMO coordinador/escritor,
+con comprobación original tras cola, dentro de la tarea de I/O, commit atómico
+y QUERY conservador tras incertidumbre.495 Edge por plataforma PASS con skips
+existentes; entrada automática aún sin conectar, sin hardware ni WRITE.
+DESKTOP_FENCED_PHYSICAL_ADMISSION.md: sigue publicar/verificar propios commits,
+conectar ambos transportes y excluir bypass v1/legacy antes de activar recorrido.
 CI40240775435 del diagnóstico publicado pasó spine/nueve etapas; fallo SOLO cuota.
 No acredita los nuevos cambios locales ni una causa única del timeout anterior. Después:
-publicación del rechazo sin falsa evidencia y admisión/recovery físico
-con precondición original, exclusión de bypass v1 y productor/timer/WRITE seguro.
+integración de admisión/recovery físico con precondición original, exclusión de
+bypass v1 y productor/timer/WRITE seguro.
 No DB persistente migrada. Estado CI exacto en CURRENT_STATE.
 
 ### Fase 4 — Migración Desktop DB v2 Domains 1–6 — IMPLEMENTADO

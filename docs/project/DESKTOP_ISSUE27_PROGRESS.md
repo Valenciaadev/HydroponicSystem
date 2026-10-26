@@ -6,18 +6,21 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Vigente: productor LOCALa7c6886; receptor/Core10 PUBLICADOS.** Webe3a73e9 y
-Desktop9e6e55a/32b1b3d publicados con autorización. Web CI40254819556 SUCCESS;
-Desktop CI40254826161 spine SUCCESS/nueve etapas, global falla SOLO cuota.
-Web LOCAL8ef3c13 amplía snapshot del harness, no API de producto. Productor Edge
-conserva decisión/journal/outbox atómicos y la misma publicación Sync; recupera
-terminales antiguos desde envelope/journal originales, antes de LIMIT. Mapper
-verifica hash/scope/actuador/generación/tiempo y ausencia de comando físico; no
-rebase, nueva fecha ni ACK. Recibos durables/permanentes no recrean resultados.
-470 Edge enumerados PASS Windows/Linux y harness Laravel6 PASS (rechazo central,
-respuesta perdida y mismo evento tras reinicio). Falta push/CI del productor y
-después admisión/recovery físico v2 con fence hasta el envío, antes de WRITE.
-#27/Fase31 sigue OPEN; SQLite9/Core10 sin DB persistente migrada ni hardware.
+**Vigente: productor PUBLICADO; coordinador físico v2 preparado LOCALb2a0907.**
+Push autorizado Web8ef3c13 y Desktopa7c6886/b10076b cumplido. Web CI40260138713
+SUCCESS; Desktop40260167294 spine SUCCESS/nueve etapas, global SOLO cuota.
+Productor mantiene decisión original/recibos y MISMO inbox/journal/outbox/Sync.
+Nueva preparación conserva fuente/fence/request/envelope en coordinador existente,
+comprueba autoridad tras cola dentro del escritor y registra admisión/intento/
+handoff atómicos antes de I/O. Tras incertidumbre solo QUERY si cambia autorización;
+sin fake ACK, replay entre sesiones o rechazo inventado. Vía payload-only no puede
+rebajar el mismo UUID v2.495 casos enumerados finales por plataforma: Windows449
+PASS/46 skips38.025s y Linux486 PASS/9 skips40.773s;25 métodos nuevos sin omisiones.
+Falta push/CI de esa preparación y conectar MQTT/HTTPS/recovery, cerrando también
+bypass v1/legacy por otro UUID antes de activarlo. Entrada v2 sigue received;
+no otro backend/worker/cola/migración. DESKTOP_FENCED_PHYSICAL_ADMISSION.md.
+Productor local autenticado, timer/devolución, IPC/UI WRITE, cámara/calendarios,
+HIL/manuales/aceptación siguen pendientes. #27/Fase31 OPEN, sin hardware ni DB real.
 
 **Checkpoint anterior2026-10-25:** diagnóstico9f8cb86+0179c9c PUBLICADO. CI40240775435
 pasó spine/nueve etapas, global falla SOLO uploader/cuota; no timeout nuevo ni
