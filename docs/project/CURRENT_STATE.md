@@ -1,5 +1,19 @@
 # HydroBox — Estado actual
 
+**ORDEN DE TRABAJO ACLARADO POR EL USUARIO — 2026-10-26.**
+1. AHORA: terminar la revisión de interfaces Web/Mobile/Desktop y atender las
+   correcciones que indique el usuario. Desktop principal sigue PAUSADO.
+2. DESPUÉS: reanudar el bloque Desktop existente exactamente donde quedó:
+   admisión física v2/recovery preparados b2a0907/328e96d, publicación/CI según
+   autorización, conexión MQTT/HTTPS/recovery y cierre del offline pendiente.
+   Los checkpoints técnicos inferiores conservan el detalle; no reiniciar trabajo.
+3. AL TERMINAR ESE BLOQUE DESKTOP: abordar A19–A21 y los demás pendientes de
+   homologación/aceptación conjunta para piloto. NO darles prioridad sobre el
+   trabajo Desktop pausado ni iniciarlos por esta aclaración.
+A19–A21 siguen siendo requisitos de cierre de ESTA #27; su registro no cambia
+el orden anterior ni permite cerrar la issue antes de cumplirlos. Sin push,
+hardware o despliegue autorizados por esta aclaración.
+
 **ALCANCE DE CIERRE #27 — aceptado por usuario 2026-10-26.**
 Se exige paridad funcional Web/Mobile/Desktop y preparación conjunta para piloto
 antes de cerrar #27. A19 automatizaciones/reglas con mismos datos/API, acciones

@@ -32,6 +32,11 @@ resultado/logs en CURRENT_STATE. No atribuir el run39285507387 del padre
 
 ## Paridad de clientes y candidata para piloto — A19–A21
 
+Orden explícito del usuario (2026-10-26): revisión actual de las tres apps;
+después reanudar y completar el trabajo Desktop/B/offline pausado; solo entonces
+abordar A19–A21 y el resto de aceptación. Ser requisito de cierre no les concede
+prioridad sobre ese bloque Desktop. La pausa y los gates existentes se mantienen.
+
 - **A19 Automatizaciones y reglas inteligentes:** inventariar y completar las
   acciones de cada cliente según rol y contrato vigente: consultar, crear,
   modificar y activar/pausar o eliminar cuando estén permitidas. Mismos datos,

@@ -1300,6 +1300,11 @@ conjunta. Ver DESKTOP_ACCEPTANCE_MATRIX A19–A21. Todo PENDIENTE; no cerrar #27
 solo con Desktop o endpoints listos ni posponer la paridad sin nueva decisión
 del usuario. Respeta A13–A18 y las autorizaciones de hardware/despliegue.
 
+Orden aclarado por el usuario: revisar ahora las tres interfaces, después
+reanudar y completar el bloque Desktop/B/offline pausado, y luego abordar
+A19–A21 y los demás pendientes conjuntos. No priorizar la homologación sobre
+el bloque Desktop existente; #27 permanece abierta hasta ambos cierres.
+
 El checkpoint coordinado de software listo para piloto se alcanza al cerrar
 Desktop #27 (`HD-022`), Web #10 (`WB-009`) y Mobile #10 (`MB-009`). La
 integración contractual cerrada en Desktop #32 (`HD-027`) es su baseline, no

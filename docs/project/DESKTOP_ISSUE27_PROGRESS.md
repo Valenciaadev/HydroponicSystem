@@ -6,6 +6,12 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
+**Prioridad aclarada por el usuario 2026-10-26:** terminar revisión de las tres
+interfaces → retomar el bloque Desktop/B/offline donde quedó pausado → al
+completar ese bloque, continuar con A19–A21 y el resto de aceptación conjunta.
+No adelantar la homologación por haberla añadido al alcance. Desktop sigue
+pausado durante la revisión; #27 no se cierra al terminar solo su bloque Desktop.
+
 **Ampliación obligatoria 2026-10-26 — paridad entre clientes y piloto.**
 El usuario exige que antes de cerrar ESTA issue Web/Mobile/Desktop estén al
 mismo nivel funcional del alcance acordado. Se añaden A19 automatizaciones/
