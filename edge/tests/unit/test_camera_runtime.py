@@ -96,7 +96,7 @@ class CameraRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(capture.is_open)
         self.assertFalse(publisher.is_open)
 
-    async def test_rotated_grant_restarts_pipeline_without_reusing_secret(self) -> None:
+    async def test_rotated_grant_restarts_publisher_without_reopening_capture(self) -> None:
         capture = FakeCaptureDevice([frame(1), frame(2)])
         publisher = FakeMediaPublisher()
         runtime = CameraRuntime(
@@ -110,9 +110,10 @@ class CameraRuntimeTests(unittest.IsolatedAsyncioTestCase):
         )
         await runtime.step()
         await runtime.step()
-        self.assertEqual(capture.open_calls, 2)
+        self.assertEqual(capture.open_calls, 1)
         self.assertEqual(publisher.open_calls, 2)
-        self.assertGreaterEqual(capture.close_calls, 2)
+        self.assertEqual(capture.close_calls, 0)
+        await runtime.close()
 
     async def test_expired_grant_never_opens_camera(self) -> None:
         expired = CameraDemand(

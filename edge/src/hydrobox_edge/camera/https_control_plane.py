@@ -85,7 +85,22 @@ class HttpsCameraControlPlane:
                 },
                 method="GET",
             )
-            document = await asyncio.to_thread(self._request_blocking, request)
+            work = asyncio.create_task(asyncio.to_thread(self._request_blocking, request))
+            try:
+                document = await asyncio.shield(work)
+            except asyncio.CancelledError:
+                # Cancelling an asyncio wrapper cannot stop an HTTP thread.
+                # Retain ownership until it returns, but never deliver its grant.
+                while not work.done():
+                    try:
+                        await asyncio.shield(work)
+                    except asyncio.CancelledError:
+                        continue
+                    except Exception:
+                        break
+                if not work.cancelled():
+                    work.exception()
+                raise
         return _parse_demand(document)
 
     def _request_blocking(self, request: Request) -> Mapping[str, object]:

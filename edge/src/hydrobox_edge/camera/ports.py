@@ -32,3 +32,18 @@ class MediaPublisher(Protocol):
     async def publish(self, frame: EncodedFrame) -> None: ...
 
     async def close(self) -> None: ...
+
+
+class LocalPreview(Protocol):
+    """Trusted authenticated consumer, not an auth endpoint or capture owner.
+
+    All methods are bounded in-memory operations, never transport or decoding.
+    An adapter must retain at most the latest frame and clear it on revocation.
+    """
+
+    @property
+    def active_sessions(self) -> int: ...
+
+    def offer(self, frame: EncodedFrame) -> None: ...
+
+    def clear(self) -> None: ...

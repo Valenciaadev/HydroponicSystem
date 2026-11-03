@@ -1,6 +1,8 @@
+import asyncio
 import json
 from pathlib import Path
 import tempfile
+import threading
 import unittest
 from urllib.error import HTTPError
 
@@ -65,6 +67,38 @@ class HttpsCameraControlPlaneTests(unittest.IsolatedAsyncioTestCase):
 
     def tearDown(self):
         self.directory.cleanup()
+
+    async def test_cancelled_demand_drains_started_http_without_delivering_late_grant(self):
+        started, release, finished = threading.Event(), threading.Event(), threading.Event()
+
+        class SlowOpener:
+            def open(self, request, *, timeout):
+                started.set()
+                try:
+                    if not release.wait(5):
+                        raise AssertionError('test HTTP gate not released')
+                    return FakeResponse({'data': {'active_sessions': 0, 'transport': 'webrtc-whip'},
+                                         'meta': {'api_version': '1', 'request_id': REQUEST_ID}})
+                finally:
+                    finished.set()
+
+        adapter = HttpsCameraControlPlane(CameraConfig.from_environment(self.values), opener=SlowOpener())
+        await adapter.connect()
+        operation = asyncio.create_task(adapter.current_demand())
+        try:
+            async def wait_started():
+                while not started.is_set():
+                    await asyncio.sleep(0)
+            await asyncio.wait_for(wait_started(), 2)
+            operation.cancel()
+            await asyncio.sleep(0)
+            self.assertFalse(operation.done())
+        finally:
+            release.set()
+            with self.assertRaises(asyncio.CancelledError):
+                await operation
+            await adapter.close()
+        self.assertTrue(finished.is_set())
 
     async def test_fetches_idle_and_active_demand_with_memory_only_bearers(self):
         opener = FakeOpener(
