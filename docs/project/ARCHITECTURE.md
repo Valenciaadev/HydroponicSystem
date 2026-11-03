@@ -2,18 +2,24 @@
 
 Actualizado: 2026-11-03
 
-Corte actual: cámara061f6e0/21767bd PUBLICADA, Ecosystem41646814190 SUCCESS.
-Nueva unidad LOCAL Web07d34fa/Desktop e45a428 prepara feed/lector de calendarios
-sobre MISMA API, identidad Edge sync:read y binding Core: snapshot completo en
-un SELECT, revisión/ETag/cursor acotado, datos separados del cursor de ejecución.
-No persistencia/runner/ledger activos, I/O físico ni schemas/servicios nuevos.
-SQLite9/Core10; pytz2026.5 igual a Desktop, hashes en locks Edge.625 Laravel,
-593 Edge por plataforma con skips previos y3 MariaDB por Windows/Linux PASS.
-Pin Ecosystem exige publicar Web primero. DESKTOP_AUTOMATION_FEED.md. Siguiente:
-copia local transaccional; luego ejecución con procedencia/autoridad originales.
-Inventario cámara recibido completo (MX Brio705, MJPG/YUYV/NV12); no pedir más
-plugins/caps salvo fallo nuevo. Captura real/auth/transporte local siguen pendientes.
-Los cortes inferiores son históricos; CURRENT_STATE conserva evidencia exacta.
+Corte actual LOCAL Desktop0f31c4a/Webddb5347: calendarios en MISMA API/HTTPS y
+SQLite EventStore existente. Migración10 añade solo definiciones versionadas;
+no otro scheduler/daemon/DB/worker. Descarga completa y revisión esperada antes
+de reemplazar conjunto activo, revisión y journal en una transacción. Ausencias
+inactivan conservando última versión, errores no sustituyen copia buena. Lectura
+valida contenido/hash/identidad. Core10 intacto, sin cambios de origen/contrato
+físico ni permiso de actuación. Feed/copia aún no compuestos; ledger/runner y
+procedencia de ocurrencias pendientes.609 Edge por plataforma y33 MariaDB por
+Windows/Linux PASS con skips Edge previos; límites en DESKTOP_AUTOMATION_FEED.md.
+
+Feed Web07d34fa/Desktopb6a7261 PUBLICADOS. Web41653406661 SUCCESS; Ecosystem
+41653424695 FAILED por aserción de test combinado (tabla de comandos no vacía),
+corregida localmente en Webddb5347. Pin local referencia ese SHA; Web debe
+publicarse primero y comprobar ambas CI propias. Inventario Jetson completo,
+no pedir plugins/caps de nuevo salvo fallo; cámara auth/transporte/decoder y
+adapters físicos siguen pendientes. A19–A21 después de Desktop; #27 OPEN.
+
+## Checkpoints anteriores
 
 Corte vigente:3371dc1/69f58a3 PUBLICADOS; paquetes41639369277 SUCCESS y
 Ecosystem41639369271 SUCCESS. Nueva unidad LOCAL061f6e0 separa captura y salidas en

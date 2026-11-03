@@ -5,6 +5,46 @@ Desktop/Fase31 vuelve a ser la prioridad; A19–A21 van después de cerrar ese
 bloque y continúan siendo requisitos de cierre de #27. Los apartados de pausa
 inferiores son históricos. No iniciar otro refinamiento general de interfaces.
 
+**Copia local de calendarios — 2026-11-03, LOCAL Desktop0f31c4a/Webddb5347.**
+Publicación autorizada cumplida: Web07d34fa y Desktop hasta b6a7261 en sus ramas.
+Web baseline41653406661 SUCCESS sobre07d34fa3e06b0a8362a457874ebfe3c5f4aa1c3b.
+Ecosystem41653424695 FAILED sobreb6a726165a88f5e4f33b63e10df19faa8df0dd00:
+una nueva prueba MariaDB exigía tabla de comandos vacía aunque otros escenarios
+habían dejado28 filas. Corrección LOCAL Webddb5347 compara íntegros los registros
+anteriores/después, con orden UUID real; no cambia receptor/runtime ni límites.
+Pin Ecosystem LOCAL apunta a ddb534796f0fc8215185f7fd08eb6b6de0343c0e. Publicar
+Web primero, Desktop después; todavía NO CI remota de estos nuevos commits.
+
+LOCAL0f31c4a prepara AutomationFeedCoordinator y copia en SQLite EventStore
+existente. Migración10 aditiva: última definición/versión/hash y presencia por
+UUID; conjunto activo, revisión y journal atómicos. Error/página parcial/cancel
+conservan copia completa anterior. Revision esperada evita sobrescritura en
+vuelo; pausa/baja inactiva y conserva versión, no reaparece igual/menor versión.
+Reinicio, corrupción y fallo del journal/migración probados. Core10 intacto.
+No DB nueva/daemon/worker/outbox alternativo. Feed/copia aún NO compuestos en
+runtime; no ledger/runner/admisión física ni calendario offline operativo aún.
+No reutilizar actor smart_rule/external para eludir origen/autoridad original.
+
+Verificado:16 nuevas Edge;609 enumeradas por plataforma. Windows554 PASS/55
+skips76.783s, Linux600 PASS/9 skips59.248s (omisiones previas). Fresh/upgrade9→10,
+rollback fallido y guarda futura11 PASS.33 MariaDB Core10 por plataforma PASS,
+194 aserciones:Windows14.41s/Linux102.19s. Primer combinado local tuvo dos
+worker-timeouts Windows con otras suites en paralelo; secuencial final pasó
+sin ampliar límites.9 tests contratos/pins y9 verificaciones canónicas PASS;
+compile/diff/Pint PASS. Logs workspace .artifacts/recovery-20261103/
+automation-snapshot-*.txt. No DB persistente/secretos/hardware/Jetson/servidor.
+
+Estado Git antes del commit documental: Web y Desktop limpios, Mobile196229b
+sin cambios. Pendientes de publicación Webddb5347 y Desktop0f31c4a más esta
+continuidad. Siguiente exacto: pedir push, publicar Web primero/Desktop después,
+verificar CI propia y continuar ledger/admisión de ocurrencias en el coordinador
+existente, con reinicios/misfire/reloj/DST y autoridad original antes de WRITE.
+Cámara auth/transporte/decoder/adapters reales y aceptación A13–A18 pendientes;
+no pedir más inventario USB salvo fallo nuevo. A19–A21 después de Desktop.
+#27/Fase31 OPEN. DESKTOP_AUTOMATION_FEED.md delimita implementación/aceptación.
+
+## Checkpoint anterior: feed y lector, publicados
+
 **Lectura de calendarios — 2026-11-03, LOCAL Web07d34fa/Desktop e45a428.**
 Publicación autorizada de061f6e0/21767bd cumplida; CI exacta Ecosystem41646814190
 SUCCESS sobre21767bdbaafae2c39d4c92e77eb6f803cab9f1fd. No run nuevo de paquetes

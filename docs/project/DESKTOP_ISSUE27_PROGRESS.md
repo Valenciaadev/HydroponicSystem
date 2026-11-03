@@ -6,16 +6,21 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Calendarios: feed/lector LOCAL Web07d34fa/Desktop e45a428.** Misma API y
-credencial Edge sync:read, snapshot versionado de habilitadas/días en un SELECT,
-ETag/cursor de revisión y validación strict del consumidor. No persistencia ni
-runner activos/ledger o acciones físicas por descargar.625 Laravel,593 Edge
-por plataforma con skips previos y3 MariaDB por Windows/Linux PASS; compile/
-espejos/Pint PASS. Misma pytz2026.5 de Desktop en locks Edge. Después de publicar/
-CI: snapshot local transaccional, luego ledger/runner con autoridad original.
-Cámara061f6e0/21767bd PUBLICADA/Ecosystem41646814190 SUCCESS; inventario físico
-recibido, aún sin captura real. #27 OPEN y A19–A21 posteriores a Desktop.
-DESKTOP_AUTOMATION_FEED.md/CURRENT_STATE distinguen implementación de aceptación.
+**Calendarios: copia local LOCAL Desktop0f31c4a/Webddb5347.** Descarga completa,
+SQLite10 aditivo, revisión/journal atómicos, última versión conservada ante
+pausa/baja, reinicio y fallos. Sin periodicidad/ledger/runner compuestos ni
+acciones físicas por guardar.609 Edge por plataforma con omisiones previas y33
+MariaDB por Windows/Linux PASS; contratos/compile/diff/Pint PASS. Core10 intacto.
+
+Push anterior hasta Web07d34fa/Desktopb6a7261 cumplido. Web41653406661 SUCCESS;
+Ecosystem41653424695 FAILED por una aserción del test MariaDB combinado que
+suponía tabla de comandos vacía. Corrección LOCAL Webddb5347 comprueba todos
+los registros anteriores/después y pasó33 casos por plataforma sin subir límites.
+Pin local actualizado; publicar Web primero/Desktop después y verificar CI.
+Luego ledger/admisión de ocurrencias en mismo coordinador con autoridad original,
+antes de ejecución/WRITE. Cámara local física y aceptación A13–A18 pendientes;
+A19–A21 mantienen prioridad posterior al bloque Desktop. #27 sigue abierta.
+DESKTOP_AUTOMATION_FEED.md/CURRENT_STATE separan código preparado y aceptación.
 
 ## Checkpoint anterior de cámara, publicado
 

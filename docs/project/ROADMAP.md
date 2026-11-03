@@ -2,14 +2,20 @@
 
 Actualizado: 2026-11-03
 
-Unidad actual LOCAL Web07d34fa/Desktop e45a428: feed/lector READ de calendarios
-versionados sobre API común, sin next_run_at anterior ni ejecución activada.
-625 Laravel,593 Edge por plataforma y3 MariaDB por Windows/Linux PASS con
-omisiones Edge previas. Ver DESKTOP_AUTOMATION_FEED.md. Después: copia local
-atómica en SQLite, ledger/autoridad y runner; no otro scheduler UI. Cámara
-061f6e0/21767bd PUBLICADA y Ecosystem41646814190 SUCCESS. Inventario Jetson
-recibido; preview local físico pendiente. #27/A13–A18 OPEN; A19–A21 después
-del bloque Desktop. Referencias antiguas inferiores son checkpoints históricos.
+Unidad actual LOCAL Desktop0f31c4a/Webddb5347: copia versionada transaccional
+de calendarios en SQLite10 existente, completa antes de instalar, revisión/
+journal atómicos y última copia buena ante fallos. Pausa/baja inactiva conservando
+versión; sin descarga periódica/ledger/runner compuestos. Core10 sin cambios.
+609 Edge por plataforma con omisiones previas y33 MariaDB por Windows/Linux
+PASS; contratos/compile/diff/Pint PASS. Feed07d34fa y Desktopb6a7261 PUBLICADOS:
+Web41653406661 SUCCESS; Ecosystem41653424695 FAILED por test combinado que
+suponía comandos vacíos. Webddb5347 lo corrige sin cambiar runtime ni timeouts;
+nuevo pin exige publicarlo primero. Después verificar CI y continuar ledger/
+admisión de ocurrencias con origen/autoridad originales antes de WRITE. Cámara
+física/aceptación A13–A18 pendientes; A19–A21 después de Desktop. #27 OPEN.
+DESKTOP_AUTOMATION_FEED.md y CURRENT_STATE conservan límites/evidencia exacta.
+
+## Checkpoints anteriores
 
 Última unidad LOCAL061f6e0: captura única/fan-out local y remoto independientes en
 CameraRuntime, sin otro daemon/DB/cola.15 pruebas nuevas,584 Edge Windows/Linux
