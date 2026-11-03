@@ -91,6 +91,12 @@ class EventStore(Protocol):
 
     def automations(self) -> Iterator[Mapping[str, Any]]: ...
 
+    def record_automation_occurrence(
+        self, rule_uuid: str, rule_version: int, *, scheduled_for: str, recorded_at: str,
+    ) -> Mapping[str, Any] | None: ...
+
+    def automation_occurrence(self, execution_uuid: str) -> Mapping[str, Any] | None: ...
+
     def replace_smart_rules(
         self,
         definitions: Sequence[Mapping[str, Any]],

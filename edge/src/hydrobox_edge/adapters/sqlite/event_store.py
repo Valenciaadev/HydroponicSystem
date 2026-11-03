@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -13,7 +13,9 @@ from threading import RLock
 from typing import Any
 
 from ...domain.errors import ProtocolViolation, StoreError
-from ...domain.automations import REVISION_KEY, validate_definition, validate_revision
+from ...domain.automations import (
+    REVISION_KEY, occurrence_id, parse_calendar_utc, validate_definition, validate_revision,
+)
 from ...domain.local_recovery import RecoveryCredential, RecoveryGuard, parse_utc
 from ...domain.local_command_registration import LOCAL_ORIGINS, OUTBOX_TOPIC, intent_hash, registration_key, validate_receipt
 from ...domain import control_authority as authority
@@ -24,7 +26,7 @@ from ...security import (
 )
 
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -250,6 +252,21 @@ CREATE TABLE automation_definitions_local (
 );
 """
 
+_MIGRATION_11 = """
+CREATE TABLE automation_occurrences_local (
+    execution_uuid TEXT PRIMARY KEY,
+    rule_uuid TEXT NOT NULL REFERENCES automation_definitions_local(rule_uuid),
+    rule_version INTEGER NOT NULL CHECK (rule_version BETWEEN 1 AND 4294967295),
+    scheduled_for TEXT NOT NULL,
+    recorded_at TEXT NOT NULL,
+    status_key TEXT NOT NULL CHECK (status_key IN ('recorded', 'skipped')),
+    snapshot_revision TEXT NOT NULL CHECK (length(snapshot_revision) = 64),
+    definition_hash TEXT NOT NULL CHECK (length(definition_hash) = 64),
+    definition_json TEXT NOT NULL,
+    UNIQUE (rule_uuid, scheduled_for)
+);
+"""
+
 _MIGRATIONS = {
     1: _MIGRATION_1,
     2: _MIGRATION_2,
@@ -261,6 +278,7 @@ _MIGRATIONS = {
     8: _MIGRATION_8,
     9: _MIGRATION_9,
     10: _MIGRATION_10,
+    11: _MIGRATION_11,
 }
 
 
@@ -945,6 +963,60 @@ class SQLiteEventStore:
         ).fetchall()
         # Validate the whole result before exposing even its first definition.
         yield from [_automation_row(row) for row in rows]
+
+    def record_automation_occurrence(
+        self, rule_uuid: str, rule_version: int, *, scheduled_for: str, recorded_at: str,
+    ) -> Mapping[str, Any] | None:
+        """Reserve a due candidate once within the owner's transaction.
+
+        The future planner supplies the instant; this does not calculate cursors,
+        authorize physical admission, dispatch, or retry a recorded occurrence.
+        """
+        if not self._transaction_depth:
+            raise StoreError("Automation occurrence requires owner transaction")
+        if type(rule_version) is not int or not 1 <= rule_version <= 4294967295:
+            raise ValueError("invalid Automation occurrence version")
+        identifier = occurrence_id(rule_uuid, scheduled_for)
+        due = parse_calendar_utc(scheduled_for)
+        recorded = parse_calendar_utc(recorded_at)
+        if due > recorded:
+            raise StoreError("cannot record a future Automation occurrence")
+        # A duplicate is not a fresh admission, even after editing or removing it.
+        if self.automation_occurrence(identifier) is not None:
+            return None
+        row = self._execute(
+            "SELECT * FROM automation_definitions_local WHERE rule_uuid = ?", (rule_uuid,),
+        ).fetchone()
+        if row is None or not row["is_active"] or row["version"] != rule_version:
+            raise StoreError("Automation definition is absent, inactive or changed")
+        definition = _automation_row(row)
+        revision = self.metadata(REVISION_KEY)
+        try:
+            validate_revision(revision)
+        except ProtocolViolation as error:
+            raise StoreError("Automation snapshot revision is missing or invalid") from error
+        status = "skipped" if recorded - due > timedelta(
+            seconds=definition["schedule"]["misfire_grace_seconds"]
+        ) else "recorded"
+        self._execute(
+            "INSERT INTO automation_occurrences_local "
+            "(execution_uuid, rule_uuid, rule_version, scheduled_for, recorded_at, status_key, "
+            "snapshot_revision, definition_hash, definition_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (identifier, rule_uuid, rule_version, scheduled_for, recorded_at, status,
+             revision, row["payload_hash"], row["payload_json"]),
+        )
+        self.append_journal("automations.occurrence_recorded", {
+            "execution_uuid": identifier, "rule_uuid": rule_uuid, "rule_version": rule_version,
+            "scheduled_for": scheduled_for, "recorded_at": recorded_at, "status_key": status,
+            "snapshot_revision": revision,
+        }, aggregate_id=identifier)
+        return self.automation_occurrence(identifier)
+
+    def automation_occurrence(self, execution_uuid: str) -> Mapping[str, Any] | None:
+        row = self._execute(
+            "SELECT * FROM automation_occurrences_local WHERE execution_uuid = ?", (execution_uuid,),
+        ).fetchone()
+        return None if row is None else _automation_occurrence_row(row)
 
     def replace_smart_rules(
         self,
@@ -1690,6 +1762,30 @@ class SQLiteEventStore:
             raise StoreError("Edge store operation failed") from error
         except sqlite3.Error as error:
             raise StoreError("Edge store operation failed") from error
+
+
+def _automation_occurrence_row(row: sqlite3.Row) -> Mapping[str, Any]:
+    try:
+        definition = validate_definition(json.loads(row["definition_json"]))
+        serialized = _canonical_json(definition)
+        due = parse_calendar_utc(row["scheduled_for"])
+        recorded = parse_calendar_utc(row["recorded_at"])
+        validate_revision(row["snapshot_revision"])
+        expected_status = "skipped" if recorded - due > timedelta(
+            seconds=definition["schedule"]["misfire_grace_seconds"]
+        ) else "recorded"
+        if (row["rule_uuid"] != definition["rule_uuid"] or row["rule_version"] != definition["version"]
+                or row["execution_uuid"] != occurrence_id(row["rule_uuid"], row["scheduled_for"])
+                or serialized != row["definition_json"] or recorded < due
+                or row["status_key"] != expected_status
+                or hashlib.sha256(serialized.encode("ascii")).hexdigest() != row["definition_hash"]):
+            raise ValueError("stored occurrence metadata mismatch")
+    except (ValueError, TypeError, ProtocolViolation) as error:
+        raise StoreError("corrupt stored Automation occurrence") from error
+    return {key: row[key] for key in (
+        "execution_uuid", "rule_uuid", "rule_version", "scheduled_for", "recorded_at",
+        "status_key", "snapshot_revision",
+    )} | {"definition": definition}
 
 
 def _automation_row(row: sqlite3.Row) -> Mapping[str, Any]:

@@ -20,8 +20,9 @@ hash en ambos locks Edge; evita validar zonas según datos ausentes en Windows.
 No modifica el cálculo actual de horarios/DST ni exige paquetes compilados.
 
 ESTADO2026-11-03: feed, consumidor y copia SQLite preparados, NO compuestos ni
-activos en runtime. No ledger/ejecutor de ocurrencias ni admisión física por esa
-lectura. SQLite10 aditivo; Core10 sin cambios. No DB real o credenciales reales.
+activos en runtime. Registro de ocurrencias preparado después en SQLite11,
+sin planner/ejecutor ni admisión física: DESKTOP_AUTOMATION_OCCURRENCES.md.
+La copia usa SQLite10 aditivo; Core10 sin cambios. No DB real o credenciales reales.
 run_for/dosis aparecen como definiciones existentes, nunca acciones habilitadas
 por este feed. La procedencia de esas futuras órdenes debe diseñarse; no usar
 smart_rule/external para eludir contrato/autoridad, safety o calibración.

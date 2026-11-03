@@ -14,7 +14,7 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
-- SQLite local con WAL, schema v10, journal, inbox MQTT/commands, batches, outbox
+- SQLite local con WAL, schema v11, journal, inbox MQTT/commands, batches, outbox
   idempotente, retry, receipts terminales y copia/runtime durable de Smart Rules.
 - Calendarios: lector y reemplazo transaccional del snapshot completo preparados;
   definiciones, revisión y journal se instalan juntos. Fallo parcial conserva la
@@ -22,6 +22,11 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   para rechazar resurrecciones obsoletas. Sin descarga periódica/ledger/runner
   compuestos aún. Migración SQLite10 aditiva; Core10 no cambia. Detalle en
   `../docs/project/DESKTOP_AUTOMATION_FEED.md`.
+- Registro de ocurrencias preparado en SQLite11: identidad por calendario/instante,
+  definición original durable y reserva/journal bajo transacción del owner.
+  Duplicados no renuevan fechas ni crean otra reserva. Sin planner/admisión/runner
+  compuestos; recorded no significa ejecución/ACK. Detalle en
+  `../docs/project/DESKTOP_AUTOMATION_OCCURRENCES.md`.
 - Órdenes de reglas guardan intención/autor originales antes de I/O; Sync registra
   ese hecho en la misma API y guarda su recibo antes de exportar resultados.
   Respuesta perdida no reejecuta comandos. Outbox v8 añade enlace nullable a la

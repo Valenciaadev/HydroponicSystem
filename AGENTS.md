@@ -39,7 +39,7 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   dosing state machine solo como referencia transicional; `main.py`, Views y
   Services ya no lo importan ni ejecutan.
 - Views presentan; repositories persisten; services aplican dominio; Edge/Firmware ejecutan lo físico.
-- Edge SQLite v10 es independiente de Core v10: historial/recibos de autoridad
+- Edge SQLite v11 es independiente de Core v10: historial/recibos de autoridad
   en inbox/outbox/Sync existentes. La procedencia local_recovery histórica sola
   NO permite envío o recuperación física. Admisión local autenticada interna
   preparada en el mismo coordinador: solo set_state reversible; registro/autoridad/
@@ -72,12 +72,14 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   No abrir captura en Desktop ni elegir perfil sin datos JetPack/GStreamer.
   Ver DESKTOP_LOCAL_CAMERA_FANOUT.md; simulación no acredita A10/A15 físicos.
 - Calendarios: feed/lector READ y copia local transaccional preparados en la
-  misma API/HTTPS/store. SQLite10 añade solo definiciones versionadas, sin ledger,
-  runner ni actor físico nuevos. Descarga completa antes de instalar; revisión/
+  misma API/HTTPS/store. SQLite10 añade definiciones versionadas y11 el registro
+  de ocurrencias, aún sin planner/runner ni actor físico nuevos. Reserva bajo
+  transacción del owner, única por UUID/instante (sin versión en identidad),
+  definición/revisión originales y sin replay. Descarga completa antes de instalar; revisión/
   journal atómicos, bajas inactivas y última versión conservada. Sin composición
   automática aún. No usar smart_rule/external para eludir contrato. Pytz2026.5
   igual a Desktop en locks Edge; Core10 intacto. Ver DESKTOP_AUTOMATION_FEED.md
-  y publicar Web antes del nuevo pin Ecosystem.
+  y DESKTOP_AUTOMATION_OCCURRENCES.md. Registro no equivale a admisión física.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 
 ## Protección vigente

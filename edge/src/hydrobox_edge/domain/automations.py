@@ -4,7 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 import math
 import re
-from uuid import UUID, RFC_4122
+from uuid import UUID, RFC_4122, NAMESPACE_URL, uuid5
 
 from .errors import ProtocolViolation
 
@@ -33,23 +33,35 @@ def _integer(value, low, high):
         _invalid()
 
 
-def _utc(value):
+def parse_calendar_utc(value):
     if type(value) is not str or not re.fullmatch(r'[0-9]{4}-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]\.[0-9]{6}Z', value):
         _invalid()
     try:
-        datetime.fromisoformat(value[:-1]+'+00:00')
+        return datetime.fromisoformat(value[:-1]+'+00:00')
     except ValueError:
         _invalid()
 
 
-def validate_definition(value):
-    _fields(value, ('rule_uuid', 'version', 'name', 'action', 'schedule', 'is_enabled', 'updated_at'))
+def _rule_uuid(value):
     try:
-        identifier = UUID(value['rule_uuid'])
-        if str(identifier) != value['rule_uuid'] or identifier.variant != RFC_4122 or identifier.version not in (1, 2, 3, 4, 5):
+        identifier = UUID(value)
+        if str(identifier) != value or identifier.variant != RFC_4122 or identifier.version not in (1, 2, 3, 4, 5):
             _invalid()
     except (ValueError, TypeError, AttributeError):
         _invalid()
+    return value
+
+
+def occurrence_id(rule_uuid: str, scheduled_for: str) -> str:
+    """Identity follows Core uniqueness: rule + instant, never rule version."""
+    _rule_uuid(rule_uuid)
+    parse_calendar_utc(scheduled_for)
+    return str(uuid5(NAMESPACE_URL, f'hydrobox:automation-occurrence:v1:{rule_uuid}:{scheduled_for}'))
+
+
+def validate_definition(value):
+    _fields(value, ('rule_uuid', 'version', 'name', 'action', 'schedule', 'is_enabled', 'updated_at'))
+    _rule_uuid(value['rule_uuid'])
     _integer(value['version'], 1, 4294967295)
     name = value['name']
     if type(name) is not str or not name.strip() or len(name) > 100:
@@ -60,7 +72,7 @@ def validate_definition(value):
         _invalid()
     if value['is_enabled'] is not True:
         _invalid()
-    _utc(value['updated_at'])
+    parse_calendar_utc(value['updated_at'])
     action = value['action']
     if type(action) is not dict:
         _invalid()
@@ -91,7 +103,7 @@ def validate_definition(value):
     _fields(schedule, ('schedule_type', 'misfire_grace_seconds', *fields[kind]))
     _integer(schedule['misfire_grace_seconds'], 1, 3600)
     if kind == 'once':
-        _utc(schedule['once_at'])
+        parse_calendar_utc(schedule['once_at'])
     else:
         local_time, zone = schedule['time_of_day'], schedule['timezone_name']
         if (type(local_time) is not str or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]', local_time)
