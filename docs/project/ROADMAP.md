@@ -2,18 +2,20 @@
 
 Actualizado: 2026-11-03
 
-Unidad actual LOCAL Desktop0f31c4a/Webddb5347: copia versionada transaccional
-de calendarios en SQLite10 existente, completa antes de instalar, revisión/
-journal atómicos y última copia buena ante fallos. Pausa/baja inactiva conservando
-versión; sin descarga periódica/ledger/runner compuestos. Core10 sin cambios.
-609 Edge por plataforma con omisiones previas y33 MariaDB por Windows/Linux
-PASS; contratos/compile/diff/Pint PASS. Feed07d34fa y Desktopb6a7261 PUBLICADOS:
-Web41653406661 SUCCESS; Ecosystem41653424695 FAILED por test combinado que
-suponía comandos vacíos. Webddb5347 lo corrige sin cambiar runtime ni timeouts;
-nuevo pin exige publicarlo primero. Después verificar CI y continuar ledger/
-admisión de ocurrencias con origen/autoridad originales antes de WRITE. Cámara
-física/aceptación A13–A18 pendientes; A19–A21 después de Desktop. #27 OPEN.
-DESKTOP_AUTOMATION_FEED.md y CURRENT_STATE conservan límites/evidencia exacta.
+Unidad actual LOCAL8f6851b: registro durable de ocurrencias en SQLite11
+existente, único por calendario/instante, definición/versión/revisión originales,
+reserva/journal bajo transacción del owner y sin replay ni actuación. Core10
+intacto.620 Edge por plataforma con skips previos más regresión import focal,
+2374 Desktop/8 skips y simulación integral7 etapas PASS. Falta planner/cursor,
+admisión/runner, composición y aceptación física. No otro scheduler en UI.
+
+Push hasta Webddb5347/Desktop6089fe0 cumplido. Web41658451951 SUCCESS;
+Ecosystem41658512922 FAILED por import global de pytz en contenedor mínimo C++.
+LOCALeafed4c corrige carga al validar zona, sin saltarse IANA o añadir paquetes
+al peer. Publicar corrección/registro/continuidad y verificar CI propia. Después
+cerrar primer horario/cursor con UTC/DST, prioridades y autoridad original antes
+de WRITE. Cámara local real/A13–A18 pendientes; A19–A21 después de Desktop.
+#27 OPEN; DESKTOP_AUTOMATION_OCCURRENCES.md y CURRENT_STATE detallan evidencia.
 
 ## Checkpoints anteriores
 

@@ -1580,6 +1580,15 @@ pausa/baja, corrupción y rollback probados en DB temporal. No composición
 periódica, ledger/runner/actor nuevo ni permiso físico por almacenar definiciones.
 Core10 no cambia; revisar DESKTOP_AUTOMATION_FEED.md y CURRENT_STATE para CI.
 
+
+Actualización local8f6851b,2026-11-03: registro de ocurrencias preparado en el
+mismo SQLite EventStore11. Identidad calendario/instante excluye versión como
+Core; reserva/journal del owner, snapshot/revisión originales, misfire existente,
+no duplicado tras editar/baja/reinicio ni replay. No planner/cursor/runner activos,
+admisión o actor físico nuevo. Primer horario y prioridades deben cerrarse antes
+de componer actuación. Pruebas/migración solo temporales; detalle en
+DESKTOP_AUTOMATION_OCCURRENCES.md. Core10 y contratos compartidos intactos.
+
 Revisable: Yes
 
 ## DEC-089 — Ciclo de cuentas compartido y preservación de identidad

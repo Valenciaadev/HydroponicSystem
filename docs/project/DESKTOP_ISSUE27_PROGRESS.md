@@ -6,21 +6,21 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Calendarios: copia local LOCAL Desktop0f31c4a/Webddb5347.** Descarga completa,
-SQLite10 aditivo, revisión/journal atómicos, última versión conservada ante
-pausa/baja, reinicio y fallos. Sin periodicidad/ledger/runner compuestos ni
-acciones físicas por guardar.609 Edge por plataforma con omisiones previas y33
-MariaDB por Windows/Linux PASS; contratos/compile/diff/Pint PASS. Core10 intacto.
+**Calendarios: registro local LOCAL8f6851b; corrección CI LOCALeafed4c.**
+Reserva única por calendario/instante en SQLite11, definición/versión/revisión
+originales y journal atómicos; no recrea duplicados tras editar/baja/reinicio.
+Sin planificación/cursor/runner ni admisión física compuestos. Core10 intacto.
+620 Edge por plataforma con skips previos + regresión de import focal PASS;
+2374 Desktop/8 skips y simulación integral7 etapas PASS; contratos/compile/diff.
 
-Push anterior hasta Web07d34fa/Desktopb6a7261 cumplido. Web41653406661 SUCCESS;
-Ecosystem41653424695 FAILED por una aserción del test MariaDB combinado que
-suponía tabla de comandos vacía. Corrección LOCAL Webddb5347 comprueba todos
-los registros anteriores/después y pasó33 casos por plataforma sin subir límites.
-Pin local actualizado; publicar Web primero/Desktop después y verificar CI.
-Luego ledger/admisión de ocurrencias en mismo coordinador con autoridad original,
-antes de ejecución/WRITE. Cámara local física y aceptación A13–A18 pendientes;
-A19–A21 mantienen prioridad posterior al bloque Desktop. #27 sigue abierta.
-DESKTOP_AUTOMATION_FEED.md/CURRENT_STATE separan código preparado y aceptación.
+Push autorizado hasta Webddb5347/Desktop6089fe0 cumplido. Web41658451951 SUCCESS;
+Ecosystem41658512922 FAILED por import global pytz en el peer C++ mínimo, después
+de pasar609 Edge. Corrección eafed4c evita exigir TZ al import mínimo, pero exige
+pytz fijado para validar zonas. Falta publicar/verificar su CI propia y el registro.
+Después cerrar primer horario/cursor y cálculo UTC/DST para unir reserva/admisión
+en coordinador existente, con autoridad original antes de ejecutar. Cámara local
+física y aceptación A13–A18 pendientes; A19–A21 después de Desktop. #27 OPEN.
+DESKTOP_AUTOMATION_OCCURRENCES.md/CURRENT_STATE documentan límites/evidencia.
 
 ## Checkpoint anterior de cámara, publicado
 

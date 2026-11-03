@@ -2,22 +2,21 @@
 
 Actualizado: 2026-11-03
 
-Corte actual LOCAL Desktop0f31c4a/Webddb5347: calendarios en MISMA API/HTTPS y
-SQLite EventStore existente. Migración10 añade solo definiciones versionadas;
-no otro scheduler/daemon/DB/worker. Descarga completa y revisión esperada antes
-de reemplazar conjunto activo, revisión y journal en una transacción. Ausencias
-inactivan conservando última versión, errores no sustituyen copia buena. Lectura
-valida contenido/hash/identidad. Core10 intacto, sin cambios de origen/contrato
-físico ni permiso de actuación. Feed/copia aún no compuestos; ledger/runner y
-procedencia de ocurrencias pendientes.609 Edge por plataforma y33 MariaDB por
-Windows/Linux PASS con skips Edge previos; límites en DESKTOP_AUTOMATION_FEED.md.
+Corte actual LOCAL8f6851b: SQLite EventStore11 añade registro de ocurrencias
+con identidad calendario/instante UTC, sin versión en clave (igual unicidad Core),
+snapshot/hash/versión/revisión originales y transacción del owner. Duplicados no
+renuevan; omisión misfire mantiene frontera existente. No planner/cursor/runner
+activos ni admisión física por almacenar. Core10 y contratos compartidos intactos.
+Falta unir planificación y admisión bajo mismo coordinador, resolver primera
+activación y conflicto con umbrales, conservando autoridad original sin replay.
+DESKTOP_AUTOMATION_OCCURRENCES.md y matriz A17 separan preparación/aceptación.
 
-Feed Web07d34fa/Desktopb6a7261 PUBLICADOS. Web41653406661 SUCCESS; Ecosystem
-41653424695 FAILED por aserción de test combinado (tabla de comandos no vacía),
-corregida localmente en Webddb5347. Pin local referencia ese SHA; Web debe
-publicarse primero y comprobar ambas CI propias. Inventario Jetson completo,
-no pedir plugins/caps de nuevo salvo fallo; cámara auth/transporte/decoder y
-adapters físicos siguen pendientes. A19–A21 después de Desktop; #27 OPEN.
+Webddb5347/Desktop6089fe0 PUBLICADOS. Web41658451951 SUCCESS, Ecosystem
+41658512922 FAILED en peer C++ mínimo por import global pytz. Corrección local
+eafed4c carga dependencia al validar zona; no cambia pins ni omite validación IANA.
+Simulación integral7 etapas PASS,620 Edge por plataforma con skips previos más
+regresión focal y2374 Desktop/8 skips PASS. CI remota del fix/registro pendiente.
+A13–A18/cámara física pendientes; A19–A21 después de Desktop. #27 OPEN.
 
 ## Checkpoints anteriores
 
