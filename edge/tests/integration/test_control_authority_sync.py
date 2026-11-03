@@ -346,7 +346,7 @@ class AuthorityMigrationTests(unittest.TestCase):
             store = SQLiteEventStore(path)
             store.open()
             try:
-                self.assertEqual(store.schema_version, 11)
+                self.assertEqual(store.schema_version, 12)
                 with closing(sqlite3.connect(path)) as db, db:
                     self.assertEqual(db.execute("SELECT * FROM command_inbox").fetchall(), before)
                     self.assertEqual(db.execute("SELECT COUNT(*) FROM control_authority_changes").fetchone()[0], 0)

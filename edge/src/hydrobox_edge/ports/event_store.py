@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager
-from typing import Any, Protocol
+from typing import Any, Protocol, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..domain.automation_planning import AutomationCursor
 
 
 class EventStore(Protocol):
@@ -90,6 +93,14 @@ class EventStore(Protocol):
     ) -> bool: ...
 
     def automations(self) -> Iterator[Mapping[str, Any]]: ...
+
+    def automation_plan_state(self, rule_uuid: str) -> Mapping[str, Any] | None: ...
+
+    def automation_cursor(self, rule_uuid: str) -> AutomationCursor | None: ...
+
+    def save_automation_cursor(
+        self, cursor: AutomationCursor, *, expected: AutomationCursor | None,
+    ) -> bool: ...
 
     def record_automation_occurrence(
         self, rule_uuid: str, rule_version: int, *, scheduled_for: str, recorded_at: str,

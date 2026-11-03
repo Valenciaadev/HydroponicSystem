@@ -14,7 +14,7 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
-- SQLite local con WAL, schema v11, journal, inbox MQTT/commands, batches, outbox
+- SQLite local con WAL, schema v12, journal, inbox MQTT/commands, batches, outbox
   idempotente, retry, receipts terminales y copia/runtime durable de Smart Rules.
 - Calendarios: lector y reemplazo transaccional del snapshot completo preparados;
   definiciones, revisión y journal se instalan juntos. Fallo parcial conserva la
@@ -29,8 +29,10 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   `../docs/project/DESKTOP_AUTOMATION_OCCURRENCES.md`.
 - Cálculo puro de horarios compartido con Desktop y pasos inmutables de cursor
   preparados (DEC-097): primera versión empieza en su recepción completa,
-  versiones ya conocidas conservan su avance/tolerancia. Sin cursor durable ni
-  conexión al worker por esta unidad. Ver
+  versiones ya conocidas conservan su avance/tolerancia. Cursor durable preparado
+  en SQLite12: inicialización/avance/reserva/journal del mismo owner, CAS y rollback.
+  Sin conexión al worker/admisión física aún. Ver
+  `../docs/project/DESKTOP_AUTOMATION_CURSOR_STORAGE.md` y
   `../docs/project/DESKTOP_AUTOMATION_PLANNING_DESIGN.md`.
 - Órdenes de reglas guardan intención/autor originales antes de I/O; Sync registra
   ese hecho en la misma API y guarda su recibo antes de exportar resultados.

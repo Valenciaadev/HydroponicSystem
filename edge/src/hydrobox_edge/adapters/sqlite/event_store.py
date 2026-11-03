@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import sqlite3
 from threading import RLock
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 from ...domain.errors import ProtocolViolation, StoreError
 from ...domain.automations import (
@@ -25,8 +25,11 @@ from ...security import (
     protect_private_files,
 )
 
+if TYPE_CHECKING:
+    from ...domain.automation_planning import AutomationCursor
 
-SCHEMA_VERSION = 11
+
+SCHEMA_VERSION = 12
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -267,6 +270,19 @@ CREATE TABLE automation_occurrences_local (
 );
 """
 
+_MIGRATION_12 = """
+CREATE TABLE automation_cursors_local (
+    rule_uuid TEXT PRIMARY KEY REFERENCES automation_definitions_local(rule_uuid),
+    rule_version INTEGER NOT NULL CHECK (rule_version BETWEEN 1 AND 4294967295),
+    definition_hash TEXT NOT NULL CHECK (length(definition_hash) = 64),
+    initialized_at TEXT NOT NULL,
+    next_due_at TEXT,
+    last_advanced_at TEXT NOT NULL
+);
+CREATE INDEX automation_cursors_due ON automation_cursors_local(next_due_at)
+    WHERE next_due_at IS NOT NULL;
+"""
+
 _MIGRATIONS = {
     1: _MIGRATION_1,
     2: _MIGRATION_2,
@@ -279,6 +295,7 @@ _MIGRATIONS = {
     9: _MIGRATION_9,
     10: _MIGRATION_10,
     11: _MIGRATION_11,
+    12: _MIGRATION_12,
 }
 
 
@@ -966,6 +983,95 @@ class SQLiteEventStore:
         ).fetchall()
         # Validate the whole result before exposing even its first definition.
         yield from [_automation_row(row) for row in rows]
+
+    def automation_plan_state(self, rule_uuid: str) -> Mapping[str, Any] | None:
+        """Read current definition/receipt/cursor inside the owner's transaction."""
+        if not self._transaction_depth:
+            raise StoreError("Automation planning requires owner transaction")
+        row = self._execute(
+            "SELECT * FROM automation_definitions_local WHERE rule_uuid = ?", (rule_uuid,),
+        ).fetchone()
+        if row is None or not row["is_active"]:
+            return None
+        definition = _automation_row(row)
+        try:
+            validate_revision(self.metadata(REVISION_KEY))
+        except ProtocolViolation as error:
+            raise StoreError("Automation snapshot revision is missing or invalid") from error
+        return {"definition": definition, "received_at": parse_utc(row["installed_at"]),
+                "cursor": self.automation_cursor(rule_uuid)}
+
+    def automation_cursor(self, rule_uuid: str) -> AutomationCursor | None:
+        row = self._execute(
+            "SELECT * FROM automation_cursors_local WHERE rule_uuid = ?", (rule_uuid,),
+        ).fetchone()
+        return None if row is None else _automation_cursor_row(row)
+
+    def save_automation_cursor(
+        self, cursor: AutomationCursor, *, expected: AutomationCursor | None,
+    ) -> bool:
+        """CAS a validated transition; a due advance requires its durable reservation."""
+        if not self._transaction_depth:
+            raise StoreError("Automation cursor update requires owner transaction")
+        # Kept local so minimal protocol peers need no calendar/TZ imports.
+        from ...domain.automation_planning import AutomationCursor, initialize_cursor, plan_step
+        if (not isinstance(cursor, AutomationCursor) or type(cursor.rule_version) is not int
+                or (expected is not None and (not isinstance(expected, AutomationCursor)
+                                             or type(expected.rule_version) is not int))):
+            raise ValueError("invalid Automation cursor")
+        state = self.automation_plan_state(cursor.rule_uuid)
+        if state is None:
+            raise StoreError("Automation definition is absent or inactive")
+        actual = state["cursor"]
+        if actual != expected:
+            raise StoreError("Automation cursor changed before saving")
+        definition = state["definition"]
+        if actual is not None and actual.rule_version > definition["version"]:
+            raise StoreError("Automation cursor version is ahead of its definition")
+        new_version = actual is None or actual.rule_version != definition["version"]
+        initial = initialize_cursor(definition, received_at=state["received_at"])
+        base = initial if new_version else actual
+        try:
+            if cursor.initialized_at != initial.initialized_at:
+                raise ProtocolViolation("calendar receipt cannot be reset")
+            checked = plan_step(definition, base, now=cursor.last_advanced_at)
+            if cursor != base:
+                if checked.cursor != cursor or checked.execution_uuid is None:
+                    raise ProtocolViolation("calendar cursor transition is not the next plan step")
+                if self.automation_occurrence(checked.execution_uuid) is None:
+                    raise StoreError("Automation cursor advance requires a durable occurrence")
+        except (ValueError, ProtocolViolation) as error:
+            raise StoreError("invalid Automation cursor transition") from error
+        if cursor == actual:
+            return False
+        fields = (cursor.rule_version, cursor.definition_hash, _calendar_stamp(cursor.initialized_at),
+                  None if cursor.next_due_at is None else _calendar_stamp(cursor.next_due_at),
+                  _calendar_stamp(cursor.last_advanced_at))
+        if actual is None:
+            self._execute(
+                "INSERT INTO automation_cursors_local "
+                "(rule_version, definition_hash, initialized_at, next_due_at, last_advanced_at, rule_uuid) "
+                "VALUES (?, ?, ?, ?, ?, ?)", (*fields, cursor.rule_uuid),
+            )
+        else:
+            result = self._execute(
+                "UPDATE automation_cursors_local SET rule_version = ?, definition_hash = ?, "
+                "initialized_at = ?, next_due_at = ?, last_advanced_at = ? WHERE rule_uuid = ? "
+                "AND rule_version = ? AND definition_hash = ? AND initialized_at = ? "
+                "AND next_due_at IS ? AND last_advanced_at = ?",
+                (*fields, cursor.rule_uuid, actual.rule_version, actual.definition_hash,
+                 _calendar_stamp(actual.initialized_at),
+                 None if actual.next_due_at is None else _calendar_stamp(actual.next_due_at),
+                 _calendar_stamp(actual.last_advanced_at)),
+            )
+            if result.rowcount != 1:
+                raise StoreError("Automation cursor changed before saving")
+        self.append_journal("automations.cursor_initialized" if new_version else "automations.cursor_advanced", {
+            "rule_uuid": cursor.rule_uuid, "rule_version": cursor.rule_version,
+            "definition_hash": cursor.definition_hash, "initialized_at": fields[2],
+            "next_due_at": fields[3], "last_advanced_at": fields[4],
+        }, aggregate_id=cursor.rule_uuid)
+        return True
 
     def record_automation_occurrence(
         self, rule_uuid: str, rule_version: int, *, scheduled_for: str, recorded_at: str,
@@ -1765,6 +1871,26 @@ class SQLiteEventStore:
             raise StoreError("Edge store operation failed") from error
         except sqlite3.Error as error:
             raise StoreError("Edge store operation failed") from error
+
+
+def _calendar_stamp(value: datetime) -> str:
+    return value.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+
+
+def _automation_cursor_row(row: sqlite3.Row) -> AutomationCursor:
+    from ...domain.automation_planning import AutomationCursor
+    try:
+        initial = parse_calendar_utc(row["initialized_at"])
+        advanced = parse_calendar_utc(row["last_advanced_at"])
+        due = None if row["next_due_at"] is None else parse_calendar_utc(row["next_due_at"])
+        occurrence_id(row["rule_uuid"], row["initialized_at"])
+        validate_revision(row["definition_hash"])
+        if (type(row["rule_version"]) is not int or not 1 <= row["rule_version"] <= 4294967295
+                or advanced < initial or (due is not None and (due < initial or due < advanced))):
+            raise ValueError("invalid stored cursor chronology")
+    except (ValueError, TypeError, ProtocolViolation) as error:
+        raise StoreError("corrupt stored Automation cursor") from error
+    return AutomationCursor(row["rule_uuid"], row["rule_version"], row["definition_hash"], initial, due, advanced)
 
 
 def _automation_occurrence_row(row: sqlite3.Row) -> Mapping[str, Any]:

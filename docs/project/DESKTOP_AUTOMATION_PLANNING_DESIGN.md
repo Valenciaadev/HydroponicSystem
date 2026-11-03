@@ -2,7 +2,8 @@
 
 2026-11-03. #27/Fase31. Primera recepción aceptada explícitamente por el usuario:
 empezar al recibir, sin recuperar horarios anteriores. Preparación local;
-persistencia del cursor/admisión/composición todavía pendientes.
+persistencia del cursor/reserva implementada después según
+DESKTOP_AUTOMATION_CURSOR_STORAGE.md; admisión/composición pendientes.
 
 ## Estado comprobado
 
@@ -89,20 +90,21 @@ de esperar HTTP/lock. Se guardan seis decimales, evitando redondear una recepci�
 posterior hacia un once ya vencido. now explícito en tests representa esa hora
 de recepción simulada. Lecturas anteriores con milisegundos siguen válidas.
 
-Estos pasos puros no están conectados al worker ni guardan el cursor. Próximo
-tramo: persistir inicialización/avance y reserva del mismo owner en una transacción,
-revalidando versión/presencia/cursor; demostrar reinicios y fallo intermedio.
-SQLite11/Core10 y contratos públicos siguen iguales en esta unidad. Luego
+Los pasos puros no están conectados al worker ni guardan por sí mismos el cursor.
+La capa transaccional posterior persiste inicialización/avance y reserva del
+mismo owner, revalidando versión/presencia/cursor; prueba reinicios/fallo intermedio.
+Ese tramo usa SQLite12 aditivo, Core10 y contratos públicos intactos. Luego
 admisión/autoridad/arbitraje y composición, sin habilitar hardware por metadata.
 
-## Contrato interno para el siguiente tramo durable
+## Contrato interno durable (implementado posteriormente)
 
-Propuesta técnica reversible para SQLite12 (aún sin implementar): una fila de
+SQLite12 añade una fila de
 automation_cursors_local por rule_uuid, con rule_version, definition_hash,
 initialized_at, next_due_at nullable y last_advanced_at. Solo el último cursor;
 las ocurrencias anteriores ya conservan su snapshot en el registro existente.
 Índice de próximo vencimiento para consultar los activos, sin escanear journal.
-Core10 no necesita cambiar por persistir un cursor estrictamente local.
+Core10 no cambia por persistir un cursor estrictamente local. Detalle/pruebas
+en DESKTOP_AUTOMATION_CURSOR_STORAGE.md; no implica ejecución habilitada.
 
 La transacción del owner deberá leer definición activa/hash/primera recepción
 y cursor. Si no hay cursor para esa versión, initialize_cursor usa la recepción
@@ -124,7 +126,7 @@ actual aún no admite un actor calendario. Cinco minutos de prioridad humana
 local conservan su política ya aceptada. Retirar cualquier ejecutor antiguo del
 mismo sitio antes de habilitar el nuevo. Ningún WRITE se activa en esta propuesta.
 
-## Evidencia local de esta unidad
+## Evidencia del cálculo compartido (checkpoint anterior)
 
 635 Edge enumeradas por plataforma: Windows580 PASS/55 omisiones previas77.487s,
 Linux626 PASS/9 omisiones previas64.884s. Catorce casos Edge nuevos respecto al

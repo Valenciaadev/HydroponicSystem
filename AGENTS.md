@@ -39,7 +39,7 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   dosing state machine solo como referencia transicional; `main.py`, Views y
   Services ya no lo importan ni ejecutan.
 - Views presentan; repositories persisten; services aplican dominio; Edge/Firmware ejecutan lo físico.
-- Edge SQLite v11 es independiente de Core v10: historial/recibos de autoridad
+- Edge SQLite v12 es independiente de Core v10: historial/recibos de autoridad
   en inbox/outbox/Sync existentes. La procedencia local_recovery histórica sola
   NO permite envío o recuperación física. Admisión local autenticada interna
   preparada en el mismo coordinador: solo set_state reversible; registro/autoridad/
@@ -73,7 +73,8 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   Ver DESKTOP_LOCAL_CAMERA_FANOUT.md; simulación no acredita A10/A15 físicos.
 - Calendarios: feed/lector READ y copia local transaccional preparados en la
   misma API/HTTPS/store. SQLite10 añade definiciones versionadas y11 el registro
-  de ocurrencias, aún sin planner/runner ni actor físico nuevos. Reserva bajo
+  de ocurrencias;12 añade cursor/reserva transaccionales preparados, sin runner
+  compuesto ni actor físico nuevos. Reserva bajo
   transacción del owner, única por UUID/instante (sin versión en identidad),
   definición/revisión originales y sin replay. Descarga completa antes de instalar; revisión/
   journal atómicos, bajas inactivas y última versión conservada. Sin composición
@@ -84,9 +85,11 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   instante exacto, sin recuperar anteriores. Cursor ya instalado conserva su
   tolerancia/reinicio. Cálculo UTC/DST compartido y pasos puros preparados en
   Edge domain; services/schedule_calculator.py conserva import Desktop y el
-  builder Debian instala el archivo canónico. Sin persistencia/composición de
-  cursor aún. Recepción completa con microsegundos; igual versión no renueva
-  installed_at. Ver DESKTOP_AUTOMATION_PLANNING_DESIGN.md antes de conectar runner.
+  builder Debian instala el archivo canónico. AutomationPlanner persiste cursor
+  y reserva en la transacción del owner, con CAS y sin replay/WRITE físico;
+  aún sin composición del worker. Recepción completa con microsegundos; igual
+  versión no renueva installed_at. Ver DESKTOP_AUTOMATION_CURSOR_STORAGE.md
+  y DESKTOP_AUTOMATION_PLANNING_DESIGN.md antes de conectar runner.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 
 ## Protección vigente
