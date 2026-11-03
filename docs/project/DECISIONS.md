@@ -1643,6 +1643,14 @@ previa; no es fallback por fallo API ni satisface DEC-088. CI propia y aceptaci�
 con backend/hardware pendientes; detalle y evidencia en DESKTOP_API_MAIN.md y
 CURRENT_STATE. No amplía autoridad ni declara autonomía física verificada.
 
+Actualización2026-11-03: nueva unidad LOCAL061f6e0 prepara separación captura/salidas
+sin otro owner: CameraRuntime recibe port local en memoria; consulta/publisher
+remotos acotados no bloquean preview. Rotar/expirar grant remoto no cierra captura
+local; retirar local no cierra viewers remotos.584 Edge por plataforma PASS con
+skips previos, sin hardware ni media real. No define transporte/permisos/TTL
+nuevos: falta componer auth/canal/decoder según perfil Jetson solicitado.
+DESKTOP_LOCAL_CAMERA_FANOUT.md. Esta preparación no acredita A10/A15 físicos.
+
 Revisable: Yes
 
 ## DEC-091 — Canal local Jetson mediante IPC Unix dentro de Edge

@@ -65,6 +65,12 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   implementado en el mismo inbox/journal/outbox/Sync; recupera terminales antiguos
   desde la decisión original, nunca desde la cabeza/reloj actuales. Core10/receptor
   compatibles primero; SQLite sigue9. Evidencia corrupta falla explícitamente.
+- Cámara: CameraRuntime prepara captura única con demanda local por port interno
+  y publicación remota separadas; HTTP/relay lento no bloquea port local, TTL se
+  revalida antes de publicar. Cierre drena captura/HTTP iniciado sin entrega
+  tardía. No transporte/decoder/auth local ni captura/WHIP reales compuestos.
+  No abrir captura en Desktop ni elegir perfil sin datos JetPack/GStreamer.
+  Ver DESKTOP_LOCAL_CAMERA_FANOUT.md; simulación no acredita A10/A15 físicos.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 
 ## Protección vigente

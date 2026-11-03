@@ -6,6 +6,19 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
+**Cámara local: fan-out interno LOCAL061f6e0, 2026-11-03.** Control3371dc1/69f58a3
+PUBLICADO, paquetes41639369277 SUCCESS, Ecosystem41639369271 SUCCESS. Nueva
+unidad mantiene captura única ante API/publicación lentas/fallidas y salida de
+consumidor local; TTL/rotación/grant rechazado afectan solo remoto. Último frame,
+no cola creciente, HTTP/captura iniciados drenados sin entregas tardías.15 nuevas,
+584 Edge:Windows529/55 skips,Linux575/9 skips previos PASS; compile/espejos PASS.
+No preview Desktop físico ya disponible: falta auth/transporte/decoder/adapters
+según JetPack/GStreamer (datos solicitados), provisión/HIL y aceptación. Detalle
+DESKTOP_LOCAL_CAMERA_FANOUT.md. Calendario headless se puede revisar mientras
+llega el perfil Jetson; A19–A21 después de Desktop. #27 OPEN.
+
+## Checkpoint anterior del control local, publicado
+
 **Control local IPC/UI LOCAL3371dc1, 2026-11-03.** Push autorizado
 14de0da/f873176 cumplido y Ecosystem41616991076 SUCCESS. Nueva unidad conecta
 sesión de recuperación al mismo coordinador por IPC v2 y BackgroundCall Desktop:

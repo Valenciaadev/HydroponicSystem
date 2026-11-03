@@ -5,6 +5,50 @@ Desktop/Fase31 vuelve a ser la prioridad; A19–A21 van después de cerrar ese
 bloque y continúan siendo requisitos de cierre de #27. Los apartados de pausa
 inferiores son históricos. No iniciar otro refinamiento general de interfaces.
 
+**Cámara local: fan-out interno — 2026-11-03, LOCAL061f6e0.**
+Push autorizado3371dc1/69f58a3 cumplido a origin/feature/db-v2. CI exacta de
+69f58a317033fdc8e4d94f2eceac61a2dea911c4: paquetes41639369277 SUCCESS AMD64/
+ARM64 y artefactos; Ecosystem41639369271 SUCCESS. No atribuir estas ejecuciones
+al nuevo bloque de cámara local que aún no está publicado.
+
+CameraRuntime conserva un owner de captura y separa demanda local del grant
+WHIP remoto. Port local en memoria, sin listener/permisos/TTL/credenciales nuevos;
+su futura composición debe aportar sesiones autenticadas. Una consulta remota
+en vuelo y una tarea de publicación, último frame pendiente reemplazable: API/
+relay lento o caído no bloquean preview. Rotación/vencimiento/grant rechazado
+retiran solo remoto; salida local no cierra viewers remotos válidos. El grant
+vence aun con HTTP pendiente y se revalida después de open, antes de publish.
+No se prolonga ni fabrica permiso; una I/O ya iniciada no se puede retirar.
+Sin consumidores, idle sin grabación. Cierre del owner espera captura iniciada,
+descarta entrega tardía, cancela/drena tareas y libera recursos; HTTP iniciado
+termina antes de liberar su owner y nunca entrega grant después de cancelar.
+
+15 pruebas nuevas. Suite final CPython3.10:584 enumeradas por plataforma;
+Windows529 PASS/55 skips68.996s y Linux575 PASS/9 skips53.725s, omisiones previas.
+Compile/diff y ocho espejos PASS. Logs .artifacts/recovery-20261103/
+local-camera-*-final.txt. Linux efímero sin red, fuentes readonly, peers sintéticos
+SQLite temporal. Sin cámara física/Jetson/servidor ni DB persistente tocados.
+No cambio de API/serial/MQTT, schema/config/flags, nuevo proceso/cola/daemon.
+DESKTOP_LOCAL_CAMERA_FANOUT.md distingue el port interno de preview ya disponible.
+
+Siguiente: verificar/publicar esta unidad. Para elegir transporte/decoder/captura
+real se pidieron versiones JetPack/L4T y GStreamer al usuario; no fijar un perfil
+Jetson sin esa evidencia. Falta canal/autorización de vídeo, preview Desktop,
+adapters reales y aceptación. Se puede auditar/completar calendario headless
+existente mientras llega ese perfil; no inventar servicio ni otro scheduler.
+A13–A18 obligatorios; A19–A21 después del bloque Desktop. #27/Fase31 OPEN.
+
+Auditoría siguiente de calendario: Web conserva AutomationRepository/CRUD y
+ocurrencias históricas; Desktop ScheduleCalculator/AutomationEngine conservan
+política once/daily/weekdays/misfire. Edge solo tiene feed/runner de smart_rules,
+sin copia/ledger/ejecutor de calendarios; no disfrazar automation como actor
+smart_rule o external para atravesar el coordinador. Falta diseñar extensión
+aditiva de feed/origen original/ocurrencia y luego integrar MISMO coordinador,
+con versión, TZ/DST, skips vencidos y dedupe durable, sin segundo scheduler UI.
+Esta auditoría no activa otro runner ni cambia contrato/schema o misfire.
+
+## Checkpoint anterior del control local, publicado
+
 **Control local IPC/UI — 2026-11-03, LOCAL3371dc1; pendiente de push.**
 Push autorizado14de0da/f873176 cumplido a origin/feature/db-v2. CI exacta
 Ecosystem41616991076 SUCCESS sobre f873176323a2e4cc6ce64d984bb8506d5aa355a1;

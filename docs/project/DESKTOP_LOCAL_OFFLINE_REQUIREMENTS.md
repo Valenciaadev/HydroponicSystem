@@ -39,6 +39,12 @@ Ver DESKTOP_LOCAL_CONTROL_IPC.md y CURRENT_STATE para pruebas y límites exactos
 Faltan cámara local sin API/relay, autonomía de calendarios, adapter físico real,
 provisión/aceptación Jetson y matriz A13–A18. No operación offline física completa.
 
+La unidad siguiente de cámara separa captura única de demanda/publicación remota
+y port local en memoria, con584 Edge por plataforma PASS y límites en
+DESKTOP_LOCAL_CAMERA_FANOUT.md. No preview disponible por esa preparación:
+auth/canal/decoder/captura y WHIP reales siguen pendientes. Se solicitaron
+versiones JetPack/L4T/GStreamer antes de escoger el perfil de integración.
+
 ## Alcance aceptado
 
 Desktop estará instalado en la propia Jetson. Perder Internet, API, servidor o

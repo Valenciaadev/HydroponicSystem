@@ -2,6 +2,16 @@
 
 Actualizado: 2026-11-03
 
+Corte vigente:3371dc1/69f58a3 PUBLICADOS; paquetes41639369277 SUCCESS y
+Ecosystem41639369271 SUCCESS. Nueva unidad LOCAL061f6e0 separa captura y salidas en
+CameraRuntime existente: port local autenticado por componer, demanda/publisher
+remotos como dos tareas acotadas, un frame pendiente. API/relay lentos no bloquean
+captura local; expiración/rotación solo retiran publicación remota. Cierre drena
+captura/HTTP iniciado sin entregas tardías. No otro proceso/DB/listener/schema.
+584 Edge Windows529/55 skips yLinux575/9 skips PASS. Falta transporte/decoder/
+auth de preview Desktop y adapters reales según JetPack/GStreamer, versiones
+solicitadas al usuario. DESKTOP_LOCAL_CAMERA_FANOUT.md. Cortes inferiores históricos.
+
 Último corte:14de0da/f873176 PUBLICADOS, Ecosystem41616991076 SUCCESS.
 El temporizador causal/ancla durable y reglas por generación ya están publicados.
 La unidad LOCAL3371dc1 compone control IPC v2 y Desktop en el mismo owner/
