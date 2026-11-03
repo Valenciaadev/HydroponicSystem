@@ -1,7 +1,7 @@
-"""Limited local recovery screen; never exposes API administration or control."""
+"""Local recovery readings and bounded manual control; no SaaS administration."""
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import (QAbstractItemView, QDialog, QFormLayout, QHBoxLayout,
-    QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QHeaderView, QWidget)
+    QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QHeaderView, QWidget, QComboBox)
 
 from views.display import available_screen_size
 from views.title_bar import TitleBar
@@ -30,9 +30,9 @@ class LocalReadDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 12, 20, 20)
         layout.addWidget(TitleBar(self))
-        title = QLabel("Recuperación local — solo lectura")
-        title.setTextFormat(Qt.PlainText)
-        layout.addWidget(title)
+        self.title = QLabel("Recuperación local — solo lectura")
+        self.title.setTextFormat(Qt.PlainText)
+        layout.addWidget(self.title)
         note = QLabel("Este acceso no usa Internet ni concede permisos de administrador Web.\n"
                       "Cerrar esta pantalla no apaga el cultivo ni la cámara de otros usuarios.")
         note.setWordWrap(True)
@@ -66,6 +66,28 @@ class LocalReadDialog(QDialog):
         self.readings.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.readings.setAccessibleName("Lecturas locales y estados reportados")
         layout.addWidget(self.readings)
+        self.control_area = QWidget()
+        control_layout = QVBoxLayout(self.control_area)
+        control_layout.setContentsMargins(0, 0, 0, 0)
+        row = QHBoxLayout()
+        self.actuator_selector = QComboBox()
+        self.actuator_selector.setAccessibleName('Actuador para control local')
+        for key in ('fan', 'led_lamp', 'water_pump'):
+            self.actuator_selector.addItem(ACTUATORS[key], key)
+        self.actuator_selector.currentIndexChanged.connect(self._render_control)
+        row.addWidget(self.actuator_selector, 1)
+        self.turn_on, self.turn_off = QPushButton('Encender'), QPushButton('Apagar')
+        for button, target in ((self.turn_on, 1), (self.turn_off, 0)):
+            button.setProperty('variant', 'outline')
+            button.setAutoDefault(False)
+            button.clicked.connect(lambda checked=False, state=target: self.controller.set_state(self.actuator_selector.currentData(), state))
+            row.addWidget(button)
+        control_layout.addLayout(row)
+        self.control_feedback = QLabel()
+        self.control_feedback.setTextFormat(Qt.PlainText)
+        self.control_feedback.setWordWrap(True)
+        control_layout.addWidget(self.control_feedback)
+        layout.addWidget(self.control_area)
         self.timestamp = QLabel()
         self.timestamp.setTextFormat(Qt.PlainText)
         self.timestamp.setWordWrap(True)
@@ -100,6 +122,8 @@ class LocalReadDialog(QDialog):
         self.password.setEnabled(not self.controller.busy)
         self.submit.setEnabled(not self.controller.busy and self.controller.phase != "closed")
         self.feedback.setText(self.controller.message)
+        self.title.setText('Recuperación local' if self.controller.control_available else 'Recuperación local — solo lectura')
+        self._render_control()
         snapshot = self.controller.snapshot
         self.readings.setVisible(active)
         self.timestamp.setVisible(active)
@@ -123,6 +147,35 @@ class LocalReadDialog(QDialog):
                 self.readings.setItem(row, column, QTableWidgetItem(text))
         self.timestamp.setText("Última respuesta local: " + snapshot.generated_at.isoformat()
             + "\nLa evidencia corresponde a esa respuesta; la antigüedad no se reinicia al leer.")
+
+    def _render_control(self):
+        if not hasattr(self, 'turn_on'):
+            return
+        available = self.controller.control_available
+        self.control_area.setVisible(available)
+        for widget in (self.turn_on, self.turn_off, self.actuator_selector):
+            widget.setEnabled(available and not self.controller.busy)
+        selected = self.actuator_selector.currentData()
+        snapshot = self.controller.snapshot
+        lines = []
+        if snapshot is not None:
+            authority = next((a for a in snapshot.authority if a.actuator_key == selected), None)
+            if authority is not None:
+                if authority.mode == 'automatic':
+                    lines.append('Sin intervención local vigente.')
+                elif authority.remaining_ms is None:
+                    lines.append('Prioridad local: tiempo pendiente de verificar.')
+                else:
+                    seconds = (authority.remaining_ms + 999) // 1000
+                    lines.append(f'Prioridad local restante: {seconds // 60:02d}:{seconds % 60:02d}.')
+        command = self.controller.last_command
+        if command is not None:
+            status = {'received': 'Registrada; esperando confirmación física.',
+                      'accepted': 'Aceptada por el controlador; esperando resultado.',
+                      'completed': 'Completada por el controlador.', 'failed': 'El controlador informó un fallo.',
+                      'expired': 'Orden expirada.'}[command.status]
+            lines.append(ACTUATORS[command.actuator_key] + ': ' + status)
+        self.control_feedback.setText('\n'.join(lines))
 
     def reject(self):
         self._retire()

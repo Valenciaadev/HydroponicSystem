@@ -1,15 +1,17 @@
-"""One local read session owned beyond its dialog, using BackgroundCall."""
+"""One recovery session and single background slot for local reads/control."""
 from threading import Lock
+from dataclasses import replace
+from uuid import uuid4
 
 from PyQt5.QtCore import QCoreApplication, QObject, QTimer, pyqtSignal
 
 from config.local_read import LocalReadConfig
-from services.local_read_client import LocalPrincipal, LocalReadClient, LocalReadError, LocalReadSnapshot
+from services.local_read_client import CONTROL_SCOPE, CONTROL_ACTUATORS, LocalPrincipal, LocalControlClient, LocalReadError, LocalReadSnapshot
 from views.background import BackgroundCall
 
 
 def create_local_client(config):
-    return LocalReadClient(config.socket_path, config.server_uid)
+    return LocalControlClient(config.socket_path, config.server_uid)
 
 
 class _LoginAttempt:
@@ -63,6 +65,8 @@ class LocalReadController(QObject):
         self.config, self._factory = config, client_factory
         self.phase, self.message = "idle", "Usa la contraseña de recuperación de esta Jetson, no tu cuenta Web."
         self.principal = self.snapshot = None
+        self.pending_command_uuid = self.last_command = None
+        self._refresh_after_write = False
         self._generation, self._client, self._attempt = 0, None, None
         self._reader = BackgroundCall(self)
         self._reader.finished.connect(self._finished)
@@ -73,6 +77,10 @@ class LocalReadController(QObject):
     @property
     def busy(self):
         return self._reader.running
+
+    @property
+    def control_available(self):
+        return self.phase == 'active' and self.principal is not None and CONTROL_SCOPE in self.principal.scopes
 
     def submit(self, password):
         if self.busy or self.phase in ("active", "closed"):
@@ -98,7 +106,9 @@ class LocalReadController(QObject):
                 return
             self._attempt = None
             self._client, self.principal = client, principal
-            self.phase, self.message = "active", "Acceso local de solo lectura. Actualización automática cada segundo."
+            self.phase = 'active'
+            self.message = ('Acceso local con control manual. Actualización automática cada segundo.'
+                            if self.control_available else 'Acceso local de solo lectura. Actualización automática cada segundo.')
             self._poll.start()
             self.changed.emit()
 
@@ -123,6 +133,8 @@ class LocalReadController(QObject):
                 self._failed(LocalReadError("invalid_response"))
                 return
             self.snapshot = snapshot
+            if snapshot.command is not None:
+                self.last_command = snapshot.command
             self.message = "Lecturas locales actualizadas; el estado reportado no equivale a un ACK."
             self.changed.emit()
 
@@ -130,7 +142,53 @@ class LocalReadController(QObject):
             if generation == self._generation and self.phase == "active":
                 self._failed(error)
 
-        return self._reader.start(client.snapshot, ready, failed)
+        pending = self.pending_command_uuid
+        can_control = self.control_available
+
+        def read():
+            snapshot = client.snapshot()
+            if (pending is not None and can_control
+                    and (snapshot.command is None or snapshot.command.command_uuid != pending)):
+                command = client.command_status(pending)  # READ only after lost response/relogin
+                snapshot = replace(snapshot, command=command)
+            return snapshot
+
+        return self._reader.start(read, ready, failed)
+
+    def set_state(self, actuator_key, state):
+        if (not self.control_available or self.busy or type(actuator_key) is not str
+                or actuator_key not in CONTROL_ACTUATORS or type(state) is not int or state not in (0, 1)):
+            return False
+        client, generation = self._client, self._generation
+        command_uuid = str(uuid4())
+        self.pending_command_uuid = command_uuid
+        self.last_command = None
+        self.message = 'Solicitando el cambio local; aún no hay confirmación física.'
+
+        def ready(command):
+            if generation != self._generation or self.phase != 'active':
+                return
+            self.last_command = command
+            self.message = 'Orden registrada. El estado reportado cambia solo con evidencia del controlador.'
+            self._refresh_after_write = True
+            self.changed.emit()
+
+        def failed(error):
+            if generation != self._generation or self.phase != 'active':
+                return
+            if isinstance(error, LocalReadError) and error.code == 'blocked':
+                self.pending_command_uuid = None
+                self.message = str(error)
+                self._refresh_after_write = True
+                self.changed.emit()
+            else:
+                self._failed(error)
+                self.message += ' La respuesta de la orden no se confirmó; no se reenviará automáticamente.'
+                self.changed.emit()
+
+        started = self._reader.start(lambda: client.set_state(command_uuid, actuator_key, state), ready, failed)
+        self.changed.emit()
+        return started
 
     def _failed(self, error):
         self._poll.stop()
@@ -145,7 +203,8 @@ class LocalReadController(QObject):
 
     def _finished(self):
         self.changed.emit()
-        if self.phase == "active" and self.snapshot is None:
+        if self.phase == 'active' and (self.snapshot is None or self._refresh_after_write):
+            self._refresh_after_write = False
             self.refresh()  # first read, immediately after login; no extra worker
 
     def close(self):
@@ -158,5 +217,6 @@ class LocalReadController(QObject):
         if self._client is not None:
             self._client.close()  # local socket shutdown only; no RPC/control on Qt
         self._client = self.principal = self.snapshot = None
+        self.last_command = self.pending_command_uuid = None
         self._reader.cancel_pending()
         self.changed.emit()

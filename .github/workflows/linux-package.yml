@@ -47,6 +47,7 @@ on:
       - "tests/test_api_home_view.py"
       - "tests/test_api_application.py"
       - "tests/test_local_read_*.py"
+      - "tests/test_local_control_*.py"
       - "tests/test_visual_followup.py"
       - "tests/test_theme_compatibility.py"
       - "tests/test_desktop_review_followup.py"
@@ -168,6 +169,7 @@ on:
       - "tests/test_api_home_view.py"
       - "tests/test_api_application.py"
       - "tests/test_local_read_*.py"
+      - "tests/test_local_control_*.py"
       - "tests/test_visual_followup.py"
       - "tests/test_theme_compatibility.py"
       - "tests/test_desktop_review_followup.py"
@@ -315,6 +317,8 @@ jobs:
               tests.test_home_view_smoke \
               tests.test_api_home_view \
               tests.test_api_application \
+              tests.test_local_control_client \
+              tests.test_local_control_ui \
               tests.test_local_read_client \
               tests.test_local_read_ui \
               tests.test_local_read_linux \
@@ -617,6 +621,8 @@ jobs:
               tests.test_home_view_smoke \
               tests.test_api_home_view \
               tests.test_api_application \
+              tests.test_local_control_client \
+              tests.test_local_control_ui \
               tests.test_local_read_client \
               tests.test_local_read_ui \
               tests.test_local_read_linux \

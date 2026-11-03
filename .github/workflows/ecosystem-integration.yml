@@ -23,6 +23,7 @@ on:
       - "tests/test_ecosystem_contracts.py"
       - "tests/test_bounded_process_output.py"
       - "tests/test_local_read_*.py"
+      - "tests/test_local_control_*.py"
       - "protocol/mqtt/v1/**"
       - "protocol/sync/v1/**"
       - "protocol/local-command/v1/**"

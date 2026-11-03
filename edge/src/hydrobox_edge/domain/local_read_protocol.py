@@ -1,4 +1,4 @@
-"""Bounded local read protocol v1. No shared HTTP/MQTT contract is changed."""
+"""Bounded local IPC: unchanged read V1 and explicit control V2."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 import json
 import re
+from uuid import UUID
 
 from .local_snapshot import LocalSnapshot
 
@@ -14,6 +15,8 @@ MAX_RESPONSE_BYTES = 32768
 _ID = re.compile(r"[A-Za-z0-9_-]{1,64}\Z")
 _TOKEN = re.compile(r"[0-9a-f]{64}\Z")
 _FIELDS = {"login": {"password"}, "snapshot": {"token"}, "logout": {"token"}}
+CONTROL_SCOPE = "actuators.local.control"
+CONTROL_ACTUATORS = frozenset({'fan', 'led_lamp', 'water_pump'})
 
 
 class InvalidLocalRequest(ValueError):
@@ -34,24 +37,37 @@ def _bad_constant(_):
     raise InvalidLocalRequest()
 
 
-def decode_request(wire: bytes) -> dict:
+def decode_request(wire: bytes, *, allow_control: bool = False) -> dict:
     if type(wire) is not bytes or not 1 <= len(wire) <= MAX_REQUEST_BYTES or not wire.endswith(b"\n"):
         raise InvalidLocalRequest()
     try:
         request = json.loads(wire.decode("utf-8"), object_pairs_hook=_unique_pairs,
                              parse_constant=_bad_constant)
-        if type(request) is not dict or type(request.get("v")) is not int or request["v"] != 1:
+        if type(request) is not dict or type(request.get("v")) is not int or request['v'] not in ((1, 2) if allow_control else (1,)):
             raise InvalidLocalRequest()
         correlation = request.get("id")
         operation = request.get("op")
+        fields = _FIELDS
+        if request['v'] == 2:
+            fields = {**_FIELDS, 'set_state': {'token', 'command_uuid', 'actuator_key', 'state'},
+                      'command_status': {'token', 'command_uuid'}}
         if (type(correlation) is not str or not _ID.fullmatch(correlation)
-                or type(operation) is not str or operation not in _FIELDS
-                or set(request) != {"v", "id", "op"} | _FIELDS[operation]):
+                or type(operation) is not str or operation not in fields
+                or set(request) != {"v", "id", "op"} | fields[operation]):
             raise InvalidLocalRequest()
         if operation == "login":
             if type(request["password"]) is not str or len(request["password"]) > 128:
                 raise InvalidLocalRequest()
         elif type(request["token"]) is not str or not _TOKEN.fullmatch(request["token"]):
+            raise InvalidLocalRequest()
+        if operation in ('set_state', 'command_status'):
+            value = request['command_uuid']
+            if type(value) is not str or str(UUID(value)) != value or UUID(value).version not in (1, 2, 3, 4, 5):
+                raise InvalidLocalRequest()
+        if operation == 'set_state' and (
+            type(request['actuator_key']) is not str or request['actuator_key'] not in CONTROL_ACTUATORS
+            or type(request['state']) is not int or request['state'] not in (0, 1)
+        ):
             raise InvalidLocalRequest()
     except (ValueError, UnicodeError, TypeError, RecursionError):
         raise InvalidLocalRequest() from None

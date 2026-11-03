@@ -27,7 +27,7 @@ _LOG = logging.getLogger("hydrobox_edge.local_read")
 class LocalReadWorker:
     def __init__(self, *, config: LocalReadConfig | None, store: RecoveryStore,
                  source: LocalSnapshotSource, clock: Clock, health: HealthMonitor,
-                 admin_config: LocalAdminConfig | None = None):
+                 admin_config: LocalAdminConfig | None = None, coordinator=None):
         self._config, self._store, self._source = config, store, source
         self._clock, self._health = clock, health
         self._access = self._server = None
@@ -35,6 +35,7 @@ class LocalReadWorker:
         self._read_attempted = self._stopping = False
         self._stop = None
         self._started = False
+        self._coordinator = coordinator
 
     async def run(self, stop: asyncio.Event) -> None:
         if self._started:
@@ -50,6 +51,8 @@ class LocalReadWorker:
                     if provisioned or self._admin_config is not None:
                         self._access = LocalRecoveryAccess(
                             store=self._store, clock=self._clock, hasher=ScryptRecoveryHasher())
+                        if self._coordinator is not None:
+                            self._coordinator.bind_local_recovery(self._access)
                     if self._admin_config is not None:
                         try:
                             self._admin_server = UnixLocalAdminServer(path=self._admin_config.socket_path,
@@ -109,7 +112,8 @@ class LocalReadWorker:
         self._read_attempted = True
         try:
             self._server = UnixLocalReadServer(path=self._config.socket_path,
-                allowed_uids=self._config.allowed_uids, access=self._access, source=self._source)
+                allowed_uids=self._config.allowed_uids, access=self._access, source=self._source,
+                coordinator=self._coordinator)
             await self._server.start()
             self._health.update("local_read", ComponentState.ONLINE, "LOCAL_READ_READY")
         except Exception:

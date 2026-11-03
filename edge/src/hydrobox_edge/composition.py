@@ -79,6 +79,7 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
     components: dict[str, RuntimeComponent] = {}
     link: PhysicalLink | None = None
     command_ingress: DesktopCommandIngress | None = None
+    coordinator = None
     if config.serial_adapter == "fake":
         transport = SimulatedArduinoTransport()
         session = PhysicalSession(
@@ -206,7 +207,7 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
     local_read = None
     if config.local_read is not None or config.local_admin is not None:
         local_read = LocalReadWorker(config=config.local_read, store=resources.store,
-            admin_config=config.local_admin,
+            admin_config=config.local_admin, coordinator=coordinator,
             clock=clock, health=resources.health,
             source=EdgeLocalSnapshotSource(store=resources.store,
                 session=link.session if link is not None else None, physical=link,

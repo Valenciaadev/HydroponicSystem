@@ -4,7 +4,7 @@ Synchronous methods belong in the existing background-call owner, never in a
 GUI callback. A client owns one connection/session; reconnect requires a new
 explicit login. Passwords are not retained and tokens never leave this object.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 import json
 import math
@@ -24,6 +24,8 @@ from uuid import UUID
 MAX_REQUEST = 4096
 MAX_RESPONSE = 32768
 SCOPES = ("sensors.read", "actuators.state.read")
+CONTROL_SCOPE = 'actuators.local.control'
+CONTROL_ACTUATORS = frozenset({'fan', 'led_lamp', 'water_pump'})
 SENSOR_UNITS = {"air_humidity": "percent", "air_temperature": "degC", "orp": "mV",
                 "ph": "pH", "water_level": "cm", "water_temperature": "degC"}
 ACTUATORS = frozenset(("fan", "flora_bloom_pump", "flora_grow_pump",
@@ -45,6 +47,7 @@ class LocalReadError(Exception):
             "timeout": "El servicio local no respondió a tiempo.",
             "unavailable": "No se pudo conectar con el servicio local.",
             "cancelled": "El acceso local fue cerrado.",
+            'blocked': 'No se admitió la orden. Espera a que se resuelva la operación pendiente.',
         }
         self.code = code if code in messages else "unavailable"
         self.retry_after_ms = retry_after_ms if self.code == "throttled" else None
@@ -93,6 +96,24 @@ class LocalReadSnapshot:
     generated_at: datetime
     sensors: tuple[LocalSensor, ...]
     actuators: tuple[LocalActuator, ...]
+    authority: tuple = ()
+    command: object | None = None
+
+
+@dataclass(frozen=True)
+class LocalAuthority:
+    actuator_key: str
+    mode: str
+    remaining_ms: int | None
+    clock_status: str
+
+
+@dataclass(frozen=True)
+class LocalCommand:
+    command_uuid: str
+    actuator_key: str
+    requested_state: int
+    status: str
 
 
 class UnixReadConnection:
@@ -185,6 +206,7 @@ class UnixReadConnection:
 
 
 class LocalReadClient:
+    VERSION = 1
     def __init__(self, path, server_uid, *, timeout=5.0, connector=UnixReadConnection):
         if type(timeout) not in (int, float) or not math.isfinite(timeout) or not 0 < timeout <= 5:
             raise ValueError("local read timeout must be positive and at most five seconds")
@@ -194,6 +216,7 @@ class LocalReadClient:
         self._state = threading.Lock()
         self._closed = False
         self._connection = self._token = None
+        self._scopes = ()
 
     def login(self, password):
         if not self._operation.acquire(blocking=False):
@@ -216,13 +239,14 @@ class LocalReadClient:
             data = self._request(connection, "login", password=password)
             _fields(data, {"token", "principal_uuid", "scopes"})
             if (type(data["token"]) is not str or not _TOKEN.fullmatch(data["token"])
-                    or not _uuid(data["principal_uuid"]) or data["scopes"] != list(SCOPES)):
+                    or not _uuid(data["principal_uuid"]) or not self._valid_scopes(data['scopes'])):
                 raise LocalReadError("invalid_response")
             with self._state:
                 if self._closed:
                     raise LocalReadError("cancelled")
                 self._token = data["token"]
-            return LocalPrincipal(data["principal_uuid"])
+                self._scopes = tuple(data['scopes'])
+            return LocalPrincipal(data["principal_uuid"], tuple(data['scopes']))
         except UnicodeError:
             self.close()
             raise LocalReadError("invalid_request") from None
@@ -237,6 +261,12 @@ class LocalReadClient:
 
     def snapshot(self):
         return self._authenticated("snapshot")
+
+    def _valid_scopes(self, scopes):
+        return scopes == list(SCOPES)
+
+    def _parse_snapshot(self, data):
+        return _snapshot(data)
 
     def logout(self):
         return self._authenticated("logout")
@@ -256,7 +286,7 @@ class LocalReadClient:
                 _fields(data, set())
                 self.close()
                 return None
-            result = _snapshot(data)
+            result = self._parse_snapshot(data)
             with self._state:
                 if self._closed:
                     raise LocalReadError("cancelled")
@@ -269,7 +299,7 @@ class LocalReadClient:
 
     def _request(self, connection, operation, **fields):
         correlation = secrets.token_hex(16)
-        wire = (json.dumps({"v": 1, "id": correlation, "op": operation, **fields},
+        wire = (json.dumps({"v": self.VERSION, "id": correlation, "op": operation, **fields},
                            ensure_ascii=True, allow_nan=False, separators=(",", ":")) + "\n").encode("ascii")
         if len(wire) > MAX_REQUEST:
             raise LocalReadError("invalid_request")
@@ -284,7 +314,7 @@ class LocalReadClient:
             response = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique,
                                   parse_constant=_invalid)
             if (type(response) is not dict or type(response.get("v")) is not int
-                    or response["v"] != 1 or response.get("id") != correlation
+                    or response["v"] != self.VERSION or response.get("id") != correlation
                     or type(response.get("ok")) is not bool):
                 raise LocalReadError("invalid_response")
             if response["ok"]:
@@ -293,7 +323,8 @@ class LocalReadClient:
             _fields(response, {"v", "id", "ok", "error"})
             error = response["error"]
             _fields(error, {"code", "retry_after_ms"} if type(error) is dict and error.get("code") == "throttled" else {"code"})
-            if error["code"] not in ("invalid_request", "denied", "busy", "throttled", "unavailable", "timeout"):
+            if error["code"] not in (("invalid_request", "denied", "busy", "throttled", "unavailable", "timeout")
+                                      + (('blocked',) if self.VERSION == 2 else ())):
                 raise LocalReadError("invalid_response")
             retry = error.get("retry_after_ms")
             if error["code"] == "throttled" and (type(retry) is not int or not 0 <= retry <= 30000):
@@ -308,8 +339,94 @@ class LocalReadClient:
         with self._state:
             self._closed = True
             connection, self._connection, self._token = self._connection, None, None
+            self._scopes = ()
         if connection is not None:
             connection.close()
+
+
+class LocalControlClient(LocalReadClient):
+    VERSION = 2
+
+    def _valid_scopes(self, scopes):
+        return scopes in (list(SCOPES), [*SCOPES, CONTROL_SCOPE])
+
+    def _parse_snapshot(self, data):
+        _fields(data, {'generated_at', 'sensors', 'actuators', 'control'})
+        snapshot = _snapshot({key: value for key, value in data.items() if key != 'control'})
+        control = data['control']
+        if control is None:
+            return snapshot
+        _fields(control, {'authority', 'command'})
+        if type(control['authority']) is not list or len(control['authority']) != 3:
+            _invalid()
+        authority = []
+        for value in control['authority']:
+            _fields(value, {'actuator_key', 'mode', 'remaining_ms', 'clock_status'})
+            key, mode, remaining, status = (value[k] for k in ('actuator_key', 'mode', 'remaining_ms', 'clock_status'))
+            if (type(key) is not str or key not in CONTROL_ACTUATORS or mode not in ('local', 'automatic')
+                    or (remaining is not None and (type(remaining) is not int or not 0 <= remaining <= 300000))
+                    or (mode == 'automatic' and (remaining != 0 or status != 'not_required'))
+                    or (mode == 'local' and not ((remaining is None and status == 'unavailable')
+                                               or (remaining is not None and status == 'verified')))):
+                _invalid()
+            authority.append(LocalAuthority(key, mode, remaining, status))
+        if len({a.actuator_key for a in authority}) != 3:
+            _invalid()
+        return replace(snapshot, authority=tuple(authority), command=_command(control['command']))
+
+    def set_state(self, command_uuid, actuator_key, state):
+        if (not _uuid(command_uuid) or type(actuator_key) is not str or actuator_key not in CONTROL_ACTUATORS
+                or type(state) is not int or state not in (0, 1)):
+            raise LocalReadError('invalid_request')
+        return self._control('set_state', command_uuid=command_uuid, actuator_key=actuator_key, state=state)
+
+    def command_status(self, command_uuid):
+        if not _uuid(command_uuid):
+            raise LocalReadError('invalid_request')
+        return self._control('command_status', command_uuid=command_uuid)
+
+    def _control(self, operation, **fields):
+        if not self._operation.acquire(blocking=False):
+            raise LocalReadError('busy')
+        try:
+            with self._state:
+                if self._closed:
+                    raise LocalReadError('cancelled')
+                connection, token = self._connection, self._token
+                if CONTROL_SCOPE not in self._scopes:
+                    raise LocalReadError('blocked')
+            if connection is None or token is None:
+                raise LocalReadError('denied')
+            data = self._request(connection, operation, token=token, **fields)
+            _fields(data, {'command'})
+            result = _command(data['command'])
+            if operation == 'set_state' and (result is None or result.command_uuid != fields['command_uuid']
+                    or result.actuator_key != fields['actuator_key'] or result.requested_state != fields['state']):
+                _invalid()
+            if result is not None and result.command_uuid != fields['command_uuid']:
+                _invalid()
+            return result
+        except LocalReadError as error:
+            if error.code not in ('blocked', 'busy'):
+                self.close()
+            raise
+        except Exception:
+            self.close()
+            raise
+        finally:
+            self._operation.release()
+
+
+def _command(value):
+    if value is None:
+        return None
+    _fields(value, {'command_uuid', 'actuator_key', 'requested_state', 'status'})
+    if (not _uuid(value['command_uuid']) or type(value['actuator_key']) is not str
+            or value['actuator_key'] not in CONTROL_ACTUATORS
+            or type(value['requested_state']) is not int or value['requested_state'] not in (0, 1)
+            or type(value['status']) is not str or value['status'] not in ('received', 'accepted', 'completed', 'failed', 'expired')):
+        _invalid()
+    return LocalCommand(**value)
 
 
 def _invalid(_=None):

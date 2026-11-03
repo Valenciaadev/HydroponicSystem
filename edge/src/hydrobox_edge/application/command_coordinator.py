@@ -514,7 +514,7 @@ class CommandCoordinator:
             "started_ms": now_ms, "remaining_ms": remaining_ms,
         }, aggregate_id=change["change_uuid"])
 
-    def _local_period_elapsed(self, change) -> bool:
+    def _local_period_remaining(self, change, *, restore: bool) -> int | None:
         anchors = list(self._store.journal_events(aggregate_id=change["change_uuid"],
                                                  event_type="local.authority.timer", limit=1))
         epoch = self._clock_epoch()
@@ -533,7 +533,9 @@ class CommandCoordinator:
             if anchor["clock_epoch"] == epoch:
                 if now_ms < anchor["started_ms"]:
                     raise AuthorityClockUnavailable("local authority monotonic clock regressed")
-                return now_ms - anchor["started_ms"] >= anchor["remaining_ms"]
+                return max(0, anchor['remaining_ms'] - (now_ms - anchor['started_ms']))
+        if not restore:
+            return None
         # Another boot (or a proven pre-timer admission): restore only the
         # original UTC remainder once, then keep it independent of UTC jumps.
         admitted = datetime.fromisoformat(change["occurred_at"][:-1] + "+00:00")
@@ -542,7 +544,47 @@ class CommandCoordinator:
             raise AuthorityClockUnavailable("local authority UTC clock predates its admission")
         remaining = max(0, LOCAL_HOLD_MS - elapsed // timedelta(milliseconds=1))
         self._record_timer_anchor(change, remaining)
-        return remaining == 0
+        return remaining
+
+    def _local_period_elapsed(self, change) -> bool:
+        return self._local_period_remaining(change, restore=True) == 0
+
+    def bind_local_recovery(self, access: LocalRecoveryAccess) -> None:
+        if self._local_recovery is not None and self._local_recovery is not access:
+            raise StoreError('local recovery owner cannot be replaced')
+        self._local_recovery = access
+
+    def local_command_document(self, command_uuid: str, *, token: str, channel: object):
+        if self._local_recovery is None:
+            raise CommandHandoffBlocked('local recovery owner unavailable')
+        actor = self._local_recovery.authorize_command_for_owner(token, channel=channel)
+        record = self._store.command_record(command_uuid)
+        if record is None or record['origin'] != 'local_recovery' or 'local_authority' not in record['payload']:
+            return None
+        self._validate_local_record(record)
+        if record['payload']['local_registration']['actor'] != actor:
+            return None
+        return {'command_uuid': command_uuid, 'actuator_key': record['actuator_key'],
+                'requested_state': record['payload']['request']['state'], 'status': record['status']}
+
+    def local_authority_document(self):
+        result = []
+        for actuator in sorted(REVERSIBLE_ACTUATORS):
+            head = self._store.authority_head(self._site_key, self._device_key, actuator)
+            mode, remaining, status = 'automatic', 0, 'not_required'
+            if head is not None and head['mode'] == 'local':
+                mode, remaining, status = 'local', None, 'unavailable'
+                original = self._store.command_record(head['command_uuid'])
+                if original is not None and original['payload'].get('local_authority') == head['change_uuid']:
+                    self._validate_local_record(original)
+                    try:
+                        remaining = self._local_period_remaining(head, restore=False)
+                    except AuthorityClockUnavailable:
+                        pass
+                    if remaining is not None:
+                        status = 'verified'
+            result.append({'actuator_key': actuator, 'mode': mode, 'remaining_ms': remaining, 'clock_status': status})
+        return result
 
     def expire_local_authorities(self) -> tuple[str, ...]:
         """Existing owner tick; no transport, token, actuator write or new worker."""
