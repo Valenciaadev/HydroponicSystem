@@ -5,6 +5,39 @@ Desktop/Fase31 vuelve a ser la prioridad; A19–A21 van después de cerrar ese
 bloque y continúan siendo requisitos de cierre de #27. Los apartados de pausa
 inferiores son históricos. No iniciar otro refinamiento general de interfaces.
 
+**CI y siguiente unidad — 2026-11-03.** Push autorizado cumplido:16 commits
+Desktop hasta f34389d a origin/feature/db-v2 y10 Web hasta e17a867 a
+origin/feature-valencia. Desktop41601023439 SUCCESS AMD64/ARM64 y artefactos;
+Ecosystem41601023491 SUCCESS. Web41601066318 FAILURE en audit de dos avisos
+nuevos, no cuota: symfony/mime7.4.19 y follow-redirects1.16.1. Parche LOCAL
+Webe73df30 fija7.4.22/1.16.2, sin otros upgrades/rangos: Composer validate/
+audit, npm ci/audit0, Vite,32 Node y615 Laravel/5002 aserciones PASS25.67s.
+Su push/CI propios siguen pendientes; no extender el verde anterior a ese fix.
+
+Desktop LOCAL41de50f conecta MQTT/HTTPS al submit_fenced por UUID del inbox
+original y excluye v1 remoto por OTRO UUID cuando el actuador reversible ya
+tiene autoridad. La guarda se ejecuta dentro del mismo escritor tras cola;
+la regla local conserva generación privada, solo opera en automático y una
+supresión no impide otros actuadores. Primer hold/intento v1 scoped atómico
+en escritor; incertidumbre conserva QUERY, no fake ACK/rechazo o replay entre
+sesiones. Misma composición/store/Sync/lock, SQLite9/Core10, sin nuevos flags,
+servicios/colas/tablas/contratos. La composición siempre fija sitio/dispositivo;
+la ruta sin scope queda para soporte de pruebas/protocolo, no despliegue alterno.
+
+Pruebas finales:80 focales PASS12.014s;511 Edge enumeradas por plataforma,
+Windows465 PASS/46 skips33.098s y Linux502 PASS/9 skips43.400s. Omisiones
+existentes, sin relajar límites; compile y ocho contratos/espejos PASS. Linux
+en contenedor temporal sin red, código solo lectura/copias nativas y wheel
+local; no DB persistente, servidor, Jetson o hardware. Logs del workspace en
+.artifacts/recovery-20261103/. DESKTOP_FENCED_PHYSICAL_ADMISSION detalla límites.
+
+Siguiente tras publicar/verificar estos commits: integrar la admisión del
+comando local autenticado con la cadena de autoridad existente y su devolución
+automática tras cinco minutos por actuador; reevaluar reglas actuales sin
+reutilizar intenciones antiguas. Luego IPC/UI WRITE, cámara/calendarios y
+aceptación restante según matriz. No afirmar WRITE humano/timer ya activos.
+#27/Fase31 sigue OPEN; A19–A21 mantienen su orden posterior al bloque Desktop.
+
 Recuperación desde HEAD fd04d84: Web/Mobile limpios; Desktop conservaba el
 ajuste de Inicio/Historial sin commit y dos pruebas antiguas sin resultado final.
 No había staging. Se terminó su verificación sin descartar cambios ni repetir
@@ -21,16 +54,10 @@ Capturas1920x1080/DPR1.25 originales en .artifacts/desktop-layout-20261026/final
 logs nuevos en .artifacts/recovery-20261103/. Solo fixtures/DB temporales;
 sin cambiar Main, datos persistentes, credenciales ni hardware.
 
-Checkpoint funcional conservado: b2a0907/328e96d preparan admisión física v2.
-Sus25 pruebas de peer simulado volvieron a pasar5.995s. Auditoría de composición:
-MQTT/HTTPS comparten MqttIntentIngress; command-recovery y SmartRuleRunner usan
-el MISMO coordinador. Matching v2 todavía queda received y no hay WRITE humano.
-Siguiente: publicar/verificar el checkpoint pendiente, luego integrar la entrada
-MQTT/HTTPS/recovery sin perder el envelope original y excluir bypass v1/legacy
-en ese mismo escritor antes de activar el recorrido. Ver
-DESKTOP_FENCED_PHYSICAL_ADMISSION.md. Sin cambio de contrato/protocolo ni servicios
-nuevos. Git remoto consultado:14 commits Desktop y10 Web pendientes antes de
-este cierre; cero commits detrás. Push conserva su autorización específica.
+Checkpoint inicial de esta recuperación: b2a0907/328e96d preparaban admisión
+física v2, con25 pruebas nuevamente PASS5.995s. Ese checkpoint ya se publicó
+y la integración local posterior se describe arriba; no conservarlo como
+pendiente actual ni interpretar los apartados históricos como una nueva pausa.
 
 **SCADA WEB — alineación de conexiones, 2026-10-26.**
 Web local e17a867; pendiente de publicación.

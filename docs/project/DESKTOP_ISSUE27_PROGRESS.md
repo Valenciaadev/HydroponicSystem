@@ -1,16 +1,38 @@
 # Desktop #27 — punto actual y pendientes
 
-2026-10-25. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
+Actualizado2026-11-03. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
+**Revisión de presentación terminada; Desktop/B/offline reanudado2026-11-03.**
+Push autorizado hasta Desktopf34389d/Webe17a867 cumplido. CI de paquetes
+Desktop41601023439 y Ecosystem41601023491 SUCCESS. Web41601066318 falló en
+audit; LOCALe73df30 corrige dos dependencias con615 Laravel/32 Node/build y
+auditorías PASS. No declarar CI propia del fix todavía.
+
+Desktop LOCAL41de50f conecta MQTT/HTTPS/recovery al mismo coordinador/escritor
+por referencia del inbox original. Bloquea la ruta remota v1 cuando existe
+autoridad para ese actuador, incluso con otro UUID y tras esperar I/O. Reglas
+locales conservan generación y aislamiento por actuador; incertidumbre solo
+QUERY, sin ACK ficticio ni replay tras reconexión.80 focales PASS;511 Edge por
+plataforma: Windows465 PASS/46 skips, Linux502 PASS/9 skips existentes. Compile/
+contratos PASS, sin hardware/DB persistente/servicios o contratos nuevos.
+
+Siguiente: publicar/verificar estos commits locales, luego admisión local
+autenticada y devolución causal automática por actuador a los cinco minutos,
+con reevaluación de reglas actuales; después IPC/UI WRITE y aceptación restante.
+Control offline humano y timer aún NO implementados. Cámara/calendarios,
+HIL/manuales y homologación/piloto siguen pendientes según matriz. #27 OPEN.
+
+## Contexto histórico y alcance conservado
+
 **Prioridad aclarada por el usuario 2026-10-26:** terminar revisión de las tres
 interfaces → retomar el bloque Desktop/B/offline donde quedó pausado → al
 completar ese bloque, continuar con A19–A21 y el resto de aceptación conjunta.
-No adelantar la homologación por haberla añadido al alcance. Desktop sigue
-pausado durante la revisión; #27 no se cierra al terminar solo su bloque Desktop.
+No adelantar la homologación por haberla añadido al alcance. La pausa de la
+revisión ya terminó; #27 no se cierra al terminar solo su bloque Desktop.
 
 **Ampliación obligatoria 2026-10-26 — paridad entre clientes y piloto.**
 El usuario exige que antes de cerrar ESTA issue Web/Mobile/Desktop estén al
@@ -20,8 +42,7 @@ SCADA integrada al flujo común, y A21 candidata conjunta validada para piloto.
 DESKTOP_ACCEPTANCE_MATRIX detalla criterios; estado PENDIENTE de inventario por
 acción/cliente, implementación y evidencia. No basta Desktop/API listos ni
 trasladar diferencias a otra issue. Coordinar Web #10/Mobile #10 existentes.
-Se mantiene la pausa de #27 para revisión de interfaces; esto documenta alcance,
-no inicia implementación, autoriza pushes ni acredita despliegue/HIL.
+Esta ampliación documentaba alcance durante la pausa; no acreditaba despliegue/HIL.
 CURRENT_STATE contiene la revisión Web y la unificación MariaDB locales más
 recientes; los checkpoints siguientes describen el trabajo previo a la pausa.
 

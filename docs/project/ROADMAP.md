@@ -1,6 +1,6 @@
 # HydroBox — Roadmap maestro
 
-Actualizado: 2026-10-25
+Actualizado: 2026-11-03
 
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
@@ -53,12 +53,22 @@ PUBLICADOa7c6886 publica decisiones originales y recupera terminales históricos
 MISMO inbox/journal/outbox/Sync, sin retime/rebase ni física;470 Edge Windows/Linux
 y harness Laravel6 PASS. Web8ef3c13/ Desktopb10076b publicados y verificados:
 Web CI40260138713 SUCCESS; Desktop40260167294 spine SUCCESS/global SOLO cuota.
-LOCALb2a0907 prepara handoff/recovery fenced en MISMO coordinador/escritor,
+PUBLICADOb2a0907 prepara handoff/recovery fenced en MISMO coordinador/escritor,
 con comprobación original tras cola, dentro de la tarea de I/O, commit atómico
 y QUERY conservador tras incertidumbre.495 Edge por plataforma PASS con skips
-existentes; entrada automática aún sin conectar, sin hardware ni WRITE.
-DESKTOP_FENCED_PHYSICAL_ADMISSION.md: sigue publicar/verificar propios commits,
-conectar ambos transportes y excluir bypass v1/legacy antes de activar recorrido.
+existentes; ese checkpoint no conectaba aún entrada automática.
+Publicado hasta Desktopf34389d/Webe17a867 el2026-11-03: CI paquetes41601023439
+y Ecosystem41601023491 SUCCESS. CI Web41601066318 falla solo en nuevos avisos
+audit; LOCALe73df30 actualiza dos parches compatibles con615 Laravel/32 Node/
+build/auditorías PASS, sin CI propia nueva todavía.
+Desktop LOCAL41de50f conecta MQTT/HTTPS al ingreso físico fenced original y
+cierra bypass v1 remoto por otro UUID con autoridad inicializada; reglas
+preservan generación/aislamiento y recuperación incierta solo QUERY.511 Edge
+por plataforma: Windows465 PASS/46 skips, Linux502 PASS/9 skips existentes;
+80 focales y contratos PASS. Sin hardware, WRITE humano o migraciones nuevas.
+DESKTOP_FENCED_PHYSICAL_ADMISSION.md detalla la frontera simulada. Sigue push/CI
+de esta integración, productor local autenticado y timer/devolución con reglas
+reevaluadas, antes de IPC/UI WRITE y aceptación física. A19–A21 después de Desktop.
 CI40240775435 del diagnóstico publicado pasó spine/nueve etapas; fallo SOLO cuota.
 No acredita los nuevos cambios locales ni una causa única del timeout anterior. Después:
 integración de admisión/recovery físico con precondición original, exclusión de
