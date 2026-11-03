@@ -5,6 +5,50 @@ Desktop/Fase31 vuelve a ser la prioridad; A19–A21 van después de cerrar ese
 bloque y continúan siendo requisitos de cierre de #27. Los apartados de pausa
 inferiores son históricos. No iniciar otro refinamiento general de interfaces.
 
+**Lectura de calendarios — 2026-11-03, LOCAL Web07d34fa/Desktop e45a428.**
+Publicación autorizada de061f6e0/21767bd cumplida; CI exacta Ecosystem41646814190
+SUCCESS sobre21767bdbaafae2c39d4c92e77eb6f803cab9f1fd. No run nuevo de paquetes
+por diff Edge; no atribuirle paquetes41639369277 del control anterior ni usar
+esa CI para el nuevo feed local. Inventario Jetson posterior conservado en
+3dbbc2c/73ba51e locales: MX Brio705, MJPG/YUYV/NV12, candidato720p30 sin captura.
+
+Nuevo GET sync/automations en MISMA API Web: Edge sync:read y binding de sitio/
+dispositivo Core, solo habilitadas/no eliminadas. Definición/versión/horario/días
+completos en un SELECT, sin IDs Core ni next_run_at del ejecutor anterior.
+ETag/hash completo, páginas1..100 y cursor ligado a scope/sitio/device/revisión;
+409 al cambiar snapshot, 304 solo primera página. Core10/SQLite9 sin cambios.
+Edge HTTPS valida campos/tipos/catálogo/UTC/IANA, orden/días/límites/ETag antes
+de devolver; READ único sin retry ni POST, no amplía scopes humanos. Pytz2026.5
+se fija en runtime/pyproject/locks Edge con hash: MISMA versión que Desktop,
+no depender del inventario TZ ausente en Windows ni cambiar semántica DST.
+
+ALCANCE: feed y lector preparados; no composición/descarga periódica activa,
+persistencia de calendarios, ledger/ejecutor de ocurrencias ni I/O físico por
+esta unidad. Run_for/dosis son definiciones existentes, no acciones habilitadas.
+No disfrazar calendario como smart_rule/external. Contrato nuevo aditivo, no
+cambio incompatible de local-command/Sync/MQTT/serial; ningún schema/table/worker/
+servicio/flag nuevo, ni DB real, credencial real, Jetson o servidor tocados.
+
+Verificado:625 Laravel/5074 aserciones PASS36.05s;20 AutomationAPI y21 OpenAPI
+focales.3 MariaDB Core10 canónico por Windows1.73s/Linux18.74s PASS10 aserciones
+cada uno (el Linux readonly solo avisa cache Pest no escribible al terminar).
+593 Edge CPython3.10 enumeradas por plataforma:Windows538 PASS/55 skips66.853s,
+Linux584 PASS/9 skips50.665s; omisiones previas.27 HTTPS/Automation focales y
+9 espejos/pins tests PASS1.069s;9 verificaciones canónicas PASS, Mobile mantiene
+28 operaciones. Locks instalados con hashes Linux sin red; compile/diff/Pint PASS.
+Logs .artifacts/recovery-20261103/automation-feed-*.txt. DESKTOP_AUTOMATION_FEED.md
+explica el límite de lectura y qué falta. La matriz no da A17 como terminado.
+
+Siguiente: publicar Web07d34fa antes de Desktop porque el nuevo pin Ecosystem
+lo referencia; luego comprobar CI propia de ambos. Después instalar copia
+versionada de calendario en SQLite existente, transacción completa/páginas/
+reinicio/pausa-baja y última copia buena ante fallo, sin disparar comandos.
+Luego ledger/admisión/ejecución con política existente y mismo coordinador;
+resolver origen original/activación/conflictos antes de WRITE. Cámara real,
+A13–A18 y aceptación siguen pendientes; A19–A21 después de Desktop. #27 OPEN.
+
+## Checkpoint anterior de cámara, publicado
+
 **Cámara local: fan-out interno — 2026-11-03, LOCAL061f6e0.**
 Push autorizado3371dc1/69f58a3 cumplido a origin/feature/db-v2. CI exacta de
 69f58a317033fdc8e4d94f2eceac61a2dea911c4: paquetes41639369277 SUCCESS AMD64/

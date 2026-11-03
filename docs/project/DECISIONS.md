@@ -1562,6 +1562,15 @@ endpoints/TTL/transporte concretos no se consideran ya aprobados o implementados
 Detalle: DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md. Push/deployment/secretos/HIL
 conservan sus gates; nada se activa por esta decisión documental.
 
+Actualización2026-11-03: LOCAL Web07d34fa/Desktop e45a428 prepara feed/lector
+READ de calendarios existentes en misma API con Edge sync:read, sin identidad
+humana nueva, cursor de ejecución compartido o activación.625 Laravel/593 Edge
+por plataforma/3 MariaDB por plataforma PASS; límites en DESKTOP_AUTOMATION_FEED.
+No resuelve aún copia local/ledger/runner/actor de esas órdenes. Preservar
+política once/daily/weekdays/misfire/DST y resolver origen/autoridad antes de
+actuar; no convertir una descarga en ejecución de eventos viejos. Sin schema,
+worker, DB nueva o hardware real. #27 sigue abierta.
+
 Revisable: Yes
 
 ## DEC-089 — Ciclo de cuentas compartido y preservación de identidad

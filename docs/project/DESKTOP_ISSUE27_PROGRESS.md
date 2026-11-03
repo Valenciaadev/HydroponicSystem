@@ -6,6 +6,19 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
+**Calendarios: feed/lector LOCAL Web07d34fa/Desktop e45a428.** Misma API y
+credencial Edge sync:read, snapshot versionado de habilitadas/días en un SELECT,
+ETag/cursor de revisión y validación strict del consumidor. No persistencia ni
+runner activos/ledger o acciones físicas por descargar.625 Laravel,593 Edge
+por plataforma con skips previos y3 MariaDB por Windows/Linux PASS; compile/
+espejos/Pint PASS. Misma pytz2026.5 de Desktop en locks Edge. Después de publicar/
+CI: snapshot local transaccional, luego ledger/runner con autoridad original.
+Cámara061f6e0/21767bd PUBLICADA/Ecosystem41646814190 SUCCESS; inventario físico
+recibido, aún sin captura real. #27 OPEN y A19–A21 posteriores a Desktop.
+DESKTOP_AUTOMATION_FEED.md/CURRENT_STATE distinguen implementación de aceptación.
+
+## Checkpoint anterior de cámara, publicado
+
 **Cámara local: fan-out interno LOCAL061f6e0, 2026-11-03.** Control3371dc1/69f58a3
 PUBLICADO, paquetes41639369277 SUCCESS, Ecosystem41639369271 SUCCESS. Nueva
 unidad mantiene captura única ante API/publicación lentas/fallidas y salida de

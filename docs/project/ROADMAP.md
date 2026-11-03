@@ -2,6 +2,15 @@
 
 Actualizado: 2026-11-03
 
+Unidad actual LOCAL Web07d34fa/Desktop e45a428: feed/lector READ de calendarios
+versionados sobre API común, sin next_run_at anterior ni ejecución activada.
+625 Laravel,593 Edge por plataforma y3 MariaDB por Windows/Linux PASS con
+omisiones Edge previas. Ver DESKTOP_AUTOMATION_FEED.md. Después: copia local
+atómica en SQLite, ledger/autoridad y runner; no otro scheduler UI. Cámara
+061f6e0/21767bd PUBLICADA y Ecosystem41646814190 SUCCESS. Inventario Jetson
+recibido; preview local físico pendiente. #27/A13–A18 OPEN; A19–A21 después
+del bloque Desktop. Referencias antiguas inferiores son checkpoints históricos.
+
 Última unidad LOCAL061f6e0: captura única/fan-out local y remoto independientes en
 CameraRuntime, sin otro daemon/DB/cola.15 pruebas nuevas,584 Edge Windows/Linux
 con skips previos PASS. Falta auth/transporte/decoder/preview Desktop y adapters

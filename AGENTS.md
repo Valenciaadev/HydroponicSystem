@@ -71,6 +71,11 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   tardía. No transporte/decoder/auth local ni captura/WHIP reales compuestos.
   No abrir captura en Desktop ni elegir perfil sin datos JetPack/GStreamer.
   Ver DESKTOP_LOCAL_CAMERA_FANOUT.md; simulación no acredita A10/A15 físicos.
+- Calendarios: feed/lector READ preparados en misma API/HTTPS con snapshot y
+  cursor de revisión propios; sin copia local/ledger/runner activos ni actor
+  físico nuevo. No usar smart_rule/external para eludir contrato. Pytz2026.5
+  igual a Desktop en locks Edge. SQLite9/Core10 sin cambios. Ver
+  DESKTOP_AUTOMATION_FEED.md y publicar Web antes del nuevo pin Ecosystem.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 
 ## Protección vigente
