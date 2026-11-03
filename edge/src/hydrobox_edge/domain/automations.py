@@ -5,7 +5,6 @@ from decimal import Decimal
 import math
 import re
 from uuid import UUID, RFC_4122
-import pytz
 
 from .errors import ProtocolViolation
 
@@ -98,6 +97,9 @@ def validate_definition(value):
         if (type(local_time) is not str or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]', local_time)
                 or type(zone) is not str or not 1 <= len(zone) <= 64):
             _invalid()
+        # Minimal protocol peers do not evaluate calendars. Production calendars
+        # still require the pinned runtime dependency and never skip TZ validation.
+        import pytz
         try:
             pytz.timezone(zone)
         except (pytz.UnknownTimeZoneError, ValueError):
