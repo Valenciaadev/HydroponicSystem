@@ -25,6 +25,11 @@ class ContractMirror:
 
 MIRRORS = (
     ContractMirror(
+        "Automation feed definitions",
+        "desktop", "protocol/automation/v1/golden_definitions.json",
+        "web", "docs/sync/automation/v1/golden_definitions.json",
+    ),
+    ContractMirror(
         "Sync v1 golden batches",
         "desktop",
         "protocol/sync/v1/fixtures/golden_batches.json",

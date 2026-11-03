@@ -15,6 +15,14 @@ class SmartRulePage:
     not_modified: bool = False
 
 
+@dataclass(frozen=True)
+class AutomationPage:
+    items: Sequence[Mapping[str, Any]]
+    next_cursor: str | None
+    revision: str
+    not_modified: bool = False
+
+
 class CentralApi(Protocol):
     async def connect(self) -> None: ...
 
@@ -37,5 +45,9 @@ class CentralApi(Protocol):
     async def fetch_smart_rules(
         self, cursor: str | None, revision: str | None
     ) -> SmartRulePage: ...
+
+    async def fetch_automations(
+        self, cursor: str | None, revision: str | None
+    ) -> AutomationPage: ...
 
     async def close(self) -> None: ...

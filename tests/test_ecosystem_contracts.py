@@ -91,6 +91,25 @@ class EcosystemContractTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, "Pinned Web predates the local command contract.")
             self.assertEqual(result.stdout, (desktop / "protocol/local-command/v1" / name).read_bytes())
 
+    def test_default_web_ci_pin_matches_automation_feed_contract(self):
+        desktop = Path(__file__).resolve().parents[1]
+        web = desktop.parent / "Web"
+        if not (web / "docs/api/openapi.json").is_file():
+            self.skipTest("Pinned Automation contract requires the sibling Web checkout.")
+        workflow = (desktop / ".github/workflows/ecosystem-integration.yml").read_text(encoding="utf-8")
+        match = re.search(r"inputs\.web_ref\s*\|\|\s*'([0-9a-f]{40})'", workflow)
+        self.assertIsNotNone(match)
+        result = subprocess.run(["git", "-C", str(web), "show", match.group(1) + ":docs/sync/automation/v1/golden_definitions.json"],
+                                capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, "Pinned Web predates the Automation feed.")
+        self.assertEqual(result.stdout, (desktop / "protocol/automation/v1/golden_definitions.json").read_bytes())
+        manifest = subprocess.run(["git", "-C", str(web), "show", match.group(1) + ":docs/api/openapi.json"],
+                                  capture_output=True, timeout=10)
+        self.assertEqual(manifest.returncode, 0)
+        operation = json.loads(manifest.stdout)["paths"]["/api/v1/sites/{site_key}/sync/automations"]["get"]
+        self.assertEqual(operation["security"], [{"edgeBearer": []}])
+        self.assertEqual(operation["x-required-scopes"], ["sync:read"])
+
     def _workspace(self, root: Path) -> tuple[Path, Path, Path]:
         roots = {
             "desktop": root / "Desktop",
@@ -98,6 +117,7 @@ class EcosystemContractTests(unittest.TestCase):
             "mobile": root / "Mobile",
         }
         documents = {
+            "Automation feed definitions": {"schema": "hydrobox.automation-feed.v1", "definitions": []},
             "Sync v1 golden batches": {"valid": [{"name": "sync"}]},
             "MQTT v1 golden messages": {"contract_version": 1, "valid": []},
             "Local command registration schema": {"$defs": {"registration": {"type": "object"}}},
@@ -127,7 +147,7 @@ class EcosystemContractTests(unittest.TestCase):
             roots = self._workspace(Path(directory))
             evidence = verify_contracts(*roots)
 
-        self.assertEqual(8, len(evidence))
+        self.assertEqual(9, len(evidence))
         self.assertIn("operations=1", evidence[-1])
 
     def test_rejects_format_only_drift(self):

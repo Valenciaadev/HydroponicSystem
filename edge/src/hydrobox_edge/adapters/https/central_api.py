@@ -30,7 +30,8 @@ from ...domain.sync_v1 import validate_batch
 from ...domain.local_command_registration import validate_registration, validate_receipt
 from ...domain import control_authority as authority
 from ...domain.smart_rules import SmartRuleDefinition
-from ...ports.central_api import SmartRulePage
+from ...ports.central_api import SmartRulePage, AutomationPage
+from ...domain.automations import validate_definition
 from ...security import InsecurePermissionsError, require_private_file
 
 
@@ -186,7 +187,7 @@ class HttpsCentralApi:
             return SmartRulePage((), None, revision, not_modified=True)
         if response.body is None:
             raise ProtocolViolation("Smart Rule response body is absent")
-        data, meta = _smart_rule_envelope(response.body)
+        data, meta = _snapshot_envelope(response.body)
         etag = _header(response.headers, "etag")
         if etag != f'"{meta["revision"]}"':
             raise ProtocolViolation("Smart Rule ETag does not match snapshot revision")
@@ -197,6 +198,47 @@ class HttpsCentralApi:
                 raise ProtocolViolation("Smart Rule feed cannot contain disabled definitions")
             rules.append(rule.to_payload())
         return SmartRulePage(rules, meta["next_cursor"], meta["revision"])
+
+    async def fetch_automations(
+        self, cursor: str | None, revision: str | None
+    ) -> AutomationPage:
+        query: dict[str, str | int] = {"limit": 100}
+        if cursor is not None:
+            if type(cursor) is not str or not 1 <= len(cursor) <= 512:
+                raise ValueError("Automation cursor must be nonempty when present")
+            query["cursor"] = cursor
+        headers: dict[str, str] = {}
+        if cursor is None and revision is not None:
+            if not _is_sha256(revision):
+                raise ValueError("Automation revision must be lowercase SHA-256")
+            headers["If-None-Match"] = f'"{revision}"'
+        try:
+            response = await self._request_response(
+                "GET",
+                self._site_path("sync/automations") + "?" + urlencode(query),
+                headers=headers,
+                allow_not_modified=True,
+            )
+        except ConflictAdapterError as error:
+            raise TransientAdapterError("https.automation_snapshot_changed") from error
+        if response.status == 304:
+            if (cursor is not None or revision is None
+                    or _header(response.headers, 'etag') != f'"{revision}"'):
+                raise ProtocolViolation("Automation 304 requires a known revision")
+            return AutomationPage((), None, revision, not_modified=True)
+        if response.body is None:
+            raise ProtocolViolation("Automation response body is absent")
+        data, meta = _snapshot_envelope(response.body, "Automation")
+        etag = _header(response.headers, "etag")
+        if etag != f'"{meta["revision"]}"':
+            raise ProtocolViolation("Automation ETag does not match snapshot revision")
+        if len(data) > 100:
+            raise ProtocolViolation("Automation page exceeds accepted limit")
+        rules = [validate_definition(item) for item in data]
+        identifiers = [rule['rule_uuid'] for rule in rules]
+        if identifiers != sorted(set(identifiers)):
+            raise ProtocolViolation("Automation page order or identity is invalid")
+        return AutomationPage(rules, meta["next_cursor"], meta["revision"])
 
     def _site_path(self, suffix: str) -> str:
         return f"/api/v1/sites/{quote(self._config.site_id, safe='')}/{suffix}"
@@ -345,15 +387,15 @@ def _success_envelope(
     return body["data"], meta
 
 
-def _smart_rule_envelope(
-    body: Mapping[str, Any],
+def _snapshot_envelope(
+    body: Mapping[str, Any], label: str = "Smart Rule",
 ) -> tuple[list[Mapping[str, Any]], Mapping[str, Any]]:
     if frozenset(body) != {"data", "meta"} or not isinstance(body["meta"], Mapping):
-        raise ProtocolViolation("Smart Rule success envelope is invalid")
+        raise ProtocolViolation(f"{label} success envelope is invalid")
     data = body["data"]
     meta = body["meta"]
     if not isinstance(data, list) or any(not isinstance(item, Mapping) for item in data):
-        raise ProtocolViolation("Smart Rule response data must be an array of objects")
+        raise ProtocolViolation(f"{label} response data must be an array of objects")
     if frozenset(meta) != {
         "api_version",
         "request_id",
@@ -361,20 +403,20 @@ def _smart_rule_envelope(
         "next_cursor",
         "revision",
     }:
-        raise ProtocolViolation("Smart Rule response metadata is invalid")
+        raise ProtocolViolation(f"{label} response metadata is invalid")
     if meta.get("api_version") != "1" or not _is_uuid(meta.get("request_id")):
-        raise ProtocolViolation("Smart Rule response metadata is invalid")
+        raise ProtocolViolation(f"{label} response metadata is invalid")
     has_more = meta.get("has_more")
     next_cursor = meta.get("next_cursor")
     if type(has_more) is not bool or (
         next_cursor is not None
         and (not isinstance(next_cursor, str) or not next_cursor)
     ):
-        raise ProtocolViolation("Smart Rule pagination metadata is invalid")
+        raise ProtocolViolation(f"{label} pagination metadata is invalid")
     if has_more != (next_cursor is not None):
-        raise ProtocolViolation("Smart Rule continuation metadata is inconsistent")
+        raise ProtocolViolation(f"{label} continuation metadata is inconsistent")
     if not _is_sha256(meta.get("revision")):
-        raise ProtocolViolation("Smart Rule snapshot revision is invalid")
+        raise ProtocolViolation(f"{label} snapshot revision is invalid")
     return [dict(item) for item in data], meta
 
 

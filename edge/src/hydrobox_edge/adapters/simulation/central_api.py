@@ -11,7 +11,7 @@ from typing import Any
 from ...domain.errors import ConflictAdapterError, TransientAdapterError
 from ...domain.local_command_registration import intent_hash, validate_registration
 from ...domain import control_authority as authority
-from ...ports.central_api import SmartRulePage
+from ...ports.central_api import SmartRulePage, AutomationPage
 
 
 class FakeCentralApi:
@@ -31,6 +31,8 @@ class FakeCentralApi:
         self.next_ingest_receipts: Sequence[Mapping[str, Any]] | None = None
         self._smart_rules: list[Mapping[str, Any]] = []
         self._smart_rule_revision = "0" * 64
+        self._automations = []
+        self._automation_revision = "0" * 64
         self.registration_calls: list[Mapping[str, Any]] = []
         self.fail_next_registration: Exception | None = None
         self.next_registration_receipt: Mapping[str, Any] | None = None
@@ -184,6 +186,31 @@ class FakeCentralApi:
             raise ValueError("Smart Rule revision must be SHA-256")
         self._smart_rules = json.loads(json.dumps(list(definitions), allow_nan=False))
         self._smart_rule_revision = revision
+
+    async def fetch_automations(
+        self, cursor: str | None, revision: str | None
+    ) -> AutomationPage:
+        if not self.connected:
+            raise TransientAdapterError("central API is disconnected")
+        if cursor is None and revision == self._automation_revision:
+            return AutomationPage((), None, self._automation_revision, not_modified=True)
+        start = 0 if cursor is None else int(cursor)
+        page = self._automations[start : start + 100]
+        next_index = start + len(page)
+        next_cursor = str(next_index) if next_index < len(self._automations) else None
+        return AutomationPage(
+            json.loads(json.dumps(page, allow_nan=False)),
+            next_cursor,
+            self._automation_revision,
+        )
+
+    def set_automations(
+        self, definitions: Sequence[Mapping[str, Any]], *, revision: str
+    ) -> None:
+        if len(revision) != 64:
+            raise ValueError("Automation revision must be SHA-256")
+        self._automations = json.loads(json.dumps(list(definitions), allow_nan=False))
+        self._automation_revision = revision
 
     def inject_command(self, command: Mapping[str, Any], cursor: str) -> None:
         if not cursor or any(saved_cursor == cursor for _, saved_cursor in self._commands):
