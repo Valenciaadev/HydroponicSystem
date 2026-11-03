@@ -2,21 +2,24 @@
 
 Actualizado: 2026-11-03
 
-Corte actual LOCAL8f6851b: SQLite EventStore11 añade registro de ocurrencias
-con identidad calendario/instante UTC, sin versión en clave (igual unicidad Core),
-snapshot/hash/versión/revisión originales y transacción del owner. Duplicados no
-renuevan; omisión misfire mantiene frontera existente. No planner/cursor/runner
-activos ni admisión física por almacenar. Core10 y contratos compartidos intactos.
-Falta unir planificación y admisión bajo mismo coordinador, resolver primera
-activación y conflicto con umbrales, conservando autoridad original sin replay.
-DESKTOP_AUTOMATION_OCCURRENCES.md y matriz A17 separan preparación/aceptación.
+Corte actual LOCAL5e6838a: ScheduleCalculator puro tiene una fuente canónica
+en Edge domain; import Desktop compatible y builder Debian instala ese archivo
+en services. No cambia algoritmo, datos TZ, responsabilidades de ejecución o
+API. Pasos puros de cursor usan DEC-097 aceptada: primera recepción/versión nueva
+incluye instante exacto y omite anteriores; cursor instalado conserva tolerancia.
+Recepción completa con seis decimales y primera fecha por versión conservada.
 
-Webddb5347/Desktop6089fe0 PUBLICADOS. Web41658451951 SUCCESS, Ecosystem
-41658512922 FAILED en peer C++ mínimo por import global pytz. Corrección local
-eafed4c carga dependencia al validar zona; no cambia pins ni omite validación IANA.
-Simulación integral7 etapas PASS,620 Edge por plataforma con skips previos más
-regresión focal y2374 Desktop/8 skips PASS. CI remota del fix/registro pendiente.
-A13–A18/cámara física pendientes; A19–A21 después de Desktop. #27 OPEN.
+SQL/store/worker existentes, SQLite11/Core10 intactos. No cursor durable ni
+planner/runner compuestos ni admisión física por calcular due. Siguiente: cursor/
+reserva atómicos con versión/presencia/CAS, reinicio y rollback; después actor/
+autoridad/arbitraje y composición. DESKTOP_AUTOMATION_PLANNING_DESIGN.md delimita
+la propuesta SQLite12 aún no aplicada. Evitar dos ejecutores para el mismo sitio.
+
+Desktopbc98e86 PUBLICADO, Ecosystem41728428892 SUCCESS; Webddb5347 publicado.
+635 Edge por plataforma con omisiones previas,86 focales y contratos/compile/
+diff PASS. Debian de prueba extraído conserva cálculo sin importar Edge en
+cliente empaquetado. Falta CI propia nueva y paquetes completos/ARM64. Cámara
+real/A13–A18 siguen pendientes; A19–A21 después de Desktop. #27 OPEN.
 
 ## Checkpoints anteriores
 

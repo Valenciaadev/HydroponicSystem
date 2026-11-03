@@ -6,21 +6,21 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Calendarios: registro local LOCAL8f6851b; corrección CI LOCALeafed4c.**
-Reserva única por calendario/instante en SQLite11, definición/versión/revisión
-originales y journal atómicos; no recrea duplicados tras editar/baja/reinicio.
-Sin planificación/cursor/runner ni admisión física compuestos. Core10 intacto.
-620 Edge por plataforma con skips previos + regresión de import focal PASS;
-2374 Desktop/8 skips y simulación integral7 etapas PASS; contratos/compile/diff.
+**Calendarios: planificación pura LOCAL5e6838a y DEC-097 aceptada.**
+Usuario eligió empezar al recibir un calendario/versión editada, sin recuperar
+horarios anteriores. Cursor conocido conservará avance/tolerancia al reiniciar.
+Cálculo UTC/DST compartido, pasos puros y recepción completa/precisa preparados;
+primera recepción por versión no se renueva por cambios ajenos. Sin cursor durable
+ni admisión/ejecución compuestas. SQLite11/Core10 intactos.
 
-Push autorizado hasta Webddb5347/Desktop6089fe0 cumplido. Web41658451951 SUCCESS;
-Ecosystem41658512922 FAILED por import global pytz en el peer C++ mínimo, después
-de pasar609 Edge. Corrección eafed4c evita exigir TZ al import mínimo, pero exige
-pytz fijado para validar zonas. Falta publicar/verificar su CI propia y el registro.
-Después cerrar primer horario/cursor y cálculo UTC/DST para unir reserva/admisión
-en coordinador existente, con autoridad original antes de ejecutar. Cámara local
-física y aceptación A13–A18 pendientes; A19–A21 después de Desktop. #27 OPEN.
-DESKTOP_AUTOMATION_OCCURRENCES.md/CURRENT_STATE documentan límites/evidencia.
+Push hasta Desktopbc98e86 cumplido y Ecosystem41728428892 SUCCESS (fix pytz
+incluido); Webddb5347 sigue publicado/CI verde.635 Edge por plataforma con skips
+previos,86 focales, contratos/compile/diff PASS; Debian de prueba extraído/canónico
+verificado sin instalación. Falta publicar/verificar esta nueva CI y paquetes.
+Después cursor/reserva transaccionales/reinicio/rollback/bajas; luego contrato
+actor/autoridad/arbitraje y composición. Cámara real y aceptación A13–A18 siguen
+pendientes; A19–A21 después de Desktop. #27 OPEN. Detalle operativo en
+DESKTOP_AUTOMATION_PLANNING_DESIGN.md y CURRENT_STATE.
 
 ## Checkpoint anterior de cámara, publicado
 

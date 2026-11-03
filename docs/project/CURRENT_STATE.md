@@ -5,49 +5,53 @@ Desktop/Fase31 vuelve a ser la prioridad; A19–A21 van después de cerrar ese
 bloque y continúan siendo requisitos de cierre de #27. Los apartados de pausa
 inferiores son históricos. No iniciar otro refinamiento general de interfaces.
 
-**Registro de ocurrencias — 2026-11-03, LOCAL8f6851b + corrección CI eafed4c.**
-Push autorizado cumplido: Webddb5347 a origin/feature-valencia y Desktop hasta
-6089fe0 a origin/feature/db-v2. Web41658451951 SUCCESS sobre
- ddb534796f0fc8215185f7fd08eb6b6de0343c0e. Ecosystem41658512922 FAILED sobre
-6089fe0382863e47613e29bce1a5461663824ba6 DESPUÉS de pasar609 Edge: contenedor
-mínimo C++ no tiene pytz y el import global nuevo lo exigía sin usar calendarios.
-Corrección LOCALeafed4c carga pytz al validar zona, conservando versión/locks y
-validación IANA. Regresión aislada sin site-packages demuestra import mínimo y
-rechazo explícito al validar calendario sin dependencia. No paquetes nuevos en
-ese contenedor ni pruebas omitidas para esconder el fallo. Falta CI del fix.
+**Planificación pura de calendarios — 2026-11-03, LOCAL5e6838a.**
+Push autorizado eafed4c/8f6851b/bc98e86 cumplido. Ecosystem41728428892 SUCCESS
+sobrebc98e86c533d5b3eeaf57af1bbcfb8f2c19be422: corregido el import pytz del
+peer C++ mínimo. Webddb5347 sigue publicado con su CI41658451951 SUCCESS.
+No atribuir ese verde a los cambios locales nuevos ni dar #27 por terminada.
 
-LOCAL8f6851b: migración11 aditiva en SQLite EventStore existente, registro único
-por UUID de calendario/instante UTC (identidad excluye versión como Core).
-Transacción del owner, definición activa/versionada y revisión actual exigidas;
-registro/journal atómicos, snapshot/hash/fechas originales, duplicado devuelve
-None sin renovar ni recapturar. Rebasar misfire existente queda skipped; frontera
-exacta incluida. Edición/baja/reinicio no recrean registro; corrupción explícita.
-Core10 y contratos compartidos intactos. Sin otro scheduler/DB/worker/outbox.
-ALCANCE: reserva interna preparada, NO admisión física, permiso, envío, ACK ni
-replay. Aún no planner/cursor, composición ni ejecución de horarios por este
-registro. No cambiar actor a smart_rule/external ni mantener dos ejecutores.
+DEC-097 ACEPTADA por respuesta explícita del usuario: primera recepción o
+versión editada empieza al recibir, incluyendo instante exacto y omitiendo
+anteriores. Calendario ya instalado conserva cursor/tolerancia tras corte o
+reinicio. Ejemplo10:00 recibido10:02 no enciende atrasado; si ya estaba instalado
+antes, conserva su pendiente dentro de misfire. No volver a pedir esa decisión.
 
-Verificado:11 pruebas nuevas de registro;620 Edge por plataforma PASS con skips
-previos:Windows565/55 skips70.189s, Linux611/9 skips60.494s. Regresión de import
-se añadió después y pasó aparte Windows0.220s/Linux0.612s:621 casos únicos por
-plataforma. Simulación integral PASÓ7 etapas:18 protocolo, Edge, runtime/traza C++
-39 frames, peer C++2 y2374 Desktop/8 skips399.768s sobre Core temporal. Upgrade
-10→11/fresh/rollback y guarda futura12 PASS.9 tests contratos/pins y9 verificaciones
-canónicas PASS; compile/diff PASS. Logs workspace .artifacts/recovery-20261103/
-automation-occurrences-*.txt y evidence.json; el log de etapas integral no captura
-toda la salida de tests hijos (se mostró en consola). Sin HIL, DB persistente,
-credenciales/Jetson/servidor ni fuentes Firmware/Legacy alteradas.
+LOCAL5e6838a mueve ScheduleCalculator SIN cambiar algoritmo a Edge domain;
+services conserva import Desktop, y builder Debian instala el mismo archivo
+canónico en services. SHA normalizado3d12ff027efef8a88b6f602c644ea0ef256a29f11d87b8a740b353ed627ab2af.
+Pasos puros de cursor validan definición/versión/hash, instante/cronología UTC,
+DST/días, frontera misfire y salto desde now sin recorrer backlog. Idle conserva
+cursor sin renovar reloj; retroceso respecto al último avance falla tipado.
+Due significa elegibilidad temporal, NO admisión/actuación. No worker compuesto.
 
-Git antes del commit documental: Desktop limpio en8f6851b, con eafed4c/8f6851b
-locales; Webddb5347 publicado y Mobile196229b sin cambios. Siguiente exacto:
-pedir push de esos commits y esta continuidad a origin/feature/db-v2, verificar
-CI propia, cerrar diseño del primer horario/cursor y su cálculo UTC/DST para
-conectar planificación, reserva y admisión en el mismo coordinador. Conservar
-política vigente sin reproducir backlog viejo; resolver primera activación,
-prioridades frente a umbrales y procedencia/autoridad antes de WRITE. Reutilizar
-el cálculo probado sin hacer depender Edge de UI/DB central. Cámara local real,
-A13–A18/aceptación pendientes; A19–A21 después del bloque Desktop. #27 OPEN.
-Detalle: DESKTOP_AUTOMATION_OCCURRENCES.md; registrado no significa ejecutado.
+Recepción se mide DESPUÉS de descargar/validar todas las páginas con seis
+decimales; no al iniciar HTTP/esperar lock, ni redondeando hacia un once
+vencido. Igual versión conserva installed_at aunque otro calendario cambie
+revisión; versión nueva recibe fecha nueva. SQL/store/owner existentes; sin
+nuevo schema (SQLite11/Core10), API, actor físico, flags o daemon. Cursor durable
+NO implementado aún. DESKTOP_AUTOMATION_PLANNING_DESIGN.md concreta la siguiente
+transacción de estado/cursor/reserva, sin activar órdenes por metadata.
+
+Verificado:635 Edge por plataforma, Windows580 PASS/55 skips77.487s yLinux626
+PASS/9 skips64.884s, omisiones previas.14 casos nuevos Edge:12 planificación y2
+recepción.86 focales Desktop/calendario/packaging PASS1.055s;9 tests contratos/
+pins y9 verificaciones canónicas PASS; compile/diff PASS. Debian amd64 de prueba
+construido/extraído sin red, módulo byte-idéntico e import/cálculo DST sin Edge
+en artefacto. No instalación/runtime Qt/ARM64 real acreditados. Al publicar,
+Linux-package verificará targets por cambios en services/builder/path canónico.
+Logs workspace .artifacts/recovery-20261103/automation-planning-*.txt. No cambios
+en DB persistente, secretos, Jetson, servidor o hardware; sin HIL.
+
+Git antes de continuidad: Desktop limpio en5e6838a, Webddb5347 yMobile196229b
+limpios/sin cambios. Pendiente publicar5e6838a y este checkpoint. Siguiente exacto:
+pedir push Desktop origin/feature/db-v2, verificar CI propia Ecosystem/paquetes,
+e implementar cursor durable en SQLite existente: inicialización por versión,
+avance/reserva atómicos del owner, CAS de versión/cursor y reinicios/rollback/
+bajas. Propuesta SQLite12 aún NO aplicada; Core10 intacto. Después resolver actor
+calendario/autoridad/arbitraje, retirar ejecutor anterior del sitio y componer.
+A13–A18/cámara local real/aceptación siguen pendientes; A19–A21 después de
+Desktop. #27/Fase31 OPEN. No más inventario USB salvo fallo nuevo.
 
 ## Checkpoint anterior: copia local, publicada
 

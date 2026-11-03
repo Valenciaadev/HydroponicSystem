@@ -2,20 +2,20 @@
 
 Actualizado: 2026-11-03
 
-Unidad actual LOCAL8f6851b: registro durable de ocurrencias en SQLite11
-existente, único por calendario/instante, definición/versión/revisión originales,
-reserva/journal bajo transacción del owner y sin replay ni actuación. Core10
-intacto.620 Edge por plataforma con skips previos más regresión import focal,
-2374 Desktop/8 skips y simulación integral7 etapas PASS. Falta planner/cursor,
-admisión/runner, composición y aceptación física. No otro scheduler en UI.
+Unidad actual LOCAL5e6838a: cálculo UTC/DST canónico compartido y pasos puros
+de cursor con DEC-097 aceptada: comenzar al recibir nueva versión, sin recuperar
+anteriores; cursor instalado conserva tolerancia/reinicio. Recepción completa
+con microsegundos y primera recepción por versión preservada. Sin persistencia
+de cursor/composición/actuación todavía. SQLite11/Core10 intactos.
 
-Push hasta Webddb5347/Desktop6089fe0 cumplido. Web41658451951 SUCCESS;
-Ecosystem41658512922 FAILED por import global de pytz en contenedor mínimo C++.
-LOCALeafed4c corrige carga al validar zona, sin saltarse IANA o añadir paquetes
-al peer. Publicar corrección/registro/continuidad y verificar CI propia. Después
-cerrar primer horario/cursor con UTC/DST, prioridades y autoridad original antes
-de WRITE. Cámara local real/A13–A18 pendientes; A19–A21 después de Desktop.
-#27 OPEN; DESKTOP_AUTOMATION_OCCURRENCES.md y CURRENT_STATE detallan evidencia.
+Push hasta Desktopbc98e86 cumplido y Ecosystem41728428892 SUCCESS.635 Edge por
+plataforma con skips previos y86 focales PASS, contratos/compile/diff PASS;
+Debian amd64 de prueba extraído/canónico/standalone verificado, sin instalación.
+Publicar/verificar CI propia de esta unidad (también paquetes) y continuar
+cursor/reserva transaccionales, reinicios/rollback/bajas; luego actor/autoridad/
+arbitraje y composición. DESKTOP_AUTOMATION_PLANNING_DESIGN.md contiene el
+contrato interno propuesto, sin schema12 implementado aún. Cámara local real/
+A13–A18 pendientes; A19–A21 después de Desktop. #27 OPEN.
 
 ## Checkpoints anteriores
 
