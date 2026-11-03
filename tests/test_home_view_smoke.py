@@ -66,7 +66,7 @@ class HomeViewSmokeTests(unittest.TestCase):
 
         self.assertEqual(home.stacked_layout.count(), 8)
         self.assertIs(home.stacked_layout.widget(6), home.automation_widget)
-        self.assertTrue(home.content_scroll.widgetResizable())
+        self.assertIs(home.stacked_layout.widget(0), home.summary_widget)
         self.assertTrue(home.sidebar_scroll.widgetResizable())
         self.assertEqual(
             home.sidebar_scroll.horizontalScrollBarPolicy(),

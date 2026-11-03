@@ -156,4 +156,5 @@ class PreferencesTests(unittest.TestCase):
                     for _, timestamp, _ in home.summary_widget.card_labels.values():
                         timestamp.setText("2026-10-10 12:44:07")
                     QTest.qWait(20)
-                    self.assertEqual(home.content_scroll.horizontalScrollBar().maximum(), 0)
+                    view = home.summary_widget
+                    self.assertLessEqual(view.minimumSizeHint().width(), view.width())

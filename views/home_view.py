@@ -327,8 +327,9 @@ class HomeView(QWidget):
                 **({'api_source': api_ports.smart_rules, 'api_controller': api_ports.smart_rule_writer}
                    if api_ports is not None else {}))
 
-        self.content_scroll = self._scroll_page(self.summary_widget)
-        self.stacked_layout.addWidget(self.content_scroll)
+        # Inicio is a bounded dashboard: its panels share the available height.
+        # A scroll wrapper instead follows Matplotlib's preferred canvas size.
+        self.stacked_layout.addWidget(self.summary_widget)
         self.stacked_layout.addWidget(self.actuator_widget)
         self.stacked_layout.addWidget(self.sensor_widget)
         self.stacked_layout.addWidget(self._scroll_page(self.history_widget))

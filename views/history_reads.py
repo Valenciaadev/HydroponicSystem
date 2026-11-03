@@ -90,7 +90,6 @@ class HistoryReadLifecycle:
         self.table.clearContents()
         self.table.setRowCount(0)
         self.table.hide()
-        self.table_title.hide()
         self.empty_table_state.show()
         self.previous_button.hide()
         self.next_button.hide()

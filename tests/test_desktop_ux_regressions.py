@@ -257,12 +257,12 @@ class DesktopUxRegressionTests(unittest.TestCase):
         self.assertFalse(view.graphics_empty_state.isHidden())
         self.assertTrue(view.table.isHidden())
         self.assertFalse(view.empty_table_state.isHidden())
-        self.assertTrue(view.table_title.isHidden())
+        self.assertFalse(any(label.text() == "Registro de datos" for label in view.findChildren(QLabel)))
         self.assertEqual(
             view.empty_table_state.sizePolicy().verticalPolicy(),
             QSizePolicy.Expanding,
         )
-        self.assertGreaterEqual(view.empty_table_state.minimumHeight(), 430)
+        self.assertGreaterEqual(view.empty_table_state.minimumHeight(), 180)
         self.assertFalse(view.pdf_button.isEnabled())
 
     def test_automation_content_is_wrapped_and_refresh_is_a_button(self):

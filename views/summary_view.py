@@ -184,7 +184,7 @@ class SummaryView(QWidget):
             self.graph_canvas_top,
             "Promedio de mediciones",
         )
-        graph_panel.setMinimumHeight(240)
+        graph_panel.setMinimumHeight(210)
         # FIN DE LA GRÁFICA DE BARRAS //////////////////////
 
         # 2.3 RECUADRO PARA LA CÁMARA //////////////////////
@@ -236,7 +236,7 @@ class SummaryView(QWidget):
             self.graph_canvas_bottom,
             "Mediciones recientes",
         )
-        recent_panel.setMinimumHeight(240)
+        recent_panel.setMinimumHeight(210)
         self.graphs_panel = QWidget()
         graphs_layout = QVBoxLayout(self.graphs_panel)
         graphs_layout.setContentsMargins(0, 0, 0, 0)
@@ -258,7 +258,7 @@ class SummaryView(QWidget):
             card = QFrame()
             card.setProperty("uiCard", True)
             card.setMinimumWidth(0)
-            card.setMinimumHeight(132)
+            card.setMinimumHeight(112)
             card.setStyleSheet("background-color: #29253D; border: 1px solid #403A59; border-radius: 12px;")
             gauge_layout = QVBoxLayout(card)
             gauge_layout.setContentsMargins(6, 6, 6, 6)
@@ -341,6 +341,18 @@ class SummaryView(QWidget):
                 title,
                 f"{message}. La gráfica aparecerá cuando HydroBox reciba mediciones.",
             )
+
+        # The dashboard heading already names the graph. Give the plot the
+        # remaining space and recompute its labels when the canvas is resized.
+        if hasattr(widget, 'figure'):
+            widget.setMinimumSize(0, 0)
+            widget.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
+            for axis in widget.figure.axes:
+                axis.set_title('')
+                axis.tick_params(labelsize=8)
+                axis.xaxis.label.set_fontsize(9)
+                axis.yaxis.label.set_fontsize(9)
+            widget.figure.set_tight_layout({'pad': .7})
 
         panel = QFrame()
         panel.setProperty("uiCard", True)
@@ -464,9 +476,9 @@ class SummaryView(QWidget):
 
             QLabel { qproperty-alignment: AlignCenter; }
         """)
-        card.setMinimumSize(150, 160)
+        card.setMinimumSize(150, 132)
         card.setMaximumHeight(210)
-        card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Maximum)
 
         # Diccionario de tooltips dinámicos
         if not hasattr(self, "tooltips_dict"):
@@ -1091,7 +1103,7 @@ class SummaryView(QWidget):
             if any(widget.property("presentationFailed") for widget, _title in widgets):
                 self._api_graph_data = ("render-error",)  # The next timer retries rendering even for unchanged data.
         for old, new in zip(self._graph_panels, replacements):
-            new.setMinimumHeight(240)
+            new.setMinimumHeight(210)
             self._graphs_layout.replaceWidget(old, new)
             old.hide()
             old.deleteLater()

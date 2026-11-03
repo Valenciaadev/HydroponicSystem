@@ -53,7 +53,7 @@ class Parent(QWidget):
 
 
 @contextmanager
-def build_home(size, *, is_admin=True):
+def build_home(size, *, is_admin=True, charts=None):
     """Use real views with isolated repository boundaries, never a persistent DB."""
     with ExitStack() as stack:
         changes = {
@@ -83,8 +83,14 @@ def build_home(size, *, is_admin=True):
             changes[f"views.history_view.{name}"] = []
         for target, value in changes.items():
             stack.enter_context(patch(target, return_value=value))
-        stack.enter_context(patch("views.summary_view.create_bar_graph", side_effect=lambda: QLabel("Sin datos")))
-        stack.enter_context(patch("views.summary_view.create_line_graph", side_effect=lambda: QLabel("Sin datos")))
+        if charts is None:
+            bar = line = lambda: QLabel("Sin datos")
+        else:
+            from models.database import create_bar_graph, create_line_graph
+            bar = lambda **kwargs: create_bar_graph(averages=kwargs.get('averages', charts[0]))
+            line = lambda **kwargs: create_line_graph(rows=kwargs.get('rows', charts[1]))
+        stack.enter_context(patch("views.summary_view.create_bar_graph", side_effect=bar))
+        stack.enter_context(patch("views.summary_view.create_line_graph", side_effect=line))
         parent = Parent()
         if not is_admin:
             parent.current_user = {**parent.current_user, "role_key": "operator"}
@@ -137,7 +143,8 @@ class VisualReviewTests(unittest.TestCase):
                 self.assertEqual(home.sidebar_scroll.verticalScrollBar().maximum(), 0)
                 for button in (home.btn_users, home.btn_smart_rules):
                     self.assertGreaterEqual(button.width(), button.sizeHint().width())
-                self.assertEqual(home.content_scroll.verticalScrollBar().maximum(), 0)
+                self.assertIs(home.stacked_layout.widget(0), home.summary_widget)
+                self.assertEqual(home.summary_widget.findChildren(QScrollArea), [])
                 self.assertEqual(home.summary_widget.responsive_card_columns, 6)
                 self.assertEqual(home.summary_widget.camera_frame.width(), home.summary_widget.monitor_panel.width())
                 self.assertEqual([user["id"] for user in home.user_management_widget.all_users], [8])

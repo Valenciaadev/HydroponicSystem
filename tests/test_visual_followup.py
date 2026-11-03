@@ -118,11 +118,11 @@ class VisualFollowupTests(unittest.TestCase):
                 self.assertGreaterEqual(view.camera_frame.width(), 520)
                 self.assertEqual(view.camera_frame.width(), view.monitor_panel.width())
                 for sensor_card in view.cards.values():
-                    self.assertGreaterEqual(sensor_card.height(), 160)
+                    self.assertGreaterEqual(sensor_card.height(), sensor_card.minimumSizeHint().height())
                 self.assertEqual(len(view.gauge_cards), 6)
                 self.assertEqual(len(set(view.gauge_cards.values())), 6)
                 for title, card in view.gauge_cards.items():
-                    self.assertGreaterEqual(card.height(), 132)
+                    self.assertGreaterEqual(card.height(), view.gauges[title].height() + 12)
                     self.assertIs(view.gauges[title].parentWidget(), card)
                     self.assertFalse(view.gauges[title].valid)
                     top = card.mapTo(view, card.rect().topLeft()).y()
@@ -130,7 +130,8 @@ class VisualFollowupTests(unittest.TestCase):
                     self.assertGreater(top, bottom)
                 self.assertIn("border: 1px solid white", view.camera_frame.styleSheet())
                 self.assertFalse(any("Abrir en pantalla" in label.text() for label in view.findChildren(QLabel)))
-                self.assertEqual(home.content_scroll.verticalScrollBar().maximum(), 0)
+                self.assertEqual(view.findChildren(QScrollArea), [])
+                self.assertLessEqual(view.height(), home.height())
 
     def test_utilities_are_outside_navigation_and_anchored_bottom_left_for_both_roles(self):
         for admin in (False, True):

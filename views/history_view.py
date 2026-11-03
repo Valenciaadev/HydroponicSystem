@@ -10,6 +10,7 @@ from PyQt5.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QHeaderView,
+    QLayout,
     QLabel,
     QMessageBox,
     QPushButton,
@@ -250,13 +251,13 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
         self.read_progress.setMaximumHeight(4)
         self.read_progress.hide()
         self.history_layout.addWidget(self.read_progress)
-        self.history_layout.addLayout(self.history_sections_layout)
-        self.history_layout.addStretch(1)
+        self.history_layout.addLayout(self.history_sections_layout, 1)
 
         layout.addWidget(history_frame)
 
         self.pdf_button.clicked.connect(self.generate_pdf)
         self.populate_history_sections()
+        self.history_sections_layout.addStretch()
         self.filter_combo.setCurrentText("Mes anterior")
         self.populate_table()
 
@@ -288,10 +289,7 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
         record_layout = QVBoxLayout(self.record_frame)
         record_layout.setContentsMargins(20, 18, 20, 20)
         record_layout.setSpacing(14)
-        record_layout.setAlignment(Qt.AlignCenter)
-
-        self.table_title = QLabel("Registro de datos")
-        self.table_title.setObjectName("Subtitle")
+        record_layout.setSizeConstraint(QLayout.SetMinimumSize)
 
         self.table = QTableWidget()
         self.table.setColumnCount(7)
@@ -319,15 +317,13 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
         self.table.setShowGrid(False)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        self.table.setMinimumHeight(430)
+        self.table.setMinimumHeight(220)
 
-        record_layout.addWidget(self.table_title, alignment=Qt.AlignCenter)
-        record_layout.addSpacing(20)
         self.empty_table_state = EmptyStateCard(
             "No hay mediciones en este periodo",
             "Los registros aparecerán aquí cuando HydroBox reciba datos para el filtro seleccionado.",
         )
-        self.empty_table_state.setMinimumHeight(430)
+        self.empty_table_state.setMinimumHeight(220)
         self.empty_table_state.setSizePolicy(
             QSizePolicy.Expanding,
             QSizePolicy.Expanding,
@@ -457,6 +453,7 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
                 content_frame.setMinimumHeight(260)
                 content_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
                 content_layout = QVBoxLayout(content_frame)
+                content_layout.setSizeConstraint(QLayout.SetMinimumSize)
                 content_layout.setContentsMargins(20, 16, 20, 20)
                 content_layout.setSpacing(12)
 
@@ -521,6 +518,7 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
                 graphics_container = QWidget()
                 graphics_container.setStyleSheet("background-color: #1f2232;")
                 graphics_layout = QVBoxLayout(graphics_container)
+                graphics_layout.setSizeConstraint(QLayout.SetMinimumSize)
                 graphics_layout.setContentsMargins(8, 0, 8, 8)
                 graphics_layout.setSpacing(14)
 
@@ -533,7 +531,7 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
                 # Añadir el contenedor al layout principal
                 content_layout.addWidget(header_widget)
                 content_layout.addWidget(self.graphics_empty_state)
-                content_layout.addWidget(graphics_container)
+                content_layout.addWidget(graphics_container, 1)
                 self.graphics_container = graphics_container
                 if not self._defer_load:
                     self._ensure_history_canvases()
@@ -542,7 +540,7 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
                 arrow_button.clicked.connect(lambda checked, frame=content_frame, button=arrow_button, mode=name:
                                             self.toggle_content_frame(frame, button, mode))
                 self.history_sections_layout.addWidget(outer_frame)
-                self.history_sections_layout.addWidget(content_frame)
+                self.history_sections_layout.addWidget(content_frame, 1)
                 content_frame.hide()
 
             else: # nombre == "Datos con tabla"
@@ -557,7 +555,7 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
                 arrow_button.clicked.connect(lambda checked, frame=table_content_frame, button=arrow_button, mode=name:
                                         self.toggle_content_frame(frame, button, mode))
                 self.history_sections_layout.addWidget(outer_frame)
-                self.history_sections_layout.addWidget(table_content_frame)
+                self.history_sections_layout.addWidget(table_content_frame, 1)
                 table_content_frame.hide()
 
             buttons_layout = QHBoxLayout()
@@ -610,15 +608,17 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
         try:
             with rc_context(self._history_chart_style()):
                 for _ in range(3):
-                    figure = Figure(figsize=(10, 4), facecolor='#1f2232')
+                    figure = Figure(figsize=(10, 4), facecolor='#1f2232', constrained_layout=True)
                     figures.append(figure)
                     widget = FigureCanvas(figure)
                     canvases.append(widget)
                     widget.setParent(self.graphics_container)
+                    widget.setMinimumSize(0, 180)
+                    widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
                     axes.append(figure.add_subplot(111))
                 orp = axes[0].twinx()
             for widget in canvases:
-                self.graphics_container.layout().addWidget(widget)
+                self.graphics_container.layout().addWidget(widget, 1)
             self.fig1, self.fig2, self.fig3 = figures
             self.canvas1, self.canvas2, self.canvas3 = canvases
             self.ax1, self.ax2, self.ax3 = axes
@@ -692,7 +692,7 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
                 values, labels = get_monthly_averages(months, strict=True), get_date_ranges(months=months)
             self._ensure_history_canvases()
             with rc_context(self._history_chart_style()):
-                draw_history_graphs(self, filter_name, values, labels)
+                self._prepare_history_graphs({'filter': filter_name, 'values': values, 'labels': labels})
                 for canvas_widget in (self.canvas1, self.canvas2, self.canvas3):
                     canvas_widget.draw()
             self._drawn_history_snapshot = snapshot
@@ -707,6 +707,10 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
 
     def _prepare_history_graphs(self, snapshot):
         draw_history_graphs(self, snapshot['filter'], snapshot['values'], snapshot['labels'])
+        # Leave room for numeric annotations above/below the samples, away
+        # from each plot's title and date labels. PDF uses its own layout.
+        for axis in (self.ax1, self.ax1_orp, self.ax2, self.ax3):
+            axis.margins(y=.22)
 
     def _set_dual_axis_legend(self):
         handles_left, labels_left = self.ax1.get_legend_handles_labels()
@@ -781,7 +785,6 @@ class HistoryView(HistoryPDFLifecycle, HistoryReadLifecycle, HistoryGraphLifecyc
         has_data = bool(self.all_data)
         self.table.setVisible(has_data)
         self.empty_table_state.setVisible(not has_data)
-        self.table_title.setVisible(has_data)
 
         for i, row in enumerate(page_data):
             for j, value in enumerate(row):
