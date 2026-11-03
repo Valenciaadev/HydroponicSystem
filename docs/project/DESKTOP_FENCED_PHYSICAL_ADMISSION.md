@@ -52,6 +52,20 @@ podría haber llegado al controlador aunque falte su respuesta.
 
 ## Límite de integración
 
+Reanudación auditada el2026-11-03 tras la presentación: los25 casos de este
+coordinador pasan otra vez con peer simulado/SQLite efímera (5.995s). No se ha
+activado la ruta. `composition.py` ya entrega el mismo `DesktopCommandIngress`
+a `MqttIntentIngress` para MQTT/HTTPS y conserva el mismo coordinador para
+`CommandRecoveryWorker` y `SmartRuleRunner`; no falta otro servicio o cola.
+El siguiente bloque debe transportar la referencia durable completa hasta
+`submit_fenced`, cubrir duplicados entre transportes, desconexión/ACK/reinicio
+y bloquear el despacho payload-only de OTRO UUID sobre el mismo actuador.
+La guarda actual por UUID no cubre esa última vía: `submit` todavía termina
+en `serial.send` sin la precondición original. No basta con cambiar una llamada
+en MQTT para habilitar el flujo. La exclusión debe respetar safety y la
+recuperación de intentos inciertos, sin inventar rechazo/ACK ni reintentar
+actuaciones antiguas. Esta auditoría no amplía el contrato ni habilita hardware.
+
 `MqttIntentIngress` sigue dejando un match v2 en received; todavía no invoca
 esta preparación. El método nuevo se ejercita directamente en pruebas. No se
 añadió un flag para activar una ruta parcialmente verificada.

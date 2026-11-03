@@ -1,5 +1,37 @@
 # HydroBox — Estado actual
 
+**REANUDACIÓN #27 — 2026-11-03, revisión de presentación terminada por el usuario.**
+Desktop/Fase31 vuelve a ser la prioridad; A19–A21 van después de cerrar ese
+bloque y continúan siendo requisitos de cierre de #27. Los apartados de pausa
+inferiores son históricos. No iniciar otro refinamiento general de interfaces.
+
+Recuperación desde HEAD fd04d84: Web/Mobile limpios; Desktop conservaba el
+ajuste de Inicio/Historial sin commit y dos pruebas antiguas sin resultado final.
+No había staging. Se terminó su verificación sin descartar cambios ni repetir
+la suite completa. Inicio ahora es una página acotada, sin QScrollArea; gráficos
+reales y reemplazos API ceden altura y ajustan etiquetas. A 1920x1080/125% caben
+ambos gráficos/cámara/seis indicadores, también con fuente de interfaz120%.
+Historial reserva espacio para títulos/fechas/anotaciones y conserva su scroll;
+tabla flexible, paginación debajo y texto «Registro de datos» retirado junto a
+sus referencias. Guardado en8d58266; nuevo caso real de layout registrado en la CI existente.
+Verificado ahora:148 UI/API PASS94.204s;37 layout/cooperación/PDF PASS32.421s;
+compile/diff PASS. El caso PDF previamente fallido pasa aislado y en el bloque
+actual, sin relajar límites/skips; no afirmar una causa del fallo antiguo.
+Capturas1920x1080/DPR1.25 originales en .artifacts/desktop-layout-20261026/final-125/;
+logs nuevos en .artifacts/recovery-20261103/. Solo fixtures/DB temporales;
+sin cambiar Main, datos persistentes, credenciales ni hardware.
+
+Checkpoint funcional conservado: b2a0907/328e96d preparan admisión física v2.
+Sus25 pruebas de peer simulado volvieron a pasar5.995s. Auditoría de composición:
+MQTT/HTTPS comparten MqttIntentIngress; command-recovery y SmartRuleRunner usan
+el MISMO coordinador. Matching v2 todavía queda received y no hay WRITE humano.
+Siguiente: publicar/verificar el checkpoint pendiente, luego integrar la entrada
+MQTT/HTTPS/recovery sin perder el envelope original y excluir bypass v1/legacy
+en ese mismo escritor antes de activar el recorrido. Ver
+DESKTOP_FENCED_PHYSICAL_ADMISSION.md. Sin cambio de contrato/protocolo ni servicios
+nuevos. Git remoto consultado:14 commits Desktop y10 Web pendientes antes de
+este cierre; cero commits detrás. Push conserva su autorización específica.
+
 **SCADA WEB — alineación de conexiones, 2026-10-26.**
 Web local e17a867; pendiente de publicación.
 Depósitos/peristálticas 15–16px más abajo y puertos ajustados. Corregido filtro
