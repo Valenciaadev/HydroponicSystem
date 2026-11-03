@@ -8,6 +8,10 @@ PACKAGING = ROOT / "packaging" / "linux"
 
 
 class LinuxPackagingTests(unittest.TestCase):
+    def test_canonical_calendar_changes_trigger_both_package_jobs(self):
+        workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
+        self.assertEqual(workflow.count('      - "edge/src/hydrobox_edge/domain/schedule_calculator.py"'), 2)
+
     def test_api_user_forms_run_in_both_jobs_and_trigger_ci(self):
         workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(

@@ -12,6 +12,10 @@ from ..ports.central_api import CentralApi
 from ..ports.event_store import EventStore
 
 
+def _receipt_time() -> datetime:
+    return datetime.now(timezone.utc)
+
+
 @dataclass(frozen=True)
 class AutomationPullResult:
     received: int
@@ -26,8 +30,7 @@ class AutomationFeedCoordinator:
         self._pull_lock = asyncio.Lock()
 
     async def pull_once(self, *, now: datetime | None = None) -> AutomationPullResult:
-        clock = now or datetime.now(timezone.utc)
-        if clock.tzinfo is None or clock.utcoffset() is None:
+        if now is not None and (not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None):
             raise ValueError("Automation feed clock must be timezone-aware")
         async with self._pull_lock:
             known_revision = self._store.metadata(REVISION_KEY)
@@ -66,9 +69,12 @@ class AutomationFeedCoordinator:
                     last_uuid = definition["rule_uuid"]
                     definitions.append(definition)
                 if page.next_cursor is None:
+                    # Receipt is after the complete download, not before waiting
+                    # on HTTP or the pull lock. Preserve the microsecond boundary.
+                    clock = now if now is not None else _receipt_time()
                     changed = self._store.replace_automations(
                         definitions,
-                        updated_at=clock.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+                        updated_at=clock.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z"),
                         revision=snapshot_revision,
                         expected_revision=known_revision,
                     )

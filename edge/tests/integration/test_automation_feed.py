@@ -65,6 +65,16 @@ class StoreFixture:
 
 
 class AutomationStoreTests(StoreFixture, unittest.TestCase):
+    def test_other_calendar_updates_preserve_first_receipt_for_the_unchanged_version(self):
+        self.install([rule(1), rule(2)])
+        later = "2026-11-03T12:01:00.000Z"
+        self.store.replace_automations([rule(1), rule(2, 2)], updated_at=later,
+                                      revision="b" * 64, expected_revision="a" * 64)
+        with closing(sqlite3.connect(self.path)) as db:
+            receipts = dict(db.execute("SELECT rule_uuid, installed_at FROM automation_definitions_local"))
+        self.assertEqual(receipts, {rule(1)["rule_uuid"]: STAMP, rule(2)["rule_uuid"]: later})
+        self.assertEqual(list(self.store.automations()), [rule(1), rule(2, 2)])
+
     def test_all_action_and_schedule_definitions_survive_restart_without_commands(self):
         self.install(GOLDEN)
         self.store.close()
@@ -195,8 +205,37 @@ class AutomationFeedTests(StoreFixture, unittest.IsolatedAsyncioTestCase):
         self.assertEqual((result.received, result.changed), (2, True))
         self.assertEqual(api.calls, [(None, None), ("next", None)])
         self.assertEqual(self.store.metadata("sync.smart_rules.revision.v1"), "f" * 64)
-        self.assertEqual(list(self.store.journal_events())[0]["payload"]["installed_at"], STAMP)
+        self.assertEqual(list(self.store.journal_events())[0]["payload"]["installed_at"], "2026-11-03T12:00:00.000000Z")
         self.assertEqual(list(self.store.automations()), [rule(1), rule(2)])
+
+    async def test_receipt_is_after_all_pages_and_does_not_round_into_a_past_once(self):
+        from hydrobox_edge.domain.automation_planning import initialize_cursor
+        definition = deepcopy(GOLDEN[1])
+        due = datetime.fromisoformat(definition["schedule"]["once_at"].replace("Z", "+00:00"))
+        received = due + timedelta(microseconds=1)
+        completed = False
+
+        async def fetch(cursor, revision):
+            nonlocal completed
+            if cursor is None:
+                return AutomationPage([deepcopy(GOLDEN[0])], "next", "a" * 64)
+            self.assertEqual(cursor, "next")
+            completed = True
+            return AutomationPage([definition], None, "a" * 64)
+
+        def clock():
+            self.assertTrue(completed, "receipt clock read before the download completed")
+            return received
+
+        api = ScriptedApi()
+        api.fetch_automations = fetch
+        with patch("hydrobox_edge.application.automation_feed._receipt_time", side_effect=clock):
+            await AutomationFeedCoordinator(store=self.store, central_api=api).pull_once()
+        with closing(sqlite3.connect(self.path)) as db:
+            stamp = db.execute("SELECT installed_at FROM automation_definitions_local").fetchone()[0]
+        self.assertEqual(stamp, "2026-11-04T12:00:00.000001Z")
+        cursor = initialize_cursor(definition, received_at=datetime.fromisoformat(stamp.replace("Z", "+00:00")))
+        self.assertIsNone(cursor.next_due_at)
 
     async def test_valid_not_modified_preserves_copy_and_journal(self):
         self.install([rule()])

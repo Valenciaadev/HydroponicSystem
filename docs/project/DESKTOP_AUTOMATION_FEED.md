@@ -47,6 +47,9 @@ conservan la última copia completa. 304 exige revisión conocida idéntica, pri
 página sin contenido/continuación; no modifica el journal. Lock de pull serializa
 llamadas de esa instancia. La revisión esperada se comprueba de nuevo bajo la
 transacción SQLite, evitando que otro pull terminado sea sobrescrito en vuelo.
+DEC-097 fija recepción al completar/validar la descarga, con seis decimales UTC.
+Igual versión conserva su installed_at aunque otro calendario cambie la revisión;
+versión nueva recibe una fecha nueva. No reinicializar cursor por polling/reinicio.
 
 Migración10 del SQLite EventStore existente crea automation_definitions_local;
 no crea DB, worker, daemon o outbox alternativos. Última definición/versión/hash

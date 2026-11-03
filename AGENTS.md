@@ -80,6 +80,13 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   automática aún. No usar smart_rule/external para eludir contrato. Pytz2026.5
   igual a Desktop en locks Edge; Core10 intacto. Ver DESKTOP_AUTOMATION_FEED.md
   y DESKTOP_AUTOMATION_OCCURRENCES.md. Registro no equivale a admisión física.
+- DEC-097: primera recepción/versión editada empieza al recibir, incluyendo el
+  instante exacto, sin recuperar anteriores. Cursor ya instalado conserva su
+  tolerancia/reinicio. Cálculo UTC/DST compartido y pasos puros preparados en
+  Edge domain; services/schedule_calculator.py conserva import Desktop y el
+  builder Debian instala el archivo canónico. Sin persistencia/composición de
+  cursor aún. Recepción completa con microsegundos; igual versión no renueva
+  installed_at. Ver DESKTOP_AUTOMATION_PLANNING_DESIGN.md antes de conectar runner.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 
 ## Protección vigente

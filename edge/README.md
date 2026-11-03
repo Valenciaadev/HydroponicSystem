@@ -27,6 +27,11 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
   Duplicados no renuevan fechas ni crean otra reserva. Sin planner/admisión/runner
   compuestos; recorded no significa ejecución/ACK. Detalle en
   `../docs/project/DESKTOP_AUTOMATION_OCCURRENCES.md`.
+- Cálculo puro de horarios compartido con Desktop y pasos inmutables de cursor
+  preparados (DEC-097): primera versión empieza en su recepción completa,
+  versiones ya conocidas conservan su avance/tolerancia. Sin cursor durable ni
+  conexión al worker por esta unidad. Ver
+  `../docs/project/DESKTOP_AUTOMATION_PLANNING_DESIGN.md`.
 - Órdenes de reglas guardan intención/autor originales antes de I/O; Sync registra
   ese hecho en la misma API y guarda su recibo antes de exportar resultados.
   Respuesta perdida no reejecuta comandos. Outbox v8 añade enlace nullable a la

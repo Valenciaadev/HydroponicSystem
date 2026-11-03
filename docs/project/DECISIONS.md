@@ -1902,3 +1902,28 @@ de producto, contrato público, migración, WRITE ni hardware. Ver
 DESKTOP_FENCED_PHYSICAL_ADMISSION.md; exclusión global de bypass aún pendiente.
 
 Revisable: Yes
+
+
+## DEC-097 — Inicio de calendarios desde su recepción completa
+
+Status: Accepted
+
+Decision: Usuario elige explícitamente2026-11-03 comenzar al recibir un calendario
+por primera vez o una versión editada, sin recuperar horarios anteriores.
+Se incluye el instante exacto. Calendarios ya instalados conservan cursor y
+ventana de misfire tras reinicio/corte; no reinicializar por polling ni por
+cambios de otros calendarios.
+
+Reason: No encender una bomba atrasada al descargar por primera vez su horario.
+Recepción10:02 de un calendario10:00 inicia en el siguiente instante válido;
+un cursor ya instalado desde09:59 puede evaluar10:00 a10:02 dentro de su tolerancia.
+
+Consequences: Conservar primera recepción por versión; medirla después de todas
+las páginas y mantener microsegundos. once anterior queda agotado localmente,
+sin cambiar la definición central. El cálculo puro compartido conserva UTC/días
+ISO/DST existentes. Persistencia del cursor, reserva/admisión, arbitraje y retiro
+del motor anterior requieren integración/pruebas antes de activar ejecución.
+No nuevo permiso físico, contrato incompatible, deployment ni DB real por esta
+aceptación. Ver DESKTOP_AUTOMATION_PLANNING_DESIGN.md.
+
+Revisable: Yes

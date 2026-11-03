@@ -942,13 +942,16 @@ class SQLiteEventStore:
 
             self._execute("UPDATE automation_definitions_local SET is_active = 0")
             for identifier, (version, payload_json, digest) in prepared.items():
+                previous = current.get(identifier)
+                received_at = (previous["installed_at"] if previous is not None
+                               and previous["version"] == version else updated_at)
                 self._execute(
                     "INSERT INTO automation_definitions_local "
                     "(rule_uuid, version, payload_hash, payload_json, is_active, installed_at) "
                     "VALUES (?, ?, ?, ?, 1, ?) ON CONFLICT(rule_uuid) DO UPDATE SET "
                     "version = excluded.version, payload_hash = excluded.payload_hash, "
                     "payload_json = excluded.payload_json, is_active = 1, installed_at = excluded.installed_at",
-                    (identifier, version, digest, payload_json, updated_at),
+                    (identifier, version, digest, payload_json, received_at),
                 )
             self.set_metadata(REVISION_KEY, revision)
             self.append_journal("automations.snapshot_applied", {

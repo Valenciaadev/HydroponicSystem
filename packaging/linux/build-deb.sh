@@ -78,6 +78,9 @@ install -d "$APP_DIR" "$VENDOR_DIR" "$DOC_DIR" \
 for path in assets config controllers models services views; do
     cp -a "$SOURCE_ROOT/$path" "$APP_DIR/"
 done
+# Install the canonical pure module; packaged Desktop does not import Edge.
+install -m 0644 "$SOURCE_ROOT/edge/src/hydrobox_edge/domain/schedule_calculator.py" \
+    "$APP_DIR/services/schedule_calculator.py"
 install -m 0644 "$SOURCE_ROOT/main.py" "$APP_DIR/main.py"
 find "$APP_DIR" -type d -name __pycache__ -prune -exec rm -rf -- {} +
 find "$APP_DIR" -type f -name '*.pyc' -delete
