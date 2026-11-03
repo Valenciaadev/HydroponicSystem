@@ -31,11 +31,13 @@ SQLite temporal. Sin cámara física/Jetson/servidor ni DB persistente tocados.
 No cambio de API/serial/MQTT, schema/config/flags, nuevo proceso/cola/daemon.
 DESKTOP_LOCAL_CAMERA_FANOUT.md distingue el port interno de preview ya disponible.
 
-Siguiente: verificar/publicar esta unidad. Para elegir transporte/decoder/captura
-real se pidieron versiones JetPack/L4T y GStreamer al usuario; no fijar un perfil
-Jetson sin esa evidencia. Falta canal/autorización de vídeo, preview Desktop,
-adapters reales y aceptación. Se puede auditar/completar calendario headless
-existente mientras llega ese perfil; no inventar servicio ni otro scheduler.
+Siguiente: verificar/publicar esta unidad. Perfil recibido del usuario2026-11-03:
+L4T36.4.7/aarch64/oot y GStreamer1.20.3, documentado en
+DESKTOP_LOCAL_CAMERA_FANOUT.md. No prueba plugins/formatos ni captura real.
+Orin Nano no tiene NVENC según NVIDIA: no elegir encoder NVENC obligatorio.
+Falta inventario de plugins/V4L2, canal/autorización de vídeo, preview Desktop,
+adapters reales y aceptación. Se puede preparar calendario headless existente
+mientras llega el inventario; no inventar servicio ni otro scheduler.
 A13–A18 obligatorios; A19–A21 después del bloque Desktop. #27/Fase31 OPEN.
 
 Auditoría siguiente de calendario: Web conserva AutomationRepository/CRUD y

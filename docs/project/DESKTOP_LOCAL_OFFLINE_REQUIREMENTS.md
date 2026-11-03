@@ -43,7 +43,8 @@ La unidad siguiente de cámara separa captura única de demanda/publicación rem
 y port local en memoria, con584 Edge por plataforma PASS y límites en
 DESKTOP_LOCAL_CAMERA_FANOUT.md. No preview disponible por esa preparación:
 auth/canal/decoder/captura y WHIP reales siguen pendientes. Se solicitaron
-versiones JetPack/L4T/GStreamer antes de escoger el perfil de integración.
+versiones JetPack/L4T/GStreamer; ya recibidas:L4T36.4.7/ARM64 y
+GStreamer1.20.3. Falta inventario de plugins/caps antes de fijar integración.
 
 ## Alcance aceptado
 

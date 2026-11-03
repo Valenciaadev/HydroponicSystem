@@ -9,8 +9,8 @@ remotos como dos tareas acotadas, un frame pendiente. API/relay lentos no bloque
 captura local; expiración/rotación solo retiran publicación remota. Cierre drena
 captura/HTTP iniciado sin entregas tardías. No otro proceso/DB/listener/schema.
 584 Edge Windows529/55 skips yLinux575/9 skips PASS. Falta transporte/decoder/
-auth de preview Desktop y adapters reales según JetPack/GStreamer, versiones
-solicitadas al usuario. DESKTOP_LOCAL_CAMERA_FANOUT.md. Cortes inferiores históricos.
+auth de preview Desktop y adapters reales. Perfil recibido:L4T36.4.7/ARM64 y
+GStreamer1.20.3; faltan plugins/caps V4L2, no exigir encoder NVENC en Orin Nano. DESKTOP_LOCAL_CAMERA_FANOUT.md. Cortes inferiores históricos.
 
 Último corte:14de0da/f873176 PUBLICADOS, Ecosystem41616991076 SUCCESS.
 El temporizador causal/ancla durable y reglas por generación ya están publicados.

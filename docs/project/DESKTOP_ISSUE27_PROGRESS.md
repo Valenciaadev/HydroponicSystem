@@ -13,7 +13,8 @@ consumidor local; TTL/rotación/grant rechazado afectan solo remoto. Último fra
 no cola creciente, HTTP/captura iniciados drenados sin entregas tardías.15 nuevas,
 584 Edge:Windows529/55 skips,Linux575/9 skips previos PASS; compile/espejos PASS.
 No preview Desktop físico ya disponible: falta auth/transporte/decoder/adapters
-según JetPack/GStreamer (datos solicitados), provisión/HIL y aceptación. Detalle
+según inventario Jetson (recibidas L4T36.4.7/ARM64 y GStreamer1.20.3; faltan
+plugins/caps V4L2), provisión/HIL y aceptación. Detalle
 DESKTOP_LOCAL_CAMERA_FANOUT.md. Calendario headless se puede revisar mientras
 llega el perfil Jetson; A19–A21 después de Desktop. #27 OPEN.
 

@@ -5,7 +5,7 @@ Actualizado: 2026-11-03
 Última unidad LOCAL061f6e0: captura única/fan-out local y remoto independientes en
 CameraRuntime, sin otro daemon/DB/cola.15 pruebas nuevas,584 Edge Windows/Linux
 con skips previos PASS. Falta auth/transporte/decoder/preview Desktop y adapters
-reales; no elegir perfil sin versiones Jetson solicitadas al usuario. Después
+reales; recibidas L4T36.4.7/ARM64 y GStreamer1.20.3, faltan plugins/caps V4L2. Después
 calendario headless y aceptación A13–A18; A19–A21 conservan su orden. Control
 3371dc1/69f58a3 publicado; paquetes41639369277 SUCCESS/Ecosystem41639369271
 SUCCESS. CURRENT_STATE manda sobre los checkpoints históricos inferiores.

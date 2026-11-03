@@ -39,3 +39,30 @@ La nueva prueba de rotación exige mantener captura abierta y renovar solo el
 publisher; no es una relajación del TTL. El cierre bloquea nuevas publicaciones,
 espera la captura ya iniciada y no entrega su frame tardío. La consulta HTTP
 iniciada se drena al cancelar su wrapper; su respuesta no se convierte en grant.
+
+## Perfil Jetson recibido — 2026-11-03
+
+Evidencia aportada por el usuario, no inspección remota ni prueba de captura:
+L4T R36 REVISION4.7 (36.4.7), EABI aarch64, kernel_variant oot;
+GStreamer/gst-inspect1.20.3. NVIDIA identifica36.4.7 como actualización de la
+rama JetPack6; esto no demuestra instalación completa del metapaquete JetPack.
+La guía multimedia R36 documenta GStreamer1.20. No pedir reinstalación para
+continuar el diseño ni cambiar versiones/OS por este inventario.
+
+El equipo reportado es Orin Nano. NVIDIA especifica que no tiene NVENC: no
+seleccionar nvv4l2h264enc como encoder obligatorio ni confundir decodificación
+acelerada con codificación. Evaluar formato USB nativo y, si hace falta,
+codificación software disponible; resolución/FPS/CPU reales siguen sin medir.
+No asumir H.264 nativo porque la cámara sea4K ni prometer ese rendimiento.
+
+Faltan inventario de plugins y nodos/formatos V4L2 antes de fijar captura,
+codec/decoder y transporte local. Consultar gst-inspect por plugin y
+v4l2-ctl --list-devices (si está instalado); no ejecutar gst-launch, STREAMON,
+abrir captura, instalar paquetes o modificar servicios por esta comprobación.
+El transporte local también requiere el diseño de autorización entre los
+procesos existentes: las versiones por sí solas no acreditan preview operativo.
+
+Fuentes primarias consultadas:
+- https://forums.developer.nvidia.com/t/jetpack-releases-with-security-fixes-cve-2025-33182-cve-2025-33177/347678
+- https://docs.nvidia.com/jetson/archives/r36.4.4/DeveloperGuide/SD/Multimedia/AcceleratedGstreamer.html
+- https://docs.nvidia.com/jetson/archives/r36.4.4/DeveloperGuide/SD/Multimedia/SoftwareEncodeInOrinNano.html
