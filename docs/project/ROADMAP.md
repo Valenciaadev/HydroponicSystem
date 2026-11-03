@@ -2,6 +2,15 @@
 
 Actualizado: 2026-11-03
 
+Corte vigente #27:14de0da/f873176 PUBLICADOS, Ecosystem41616991076 SUCCESS.
+Control humano LOCAL3371dc1 implementado en IPC v2/Desktop: mismo owner/coordinador,
+scope explícito, tres set_state, estado/prioridad automáticos, nunca resend tras
+respuesta perdida; v1 read-only compatible.569 Edge por plataforma y67/68
+Desktop Windows/Linux PASS con skips Edge documentados. Falta publicar/CI del
+control, cámara offline y calendarios headless, integración/HIL/manuales/matriz.
+A19–A21 van después del bloque Desktop. Ver CURRENT_STATE y
+DESKTOP_LOCAL_CONTROL_IPC; los cortes inferiores conservan historia.
+
 Estados: **IMPLEMENTADO**, **ACTUAL**, **PENDIENTE**, **POSPUESTO**. Una decisión aceptada de destino no implica que su implementación exista.
 
 ## A. Base construida

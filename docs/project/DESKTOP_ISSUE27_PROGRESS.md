@@ -6,6 +6,21 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
+**Control local IPC/UI LOCAL3371dc1, 2026-11-03.** Push autorizado
+14de0da/f873176 cumplido y Ecosystem41616991076 SUCCESS. Nueva unidad conecta
+sesión de recuperación al mismo coordinador por IPC v2 y BackgroundCall Desktop:
+tres set_state, UUID único, prioridad restante y resultados pendientes separados
+del estado reportado. Timeout no repite; login explícito permite consultar el
+resultado. Cerrar canal antes de admisión revoca; después drena sin OFF. V1
+continúa read-only; Desktop nuevo requiere Edge v2 actualizado. Sin hardware,
+provisión real o schema/worker/DB nuevos.569 Edge Windows514/55 skips yLinux560/
+9 skips PASS,67/68 Desktop/Main PASS y diez IPC finales PASS. Omisiones y evidencia
+en CURRENT_STATE; simulación no es HIL.12 casos nuevos Desktop y10 Edge.
+Siguiente: publicar/verificar, auditar cámara offline con único owner; después
+calendarios y aceptación restante. A19–A21 posteriores a Desktop; #27 OPEN.
+
+## Checkpoint anterior del temporizador, publicado
+
 **Temporizador local LOCAL14de0da, 2026-11-03.**437b712/072dfa5 PUBLICADOS,
 CI Ecosystem41613330059 SUCCESS. Devolución automática causal a los cinco minutos
 en el MISMO worker/store/Sync: época/ancla monotónica durable, resto original

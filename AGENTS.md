@@ -47,9 +47,13 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   exclusivamente QUERY, nunca COMMAND. Temporizador/devolución causal integrados
   en el worker existente, con ancla monotónica en journal, época de arranque y
   resto UTC original después de otro arranque. Reglas reevalúan nueva generación.
-  Sin componer admisión ni conectar IPC/UI WRITE: no activar por metadata. Ver
-  DEC-095, DESKTOP_LOCAL_AUTHENTICATED_ADMISSION.md y DESKTOP_LOCAL_AUTHORITY_TIMER.md.
-  El grant IPC v1 sigue read-only; no cambiarlo silenciosamente al añadir control.
+  IPC v2/cliente/UI compuestos localmente en el MISMO socket/acceso/coordinador:
+  solo set_state fan/led_lamp/water_pump con scope explícito, estado pendiente y
+  consulta READ después de respuesta perdida, sin reenvío automático. V1 conserva
+  grant/shape read-only; canal fija versión. Desktop nuevo requiere Edge v2, sin
+  downgrade/replay de contraseña. EOF antes de admitir revoca; después drena sin
+  OFF. No activar hardware por metadata. Ver DEC-095,
+  DESKTOP_LOCAL_CONTROL_IPC.md y DESKTOP_LOCAL_AUTHORITY_TIMER.md.
 - El inbox MQTT/HTTPS integra recepción v2 con precondición original y rechazo/
   expiración terminal durable; conecta submit_fenced por UUID del inbox, NO al
   ingreso físico v1 que perdería la precondición. Referencia original, guarda

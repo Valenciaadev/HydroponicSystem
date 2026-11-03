@@ -5,6 +5,46 @@ Desktop/Fase31 vuelve a ser la prioridad; A19–A21 van después de cerrar ese
 bloque y continúan siendo requisitos de cierre de #27. Los apartados de pausa
 inferiores son históricos. No iniciar otro refinamiento general de interfaces.
 
+**Control local IPC/UI — 2026-11-03, LOCAL3371dc1; pendiente de push.**
+Push autorizado14de0da/f873176 cumplido a origin/feature/db-v2. CI exacta
+Ecosystem41616991076 SUCCESS sobre f873176323a2e4cc6ce64d984bb8506d5aa355a1;
+no nueva ejecución de paquetes para aquel diff Edge. Esa CI no valida este bloque.
+
+Mismo socket Unix/owner/acceso/escritor/store y BackgroundCall Desktop. V1
+conserva login/snapshot/logout/grant read-only. V2 fija versión por canal y
+anuncia control solo con el mismo coordinador compuesto. UI permite Encender/
+Apagar ventilador/lámpara/bomba de agua; no peristálticas, run_for ni ALL_OFF
+humano. Sesión/actor/generación revalidados en admisión existente; no actor
+proporcionado por UI. Prioridad restante y resultado separado de reported_state.
+Orden enviada una vez; timeout conserva UUID para consulta READ tras login
+explícito, nunca replay. EOF antes de guarda revoca solo ese canal; orden ya
+admitida se drena, sin OFF/cancelación física ni cierre prematuro del store.
+Cierre Desktop no detiene cultivo/captura de otros clientes.
+
+Nuevo Desktop usa v2 y requiere Edge actualizado: no downgrade ni reenvío de
+contraseña a v1. LocalReadClient v1 y clientes anteriores siguen soportados.
+LocalReadWorker enlaza el MISMO coordinador cuando existe; solo fake serial
+implementado y producción sigue rechazando ese adapter. No credencial/directorio
+ni servicio real provisionados. SQLite9/Core10 sin cambios; sin contrato
+HTTP/MQTT, worker/cola/DB o flags nuevos. Detalle DESKTOP_LOCAL_CONTROL_IPC.md.
+
+Verificado:569 Edge por plataforma, Windows514 PASS/55 skips64.504s y Linux560
+PASS/9 skips54.157s. Nueve skips Windows nuevos son IPC exclusivo Linux; sin
+ampliar omisiones previas. Las diez pruebas IPC finales PASS1.760s añaden
+consulta de terminal y aislamiento tras rotar generación. Cliente/UI/Main:
+Windows67 PASS21.152s y Linux68 PASS22.497s (incluye Qt→socket real lectura).
+12 casos nuevos Desktop +10 Edge. Compile/diff y ocho espejos canónicos PASS.
+Logs .artifacts/recovery-20261103/local-control-*-final.txt, Linux efímero sin
+red/fuentes readonly; toda actuación simulada y DB temporal. No HIL ni aceptación
+Jetson. CI de paquetes registra ambos nuevos módulos Desktop en AMD64/ARM64.
+
+Siguiente: publicar/verificar esta unidad y auditar la previsualización local de
+cámara sin API/relay, reutilizando su único owner y conservando viewers Web/
+Mobile al cerrar Desktop. Después completar calendarios headless y matriz
+restante/HIL/manuales; A19–A21 después del bloque Desktop. #27/Fase31 OPEN.
+
+## Checkpoint anterior del temporizador, ya publicado
+
 **Temporizador/devolución — 2026-11-03, LOCAL14de0da.** Push autorizado de
 437b712/072dfa5 realizado a origin/feature/db-v2. Ecosystem41613330059 SUCCESS.
 Esa ejecución valida la admisión anterior, no el temporizador local nuevo.

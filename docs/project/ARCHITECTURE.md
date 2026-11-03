@@ -2,13 +2,19 @@
 
 Actualizado: 2026-11-03
 
-Último corte:437b712/072dfa5 PUBLICADOS, Ecosystem41613330059 SUCCESS.
-LOCAL14de0da agrega devolución causal en el mismo worker de recuperación,
-ancla monotónica/época en journal existente y reglas con generación vigente.
-Sin nuevo proceso/store/cola/contrato de red o migración; SQLite9/Core10.
-La admisión humana aún no está compuesta ni expuesta por IPC/UI. El próximo
-paso es control local compatible con IPC v1 read-only y Desktop, no deployment.
-DESKTOP_LOCAL_AUTHORITY_TIMER detalla reinicios/UTC no fiable y evidencia simulada.
+Último corte:14de0da/f873176 PUBLICADOS, Ecosystem41616991076 SUCCESS.
+El temporizador causal/ancla durable y reglas por generación ya están publicados.
+La unidad LOCAL3371dc1 compone control IPC v2 y Desktop en el mismo owner/
+acceso/coordinador/store/escritor/socket y BackgroundCall, sin proceso/cola/DB
+nuevos. V1 permanece read-only, versión fijada por canal y v2 con scope explícito.
+Solo tres set_state reversibles; prioridad/resto y comando pendiente se leen sin
+inventar reported_state. Timeout no reenvía: siguiente login explícito consulta
+por UUID; rotar generación no expone comandos de la anterior. EOF antes de
+admisión revoca; después se drena sin OFF. Desktop v2 requiere Edge actualizado,
+sin degradar protocolo/repetir secretos. Solo serial fake disponible; sin
+hardware/provisión/servicio Jetson ni schema nuevo (SQLite9/Core10).
+DESKTOP_LOCAL_CONTROL_IPC.md detalla wire/lifecycle y evidencia. Falta su CI;
+luego cámara local y calendarios, no deployment. Checkpoints inferiores históricos.
 
 Estado vigente:41de50f/cb69547 PUBLICADOS. MQTT/HTTPS comparten el ingreso
 fenced original y el único escritor protegido; v1 remoto no elude autoridad por

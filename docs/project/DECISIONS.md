@@ -1820,6 +1820,16 @@ DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md
 documenta hallazgos, fix de DEC-076 separado y siguiente contrato mínimo.
 Sin deployment, hardware, provisión ni cambios incompatibles autorizados.
 
+Actualización2026-11-03:14de0da/f873176 PUBLICADOS y CI41616991076 SUCCESS.
+Unidad LOCAL3371dc1 integra IPC v2 y UI sin ampliar silenciosamente v1:
+canal fija versión; mismo acceso/coordinador compuesto y scope control explícito.
+Tres set_state reversibles; EOF previo revoca, operación admitida se drena sin
+OFF. Consulta de UUID/resultado y prioridad no actúa ni renueva; timeout nunca
+provoca replay. Desktop v2 requiere Edge actualizado; antiguo cliente v1 sigue
+read-only.569 Edge con omisiones documentadas y67/68 Desktop/Main Windows/Linux
+PASS, diez IPC finales PASS. Sin hardware/schema/worker/provisión real nuevos.
+Ver DESKTOP_LOCAL_CONTROL_IPC.md. Cámara/calendarios y aceptación siguen pendientes.
+
 Revisable: Yes
 
 ## DEC-096 — Rechazo de admisión como evento Sync propio, sin evidencia física inventada

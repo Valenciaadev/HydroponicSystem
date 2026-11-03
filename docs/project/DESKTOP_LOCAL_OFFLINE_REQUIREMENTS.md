@@ -27,6 +27,18 @@ canal/CLI sudo separados de lectores, con peer/permiso/TTY y mismo owner/store/
 worker. Sin activación/provisión Jetson real; DESKTOP_LOCAL_PROVISIONING.md.
 Detalle DESKTOP_LOCAL_READ_IPC.md.
 
+## Actualización de implementación — 2026-11-03
+
+Los checkpoints superiores son históricos. Lecturas/login/provisión local de
+software ya están preparados; no falta diseñarlos de nuevo.14de0da/f873176
+PUBLICADOS con CI41616991076 SUCCESS añaden temporizador/devolución. Nueva
+unidad LOCAL conecta control seguro IPC v2/Desktop en mismo owner/coordinador:
+solo ventilador/lámpara/bomba de agua, cinco minutos, resultado pendiente y
+consultas sin replay. V1 sigue read-only; Desktop nuevo requiere Edge v2.
+Ver DESKTOP_LOCAL_CONTROL_IPC.md y CURRENT_STATE para pruebas y límites exactos.
+Faltan cámara local sin API/relay, autonomía de calendarios, adapter físico real,
+provisión/aceptación Jetson y matriz A13–A18. No operación offline física completa.
+
 ## Alcance aceptado
 
 Desktop estará instalado en la propia Jetson. Perder Internet, API, servidor o
