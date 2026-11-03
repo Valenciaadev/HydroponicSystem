@@ -39,7 +39,7 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   dosing state machine solo como referencia transicional; `main.py`, Views y
   Services ya no lo importan ni ejecutan.
 - Views presentan; repositories persisten; services aplican dominio; Edge/Firmware ejecutan lo físico.
-- Edge SQLite v9 es independiente de Core v10: historial/recibos de autoridad
+- Edge SQLite v10 es independiente de Core v10: historial/recibos de autoridad
   en inbox/outbox/Sync existentes. La procedencia local_recovery histórica sola
   NO permite envío o recuperación física. Admisión local autenticada interna
   preparada en el mismo coordinador: solo set_state reversible; registro/autoridad/
@@ -64,18 +64,20 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   Productor local command.rejected
   implementado en el mismo inbox/journal/outbox/Sync; recupera terminales antiguos
   desde la decisión original, nunca desde la cabeza/reloj actuales. Core10/receptor
-  compatibles primero; SQLite sigue9. Evidencia corrupta falla explícitamente.
+  compatibles primero; ese productor no exige schema adicional. Evidencia corrupta falla explícitamente.
 - Cámara: CameraRuntime prepara captura única con demanda local por port interno
   y publicación remota separadas; HTTP/relay lento no bloquea port local, TTL se
   revalida antes de publicar. Cierre drena captura/HTTP iniciado sin entrega
   tardía. No transporte/decoder/auth local ni captura/WHIP reales compuestos.
   No abrir captura en Desktop ni elegir perfil sin datos JetPack/GStreamer.
   Ver DESKTOP_LOCAL_CAMERA_FANOUT.md; simulación no acredita A10/A15 físicos.
-- Calendarios: feed/lector READ preparados en misma API/HTTPS con snapshot y
-  cursor de revisión propios; sin copia local/ledger/runner activos ni actor
-  físico nuevo. No usar smart_rule/external para eludir contrato. Pytz2026.5
-  igual a Desktop en locks Edge. SQLite9/Core10 sin cambios. Ver
-  DESKTOP_AUTOMATION_FEED.md y publicar Web antes del nuevo pin Ecosystem.
+- Calendarios: feed/lector READ y copia local transaccional preparados en la
+  misma API/HTTPS/store. SQLite10 añade solo definiciones versionadas, sin ledger,
+  runner ni actor físico nuevos. Descarga completa antes de instalar; revisión/
+  journal atómicos, bajas inactivas y última versión conservada. Sin composición
+  automática aún. No usar smart_rule/external para eludir contrato. Pytz2026.5
+  igual a Desktop en locks Edge; Core10 intacto. Ver DESKTOP_AUTOMATION_FEED.md
+  y publicar Web antes del nuevo pin Ecosystem.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 
 ## Protección vigente

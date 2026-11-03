@@ -80,6 +80,17 @@ class EventStore(Protocol):
         self, boot_id: str, batch_seq: int
     ) -> Mapping[str, Any] | None: ...
 
+    def replace_automations(
+        self,
+        definitions: Sequence[Mapping[str, Any]],
+        *,
+        updated_at: str,
+        revision: str,
+        expected_revision: str | None,
+    ) -> bool: ...
+
+    def automations(self) -> Iterator[Mapping[str, Any]]: ...
+
     def replace_smart_rules(
         self,
         definitions: Sequence[Mapping[str, Any]],

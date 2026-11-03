@@ -1,0 +1,81 @@
+"""Download a full calendar snapshot before replacing the durable local copy."""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass
+from datetime import datetime, timezone
+
+from ..domain.automations import REVISION_KEY, validate_definition, validate_revision
+from ..domain.errors import ProtocolViolation, StoreError
+from ..ports.central_api import CentralApi
+from ..ports.event_store import EventStore
+
+
+@dataclass(frozen=True)
+class AutomationPullResult:
+    received: int
+    revision: str
+    changed: bool
+
+
+class AutomationFeedCoordinator:
+    def __init__(self, *, store: EventStore, central_api: CentralApi):
+        self._store = store
+        self._central_api = central_api
+        self._pull_lock = asyncio.Lock()
+
+    async def pull_once(self, *, now: datetime | None = None) -> AutomationPullResult:
+        clock = now or datetime.now(timezone.utc)
+        if clock.tzinfo is None or clock.utcoffset() is None:
+            raise ValueError("Automation feed clock must be timezone-aware")
+        async with self._pull_lock:
+            known_revision = self._store.metadata(REVISION_KEY)
+            if known_revision is not None:
+                validate_revision(known_revision)
+            cursor = None
+            snapshot_revision = None
+            definitions = []
+            last_uuid = ""
+            cursors = set()
+            for page_number in range(100):
+                page = await self._central_api.fetch_automations(
+                    cursor, known_revision if page_number == 0 else None
+                )
+                validate_revision(page.revision)
+                items = list(page.items)
+                if type(page.not_modified) is not bool:
+                    raise ProtocolViolation("invalid Automation not-modified flag")
+                if page.not_modified:
+                    if (page_number != 0 or known_revision is None or page.revision != known_revision
+                            or items or page.next_cursor is not None):
+                        raise ProtocolViolation("invalid Automation not-modified response")
+                    if self._store.metadata(REVISION_KEY) != known_revision:
+                        raise StoreError("Automation snapshot changed during download")
+                    return AutomationPullResult(0, known_revision, False)
+                if snapshot_revision is None:
+                    snapshot_revision = page.revision
+                elif snapshot_revision != page.revision:
+                    raise ProtocolViolation("Automation snapshot revision changed during pagination")
+                if len(items) > 100 or (not items and page.next_cursor is not None):
+                    raise ProtocolViolation("invalid Automation page size or empty continuation")
+                for item in items:
+                    definition = validate_definition(item)
+                    if definition["rule_uuid"] <= last_uuid:
+                        raise ProtocolViolation("Automation snapshot order or identity is invalid")
+                    last_uuid = definition["rule_uuid"]
+                    definitions.append(definition)
+                if page.next_cursor is None:
+                    changed = self._store.replace_automations(
+                        definitions,
+                        updated_at=clock.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+                        revision=snapshot_revision,
+                        expected_revision=known_revision,
+                    )
+                    return AutomationPullResult(len(definitions), snapshot_revision, changed)
+                if (type(page.next_cursor) is not str or not 1 <= len(page.next_cursor) <= 512
+                        or page.next_cursor in cursors):
+                    raise ProtocolViolation("Automation snapshot cursor is invalid or repeated")
+                cursors.add(page.next_cursor)
+                cursor = page.next_cursor
+            raise ProtocolViolation("Automation snapshot exceeds the page limit")

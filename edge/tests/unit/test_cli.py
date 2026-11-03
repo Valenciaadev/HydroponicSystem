@@ -35,7 +35,7 @@ class EdgeCliTests(unittest.TestCase):
             output = StringIO()
             with patch.dict("os.environ", values, clear=True), redirect_stdout(output):
                 self.assertEqual(main(["--self-test"]), 0)
-            self.assertEqual(json.loads(output.getvalue())["store_schema"], 9)
+            self.assertEqual(json.loads(output.getvalue())["store_schema"], 10)
             self.assertTrue((Path(directory) / "edge.sqlite3").exists())
 
     def test_invalid_config_fails_without_echoing_the_value(self) -> None:

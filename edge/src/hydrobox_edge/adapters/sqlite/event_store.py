@@ -12,7 +12,8 @@ import sqlite3
 from threading import RLock
 from typing import Any
 
-from ...domain.errors import StoreError
+from ...domain.errors import ProtocolViolation, StoreError
+from ...domain.automations import REVISION_KEY, validate_definition, validate_revision
 from ...domain.local_recovery import RecoveryCredential, RecoveryGuard, parse_utc
 from ...domain.local_command_registration import LOCAL_ORIGINS, OUTBOX_TOPIC, intent_hash, registration_key, validate_receipt
 from ...domain import control_authority as authority
@@ -23,7 +24,7 @@ from ...security import (
 )
 
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -238,6 +239,17 @@ CREATE TABLE control_authority_heads (
 );
 """
 
+_MIGRATION_10 = """
+CREATE TABLE automation_definitions_local (
+    rule_uuid TEXT PRIMARY KEY,
+    version INTEGER NOT NULL CHECK (version BETWEEN 1 AND 4294967295),
+    payload_hash TEXT NOT NULL CHECK (length(payload_hash) = 64),
+    payload_json TEXT NOT NULL,
+    is_active INTEGER NOT NULL CHECK (is_active IN (0, 1)),
+    installed_at TEXT NOT NULL
+);
+"""
+
 _MIGRATIONS = {
     1: _MIGRATION_1,
     2: _MIGRATION_2,
@@ -248,6 +260,7 @@ _MIGRATIONS = {
     7: _MIGRATION_7,
     8: _MIGRATION_8,
     9: _MIGRATION_9,
+    10: _MIGRATION_10,
 }
 
 
@@ -854,6 +867,84 @@ class SQLiteEventStore:
             "closed_at": row["closed_at"],
             "readings": [json.loads(sample["payload_json"]) for sample in samples],
         }
+
+    def replace_automations(
+        self,
+        definitions: Sequence[Mapping[str, Any]],
+        *,
+        updated_at: str,
+        revision: str,
+        expected_revision: str | None,
+    ) -> bool:
+        """Install calendar definitions, revision and journal in one transaction.
+
+        Removed entries retain their latest version inactive, preventing an old
+        download from resurrecting it. No occurrence or physical intent is made.
+        """
+        validate_revision(revision)
+        if expected_revision is not None:
+            validate_revision(expected_revision)
+        parse_utc(updated_at)
+        if len(definitions) > 10_000:
+            raise ProtocolViolation("Automation snapshot exceeds the accepted limit")
+        prepared = {}
+        for definition in definitions:
+            payload = validate_definition(definition)
+            identifier = payload["rule_uuid"]
+            if identifier in prepared:
+                raise ProtocolViolation("Automation snapshot contains duplicate UUIDs")
+            payload_json = _canonical_json(payload)
+            prepared[identifier] = (
+                payload["version"], payload_json,
+                hashlib.sha256(payload_json.encode("ascii")).hexdigest(),
+            )
+
+        with self.transaction():
+            if self.metadata(REVISION_KEY) != expected_revision:
+                raise StoreError("Automation snapshot changed before installation")
+            rows = self._execute("SELECT * FROM automation_definitions_local").fetchall()
+            current = {}
+            for row in rows:
+                _automation_row(row)
+                current[row["rule_uuid"]] = row
+            if revision == expected_revision:
+                active = {key: row["payload_json"] for key, row in current.items() if row["is_active"]}
+                if active != {key: value[1] for key, value in prepared.items()}:
+                    raise StoreError("Automation snapshot revision reused with different contents")
+                return False
+            for identifier, (version, payload_json, _) in prepared.items():
+                previous = current.get(identifier)
+                if previous is not None:
+                    if version < previous["version"]:
+                        raise StoreError("Automation definition version regressed")
+                    if version == previous["version"] and (
+                        payload_json != previous["payload_json"] or not previous["is_active"]
+                    ):
+                        raise StoreError("Automation definition version conflict")
+
+            self._execute("UPDATE automation_definitions_local SET is_active = 0")
+            for identifier, (version, payload_json, digest) in prepared.items():
+                self._execute(
+                    "INSERT INTO automation_definitions_local "
+                    "(rule_uuid, version, payload_hash, payload_json, is_active, installed_at) "
+                    "VALUES (?, ?, ?, ?, 1, ?) ON CONFLICT(rule_uuid) DO UPDATE SET "
+                    "version = excluded.version, payload_hash = excluded.payload_hash, "
+                    "payload_json = excluded.payload_json, is_active = 1, installed_at = excluded.installed_at",
+                    (identifier, version, digest, payload_json, updated_at),
+                )
+            self.set_metadata(REVISION_KEY, revision)
+            self.append_journal("automations.snapshot_applied", {
+                "revision": revision, "rule_count": len(prepared), "installed_at": updated_at,
+            })
+        return True
+
+    def automations(self) -> Iterator[Mapping[str, Any]]:
+        """Read active validated definitions from the last complete snapshot."""
+        rows = self._execute(
+            "SELECT * FROM automation_definitions_local WHERE is_active = 1 ORDER BY rule_uuid"
+        ).fetchall()
+        # Validate the whole result before exposing even its first definition.
+        yield from [_automation_row(row) for row in rows]
 
     def replace_smart_rules(
         self,
@@ -1599,6 +1690,20 @@ class SQLiteEventStore:
             raise StoreError("Edge store operation failed") from error
         except sqlite3.Error as error:
             raise StoreError("Edge store operation failed") from error
+
+
+def _automation_row(row: sqlite3.Row) -> Mapping[str, Any]:
+    try:
+        payload = validate_definition(json.loads(row["payload_json"]))
+        serialized = _canonical_json(payload)
+        if (payload["rule_uuid"] != row["rule_uuid"] or payload["version"] != row["version"]
+                or serialized != row["payload_json"]
+                or hashlib.sha256(serialized.encode("ascii")).hexdigest() != row["payload_hash"]):
+            raise ValueError("stored metadata mismatch")
+        parse_utc(row["installed_at"])
+    except (ValueError, TypeError, ProtocolViolation) as error:
+        raise StoreError("corrupt stored Automation definition") from error
+    return payload
 
 
 def _canonical_json(payload: Mapping[str, Any]) -> str:

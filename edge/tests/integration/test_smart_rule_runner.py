@@ -543,7 +543,7 @@ class SmartRuleRunnerTests(unittest.IsolatedAsyncioTestCase):
         original = self.store.command_record(self.local_command().command_uuid)["payload"]
         self.store.close()
         self.store.open()
-        self.assertEqual(self.store.schema_version, 9)
+        self.assertEqual(self.store.schema_version, 10)
         self.clock.advance_ms(800)
         await self.coordinator.recover_pending()
         self.assertEqual(len(self.serial.sent), 2)

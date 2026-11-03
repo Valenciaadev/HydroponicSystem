@@ -1566,10 +1566,19 @@ Actualización2026-11-03: LOCAL Web07d34fa/Desktop e45a428 prepara feed/lector
 READ de calendarios existentes en misma API con Edge sync:read, sin identidad
 humana nueva, cursor de ejecución compartido o activación.625 Laravel/593 Edge
 por plataforma/3 MariaDB por plataforma PASS; límites en DESKTOP_AUTOMATION_FEED.
-No resuelve aún copia local/ledger/runner/actor de esas órdenes. Preservar
+Ese corte no resuelve aún copia local/ledger/runner/actor de esas órdenes. Preservar
 política once/daily/weekdays/misfire/DST y resolver origen/autoridad antes de
 actuar; no convertir una descarga en ejecución de eventos viejos. Sin schema,
 worker, DB nueva o hardware real. #27 sigue abierta.
+
+Actualización local posterior2026-11-03: copia versionada preparada en el mismo
+SQLite EventStore mediante migración10 aditiva. Snapshot/revisión/journal
+atómicos, descarga completa, revisión esperada y última versión por UUID;
+ausencias inactivan sin borrar esa versión. Fallos/cancelación conservan copia
+previa; versión menor o resurrección con igual versión se rechazan. Reinicio,
+pausa/baja, corrupción y rollback probados en DB temporal. No composición
+periódica, ledger/runner/actor nuevo ni permiso físico por almacenar definiciones.
+Core10 no cambia; revisar DESKTOP_AUTOMATION_FEED.md y CURRENT_STATE para CI.
 
 Revisable: Yes
 

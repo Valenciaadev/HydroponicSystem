@@ -11,6 +11,13 @@ from .errors import ProtocolViolation
 
 ACTUATORS = frozenset({'fan', 'water_pump', 'led_lamp', 'flora_grow_pump', 'flora_bloom_pump', 'flora_micro_pump'})
 NUTRIENTS = {'flora_grow': 'flora_grow_pump', 'flora_bloom': 'flora_bloom_pump', 'flora_micro': 'flora_micro_pump'}
+REVISION_KEY = 'sync.automations.revision.v1'
+
+
+def validate_revision(value):
+    if type(value) is not str or not re.fullmatch(r'[0-9a-f]{64}', value):
+        raise ProtocolViolation('invalid Automation snapshot revision')
+    return value
 
 
 def _invalid():
