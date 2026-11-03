@@ -33,11 +33,18 @@ DESKTOP_LOCAL_CAMERA_FANOUT.md distingue el port interno de preview ya disponibl
 
 Siguiente: verificar/publicar esta unidad. Perfil recibido del usuario2026-11-03:
 L4T36.4.7/aarch64/oot y GStreamer1.20.3, documentado en
-DESKTOP_LOCAL_CAMERA_FANOUT.md. No prueba plugins/formatos ni captura real.
-Orin Nano no tiene NVENC según NVIDIA: no elegir encoder NVENC obligatorio.
-Falta inventario de plugins/V4L2, canal/autorización de vídeo, preview Desktop,
-adapters reales y aceptación. Se puede preparar calendario headless existente
-mientras llega el inventario; no inventar servicio ni otro scheduler.
+DESKTOP_LOCAL_CAMERA_FANOUT.md. Usuario confirma disponibles los nueve plugins
+consultados (V4L2/appsrc/appsink/conversión/JPEG/H264/software/NVIDIA decode).
+v4l-utils1.22.1 instalado por el usuario. La consulta inicial sin nodos se
+explicó por cámara desconectada. Tras conectarla: MX Brio705 for Business,
+/dev/video0 enumera YUYV/MJPG/NV12; /dev/video1 sin formatos enumerados. MJPG anuncia
+4K30 y1080p60; no H.264 en esa lista. Capacidades anunciadas, no rendimiento
+medido. Candidato inicial de prueba MJPG720p30; no configuración real aplicada.
+Detalle/digest en DESKTOP_LOCAL_CAMERA_FANOUT.md. Inventario suficiente: no
+seguir pidiendo diagnóstico USB salvo un fallo nuevo. Orin Nano sin NVENC.
+Faltan canal/autorización de vídeo, decoder/preview Desktop, adapters reales y
+aceptación. Se puede preparar calendario headless existente mientras se diseña
+la integración, sin otro servicio/scheduler. Aportar formatos no autoriza HIL.
 A13–A18 obligatorios; A19–A21 después del bloque Desktop. #27/Fase31 OPEN.
 
 Auditoría siguiente de calendario: Web conserva AutomationRepository/CRUD y

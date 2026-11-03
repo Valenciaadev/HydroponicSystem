@@ -55,12 +55,40 @@ acelerada con codificación. Evaluar formato USB nativo y, si hace falta,
 codificación software disponible; resolución/FPS/CPU reales siguen sin medir.
 No asumir H.264 nativo porque la cámara sea4K ni prometer ese rendimiento.
 
-Faltan inventario de plugins y nodos/formatos V4L2 antes de fijar captura,
-codec/decoder y transporte local. Consultar gst-inspect por plugin y
-v4l2-ctl --list-devices (si está instalado); no ejecutar gst-launch, STREAMON,
-abrir captura, instalar paquetes o modificar servicios por esta comprobación.
-El transporte local también requiere el diseño de autorización entre los
-procesos existentes: las versiones por sí solas no acreditan preview operativo.
+Inventario posterior recibido del usuario: v4l2src, appsink, appsrc,
+videoconvert, jpegdec, h264parse, x264enc, avdec_h264 y nvv4l2decoder disponibles
+según gst-inspect. No se verificó captura/encode/decode ni rendimiento por ese
+inventario. El usuario instaló después v4l-utils1.22.1-2build1/arm64 y
+libv4l2rds0; la instalación terminó correctamente sin actualizar otros paquetes.
+La ausencia inicial de nodos ocurrió con la cámara desconectada, confirmado
+por el usuario; no fue evidencia de un fallo de driver. Tras conectarla por USB,
+se identifica MX Brio705 for Business (corregir el nombre genérico anterior).
+Aparecen /dev/video0, /dev/video1 y /dev/media1. En esa conexión /dev/video0
+enumera formatos de captura; /dev/video1 no enumera formatos en la salida
+aportada. No asumir su función sin consultar capacidades adicionales ni tratar
+el índice0 como identificador estable tras reconexión/reinicio.
+
+Formatos enumerados en /dev/video0: YUYV, MJPG y NV12; no se anuncia H.264 en
+esta consulta. No confundir MJPEG de la cámara con H.264 ya listo para WHIP.
+
+| Formato | 1280x720 | 1920x1080 | 2560x1440 | 3840x2160 |
+|---|---|---|---|---|
+| YUYV | hasta60fps | hasta60fps | hasta24fps | hasta15fps |
+| MJPG | hasta60fps | hasta60fps | hasta30fps | hasta30fps |
+| NV12 | hasta60fps | hasta60fps | hasta30fps | no enumerado |
+
+Todos los límites son capacidades anunciadas, no FPS/USB/CPU/latencia medidos.
+Perfil inicial candidato para la futura prueba: MJPG1280x720 a30fps,
+explícitamente enumerado; ajustar calidad/coste con medidas antes de fijar
+perfil de producto. Inventario suficiente para preparar el adapter; no pedir
+más rondas de diagnóstico USB mientras no aparezca un fallo nuevo. La captura
+real, grabación o streaming no se autorizaron al aportar esta enumeración.
+
+Falta diseñar auth/transporte local/decoder y conectar captura/publicación
+reales. Mantener un solo owner, sin vídeo en SQLite ni captura en Desktop;
+no fijar NVENC ni suponer rendimiento de x264enc por tener el plugin instalado.
+Registro V4L2 aportado por usuario, sin copia de su terminal completa en Git.
+SHA256 de la evidencia: d1632dd4a064115324c15a01816d35319f095d36c1f8942f9947cbbe084a12b6.
 
 Fuentes primarias consultadas:
 - https://forums.developer.nvidia.com/t/jetpack-releases-with-security-fixes-cve-2025-33182-cve-2025-33177/347678
