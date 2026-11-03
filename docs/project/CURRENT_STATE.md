@@ -5,16 +5,47 @@ Desktop/Fase31 vuelve a ser la prioridad; A19–A21 van después de cerrar ese
 bloque y continúan siendo requisitos de cierre de #27. Los apartados de pausa
 inferiores son históricos. No iniciar otro refinamiento general de interfaces.
 
+**Admisión local interna — 2026-11-03, LOCAL437b712.** El usuario autorizó y
+se publicaron Webe73df30 y Desktop41de50f/cb69547. CI Web41605333478 SUCCESS
+backend/frontend/audit/MariaDB y Ecosystem41605332878 SUCCESS. No nuevo run de
+paquetes para ese diff Edge; no atribuirle los paquetes verdes anteriores.
+
+Nuevo método interno submit_local usa el MISMO LocalRecoveryAccess: token/
+canal/sesión/generación comprobados otra vez dentro del escritor, actor obtenido
+del servicio. Solo set_state reversible. Registro original, inicialización si
+falta, intervención causal, hold300000ms e intento atómicos antes de I/O.
+UUID duplicado no reenvía COMMAND ni renueva hold; recuperación de admisión
+local solo QUERY, fuente/scope/hash/sesión físicos originales verificados.
+Metadata histórica sola queda excluida. Incertidumbre contradictoria o ALL_OFF
+pendiente impide otra intervención; otro actuador continúa. También se protege
+el retorno futuro de reglas/remoto frente a una intervención local incierta.
+
+Unidad NO compuesta ni expuesta por IPC/UI: grant read-only sin cambios. No
+temporizador/devolución activados ni control offline humano disponible todavía.
+SQLite9/Core10, contratos, servicios y cola existentes sin cambios; sin DB real,
+credenciales reales, servidor/Jetson o hardware. Documento:
+DESKTOP_LOCAL_AUTHENTICATED_ADMISSION.md.22 nuevas PASS5.354s; suites finales
+CPython3.10:533 enumeradas, Windows487 PASS/46 skips58.481s y Linux524 PASS/
+9 skips49.624s. Skips existentes; compile/diff y ocho espejos PASS. Logs en
+.artifacts/recovery-20261103/local-admission-{windows,linux}-final.txt.
+
+Siguiente tras push/CI de esta unidad: temporizador y devolución causal a los
+cinco minutos por actuador, probar reloj/reinicio y reevaluar reglas actuales,
+sin reusar intención vieja ni requerir Actualizar. Después conectar WRITE
+IPC/UI. #27/Fase31 OPEN; A19–A21 siguen después del bloque Desktop.
+
+## Checkpoint de ingreso anterior, ya publicado
+
 **CI y siguiente unidad — 2026-11-03.** Push autorizado cumplido:16 commits
 Desktop hasta f34389d a origin/feature/db-v2 y10 Web hasta e17a867 a
 origin/feature-valencia. Desktop41601023439 SUCCESS AMD64/ARM64 y artefactos;
 Ecosystem41601023491 SUCCESS. Web41601066318 FAILURE en audit de dos avisos
-nuevos, no cuota: symfony/mime7.4.19 y follow-redirects1.16.1. Parche LOCAL
+nuevos, no cuota: symfony/mime7.4.19 y follow-redirects1.16.1. Parche PUBLICADO
 Webe73df30 fija7.4.22/1.16.2, sin otros upgrades/rangos: Composer validate/
 audit, npm ci/audit0, Vite,32 Node y615 Laravel/5002 aserciones PASS25.67s.
-Su push/CI propios siguen pendientes; no extender el verde anterior a ese fix.
+CI propia41605333478 SUCCESS, sin atribuirle la preparación local posterior.
 
-Desktop LOCAL41de50f conecta MQTT/HTTPS al submit_fenced por UUID del inbox
+Desktop PUBLICADO41de50f conecta MQTT/HTTPS al submit_fenced por UUID del inbox
 original y excluye v1 remoto por OTRO UUID cuando el actuador reversible ya
 tiene autoridad. La guarda se ejecuta dentro del mismo escritor tras cola;
 la regla local conserva generación privada, solo opera en automático y una
@@ -31,12 +62,8 @@ en contenedor temporal sin red, código solo lectura/copias nativas y wheel
 local; no DB persistente, servidor, Jetson o hardware. Logs del workspace en
 .artifacts/recovery-20261103/. DESKTOP_FENCED_PHYSICAL_ADMISSION detalla límites.
 
-Siguiente tras publicar/verificar estos commits: integrar la admisión del
-comando local autenticado con la cadena de autoridad existente y su devolución
-automática tras cinco minutos por actuador; reevaluar reglas actuales sin
-reutilizar intenciones antiguas. Luego IPC/UI WRITE, cámara/calendarios y
-aceptación restante según matriz. No afirmar WRITE humano/timer ya activos.
-#27/Fase31 sigue OPEN; A19–A21 mantienen su orden posterior al bloque Desktop.
+La admisión interna siguiente quedó en437b712; su límite y próximo paso están
+arriba. Luego siguen cámara/calendarios y aceptación restante según matriz.
 
 Recuperación desde HEAD fd04d84: Web/Mobile limpios; Desktop conservaba el
 ajuste de Inicio/Historial sin commit y dos pruebas antiguas sin resultado final.

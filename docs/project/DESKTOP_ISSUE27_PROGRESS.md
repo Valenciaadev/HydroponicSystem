@@ -6,13 +6,26 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
+**Admisión local interna LOCAL437b712, 2026-11-03.** Autorización de push
+anterior cumplida: Webe73df30 y Desktop41de50f/cb69547 PUBLICADOS; CI
+Web41605333478 y Ecosystem41605332878 SUCCESS. El nuevo bloque obtiene actor
+de la sesión local y revalida tras cola; registro/autoridad/hold/intento atómicos,
+duplicados sin renovar y recuperación solo QUERY. No supera una actuación
+contradictoria incierta ni ALL_OFF pendiente.22 casos nuevos;533 Edge por
+plataforma: Windows487 PASS/46 skips, Linux524 PASS/9 skips existentes.
+Compile/diff/contratos PASS. Sin ampliar el IPC read-only ni activar composición/
+UI WRITE. Siguiente: publicar/verificar esta unidad, temporizador/devolución y
+reglas actuales con reloj/reinicio; después WRITE IPC/UI. #27 OPEN.
+
+## Checkpoint anterior, ya publicado
+
 **Revisión de presentación terminada; Desktop/B/offline reanudado2026-11-03.**
 Push autorizado hasta Desktopf34389d/Webe17a867 cumplido. CI de paquetes
 Desktop41601023439 y Ecosystem41601023491 SUCCESS. Web41601066318 falló en
-audit; LOCALe73df30 corrige dos dependencias con615 Laravel/32 Node/build y
-auditorías PASS. No declarar CI propia del fix todavía.
+audit; PUBLICADOe73df30 corrige dos dependencias con615 Laravel/32 Node/build y
+auditorías PASS. Su CI propia41605333478 pasó después.
 
-Desktop LOCAL41de50f conecta MQTT/HTTPS/recovery al mismo coordinador/escritor
+Desktop PUBLICADO41de50f conecta MQTT/HTTPS/recovery al mismo coordinador/escritor
 por referencia del inbox original. Bloquea la ruta remota v1 cuando existe
 autoridad para ese actuador, incluso con otro UUID y tras esperar I/O. Reglas
 locales conservan generación y aislamiento por actuador; incertidumbre solo

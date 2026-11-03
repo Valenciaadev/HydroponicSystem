@@ -61,14 +61,19 @@ Publicado hasta Desktopf34389d/Webe17a867 el2026-11-03: CI paquetes41601023439
 y Ecosystem41601023491 SUCCESS. CI Web41601066318 falla solo en nuevos avisos
 audit; LOCALe73df30 actualiza dos parches compatibles con615 Laravel/32 Node/
 build/auditorías PASS, sin CI propia nueva todavía.
-Desktop LOCAL41de50f conecta MQTT/HTTPS al ingreso físico fenced original y
+Desktop PUBLICADO41de50f conecta MQTT/HTTPS al ingreso físico fenced original y
 cierra bypass v1 remoto por otro UUID con autoridad inicializada; reglas
 preservan generación/aislamiento y recuperación incierta solo QUERY.511 Edge
 por plataforma: Windows465 PASS/46 skips, Linux502 PASS/9 skips existentes;
 80 focales y contratos PASS. Sin hardware, WRITE humano o migraciones nuevas.
-DESKTOP_FENCED_PHYSICAL_ADMISSION.md detalla la frontera simulada. Sigue push/CI
-de esta integración, productor local autenticado y timer/devolución con reglas
-reevaluadas, antes de IPC/UI WRITE y aceptación física. A19–A21 después de Desktop.
+CI propia Web41605333478 y Ecosystem41605332878 SUCCESS tras push autorizado.
+DESKTOP_FENCED_PHYSICAL_ADMISSION.md detalla la frontera simulada.
+LOCAL437b712 prepara admisión manual autenticada interna: actor de sesión,
+guarda tras cola, procedencia/autoridad/hold/intento atómicos y QUERY-only local.
+No amplía IPC ni compone WRITE.533 Edge:Windows487/46 skips,Linux524/9 skips
+existentes,22 nuevas y contratos PASS. DESKTOP_LOCAL_AUTHENTICATED_ADMISSION.md.
+Sigue push/CI de esta unidad, timer/devolución con reglas reevaluadas y pruebas
+de reloj/reinicio, antes de IPC/UI WRITE/aceptación física. A19–A21 después de Desktop.
 CI40240775435 del diagnóstico publicado pasó spine/nueve etapas; fallo SOLO cuota.
 No acredita los nuevos cambios locales ni una causa única del timeout anterior. Después:
 integración de admisión/recovery físico con precondición original, exclusión de

@@ -1805,8 +1805,11 @@ En ese checkpoint la publicación central del rechazo seguía pendiente; el dise
 exacto Sync/Core10 fue aprobado explícitamente después del rechazo automático
 inicial. Ver DEC-096 y DESKTOP_COMMAND_REJECTION_DESIGN.md.
 DEC-096 registra después su implementación/publicación. Coordinador fenced
-preparado LOCALb2a0907; no entrada automática ni exclusión global de bypass
-todavía. No worker/cola/servicio/schema/flag nuevo ni actuación autorizada por metadata.
+b2a0907 y conexión41de50f PUBLICADOS; MQTT/HTTPS conservan original y se excluye
+bypass v1 remoto por otro UUID con autoridad inicializada. LOCAL437b712 prepara
+la admisión humana interna autenticada y recuperación solo QUERY, sin IPC/UI
+WRITE ni composición/timer.533 Edge Windows/Linux con skips existentes PASS.
+No worker/cola/servicio/schema/flag nuevo ni actuación autorizada por metadata.
 DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md
 documenta hallazgos, fix de DEC-076 separado y siguiente contrato mínimo.
 Sin deployment, hardware, provisión ni cambios incompatibles autorizados.

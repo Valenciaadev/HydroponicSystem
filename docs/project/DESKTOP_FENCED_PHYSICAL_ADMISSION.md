@@ -84,8 +84,10 @@ El FakeSerialTransport inmediato ofrece la misma capability para sus pruebas
 sin cola; el runtime conserva PhysicalLink como único dueño de I/O/lock. No
 se agregó servicio, cola, flag, tabla o migración. SQLite9 y Core10 sin cambios.
 
-Siguen pendientes el productor local autenticado, timer/devolución causal y
-WRITE IPC/UI. Ese tramo deberá reevaluar la regla actual al devolver autoridad,
+Unidad posterior LOCAL437b712 prepara el ingreso local autenticado interno,
+sin componerlo ni ampliar IPC read-only; ver DESKTOP_LOCAL_AUTHENTICATED_ADMISSION.
+Siguen pendientes timer/devolución causal y WRITE IPC/UI. Ese tramo deberá
+reevaluar la regla actual al devolver autoridad,
 sin reutilizar la intención vieja por coincidir su estado deseado. No declarar
 que el periodo de cinco minutos o el control offline humano ya están activos.
 
