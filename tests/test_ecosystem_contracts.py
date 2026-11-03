@@ -91,6 +91,20 @@ class EcosystemContractTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, "Pinned Web predates the local command contract.")
             self.assertEqual(result.stdout, (desktop / "protocol/local-command/v1" / name).read_bytes())
 
+    def test_default_web_ci_pin_matches_calendar_registration_contract(self):
+        desktop = Path(__file__).resolve().parents[1]
+        web = desktop.parent / "Web"
+        workflow = (desktop / ".github/workflows/ecosystem-integration.yml").read_text(encoding="utf-8")
+        match = re.search(r"inputs\.web_ref\s*\|\|\s*'([0-9a-f]{40})'", workflow)
+        self.assertIsNotNone(match)
+        for name in ("contract.schema.json", "golden_registrations.json"):
+            result = subprocess.run(
+                ["git", "-C", str(web), "show", match.group(1) + ":docs/sync/local-command/v2/" + name],
+                capture_output=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, "Pinned Web predates calendar intent facts.")
+            self.assertEqual(result.stdout, (desktop / "protocol/local-command/v2" / name).read_bytes())
+
     def test_default_web_ci_pin_matches_automation_feed_contract(self):
         desktop = Path(__file__).resolve().parents[1]
         web = desktop.parent / "Web"
@@ -124,6 +138,8 @@ class EcosystemContractTests(unittest.TestCase):
             "Local command registration fixtures": {"schema": "hydrobox.local-command-registration-fixtures.v1", "valid": []},
             "Control authority schema": {"$defs": {"change": {"type": "object"}}},
             "Control authority fixtures": {"schema": "hydrobox.control-authority-fixtures.v1", "valid": []},
+            "Calendar command registration schema": {"$defs": {"registration": {"type": "object"}}},
+            "Calendar command registration fixtures": {"schema": "hydrobox.local-command-registration-fixtures.v2", "valid": []},
             "Mobile API v1 operations": {
                 "schema": "hydrobox.mobile-api-consumer.v1",
                 "api_version": "1",
@@ -147,7 +163,7 @@ class EcosystemContractTests(unittest.TestCase):
             roots = self._workspace(Path(directory))
             evidence = verify_contracts(*roots)
 
-        self.assertEqual(9, len(evidence))
+        self.assertEqual(11, len(evidence))
         self.assertIn("operations=1", evidence[-1])
 
     def test_rejects_format_only_drift(self):

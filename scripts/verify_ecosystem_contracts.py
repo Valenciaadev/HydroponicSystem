@@ -58,6 +58,16 @@ MIRRORS = (
         "docs/sync/local-command/v1/golden_registrations.json",
     ),
     ContractMirror(
+        "Calendar command registration schema",
+        "desktop", "protocol/local-command/v2/contract.schema.json",
+        "web", "docs/sync/local-command/v2/contract.schema.json",
+    ),
+    ContractMirror(
+        "Calendar command registration fixtures",
+        "desktop", "protocol/local-command/v2/golden_registrations.json",
+        "web", "docs/sync/local-command/v2/golden_registrations.json",
+    ),
+    ContractMirror(
         "Mobile API v1 operations",
         "web",
         "docs/api/mobile_v1_operations.json",

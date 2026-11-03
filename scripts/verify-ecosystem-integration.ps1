@@ -246,6 +246,7 @@ try {
         $webTests = @(
             'vendor/bin/pest',
             'tests/Unit/LocalCommandRegistrationContractTest.php',
+            'tests/Unit/AutomationRegistrationContractTest.php',
             'tests/Unit/ControlAuthorityContractTest.php',
             'tests/Unit/SyncV1ContractTest.php',
             'tests/Feature/Api/V1/CommandRejectionTest.php',

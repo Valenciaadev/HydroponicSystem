@@ -1927,3 +1927,25 @@ No nuevo permiso físico, contrato incompatible, deployment ni DB real por esta
 aceptación. Ver DESKTOP_AUTOMATION_PLANNING_DESIGN.md.
 
 Revisable: Yes
+
+## DEC-098 — Apagar gana entre calendarios simultáneos opuestos
+
+Status: Accepted (2026-11-03; respuesta explícita «Que gane Apagar»)
+
+Decision: Si dos calendarios solicitan estados opuestos al mismo actuador en
+el mismo instante UTC, gana Apagar. La otra ocurrencia se registra como omitida,
+sin ejecución posterior. No sustituye prioridad manual local de cinco minutos,
+safety físico ni ventana de misfire. La pregunta y respuesta se refieren a
+set_state, no autorizan convertir run_for/dosis en estados reversibles.
+
+Reason: Precedencia explícita y consistente, sin last-write-wins por ID Core,
+orden de descarga o llegada al escritor.
+
+Consequences: Resolver el conjunto bajo la frontera del owner y conservar
+razón/ocurrencia originales, sin ACK ficticio ni replay tras reiniciar. Para
+peticiones idénticas, UUID menor es solo desempate técnico estable y evita WRITE
+redundantes. Implementación/composición y pruebas físicas aún pendientes. Ver
+DESKTOP_AUTOMATION_ADMISSION_DESIGN.md. No cambia contratos v1, despliega servicios
+ni habilita hardware por esta aceptación.
+
+Revisable: Yes

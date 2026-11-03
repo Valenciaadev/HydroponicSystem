@@ -1,0 +1,385 @@
+{
+  "schema": "hydrobox.local-command-registration-fixtures.v2",
+  "valid": [
+    {
+      "registration": {
+        "schema": "hydrobox.local-command-registration.v2",
+        "device_key": "edge_main",
+        "command_uuid": "4926cab7-aa06-5e12-bc06-12f3de711121",
+        "actuator_key": "fan",
+        "command_key": "set_state",
+        "target_state": 1,
+        "admitted_at": "2026-11-03T14:30:01.000001Z",
+        "ttl_ms": 5000,
+        "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+        "physical_session": {
+          "boot_id": "0123456789abcdef",
+          "edge_session": "33333333-3333-4333-8333-333333333333",
+          "uptime_ms": 21000
+        },
+        "actor": {
+          "kind": "automation",
+          "rule_uuid": "11111111-1111-4111-8111-000000000001",
+          "rule_version": 1,
+          "execution_uuid": "1429a28a-87ca-515c-958d-f4802a93c7bb",
+          "scheduled_for": "2026-11-03T14:30:00.123456Z",
+          "definition_hash": "1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      },
+      "intent_hash": "b3d5047dad442b0817b84d39e713649ed0d04d9ca6378cf003d93598a34dd30b"
+    },
+    {
+      "registration": {
+        "schema": "hydrobox.local-command-registration.v2",
+        "device_key": "edge_main",
+        "command_uuid": "ff3d5174-0996-5fdd-9587-d8d52d2fbce9",
+        "actuator_key": "water_pump",
+        "command_key": "set_state",
+        "target_state": 0,
+        "admitted_at": "2026-11-03T14:30:01.000001Z",
+        "ttl_ms": 5000,
+        "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+        "physical_session": {
+          "boot_id": "0123456789abcdef",
+          "edge_session": "33333333-3333-4333-8333-333333333333",
+          "uptime_ms": 21000
+        },
+        "actor": {
+          "kind": "automation",
+          "rule_uuid": "11111111-1111-4111-8111-000000000002",
+          "rule_version": 2,
+          "execution_uuid": "b8ed34a6-b282-5c93-9cd7-de2d9c13a82a",
+          "scheduled_for": "2026-11-03T14:30:00.123456Z",
+          "definition_hash": "2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      },
+      "intent_hash": "09d65bad5c07b0f543f4c6d14f161d39c0ced89e877dcde3c9dbf25aeaebbf2e"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing schema",
+      "source": 0,
+      "path": "schema",
+      "delete": true
+    },
+    {
+      "name": "missing device_key",
+      "source": 0,
+      "path": "device_key",
+      "delete": true
+    },
+    {
+      "name": "missing command_uuid",
+      "source": 0,
+      "path": "command_uuid",
+      "delete": true
+    },
+    {
+      "name": "missing actuator_key",
+      "source": 0,
+      "path": "actuator_key",
+      "delete": true
+    },
+    {
+      "name": "missing command_key",
+      "source": 0,
+      "path": "command_key",
+      "delete": true
+    },
+    {
+      "name": "missing target_state",
+      "source": 0,
+      "path": "target_state",
+      "delete": true
+    },
+    {
+      "name": "missing admitted_at",
+      "source": 0,
+      "path": "admitted_at",
+      "delete": true
+    },
+    {
+      "name": "missing ttl_ms",
+      "source": 0,
+      "path": "ttl_ms",
+      "delete": true
+    },
+    {
+      "name": "missing authority_change_uuid",
+      "source": 0,
+      "path": "authority_change_uuid",
+      "delete": true
+    },
+    {
+      "name": "missing physical_session",
+      "source": 0,
+      "path": "physical_session",
+      "delete": true
+    },
+    {
+      "name": "missing actor",
+      "source": 0,
+      "path": "actor",
+      "delete": true
+    },
+    {
+      "name": "schema 'hydrobox.local-command-registration.v1'",
+      "source": 0,
+      "path": "schema",
+      "value": "hydrobox.local-command-registration.v1"
+    },
+    {
+      "name": "extra None",
+      "source": 0,
+      "path": "extra",
+      "value": null
+    },
+    {
+      "name": "device_key 'EDGE'",
+      "source": 0,
+      "path": "device_key",
+      "value": "EDGE"
+    },
+    {
+      "name": "authority_change_uuid None",
+      "source": 0,
+      "path": "authority_change_uuid",
+      "value": null
+    },
+    {
+      "name": "authority_change_uuid '22222222-2222-4222-8222-222222222222\\n'",
+      "source": 0,
+      "path": "authority_change_uuid",
+      "value": "22222222-2222-4222-8222-222222222222\n"
+    },
+    {
+      "name": "command_uuid '1429a28a-87ca-515c-958d-f4802a93c7bb'",
+      "source": 0,
+      "path": "command_uuid",
+      "value": "1429a28a-87ca-515c-958d-f4802a93c7bb"
+    },
+    {
+      "name": "command_key 'run_for'",
+      "source": 0,
+      "path": "command_key",
+      "value": "run_for"
+    },
+    {
+      "name": "actuator_key 'flora_grow_pump'",
+      "source": 0,
+      "path": "actuator_key",
+      "value": "flora_grow_pump"
+    },
+    {
+      "name": "target_state True",
+      "source": 0,
+      "path": "target_state",
+      "value": true
+    },
+    {
+      "name": "target_state 1.0",
+      "source": 0,
+      "path": "target_state",
+      "value": 1.0
+    },
+    {
+      "name": "target_state 2",
+      "source": 0,
+      "path": "target_state",
+      "value": 2
+    },
+    {
+      "name": "ttl_ms True",
+      "source": 0,
+      "path": "ttl_ms",
+      "value": true
+    },
+    {
+      "name": "ttl_ms 99",
+      "source": 0,
+      "path": "ttl_ms",
+      "value": 99
+    },
+    {
+      "name": "ttl_ms 60001",
+      "source": 0,
+      "path": "ttl_ms",
+      "value": 60001
+    },
+    {
+      "name": "admitted_at '2026-11-03T14:30:01.000Z'",
+      "source": 0,
+      "path": "admitted_at",
+      "value": "2026-11-03T14:30:01.000Z"
+    },
+    {
+      "name": "admitted_at '2026-02-30T14:30:01.000000Z'",
+      "source": 0,
+      "path": "admitted_at",
+      "value": "2026-02-30T14:30:01.000000Z"
+    },
+    {
+      "name": "admitted_at '0000-01-01T00:00:00.000000Z'",
+      "source": 0,
+      "path": "admitted_at",
+      "value": "0000-01-01T00:00:00.000000Z"
+    },
+    {
+      "name": "admitted_at '9999-12-31T23:59:59.999999Z'",
+      "source": 0,
+      "path": "admitted_at",
+      "value": "9999-12-31T23:59:59.999999Z"
+    },
+    {
+      "name": "actor []",
+      "source": 0,
+      "path": "actor",
+      "value": []
+    },
+    {
+      "name": "actor.kind 'smart_rule'",
+      "source": 0,
+      "path": "actor.kind",
+      "value": "smart_rule"
+    },
+    {
+      "name": "actor.kind 'local_recovery'",
+      "source": 0,
+      "path": "actor.kind",
+      "value": "local_recovery"
+    },
+    {
+      "name": "actor.extra 1",
+      "source": 0,
+      "path": "actor.extra",
+      "value": 1
+    },
+    {
+      "name": "actor.rule_uuid '11111111-1111-4111-8111-000000000009'",
+      "source": 0,
+      "path": "actor.rule_uuid",
+      "value": "11111111-1111-4111-8111-000000000009"
+    },
+    {
+      "name": "actor.rule_version True",
+      "source": 0,
+      "path": "actor.rule_version",
+      "value": true
+    },
+    {
+      "name": "actor.rule_version 1.0",
+      "source": 0,
+      "path": "actor.rule_version",
+      "value": 1.0
+    },
+    {
+      "name": "actor.rule_version 0",
+      "source": 0,
+      "path": "actor.rule_version",
+      "value": 0
+    },
+    {
+      "name": "actor.rule_version 4294967296",
+      "source": 0,
+      "path": "actor.rule_version",
+      "value": 4294967296
+    },
+    {
+      "name": "actor.execution_uuid 'b8ed34a6-b282-5c93-9cd7-de2d9c13a82a'",
+      "source": 0,
+      "path": "actor.execution_uuid",
+      "value": "b8ed34a6-b282-5c93-9cd7-de2d9c13a82a"
+    },
+    {
+      "name": "actor.scheduled_for '2026-11-03T14:30:00.123Z'",
+      "source": 0,
+      "path": "actor.scheduled_for",
+      "value": "2026-11-03T14:30:00.123Z"
+    },
+    {
+      "name": "actor.scheduled_for '2026-02-30T14:30:00.000000Z'",
+      "source": 0,
+      "path": "actor.scheduled_for",
+      "value": "2026-02-30T14:30:00.000000Z"
+    },
+    {
+      "name": "actor.definition_hash 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+      "source": 0,
+      "path": "actor.definition_hash",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "name": "actor.definition_hash 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'",
+      "source": 0,
+      "path": "actor.definition_hash",
+      "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "name": "physical_session.boot_id '0123456789abcdeg'",
+      "source": 0,
+      "path": "physical_session.boot_id",
+      "value": "0123456789abcdeg"
+    },
+    {
+      "name": "physical_session.uptime_ms -1",
+      "source": 0,
+      "path": "physical_session.uptime_ms",
+      "value": -1
+    },
+    {
+      "name": "physical_session.uptime_ms 4294967296",
+      "source": 0,
+      "path": "physical_session.uptime_ms",
+      "value": 4294967296
+    },
+    {
+      "name": "physical_session.uptime_ms 1.0",
+      "source": 0,
+      "path": "physical_session.uptime_ms",
+      "value": 1.0
+    },
+    {
+      "name": "physical_session.edge_session '33333333-3333-4333-8333-333333333333\\n'",
+      "source": 0,
+      "path": "physical_session.edge_session",
+      "value": "33333333-3333-4333-8333-333333333333\n"
+    },
+    {
+      "name": "missing actor kind",
+      "source": 0,
+      "path": "actor.kind",
+      "delete": true
+    },
+    {
+      "name": "missing actor rule_uuid",
+      "source": 0,
+      "path": "actor.rule_uuid",
+      "delete": true
+    },
+    {
+      "name": "missing actor rule_version",
+      "source": 0,
+      "path": "actor.rule_version",
+      "delete": true
+    },
+    {
+      "name": "missing actor execution_uuid",
+      "source": 0,
+      "path": "actor.execution_uuid",
+      "delete": true
+    },
+    {
+      "name": "missing actor scheduled_for",
+      "source": 0,
+      "path": "actor.scheduled_for",
+      "delete": true
+    },
+    {
+      "name": "missing actor definition_hash",
+      "source": 0,
+      "path": "actor.definition_hash",
+      "delete": true
+    }
+  ]
+}

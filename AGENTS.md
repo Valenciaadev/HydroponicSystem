@@ -90,6 +90,13 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   aún sin composición del worker. Recepción completa con microsegundos; igual
   versión no renueva installed_at. Ver DESKTOP_AUTOMATION_CURSOR_STORAGE.md
   y DESKTOP_AUTOMATION_PLANNING_DESIGN.md antes de conectar runner.
+- DEC-098 aceptada: entre calendarios set_state opuestos para el mismo actuador/
+  instante UTC gana OFF; otro queda omitido sin replay. Prioridad humana/safety
+  intactos. Aplicación en runner todavía pendiente. AutomationRegistration v2
+  prepara SOLO validación de hechos, identidad de calendario/ocurrencia/orden y
+  autoridad originales, con espejo PHP y v1 intacto. Endpoint operativo todavía
+  rechaza v2; no productor/WRITE por preparar contrato. Ver
+  DESKTOP_AUTOMATION_ADMISSION_DESIGN.md y Web sync/local-command/v2/README.md.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 
 ## Protección vigente

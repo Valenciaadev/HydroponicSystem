@@ -1,0 +1,114 @@
+# Calendarios Edge: admisión, autoridad y convivencia
+
+2026-11-03. #27/Fase31. Diseño de integración sobre el mismo store, coordinador,
+escritor y worker. Cursor/reserva SQLite12 ya implementados en b69ccd2. No es
+un nuevo motor ni evidencia de ejecución autónoma terminada.
+
+## Resultado de la auditoría
+
+- DEC-076: una intervención externa vigente suprime umbrales temporalmente;
+  el hold es configurable,300s por defecto. No cambiar esa duración aquí.
+- DEC-095: cinco minutos de prioridad manual local por actuador suprimen reglas/
+  horarios y rechazan órdenes centrales; salida de UI no envía OFF ni los acorta.
+- El actor del contrato local v1 solo reconoce smart_rule y local_recovery.
+  CommandCoordinator.submit tampoco admite actor calendario. Reutilizarlos como
+  etiqueta falsa perdería identidad, autoridad e idempotencia.
+- SmartRuleRunner ordena umbrales por prioridad,OFF yUUID; el antiguo calendario
+  Core ordena por next_run_at eID numérico. Ese ID no es portable ni define una
+  precedencia explícita entre dos estados opuestos en el mismo instante.
+- automation_occurrences_local conserva definición completa/versión/hash/revisión,
+  execution_uuid por calendario/instante. Cursor y reserva pueden incluirse en la
+  transacción del escritor mediante AutomationPlanner.plan_in_transaction.
+- El importador actual de hechos y Sync existentes ya separan registro de envío/
+  ACK. No duplicar esa arquitectura ni fabricar otra orden central para historia.
+
+## Política de convivencia
+
+Safety físico conserva su prioridad máxima. La prioridad local manual sigue
+intacta. Un calendario admitido aplica el hold externo existente sobre umbrales,
+sin renombrar su procedencia como external. Al vencer, umbrales reevalúan evidencia
+actual como hoy; no se mantiene un target garantizado contra safety.
+
+DEC-098 aceptada expresamente en esta sesión: entre calendarios set_state del
+mismo actuador y EXACTO instante UTC gana Apagar; los candidatos opuestos quedan
+omitidos, sin guardarse para ejecutar después. Si piden lo mismo, elegir UUID de
+calendario menor como desempate técnico estable y registrar los demás como
+redundantes, sin varios WRITE idénticos. No ordenar UUID como fecha/autoridad.
+
+Instantes distintos mantienen orden cronológico y misfire del cursor instalado;
+no agruparlos como simultáneos ni reemplazar su historia por el último valor.
+Una intervención local vigente consume la ocurrencia afectada como omitida,
+con razón original durable y sin retenerla para después de los cinco minutos.
+No aplicar este desempate a run_for o dosificación: aún no son acciones admitidas
+por el primer tramo de registro físico y necesitan diseño/calibración propios.
+
+## Registro versionado preparado
+
+hydrobox.local-command-registration.v2 tiene actor automation con UUID/versión de
+calendario, execution_uuid, scheduled_for y definition_hash; autoridad original
+explícita en authority_change_uuid. CommandUUID se deriva de executionUUID con
+otro namespace de nombre, ambos estables y sin versión. Espejo de schema/fixtures
+y validadores puros preparados, sin endpoint/productor/serial conectados.
+Ver Web docs/sync/local-command/v2/README.md y Desktop protocol/local-command/v2.
+V1, local recovery y smart rules existentes permanecen estrictos e intactos.
+
+## Transacción de admisión futura
+
+1. Preparar candidato temporal con definición/versión/hash e identidad de
+   ocurrencia, autoridad automática original y sesión física. Si no existe cabeza
+   causal, inicializarla con mecanismo existente antes de formar candidato;
+   inicialización no habilita actuar. No recapturar autoridad tras esperar cola.
+2. El único escritor revalida reloj/misfire, versión activa/cursor/acción,
+   autoridad original automática, prioridad manual y contradicciones inciertas.
+   Resolver candidatos simultáneos antes de ofrecer un WRITE; después de esperar,
+   revalidar también conjunto/definiciones ganadoras. Ningún cálculo de UI concede
+   permiso ni crea un segundo reloj/ejecutor.
+3. En MISMA transacción: plan_in_transaction, reserva/avance CAS, decisión de
+   conflicto/omisión si corresponde; para ganadora, intención/registro original,
+   hold e intento. Fallo de cualquiera revierte todo. Reserva duplicada no se
+   convierte en otro COMMAND. Una ocurrencia reservada sin admisión no es replay.
+4. Solo tras commit, I/O guardada. Tiempo/boot/versión/hash/actuador/capabilities y
+   límites se comprueban en su frontera existente. Intervención/edición invalida
+   candidatos no admitidos. Persistencia fallida nunca avanza cursor ni genera ACK.
+5. Tras incertidumbre de I/O, conservar UUID/parámetros/sesión/autoridad originales;
+   resolver con QUERY/evidencia, nunca COMMAND automático con otra sesión. Un
+   reinicio no transforma reserva antigua en nueva orden física.
+
+La decisión de omisión tendrá evidencia durable original en el journal y enlace
+por execution_uuid; no disfrazarla de fallo/ACK Arduino ni cambiar retroactivamente
+el recorded/skipped original. Definir su publicación de historial antes de componer
+el runtime. SQLite/SQL aditivos solo si pruebas reales muestran que las tablas/
+journal existentes no bastan, no añadirlos por comodidad.
+
+## Receptor e historia central pendientes
+
+Ampliar selección de schema del endpoint de hechos existente, sin relajación v1.
+Importar intención/procedencia/enlace de ocurrencia con sus restricciones únicas
+por comando y calendario/instante, todo o nada. La proyección de acción usa el
+snapshot original, no el calendario editado. No exigir is_enabled actual para
+aceptar historia autenticada; regla/actuador histórico deben pertenecer al scope.
+Recibo antiguo se resuelve antes de ventana temporal como en el importador actual.
+
+Cadena de autoridad histórica original antes de aceptar registro v2; nunca recapturar
+la cabeza actual ni usar un recibo como habilitación física. Mismo outbox/Sync y
+gate registro→recibo durable→resultados. Estado de ejecución central respeta
+DEC-028: dispatched no equivale a ACK ni reportado. Ocurrencias omitidas requieren
+proyección explícita sin command ficticio. Core10/SQLite12 aún sin cambios nuevos.
+
+## Secuencia finita y evidencia necesaria
+
+1. Contrato puro v2 de set_state y pruebas PHP/Python/mirrors: preparado en esta
+   unidad; no registro HTTP operativo todavía.
+2. Receptor transaccional y proyección de historia sobre Core temporal: duplicados,
+   colisión de UUID/ocurrencia, pausa/edición/baja, pérdida de respuesta, scope,
+   generación histórica, rollback y cero despacho/feed/desired. Publicar primero.
+3. Productor/admisión/recuperación set_state en mismo coordinador: serial simulado,
+   espera/edición/prioridad/empates, reinicio y ausencia de COMMAND repetido.
+4. Completar run_for/dosis, calibración/evidencia y omisiones; retirar ejecutor
+   anterior del sitio y componer feed+calendario en worker existente. No declarar
+   A17 terminado con solo tres set_state ni dos ejecutores simultáneos.
+5. Integración/cámara local/serial real/HIL y aceptación A13–A18 autorizados.
+   A19–A21 después del bloque Desktop; #27 sigue OPEN.
+
+Todos los tests actuales de esta preparación son sintéticos, sin DB persistente,
+credenciales, captura, aprovisionamiento Jetson/servidor ni acción física.
