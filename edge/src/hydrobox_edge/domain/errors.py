@@ -21,6 +21,10 @@ class CommandAuthorityBlocked(CommandHandoffBlocked):
     """An unsent legacy/rule intent is excluded by current actuator authority."""
 
 
+class AuthorityClockUnavailable(EdgeError):
+    """Elapsed local authority cannot yet be proven from the current clock."""
+
+
 class AdapterError(EdgeError):
     """Base class for transport failures."""
 

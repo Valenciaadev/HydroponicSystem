@@ -1002,21 +1002,31 @@ class SQLiteEventStore:
         }
 
     def record_external_hold(
-        self, actuator_key: str, command_uuid: str, *, hold_until: str, updated_at: str
+        self, actuator_key: str, command_uuid: str, *, hold_until: str, updated_at: str, replace: bool = False
     ) -> None:
         if not all(
             isinstance(value, str) and value
             for value in (actuator_key, command_uuid, hold_until, updated_at)
         ):
             raise ValueError("external authority hold fields are required")
+        if type(replace) is not bool:
+            raise ValueError("hold replacement must be a boolean")
+        if replace and (not self._transaction_depth or actuator_key not in authority.REVERSIBLE_ACTUATORS):
+            raise StoreError("causal local hold replacement requires owner transaction and reversible actuator")
         self._execute(
             "INSERT INTO actuator_authority_holds(actuator_key, command_uuid, hold_until, updated_at) "
             "VALUES (?, ?, ?, ?) ON CONFLICT(actuator_key) DO UPDATE SET "
             "command_uuid = excluded.command_uuid, hold_until = excluded.hold_until, "
             "updated_at = excluded.updated_at "
-            "WHERE excluded.hold_until > actuator_authority_holds.hold_until",
-            (actuator_key, command_uuid, hold_until, updated_at),
+            "WHERE ? OR excluded.hold_until > actuator_authority_holds.hold_until",
+            (actuator_key, command_uuid, hold_until, updated_at, int(replace)),
         )
+
+    def release_external_hold(self, actuator_key: str, command_uuid: str) -> None:
+        if not self._transaction_depth:
+            raise StoreError("authority hold release requires owner transaction")
+        self._execute("DELETE FROM actuator_authority_holds WHERE actuator_key = ? AND command_uuid = ?",
+                      (actuator_key, command_uuid))
 
     def active_external_hold(
         self, actuator_key: str, *, now: str

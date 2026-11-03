@@ -5,9 +5,23 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timedelta, timezone
 import time
+from pathlib import Path
+from uuid import UUID, uuid4
 
 
 class SystemClock:
+    def __init__(self):
+        self._epoch = "process:" + str(uuid4())
+        try:
+            boot = Path('/proc/sys/kernel/random/boot_id').read_text(encoding='ascii').strip()
+            if str(UUID(boot)) == boot:
+                self._epoch = "boot:" + boot
+        except (OSError, ValueError, UnicodeError):
+            pass
+
+    def monotonic_epoch(self) -> str:
+        return self._epoch
+
     def now_utc(self) -> datetime:
         return datetime.now(timezone.utc)
 
@@ -19,11 +33,12 @@ class SystemClock:
 
 
 class FakeClock:
-    def __init__(self, initial: datetime | None = None):
+    def __init__(self, initial: datetime | None = None, *, epoch: str = "fake-boot"):
         self._now = initial or datetime(2026, 1, 1, tzinfo=timezone.utc)
         if self._now.tzinfo is None:
             raise ValueError("initial time must be timezone-aware")
         self._monotonic_ms = 0
+        self._epoch = epoch
         self.sleep_calls: list[float] = []
 
     def now_utc(self) -> datetime:
@@ -31,6 +46,9 @@ class FakeClock:
 
     def monotonic_ms(self) -> int:
         return self._monotonic_ms
+
+    def monotonic_epoch(self) -> str:
+        return self._epoch
 
     async def sleep(self, seconds: float) -> None:
         if seconds < 0:

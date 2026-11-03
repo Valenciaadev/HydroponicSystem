@@ -207,6 +207,7 @@ class CommandRecoveryWorker:
 
     async def run(self, stop: asyncio.Event) -> None:
         while not stop.is_set():
+            self._coordinator.expire_local_authorities()
             if self._link.ready:
                 try:
                     await self._coordinator.recover_pending()

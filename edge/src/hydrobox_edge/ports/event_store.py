@@ -108,12 +108,14 @@ class EventStore(Protocol):
     def latest_telemetry(self, sensor_key: str) -> Mapping[str, Any] | None: ...
 
     def record_external_hold(
-        self, actuator_key: str, command_uuid: str, *, hold_until: str, updated_at: str
+        self, actuator_key: str, command_uuid: str, *, hold_until: str, updated_at: str, replace: bool = False
     ) -> None: ...
 
     def active_external_hold(
         self, actuator_key: str, *, now: str
     ) -> Mapping[str, Any] | None: ...
+
+    def release_external_hold(self, actuator_key: str, command_uuid: str) -> None: ...
 
     def record_reported_state(
         self, payload: Mapping[str, Any], *, observed_at: str, frame_seq: int | None = None

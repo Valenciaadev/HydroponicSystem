@@ -4,17 +4,18 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
-from datetime import timedelta, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
+import re
 from typing import Any
 from uuid import uuid4
 
 from ..domain.commands import CommandOperation, PhysicalCommand
 from ..domain.control_authority import (
     COMMAND_SCHEMA, LOCAL_HOLD_MS, SCHEMA as AUTHORITY_SCHEMA,
-    authorize_fenced_command, decode_fenced_command,
+    authorize_fenced_command, decode_fenced_command, change_hash,
 )
-from ..domain.errors import CommandAuthorityBlocked, CommandHandoffBlocked, ProtocolViolation, StoreError
+from ..domain.errors import AuthorityClockUnavailable, CommandAuthorityBlocked, CommandHandoffBlocked, ProtocolViolation, StoreError
 from ..domain.local_command_registration import REVERSIBLE_ACTUATORS, SCHEMA, intent_hash
 from ..domain.sync_v1 import SyncContractError, _require_key, canonical_json
 from ..ports.event_store import EventStore
@@ -65,6 +66,8 @@ class CommandCoordinator:
         self._query_after_ms = query_after_ms
         self._external_hold_seconds = external_hold_seconds
         self._local_recovery = local_recovery
+        self._fallback_timer_epoch = "process:" + str(uuid4())
+        self._timer_clock_errors: dict[str, str] = {}
 
     async def submit(
         self,
@@ -419,8 +422,9 @@ class CommandCoordinator:
                 record = self._store.register_command(command.command_uuid, payload,
                     origin="local_recovery", actuator_key=command.actuator_key)
                 self._store.record_authority_change(change)
+                self._record_timer_anchor(change, LOCAL_HOLD_MS)
                 self._store.record_external_hold(command.actuator_key, command.command_uuid,
-                    hold_until=_timestamp(now + timedelta(milliseconds=LOCAL_HOLD_MS)), updated_at=now_text)
+                    hold_until=_timestamp(now + timedelta(milliseconds=LOCAL_HOLD_MS)), updated_at=now_text, replace=True)
                 self._store.append_journal("command.dispatch_attempt",
                     {"attempt": 1, "uptime_ms": self._session.current_uptime_ms()},
                     aggregate_id=command.command_uuid)
@@ -493,6 +497,117 @@ class CommandCoordinator:
         self._session.require_active()
         return await self._query(record["command_uuid"], status, wire,
             self._session.current_uptime_ms(), self._store.command_attempt_state(record["command_uuid"]))
+
+    def _clock_epoch(self) -> str:
+        read = getattr(self._session.clock, "monotonic_epoch", None)
+        epoch = read() if callable(read) else self._fallback_timer_epoch
+        if not isinstance(epoch, str) or re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", epoch) is None:
+            raise AuthorityClockUnavailable("local authority clock epoch is invalid")
+        return epoch
+
+    def _record_timer_anchor(self, change, remaining_ms: int) -> None:
+        now_ms = self._session.clock.monotonic_ms()
+        if type(now_ms) is not int or now_ms < 0:
+            raise AuthorityClockUnavailable("local authority monotonic clock is invalid")
+        self._store.append_journal("local.authority.timer", {
+            "change_hash": change_hash(change), "clock_epoch": self._clock_epoch(),
+            "started_ms": now_ms, "remaining_ms": remaining_ms,
+        }, aggregate_id=change["change_uuid"])
+
+    def _local_period_elapsed(self, change) -> bool:
+        anchors = list(self._store.journal_events(aggregate_id=change["change_uuid"],
+                                                 event_type="local.authority.timer", limit=1))
+        epoch = self._clock_epoch()
+        now_ms = self._session.clock.monotonic_ms()
+        if type(now_ms) is not int or now_ms < 0:
+            raise AuthorityClockUnavailable("local authority monotonic clock is invalid")
+        if anchors:
+            anchor = anchors[0]["payload"]
+            if (set(anchor) != {"change_hash", "clock_epoch", "started_ms", "remaining_ms"}
+                    or anchor["change_hash"] != change_hash(change)
+                    or type(anchor["started_ms"]) is not int or anchor["started_ms"] < 0
+                    or type(anchor["remaining_ms"]) is not int
+                    or not 0 <= anchor["remaining_ms"] <= LOCAL_HOLD_MS
+                    or not isinstance(anchor["clock_epoch"], str)):
+                raise StoreError("local authority timer evidence is invalid")
+            if anchor["clock_epoch"] == epoch:
+                if now_ms < anchor["started_ms"]:
+                    raise AuthorityClockUnavailable("local authority monotonic clock regressed")
+                return now_ms - anchor["started_ms"] >= anchor["remaining_ms"]
+        # Another boot (or a proven pre-timer admission): restore only the
+        # original UTC remainder once, then keep it independent of UTC jumps.
+        admitted = datetime.fromisoformat(change["occurred_at"][:-1] + "+00:00")
+        elapsed = self._session.clock.now_utc().astimezone(timezone.utc) - admitted
+        if elapsed < timedelta(0):
+            raise AuthorityClockUnavailable("local authority UTC clock predates its admission")
+        remaining = max(0, LOCAL_HOLD_MS - elapsed // timedelta(milliseconds=1))
+        self._record_timer_anchor(change, remaining)
+        return remaining == 0
+
+    def expire_local_authorities(self) -> tuple[str, ...]:
+        """Existing owner tick; no transport, token, actuator write or new worker."""
+        if self._site_key is None or self._device_key is None:
+            return ()
+        returned = []
+        for actuator in sorted(REVERSIBLE_ACTUATORS):
+            initial = self._store.authority_head(self._site_key, self._device_key, actuator)
+            if initial is None or initial["mode"] != "local":
+                self._timer_clock_errors.pop(actuator, None)
+                continue
+            original = self._store.command_record(initial["command_uuid"])
+            if original is None or "local_authority" not in original["payload"]:
+                continue
+            with self._store.transaction():
+                head = self._store.authority_head(self._site_key, self._device_key, actuator)
+                if head is None or head["change_uuid"] != initial["change_uuid"]:
+                    continue
+                record = self._store.command_record(head["command_uuid"])
+                if record is None or "local_authority" not in record["payload"]:
+                    continue  # Never convert historical metadata into admission.
+                self._validate_local_record(record)
+                if record["payload"]["local_authority"] != head["change_uuid"]:
+                    raise StoreError("local authority head differs from original admission")
+                try:
+                    elapsed = self._local_period_elapsed(head)
+                except AuthorityClockUnavailable:
+                    if self._timer_clock_errors.get(actuator) != head["change_uuid"]:
+                        self._store.append_journal("local.authority.clock_unavailable", {
+                            "change_uuid": head["change_uuid"], "code": "elapsed_time_unavailable",
+                        }, aggregate_id=actuator)
+                        self._timer_clock_errors[actuator] = head["change_uuid"]
+                    continue
+                self._timer_clock_errors.pop(actuator, None)
+                if not elapsed:
+                    continue
+                change = {**head, "change_uuid": str(uuid4()), "previous_change_uuid": head["change_uuid"],
+                          "mode": "automatic", "reason": "local_period_elapsed", "command_uuid": None,
+                          "occurred_at": _timestamp(self._session.clock.now_utc().astimezone(timezone.utc)), "hold_ms": 0}
+                self._store.record_authority_change(change)
+                self._store.release_external_hold(actuator, head["command_uuid"])
+                self._store.append_journal("local.authority.returned", {
+                    "previous_change_uuid": head["change_uuid"], "change_uuid": change["change_uuid"],
+                }, aggregate_id=actuator)
+                returned.append(actuator)
+        return tuple(returned)
+
+    def rule_generation(self, actuator_key: str) -> str | None:
+        if self._site_key is None or self._device_key is None or actuator_key not in REVERSIBLE_ACTUATORS:
+            return None
+        head = self._store.authority_head(self._site_key, self._device_key, actuator_key)
+        if head is not None and head["mode"] == "local":
+            raise CommandAuthorityBlocked("local authority suppresses automatic rule")
+        return None if head is None else head["change_uuid"]
+
+    def rule_intent_is_current(self, command_uuid: str, generation: str | None) -> bool:
+        record = self._store.command_record(command_uuid)
+        if record is None or record["origin"] != "smart_rule" or record["status"] in {"failed", "expired"}:
+            return False
+        payload = record["payload"]
+        snapshot = payload.get("authority_snapshot")
+        if snapshot is None:
+            return generation is None
+        return (snapshot["site_key"] == self._site_key and snapshot["device_key"] == self._device_key
+                and snapshot["change_uuid"] == generation)
 
     async def submit_fenced(self, message_id: str, *, ttl_ms: int = 5_000) -> CommandDispatch:
         """v2 handoff from the original durable MQTT/HTTPS inbox.

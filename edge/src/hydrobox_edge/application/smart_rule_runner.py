@@ -168,6 +168,12 @@ class SmartRuleRunner:
                     self._last_conflicts[actuator_key] = conflict
             else:
                 self._last_conflicts.pop(actuator_key, None)
+            try:
+                generation = self._coordinator.rule_generation(actuator_key)
+            except CommandAuthorityBlocked:
+                suppressed += 1
+                self._journal_suppressed(winner.rule, "local_authority", policy=True)
+                continue
             if self._store.active_external_hold(actuator_key, now=now_text) is not None:
                 suppressed += 1
                 self._journal_suppressed(
@@ -188,7 +194,8 @@ class SmartRuleRunner:
             ):
                 continue
             intent = self._store.smart_rule_intent(actuator_key)
-            if intent is not None and int(intent["target_state"]) == winner.target_state:
+            if (intent is not None and int(intent["target_state"]) == winner.target_state
+                    and self._coordinator.rule_intent_is_current(intent["command_uuid"], generation)):
                 continue
 
             command_uuid = str(
@@ -196,7 +203,8 @@ class SmartRuleRunner:
                     NAMESPACE_URL,
                     "hydrobox:smart-rule:"
                     f"{winner.rule.rule_uuid}:{winner.rule.version}:"
-                    f"{winner.target_state}:{winner.evidence_key}",
+                    f"{winner.target_state}:{winner.evidence_key}"
+                    + (f":{generation}" if generation is not None else ""),
                 )
             )
             command = PhysicalCommand(
@@ -206,7 +214,7 @@ class SmartRuleRunner:
                 state=winner.target_state,
             )
             try:
-                await self._coordinator.submit(
+                dispatch = await self._coordinator.submit(
                     command, ttl_ms=self._command_ttl_ms, origin="smart_rule",
                     local_actor={
                         "kind": "smart_rule",
@@ -218,6 +226,10 @@ class SmartRuleRunner:
             except CommandAuthorityBlocked:
                 suppressed += 1
                 self._journal_suppressed(winner.rule, "local_authority", policy=True)
+                continue
+            if dispatch.status in {"failed", "expired"}:
+                suppressed += 1
+                self._journal_suppressed(winner.rule, "terminal_intent", policy=True)
                 continue
             if winner.target_state == 1:
                 self._store.save_smart_rule_runtime(
