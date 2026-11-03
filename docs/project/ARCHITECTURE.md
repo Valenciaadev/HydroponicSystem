@@ -2,24 +2,24 @@
 
 Actualizado: 2026-11-03
 
-Corte actual LOCAL5e6838a: ScheduleCalculator puro tiene una fuente canónica
-en Edge domain; import Desktop compatible y builder Debian instala ese archivo
-en services. No cambia algoritmo, datos TZ, responsabilidades de ejecución o
-API. Pasos puros de cursor usan DEC-097 aceptada: primera recepción/versión nueva
-incluye instante exacto y omite anteriores; cursor instalado conserva tolerancia.
-Recepción completa con seis decimales y primera fecha por versión conservada.
+Corte actual LOCAL b69ccd2: SQLite12 aditivo añade cursor por calendario;
+Core10 y contratos públicos intactos. AutomationPlanner comparte EventStore y
+transacción del owner: definición/recepción/cursor validados, reserva y avance
+CAS/journal atómicos, rollback completo y recuperación sin duplicar ocurrencias.
+No otro daemon/cola/DB/outbox. Upgrade11→12 conserva evidencia y no inicializa
+con reloj de arranque. Idle/exhausted no escriben. DEC-097 aceptada conservada.
 
-SQL/store/worker existentes, SQLite11/Core10 intactos. No cursor durable ni
-planner/runner compuestos ni admisión física por calcular due. Siguiente: cursor/
-reserva atómicos con versión/presencia/CAS, reinicio y rollback; después actor/
-autoridad/arbitraje y composición. DESKTOP_AUTOMATION_PLANNING_DESIGN.md delimita
-la propuesta SQLite12 aún no aplicada. Evitar dos ejecutores para el mismo sitio.
+Cálculo UTC/DST canónico, import Desktop y packaging de5e6838a/91e4b39 ya
+PUBLICADOS; Ecosystem41736488669 y Linux-package41736488691 (AMD64/ARM64)
+SUCCESS sobre91e4b394664dde0e9043be502e8d0ee8f15cad5b. Nueva unidad durable
+requiere su propia CI posterior a push autorizado. Webddb5347 publicado.
 
-Desktopbc98e86 PUBLICADO, Ecosystem41728428892 SUCCESS; Webddb5347 publicado.
-635 Edge por plataforma con omisiones previas,86 focales y contratos/compile/
-diff PASS. Debian de prueba extraído conserva cálculo sin importar Edge en
-cliente empaquetado. Falta CI propia nueva y paquetes completos/ARM64. Cámara
-real/A13–A18 siguen pendientes; A19–A21 después de Desktop. #27 OPEN.
+649 Edge Windows/Linux con skips previos,14 integraciones nuevas,2 peer C++,
+contratos/compile/diff PASS. DESKTOP_AUTOMATION_CURSOR_STORAGE.md conserva
+alcance/evidencia. Planner preparado, sin composición/admisión física. Siguiente:
+concretar actor/autoridad/arbitraje calendario/umbral antes de ampliar contrato
+físico y conectar ejecución. Conservar prioridad humana y un único ejecutor del
+sitio. Cámara real/A13–A18 pendientes; A19–A21 después de Desktop. #27 OPEN.
 
 ## Checkpoints anteriores
 

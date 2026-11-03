@@ -6,21 +6,24 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Calendarios: planificación pura LOCAL5e6838a y DEC-097 aceptada.**
-Usuario eligió empezar al recibir un calendario/versión editada, sin recuperar
-horarios anteriores. Cursor conocido conservará avance/tolerancia al reiniciar.
-Cálculo UTC/DST compartido, pasos puros y recepción completa/precisa preparados;
-primera recepción por versión no se renueva por cambios ajenos. Sin cursor durable
-ni admisión/ejecución compuestas. SQLite11/Core10 intactos.
+**Calendarios: cursor durable LOCAL b69ccd2 y DEC-097 aceptada.**
+Persistencia SQLite12 implementada en el EventStore existente: reserva, avance
+CAS y journal se confirman juntos, se revierten ante fallo y conservan progreso
+tras reinicio. Una ocurrencia repetida no vuelve a ofrecerse. Inicio en primera
+recepción/versión editada sin horarios anteriores; el cursor instalado mantiene
+su tolerancia. Core10 intacto. Planner preparado, todavía sin ejecución física.
 
-Push hasta Desktopbc98e86 cumplido y Ecosystem41728428892 SUCCESS (fix pytz
-incluido); Webddb5347 sigue publicado/CI verde.635 Edge por plataforma con skips
-previos,86 focales, contratos/compile/diff PASS; Debian de prueba extraído/canónico
-verificado sin instalación. Falta publicar/verificar esta nueva CI y paquetes.
-Después cursor/reserva transaccionales/reinicio/rollback/bajas; luego contrato
-actor/autoridad/arbitraje y composición. Cámara real y aceptación A13–A18 siguen
+Push5e6838a/91e4b39 cumplido, Ecosystem41736488669 y paquetes41736488691 AMD64/
+ARM64 SUCCESS. Nueva unidad:649 Edge Windows/Linux con skips previos,14 casos
+nuevos,2 peer C++, contratos/compile/diff PASS; CI propia pendiente de push nuevo.
+Webddb5347 yMobile196229b limpios/sin cambios.
+
+Siguiente: publicar/verificar cursor y concretar cómo calendarios conservan su
+autoridad original y comparten actuadores con reglas/control humano. Después
+admisión, recuperación y composición en el mismo coordinador, sin dos ejecutores
+del sitio ni órdenes físicas por reservar. Cámara real y aceptación A13–A18 siguen
 pendientes; A19–A21 después de Desktop. #27 OPEN. Detalle operativo en
-DESKTOP_AUTOMATION_PLANNING_DESIGN.md y CURRENT_STATE.
+DESKTOP_AUTOMATION_CURSOR_STORAGE.md y CURRENT_STATE.
 
 ## Checkpoint anterior de cámara, publicado
 

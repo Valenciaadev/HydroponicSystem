@@ -2,20 +2,19 @@
 
 Actualizado: 2026-11-03
 
-Unidad actual LOCAL5e6838a: cálculo UTC/DST canónico compartido y pasos puros
-de cursor con DEC-097 aceptada: comenzar al recibir nueva versión, sin recuperar
-anteriores; cursor instalado conserva tolerancia/reinicio. Recepción completa
-con microsegundos y primera recepción por versión preservada. Sin persistencia
-de cursor/composición/actuación todavía. SQLite11/Core10 intactos.
+Unidad actual LOCAL b69ccd2: cursor durable SQLite12 con reserva/avance CAS y
+journal atómicos del owner existente. Upgrade11→12/reinicio/rollback/concurrencia/
+edición-baja/corrupción probados, sin reset de recepción por polling. Core10 y
+contratos públicos intactos. DEC-097 aceptada; cálculo UTC/DST compartido ya
+publicado en5e6838a/91e4b39, Ecosystem41736488669 y paquetes41736488691 SUCCESS.
 
-Push hasta Desktopbc98e86 cumplido y Ecosystem41728428892 SUCCESS.635 Edge por
-plataforma con skips previos y86 focales PASS, contratos/compile/diff PASS;
-Debian amd64 de prueba extraído/canónico/standalone verificado, sin instalación.
-Publicar/verificar CI propia de esta unidad (también paquetes) y continuar
-cursor/reserva transaccionales, reinicios/rollback/bajas; luego actor/autoridad/
-arbitraje y composición. DESKTOP_AUTOMATION_PLANNING_DESIGN.md contiene el
-contrato interno propuesto, sin schema12 implementado aún. Cámara local real/
-A13–A18 pendientes; A19–A21 después de Desktop. #27 OPEN.
+649 Edge por plataforma con skips previos,14 integraciones nuevas y2 peer C++
+PASS; contratos/compile/diff PASS. Falta publicar/verificar CI propia del cursor
+y concretar actor/autoridad/arbitraje calendario/umbral antes de implementar
+admisión/recuperación/composición física; no usar smart_rule/external como atajo.
+Planner no está conectado al worker y reserva no implica permiso/ejecución.
+DESKTOP_AUTOMATION_CURSOR_STORAGE.md detalla límites/evidencia. Cámara local real/
+A13–A18 pendientes; A19–A21 después de Desktop. #27/Fase31 OPEN.
 
 ## Checkpoints anteriores
 
