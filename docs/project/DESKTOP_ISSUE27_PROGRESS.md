@@ -6,24 +6,24 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Calendarios: cursor durable LOCAL b69ccd2 y DEC-097 aceptada.**
-Persistencia SQLite12 implementada en el EventStore existente: reserva, avance
-CAS y journal se confirman juntos, se revierten ante fallo y conservan progreso
-tras reinicio. Una ocurrencia repetida no vuelve a ofrecerse. Inicio en primera
-recepción/versión editada sin horarios anteriores; el cursor instalado mantiene
-su tolerancia. Core10 intacto. Planner preparado, todavía sin ejecución física.
+**Calendarios: cursor durable publicado y contrato v2 preparado.**
+b69ccd2/857dbdb publicados, Ecosystem41739253062 SUCCESS. Cursor/reserva/journal
+SQLite12 conservan progreso y no duplican ocurrencia tras reinicio. Core10 intacto.
+Nueva unidad LOCAL Web4e8dd58/Desktop258f2ab prepara actor calendario/versión/hash,
+ocurrencia y autoridad originales en contrato v2, con validadores PHP/Python.
+V1 y endpoint actuales conservados; v2 todavía no se importa ni ejecuta.
 
-Push5e6838a/91e4b39 cumplido, Ecosystem41736488669 y paquetes41736488691 AMD64/
-ARM64 SUCCESS. Nueva unidad:649 Edge Windows/Linux con skips previos,14 casos
-nuevos,2 peer C++, contratos/compile/diff PASS; CI propia pendiente de push nuevo.
-Webddb5347 yMobile196229b limpios/sin cambios.
+DEC-098 aceptada: OFF gana ante calendarios simultáneos opuestos del mismo
+actuador; otra ocurrencia omitida sin replay. No modifica prioridad humana de
+cinco minutos ni safety. Aplicación en runner todavía pendiente.
 
-Siguiente: publicar/verificar cursor y concretar cómo calendarios conservan su
-autoridad original y comparten actuadores con reglas/control humano. Después
-admisión, recuperación y composición en el mismo coordinador, sin dos ejecutores
-del sitio ni órdenes físicas por reservar. Cámara real y aceptación A13–A18 siguen
-pendientes; A19–A21 después de Desktop. #27 OPEN. Detalle operativo en
-DESKTOP_AUTOMATION_CURSOR_STORAGE.md y CURRENT_STATE.
+Pruebas focales/mirrors/pins/compile/Pint PASS, evidencia/plataformas exactas en
+CURRENT_STATE. Siguiente: publicar/verificar contrato y preparar receptor
+transaccional en el mismo endpoint de hechos, con historia original y sin
+despacho. Después productor/admisión/recuperación/composición del mismo owner;
+run_for/dosis/omisiones y retiro del ejecutor anterior siguen pendientes para
+A17. Cámara real/A13–A18 y aceptación pendientes. A19–A21 después de Desktop.
+#27 OPEN. Ver DESKTOP_AUTOMATION_ADMISSION_DESIGN.md.
 
 ## Checkpoint anterior de cámara, publicado
 

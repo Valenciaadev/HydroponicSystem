@@ -2,24 +2,24 @@
 
 Actualizado: 2026-11-03
 
-Corte actual LOCAL b69ccd2: SQLite12 aditivo añade cursor por calendario;
-Core10 y contratos públicos intactos. AutomationPlanner comparte EventStore y
-transacción del owner: definición/recepción/cursor validados, reserva y avance
-CAS/journal atómicos, rollback completo y recuperación sin duplicar ocurrencias.
-No otro daemon/cola/DB/outbox. Upgrade11→12 conserva evidencia y no inicializa
-con reloj de arranque. Idle/exhausted no escriben. DEC-097 aceptada conservada.
+Corte actual LOCAL Web4e8dd58/Desktop258f2ab: contrato puro de hechos calendario
+local-command-registration.v2, sin otro backend/ejecutor. Actor/versión/hash,
+ocurrencia/instante, orden UUID distinto y autoridad originales; v1 intacto.
+Solo set_state reversible por esta preparación. Endpoint operativo aún rechaza
+v2; sin receptor/productor/SQL/WRITE compuestos. Core10/SQLite12 intactos.
 
-Cálculo UTC/DST canónico, import Desktop y packaging de5e6838a/91e4b39 ya
-PUBLICADOS; Ecosystem41736488669 y Linux-package41736488691 (AMD64/ARM64)
-SUCCESS sobre91e4b394664dde0e9043be502e8d0ee8f15cad5b. Nueva unidad durable
-requiere su propia CI posterior a push autorizado. Webddb5347 publicado.
+DEC-098 aceptada: OFF gana ante calendarios opuestos de mismo actuador/instante;
+perdedora omitida sin replay. No cambia DEC-095 ni safety; runner por integrar.
+DESKTOP_AUTOMATION_ADMISSION_DESIGN.md delimita transacción/arbitraje/recuperación
+con coordinador/escritor/Sync existentes y siguientes pruebas de receptor.
+Run_for/dosis/omisiones y retiro del ejecutor anterior siguen pendientes para A17.
 
-649 Edge Windows/Linux con skips previos,14 integraciones nuevas,2 peer C++,
-contratos/compile/diff PASS. DESKTOP_AUTOMATION_CURSOR_STORAGE.md conserva
-alcance/evidencia. Planner preparado, sin composición/admisión física. Siguiente:
-concretar actor/autoridad/arbitraje calendario/umbral antes de ampliar contrato
-físico y conectar ejecución. Conservar prioridad humana y un único ejecutor del
-sitio. Cámara real/A13–A18 pendientes; A19–A21 después de Desktop. #27 OPEN.
+b69ccd2/857dbdb PUBLICADOS: cursor/reserva CAS/journal atómicos con reinicio/
+rollback. Ecosystem41739253062 SUCCESS sobre857dbdbfbe116a779746612947a199d7e320e2eb.
+No run nuevo de paquetes de cursor ni CI propia del contrato v2 aún. Once Python
+Windows/Linux y62 PHP focales/472 aserciones por plataforma PASS;
+mirrors/pins/compile/Pint/diff PASS. Cámara local real/A13–A18 pendientes;
+A19–A21 después de Desktop. #27 OPEN.
 
 ## Checkpoints anteriores
 

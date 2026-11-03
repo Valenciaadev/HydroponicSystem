@@ -1,60 +1,68 @@
 # HydroBox — Estado actual
 
 **REANUDACIÓN #27 — 2026-11-03, revisión de presentación terminada por el usuario.**
-Desktop/Fase31 es la prioridad; A19–A21 van después de completar ese bloque y
-siguen siendo requisitos de cierre de #27. Los apartados inferiores son
-históricos. No iniciar otro refinamiento general de interfaces.
+Desktop/Fase31 es prioridad. A19–A21 después del bloque Desktop y siguen siendo
+requisitos de cierre de #27. No iniciar otro refinamiento general de interfaces.
 
-**Calendarios: cursor durable LOCAL b69ccd2 — 2026-11-03.**
-Push autorizado de5e6838a/91e4b39 cumplido a origin/feature/db-v2. SHA remoto
-91e4b394664dde0e9043be502e8d0ee8f15cad5b comprobado. Su Ecosystem41736488669
-SUCCESS y Linux-package41736488691 SUCCESS (AMD64/ARM64). Verifican cálculo
-compartido/packaging anterior, NO la nueva unidad SQLite12. Webddb5347 publicado
-con CI41658451951 SUCCESS; Mobile196229b sin cambios.
+**Calendarios: contrato de hecho v2 LOCAL Web4e8dd58/Desktop258f2ab.**
+Push autorizado b69ccd2/857dbdb cumplido a Desktop origin/feature/db-v2; SHA
+857dbdbfbe116a779746612947a199d7e320e2eb comprobado remoto. CI propia
+Ecosystem41739253062 SUCCESS, incluido uploader. No nuevo run de paquetes por
+este diff Edge; paquetes41736488691 AMD64/ARM64 pertenecen al anterior91e4b39.
+SQLite12 conserva cursor/reserva CAS/journal atómicos del mismo owner, pendiente
+worker/admisión. Core10 intacto. No atribuir la CI857dbdb al contrato nuevo.
 
-DEC-097 ACEPTADA: primera recepción/versión editada empieza al recibir,
-incluyendo instante exacto, sin recuperar anteriores. Calendario ya instalado
-conserva cursor/tolerancia tras corte o reinicio. No volver a pedir esa decisión.
-ScheduleCalculator UTC/DST conserva algoritmo canónico en Edge domain, import
-Desktop compatible y copia canónica del builder Debian. Recepción completa con
-microsegundos, igual versión no renueva installed_at. Core10 sigue intacto.
+DEC-097 sigue aceptada: primera recepción/versión nueva empieza al recibir,
+incluye instante exacto y omite anteriores; cursor instalado conserva tolerancia/
+reinicio. DEC-098 ACEPTADA explícitamente en esta sesión («Que gane Apagar»):
+calendarios set_state opuestos del mismo actuador/instante UTC → gana OFF, otra
+ocurrencia omitida sin replay. Prioridad manual local/safety intactos. Falta
+aplicar esa política en el runner, no pedir otra vez la decisión.
 
-LOCAL b69ccd2 añade migración aditiva SQLite12, automation_cursors_local e
-AutomationPlanner en el mismo EventStore. Lee definición/primera recepción/cursor
-bajo transacción del owner; reserva de ocurrencia, avance CAS y journal atómicos.
-Rollback también si falla trabajo posterior del owner. Dos conexiones concurrentes
-reservan una sola vez. Idle/exhausted no renuevan fechas/journal; pausa/baja
-preserva evidencia y edición usa nueva recepción. Corrupción/retroceso de reloj
-fallan explícitamente. Reinicio conserva pendiente; upgrade11→12 no inventa un
-cursor al arrancar y reconcilia ocurrencia existente sin volver a ofrecerla.
-Sin DB/cola/daemon/outbox nuevos ni comandos/WRITE/ACK por esta unidad.
+LOCAL Web4e8dd58/Desktop258f2ab prepara contrato puro versionado
+hydrobox.local-command-registration.v2: actor automation, UUID/versión/hash de
+calendario, execution_uuid/instante, UUID de orden distinto y autoridad original.
+Identidades deterministas excluyen versión; fechas de hechos UTC6 y recibos UTC3.
+Solo set_state de fan/led_lamp/water_pump por esta primera unidad. Validador PHP/
+Python y schema/fixtures espejo;54 mutaciones negativas y dos positivos/hash
+iguales. Forma/hash válidos no acreditan autorización/actuación. V1 intacto;
+endpoint actual RECHAZA v2, probado sin cambios en registros/desired/outbox.
+No endpoint/receptor/productor/SQL/serial nuevos activados. Core10/SQLite12
+permanecen iguales. No otra API, DB, cola, ejecutor ni dependencias añadidas.
 
-AutomationPlanner está PREPARADO, no conectado al worker ni al ejecutor físico.
-Due/reserva no equivalen a permiso o actuación. No disfrazar calendario como
-smart_rule/external: el contrato actual todavía no admite actor calendario.
-Resolver autoridad original, prioridad frente a umbrales y run_for/dosis antes
-de habilitar ejecución; mantener cinco minutos de prioridad humana aceptada.
-DESKTOP_AUTOMATION_CURSOR_STORAGE.md documenta implementación, límites y pruebas.
+DESKTOP_AUTOMATION_ADMISSION_DESIGN.md concreta autoridad/prioridad/transacción,
+recuperación e integración posterior. Reutilizar store/coordinador/escritor/Sync;
+revalidar versión/autoridad después de espera y reservar/admitir en mismo commit.
+No usar smart_rule/external como actor falso ni recapturar generación al recuperar.
+Run_for/dosis/omisiones/proyección central y retiro de ejecutor anterior deben
+completarse antes de cerrar A17; tres set_state no finalizan #27.
 
-Verificado:14 casos de integración nuevos.649 Edge enumerados por plataforma:
-Windows594 PASS/55 skips previos76.768s; Linux640 PASS/9 skips previos68.556s.
-Peer C++/protocolo mínimo2 PASS3.012s, sin dependencia TZ añadida al peer.
-9 tests contratos/pins PASS1.434s y9 verificaciones de espejos canónicos PASS;
-Mobile28 operaciones intactas. Compile/diff PASS. Logs workspace
-.artifacts/recovery-20261103/automation-cursor-*.txt fuera de Git. No se modificó
-DB persistente/Jetson/servidor/secretos ni se abrió cámara/accionó hardware.
-Simulación no acredita HIL ni autonomía completa de A17.
+Verificación de esta unidad:11 pruebas Python focales nuevo/v1 PASS Windows0.015s
+y Linux0.058s;6 son nuevas. PHP62 focales/472 aserciones PASS Windows2.53s y
+Linux23.59s: contratos nuevo/v1, autoridad y endpoint v1. Linux final usa código
+readonly, SQLite memoria, configuración sanitizada versionada y Pest/Composer
+nativos temporales. Intentos previos de harness fallaron por omitir esa configuración
+y después por raíz de Pest al enlazar vendor; no se cambió producto ni límites
+para pasar. Contenedores propios efímeros/sin red retirados al terminar.
+Diez tests de mirrors/
+pins PASS1.505s y once verificaciones canónicas PASS, Mobile28 operaciones intactas.
+Pint/compile/parser PowerShell/diff PASS. Sin cambios de runtime no se repitieron
+las suites completas anteriores ni pruebas Core/HIL. Logs workspace
+.artifacts/recovery-20261103/automation-registration-*.txt; CI autorizada anterior
+registrada en automation-admission-published-ci-watch.txt. No DB persistente,
+secretos, servidor/Jetson, captura ni hardware afectados.
 
-Git antes de continuidad: Desktop limpio en b69ccd2, Webddb5347 yMobile196229b
-limpios/sin cambios. Pendiente publicar b69ccd2 y este checkpoint, con aprobación
-nueva conforme HARD GATE A. Siguiente exacto: pedir push Desktop
-origin/feature/db-v2, comprobar su CI y concretar el contrato de actor/autoridad
-de calendarios y su arbitraje con reglas, reutilizando coordinador/escritor
-existentes. No habilitar WRITE ni ampliar contrato compartido sin su revisión/
-aprobación aplicable. Después admisión/recuperación/composición, retirando el
-ejecutor anterior del mismo sitio antes de activar el nuevo. Cámara local real,
-A13–A18/aceptación pendientes; A19–A21 después de Desktop. #27/Fase31 OPEN.
-Inventario Jetson suficiente; no pedir más datos USB salvo fallo nuevo.
+Git antes de continuidad: Web limpio4e8dd58, Desktop limpio258f2ab yMobile196229b
+sin cambios. Web4e8dd58 y Desktop258f2ab/este checkpoint NO publicados todavía.
+Siguiente exacto: pedir aprobación para push Web origin/feature-valencia PRIMERO,
+Desktop origin/feature/db-v2 después (pin Web4e8dd58907a8c861a152960756dad5db904a0bb7),
+comprobar sus CI y preparar receptor v2 transaccional en el endpoint de hechos
+existente con cadena histórica original/enlace de ocurrencia, duplicado/rollback
+sobre Core efímero y cero despacho/MQTT/desired. Después productor/admisión/
+recuperación y composición simulada del mismo owner; no habilitar hardware por
+registrar hechos. Cámara local real/A13–A18 y aceptación pendientes; A19–A21
+posteriores a Desktop. #27/Fase31 OPEN. Inventario Jetson suficiente, no pedirlo
+otra vez salvo fallo nuevo.
 
 ## Checkpoint anterior: copia local, publicada
 

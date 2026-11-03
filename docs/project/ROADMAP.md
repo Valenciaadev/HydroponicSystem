@@ -2,19 +2,19 @@
 
 Actualizado: 2026-11-03
 
-Unidad actual LOCAL b69ccd2: cursor durable SQLite12 con reserva/avance CAS y
-journal atómicos del owner existente. Upgrade11→12/reinicio/rollback/concurrencia/
-edición-baja/corrupción probados, sin reset de recepción por polling. Core10 y
-contratos públicos intactos. DEC-097 aceptada; cálculo UTC/DST compartido ya
-publicado en5e6838a/91e4b39, Ecosystem41736488669 y paquetes41736488691 SUCCESS.
+Unidad actual LOCAL Web4e8dd58/Desktop258f2ab: contrato puro calendario v2 con
+actor/versión/ocurrencia/hash/autoridad originales, misma API/Sync de destino;
+v1 y endpoint operativo intactos, sin SQL/WRITE nuevos. DEC-098 aceptada: OFF
+gana entre calendarios simultáneos opuestos, otro omitido sin replay. Política
+por aplicar al runner, respetando prioridad humana/safety y DEC-097 de recepción.
 
-649 Edge por plataforma con skips previos,14 integraciones nuevas y2 peer C++
-PASS; contratos/compile/diff PASS. Falta publicar/verificar CI propia del cursor
-y concretar actor/autoridad/arbitraje calendario/umbral antes de implementar
-admisión/recuperación/composición física; no usar smart_rule/external como atajo.
-Planner no está conectado al worker y reserva no implica permiso/ejecución.
-DESKTOP_AUTOMATION_CURSOR_STORAGE.md detalla límites/evidencia. Cámara local real/
-A13–A18 pendientes; A19–A21 después de Desktop. #27/Fase31 OPEN.
+Cursor durable b69ccd2/857dbdb PUBLICADO; Ecosystem41739253062 SUCCESS propia.
+Contrato nuevo verificado focalmente y delimitado en
+DESKTOP_AUTOMATION_ADMISSION_DESIGN.md; falta publicación/CI propia, receptor v2
+transaccional/Core temporal, productor/admisión/recuperación y composición del
+mismo owner. Completar run_for/dosis/omisiones y retirar ejecutor anterior antes
+de activar el nuevo, no cerrar A17 con solo tres set_state. Core10/SQLite12
+intactos. Cámara real/A13–A18 pendientes; A19–A21 después de Desktop. #27 OPEN.
 
 ## Checkpoints anteriores
 
