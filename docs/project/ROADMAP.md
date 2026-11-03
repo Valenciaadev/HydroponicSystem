@@ -68,12 +68,18 @@ por plataforma: Windows465 PASS/46 skips, Linux502 PASS/9 skips existentes;
 80 focales y contratos PASS. Sin hardware, WRITE humano o migraciones nuevas.
 CI propia Web41605333478 y Ecosystem41605332878 SUCCESS tras push autorizado.
 DESKTOP_FENCED_PHYSICAL_ADMISSION.md detalla la frontera simulada.
-LOCAL437b712 prepara admisión manual autenticada interna: actor de sesión,
+PUBLICADO437b712 prepara admisión manual autenticada interna: actor de sesión,
 guarda tras cola, procedencia/autoridad/hold/intento atómicos y QUERY-only local.
 No amplía IPC ni compone WRITE.533 Edge:Windows487/46 skips,Linux524/9 skips
 existentes,22 nuevas y contratos PASS. DESKTOP_LOCAL_AUTHENTICATED_ADMISSION.md.
-Sigue push/CI de esta unidad, timer/devolución con reglas reevaluadas y pruebas
-de reloj/reinicio, antes de IPC/UI WRITE/aceptación física. A19–A21 después de Desktop.
+CI propia41613330059 SUCCESS tras push autorizado437b712/072dfa5.
+LOCAL14de0da añade timer/devolución causal al mismo worker y reevaluación de
+reglas por generación. Ancla monotónica durable/época, resto UTC original tras
+otro arranque, rollback y hold local causal; sin renovar por logout/duplicado.
+559 Edge:Windows513/46 skips,Linux550/9 skips existentes;74 focales/26 nuevas,
+compile/contratos PASS. DESKTOP_LOCAL_AUTHORITY_TIMER.md. Sigue push/CI de este
+temporizador y conexión compatible IPC/control Desktop; sin hardware ni UI WRITE
+activada por metadata. A19–A21 después de Desktop y aceptación física pendiente.
 CI40240775435 del diagnóstico publicado pasó spine/nueve etapas; fallo SOLO cuota.
 No acredita los nuevos cambios locales ni una causa única del timeout anterior. Después:
 integración de admisión/recovery físico con precondición original, exclusión de

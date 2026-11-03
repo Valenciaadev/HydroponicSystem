@@ -1806,9 +1806,15 @@ exacto Sync/Core10 fue aprobado explícitamente después del rechazo automático
 inicial. Ver DEC-096 y DESKTOP_COMMAND_REJECTION_DESIGN.md.
 DEC-096 registra después su implementación/publicación. Coordinador fenced
 b2a0907 y conexión41de50f PUBLICADOS; MQTT/HTTPS conservan original y se excluye
-bypass v1 remoto por otro UUID con autoridad inicializada. LOCAL437b712 prepara
+bypass v1 remoto por otro UUID con autoridad inicializada. PUBLICADO437b712 prepara
 la admisión humana interna autenticada y recuperación solo QUERY, sin IPC/UI
-WRITE ni composición/timer.533 Edge Windows/Linux con skips existentes PASS.
+WRITE ni composición humana.533 Edge Windows/Linux con skips existentes PASS.
+LOCAL14de0da implementa temporizador/devolución causal en el worker existente y
+reevaluación por generación. Ancla monotónica/época durable y resto original UTC
+tras otro arranque, sin reiniciar cinco minutos. Reloj no válido conserva la
+prioridad local con diagnóstico sin bloquear otros actuadores.26 nuevas/559 Edge
+Windows/Linux PASS con omisiones previas. IPC/UI WRITE sigue pendiente; ver
+DESKTOP_LOCAL_AUTHORITY_TIMER.md para límites de reloj y despliegue no realizado.
 No worker/cola/servicio/schema/flag nuevo ni actuación autorizada por metadata.
 DESKTOP_LOCAL_COMMAND_SYNC_AUDIT.md
 documenta hallazgos, fix de DEC-076 separado y siguiente contrato mínimo.

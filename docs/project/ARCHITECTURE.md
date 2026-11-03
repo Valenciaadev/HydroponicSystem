@@ -2,6 +2,14 @@
 
 Actualizado: 2026-11-03
 
+Último corte:437b712/072dfa5 PUBLICADOS, Ecosystem41613330059 SUCCESS.
+LOCAL14de0da agrega devolución causal en el mismo worker de recuperación,
+ancla monotónica/época en journal existente y reglas con generación vigente.
+Sin nuevo proceso/store/cola/contrato de red o migración; SQLite9/Core10.
+La admisión humana aún no está compuesta ni expuesta por IPC/UI. El próximo
+paso es control local compatible con IPC v1 read-only y Desktop, no deployment.
+DESKTOP_LOCAL_AUTHORITY_TIMER detalla reinicios/UTC no fiable y evidencia simulada.
+
 Estado vigente:41de50f/cb69547 PUBLICADOS. MQTT/HTTPS comparten el ingreso
 fenced original y el único escritor protegido; v1 remoto no elude autoridad por
 otro UUID. CI Web41605333478 y Ecosystem41605332878 SUCCESS. Ver CURRENT_STATE

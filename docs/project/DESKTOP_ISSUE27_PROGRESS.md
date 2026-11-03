@@ -6,7 +6,21 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Admisión local interna LOCAL437b712, 2026-11-03.** Autorización de push
+**Temporizador local LOCAL14de0da, 2026-11-03.**437b712/072dfa5 PUBLICADOS,
+CI Ecosystem41613330059 SUCCESS. Devolución automática causal a los cinco minutos
+en el MISMO worker/store/Sync: época/ancla monotónica durable, resto original
+tras otro arranque, sin renovar por polling/logout/duplicados ni UTC ajustado
+dentro del arranque. Diagnóstico de reloj no bloquea otros actuadores. Reglas
+reevalúan generación/definición/evidencia actuales, sin memo/UUID viejo ni ACK
+inventado.26 nuevas;559 Edge Windows513/46 skips,Linux550/9 skips existentes,
+74 focales y contratos PASS. Sin hardware o DB real. La admisión humana aún
+no está compuesta ni expuesta; IPC v1 sigue read-only. Siguiente: push/CI de
+esta unidad, conectar IPC/control Desktop y continuar la aceptación pendiente.
+#27 OPEN; A19–A21 conservan su orden posterior a Desktop.
+
+## Checkpoint anterior de admisión, publicado
+
+**Admisión local interna PUBLICADO437b712, 2026-11-03.** Autorización de push
 anterior cumplida: Webe73df30 y Desktop41de50f/cb69547 PUBLICADOS; CI
 Web41605333478 y Ecosystem41605332878 SUCCESS. El nuevo bloque obtiene actor
 de la sesión local y revalida tras cola; registro/autoridad/hold/intento atómicos,

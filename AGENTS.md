@@ -44,9 +44,12 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   NO permite envío o recuperación física. Admisión local autenticada interna
   preparada en el mismo coordinador: solo set_state reversible; registro/autoridad/
   hold/intento atómicos dentro del escritor. Recuperación de esas admisiones
-  exclusivamente QUERY, nunca COMMAND. Composición, IPC/UI WRITE y temporizador/
-  devolución aún sin conectar: no activar por disponer de metadata. Ver DEC-095 y
-  DESKTOP_LOCAL_AUTHENTICATED_ADMISSION.md. El grant IPC sigue read-only.
+  exclusivamente QUERY, nunca COMMAND. Temporizador/devolución causal integrados
+  en el worker existente, con ancla monotónica en journal, época de arranque y
+  resto UTC original después de otro arranque. Reglas reevalúan nueva generación.
+  Sin componer admisión ni conectar IPC/UI WRITE: no activar por metadata. Ver
+  DEC-095, DESKTOP_LOCAL_AUTHENTICATED_ADMISSION.md y DESKTOP_LOCAL_AUTHORITY_TIMER.md.
+  El grant IPC v1 sigue read-only; no cambiarlo silenciosamente al añadir control.
 - El inbox MQTT/HTTPS integra recepción v2 con precondición original y rechazo/
   expiración terminal durable; conecta submit_fenced por UUID del inbox, NO al
   ingreso físico v1 que perdería la precondición. Referencia original, guarda

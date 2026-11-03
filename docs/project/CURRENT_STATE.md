@@ -5,7 +5,39 @@ Desktop/Fase31 vuelve a ser la prioridad; A19–A21 van después de cerrar ese
 bloque y continúan siendo requisitos de cierre de #27. Los apartados de pausa
 inferiores son históricos. No iniciar otro refinamiento general de interfaces.
 
-**Admisión local interna — 2026-11-03, LOCAL437b712.** El usuario autorizó y
+**Temporizador/devolución — 2026-11-03, LOCAL14de0da.** Push autorizado de
+437b712/072dfa5 realizado a origin/feature/db-v2. Ecosystem41613330059 SUCCESS.
+Esa ejecución valida la admisión anterior, no el temporizador local nuevo.
+
+La primera admisión guarda ancla monotónica/época en el journal existente.
+Mismo arranque conserva vencimiento tras reiniciar Edge o ajustar UTC; otro
+arranque resta solo hasta la fecha original+cinco minutos y persiste el resto.
+Hora UTC anterior a la admisión/regresión monotónica se diagnostica una vez por
+intervención, sin devolver antes ni detener otros actuadores. No se inventa
+tiempo apagado sin UTC válido. Al vencer, sucesor causal/hold propio/journal
+atómicos; mismo Sync/worker y sin I/O físico para liberar. Se conserva ALL_OFF.
+La regla ignora memo viejo de otra generación, usa definición/evidencia actuales
+y nuevo UUID interno; respeta frescura/cooldown e incertidumbre local pendiente.
+Una nueva intervención tras UTC atrás reemplaza el hold original por causalidad,
+no por el máximo de fechas; los holds no locales conservan su política previa.
+
+26 casos nuevos,74 focales PASS15.114s. CPython3.10:559 enumeradas por plataforma;
+Windows513 PASS/46 skips71.388s y Linux550 PASS/9 skips54.702s. Skips existentes,
+compile/diff y ocho espejos PASS. Linux efímero sin red/fuentes solo lectura,
+sin DB persistente, hardware, servidor ni credencial real. Logs del workspace
+.artifacts/recovery-20261103/local-timer-*-final.txt. Sin tabla, migración,
+contrato de red, proceso/cola/worker/config de activación nuevos. La admisión
+humana sigue interna y sin composición/IPC/UI WRITE; v1 IPC sigue read-only.
+
+Siguiente tras publicar/verificar14de0da y continuidad: conectar control local
+al IPC existente de forma compatible con v1 y a Desktop, con autenticación,
+estado de prioridad/resultado pendiente y cancelación de sesión correctos.
+No habilitar hardware ni abrir otro backend. Luego cámara/calendarios y matriz
+restante; A19–A21 después del bloque Desktop. #27/Fase31 OPEN.
+
+## Checkpoint anterior de admisión, ya publicado
+
+**Admisión local interna — 2026-11-03, PUBLICADO437b712.** El usuario autorizó y
 se publicaron Webe73df30 y Desktop41de50f/cb69547. CI Web41605333478 SUCCESS
 backend/frontend/audit/MariaDB y Ecosystem41605332878 SUCCESS. No nuevo run de
 paquetes para ese diff Edge; no atribuirle los paquetes verdes anteriores.
@@ -20,8 +52,8 @@ Metadata histórica sola queda excluida. Incertidumbre contradictoria o ALL_OFF
 pendiente impide otra intervención; otro actuador continúa. También se protege
 el retorno futuro de reglas/remoto frente a una intervención local incierta.
 
-Unidad NO compuesta ni expuesta por IPC/UI: grant read-only sin cambios. No
-temporizador/devolución activados ni control offline humano disponible todavía.
+Unidad NO compuesta ni expuesta por IPC/UI: grant read-only sin cambios.
+Temporizador posterior en14de0da; control offline humano aún no disponible en UI.
 SQLite9/Core10, contratos, servicios y cola existentes sin cambios; sin DB real,
 credenciales reales, servidor/Jetson o hardware. Documento:
 DESKTOP_LOCAL_AUTHENTICATED_ADMISSION.md.22 nuevas PASS5.354s; suites finales
@@ -29,10 +61,8 @@ CPython3.10:533 enumeradas, Windows487 PASS/46 skips58.481s y Linux524 PASS/
 9 skips49.624s. Skips existentes; compile/diff y ocho espejos PASS. Logs en
 .artifacts/recovery-20261103/local-admission-{windows,linux}-final.txt.
 
-Siguiente tras push/CI de esta unidad: temporizador y devolución causal a los
-cinco minutos por actuador, probar reloj/reinicio y reevaluar reglas actuales,
-sin reusar intención vieja ni requerir Actualizar. Después conectar WRITE
-IPC/UI. #27/Fase31 OPEN; A19–A21 siguen después del bloque Desktop.
+El siguiente temporizador quedó implementado localmente arriba; no seguir
+tratando esa unidad como pendiente. Su integración IPC/UI sigue sin habilitar.
 
 ## Checkpoint de ingreso anterior, ya publicado
 

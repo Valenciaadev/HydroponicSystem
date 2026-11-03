@@ -1,5 +1,10 @@
 # Admisión local autenticada — unidad interna de DEC-095
 
+Seguimiento2026-11-03:437b712/072dfa5 PUBLICADOS, Ecosystem41613330059 SUCCESS.
+Temporizador/devolución y reglas reevaluadas implementados después LOCAL14de0da;
+ver DESKTOP_LOCAL_AUTHORITY_TIMER.md. Composición humana/IPC/UI WRITE siguen
+pendientes; los límites siguientes describen el checkpoint de admisión original.
+
 2026-11-03. Continuación de Desktop #27 tras conectar MQTT/HTTPS protegidos.
 Alcance: preparar la primera admisión manual reversible en el coordinador
 existente. No conectar composición, IPC WRITE ni UI antes del temporizador y
