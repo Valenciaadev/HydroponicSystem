@@ -287,6 +287,17 @@ class LocalRecoveryAccess:
         session.last_ms = self._clock.monotonic_ms()
         return session.principal
 
+    def authorize_command_for_owner(self, token: str, *, channel: object) -> dict[str, str]:
+        """Internal admission proof; does not widen the read-only IPC grant.
+
+        The command owner must call this again at its physical write boundary.
+        Neither the actor nor credential generation comes from a client DTO.
+        """
+        principal = self.authorize_read(token, channel=channel)
+        session = self._sessions[self._token_key(token)]
+        return {"kind": "local_recovery", "principal_uuid": principal.principal_uuid,
+                "generation": session.generation}
+
     def close_channel(self, channel: object) -> None:
         if self._attempt is not None and self._attempt.channel is channel:
             self._attempt.active = False

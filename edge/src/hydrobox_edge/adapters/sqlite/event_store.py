@@ -563,12 +563,27 @@ class SQLiteEventStore:
         rows = self._execute(
             "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at, "
             "origin, actuator_key "
-            # Recovery-origin storage is prepared metadata, NOT an activated
-            # physical admission path. Do not replay it through legacy recovery.
+            # Only owner-admitted local records participate in QUERY recovery.
+            # Historical provenance alone is never physical admission.
             "FROM command_inbox WHERE status IN ('received', 'accepted') "
-            "AND origin IN ('external', 'smart_rule') ORDER BY received_at, command_uuid LIMIT ?",
+            "AND (origin IN ('external', 'smart_rule') OR (origin = 'local_recovery' "
+            "AND json_type(payload_json, '$.local_authority') = 'text')) "
+            "ORDER BY received_at, command_uuid LIMIT ?",
             (limit,),
         ).fetchall()
+        for row in rows:
+            yield _command_row(row)
+
+    def pending_actuator_commands(self, actuator_key: str) -> Iterator[Mapping[str, Any]]:
+        # Include a pending ALL_OFF as well. Metadata-only historical local
+        # registrations are not physical admissions and cannot block or replay.
+        rows = self._execute(
+            "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at, "
+            "origin, actuator_key FROM command_inbox WHERE status IN ('received', 'accepted') "
+            "AND (actuator_key = ? OR actuator_key IS NULL) "
+            "AND (origin IN ('external', 'smart_rule') OR (origin = 'local_recovery' "
+            "AND json_type(payload_json, '$.local_authority') = 'text')) "
+            "ORDER BY received_at, command_uuid", (actuator_key,))
         for row in rows:
             yield _command_row(row)
 

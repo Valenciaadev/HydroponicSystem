@@ -103,10 +103,7 @@ class FencedPhysicalAdmissionTests(unittest.IsolatedAsyncioTestCase):
         return [x for x in self.store.pending_outbox(100) if x['topic'] == 'command_rejected']
 
     async def queue_behind_write(self):
-        self.serial.hold_commands = True
-        blocker = asyncio.create_task(self.coordinator.submit(
-            PhysicalCommand(str(uuid4()), CommandOperation.ALL_OFF), ttl_ms=5000))
-        await asyncio.wait_for(self.serial.command_started.wait(), 1)
+        blocker = await self.start_writer_blocker()
         queued = asyncio.create_task(self.coordinator.submit_fenced(self.command_id))
         await eventually(lambda: self.link._pending_sends == 2)
         return blocker, queued

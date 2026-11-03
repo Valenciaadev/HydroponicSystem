@@ -7,9 +7,13 @@ from dataclasses import asdict, dataclass
 from datetime import timedelta, timezone
 import hashlib
 from typing import Any
+from uuid import uuid4
 
 from ..domain.commands import CommandOperation, PhysicalCommand
-from ..domain.control_authority import COMMAND_SCHEMA, authorize_fenced_command, decode_fenced_command
+from ..domain.control_authority import (
+    COMMAND_SCHEMA, LOCAL_HOLD_MS, SCHEMA as AUTHORITY_SCHEMA,
+    authorize_fenced_command, decode_fenced_command,
+)
 from ..domain.errors import CommandAuthorityBlocked, CommandHandoffBlocked, ProtocolViolation, StoreError
 from ..domain.local_command_registration import REVERSIBLE_ACTUATORS, SCHEMA, intent_hash
 from ..domain.sync_v1 import SyncContractError, _require_key, canonical_json
@@ -17,6 +21,7 @@ from ..ports.event_store import EventStore
 from ..ports.serial_transport import FrameSender
 from .physical_session import PhysicalSession
 from .command_rejections import enqueue_original_rejection
+from .local_recovery import LocalRecoveryAccess
 
 
 @dataclass(frozen=True)
@@ -39,6 +44,7 @@ class CommandCoordinator:
         retry_after_ms: int = 750,
         query_after_ms: int = 2_000,
         external_hold_seconds: int = 300,
+        local_recovery: LocalRecoveryAccess | None = None,
     ):
         if any(
             type(value) is not int or value < 1
@@ -58,6 +64,7 @@ class CommandCoordinator:
         self._retry_after_ms = retry_after_ms
         self._query_after_ms = query_after_ms
         self._external_hold_seconds = external_hold_seconds
+        self._local_recovery = local_recovery
 
     async def submit(
         self,
@@ -253,6 +260,7 @@ class CommandCoordinator:
                         return False
                     if not self._legacy_authorized(command, origin, payload):
                         raise CommandAuthorityBlocked("actuator authority changed before physical write")
+                    self._require_resolved_contradictions(command, local_only=True)
                     if origin == "smart_rule" and self._store.active_external_hold(
                         command.actuator_key,
                         now=_timestamp(self._session.clock.now_utc().astimezone(timezone.utc)),
@@ -329,6 +337,162 @@ class CommandCoordinator:
         generation = None if head is None else head["change_uuid"]
         return ((head is None or head["mode"] == "automatic")
                 and (None if snapshot is None else snapshot["change_uuid"]) == generation)
+
+    async def submit_local(
+        self, command: PhysicalCommand, *, token: str, channel: object, ttl_ms: int = 5_000,
+    ) -> CommandDispatch:
+        """Internal owner entry only; composition and IPC WRITE remain unwired."""
+        command.validate()
+        if (command.operation is not CommandOperation.SET_STATE
+                or command.actuator_key not in REVERSIBLE_ACTUATORS):
+            raise CommandHandoffBlocked("local recovery only admits reversible set_state")
+        if type(ttl_ms) is not int or not 100 <= ttl_ms <= self._maximum_ttl_ms:
+            raise ValueError("command TTL is outside configured policy")
+        _require_key(self._site_key, "site_key")
+        _require_key(self._device_key, "device_key")
+        if self._local_recovery is None:
+            raise CommandHandoffBlocked("local recovery owner is unavailable")
+        actor = self._local_recovery.authorize_command_for_owner(token, channel=channel)
+        if self._store.mqtt_message_record(command.command_uuid) is not None:
+            raise CommandHandoffBlocked("remote command UUID cannot become a local intervention")
+        request = _request_payload(command)
+        record = self._store.command_record(command.command_uuid)
+
+        def check_duplicate(current):
+            self._validate_local_record(current)
+            if (current["payload"]["request"] != request
+                    or current["payload"]["ttl_ms"] != ttl_ms
+                    or current["payload"]["local_registration"]["actor"] != actor):
+                raise CommandHandoffBlocked("local command idempotency conflict")
+
+        if record is not None:
+            check_duplicate(record)
+            return await self._query_local(record)
+        self._session.require_active()
+        self._session.validate_command(command)
+        guarded_send = getattr(self._serial, "send_guarded", None)
+        if not callable(guarded_send):
+            raise CommandHandoffBlocked("local command requires guarded physical writer")
+        self._require_resolved_contradictions(command)
+        wire_fields = self._session.command_envelope(ttl_ms)
+        wire_fields.update(_wire_request(command))
+
+        def admit() -> bool:
+            nonlocal record
+            current_actor = self._local_recovery.authorize_command_for_owner(token, channel=channel)
+            if current_actor != actor:
+                raise CommandHandoffBlocked("local recovery generation changed before admission")
+            with self._store.transaction():
+                record = self._store.command_record(command.command_uuid)
+                if record is not None:
+                    check_duplicate(record)
+                    return False
+                if self._store.mqtt_message_record(command.command_uuid) is not None:
+                    raise CommandHandoffBlocked("remote command UUID cannot become a local intervention")
+                self._require_resolved_contradictions(command)
+                now = self._session.clock.now_utc().astimezone(timezone.utc)
+                now_text = _timestamp(now)
+                head = self._authority_head(command)
+                if head is None:
+                    head = {"schema": AUTHORITY_SCHEMA, "site_key": self._site_key,
+                            "device_key": self._device_key, "actuator_key": command.actuator_key,
+                            "change_uuid": str(uuid4()), "previous_change_uuid": None,
+                            "mode": "automatic", "reason": "initialized", "command_uuid": None,
+                            "occurred_at": now_text, "hold_ms": 0}
+                    self._store.record_authority_change(head)
+                change = {**head, "change_uuid": str(uuid4()),
+                          "previous_change_uuid": head["change_uuid"], "mode": "local",
+                          "reason": "local_command", "command_uuid": command.command_uuid,
+                          "occurred_at": now_text, "hold_ms": LOCAL_HOLD_MS}
+                registration = {
+                    "schema": SCHEMA, "device_key": self._device_key,
+                    "command_uuid": command.command_uuid, "actuator_key": command.actuator_key,
+                    "command_key": "set_state", "target_state": command.state,
+                    "admitted_at": now_text, "ttl_ms": ttl_ms,
+                    "physical_session": {"boot_id": wire_fields["boot_id"],
+                        "edge_session": wire_fields["edge_session"],
+                        "uptime_ms": self._session.current_uptime_ms()}, "actor": actor,
+                }
+                payload = {"request": request, "ttl_ms": ttl_ms, "wire_fields": wire_fields,
+                           "local_registration": registration, "local_intent_hash": intent_hash(registration),
+                           "local_site_key": self._site_key, "local_authority": change["change_uuid"]}
+                record = self._store.register_command(command.command_uuid, payload,
+                    origin="local_recovery", actuator_key=command.actuator_key)
+                self._store.record_authority_change(change)
+                self._store.record_external_hold(command.actuator_key, command.command_uuid,
+                    hold_until=_timestamp(now + timedelta(milliseconds=LOCAL_HOLD_MS)), updated_at=now_text)
+                self._store.append_journal("command.dispatch_attempt",
+                    {"attempt": 1, "uptime_ms": self._session.current_uptime_ms()},
+                    aggregate_id=command.command_uuid)
+            return True
+
+        wire = self._session.codec.encode("COMMAND", self._session.next_seq(), wire_fields)
+        sent = await guarded_send(wire, before_write=admit)
+        if type(sent) is not bool:
+            raise StoreError("guarded physical writer returned invalid evidence")
+        if sent:
+            self._store.append_journal("command.dispatched", {"status": "received"},
+                                       aggregate_id=command.command_uuid)
+        latest = self._store.command_record(command.command_uuid)
+        if latest is None:
+            raise StoreError("local writer returned without durable admission")
+        self._validate_local_record(latest)
+        return CommandDispatch(command.command_uuid, latest["status"], sent)
+
+    def _require_resolved_contradictions(self, command: PhysicalCommand, *, local_only: bool = False) -> None:
+        for other in self._store.pending_actuator_commands(command.actuator_key):
+            if other["command_uuid"] == command.command_uuid:
+                continue
+            if not self._store.command_attempt_count(other["command_uuid"]):
+                continue
+            request = other["payload"].get("request", {})
+            if local_only and other["origin"] != "local_recovery" and request.get("operation") != "all_off":
+                continue
+            if ((request.get("operation") == "set_state" and request.get("state") == command.state)
+                    or (request.get("operation") == "all_off" and command.state == 0)):
+                continue
+            raise CommandAuthorityBlocked("contradictory command requires physical evidence first")
+
+    def _validate_local_record(self, record) -> None:
+        payload = record["payload"]
+        if (record["origin"] != "local_recovery" or set(payload) != {
+            "request", "ttl_ms", "wire_fields", "local_registration", "local_intent_hash",
+            "local_site_key", "local_authority",
+        } or payload["local_site_key"] != self._site_key
+                or payload["local_intent_hash"] != intent_hash(payload["local_registration"])
+                or hashlib.sha256(canonical_json(payload).encode("ascii")).hexdigest() != record["payload_hash"]):
+            raise StoreError("local physical admission lacks original provenance")
+        original = payload["local_registration"]
+        expected = PhysicalCommand(record["command_uuid"], CommandOperation.SET_STATE,
+                                   actuator_key=record["actuator_key"], state=original["target_state"])
+        wire = payload["wire_fields"]
+        publication = self._store.local_command_authority(record["command_uuid"])
+        change = self._store.authority_change(payload["local_authority"])
+        if (original["device_key"] != self._device_key or original["actor"]["kind"] != "local_recovery"
+                or original["command_uuid"] != record["command_uuid"]
+                or original["actuator_key"] != record["actuator_key"]
+                or payload["request"] != _request_payload(expected) or payload["ttl_ms"] != original["ttl_ms"]
+                or set(wire) != {"boot_id", "edge_session", "expires_uptime_ms", *_wire_request(expected)}
+                or any(wire[key] != value for key, value in _wire_request(expected).items())
+                or any(wire[key] != original["physical_session"][key] for key in ("boot_id", "edge_session"))
+                or change is None or publication is None or publication["payload"] != change
+                or change["command_uuid"] != record["command_uuid"] or change["site_key"] != self._site_key
+                or change["device_key"] != self._device_key or change["actuator_key"] != record["actuator_key"]
+                or change["occurred_at"] != original["admitted_at"]
+                or self._store.command_attempt_count(record["command_uuid"]) != 1):
+            raise StoreError("local physical admission differs from original authority")
+
+    async def _query_local(self, record) -> CommandDispatch:
+        self._validate_local_record(record)
+        status = record["status"]
+        if status in {"completed", "failed", "expired"}:
+            return CommandDispatch(record["command_uuid"], status, False)
+        wire = record["payload"]["wire_fields"]
+        if wire["boot_id"] != self._session.boot_id or wire["edge_session"] != self._session.edge_session:
+            return CommandDispatch(record["command_uuid"], status, False)
+        self._session.require_active()
+        return await self._query(record["command_uuid"], status, wire,
+            self._session.current_uptime_ms(), self._store.command_attempt_state(record["command_uuid"]))
 
     async def submit_fenced(self, message_id: str, *, ttl_ms: int = 5_000) -> CommandDispatch:
         """v2 handoff from the original durable MQTT/HTTPS inbox.
@@ -411,6 +575,7 @@ class CommandCoordinator:
                     if record is None:
                         self._deny_fenced(current_inbox, original, reason)
                     return False
+                self._require_resolved_contradictions(command, local_only=True)
                 state = self._store.command_attempt_state(message_id)
                 uptime = self._session.current_uptime_ms()
                 if record is not None:
@@ -528,6 +693,9 @@ class CommandCoordinator:
         """Advance durable commands using the same safe submit path."""
         results: list[CommandDispatch] = []
         for record in self._store.pending_commands(limit):
+            if record["origin"] == "local_recovery":
+                results.append(await self._query_local(record))
+                continue
             payload = record["payload"]
             request = payload["request"]
             command = PhysicalCommand(

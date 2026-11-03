@@ -47,6 +47,8 @@ class EventStore(Protocol):
 
     def pending_commands(self, limit: int) -> Iterator[Mapping[str, Any]]: ...
 
+    def pending_actuator_commands(self, actuator_key: str) -> Iterator[Mapping[str, Any]]: ...
+
     def register_mqtt_message(
         self,
         message_id: str,

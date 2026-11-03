@@ -29,7 +29,7 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.
 - MariaDB 10.6; DB v2 canónica `hydrobox`; fuente de verdad SQL en `database/`.
 - Domains 1–7 están implementados sobre DB v2; el Core canónico está en schema
-  version 10 (autoridad y rechazo de admisión Sync preparados, sin activar envío físico v2). Una DB DEV existente puede permanecer en una versión anterior hasta
+  version 10 (autoridad/rechazo Sync; ingreso físico v2 integrado con peer simulado). Una DB DEV existente puede permanecer en una versión anterior hasta
   aplicar sus migrations de forma explícita y no destructiva.
 - HD-016 añade alertas durables y ACK humano. `open`, `acknowledged` y
   `resolved` son estados distintos; ACK humano no resuelve ni equivale a ACK
@@ -39,16 +39,21 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   dosing state machine solo como referencia transicional; `main.py`, Views y
   Services ya no lo importan ni ejecutan.
 - Views presentan; repositories persisten; services aplican dominio; Edge/Firmware ejecutan lo físico.
-- Edge SQLite v9 es independiente de Core v10: prepara historial/recibos de autoridad
-  en inbox/outbox/Sync existentes. El origen local_recovery NO entra a recuperación
-  física ni a IPC WRITE; no activar por disponer de metadata. Ver DEC-095.
-- El inbox MQTT/HTTPS prepara recepción v2 con precondición original y rechazo/
-  expiración terminal durable. Un match solo queda received: NO entregar al
-  ingreso físico v1 que perdería la precondición. Coordinador submit_fenced y
-  recovery preparados localmente: referencia original, guarda dentro del escritor,
-  admisión/intento atómicos; tras incertidumbre solo QUERY si cambia autoridad.
-  Entrada automática aún sin conectar; exclusión global de bypass v1/legacy
-  pendiente antes de WRITE. Ver DESKTOP_FENCED_PHYSICAL_ADMISSION.md.
+- Edge SQLite v9 es independiente de Core v10: historial/recibos de autoridad
+  en inbox/outbox/Sync existentes. La procedencia local_recovery histórica sola
+  NO permite envío o recuperación física. Admisión local autenticada interna
+  preparada en el mismo coordinador: solo set_state reversible; registro/autoridad/
+  hold/intento atómicos dentro del escritor. Recuperación de esas admisiones
+  exclusivamente QUERY, nunca COMMAND. Composición, IPC/UI WRITE y temporizador/
+  devolución aún sin conectar: no activar por disponer de metadata. Ver DEC-095 y
+  DESKTOP_LOCAL_AUTHENTICATED_ADMISSION.md. El grant IPC sigue read-only.
+- El inbox MQTT/HTTPS integra recepción v2 con precondición original y rechazo/
+  expiración terminal durable; conecta submit_fenced por UUID del inbox, NO al
+  ingreso físico v1 que perdería la precondición. Referencia original, guarda
+  dentro del escritor, admisión/intento atómicos; tras incertidumbre solo QUERY
+  si cambia autoridad. V1 remoto excluido para actuadores reversibles con cabeza
+  de autoridad, incluso con otro UUID. Sin adapter físico real, WRITE humano ni
+  despliegue por esta integración. Ver DESKTOP_FENCED_PHYSICAL_ADMISSION.md.
   Productor local command.rejected
   implementado en el mismo inbox/journal/outbox/Sync; recupera terminales antiguos
   desde la decisión original, nunca desde la cabeza/reloj actuales. Core10/receptor

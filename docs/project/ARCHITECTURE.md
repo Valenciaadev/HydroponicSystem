@@ -1,6 +1,17 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-10-24
+Actualizado: 2026-11-03
+
+Estado vigente:41de50f/cb69547 PUBLICADOS. MQTT/HTTPS comparten el ingreso
+fenced original y el único escritor protegido; v1 remoto no elude autoridad por
+otro UUID. CI Web41605333478 y Ecosystem41605332878 SUCCESS. Ver CURRENT_STATE
+y DESKTOP_FENCED_PHYSICAL_ADMISSION; los checkpoints inferiores son históricos.
+Nueva unidad local interna prepara admisión manual autenticada en el mismo
+coordinador/store/acceso de recuperación: actor del servicio, comprobación tras
+cola, cadena causal/registro/hold/intento atómicos y recuperación solo QUERY.
+Sin cambio en schema9/10, protocolo o IPC read-only. No compuesta/WRITE UI,
+timer/devolución, deployment ni hardware por esta preparación. Ver
+DESKTOP_LOCAL_AUTHENTICATED_ADMISSION.md. No interpretación de metadata como ACK.
 
 Actualización local2026-10-25 (DEC-096): el mismo endpoint/batch Sync acepta
 command.rejected con decisión original previa al despacho y snapshot central
