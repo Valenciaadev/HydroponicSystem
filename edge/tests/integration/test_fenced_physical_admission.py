@@ -1,4 +1,4 @@
-"""Original v2 evidence reaches the existing writer; no runtime activation/HIL."""
+"""MQTT/HTTPS original evidence reaches the guarded simulated writer; no HIL."""
 
 import asyncio
 from copy import deepcopy
@@ -9,18 +9,21 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from uuid import uuid4
+from types import SimpleNamespace
 
 from hydrobox_edge.adapters.serial.physical_link import PhysicalLink
 from hydrobox_edge.adapters.serial.protocol_v1 import ProtocolV1Codec, decode_frame
-from hydrobox_edge.adapters.simulation import FakeClock, FakeSerialTransport
+from hydrobox_edge.adapters.simulation import FakeClock, FakeSerialTransport, FakeCentralApi
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.application.command_coordinator import CommandCoordinator
+from hydrobox_edge.application.catch_up_coordinator import CatchUpCoordinator
+from hydrobox_edge.application.desktop_command_ingress import DesktopCommandIngress
 from hydrobox_edge.application.mqtt_ingress import MqttIntentIngress
 from hydrobox_edge.application.physical_session import PhysicalSession
 from hydrobox_edge.application.sync_v1_mapper import SyncV1EventMapper
 from hydrobox_edge.domain.commands import CommandOperation, PhysicalCommand
 from hydrobox_edge.domain.control_authority import fenced_command_topic
-from hydrobox_edge.domain.errors import CommandHandoffBlocked, ProtocolViolation, StoreError, TransientAdapterError
+from hydrobox_edge.domain.errors import CommandAuthorityBlocked, CommandHandoffBlocked, ProtocolViolation, StoreError, TransientAdapterError
 from hydrobox_edge.domain.local_command_registration import intent_hash
 from hydrobox_edge.domain.sync_v1 import canonical_json
 import hashlib
@@ -294,7 +297,7 @@ class FencedPhysicalAdmissionTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(StoreError):
             await self.coordinator_for(site_key='another_site').submit_fenced(self.command_id)
         with self.assertRaises(CommandHandoffBlocked):
-            await self.coordinator_for(serial=FakeSerialTransport()).submit_fenced(self.command_id)
+            await self.coordinator_for(serial=SimpleNamespace(send=self.serial.send)).submit_fenced(self.command_id)
         self.assertEqual(self.frames(),[])
         self.assertIsNone(self.store.command_record(self.command_id))
 
@@ -440,6 +443,239 @@ class FencedPhysicalAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.status,'handed_off')
         self.assertEqual(self.rejections(),[])
         self.assertEqual(len(self.frames()),1)
+
+    def legacy_command(self, actuator='fan'):
+        return PhysicalCommand(str(uuid4()), CommandOperation.SET_STATE, actuator_key=actuator, state=1)
+
+    def physical_ingress(self):
+        return MqttIntentIngress(store=self.store, site_key=SITE, device_key=DEVICE,
+                                 command_ingress=DesktopCommandIngress(self.coordinator))
+
+    async def assert_admitted_transport_order(self, mqtt_first):
+        api = FakeCentralApi()
+        await api.connect()
+        api.inject_command(self.command, 'synthetic-cursor')
+        ingress = self.physical_ingress()
+        catch_up = CatchUpCoordinator(store=self.store, central_api=api, ingress=ingress,
+                                      site_key=SITE, device_key=DEVICE)
+        # Preserve insertion order exactly as the existing HTTPS feed and
+        # publisher do. Re-encoding with sorted keys is a byte conflict, even
+        # when it describes the same JSON object; do not weaken deduplication.
+        body = json.dumps(self.command, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
+        try:
+            if mqtt_first:
+                first = await ingress.handle(TOPIC, body, now=NOW)
+                self.assertEqual((first.status, first.handed_off), ('handed_off', True))
+            pulled = await catch_up.pull_once(now=NOW)
+            self.assertEqual((pulled.inserted, pulled.duplicates), (0, 1) if mqtt_first else (1, 0))
+            duplicate = await ingress.handle(TOPIC, body, now=NOW)
+            self.assertEqual((duplicate.disposition, duplicate.status), ('duplicate', 'handed_off'))
+            self.assertEqual(self.store.metadata('sync.commands.cursor.v1'), 'synthetic-cursor')
+            self.assertEqual(len(self.frames()), 1)
+            self.assertEqual(self.dispatch_attempts(), 1)
+            self.assertEqual(self.store.mqtt_message_record(self.command_id)['payload'], body)
+            self.assertIsNone(self.store.reported_state('fan'))
+        finally:
+            await api.close()
+
+    async def test_real_ingress_mqtt_then_https_admits_once(self):
+        await self.assert_admitted_transport_order(True)
+
+    async def test_real_ingress_https_then_mqtt_admits_once(self):
+        await self.assert_admitted_transport_order(False)
+
+    async def test_concurrent_transport_deliveries_keep_one_original_attempt(self):
+        ingress = self.physical_ingress()
+        body = canonical_json(self.command).encode('ascii')
+        results = await asyncio.gather(
+            ingress.handle(TOPIC, body, now=NOW),
+            ingress.handle(TOPIC, body, now=NOW, transport='https'))
+        self.assertEqual([r.status for r in results], ['handed_off', 'handed_off'])
+        self.assertEqual(len(self.frames()), 1)
+        self.assertEqual(self.dispatch_attempts(), 1)
+        self.assertEqual(len([x for x in self.store.pending_outbox(100) if x['topic']=='command_received']), 1)
+
+    async def test_offline_ingress_reopens_original_inbox_and_recovers_without_new_receipt(self):
+        ingress = self.physical_ingress()
+        body = canonical_json(self.command).encode('ascii')
+        with patch.object(self.session, 'require_active', side_effect=TransientAdapterError('synthetic offline')):
+            result = await ingress.handle(TOPIC, body, now=NOW)
+        self.assertEqual((result.status, result.handed_off), ('received', False))
+        self.assertIsNone(self.store.command_record(self.command_id))
+        self.store.close()
+        self.store.open()
+        self.coordinator = self.coordinator_for()
+        recovered = await self.physical_ingress().recover_pending(now=NOW)
+        self.assertEqual([(r.status, r.handed_off) for r in recovered], [('handed_off', True)])
+        self.assertEqual(self.store.mqtt_message_record(self.command_id)['payload'], body)
+        self.assertEqual(len(self.frames()), 1)
+        self.assertEqual(self.dispatch_attempts(), 1)
+
+    async def test_ingress_rejects_authority_changed_while_waiting_without_fake_ack(self):
+        blocker = await self.start_writer_blocker()
+        ingress = self.physical_ingress()
+        queued = asyncio.create_task(ingress.handle(TOPIC, canonical_json(self.command).encode('ascii'), now=NOW))
+        await eventually(lambda: self.link._pending_sends == 2)
+        self.return_automatic(self.intervene())
+        self.serial.release_commands.set()
+        await asyncio.wait_for(blocker, 2)
+        result = await asyncio.wait_for(queued, 2)
+        self.assertEqual((result.status, result.handed_off), ('rejected', False))
+        self.assertEqual(len(self.frames()), 1)
+        self.assertIsNone(self.store.command_record(self.command_id))
+        self.assertEqual(self.rejections()[0]['payload']['authority_change_uuid'], self.initial['change_uuid'])
+        self.assertIsNone(self.store.reported_state('fan'))
+
+    async def test_ingress_uncertain_write_never_reclassifies_attempt_or_replays_after_reconnect(self):
+        ingress = self.physical_ingress()
+        body = canonical_json(self.command).encode('ascii')
+        self.serial.fail_next_send = TransientAdapterError('synthetic uncertain write')
+        result = await ingress.handle(TOPIC, body, now=NOW)
+        self.assertEqual((result.status, result.handed_off), ('handed_off', True))
+        original = self.store.command_record(self.command_id)
+        self.assertEqual(self.dispatch_attempts(), 1)
+        self.intervene()
+        again = await ingress.handle(TOPIC, body, now=NOW, transport='https')
+        self.assertEqual(again.status, 'handed_off')
+        await self.link.close()
+        await self.link.connect()
+        await asyncio.wait_for(self.link.handshake(), 5)
+        await self.coordinator.recover_pending()
+        self.assertEqual(self.store.command_record(self.command_id), original)
+        self.assertEqual(self.frames(), [])
+        self.assertEqual(self.dispatch_attempts(), 1)
+        self.assertEqual(self.rejections(), [])
+
+    async def test_ingress_same_session_reopen_and_missing_ack_keep_bounded_original_budget(self):
+        ingress = self.physical_ingress()
+        await ingress.handle(TOPIC, canonical_json(self.command).encode('ascii'), now=NOW)
+        original = self.store.command_record(self.command_id)['payload']
+        self.store.close()
+        self.store.open()
+        self.coordinator = self.coordinator_for()
+        for _ in range(3):
+            self.clock.advance_ms(800)
+            await self.coordinator.recover_pending()
+        self.assertEqual(len(self.frames()), 3)
+        self.assertEqual(self.dispatch_attempts(), 3)
+        self.assertEqual(len(self.frames('QUERY')), 1)
+        self.assertEqual(self.store.command_record(self.command_id)['payload'], original)
+        self.assertEqual(self.rejections(), [])
+
+    def rule_actor(self):
+        return {'kind': 'smart_rule', 'rule_uuid': str(uuid4()),
+                'rule_version': 1, 'evidence_key': 'synthetic-temperature-reading'}
+
+    async def start_writer_blocker(self):
+        # Occupy only the transport. Coordinator ALL_OFF also creates the
+        # pre-existing global external hold, which would suppress a rule before
+        # it could queue and exercise the authority race under test.
+        self.serial.hold_commands = True
+        fields = self.session.command_envelope(5000)
+        fields.update(command_uuid=str(uuid4()), operation='all_off')
+        wire = self.session.codec.encode('COMMAND', self.session.next_seq(), fields)
+        task = asyncio.create_task(self.link.send(wire))
+        await asyncio.wait_for(self.serial.command_started.wait(), 1)
+        return task
+
+    async def test_another_legacy_uuid_cannot_bypass_initialized_or_returned_authority(self):
+        command = self.legacy_command()
+        for _ in range(2):
+            with self.assertRaises(CommandAuthorityBlocked):
+                await self.coordinator.submit(command, ttl_ms=5000)
+            self.assertIsNone(self.store.command_record(command.command_uuid))
+            if _ == 0:
+                self.return_automatic(self.intervene())
+        self.assertEqual(self.frames(), [])
+        self.assertEqual(self.rejections(), [])
+
+    async def test_legacy_waiting_for_writer_rechecks_new_authority_without_attempt_or_hold(self):
+        command = self.legacy_command()
+        blocker = await self.start_writer_blocker()
+        with patch.object(self.store, 'authority_head', return_value=None):
+            queued = asyncio.create_task(self.coordinator.submit(command, ttl_ms=5000))
+            await eventually(lambda: self.link._pending_sends == 2)
+        self.serial.release_commands.set()
+        await asyncio.wait_for(blocker, 2)
+        with self.assertRaises(CommandAuthorityBlocked):
+            await asyncio.wait_for(queued, 2)
+        self.assertEqual(len(self.frames()), 1)  # safety blocker only
+        self.assertEqual(self.store.command_attempt_count(command.command_uuid), 0)
+        self.assertIsNone(self.store.active_external_hold('fan', now=FIXTURE['now']))
+        self.assertTrue(self.link.ready)
+        self.assertEqual(self.rejections(), [])
+
+    async def test_legacy_attempt_before_authority_initialization_recovers_by_query_only(self):
+        command = self.legacy_command()
+        with patch.object(self.store, 'authority_head', return_value=None):
+            await self.coordinator.submit(command, ttl_ms=5000)
+        original = self.store.command_record(command.command_uuid)
+        await self.coordinator.recover_pending()
+        await self.coordinator.recover_pending()
+        self.assertEqual(len(self.frames()), 1)
+        self.assertEqual(len(self.frames('QUERY')), 1)
+        self.assertEqual(self.store.command_attempt_count(command.command_uuid), 1)
+        self.assertEqual(self.store.command_record(command.command_uuid), original)
+        self.assertEqual(self.rejections(), [])
+
+    async def test_rules_run_offline_in_automatic_mode_but_old_generation_is_never_replayed(self):
+        command, actor = self.legacy_command(), self.rule_actor()
+        await self.coordinator.submit(command, ttl_ms=5000, origin='smart_rule', local_actor=actor)
+        original = self.store.command_record(command.command_uuid)
+        self.assertEqual(original['payload']['authority_snapshot']['change_uuid'], self.initial['change_uuid'])
+        self.return_automatic(self.intervene())
+        await self.coordinator.recover_pending()
+        self.assertEqual(len(self.frames()), 1)
+        self.assertEqual(len(self.frames('QUERY')), 1)
+        self.assertEqual(self.store.command_record(command.command_uuid), original)
+        fresh = self.legacy_command()
+        await self.coordinator.submit(fresh, ttl_ms=5000, origin='smart_rule', local_actor=self.rule_actor())
+        self.assertEqual(len(self.frames()), 2)
+
+    async def test_local_hold_suppresses_only_its_actuator_and_safety_stays_available(self):
+        self.intervene()
+        with self.assertRaises(CommandAuthorityBlocked):
+            await self.coordinator.submit(self.legacy_command(), ttl_ms=5000,
+                                          origin='smart_rule', local_actor=self.rule_actor())
+        await self.coordinator.submit(self.legacy_command('led_lamp'), ttl_ms=5000,
+                                      origin='smart_rule', local_actor=self.rule_actor())
+        await self.coordinator.submit(PhysicalCommand(str(uuid4()), CommandOperation.ALL_OFF), ttl_ms=5000)
+        self.assertEqual([f.fields['operation'] for f in self.frames()], ['set_state', 'all_off'])
+
+    async def test_rule_queued_under_automatic_head_cannot_act_after_local_intervention(self):
+        command, actor = self.legacy_command(), self.rule_actor()
+        blocker = await self.start_writer_blocker()
+        queued = asyncio.create_task(self.coordinator.submit(command, ttl_ms=5000,
+                                    origin='smart_rule', local_actor=actor))
+        await eventually(lambda: self.link._pending_sends == 2)
+        self.intervene()
+        self.serial.release_commands.set()
+        await asyncio.wait_for(blocker, 2)
+        with self.assertRaises(CommandAuthorityBlocked):
+            await asyncio.wait_for(queued, 2)
+        await self.coordinator.recover_pending()
+        self.assertEqual(len(self.frames()), 1)
+        self.assertEqual(self.store.command_attempt_count(command.command_uuid), 0)
+
+    async def test_blocked_rule_does_not_starve_recovery_of_another_actuator(self):
+        command = self.legacy_command()
+        with patch.object(self.link, 'send_guarded', return_value=False):
+            await self.coordinator.submit(command, ttl_ms=5000, origin='smart_rule', local_actor=self.rule_actor())
+        other = self.legacy_command('led_lamp')
+        with patch.object(self.link, 'send_guarded', return_value=False):
+            await self.coordinator.submit(other, ttl_ms=5000, origin='smart_rule', local_actor=self.rule_actor())
+        self.intervene()
+        results = await self.coordinator.recover_pending()
+        self.assertEqual(len(results), 2)
+        self.assertEqual([f.fields['actuator_key'] for f in self.frames()], ['led_lamp'])
+
+    async def test_legacy_without_guarded_writer_is_rejected_before_registration(self):
+        with patch.object(self.store, 'authority_head', return_value=None):
+            command = self.legacy_command()
+            with self.assertRaises(CommandHandoffBlocked):
+                await self.coordinator_for(serial=SimpleNamespace(send=self.serial.send)).submit(command, ttl_ms=5000)
+        self.assertIsNone(self.store.command_record(command.command_uuid))
+        self.assertEqual(self.frames(), [])
 
     async def test_retry_budget_stops_at_three_and_accepted_ack_is_only_queried(self):
         await self.receive()

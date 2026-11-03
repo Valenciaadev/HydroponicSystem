@@ -10,8 +10,8 @@ from typing import Any
 
 from ..domain.commands import CommandOperation, PhysicalCommand
 from ..domain.control_authority import COMMAND_SCHEMA, authorize_fenced_command, decode_fenced_command
-from ..domain.errors import CommandHandoffBlocked, ProtocolViolation, StoreError
-from ..domain.local_command_registration import SCHEMA, intent_hash
+from ..domain.errors import CommandAuthorityBlocked, CommandHandoffBlocked, ProtocolViolation, StoreError
+from ..domain.local_command_registration import REVERSIBLE_ACTUATORS, SCHEMA, intent_hash
 from ..domain.sync_v1 import SyncContractError, _require_key, canonical_json
 from ..ports.event_store import EventStore
 from ..ports.serial_transport import FrameSender
@@ -94,6 +94,16 @@ class CommandCoordinator:
             wire_fields = self._session.command_envelope(ttl_ms)
             wire_fields.update(_wire_request(command))
             payload: dict[str, Any] = {"request": request, "ttl_ms": ttl_ms, "wire_fields": wire_fields}
+            if self._authority_scoped(command):
+                head = self._authority_head(command)
+                payload["authority_snapshot"] = {
+                    "site_key": self._site_key, "device_key": self._device_key,
+                    "change_uuid": None if head is None else head["change_uuid"],
+                }
+                if not self._legacy_authorized(command, origin, payload):
+                    raise CommandAuthorityBlocked("payload-only command is excluded by actuator authority")
+                if not callable(getattr(self._serial, "send_guarded", None)):
+                    raise CommandHandoffBlocked("scoped command requires guarded physical writer")
             if origin == "smart_rule":
                 _require_key(self._site_key, "site_key")
                 registration = {
@@ -126,7 +136,7 @@ class CommandCoordinator:
                     origin=origin,
                     actuator_key=command.actuator_key,
                 )
-                if origin == "external":
+                if origin == "external" and not self._authority_scoped(command):
                     now = self._session.clock.now_utc().astimezone(timezone.utc)
                     self._store.record_external_hold(
                         command.actuator_key or "*",
@@ -208,6 +218,10 @@ class CommandCoordinator:
                     f"command:{command.command_uuid}:expired",
                 )
             return CommandDispatch(command.command_uuid, "expired", False)
+        if not self._legacy_authorized(command, origin, payload):
+            if attempts:
+                return await self._query(command.command_uuid, status, wire_fields, current_uptime, attempt_state)
+            raise CommandAuthorityBlocked("payload-only command is excluded by actuator authority")
         last_dispatch = attempt_state["last_dispatch_uptime_ms"]
         if attempts and last_dispatch is not None and not _elapsed(
             current_uptime, int(last_dispatch), self._retry_after_ms
@@ -223,6 +237,54 @@ class CommandCoordinator:
         ) is not None:
             return CommandDispatch(command.command_uuid, status, False)
         wire = self._session.codec.encode("COMMAND", self._session.next_seq(), wire_fields)
+        if self._authority_scoped(command):
+            guarded_send = getattr(self._serial, "send_guarded", None)
+            if not callable(guarded_send):
+                raise CommandHandoffBlocked("scoped command requires guarded physical writer")
+
+            def admit() -> bool:
+                with self._store.transaction():
+                    latest = self._store.command_record(command.command_uuid)
+                    if latest is None or latest["payload"] != payload:
+                        raise StoreError("queued command lost its original durable payload")
+                    state = self._store.command_attempt_state(command.command_uuid)
+                    uptime = self._session.current_uptime_ms()
+                    if latest["status"] != "received" or state["dispatch_count"] >= 3:
+                        return False
+                    if not self._legacy_authorized(command, origin, payload):
+                        raise CommandAuthorityBlocked("actuator authority changed before physical write")
+                    if origin == "smart_rule" and self._store.active_external_hold(
+                        command.actuator_key,
+                        now=_timestamp(self._session.clock.now_utc().astimezone(timezone.utc)),
+                    ) is not None:
+                        raise CommandAuthorityBlocked("external intervention precedes queued rule")
+                    last = state["last_dispatch_uptime_ms"]
+                    if last is not None and not _elapsed(uptime, int(last), self._retry_after_ms):
+                        return False
+                    if not state["dispatch_count"] and origin == "external":
+                        now = self._session.clock.now_utc().astimezone(timezone.utc)
+                        self._store.record_external_hold(command.actuator_key, command.command_uuid,
+                            hold_until=_timestamp(now + timedelta(seconds=self._external_hold_seconds)),
+                            updated_at=_timestamp(now))
+                    self._store.append_journal("command.dispatch_attempt",
+                        {"attempt": state["dispatch_count"] + 1, "uptime_ms": uptime},
+                        aggregate_id=command.command_uuid)
+                return True
+
+            try:
+                sent = await guarded_send(wire, before_write=admit)
+            except CommandAuthorityBlocked:
+                state = self._store.command_attempt_state(command.command_uuid)
+                if state["dispatch_count"]:
+                    return await self._query(command.command_uuid, status, wire_fields,
+                                             self._session.current_uptime_ms(), state)
+                raise
+            if type(sent) is not bool:
+                raise StoreError("guarded physical writer returned invalid evidence")
+            if sent:
+                self._store.append_journal("command.dispatched", {"status": status},
+                                           aggregate_id=command.command_uuid)
+            return CommandDispatch(command.command_uuid, status, sent)
         # Commit intent before the irreversible I/O boundary, including failed
         # or cancelled sends. Recovery must assume bytes could have escaped.
         self._store.append_journal(
@@ -238,8 +300,38 @@ class CommandCoordinator:
         )
         return CommandDispatch(command.command_uuid, status, True)
 
+    def _authority_scoped(self, command: PhysicalCommand) -> bool:
+        # ALL_OFF remains the internal safety path; human ingress cannot map it.
+        return (self._site_key is not None and self._device_key is not None
+                and command.actuator_key in REVERSIBLE_ACTUATORS)
+
+    def _authority_head(self, command: PhysicalCommand):
+        return self._store.authority_head(self._site_key, self._device_key, command.actuator_key)
+
+    def _legacy_authorized(self, command: PhysicalCommand, origin: str, payload: Mapping) -> bool:
+        snapshot = payload.get("authority_snapshot")
+        if snapshot is not None and (
+            not isinstance(snapshot, Mapping)
+            or set(snapshot) != {"site_key", "device_key", "change_uuid"}
+            or snapshot["site_key"] != self._site_key or snapshot["device_key"] != self._device_key
+        ):
+            raise CommandHandoffBlocked("command authority scope cannot be rebound")
+        if not self._authority_scoped(command):
+            if snapshot is not None:
+                raise CommandHandoffBlocked("scoped command cannot enter an unscoped coordinator")
+            return True
+        head = self._authority_head(command)
+        if origin == "external":
+            # Once authority is initialized, remote clients must retain v2's
+            # original fence. A different UUID or later automatic head cannot
+            # turn a v1 payload into an authorized remote command.
+            return head is None and (snapshot is None or snapshot["change_uuid"] is None)
+        generation = None if head is None else head["change_uuid"]
+        return ((head is None or head["mode"] == "automatic")
+                and (None if snapshot is None else snapshot["change_uuid"]) == generation)
+
     async def submit_fenced(self, message_id: str, *, ttl_ms: int = 5_000) -> CommandDispatch:
-        """Prepared v2 handoff from original durable inbox, not activated ingress.
+        """v2 handoff from the original durable MQTT/HTTPS inbox.
 
         Admission + first dispatch-attempt commit inside the one serial writer,
         after queueing and before I/O. Once attempted, a changed fence only
@@ -454,16 +546,21 @@ class CommandCoordinator:
                 # ambiguous and syncable, but is never replayed automatically.
                 results.append(CommandDispatch(command.command_uuid, str(record["status"]), False))
                 continue
-            results.append(
-                await self.submit_fenced(record["command_uuid"], ttl_ms=int(payload["ttl_ms"]))
-                if "fenced_source" in payload else
-                await self.submit(
-                    command,
-                    ttl_ms=int(payload["ttl_ms"]),
-                    origin=str(record.get("origin", "external")),
-                    local_actor=payload.get("local_registration", {}).get("actor"),
+            try:
+                results.append(
+                    await self.submit_fenced(record["command_uuid"], ttl_ms=int(payload["ttl_ms"]))
+                    if "fenced_source" in payload else
+                    await self.submit(
+                        command,
+                        ttl_ms=int(payload["ttl_ms"]),
+                        origin=str(record.get("origin", "external")),
+                        local_actor=payload.get("local_registration", {}).get("actor"),
+                    )
                 )
-            )
+            except CommandAuthorityBlocked:
+                # An excluded actuator must not stop recovery of the others.
+                # No shared rejection/ACK is invented for a legacy payload.
+                results.append(CommandDispatch(command.command_uuid, str(record["status"]), False))
         return results
 
 

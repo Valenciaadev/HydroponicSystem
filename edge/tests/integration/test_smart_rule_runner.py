@@ -11,7 +11,7 @@ from hydrobox_edge.application.command_coordinator import CommandCoordinator
 from hydrobox_edge.application.physical_session import PhysicalSession
 from hydrobox_edge.application.smart_rule_runner import SmartRuleRunner
 from hydrobox_edge.domain.commands import CommandOperation, PhysicalCommand
-from hydrobox_edge.domain.errors import CommandHandoffBlocked, StoreError
+from hydrobox_edge.domain.errors import CommandAuthorityBlocked, CommandHandoffBlocked, StoreError
 from hydrobox_edge.domain.local_command_registration import intent_hash, validate_registration
 from hydrobox_edge.domain.sync_v1 import SyncContractError
 from tests.unit.test_physical_session import activate_session
@@ -181,6 +181,24 @@ class SmartRuleRunnerTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(
             self.store.active_external_hold("fan", now=self._now_text())
         )
+
+    async def test_authority_suppression_does_not_record_unsent_intent_or_stop_other_actuators(self):
+        self.install(rule(), rule('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+                                 actuator_key='water_pump', actuator_type='water_pump'))
+        self.telemetry(35.0)
+        submit = self.coordinator.submit
+
+        async def intervene(command, **kwargs):
+            if command.actuator_key == 'fan':
+                raise CommandAuthorityBlocked('synthetic local authority')
+            return await submit(command, **kwargs)
+
+        with patch.object(self.coordinator, 'submit', side_effect=intervene):
+            result = await self.runner.tick()
+        self.assertEqual((result.dispatched, result.suppressed), (1, 1))
+        self.assertIsNone(self.store.smart_rule_intent('fan'))
+        self.assertIsNotNone(self.store.smart_rule_intent('water_pump'))
+        self.assertEqual([decode_frame(w).fields['actuator_key'] for w in self.serial.sent], ['water_pump'])
 
     async def test_debounce_is_continuous_and_incomplete_state_does_not_survive_restart(self) -> None:
         definition = rule(debounce_seconds=5)

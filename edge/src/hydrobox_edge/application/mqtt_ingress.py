@@ -1,4 +1,4 @@
-"""Shared durable MQTT/HTTPS inbox; fenced v2 never enters legacy dispatch."""
+"""Shared durable MQTT/HTTPS inbox and original-reference physical admission."""
 
 from __future__ import annotations
 
@@ -122,7 +122,8 @@ class MqttIntentIngress:
                         },
                         aggregate_id=message_id,
                     )
-                if status == "received" and record["disposition"] == "inserted":
+                if (status == "received" and record["disposition"] == "inserted"
+                        and self._command_ingress is None):
                     self._store.append_journal(
                         "mqtt.command.deferred",
                         {"message_id": message_id, "reason": "fenced_physical_admission_pending"},
@@ -141,14 +142,6 @@ class MqttIntentIngress:
         if record["status"] != "received":
             return MqttIngressResult(
                 message_id, str(record["disposition"]), str(record["status"]), False
-            )
-
-        if envelope["schema"] == COMMAND_SCHEMA:
-            # A v2 fence is NOT permission to drop its envelope and call the
-            # v1 payload-only path. Physical admission/recovery must retain and
-            # re-check this original fence before that path can be activated.
-            return MqttIngressResult(
-                message_id, str(record["disposition"]), "received", False
             )
 
         if envelope["schema"] == "hydrobox.dosing-request.v1":
@@ -171,8 +164,19 @@ class MqttIntentIngress:
                 message_id, str(record["disposition"]), "received", False
             )
         try:
-            dispatch = await self._command_ingress.submit(envelope["payload"])
+            dispatch = (
+                await self._command_ingress.submit_fenced(message_id)
+                if envelope["schema"] == COMMAND_SCHEMA else
+                await self._command_ingress.submit(envelope["payload"])
+            )
         except (TransientAdapterError, CommandHandoffBlocked) as error:
+            if envelope["schema"] == COMMAND_SCHEMA:
+                latest = self._store.mqtt_message_record(message_id)
+                if latest is None:
+                    raise StoreError("fenced physical admission lost its durable inbox") from error
+                if latest["status"] != "received":
+                    return MqttIngressResult(message_id, str(record["disposition"]),
+                                             str(latest["status"]), latest["status"] == "handed_off")
             reason = (
                 "physical_session_unavailable"
                 if isinstance(error, TransientAdapterError)
@@ -187,6 +191,15 @@ class MqttIntentIngress:
             return MqttIngressResult(
                 message_id, str(record["disposition"]), "received", False
             )
+
+        if envelope["schema"] == COMMAND_SCHEMA:
+            # Coordinator owns the atomic handoff/attempt transaction inside
+            # the writer. Never create handoff here from a return value alone.
+            latest = self._store.mqtt_message_record(message_id)
+            if latest is None:
+                raise StoreError("fenced physical admission lost its durable inbox")
+            return MqttIngressResult(message_id, str(record["disposition"]),
+                                     str(latest["status"]), latest["status"] == "handed_off")
 
         with self._store.transaction():
             self._store.transition_mqtt_message(message_id, "handed_off")

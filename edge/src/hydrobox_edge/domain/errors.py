@@ -17,6 +17,10 @@ class CommandHandoffBlocked(StoreError):
     """A durable command exists but cannot be handed to this physical session."""
 
 
+class CommandAuthorityBlocked(CommandHandoffBlocked):
+    """An unsent legacy/rule intent is excluded by current actuator authority."""
+
+
 class AdapterError(EdgeError):
     """Base class for transport failures."""
 

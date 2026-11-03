@@ -8,6 +8,7 @@ from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
 from ..domain.commands import CommandOperation, PhysicalCommand
+from ..domain.errors import CommandAuthorityBlocked
 from ..domain.smart_rules import SmartRuleDefinition, TelemetryEvidence
 from ..ports.clock import Clock
 from ..ports.event_store import EventStore
@@ -204,15 +205,20 @@ class SmartRuleRunner:
                 actuator_key=actuator_key,
                 state=winner.target_state,
             )
-            await self._coordinator.submit(
-                command, ttl_ms=self._command_ttl_ms, origin="smart_rule",
-                local_actor={
-                    "kind": "smart_rule",
-                    "rule_uuid": winner.rule.rule_uuid,
-                    "rule_version": winner.rule.version,
-                    "evidence_key": winner.evidence_key,
-                },
-            )
+            try:
+                await self._coordinator.submit(
+                    command, ttl_ms=self._command_ttl_ms, origin="smart_rule",
+                    local_actor={
+                        "kind": "smart_rule",
+                        "rule_uuid": winner.rule.rule_uuid,
+                        "rule_version": winner.rule.version,
+                        "evidence_key": winner.evidence_key,
+                    },
+                )
+            except CommandAuthorityBlocked:
+                suppressed += 1
+                self._journal_suppressed(winner.rule, "local_authority", policy=True)
+                continue
             if winner.target_state == 1:
                 self._store.save_smart_rule_runtime(
                     winner.rule.rule_uuid,

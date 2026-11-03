@@ -22,6 +22,11 @@ class DesktopCommandIngress:
         command = _physical_command(payload)
         return await self._coordinator.submit(command, ttl_ms=self._ttl_ms)
 
+    async def submit_fenced(self, message_id: str) -> CommandDispatch:
+        # Only a durable inbox reference crosses this boundary, never a copy
+        # of v2's payload stripped of its original scope/generation/expiry.
+        return await self._coordinator.submit_fenced(message_id, ttl_ms=self._ttl_ms)
+
 
 def _physical_command(payload: Mapping) -> PhysicalCommand:
     if not isinstance(payload, Mapping):

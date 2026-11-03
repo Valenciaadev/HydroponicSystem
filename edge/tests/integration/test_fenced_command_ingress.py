@@ -15,7 +15,7 @@ from hydrobox_edge.application.catch_up_coordinator import CatchUpCoordinator
 from hydrobox_edge.application.mqtt_consumer import MqttMessageBusSession
 from hydrobox_edge.application.mqtt_ingress import MqttIntentIngress
 from hydrobox_edge.domain.control_authority import fenced_command_topic
-from hydrobox_edge.domain.errors import StoreError
+from hydrobox_edge.domain.errors import StoreError, TransientAdapterError
 from hydrobox_edge.domain.local_command_registration import intent_hash
 from hydrobox_edge.domain.mqtt_v1 import MqttContractError
 from hydrobox_edge.domain.sync_v1 import SyncContractError
@@ -42,6 +42,9 @@ class FencedCommandIngressTests(unittest.IsolatedAsyncioTestCase):
         self.initial = deepcopy(FIXTURE["valid"][0]["change"])
         self.command["authority_change_uuid"] = self.initial["change_uuid"]
         self.physical = AsyncMock()
+        # These receipt/rejection tests intentionally defer physical I/O.
+        # The real writer path is covered by test_fenced_physical_admission.
+        self.physical.submit_fenced.side_effect = TransientAdapterError('synthetic offline link')
         self.ingress = self.new_ingress()
 
     def tearDown(self):
