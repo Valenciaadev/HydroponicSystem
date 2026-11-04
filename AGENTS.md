@@ -109,8 +109,10 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   instante UTC gana OFF; otro queda omitido sin replay. Prioridad humana/safety
   intactos. Aplicación en runner todavía pendiente. AutomationRegistration v2
   prepara SOLO validación de hechos, identidad de calendario/ocurrencia/orden y
-  autoridad originales, con espejo PHP y v1 intacto. Endpoint operativo todavía
-  rechaza v2; no productor/WRITE por preparar contrato. Ver
+  autoridad originales, con espejo PHP y v1 intacto. Receptor Web0bdeef9
+  preparado en MISMA API/Core10: intent/registro/ocurrencia atómicos e historia
+  original sin despacho. Publicación/CI en CURRENT_STATE; productor/admisión
+  Edge aún pendientes. Contrato/recibo no autorizan WRITE. Ver
   DESKTOP_AUTOMATION_ADMISSION_DESIGN.md y Web sync/local-command/v2/README.md.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 

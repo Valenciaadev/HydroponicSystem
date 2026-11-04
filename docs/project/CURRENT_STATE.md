@@ -1,104 +1,40 @@
 # HydroBox — Estado actual
 
-**REANUDACIÓN #27 — 2026-11-03, revisión de presentación terminada por el usuario.**
-Desktop/Fase31 es prioridad. A19–A21 después del bloque Desktop y siguen siendo
-requisitos de cierre de #27. No iniciar otro refinamiento general de interfaces.
+Desktop/Fase31 es prioridad tras concluir la revisión de presentación. No iniciar
+otro refinamiento general de interfaces. A19–A21 siguen después de Desktop.
 
-**Ejecución continua reanudada — 2026-11-04.**
-DEC-099 vigente: push ordinario autorizado, checkpoint por cada publicación y
-parada a10% restante en cualquiera de las cuotas o «para». Última lectura al
-reanudar:94%5h/63% semanal. Sin pausa manual activa. Ramas y límites en
-CODEX_AUTONOMOUS_POLICY.md; no repetir preguntas por push normal.
+DEC-099 vigente: trabajo continuo, push ordinario autorizado en ramas actuales,
+contexto antes/después de cada publicación y parada a10% restante o «para».
+Sin pausa manual activa. Última cuota leída:67%5h/59% semanal. No repetir preguntas
+por push normal; ver CODEX_AUTONOMOUS_POLICY.md para los demás gates.
 
-Preparación de publicación: Web15bfad2 incluye contrato4e8dd58; Desktopa2279d4
-incluye contrato258f2ab/continuidaddf205af y política; Mobile3fc51e2 solo alinea
-AGENTS, sin cambio funcional. Git limpio antes de este checkpoint, pruebas del
-contrato registradas debajo y sin cambios de runtime desde esa verificación.
-Publicar Web primero para que el pin Desktop4e8dd58907a8c861a152960756dad5db904a0bb7
-exista remotamente; después política Mobile y Desktop con este estado previo/
-resultados conocidos. Verificar SHA/CI de cada publicación, no reutilizar CI
-anterior como prueba del contrato nuevo. Siguiente implementación: receptor v2
-transaccional en la misma API sobre Core temporal, sin despacho físico.
+**Receptor calendario v2 — 2026-11-04, Web0bdeef94491167349e07856d490331905f98b1fd LOCAL.**
+Mismo endpoint sync/local-commands: intent edge_local/pending, registro inmutable
+y ocurrencia originales se importan juntos. Autoridad histórica automática
+original, sin recapturar cabeza ni definición actuales; duplicado conserva recibo.
+Sin despacho, desired/reportado, MQTT, ACK ficticio, migración ni DB persistente.
+Core10/SQLite12 intactos. Ver Web docs/sync/local-command/v2/RECEIVER.md.
 
-Publicaciones confirmadas: Web15bfad28955b042ddabf6ff60d098b8f1af1a3dd a
-origin/feature-valencia yMobile3fc51e2e86c1f0c35c3b682e8701196cbe4734c1 (solo AGENTS,
-sin cambio funcional Android). Web CI41926530416 FAILED en composer audit por
-siete avisos nuevos2026-11-04 sobre cuatro paquetes Symfony; frontend SUCCESS.
-Logs .artifacts/recovery-20261103/calendar-web-published-failure.txt. Contrato puro
-no causó ese audit; no suprimir guardas ni atribuir CI anterior. Antes de publicar
-consumidor Desktop: parche compatible mínimo del lock, tests/audit y nueva CI.
-No DB/servicios reales afectados. Receptor calendario sigue pendiente.
-Parche mínimo LOCAL Web3faea18d90e813283368be86ab459ea5dbc8288d:solo cuatro
-Symfony7.4.23, sin scripts/plugins y sin otros paquetes. Composer audit sin avisos,
-validate --strict PASS;631 Laravel/5159 aserciones PASS32.68s Windows/SQLite memoria.
-Doc Web SECURITY_PATCH_20261104.md y logs calendar-security-*.txt conservan prueba.
-Web3faea18d90e813283368be86ab459ea5dbc8288d PUBLICADO y SHA remoto verificado;
-CI41927306469 SUCCESS (backend/frontend) sobre3faea18 exacto.
-Mobile3fc51e2 publicado confirmado; ningún workflow
-nuevo para ese SHA de solo AGENTS (consulta API), no atribuir build Android nuevo.
-Pin Desktop ahora referencia3faea18 exacto;10 tests/pins PASS1.528s y11 espejos
-canónicos PASS. Proveedor ya verificado; siguiente push ordinario Desktop de
-este checkpoint con contrato258f2ab y políticaa2279d4. Receptor aún sin cambios.
+Verificación:644 Laravel/5223 aserciones PASS45.43s Windows. MariaDB canónico
+combinado38 PASS/239 aserciones23.62s Windows; cinco nuevos PASS7.18s Windows y
+76.05s Linux/45 aserciones por plataforma, mismos límites. Incluyen rollback
+final y dos workers bloqueados por InnoDB; no prueban arbitraje OFF del runner.
+Pint/sintaxis/parser/diff PASS. Desktop pin Web0bdeef9, once tests de contratos
+PASS1.678s y once espejos canónicos PASS, Mobile28 operaciones intactas.
 
-**Calendarios: contrato de hecho v2 LOCAL Web4e8dd58/Desktop258f2ab.**
-Push autorizado b69ccd2/857dbdb cumplido a Desktop origin/feature/db-v2; SHA
-857dbdbfbe116a779746612947a199d7e320e2eb comprobado remoto. CI propia
-Ecosystem41739253062 SUCCESS, incluido uploader. No nuevo run de paquetes por
-este diff Edge; paquetes41736488691 AMD64/ARM64 pertenecen al anterior91e4b39.
-SQLite12 conserva cursor/reserva CAS/journal atómicos del mismo owner, pendiente
-worker/admisión. Core10 intacto. No atribuir la CI857dbdb al contrato nuevo.
+Web0bdeef94491167349e07856d490331905f98b1fd PUBLICADO, SHA remoto confirmado;
+CI41930843902 IN_PROGRESS. Después Desktop con este pin/checkpoint.
+No atribuir runs anteriores a estos commits. Baseline anterior PUBLICADA:
+Web3faea18/CI41927306469 SUCCESS, Desktopc0c57ea/CI41927740680 SUCCESS.
+Mobile3fc51e2 solo AGENTS, sin workflow nuevo para ese SHA.
 
-DEC-097 sigue aceptada: primera recepción/versión nueva empieza al recibir,
-incluye instante exacto y omite anteriores; cursor instalado conserva tolerancia/
-reinicio. DEC-098 ACEPTADA explícitamente en esta sesión («Que gane Apagar»):
-calendarios set_state opuestos del mismo actuador/instante UTC → gana OFF, otra
-ocurrencia omitida sin replay. Prioridad manual local/safety intactos. Falta
-aplicar esa política en el runner, no pedir otra vez la decisión.
-
-LOCAL Web4e8dd58/Desktop258f2ab prepara contrato puro versionado
-hydrobox.local-command-registration.v2: actor automation, UUID/versión/hash de
-calendario, execution_uuid/instante, UUID de orden distinto y autoridad original.
-Identidades deterministas excluyen versión; fechas de hechos UTC6 y recibos UTC3.
-Solo set_state de fan/led_lamp/water_pump por esta primera unidad. Validador PHP/
-Python y schema/fixtures espejo;54 mutaciones negativas y dos positivos/hash
-iguales. Forma/hash válidos no acreditan autorización/actuación. V1 intacto;
-endpoint actual RECHAZA v2, probado sin cambios en registros/desired/outbox.
-No endpoint/receptor/productor/SQL/serial nuevos activados. Core10/SQLite12
-permanecen iguales. No otra API, DB, cola, ejecutor ni dependencias añadidas.
-
-DESKTOP_AUTOMATION_ADMISSION_DESIGN.md concreta autoridad/prioridad/transacción,
-recuperación e integración posterior. Reutilizar store/coordinador/escritor/Sync;
-revalidar versión/autoridad después de espera y reservar/admitir en mismo commit.
-No usar smart_rule/external como actor falso ni recapturar generación al recuperar.
-Run_for/dosis/omisiones/proyección central y retiro de ejecutor anterior deben
-completarse antes de cerrar A17; tres set_state no finalizan #27.
-
-Verificación de esta unidad:11 pruebas Python focales nuevo/v1 PASS Windows0.015s
-y Linux0.058s;6 son nuevas. PHP62 focales/472 aserciones PASS Windows2.53s y
-Linux23.59s: contratos nuevo/v1, autoridad y endpoint v1. Linux final usa código
-readonly, SQLite memoria, configuración sanitizada versionada y Pest/Composer
-nativos temporales. Intentos previos de harness fallaron por omitir esa configuración
-y después por raíz de Pest al enlazar vendor; no se cambió producto ni límites
-para pasar. Contenedores propios efímeros/sin red retirados al terminar.
-Diez tests de mirrors/
-pins PASS1.505s y once verificaciones canónicas PASS, Mobile28 operaciones intactas.
-Pint/compile/parser PowerShell/diff PASS. Sin cambios de runtime no se repitieron
-las suites completas anteriores ni pruebas Core/HIL. Logs workspace
-.artifacts/recovery-20261103/automation-registration-*.txt; CI autorizada anterior
-registrada en automation-admission-published-ci-watch.txt. No DB persistente,
-secretos, servidor/Jetson, captura ni hardware afectados.
-
-Git antes de continuidad: Web limpio4e8dd58, Desktop limpio258f2ab yMobile196229b
-sin cambios. Web4e8dd58 y Desktop258f2ab/este checkpoint NO publicados todavía.
-Siguiente exacto al reanudar: push ya autorizado Web origin/feature-valencia PRIMERO,
-Desktop origin/feature/db-v2 después (pin Web4e8dd58907a8c861a152960756dad5db904a0bb7),
-comprobar sus CI y preparar receptor v2 transaccional en el endpoint de hechos
-existente con cadena histórica original/enlace de ocurrencia, duplicado/rollback
-sobre Core efímero y cero despacho/MQTT/desired. Después productor/admisión/
-recuperación y composición simulada del mismo owner; no habilitar hardware por
-registrar hechos. Cámara local real/A13–A18 y aceptación pendientes; A19–A21
-posteriores a Desktop. #27/Fase31 OPEN. Inventario Jetson suficiente, no pedirlo
-otra vez salvo fallo nuevo.
+Siguiente: cliente y productor v2 en mismo store/outbox/Sync. Publicar autoridad
+histórica antes de hecho v2 y recibo antes de resultados; v1 local_recovery
+conserva orden hecho→autoridad. Evitar bloqueo circular mediante selección
+acotada de trabajo listo, no cola/worker nuevos. Después admisión/recuperación y
+composición simulada; OFF gana según DEC-098, run_for/dosis/omisiones y retiro
+legacy pendientes. Cámara local real/A13–A18 y aceptación pendientes; A19–A21
+DESPUÉS de Desktop. #27/Fase31 OPEN.
 
 ## Checkpoint anterior: copia local, publicada
 

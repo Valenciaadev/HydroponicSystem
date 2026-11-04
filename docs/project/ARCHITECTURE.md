@@ -1,25 +1,34 @@
 # HydroBox — Arquitectura
 
-Actualizado: 2026-11-03
+Actualizado:2026-11-04
 
-Corte actual LOCAL Web4e8dd58/Desktop258f2ab: contrato puro de hechos calendario
-local-command-registration.v2, sin otro backend/ejecutor. Actor/versión/hash,
-ocurrencia/instante, orden UUID distinto y autoridad originales; v1 intacto.
-Solo set_state reversible por esta preparación. Endpoint operativo aún rechaza
-v2; sin receptor/productor/SQL/WRITE compuestos. Core10/SQLite12 intactos.
+**Receptor calendario v2 — 2026-11-04, Web0bdeef94491167349e07856d490331905f98b1fd LOCAL.**
+Mismo endpoint sync/local-commands: intent edge_local/pending, registro inmutable
+y ocurrencia originales se importan juntos. Autoridad histórica automática
+original, sin recapturar cabeza ni definición actuales; duplicado conserva recibo.
+Sin despacho, desired/reportado, MQTT, ACK ficticio, migración ni DB persistente.
+Core10/SQLite12 intactos. Ver Web docs/sync/local-command/v2/RECEIVER.md.
 
-DEC-098 aceptada: OFF gana ante calendarios opuestos de mismo actuador/instante;
-perdedora omitida sin replay. No cambia DEC-095 ni safety; runner por integrar.
-DESKTOP_AUTOMATION_ADMISSION_DESIGN.md delimita transacción/arbitraje/recuperación
-con coordinador/escritor/Sync existentes y siguientes pruebas de receptor.
-Run_for/dosis/omisiones y retiro del ejecutor anterior siguen pendientes para A17.
+Verificación:644 Laravel/5223 aserciones PASS45.43s Windows. MariaDB canónico
+combinado38 PASS/239 aserciones23.62s Windows; cinco nuevos PASS7.18s Windows y
+76.05s Linux/45 aserciones por plataforma, mismos límites. Incluyen rollback
+final y dos workers bloqueados por InnoDB; no prueban arbitraje OFF del runner.
+Pint/sintaxis/parser/diff PASS. Desktop pin Web0bdeef9, once tests de contratos
+PASS1.678s y once espejos canónicos PASS, Mobile28 operaciones intactas.
 
-b69ccd2/857dbdb PUBLICADOS: cursor/reserva CAS/journal atómicos con reinicio/
-rollback. Ecosystem41739253062 SUCCESS sobre857dbdbfbe116a779746612947a199d7e320e2eb.
-No run nuevo de paquetes de cursor ni CI propia del contrato v2 aún. Once Python
-Windows/Linux y62 PHP focales/472 aserciones por plataforma PASS;
-mirrors/pins/compile/Pint/diff PASS. Cámara local real/A13–A18 pendientes;
-A19–A21 después de Desktop. #27 OPEN.
+Preparado para publicar Web primero y verificar su CI propia; Desktop después.
+No atribuir runs anteriores a estos commits. Baseline anterior PUBLICADA:
+Web3faea18/CI41927306469 SUCCESS, Desktopc0c57ea/CI41927740680 SUCCESS.
+Mobile3fc51e2 solo AGENTS, sin workflow nuevo para ese SHA.
+
+Siguiente: cliente y productor v2 en mismo store/outbox/Sync. Publicar autoridad
+histórica antes de hecho v2 y recibo antes de resultados; v1 local_recovery
+conserva orden hecho→autoridad. Evitar bloqueo circular mediante selección
+acotada de trabajo listo, no cola/worker nuevos. Después admisión/recuperación y
+composición simulada; OFF gana según DEC-098, run_for/dosis/omisiones y retiro
+legacy pendientes. Cámara local real/A13–A18 y aceptación pendientes; A19–A21
+DESPUÉS de Desktop. #27/Fase31 OPEN.
+
 
 ## Checkpoints anteriores
 

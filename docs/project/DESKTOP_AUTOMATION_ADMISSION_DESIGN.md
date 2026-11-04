@@ -80,9 +80,11 @@ el recorded/skipped original. Definir su publicación de historial antes de comp
 el runtime. SQLite/SQL aditivos solo si pruebas reales muestran que las tablas/
 journal existentes no bastan, no añadirlos por comodidad.
 
-## Receptor e historia central pendientes
+## Receptor e historia central preparados localmente
 
-Ampliar selección de schema del endpoint de hechos existente, sin relajación v1.
+Web0bdeef9 implementa selección explícita de schema del endpoint existente,
+sin relajación v1. Ver v2/RECEIVER.md y CURRENT_STATE para pruebas/publicación.
+Diseño implementado:
 Importar intención/procedencia/enlace de ocurrencia con sus restricciones únicas
 por comando y calendario/instante, todo o nada. La proyección de acción usa el
 snapshot original, no el calendario editado. No exigir is_enabled actual para
@@ -97,9 +99,8 @@ proyección explícita sin command ficticio. Core10/SQLite12 aún sin cambios nu
 
 ## Secuencia finita y evidencia necesaria
 
-1. Contrato puro v2 de set_state y pruebas PHP/Python/mirrors: preparado en esta
-   unidad; no registro HTTP operativo todavía.
-2. Receptor transaccional y proyección de historia sobre Core temporal: duplicados,
+1. Contrato puro v2 de set_state y pruebas PHP/Python/mirrors: publicado y verificado. Receptor HTTP local Web0bdeef9 preparado.
+2. Receptor transaccional local Web0bdeef9 verificado sobre Core temporal: duplicados,
    colisión de UUID/ocurrencia, pausa/edición/baja, pérdida de respuesta, scope,
    generación histórica, rollback y cero despacho/feed/desired. Publicar primero.
 3. Productor/admisión/recuperación set_state en mismo coordinador: serial simulado,

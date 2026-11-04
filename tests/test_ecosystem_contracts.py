@@ -105,6 +105,28 @@ class EcosystemContractTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, "Pinned Web predates calendar intent facts.")
             self.assertEqual(result.stdout, (desktop / "protocol/local-command/v2" / name).read_bytes())
 
+    def test_default_web_ci_pin_accepts_calendar_registration_on_existing_endpoint(self):
+        desktop = Path(__file__).resolve().parents[1]
+        web = desktop.parent / "Web"
+        if not (web / "docs/api/openapi.json").is_file():
+            self.skipTest("Pinned receiver check requires the sibling Web checkout.")
+        workflow = (desktop / ".github/workflows/ecosystem-integration.yml").read_text(encoding="utf-8")
+        match = re.search(r"inputs\.web_ref\s*\|\|\s*'([0-9a-f]{40})'", workflow)
+        self.assertIsNotNone(match)
+        result = subprocess.run(
+            ["git", "-C", str(web), "show", match.group(1) + ":docs/api/openapi.json"],
+            capture_output=True, timeout=10,
+        )
+        self.assertEqual(result.returncode, 0)
+        operation = json.loads(result.stdout)["paths"]["/api/v1/sites/{site_key}/sync/local-commands"]["post"]
+        schema = operation["requestBody"]["content"]["application/json"]["schema"]
+        self.assertEqual(schema["oneOf"], [
+            {"$ref": "../sync/local-command/v1/contract.schema.json#/$defs/registration"},
+            {"$ref": "../sync/local-command/v2/contract.schema.json#/$defs/registration"},
+        ])
+        self.assertEqual(operation["security"], [{"edgeBearer": []}])
+        self.assertEqual(operation["x-required-scopes"], ["sync:write"])
+
     def test_default_web_ci_pin_matches_automation_feed_contract(self):
         desktop = Path(__file__).resolve().parents[1]
         web = desktop.parent / "Web"
