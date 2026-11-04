@@ -123,6 +123,29 @@ hashes originales en Python antes de HTTP y antes de exportar resultados;
 corrupción/conflicto se bloquean explícitamente. Reinicio/respuesta perdida
 reintentan HTTP con mismo cuerpo/UUID, nunca serial ni una autorización actual.
 
+## Ingreso interno set_state preparado: guardado dentro del escritor
+
+Implementado localmente; ver DESKTOP_CALENDAR_PHYSICAL_ADMISSION.md para evidencia
+y CURRENT_STATE para publicación. Sin composición automática: submit_calendar en el MISMO
+CommandCoordinator. Recibe definición/instante candidatos y UUID de autoridad
+capturado antes de esperar. Rechaza generación ausente/local/cambiada, versión/
+hash/baja/prioridad/contradicciones y capacidades no válidas después de esperar.
+AutomationPlanner.plan_in_transaction une cursor/reserva a intención/outbox/
+marca de admisión/intento en el mismo COMMIT del callback síncrono send_guarded.
+Si el próximo instante ya no coincide o fue skipped/duplicate, no escribir.
+
+No renovar deadline al esperar: hecho conserva el plazo físico original y TTL
+restante >=100ms; guardar requested_ttl_ms para identidad del llamador. Revalidar
+sesión/deadline después del COMMIT en PhysicalLink existente. Un fallo allí ya
+es ambiguo: recuperación y duplicados solo QUERY con misma sesión/UUID, nunca
+COMMAND. Metadata sin marca+snapshot+intento original no entra en recuperación.
+La marca no equivale a permiso: verificar cuerpo/hash/ocurrencia/autoridad/intento.
+
+Probar I/O retenida, edición/intervención mientras espera, rollback de cada
+frontera, respuesta perdida, sesión nueva y ausencia de ACK/WRITE repetido con
+serial simulado. No runner/arbitraje OFF ni endpoint/IPC/hardware nuevos por
+este ingreso; componer solo después del conjunto de políticas/omisiones.
+
 ## Secuencia finita y evidencia necesaria
 
 1. Contrato puro v2 de set_state y pruebas PHP/Python/mirrors: publicado y verificado. Receptor HTTP local Web0bdeef9 preparado.

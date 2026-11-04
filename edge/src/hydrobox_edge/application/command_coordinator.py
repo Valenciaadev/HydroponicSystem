@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 import hashlib
+import json
 import re
 from typing import Any
 from uuid import uuid4
@@ -340,6 +341,175 @@ class CommandCoordinator:
         generation = None if head is None else head["change_uuid"]
         return ((head is None or head["mode"] == "automatic")
                 and (None if snapshot is None else snapshot["change_uuid"]) == generation)
+
+    async def submit_calendar(
+        self, definition: Mapping[str, Any], *, scheduled_for: str,
+        authority_change_uuid: str, ttl_ms: int = 5_000,
+    ) -> CommandDispatch:
+        """Prepared internal set_state ingress; no automatic runner or IPC entry."""
+        from ..domain import automation_registration as calendar
+        from ..domain.automations import occurrence_id, parse_calendar_utc, validate_definition
+        from .automation_planner import AutomationPlanner
+        definition = json.loads(canonical_json(validate_definition(definition)))
+        action = definition["action"]
+        if action["action_key"] != "set_state" or action["actuator_key"] not in REVERSIBLE_ACTUATORS:
+            raise CommandHandoffBlocked("calendar ingress only admits reversible set_state")
+        if type(ttl_ms) is not int or not 100 <= ttl_ms <= self._maximum_ttl_ms:
+            raise ValueError("command TTL is outside configured policy")
+        _require_key(self._site_key, "site_key")
+        _require_key(self._device_key, "device_key")
+        parse_calendar_utc(scheduled_for)
+        execution_uuid = occurrence_id(definition["rule_uuid"], scheduled_for)
+        identifier = calendar.command_id(execution_uuid)
+        digest = hashlib.sha256(canonical_json(definition).encode("ascii")).hexdigest()
+        command = PhysicalCommand(identifier, CommandOperation.SET_STATE,
+                                  actuator_key=action["actuator_key"], state=action["target_state"])
+        command.validate()
+
+        def duplicate(record):
+            self._validate_calendar_record(record)
+            original = record["payload"]["local_registration"]
+            if (original["actor"]["definition_hash"] != digest
+                    or original["authority_change_uuid"] != authority_change_uuid
+                    or record["payload"]["automation_admission"]["requested_ttl_ms"] != ttl_ms):
+                raise CommandHandoffBlocked("calendar original admission conflict")
+
+        record = self._store.command_record(identifier)
+        if record is not None:
+            duplicate(record)
+            return await self._query_calendar(record)
+        if self._store.mqtt_message_record(identifier) is not None:
+            raise CommandHandoffBlocked("remote UUID cannot become a calendar admission")
+        head = self._authority_head(command)
+        if head is None or head["mode"] != "automatic" or head["change_uuid"] != authority_change_uuid:
+            raise CommandAuthorityBlocked("calendar requires its original automatic authority")
+        self._session.require_active()
+        self._session.validate_command(command)
+        guarded_send = getattr(self._serial, "send_guarded", None)
+        if not callable(guarded_send):
+            raise CommandHandoffBlocked("calendar requires guarded physical writer")
+        wire_fields = self._session.command_envelope(ttl_ms)
+        wire_fields.update(_wire_request(command))
+
+        def admit() -> bool:
+            with self._store.transaction():
+                current = self._store.command_record(identifier)
+                if current is not None:
+                    duplicate(current)
+                    return False
+                if self._store.mqtt_message_record(identifier) is not None:
+                    raise CommandHandoffBlocked("remote UUID cannot become a calendar admission")
+                state = self._store.automation_plan_state(definition["rule_uuid"])
+                head = self._authority_head(command)
+                if (state is None or state["definition"] != definition or head is None
+                        or head["mode"] != "automatic" or head["change_uuid"] != authority_change_uuid):
+                    raise CommandAuthorityBlocked("calendar definition or original authority changed while waiting")
+                now = self._session.clock.now_utc().astimezone(timezone.utc)
+                if self._store.active_external_hold(command.actuator_key, now=_timestamp(now)) is not None:
+                    raise CommandAuthorityBlocked("manual priority suppresses calendar")
+                self._require_resolved_contradictions(command)
+                plan = AutomationPlanner(store=self._store).plan_in_transaction(definition["rule_uuid"], now=now)
+                occurrence = plan.occurrence
+                if (plan.status != "due" or occurrence is None or occurrence["execution_uuid"] != execution_uuid
+                        or occurrence["status_key"] != "recorded"):
+                    raise CommandHandoffBlocked("calendar candidate is no longer the next due occurrence")
+                uptime = self._session.current_uptime_ms()
+                remaining = (int(wire_fields["expires_uptime_ms"]) - uptime) & 0xFFFFFFFF
+                if not 100 <= remaining <= ttl_ms:
+                    raise CommandHandoffBlocked("calendar original deadline elapsed while waiting")
+                registration = {
+                    "schema": calendar.SCHEMA, "device_key": self._device_key, "command_uuid": identifier,
+                    "actuator_key": command.actuator_key, "command_key": "set_state", "target_state": command.state,
+                    "admitted_at": self._session.clock.now_utc().astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z"),
+                    "ttl_ms": remaining, "physical_session": {"boot_id": wire_fields["boot_id"],
+                        "edge_session": wire_fields["edge_session"], "uptime_ms": uptime},
+                    "actor": {"kind": "automation", "rule_uuid": definition["rule_uuid"],
+                        "rule_version": definition["version"], "execution_uuid": execution_uuid,
+                        "scheduled_for": scheduled_for, "definition_hash": digest},
+                    "authority_change_uuid": authority_change_uuid,
+                }
+                payload = {"request": _request_payload(command), "ttl_ms": remaining,
+                    "wire_fields": wire_fields, "local_registration": registration,
+                    "local_intent_hash": calendar.intent_hash(registration), "local_site_key": self._site_key,
+                    "automation_admission": {"snapshot_revision": occurrence["snapshot_revision"],
+                                             "requested_ttl_ms": ttl_ms}}
+                self._store.register_command(identifier, payload, origin="automation", actuator_key=command.actuator_key)
+                self._store.append_journal("command.dispatch_attempt", {"attempt": 1, "uptime_ms": uptime},
+                                           aggregate_id=identifier)
+            return True
+
+        wire = self._session.codec.encode("COMMAND", self._session.next_seq(), wire_fields)
+        sent = await guarded_send(wire, before_write=admit)
+        if type(sent) is not bool:
+            raise StoreError("guarded physical writer returned invalid evidence")
+        if sent:
+            self._store.append_journal("command.dispatched", {"status": "received"}, aggregate_id=identifier)
+        latest = self._store.command_record(identifier)
+        if latest is None:
+            raise StoreError("calendar writer returned without durable admission")
+        self._validate_calendar_record(latest)
+        return CommandDispatch(identifier, latest["status"], sent)
+
+    def _validate_calendar_record(self, record) -> None:
+        from ..domain import automation_registration as calendar
+        from ..domain.automations import parse_calendar_utc
+        from ..domain.local_recovery import parse_utc
+        try:
+            payload = record["payload"]
+            if (record["origin"] != "automation" or set(payload) != {"request", "ttl_ms", "wire_fields",
+                    "local_registration", "local_intent_hash", "local_site_key", "automation_admission"}
+                    or payload["local_site_key"] != self._site_key
+                    or hashlib.sha256(canonical_json(payload).encode("ascii")).hexdigest() != record["payload_hash"]):
+                raise ValueError("original calendar payload mismatch")
+            original = payload["local_registration"]
+            calendar.validate_registration(original, expected_device_key=self._device_key)
+            occurrence = self._store.automation_occurrence(original["actor"]["execution_uuid"])
+            change = self._store.authority_change(original["authority_change_uuid"])
+            publication = self._store.authority_publication(original["authority_change_uuid"])
+            marker = payload["automation_admission"]
+            if occurrence is None or change is None or publication is None:
+                raise ValueError("original calendar evidence absent")
+            expected = PhysicalCommand(record["command_uuid"], CommandOperation.SET_STATE,
+                actuator_key=record["actuator_key"], state=original["target_state"])
+            wire = payload["wire_fields"]
+            actor = original["actor"]
+            if (set(marker) != {"snapshot_revision", "requested_ttl_ms"}
+                    or marker["snapshot_revision"] != occurrence["snapshot_revision"]
+                    or type(marker["requested_ttl_ms"]) is not int
+                    or not original["ttl_ms"] <= marker["requested_ttl_ms"] <= 60_000
+                    or occurrence["status_key"] != "recorded" or actor["rule_uuid"] != occurrence["rule_uuid"]
+                    or actor["rule_version"] != occurrence["rule_version"] or actor["scheduled_for"] != occurrence["scheduled_for"]
+                    or actor["definition_hash"] != hashlib.sha256(canonical_json(occurrence["definition"]).encode("ascii")).hexdigest()
+                    or occurrence["definition"]["action"] != {"action_key": "set_state", "actuator_key": record["actuator_key"],
+                                                               "target_state": original["target_state"]}
+                    or parse_calendar_utc(original["admitted_at"]) < parse_calendar_utc(occurrence["recorded_at"])
+                    or original["command_uuid"] != record["command_uuid"] or original["actuator_key"] != record["actuator_key"]
+                    or payload["local_intent_hash"] != calendar.intent_hash(original)
+                    or payload["request"] != _request_payload(expected) or payload["ttl_ms"] != original["ttl_ms"]
+                    or set(wire) != {"boot_id", "edge_session", "expires_uptime_ms", *_wire_request(expected)}
+                    or any(wire[key] != value for key, value in _wire_request(expected).items())
+                    or any(wire[key] != original["physical_session"][key] for key in ("boot_id", "edge_session"))
+                    or int(wire["expires_uptime_ms"]) != ((original["physical_session"]["uptime_ms"] + original["ttl_ms"]) & 0xFFFFFFFF)
+                    or publication["payload"] != change or change["mode"] != "automatic"
+                    or change["site_key"] != self._site_key or change["device_key"] != self._device_key
+                    or change["actuator_key"] != record["actuator_key"]
+                    or parse_utc(change["occurred_at"]) > parse_calendar_utc(original["admitted_at"])
+                    or self._store.command_attempt_count(record["command_uuid"]) != 1):
+                raise ValueError("original calendar admission mismatch")
+        except (KeyError, TypeError, ValueError, ProtocolViolation) as error:
+            raise StoreError("calendar admission lacks original durable evidence") from error
+
+    async def _query_calendar(self, record) -> CommandDispatch:
+        self._validate_calendar_record(record)
+        status = record["status"]
+        if status in {"completed", "failed", "expired"}:
+            return CommandDispatch(record["command_uuid"], status, False)
+        wire = record["payload"]["wire_fields"]
+        if wire["boot_id"] != self._session.boot_id or wire["edge_session"] != self._session.edge_session:
+            return CommandDispatch(record["command_uuid"], status, False)
+        self._session.require_active()
+        return await self._query(record["command_uuid"], status, wire,
+            self._session.current_uptime_ms(), self._store.command_attempt_state(record["command_uuid"]))
 
     async def submit_local(
         self, command: PhysicalCommand, *, token: str, channel: object, ttl_ms: int = 5_000,
@@ -850,6 +1020,9 @@ class CommandCoordinator:
         """Advance durable commands using the same safe submit path."""
         results: list[CommandDispatch] = []
         for record in self._store.pending_commands(limit):
+            if record["origin"] == "automation":
+                results.append(await self._query_calendar(record))
+                continue
             if record["origin"] == "local_recovery":
                 results.append(await self._query_local(record))
                 continue

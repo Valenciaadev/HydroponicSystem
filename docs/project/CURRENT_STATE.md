@@ -3,13 +3,26 @@
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última consulta anterior:46%5h/56% semanal. Ver CODEX_AUTONOMOUS_POLICY.md.
+Última consulta anterior:38%5h/54% semanal. Ver CODEX_AUTONOMOUS_POLICY.md.
+
+**Ingreso calendario set_state LOCAL verificado — 2026-11-04, listo para commit.**
+submit_calendar en MISMO CommandCoordinator/PhysicalLink une planner/cursor/
+reserva/intent/outbox/intento después de esperar al escritor. Definición exacta,
+autoridad original, prioridad y contradicciones revalidadas; plazo/margen físico
+no se renuevan. Solo QUERY con prueba durable tras incertidumbre; metadata sola
+no entra en recuperación. SQLite13/Core10 sin nueva migración por este ingreso.
+Quince nuevas; suite689 enumeradas: Windows634 PASS/55 skips104.043s, Linux680
+PASS/9 skips29.878s. Compile/diff PASS. Logs calendar-admission-*.txt; detalles en
+DESKTOP_CALENDAR_PHYSICAL_ADMISSION.md. Sin runner/arbitraje OFF compuesto, nuevo
+endpoint/IPC ni hardware/HIL. Siguiente: commit/push ordinario con contexto, CI
+propia y continuar arbitraje/omisiones/composición; no cerrar A17/#27.
 
 **Calendarios: hechos v2 conservados y Sync preparado localmente — 2026-11-04.**
 Web0bdeef94491167349e07856d490331905f98b1fd PUBLICADO, CI41930843902 SUCCESS.
 Desktop5d42a437b2f179229edffa8ddd384336b5a1eedd PUBLICADO y Ecosystem41931116748
 SUCCESS. Transporte Desktop12a308acd1c327efda2fb2f6f3fdb3365643437d LOCAL;
-unidad posterior SQLite13/store/Sync verificada y lista para commit/publicación.
+SQLite13/store/Sync cf2499c98bf1f8c1a9064fe8c27c2cff0e2da68a PUBLICADO junto
+con transporte12a308a, SHA remoto confirmado. Ecosystem41934239660 IN_PROGRESS.
 
 Misma API/store/inbox/outbox/Sync. Origen automation conserva snapshot/autoridad
 históricos y queda excluido de recuperación física. SQLite13 amplía solo CHECK
@@ -28,7 +41,8 @@ salida CLI), sin cambiar protecciones/límites. Once tests root/pin PASS2.461s,
 compile/diff PASS. Logs .artifacts/recovery-20261103/calendar-storage-*.txt.
 No atribuir CI de5d42a43 a este código aún no publicado.
 
-Siguiente: publicar transporte+esta unidad y comprobar CI propia. Continuar con
+Publicación cumplida; CI41934239660 en curso. Ingreso interno set_state ahora
+en auditoría/diseño LOCAL, sin código físico compuesto aún. Continuar con
 admisión set_state en coordinador/escritor existente y planner transaccional:
 versión/hash/reloj/autoridad/prioridad comprobados después de esperar, intento
 durable antes de I/O y QUERY tras incertidumbre sin COMMAND repetido. Política

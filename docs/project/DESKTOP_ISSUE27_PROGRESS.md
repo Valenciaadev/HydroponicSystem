@@ -6,6 +6,14 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
+Ingreso interno set_state preparado localmente2026-11-04: mismo coordinador/
+escritor y transacción planner/reserva/intención/intento; tras espera revalida
+autoridad/definición/prioridad y conserva deadline/margen. Solo QUERY tras
+incertidumbre y prueba original, metadata no habilita I/O. Quince nuevas,689
+Edge por plataforma PASS con omisiones previstas; SHA/CI en CURRENT_STATE y
+DESKTOP_CALENDAR_PHYSICAL_ADMISSION.md. Sin runner/arbitraje OFF ni HIL compuestos;
+A17/#27 abiertas, run_for/dosis/omisiones/retiro legacy/cámara/aceptación pendientes.
+
 **Calendarios: hechos v2 conservados y Sync preparado localmente — 2026-11-04.**
 Web0bdeef94491167349e07856d490331905f98b1fd PUBLICADO, CI41930843902 SUCCESS.
 Desktop5d42a437b2f179229edffa8ddd384336b5a1eedd PUBLICADO y Ecosystem41931116748

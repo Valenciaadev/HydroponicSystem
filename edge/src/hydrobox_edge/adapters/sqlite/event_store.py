@@ -674,7 +674,8 @@ class SQLiteEventStore:
             # Only owner-admitted local records participate in QUERY recovery.
             # Historical provenance alone is never physical admission.
             "FROM command_inbox WHERE status IN ('received', 'accepted') "
-            "AND (origin IN ('external', 'smart_rule') OR (origin = 'local_recovery' "
+            "AND (origin IN ('external', 'smart_rule') OR (origin = 'automation' "
+            "AND json_type(payload_json, '$.automation_admission') = 'object') OR (origin = 'local_recovery' "
             "AND json_type(payload_json, '$.local_authority') = 'text')) "
             "ORDER BY received_at, command_uuid LIMIT ?",
             (limit,),
@@ -689,7 +690,8 @@ class SQLiteEventStore:
             "SELECT command_uuid, payload_hash, payload_json, status, result_json, received_at, "
             "origin, actuator_key FROM command_inbox WHERE status IN ('received', 'accepted') "
             "AND (actuator_key = ? OR actuator_key IS NULL) "
-            "AND (origin IN ('external', 'smart_rule') OR (origin = 'local_recovery' "
+            "AND (origin IN ('external', 'smart_rule') OR (origin = 'automation' "
+            "AND json_type(payload_json, '$.automation_admission') = 'object') OR (origin = 'local_recovery' "
             "AND json_type(payload_json, '$.local_authority') = 'text')) "
             "ORDER BY received_at, command_uuid", (actuator_key,))
         for row in rows:

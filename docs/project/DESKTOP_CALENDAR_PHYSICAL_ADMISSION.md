@@ -1,0 +1,48 @@
+# Ingreso interno de calendario en el escritor existente
+
+2026-11-04. #27/Fase31. Preparado localmente con serial simulado; no HIL,
+runner, endpoint/IPC nuevo ni activación de hardware. Publicación/CI exactas en
+CURRENT_STATE. Requiere hechos v2/SQLite13 preparados en cf2499c y Web0bdeef9.
+
+submit_calendar pertenece al CommandCoordinator existente. Solo set_state de
+fan/water_pump/led_lamp; no reinterpretar run_for/dosis. Congela la definición y
+recibe UUID de autoridad original antes de esperar. UUID de ocurrencia/orden
+deterministas mantienen identidad entre reinicios/ediciones, sin versión nueva
+que permita repetir una orden ya admitida.
+
+Dentro del callback síncrono send_guarded, después de adquirir el escritor:
+comprobar definición habilitada exacta, autoridad automática original vigente,
+prioridad manual, contradicciones y siguiente instante del planner. La misma
+transacción une cursor, reserva, intención/outbox y primer intento antes del
+I/O. Cualquier fallo revierte todo; no avanzar por un candidato distinto/skipped.
+La primera recepción y precisión UTC6 siguen DEC-097. El futuro runner todavía
+debe resolver conjunto/omisiones y OFF según DEC-098 antes de componerlo.
+
+PhysicalLink conserva comprobaciones de sesión/capacidad y deadline antes/después
+de admitir. El plazo no se renueva al esperar: ttl_ms del hecho conserva el
+restante físico, incluido el margen de incertidumbre existente, mínimo100ms.
+requested_ttl_ms mantiene la identidad del pedido inicial. Si el COMMIT consume
+el plazo, queda intento conservador y ningún byte; no convertirlo en nueva orden.
+
+La evidencia automation_admission conserva revisión del snapshot y TTL pedido,
+no una opción de configuración ni permiso. Para recuperar/duplicar se comprueban
+cuerpo/hash/acción/snapshot/ocurrencia, autoridad histórica/scope, wire original,
+plazo y exactamente un intento. Metadata sin esa evidencia continúa excluida;
+no se puede promover una reserva de historial al llamador físico. Recuperación
+solo QUERY con sesión original, jamás COMMAND. Sesión nueva mantiene evidencia
+sin replay. Cambio de autoridad posterior no recaptura permiso para ejecutar;
+consultar historia no actúa ni restaura la generación antigua.
+
+Quince pruebas nuevas cubren COMMIT antes del primer byte, rollback en cinco
+fronteras, edición/intervención en espera, prioridad, TTL restante/plazo consumido
+por disco, duplicado/reinicio, sesión nueva, evidencia dañada, metadata sin
+admisión, candidato equivocado y rechazo de writer no guardado/run_for.
+Suite completa689 enumeradas: Windows634 PASS/55 skips104.043s; Linux nativo680
+PASS/9 skips29.878s. Compilación/diff PASS. Logs calendar-admission-*.txt fuera de
+Git. Focal inicial corrigió solo fixtures: constructor de sesión, margen de
+incertidumbre y TTL demasiado corto; no se amplió ninguna protección/límite.
+
+Siguiente: arbitraje del conjunto y omisiones sin replay, componer calendario/
+feed/worker únicos, completar run_for/dosis y retirar ejecutor anterior. Cámara
+local real, HIL/aceptación A13–A18 pendientes; A19–A21 después de Desktop.
+No declarar A17/#27 terminadas por preparar este ingreso.

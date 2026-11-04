@@ -114,7 +114,11 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   original sin despacho. Publicación/CI en CURRENT_STATE; productor/admisión
   Edge: store/Sync de hechos preparados en SQLite13 (ampliación CHECK origin),
   mismo outbox/Sync; metadata automation excluida de recuperación física.
-  Admisión/runner aún pendientes. Contrato/recibo no autorizan WRITE. Ver
+  Ingreso interno set_state preparado en MISMO coordinador/escritor: planner/
+  reserva/intent/intento atómicos al salir de espera, originales y solo QUERY
+  tras incertidumbre. Metadata sin evidencia sigue excluida. No runner/arbitraje
+  OFF compuestos todavía. Contrato/recibo no autorizan WRITE. Ver
+  DESKTOP_CALENDAR_PHYSICAL_ADMISSION.md,
   DESKTOP_AUTOMATION_FACT_SYNC.md y
   DESKTOP_AUTOMATION_ADMISSION_DESIGN.md y Web sync/local-command/v2/README.md.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
