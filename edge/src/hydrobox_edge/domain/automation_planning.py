@@ -101,3 +101,70 @@ def plan_step(definition, cursor: AutomationCursor, *, now: datetime) -> Automat
         "skipped" if skipped else "due", due,
         occurrence_id(cursor.rule_uuid, due.isoformat(timespec="microseconds").replace("+00:00", "Z")),
     )
+
+
+@dataclass(frozen=True)
+class CalendarStateCandidate:
+    rule_uuid: str
+    rule_version: int
+    definition_hash: str
+    scheduled_for: str
+    actuator_key: str
+    target_state: int
+
+    @property
+    def execution_uuid(self) -> str:
+        return occurrence_id(self.rule_uuid, self.scheduled_for)
+
+    @classmethod
+    def from_definition(cls, definition, scheduled_for: str):
+        definition = validate_definition(definition)
+        action = definition["action"]
+        if action["action_key"] != "set_state":
+            raise ProtocolViolation("calendar arbitration requires set_state")
+        return cls(definition["rule_uuid"], definition["version"], _digest(definition), scheduled_for,
+                   action["actuator_key"], action["target_state"])
+
+
+@dataclass(frozen=True)
+class CalendarStateDecision:
+    candidate: CalendarStateCandidate
+    winner_execution_uuid: str
+    reason: str | None
+
+    @property
+    def selected(self) -> bool:
+        return self.candidate.execution_uuid == self.winner_execution_uuid
+
+
+def arbitrate_calendar_states(candidates) -> tuple[CalendarStateDecision, ...]:
+    """DEC-098 only. No admission, state, I/O or changing an old occurrence."""
+    from .automations import validate_revision
+    from .local_command_registration import REVERSIBLE_ACTUATORS
+    unique = {}
+    for candidate in candidates:
+        if not isinstance(candidate, CalendarStateCandidate):
+            raise ProtocolViolation("invalid calendar state candidate")
+        identifier = candidate.execution_uuid
+        parse_calendar_utc(candidate.scheduled_for)
+        validate_revision(candidate.definition_hash)
+        if (type(candidate.rule_version) is not int or not 1 <= candidate.rule_version <= 4294967295
+                or not isinstance(candidate.actuator_key, str) or candidate.actuator_key not in REVERSIBLE_ACTUATORS or type(candidate.target_state) is not int
+                or candidate.target_state not in (0, 1)):
+            raise ProtocolViolation("invalid calendar state candidate")
+        if identifier in unique and unique[identifier] != candidate:
+            raise ProtocolViolation("calendar occurrence has conflicting snapshots")
+        unique[identifier] = candidate
+    ordered = sorted(unique.values(), key=lambda c: (c.scheduled_for, c.actuator_key, c.rule_uuid))
+    winners = {}
+    for candidate in ordered:
+        key = (candidate.actuator_key, candidate.scheduled_for)
+        current = winners.get(key)
+        if current is None or (candidate.target_state, candidate.rule_uuid) < (current.target_state, current.rule_uuid):
+            winners[key] = candidate
+    result = []
+    for candidate in ordered:
+        winner = winners[(candidate.actuator_key, candidate.scheduled_for)]
+        reason = None if candidate == winner else ("simultaneous_off" if candidate.target_state != winner.target_state else "redundant_state")
+        result.append(CalendarStateDecision(candidate, winner.execution_uuid, reason))
+    return tuple(result)

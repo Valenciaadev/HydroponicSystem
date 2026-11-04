@@ -1950,6 +1950,12 @@ ni habilita hardware por esta aceptación.
 
 Revisable: Yes
 
+Evidencia de implementación local2026-11-04: guarda del conjunto y selector OFF/
+empates en ingreso existente; cursores/reservas/intento/omisiones atómicos con
+historia original en journal.703 Edge por plataforma PASS con skips previstos.
+Ver DESKTOP_CALENDAR_STATE_ARBITRATION.md. No HIL ni runtime compuesto; proyección
+central de omisiones aún pendiente. No altera la decisión del usuario.
+
 ## DEC-099 — Trabajo continuo, push ordinario y reserva de cuota
 
 Status: Accepted (2026-11-04; instrucción explícita del usuario)

@@ -3,9 +3,24 @@
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última consulta anterior:38%5h/54% semanal. Ver CODEX_AUTONOMOUS_POLICY.md.
+Última consulta anterior:28%5h/53% semanal. Ver CODEX_AUTONOMOUS_POLICY.md.
 
-**Ingreso calendario set_state LOCAL verificado — 2026-11-04, listo para commit.**
+**Arbitraje OFF y omisiones locales verificados2026-11-04.**
+Selector determinista y revisión del conjunto dentro del escritor existente;
+ganador/cursor/reservas/intento/omisiones atómicos. Journal original y vínculo de
+grupo sitio/dispositivo/actuador/instante impiden replay, sin comando para quien
+se omite ni otra tabla/cola/esquema.703 Edge enumeradas: Windows648 PASS/55 skips
+104.558s; Linux694 PASS/9 skips33.577s,14 nuevas. Sin runner/HIL compuestos.
+Próximo: historial central de omisiones en Sync existente, luego composición y
+acciones restantes. SHA/CI en CURRENT_STATE; ver DESKTOP_CALENDAR_STATE_ARBITRATION.md.
+
+Unidad lista para commit y push ordinario con este checkpoint. Proyección
+central de omisiones pendiente: auditar contrato/receptor/catálogo Core existentes,
+sin falsear comando/ACK ni mezclar histórico con estado físico. Misfire/prioridad/
+bajas, run_for/dosis, retiro legacy, cámara y aceptación A13–A18 pendientes.
+A19–A21 DESPUÉS de Desktop; #27/Fase31 OPEN. Logs calendar-arbitration-*.txt.
+
+**Ingreso calendario set_state PUBLICADO5ba80f3e64dcf111d3655af1b37ac4210f5ae39a — 2026-11-04.**
 submit_calendar en MISMO CommandCoordinator/PhysicalLink une planner/cursor/
 reserva/intent/outbox/intento después de esperar al escritor. Definición exacta,
 autoridad original, prioridad y contradicciones revalidadas; plazo/margen físico
@@ -14,15 +29,14 @@ no entra en recuperación. SQLite13/Core10 sin nueva migración por este ingreso
 Quince nuevas; suite689 enumeradas: Windows634 PASS/55 skips104.043s, Linux680
 PASS/9 skips29.878s. Compile/diff PASS. Logs calendar-admission-*.txt; detalles en
 DESKTOP_CALENDAR_PHYSICAL_ADMISSION.md. Sin runner/arbitraje OFF compuesto, nuevo
-endpoint/IPC ni hardware/HIL. Siguiente: commit/push ordinario con contexto, CI
-propia y continuar arbitraje/omisiones/composición; no cerrar A17/#27.
+endpoint/IPC ni hardware/HIL. PUBLICADO con SHA remoto verificado; CI41936118109 IN_PROGRESS. Después continuar arbitraje/omisiones/composición; no cerrar A17/#27.
 
 **Calendarios: hechos v2 conservados y Sync preparado localmente — 2026-11-04.**
 Web0bdeef94491167349e07856d490331905f98b1fd PUBLICADO, CI41930843902 SUCCESS.
 Desktop5d42a437b2f179229edffa8ddd384336b5a1eedd PUBLICADO y Ecosystem41931116748
 SUCCESS. Transporte Desktop12a308acd1c327efda2fb2f6f3fdb3365643437d LOCAL;
 SQLite13/store/Sync cf2499c98bf1f8c1a9064fe8c27c2cff0e2da68a PUBLICADO junto
-con transporte12a308a, SHA remoto confirmado. Ecosystem41934239660 IN_PROGRESS.
+con transporte12a308a, SHA remoto confirmado. Ecosystem41934239660 SUCCESS (SHA cf2499c exacto).
 
 Misma API/store/inbox/outbox/Sync. Origen automation conserva snapshot/autoridad
 históricos y queda excluido de recuperación física. SQLite13 amplía solo CHECK

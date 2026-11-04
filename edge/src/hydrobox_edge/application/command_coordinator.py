@@ -404,11 +404,33 @@ class CommandCoordinator:
                 if (state is None or state["definition"] != definition or head is None
                         or head["mode"] != "automatic" or head["change_uuid"] != authority_change_uuid):
                     raise CommandAuthorityBlocked("calendar definition or original authority changed while waiting")
+                group = list(self._store.journal_events(
+                    aggregate_id=f"automation-state:{self._site_key}:{self._device_key}:{command.actuator_key}:{scheduled_for}",
+                    event_type="automations.state_admitted", limit=2))
+                if group:
+                    self._validate_calendar_group(group, command.actuator_key, scheduled_for)
+                    raise CommandAuthorityBlocked("calendar state group already admitted")
                 now = self._session.clock.now_utc().astimezone(timezone.utc)
                 if self._store.active_external_hold(command.actuator_key, now=_timestamp(now)) is not None:
                     raise CommandAuthorityBlocked("manual priority suppresses calendar")
                 self._require_resolved_contradictions(command)
-                plan = AutomationPlanner(store=self._store).plan_in_transaction(definition["rule_uuid"], now=now)
+                from ..domain.automation_planning import CalendarStateCandidate, arbitrate_calendar_states
+                planner = AutomationPlanner(store=self._store)
+                candidates = []
+                for other in self._store.automations():
+                    if other["action"]["action_key"] != "set_state" or other["action"]["actuator_key"] != command.actuator_key:
+                        continue
+                    preview = planner.preview(other["rule_uuid"], now=now)
+                    if preview is None:
+                        continue
+                    current_definition, _, step = preview
+                    if step.status == "due" and step.scheduled_for == parse_calendar_utc(scheduled_for):
+                        candidates.append(CalendarStateCandidate.from_definition(current_definition, scheduled_for))
+                decisions = arbitrate_calendar_states(candidates)
+                selected = next((item for item in decisions if item.selected), None)
+                if selected is None or selected.candidate.execution_uuid != execution_uuid:
+                    raise CommandAuthorityBlocked("calendar is not the selected simultaneous state")
+                plan = planner.plan_in_transaction(definition["rule_uuid"], now=now)
                 occurrence = plan.occurrence
                 if (plan.status != "due" or occurrence is None or occurrence["execution_uuid"] != execution_uuid
                         or occurrence["status_key"] != "recorded"):
@@ -436,6 +458,23 @@ class CommandCoordinator:
                 self._store.register_command(identifier, payload, origin="automation", actuator_key=command.actuator_key)
                 self._store.append_journal("command.dispatch_attempt", {"attempt": 1, "uptime_ms": uptime},
                                            aggregate_id=identifier)
+                decided = self._session.clock.now_utc().astimezone(timezone.utc)
+                for decision in decisions:
+                    if decision.selected:
+                        continue
+                    loser = planner.plan_in_transaction(decision.candidate.rule_uuid, now=now)
+                    if (loser.status != "due" or loser.occurrence is None
+                            or loser.occurrence["execution_uuid"] != decision.candidate.execution_uuid):
+                        raise StoreError("calendar simultaneous candidate changed inside admission")
+                    self._store.record_automation_omission(decision.candidate.execution_uuid,
+                        winner_execution_uuid=execution_uuid, reason=decision.reason,
+                        decided_at=decided.isoformat(timespec="microseconds").replace("+00:00", "Z"))
+                self._store.append_journal("automations.state_admitted", {
+                    "site_key": self._site_key, "device_key": self._device_key,
+                    "actuator_key": command.actuator_key, "scheduled_for": scheduled_for,
+                    "execution_uuid": execution_uuid, "command_uuid": identifier,
+                    "snapshot_revision": occurrence["snapshot_revision"],
+                }, aggregate_id=f"automation-state:{self._site_key}:{self._device_key}:{command.actuator_key}:{scheduled_for}")
             return True
 
         wire = self._session.codec.encode("COMMAND", self._session.next_seq(), wire_fields)
@@ -449,6 +488,24 @@ class CommandCoordinator:
             raise StoreError("calendar writer returned without durable admission")
         self._validate_calendar_record(latest)
         return CommandDispatch(identifier, latest["status"], sent)
+
+    def _validate_calendar_group(self, events, actuator_key: str, scheduled_for: str) -> None:
+        if len(events) != 1:
+            raise StoreError("calendar state group has conflicting admissions")
+        try:
+            body = events[0]["payload"]
+            record = self._store.command_record(body["command_uuid"])
+            self._validate_calendar_record(record)
+            original = record["payload"]["local_registration"]
+            expected = {"site_key": self._site_key, "device_key": self._device_key,
+                        "actuator_key": actuator_key, "scheduled_for": scheduled_for,
+                        "execution_uuid": original["actor"]["execution_uuid"], "command_uuid": record["command_uuid"],
+                        "snapshot_revision": record["payload"]["automation_admission"]["snapshot_revision"]}
+            if (canonical_json(body) != canonical_json(expected)
+                    or original["actuator_key"] != actuator_key or original["actor"]["scheduled_for"] != scheduled_for):
+                raise StoreError("calendar state group differs from original admission")
+        except (KeyError, TypeError, ValueError, ProtocolViolation) as error:
+            raise StoreError("calendar state group evidence is corrupt") from error
 
     def _validate_calendar_record(self, record) -> None:
         from ..domain import automation_registration as calendar

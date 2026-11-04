@@ -26,14 +26,14 @@ class AutomationPlanner:
         with self._store.transaction():
             return self.plan_in_transaction(rule_uuid, now=now)
 
-    def plan_in_transaction(self, rule_uuid: str, *, now: datetime) -> AutomationPlanningResult:
-        """The existing writer can extend this transaction for future admission."""
+    def preview(self, rule_uuid: str, *, now: datetime):
+        """Read-only candidate; the owner must revalidate inside its transaction."""
         if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
             raise ValueError("calendar clock must be timezone-aware")
         clock = now.astimezone(timezone.utc)
         state = self._store.automation_plan_state(rule_uuid)
         if state is None:
-            return AutomationPlanningResult("inactive", None)
+            return None
         definition, previous = state["definition"], state["cursor"]
         if previous is not None:
             if clock < previous.last_advanced_at:
@@ -44,6 +44,15 @@ class AutomationPlanner:
             definition, received_at=state["received_at"],
         )
         step = plan_step(definition, base, now=clock)
+        return definition, previous, step
+
+    def plan_in_transaction(self, rule_uuid: str, *, now: datetime) -> AutomationPlanningResult:
+        """The existing writer extends this transaction for physical admission."""
+        preview = self.preview(rule_uuid, now=now)
+        if preview is None:
+            return AutomationPlanningResult("inactive", None)
+        definition, previous, step = preview
+        clock = now.astimezone(timezone.utc)
         occurrence = None
         duplicate = False
         if step.scheduled_for is not None:

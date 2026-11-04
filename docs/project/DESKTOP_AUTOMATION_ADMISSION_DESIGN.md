@@ -146,6 +146,16 @@ frontera, respuesta perdida, sesión nueva y ausencia de ACK/WRITE repetido con
 serial simulado. No runner/arbitraje OFF ni endpoint/IPC/hardware nuevos por
 este ingreso; componer solo después del conjunto de políticas/omisiones.
 
+## Arbitraje dentro del ingreso, preparado localmente
+
+DEC-098 aplicada al conjunto releído bajo el escritor: ganador OFF/UUID estable,
+cursores/reservas/intento y omisiones de perdedoras en el mismo COMMIT. Reserva
+temporal no se reescribe; resolución durable original separada en journal, sin
+comando/ACK ficticio, con vínculo de grupo para impedir segunda admisión. Preview
+READ comparte cálculo con escritura.703 Edge por plataforma verificados; ver
+DESKTOP_CALENDAR_STATE_ARBITRATION.md y CURRENT_STATE para cifras/publicación.
+Falta publicar historia central de esas omisiones antes de componer runtime.
+
 ## Secuencia finita y evidencia necesaria
 
 1. Contrato puro v2 de set_state y pruebas PHP/Python/mirrors: publicado y verificado. Receptor HTTP local Web0bdeef9 preparado.

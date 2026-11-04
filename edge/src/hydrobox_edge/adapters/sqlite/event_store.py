@@ -1189,6 +1189,73 @@ class SQLiteEventStore:
         ).fetchone()
         return None if row is None else _automation_occurrence_row(row)
 
+    def _automation_omission_body(self, execution_uuid: str, winner_execution_uuid: str,
+                                  reason: str, decided_at: str) -> Mapping[str, Any]:
+        from ...domain.automation_planning import CalendarStateCandidate, arbitrate_calendar_states
+        from ...domain.automation_registration import command_id
+        occurrence = self.automation_occurrence(execution_uuid)
+        winner = self.automation_occurrence(winner_execution_uuid)
+        if occurrence is None or winner is None or occurrence["status_key"] != "recorded" or winner["status_key"] != "recorded":
+            raise StoreError("calendar omission lacks original reservations")
+        candidate = CalendarStateCandidate.from_definition(occurrence["definition"], occurrence["scheduled_for"])
+        selected = CalendarStateCandidate.from_definition(winner["definition"], winner["scheduled_for"])
+        decisions = arbitrate_calendar_states((candidate, selected))
+        decision = next((item for item in decisions if item.candidate == candidate), None)
+        if (decision is None or decision.selected or decision.winner_execution_uuid != winner_execution_uuid
+                or decision.reason != reason or candidate.actuator_key != selected.actuator_key
+                or candidate.scheduled_for != selected.scheduled_for
+                or parse_calendar_utc(decided_at) < max(parse_calendar_utc(occurrence["recorded_at"]),
+                                                      parse_calendar_utc(winner["recorded_at"]))):
+            raise StoreError("calendar omission differs from original arbitration")
+        command = self.command_record(command_id(winner_execution_uuid))
+        if command is None or command["origin"] != "automation":
+            raise StoreError("calendar omission lacks winner admission")
+        payload = command["payload"]
+        original = payload.get("local_registration")
+        if (not isinstance(payload.get("automation_admission"), Mapping) or not isinstance(original, Mapping)
+                or original["actor"]["execution_uuid"] != winner_execution_uuid
+                or original["actor"]["definition_hash"] != selected.definition_hash
+                or payload.get("local_intent_hash") != intent_hash(original)
+                or hashlib.sha256(_canonical_json(payload).encode("ascii")).hexdigest() != command["payload_hash"]
+                or self.command_attempt_count(command["command_uuid"]) != 1):
+            raise StoreError("calendar omission winner evidence mismatch")
+        return {"execution_uuid": execution_uuid, "rule_uuid": candidate.rule_uuid,
+                "rule_version": candidate.rule_version, "scheduled_for": candidate.scheduled_for,
+                "actuator_key": candidate.actuator_key, "target_state": candidate.target_state,
+                "definition_hash": candidate.definition_hash, "snapshot_revision": occurrence["snapshot_revision"],
+                "winner_execution_uuid": winner_execution_uuid, "winner_command_uuid": command["command_uuid"],
+                "reason": reason, "decided_at": decided_at}
+
+    def automation_omission(self, execution_uuid: str) -> Mapping[str, Any] | None:
+        events = list(self.journal_events(aggregate_id=execution_uuid,
+                      event_type="automations.occurrence_omitted", limit=2))
+        if not events:
+            return None
+        if len(events) != 1:
+            raise StoreError("calendar omission has conflicting resolutions")
+        try:
+            body = events[0]["payload"]
+            expected = self._automation_omission_body(execution_uuid, body["winner_execution_uuid"],
+                                                      body["reason"], body["decided_at"])
+            if _canonical_json(expected) != _canonical_json(body):
+                raise StoreError("calendar omission original snapshot mismatch")
+        except (KeyError, TypeError, ValueError, ProtocolViolation) as error:
+            raise StoreError("calendar omission evidence is corrupt") from error
+        return expected
+
+    def record_automation_omission(self, execution_uuid: str, *, winner_execution_uuid: str,
+                                    reason: str, decided_at: str) -> Mapping[str, Any]:
+        if not self._transaction_depth:
+            raise StoreError("calendar omission requires owner transaction")
+        body = self._automation_omission_body(execution_uuid, winner_execution_uuid, reason, decided_at)
+        existing = self.automation_omission(execution_uuid)
+        if existing is not None:
+            if {**body, "decided_at": existing["decided_at"]} != existing:
+                raise StoreError("calendar omission cannot be rewritten")
+            return existing
+        self.append_journal("automations.occurrence_omitted", body, aggregate_id=execution_uuid)
+        return body
+
     def replace_smart_rules(
         self,
         definitions: Sequence[Mapping[str, Any]],

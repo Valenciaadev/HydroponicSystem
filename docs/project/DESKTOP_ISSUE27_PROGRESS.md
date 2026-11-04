@@ -6,6 +6,15 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
+**Arbitraje OFF y omisiones locales verificados2026-11-04.**
+Selector determinista y revisión del conjunto dentro del escritor existente;
+ganador/cursor/reservas/intento/omisiones atómicos. Journal original y vínculo de
+grupo sitio/dispositivo/actuador/instante impiden replay, sin comando para quien
+se omite ni otra tabla/cola/esquema.703 Edge enumeradas: Windows648 PASS/55 skips
+104.558s; Linux694 PASS/9 skips33.577s,14 nuevas. Sin runner/HIL compuestos.
+Próximo: historial central de omisiones en Sync existente, luego composición y
+acciones restantes. SHA/CI en CURRENT_STATE; ver DESKTOP_CALENDAR_STATE_ARBITRATION.md.
+
 Ingreso interno set_state preparado localmente2026-11-04: mismo coordinador/
 escritor y transacción planner/reserva/intención/intento; tras espera revalida
 autoridad/definición/prioridad y conserva deadline/margen. Solo QUERY tras
