@@ -4,25 +4,40 @@
 Desktop/Fase31 es prioridad. A19–A21 después del bloque Desktop y siguen siendo
 requisitos de cierre de #27. No iniciar otro refinamiento general de interfaces.
 
-**Política de autonomía actualizada — 2026-11-04.**
-Usuario solicita push ordinario continuo autorizado, continuidad antes/después
-de cada push, parada a10% restante en CUALQUIER cuota5h/semanal y orden «para»
-con checkpoint seguro. Ver CODEX_AUTONOMOUS_POLICY.md y raíces de modo/recuperación;
-AGENTS de los tres repos alineados. Lectura inicial real:99% restante5h y64%
-semanal; última lectura:96% restante5h/64% semanal (2026-11-04 16:28:12,
-America/Mexico_City). Dato de cuenta compartida, no tokens de este chat.
-No pausa manual activa:
-«para» se dio como definición de la futura orden. Mantener los demás gates.
-Esta tarea configura la política solicitada antes de reanudar desarrollo; todavía
-no se publicó el contrato v2 ni se implementó su receptor por este cambio.
-La antigua pregunta por cada push ordinario queda sustituida por autorización
-permanente al continuar. Ajustes documentales de política ya en commits locales
-Web15bfad2 yMobile3fc51e2 (solo AGENTS, sin cambios funcionales). Desktop parte de
-df205af y añade este checkpoint/política. Los documentos de raíz están fuera de
-Git; el resumen versionado conserva las reglas para otros checkouts. Verificado
-diff/staging y coherencia de reglas; no se ejecutaron suites de apps por cambiar
-solo instrucciones. Siguiente desarrollo: publicar proveedor Web antes de Desktop,
-comprobar sus CI y preparar receptor v2 según el punto inferior.
+**Ejecución continua reanudada — 2026-11-04.**
+DEC-099 vigente: push ordinario autorizado, checkpoint por cada publicación y
+parada a10% restante en cualquiera de las cuotas o «para». Última lectura al
+reanudar:94%5h/63% semanal. Sin pausa manual activa. Ramas y límites en
+CODEX_AUTONOMOUS_POLICY.md; no repetir preguntas por push normal.
+
+Preparación de publicación: Web15bfad2 incluye contrato4e8dd58; Desktopa2279d4
+incluye contrato258f2ab/continuidaddf205af y política; Mobile3fc51e2 solo alinea
+AGENTS, sin cambio funcional. Git limpio antes de este checkpoint, pruebas del
+contrato registradas debajo y sin cambios de runtime desde esa verificación.
+Publicar Web primero para que el pin Desktop4e8dd58907a8c861a152960756dad5db904a0bb7
+exista remotamente; después política Mobile y Desktop con este estado previo/
+resultados conocidos. Verificar SHA/CI de cada publicación, no reutilizar CI
+anterior como prueba del contrato nuevo. Siguiente implementación: receptor v2
+transaccional en la misma API sobre Core temporal, sin despacho físico.
+
+Publicaciones confirmadas: Web15bfad28955b042ddabf6ff60d098b8f1af1a3dd a
+origin/feature-valencia yMobile3fc51e2e86c1f0c35c3b682e8701196cbe4734c1 (solo AGENTS,
+sin cambio funcional Android). Web CI41926530416 FAILED en composer audit por
+siete avisos nuevos2026-11-04 sobre cuatro paquetes Symfony; frontend SUCCESS.
+Logs .artifacts/recovery-20261103/calendar-web-published-failure.txt. Contrato puro
+no causó ese audit; no suprimir guardas ni atribuir CI anterior. Antes de publicar
+consumidor Desktop: parche compatible mínimo del lock, tests/audit y nueva CI.
+No DB/servicios reales afectados. Receptor calendario sigue pendiente.
+Parche mínimo LOCAL Web3faea18d90e813283368be86ab459ea5dbc8288d:solo cuatro
+Symfony7.4.23, sin scripts/plugins y sin otros paquetes. Composer audit sin avisos,
+validate --strict PASS;631 Laravel/5159 aserciones PASS32.68s Windows/SQLite memoria.
+Doc Web SECURITY_PATCH_20261104.md y logs calendar-security-*.txt conservan prueba.
+Web3faea18d90e813283368be86ab459ea5dbc8288d PUBLICADO y SHA remoto verificado;
+CI41927306469 IN_PROGRESS. Mobile3fc51e2 publicado confirmado; ningún workflow
+nuevo para ese SHA de solo AGENTS (consulta API), no atribuir build Android nuevo.
+Pin Desktop ahora referencia3faea18 exacto;10 tests/pins PASS1.528s y11 espejos
+canónicos PASS. Preparar/publicar Desktop con este checkpoint tras comprobar
+el proveedor. No se ha cambiado implementación del receptor aún.
 
 **Calendarios: contrato de hecho v2 LOCAL Web4e8dd58/Desktop258f2ab.**
 Push autorizado b69ccd2/857dbdb cumplido a Desktop origin/feature/db-v2; SHA
