@@ -8,6 +8,24 @@ contexto antes/después de cada publicación y parada a10% restante o «para».
 Sin pausa manual activa. Última cuota leída:67%5h/59% semanal. No repetir preguntas
 por push normal; ver CODEX_AUTONOMOUS_POLICY.md para los demás gates.
 
+**Transporte Edge v2 verificado — 2026-11-04, listo para commit local.**
+HTTPS/fake seleccionan schema explícito conservando v1, TLS/scope/UUID/cuerpo y
+recibo ligado. No fallback/retry HTTP automático ni activación física.22 pruebas
+HTTPS PASS1.437s, cuatro nuevas. Suite Edge659 enumeradas: Windows604 PASS/55
+skips98.511s; Linux nativo650 PASS/9 skips19.686s. Logs calendar-transport-*.txt.
+Primer intento Windows omitió raíz de tests y se corrigió; sandbox sin salida
+se interrumpió. Linux por montaje dejó de concluir en prueba serial y se detuvo
+solo su contenedor propio (137); harness nativo primero omitió cliente IPC
+Desktop y falló9 imports, corregido sin tocar producto/límites. Snapshot fuente
+congelado de transporte conservado en tar; última suite Linux termina exit0.
+
+Siguiente unidad YA EN TRABAJO LOCAL, no incluida en ese snapshot/suite: origen
+automation en inbox existente, SQLite13 solo amplía CHECK conservando FK y rollback,
+selector causal antes de LIMIT en Sync y gate autoridad→hecho→recibo→resultados.
+Ocho pruebas focales iniciales PASS1.300s, falta ampliar casos y regresión completa.
+Sin runner/admisión/recuperación física por almacenar metadata. No publicar esta
+unidad hasta completar verificación, diff y contexto.
+
 **Receptor calendario v2 — 2026-11-04, Web0bdeef94491167349e07856d490331905f98b1fd LOCAL.**
 Mismo endpoint sync/local-commands: intent edge_local/pending, registro inmutable
 y ocurrencia originales se importan juntos. Autoridad histórica automática
@@ -23,7 +41,9 @@ Pint/sintaxis/parser/diff PASS. Desktop pin Web0bdeef9, once tests de contratos
 PASS1.678s y once espejos canónicos PASS, Mobile28 operaciones intactas.
 
 Web0bdeef94491167349e07856d490331905f98b1fd PUBLICADO, SHA remoto confirmado;
-CI41930843902 IN_PROGRESS. Después Desktop con este pin/checkpoint.
+CI41930843902 SUCCESS sobre SHA0bdeef9 exacto. Desktop5d42a437b2f179229edffa8ddd384336b5a1eedd PUBLICADO y SHA remoto
+confirmado; Ecosystem41931116748 IN_PROGRESS (SHA5d42a43 exacto). Transporte HTTPS/fake Edge v2 en
+implementación local; no productor/store/admisión nuevos todavía.
 No atribuir runs anteriores a estos commits. Baseline anterior PUBLICADA:
 Web3faea18/CI41927306469 SUCCESS, Desktopc0c57ea/CI41927740680 SUCCESS.
 Mobile3fc51e2 solo AGENTS, sin workflow nuevo para ese SHA.

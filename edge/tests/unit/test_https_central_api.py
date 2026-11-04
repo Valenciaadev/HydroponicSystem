@@ -193,6 +193,92 @@ class HttpsCentralApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(json.loads(request.data), registration)
             await adapter.close()
 
+    def calendar_registration(self):
+        path = Path(__file__).parents[3] / "protocol/local-command/v2/golden_registrations.json"
+        return json.loads(path.read_bytes())["valid"][0]["registration"]
+
+    async def test_calendar_fact_uses_same_endpoint_and_preserves_original_microseconds(self):
+        from hydrobox_edge.domain import automation_registration as calendar
+        registration = self.calendar_registration()
+        for status, code in (("registered", 201), ("duplicate", 200)):
+            receipt = {"command_uuid": registration["command_uuid"], "status": status,
+                       "intent_hash": calendar.intent_hash(registration), "registered_at": "2026-11-04T12:00:00.001Z"}
+            opener = FakeOpener(FakeResponse(_success(receipt), status=code))
+            adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+            await adapter.connect()
+            self.assertEqual(await adapter.register_local_command(registration, site_key="university-lab"), receipt)
+            request, timeout = opener.requests[0]
+            self.assertTrue(request.full_url.endswith("/api/v1/sites/university-lab/sync/local-commands"))
+            self.assertEqual(request.get_header("Idempotency-key"), registration["command_uuid"])
+            self.assertEqual(request.get_header("Authorization"), "Bearer test-bearer-token")
+            self.assertEqual(json.loads(request.data), registration)
+            self.assertEqual(timeout, 9)
+            await adapter.close()
+
+    async def test_calendar_fact_rejects_unknown_version_and_wrong_scope_before_http(self):
+        from copy import deepcopy
+        value = self.calendar_registration()
+        opener = FakeOpener()
+        adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+        await adapter.connect()
+        for path, replacement in (("schema", "hydrobox.local-command-registration.v3"),
+                                  ("schema", "hydrobox.local-command-registration.v1"),
+                                  ("device_key", "another_edge"), ("target_state", True)):
+            changed = deepcopy(value)
+            changed[path] = replacement
+            with self.subTest(field=path, value=replacement), self.assertRaises(ProtocolViolation):
+                await adapter.register_local_command(changed, site_key="university-lab")
+        with self.assertRaises(ProtocolViolation):
+            await adapter.register_local_command(value, site_key="other-site")
+        self.assertEqual(opener.requests, [])
+        await adapter.close()
+
+    async def test_calendar_fact_rejects_unbound_receipts_and_never_retries_or_downgrades(self):
+        from hydrobox_edge.domain import automation_registration as calendar
+        value = self.calendar_registration()
+        receipt = {"command_uuid": value["command_uuid"], "status": "registered",
+                   "intent_hash": calendar.intent_hash(value), "registered_at": "2026-11-04T12:00:00.001Z"}
+        for body, status in (({**receipt, "intent_hash": "0" * 64}, 201), (receipt, 200),
+                             ({**receipt, "command_uuid": value["actor"]["execution_uuid"]}, 201),
+                             ({**receipt, "registered_at": value["admitted_at"]}, 201),
+                             ({**receipt, "status": "accepted"}, 201),
+                             ({**receipt, "acknowledged": True}, 201)):
+            opener = FakeOpener(FakeResponse(_success(body), status=status))
+            adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+            await adapter.connect()
+            with self.assertRaises(ProtocolViolation):
+                await adapter.register_local_command(value, site_key="university-lab")
+            self.assertEqual(len(opener.requests), 1)
+            await adapter.close()
+        for code, expected in ((409, ConflictAdapterError), (422, PermanentAdapterError),
+                               (503, TransientAdapterError)):
+            opener = FakeOpener(HTTPError("https://example.invalid", code, "not logged", {}, None))
+            adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+            await adapter.connect()
+            with self.assertRaises(expected):
+                await adapter.register_local_command(value, site_key="university-lab")
+            self.assertEqual(len(opener.requests), 1)
+            self.assertEqual(json.loads(opener.requests[0][0].data), value)
+            await adapter.close()
+
+    async def test_calendar_fake_keeps_original_receipt_and_conflicting_uuid(self):
+        from copy import deepcopy
+        from hydrobox_edge.adapters.simulation.central_api import FakeCentralApi
+        from hydrobox_edge.domain import automation_registration as calendar
+        value = self.calendar_registration()
+        api = FakeCentralApi()
+        await api.connect()
+        receipt = await api.register_local_command(value, site_key="university-lab")
+        calendar.validate_receipt(receipt, registration=value)
+        duplicate = await api.register_local_command(deepcopy(value), site_key="university-lab")
+        self.assertEqual(duplicate, {**receipt, "status": "duplicate"})
+        changed = deepcopy(value)
+        changed["target_state"] = 1 - value["target_state"]
+        with self.assertRaises(ConflictAdapterError):
+            await api.register_local_command(changed, site_key="university-lab")
+        self.assertEqual(api.registration_calls[:2], [value, value])
+        await api.close()
+
     async def test_local_fact_cannot_be_retargeted_before_http(self):
         opener = FakeOpener()
         adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)

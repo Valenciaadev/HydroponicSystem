@@ -9,7 +9,8 @@ import json
 from typing import Any
 
 from ...domain.errors import ConflictAdapterError, TransientAdapterError
-from ...domain.local_command_registration import intent_hash, validate_registration
+from ...domain import local_command_registration as local_registration
+from ...domain import automation_registration as calendar_registration
 from ...domain import control_authority as authority
 from ...ports.central_api import SmartRulePage, AutomationPage
 
@@ -120,7 +121,9 @@ class FakeCentralApi:
     async def register_local_command(self, registration: Mapping[str, Any], *, site_key: str) -> Mapping[str, Any]:
         if not self.connected:
             raise TransientAdapterError("central API is disconnected")
-        validate_registration(registration)
+        contract = (calendar_registration if registration.get("schema") == calendar_registration.SCHEMA
+                    else local_registration)
+        contract.validate_registration(registration)
         self.registration_calls.append(json.loads(json.dumps(registration)))
         if self.fail_next_registration is not None:
             error = self.fail_next_registration
@@ -131,14 +134,14 @@ class FakeCentralApi:
             self.next_registration_receipt = None
             return receipt
         key = (site_key, registration["command_uuid"])
-        digest = intent_hash(registration)
+        digest = contract.intent_hash(registration)
         existing = self._local_registered.get(key)
         if existing is not None:
             if existing["intent_hash"] != digest:
                 raise ConflictAdapterError("registration conflict")
             return {**existing, "status": "duplicate"}
         receipt = {"command_uuid": registration["command_uuid"], "intent_hash": digest,
-                   "status": "registered", "registered_at": registration["admitted_at"]}
+                   "status": "registered", "registered_at": registration["admitted_at"][:23] + "Z"}
         self._local_registered[key] = receipt
         return dict(receipt)
 
