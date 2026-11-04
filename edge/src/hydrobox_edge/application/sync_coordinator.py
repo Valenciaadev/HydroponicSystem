@@ -12,7 +12,7 @@ from ..domain.errors import (
     AuthenticationError, ConflictAdapterError, PermanentAdapterError,
     ProtocolViolation, RateLimitedError, TransientAdapterError,
 )
-from ..domain.local_command_registration import LOCAL_ORIGINS, OUTBOX_TOPIC, intent_hash, validate_receipt
+from ..domain.command_registration import LOCAL_ORIGINS, intent_hash, validate_receipt
 from ..domain import control_authority as authority
 from ..ports.central_api import CentralApi
 from ..ports.clock import Clock
@@ -103,7 +103,7 @@ class SyncCoordinator:
 
     async def _register_local_command(self, now: datetime) -> None:
         # One bounded registration per tick; not another worker/queue/coordinator.
-        items = list(self._store.pending_outbox(1, due_at=_timestamp(now), topic=OUTBOX_TOPIC))
+        items = list(self._store.pending_local_command_registrations(due_at=_timestamp(now)))
         if not items:
             return
         item = items[0]
@@ -124,6 +124,16 @@ class SyncCoordinator:
                     or registration["actor"]["kind"] != command["origin"]
                     or original.get("local_intent_hash") != digest):
                 raise ProtocolViolation("local original identity or hash mismatch")
+            if command["origin"] == "automation":
+                change = self._store.authority_change(registration["authority_change_uuid"])
+                publication = self._store.authority_publication(registration["authority_change_uuid"])
+                if (change is None or publication is None or publication["receipt"] is None
+                        or publication["payload"] != change or change["mode"] != "automatic"
+                        or change["site_key"] != original["local_site_key"]
+                        or change["device_key"] != registration["device_key"]
+                        or change["actuator_key"] != registration["actuator_key"]):
+                    raise ProtocolViolation("calendar original authority receipt absent or mismatched")
+                authority.validate_receipt(publication["receipt"], change=change)
             receipt = await self._central_api.register_local_command(
                 registration, site_key=original["local_site_key"]
             )

@@ -6,32 +6,36 @@ CURRENT_STATE y Git conservan el estado exacto de commits/CI.
 
 ## Punto actual
 
-**Receptor calendario v2 — 2026-11-04, Web0bdeef94491167349e07856d490331905f98b1fd LOCAL.**
-Mismo endpoint sync/local-commands: intent edge_local/pending, registro inmutable
-y ocurrencia originales se importan juntos. Autoridad histórica automática
-original, sin recapturar cabeza ni definición actuales; duplicado conserva recibo.
-Sin despacho, desired/reportado, MQTT, ACK ficticio, migración ni DB persistente.
-Core10/SQLite12 intactos. Ver Web docs/sync/local-command/v2/RECEIVER.md.
+**Calendarios: hechos v2 conservados y Sync preparado localmente — 2026-11-04.**
+Web0bdeef94491167349e07856d490331905f98b1fd PUBLICADO, CI41930843902 SUCCESS.
+Desktop5d42a437b2f179229edffa8ddd384336b5a1eedd PUBLICADO y Ecosystem41931116748
+SUCCESS. Transporte Desktop12a308acd1c327efda2fb2f6f3fdb3365643437d LOCAL;
+unidad posterior SQLite13/store/Sync verificada y lista para commit/publicación.
 
-Verificación:644 Laravel/5223 aserciones PASS45.43s Windows. MariaDB canónico
-combinado38 PASS/239 aserciones23.62s Windows; cinco nuevos PASS7.18s Windows y
-76.05s Linux/45 aserciones por plataforma, mismos límites. Incluyen rollback
-final y dos workers bloqueados por InnoDB; no prueban arbitraje OFF del runner.
-Pint/sintaxis/parser/diff PASS. Desktop pin Web0bdeef9, once tests de contratos
-PASS1.678s y once espejos canónicos PASS, Mobile28 operaciones intactas.
+Misma API/store/inbox/outbox/Sync. Origen automation conserva snapshot/autoridad
+históricos y queda excluido de recuperación física. SQLite13 amplía solo CHECK
+con rebuild/FK/rollback atómicos; Core10 intacto. Autoridad original publicada→
+hecho→recibo durable→resultados; v1 recuperación conserva hecho→autoridad.
+Selección lista antes de LIMIT evita bloqueo circular. Sin nueva DB/cola/worker,
+runner compuesto, despacho, ACK ficticio, DB persistente ni hardware afectados.
+Ver DESKTOP_AUTOMATION_FACT_SYNC.md y DESKTOP_AUTOMATION_ADMISSION_DESIGN.md.
 
-Preparado para publicar Web primero y verificar su CI propia; Desktop después.
-No atribuir runs anteriores a estos commits. Baseline anterior PUBLICADA:
-Web3faea18/CI41927306469 SUCCESS, Desktopc0c57ea/CI41927740680 SUCCESS.
-Mobile3fc51e2 solo AGENTS, sin workflow nuevo para ese SHA.
+Verificación final de esta unidad:674 Edge enumeradas, Windows619 PASS/55 skips
+92.734s; Linux nativo665 PASS/9 skips29.464s. Quince pruebas nuevas cubren historia,
+reinicio/respuesta perdida, conflicto/recibos dañados, gate de resultados, más de
+cien hechos esperando y fresh/upgrade12→13/rollback/FK/lector antiguo. Fallos
+intermedios fueron tres fixtures corregidos (request malformado, schema futuro y
+salida CLI), sin cambiar protecciones/límites. Once tests root/pin PASS2.461s,
+compile/diff PASS. Logs .artifacts/recovery-20261103/calendar-storage-*.txt.
+No atribuir CI de5d42a43 a este código aún no publicado.
 
-Siguiente: cliente y productor v2 en mismo store/outbox/Sync. Publicar autoridad
-histórica antes de hecho v2 y recibo antes de resultados; v1 local_recovery
-conserva orden hecho→autoridad. Evitar bloqueo circular mediante selección
-acotada de trabajo listo, no cola/worker nuevos. Después admisión/recuperación y
-composición simulada; OFF gana según DEC-098, run_for/dosis/omisiones y retiro
-legacy pendientes. Cámara local real/A13–A18 y aceptación pendientes; A19–A21
-DESPUÉS de Desktop. #27/Fase31 OPEN.
+Siguiente: publicar transporte+esta unidad y comprobar CI propia. Continuar con
+admisión set_state en coordinador/escritor existente y planner transaccional:
+versión/hash/reloj/autoridad/prioridad comprobados después de esperar, intento
+durable antes de I/O y QUERY tras incertidumbre sin COMMAND repetido. Política
+OFF DEC-098 aceptada aún por aplicar, no volver a preguntar. Run_for/dosis/
+omisiones, retiro legacy/composición y cámara real/A13–A18 siguen pendientes.
+A19–A21 DESPUÉS de Desktop. #27/Fase31 OPEN.
 
 ## Checkpoint anterior de cámara, publicado
 

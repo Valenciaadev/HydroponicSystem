@@ -27,8 +27,7 @@ from ...domain.errors import (
     TransientAdapterError,
 )
 from ...domain.sync_v1 import validate_batch
-from ...domain import local_command_registration as local_registration
-from ...domain import automation_registration as calendar_registration
+from ...domain.command_registration import contract_for
 from ...domain import control_authority as authority
 from ...domain.smart_rules import SmartRuleDefinition
 from ...ports.central_api import SmartRulePage, AutomationPage
@@ -118,8 +117,7 @@ class HttpsCentralApi:
     async def register_local_command(self, registration: Mapping[str, Any], *, site_key: str) -> Mapping[str, Any]:
         if site_key != self._config.site_id:
             raise ProtocolViolation("local registration site mismatch")
-        contract = (calendar_registration if registration.get("schema") == calendar_registration.SCHEMA
-                    else local_registration)
+        contract = contract_for(registration)
         contract.validate_registration(registration, expected_device_key=self._config.device_id)
         response = await self._request_response(
             "POST", self._site_path("sync/local-commands"), body=_json_bytes(registration),

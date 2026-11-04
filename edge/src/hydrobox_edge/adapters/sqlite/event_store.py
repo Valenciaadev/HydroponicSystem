@@ -17,7 +17,7 @@ from ...domain.automations import (
     REVISION_KEY, occurrence_id, parse_calendar_utc, validate_definition, validate_revision,
 )
 from ...domain.local_recovery import RecoveryCredential, RecoveryGuard, parse_utc
-from ...domain.local_command_registration import LOCAL_ORIGINS, OUTBOX_TOPIC, intent_hash, registration_key, validate_receipt
+from ...domain.command_registration import LOCAL_ORIGINS, OUTBOX_TOPIC, intent_hash, registration_key, validate_receipt
 from ...domain import control_authority as authority
 from ...security import (
     InsecurePermissionsError,
@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from ...domain.automation_planning import AutomationCursor
 
 
-SCHEMA_VERSION = 12
+SCHEMA_VERSION = 13
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -283,6 +283,24 @@ CREATE INDEX automation_cursors_due ON automation_cursors_local(next_due_at)
     WHERE next_due_at IS NOT NULL;
 """
 
+_MIGRATION_13 = """
+CREATE TABLE command_inbox_v13 (
+    command_uuid TEXT PRIMARY KEY,
+    payload_hash TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('received', 'accepted', 'completed', 'failed', 'expired')),
+    result_json TEXT,
+    received_at TEXT NOT NULL,
+    expires_at TEXT,
+    origin TEXT NOT NULL DEFAULT 'external' CHECK (origin IN ('external', 'smart_rule', 'local_recovery', 'automation')),
+    actuator_key TEXT
+);
+INSERT INTO command_inbox_v13 SELECT command_uuid, payload_hash, payload_json, status,
+    result_json, received_at, expires_at, origin, actuator_key FROM command_inbox;
+DROP TABLE command_inbox;
+ALTER TABLE command_inbox_v13 RENAME TO command_inbox;
+"""
+
 _MIGRATIONS = {
     1: _MIGRATION_1,
     2: _MIGRATION_2,
@@ -296,6 +314,7 @@ _MIGRATIONS = {
     10: _MIGRATION_10,
     11: _MIGRATION_11,
     12: _MIGRATION_12,
+    13: _MIGRATION_13,
 }
 
 
@@ -499,6 +518,13 @@ class SQLiteEventStore:
             raise ValueError("unsupported command origin")
         if origin in LOCAL_ORIGINS and payload.get("local_registration") is not None and not self._transaction_depth:
             raise StoreError("local command admission requires owner transaction")
+        registration = payload.get("local_registration")
+        actor = registration.get("actor") if isinstance(registration, Mapping) else None
+        if (isinstance(actor, Mapping) and actor.get("kind") == "automation"
+                and origin != "automation"):
+            raise StoreError("calendar fact cannot use another command origin")
+        if origin == "automation":
+            self._validate_calendar_fact(command_uuid, payload, actuator_key)
         if origin == "local_recovery":
             registration = payload.get("local_registration")
             if not self._transaction_depth or not isinstance(registration, Mapping):
@@ -543,6 +569,40 @@ class SQLiteEventStore:
             self.enqueue_outbox(OUTBOX_TOPIC, {"command_uuid": command_uuid},
                                 registration_key(command_uuid))
         return _command_row(row)
+
+    def _validate_calendar_fact(self, command_uuid: str, payload: Mapping[str, Any], actuator_key: str | None) -> None:
+        registration = payload.get("local_registration")
+        if not self._transaction_depth or not isinstance(registration, Mapping):
+            raise StoreError("calendar storage requires owner transaction and original provenance")
+        from ...domain import automation_registration as calendar
+        calendar.validate_registration(registration)
+        actor = registration["actor"]
+        occurrence = self.automation_occurrence(actor["execution_uuid"])
+        change = self.authority_change(registration["authority_change_uuid"])
+        if occurrence is None or change is None:
+            raise StoreError("calendar original occurrence or authority absent")
+        definition = occurrence["definition"]
+        action = definition["action"]
+        request = payload.get("request")
+        if not isinstance(request, Mapping):
+            raise StoreError("calendar original request absent")
+        if (registration["command_uuid"] != command_uuid or registration["actuator_key"] != actuator_key
+                or payload.get("local_intent_hash") != calendar.intent_hash(registration)
+                or occurrence["status_key"] != "recorded" or occurrence["rule_uuid"] != actor["rule_uuid"]
+                or occurrence["rule_version"] != actor["rule_version"]
+                or occurrence["scheduled_for"] != actor["scheduled_for"]
+                or parse_calendar_utc(registration["admitted_at"]) < parse_calendar_utc(occurrence["recorded_at"])
+                or hashlib.sha256(_canonical_json(definition).encode("ascii")).hexdigest() != actor["definition_hash"]
+                or action != {"action_key": "set_state", "actuator_key": actuator_key,
+                              "target_state": registration["target_state"]}
+                or change["site_key"] != payload.get("local_site_key")
+                or change["device_key"] != registration["device_key"] or change["actuator_key"] != actuator_key
+                or change["mode"] != "automatic"
+                or parse_utc(change["occurred_at"]) > parse_calendar_utc(registration["admitted_at"])
+                or request.get("command_uuid") != command_uuid or request.get("actuator_key") != actuator_key
+                or request.get("operation") != "set_state" or type(request.get("state")) is not int
+                or request["state"] != registration["target_state"]):
+            raise StoreError("calendar original snapshot or authority mismatch")
 
     def transition_command(
         self, command_uuid: str, status: str, result: Mapping[str, Any] | None = None
@@ -1574,7 +1634,7 @@ class SQLiteEventStore:
         rows = self._execute(
             "SELECT o.id FROM outbox o WHERE o.status = 'pending' AND o.topic NOT IN (?, ?) "
             "AND NOT EXISTS (SELECT 1 FROM command_inbox c WHERE c.command_uuid = o.command_uuid "
-            "AND c.origin IN ('smart_rule', 'local_recovery') AND NOT EXISTS (SELECT 1 FROM outbox r "
+            "AND c.origin IN ('smart_rule', 'local_recovery', 'automation') AND NOT EXISTS (SELECT 1 FROM outbox r "
             "WHERE r.idempotency_key = ? || c.command_uuid AND r.topic = ? "
             "AND r.status = 'sent' AND r.receipt_status IN ('accepted', 'duplicate') "
             "AND r.receipt_json IS NOT NULL)) "
@@ -1583,6 +1643,22 @@ class SQLiteEventStore:
             "JOIN outbox r ON r.id = a.outbox_id WHERE a.command_uuid = c.command_uuid AND r.status = 'sent' "
             "AND r.receipt_status IN ('accepted', 'duplicate') AND r.receipt_json IS NOT NULL)) ORDER BY o.id LIMIT ?",
             (OUTBOX_TOPIC, authority.OUTBOX_TOPIC, registration_key(""), OUTBOX_TOPIC, limit),
+        ).fetchall()
+        for row in rows:
+            yield self.outbox_record(int(row["id"]))
+
+    def pending_local_command_registrations(self, *, due_at: str) -> Iterator[Mapping[str, Any]]:
+        # Filter dependencies BEFORE LIMIT: a waiting calendar cannot hide the
+        # recovery fact needed by an earlier authority predecessor. Broken or
+        # rejected dependencies are selected for explicit validation/blocking.
+        rows = self._execute(
+            "SELECT o.id FROM outbox o LEFT JOIN command_inbox c ON c.command_uuid=o.command_uuid "
+            "LEFT JOIN control_authority_changes a ON a.change_uuid="
+            "json_extract(c.payload_json, '$.local_registration.authority_change_uuid') "
+            "LEFT JOIN outbox r ON r.id=a.outbox_id WHERE o.topic=? AND o.status='pending' "
+            "AND (o.next_attempt_at IS NULL OR o.next_attempt_at<=?) "
+            "AND (c.origin IS NULL OR c.origin!='automation' OR a.change_uuid IS NULL OR r.id IS NULL OR r.status='sent') "
+            "ORDER BY o.id LIMIT 1", (OUTBOX_TOPIC, due_at),
         ).fetchall()
         for row in rows:
             yield self.outbox_record(int(row["id"]))
@@ -1810,17 +1886,25 @@ class SQLiteEventStore:
         if version_table is not None:
             existing_version = int(existing[0])
         for version in range(existing_version + 1, SCHEMA_VERSION + 1):
+            rebuild = version == 13
+            if rebuild:
+                connection.execute("PRAGMA foreign_keys = OFF")
             try:
                 connection.executescript("BEGIN IMMEDIATE;\n" + _MIGRATIONS[version])
                 if version == 8:
                     self._migrate_command_links(connection)
                 connection.execute("INSERT INTO edge_schema_versions(version, applied_at) VALUES (?, ?)",
                                    (version, _utc_now()))
+                if rebuild and connection.execute("PRAGMA foreign_key_check").fetchone() is not None:
+                    raise StoreError("calendar migration foreign key violation")
                 connection.execute("COMMIT")
             except BaseException:
                 if connection.in_transaction:
                     connection.execute("ROLLBACK")
                 raise
+            finally:
+                if rebuild:
+                    connection.execute("PRAGMA foreign_keys = ON")
         if self.schema_version != SCHEMA_VERSION:
             raise StoreError(f"unsupported Edge store schema version {self.schema_version}")
 

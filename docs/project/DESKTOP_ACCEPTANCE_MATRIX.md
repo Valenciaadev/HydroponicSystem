@@ -15,32 +15,36 @@ funcional Web/Mobile/Desktop y candidata preparada para piloto antes de cerrar
 
 ## Corte de calendario2026-11-04
 
-**Receptor calendario v2 — 2026-11-04, Web0bdeef94491167349e07856d490331905f98b1fd LOCAL.**
-Mismo endpoint sync/local-commands: intent edge_local/pending, registro inmutable
-y ocurrencia originales se importan juntos. Autoridad histórica automática
-original, sin recapturar cabeza ni definición actuales; duplicado conserva recibo.
-Sin despacho, desired/reportado, MQTT, ACK ficticio, migración ni DB persistente.
-Core10/SQLite12 intactos. Ver Web docs/sync/local-command/v2/RECEIVER.md.
+**Calendarios: hechos v2 conservados y Sync preparado localmente — 2026-11-04.**
+Web0bdeef94491167349e07856d490331905f98b1fd PUBLICADO, CI41930843902 SUCCESS.
+Desktop5d42a437b2f179229edffa8ddd384336b5a1eedd PUBLICADO y Ecosystem41931116748
+SUCCESS. Transporte Desktop12a308acd1c327efda2fb2f6f3fdb3365643437d LOCAL;
+unidad posterior SQLite13/store/Sync verificada y lista para commit/publicación.
 
-Verificación:644 Laravel/5223 aserciones PASS45.43s Windows. MariaDB canónico
-combinado38 PASS/239 aserciones23.62s Windows; cinco nuevos PASS7.18s Windows y
-76.05s Linux/45 aserciones por plataforma, mismos límites. Incluyen rollback
-final y dos workers bloqueados por InnoDB; no prueban arbitraje OFF del runner.
-Pint/sintaxis/parser/diff PASS. Desktop pin Web0bdeef9, once tests de contratos
-PASS1.678s y once espejos canónicos PASS, Mobile28 operaciones intactas.
+Misma API/store/inbox/outbox/Sync. Origen automation conserva snapshot/autoridad
+históricos y queda excluido de recuperación física. SQLite13 amplía solo CHECK
+con rebuild/FK/rollback atómicos; Core10 intacto. Autoridad original publicada→
+hecho→recibo durable→resultados; v1 recuperación conserva hecho→autoridad.
+Selección lista antes de LIMIT evita bloqueo circular. Sin nueva DB/cola/worker,
+runner compuesto, despacho, ACK ficticio, DB persistente ni hardware afectados.
+Ver DESKTOP_AUTOMATION_FACT_SYNC.md y DESKTOP_AUTOMATION_ADMISSION_DESIGN.md.
 
-Preparado para publicar Web primero y verificar su CI propia; Desktop después.
-No atribuir runs anteriores a estos commits. Baseline anterior PUBLICADA:
-Web3faea18/CI41927306469 SUCCESS, Desktopc0c57ea/CI41927740680 SUCCESS.
-Mobile3fc51e2 solo AGENTS, sin workflow nuevo para ese SHA.
+Verificación final de esta unidad:674 Edge enumeradas, Windows619 PASS/55 skips
+92.734s; Linux nativo665 PASS/9 skips29.464s. Quince pruebas nuevas cubren historia,
+reinicio/respuesta perdida, conflicto/recibos dañados, gate de resultados, más de
+cien hechos esperando y fresh/upgrade12→13/rollback/FK/lector antiguo. Fallos
+intermedios fueron tres fixtures corregidos (request malformado, schema futuro y
+salida CLI), sin cambiar protecciones/límites. Once tests root/pin PASS2.461s,
+compile/diff PASS. Logs .artifacts/recovery-20261103/calendar-storage-*.txt.
+No atribuir CI de5d42a43 a este código aún no publicado.
 
-Siguiente: cliente y productor v2 en mismo store/outbox/Sync. Publicar autoridad
-histórica antes de hecho v2 y recibo antes de resultados; v1 local_recovery
-conserva orden hecho→autoridad. Evitar bloqueo circular mediante selección
-acotada de trabajo listo, no cola/worker nuevos. Después admisión/recuperación y
-composición simulada; OFF gana según DEC-098, run_for/dosis/omisiones y retiro
-legacy pendientes. Cámara local real/A13–A18 y aceptación pendientes; A19–A21
-DESPUÉS de Desktop. #27/Fase31 OPEN.
+Siguiente: publicar transporte+esta unidad y comprobar CI propia. Continuar con
+admisión set_state en coordinador/escritor existente y planner transaccional:
+versión/hash/reloj/autoridad/prioridad comprobados después de esperar, intento
+durable antes de I/O y QUERY tras incertidumbre sin COMMAND repetido. Política
+OFF DEC-098 aceptada aún por aplicar, no volver a preguntar. Run_for/dosis/
+omisiones, retiro legacy/composición y cámara real/A13–A18 siguen pendientes.
+A19–A21 DESPUÉS de Desktop. #27/Fase31 OPEN.
 
 ## Estados y baseline
 
@@ -119,7 +123,7 @@ modificar DB real ni accionar hardware para rellenar una casilla.
 | A14 Actuadores locales offline | Estado reportado separado del solicitado; control autorizado entra una vez al mismo coordinador Edge, safety/límites/calibración intactos. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), DEC-033/076/088 | Canal v2, arbitraje autenticado/cinco minutos y UI de tres set_state verificados en simulación; IPC v1 permanece read-only. PENDIENTE serial real/HIL autorizado y aceptación conjunta. Sin ACK fingido ni bypass por ser maestro. |
 | A15 Cámara local offline | Previsualización tras perder API/relay y al arrancar sin servidor; fallo cámara no derriba control; no doble captura ni grabación exigida. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), runtime cámara existente | Runtime de captura única y fan-out local/remoto preparado y probado sin hardware; API/publicación lenta no bloquean el port local. PENDIENTE autorización/transporte/decoder/preview Desktop, captura real y prueba Jetson; WHEP central no satisface este caso. |
 | A16 Recuperación local | Ingresar tras reiniciar offline sin sesión API válida con cuenta propia de Jetson; negar contraseña incorrecta/operaciones centrales y registrar sin secretos. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), DEC-088 | Perfil/hash/sesiones/intentos, canal/CLI sudo y UI explícita implementados y probados en software. PENDIENTE provisión real y aceptación de reinicio offline Jetson. No usuario global/default, credencial en Git ni token vencido aceptado. |
-| A17 Autonomía local | Reglas y horarios habilitados/versionados continúan sin Internet/API/broker y con Desktop cerrado; reinicio recupera política segura sin duplicar ocurrencias. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), DEC-035 | Feed/copia/cursor durable/reserva CAS publicados b69ccd2/857dbdb, CI41739253062 SUCCESS. Contrato puro v2 actor/autoridad LOCAL Web4e8dd58/Desktop258f2ab, pruebas focales; endpoint sigue rechazando v2. DEC-097/098 aceptadas. PENDIENTES receptor de hechos, productor/admisión/recuperación/arbitraje compuesto, run_for/dosis/omisiones, serial real/aceptación y retiro del ejecutor anterior. Ver DESKTOP_AUTOMATION_ADMISSION_DESIGN.md. Reserva/contrato no equivalen a actuación; umbrales no cubren calendarios. |
+| A17 Autonomía local | Reglas y horarios habilitados/versionados continúan sin Internet/API/broker y con Desktop cerrado; reinicio recupera política segura sin duplicar ocurrencias. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), DEC-035 | Feed/copia/cursor durable/reserva CAS publicados b69ccd2/857dbdb, CI41739253062 SUCCESS. Contrato puro v2 publicado; receptor Web0bdeef9 publicado y CI41930843902 SUCCESS. Core10 importa historial sin despacho; 644 Laravel y38 MariaDB PASS. Desktop5d42a43 publicado con pin compatible, CI41931116748 SUCCESS. Transporte12a308a y SQLite13/Sync de hechos locales verificados (674 Edge por plataforma); aún sin ingreso físico calendario. DEC-097/098 aceptadas. PENDIENTES admisión/recuperación/arbitraje/runner compuesto, run_for/dosis/omisiones, serial real/aceptación y retiro del ejecutor anterior. Ver DESKTOP_AUTOMATION_ADMISSION_DESIGN.md. Reserva/contrato no equivalen a actuación; umbrales no cubren calendarios. |
 | A18 Persistencia/reconexión | Conservar mediciones/resultados durante corte/reinicio y sincronizar una vez; no repetir órdenes terminales/dosis ni ejecutar remotas caducadas; fallo de store visible. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), [operación Sync](SYNC_OFFLINE_OPERATIONS.md) | Base SQLite/outbox/Sync y autoridad causal/rechazos/recuperación QUERY probados en simulación. PENDIENTE integración física/aceptación conjunta offline y restore representativo. No retención infinita garantizada. |
 
 ## Criterios finitos antes de cerrar #27

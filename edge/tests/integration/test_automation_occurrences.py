@@ -191,7 +191,7 @@ class AutomationOccurrenceTests(StoreFixture, unittest.TestCase):
                 self.assertEqual(db.execute("SELECT MAX(version) FROM edge_schema_versions").fetchone()[0], 10)
                 self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='automation_occurrences_local'").fetchone())
             store.open()
-            self.assertEqual(store.schema_version, 12)
+            self.assertEqual(store.schema_version, 13)
             self.assertEqual(list(store.automations()), [definition])
             with closing(sqlite3.connect(path)) as db:
                 for table, rows in before.items():

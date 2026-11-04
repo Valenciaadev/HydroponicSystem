@@ -97,13 +97,40 @@ gate registro→recibo durable→resultados. Estado de ejecución central respet
 DEC-028: dispatched no equivale a ACK ni reportado. Ocurrencias omitidas requieren
 proyección explícita sin command ficticio. Core10/SQLite12 aún sin cambios nuevos.
 
+## Almacenamiento y Sync de hechos preparados, sin ejecución
+
+Implementado localmente2026-11-04; ver DESKTOP_AUTOMATION_FACT_SYNC.md y
+CURRENT_STATE para evidencia y publicación. Auditoría de partida: command_inbox
+tenía CHECK de tres orígenes y los filtros
+Sync solo reconocen smart_rule/local_recovery. Usar automation exige SQLite13:
+reconstrucción transaccional de esa tabla para ampliar SOLO el CHECK, preservando
+filas/enlaces existentes. Desactivar FK solo antes de esa migración, comprobar
+foreign_key_check antes de COMMIT y restituir enforcement incluso tras fallo.
+Probar fresh, upgrade12 con cadena/recibos y fallo después del DROP/rollback.
+No tocar Core10 ni aplicar migraciones a bases reales por este desarrollo.
+
+Selección explícita v1/v2 compartida para transporte/store/Sync, manteniendo los
+validadores cerrados originales. Automation requiere transacción del owner,
+ocurrencia recorded y snapshot/acción/hash originales más generación automática
+histórica del mismo scope. Guardar hecho no agrega ese origen a pending_commands:
+queda excluido del recuperador físico hasta implementar admisión propia.
+
+El mismo outbox ordena autoridad original→hecho v2→recibo durable→resultados.
+V1 recuperación conserva hecho→autoridad local. Filtrar dependencias antes de
+LIMIT en SQLite evita que muchos v2 esperando autoridad oculten un v1 listo que
+necesita la cadena; no otra cola/worker ni barridos crecientes. Validar recibos/
+hashes originales en Python antes de HTTP y antes de exportar resultados;
+corrupción/conflicto se bloquean explícitamente. Reinicio/respuesta perdida
+reintentan HTTP con mismo cuerpo/UUID, nunca serial ni una autorización actual.
+
 ## Secuencia finita y evidencia necesaria
 
 1. Contrato puro v2 de set_state y pruebas PHP/Python/mirrors: publicado y verificado. Receptor HTTP local Web0bdeef9 preparado.
 2. Receptor transaccional local Web0bdeef9 verificado sobre Core temporal: duplicados,
    colisión de UUID/ocurrencia, pausa/edición/baja, pérdida de respuesta, scope,
    generación histórica, rollback y cero despacho/feed/desired. Publicar primero.
-3. Productor/admisión/recuperación set_state en mismo coordinador: serial simulado,
+3. Transporte/store/Sync de hechos preparados; falta admisión/recuperación
+   set_state en mismo coordinador: serial simulado,
    espera/edición/prioridad/empates, reinicio y ausencia de COMMAND repetido.
 4. Completar run_for/dosis, calibración/evidencia y omisiones; retirar ejecutor
    anterior del sitio y componer feed+calendario en worker existente. No declarar

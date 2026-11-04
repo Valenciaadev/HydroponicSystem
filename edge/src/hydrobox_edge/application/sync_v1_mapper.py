@@ -8,7 +8,7 @@ from typing import Any
 
 from ..domain.errors import ProtocolViolation, StoreError
 from ..domain.sync_v1 import batch_uuid_for, event_uuid_for, validate_batch
-from ..domain.local_command_registration import LOCAL_ORIGINS, validate_receipt
+from ..domain.command_registration import LOCAL_ORIGINS, validate_receipt
 from ..domain import control_authority as authority
 from ..ports.event_store import EventStore
 from .command_rejections import original_rejection, rejection_key
@@ -71,6 +71,16 @@ class SyncV1EventMapper:
                             or original["local_registration"].get("device_key") != self._device_key):
                         raise ProtocolViolation("local command result identity mismatch")
                     validate_receipt(registration["receipt"], registration=original["local_registration"])
+                    if command["origin"] == "automation":
+                        intent = original["local_registration"]
+                        change = self._store.authority_change(intent["authority_change_uuid"])
+                        publication = self._store.authority_publication(intent["authority_change_uuid"])
+                        if (change is None or publication is None or publication["receipt"] is None
+                                or publication["payload"] != change or change["mode"] != "automatic"
+                                or change["site_key"] != self._site_key or change["device_key"] != self._device_key
+                                or change["actuator_key"] != command["actuator_key"]):
+                            raise ProtocolViolation("calendar result original authority mismatch")
+                        authority.validate_receipt(publication["receipt"], change=change)
                     if command["origin"] == "local_recovery":
                         publication = self._store.local_command_authority(command["command_uuid"])
                         if publication is None or publication["receipt"] is None:

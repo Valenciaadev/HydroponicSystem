@@ -54,7 +54,7 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   dosing state machine solo como referencia transicional; `main.py`, Views y
   Services ya no lo importan ni ejecutan.
 - Views presentan; repositories persisten; services aplican dominio; Edge/Firmware ejecutan lo físico.
-- Edge SQLite v12 es independiente de Core v10: historial/recibos de autoridad
+- Edge SQLite v13 es independiente de Core v10: historial/recibos de autoridad
   en inbox/outbox/Sync existentes. La procedencia local_recovery histórica sola
   NO permite envío o recuperación física. Admisión local autenticada interna
   preparada en el mismo coordinador: solo set_state reversible; registro/autoridad/
@@ -112,7 +112,10 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   autoridad originales, con espejo PHP y v1 intacto. Receptor Web0bdeef9
   preparado en MISMA API/Core10: intent/registro/ocurrencia atómicos e historia
   original sin despacho. Publicación/CI en CURRENT_STATE; productor/admisión
-  Edge aún pendientes. Contrato/recibo no autorizan WRITE. Ver
+  Edge: store/Sync de hechos preparados en SQLite13 (ampliación CHECK origin),
+  mismo outbox/Sync; metadata automation excluida de recuperación física.
+  Admisión/runner aún pendientes. Contrato/recibo no autorizan WRITE. Ver
+  DESKTOP_AUTOMATION_FACT_SYNC.md y
   DESKTOP_AUTOMATION_ADMISSION_DESIGN.md y Web sync/local-command/v2/README.md.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 

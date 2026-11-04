@@ -272,7 +272,7 @@ class AutomationPlannerTests(StoreFixture, unittest.TestCase):
                 self.assertEqual(db.execute("SELECT MAX(version) FROM edge_schema_versions").fetchone()[0], 11)
                 self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='automation_cursors_local'").fetchone())
             upgraded.open()
-            self.assertEqual(upgraded.schema_version, 12)
+            self.assertEqual(upgraded.schema_version, 13)
             self.assertIsNone(upgraded.automation_cursor(KEY))
             with closing(sqlite3.connect(path)) as db:
                 for table, rows in before.items():
