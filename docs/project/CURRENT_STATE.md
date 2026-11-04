@@ -33,11 +33,12 @@ Symfony7.4.23, sin scripts/plugins y sin otros paquetes. Composer audit sin avis
 validate --strict PASS;631 Laravel/5159 aserciones PASS32.68s Windows/SQLite memoria.
 Doc Web SECURITY_PATCH_20261104.md y logs calendar-security-*.txt conservan prueba.
 Web3faea18d90e813283368be86ab459ea5dbc8288d PUBLICADO y SHA remoto verificado;
-CI41927306469 IN_PROGRESS. Mobile3fc51e2 publicado confirmado; ningún workflow
+CI41927306469 SUCCESS (backend/frontend) sobre3faea18 exacto.
+Mobile3fc51e2 publicado confirmado; ningún workflow
 nuevo para ese SHA de solo AGENTS (consulta API), no atribuir build Android nuevo.
 Pin Desktop ahora referencia3faea18 exacto;10 tests/pins PASS1.528s y11 espejos
-canónicos PASS. Preparar/publicar Desktop con este checkpoint tras comprobar
-el proveedor. No se ha cambiado implementación del receptor aún.
+canónicos PASS. Proveedor ya verificado; siguiente push ordinario Desktop de
+este checkpoint con contrato258f2ab y políticaa2279d4. Receptor aún sin cambios.
 
 **Calendarios: contrato de hecho v2 LOCAL Web4e8dd58/Desktop258f2ab.**
 Push autorizado b69ccd2/857dbdb cumplido a Desktop origin/feature/db-v2; SHA
