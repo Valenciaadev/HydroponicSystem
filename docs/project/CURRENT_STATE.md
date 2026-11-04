@@ -4,6 +4,26 @@
 Desktop/Fase31 es prioridad. A19–A21 después del bloque Desktop y siguen siendo
 requisitos de cierre de #27. No iniciar otro refinamiento general de interfaces.
 
+**Política de autonomía actualizada — 2026-11-04.**
+Usuario solicita push ordinario continuo autorizado, continuidad antes/después
+de cada push, parada a10% restante en CUALQUIER cuota5h/semanal y orden «para»
+con checkpoint seguro. Ver CODEX_AUTONOMOUS_POLICY.md y raíces de modo/recuperación;
+AGENTS de los tres repos alineados. Lectura inicial real:99% restante5h y64%
+semanal; última lectura:96% restante5h/64% semanal (2026-11-04 16:28:12,
+America/Mexico_City). Dato de cuenta compartida, no tokens de este chat.
+No pausa manual activa:
+«para» se dio como definición de la futura orden. Mantener los demás gates.
+Esta tarea configura la política solicitada antes de reanudar desarrollo; todavía
+no se publicó el contrato v2 ni se implementó su receptor por este cambio.
+La antigua pregunta por cada push ordinario queda sustituida por autorización
+permanente al continuar. Ajustes documentales de política ya en commits locales
+Web15bfad2 yMobile3fc51e2 (solo AGENTS, sin cambios funcionales). Desktop parte de
+df205af y añade este checkpoint/política. Los documentos de raíz están fuera de
+Git; el resumen versionado conserva las reglas para otros checkouts. Verificado
+diff/staging y coherencia de reglas; no se ejecutaron suites de apps por cambiar
+solo instrucciones. Siguiente desarrollo: publicar proveedor Web antes de Desktop,
+comprobar sus CI y preparar receptor v2 según el punto inferior.
+
 **Calendarios: contrato de hecho v2 LOCAL Web4e8dd58/Desktop258f2ab.**
 Push autorizado b69ccd2/857dbdb cumplido a Desktop origin/feature/db-v2; SHA
 857dbdbfbe116a779746612947a199d7e320e2eb comprobado remoto. CI propia
@@ -54,7 +74,7 @@ secretos, servidor/Jetson, captura ni hardware afectados.
 
 Git antes de continuidad: Web limpio4e8dd58, Desktop limpio258f2ab yMobile196229b
 sin cambios. Web4e8dd58 y Desktop258f2ab/este checkpoint NO publicados todavía.
-Siguiente exacto: pedir aprobación para push Web origin/feature-valencia PRIMERO,
+Siguiente exacto al reanudar: push ya autorizado Web origin/feature-valencia PRIMERO,
 Desktop origin/feature/db-v2 después (pin Web4e8dd58907a8c861a152960756dad5db904a0bb7),
 comprobar sus CI y preparar receptor v2 transaccional en el endpoint de hechos
 existente con cadena histórica original/enlace de ocurrencia, duplicado/rollback

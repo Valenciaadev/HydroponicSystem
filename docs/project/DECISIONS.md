@@ -1949,3 +1949,28 @@ DESKTOP_AUTOMATION_ADMISSION_DESIGN.md. No cambia contratos v1, despliega servic
 ni habilita hardware por esta aceptación.
 
 Revisable: Yes
+
+## DEC-099 — Trabajo continuo, push ordinario y reserva de cuota
+
+Status: Accepted (2026-11-04; instrucción explícita del usuario)
+
+Decision: Continuar dentro del alcance de HydroBox sin pedir autorización por
+cada push ordinario a ramas de desarrollo actuales; guardar contexto .md antes
+y después de cada publicación. Consultar cuotas reales5h/semanal y detenerse si
+cualquiera queda en10% o menos; parar también cuando falte aporte del usuario o
+se reciba «para», alcanzando el checkpoint seguro más cercano.
+
+Reason: Evitar microautorizaciones y preservar continuidad ante corte de red,
+descarga/cierre o límites de uso. Se comprobó disponible una herramienta de
+lectura de cuotas; no se estima saldo desde tokens o tiempo de ejecución.
+
+Consequences: CODEX_AUTONOMOUS_POLICY.md concreta ramas, frecuencia de consulta,
+campos/lecturas incompletas, reserva, pausa explícita y límites reales del monitor.
+Raíces CODEX_AUTONOMOUS_MODE.md/CODEX_RECOVERY_PROMPT.md y los tres AGENTS se
+alinean. Las instrucciones anteriores de preguntar por cada push normal quedan
+sustituidas, no los gates de force push/merge/deploy/DB real/secretos/hardware/
+contratos incompatibles. No se garantiza escritura final ante corte abrupto,
+consumo exacto al10% ni ejecución con laptop apagada; guardar checkpoints previos.
+No se cambia la arquitectura ni el orden de #27 ni se autoriza cerrar deuda.
+
+Revisable: Yes
