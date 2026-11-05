@@ -4,6 +4,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 from . import sync_v1 as v1
 from .automation_omission import EVENT_TYPE, validate_omission
+from .automation_omission_v2 import validate_omission as validate_timed_omission
 
 
 def batch_uuid_for(device_key: str, event_uuids: Sequence[str]) -> str:
@@ -20,17 +21,17 @@ def validate_event(event: Mapping, *, device_key: str) -> None:
     v1._require_fields(event, v1._EVENT_KEYS, "sync event")
     v1._require_uuid(event["event_uuid"], "event_uuid")
     v1._require_key(device_key, "device_key")
-    if type(event["payload_version"]) is not int or event["payload_version"] != 1:
-        v1._invalid("omission event payload_version must be 1")
+    if type(event["payload_version"]) is not int or event["payload_version"] not in (1, 2):
+        v1._invalid("omission event requires explicit payload_version 1 or 2")
     if event["source_key"] != device_key:
         raise v1.SyncContractError("sync.identity_mismatch", "Sync event source does not match device")
     sequence = event["source_sequence"]
     if type(sequence) is not int or not 1 <= sequence <= v1.MAX_SEQUENCE:
         v1._invalid("source_sequence outside supported range")
     body = event["payload"]
-    validate_omission(body)
+    (validate_timed_omission if event['payload_version'] == 2 else validate_omission)(body)
     if (event["aggregate_type"] != "automation_execution" or event["aggregate_key"] != body["execution_uuid"]
-            or event["occurred_at"] != body["decided_at"] or event["correlation_uuid"] != body["winner_command_uuid"]
+            or event["occurred_at"] != body["decided_at"] or event["correlation_uuid"] != body.get("winner_command_uuid")
             or event["causation_uuid"] is not None):
         v1._invalid("omission envelope does not bind its original resolution")
 

@@ -9,6 +9,7 @@ from unittest.mock import patch
 from hydrobox_edge.application.automation_planner import AutomationPlanner
 from hydrobox_edge.domain.automation_planning import calendar_action_group_key
 from hydrobox_edge.domain.automations import occurrence_id
+from hydrobox_edge.domain.automation_omission_v2 import OUTBOX_TOPIC
 from hydrobox_edge.domain.errors import ProtocolViolation, StoreError
 from . import test_automation_feed as feed
 
@@ -54,7 +55,11 @@ class CalendarDurationConflictTests(feed.StoreFixture, unittest.TestCase):
             self.assertEqual(occurrence['status_key'], 'recorded')
             self.assertIsNone(self.store.automation_cursor(definition['rule_uuid']).next_due_at)
         self.assertEqual(self.store.operational_metrics()['commands_by_status'], {})
-        self.assertEqual(list(self.store.pending_outbox(100)), [])
+        items = list(self.store.pending_outbox(100))
+        self.assertEqual(len(items), 3)
+        self.assertTrue(all(item['topic'] == OUTBOX_TOPIC for item in items))
+        with closing(sqlite3.connect(self.path)) as db:
+            self.assertEqual(db.execute('SELECT command_uuid FROM outbox').fetchall(), [(None,)] * 3)
         self.assertEqual(list(self.store.journal_events(event_type='command.dispatch_attempt')), [])
         self.assertEqual(list(self.store.journal_events(event_type='automations.occurrence_omitted')), [])
 

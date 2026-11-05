@@ -29,6 +29,7 @@ on:
       - "protocol/sync/v1/**"
       - "protocol/sync/v2/**"
       - "protocol/automation-omission/v1/**"
+      - "protocol/automation-omission/v2/**"
       - "protocol/local-command/v1/**"
       - "protocol/local-command/v2/**"
       - "protocol/local-command/v3/**"
@@ -74,7 +75,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Luisgabrielmancillas/HydroBoxWeb
-          ref: ${{ inputs.web_ref || '713e67e91239fb189c09a3ae6d40fe0e0989417c' }}
+          ref: ${{ inputs.web_ref || '656c029f089fd275c968dda753e096b890e5bcde' }}
           token: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
           path: Web
           persist-credentials: false

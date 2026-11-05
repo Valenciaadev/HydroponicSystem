@@ -10,11 +10,13 @@ from ..domain.errors import ProtocolViolation, StoreError
 from ..domain.sync_v1 import batch_uuid_for, event_uuid_for, validate_batch
 from ..domain import sync_v2
 from ..domain import automation_omission as omission
+from ..domain import automation_omission_v2 as timed_omission
 from ..domain.command_registration import LOCAL_ORIGINS, validate_receipt
 from ..domain import control_authority as authority
 from ..ports.event_store import EventStore
 from .command_rejections import original_rejection, rejection_key
 from .automation_omissions import original_omission
+from .automation_conflicts import original_conflict_omission
 
 
 @dataclass(frozen=True)
@@ -126,6 +128,7 @@ class SyncV1EventMapper:
             if topic == "telemetry_batch":
                 return self._telemetry(item, payload, telemetry_items)
             mapping = {
+                timed_omission.OUTBOX_TOPIC: self._automation_duration_conflict,
                 omission.OUTBOX_TOPIC: self._automation_omission,
                 "command_received": self._command_received,
                 "command_rejected": self._command_rejected,
@@ -152,6 +155,15 @@ class SyncV1EventMapper:
         return self._event(item, event_type=omission.EVENT_TYPE, aggregate_type="automation_execution",
                            aggregate_key=original["execution_uuid"], correlation_uuid=original["winner_command_uuid"],
                            payload=original, occurred_at=original["decided_at"])
+
+    def _automation_duration_conflict(self, item: Mapping[str, Any], payload: Mapping[str, Any]) -> Mapping[str, Any]:
+        original = original_conflict_omission(self._store, payload['execution_uuid'],
+            site_key=self._site_key, device_key=self._device_key)
+        if payload != original or item['idempotency_key'] != timed_omission.omission_key(payload['execution_uuid']):
+            raise StoreError('timed outbox differs from original conflict resolution')
+        return {**self._event(item, event_type=timed_omission.EVENT_TYPE, aggregate_type='automation_execution',
+            aggregate_key=original['execution_uuid'], correlation_uuid=None, payload=original,
+            occurred_at=original['decided_at']), 'payload_version': timed_omission.PAYLOAD_VERSION}
 
     def _telemetry(
         self,

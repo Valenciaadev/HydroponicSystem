@@ -164,6 +164,17 @@ es comando ni ACK. Core conserva techo de versión, no archivo de definiciones
 antiguas; distinguir hechos originales declarados por Edge de comprobación de
 registro/autoridad inmutables de un ganador. No reinterpretar acción actual.
 
+## Productor de conflictos sin ganador preparado
+
+Proveedor Web656c029/CI42066483787 y Core12b1554ed/CI42062889882 SUCCESS.
+Payload de evento2 explícito en batch2, espejos19 y pin del consumidor actualizados.
+Planner encola metadatos con resolución original dentro de misma transacción;
+Sync recupera el journal anterior con índice14 y sin comandos/autoridad ficticios.
+V1 intacto. Mapper compara contra original y health posterior sigue batch1.
+Admisión run_for/runner y omisiones temporizadas con ganador aún no activadas;
+ON indefinido+temporizada pendiente de política. Ver diseño y CURRENT_STATE
+para pruebas/SHA/CI del consumidor antes de publicar. No hardware/DB real.
+
 ## Protección vigente
 
 - Los antiguos puertos temporales de `main.py` fueron retirados con el flujo

@@ -19,6 +19,7 @@ from ..ports.clock import Clock
 from ..ports.event_store import EventStore
 from .command_rejections import enqueue_original_rejection
 from .automation_omissions import enqueue_original_omission
+from .automation_conflicts import enqueue_original_conflict
 from .sync_v1_mapper import SyncV1EventMapper
 
 
@@ -70,6 +71,10 @@ class SyncCoordinator:
                 enqueue_original_omission(
                     self._store, execution_uuid, site_key=self._mapper.site_key, device_key=self._mapper.device_key,
                 )
+        for execution_uuid in list(self._store.unpublished_automation_duration_conflicts(limit)):
+            with self._store.transaction():
+                enqueue_original_conflict(self._store, execution_uuid,
+                    site_key=self._mapper.site_key, device_key=self._mapper.device_key)
         # Recover pre-upgrade terminal decisions in the same bounded automatic
         # flush. Never reauthorize them against today's head or replace their time.
         for record in list(self._store.unpublished_mqtt_rejections(limit)):

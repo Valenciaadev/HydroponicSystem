@@ -208,6 +208,28 @@ class EcosystemContractTests(unittest.TestCase):
         self.assertEqual(operation["security"], [{"edgeBearer": []}])
         self.assertEqual(operation["x-required-scopes"], ["sync:read"])
 
+    def test_default_web_ci_pin_accepts_timed_omission_payload_without_fictitious_winner(self):
+        desktop = Path(__file__).resolve().parents[1]
+        web = desktop.parent / 'Web'
+        if not (web / 'docs/api/openapi.json').is_file():
+            self.skipTest('Pinned timed omission check requires the sibling Web checkout.')
+        workflow = (desktop / '.github/workflows/ecosystem-integration.yml').read_text(encoding='utf-8')
+        match = re.search(r"inputs\.web_ref\s*\|\|\s*'([0-9a-f]{40})'", workflow)
+        self.assertIsNotNone(match)
+        for name in ('contract.schema.json', 'golden_omissions.json'):
+            result = subprocess.run(['git', '-C', str(web), 'show', match.group(1) + ':docs/sync/automation-omission/v2/' + name],
+                                    capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 0, 'Pinned Web predates timed omission payload2.')
+            self.assertEqual(result.stdout, (desktop / 'protocol/automation-omission/v2' / name).read_bytes())
+        for path, marker in (
+            ('app/Support/SyncV2/SyncBatch.php', 'TimedAutomationOmission::validate'),
+            ('app/Repositories/Core/SyncIngestRepository.php', 'projectTimedAutomationOmission'),
+        ):
+            source = subprocess.run(['git', '-C', str(web), 'show', match.group(1) + ':' + path],
+                                    capture_output=True, text=True, encoding='utf-8', timeout=10)
+            self.assertEqual(source.returncode, 0)
+            self.assertIn(marker, source.stdout, 'Pinned provider must import history, not only contain a pure contract.')
+
     def _workspace(self, root: Path) -> tuple[Path, Path, Path]:
         roots = {
             "desktop": root / "Desktop",
@@ -226,6 +248,8 @@ class EcosystemContractTests(unittest.TestCase):
             "Calendar command registration fixtures": {"schema": "hydrobox.local-command-registration-fixtures.v2", "valid": []},
             "Automation omission schema": {"$defs": {"omission": {"type": "object"}}},
             "Automation omission fixtures": {"schema": "hydrobox.automation-omission-fixtures.v1", "valid": []},
+            "Timed automation omission schema": {"type": "object"},
+            "Timed automation omission fixtures": {"valid": []},
             "Sync v2 schema": {"type": "object"},
             "Sync v2 fixtures": {"schema": "hydrobox.sync-batch-fixtures.v2", "valid": []},
             "Timed calendar registration schema": {"type": "object"},
@@ -253,7 +277,7 @@ class EcosystemContractTests(unittest.TestCase):
             roots = self._workspace(Path(directory))
             evidence = verify_contracts(*roots)
 
-            self.assertEqual(17, len(evidence))
+            self.assertEqual(19, len(evidence))
         self.assertIn("operations=1", evidence[-1])
 
     def test_rejects_format_only_drift(self):

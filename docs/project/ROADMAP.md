@@ -1,6 +1,13 @@
 # HydroBox — Roadmap maestro
 
-Actualizado:2026-11-04
+Actualizado:2026-11-05
+
+Core12b1554ed y proveedor Web656c029 de omisiones temporizadas publicados/CI
+SUCCESS. Productor de conflictos sin ganador en journal/outbox/Sync existentes
+preparado localmente, con historia/UUID/fecha originales y rechazo sin replay.
+Admisión run_for/omisiones con ganador/runner y HIL pendientes. Ver
+DESKTOP_TIMED_OMISSION_SYNC_DESIGN.md y CURRENT_STATE para pruebas/CI propia.
+
 
 Captura GStreamer opcional preparada, sin activación: perfil candidato de cámara
 recibida y11 pruebas con fuente sintética/encoder nativo1.20 PASS. Suite Edge745

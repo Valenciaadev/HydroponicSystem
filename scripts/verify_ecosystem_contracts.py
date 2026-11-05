@@ -25,6 +25,14 @@ class ContractMirror:
 
 MIRRORS = (
     ContractMirror(
+        "Timed automation omission schema", "desktop", "protocol/automation-omission/v2/contract.schema.json",
+        "web", "docs/sync/automation-omission/v2/contract.schema.json",
+    ),
+    ContractMirror(
+        "Timed automation omission fixtures", "desktop", "protocol/automation-omission/v2/golden_omissions.json",
+        "web", "docs/sync/automation-omission/v2/golden_omissions.json",
+    ),
+    ContractMirror(
         "Timed calendar registration schema", "desktop", "protocol/local-command/v3/contract.schema.json",
         "web", "docs/sync/local-command/v3/contract.schema.json",
     ),

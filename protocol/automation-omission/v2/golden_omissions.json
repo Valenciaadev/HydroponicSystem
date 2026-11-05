@@ -1,0 +1,749 @@
+{
+  "valid": [
+    {
+      "name": "timed-omission-1",
+      "omission": {
+        "execution_uuid": "b8d33e09-f6c1-53e7-91ce-80231e409271",
+        "rule_uuid": "00000000-0000-4000-8000-000000000002",
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "duration_seconds": 30,
+        "scheduled_for": "2026-11-05T12:00:00.000000Z",
+        "actuator_key": "fan",
+        "reason": "simultaneous_off",
+        "decided_at": "2026-11-05T12:00:01.000000Z",
+        "winner_execution_uuid": "1b6986d9-65b0-5976-ab87-09197cbdaecd",
+        "winner_command_uuid": "f7915d70-755d-5727-8bec-c4fd6290cfa1",
+        "authority_change_uuid": "00000000-0000-4000-8000-000000000003"
+      },
+      "omission_hash": "52836d34aa787133ca6447dd5ad7aec70c8d5d3c25e50448cd600f6b9b276af1",
+      "idempotency_key": "automation-omission:b8d33e09-f6c1-53e7-91ce-80231e409271"
+    },
+    {
+      "name": "timed-omission-2",
+      "omission": {
+        "execution_uuid": "b8d33e09-f6c1-53e7-91ce-80231e409271",
+        "rule_uuid": "00000000-0000-4000-8000-000000000002",
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "duration_seconds": 30,
+        "scheduled_for": "2026-11-05T12:00:00.000000Z",
+        "actuator_key": "fan",
+        "reason": "redundant_duration",
+        "decided_at": "2026-11-05T12:00:01.000000Z",
+        "winner_execution_uuid": "1b6986d9-65b0-5976-ab87-09197cbdaecd",
+        "winner_command_uuid": "f7915d70-755d-5727-8bec-c4fd6290cfa1",
+        "authority_change_uuid": "00000000-0000-4000-8000-000000000003"
+      },
+      "omission_hash": "791a3ac2efd6a619580ad24f61e734cf58e15db3de4643ff78b1a6c369e367a6",
+      "idempotency_key": "automation-omission:b8d33e09-f6c1-53e7-91ce-80231e409271"
+    },
+    {
+      "name": "timed-omission-3",
+      "omission": {
+        "execution_uuid": "1b6986d9-65b0-5976-ab87-09197cbdaecd",
+        "rule_uuid": "00000000-0000-4000-8000-000000000001",
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "duration_seconds": 30,
+        "scheduled_for": "2026-11-05T12:00:00.000000Z",
+        "actuator_key": "fan",
+        "reason": "duration_conflict",
+        "decided_at": "2026-11-05T12:00:01.000000Z",
+        "witness": {
+          "execution_uuid": "b8d33e09-f6c1-53e7-91ce-80231e409271",
+          "rule_uuid": "00000000-0000-4000-8000-000000000002",
+          "rule_version": 1,
+          "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "duration_seconds": 60
+        }
+      },
+      "omission_hash": "e0b3004309182c0f8313c629bcf9a384de0fec87ccda58c242ac9cb6ffc0c621",
+      "idempotency_key": "automation-omission:1b6986d9-65b0-5976-ab87-09197cbdaecd"
+    },
+    {
+      "name": "timed-omission-4",
+      "omission": {
+        "execution_uuid": "b8d33e09-f6c1-53e7-91ce-80231e409271",
+        "rule_uuid": "00000000-0000-4000-8000-000000000002",
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "duration_seconds": 60,
+        "scheduled_for": "2026-11-05T12:00:00.000000Z",
+        "actuator_key": "fan",
+        "reason": "duration_conflict",
+        "decided_at": "2026-11-05T12:00:01.000000Z",
+        "witness": {
+          "execution_uuid": "1b6986d9-65b0-5976-ab87-09197cbdaecd",
+          "rule_uuid": "00000000-0000-4000-8000-000000000001",
+          "rule_version": 1,
+          "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "duration_seconds": 30
+        }
+      },
+      "omission_hash": "f1f5dd34690ca3da05885e7c8bade29a6537e9ffac6d507cd34738186551ff82",
+      "idempotency_key": "automation-omission:b8d33e09-f6c1-53e7-91ce-80231e409271"
+    },
+    {
+      "name": "timed-omission-5",
+      "omission": {
+        "execution_uuid": "3c14e5d6-1cb1-549a-a0bb-74bfdca835c5",
+        "rule_uuid": "00000000-0000-4000-8000-000000000003",
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "duration_seconds": 1,
+        "scheduled_for": "2026-11-05T12:00:00.000000Z",
+        "actuator_key": "water_pump",
+        "reason": "duration_conflict",
+        "decided_at": "2026-11-05T12:00:01.000000Z",
+        "witness": {
+          "execution_uuid": "29eae319-01b5-520f-9fa0-888e7839ea44",
+          "rule_uuid": "00000000-0000-4000-8000-000000000004",
+          "rule_version": 1,
+          "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "duration_seconds": 4294967295
+        }
+      },
+      "omission_hash": "e96a0e58e5137a539a152849d5abde174a404dd88d4a771e07dfb2e4974c3ae4",
+      "idempotency_key": "automation-omission:3c14e5d6-1cb1-549a-a0bb-74bfdca835c5"
+    },
+    {
+      "name": "timed-omission-6",
+      "omission": {
+        "execution_uuid": "b8d33e09-f6c1-53e7-91ce-80231e409271",
+        "rule_uuid": "00000000-0000-4000-8000-000000000002",
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "duration_seconds": 4294967295,
+        "scheduled_for": "2026-11-05T12:00:00.000000Z",
+        "actuator_key": "water_pump",
+        "reason": "simultaneous_off",
+        "decided_at": "2026-11-05T12:00:01.000000Z",
+        "winner_execution_uuid": "1b6986d9-65b0-5976-ab87-09197cbdaecd",
+        "winner_command_uuid": "f7915d70-755d-5727-8bec-c4fd6290cfa1",
+        "authority_change_uuid": "00000000-0000-4000-8000-000000000003"
+      },
+      "omission_hash": "5fc33b786cd98a0e5ed4f39700870b061b5ddd267063bf399b182059bf63c65a",
+      "idempotency_key": "automation-omission:b8d33e09-f6c1-53e7-91ce-80231e409271"
+    },
+    {
+      "name": "timed-omission-7",
+      "omission": {
+        "execution_uuid": "b8d33e09-f6c1-53e7-91ce-80231e409271",
+        "rule_uuid": "00000000-0000-4000-8000-000000000002",
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "duration_seconds": 86400,
+        "scheduled_for": "2026-11-05T12:00:00.000000Z",
+        "actuator_key": "led_lamp",
+        "reason": "redundant_duration",
+        "decided_at": "2026-11-05T12:00:01.000000Z",
+        "winner_execution_uuid": "1b6986d9-65b0-5976-ab87-09197cbdaecd",
+        "winner_command_uuid": "f7915d70-755d-5727-8bec-c4fd6290cfa1",
+        "authority_change_uuid": "00000000-0000-4000-8000-000000000003"
+      },
+      "omission_hash": "eb0d2367800d308e379b407a2c3badf5c90d4b8ded6f26fbc864e223d5554c4f",
+      "idempotency_key": "automation-omission:b8d33e09-f6c1-53e7-91ce-80231e409271"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "rule_version-0",
+      "source": 0,
+      "path": [
+        "rule_version"
+      ],
+      "value": true
+    },
+    {
+      "name": "rule_version-1",
+      "source": 0,
+      "path": [
+        "rule_version"
+      ],
+      "value": 0
+    },
+    {
+      "name": "rule_version-2",
+      "source": 0,
+      "path": [
+        "rule_version"
+      ],
+      "value": 4294967296
+    },
+    {
+      "name": "rule_version-3",
+      "source": 0,
+      "path": [
+        "rule_version"
+      ],
+      "value": "1"
+    },
+    {
+      "name": "duration_seconds-0",
+      "source": 0,
+      "path": [
+        "duration_seconds"
+      ],
+      "value": true
+    },
+    {
+      "name": "duration_seconds-1",
+      "source": 0,
+      "path": [
+        "duration_seconds"
+      ],
+      "value": 0
+    },
+    {
+      "name": "duration_seconds-2",
+      "source": 0,
+      "path": [
+        "duration_seconds"
+      ],
+      "value": 4294967296
+    },
+    {
+      "name": "duration_seconds-3",
+      "source": 0,
+      "path": [
+        "duration_seconds"
+      ],
+      "value": "30"
+    },
+    {
+      "name": "duration_seconds-4",
+      "source": 0,
+      "path": [
+        "duration_seconds"
+      ],
+      "value": 1.5
+    },
+    {
+      "name": "actuator_key-0",
+      "source": 0,
+      "path": [
+        "actuator_key"
+      ],
+      "value": "flora_grow_pump"
+    },
+    {
+      "name": "actuator_key-1",
+      "source": 0,
+      "path": [
+        "actuator_key"
+      ],
+      "value": null
+    },
+    {
+      "name": "actuator_key-2",
+      "source": 0,
+      "path": [
+        "actuator_key"
+      ],
+      "value": []
+    },
+    {
+      "name": "rule_uuid-0",
+      "source": 0,
+      "path": [
+        "rule_uuid"
+      ],
+      "value": "bad"
+    },
+    {
+      "name": "rule_uuid-1",
+      "source": 0,
+      "path": [
+        "rule_uuid"
+      ],
+      "value": "00000000-0000-4000-8000-000000000002\n"
+    },
+    {
+      "name": "execution_uuid-0",
+      "source": 0,
+      "path": [
+        "execution_uuid"
+      ],
+      "value": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "name": "definition_hash-0",
+      "source": 0,
+      "path": [
+        "definition_hash"
+      ],
+      "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "name": "definition_hash-1",
+      "source": 0,
+      "path": [
+        "definition_hash"
+      ],
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+    },
+    {
+      "name": "snapshot_revision-0",
+      "source": 0,
+      "path": [
+        "snapshot_revision"
+      ],
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "name": "scheduled_for-0",
+      "source": 0,
+      "path": [
+        "scheduled_for"
+      ],
+      "value": "2026-02-30T12:00:00.000000Z"
+    },
+    {
+      "name": "scheduled_for-1",
+      "source": 0,
+      "path": [
+        "scheduled_for"
+      ],
+      "value": "2026-11-05T12:00:00.000Z"
+    },
+    {
+      "name": "decided_at-0",
+      "source": 0,
+      "path": [
+        "decided_at"
+      ],
+      "value": "2026-11-05T11:59:59.999999Z"
+    },
+    {
+      "name": "decided_at-1",
+      "source": 0,
+      "path": [
+        "decided_at"
+      ],
+      "value": "2026-11-05T12:00:01.000000Z\n"
+    },
+    {
+      "name": "reason-0",
+      "source": 0,
+      "path": [
+        "reason"
+      ],
+      "value": "redundant_state"
+    },
+    {
+      "name": "reason-1",
+      "source": 0,
+      "path": [
+        "reason"
+      ],
+      "value": null
+    },
+    {
+      "name": "reason-2",
+      "source": 0,
+      "path": [
+        "reason"
+      ],
+      "value": []
+    },
+    {
+      "name": "winner_command_uuid-0",
+      "source": 0,
+      "path": [
+        "winner_command_uuid"
+      ],
+      "value": null
+    },
+    {
+      "name": "winner_command_uuid-1",
+      "source": 0,
+      "path": [
+        "winner_command_uuid"
+      ],
+      "value": "b8d33e09-f6c1-53e7-91ce-80231e409271"
+    },
+    {
+      "name": "authority_change_uuid-0",
+      "source": 0,
+      "path": [
+        "authority_change_uuid"
+      ],
+      "value": "bad"
+    },
+    {
+      "name": "missing-execution_uuid",
+      "source": 0,
+      "path": [
+        "execution_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "missing-rule_uuid",
+      "source": 0,
+      "path": [
+        "rule_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "missing-rule_version",
+      "source": 0,
+      "path": [
+        "rule_version"
+      ],
+      "delete": true
+    },
+    {
+      "name": "missing-definition_hash",
+      "source": 0,
+      "path": [
+        "definition_hash"
+      ],
+      "delete": true
+    },
+    {
+      "name": "missing-snapshot_revision",
+      "source": 0,
+      "path": [
+        "snapshot_revision"
+      ],
+      "delete": true
+    },
+    {
+      "name": "missing-duration_seconds",
+      "source": 0,
+      "path": [
+        "duration_seconds"
+      ],
+      "delete": true
+    },
+    {
+      "name": "missing-scheduled_for",
+      "source": 0,
+      "path": [
+        "scheduled_for"
+      ],
+      "delete": true
+    },
+    {
+      "name": "missing-actuator_key",
+      "source": 0,
+      "path": [
+        "actuator_key"
+      ],
+      "delete": true
+    },
+    {
+      "name": "missing-reason",
+      "source": 0,
+      "path": [
+        "reason"
+      ],
+      "delete": true
+    },
+    {
+      "name": "missing-decided_at",
+      "source": 0,
+      "path": [
+        "decided_at"
+      ],
+      "delete": true
+    },
+    {
+      "name": "missing-winner_execution_uuid",
+      "source": 0,
+      "path": [
+        "winner_execution_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "missing-winner_command_uuid",
+      "source": 0,
+      "path": [
+        "winner_command_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "missing-authority_change_uuid",
+      "source": 0,
+      "path": [
+        "authority_change_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "winner-extra",
+      "source": 0,
+      "path": [
+        "target_state"
+      ],
+      "value": 1
+    },
+    {
+      "name": "winner-with-witness",
+      "source": 0,
+      "path": [
+        "witness"
+      ],
+      "value": {
+        "execution_uuid": "3c14e5d6-1cb1-549a-a0bb-74bfdca835c5",
+        "rule_uuid": "00000000-0000-4000-8000-000000000003",
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "duration_seconds": 60
+      }
+    },
+    {
+      "name": "conflict-missing-execution_uuid",
+      "source": 2,
+      "path": [
+        "execution_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "conflict-missing-rule_uuid",
+      "source": 2,
+      "path": [
+        "rule_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "conflict-missing-rule_version",
+      "source": 2,
+      "path": [
+        "rule_version"
+      ],
+      "delete": true
+    },
+    {
+      "name": "conflict-missing-definition_hash",
+      "source": 2,
+      "path": [
+        "definition_hash"
+      ],
+      "delete": true
+    },
+    {
+      "name": "conflict-missing-snapshot_revision",
+      "source": 2,
+      "path": [
+        "snapshot_revision"
+      ],
+      "delete": true
+    },
+    {
+      "name": "conflict-missing-duration_seconds",
+      "source": 2,
+      "path": [
+        "duration_seconds"
+      ],
+      "delete": true
+    },
+    {
+      "name": "conflict-missing-scheduled_for",
+      "source": 2,
+      "path": [
+        "scheduled_for"
+      ],
+      "delete": true
+    },
+    {
+      "name": "conflict-missing-actuator_key",
+      "source": 2,
+      "path": [
+        "actuator_key"
+      ],
+      "delete": true
+    },
+    {
+      "name": "conflict-missing-reason",
+      "source": 2,
+      "path": [
+        "reason"
+      ],
+      "delete": true
+    },
+    {
+      "name": "conflict-missing-decided_at",
+      "source": 2,
+      "path": [
+        "decided_at"
+      ],
+      "delete": true
+    },
+    {
+      "name": "conflict-missing-witness",
+      "source": 2,
+      "path": [
+        "witness"
+      ],
+      "delete": true
+    },
+    {
+      "name": "conflict-extra-winner_execution_uuid",
+      "source": 2,
+      "path": [
+        "winner_execution_uuid"
+      ],
+      "value": null
+    },
+    {
+      "name": "conflict-extra-winner_command_uuid",
+      "source": 2,
+      "path": [
+        "winner_command_uuid"
+      ],
+      "value": null
+    },
+    {
+      "name": "conflict-extra-authority_change_uuid",
+      "source": 2,
+      "path": [
+        "authority_change_uuid"
+      ],
+      "value": null
+    },
+    {
+      "name": "peer-missing-execution_uuid",
+      "source": 2,
+      "path": [
+        "witness",
+        "execution_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "peer-missing-rule_uuid",
+      "source": 2,
+      "path": [
+        "witness",
+        "rule_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "peer-missing-rule_version",
+      "source": 2,
+      "path": [
+        "witness",
+        "rule_version"
+      ],
+      "delete": true
+    },
+    {
+      "name": "peer-missing-definition_hash",
+      "source": 2,
+      "path": [
+        "witness",
+        "definition_hash"
+      ],
+      "delete": true
+    },
+    {
+      "name": "peer-missing-snapshot_revision",
+      "source": 2,
+      "path": [
+        "witness",
+        "snapshot_revision"
+      ],
+      "delete": true
+    },
+    {
+      "name": "peer-missing-duration_seconds",
+      "source": 2,
+      "path": [
+        "witness",
+        "duration_seconds"
+      ],
+      "delete": true
+    },
+    {
+      "name": "peer-invalid-duration_seconds-63",
+      "source": 2,
+      "path": [
+        "witness",
+        "duration_seconds"
+      ],
+      "value": 30
+    },
+    {
+      "name": "peer-invalid-duration_seconds-64",
+      "source": 2,
+      "path": [
+        "witness",
+        "duration_seconds"
+      ],
+      "value": true
+    },
+    {
+      "name": "peer-invalid-rule_version-65",
+      "source": 2,
+      "path": [
+        "witness",
+        "rule_version"
+      ],
+      "value": true
+    },
+    {
+      "name": "peer-invalid-snapshot_revision-66",
+      "source": 2,
+      "path": [
+        "witness",
+        "snapshot_revision"
+      ],
+      "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "name": "peer-invalid-definition_hash-67",
+      "source": 2,
+      "path": [
+        "witness",
+        "definition_hash"
+      ],
+      "value": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+    },
+    {
+      "name": "peer-invalid-execution_uuid-68",
+      "source": 2,
+      "path": [
+        "witness",
+        "execution_uuid"
+      ],
+      "value": "1b6986d9-65b0-5976-ab87-09197cbdaecd"
+    },
+    {
+      "name": "peer-invalid-target_state-69",
+      "source": 2,
+      "path": [
+        "witness",
+        "target_state"
+      ],
+      "value": 1
+    },
+    {
+      "name": "conflict-with-null-witness",
+      "source": 2,
+      "path": [
+        "witness"
+      ],
+      "value": null
+    }
+  ]
+}

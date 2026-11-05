@@ -269,3 +269,14 @@ software y memoria acotada. Importar/construir no abre cámara; el CLI no lo
 activa todavía. Prueba sintética nativa en Ubuntu22.04/GStreamer1.20:
 `bash scripts/verify-camera-gstreamer.sh` desde Desktop. No usa V4L2 real.
 Ver `docs/project/DESKTOP_GSTREAMER_CAPTURE.md`; preview local/WHIP/HIL pendientes.
+
+## Conflictos de calendarios y sincronización
+
+DEC-100 omite activaciones de duración distinta del mismo actuador/instante;
+Apagar prevalece. El planner prepara resolución y metadata en una transacción
+sobre journal/cursores/outbox existentes. Sync publica hechos de evento2/batch2
+sin ganador/orden/ACK ficticios; los datos legacy siguen en1. Requiere Core12
+explícito y proveedor compatible antes de habilitar el productor en un despliegue.
+Reinicio/respuesta perdida conservan identidad/cuerpo/fecha; rechazo terminal
+no genera reenvío. No habilita run_for/runner ni hardware por guardar historia.
+Ver docs/project/DESKTOP_TIMED_OMISSION_SYNC_DESIGN.md desde raíz Desktop.

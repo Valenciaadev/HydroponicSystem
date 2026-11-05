@@ -56,8 +56,12 @@ class AutomationPlanner:
                         or plan.occurrence['execution_uuid'] != decision.candidate.execution_uuid):
                     raise StoreError('calendar duration conflict candidate changed before resolution')
                 identifiers.append(decision.candidate.execution_uuid)
-            return self._store.record_automation_duration_conflict(identifiers, **scope,
+            result = self._store.record_automation_duration_conflict(identifiers, **scope,
                 decided_at=now.astimezone(timezone.utc).isoformat(timespec='microseconds').replace('+00:00', 'Z'))
+            from .automation_conflicts import enqueue_original_conflict
+            for identifier in identifiers:
+                enqueue_original_conflict(self._store, identifier, site_key=site_key, device_key=device_key)
+            return result
 
     def preview(self, rule_uuid: str, *, now: datetime):
         """Read-only candidate; the owner must revalidate inside its transaction."""

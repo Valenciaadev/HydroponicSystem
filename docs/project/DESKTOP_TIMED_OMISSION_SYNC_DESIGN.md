@@ -1,6 +1,8 @@
 # Historia de omisiones temporizadas — ampliación explícita
 
-Diseño local2026-11-05 para DEC-100/A17. No proveedor/productor activos aún.
+2026-11-05, DEC-100/A17. Proveedor Web656c029 y Core12b1554ed publicados con
+CI propia SUCCESS. Productor de conflictos sin ganador preparado localmente;
+SHA/CI y pruebas finales del consumidor en CURRENT_STATE. No admisión física.
 
 ## Mismo flujo y compatibilidad
 
@@ -59,3 +61,26 @@ idempotencia/edición/baja/reordenamiento, rollback y concurrencia MariaDB reale
 Después publicar proveedor y verificar CI/pin; SOLO entonces activar mapper y
 recuperación en outbox/Sync existentes, sin reenviar actuaciones físicas.
 Admisión run_for/runner/dosing/calibración/HIL continúan separados y pendientes.
+
+## Productor local de conflictos sin ganador
+
+AutomationPlanner incluye outbox en su transacción original de cursores,
+reservas y compromisos por miembro. Categoría interna automation_omission_v2
+selecciona explícitamente versión2; no otro outbox/worker ni topic MQTT.
+Mapper conserva su API/nombre anterior; los eventos legacy siguen en batch1.
+
+Cada hecho se reconstruye de ocurrencia y grupo originales validados, incluido
+el testigo determinista de duración diferente. Nunca recapturar catálogo,
+reloj, cabeza de autoridad o ganador actuales al publicar/recuperar. El Sync
+existente recupera vínculos anteriores sin outbox con índice journal(event_type,id)
+SQLite14 y LIMIT existente; un recibo terminal no vuelve a crear el mismo hecho.
+Perder respuesta/reiniciar repite solo metadatos con UUID/cuerpo/fecha originales.
+No requiere recibo de comando/autoridad inexistentes para un conflicto sin ganador.
+
+Mapper compara la fila outbox contra el hecho original antes de enviar. Una
+corrupción o scope distinto falla explícitamente. La proyección remota existe
+en la consulta de historial actual con motivo/duración originales; la alineación
+de vistas A19–A21 sigue después del offline Desktop. Seis pruebas de productor
+cubren rollback, recuperación, pérdidas, rechazo terminal y health legacy; suite
+completa/SHA/CI en CURRENT_STATE. Omisiones temporizadas con ganador, ingreso
+run_for/runner, mezcla ON indefinido y HIL todavía pendientes.

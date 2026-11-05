@@ -54,7 +54,7 @@ class SyncV2ContractTests(unittest.TestCase):
                 sync_v2.validate_event(changed, device_key="edge_main")
 
     def test_sequences_duplicates_limits_and_bound_device(self):
-        batch = deepcopy(self.cases[-1]["batch"])
+        batch = deepcopy(self.cases[3]["batch"])
         with self.assertRaises(sync_v1.SyncContractError):
             sync_v2.validate_batch(batch, expected_device_key="edge_other")
         for events in ([], [batch["events"][0]] * 101, list(reversed(batch["events"])),
@@ -67,10 +67,20 @@ class SyncV2ContractTests(unittest.TestCase):
             sync_v2.validate_batch(batch)
 
     def test_existing_events_keep_original_validator_and_identity(self):
-        event = deepcopy(self.cases[-1]["batch"]["events"][0])
+        event = deepcopy(self.cases[3]["batch"]["events"][0])
         sync_v1.validate_event(event, device_key="edge_main")
         sync_v2.validate_event(event, device_key="edge_main")
         event["payload"]["status"] = "invented"
         for validate in (sync_v1.validate_event, sync_v2.validate_event):
             with self.assertRaises(sync_v1.SyncContractError):
                 validate(event, device_key="edge_main")
+
+    def test_timed_envelopes_bind_original_resolution_and_never_borrow_legacy_version(self):
+        for case in self.cases[4:]:
+            event = case['batch']['events'][0]
+            mutations = {'payload_version': 1, 'correlation_uuid': event['event_uuid'],
+                         'causation_uuid': event['event_uuid'], 'aggregate_type': 'command',
+                         'event_type': 'device.health_reported'}
+            for field, value in mutations.items():
+                with self.subTest(case=case['name'], field=field), self.assertRaises(sync_v1.SyncContractError):
+                    sync_v2.validate_event({**deepcopy(event), field: value}, device_key='edge_main')

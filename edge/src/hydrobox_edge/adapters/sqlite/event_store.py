@@ -1376,6 +1376,17 @@ class SQLiteEventStore:
             }, aggregate_id=item['execution_uuid'])
         return body
 
+    def unpublished_automation_duration_conflicts(self, limit: int) -> Iterator[str]:
+        if type(limit) is not int or not 1 <= limit <= 1000:
+            raise ValueError('calendar conflict recovery limit must be between 1 and 1000')
+        rows = self._execute(
+            "SELECT j.aggregate_id FROM journal j WHERE j.event_type='automations.duration_conflict_member' "
+            "AND NOT EXISTS (SELECT 1 FROM outbox o WHERE o.idempotency_key='automation-omission:' || j.aggregate_id) "
+            "ORDER BY j.id LIMIT ?", (limit,),
+        ).fetchall()
+        for row in rows:
+            yield row['aggregate_id']
+
     def replace_smart_rules(
         self,
         definitions: Sequence[Mapping[str, Any]],

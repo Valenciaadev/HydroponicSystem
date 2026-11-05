@@ -3,7 +3,169 @@
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última consulta:91%5h/35% semanal; DEC-100 local verificada, previo a publicación. Ver CODEX_AUTONOMOUS_POLICY.md.
+Última consulta:50%5h/28% semanal; consumidor/productor de conflictos verificados, previo a publicación. Ver CODEX_AUTONOMOUS_POLICY.md.
+
+## Consumidor/productor de conflictos verificado; previo a publicación — 2026-11-05
+
+Suite final781 por plataforma PASS: Windows725 ejecutadas/56 skips79.442s;
+Linux771/10 skips22.351s.53286/30885 recogidas exit0; no pruebas en vuelo.
+15 guards PASS3.236s,19 espejos PASS/Mobile28 intactas. Seis casos nuevos de
+productor PASS0.513s; fuente SDK/HTTPS11 goldens queda cubierta por suite final.
+Logs .artifacts/conflict-producer-edge-{windows,linux}-final-20261105.log.
+
+Pin Web656c029f089fd275c968dda753e096b890e5bcde/42066483787 SUCCESS; Core12
+b1554ed7a082c5a6f1bd139897a1566a0bce08fd/42062889882 SUCCESS. Consumidor
+acepta evento omisión2 explícito en batch2, v1 cerrado; productor SOLO conflicto
+sin ganador en outbox/Sync existentes con hecho original. Recupera journal
+anterior con índice14 y lote acotado; respuesta perdida repite metadata, no I/O.
+Rechazo terminal no reenfile y health posterior conserva batch1. Corrupción/scope
+falla explícitamente; rollback cubre último enqueue y todas reservas/cursores.
+
+Listo para commit/push Desktop normal con docs/contexto. Guardar SHA/runID y
+verificar CI propia antes de declarar remoto verde. Web/Mobile limpios; no
+hardware/DB persistente ni servicio nuevo. Omisiones run_for con ganador y su
+ingreso/runner siguen pendientes; ON indefinido/temporizada sin respuesta aún.
+Siguiente tras checkpoint: integrar esas acciones en MISMO escritor y validación
+original sin replay, con pruebas simuladas; no adelantar A19–A21. #27 OPEN.
+Cuota última50%5h/28% semanal; consultar antes de push y parar <=10%.
+
+## Suites de productor en vuelo — 2026-11-05
+
+Pin local Web656c029/42066483787 SUCCESS;15 guards PASS3.236s,19 espejos PASS y
+Mobile28 operaciones intactas. Productor6 focales PASS0.513s,23 con regresiones
+PASS2.645s. Inflight Windows53286 y Linux30885, logs
+.artifacts/conflict-producer-edge-{windows,linux}-final-20261105.log. Recoger
+salidas antes de commit; aún no hay suite completa final del productor.
+
+Consumidor/SDK/productor no publicados: payload2 usa categoría metadata explícita
+outbox automation_omission_v2. Solo conflictos sin ganador desde journal original;
+omisiones run_for con ganador aún pendientes. Plano/historia sin actuación física,
+Core12/SQLite14 sin otra migration. Web/Mobile limpios; Core12b1554ed verde.
+Pregunta ON indefinido/temporizada aún pendiente; no definirla por preselección.
+Siguiente: recoger2 suites, docs/diff, commit/push autorizado y CI propia; luego
+admisión run_for y omisiones con ganador en mismo escritor. #27 OPEN/A19 después.
+
+## Productor de conflictos listo para suites finales — 2026-11-05
+
+Seis pruebas nuevas de productor PASS0.513s: outbox original atómico, rollback
+último enqueue, respuesta perdida/reinicio/catálogo eliminado, recuperación por
+lotes del journal anterior, corrupción/scope y rechazo terminal sin reenviar.
+Health posterior usa batch1; conflictos usan batch2/evento2/correlationNULL. No
+commands ni autoridad inventados.23 focales con clases anteriores PASS2.645s.
+HTTPS de prueba ya recorre los11 golden batches y verifica mismo TLS/bearer/URL/
+idempotencia; no otra API. No cambios SQL/SQLite adicionales al Core12 publicado.
+Pin local proveedor656c029/42066483787 SUCCESS, Core12b1554ed/42062889882 SUCCESS.
+Ahora lanzar Windows/Linux completos y15 guards, guardar IDs/logs al devolver.
+No commit/push todavía; fuente/fixtures SDK/productor locales. #27 OPEN.
+Cuota última50%5h/28% semanal; pregunta ON indefinido/temporizada pendiente.
+
+## Proveedor Web verde; productor de conflictos local — 2026-11-05
+
+Web656c029f089fd275c968dda753e096b890e5bcde/42066483787 COMPLETED SUCCESS
+exacto; Core12b1554ed/42062889882 también SUCCESS. Pin local Ecosystem a656c029
+actualizado; ejecutar15 guards y19 espejos antes de publicar consumidor.
+
+Productor LOCAL SIN COMMIT: automation_conflicts.py reconstruye hecho individual
+con testigo determinista desde grupo/miembros originales; categoría outbox interna
+automation_omission_v2 explicita versión, sin otra cola/worker/API. Resolver planner
+enqueuea en MISMA transacción; Sync recupera vínculos antiguos sin outbox con
+índice SQLite14 y límite existente. Mapper mantiene nombre/clases v1 por compat,
+selecciona batch2/evento2 solo para ese tópico y deja legacy en1. Solo conflictos
+sin ganador; omisiones temporizadas con ganador todavía no producidas.
+
+Focales23 PASS2.645s (primeras2 fallas: DTO outbox no expone command_uuid;
+corregidas mirando la columna real, sin ampliar DTO). Nueva prueba de rechazo
+terminal/health en ejecución/recoger resultado; no suite completa tras productor
+aún. Todo esto falta commit; no publicar SDK parcial ni activar run_for/runner.
+Pregunta ON indefinido/temporizada sigue sin respuesta; cerrar esa mezcla.
+Siguiente: test terminal, suites Edge finales y15 guards, docs/contexto/diff,
+commit/push ordinario del consumidor/productor de conflictos y CI propia.
+Sin hardware/DB persistente/servidor; #27 OPEN. Cuota última57%5h/29% semanal.
+
+## Proveedor Web publicado — 2026-11-05
+
+Web656c029f089fd275c968dda753e096b890e5bcde publicado origin/feature-valencia;
+ls-remote coincide. CI nueva pendiente aparición/runID por SHA. Core12b1554ed/
+42062889882 COMPLETED SUCCESS exacto; no usar su verde para Web. Web limpio.
+SDK/contratos/guardas Desktop aún locales sin commit y pin713e67e antiguo;
+esperar CI Web para fijar656c029 y ejecutar15 guards. Cuota57%5h/29% semanal.
+Contexto post-push local para siguiente commit funcional, no push documental.
+Siguiente: productor de conflictos desde resolución original en journal/outbox/
+Sync existentes, con pruebas de reinicio/respuesta perdida sin I/O físico.
+Omisiones temporizadas con ganador/ingreso run_for/runner siguen después; no
+inventar ganador ni degradar v1. ON indefinido+temporizada pendiente de usuario.
+#27 OPEN, A19–A21 después de Desktop offline; no DB persistente/hardware tocados.
+
+## Core12 verde; previo a push Web — 2026-11-05
+
+Core12 b1554ed7a082c5a6f1bd139897a1566a0bce08fd/42062889882 COMPLETED SUCCESS
+exacto. Ya puede publicarse Web656c029f089fd275c968dda753e096b890e5bcde,
+con pruebas finales700 Laravel/64 MariaDBLinux/14 nuevosWindows y775 SDK PASS.
+La documentación Web del commit contiene alcance, límites y evidencia. Guardar
+SHA remoto/runID luego, esperar CI Web y fijar pin antes de push SDK Desktop.
+Pregunta async nueva sobre ON indefinido vs temporizada está pendiente; no afecta
+registro/sync de los conflictos de duración ya aceptados. Mantener esa mezcla
+cerrada hasta respuesta. No hay otros bloqueos funcionales sobre DEC-100 finita.
+Sin hardware/DB real/servidor. #27 OPEN. Última cuota66%5h/31% semanal.
+
+## Proveedor Web guardado localmente — 2026-11-05
+
+Web656c029f089fd275c968dda753e096b890e5bcde creado en feature-valencia; repo
+limpio. AÚN NO PUSH: esperar Core12b1554ed/42062889882 SUCCESS antes de publicar
+ese consumidor. Pruebas700 Laravel/64 MariaDBLinux/14 nuevosWindows y775 SDK
+finales ya PASS; no repetir sin cambios/fallo. V1 intacto;19 espejos correctos.
+Después de Web push guardar SHA remoto/runID/CI, esperar verde, fijar su SHA en
+Ecosystem y ejecutar15 guards antes de publicar SDK Desktop (aún local sin commit).
+No productor, ingreso run_for o runner nuevos por este checkpoint. #27 OPEN.
+
+## Proveedor Web listo para commit local — 2026-11-05
+
+Pruebas finales cerradas: Laravel700/6136 PASS39.78s; perfilLinux64/521
+PASS410.94s;14 nuevos MariaDBWindows159 PASS13.07s; Edge775 cada plataforma
+PASS con omisiones previstas;19 espejos PASS/Mobile28 intactas. Proyección de
+historial existente probada con error_message y duración originals incluso tras
+editar regla. V1 no cambió (diff de rutas/módulos v1 vacío). Pint PASS.
+
+Preparar commit Web con receptor/contratos/fixtures/harness/README/AGENTS SOLO;
+Core12 b1554ed/42062889882 sigue IN_PROGRESS; NO hacer push del consumidor
+Web antes de verde de ese proveedor. Guardar commit SHA local al crearlo y
+publicar después con autorización ordinaria. Desktop SDK/pin guardas siguen
+locales y dependen del Web nuevo publicado/verde. No flujo físico activo por
+metadata ni mezclas ON indefinido/temporizada sin política. #27 OPEN.
+
+## Proveedor y SDK temporizados verificados localmente — 2026-11-05
+
+Web LOCAL SIN COMMIT: receptor, SDK PHP, fixtures/schema omisiónv2 y Sync2,
+harness64 y README/AGENTS. Laravel final700/6136 PASS39.78s; MariaDBWindows14/159
+PASS13.07s y perfilLinux64/521 PASS410.94s exit0 (solo cachePestreadonly warning).
+La prueba extra del historial falló solo por orden de claves de la aserción;
+corregido manteniendo shape/tipos y nueva suite completa final verde. Pint PASS.
+13469/27595/44101/85981/28647/49775 recogidas; no tests locales en vuelo.
+Logs .artifacts/timed-omission-{laravel-final-projection,mariadb-linux-final,
+mariadb-windows,edge-windows-final,edge-linux-final}-20261105.log.
+
+Desktop SDK LOCAL SIN COMMIT:775 enumeradas; Windows719 ejecutadas/56 skips
+PASS109.387s; Linux765/10 skips PASS43.897s.19 espejos PASS/Mobile28 intactas.
+Root espejo3 focales PASS0.618s; nueva guarda de proveedor/pin15th preparada,
+pero NO ejecutar/publicar consumidor antes de pin Web nuevo con CI verde.
+Pin actual713e67e aún antiguo, deliberadamente sin cambiar hasta proveedor listo.
+
+Core12 SQL b1554ed/42062889882 en seguimiento, e90ce9c/42058623416 SUCCESS.
+Preparar commit Web con README y pruebas; publicar SOLO después de CI Core12
+SUCCESS, comprobar su CI, actualizar pin/guardas Desktop y publicar SDK. Productor
+de conflicto/omisiones temporizadas/ingreso físico run_for/runner siguen pendientes.
+No otra API/tabla/cola ni ACK ficticio. Cuota última66%5h/31% semanal. #27 OPEN.
+
+## Core12 proveedor publicado — 2026-11-05
+
+Desktop b1554ed7a082c5a6f1bd139897a1566a0bce08fd publicado origin/feature/db-v2;
+ls-remote coincide. CI nueva Ecosystem42062889882 IN_PROGRESS para ese SHA; no atribuirle
+verde de e90ce9c/42058623416 SUCCESS. Solo SQL fuente/verificadores/documentación
+en ese commit. Receptor/SDK payload2/espejos/tests siguen locales SIN COMMIT.
+Cuota70%5h/32% semanal. Contexto post-push local al próximo checkpoint normal,
+no push documental. No DB persistente/Jetson/servidor tocado; #27 OPEN.
+Siguiente: Laravel/Edge completos, perfilAllLinux y contratos finales, proveedor
+Web/CI y después pin/consumidor. Productor/ingreso run_for/runner pendientes.
 
 ## Core12 SQL listo para checkpoint separado — 2026-11-05
 
