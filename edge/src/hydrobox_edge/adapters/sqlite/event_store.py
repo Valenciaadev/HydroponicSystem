@@ -17,7 +17,7 @@ from ...domain.automations import (
     REVISION_KEY, occurrence_id, parse_calendar_utc, validate_definition, validate_revision,
 )
 from ...domain.local_recovery import RecoveryCredential, RecoveryGuard, parse_utc
-from ...domain.command_registration import LOCAL_ORIGINS, OUTBOX_TOPIC, intent_hash, registration_key, validate_receipt
+from ...domain.command_registration import LOCAL_ORIGINS, OUTBOX_TOPIC, contract_for, intent_hash, registration_key, validate_receipt
 from ...domain import control_authority as authority
 from ...security import (
     InsecurePermissionsError,
@@ -580,7 +580,7 @@ class SQLiteEventStore:
         if not self._transaction_depth or not isinstance(registration, Mapping):
             raise StoreError("calendar storage requires owner transaction and original provenance")
         from ...domain import automation_registration as calendar
-        calendar.validate_registration(registration)
+        contract_for(registration).validate_registration(registration)
         actor = registration["actor"]
         occurrence = self.automation_occurrence(actor["execution_uuid"])
         change = self.authority_change(registration["authority_change_uuid"])
@@ -591,22 +591,30 @@ class SQLiteEventStore:
         request = payload.get("request")
         if not isinstance(request, Mapping):
             raise StoreError("calendar original request absent")
+        timed = registration["schema"] == calendar.TIMED_SCHEMA
+        expected_action = ({"action_key": "run_for", "actuator_key": actuator_key,
+                            "duration_seconds": registration["duration_ms"] // 1000} if timed else
+                           {"action_key": "set_state", "actuator_key": actuator_key,
+                            "target_state": registration["target_state"]})
+        request_matches = (request.get("operation") == "run_for" and request.get("state") is None
+                           and type(request.get("duration_ms")) is int
+                           and request["duration_ms"] == registration["duration_ms"]) if timed else (
+                           request.get("operation") == "set_state" and type(request.get("state")) is int
+                           and request["state"] == registration["target_state"])
         if (registration["command_uuid"] != command_uuid or registration["actuator_key"] != actuator_key
-                or payload.get("local_intent_hash") != calendar.intent_hash(registration)
+                or payload.get("local_intent_hash") != intent_hash(registration)
                 or occurrence["status_key"] != "recorded" or occurrence["rule_uuid"] != actor["rule_uuid"]
                 or occurrence["rule_version"] != actor["rule_version"]
                 or occurrence["scheduled_for"] != actor["scheduled_for"]
                 or parse_calendar_utc(registration["admitted_at"]) < parse_calendar_utc(occurrence["recorded_at"])
                 or hashlib.sha256(_canonical_json(definition).encode("ascii")).hexdigest() != actor["definition_hash"]
-                or action != {"action_key": "set_state", "actuator_key": actuator_key,
-                              "target_state": registration["target_state"]}
+                or action != expected_action
                 or change["site_key"] != payload.get("local_site_key")
                 or change["device_key"] != registration["device_key"] or change["actuator_key"] != actuator_key
                 or change["mode"] != "automatic"
                 or parse_utc(change["occurred_at"]) > parse_calendar_utc(registration["admitted_at"])
                 or request.get("command_uuid") != command_uuid or request.get("actuator_key") != actuator_key
-                or request.get("operation") != "set_state" or type(request.get("state")) is not int
-                or request["state"] != registration["target_state"]):
+                or not request_matches):
             raise StoreError("calendar original snapshot or authority mismatch")
 
     def transition_command(

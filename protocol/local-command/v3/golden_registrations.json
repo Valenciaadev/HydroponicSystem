@@ -1,0 +1,405 @@
+{
+  "schema": "hydrobox.timed-calendar-registration-fixtures.v3",
+  "valid": [
+    {
+      "name": "fan",
+      "registration": {
+        "schema": "hydrobox.local-command-registration.v3",
+        "device_key": "edge_main",
+        "command_uuid": "4926cab7-aa06-5e12-bc06-12f3de711121",
+        "actuator_key": "fan",
+        "command_key": "run_for",
+        "admitted_at": "2026-11-03T14:30:01.000001Z",
+        "ttl_ms": 5000,
+        "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+        "physical_session": {
+          "boot_id": "0123456789abcdef",
+          "edge_session": "33333333-3333-4333-8333-333333333333",
+          "uptime_ms": 21000
+        },
+        "actor": {
+          "kind": "automation",
+          "rule_uuid": "11111111-1111-4111-8111-000000000001",
+          "rule_version": 1,
+          "execution_uuid": "1429a28a-87ca-515c-958d-f4802a93c7bb",
+          "scheduled_for": "2026-11-03T14:30:00.123456Z",
+          "definition_hash": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "duration_ms": 1000
+      },
+      "intent_hash": "339a6455c776395bfdf2e434efa4256e37729078811279064bf40788587fe8d0",
+      "receipt": {
+        "command_uuid": "4926cab7-aa06-5e12-bc06-12f3de711121",
+        "status": "registered",
+        "intent_hash": "339a6455c776395bfdf2e434efa4256e37729078811279064bf40788587fe8d0",
+        "registered_at": "2026-11-04T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "water_pump",
+      "registration": {
+        "schema": "hydrobox.local-command-registration.v3",
+        "device_key": "edge_main",
+        "command_uuid": "4926cab7-aa06-5e12-bc06-12f3de711121",
+        "actuator_key": "water_pump",
+        "command_key": "run_for",
+        "admitted_at": "2026-11-03T14:30:01.000001Z",
+        "ttl_ms": 5000,
+        "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+        "physical_session": {
+          "boot_id": "0123456789abcdef",
+          "edge_session": "33333333-3333-4333-8333-333333333333",
+          "uptime_ms": 21000
+        },
+        "actor": {
+          "kind": "automation",
+          "rule_uuid": "11111111-1111-4111-8111-000000000001",
+          "rule_version": 1,
+          "execution_uuid": "1429a28a-87ca-515c-958d-f4802a93c7bb",
+          "scheduled_for": "2026-11-03T14:30:00.123456Z",
+          "definition_hash": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "duration_ms": 15000
+      },
+      "intent_hash": "ce0d2a70968a97b868e9e8ae74d045b4cabeadf6b98bfd38c0b8894b4b2878d5",
+      "receipt": {
+        "command_uuid": "4926cab7-aa06-5e12-bc06-12f3de711121",
+        "status": "registered",
+        "intent_hash": "ce0d2a70968a97b868e9e8ae74d045b4cabeadf6b98bfd38c0b8894b4b2878d5",
+        "registered_at": "2026-11-04T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "led_lamp",
+      "registration": {
+        "schema": "hydrobox.local-command-registration.v3",
+        "device_key": "edge_main",
+        "command_uuid": "4926cab7-aa06-5e12-bc06-12f3de711121",
+        "actuator_key": "led_lamp",
+        "command_key": "run_for",
+        "admitted_at": "2026-11-03T14:30:01.000001Z",
+        "ttl_ms": 5000,
+        "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+        "physical_session": {
+          "boot_id": "0123456789abcdef",
+          "edge_session": "33333333-3333-4333-8333-333333333333",
+          "uptime_ms": 21000
+        },
+        "actor": {
+          "kind": "automation",
+          "rule_uuid": "11111111-1111-4111-8111-000000000001",
+          "rule_version": 1,
+          "execution_uuid": "1429a28a-87ca-515c-958d-f4802a93c7bb",
+          "scheduled_for": "2026-11-03T14:30:00.123456Z",
+          "definition_hash": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "duration_ms": 86400000
+      },
+      "intent_hash": "15d2871f3bb2dd27fc87f0ec9e2e0bfcc9dcb2b3c7c3a92049ed6254b9c03298",
+      "receipt": {
+        "command_uuid": "4926cab7-aa06-5e12-bc06-12f3de711121",
+        "status": "registered",
+        "intent_hash": "15d2871f3bb2dd27fc87f0ec9e2e0bfcc9dcb2b3c7c3a92049ed6254b9c03298",
+        "registered_at": "2026-11-04T12:00:00.000Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "duration_0",
+      "path": [
+        "duration_ms"
+      ],
+      "value": 0,
+      "delete": false
+    },
+    {
+      "name": "duration_999",
+      "path": [
+        "duration_ms"
+      ],
+      "value": 999,
+      "delete": false
+    },
+    {
+      "name": "duration_1001",
+      "path": [
+        "duration_ms"
+      ],
+      "value": 1001,
+      "delete": false
+    },
+    {
+      "name": "duration_86400001",
+      "path": [
+        "duration_ms"
+      ],
+      "value": 86400001,
+      "delete": false
+    },
+    {
+      "name": "duration_True",
+      "path": [
+        "duration_ms"
+      ],
+      "value": true,
+      "delete": false
+    },
+    {
+      "name": "duration_1000.0",
+      "path": [
+        "duration_ms"
+      ],
+      "value": 1000.0,
+      "delete": false
+    },
+    {
+      "name": "duration_1000",
+      "path": [
+        "duration_ms"
+      ],
+      "value": "1000",
+      "delete": false
+    },
+    {
+      "name": "duration_None",
+      "path": [
+        "duration_ms"
+      ],
+      "value": null,
+      "delete": false
+    },
+    {
+      "name": "schema_hydrobox.local-command-registration.v2",
+      "path": [
+        "schema"
+      ],
+      "value": "hydrobox.local-command-registration.v2",
+      "delete": false
+    },
+    {
+      "name": "command_key_set_state",
+      "path": [
+        "command_key"
+      ],
+      "value": "set_state",
+      "delete": false
+    },
+    {
+      "name": "actuator_key_flora_grow_pump",
+      "path": [
+        "actuator_key"
+      ],
+      "value": "flora_grow_pump",
+      "delete": false
+    },
+    {
+      "name": "target_state_1",
+      "path": [
+        "target_state"
+      ],
+      "value": 1,
+      "delete": false
+    },
+    {
+      "name": "extra_0",
+      "path": [
+        "extra"
+      ],
+      "value": 0,
+      "delete": false
+    },
+    {
+      "name": "ttl_ms_True",
+      "path": [
+        "ttl_ms"
+      ],
+      "value": true,
+      "delete": false
+    },
+    {
+      "name": "ttl_ms_60001",
+      "path": [
+        "ttl_ms"
+      ],
+      "value": 60001,
+      "delete": false
+    },
+    {
+      "name": "authority_change_uuid_000000000000000000000000000000000000",
+      "path": [
+        "authority_change_uuid"
+      ],
+      "value": "000000000000000000000000000000000000",
+      "delete": false
+    },
+    {
+      "name": "admitted_at_2026-11-03T14:30:00.000Z",
+      "path": [
+        "admitted_at"
+      ],
+      "value": "2026-11-03T14:30:00.000Z",
+      "delete": false
+    },
+    {
+      "name": "missing_schema",
+      "path": [
+        "schema"
+      ],
+      "value": null,
+      "delete": true
+    },
+    {
+      "name": "missing_device_key",
+      "path": [
+        "device_key"
+      ],
+      "value": null,
+      "delete": true
+    },
+    {
+      "name": "missing_command_uuid",
+      "path": [
+        "command_uuid"
+      ],
+      "value": null,
+      "delete": true
+    },
+    {
+      "name": "missing_actuator_key",
+      "path": [
+        "actuator_key"
+      ],
+      "value": null,
+      "delete": true
+    },
+    {
+      "name": "missing_command_key",
+      "path": [
+        "command_key"
+      ],
+      "value": null,
+      "delete": true
+    },
+    {
+      "name": "missing_admitted_at",
+      "path": [
+        "admitted_at"
+      ],
+      "value": null,
+      "delete": true
+    },
+    {
+      "name": "missing_ttl_ms",
+      "path": [
+        "ttl_ms"
+      ],
+      "value": null,
+      "delete": true
+    },
+    {
+      "name": "missing_authority_change_uuid",
+      "path": [
+        "authority_change_uuid"
+      ],
+      "value": null,
+      "delete": true
+    },
+    {
+      "name": "missing_physical_session",
+      "path": [
+        "physical_session"
+      ],
+      "value": null,
+      "delete": true
+    },
+    {
+      "name": "missing_actor",
+      "path": [
+        "actor"
+      ],
+      "value": null,
+      "delete": true
+    },
+    {
+      "name": "missing_duration_ms",
+      "path": [
+        "duration_ms"
+      ],
+      "value": null,
+      "delete": true
+    },
+    {
+      "name": "actor_kind",
+      "path": [
+        "actor",
+        "kind"
+      ],
+      "value": "smart_rule",
+      "delete": false
+    },
+    {
+      "name": "actor_execution_uuid",
+      "path": [
+        "actor",
+        "execution_uuid"
+      ],
+      "value": "4926cab7-aa06-5e12-bc06-12f3de711121",
+      "delete": false
+    },
+    {
+      "name": "actor_rule_version",
+      "path": [
+        "actor",
+        "rule_version"
+      ],
+      "value": true,
+      "delete": false
+    },
+    {
+      "name": "actor_definition_hash",
+      "path": [
+        "actor",
+        "definition_hash"
+      ],
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+      "delete": false
+    },
+    {
+      "name": "actor_scheduled_for",
+      "path": [
+        "actor",
+        "scheduled_for"
+      ],
+      "value": "2026-12-31T00:00:00.000000Z",
+      "delete": false
+    },
+    {
+      "name": "physical_uptime_ms",
+      "path": [
+        "physical_session",
+        "uptime_ms"
+      ],
+      "value": true,
+      "delete": false
+    },
+    {
+      "name": "physical_boot_id",
+      "path": [
+        "physical_session",
+        "boot_id"
+      ],
+      "value": "FFFFFFFFFFFFFFFF",
+      "delete": false
+    },
+    {
+      "name": "physical_edge_session",
+      "path": [
+        "physical_session",
+        "edge_session"
+      ],
+      "value": "invalid",
+      "delete": false
+    }
+  ]
+}

@@ -11,6 +11,7 @@ from .sync_v1 import SyncContractError, _require_boot_id, _require_key, _require
 
 
 SCHEMA = "hydrobox.local-command-registration.v2"
+TIMED_SCHEMA = "hydrobox.local-command-registration.v3"
 _FIELDS = {"schema", "device_key", "command_uuid", "actuator_key", "command_key",
            "target_state", "admitted_at", "ttl_ms", "physical_session", "actor",
            "authority_change_uuid"}
@@ -22,9 +23,17 @@ def command_id(execution_uuid: str) -> str:
 
 
 def validate_registration(value: object, *, expected_device_key: str | None = None) -> None:
+    _validate_fact(value, expected_device_key=expected_device_key, timed=False)
+
+
+def validate_timed_registration(value: object, *, expected_device_key: str | None = None) -> None:
+    _validate_fact(value, expected_device_key=expected_device_key, timed=True)
+
+
+def _validate_fact(value: object, *, expected_device_key: str | None, timed: bool) -> None:
     try:
-        _fields(value, _FIELDS)
-        if value["schema"] != SCHEMA:
+        _fields(value, (_FIELDS - {"target_state"}) | {"duration_ms"} if timed else _FIELDS)
+        if value["schema"] != (TIMED_SCHEMA if timed else SCHEMA):
             _invalid()
         _require_key(value["device_key"], "device_key")
         if expected_device_key is not None and value["device_key"] != expected_device_key:
@@ -32,9 +41,14 @@ def validate_registration(value: object, *, expected_device_key: str | None = No
         _require_uuid(value["command_uuid"], "command_uuid")
         _require_uuid(value["authority_change_uuid"], "authority_change_uuid")
         if (not isinstance(value["actuator_key"], str) or value["actuator_key"] not in REVERSIBLE_ACTUATORS
-                or value["command_key"] != "set_state"):
+                or value["command_key"] != ("run_for" if timed else "set_state")):
             _invalid()
-        _integer(value["target_state"], 0, 1)
+        if timed:
+            _integer(value["duration_ms"], 1000, 86_400_000)
+            if value["duration_ms"] % 1000:
+                _invalid()
+        else:
+            _integer(value["target_state"], 0, 1)
         _integer(value["ttl_ms"], 100, 60_000)
         admitted = parse_calendar_utc(value["admitted_at"])
         # Reject expiration overflow here rather than letting adapters normalize it.
@@ -68,6 +82,20 @@ def intent_hash(registration: object) -> str:
 
 def validate_receipt(receipt: object, *, registration: object) -> None:
     digest = intent_hash(registration)
+    _fields(receipt, {"command_uuid", "status", "intent_hash", "registered_at"})
+    if (receipt["command_uuid"] != registration["command_uuid"]
+            or receipt["status"] not in ("registered", "duplicate") or receipt["intent_hash"] != digest):
+        _invalid()
+    _utc(receipt["registered_at"])
+
+
+def timed_intent_hash(registration: object) -> str:
+    validate_timed_registration(registration)
+    return hashlib.sha256(canonical_json(registration).encode("ascii")).hexdigest()
+
+
+def validate_timed_receipt(receipt: object, *, registration: object) -> None:
+    digest = timed_intent_hash(registration)
     _fields(receipt, {"command_uuid", "status", "intent_hash", "registered_at"})
     if (receipt["command_uuid"] != registration["command_uuid"]
             or receipt["status"] not in ("registered", "duplicate") or receipt["intent_hash"] != digest):

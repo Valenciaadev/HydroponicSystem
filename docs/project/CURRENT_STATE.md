@@ -5,6 +5,136 @@ DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicaci
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
 Última consulta:58%5h/43% semanal; bloque consumidor/productor verificado y listo para push. Ver CODEX_AUTONOMOUS_POLICY.md.
 
+## CI proveedora v3 confirmada — 2026-11-05
+
+Web713e67e91239fb189c09a3ae6d40fe0e0989417c / Web baseline42012601410
+COMPLETED SUCCESS exacto. Consumidor Desktop fija ese proveedor y conserva v1/v2.
+Listo para commit/push normal con contexto y pruebas arriba; guardar SHA/runID
+luego. Pregunta funcional pendiente impide admisión/arbitraje físicos, no este
+checkpoint de historia. Core11/SQLite14 sin otra migration. No hardware/DB real.
+
+## Consumidor temporizado v3 listo para checkpoint — 2026-11-05
+
+Pin local Web713e67e91239fb189c09a3ae6d40fe0e0989417c;14 root guards PASS2.375s,
+17 comprobaciones espejo PASS. Suite Edge734 cada plataforma y Laravel679
+finales PASS; MariaDBLinux50/362 yWindows11/109 PASS. Detalle/logs abajo y en
+DESKTOP_TIMED_CALENDAR_FACT_SYNC.md. No tareas de prueba locales pendientes.
+
+Nuevo consumidor usa misma cola/SDK, conservando historia tras reiniciar y al
+fallar escritura de recibo;0 intentos físicos. La admisiónrun_for sigue cerrada,
+con prueba explícita sender/sesión sin llamadas. Pregunta funcional pendiente.
+Preparar commit normal/contexto; esperar CI propia de Web713e67e antes del push.
+No usar verde de d8e6cbd. Sin migraciones reales/otra arquitectura/hardware.
+
+## Publicación proveedor temporizado v3 — 2026-11-05
+
+Web713e67e91239fb189c09a3ae6d40fe0e0989417c publicado origin/feature-valencia,
+ls-remote coincide. CI nueva aún no aparece en consulta inmediata; obtener runID
+por SHA exacto y no atribuirle verde de d8e6cbd. Web quedó limpio. Cuota37%5h/40%
+semanal. Desktop consumidor v3 todavía local sin commit/push; guardar pin a713e67e
+y guardas antes de publicarlo, tras comprobar CI proveedora. No pruebas locales
+en vuelo. La elección de arbitraje físico sigue pendiente; transporte de historia
+no decide ni admite órdenes. Nada de hardware/DB persistente/servidor tocado.
+
+## Checkpoint previo a proveedor temporizado v3 — 2026-11-05
+
+Unidad datos v3 terminada/verificada localmente (sin admisión/arbitraje físicos):
+Laravel679/5621 PASS36.17s; MariaDB Windows11/109 PASS13.71s y LinuxAll50/362
+PASS277.00s con mismos límites y concurrencia real. Linux solo warning de cache
+Pest readonly, exit0. Edge734 enumeradas cada plataforma: Windows679 ejecutadas/
+55 skips PASS103.753s; Linux725 ejecutadas/9 skips PASS38.845s. Python33 focales
+PASS1.342s;17 verificaciones espejo, Mobile28 operaciones y13 guards previos PASS.
+Pint/diff checks PASS. No pruebas en vuelo; logs .artifacts/timed-calendar-*.
+
+Orden próximo: publicar Web con su README/contexto, guardar SHA/runID y comprobar
+su CI; actualizar pin/guarda v3 Desktop a ese SHA, publicar consumidor con contexto
+normal. No atribuir verde de d8e6cbd al nuevo proveedor. FuenteCore11/SQLite14 sin
+otra migración. Pregunta de conflicto temporizado aún pendiente; NO implementar
+selección ni admisión física hasta respuesta. No hardware/DB real/servidor tocados.
+Cuota última38%5h/40% semanal. No pausa manual; autorización ordinaria DEC-099.
+
+## Hechos temporizados completos localmente; pruebas en vuelo — 2026-11-05
+
+Receptor Webv3 y consumidor Edge de METADATA implementados en mismo flujo:
+Core11 sin otra migración, SQLite14 sin cambio; duración/definición originales,
+registro/autoridad y recibos. submit_calendar aún rechaza run_for antes de tocar
+sender/sesión; metadata no admite I/O. Prueba específica tras reiniciar:0 intentos
+físicos y mocks sin llamadas. Python33 focales PASS1.342s; se corrigió solo una
+aserción de fixture FakeCentralApi (la lista guarda registro directo, no wrapper).
+
+Documento DESKTOP_TIMED_CALENDAR_FACT_SYNC.md creado; espejos v3 añadidos al
+guard (17 comprobaciones), futura ruta CI y tests. Pregunta de arbitraje temporizado
+sigue sin respuesta; no asumir opción predeterminada. Código nuevo SIN COMMIT.
+
+En vuelo: Laravel session54548, MariaDB Linux perfilAll session61240, EdgeWindows
+session67271 y Linux nativo session54945. Logs .artifacts/timed-calendar-*-20261105.log,
+tar nativo incluye services/ tracked y archivos v3 nuevos explícitos. MariaDBWindows
+11/109 PASS13.71s; API/OpenAPI48/1579 PASS1.98s. Leer resultados antes de publicar.
+Cuota última41%5h/41% semanal. Provider set_state3be28d3 CI42007216320 SUCCESS.
+
+## Productor set_state con CI confirmada; v3 en preparación — 2026-11-05
+
+Desktop3be28d3ab30cd261a2e1b8d1d3e1061401c35579 / Ecosystem42007216320
+COMPLETED SUCCESS exacto. Proveedores previos Core117ed3178/42002982303 y
+Webd8e6cbd/42003117571 también SUCCESS. No CI en vuelo de esos commits.
+
+Web LOCAL ya recibe hechos v3 temporizados explícitos en MISMA ruta/registro:
+duration_ms en comando pendiente y segundos lógicos enteros en ejecución
+histórica; sin MQTT/feed/estado/ACK físicos. V1/v2 cerrados. Sin migración Core
+adicional, usa columnas Core11 existentes. API/OpenAPI/contratos48/1579 PASS1.98s;
+MariaDB11/109 PASS13.71s Windows, incluidos dos writers iguales/conflictivos para
+v2 yv3, rollback último write y duración/precisión. Pendientes suite Laravel
+completa/Linux y revisión antes de publicar. Nuevo código Web/Desktop SIN COMMIT.
+
+La pregunta funcional sigue PENDIENTE: dos temporizadas con duración distinta
+mismo actuador/instante (omitir ambas / menor / mayor) y OFF vence temporizada.
+No implementar decisiones físicas dependientes sin respuesta. Datos/calibración
+provisionales nunca se copian. Se puede completar transporte/store de HECHOS con
+misma autoridad/registro original; metadata sola continúa sin admisión física.
+Cuota última45%5h/41% semanal; consultar antes del siguiente bloque costoso/push.
+
+## Siguiente unidad local: hechos temporizados v3 — 2026-11-05
+
+Publicación anterior3be28d3 / Ecosystem42007216320 aún pendiente; consultar SHA
+exacto. Webd8e6cbd /42003117571 y Core117ed3178 /42002982303 SUCCESS.
+
+Auditoría confirma run_for para fan/water_pump/led_lamp ya pertenece a Automation
+v1 aceptada; dosificadoras EXIGEN nutrient_dose/calibración (no temporizadores
+provisionales de services/dosing_service.py). La entrada actual Edge/Web v2
+solo admite set_state. Preparado LOCAL purov3 con duration_ms entero múltiplo1000,
+1000..86400000, mismo actor/autoridad/UUID originales; formato v1/v2 cerrado.
+Métodos nuevos validate_timed_registration/validateTimed, hashes/recibos y fixtures
+espejo tres positivos/36 mutaciones. Python17 focales PASS0.042s, PHP29/280 PASS
+1.83s, incluido endpoint actual que TODAVÍA rechaza v3. No SQL/ruta/dispatch v3
+activados por esta preparación. Cambios nuevos Web/Desktop SIN COMMIT.
+
+Pregunta funcional PENDIENTE enviada por request_user_input_async: al coincidir
+Apagar con temporizada se propuso que gane Apagar; si coinciden dos temporizadas
+con duraciones diferentes, opciones omitir ambas y avisar / más corta / más larga.
+Ninguna opción es respuesta o autorización por defecto. No implementar arbitraje
+ni admisión física dependientes de esa elección hasta respuesta explícita.
+Mientras tanto se puede completar receptor de hechos históricos v3 en MISMA API,
+almacenando duration_ms/duration_seconds en columnas ya existentes, sin despachar.
+Eso es independiente de elegir el ganador: historia no es control físico.
+No ampliar Smart Rules ni dosificación ni inventar calibración/hardware.
+
+## Publicación consumidor y productor — 2026-11-05
+
+Desktop origin/feature/db-v2 confirmado por ls-remote:
+3be28d3ab30cd261a2e1b8d1d3e1061401c35579 (productor original / SQLite14),
+incluye b8ef3e2eecb667aa4e5a8de3a3f169915c808334 (sobres v2/pin Web).
+Push autorizado DEC-099, sin force. No hubo cambios adicionales en Web/Mobile.
+CI nueva Ecosystem42007216320 IN_PROGRESS sobre SHA3be28d3 exacto.
+No atribuirle verde del proveedor Core117ed3178/42002982303 SUCCESS.
+Webd8e6cbd/42003117571 SUCCESS. Cuota real57%5h/43% semanal.
+
+Todo código de esta unidad publicado; solo este contexto post-push quedará local
+para el próximo checkpoint normal. Suites724 por plataforma PASS (Windows55 skips,
+Linux9),13 guards y15 comprobaciones espejo PASS; detalles/logs abajo. Sin tareas
+locales de test en vuelo. Siguiente: verificar CI y auditar acciones de calendarios/
+composición/retiro legacy antes de modificar runtime. #27 abierta, A19–A21 después.
+Ninguna DB persistente/hardware/Jetson/servidor alterados; Core11/SQLite14 canónicos.
+
 ## Checkpoint final previo a push consumidor/productor — 2026-11-05
 
 Proveedores confirmados SUCCESS sobre SHA exactos: Core117ed31785043ea7400a734e0939642606c636e714

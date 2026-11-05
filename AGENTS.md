@@ -137,6 +137,17 @@ Mantener namespace batch separado e historia
 original del ganador. No relajar v1 ni representar omisión como command/ACK. Ver
 DESKTOP_CALENDAR_OMISSION_SYNC_DESIGN.md y CURRENT_STATE para SHA/CI/siguiente.
 
+## Historial temporizado v3 preparado — 2026-11-05
+
+Formato explícito para run_for de los tres actuadores reversibles; no relajar
+v1/v2 ni usar set_state ficticio. Mismo store/outbox/Sync/HTTPS, definición,
+duración, autoridad y recibos originales. Receptor Web usa columnas Core11
+existentes; SQLite14 intacto. Metadata no entra a admisión ni recuperación física:
+submit_calendar sigue bloqueando run_for antes de sender/sesión. Decisión sobre
+arbitraje temporizado pendiente del usuario; no asumir respuesta preseleccionada.
+No ampliar dosing/Smart Rules ni copiar calibraciones provisionales. Ver
+DESKTOP_TIMED_CALENDAR_FACT_SYNC.md y CURRENT_STATE para pruebas/SHA/CI exactas.
+
 ## Protección vigente
 
 - Los antiguos puertos temporales de `main.py` fueron retirados con el flujo

@@ -122,6 +122,22 @@ class HttpsCentralApiTests(unittest.IsolatedAsyncioTestCase):
         value = json.loads(path.read_text())["valid"][0]["change"]
         return {**value, "site_key": "university-lab"}
 
+    async def test_timed_history_uses_same_endpoint_and_preserves_the_duration_without_dispatch(self):
+        path = Path(__file__).parents[3] / "protocol/local-command/v3/golden_registrations.json"
+        for case in json.loads(path.read_bytes())["valid"]:
+            for status, code in (("registered", 201), ("duplicate", 200)):
+                receipt = {**case["receipt"], "status": status}
+                opener = FakeOpener(FakeResponse(_success(receipt), status=code))
+                adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+                await adapter.connect()
+                self.assertEqual(await adapter.register_local_command(case["registration"], site_key="university-lab"), receipt)
+                request, timeout = opener.requests[0]
+                self.assertTrue(request.full_url.endswith('/api/v1/sites/university-lab/sync/local-commands'))
+                self.assertEqual(request.get_header('Idempotency-key'), case['registration']['command_uuid'])
+                self.assertEqual(json.loads(request.data), case['registration'])
+                self.assertEqual(timeout, 9)
+                await adapter.close()
+
     async def test_explicit_v2_batches_use_same_authenticated_endpoint_without_downgrade(self):
         path = Path(__file__).parents[3] / "protocol/sync/v2/fixtures/golden_batches.json"
         for case in json.loads(path.read_bytes())["valid"]:

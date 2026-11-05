@@ -25,6 +25,14 @@ class ContractMirror:
 
 MIRRORS = (
     ContractMirror(
+        "Timed calendar registration schema", "desktop", "protocol/local-command/v3/contract.schema.json",
+        "web", "docs/sync/local-command/v3/contract.schema.json",
+    ),
+    ContractMirror(
+        "Timed calendar registration fixtures", "desktop", "protocol/local-command/v3/golden_registrations.json",
+        "web", "docs/sync/local-command/v3/golden_registrations.json",
+    ),
+    ContractMirror(
         "Sync v2 schema", "desktop", "protocol/sync/v2/contract.schema.json",
         "web", "docs/sync/v2/contract.schema.json",
     ),

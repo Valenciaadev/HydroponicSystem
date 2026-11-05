@@ -9,6 +9,12 @@ Productor Edge preparado y verificado:724 pruebas por plataforma; SQLite14 solo
 índice para recuperación. Runner global pendiente, sin hardware/DB real tocados.
 SHA/CI/siguiente en CURRENT_STATE y DESKTOP_CALENDAR_OMISSION_SYNC_DESIGN.md.
 
+Historial temporizado v3 preparado en mismo receptor/Sync: duración entera y
+original, sin otra migration Core/SQLite, sin permiso de actuación física.
+734 pruebas Edge por plataforma y679 Laravel PASS. Arbitraje/admisión run_for
+pendientes de elección funcional, además de dosing/calibración/HIL/composición.
+No declarar A17 terminado por metadata. Detalle DESKTOP_TIMED_CALENDAR_FACT_SYNC.md.
+
 **Arbitraje OFF y omisiones locales verificados2026-11-04.**
 Selector determinista y revisión del conjunto dentro del escritor existente;
 ganador/cursor/reservas/intento/omisiones atómicos. Journal original y vínculo de
