@@ -44,7 +44,7 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.
 - MariaDB 10.6; DB v2 canónica `hydrobox`; fuente de verdad SQL en `database/`.
 - Domains 1–7 están implementados sobre DB v2; el Core canónico está en schema
-  version 11 (Sync v2/omisiones lógicas; ingreso físico v2 integrado con peer simulado). Una DB DEV existente puede permanecer en una versión anterior hasta
+  version 12 (Sync v2/omisiones temporizadas; ingreso físico v2 integrado con peer simulado). Una DB DEV existente puede permanecer en una versión anterior hasta
   aplicar sus migrations de forma explícita y no destructiva.
 - HD-016 añade alertas durables y ACK humano. `open`, `acknowledged` y
   `resolved` son estados distintos; ACK humano no resuelve ni equivale a ACK
@@ -151,6 +151,18 @@ Selector y resolución local/journal preparados; no admisión/runner run_for aú
 Mezcla ON indefinido/temporizada sin OFF sigue sin definir.
 No ampliar dosing/Smart Rules ni copiar calibraciones provisionales. Ver
 DESKTOP_TIMED_CALENDAR_FACT_SYNC.md y CURRENT_STATE para pruebas/SHA/CI exactas.
+
+## Core12: omisión temporizada explícita
+
+Solo CHECK de payload_version de sync_ingest_events:2 exclusivamente para
+omisión,1 intacto. Fresh34 tablas/1 vista y upgrade11 real verificados25 casos;
+cadenas históricas vigentes verificadas. Migration012 requiere despliegue/DB
+real autorizado, no aplicación automática. Receptor/SDK payload2 pueden estar
+locales todavía: leer CURRENT_STATE antes de publicar productor o activar
+admisión. Ver DESKTOP_TIMED_OMISSION_SYNC_DESIGN.md; conflicto sin ganador no
+es comando ni ACK. Core conserva techo de versión, no archivo de definiciones
+antiguas; distinguir hechos originales declarados por Edge de comprobación de
+registro/autoridad inmutables de un ganador. No reinterpretar acción actual.
 
 ## Protección vigente
 

@@ -1,14 +1,18 @@
 # HydroBox Database
 
-Base de datos oficial de HydroBox DB v2, actualmente en Core schema version 10.
+Base de datos oficial de HydroBox DB v2, actualmente en Core schema version12.
 
-Core10 amplía únicamente el CHECK de tipos/agregados Sync para aceptar
-`command.rejected` como `command`; conserva las 34 tablas y una vista.
-Upgrade explícito desde Core9: `core/migrations/010_command_rejections.sql`.
-Verificación aislada fresh/upgrade con CHECK v9 real:
-`scripts/verify/verify-command-rejections.ps1`. El DDL MariaDB no es rollback
-transaccional. No auto-migrar DB existente; instalar/verificar Core10 y receptor
-compatible antes de publicar rechazos Edge. No activa envío físico ni WRITE.
+Core11 agregó batch Sync2 y tipo lógico de omisión. Core12 modifica únicamente
+el CHECK payload_version de sync_ingest_events:1 sigue válido;2 se admite solo
+para automation.occurrence_omitted. Conserva34 tablas y una vista. No columnas
+nuevas, comando ni ACK para registrar conflicto lógico de calendarios.
+Upgrade explícito11→12: core/migrations/012_timed_automation_omissions.sql.
+Verificación aislada fresh/upgrade con CHECK11 real:
+scripts/verify/verify-timed-automation-omissions.ps1 (25 comprobaciones).
+El DDL MariaDB no es rollback transaccional; no auto-migrar bases existentes.
+Instalar Core12 y receptor compatible antes de publicar payload2 desde Edge.
+Ver DESKTOP_TIMED_OMISSION_SYNC_DESIGN.md en docs/project desde raíz Desktop;
+SQL preparado no habilita admisión física, runner ni despliegue.
 
 Este directorio contiene la definición reproducible del dominio compartido de HydroBox y constituye la fuente de verdad para el esquema Core de la plataforma.
 
@@ -16,7 +20,7 @@ Este directorio contiene la definición reproducible del dominio compartido de H
 
 HydroBox DB v2 utiliza la base de datos `hydrobox`. “DB v2” identifica
 el fresh restart del proyecto; la versión evolutiva actual del esquema Core
-es 9. Una DB existente no se migra automáticamente.
+es12. Una DB existente no se migra automáticamente.
 
 El Core inicial está compuesto por:
 

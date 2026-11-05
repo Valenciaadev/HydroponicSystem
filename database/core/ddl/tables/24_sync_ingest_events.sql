@@ -91,7 +91,10 @@ CREATE TABLE `sync_ingest_events` (
         ),
 
     CONSTRAINT `sync_ingest_events_ck_payload_version`
-        CHECK (`payload_version` = 1),
+        CHECK (
+            `payload_version` = 1
+            OR (`payload_version` = 2 AND `event_type` = 'automation.occurrence_omitted')
+        ),
 
     CONSTRAINT `sync_ingest_events_ck_event_type_aggregate`
         CHECK (

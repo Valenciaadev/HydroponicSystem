@@ -38,6 +38,8 @@ ADD CONSTRAINT sync_ingest_events_ck_event_type_aggregate CHECK (
  OR (event_type='nutrient.applied' AND aggregate_type='nutrient_application')
  OR (event_type='device.health_reported' AND aggregate_type='device'));
 DELETE FROM schema_versions WHERE version_number>=10;
+ALTER TABLE sync_ingest_events DROP CONSTRAINT sync_ingest_events_ck_payload_version,
+ADD CONSTRAINT sync_ingest_events_ck_payload_version CHECK(payload_version=1);
 ALTER TABLE sync_ingest_batches DROP CONSTRAINT sync_ingest_batches_ck_payload_version,
 ADD CONSTRAINT sync_ingest_batches_ck_payload_version CHECK(payload_version=1);
 '@

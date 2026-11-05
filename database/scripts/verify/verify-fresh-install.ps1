@@ -1,7 +1,7 @@
 param(
     [string]$ContainerName = "hydrobox-mariadb-dev",
-    [ValidateSet(7, 8, 9, 10, 11)]
-    [int]$SchemaVersion = 11
+    [ValidateSet(7, 8, 9, 10, 11, 12)]
+    [int]$SchemaVersion = 12
 )
 
 Set-StrictMode -Version Latest

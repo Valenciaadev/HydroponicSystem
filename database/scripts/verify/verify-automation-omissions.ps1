@@ -50,7 +50,9 @@ foreach ($mode in @('fresh', 'upgrade')) {
             $old = Get-Content (Join-Path $DatabaseRoot 'core/migrations/010_command_rejections.sql') -Raw
             $old = $old.Substring($old.IndexOf('ALTER TABLE'))
             $old = $old.Substring(0, $old.IndexOf('INSERT INTO'))
-            Invoke-OmissionSql "USE hydrobox; $old DELETE FROM schema_versions WHERE version_number=11;
+            Invoke-OmissionSql "USE hydrobox; $old DELETE FROM schema_versions WHERE version_number>=11;
+                ALTER TABLE sync_ingest_events DROP CONSTRAINT sync_ingest_events_ck_payload_version,
+                ADD CONSTRAINT sync_ingest_events_ck_payload_version CHECK(payload_version=1);
                 ALTER TABLE sync_ingest_batches DROP CONSTRAINT sync_ingest_batches_ck_payload_version,
                 ADD CONSTRAINT sync_ingest_batches_ck_payload_version CHECK(payload_version=1);" | Out-Null
             & (Join-Path $DatabaseRoot 'scripts/verify/verify-fresh-install.ps1') -ContainerName $Container -SchemaVersion 10
@@ -73,12 +75,13 @@ SELECT sync_ingest_batch_id,sync_ingest_event_id,event_uuid,site_key,device_key,
             Invoke-OmissionSql "USE hydrobox; $event" 'sync_ingest_events_ck_event_type_aggregate'
             Invoke-OmissionSql (Get-Content (Join-Path $DatabaseRoot 'core/migrations/011_automation_omissions.sql') -Raw) | Out-Null
         }
-        Assert-OmissionSql 'SELECT COUNT(*),MAX(version_number) FROM schema_versions;' "11`t11"
+        $expectedVersion = if ($mode -eq 'upgrade') { "11`t11" } else { "12`t12" }
+        Assert-OmissionSql 'SELECT COUNT(*),MAX(version_number) FROM schema_versions;' $expectedVersion
         Assert-OmissionSql $history $before
         Invoke-OmissionSql "USE hydrobox; $batch $event" | Out-Null
         Assert-OmissionSql 'SELECT COUNT(*),MAX(occurred_at) FROM sync_ingest_events;' "2`t2026-11-04 14:30:01.000001"
         Invoke-OmissionSql ("USE hydrobox; " + $batch.Replace(',2,1,', ',3,1,')) 'sync_ingest_batches_ck_payload_version'
-        Invoke-OmissionSql ("USE hydrobox; " + $event.Replace("2,'automation.occurrence_omitted',1", "3,'automation.occurrence_omitted',2")) 'sync_ingest_events_ck_payload_version'
+        Invoke-OmissionSql ("USE hydrobox; " + $event.Replace("2,'automation.occurrence_omitted',1", "3,'device.health_reported',2").Replace("'automation_execution'", "'device'")) 'sync_ingest_events_ck_payload_version'
         Invoke-OmissionSql ("USE hydrobox; " + $event.Replace("2,'automation.occurrence_omitted'", "3,'automation.occurrence_omitted'").Replace("'automation_execution'", "'command'")) 'sync_ingest_events_ck_event_type_aggregate'
         Invoke-OmissionSql ("USE hydrobox; " + $event.Replace("2,'automation.occurrence_omitted'", "3,'unknown.event'")) 'sync_ingest_events_ck_event_type_aggregate'
         Assert-OmissionSql 'SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=''hydrobox'' AND TABLE_TYPE=''BASE TABLE'';' '34'
@@ -97,4 +100,4 @@ SELECT sync_ingest_batch_id,sync_ingest_event_id,event_uuid,site_key,device_key,
         }
     }
 }
-Write-Host "PASS: Core11 fresh and real Core10 upgrade ($Checks checks)."
+Write-Host "PASS: Core12 fresh omissions and real Core10-to-11 upgrade ($Checks checks)."

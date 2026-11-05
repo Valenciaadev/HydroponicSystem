@@ -5,6 +5,87 @@ DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicaci
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
 Última consulta:91%5h/35% semanal; DEC-100 local verificada, previo a publicación. Ver CODEX_AUTONOMOUS_POLICY.md.
 
+## Core12 SQL listo para checkpoint separado — 2026-11-05
+
+Solo SQL fuente/verificadores/documentación entran al próximo commit/push:
+CHECK payload_version2 exclusivamente para omisión; seed/default/fresh12;
+25 fresh/upgrade11,27 autoridad,35 rechazos,24 omisionesv1 y45 registro local
+PASS en DB efímeras, originales preservados. Primer error de version_key largo
+corregido a core-v12-timed-omissions; no columna ampliada. Sin DB real tocada.
+
+Los SDK/espejos/receptor/tests Web payload2 siguen LOCALES SIN COMMIT y se
+excluyen de ese checkpoint SQL. NO publicar consumidor con proveedor viejo.
+Pin Ecosystem permanece Web713e67e compatible con Core12/omisión v1; CI del
+checkpoint SQL comprobará exactamente ese HEAD, sin archivos WIP de SDK.
+35 receptor focal/557 PASS;18 SDK Python PASS;25 contrato/API PHP520 PASS.
+14 MariaDBWindows nuevos/159 PASS13.07s. Receptor aún necesita perfilAllLinux,
+Laravel/Edge completos, drift/fixtures y docs antes de proveedor Web/CI/pin.
+CI e90ce9c/42058623416 SUCCESS exacto. Cuota72%5h/32% semanal última.
+Siguiente: publicar SOLO Core12 probado, guardar SHA/CI, continuar proveedor
+local y finalmente SDK/productor. No comando/ACK ficticio; #27 OPEN/A19 después.
+
+## Proveedor temporizado local en verificación — 2026-11-05
+
+CI e90ce9cc03751f2a6c4471653a4ed98470a3fceb/42058623416 COMPLETED SUCCESS
+exacto. Nuevo trabajo SIN COMMIT en Web y Desktop (no pin publicado aún):
+Core12 CHECK cerrado y receptor Web payload2 en Sync existente; proyección
+run_for skipped sin comando propio/ACK, sin ganador para duration_conflict.
+Con ganador valida registro v2/v3/autoridad/ocurrencia originales; sin ganador
+valida versión conocida y coherencia del testigo declarado por Edge, no un
+archivo central inexistente de definiciones históricas. Diseño aclara ese límite.
+
+Core12 fresh/upgrade11:25 PASS. Cadena autoridad27/rechazos35/omisiones v1 24/
+v2 25 PASS; local-registration45 PASS.7121/68271/23566 terminadas exit0; logs
+.artifacts/timed-omission-core*. Primer fallo version_key largo corregido sin
+ampliar columna; clave core-v12-timed-omissions. No DB persistente tocada.
+Receptor focal35/557 PASS2.56s; primeras2 fallas fueron fixtures (LED ausente y
+baseline outbox2), corregidas sin relajar código/validadores. Logs api-focused*.
+
+Contrato Python/PHP y7 válidos/71 negativos espejados. Sync2 schema/11 batches
+LOCAL ampliados explícitamente para evento payload2; v1 untouched. SDK Python
+acepta2 explícito, mapper/outbox todavía no PRODUCEN payload2. Falta verificar
+nuevos headers, suite Laravel/Edge finales, concurrencia MariaDB v2 y rollback,
+Pint/contratos API y pin proveedor antes de publicar consumidor. Productor de
+conflictos/omisiones temporizadas aún pendiente, igual que ingreso/runner run_for.
+No SQL/SDK/newcontract parcial en push. #27 OPEN; A19–A21 siguen después de Desktop.
+
+## Payload temporizado puro/Core12 en preparación — 2026-11-05
+
+LOCAL SIN COMMIT: automation_omission_v2.py y PHP TimedAutomationOmission,
+espejos automation-omission/v2 con7 válidos/71 negativos y schema cerrado.
+12 Python PASS0.021s;12 PHP/354 aserciones PASS0.55s con compatibilidadv1.
+NO activados en SyncBatch/receptor/mapper. Diseño concreto en
+DESKTOP_TIMED_OMISSION_SYNC_DESIGN.md. Misma batch2, evento omisión payload2;
+conflicto usa testigo de distinta duración y correlation NULL, no ganador/ACK.
+
+Core12 LOCAL cambia SOLO CHECK de payload_version de evento (2 exclusivamente
+omisión); seed/fresh/default12 y upgrade012, scripts históricos adaptados.
+Primer verificador falló porque version_key excedía VARCHAR32; corregido a
+core-v12-timed-omissions sin ampliar columna.82007 terminó exit1, contenedor
+propio limpiado. Falta repetir y verificar toda cadena fresh/upgrades; logs
+.artifacts/timed-omission-core12-20261105.log. NO DB persistente modificada.
+
+Hallazgo auditado: Core no archiva todas las definiciones de calendario previas.
+Para conflicto sin ganador, acción/hash/versiones originales son hechos del
+Edge autenticado, no prueba central de versión vieja rehashada. No prometer
+esa comprobación; validar identidades/techo de versión/scope/coherencia y conservar
+originales. Con ganador comprobar registro/autoridad inmutables. No otra tabla
+histórica para este corte. Receptor aún NO implementado, admisión run_for cerrada.
+CI e90ce9c/42058623416 en seguimiento; no heredar verde del padre. Cuota85%5h/
+34% semanal última. Siguiente: pruebas Core12, receptor payload2 transaccional,
+PHP/MariaDB/Edge contratos y proveedor antes de consumidor. #27 OPEN.
+
+## DEC-100 local publicada — 2026-11-05
+
+Desktop e90ce9cc03751f2a6c4471653a4ed98470a3fceb publicado origin/feature/db-v2;
+ls-remote coincide. CI propia Ecosystem42058623416 IN_PROGRESS para ese SHA; no
+atribuir verde de0177a5f/42017417029. Suite768/plataforma y14 guards PASS; no tests
+locales en vuelo. Contexto post-push queda local para siguiente checkpoint normal.
+Cuota90%5h/35% semanal; sin pausa manual, decisiones funcionales ya registradas.
+Siguiente: diseño/contrato de historia temporizada explícita en Sync existente,
+Core temporal y proveedor Web antes del consumidor. No activar admisión run_for,
+crear ganador ficticio o publicar payload desconocido con mapper v1. #27 OPEN.
+
 ## DEC-100 local verificada; previo a publicación — 2026-11-05
 
 Selector y resolución durable sin ganador completos localmente;23 casos nuevos

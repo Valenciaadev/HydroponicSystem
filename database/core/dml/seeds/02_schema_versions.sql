@@ -75,4 +75,9 @@ VALUES
     11,
     'core-v11-automation-omissions',
     'Admite Sync v2 e historial lógico de omisiones sin órdenes ni ACK físicos.'
+),
+(
+    12,
+    'core-v12-timed-omissions',
+    'Admite historial temporizado de omisiones y conflictos sin crear evidencia física.'
 );
