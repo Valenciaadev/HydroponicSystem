@@ -99,6 +99,7 @@ VALUES ('80000000-0000-4000-8000-000000000000', 'mqtt.command.requested', 'actua
             Invoke-TestSql (Get-Content (Join-Path $DatabaseRoot 'core/migrations/008_local_command_registration.sql') -Raw) | Out-Null
             Invoke-TestSql (Get-Content (Join-Path $DatabaseRoot 'core/migrations/009_control_authority.sql') -Raw) | Out-Null
             Invoke-TestSql (Get-Content (Join-Path $DatabaseRoot 'core/migrations/010_command_rejections.sql') -Raw) | Out-Null
+            Invoke-TestSql (Get-Content (Join-Path $DatabaseRoot 'core/migrations/011_automation_omissions.sql') -Raw) | Out-Null
             Assert-TestSql "SELECT origin_key, status_key, target_state, requested_at, expires_at FROM actuator_commands WHERE actuator_command_id=800;" "central`tpending`t0`t2026-10-23 12:00:00.000000`t2026-10-23 12:00:05.000000"
             Assert-TestSql "SELECT payload, status_key, attempt_count FROM sync_outbox;" ('{"preserve":true}' + "`tpending`t0")
             Invoke-TestSql 'USE hydrobox; DELETE FROM sync_outbox; DELETE FROM actuator_commands WHERE actuator_command_id=800;' | Out-Null

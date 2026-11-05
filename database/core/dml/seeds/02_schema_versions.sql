@@ -70,4 +70,9 @@ VALUES
     10,
     'core-v10-command-rejections',
     'Admite rechazos previos al despacho en Sync sin inventar evidencia física.'
+),
+(
+    11,
+    'core-v11-automation-omissions',
+    'Admite Sync v2 e historial lógico de omisiones sin órdenes ni ACK físicos.'
 );

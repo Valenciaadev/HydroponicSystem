@@ -67,3 +67,50 @@ sin habilitar batch v2 en HTTP ni modificar SQL/Core10/SQLite13. Las pruebas deb
 mostrar que el endpoint/validator v1 actuales siguen rechazando el evento nuevo.
 Después implementar receptor y batch v2 compatibles explícitos según este diseño.
 Run_for/dosis, otras omisiones, retiro legacy, cámara/HIL y A19–A21 siguen pendientes.
+
+## Auditoría de puntos reales para la siguiente implementación
+
+- Core DDL: database/core/ddl/tables/23_sync_ingest_batches.sql limita el batch
+  a payload_version1; Core11 debe admitir IN(1,2). El CHECK de payload_version en
+  24_sync_ingest_events.sql permanece1, porque el payload del evento nuevo es su
+  primera versión. Ampliar además sync_ingest_events_ck_event_type_aggregate;
+  no otra tabla/columna. Actualizar fresh install, migration010→011 y verificadores.
+- 24_sync_ingest_events.event_payload LONGTEXT conserva cuerpo original y su
+  event_hash; usarlo para procedencia, no guardar solo motivo en ejecución.
+- 21_automation_executions.sql ya admite skipped con error_message no vacío,
+  started_at NULL y finished_at no NULL; preserva unicidad regla/instante y comando.
+  No ampliar estados ni inventar actuator_command_id por importar esta historia.
+- Web SyncController.store llama SyncBatch::validateEnvelope; SyncIngestRepository
+  vuelve a llamar validateSingleEvent por cada elemento y proyecta dentro de su
+  transacción con recibo. Seleccionar versión explícita en AMBOS puntos, dejando
+  v1 intacto. La proyección nueva queda en match existente, sin otro repositorio
+  de ingesta/servicio. Los elementos anteriores del batch v2 usan su validador v1.
+- UUID de batch v1 depende de dispositivo y lista ordenada de UUID de eventos.
+  V2 necesita namespace propio para que sobre diferente no colisione con v1.
+  UUID/recibos de eventos existentes se conservan entre batches; no reejecutarlos.
+- El contrato puro actual NO valida ganador/autoridad contra DB: esos vínculos
+  requieren receptor. No activar mapper/HTTP v2 por haber pasado36 contratos.
+
+Verificación del corte puro: PHP36/421 aserciones por plataforma, Python12 por
+plataforma, seis nuevos en cada lenguaje. Root12 guards/pins y13 espejos canónicos
+PASS, Mobile28 operaciones intactas. Contratos nuevos no debilitan v1: los tests
+comprueban rechazo actual y ausencia de registro de comando ficticio. Commits y
+CI exactas se registran en CURRENT_STATE. No SQL ni ejecución nuevos por esta auditoría.
+
+## Implementación local del receptor — 2026-11-05
+
+Core11 conserva34 tablas y las columnas actuales. Migration011 amplía SOLO
+CHECK de batch payload_version IN(1,2) y el par evento/aggregate de omisión;
+evento payload_version permanece1. Verificador propio crea fresh y restaura
+CHECK reales Core10 antes de upgrade;24 comprobaciones PASS, conservando cuerpo,
+hash, UUID, recibo y precisión históricos. Registro local fresh/upgradev7 también
+PASS45 checks. Toda prueba en contenedor propio tmpfs; DB persistente intacta.
+
+Web tiene receptor local en la MISMA ingesta, con batchv2 explícito y v1 intacto.
+Valida registro/autoridad/ocurrencia GANADORA originales y motivo; inserta skipped
+sin crear orden ni modificar estados/MQTT. SQLite45 API/338 aserciones PASS;
+suite Laravel670/5509 PASS; OpenAPI/contratos focales36/1406 PASS tras documentar
+la selección explícita. MariaDB Windows6 nuevas/59 aserciones PASS5.19s, incluidos
+rollback final y dos lotes diferentes concurrentes con mismo UUID y cuerpo igual
+o conflictivo. Ver resultados finales Linux/publicaciones en CURRENT_STATE.
+Productor Edge, selección HTTPv2 y runner NO compuestos por este bloque.

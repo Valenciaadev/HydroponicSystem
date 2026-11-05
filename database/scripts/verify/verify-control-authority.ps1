@@ -65,6 +65,7 @@ VALUES ('90000000-0000-4000-8000-000000000000','mqtt.command.requested','actuato
 '@ | Out-Null
             Invoke-AuthoritySql (Get-Content (Join-Path $DatabaseRoot 'core/migrations/009_control_authority.sql') -Raw) | Out-Null
             Invoke-AuthoritySql (Get-Content (Join-Path $DatabaseRoot 'core/migrations/010_command_rejections.sql') -Raw) | Out-Null
+            Invoke-AuthoritySql (Get-Content (Join-Path $DatabaseRoot 'core/migrations/011_automation_omissions.sql') -Raw) | Out-Null
             Assert-AuthoritySql 'SELECT COUNT(*) FROM control_authority_changes UNION ALL SELECT COUNT(*) FROM control_authority_heads UNION ALL SELECT COUNT(*) FROM command_authority_preconditions;' "0`n0`n0"
             Assert-AuthoritySql 'SELECT origin_key,status_key,target_state,requested_at,expires_at FROM actuator_commands WHERE actuator_command_id=900;' "central`tpending`t1`t2026-10-24 12:00:00.123456`t2026-10-24 12:01:00.654321"
             Assert-AuthoritySql 'SELECT payload,status_key,attempt_count FROM sync_outbox;' ('{"original":true}' + "`tpending`t0")
@@ -116,3 +117,4 @@ COMMIT;
 }
 Write-Host "PASS: authority storage fresh + v8 upgrade ($Checks checks)"
 & (Join-Path $PSScriptRoot 'verify-command-rejections.ps1') -Image $Image
+& (Join-Path $PSScriptRoot 'verify-automation-omissions.ps1') -Image $Image

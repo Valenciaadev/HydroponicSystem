@@ -37,7 +37,9 @@ ADD CONSTRAINT sync_ingest_events_ck_event_type_aggregate CHECK (
  OR (event_type='dosing_request.received' AND aggregate_type='dosing_request')
  OR (event_type='nutrient.applied' AND aggregate_type='nutrient_application')
  OR (event_type='device.health_reported' AND aggregate_type='device'));
-DELETE FROM schema_versions WHERE version_number=10;
+DELETE FROM schema_versions WHERE version_number>=10;
+ALTER TABLE sync_ingest_batches DROP CONSTRAINT sync_ingest_batches_ck_payload_version,
+ADD CONSTRAINT sync_ingest_batches_ck_payload_version CHECK(payload_version=1);
 '@
 $Insert = @'
 INSERT INTO sync_ingest_events
@@ -116,4 +118,4 @@ VALUES(1,UUID(),'site_main','edge_main',1,100,REPEAT('b',64));
         }
     }
 }
-Write-Host "PASS: fresh Core10 and real old-CHECK v9 upgrade ($Checks checks)."
+Write-Host "PASS: current fresh Core and real old-CHECK v9 upgrade ($Checks checks)."

@@ -44,7 +44,7 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.
 - MariaDB 10.6; DB v2 canónica `hydrobox`; fuente de verdad SQL en `database/`.
 - Domains 1–7 están implementados sobre DB v2; el Core canónico está en schema
-  version 10 (autoridad/rechazo Sync; ingreso físico v2 integrado con peer simulado). Una DB DEV existente puede permanecer en una versión anterior hasta
+  version 11 (Sync v2/omisiones lógicas; ingreso físico v2 integrado con peer simulado). Una DB DEV existente puede permanecer en una versión anterior hasta
   aplicar sus migrations de forma explícita y no destructiva.
 - HD-016 añade alertas durables y ACK humano. `open`, `acknowledged` y
   `resolved` son estados distintos; ACK humano no resuelve ni equivale a ACK
@@ -54,7 +54,7 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   dosing state machine solo como referencia transicional; `main.py`, Views y
   Services ya no lo importan ni ejecutan.
 - Views presentan; repositories persisten; services aplican dominio; Edge/Firmware ejecutan lo físico.
-- Edge SQLite v13 es independiente de Core v10: historial/recibos de autoridad
+- Edge SQLite v13 es independiente de Core v11: historial/recibos de autoridad
   en inbox/outbox/Sync existentes. La procedencia local_recovery histórica sola
   NO permite envío o recuperación física. Admisión local autenticada interna
   preparada en el mismo coordinador: solo set_state reversible; registro/autoridad/
@@ -128,10 +128,11 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
 ## Historia central de omisiones preparada, aún no activada
 
 Contrato puro de13 campos PHP/Python y fixtures/schema en automation-omission/v1.
-Sync v1 permanece cerrado y rechaza el tipo nuevo; no receptor/batch v2/Core11
-activados. Antes del productor: formato v2 explícito compatible en MISMO Sync,
-namespace batch separado y Core11/receptor temporal que conserva historia del
-ganador. No relajar v1 ni representar omisión como command/ACK. Ver
+Sync v1 permanece cerrado y rechaza el tipo nuevo. Core11 prepara solo los dos
+CHECK necesarios, verificado fresh/upgrade sobre DB efímera. Receptor/batchv2
+en worktree local hasta su publicación explícita registrada en CURRENT_STATE;
+no hay productor/runner compuesto. Mantener namespace batch separado e historia
+original del ganador. No relajar v1 ni representar omisión como command/ACK. Ver
 DESKTOP_CALENDAR_OMISSION_SYNC_DESIGN.md y CURRENT_STATE para SHA/CI/siguiente.
 
 ## Protección vigente

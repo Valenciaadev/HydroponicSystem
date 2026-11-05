@@ -112,7 +112,7 @@ FROM hydrobox.sync_outbox
 
 UNION ALL
 
-SELECT 'schema_versions', COUNT(*), 10
+SELECT 'schema_versions', COUNT(*), 11
 FROM hydrobox.schema_versions
 
 UNION ALL
@@ -197,5 +197,5 @@ UNION ALL
 SELECT
     'current_schema_version',
     COALESCE(MAX(version_number), 0),
-    10
+    11
 FROM hydrobox.schema_versions;

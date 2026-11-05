@@ -3,9 +3,84 @@
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última consulta anterior:16%5h/51% semanal. Ver CODEX_AUTONOMOUS_POLICY.md.
+Última consulta:78%5h/46% semanal; preparación de publicación Core11/receptor. Ver CODEX_AUTONOMOUS_POLICY.md.
 
-**Contrato puro de omisiones preparado LOCAL — 2026-11-04.**
+## Checkpoint previo a publicación Core11 — 2026-11-05
+
+Core11 terminado localmente: únicamente dos CHECK ampliados,34 tablas/columnas
+intactas y versionado/migration011 explícitos. Fresh/upgrade Core10:24 checks PASS;
+regresión registro fresh/upgradev7:45 PASS; autoridad fresh/upgradev8:27 PASS;
+rechazos fresh/upgradev9:35 PASS. Logs .artifacts/omission-*-20261105.log.
+Todo contra contenedores propios efímeros; ninguna DB persistente migrada.
+
+Orden de publicación aprobado por DEC-099:1) Desktop SOLO Core11/SQL/contexto,
+con CI usando Webe09eb87 anterior;2) receptor Web;3) contratos Python/mirrors y
+pin proveedor Desktop. El código receptor y consumidor ya está en worktrees pero
+queda FUERA del primer commit SQL. No confundirlo con fuente publicada o runtime.
+
+Receptor local en misma API/ingesta, batchv2 namespace propio y v1 intacto:
+suite Laravel670/5509 PASS50.03s; API focal45/338 PASS3.28s; OpenAPI/contratos
+final36/1406 PASS1.26s; MariaDB Windows6 nuevas/59 PASS5.19s y Linux44/298 PASS
+265.18s (perfil All con previas). Concurrencia real duplicado/conflicto, rollback
+final, cuerpos originales, regla editada/baja y autoridad posterior verificados.
+Linux Pest solo advierte cache readonly, exit0. Python11 contratos v1/v2 PASS
+0.032s Windows/0.022s Linux nativo; root12 guards y15 verificaciones espejo PASS,
+Mobile28 operaciones intactas. Pint/diff checks PASS. Productor/runner inactivos.
+
+Faltan: commits/push/CI de cada SHA, pin proveedor y guarda explícita de receptor
+v2 antes de publicar consumidor; después productor original ordenado, no replay.
+#27/Fase31 OPEN; A19–A21 después de Desktop. No pausa manual, push ordinario
+ya autorizado. Ningún hardware/Jetson/servidor/deploy ni base real alterados.
+
+## Reanudación2026-11-05
+
+Usuario confirma cuota restaurada y autoriza continuar. Lectura real98%5h/50%
+semanal; sin pausa manual. Git coincide con checkpoint: Desktop3ac352a/Webe09eb87
+publicados; únicamente dos .md de continuidad modificados, preservados. CI final
+Ecosystem41940295601 SUCCESS sobre3ac352a exacto (verify-spine SUCCESS).
+No repetir pruebas anteriores ni publicar solo el documento para generar otra CI.
+Siguiente unidad: batch v2 explícito, Core11/receptor lógico de omisiones en la
+misma API/ingesta, conservando v1 cerrado; pruebas solo SQLite memoria/MariaDB
+canónico efímero, sin activar productor/runner/hardware ni migrar DB persistente.
+
+## Parada segura por cuota — 2026-11-04 18:20:44 America/Mexico_City
+
+Última lectura real:10% restante5h y50% semanal. DEC-099 obliga detener trabajo
+nuevo; no es una pausa manual «para» ni un bloqueo de producto. No iniciar nuevas
+ediciones funcionales/tests/push después de esta lectura. No prometer monitor
+local tras cerrar/suspender la laptop. Al reanudar consultar cuota otra vez.
+
+HEAD/ramas publicados y remotos comprobados:
+- Desktop origin/feature/db-v2:3ac352a68322e2f753ac538dfbb32913b9538754.
+- Web origin/feature-valencia:e09eb8707351bf8e1ea4248c8ab1126485f7d3da.
+- Mobile sin cambios funcionales en esta sesión; política3fc51e2 ya publicada.
+
+CI confirmadas SUCCESS sobre SHA propios: Web0bdeef9/41930843902 y
+e09eb87/41940231869; Desktop5d42a43/41931116748, cf2499c/41934239660,
+5ba80f3/41936118109 y68b8516/41938025973 (última consulta ya SUCCESS).
+ÚNICA pendiente final: Desktop3ac352a/Ecosystem41940295601 IN_PROGRESS,
+etapa Verify ecosystem integration spine iniciada2026-11-05T00:19:40Z.
+No atribuirle los resultados de sus padres ni marcarla PASS sin consultar.
+
+Todo código funcional/contratos está en commits publicados. Solo quedan dos
+.md locales modificados DESPUÉS del push: este CURRENT_STATE y
+DESKTOP_CALENDAR_OMISSION_SYNC_DESIGN.md (auditoría de puntos reales Core/Web).
+Son checkpoint de contexto intencional; incorporarlos al próximo commit funcional
+normal con resultados CI, sin un bucle de push documental. Web/Mobile limpios.
+Pruebas del bloque final terminadas; logs/tars fuera de Git en
+.artifacts/recovery-20261103/calendar-*.txt y *-linux-source.tar. No hardware,
+Jetson/servidor, secretos o DB persistente modificados; Core10/SQLite13.
+
+Siguiente EXACTO:1) comprobar41940295601 y corregir fallo si lo hubiera;
+2) leer diseño de omisiones y su auditoría;3) implementar batch v2 explícito
+con namespace propio en MISMA API, preservando v1, Core11/receptor sobre bases
+temporales y fresh/upgrade;4) publicar proveedor/pin primero y después productor
+ordenado de omisiones. No activar batch nuevo por el contrato puro. Luego otras
+omisiones/run_for/dosis/composición/retiro legacy, cámara y aceptación A13–A18.
+A19–A21 DESPUÉS de Desktop. #27/Fase31 OPEN. Push ordinario ya autorizado:
+no volver a pedir autorización para ese push ni confundir continuar con cerrar issue.
+
+**Contrato puro de omisiones PUBLICADO — 2026-11-04.**
 Webe09eb8707351bf8e1ea4248c8ab1126485f7d3da y espejo Python/schema/fixtures:
 13 campos cerrados,3 positivos/hash y49 mutaciones negativas. Solo razones
 simultaneous_off/redundant_state originales; sin command/ACK inventados. Seis
@@ -19,12 +94,18 @@ productor activados; Core10/SQLite13 intactos. Diseño finito en
 DESKTOP_CALENDAR_OMISSION_SYNC_DESIGN.md. Mismo endpoint/outbox/coordinador;
 próximo implementar formato explícito batch v2 (namespace separado) que conserva
 validación v1, Core11/receiver transaccional sobre DB temporal y después productor.
+Auditoría concreta al final del diseño: dos CHECK Core por ampliar, estado skipped
+ya soportado y selección de versión en Controller + Repository; no SQL nuevo aún.
 Nunca reusar command.failed/rejected ni generar generación/reloj nuevos.
 
-Publicar Webe09eb87 primero (incluye receptor0bdeef9), después este consumidor/
-pin con contexto y comprobar CI propia. Ingreso5ba80f3 PUBLICADO, CI41936118109
+Pre-push: Webe09eb8707351bf8e1ea4248c8ab1126485f7d3da primero (incluye0bdeef9);
+Desktop3ac352a68322e2f753ac538dfbb32913b9538754 después, pin/mirrors preparados.
+Doce guards root PASS1.597s y13 verificaciones canónicas PASS, Mobile28 operaciones
+intactas. Webe09eb8707351bf8e1ea4248c8ab1126485f7d3da PUBLICADO y SHA remoto
+verificado; Web baseline41940231869 SUCCESS (SHAe09eb87 exacto). Desktop3ac352a68322e2f753ac538dfbb32913b9538754
+PUBLICADO, SHA remoto confirmado; Ecosystem41940295601 IN_PROGRESS. Ingreso5ba80f3 PUBLICADO, CI41936118109
 SUCCESS; productorcf2499c/CI41934239660 SUCCESS. Arbitraje68b8516 PUBLICADO,
-CI41938025973 IN_PROGRESS en última consulta. #27/A17 OPEN. Run_for/dosis/otras
+CI41938025973 SUCCESS en última consulta. #27/A17 OPEN. Run_for/dosis/otras
 omisiones/composición/retiro legacy/cámara/HIL/aceptación pendientes; A19–A21
 DESPUÉS de Desktop. Logs calendar-omission-*.txt fuera de Git.
 
@@ -38,7 +119,7 @@ Próximo: historial central de omisiones en Sync existente, luego composición y
 acciones restantes. SHA/CI en CURRENT_STATE; ver DESKTOP_CALENDAR_STATE_ARBITRATION.md.
 
 Unidad68b85163d05bc801d13d7d34c59fa2aa03a8bb5b PUBLICADA, SHA remoto
-confirmado; Ecosystem41938025973 IN_PROGRESS. Ingreso5ba80f3 publicado,
+confirmado; Ecosystem41938025973 SUCCESS. Ingreso5ba80f3 publicado,
 Ecosystem41936118109 SUCCESS. cf2499c/CI41934239660 SUCCESS. Proyección
 central de omisiones pendiente: auditar contrato/receptor/catálogo Core existentes,
 sin falsear comando/ACK ni mezclar histórico con estado físico. Misfire/prioridad/

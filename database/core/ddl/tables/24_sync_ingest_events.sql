@@ -112,6 +112,8 @@ CREATE TABLE `sync_ingest_events` (
                 AND `aggregate_type` = 'nutrient_application')
             OR (`event_type` = 'device.health_reported'
                 AND `aggregate_type` = 'device')
+            OR (`event_type` = 'automation.occurrence_omitted'
+                AND `aggregate_type` = 'automation_execution')
         ),
 
     CONSTRAINT `sync_ingest_events_ck_aggregate_key`

@@ -54,7 +54,7 @@ CREATE TABLE `sync_ingest_batches` (
         CHECK (CHAR_LENGTH(TRIM(`device_key`)) BETWEEN 3 AND 64),
 
     CONSTRAINT `sync_ingest_batches_ck_payload_version`
-        CHECK (`payload_version` = 1),
+        CHECK (`payload_version` IN (1, 2)),
 
     CONSTRAINT `sync_ingest_batches_ck_event_count`
         CHECK (`event_count` BETWEEN 1 AND 100),
