@@ -3,7 +3,30 @@
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última consulta anterior:28%5h/53% semanal. Ver CODEX_AUTONOMOUS_POLICY.md.
+Última consulta anterior:16%5h/51% semanal. Ver CODEX_AUTONOMOUS_POLICY.md.
+
+**Contrato puro de omisiones preparado LOCAL — 2026-11-04.**
+Webe09eb8707351bf8e1ea4248c8ab1126485f7d3da y espejo Python/schema/fixtures:
+13 campos cerrados,3 positivos/hash y49 mutaciones negativas. Solo razones
+simultaneous_off/redundant_state originales; sin command/ACK inventados. Seis
+pruebas nuevas por lenguaje; PHP36 focales/421 aserciones PASS0.90s Windows y
+13.74s Linux, Python12 focales PASS0.037s Windows/0.036s Linux. Linux PHP solo
+warning de cache readonly, exit0. Se corrigió ruta de escritura inicial antes
+de verificar; los espejos reales son idénticos. Pint/compile/diff PASS.
+
+Sync v1 sigue CERRADO y rechaza el tipo nuevo. No receptor/batch v2/SQL/Core11/
+productor activados; Core10/SQLite13 intactos. Diseño finito en
+DESKTOP_CALENDAR_OMISSION_SYNC_DESIGN.md. Mismo endpoint/outbox/coordinador;
+próximo implementar formato explícito batch v2 (namespace separado) que conserva
+validación v1, Core11/receiver transaccional sobre DB temporal y después productor.
+Nunca reusar command.failed/rejected ni generar generación/reloj nuevos.
+
+Publicar Webe09eb87 primero (incluye receptor0bdeef9), después este consumidor/
+pin con contexto y comprobar CI propia. Ingreso5ba80f3 PUBLICADO, CI41936118109
+SUCCESS; productorcf2499c/CI41934239660 SUCCESS. Arbitraje68b8516 PUBLICADO,
+CI41938025973 IN_PROGRESS en última consulta. #27/A17 OPEN. Run_for/dosis/otras
+omisiones/composición/retiro legacy/cámara/HIL/aceptación pendientes; A19–A21
+DESPUÉS de Desktop. Logs calendar-omission-*.txt fuera de Git.
 
 **Arbitraje OFF y omisiones locales verificados2026-11-04.**
 Selector determinista y revisión del conjunto dentro del escritor existente;
@@ -14,7 +37,9 @@ se omite ni otra tabla/cola/esquema.703 Edge enumeradas: Windows648 PASS/55 skip
 Próximo: historial central de omisiones en Sync existente, luego composición y
 acciones restantes. SHA/CI en CURRENT_STATE; ver DESKTOP_CALENDAR_STATE_ARBITRATION.md.
 
-Unidad lista para commit y push ordinario con este checkpoint. Proyección
+Unidad68b85163d05bc801d13d7d34c59fa2aa03a8bb5b PUBLICADA, SHA remoto
+confirmado; Ecosystem41938025973 IN_PROGRESS. Ingreso5ba80f3 publicado,
+Ecosystem41936118109 SUCCESS. cf2499c/CI41934239660 SUCCESS. Proyección
 central de omisiones pendiente: auditar contrato/receptor/catálogo Core existentes,
 sin falsear comando/ACK ni mezclar histórico con estado físico. Misfire/prioridad/
 bajas, run_for/dosis, retiro legacy, cámara y aceptación A13–A18 pendientes.

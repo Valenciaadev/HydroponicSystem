@@ -125,6 +125,15 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   DESKTOP_AUTOMATION_ADMISSION_DESIGN.md y Web sync/local-command/v2/README.md.
 - Automation Engine nunca escribe serial. `sent != ACK`; `desired_state != reported_state`; no fake ACK.
 
+## Historia central de omisiones preparada, aún no activada
+
+Contrato puro de13 campos PHP/Python y fixtures/schema en automation-omission/v1.
+Sync v1 permanece cerrado y rechaza el tipo nuevo; no receptor/batch v2/Core11
+activados. Antes del productor: formato v2 explícito compatible en MISMO Sync,
+namespace batch separado y Core11/receptor temporal que conserva historia del
+ganador. No relajar v1 ni representar omisión como command/ACK. Ver
+DESKTOP_CALENDAR_OMISSION_SYNC_DESIGN.md y CURRENT_STATE para SHA/CI/siguiente.
+
 ## Protección vigente
 
 - Los antiguos puertos temporales de `main.py` fueron retirados con el flujo

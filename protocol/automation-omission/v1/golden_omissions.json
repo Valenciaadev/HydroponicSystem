@@ -1,0 +1,433 @@
+{
+  "schema": "hydrobox.automation-omission-fixtures.v1",
+  "valid": [
+    {
+      "name": "off_wins",
+      "omission": {
+        "execution_uuid": "1cd1684f-31a6-53d4-b2c4-9ddaaccb8dea",
+        "rule_uuid": "00000000-0000-4000-8000-000000000001",
+        "rule_version": 1,
+        "definition_hash": "21b9b88d8cab0eb39f1a32252529c9be89bb82e2e5f8cb4f5d71ec83772bc0cb",
+        "scheduled_for": "2026-11-04T14:30:00.000000Z",
+        "actuator_key": "fan",
+        "target_state": 1,
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "winner_execution_uuid": "058a4160-c739-59e7-8a61-324e794e2c39",
+        "winner_command_uuid": "8e449c03-a7f8-5fec-a781-2eccee739b8d",
+        "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+        "reason": "simultaneous_off",
+        "decided_at": "2026-11-04T14:30:01.000001Z"
+      },
+      "omission_hash": "ed7b7523ffa37c8db3902c9febbcd03e35fb488b246571174e74a1ae92410892",
+      "idempotency_key": "automation-omission:1cd1684f-31a6-53d4-b2c4-9ddaaccb8dea",
+      "winner_registration": {
+        "schema": "hydrobox.local-command-registration.v2",
+        "device_key": "edge_main",
+        "command_uuid": "8e449c03-a7f8-5fec-a781-2eccee739b8d",
+        "actuator_key": "fan",
+        "command_key": "set_state",
+        "target_state": 0,
+        "admitted_at": "2026-11-04T14:30:00.500001Z",
+        "ttl_ms": 5000,
+        "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+        "physical_session": {
+          "boot_id": "0123456789abcdef",
+          "edge_session": "33333333-3333-4333-8333-333333333333",
+          "uptime_ms": 21000
+        },
+        "actor": {
+          "kind": "automation",
+          "rule_uuid": "00000000-0000-4000-8000-000000000002",
+          "rule_version": 1,
+          "execution_uuid": "058a4160-c739-59e7-8a61-324e794e2c39",
+          "scheduled_for": "2026-11-04T14:30:00.000000Z",
+          "definition_hash": "de30330cc7146aed9822eb551dd3b19bf3dcd2323dfa8ec362eb2a098271f491"
+        }
+      }
+    },
+    {
+      "name": "redundant_on",
+      "omission": {
+        "execution_uuid": "058a4160-c739-59e7-8a61-324e794e2c39",
+        "rule_uuid": "00000000-0000-4000-8000-000000000002",
+        "rule_version": 1,
+        "definition_hash": "b9c94cadbe48f865546b34863f33dfb783aa83d1732b4973838cafc150e4df85",
+        "scheduled_for": "2026-11-04T14:30:00.000000Z",
+        "actuator_key": "fan",
+        "target_state": 1,
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "winner_execution_uuid": "1cd1684f-31a6-53d4-b2c4-9ddaaccb8dea",
+        "winner_command_uuid": "71085948-4e4f-5ae6-adde-23579e3a704b",
+        "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+        "reason": "redundant_state",
+        "decided_at": "2026-11-04T14:30:01.000001Z"
+      },
+      "omission_hash": "6ff0349a58847c6c0bc9ae7bc9c5b5fe9eab7c35d403aed83e86a8ef2136946e",
+      "idempotency_key": "automation-omission:058a4160-c739-59e7-8a61-324e794e2c39",
+      "winner_registration": {
+        "schema": "hydrobox.local-command-registration.v2",
+        "device_key": "edge_main",
+        "command_uuid": "71085948-4e4f-5ae6-adde-23579e3a704b",
+        "actuator_key": "fan",
+        "command_key": "set_state",
+        "target_state": 1,
+        "admitted_at": "2026-11-04T14:30:00.500001Z",
+        "ttl_ms": 5000,
+        "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+        "physical_session": {
+          "boot_id": "0123456789abcdef",
+          "edge_session": "33333333-3333-4333-8333-333333333333",
+          "uptime_ms": 21000
+        },
+        "actor": {
+          "kind": "automation",
+          "rule_uuid": "00000000-0000-4000-8000-000000000001",
+          "rule_version": 1,
+          "execution_uuid": "1cd1684f-31a6-53d4-b2c4-9ddaaccb8dea",
+          "scheduled_for": "2026-11-04T14:30:00.000000Z",
+          "definition_hash": "21b9b88d8cab0eb39f1a32252529c9be89bb82e2e5f8cb4f5d71ec83772bc0cb"
+        }
+      }
+    },
+    {
+      "name": "redundant_off",
+      "omission": {
+        "execution_uuid": "c2ff8820-bce9-51c9-8792-2f9bc53c3c27",
+        "rule_uuid": "00000000-0000-4000-8000-000000000003",
+        "rule_version": 1,
+        "definition_hash": "2be584a04b96857c78eae5104fd9e836962f131b6ee054cbba4e5d91e71d9f7d",
+        "scheduled_for": "2026-11-04T14:30:00.000000Z",
+        "actuator_key": "fan",
+        "target_state": 0,
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "winner_execution_uuid": "058a4160-c739-59e7-8a61-324e794e2c39",
+        "winner_command_uuid": "8e449c03-a7f8-5fec-a781-2eccee739b8d",
+        "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+        "reason": "redundant_state",
+        "decided_at": "2026-11-04T14:30:01.000001Z"
+      },
+      "omission_hash": "8e0c0a4fc8df384419cdb45c5073f2281bdddf9143907af788ed62e79fa383cf",
+      "idempotency_key": "automation-omission:c2ff8820-bce9-51c9-8792-2f9bc53c3c27",
+      "winner_registration": {
+        "schema": "hydrobox.local-command-registration.v2",
+        "device_key": "edge_main",
+        "command_uuid": "8e449c03-a7f8-5fec-a781-2eccee739b8d",
+        "actuator_key": "fan",
+        "command_key": "set_state",
+        "target_state": 0,
+        "admitted_at": "2026-11-04T14:30:00.500001Z",
+        "ttl_ms": 5000,
+        "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+        "physical_session": {
+          "boot_id": "0123456789abcdef",
+          "edge_session": "33333333-3333-4333-8333-333333333333",
+          "uptime_ms": 21000
+        },
+        "actor": {
+          "kind": "automation",
+          "rule_uuid": "00000000-0000-4000-8000-000000000002",
+          "rule_version": 1,
+          "execution_uuid": "058a4160-c739-59e7-8a61-324e794e2c39",
+          "scheduled_for": "2026-11-04T14:30:00.000000Z",
+          "definition_hash": "de30330cc7146aed9822eb551dd3b19bf3dcd2323dfa8ec362eb2a098271f491"
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing_actuator_key",
+      "source": 0,
+      "field": "actuator_key",
+      "delete": true
+    },
+    {
+      "name": "missing_authority_change_uuid",
+      "source": 0,
+      "field": "authority_change_uuid",
+      "delete": true
+    },
+    {
+      "name": "missing_decided_at",
+      "source": 0,
+      "field": "decided_at",
+      "delete": true
+    },
+    {
+      "name": "missing_definition_hash",
+      "source": 0,
+      "field": "definition_hash",
+      "delete": true
+    },
+    {
+      "name": "missing_execution_uuid",
+      "source": 0,
+      "field": "execution_uuid",
+      "delete": true
+    },
+    {
+      "name": "missing_reason",
+      "source": 0,
+      "field": "reason",
+      "delete": true
+    },
+    {
+      "name": "missing_rule_uuid",
+      "source": 0,
+      "field": "rule_uuid",
+      "delete": true
+    },
+    {
+      "name": "missing_rule_version",
+      "source": 0,
+      "field": "rule_version",
+      "delete": true
+    },
+    {
+      "name": "missing_scheduled_for",
+      "source": 0,
+      "field": "scheduled_for",
+      "delete": true
+    },
+    {
+      "name": "missing_snapshot_revision",
+      "source": 0,
+      "field": "snapshot_revision",
+      "delete": true
+    },
+    {
+      "name": "missing_target_state",
+      "source": 0,
+      "field": "target_state",
+      "delete": true
+    },
+    {
+      "name": "missing_winner_command_uuid",
+      "source": 0,
+      "field": "winner_command_uuid",
+      "delete": true
+    },
+    {
+      "name": "missing_winner_execution_uuid",
+      "source": 0,
+      "field": "winner_execution_uuid",
+      "delete": true
+    },
+    {
+      "name": "rule_version_0",
+      "source": 0,
+      "field": "rule_version",
+      "value": 0
+    },
+    {
+      "name": "rule_version_1",
+      "source": 0,
+      "field": "rule_version",
+      "value": true
+    },
+    {
+      "name": "rule_version_2",
+      "source": 0,
+      "field": "rule_version",
+      "value": 1.0
+    },
+    {
+      "name": "rule_version_3",
+      "source": 0,
+      "field": "rule_version",
+      "value": "1"
+    },
+    {
+      "name": "rule_version_4",
+      "source": 0,
+      "field": "rule_version",
+      "value": 4294967296
+    },
+    {
+      "name": "target_state_0",
+      "source": 0,
+      "field": "target_state",
+      "value": true
+    },
+    {
+      "name": "target_state_1",
+      "source": 0,
+      "field": "target_state",
+      "value": 1.0
+    },
+    {
+      "name": "target_state_2",
+      "source": 0,
+      "field": "target_state",
+      "value": "1"
+    },
+    {
+      "name": "target_state_3",
+      "source": 0,
+      "field": "target_state",
+      "value": 2
+    },
+    {
+      "name": "actuator_key_0",
+      "source": 0,
+      "field": "actuator_key",
+      "value": "dose_micro"
+    },
+    {
+      "name": "actuator_key_1",
+      "source": 0,
+      "field": "actuator_key",
+      "value": null
+    },
+    {
+      "name": "actuator_key_2",
+      "source": 0,
+      "field": "actuator_key",
+      "value": []
+    },
+    {
+      "name": "reason_0",
+      "source": 0,
+      "field": "reason",
+      "value": "manual_priority"
+    },
+    {
+      "name": "reason_1",
+      "source": 0,
+      "field": "reason",
+      "value": "SIMULTANEOUS_OFF"
+    },
+    {
+      "name": "reason_2",
+      "source": 0,
+      "field": "reason",
+      "value": null
+    },
+    {
+      "name": "definition_hash_0",
+      "source": 0,
+      "field": "definition_hash",
+      "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "name": "definition_hash_1",
+      "source": 0,
+      "field": "definition_hash",
+      "value": "000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "definition_hash_2",
+      "source": 0,
+      "field": "definition_hash",
+      "value": null
+    },
+    {
+      "name": "snapshot_revision_0",
+      "source": 0,
+      "field": "snapshot_revision",
+      "value": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+    },
+    {
+      "name": "snapshot_revision_1",
+      "source": 0,
+      "field": "snapshot_revision",
+      "value": "00000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "snapshot_revision_2",
+      "source": 0,
+      "field": "snapshot_revision",
+      "value": null
+    },
+    {
+      "name": "scheduled_for_0",
+      "source": 0,
+      "field": "scheduled_for",
+      "value": "2026-11-04T14:30:00.000Z"
+    },
+    {
+      "name": "scheduled_for_1",
+      "source": 0,
+      "field": "scheduled_for",
+      "value": "2026-02-30T12:00:00.000000Z"
+    },
+    {
+      "name": "scheduled_for_2",
+      "source": 0,
+      "field": "scheduled_for",
+      "value": "2026-11-04T14:30:00.000000Z\n"
+    },
+    {
+      "name": "decided_at_0",
+      "source": 0,
+      "field": "decided_at",
+      "value": "2026-11-04T14:29:59.999999Z"
+    },
+    {
+      "name": "decided_at_1",
+      "source": 0,
+      "field": "decided_at",
+      "value": "2026-11-04T14:30:01.000Z"
+    },
+    {
+      "name": "decided_at_2",
+      "source": 0,
+      "field": "decided_at",
+      "value": "2026-11-04T15:30:01.000001+01:00"
+    },
+    {
+      "name": "rule_uuid_0",
+      "source": 0,
+      "field": "rule_uuid",
+      "value": "not-a-uuid"
+    },
+    {
+      "name": "rule_uuid_1",
+      "source": 0,
+      "field": "rule_uuid",
+      "value": "00000000-0000-7000-8000-000000000001"
+    },
+    {
+      "name": "execution_uuid_0",
+      "source": 0,
+      "field": "execution_uuid",
+      "value": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "name": "winner_execution_uuid_0",
+      "source": 0,
+      "field": "winner_execution_uuid",
+      "value": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "name": "winner_command_uuid_0",
+      "source": 0,
+      "field": "winner_command_uuid",
+      "value": "00000000-0000-4000-8000-000000000003"
+    },
+    {
+      "name": "authority_change_uuid_0",
+      "source": 0,
+      "field": "authority_change_uuid",
+      "value": null
+    },
+    {
+      "name": "authority_change_uuid_1",
+      "source": 0,
+      "field": "authority_change_uuid",
+      "value": "NOT-A-UUID"
+    },
+    {
+      "name": "acknowledged_0",
+      "source": 0,
+      "field": "acknowledged",
+      "value": true
+    },
+    {
+      "name": "off_cannot_omit_off",
+      "source": 0,
+      "field": "target_state",
+      "value": 0
+    }
+  ]
+}

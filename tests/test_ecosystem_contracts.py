@@ -127,6 +127,22 @@ class EcosystemContractTests(unittest.TestCase):
         self.assertEqual(operation["security"], [{"edgeBearer": []}])
         self.assertEqual(operation["x-required-scopes"], ["sync:write"])
 
+    def test_default_web_ci_pin_contains_prepared_omission_contract(self):
+        desktop = Path(__file__).resolve().parents[1]
+        web = desktop.parent / "Web"
+        if not (web / "docs/api/openapi.json").is_file():
+            self.skipTest("Pinned omission contract requires the sibling Web checkout.")
+        workflow = (desktop / ".github/workflows/ecosystem-integration.yml").read_text(encoding="utf-8")
+        match = re.search(r"inputs\.web_ref\s*\|\|\s*'([0-9a-f]{40})'", workflow)
+        self.assertIsNotNone(match)
+        for name in ("contract.schema.json", "golden_omissions.json"):
+            result = subprocess.run(
+                ["git", "-C", str(web), "show", match.group(1) + ":docs/sync/automation-omission/v1/" + name],
+                capture_output=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, "Pinned Web predates the prepared logical omission contract.")
+            self.assertEqual(result.stdout, (desktop / "protocol/automation-omission/v1" / name).read_bytes())
+
     def test_default_web_ci_pin_matches_automation_feed_contract(self):
         desktop = Path(__file__).resolve().parents[1]
         web = desktop.parent / "Web"
@@ -162,6 +178,8 @@ class EcosystemContractTests(unittest.TestCase):
             "Control authority fixtures": {"schema": "hydrobox.control-authority-fixtures.v1", "valid": []},
             "Calendar command registration schema": {"$defs": {"registration": {"type": "object"}}},
             "Calendar command registration fixtures": {"schema": "hydrobox.local-command-registration-fixtures.v2", "valid": []},
+            "Automation omission schema": {"$defs": {"omission": {"type": "object"}}},
+            "Automation omission fixtures": {"schema": "hydrobox.automation-omission-fixtures.v1", "valid": []},
             "Mobile API v1 operations": {
                 "schema": "hydrobox.mobile-api-consumer.v1",
                 "api_version": "1",
@@ -185,7 +203,7 @@ class EcosystemContractTests(unittest.TestCase):
             roots = self._workspace(Path(directory))
             evidence = verify_contracts(*roots)
 
-        self.assertEqual(11, len(evidence))
+        self.assertEqual(13, len(evidence))
         self.assertIn("operations=1", evidence[-1])
 
     def test_rejects_format_only_drift(self):

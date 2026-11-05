@@ -68,6 +68,16 @@ MIRRORS = (
         "web", "docs/sync/local-command/v2/golden_registrations.json",
     ),
     ContractMirror(
+        "Automation omission schema",
+        "desktop", "protocol/automation-omission/v1/contract.schema.json",
+        "web", "docs/sync/automation-omission/v1/contract.schema.json",
+    ),
+    ContractMirror(
+        "Automation omission fixtures",
+        "desktop", "protocol/automation-omission/v1/golden_omissions.json",
+        "web", "docs/sync/automation-omission/v1/golden_omissions.json",
+    ),
+    ContractMirror(
         "Mobile API v1 operations",
         "web",
         "docs/api/mobile_v1_operations.json",
