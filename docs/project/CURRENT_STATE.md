@@ -3,7 +3,53 @@
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última consulta:58%5h/43% semanal; bloque consumidor/productor verificado y listo para push. Ver CODEX_AUTONOMOUS_POLICY.md.
+Última consulta:22%5h/38% semanal; captura opcional verificada, sin pausa manual. Ver CODEX_AUTONOMOUS_POLICY.md.
+
+## Captura opcional verificada, previo a publicación — 2026-11-05
+
+Adaptador GStreamer diferido en CaptureDevice existente, sin composición ni
+hardware: MJPEG720p30→H264 software, appsink1,2MiB/2s, timestamps segmento/clock,
+cancelación repetida drenada y cierre fallido conservado para limpieza.
+Diez casos fake más uno nativo PASS11/1.465s con vídeo sintético GStreamer1.20
+Ubuntu22.04 readonly/sin red/dispositivos. Script reproducible incorporado al
+workflow Ecosystem existente (no otro servicio/workflow). Documentación:
+DESKTOP_GSTREAMER_CAPTURE.md y DESKTOP_LOCAL_CAMERA_FANOUT.md.
+Suite Edge745 enumeradas: Windows689 ejecutadas/56 skips PASS85.242s;
+Linux735 ejecutadas/10 skips PASS21.582s. Logs .artifacts/camera-edge-* y
+camera-gst120-native-final-20261105.log. No pruebas en vuelo tras recoger8864.
+Web/Mobile intactos; Core11/SQLite14 intactos. Pregunta temporizada pendiente;
+no admisión/arbitraje dependiente. Preview auth/transporte/decoder/WHIP y HIL
+continúan pendientes. CI padre6cf70e3/42013219551 SUCCESS exacto, no del nuevo SHA.
+Cuota22%5h/38% semanal. Próximo: commit/push normal y verificar CI propia; luego
+revisar enlace preview con sesión local existente. #27 OPEN, A19 después.
+
+## Cámara opcional en preparación — 2026-11-05
+
+CI Desktop6cf70e302381b7a0602647323d2201be43297072 /42013219551 SUCCESS
+exacto. Adaptador nuevo camera/gstreamer_capture.py y test_camera_gstreamer.py
+SIN COMMIT: captura diferida, camino explícito, MJPEG720p30→H264 por software,
+cola appsink1, tamaño/edad acotados y cancelación drenada. No compuesto a CLI,
+auth/preview/WHIP; no abrir cámara real. Nueve pruebas fake PASS/una nativa skip.
+Imagen efímera hydrobox-camera-gst120-20261105:local construida y etiqueta propia
+confirmada; falta ejecutar fixture GStreamer1.20 con videotestsrc (sin dispositivos).
+Logs .artifacts/camera-gst120-*. El build terminó, ya no está en vuelo.
+Pregunta de arbitraje temporizado pendiente; NO activar admisión dependiente.
+Siguiente: verificar fixture nativo, revisar cierre/timestamps, suite Edge y docs.
+Cuota24%5h/38% semanal; guardar antes de push, parar <=10%. #27 OPEN/A19 después.
+
+## Publicación consumidor temporizado v3 — 2026-11-05
+
+Desktop6cf70e302381b7a0602647323d2201be43297072 publicado origin/feature/db-v2;
+ls-remote coincide. CI nueva pendiente de aparición tras consulta inmediata;
+obtenerrunID por SHA. No atribuirle verde de3be28d3/42007216320 SUCCESS.
+Web713e67e/42012601410 SUCCESS y pininmutable actualizado. Cuota34%5h/40% semanal.
+Todo código v3 publicado; únicamente este contexto post-push queda local para
+próximo checkpoint normal. No otra migration Core11/SQLite14, ni hardware/DB real.
+
+Pregunta de arbitraje temporizado sigue pendiente (omitir ambas / menor / mayor,
+y OFF vence temporal). No activar admisión física dependiente antes de respuesta.
+Mientras CI se verifica, se puede auditar criterio Desktop A15/cámara existente
+sin ejecutar captura ni configurar Jetson; no adelantar A19–A21. #27 OPEN.
 
 ## CI proveedora v3 confirmada — 2026-11-05
 

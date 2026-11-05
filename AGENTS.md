@@ -84,6 +84,9 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
   y publicación remota separadas; HTTP/relay lento no bloquea port local, TTL se
   revalida antes de publicar. Cierre drena captura/HTTP iniciado sin entrega
   tardía. No transporte/decoder/auth local ni captura/WHIP reales compuestos.
+  Adaptador GStreamer opcional preparado con el inventario recibido: MJPEG720p30
+  aH264 software, cola1 y cancelación drenada; aún sin composición/activación real.
+  Ver DESKTOP_GSTREAMER_CAPTURE.md para pruebas sintéticas y límites.
   No abrir captura en Desktop ni elegir perfil sin datos JetPack/GStreamer.
   Ver DESKTOP_LOCAL_CAMERA_FANOUT.md; simulación no acredita A10/A15 físicos.
 - Calendarios: feed/lector READ y copia local transaccional preparados en la

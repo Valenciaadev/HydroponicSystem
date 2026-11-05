@@ -261,3 +261,11 @@ No hay nuevo runner/cola ni replay físico. Core11 y receptor Web compatibles
 primero; despliegue/hardware siguen pendientes. Detalle y pruebas exactas en
 [publicación de omisiones](../docs/project/DESKTOP_CALENDAR_OMISSION_PUBLICATION.md)
 y [CURRENT_STATE](../docs/project/CURRENT_STATE.md).
+
+## Captura GStreamer opcional en preparación
+
+`camera/gstreamer_capture.py` implementa CaptureDevice con MJPEG720p30→H264
+software y memoria acotada. Importar/construir no abre cámara; el CLI no lo
+activa todavía. Prueba sintética nativa en Ubuntu22.04/GStreamer1.20:
+`bash scripts/verify-camera-gstreamer.sh` desde Desktop. No usa V4L2 real.
+Ver `docs/project/DESKTOP_GSTREAMER_CAPTURE.md`; preview local/WHIP/HIL pendientes.

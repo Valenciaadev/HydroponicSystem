@@ -2,6 +2,12 @@
 
 Actualizado:2026-11-04
 
+Captura GStreamer opcional preparada, sin activación: perfil candidato de cámara
+recibida y11 pruebas con fuente sintética/encoder nativo1.20 PASS. Suite Edge745
+por plataforma PASS con skips esperados; A15 aún requiere auth/transporte/decoder,
+composición/WHIP y HIL. Ver DESKTOP_GSTREAMER_CAPTURE.md y CURRENT_STATE.
+
+
 Omisiones: Core11 publicado, solo dos CHECK nuevos; receptor batchv2 explícito
 publicado en MISMA API/ingesta Web, con historia ganadora/autoridad originales.
 Sync v1 intacto. Suite Web670 PASS; MariaDB44 Linux y6 nuevas Windows PASS.

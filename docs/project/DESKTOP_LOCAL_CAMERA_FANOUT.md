@@ -94,3 +94,10 @@ Fuentes primarias consultadas:
 - https://forums.developer.nvidia.com/t/jetpack-releases-with-security-fixes-cve-2025-33182-cve-2025-33177/347678
 - https://docs.nvidia.com/jetson/archives/r36.4.4/DeveloperGuide/SD/Multimedia/AcceleratedGstreamer.html
 - https://docs.nvidia.com/jetson/archives/r36.4.4/DeveloperGuide/SD/Multimedia/SoftwareEncodeInOrinNano.html
+
+## Adaptador opcional preparado — 2026-11-05
+
+MJPEG720p30→H264 software, apertura diferida, memoria/edad acotadas y cancelación
+drenada. Once pruebas con encoder GStreamer1.20 real y fuente sintética PASS;
+sin dispositivo ni integración CLI/auth/WHIP. Ver DESKTOP_GSTREAMER_CAPTURE.md
+y CURRENT_STATE para suite completa/SHA/CI. No declarar A15 terminado.
