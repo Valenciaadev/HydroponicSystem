@@ -127,6 +127,35 @@ class EcosystemContractTests(unittest.TestCase):
         self.assertEqual(operation["security"], [{"edgeBearer": []}])
         self.assertEqual(operation["x-required-scopes"], ["sync:write"])
 
+    def test_default_web_ci_pin_accepts_explicit_sync_v2_omission_history(self):
+        desktop = Path(__file__).resolve().parents[1]
+        web = desktop.parent / "Web"
+        if not (web / "docs/api/openapi.json").is_file():
+            self.skipTest("Pinned receiver check requires the sibling Web checkout.")
+        workflow = (desktop / ".github/workflows/ecosystem-integration.yml").read_text(encoding="utf-8")
+        match = re.search(r"inputs\.web_ref\s*\|\|\s*'([0-9a-f]{40})'", workflow)
+        self.assertIsNotNone(match)
+        result = subprocess.run(
+            ["git", "-C", str(web), "show", match.group(1) + ":docs/api/openapi.json"],
+            capture_output=True, timeout=10,
+        )
+        self.assertEqual(result.returncode, 0)
+        operation = json.loads(result.stdout)["paths"]["/api/v1/sites/{site_key}/sync/events"]["post"]
+        self.assertEqual(operation["requestBody"]["content"]["application/json"]["schema"]["oneOf"], [
+            {"$ref": "#/components/schemas/SyncEventBatch"},
+            {"$ref": "../sync/v2/contract.schema.json"},
+        ])
+        self.assertEqual(operation["security"], [{"edgeBearer": []}])
+        self.assertEqual(operation["x-required-scopes"], ["sync:write"])
+        for name, relative in (("contract.schema.json", "contract.schema.json"),
+                               ("golden_batches.json", "fixtures/golden_batches.json")):
+            result = subprocess.run(
+                ["git", "-C", str(web), "show", match.group(1) + ":docs/sync/v2/" + name],
+                capture_output=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, (desktop / "protocol/sync/v2" / relative).read_bytes())
+
     def test_default_web_ci_pin_contains_prepared_omission_contract(self):
         desktop = Path(__file__).resolve().parents[1]
         web = desktop.parent / "Web"
@@ -180,6 +209,8 @@ class EcosystemContractTests(unittest.TestCase):
             "Calendar command registration fixtures": {"schema": "hydrobox.local-command-registration-fixtures.v2", "valid": []},
             "Automation omission schema": {"$defs": {"omission": {"type": "object"}}},
             "Automation omission fixtures": {"schema": "hydrobox.automation-omission-fixtures.v1", "valid": []},
+            "Sync v2 schema": {"type": "object"},
+            "Sync v2 fixtures": {"schema": "hydrobox.sync-batch-fixtures.v2", "valid": []},
             "Mobile API v1 operations": {
                 "schema": "hydrobox.mobile-api-consumer.v1",
                 "api_version": "1",
@@ -203,7 +234,7 @@ class EcosystemContractTests(unittest.TestCase):
             roots = self._workspace(Path(directory))
             evidence = verify_contracts(*roots)
 
-        self.assertEqual(13, len(evidence))
+            self.assertEqual(15, len(evidence))
         self.assertIn("operations=1", evidence[-1])
 
     def test_rejects_format_only_drift(self):

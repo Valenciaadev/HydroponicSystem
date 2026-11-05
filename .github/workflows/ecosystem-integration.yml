@@ -26,6 +26,8 @@ on:
       - "tests/test_local_control_*.py"
       - "protocol/mqtt/v1/**"
       - "protocol/sync/v1/**"
+      - "protocol/sync/v2/**"
+      - "protocol/automation-omission/v1/**"
       - "protocol/local-command/v1/**"
       - "protocol/local-command/v2/**"
       - "protocol/automation/v1/**"
@@ -70,7 +72,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Luisgabrielmancillas/HydroBoxWeb
-          ref: ${{ inputs.web_ref || 'e09eb8707351bf8e1ea4248c8ab1126485f7d3da' }}
+          ref: ${{ inputs.web_ref || 'd8e6cbdea8f960e9362d32bc42b67810dabad374' }}
           token: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
           path: Web
           persist-credentials: false

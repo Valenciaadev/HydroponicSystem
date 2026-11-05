@@ -25,6 +25,14 @@ class ContractMirror:
 
 MIRRORS = (
     ContractMirror(
+        "Sync v2 schema", "desktop", "protocol/sync/v2/contract.schema.json",
+        "web", "docs/sync/v2/contract.schema.json",
+    ),
+    ContractMirror(
+        "Sync v2 fixtures", "desktop", "protocol/sync/v2/fixtures/golden_batches.json",
+        "web", "docs/sync/v2/golden_batches.json",
+    ),
+    ContractMirror(
         "Automation feed definitions",
         "desktop", "protocol/automation/v1/golden_definitions.json",
         "web", "docs/sync/automation/v1/golden_definitions.json",

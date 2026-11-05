@@ -130,7 +130,7 @@ No hacer commit ni push sin el alcance/autorización correspondiente. No ejecuta
 Contrato puro de13 campos PHP/Python y fixtures/schema en automation-omission/v1.
 Sync v1 permanece cerrado y rechaza el tipo nuevo. Core11 prepara solo los dos
 CHECK necesarios, verificado fresh/upgrade sobre DB efímera. Receptor/batchv2
-en worktree local hasta su publicación explícita registrada en CURRENT_STATE;
+publicado Webd8e6cbd con CI verde, pin consumidor explícito en Ecosystem;
 no hay productor/runner compuesto. Mantener namespace batch separado e historia
 original del ganador. No relajar v1 ni representar omisión como command/ACK. Ver
 DESKTOP_CALENDAR_OMISSION_SYNC_DESIGN.md y CURRENT_STATE para SHA/CI/siguiente.

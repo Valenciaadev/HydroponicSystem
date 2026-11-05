@@ -1,0 +1,181 @@
+{
+  "schema": "hydrobox.sync-batch-fixtures.v2",
+  "valid": [
+    {
+      "name": "off_wins",
+      "batch": {
+        "batch_uuid": "83435a8d-65fc-5e21-8045-e9e8c931fbf5",
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "99484e7c-ad5e-51e9-8667-1e0a8b1ffe7f",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 2,
+            "occurred_at": "2026-11-04T14:30:01.000001Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "1cd1684f-31a6-53d4-b2c4-9ddaaccb8dea",
+            "correlation_uuid": "8e449c03-a7f8-5fec-a781-2eccee739b8d",
+            "causation_uuid": null,
+            "payload": {
+              "execution_uuid": "1cd1684f-31a6-53d4-b2c4-9ddaaccb8dea",
+              "rule_uuid": "00000000-0000-4000-8000-000000000001",
+              "rule_version": 1,
+              "definition_hash": "21b9b88d8cab0eb39f1a32252529c9be89bb82e2e5f8cb4f5d71ec83772bc0cb",
+              "scheduled_for": "2026-11-04T14:30:00.000000Z",
+              "actuator_key": "fan",
+              "target_state": 1,
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "winner_execution_uuid": "058a4160-c739-59e7-8a61-324e794e2c39",
+              "winner_command_uuid": "8e449c03-a7f8-5fec-a781-2eccee739b8d",
+              "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+              "reason": "simultaneous_off",
+              "decided_at": "2026-11-04T14:30:01.000001Z"
+            }
+          }
+        ]
+      },
+      "hash": "77425909ec9cdaf30b447445c3d374a6305f790095a24acaa971fc7206edd75d"
+    },
+    {
+      "name": "redundant_on",
+      "batch": {
+        "batch_uuid": "b9971bd7-554b-5f4e-b223-9947a9aef5a5",
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "4940a7df-4af0-5d4b-8745-88091a76e351",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 2,
+            "occurred_at": "2026-11-04T14:30:01.000001Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "058a4160-c739-59e7-8a61-324e794e2c39",
+            "correlation_uuid": "71085948-4e4f-5ae6-adde-23579e3a704b",
+            "causation_uuid": null,
+            "payload": {
+              "execution_uuid": "058a4160-c739-59e7-8a61-324e794e2c39",
+              "rule_uuid": "00000000-0000-4000-8000-000000000002",
+              "rule_version": 1,
+              "definition_hash": "b9c94cadbe48f865546b34863f33dfb783aa83d1732b4973838cafc150e4df85",
+              "scheduled_for": "2026-11-04T14:30:00.000000Z",
+              "actuator_key": "fan",
+              "target_state": 1,
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "winner_execution_uuid": "1cd1684f-31a6-53d4-b2c4-9ddaaccb8dea",
+              "winner_command_uuid": "71085948-4e4f-5ae6-adde-23579e3a704b",
+              "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+              "reason": "redundant_state",
+              "decided_at": "2026-11-04T14:30:01.000001Z"
+            }
+          }
+        ]
+      },
+      "hash": "924203feb8767d36c7c806afc18e987e495aad2dcff1473c31cdf027a7d9aacb"
+    },
+    {
+      "name": "redundant_off",
+      "batch": {
+        "batch_uuid": "b3659470-3ede-5e84-b902-a55e81c18ed8",
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "8d43e19c-7d87-5ea4-864f-df9ecf2d985e",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 2,
+            "occurred_at": "2026-11-04T14:30:01.000001Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "c2ff8820-bce9-51c9-8792-2f9bc53c3c27",
+            "correlation_uuid": "8e449c03-a7f8-5fec-a781-2eccee739b8d",
+            "causation_uuid": null,
+            "payload": {
+              "execution_uuid": "c2ff8820-bce9-51c9-8792-2f9bc53c3c27",
+              "rule_uuid": "00000000-0000-4000-8000-000000000003",
+              "rule_version": 1,
+              "definition_hash": "2be584a04b96857c78eae5104fd9e836962f131b6ee054cbba4e5d91e71d9f7d",
+              "scheduled_for": "2026-11-04T14:30:00.000000Z",
+              "actuator_key": "fan",
+              "target_state": 0,
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "winner_execution_uuid": "058a4160-c739-59e7-8a61-324e794e2c39",
+              "winner_command_uuid": "8e449c03-a7f8-5fec-a781-2eccee739b8d",
+              "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+              "reason": "redundant_state",
+              "decided_at": "2026-11-04T14:30:01.000001Z"
+            }
+          }
+        ]
+      },
+      "hash": "a0c9602e537ec44c9cea69ba67b78b29a8d23421ffe842844ad2659801468985"
+    },
+    {
+      "name": "mixed_legacy_and_omission",
+      "batch": {
+        "batch_uuid": "27fa150b-d32b-5dc6-abba-1a3fd5de7b84",
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "ebaf3868-11a2-5f81-9fef-8f9b910b7e07",
+            "event_type": "device.health_reported",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 1,
+            "occurred_at": "2026-11-04T14:30:01.000001Z",
+            "aggregate_type": "device",
+            "aggregate_key": "edge_main",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "status": "ready",
+              "observed_at": "2026-11-04T14:30:01.000001Z",
+              "components": [
+                {
+                  "component_key": "remote_api",
+                  "state": "online",
+                  "detail_code": "ONLINE",
+                  "updated_at": "2026-11-04T14:30:01.000001Z"
+                }
+              ]
+            }
+          },
+          {
+            "event_uuid": "99484e7c-ad5e-51e9-8667-1e0a8b1ffe7f",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 1,
+            "source_key": "edge_main",
+            "source_sequence": 2,
+            "occurred_at": "2026-11-04T14:30:01.000001Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "1cd1684f-31a6-53d4-b2c4-9ddaaccb8dea",
+            "correlation_uuid": "8e449c03-a7f8-5fec-a781-2eccee739b8d",
+            "causation_uuid": null,
+            "payload": {
+              "execution_uuid": "1cd1684f-31a6-53d4-b2c4-9ddaaccb8dea",
+              "rule_uuid": "00000000-0000-4000-8000-000000000001",
+              "rule_version": 1,
+              "definition_hash": "21b9b88d8cab0eb39f1a32252529c9be89bb82e2e5f8cb4f5d71ec83772bc0cb",
+              "scheduled_for": "2026-11-04T14:30:00.000000Z",
+              "actuator_key": "fan",
+              "target_state": 1,
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "winner_execution_uuid": "058a4160-c739-59e7-8a61-324e794e2c39",
+              "winner_command_uuid": "8e449c03-a7f8-5fec-a781-2eccee739b8d",
+              "authority_change_uuid": "22222222-2222-4222-8222-222222222222",
+              "reason": "simultaneous_off",
+              "decided_at": "2026-11-04T14:30:01.000001Z"
+            }
+          }
+        ]
+      },
+      "hash": "9cb1e097c4a44c9be2d296b779b70d9a6badc5974a0d3a3320d9ed4ec1e85675"
+    }
+  ]
+}

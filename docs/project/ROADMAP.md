@@ -2,9 +2,11 @@
 
 Actualizado:2026-11-04
 
-Omisiones: contrato puro PHP/Python y fixtures preparados, sin batch v2/SQL/
-receptor nuevo activados. Sync v1 sigue cerrado. Campos/tests/publicación y
-siguiente exacto en CURRENT_STATE y DESKTOP_CALENDAR_OMISSION_SYNC_DESIGN.md.
+Omisiones: Core11 publicado, solo dos CHECK nuevos; receptor batchv2 explícito
+publicado en MISMA API/ingesta Web, con historia ganadora/autoridad originales.
+Sync v1 intacto. Suite Web670 PASS; MariaDB44 Linux y6 nuevas Windows PASS.
+Productor/runner Edge pendientes, sin hardware/DB persistente modificados.
+SHA/CI/siguiente en CURRENT_STATE y DESKTOP_CALENDAR_OMISSION_SYNC_DESIGN.md.
 
 **Arbitraje OFF y omisiones locales verificados2026-11-04.**
 Selector determinista y revisión del conjunto dentro del escritor existente;

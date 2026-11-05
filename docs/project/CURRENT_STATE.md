@@ -5,6 +5,43 @@ DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicaci
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
 Última consulta:78%5h/46% semanal; preparación de publicación Core11/receptor. Ver CODEX_AUTONOMOUS_POLICY.md.
 
+## Consumidor de sobres v2 listo localmente — 2026-11-05
+
+Pin local Webd8e6cbd,13 root guards PASS, contratos Python11 en ambas plataformas
+PASS y15 comprobaciones espejo. No transporte/productor nuevo por este commit.
+Auditoría concreta del productor guardada al final del diseño: mismo mapper,
+helper dentro del owner, enlace outbox al ganador para reutilizar dependencia
+antes de LIMIT, recuperación acotada del journal; sin nueva tabla/cola/worker.
+Core CI sigue pendiente; Web42003117571 SUCCESS. Esperar resultado real Core11
+para publicar este consumidor. Continuar después con implementación del productor.
+
+## CI receptor confirmada — 2026-11-05
+
+Webd8e6cbdea8f960e9362d32bc42b67810dabad374 / Web baseline42003117571
+COMPLETED SUCCESS sobre SHA exacto. Core117ed3178 / Ecosystem42002982303 aún
+IN_PROGRESS. Desktop pin local apunta a d8e6cbd;13 root guards PASS2.250s,
+15 comprobaciones espejo y Mobile28 operaciones intactas. Falta publicar ese
+consumidor tras comprobar Core11, luego productor ordenado de omisiones.
+
+## Publicación receptor Web — 2026-11-05
+
+Webd8e6cbdea8f960e9362d32bc42b67810dabad374 publicado origin/feature-valencia;
+ls-remote coincide. CI Web nueva pendiente de aparición tras push inmediato.
+Core117ed3178 tiene Ecosystem42002982303 IN_PROGRESS sobre SHA exacto. No
+atribuirles CI verdes de sus padres. Web limpio tras commit. Próximo: preparar
+pin Desktop a d8e6cbd y verificar guarda/espejos; comprobar CI proveedores antes
+de publicar consumidor. Después productor de omisiones original en Sync existente.
+Cuota76%5h/46% semanal; no pausa manual ni migración real/hardware.
+
+## Publicación Core11 — 2026-11-05
+
+Desktop7ed31785043ea7400a734e0939642606c636e714 publicado en origin/feature/db-v2;
+ls-remote coincide. Solo SQL/guardas/contexto en ese commit; consumidor Python y
+receptor Web continúan locales. CI nueva todavía no aparece en listado inmediato
+tras push; NO atribuirle verde de3ac352a. Consultar SHA exacto/guardar runID luego.
+Cuota76%5h/46% semanal. Siguiente: publicar receptor Web verificado, luego fijar
+proveedor y contratos Desktop; no productor/runtime ni migración real.
+
 ## Checkpoint previo a publicación Core11 — 2026-11-05
 
 Core11 terminado localmente: únicamente dos CHECK ampliados,34 tablas/columnas

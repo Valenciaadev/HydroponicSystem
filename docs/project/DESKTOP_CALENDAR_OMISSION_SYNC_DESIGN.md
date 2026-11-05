@@ -114,3 +114,31 @@ la selección explícita. MariaDB Windows6 nuevas/59 aserciones PASS5.19s, inclu
 rollback final y dos lotes diferentes concurrentes con mismo UUID y cuerpo igual
 o conflictivo. Ver resultados finales Linux/publicaciones en CURRENT_STATE.
 Productor Edge, selección HTTPv2 y runner NO compuestos por este bloque.
+
+## Auditoría del productor existente — siguiente unidad
+
+No otro mapper/coordinador/cola: extender el mapper actual conservando su API
+pública y contratos v1. Si el lote contiene automation.occurrence_omitted, usar
+batchv2 y su namespace; lotes exclusivamente anteriores mantienen versión1/UUID
+anteriores. HTTPS selecciona validador por versión explícita, sin downgrade.
+
+Punto atómico real: CommandCoordinator.submit_calendar/admit, después de
+record_automation_omission y antes de salir de la transacción owner. Helper de
+aplicación lee automation_omission original, registro ganador y autoridad original,
+añade authority_change_uuid y valida los13 campos; enqueue_outbox existente con
+clave automation-omission:{execution_uuid}. No import application desde SQLite.
+
+Outbox ya dispone command_uuid/índice; _command_link puede asociar este topic al
+winner_command_uuid SIN convertir la omisión en comando. pending_sync_outbox ya
+filtra dependencia local antes de LIMIT; reutilizar esa guarda para que omisiones
+esperando recibo ganador no oculten salud/telemetría. Mapper valida recibos reales
+del ganador y su autoridad, no cabeza actual. Bloqueo/rechazo de registro ganador
+ya tiene journal explícito; omisión permanece local sin inventar recibo central.
+
+Recuperación acotada: seleccionar journal automations.occurrence_omitted sin la
+identidad outbox original ANTES de LIMIT, en flush existente. Helper revalida
+snapshot/ganador/intento y decisión UTC original; nunca recalcular con catálogo,
+reloj o autoridad actuales. Columna/tabla/version SQLite adicionales innecesarias.
+Pruebas: transacción rollback completa, reinicio antes/después de enqueue,
+respuesta perdida, dependencias pendientes/rechazadas sin bloquear otras lecturas,
+mezcla v1/v2 y corrupción explícita, invariancia de frames físicos. Sin runner.
