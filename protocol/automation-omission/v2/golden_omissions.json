@@ -154,6 +154,56 @@
       },
       "omission_hash": "eb0d2367800d308e379b407a2c3badf5c90d4b8ded6f26fbc864e223d5554c4f",
       "idempotency_key": "automation-omission:b8d33e09-f6c1-53e7-91ce-80231e409271"
+    },
+    {
+      "name": "mixed-timed",
+      "omission": {
+        "execution_uuid": "1b6986d9-65b0-5976-ab87-09197cbdaecd",
+        "rule_uuid": "00000000-0000-4000-8000-000000000001",
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "duration_seconds": 30,
+        "scheduled_for": "2026-11-05T12:00:00.000000Z",
+        "actuator_key": "fan",
+        "reason": "activation_conflict",
+        "decided_at": "2026-11-05T12:00:01.000000Z",
+        "witness": {
+          "execution_uuid": "b8d33e09-f6c1-53e7-91ce-80231e409271",
+          "rule_uuid": "00000000-0000-4000-8000-000000000002",
+          "rule_version": 1,
+          "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "target_state": 1
+        }
+      },
+      "omission_hash": "be0383bf938aa74b911076c77004c009780fbe43c4bae3170f24b879a1940475",
+      "idempotency_key": "automation-omission:1b6986d9-65b0-5976-ab87-09197cbdaecd"
+    },
+    {
+      "name": "mixed-indefinite",
+      "omission": {
+        "execution_uuid": "b8d33e09-f6c1-53e7-91ce-80231e409271",
+        "rule_uuid": "00000000-0000-4000-8000-000000000002",
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-05T12:00:00.000000Z",
+        "actuator_key": "fan",
+        "reason": "activation_conflict",
+        "decided_at": "2026-11-05T12:00:01.000000Z",
+        "witness": {
+          "execution_uuid": "1b6986d9-65b0-5976-ab87-09197cbdaecd",
+          "rule_uuid": "00000000-0000-4000-8000-000000000001",
+          "rule_version": 1,
+          "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "duration_seconds": 30
+        },
+        "target_state": 1
+      },
+      "omission_hash": "c4700398aee2e5fcb8e1155147c6428bd59cb294b85fcfaeefa88d3fb9d9c06b",
+      "idempotency_key": "automation-omission:b8d33e09-f6c1-53e7-91ce-80231e409271"
     }
   ],
   "invalid": [
@@ -744,6 +794,456 @@
         "witness"
       ],
       "value": null
+    },
+    {
+      "name": "mixed-invalid-on-7-0",
+      "source": 7,
+      "path": [
+        "witness",
+        "target_state"
+      ],
+      "value": true
+    },
+    {
+      "name": "mixed-invalid-on-7-1",
+      "source": 7,
+      "path": [
+        "witness",
+        "target_state"
+      ],
+      "value": false
+    },
+    {
+      "name": "mixed-invalid-on-7-2",
+      "source": 7,
+      "path": [
+        "witness",
+        "target_state"
+      ],
+      "value": 0
+    },
+    {
+      "name": "mixed-invalid-on-7-3",
+      "source": 7,
+      "path": [
+        "witness",
+        "target_state"
+      ],
+      "value": null
+    },
+    {
+      "name": "mixed-invalid-on-7-4",
+      "source": 7,
+      "path": [
+        "witness",
+        "target_state"
+      ],
+      "value": 1.0
+    },
+    {
+      "name": "mixed-invalid-on-7-5",
+      "source": 7,
+      "path": [
+        "witness",
+        "target_state"
+      ],
+      "value": "1"
+    },
+    {
+      "name": "mixed-invalid-on-8-0",
+      "source": 8,
+      "path": [
+        "target_state"
+      ],
+      "value": true
+    },
+    {
+      "name": "mixed-invalid-on-8-1",
+      "source": 8,
+      "path": [
+        "target_state"
+      ],
+      "value": false
+    },
+    {
+      "name": "mixed-invalid-on-8-2",
+      "source": 8,
+      "path": [
+        "target_state"
+      ],
+      "value": 0
+    },
+    {
+      "name": "mixed-invalid-on-8-3",
+      "source": 8,
+      "path": [
+        "target_state"
+      ],
+      "value": null
+    },
+    {
+      "name": "mixed-invalid-on-8-4",
+      "source": 8,
+      "path": [
+        "target_state"
+      ],
+      "value": 1.0
+    },
+    {
+      "name": "mixed-invalid-on-8-5",
+      "source": 8,
+      "path": [
+        "target_state"
+      ],
+      "value": "1"
+    },
+    {
+      "name": "mixed-missing-7-execution_uuid",
+      "source": 7,
+      "path": [
+        "execution_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-7-rule_uuid",
+      "source": 7,
+      "path": [
+        "rule_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-7-rule_version",
+      "source": 7,
+      "path": [
+        "rule_version"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-7-definition_hash",
+      "source": 7,
+      "path": [
+        "definition_hash"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-7-snapshot_revision",
+      "source": 7,
+      "path": [
+        "snapshot_revision"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-7-duration_seconds",
+      "source": 7,
+      "path": [
+        "duration_seconds"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-7-scheduled_for",
+      "source": 7,
+      "path": [
+        "scheduled_for"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-7-actuator_key",
+      "source": 7,
+      "path": [
+        "actuator_key"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-7-reason",
+      "source": 7,
+      "path": [
+        "reason"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-7-decided_at",
+      "source": 7,
+      "path": [
+        "decided_at"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-7-witness",
+      "source": 7,
+      "path": [
+        "witness"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-peer-missing-7-execution_uuid",
+      "source": 7,
+      "path": [
+        "witness",
+        "execution_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-peer-missing-7-rule_uuid",
+      "source": 7,
+      "path": [
+        "witness",
+        "rule_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-peer-missing-7-rule_version",
+      "source": 7,
+      "path": [
+        "witness",
+        "rule_version"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-peer-missing-7-definition_hash",
+      "source": 7,
+      "path": [
+        "witness",
+        "definition_hash"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-peer-missing-7-snapshot_revision",
+      "source": 7,
+      "path": [
+        "witness",
+        "snapshot_revision"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-peer-missing-7-target_state",
+      "source": 7,
+      "path": [
+        "witness",
+        "target_state"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-8-execution_uuid",
+      "source": 8,
+      "path": [
+        "execution_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-8-rule_uuid",
+      "source": 8,
+      "path": [
+        "rule_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-8-rule_version",
+      "source": 8,
+      "path": [
+        "rule_version"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-8-definition_hash",
+      "source": 8,
+      "path": [
+        "definition_hash"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-8-snapshot_revision",
+      "source": 8,
+      "path": [
+        "snapshot_revision"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-8-scheduled_for",
+      "source": 8,
+      "path": [
+        "scheduled_for"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-8-actuator_key",
+      "source": 8,
+      "path": [
+        "actuator_key"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-8-reason",
+      "source": 8,
+      "path": [
+        "reason"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-8-decided_at",
+      "source": 8,
+      "path": [
+        "decided_at"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-8-witness",
+      "source": 8,
+      "path": [
+        "witness"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-missing-8-target_state",
+      "source": 8,
+      "path": [
+        "target_state"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-peer-missing-8-execution_uuid",
+      "source": 8,
+      "path": [
+        "witness",
+        "execution_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-peer-missing-8-rule_uuid",
+      "source": 8,
+      "path": [
+        "witness",
+        "rule_uuid"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-peer-missing-8-rule_version",
+      "source": 8,
+      "path": [
+        "witness",
+        "rule_version"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-peer-missing-8-definition_hash",
+      "source": 8,
+      "path": [
+        "witness",
+        "definition_hash"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-peer-missing-8-snapshot_revision",
+      "source": 8,
+      "path": [
+        "witness",
+        "snapshot_revision"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-peer-missing-8-duration_seconds",
+      "source": 8,
+      "path": [
+        "witness",
+        "duration_seconds"
+      ],
+      "delete": true
+    },
+    {
+      "name": "mixed-own-duration-and-state",
+      "source": 7,
+      "path": [
+        "target_state"
+      ],
+      "value": 1
+    },
+    {
+      "name": "mixed-own-state-and-duration",
+      "source": 8,
+      "path": [
+        "duration_seconds"
+      ],
+      "value": 30
+    },
+    {
+      "name": "mixed-peer-duration-and-state",
+      "source": 7,
+      "path": [
+        "witness",
+        "duration_seconds"
+      ],
+      "value": 30
+    },
+    {
+      "name": "mixed-peer-state-and-duration",
+      "source": 8,
+      "path": [
+        "witness",
+        "target_state"
+      ],
+      "value": 1
+    },
+    {
+      "name": "mixed-both-timed",
+      "source": 7,
+      "path": [
+        "witness"
+      ],
+      "value": {
+        "execution_uuid": "b8d33e09-f6c1-53e7-91ce-80231e409271",
+        "rule_uuid": "00000000-0000-4000-8000-000000000002",
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "duration_seconds": 60
+      }
+    },
+    {
+      "name": "mixed-both-indefinite",
+      "source": 8,
+      "path": [
+        "witness"
+      ],
+      "value": {
+        "execution_uuid": "b8d33e09-f6c1-53e7-91ce-80231e409271",
+        "rule_uuid": "00000000-0000-4000-8000-000000000002",
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "target_state": 1
+      }
     }
   ]
 }

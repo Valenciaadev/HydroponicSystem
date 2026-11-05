@@ -3,7 +3,77 @@
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última consulta:50%5h/28% semanal; consumidor/productor de conflictos verificados, previo a publicación. Ver CODEX_AUTONOMOUS_POLICY.md.
+Última consulta:25%5h/24% semanal; Desktop78fe968 CI42068753787 SUCCESS. Ver CODEX_AUTONOMOUS_POLICY.md.
+
+## DEC-101: proveedor verde y consumidor listo para publicar — 2026-11-05
+
+Web94bb9d6 PUBLICADO/CI verde; Desktop local SIN COMMIT: activation_conflict sin ganador para ON+run_for,
+OFF/safety intactos. Dos variantes cerradas payload2 conservan estado1 o duración
+original y testigo opuesto,9 válidos/123 negativos y13 batches espejo. Core12 y
+SQLite14 sin cambios; sin comandos/ACK/duración ficticios. No pregunta pendiente.
+
+Laravel704/6318 PASS48.43s;22 Python contrato/selector PASS0.299s;30 PHP focales/
+758 PASS1.98s;29 Edge focales PASS1.388s. WindowsMariaDB: primer20 tuvo19 PASS y
+un timeout30s del caso antiguo(true,2), bajo ejecución paralela con Laravel.
+Repetición AISLADA20/229 PASS20.01s; no se ampliaron límites ni se prueba causa
+concluyente del timeout. Log mixed-conflict-mariadb-windows-isolated-20261105.log.
+Contraste LinuxMariaDB20/229 PASS254.50s, mismos límites; warning cache Pest
+readonly sin afectar exit0. Log mixed-conflict-mariadb-linux-20261105.log.
+Full Edge782: Windows726 PASS/56 skips105.860s, Linux772 PASS/10 skips34.305s.
+Sesiones4715/3034/88561 terminadas exit0; no suites activas.
+
+Desktop78fe968 CI42068753787 SUCCESS (SHA exacto comprobado). Pin Web actualizado a94bb9d6 con CI propia verde; dependencias verificadas.
+Revisión/Pint/diff PASS; cuatro espejos editados byte-idénticos y fixtures
+anteriores intactos. Web94bb9d602b19a8281d04986b0e0300630c398d80 PUBLICADO origin/feature-valencia;
+ls-remote coincide. CI Web baseline42074266658 SUCCESS para ese SHA. Pin Desktop actualizado a94bb9d6;
+guards15 y espejos19 PASS; Mobile28 operaciones sin cambio. Error inicial de
+guards por cwd raíz corregido usando Desktop, sin cambiar código/protecciones.
+Consumidor mixto revisado, listo para commit/push origin/feature/db-v2.
+Siguiente: publicar consumidor, guardar SHA/CI propia y continuar con
+omisiones temporizadas con ganador/admisión RUN_FOR en el coordinador existente.
+Ingreso RUN_FOR/omisiones temporizadas con ganador/runner siguen pendientes.
+#27 OPEN/A19 después de Desktop. Sin hardware/DB persistente/servidor tocados.
+
+## Siguiente tramo de ingreso temporizado — diseño de continuidad
+
+Mientras CI78fe968/42068753787 corre, auditar/generalizar ingreso existente:
+- Usar CalendarActionCandidate/selector en callback del MISMO escritor; ganador
+  OFF puede omitir run_for, y run_for idénticas tienen un ganador estable.
+- Conflicto sin ganador se resuelve por planner antes del ingreso, no crear un
+  CommandDispatch ficticio. Ingreso rechaza candidatos no seleccionados y mezcla
+  ON indefinido/temporizada definido por DEC-101, omitir ambos. No consumir cursor de perdedor al
+  solo intentar submit; guardar cursor/omisión al admitir ganador, como v1.
+- Omission temporal con ganador requiere método/journal v2 propio (no relajar
+  cuerpo v1), comprobando reservas/definiciones/original intento del ganador.
+  Helper conserva su registro/autoridad y causalidad de recibos antes de Sync.
+  Reusar tópico metadata automation_omission_v2, enlazando comando GANADOR para
+  filtro de dependencias antes LIMIT. Conflicto sigue sin enlace de comando.
+- Para admitir run_for: comando PhysicalCommand RUN_FOR/duración exacta y contrato
+  local v3; session.validate_command conserva límites negociados/safety/deadline.
+  Generalizar validador de registro/query original sin convertirlo a set_state;
+  recuperación exclusivamente QUERY tras incertidumbre, incluso nuevo boot.
+- Cursor/reserva/registro/intento/omisiones/outbox/grupo atómicos antes primer byte.
+  Sin otro worker/API/tabla/migración. Probar pérdidas, intervención en espera,
+  capacidades/deadline, corrupción/rollback y compatibilidad v1 antes de publicar.
+Web656c029/Core12b1554ed ya verdes; Web/Mobile limpios. Ningún código nuevo del
+tramo ingresado aún, solo diseño. Guardar pruebas/SHA/CI y cuota próxima antes
+cada push. #27 OPEN/A19 después. ON indefinido/temporizada ya definido por DEC-101.
+
+## Consumidor/productor de conflictos publicado — 2026-11-05
+
+Desktop78fe968f15eb47d1a0f8fc6392019f1bef7ef647 publicado origin/feature/db-v2;
+ls-remote coincide. CI nueva Ecosystem42068753787 IN_PROGRESS para ese SHA; no heredar
+verde de Core12b1554ed/42062889882 ni Web656c029/42066483787. Ambos proveedores
+SUCCESS. PinEcosystem656c029, Mobile196229b sin cambio. Suite781/plataforma,
+15 guards y19 espejos PASS; no pruebas locales en vuelo. SDK/payload2/productor
+conflictos publicados; solo contexto post-push queda local para próxima unidad.
+
+Cuota47%5h/28% semanal. Sin pausa manual; ON indefinido/temporizada sigue
+pendiente de respuesta explícita. Siguiente: omisiones run_for con ganador y
+admisión/recuperación temporizada dentro de MISMO coordinador/escritor/store,
+con autoridad/definición/deadline/safety originales y QUERY tras incertidumbre.
+No cerrar #27/A17 ni activar runner/hardware por este historial; A19 después.
+No DB persistente/Jetson/servidor modificados. Guardar IDs/CI antes de continuar.
 
 ## Consumidor/productor de conflictos verificado; previo a publicación — 2026-11-05
 

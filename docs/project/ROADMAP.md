@@ -2,6 +2,11 @@
 
 Actualizado:2026-11-05
 
+DEC-101 aceptada: ON indefinido+temporizada simultáneos se omiten sin ganador;
+OFF/safety intactos. Extensión explícita payload2, mismos Core12/SQLite14/journal/
+outbox/Sync. Pruebas/SHA/CI proveedor→consumidor en CURRENT_STATE. RUN_FOR físico,
+omisiones temporizadas con ganador/runner y HIL siguen pendientes; A19 después.
+
 Core12b1554ed y proveedor Web656c029 de omisiones temporizadas publicados/CI
 SUCCESS. Productor de conflictos sin ganador en journal/outbox/Sync existentes
 preparado localmente, con historia/UUID/fecha originales y rechazo sin replay.

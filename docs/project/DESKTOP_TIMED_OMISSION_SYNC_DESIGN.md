@@ -9,7 +9,8 @@ SHA/CI y pruebas finales del consumidor en CURRENT_STATE. No admisión física.
 Reutilizar POST sync/events, principal Edge/scope sync:write, batch explícito2,
 UUID/recibos/ingesta transaccional existentes. V1 de batch y de omisión conservan
 sus formas cerradas. El tipo automation.occurrence_omitted declarará payload_version2
-solo para candidato run_for; payload_version1 conserva set_state. No fabricar
+para run_for o ON indefinido en conflicto mixto DEC-101; payload_version1
+conserva sus formas set_state originales. No fabricar
 target_state, ganador, orden, grant o ACK para representar un conflicto.
 
 Comunes (10): execution_uuid, rule_uuid, rule_version, definition_hash,
@@ -37,10 +38,10 @@ regla/duración; contenido distinto es conflicto, no otra ejecución.
 
 ## Proveedor antes de consumidor
 
-Core12 propuesto modifica SOLO CHECK de sync_ingest_events.payload_version:
+Core12 verificado modifica SOLO CHECK de sync_ingest_events.payload_version:
 1 o2 exclusivamente si event_type=automation.occurrence_omitted. No nueva tabla,
-columna ni ampliación genérica de versiones de eventos. Mantener Core11 hasta
-probar instalación nueva y upgrade real efímero11→12. No migrar DB persistente.
+columna ni ampliación genérica de versiones de eventos. Fresh y upgrade real efímero11→12 verificados; una DB existente no se
+actualiza por publicar código. No migrar DB persistente.
 
 Receptor valida scope Edge, identidades/versión conocidas y coherencia de los
 hechos originales. Core no tiene archivo de todas las definiciones anteriores:
@@ -49,7 +50,7 @@ Edge autenticado, no una prueba de definición histórica emitida por el servido
 No afirmar que se rehashan versiones antiguas ausentes ni comparar contra la
 acción actual después de una edición/baja. Las omisiones con ganador sí se
 vinculan a su registro inmutable y autoridad originales existentes. Proyecta
-execution skipped con action_key run_for/duración original y command_uuid NULL.
+execution skipped con acción/estado/duración originales y command_uuid NULL.
 Rechazar si ya existe intención/ejecución física propia incompatible. No MQTT,
 catch-up, estado deseado/reportado ni evidencia física. Validación del testigo no
 exige que su evento llegue primero; sí que su UUID de calendario y esa versión sean conocidos (versión actual no menor).
@@ -83,4 +84,21 @@ en la consulta de historial actual con motivo/duración originales; la alineaci�
 de vistas A19–A21 sigue después del offline Desktop. Seis pruebas de productor
 cubren rollback, recuperación, pérdidas, rechazo terminal y health legacy; suite
 completa/SHA/CI en CURRENT_STATE. Omisiones temporizadas con ganador, ingreso
-run_for/runner, mezcla ON indefinido y HIL todavía pendientes.
+run_for/runner y HIL todavía pendientes. Mezcla ON indefinido definida por DEC-101.
+
+## DEC-101: conflicto mixto sin ganador
+
+Aceptado por usuario: ON indefinido+temporizada simultáneos omite TODOS los
+miembros; OFF/safety siguen superiores. El mismo selector, planner, journal y
+productor admiten activation_conflict sin otra tabla/cola/migration. Los métodos
+con nombre histórico duration_conflict conservan su API; razón y miembros se
+reconstruyen de reservas originales. Grupos duration_conflict anteriores
+conservan sus bytes/hashes, sin reabrirse por un catálogo posterior.
+
+Payload2 incorpora dos formas cerradas11: duration_seconds propio/testigo
+con target_state1, o target_state1 propio/testigo duration_seconds. El testigo
+opuesto se selecciona por UUID estable; correlation NULL. No campos ficticios,
+comando/autoridad/ACK. Misma identidad y recuperaciones de solo metadatos.
+Proveedor actualizado/CI/pin deben preceder al push consumidor. Core12/SQLite14
+no cambian.9 fixtures válidos/123 negativos,13 batches espejo; pruebas/CI propias
+en CURRENT_STATE. No habilita RUN_FOR físico ni termina A17/#27.

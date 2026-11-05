@@ -252,8 +252,7 @@ def arbitrate_calendar_actions(candidates) -> tuple[CalendarActionDecision, ...]
                 reason = None if candidate == winner else ('redundant_state' if candidate in off else 'simultaneous_off')
                 result.append(CalendarActionDecision(candidate, winner.execution_uuid, reason))
         elif timed and len(timed) != len(group):
-            # The user did not choose between indefinite ON and timed activation.
-            raise ProtocolViolation('mixed indefinite and timed activation policy is undefined')
+            result.extend(CalendarActionDecision(candidate, None, 'activation_conflict') for candidate in group)
         elif len({c.duration_seconds for c in timed}) > 1:
             result.extend(CalendarActionDecision(candidate, None, 'duration_conflict') for candidate in group)
         else:

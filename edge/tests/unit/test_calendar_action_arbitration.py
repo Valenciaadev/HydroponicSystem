@@ -81,9 +81,16 @@ class CalendarActionArbitrationTests(unittest.TestCase):
             with self.subTest(changed=changed), self.assertRaises(ProtocolViolation):
                 arbitrate_calendar_actions((changed,))
 
-    def test_mixed_indefinite_on_and_timed_without_off_is_not_an_invented_policy(self):
-        with self.assertRaises(ProtocolViolation):
-            arbitrate_calendar_actions((candidate(1, 30), candidate(2, state=1)))
+    def test_mixed_indefinite_on_and_timed_without_off_omit_every_activation(self):
+        values = (candidate(1, 30), candidate(2, state=1), candidate(3, 60))
+        expected = None
+        for ordered in permutations(values):
+            result = arbitrate_calendar_actions(ordered)
+            self.assertTrue(all(d.reason == 'activation_conflict' and not d.selected
+                                and d.winner_execution_uuid is None for d in result))
+            if expected is not None:
+                self.assertEqual(result, expected)
+            expected = result
 
     def test_definition_retains_duration_hash_and_feed_limit_not_physical_limits(self):
         definition = deepcopy(states.GOLDEN)

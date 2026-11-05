@@ -21,11 +21,14 @@ WINNER = {'winner_execution_uuid', 'winner_command_uuid', 'authority_change_uuid
 WITNESS = {'execution_uuid', 'rule_uuid', 'rule_version', 'definition_hash', 'snapshot_revision', 'duration_seconds'}
 
 
-def _snapshot(value, scheduled_for):
+def _snapshot(value, scheduled_for, *, timed=True):
     _require_uuid(value['rule_uuid'], 'rule_uuid')
     _require_uuid(value['execution_uuid'], 'execution_uuid')
     _integer(value['rule_version'], 1, 4294967295)
-    _integer(value['duration_seconds'], 1, 4294967295)
+    if timed:
+        _integer(value['duration_seconds'], 1, 4294967295)
+    elif type(value['target_state']) is not int or value['target_state'] != 1:
+        _invalid()
     validate_revision(value['definition_hash'])
     validate_revision(value['snapshot_revision'])
     if value['execution_uuid'] != occurrence_id(value['rule_uuid'], scheduled_for):
@@ -36,22 +39,27 @@ def validate_omission(value: object) -> None:
     try:
         if type(value) is not dict or type(value.get('reason')) is not str:
             _invalid()
-        conflict = value['reason'] == 'duration_conflict'
+        activation = value['reason'] == 'activation_conflict'
+        conflict = value['reason'] in ('duration_conflict', 'activation_conflict')
+        timed = not activation or 'duration_seconds' in value
         if not conflict and value['reason'] not in ('simultaneous_off', 'redundant_duration'):
             _invalid()
-        _fields(value, COMMON | ({'witness'} if conflict else WINNER))
+        common = COMMON if timed else (COMMON - {'duration_seconds'}) | {'target_state'}
+        _fields(value, common | ({'witness'} if conflict else WINNER))
         due = parse_calendar_utc(value['scheduled_for'])
         if parse_calendar_utc(value['decided_at']) < due:
             _invalid()
         if type(value['actuator_key']) is not str or value['actuator_key'] not in REVERSIBLE_ACTUATORS:
             _invalid()
-        _snapshot(value, value['scheduled_for'])
+        _snapshot(value, value['scheduled_for'], timed=timed)
         if conflict:
             witness = value['witness']
-            _fields(witness, WITNESS)
-            _snapshot(witness, value['scheduled_for'])
+            witness_timed = not timed if activation else True
+            fields = WITNESS if witness_timed else (WITNESS - {'duration_seconds'}) | {'target_state'}
+            _fields(witness, fields)
+            _snapshot(witness, value['scheduled_for'], timed=witness_timed)
             if (witness['execution_uuid'] == value['execution_uuid']
-                    or witness['duration_seconds'] == value['duration_seconds']
+                    or (not activation and witness['duration_seconds'] == value['duration_seconds'])
                     or witness['snapshot_revision'] != value['snapshot_revision']):
                 _invalid()
         else:

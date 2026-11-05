@@ -16,12 +16,15 @@ def original_conflict_omission(store: EventStore, execution_uuid: str, *, site_k
         member = next((item for item in group['occurrences'] if item['execution_uuid'] == execution_uuid), None)
         if member is None:
             raise StoreError('calendar occurrence is not a member of the original conflict')
-        witnesses = sorted((item for item in group['occurrences']
-            if item['duration_seconds'] != member['duration_seconds']), key=lambda item: item['execution_uuid'])
+        if group['reason'] == 'activation_conflict':
+            peers = [item for item in group['occurrences'] if ('duration_seconds' in item) != ('duration_seconds' in member)]
+        else:
+            peers = [item for item in group['occurrences'] if item['duration_seconds'] != member['duration_seconds']]
+        witnesses = sorted(peers, key=lambda item: item['execution_uuid'])
         if not witnesses:
-            raise StoreError('calendar conflict lacks original different-duration witness')
+            raise StoreError('calendar conflict lacks original incompatible witness')
         result = {**member, 'actuator_key': group['actuator_key'], 'scheduled_for': group['scheduled_for'],
-                  'reason': 'duration_conflict', 'decided_at': group['decided_at'], 'witness': dict(witnesses[0])}
+                  'reason': group['reason'], 'decided_at': group['decided_at'], 'witness': dict(witnesses[0])}
         omission.validate_omission(result)
         return result
     except (KeyError, TypeError, ValueError, ProtocolViolation) as error:

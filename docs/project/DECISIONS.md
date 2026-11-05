@@ -2003,3 +2003,23 @@ mezclas de Encender indefinido y temporizada sin Apagar; no inferir una duració
 No despliega, calibra ni habilita hardware por aceptar esta política.
 
 Revisable: Yes
+
+## DEC-101 — Encender indefinido frente a temporizada simultánea
+
+Status: Accepted (2026-11-05; respuesta async explícita del usuario)
+
+Decision: Si un calendario pide Encender sin duración y otro activación
+temporizada del mismo actuador y exactamente el mismo instante, omitir ambas
+y registrar el conflicto. Apagar y los límites de seguridad conservan prioridad.
+No inventar una duración para el Encender indefinido ni ejecutar después las
+activaciones omitidas. Extiende la política conservadora DEC-100.
+
+Consequences: Extender selector/resolución/historia originales sin otra API/DB.
+El payload de omisión2 necesita variantes cerradas para representar el estado1
+sin duration_seconds ficticia y su testigo temporizado, y viceversa. Core12 ya
+admite ese tipo/versión; no otra migration SQL. Actualizar/probar/publicar primero
+proveedor Web, verificar CI y fijar consumidor antes de publicar productor nuevo.
+El historial previo duration_conflict permanece inmutable al cambiar catálogo.
+No habilita hardware, mezcla de prioridades manuales ni otro ejecutor.
+
+Revisable: Yes

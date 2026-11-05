@@ -370,6 +370,139 @@
               "$ref": "#/$defs/timedOmissionWitness"
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "actuator_key",
+            "decided_at",
+            "definition_hash",
+            "duration_seconds",
+            "execution_uuid",
+            "reason",
+            "rule_uuid",
+            "rule_version",
+            "scheduled_for",
+            "snapshot_revision",
+            "witness"
+          ],
+          "properties": {
+            "execution_uuid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+            },
+            "rule_uuid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+            },
+            "rule_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "definition_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "snapshot_revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "scheduled_for": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$(?![\\s\\S])"
+            },
+            "actuator_key": {
+              "type": "string",
+              "enum": [
+                "fan",
+                "led_lamp",
+                "water_pump"
+              ]
+            },
+            "reason": {
+              "const": "activation_conflict"
+            },
+            "decided_at": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$(?![\\s\\S])"
+            },
+            "duration_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "witness": {
+              "$ref": "#/$defs/activationStateWitness"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "actuator_key",
+            "decided_at",
+            "definition_hash",
+            "execution_uuid",
+            "reason",
+            "rule_uuid",
+            "rule_version",
+            "scheduled_for",
+            "snapshot_revision",
+            "target_state",
+            "witness"
+          ],
+          "properties": {
+            "execution_uuid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+            },
+            "rule_uuid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+            },
+            "rule_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "definition_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "snapshot_revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "scheduled_for": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$(?![\\s\\S])"
+            },
+            "actuator_key": {
+              "type": "string",
+              "enum": [
+                "fan",
+                "led_lamp",
+                "water_pump"
+              ]
+            },
+            "reason": {
+              "const": "activation_conflict"
+            },
+            "decided_at": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$(?![\\s\\S])"
+            },
+            "witness": {
+              "$ref": "#/$defs/timedOmissionWitness"
+            },
+            "target_state": {
+              "type": "integer",
+              "const": 1
+            }
+          }
         }
       ]
     },
@@ -475,7 +608,10 @@
               "payload": {
                 "properties": {
                   "reason": {
-                    "const": "duration_conflict"
+                    "enum": [
+                      "duration_conflict",
+                      "activation_conflict"
+                    ]
                   }
                 },
                 "required": [
@@ -500,6 +636,45 @@
           }
         }
       ]
+    },
+    "activationStateWitness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "definition_hash",
+        "execution_uuid",
+        "rule_uuid",
+        "rule_version",
+        "snapshot_revision",
+        "target_state"
+      ],
+      "properties": {
+        "execution_uuid": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+        },
+        "rule_uuid": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+        },
+        "rule_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "definition_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "snapshot_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "target_state": {
+          "type": "integer",
+          "const": 1
+        }
+      }
     }
   },
   "$comment": "Runtime additionally validates deterministic batch/event identities, increasing sequences and original winner/authority bindings. Legacy events retain the unchanged v1 schema."

@@ -47,7 +47,7 @@ class AutomationPlanner:
                 if preview is not None and preview[2].status == 'due' and preview[2].scheduled_for == due:
                     candidates.append(CalendarActionCandidate.from_definition(preview[0], scheduled_for))
             decisions = arbitrate_calendar_actions(candidates)
-            if not decisions or any(item.reason != 'duration_conflict' for item in decisions):
+            if not decisions or any(item.reason not in ('duration_conflict', 'activation_conflict') for item in decisions):
                 return None
             identifiers = []
             for decision in decisions:

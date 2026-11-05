@@ -1304,19 +1304,25 @@ class SQLiteEventStore:
                         or self.automation_omission(identifier) is not None):
                     raise StoreError('calendar conflict lacks unadmitted original reservations')
                 candidate = CalendarActionCandidate.from_definition(occurrence['definition'], scheduled_for)
-                if candidate.action_key != 'run_for' or candidate.actuator_key != actuator_key:
+                if (candidate.actuator_key != actuator_key
+                        or (candidate.action_key != 'run_for' and candidate.target_state != 1)):
                     raise StoreError('calendar conflict member differs from group')
                 candidates.append(candidate)
                 members.append({field: occurrence[field] for field in (
                     'execution_uuid', 'rule_uuid', 'rule_version', 'snapshot_revision')})
                 members[-1]['definition_hash'] = candidate.definition_hash
-                members[-1]['duration_seconds'] = candidate.duration_seconds
+                if candidate.action_key == 'run_for':
+                    members[-1]['duration_seconds'] = candidate.duration_seconds
+                else:
+                    members[-1]['target_state'] = candidate.target_state
             decisions = arbitrate_calendar_actions(candidates)
-            if not all(item.reason == 'duration_conflict' and item.winner_execution_uuid is None for item in decisions):
+            reason = decisions[0].reason
+            if reason not in ('duration_conflict', 'activation_conflict') or not all(
+                    item.reason == reason and item.winner_execution_uuid is None for item in decisions):
                 raise StoreError('calendar group is not a duration conflict')
             return {'site_key': site_key, 'device_key': device_key, 'actuator_key': actuator_key,
                     'scheduled_for': scheduled_for, 'decided_at': decided_at,
-                    'reason': 'duration_conflict', 'occurrences': members}
+                    'reason': reason, 'occurrences': members}
         except (KeyError, TypeError, ValueError, ProtocolViolation) as error:
             raise StoreError('invalid original calendar duration conflict') from error
 

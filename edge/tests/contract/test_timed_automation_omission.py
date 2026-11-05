@@ -70,19 +70,21 @@ class TimedAutomationOmissionContractTests(unittest.TestCase):
 
     def test_schema_has_closed_disjoint_branches_and_newline_safe_patterns(self):
         schema = json.loads((ROOT / 'contract.schema.json').read_bytes())['$defs']
-        winner, conflict = schema['omission']['oneOf']
+        winner, conflict, mixed_timed, mixed_state = schema['omission']['oneOf']
         self.assertEqual(len(winner['required']), 13)
         self.assertEqual(len(conflict['required']), 11)
         self.assertEqual(len(schema['witness']['required']), 6)
         self.assertEqual(winner['properties']['reason']['enum'], ['simultaneous_off', 'redundant_duration'])
         self.assertEqual(conflict['properties']['reason']['const'], 'duration_conflict')
-        for shape in (winner, conflict, schema['witness']):
+        for shape in (winner, conflict, mixed_timed, mixed_state, schema['witness'], schema['stateWitness']):
             self.assertFalse(shape['additionalProperties'])
             self.assertEqual(set(shape['required']), set(shape['properties']))
         for case in self.fixtures['valid']:
             value = case['omission']
-            shape = conflict if value['reason'] == 'duration_conflict' else winner
-            for source, props in ((value, shape['properties']), (value.get('witness', {}), schema['witness']['properties'])):
+            shape = (mixed_timed if 'duration_seconds' in value else mixed_state) if value['reason'] == 'activation_conflict' else (
+                conflict if value['reason'] == 'duration_conflict' else winner)
+            witness_shape = schema['stateWitness'] if 'target_state' in value.get('witness', {}) else schema['witness']
+            for source, props in ((value, shape['properties']), (value.get('witness', {}), witness_shape['properties'])):
                 for field, prop in props.items():
                     if field in source and 'pattern' in prop:
                         self.assertIsNotNone(re.search(prop['pattern'], source[field]))

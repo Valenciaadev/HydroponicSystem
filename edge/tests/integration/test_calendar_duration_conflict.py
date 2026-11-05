@@ -10,7 +10,7 @@ from hydrobox_edge.application.automation_planner import AutomationPlanner
 from hydrobox_edge.domain.automation_planning import calendar_action_group_key
 from hydrobox_edge.domain.automations import occurrence_id
 from hydrobox_edge.domain.automation_omission_v2 import OUTBOX_TOPIC
-from hydrobox_edge.domain.errors import ProtocolViolation, StoreError
+from hydrobox_edge.domain.errors import StoreError
 from . import test_automation_feed as feed
 
 
@@ -183,15 +183,19 @@ class CalendarDurationConflictTests(feed.StoreFixture, unittest.TestCase):
         with self.assertRaises(StoreError):
             self.store.automation_duration_conflict(**SCOPE)
 
-    def test_undefined_mixed_activation_is_not_consumed(self):
+    def test_mixed_activation_is_resolved_without_inventing_a_duration_or_winner(self):
         on = timed(4, 30)
         on['action'] = dict(actuator_key='fan', action_key='set_state', target_state=1)
         self.store.replace_automations([*self.definitions, on], updated_at=DUE,
             revision='b' * 64, expected_revision='a' * 64)
-        before = self.snapshot()
-        with self.assertRaises(ProtocolViolation):
-            self.resolve()
-        self.assertEqual(self.snapshot(), before)
+        result = self.resolve()
+        self.assertEqual(result['reason'], 'activation_conflict')
+        self.assertEqual(len(result['occurrences']), 4)
+        member = next(item for item in result['occurrences'] if item['rule_uuid'] == on['rule_uuid'])
+        self.assertEqual(member['target_state'], 1)
+        self.assertNotIn('duration_seconds', member)
+        self.assertEqual(self.store.operational_metrics()['commands_by_status'], {})
+        self.assertEqual(len(list(self.store.pending_outbox(100))), 4)
 
     def test_identical_durations_or_stale_occurrences_do_not_create_conflict(self):
         same = [timed(1, 30), timed(2, 30)]

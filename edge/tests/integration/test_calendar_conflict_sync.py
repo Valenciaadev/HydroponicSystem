@@ -70,6 +70,33 @@ class CalendarConflictSyncTests(feed.StoreFixture, unittest.IsolatedAsyncioTestC
         self.assertEqual(self.api.registration_calls, [])
         self.assertEqual(self.store.operational_metrics()['commands_by_status'], {})
 
+    async def test_mixed_originals_keep_opposite_type_witness_and_no_invented_duration_after_restart(self):
+        on = conflicts.timed(4, 30)
+        on['action'] = {'actuator_key': 'fan', 'action_key': 'set_state', 'target_state': 1}
+        self.store.replace_automations([*self.definitions, on], updated_at=conflicts.DUE,
+            revision='b' * 64, expected_revision='a' * 64)
+        group = self.resolve()
+        self.assertEqual(group['reason'], 'activation_conflict')
+        mapper = SyncV1EventMapper(store=self.store, site_key=conflicts.SCOPE['site_key'],
+                                  device_key=conflicts.SCOPE['device_key'])
+        expected = deepcopy(mapper.pending_batch().batch)
+        for event in expected['events']:
+            body = event['payload']
+            self.assertEqual(('duration_seconds' in body), ('target_state' in body['witness']))
+            self.assertEqual(('target_state' in body), ('duration_seconds' in body['witness']))
+            if 'target_state' in body:
+                self.assertEqual(body['target_state'], 1)
+                self.assertNotIn('duration_seconds', body)
+            self.assertIsNone(event['correlation_uuid'])
+        self.store.close()
+        self.store.open()
+        self.store.replace_automations([], updated_at=conflicts.DUE, revision='c' * 64, expected_revision='b' * 64)
+        self.clock.advance_ms(120000)
+        await self.sync().flush_once()
+        self.assertEqual(self.api.ingest_calls[-1], expected)
+        self.assertEqual(self.store.automation_duration_conflict(**conflicts.SCOPE), group)
+        self.assertEqual(self.store.operational_metrics()['commands_by_status'], {})
+
     async def test_last_outbox_failure_rolls_back_every_cursor_member_and_resolution(self):
         before = self.snapshot()
         enqueue = self.store.enqueue_outbox
