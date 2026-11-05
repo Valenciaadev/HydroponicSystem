@@ -26,6 +26,39 @@ class AutomationPlanner:
         with self._store.transaction():
             return self.plan_in_transaction(rule_uuid, now=now)
 
+    def resolve_duration_conflict(self, *, site_key: str, device_key: str,
+                                  actuator_key: str, scheduled_for: str, now: datetime):
+        """Resolve only a no-winner group, atomically; never send a command."""
+        from ..domain.automation_planning import CalendarActionCandidate, arbitrate_calendar_actions
+        from ..domain.automations import parse_calendar_utc
+        if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+            raise ValueError('calendar clock must be timezone-aware')
+        due = parse_calendar_utc(scheduled_for)
+        scope = dict(site_key=site_key, device_key=device_key, actuator_key=actuator_key, scheduled_for=scheduled_for)
+        with self._store.transaction():
+            existing = self._store.automation_duration_conflict(**scope)
+            if existing is not None:
+                return existing
+            candidates = []
+            for definition in self._store.automations():
+                if definition['action']['actuator_key'] != actuator_key:
+                    continue
+                preview = self.preview(definition['rule_uuid'], now=now)
+                if preview is not None and preview[2].status == 'due' and preview[2].scheduled_for == due:
+                    candidates.append(CalendarActionCandidate.from_definition(preview[0], scheduled_for))
+            decisions = arbitrate_calendar_actions(candidates)
+            if not decisions or any(item.reason != 'duration_conflict' for item in decisions):
+                return None
+            identifiers = []
+            for decision in decisions:
+                plan = self.plan_in_transaction(decision.candidate.rule_uuid, now=now)
+                if (plan.status != 'due' or plan.occurrence is None
+                        or plan.occurrence['execution_uuid'] != decision.candidate.execution_uuid):
+                    raise StoreError('calendar duration conflict candidate changed before resolution')
+                identifiers.append(decision.candidate.execution_uuid)
+            return self._store.record_automation_duration_conflict(identifiers, **scope,
+                decided_at=now.astimezone(timezone.utc).isoformat(timespec='microseconds').replace('+00:00', 'Z'))
+
     def preview(self, rule_uuid: str, *, now: datetime):
         """Read-only candidate; the owner must revalidate inside its transaction."""
         if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:

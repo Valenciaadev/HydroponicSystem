@@ -1280,6 +1280,102 @@ class SQLiteEventStore:
         self.append_journal("automations.occurrence_omitted", body, aggregate_id=execution_uuid)
         return body
 
+    def _automation_duration_conflict_body(self, execution_uuids, *, site_key, device_key,
+                                           actuator_key, scheduled_for, decided_at):
+        from ...domain.automation_planning import (
+            CalendarActionCandidate, arbitrate_calendar_actions, calendar_action_group_key,
+        )
+        from ...domain.automation_registration import command_id
+        try:
+            key = calendar_action_group_key(site_key, device_key, actuator_key, scheduled_for)
+            if (type(execution_uuids) not in (list, tuple) or len(execution_uuids) < 2
+                    or any(type(value) is not str for value in execution_uuids)
+                    or len(set(execution_uuids)) != len(execution_uuids)
+                    or parse_calendar_utc(decided_at) < parse_calendar_utc(scheduled_for)):
+                raise ValueError('invalid conflict members or date')
+            if list(self.journal_events(aggregate_id=key, event_type='automations.state_admitted', limit=1)):
+                raise StoreError('calendar group already admitted')
+            candidates, members = [], []
+            for identifier in sorted(execution_uuids):
+                occurrence = self.automation_occurrence(identifier)
+                if (occurrence is None or occurrence['status_key'] != 'recorded'
+                        or occurrence['scheduled_for'] != scheduled_for
+                        or self.command_record(command_id(identifier)) is not None
+                        or self.automation_omission(identifier) is not None):
+                    raise StoreError('calendar conflict lacks unadmitted original reservations')
+                candidate = CalendarActionCandidate.from_definition(occurrence['definition'], scheduled_for)
+                if candidate.action_key != 'run_for' or candidate.actuator_key != actuator_key:
+                    raise StoreError('calendar conflict member differs from group')
+                candidates.append(candidate)
+                members.append({field: occurrence[field] for field in (
+                    'execution_uuid', 'rule_uuid', 'rule_version', 'snapshot_revision')})
+                members[-1]['definition_hash'] = candidate.definition_hash
+                members[-1]['duration_seconds'] = candidate.duration_seconds
+            decisions = arbitrate_calendar_actions(candidates)
+            if not all(item.reason == 'duration_conflict' and item.winner_execution_uuid is None for item in decisions):
+                raise StoreError('calendar group is not a duration conflict')
+            return {'site_key': site_key, 'device_key': device_key, 'actuator_key': actuator_key,
+                    'scheduled_for': scheduled_for, 'decided_at': decided_at,
+                    'reason': 'duration_conflict', 'occurrences': members}
+        except (KeyError, TypeError, ValueError, ProtocolViolation) as error:
+            raise StoreError('invalid original calendar duration conflict') from error
+
+    def automation_duration_conflict(self, *, site_key: str, device_key: str,
+                                    actuator_key: str, scheduled_for: str) -> Mapping[str, Any] | None:
+        from ...domain.automation_planning import calendar_action_group_key
+        key = calendar_action_group_key(site_key, device_key, actuator_key, scheduled_for)
+        events = list(self.journal_events(aggregate_id=key, event_type='automations.duration_conflicted', limit=2))
+        if not events:
+            return None
+        if len(events) != 1:
+            raise StoreError('calendar duration conflict has duplicate resolutions')
+        try:
+            body = events[0]['payload']
+            expected = self._automation_duration_conflict_body(
+                [item['execution_uuid'] for item in body['occurrences']], site_key=site_key,
+                device_key=device_key, actuator_key=actuator_key, scheduled_for=scheduled_for,
+                decided_at=body['decided_at'])
+            if _canonical_json(body) != _canonical_json(expected):
+                raise StoreError('calendar duration conflict differs from original reservations')
+            digest = hashlib.sha256(_canonical_json(expected).encode('ascii')).hexdigest()
+            for item in expected['occurrences']:
+                links = list(self.journal_events(aggregate_id=item['execution_uuid'],
+                    event_type='automations.duration_conflict_member', limit=2))
+                link = {'execution_uuid': item['execution_uuid'], 'group_key': key, 'group_hash': digest}
+                if len(links) != 1 or links[0]['payload'] != link:
+                    raise StoreError('calendar duration conflict membership differs from original resolution')
+            return expected
+        except (KeyError, TypeError, ValueError, ProtocolViolation) as error:
+            raise StoreError('calendar duration conflict evidence is corrupt') from error
+
+    def record_automation_duration_conflict(self, execution_uuids: Sequence[str], *,
+                                          site_key: str, device_key: str, actuator_key: str,
+                                          scheduled_for: str, decided_at: str) -> Mapping[str, Any]:
+        from ...domain.automation_planning import calendar_action_group_key
+        if not self._transaction_depth:
+            raise StoreError('calendar duration conflict requires owner transaction')
+        body = self._automation_duration_conflict_body(execution_uuids, site_key=site_key,
+            device_key=device_key, actuator_key=actuator_key, scheduled_for=scheduled_for, decided_at=decided_at)
+        existing = self.automation_duration_conflict(site_key=site_key, device_key=device_key,
+            actuator_key=actuator_key, scheduled_for=scheduled_for)
+        if existing is not None:
+            if {**body, 'decided_at': existing['decided_at']} != existing:
+                raise StoreError('calendar duration conflict cannot be rewritten')
+            return existing
+        key = calendar_action_group_key(site_key, device_key, actuator_key, scheduled_for)
+        for item in body['occurrences']:
+            if list(self.journal_events(aggregate_id=item['execution_uuid'],
+                    event_type='automations.duration_conflict_member', limit=1)):
+                raise StoreError('calendar occurrence already belongs to a conflict resolution')
+        self.append_journal('automations.duration_conflicted', body,
+            aggregate_id=key)
+        digest = hashlib.sha256(_canonical_json(body).encode('ascii')).hexdigest()
+        for item in body['occurrences']:
+            self.append_journal('automations.duration_conflict_member', {
+                'execution_uuid': item['execution_uuid'], 'group_key': key, 'group_hash': digest,
+            }, aggregate_id=item['execution_uuid'])
+        return body
+
     def replace_smart_rules(
         self,
         definitions: Sequence[Mapping[str, Any]],

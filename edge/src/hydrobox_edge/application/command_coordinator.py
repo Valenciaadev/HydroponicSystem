@@ -411,6 +411,9 @@ class CommandCoordinator:
                 if group:
                     self._validate_calendar_group(group, command.actuator_key, scheduled_for)
                     raise CommandAuthorityBlocked("calendar state group already admitted")
+                if self._store.automation_duration_conflict(site_key=self._site_key, device_key=self._device_key,
+                        actuator_key=command.actuator_key, scheduled_for=scheduled_for) is not None:
+                    raise CommandAuthorityBlocked('calendar group already resolved as duration conflict')
                 now = self._session.clock.now_utc().astimezone(timezone.utc)
                 if self._store.active_external_hold(command.actuator_key, now=_timestamp(now)) is not None:
                     raise CommandAuthorityBlocked("manual priority suppresses calendar")

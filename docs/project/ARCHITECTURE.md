@@ -17,8 +17,9 @@ SHA/CI/siguiente en CURRENT_STATE y DESKTOP_CALENDAR_OMISSION_SYNC_DESIGN.md.
 
 Historial temporizado v3 preparado en mismo receptor/Sync: duración entera y
 original, sin otra migration Core/SQLite, sin permiso de actuación física.
-734 pruebas Edge por plataforma y679 Laravel PASS. Arbitraje/admisión run_for
-pendientes de elección funcional, además de dosing/calibración/HIL/composición.
+734 pruebas Edge por plataforma y679 Laravel PASS. DEC-100 aceptada; selector y resolución local de conflictos sin ganador
+preparados. Historia central/admisión run_for, dosing/calibración/HIL/composición
+siguen pendientes.
 No declarar A17 terminado por metadata. Detalle DESKTOP_TIMED_CALENDAR_FACT_SYNC.md.
 
 **Arbitraje OFF y omisiones locales verificados2026-11-04.**

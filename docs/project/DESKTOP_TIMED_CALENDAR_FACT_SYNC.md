@@ -46,14 +46,13 @@ Metadata v3 no habilita submit_calendar ni recuperación física. La guarda actu
 sigue admitiendo solo set_state. Las pruebas lo demuestran tras reiniciar, con
 ceros intentos físicos y sin llamadas al sender/sesión. No hay runner nuevo.
 
-## Decisión funcional pendiente
+## Decisión funcional aceptada — DEC-100
 
-La política DEC-098 aceptada cubría set_state. Se consultó al usuario qué hacer
-si dos temporizadas de distinta duración coinciden para el mismo actuador e
-instante: omitir ambas y avisar / elegir menor / elegir mayor; se propuso asimismo
-que Apagar venza a temporizada y no recuperar luego lo omitido. Una opción
-preseleccionada no equivale a respuesta. No implementar arbitraje o admisión
-física dependientes antes de la respuesta explícita.
+2026-11-05: usuario respondió explícitamente a las dos preguntas. Duraciones
+distintas simultáneas se omiten y se registra el conflicto; OFF también gana
+sobre temporizada, sin replay posterior de omisiones. Implementar/verificar
+selector y conservación originales antes de componer admisión. La mezcla ON
+indefinido/temporizada sin OFF no está definida y permanece cerrada.
 
 El receptor de HISTORIA es independiente de esa elección: valida un hecho
 original; no decide qué orden debe ejecutar el hardware. La composición de

@@ -235,6 +235,33 @@ class CalendarPhysicalAdmissionTests(unittest.IsolatedAsyncioTestCase):
             await self.submit(authority_change_uuid=str(uuid4()))
         self.assert_not_admitted()
 
+    async def test_resolved_duration_conflict_blocks_late_state_before_first_byte(self):
+        timed = []
+        for seconds in (30, 60):
+            definition = deepcopy(self.definition)
+            definition['rule_uuid'] = str(uuid4())
+            definition['action'] = dict(action_key='run_for', actuator_key='fan', duration_seconds=seconds)
+            timed.append(definition)
+        self.store.replace_automations(timed, updated_at=self.due, revision='b' * 64, expected_revision='a' * 64)
+        conflict = AutomationPlanner(store=self.store).resolve_duration_conflict(
+            site_key=physical.SITE, device_key=physical.DEVICE, actuator_key='fan',
+            scheduled_for=self.due, now=self.clock.now_utc())
+        self.assertIsNotNone(conflict)
+        off = deepcopy(self.definition)
+        off['rule_uuid'] = str(uuid4())
+        off['action'] = dict(action_key='set_state', actuator_key='fan', target_state=0)
+        self.store.replace_automations([*timed, off], updated_at=self.due,
+            revision='c' * 64, expected_revision='b' * 64)
+        before = len(self.frames('COMMAND'))
+        with self.assertRaises(CommandAuthorityBlocked):
+            await self.coordinator.submit_calendar(off, scheduled_for=self.due,
+                authority_change_uuid=self.initial['change_uuid'])
+        self.assertEqual(len(self.frames('COMMAND')), before)
+        self.assertIsNone(self.store.automation_occurrence(occurrence_id(off['rule_uuid'], self.due)))
+        self.assertIsNone(self.store.automation_cursor(off['rule_uuid']))
+        self.assertEqual(self.store.automation_duration_conflict(site_key=physical.SITE,
+            device_key=physical.DEVICE, actuator_key='fan', scheduled_for=self.due), conflict)
+
     async def test_run_for_is_not_silently_converted_to_reversible_calendar_state(self):
         definition = deepcopy(self.definition)
         definition["action"] = {"action_key": "run_for", "actuator_key": "water_pump", "duration_seconds": 10}

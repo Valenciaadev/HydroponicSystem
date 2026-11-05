@@ -1,8 +1,46 @@
-# Calendarios simultáneos: Apagar gana y omisiones durables
+# Calendarios simultáneos: Apagar, omisiones y conflictos de duración
 
 2026-11-04. DEC-098 aceptada por usuario. Implementación local en el MISMO
 planner/coordinador/escritor/store; sin otra tabla, DB, cola, worker o esquema.
 SHA/CI y resultados finales en CURRENT_STATE. No compone todavía el runner.
+
+## Extensión local DEC-100 — 2026-11-05
+
+Usuario aceptó omitir ambas activaciones temporizadas de distinta duración,
+registrar/mostrar conflicto, OFF sobre temporizada y no ejecutar lo omitido
+más tarde. CalendarActionCandidate/arbitrate_calendar_actions preparan esas
+reglas sin modificar CalendarStateCandidate/arbitrate_calendar_states, usados
+para validar la historia set_state ya publicada. Misma duración se coalesce por
+UUID estable; duraciones distintas dejan a todos los miembros SIN ganador.
+Otro actuador u otro microsegundo es independiente. El rango del feed no se
+confunde con límites de registro/sesión/safety. ON indefinido más temporizada
+sin OFF permanece cerrado: no se ha definido esa mezcla.
+
+AutomationPlanner.resolve_duration_conflict es un ingreso interno sin I/O:
+relee todos los candidatos del instante dentro de una transacción del mismo
+store. Solo si el grupo tiene conflicto sin ganador reserva las ocurrencias,
+avanza sus cursores y registra resolución original en el journal existente.
+Si hay OFF o temporizadas idénticas no consume nada: el ingreso del ganador
+se resolverá en el coordinador existente, no en otro ejecutor.
+
+La resolución guarda sitio/dispositivo/actuador/UTC6, fecha original y miembros
+con UUID, versión/hash de definición, revisión y duración originales. Cada
+ocurrencia tiene un compromiso de pertenencia por SHA256 del grupo en el mismo
+journal. Lectura/duplicado verifican snapshots y compromiso; eliminar un miembro,
+reescribir duración o repetir una resolución produce error. No se compara con
+el catálogo actual para reinterpretar lo que ocurrió antes. Pausa/edición/reinicio
+no reabren el grupo. Una admisión previa no puede convertirse en conflicto;
+la guarda del coordinador también impide admitir después otro estado del grupo.
+El fallo de cualquier reserva/cursor/grupo/compromiso revierte todo.
+
+No tabla, migration, cola, worker, ACK ni comando adicionales. SQLite14/Core11
+se conservan. Esto todavía NO publica el conflicto ni lo muestra en UI: el
+formato de omisión v1 exige ganador/orden/target_state, por lo que NO se utiliza
+con un ganador ficticio. Falta su contrato aditivo de historia y receptor en el
+Sync existente, y el de omisiones temporizadas con ganador, antes de activar
+admisión run_for/runner. Pruebas y SHA/CI exactas en CURRENT_STATE.
+
+## Implementación set_state anterior (DEC-098)
 
 ## Decisión bajo la frontera del escritor
 

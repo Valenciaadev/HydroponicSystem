@@ -3,7 +3,130 @@
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última consulta:22%5h/38% semanal; captura opcional verificada, sin pausa manual. Ver CODEX_AUTONOMOUS_POLICY.md.
+Última consulta:91%5h/35% semanal; DEC-100 local verificada, previo a publicación. Ver CODEX_AUTONOMOUS_POLICY.md.
+
+## DEC-100 local verificada; previo a publicación — 2026-11-05
+
+Selector y resolución durable sin ganador completos localmente;23 casos nuevos
+(10 puros/12 transaccionales/1 guarda física simulada). Suite final768 por
+plataforma PASS: Windows712 ejecutadas/56 skips83.743s; Linux758 ejecutadas/
+10 skips29.535s. Logs .artifacts/calendar-duration-edge-{windows,linux}-20261105.log.
+Sesiones38431/3296 recogidas exit0; no tests locales en vuelo. Compile importado
+por toda suite y diff --check PASS. No ampliación de timeouts ni validadores.
+
+Mismo journal/reservas/cursores y coordinador: rollback de cualquier frontera,
+identidad/fecha originales tras editar/pausar/reiniciar, compromisos por miembro,
+rechazo de catálogo tardío antes de primer byte. Sin comando/ACK/outbox para
+conflicto. Selector histórico v1 intacto, versionesCore11/SQLite14 intactas.
+Admisión run_for/runner aún cerrados; conflicto central y UI siguen pendientes.
+Mezcla ON indefinido/temporizada sin OFF no tiene política y se rechaza en nuevo
+selector. No interpretar esta preparación como offline físico terminado.
+
+Contexto/matriz/diseño preliminar preview del checkpoint0177a5f incorporados a
+esta unidad funcional, no push documental separado. Publicar Desktop normal con
+contexto; guardar SHA/CI propia y verificarla sin usar verde de0177a5f. Luego
+preparar historia temporizada explícita (sin ganador ficticio) en Sync existente,
+proveedor/Core temporal primero y consumidor después. Cuota91%5h/35% semanal.
+Sin hardware/DB persistente/servidor; #27 OPEN; A19–A21 después de Desktop offline.
+
+## Arbitraje temporizado local en pruebas — 2026-11-05
+
+DEC-100 registrada; selector puro nuevo cubre OFF sobre temporizada, duraciones
+iguales coalescidas y distintas sin ganador. Selector histórico set_state/v1 no
+cambió. Planner puede resolver grupo sin ganador en MISMA transacción: reservas,
+cursores y grupo+compromisos de pertenencia por hash en journal; ninguna tabla,
+migración, outbox, comando o ACK. Lectura verifica snapshots originales y los
+links; reinicio/pausa/edición no reabre. Guarda de coordinador set_state impide
+admitir un catálogo tardío del mismo grupo resuelto. No runtime compuesto ni
+admisión run_for activada; conflicto central/visibilidad UI siguen pendientes.
+
+Focales41 PASS5.761s y guarda física tardía1 PASS0.226s. Nuevos dos casos de
+pertenencia corrupta/mezcla indefinida aún por ejecutar. Primeras focales fallaron
+por acceso a hash no expuesto en DTO y fixtures incorrectos (tabla commands,
+disabled feed, versión sin incrementar); corregidos sin relajar validadores.
+Logs .artifacts/calendar-duration-focused*. Código nuevo SIN COMMIT; contexto/
+matriz/diseño preview anteriores conservados. Siguiente: suite final Windows y
+Linux, diff/contexto, commit/push ordinario; luego contrato de historia sin ganador
+antes de activar runner/temporizadas. No omisión v1 con ganador ficticio ni
+publicación de evento desconocido. Cuota última93%5h/35% semanal. #27 OPEN.
+
+## DEC-100 recibida; trabajo reanudado — 2026-11-05
+
+Usuario respondió explícitamente a AMBAS preguntas: omitir las activaciones de
+duración distinta y registrar el conflicto; OFF prevalece sobre temporizada y
+no ejecutar lo omitido después. DEC-100 registrada. Ya NO falta esa respuesta.
+Cuota real100%5h/36% semanal al reanudar; sin pausa manual. HEAD0177a5f/CI
+42017417029 SUCCESS. Contexto/matriz/diseño preview locales anteriores conservados.
+Siguiente: selector puro de acciones reversibles, resolución durable sin ganador
+en planner/journal existentes, pruebas de atomicidad/reinicio y luego historial
+central/admisión temporizada original. No omisión v1 con ganador ficticio.
+Mezcla ON indefinido/temporizada sin OFF aún no definida: mantenerla cerrada, no
+introducir política implícita. Sin hardware/DB real ni A19–A21. #27 OPEN.
+
+## Checkpoint confirmado; espera de elección funcional — 2026-11-05 05:34 MX
+
+Desktop HEAD/origin0177a5fc672cd5c3da37c01ec0f0756d6764dcb4; Ecosystem
+42017417029 COMPLETED SUCCESS exacto (17m55s), incluido fixture nativo GStreamer,
+espina de integración y upload de evidencia. Watch33614 terminó exit0; log local
+.artifacts/camera-ci-42017417029-watch-20261105.log. No tests/watch/containers
+propios en vuelo. Padre6cf70e3/42013219551 también SUCCESS.
+Suite Edge745 por plataforma PASS (Windows689/56 skips, Linux735/10 skips),
+11 casos de cámara (10 fake/1 nativo) PASS y14 guards PASS. Solo captura opcional
+preparada: nada real en Jetson, DB persistente, servidor, camera CLI o hardware.
+
+Cambios locales restantes SOLO contexto/diseño: CURRENT_STATE.md,
+DESKTOP_ACCEPTANCE_MATRIX.md y nuevo DESKTOP_LOCAL_PREVIEW_INTEGRATION_DESIGN.md.
+Guardarlos para próximo commit funcional; no push documental en bucle. Web/Mobile
+limpios, sin cambios en este tramo. Releer Git al reanudar y preservar esos archivos.
+
+Falta respuesta funcional del usuario a pregunta async reenviada: dos calendarios
+mismo actuador/mismo instante,30s y60s: omitir ambos (recomendado) / duración menor /
+mayor; propuesta OFF sobre temporizado y omisiones sin replay. No hubo respuesta;
+no inferirla de «continúa», del paso del tiempo o de la preselección. A17 físico
+sigue cerrado para run_for; historia v3 ya publicada/verde no lo habilita.
+Próximo tras respuesta: registrar decisión exacta, diseñar/probar arbitraje/admisión
+run_for en owner existente con autoridad original y recuperación sin replay.
+A15 preview auth/transporte/decoder/composición/WHIP/HIL sigue pendiente; auditoría
+y diseño preliminar local listos para revisar antes de implementar contrato.
+#27 OPEN y A19–A21 después del offline Desktop. No pausa manual activa: checkpoint
+por información funcional necesaria, no por agotar cuota. Última lectura13%5h/
+36% semanal; volver a consultar al continuar y parar si cualquiera <=10%.
+
+## Revisión de enlace local de cámara — 2026-11-05
+
+0177a5f/42017417029 IN_PROGRESS; paso nativo GStreamer SUCCESS en GitHub,
+espina completa aún pendiente. No atribuir éxito final antes de consultarlo.
+Auditoría: LocalRecoveryAccess.authorize_read liga token a channel generado por
+servidor y generación de credencial; EOF/logout/reset revocan. Contrato IPC v1/v2
+cerrado, respuesta32KiB, sin operaciones media. CameraRuntime/LocalPreview son
+ports en proceso de cámara aislado; camera_main solo check-config/self-test.
+No transportar media por snapshot ni reutilizar un token en otra conexión;
+no aumentar límites v1/v2 ni componer captura dentro del owner físico.
+La integración exige diseño acotado/versionado de auth/transporte/decoder con
+ese límite de proceso, no solo conectar el adaptador al widget. No se añadió
+un socket/credencial/worker ni se habilitó hardware durante esta auditoría.
+Diseño preliminar LOCAL en DESKTOP_LOCAL_PREVIEW_INTEGRATION_DESIGN.md: reuse
+auth/channel, aislamiento de cámara y RGBFrame/LatestFrame existentes; sin
+contrato/puente/framing/decoder implementados ni activación. No es aprobación
+de un contrato nuevo; fijar límites/versionado antes de implementar.
+Matriz A15/A17 actualizada LOCAL para el próximo checkpoint funcional; no otro
+push documental. Pregunta funcional reenviada con ejemplo30s/60s y tres opciones,
+sin respuesta recibida ni decisión por defecto.
+El siguiente desarrollo físico de A17 sigue bloqueado por la elección funcional
+pendiente: dos run_for simultáneos con duraciones distintas (omitir ambas / menor /
+mayor); no tratar «continúa» ni la opción preseleccionada como respuesta exacta.
+A19–A21 siguen después del offline Desktop. #27 OPEN.
+
+## Captura opcional publicada — 2026-11-05
+
+Desktop0177a5fc672cd5c3da37c01ec0f0756d6764dcb4 publicado en origin/feature/db-v2;
+ls-remote coincide. CI nueva Ecosystem42017417029 IN_PROGRESS para ese SHA; comprobar resultado.
+Padre6cf70e3/42013219551 SUCCESS no acredita este commit. Suite745/plataforma,
+11 casos (10 fake/1 nativo) y14 guards PASS; no operaciones locales en vuelo.
+Contexto post-push local para siguiente commit funcional, no push documental.
+Última cuota18%5h/37% semanal. Sin captura/DB persistente/Jetson/servidor; #27 OPEN.
+Siguiente: revisar integración preview/auth local existente mientras corre CI.
+Pregunta sobre conflictos temporizados aún pendiente, no implementar dependiente.
 
 ## Captura opcional verificada, previo a publicación — 2026-11-05
 
@@ -16,7 +139,7 @@ workflow Ecosystem existente (no otro servicio/workflow). Documentación:
 DESKTOP_GSTREAMER_CAPTURE.md y DESKTOP_LOCAL_CAMERA_FANOUT.md.
 Suite Edge745 enumeradas: Windows689 ejecutadas/56 skips PASS85.242s;
 Linux735 ejecutadas/10 skips PASS21.582s. Logs .artifacts/camera-edge-* y
-camera-gst120-native-final-20261105.log. No pruebas en vuelo tras recoger8864.
+camera-gst120-native-final-20261105.log. No pruebas locales en vuelo:8864/79792 recogidas con exit0.
 Web/Mobile intactos; Core11/SQLite14 intactos. Pregunta temporizada pendiente;
 no admisión/arbitraje dependiente. Preview auth/transporte/decoder/WHIP y HIL
 continúan pendientes. CI padre6cf70e3/42013219551 SUCCESS exacto, no del nuevo SHA.

@@ -189,6 +189,13 @@ class EventStore(Protocol):
 
     def automation_omission(self, execution_uuid: str) -> Mapping[str, Any] | None: ...
 
+    def automation_duration_conflict(self, *, site_key: str, device_key: str,
+                                    actuator_key: str, scheduled_for: str) -> Mapping[str, Any] | None: ...
+
+    def record_automation_duration_conflict(self, execution_uuids: Sequence[str], *,
+                                          site_key: str, device_key: str, actuator_key: str,
+                                          scheduled_for: str, decided_at: str) -> Mapping[str, Any]: ...
+
     def unpublished_automation_omissions(self, limit: int) -> Iterator[str]: ...
 
     def record_automation_omission(self, execution_uuid: str, *, winner_execution_uuid: str,

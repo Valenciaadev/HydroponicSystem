@@ -146,8 +146,9 @@ Formato explícito para run_for de los tres actuadores reversibles; no relajar
 v1/v2 ni usar set_state ficticio. Mismo store/outbox/Sync/HTTPS, definición,
 duración, autoridad y recibos originales. Receptor Web usa columnas Core11
 existentes; SQLite14 intacto. Metadata no entra a admisión ni recuperación física:
-submit_calendar sigue bloqueando run_for antes de sender/sesión. Decisión sobre
-arbitraje temporizado pendiente del usuario; no asumir respuesta preseleccionada.
+submit_calendar sigue bloqueando run_for antes de sender/sesión. DEC-100 aceptada: OFF gana y duraciones distintas se omiten sin ganador.
+Selector y resolución local/journal preparados; no admisión/runner run_for aún.
+Mezcla ON indefinido/temporizada sin OFF sigue sin definir.
 No ampliar dosing/Smart Rules ni copiar calibraciones provisionales. Ver
 DESKTOP_TIMED_CALENDAR_FACT_SYNC.md y CURRENT_STATE para pruebas/SHA/CI exactas.
 

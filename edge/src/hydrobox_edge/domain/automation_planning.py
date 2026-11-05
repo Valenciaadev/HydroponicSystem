@@ -168,3 +168,109 @@ def arbitrate_calendar_states(candidates) -> tuple[CalendarStateDecision, ...]:
         reason = None if candidate == winner else ("simultaneous_off" if candidate.target_state != winner.target_state else "redundant_state")
         result.append(CalendarStateDecision(candidate, winner.execution_uuid, reason))
     return tuple(result)
+
+
+@dataclass(frozen=True)
+class CalendarActionCandidate:
+    rule_uuid: str
+    rule_version: int
+    definition_hash: str
+    scheduled_for: str
+    actuator_key: str
+    action_key: str
+    target_state: int | None = None
+    duration_seconds: int | None = None
+
+    @property
+    def execution_uuid(self) -> str:
+        return occurrence_id(self.rule_uuid, self.scheduled_for)
+
+    @classmethod
+    def from_definition(cls, definition, scheduled_for: str):
+        definition = validate_definition(definition)
+        action = definition['action']
+        candidate = cls(definition['rule_uuid'], definition['version'], _digest(definition),
+                        scheduled_for, action['actuator_key'], action['action_key'],
+                        action.get('target_state'), action.get('duration_seconds'))
+        _validate_action_candidate(candidate)
+        return candidate
+
+
+@dataclass(frozen=True)
+class CalendarActionDecision:
+    candidate: CalendarActionCandidate
+    winner_execution_uuid: str | None
+    reason: str | None
+
+    @property
+    def selected(self) -> bool:
+        return self.reason is None and self.winner_execution_uuid == self.candidate.execution_uuid
+
+
+def _validate_action_candidate(candidate):
+    from .automations import validate_revision
+    from .local_command_registration import REVERSIBLE_ACTUATORS
+    if type(candidate) is not CalendarActionCandidate:
+        raise ProtocolViolation('invalid calendar action candidate')
+    candidate.execution_uuid  # Validates canonical UUID and UTC6 before grouping.
+    validate_revision(candidate.definition_hash)
+    if (type(candidate.rule_version) is not int or not 1 <= candidate.rule_version <= 4294967295
+            or type(candidate.actuator_key) is not str or candidate.actuator_key not in REVERSIBLE_ACTUATORS
+            or type(candidate.action_key) is not str):
+        raise ProtocolViolation('invalid calendar action candidate')
+    if candidate.action_key == 'set_state':
+        valid = type(candidate.target_state) is int and candidate.target_state in (0, 1) and candidate.duration_seconds is None
+    elif candidate.action_key == 'run_for':
+        # Feed range, not permission to exceed registration/session/safety limits.
+        valid = (candidate.target_state is None and type(candidate.duration_seconds) is int
+                 and 1 <= candidate.duration_seconds <= 4294967295)
+    else:
+        valid = False
+    if not valid:
+        raise ProtocolViolation('invalid calendar action candidate')
+
+
+def arbitrate_calendar_actions(candidates) -> tuple[CalendarActionDecision, ...]:
+    """DEC-098/100; pure original facts, no winner for duration conflicts."""
+    unique = {}
+    for candidate in candidates:
+        _validate_action_candidate(candidate)
+        identifier = candidate.execution_uuid
+        if identifier in unique and unique[identifier] != candidate:
+            raise ProtocolViolation('calendar occurrence has conflicting snapshots')
+        unique[identifier] = candidate
+    groups = {}
+    for candidate in sorted(unique.values(), key=lambda c: (c.scheduled_for, c.actuator_key, c.rule_uuid)):
+        groups.setdefault((candidate.actuator_key, candidate.scheduled_for), []).append(candidate)
+    result = []
+    for group in groups.values():
+        off = [c for c in group if c.action_key == 'set_state' and c.target_state == 0]
+        timed = [c for c in group if c.action_key == 'run_for']
+        if off:
+            winner = off[0]
+            for candidate in group:
+                reason = None if candidate == winner else ('redundant_state' if candidate in off else 'simultaneous_off')
+                result.append(CalendarActionDecision(candidate, winner.execution_uuid, reason))
+        elif timed and len(timed) != len(group):
+            # The user did not choose between indefinite ON and timed activation.
+            raise ProtocolViolation('mixed indefinite and timed activation policy is undefined')
+        elif len({c.duration_seconds for c in timed}) > 1:
+            result.extend(CalendarActionDecision(candidate, None, 'duration_conflict') for candidate in group)
+        else:
+            winner = group[0]
+            for candidate in group:
+                reason = None if candidate == winner else ('redundant_duration' if timed else 'redundant_state')
+                result.append(CalendarActionDecision(candidate, winner.execution_uuid, reason))
+    return tuple(result)
+
+
+def calendar_action_group_key(site_key: str, device_key: str, actuator_key: str, scheduled_for: str) -> str:
+    from .local_command_registration import REVERSIBLE_ACTUATORS
+    from .sync_v1 import _require_key
+    _require_key(site_key, 'site_key')
+    _require_key(device_key, 'device_key')
+    parse_calendar_utc(scheduled_for)
+    if type(actuator_key) is not str or actuator_key not in REVERSIBLE_ACTUATORS:
+        raise ProtocolViolation('invalid calendar action group')
+    # Same namespace as existing admitted state groups, not a second owner.
+    return f'automation-state:{site_key}:{device_key}:{actuator_key}:{scheduled_for}'

@@ -1980,3 +1980,26 @@ consumo exacto al10% ni ejecución con laptop apagada; guardar checkpoints previ
 No se cambia la arquitectura ni el orden de #27 ni se autoriza cerrar deuda.
 
 Revisable: Yes
+
+## DEC-100 — Conflictos de calendarios temporizados
+
+Status: Accepted (2026-11-05; dos respuestas async explícitas del usuario)
+
+Decision: Para el mismo actuador y exactamente el mismo instante, si coinciden
+activaciones temporizadas con duraciones distintas, omitir ambas y registrar/
+mostrar el conflicto. Apagar prevalece también sobre una temporizada. Las tareas
+omitidas nunca se ejecutan después; las protecciones físicas siempre prevalecen.
+
+Reason: Evitar una duración inesperada o actuaciones atrasadas al resolver
+calendarios simultáneos. No elegir automáticamente duración menor/mayor.
+
+Consequences: Resolver el conjunto dentro del owner existente y conservar
+ocurrencias/definiciones/autoridad originales; un conflicto sin ganador no crea
+comando ni ACK. No relajar contrato de omisión v1, que exige ganador, para hacerlo
+pasar como otro hecho. Integración y sincronización requieren pruebas antes de
+componer runner. Las temporizadas idénticas pueden coalescerse por el desempate
+UUID estable existente, sin duplicar actuación. Esta decisión no define todavía
+mezclas de Encender indefinido y temporizada sin Apagar; no inferir una duración.
+No despliega, calibra ni habilita hardware por aceptar esta política.
+
+Revisable: Yes
