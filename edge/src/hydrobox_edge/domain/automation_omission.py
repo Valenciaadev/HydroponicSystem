@@ -9,6 +9,7 @@ from .sync_v1 import SyncContractError, _require_uuid, canonical_json
 from .errors import ProtocolViolation
 
 EVENT_TYPE = "automation.occurrence_omitted"
+OUTBOX_TOPIC = "automation_omission"
 FIELDS = {"execution_uuid", "rule_uuid", "rule_version", "definition_hash", "scheduled_for",
           "actuator_key", "target_state", "snapshot_revision", "winner_execution_uuid",
           "winner_command_uuid", "authority_change_uuid", "reason", "decided_at"}

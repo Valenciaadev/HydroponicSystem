@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from ...domain.automation_planning import AutomationCursor
 
 
-SCHEMA_VERSION = 13
+SCHEMA_VERSION = 14
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -301,6 +301,10 @@ DROP TABLE command_inbox;
 ALTER TABLE command_inbox_v13 RENAME TO command_inbox;
 """
 
+_MIGRATION_14 = """
+CREATE INDEX idx_journal_type_id ON journal(event_type, id);
+"""
+
 _MIGRATIONS = {
     1: _MIGRATION_1,
     2: _MIGRATION_2,
@@ -315,6 +319,7 @@ _MIGRATIONS = {
     11: _MIGRATION_11,
     12: _MIGRATION_12,
     13: _MIGRATION_13,
+    14: _MIGRATION_14,
 }
 
 
@@ -1243,6 +1248,17 @@ class SQLiteEventStore:
             raise StoreError("calendar omission evidence is corrupt") from error
         return expected
 
+    def unpublished_automation_omissions(self, limit: int) -> Iterator[str]:
+        if type(limit) is not int or not 1 <= limit <= 1000:
+            raise ValueError("omission recovery limit must be between 1 and 1000")
+        rows = self._execute(
+            "SELECT j.aggregate_id FROM journal j WHERE j.event_type='automations.occurrence_omitted' "
+            "AND NOT EXISTS (SELECT 1 FROM outbox o WHERE o.idempotency_key='automation-omission:' || j.aggregate_id) "
+            "ORDER BY j.id LIMIT ?", (limit,),
+        ).fetchall()
+        for row in rows:
+            yield row["aggregate_id"]
+
     def record_automation_omission(self, execution_uuid: str, *, winner_execution_uuid: str,
                                     reason: str, decided_at: str) -> Mapping[str, Any]:
         if not self._transaction_depth:
@@ -2092,6 +2108,9 @@ def _canonical_json(payload: Mapping[str, Any]) -> str:
 
 
 def _command_link(topic: str, payload: Mapping[str, Any]) -> str | None:
+    if topic == "automation_omission":
+        value = payload.get("winner_command_uuid")
+        return value if isinstance(value, str) and value else None
     if topic in {OUTBOX_TOPIC, "command_received", "command_accepted", "command_result", "command_rejected"}:
         value = payload.get("command_uuid")
         return value if isinstance(value, str) and value else None

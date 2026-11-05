@@ -23,6 +23,7 @@ from ..ports.event_store import EventStore
 from ..ports.serial_transport import FrameSender
 from .physical_session import PhysicalSession
 from .command_rejections import enqueue_original_rejection
+from .automation_omissions import enqueue_original_omission
 from .local_recovery import LocalRecoveryAccess
 
 
@@ -469,6 +470,8 @@ class CommandCoordinator:
                     self._store.record_automation_omission(decision.candidate.execution_uuid,
                         winner_execution_uuid=execution_uuid, reason=decision.reason,
                         decided_at=decided.isoformat(timespec="microseconds").replace("+00:00", "Z"))
+                    enqueue_original_omission(self._store, decision.candidate.execution_uuid,
+                                              site_key=self._site_key, device_key=self._device_key)
                 self._store.append_journal("automations.state_admitted", {
                     "site_key": self._site_key, "device_key": self._device_key,
                     "actuator_key": command.actuator_key, "scheduled_for": scheduled_for,

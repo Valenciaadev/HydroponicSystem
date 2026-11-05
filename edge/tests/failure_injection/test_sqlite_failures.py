@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
+from hydrobox_edge.adapters.sqlite.event_store import SCHEMA_VERSION
 from hydrobox_edge.domain.errors import StoreError
 
 
@@ -55,13 +56,13 @@ class SQLiteFailureInjectionTests(unittest.TestCase):
             "CREATE TABLE edge_schema_versions (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)"
         )
         connection.execute(
-            "INSERT INTO edge_schema_versions(version, applied_at) VALUES (14, ?)",
-            ("2026-01-01T00:00:00.000Z",),
+            "INSERT INTO edge_schema_versions(version, applied_at) VALUES (?, ?)",
+            (SCHEMA_VERSION + 1, "2026-01-01T00:00:00.000Z"),
         )
         connection.commit()
         connection.close()
 
-        with self.assertRaisesRegex(StoreError, "unsupported Edge store schema version 14"):
+        with self.assertRaisesRegex(StoreError, f"unsupported Edge store schema version {SCHEMA_VERSION + 1}"):
             self.store.open()
 
         with self.assertRaisesRegex(StoreError, "not open"):

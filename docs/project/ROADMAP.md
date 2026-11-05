@@ -5,7 +5,8 @@ Actualizado:2026-11-04
 Omisiones: Core11 publicado, solo dos CHECK nuevos; receptor batchv2 explícito
 publicado en MISMA API/ingesta Web, con historia ganadora/autoridad originales.
 Sync v1 intacto. Suite Web670 PASS; MariaDB44 Linux y6 nuevas Windows PASS.
-Productor/runner Edge pendientes, sin hardware/DB persistente modificados.
+Productor Edge preparado y verificado:724 pruebas por plataforma; SQLite14 solo
+índice para recuperación. Runner global pendiente, sin hardware/DB real tocados.
 SHA/CI/siguiente en CURRENT_STATE y DESKTOP_CALENDAR_OMISSION_SYNC_DESIGN.md.
 
 **Arbitraje OFF y omisiones locales verificados2026-11-04.**

@@ -14,7 +14,7 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
-- SQLite local con WAL, schema v12, journal, inbox MQTT/commands, batches, outbox
+- SQLite local con WAL, schema v14, journal, inbox MQTT/commands, batches, outbox
   idempotente, retry, receipts terminales y copia/runtime durable de Smart Rules.
 - Calendarios: lector y reemplazo transaccional del snapshot completo preparados;
   definiciones, revisión y journal se instalan juntos. Fallo parcial conserva la
@@ -249,3 +249,15 @@ acredita API, relay, Jetson ni cámara reales.
 - no serial, pinout, wiring, flash o cargas físicas;
 - no importar `Legacy-Reference/` ni `Firmware/`;
 - cambios incompatibles al protocolo v1 requieren HARD GATE.
+
+
+### Historial de omisiones preparado (2026-11-05)
+
+El ingreso set_state conserva omisiones originales en el mismo owner/outbox y
+las publica después de los recibos de autoridad y registro ganador. El mapper
+existente usa batch Sync2 solo si incluye la nueva omisión; los demás lotes
+conservan Sync1. SQLite14 añade únicamente un índice de journal para recuperación.
+No hay nuevo runner/cola ni replay físico. Core11 y receptor Web compatibles
+primero; despliegue/hardware siguen pendientes. Detalle y pruebas exactas en
+[publicación de omisiones](../docs/project/DESKTOP_CALENDAR_OMISSION_PUBLICATION.md)
+y [CURRENT_STATE](../docs/project/CURRENT_STATE.md).

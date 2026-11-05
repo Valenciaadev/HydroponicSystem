@@ -285,7 +285,7 @@ class LocalCommandUpgradeTests(unittest.TestCase):
             store = SQLiteEventStore(path)
             try:
                 store.open()
-                self.assertEqual(store.schema_version, 13)
+                self.assertEqual(store.schema_version, 14)
                 self.assertEqual(store.command_record(uuid)["payload"], payload)
                 self.assertEqual(store.command_record(uuid)["payload_hash"], "kept-hash")
                 self.assertEqual(store.outbox_record(1)["idempotency_key"], "result-existing-id")
@@ -315,7 +315,7 @@ class LocalCommandUpgradeTests(unittest.TestCase):
             connection.close()
             try:
                 store.open()
-                self.assertEqual(store.schema_version, 13)
+                self.assertEqual(store.schema_version, 14)
                 self.assertTrue(store.integrity_check())
             finally:
                 store.close()

@@ -138,7 +138,8 @@ ya tiene journal explícito; omisión permanece local sin inventar recibo centra
 Recuperación acotada: seleccionar journal automations.occurrence_omitted sin la
 identidad outbox original ANTES de LIMIT, en flush existente. Helper revalida
 snapshot/ganador/intento y decisión UTC original; nunca recalcular con catálogo,
-reloj o autoridad actuales. Columna/tabla/version SQLite adicionales innecesarias.
+reloj o autoridad actuales. Sin nueva columna/tabla. Auditoría posterior detecta índice de journal necesario:
+SQLite14 agrega solo(event_type,id), documentado en DESKTOP_CALENDAR_OMISSION_PUBLICATION.md.
 Pruebas: transacción rollback completa, reinicio antes/después de enqueue,
 respuesta perdida, dependencias pendientes/rechazadas sin bloquear otras lecturas,
 mezcla v1/v2 y corrupción explícita, invariancia de frames físicos. Sin runner.

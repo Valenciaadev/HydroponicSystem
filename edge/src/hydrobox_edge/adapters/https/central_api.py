@@ -27,6 +27,7 @@ from ...domain.errors import (
     TransientAdapterError,
 )
 from ...domain.sync_v1 import validate_batch
+from ...domain import sync_v2
 from ...domain.command_registration import contract_for
 from ...domain import control_authority as authority
 from ...domain.smart_rules import SmartRuleDefinition
@@ -99,7 +100,10 @@ class HttpsCentralApi:
     async def ingest_events(
         self, batch: Mapping[str, Any]
     ) -> Sequence[Mapping[str, Any]]:
-        validate_batch(batch, expected_device_key=self._config.device_id)
+        if batch.get("payload_version") == 2:
+            sync_v2.validate_batch(batch, expected_device_key=self._config.device_id)
+        else:
+            validate_batch(batch, expected_device_key=self._config.device_id)
         payload = _json_bytes(batch)
         body = await self._request(
             "POST",

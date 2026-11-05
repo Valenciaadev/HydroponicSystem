@@ -3,7 +3,77 @@
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última consulta:78%5h/46% semanal; preparación de publicación Core11/receptor. Ver CODEX_AUTONOMOUS_POLICY.md.
+Última consulta:58%5h/43% semanal; bloque consumidor/productor verificado y listo para push. Ver CODEX_AUTONOMOUS_POLICY.md.
+
+## Checkpoint final previo a push consumidor/productor — 2026-11-05
+
+Proveedores confirmados SUCCESS sobre SHA exactos: Core117ed31785043ea7400a734e0939642606c636e714
+/Ecosystem42002982303 y Webd8e6cbdea8f960e9362d32bc42b67810dabad374
+/Web baseline42003117571. Pin Desktop ya fija ese Web en b8ef3e2 local.
+
+Productor terminado/verificado localmente con mismo owner/outbox/Sync/HTTPS,
+originales/recibos y selección v2 solo para lotes con omisiones. Índice SQLite14
+sin cambios de datos/tablas/columnas. Suites finales724 enumeradas cada plataforma:
+Windows669 ejecutadas/55 skips PASS88.691s; Linux715 ejecutadas/9 skips PASS34.562s.
+Incluyen6 pruebas nuevas de publicación,1 HTTPS v2,3 índice/upgrade/rollback más
+contratos;13 root guards PASS2.193s y15 espejos/Mobile28 operaciones PASS.
+Logs finales .artifacts/omission-edge14-{windows,linux}-20261105.log. Las primeras
+fixtures/paquete fallidos se conservaron aparte y se corrigieron sin cambiar las
+protecciones. No suites en vuelo. Docstrings solo aclaran versión; compile/diff final.
+
+Publicar b8ef3e2 (sobres/pin) junto al nuevo commit productor para una sola CI
+sobre punta, sin atribuir CI individual a b8. Guardar SHA remoto/runID inmediatamente.
+Siguiente: comprobar esa CI, auditar pendientes de calendarios/runner según diseño,
+sin adelantar A19–A21. #27/Fase31 sigue OPEN. No hardware ni DB persistente tocados.
+
+## Ajuste de fixtures y reejecución final — 2026-11-05
+
+Primeras suites14:724 enumeradas Windows83.915s, Linux29.122s; fallo compartido
+solo en fixture de versión futura que aún insertaba14. Corregida para usar
+SCHEMA_VERSION+1 (sin relajar guarda). Linux además tenía9 errores de empaquetado:
+tar omitió servicios/local_read_client.py y otros clientes IPC. Se rehízo usando
+services/ tracked completo; ninguna protección/timeout cambiados. Logs iniciales
+preservados como omission-edge14-{windows,linux}-initial-20261105.log.
+
+Ahora en vuelo Windows session46528 y Linux nativo session4015; mismos logs
+finales omission-edge14-{windows,linux}-20261105.log/tar. No afirmar PASS aún.
+Documento de implementación DESKTOP_CALENDAR_OMISSION_PUBLICATION.md creado;
+prueba de índice ahora inspecciona EXPLAIN de la consulta REAL trazada, no copiaSQL.
+Productor y SQLite14 siguen SIN COMMIT, b8ef3e2 local sin push. Web limpio/CI verde;
+Core11 CI42002982303 pendiente. Cuota real más reciente62%5h/44% semanal.
+
+## Productor de omisiones en worktree — 2026-11-05 (aún sin commit)
+
+Desktop HEAD localb8ef3e2eecb667aa4e5a8de3a3f169915c808334; origin7ed3178.
+Webd8e6cbd publicado y CI42003117571 SUCCESS; Core CI42002982303 aún IN_PROGRESS.
+B8 contiene contratos/pin, NO productor. Cambios posteriores locales: helper
+original_omission, enqueue dentro de admisión owner, recuperación acotada desde
+journal en mismo flush, enlace de outbox al ganador para filtro existente antes
+de LIMIT, mapper/HTTPS seleccionan v2 SOLO si incluye omisión. V1 intacto.
+No runner nuevo, tabla, cola o worker ni replay físico. Registro/autoridad deben
+tener recibos originales antes de publicar; dependencias rechazadas permanecen
+locales y salud independiente drena. Corrupción explícita falla antes de HTTP.
+
+Pruebas antes de índice: suite Edge721 enumeradas PASS75.949s Windows
+(666 ejecutadas/55 skips),29 focales HTTPS/omisión PASS2.280s. Primera prueba
+Windows sin escalación quedó sin salida: identificados/cerrados solo procesos
+propios; repetición autorizada7 arbitraje PASS1.894s. Error de invocación de
+paquete tests desde raíz Desktop se corrigió usando cwd edge; no fallo funcional.
+
+Auditoría detectó que recuperación por event_type podía recorrer telemetría vieja.
+Se añade migración SQLite14 SOLO índice journal(event_type,id), sin tablas/columnas
+ni cambio de datos. Esto revisa la hipótesis de que no haría falta versión SQLite;
+es adición de rendimiento concreta, no otra arquitectura. Upgrade13→14 con
+rollback/fresh/EXPLAIN y regresiones30 focales PASS3.252s. Expected schema actuales
+actualizados a14; fixtures históricos preservan versiones originales con patch.
+
+En vuelo: suite final Windows session22970, Linux nativo session64671; logs
+.artifacts/omission-edge14-{windows,linux}-20261105.log, tar congelado
+.artifacts/omission-edge-native14-20261105.tar. No dar PASS hasta leer resultados.
+Sin cambios Web/Mobile; ninguna DB persistente/Jetson/servidor/hardware tocados.
+Luego revisar diff/contexto y agrupar consumidor b8+productor en un push normal
+si proveedores están verdes y todos los checks pasan; evitar CI repetida innecesaria.
+Cuota última68%5h/45% semanal, consultar de nuevo antes del siguiente bloque/push.
 
 ## Consumidor de sobres v2 listo localmente — 2026-11-05
 

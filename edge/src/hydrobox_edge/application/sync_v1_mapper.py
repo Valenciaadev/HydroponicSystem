@@ -1,4 +1,4 @@
-"""Map durable Edge outbox records into the accepted Sync v1 contract."""
+"""Map the existing outbox to explicit Sync envelopes, preserving legacy v1."""
 
 from __future__ import annotations
 
@@ -8,10 +8,13 @@ from typing import Any
 
 from ..domain.errors import ProtocolViolation, StoreError
 from ..domain.sync_v1 import batch_uuid_for, event_uuid_for, validate_batch
+from ..domain import sync_v2
+from ..domain import automation_omission as omission
 from ..domain.command_registration import LOCAL_ORIGINS, validate_receipt
 from ..domain import control_authority as authority
 from ..ports.event_store import EventStore
 from .command_rejections import original_rejection, rejection_key
+from .automation_omissions import original_omission
 
 
 @dataclass(frozen=True)
@@ -96,15 +99,18 @@ class SyncV1EventMapper:
             item_ids_by_event[event_uuid] = tuple(covered)
         if not events:
             return None
+        versioned = any(event["event_type"] == omission.EVENT_TYPE for event in events)
+        identity = sync_v2.batch_uuid_for if versioned else batch_uuid_for
+        validate = sync_v2.validate_batch if versioned else validate_batch
         batch = {
-            "batch_uuid": batch_uuid_for(
+            "batch_uuid": identity(
                 self._device_key, [str(event["event_uuid"]) for event in events]
             ),
-            "payload_version": 1,
+            "payload_version": 2 if versioned else 1,
             "device_key": self._device_key,
             "events": events,
         }
-        validate_batch(batch, expected_device_key=self._device_key)
+        validate(batch, expected_device_key=self._device_key)
         return MappedSyncBatch(batch, item_ids_by_event)
 
     def _map_item(
@@ -120,6 +126,7 @@ class SyncV1EventMapper:
             if topic == "telemetry_batch":
                 return self._telemetry(item, payload, telemetry_items)
             mapping = {
+                omission.OUTBOX_TOPIC: self._automation_omission,
                 "command_received": self._command_received,
                 "command_rejected": self._command_rejected,
                 "command_accepted": self._command_accepted,
@@ -136,6 +143,15 @@ class SyncV1EventMapper:
             raise ProtocolViolation(
                 f"Edge outbox payload for {topic} is incomplete"
             ) from error
+
+    def _automation_omission(self, item: Mapping[str, Any], payload: Mapping[str, Any]) -> Mapping[str, Any]:
+        original = original_omission(self._store, payload["execution_uuid"], site_key=self._site_key,
+                                     device_key=self._device_key, require_receipts=True)
+        if payload != original or item["idempotency_key"] != omission.omission_key(original["execution_uuid"]):
+            raise StoreError("calendar omission outbox differs from its original decision")
+        return self._event(item, event_type=omission.EVENT_TYPE, aggregate_type="automation_execution",
+                           aggregate_key=original["execution_uuid"], correlation_uuid=original["winner_command_uuid"],
+                           payload=original, occurred_at=original["decided_at"])
 
     def _telemetry(
         self,

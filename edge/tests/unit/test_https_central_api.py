@@ -122,6 +122,28 @@ class HttpsCentralApiTests(unittest.IsolatedAsyncioTestCase):
         value = json.loads(path.read_text())["valid"][0]["change"]
         return {**value, "site_key": "university-lab"}
 
+    async def test_explicit_v2_batches_use_same_authenticated_endpoint_without_downgrade(self):
+        path = Path(__file__).parents[3] / "protocol/sync/v2/fixtures/golden_batches.json"
+        for case in json.loads(path.read_bytes())["valid"]:
+            batch = case["batch"]
+            receipts = [{"event_uuid": event["event_uuid"], "status": "accepted",
+                         "received_at": event["occurred_at"], "error": None} for event in batch["events"]]
+            opener = FakeOpener(FakeResponse(_success(receipts), status=202))
+            adapter = HttpsCentralApi(EdgeConfig.from_environment(self.values), opener=opener)
+            await adapter.connect()
+            self.assertEqual(await adapter.ingest_events(batch), receipts)
+            request, timeout = opener.requests[0]
+            self.assertEqual(request.full_url, "https://api.example.invalid/base/api/v1/sites/university-lab/sync/events")
+            self.assertEqual(request.get_header("Authorization"), "Bearer test-bearer-token")
+            self.assertEqual(request.get_header("Idempotency-key"), batch["batch_uuid"])
+            self.assertEqual(json.loads(request.data), batch)
+            self.assertEqual(timeout, 9)
+            for version in (3, 2.0, "2"):
+                with self.assertRaises(ProtocolViolation):
+                    await adapter.ingest_events({**batch, "payload_version": version})
+            self.assertEqual(len(opener.requests), 1)
+            await adapter.close()
+
     async def test_authority_uses_same_tls_bearer_uuid_body_and_bounded_timeout(self):
         change = self.authority_change()
         for status, code in (("registered", 201), ("duplicate", 200)):

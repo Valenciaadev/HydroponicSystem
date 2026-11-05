@@ -79,7 +79,7 @@ class AutomationStoreTests(StoreFixture, unittest.TestCase):
         self.install(GOLDEN)
         self.store.close()
         self.store.open()
-        self.assertEqual(self.store.schema_version, 13)
+        self.assertEqual(self.store.schema_version, 14)
         self.assertEqual(list(self.store.automations()), GOLDEN)
         self.assertEqual(self.store.metadata(REVISION_KEY), "a" * 64)
         self.assertEqual(self.store.operational_metrics()["commands_by_status"], {})
@@ -182,7 +182,7 @@ class AutomationStoreTests(StoreFixture, unittest.TestCase):
                 self.assertEqual(db.execute("SELECT MAX(version) FROM edge_schema_versions").fetchone()[0], 9)
                 self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='automation_definitions_local'").fetchone())
             upgraded.open()
-            self.assertEqual(upgraded.schema_version, 13)
+            self.assertEqual(upgraded.schema_version, 14)
             self.assertEqual(list(upgraded.automations()), [])
             self.assertIsNone(upgraded.metadata(REVISION_KEY))
             with closing(sqlite3.connect(path)) as db:

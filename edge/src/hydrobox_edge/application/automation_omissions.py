@@ -1,0 +1,61 @@
+"""Publish the original logical calendar resolution, never a new control action."""
+from collections.abc import Mapping
+from datetime import datetime
+from typing import Any
+
+from ..domain import automation_omission as omission
+from ..domain import control_authority as authority
+from ..domain.command_registration import intent_hash, validate_receipt
+from ..domain.errors import ProtocolViolation, StoreError
+from ..ports.event_store import EventStore
+
+
+def original_omission(
+    store: EventStore, execution_uuid: str, *, site_key: str, device_key: str,
+    require_receipts: bool = False,
+) -> Mapping[str, Any]:
+    try:
+        body = store.automation_omission(execution_uuid)
+        if body is None:
+            raise StoreError("calendar omission original decision absent")
+        command = store.command_record(body["winner_command_uuid"])
+        if command is None or command["origin"] != "automation":
+            raise StoreError("calendar omission original winner absent")
+        payload = command["payload"]
+        registration = payload["local_registration"]
+        if (payload["local_site_key"] != site_key or registration["device_key"] != device_key
+                or payload["local_intent_hash"] != intent_hash(registration)
+                or registration["command_uuid"] != body["winner_command_uuid"]
+                or registration["actor"]["execution_uuid"] != body["winner_execution_uuid"]
+                or registration["actor"]["kind"] != "automation"
+                or registration["actuator_key"] != body["actuator_key"]
+                or registration["actor"]["scheduled_for"] != body["scheduled_for"]):
+            raise StoreError("calendar omission original winner identity mismatch")
+        change = store.authority_change(registration["authority_change_uuid"])
+        if (change is None or change["mode"] != "automatic" or change["site_key"] != site_key
+                or change["device_key"] != device_key or change["actuator_key"] != body["actuator_key"]):
+            raise StoreError("calendar omission original automatic authority mismatch")
+        authority.validate_change(change)
+        if datetime.fromisoformat(change["occurred_at"].replace("Z", "+00:00")) > datetime.fromisoformat(registration["admitted_at"].replace("Z", "+00:00")):
+            raise StoreError("calendar omission authority postdates the original admission")
+        result = {**body, "authority_change_uuid": registration["authority_change_uuid"]}
+        omission.validate_omission(result)
+        if require_receipts:
+            registered = store.local_command_registration(body["winner_command_uuid"])
+            published = store.authority_publication(registration["authority_change_uuid"])
+            if (registered is None or registered["receipt"] is None or published is None
+                    or published["receipt"] is None or published["payload"] != change):
+                raise StoreError("calendar omission original dependencies not acknowledged")
+            validate_receipt(registered["receipt"], registration=registration)
+            authority.validate_receipt(published["receipt"], change=change)
+        return result
+    except (KeyError, TypeError, ValueError, ProtocolViolation) as error:
+        raise StoreError("calendar omission original evidence is invalid") from error
+
+
+def enqueue_original_omission(
+    store: EventStore, execution_uuid: str, *, site_key: str, device_key: str,
+) -> int:
+    """Caller owns the existing transaction; no clock/head/catalogue recapture."""
+    payload = original_omission(store, execution_uuid, site_key=site_key, device_key=device_key)
+    return store.enqueue_outbox(omission.OUTBOX_TOPIC, payload, omission.omission_key(execution_uuid))
