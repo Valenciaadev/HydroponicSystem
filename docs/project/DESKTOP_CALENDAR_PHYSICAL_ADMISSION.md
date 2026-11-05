@@ -1,5 +1,29 @@
 # Ingreso interno de calendario en el escritor existente
 
+## Extensión temporizada interna — 2026-11-05
+
+El mismo submit_calendar/coordinador/escritor admite set_state y run_for de los
+tres actuadores reversibles; aún no está compuesto el runner global. RUN_FOR
+conserva segundos originales convertidos exactamente a milisegundos y registro
+explícito3, sin target_state ficticio. La sesión valida operación negociada y
+max_on_ms antes de esperar y nuevamente dentro del escritor. No usa calibración
+ni dosificación. La duración del feed por sí sola no concede actuación física.
+
+El callback revisa catálogo/autoridad/prioridad/conjunto simultáneo y deadline
+monotónico original. OFF vence, duraciones idénticas eligen un UUID estable,
+duraciones distintas o ON+temporizada sin OFF no admiten comandos. Planner
+resuelve esos conflictos por el mecanismo durable existente. El ganador, todas
+las reservas/cursores/omisiones y outbox se confirman en una misma transacción
+antes del primer byte; un fallo revierte todo. El grupo conserva nombre histórico
+state_admitted y misma identidad, sin tabla o segunda ruta de ejecución.
+
+La recuperación valida registro2/3, acción/hash/snapshot/autoridad e intento
+originales. Después de incertidumbre solo QUERY en la sesión original; otra
+sesión/boot no reenvía COMMAND. Metadata sin prueba de admisión falla antes de
+consultar sesión o enviar. Pruebas y publicación exactas en CURRENT_STATE;
+esto no acredita hardware, runner headless, piloto ni cierre de #27.
+
+
 2026-11-04. #27/Fase31. Preparado localmente con serial simulado; no HIL,
 runner, endpoint/IPC nuevo ni activación de hardware. Publicación/CI exactas en
 CURRENT_STATE. Requiere hechos v2/SQLite13 preparados en cf2499c y Web0bdeef9.

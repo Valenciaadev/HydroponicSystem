@@ -58,7 +58,7 @@ class TimedCalendarFactSyncTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.store.command_attempt_count(identifier), 0)
         serial, session = MagicMock(spec=[]), MagicMock(spec=[])
         coordinator = CommandCoordinator(serial=serial, session=session, store=self.store, site_key=SITE, device_key=DEVICE)
-        with self.assertRaises(CommandHandoffBlocked):
+        with self.assertRaises(StoreError):
             await coordinator.submit_calendar(definition, scheduled_for=base.DUE,
                                                authority_change_uuid=change()['change_uuid'])
         self.assertEqual(serial.mock_calls, [])

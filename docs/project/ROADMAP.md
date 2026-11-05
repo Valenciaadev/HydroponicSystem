@@ -2,6 +2,11 @@
 
 Actualizado:2026-11-05
 
+Ingreso interno run_for reversible y omisiones con ganador preparados en el mismo
+coordinador/store/Sync, sin otro esquema/API/worker. Pruebas/SHA/CI en CURRENT_STATE.
+Todavía pendiente runner headless compuesto, dosing/calibración/HIL y A15 cámara;
+A17/#27 siguen abiertas y A19–A21 después de Desktop.
+
 DEC-101 aceptada: ON indefinido+temporizada simultáneos se omiten sin ganador;
 OFF/safety intactos. Extensión explícita payload2, mismos Core12/SQLite14/journal/
 outbox/Sync. Pruebas/SHA/CI proveedor→consumidor en CURRENT_STATE. RUN_FOR físico,

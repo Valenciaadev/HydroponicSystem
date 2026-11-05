@@ -146,8 +146,9 @@ Formato explícito para run_for de los tres actuadores reversibles; no relajar
 v1/v2 ni usar set_state ficticio. Mismo store/outbox/Sync/HTTPS, definición,
 duración, autoridad y recibos originales. Receptor Web usa columnas Core11
 existentes; SQLite14 intacto. Metadata no entra a admisión ni recuperación física:
-submit_calendar sigue bloqueando run_for antes de sender/sesión. DEC-100 aceptada: OFF gana y duraciones distintas se omiten sin ganador.
-Selector y resolución local/journal preparados; no admisión/runner run_for aún.
+submit_calendar admite internamente run_for reversible con prueba durable/
+capacidades/límites originales; metadata sola falla antes de sender/sesión. DEC-100 aceptada: OFF gana y duraciones distintas se omiten sin ganador.
+Selector/resolución y admisión interna run_for preparados; runner global aún pendiente.
 DEC-101: ON indefinido+temporizada sin OFF omite ambos y registra conflicto.
 No ampliar dosing/Smart Rules ni copiar calibraciones provisionales. Ver
 DESKTOP_TIMED_CALENDAR_FACT_SYNC.md y CURRENT_STATE para pruebas/SHA/CI exactas.
@@ -171,7 +172,8 @@ Payload de evento2 explícito en batch2, espejos19 y pin del consumidor actualiz
 Planner encola metadatos con resolución original dentro de misma transacción;
 Sync recupera el journal anterior con índice14 y sin comandos/autoridad ficticios.
 V1 intacto. Mapper compara contra original y health posterior sigue batch1.
-Admisión run_for/runner y omisiones temporizadas con ganador aún no activadas;
+Admisión interna run_for y omisiones con ganador preparadas en mismo escritor/
+Sync, sin activación/runner global;
 ON indefinido+temporizada aceptado DEC-101, omitir ambos; proveedor/pin nuevo
 antes de publicar consumidor. Ver CURRENT_STATE. Ver diseño y CURRENT_STATE
 para pruebas/SHA/CI del consumidor antes de publicar. No hardware/DB real.

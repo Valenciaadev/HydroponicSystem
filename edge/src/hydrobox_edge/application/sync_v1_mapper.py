@@ -15,7 +15,7 @@ from ..domain.command_registration import LOCAL_ORIGINS, validate_receipt
 from ..domain import control_authority as authority
 from ..ports.event_store import EventStore
 from .command_rejections import original_rejection, rejection_key
-from .automation_omissions import original_omission
+from .automation_omissions import original_omission, original_timed_omission
 from .automation_conflicts import original_conflict_omission
 
 
@@ -157,12 +157,17 @@ class SyncV1EventMapper:
                            payload=original, occurred_at=original["decided_at"])
 
     def _automation_duration_conflict(self, item: Mapping[str, Any], payload: Mapping[str, Any]) -> Mapping[str, Any]:
-        original = original_conflict_omission(self._store, payload['execution_uuid'],
-            site_key=self._site_key, device_key=self._device_key)
+        winning = payload.get('reason') in ('simultaneous_off', 'redundant_duration')
+        if winning:
+            original = original_timed_omission(self._store, payload['execution_uuid'],
+                site_key=self._site_key, device_key=self._device_key, require_receipts=True)
+        else:
+            original = original_conflict_omission(self._store, payload['execution_uuid'],
+                site_key=self._site_key, device_key=self._device_key)
         if payload != original or item['idempotency_key'] != timed_omission.omission_key(payload['execution_uuid']):
             raise StoreError('timed outbox differs from original conflict resolution')
         return {**self._event(item, event_type=timed_omission.EVENT_TYPE, aggregate_type='automation_execution',
-            aggregate_key=original['execution_uuid'], correlation_uuid=None, payload=original,
+            aggregate_key=original['execution_uuid'], correlation_uuid=original.get('winner_command_uuid'), payload=original,
             occurred_at=original['decided_at']), 'payload_version': timed_omission.PAYLOAD_VERSION}
 
     def _telemetry(

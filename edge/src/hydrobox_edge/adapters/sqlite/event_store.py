@@ -1203,16 +1203,22 @@ class SQLiteEventStore:
         return None if row is None else _automation_occurrence_row(row)
 
     def _automation_omission_body(self, execution_uuid: str, winner_execution_uuid: str,
-                                  reason: str, decided_at: str) -> Mapping[str, Any]:
-        from ...domain.automation_planning import CalendarStateCandidate, arbitrate_calendar_states
+                                  reason: str, decided_at: str, *, timed: bool = False) -> Mapping[str, Any]:
+        from ...domain.automation_planning import (CalendarStateCandidate, arbitrate_calendar_states,
+                                                    CalendarActionCandidate, arbitrate_calendar_actions)
         from ...domain.automation_registration import command_id
         occurrence = self.automation_occurrence(execution_uuid)
         winner = self.automation_occurrence(winner_execution_uuid)
         if occurrence is None or winner is None or occurrence["status_key"] != "recorded" or winner["status_key"] != "recorded":
             raise StoreError("calendar omission lacks original reservations")
-        candidate = CalendarStateCandidate.from_definition(occurrence["definition"], occurrence["scheduled_for"])
-        selected = CalendarStateCandidate.from_definition(winner["definition"], winner["scheduled_for"])
-        decisions = arbitrate_calendar_states((candidate, selected))
+        candidate_type = CalendarActionCandidate if timed else CalendarStateCandidate
+        candidate = candidate_type.from_definition(occurrence["definition"], occurrence["scheduled_for"])
+        selected = candidate_type.from_definition(winner["definition"], winner["scheduled_for"])
+        if timed and (candidate.action_key != 'run_for'
+                or self.command_record(command_id(execution_uuid)) is not None
+                or self.automation_omission(execution_uuid) is not None):
+            raise StoreError('timed omission requires an unadmitted timed original')
+        decisions = (arbitrate_calendar_actions if timed else arbitrate_calendar_states)((candidate, selected))
         decision = next((item for item in decisions if item.candidate == candidate), None)
         if (decision is None or decision.selected or decision.winner_execution_uuid != winner_execution_uuid
                 or decision.reason != reason or candidate.actuator_key != selected.actuator_key
@@ -1232,9 +1238,19 @@ class SQLiteEventStore:
                 or hashlib.sha256(_canonical_json(payload).encode("ascii")).hexdigest() != command["payload_hash"]
                 or self.command_attempt_count(command["command_uuid"]) != 1):
             raise StoreError("calendar omission winner evidence mismatch")
+        if timed:
+            expected_action = {'command_key': selected.action_key,
+                **({'duration_ms': selected.duration_seconds * 1000} if selected.action_key == 'run_for'
+                   else {'target_state': selected.target_state})}
+            if (any(original.get(key) != value for key, value in expected_action.items())
+                    or original['actor']['rule_version'] != selected.rule_version
+                    or occurrence['snapshot_revision'] != winner['snapshot_revision']
+                    or payload['automation_admission'].get('snapshot_revision') != winner['snapshot_revision']):
+                raise StoreError('timed omission winner action or original revision mismatch')
         return {"execution_uuid": execution_uuid, "rule_uuid": candidate.rule_uuid,
                 "rule_version": candidate.rule_version, "scheduled_for": candidate.scheduled_for,
-                "actuator_key": candidate.actuator_key, "target_state": candidate.target_state,
+                "actuator_key": candidate.actuator_key,
+                **({'duration_seconds': candidate.duration_seconds} if timed else {'target_state': candidate.target_state}),
                 "definition_hash": candidate.definition_hash, "snapshot_revision": occurrence["snapshot_revision"],
                 "winner_execution_uuid": winner_execution_uuid, "winner_command_uuid": command["command_uuid"],
                 "reason": reason, "decided_at": decided_at}
@@ -1280,6 +1296,47 @@ class SQLiteEventStore:
         self.append_journal("automations.occurrence_omitted", body, aggregate_id=execution_uuid)
         return body
 
+    def timed_automation_omission(self, execution_uuid: str) -> Mapping[str, Any] | None:
+        events = list(self.journal_events(aggregate_id=execution_uuid,
+                      event_type='automations.timed_occurrence_omitted', limit=2))
+        if not events:
+            return None
+        if len(events) != 1:
+            raise StoreError('timed omission has conflicting resolutions')
+        try:
+            body = events[0]['payload']
+            expected = self._automation_omission_body(execution_uuid, body['winner_execution_uuid'],
+                body['reason'], body['decided_at'], timed=True)
+            if _canonical_json(expected) != _canonical_json(body):
+                raise StoreError('timed omission original snapshot mismatch')
+        except (KeyError, TypeError, ValueError, ProtocolViolation) as error:
+            raise StoreError('timed omission evidence is corrupt') from error
+        return expected
+
+    def record_timed_automation_omission(self, execution_uuid: str, *, winner_execution_uuid: str,
+                                        reason: str, decided_at: str) -> Mapping[str, Any]:
+        if not self._transaction_depth:
+            raise StoreError('timed omission requires owner transaction')
+        body = self._automation_omission_body(execution_uuid, winner_execution_uuid, reason, decided_at, timed=True)
+        existing = self.timed_automation_omission(execution_uuid)
+        if existing is not None:
+            if {**body, 'decided_at': existing['decided_at']} != existing:
+                raise StoreError('timed omission cannot be rewritten')
+            return existing
+        self.append_journal('automations.timed_occurrence_omitted', body, aggregate_id=execution_uuid)
+        return body
+
+    def unpublished_timed_automation_omissions(self, limit: int) -> Iterator[str]:
+        if type(limit) is not int or not 1 <= limit <= 1000:
+            raise ValueError('omission recovery limit must be between 1 and 1000')
+        rows = self._execute(
+            "SELECT j.aggregate_id FROM journal j WHERE j.event_type='automations.timed_occurrence_omitted' "
+            "AND NOT EXISTS (SELECT 1 FROM outbox o WHERE o.idempotency_key='automation-omission:' || j.aggregate_id) "
+            "ORDER BY j.id LIMIT ?", (limit,),
+        ).fetchall()
+        for row in rows:
+            yield row['aggregate_id']
+
     def _automation_duration_conflict_body(self, execution_uuids, *, site_key, device_key,
                                            actuator_key, scheduled_for, decided_at):
         from ...domain.automation_planning import (
@@ -1301,7 +1358,8 @@ class SQLiteEventStore:
                 if (occurrence is None or occurrence['status_key'] != 'recorded'
                         or occurrence['scheduled_for'] != scheduled_for
                         or self.command_record(command_id(identifier)) is not None
-                        or self.automation_omission(identifier) is not None):
+                        or self.automation_omission(identifier) is not None
+                        or self.timed_automation_omission(identifier) is not None):
                     raise StoreError('calendar conflict lacks unadmitted original reservations')
                 candidate = CalendarActionCandidate.from_definition(occurrence['definition'], scheduled_for)
                 if (candidate.actuator_key != actuator_key
@@ -2229,7 +2287,7 @@ def _canonical_json(payload: Mapping[str, Any]) -> str:
 
 
 def _command_link(topic: str, payload: Mapping[str, Any]) -> str | None:
-    if topic == "automation_omission":
+    if topic in {"automation_omission", "automation_omission_v2"}:
         value = payload.get("winner_command_uuid")
         return value if isinstance(value, str) and value else None
     if topic in {OUTBOX_TOPIC, "command_received", "command_accepted", "command_result", "command_rejected"}:

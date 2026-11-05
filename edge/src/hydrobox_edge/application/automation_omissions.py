@@ -4,18 +4,19 @@ from datetime import datetime
 from typing import Any
 
 from ..domain import automation_omission as omission
+from ..domain import automation_omission_v2 as timed_omission
 from ..domain import control_authority as authority
 from ..domain.command_registration import intent_hash, validate_receipt
 from ..domain.errors import ProtocolViolation, StoreError
 from ..ports.event_store import EventStore
 
 
-def original_omission(
+def _original_omission(
     store: EventStore, execution_uuid: str, *, site_key: str, device_key: str,
-    require_receipts: bool = False,
+    require_receipts: bool = False, _timed: bool = False,
 ) -> Mapping[str, Any]:
     try:
-        body = store.automation_omission(execution_uuid)
+        body = (store.timed_automation_omission if _timed else store.automation_omission)(execution_uuid)
         if body is None:
             raise StoreError("calendar omission original decision absent")
         command = store.command_record(body["winner_command_uuid"])
@@ -39,7 +40,7 @@ def original_omission(
         if datetime.fromisoformat(change["occurred_at"].replace("Z", "+00:00")) > datetime.fromisoformat(registration["admitted_at"].replace("Z", "+00:00")):
             raise StoreError("calendar omission authority postdates the original admission")
         result = {**body, "authority_change_uuid": registration["authority_change_uuid"]}
-        omission.validate_omission(result)
+        (timed_omission if _timed else omission).validate_omission(result)
         if require_receipts:
             registered = store.local_command_registration(body["winner_command_uuid"])
             published = store.authority_publication(registration["authority_change_uuid"])
@@ -53,9 +54,26 @@ def original_omission(
         raise StoreError("calendar omission original evidence is invalid") from error
 
 
+def original_omission(store: EventStore, execution_uuid: str, *, site_key: str,
+                      device_key: str, require_receipts: bool = False) -> Mapping[str, Any]:
+    return _original_omission(store, execution_uuid, site_key=site_key, device_key=device_key,
+                              require_receipts=require_receipts)
+
+
 def enqueue_original_omission(
     store: EventStore, execution_uuid: str, *, site_key: str, device_key: str,
 ) -> int:
     """Caller owns the existing transaction; no clock/head/catalogue recapture."""
     payload = original_omission(store, execution_uuid, site_key=site_key, device_key=device_key)
     return store.enqueue_outbox(omission.OUTBOX_TOPIC, payload, omission.omission_key(execution_uuid))
+
+
+def original_timed_omission(store: EventStore, execution_uuid: str, *, site_key: str,
+                            device_key: str, require_receipts: bool = False) -> Mapping[str, Any]:
+    return _original_omission(store, execution_uuid, site_key=site_key, device_key=device_key,
+                              require_receipts=require_receipts, _timed=True)
+
+
+def enqueue_original_timed_omission(store: EventStore, execution_uuid: str, *, site_key: str, device_key: str) -> int:
+    payload = original_timed_omission(store, execution_uuid, site_key=site_key, device_key=device_key)
+    return store.enqueue_outbox(timed_omission.OUTBOX_TOPIC, payload, timed_omission.omission_key(execution_uuid))

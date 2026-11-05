@@ -102,3 +102,20 @@ comando/autoridad/ACK. Misma identidad y recuperaciones de solo metadatos.
 Proveedor actualizado/CI/pin deben preceder al push consumidor. Core12/SQLite14
 no cambian.9 fixtures válidos/123 negativos,13 batches espejo; pruebas/CI propias
 en CURRENT_STATE. No habilita RUN_FOR físico ni termina A17/#27.
+
+## Omisiones temporizadas con ganador — ingreso interno preparado2026-11-05
+
+Cuando OFF vence a run_for o dos duraciones idénticas coalescen, guardar el
+miembro temporizado omitido en journal automations.timed_occurrence_omitted.
+La reconstrucción coteja reservas/definiciones, decisión, acción/duración/hash/
+revisión del ganador e intento original. El helper comparte comprobaciones de
+recibos con v1, pero conserva validación/cuerpo explícitos2 y sus13 campos.
+No reinterpretar catálogo, reloj ni autoridad actuales al recuperar/publicar.
+
+El outbox2 enlaza winner_command_uuid para aplicar el filtro de dependencias
+ANTES del LIMIT; espera recibos de autoridad y registro originales. Conflictos
+sin ganador mantienen vínculo NULL. El mapper compara el hecho completo,
+correlaciona la orden ganadora y conserva UUID/fecha. Sync recupera journal sin
+outbox de forma acotada en el worker existente; recibo terminal no se reencola.
+SQLite14/Core12/contratos compartidos sin cambios, v1 intacto. Falta runner global,
+HIL/dosing/calibración y visibilidad final después de offline. Ver CURRENT_STATE.

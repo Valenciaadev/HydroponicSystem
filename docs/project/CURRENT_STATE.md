@@ -3,7 +3,33 @@
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última consulta:25%5h/24% semanal; Desktop78fe968 CI42068753787 SUCCESS. Ver CODEX_AUTONOMOUS_POLICY.md.
+Última consulta:15%5h/23% semanal; Desktop78fe968 CI42068753787 SUCCESS. Ver CODEX_AUTONOMOUS_POLICY.md.
+
+## Ingreso temporizado/omisiones con ganador VERIFICADO LOCAL — 2026-11-05
+
+Desktopa25630a PUBLICADO, CI42074721341 en seguimiento; Web94bb9d6/42074266658
+SUCCESS. Nueva unidad SIN COMMIT: mismo submit_calendar admite run_for reversible,
+registro3 original/duración exacta, selector general dentro del escritor y
+revalidación de capacidades/deadline. Omisiones run_for con ganador guardadas en
+journal existente y topic automation_omission_v2; enlace al comando ganador para
+filtrado de recibos ANTES de LIMIT, recuperación acotada en Sync existente.
+No runner compuesto, schema/API nuevos ni hardware. SQLite14/Core12 intactos.
+
+34 focales PASS6.8s aprox (duración exacta en log, no usar como benchmark).
+Full Edge799 enumeradas: Windows743 PASS/56 skips90.795s; Linux789 PASS/10 skips
+35.254s. Logs timed-calendar-admission-focused-final-20261105.log,
+timed-admission-edge-windows-final-20261105.log y timed-admission-edge-linux-final-20261105.log.
+Sesiones94530/15032 terminaron exit0, no suites locales activas. Fixtures iniciales
+corregidos (versión, import, columna/cwd y baseline outbox), guardas intactas.
+Metadata sin admisión falla StoreError antes de I/O; cero llamadas serial/sesión.
+
+Diff revisado; helpers originales v1 conservan forma cerrada y API pública.
+17 pruebas nuevas incluyen duración/negociación/autoridad/deadline, OFF/empates/
+conflictos mixtos, rollback último outbox, recibos antes LIMIT, reinicio/pérdida y
+corrupción de journal. Web/Mobile sin cambios. Siguiente: commit local, verificar
+CIa25630a, push ordinario autorizado con contexto y guardar SHA/CI propios.
+Después componer runner de calendarios en worker existente, sin segundo scheduler.
+#27/A17 OPEN; dosing/calibración/HIL/A15 y A19 después de Desktop siguen pendientes.
 
 ## DEC-101: proveedor verde y consumidor listo para publicar — 2026-11-05
 
@@ -28,7 +54,9 @@ anteriores intactos. Web94bb9d602b19a8281d04986b0e0300630c398d80 PUBLICADO origi
 ls-remote coincide. CI Web baseline42074266658 SUCCESS para ese SHA. Pin Desktop actualizado a94bb9d6;
 guards15 y espejos19 PASS; Mobile28 operaciones sin cambio. Error inicial de
 guards por cwd raíz corregido usando Desktop, sin cambiar código/protecciones.
-Consumidor mixto revisado, listo para commit/push origin/feature/db-v2.
+Consumidor mixto a25630afeddd05e7edf24c2d9a4a9133353fbba2 PUBLICADO
+origin/feature/db-v2; ls-remote coincide. CI Ecosystem42074721341 IN_PROGRESS para ese SHA. Esta nota postcommit es durable
+local y acompañará el siguiente checkpoint funcional; no push documental extra.
 Siguiente: publicar consumidor, guardar SHA/CI propia y continuar con
 omisiones temporizadas con ganador/admisión RUN_FOR en el coordinador existente.
 Ingreso RUN_FOR/omisiones temporizadas con ganador/runner siguen pendientes.
