@@ -6,6 +6,30 @@ Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual acti
 Última consulta real al reanudar:99%5h/19% semanal. Cuota permite continuar;
 no pausa manual activa. Desktopa25630a/CI42074721341 SUCCESS comprobado por SHA.
 
+## Publicación de supresión terminal — 2026-11-05
+
+CI1239d490b6ab83943bb8222455145349c7441a5d/42159809372 SUCCESS comprobada por SHA.
+D018c2fc7a8a437e816257ea0702d80b0af885c8 LOCAL,821 por plataforma PASS,
+lista para push ordinario junto con este checkpoint. Cuota61%5h/13% semanal.
+No incluir runner/bootstrap SIN COMMIT: command_coordinator modificado después
+de d018, automation_runner.py y test_automation_runner.py nuevos.52 focales de
+runner tuvieron50 PASS/2 errores de fixture por cambiar misma versión (no fallo
+de las guardas). Corregir fixtures, probar y revisar esa unidad antes de publicar.
+Log automation-runner-focused-20261105.log. Política/d018 verificada no cambió;
+Web/Mobile sin cambios. Guardar SHA remoto/runID de este push inmediatamente.
+
+## Runner interno WIP — 2026-11-05
+
+D018c2fc7a8a437e816257ea0702d80b0af885c8 LOCAL/821 Edge por plataforma PASS;
+no push todavía. CI1239d49/42159809372 SUCCESS. Nuevo código SIN COMMIT:
+AutomationRunner.tick usa mismo planner/coordinador/store/clock sin crear loop,
+worker o transporte. Bootstrap automático interno comparte constructor actual
+con recuperación local, con scope/actuador validados y sin comando ficticio.
+Solo set_state/run_for reversibles; conflictos antes de bootstrap, prioridad/
+misfire terminales, sin escritura periódica de cursores idle. NO COMPOSICIÓN ni
+contrato/Sync nuevo: probar antes de declarar válido o publicar. Fuente del helper
+local cambió después de821, por lo que requiere regresión local de recuperación.
+
 ## Supresión terminal LOCAL VERIFICADA — 2026-11-05
 
 1239d49/CI42159809372 publicado, en seguimiento. Nueva unidad SIN COMMIT:
