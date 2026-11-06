@@ -3,19 +3,36 @@
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última consulta:15%5h/23% semanal; Desktop78fe968 CI42068753787 SUCCESS. Ver CODEX_AUTONOMOUS_POLICY.md.
+Última consulta real al reanudar:99%5h/19% semanal. Cuota permite continuar;
+no pausa manual activa. Desktopa25630a/CI42074721341 SUCCESS comprobado por SHA.
+
+## Reanudación y publicación de ingreso temporizado — 2026-11-05
+
+Usuario instruyó continuar. Recuperados Git, logs y CI: Desktop feature/db-v2
+HEAD21a5c8344d2567150962da7abcf6046e07fe6582 LOCAL; origin conocido a25630a.
+Web94bb9d602b19a8281d04986b0e0300630c398d80/CI42074266658 SUCCESS.
+Web/Mobile sin cambios; no pruebas locales ni transacciones activas.
+799 Edge por plataforma ya PASS (Windows743/56 skips, Linux789/10 skips),
+34 focales PASS7.101s. No cambios de código tras esas suites; no repetirlas por
+la pausa. La CI propia a25630a/42074721341 terminó SUCCESS, no está pendiente.
+
+Publicar21a5c83 junto con este checkpoint documental revisado a
+origin/feature/db-v2 bajo DEC-099. Guardar SHA remoto/runID inmediatamente y
+verificar CI propia; después cerrar convivencia de calendario/umbrales y
+omisiones terminales antes de componer runner. Sin otro scheduler/API/DB.
+#27/A17 OPEN; A19–A21 después de Desktop. Sin hardware/DB real/servidor tocados.
 
 ## Ingreso temporizado/omisiones con ganador VERIFICADO LOCAL — 2026-11-05
 
-Desktopa25630a PUBLICADO, CI42074721341 en seguimiento; Web94bb9d6/42074266658
-SUCCESS. Nueva unidad SIN COMMIT: mismo submit_calendar admite run_for reversible,
+Desktopa25630a PUBLICADO, CI42074721341 SUCCESS; Web94bb9d6/42074266658
+SUCCESS. Nueva unidad LOCAL21a5c8344d2567150962da7abcf6046e07fe6582: mismo submit_calendar admite run_for reversible,
 registro3 original/duración exacta, selector general dentro del escritor y
 revalidación de capacidades/deadline. Omisiones run_for con ganador guardadas en
 journal existente y topic automation_omission_v2; enlace al comando ganador para
 filtrado de recibos ANTES de LIMIT, recuperación acotada en Sync existente.
 No runner compuesto, schema/API nuevos ni hardware. SQLite14/Core12 intactos.
 
-34 focales PASS6.8s aprox (duración exacta en log, no usar como benchmark).
+34 focales PASS7.101s.
 Full Edge799 enumeradas: Windows743 PASS/56 skips90.795s; Linux789 PASS/10 skips
 35.254s. Logs timed-calendar-admission-focused-final-20261105.log,
 timed-admission-edge-windows-final-20261105.log y timed-admission-edge-linux-final-20261105.log.
@@ -26,14 +43,20 @@ Metadata sin admisión falla StoreError antes de I/O; cero llamadas serial/sesi�
 Diff revisado; helpers originales v1 conservan forma cerrada y API pública.
 17 pruebas nuevas incluyen duración/negociación/autoridad/deadline, OFF/empates/
 conflictos mixtos, rollback último outbox, recibos antes LIMIT, reinicio/pérdida y
-corrupción de journal. Web/Mobile sin cambios. Siguiente: commit local, verificar
-CIa25630a, push ordinario autorizado con contexto y guardar SHA/CI propios.
-Después componer runner de calendarios en worker existente, sin segundo scheduler.
+corrupción de journal. Web/Mobile sin cambios. CIa25630a verde. Siguiente: push ordinario
+autorizado de21a5c83 con contexto y guardar SHA/CI propios.
+Antes de componer runner en worker existente, auditar dos brechas concretas:
+(1) admisión calendario aún no instala hold externo que el diseño prevé para
+umbrales; distinguir su procedencia para no bloquear el siguiente calendario.
+(2) supresión por prioridad manual/misfire requiere historia terminal original
+sin ganador ficticio; contratos de omisión actuales solo representan empates/
+conflictos con testigo, no inventar otra razón sin diseño/provider-first.
+FeedAutomation todavía no compuesto con pulls actuales; no otro scheduler.
 #27/A17 OPEN; dosing/calibración/HIL/A15 y A19 después de Desktop siguen pendientes.
 
-## DEC-101: proveedor verde y consumidor listo para publicar — 2026-11-05
+## DEC-101: publicado; pruebas y contexto de la unidad anterior — 2026-11-05
 
-Web94bb9d6 PUBLICADO/CI verde; Desktop local SIN COMMIT: activation_conflict sin ganador para ON+run_for,
+Web94bb9d6 PUBLICADO/CI verde y Desktopa25630a PUBLICADO/CI pendiente: activation_conflict sin ganador para ON+run_for,
 OFF/safety intactos. Dos variantes cerradas payload2 conservan estado1 o duración
 original y testigo opuesto,9 válidos/123 negativos y13 batches espejo. Core12 y
 SQLite14 sin cambios; sin comandos/ACK/duración ficticios. No pregunta pendiente.

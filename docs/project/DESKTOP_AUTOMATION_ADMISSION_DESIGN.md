@@ -173,3 +173,23 @@ Falta publicar historia central de esas omisiones antes de componer runtime.
 
 Todos los tests actuales de esta preparación son sintéticos, sin DB persistente,
 credenciales, captura, aprovisionamiento Jetson/servidor ni acción física.
+
+## Auditoría previa al runner compuesto — 2026-11-05
+
+Admisión interna set_state/run_for y Sync de omisiones con/sin ganador ya
+preparados; SHA/CI/pruebas actuales en CURRENT_STATE. No confundir los límites
+históricos del primer tramo con el código presente. Composition todavía solo
+instala SmartRuleWorker y feed de umbrales, no AutomationFeedCoordinator/runner.
+
+Antes de componer, cerrar dos puntos del diseño original: el hold externo sobre
+umbrales debe instalarse atómicamente al admitir calendario y conservarse tras
+reinicio, sin recapturar duración en duplicados. Para otro calendario posterior,
+distinguir hold cuya orden original es automation de intervención manual/remota;
+la guarda de incertidumbre y la autoridad local siguen independientes. No borrar
+holds ajenos ni suprimir safety; reutilizar tabla/política existentes.
+
+La supresión por prioridad manual y el misfire requieren decisión terminal
+original sin reenvío atrasado. Las omisiones1/2 actuales no admiten razón genérica
+sin ganador/testigo: diseñar proyección explícita antes de ampliar contratos,
+nunca fabricar un ganador para registrar esa supresión. Selector/cursores ya
+existen; no otro motor, cola, scheduler o fuente de verdad. A19 después de Desktop.
