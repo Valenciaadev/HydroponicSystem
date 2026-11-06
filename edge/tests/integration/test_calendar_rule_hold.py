@@ -100,7 +100,7 @@ class CalendarRuleHoldTests(unittest.IsolatedAsyncioTestCase):
             await self.coordinator.submit_calendar(later, scheduled_for=later['schedule']['once_at'],
                 authority_change_uuid=self.initial['change_uuid'])
         self.assertEqual(len(self.frames()), 1)
-        self.assertIsNone(self.store.automation_cursor(later['rule_uuid']))
+        self.assertIsNone(self.store.automation_cursor(later['rule_uuid']).next_due_at)
         self.assertIsNotNone(self.store.active_external_hold('*', now=self.now()))
 
     async def test_uncertain_calendar_still_blocks_a_contradictory_later_calendar(self):

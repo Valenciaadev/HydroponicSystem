@@ -178,6 +178,16 @@ ON indefinido+temporizada aceptado DEC-101, omitir ambos; proveedor/pin nuevo
 antes de publicar consumidor. Ver CURRENT_STATE. Ver diseño y CURRENT_STATE
 para pruebas/SHA/CI del consumidor antes de publicar. No hardware/DB real.
 
+## Supresiones terminales de calendario internas
+
+Journal/planner/escritor preparan misfire/prioridad/cambio causal durables y sin
+replay; cursor y decisión atómicos antes del rechazo, nunca comando/ACK ficticio.
+Getter conserva acción/revisión/prueba/fecha originales. Wrapper y helper dentro
+de transacción separados; store no permite anidación. Estas razones NO están
+publicadas por Sync1/2: diseñar representación central compatible antes de
+extender mapper/contratos. Runner global aún no compuesto; no interpretar journal
+como permiso de WRITE. Ver DESKTOP_CALENDAR_PHYSICAL_ADMISSION.md y CURRENT_STATE.
+
 ## Protección vigente
 
 - Los antiguos puertos temporales de `main.py` fueron retirados con el flujo

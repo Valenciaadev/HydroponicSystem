@@ -26,6 +26,42 @@ class AutomationPlanner:
         with self._store.transaction():
             return self.plan_in_transaction(rule_uuid, now=now)
 
+    def resolve_policy_skip(self, rule_uuid: str, *, site_key: str, device_key: str,
+                            scheduled_for: str, now: datetime, proof: Mapping[str, Any] | None = None):
+        with self._store.transaction():
+            return self.resolve_policy_skip_in_transaction(rule_uuid, site_key=site_key, device_key=device_key,
+                scheduled_for=scheduled_for, now=now, proof=proof)
+
+    def resolve_policy_skip_in_transaction(self, rule_uuid: str, *, site_key: str, device_key: str,
+                            scheduled_for: str, now: datetime, proof: Mapping[str, Any] | None = None):
+        from ..domain.automations import occurrence_id, parse_calendar_utc
+        due = parse_calendar_utc(scheduled_for)
+        identifier = occurrence_id(rule_uuid, scheduled_for)
+        existing = self._store.automation_policy_skip(identifier)
+        if existing is not None:
+            if (existing['site_key'], existing['device_key']) != (site_key, device_key):
+                raise StoreError('policy skip original scope mismatch')
+            return existing
+        original = self._store.automation_occurrence(identifier)
+        if original is not None and original['status_key'] == 'skipped':
+            return self._store.record_automation_policy_skip(identifier, site_key=site_key, device_key=device_key,
+                decided_at=original['recorded_at'], proof={'kind': 'misfire',
+                    'grace_seconds': original['definition']['schedule']['misfire_grace_seconds']})
+        preview = self.preview(rule_uuid, now=now)
+        if preview is None or preview[2].scheduled_for != due or preview[2].status not in ('due', 'skipped'):
+            raise StoreError('policy skip is not the next original occurrence')
+        definition, _, step = preview
+        if step.status == 'skipped':
+            proof = {'kind': 'misfire', 'grace_seconds': definition['schedule']['misfire_grace_seconds']}
+        if (proof is None or not isinstance(proof, Mapping)
+                or proof.get('kind') == 'misfire' and step.status != 'skipped'):
+            raise StoreError('due calendar requires an explicit non-time policy proof')
+        plan = self.plan_in_transaction(rule_uuid, now=now)
+        if plan.occurrence is None or plan.occurrence['execution_uuid'] != identifier:
+            raise StoreError('policy skip original reservation changed')
+        return self._store.record_automation_policy_skip(identifier, site_key=site_key, device_key=device_key,
+            decided_at=now.astimezone(timezone.utc).isoformat(timespec='microseconds').replace('+00:00', 'Z'), proof=proof)
+
     def resolve_duration_conflict(self, *, site_key: str, device_key: str,
                                   actuator_key: str, scheduled_for: str, now: datetime):
         """Resolve only a no-winner group, atomically; never send a command."""

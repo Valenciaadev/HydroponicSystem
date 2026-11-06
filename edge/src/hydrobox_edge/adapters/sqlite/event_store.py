@@ -1202,6 +1202,123 @@ class SQLiteEventStore:
         ).fetchone()
         return None if row is None else _automation_occurrence_row(row)
 
+    def _automation_policy_skip_body(self, execution_uuid: str, *, site_key: str, device_key: str,
+                                      decided_at: str, proof: Mapping[str, Any], initial: bool):
+        from ...domain.automation_registration import command_id
+        from ...domain.sync_v1 import _require_key, _require_uuid
+        try:
+            _require_key(site_key, 'site_key')
+            _require_key(device_key, 'device_key')
+            occurrence = self.automation_occurrence(execution_uuid)
+            decided = parse_calendar_utc(decided_at)
+            if (occurrence is None or occurrence['status_key'] not in ('recorded', 'skipped')
+                    or decided < parse_calendar_utc(occurrence['recorded_at'])
+                    or self.command_record(command_id(execution_uuid)) is not None
+                    or self._execute("SELECT 1 FROM journal WHERE aggregate_id=? AND event_type IN "
+                        "('automations.occurrence_omitted','automations.timed_occurrence_omitted',"
+                        "'automations.duration_conflict_member') LIMIT 1", (execution_uuid,)).fetchone() is not None):
+                raise StoreError('policy skip requires an unadmitted original occurrence')
+            definition = occurrence['definition']
+            actuator = definition['action']['actuator_key']
+            scope = (site_key, device_key, actuator)
+            due = parse_calendar_utc(occurrence['scheduled_for'])
+            if not isinstance(proof, Mapping):
+                raise ValueError('policy proof must be an object')
+            kind = proof['kind']
+            if occurrence['status_key'] == 'skipped' and kind != 'misfire':
+                raise StoreError('expired original occurrence cannot become a different policy skip')
+            fields = {'misfire': {'kind', 'grace_seconds'},
+                'local_priority': {'kind', 'change_uuid'},
+                'external_hold': {'kind', 'hold'},
+                'authority_changed': {'kind', 'requested_change_uuid', 'observed_change_uuid'}}
+            if kind not in fields or set(proof) != fields[kind]:
+                raise ValueError('policy proof has an unknown shape')
+            def change(identifier):
+                value = self.authority_change(identifier)
+                if (value is None or (value['site_key'], value['device_key'], value['actuator_key']) != scope
+                        or parse_utc(value['occurred_at']) > decided):
+                    raise StoreError('policy skip authority scope or chronology mismatch')
+                return value
+            if kind == 'misfire':
+                grace = definition['schedule']['misfire_grace_seconds']
+                if type(proof['grace_seconds']) is not int or proof['grace_seconds'] != grace or decided - due <= timedelta(seconds=grace):
+                    raise StoreError('policy skip is not an original misfire')
+            elif kind == 'external_hold':
+                hold = proof['hold']
+                if (not isinstance(hold, Mapping) or set(hold) != {'actuator_key', 'command_uuid', 'hold_until', 'updated_at'}
+                        or hold['actuator_key'] not in (actuator, '*')
+                        or not parse_utc(hold['updated_at']) <= decided < parse_utc(hold['hold_until'])):
+                    raise StoreError('policy skip lacks its original active hold')
+                _require_uuid(hold['command_uuid'], 'hold command_uuid')
+                if initial:
+                    now = decided.isoformat(timespec='milliseconds').replace('+00:00', 'Z')
+                    current = self.active_external_hold('*', now=now) or self.active_external_hold(actuator, now=now)
+                    command = self.command_record(hold['command_uuid'])
+                    if current != hold or (command is not None and command['origin'] == 'automation'):
+                        raise StoreError('calendar hold is not a manual policy proof')
+            else:
+                identifier = proof['change_uuid'] if kind == 'local_priority' else proof['observed_change_uuid']
+                observed = change(identifier)
+                if initial and self.authority_head(*scope) != observed:
+                    raise StoreError('policy authority changed before resolution')
+                if kind == 'local_priority':
+                    if observed['mode'] != 'local':
+                        raise StoreError('policy authority is not local priority')
+                else:
+                    requested = change(proof['requested_change_uuid'])
+                    if requested['mode'] != 'automatic' or requested['change_uuid'] == observed['change_uuid']:
+                        raise StoreError('policy authority did not change from the requested generation')
+                    visited = set()
+                    cursor = observed
+                    for _ in range(1000):
+                        previous = cursor['previous_change_uuid']
+                        if previous == requested['change_uuid']:
+                            break
+                        if previous is None or previous in visited:
+                            raise StoreError('policy requested authority is not an original ancestor')
+                        visited.add(previous)
+                        cursor = change(previous)
+                    else:
+                        raise StoreError('policy authority ancestry exceeds the verification bound')
+            return {'execution_uuid': execution_uuid, 'site_key': site_key, 'device_key': device_key,
+                'rule_uuid': occurrence['rule_uuid'], 'rule_version': occurrence['rule_version'],
+                'definition_hash': hashlib.sha256(_canonical_json(definition).encode('ascii')).hexdigest(),
+                'snapshot_revision': occurrence['snapshot_revision'], 'scheduled_for': occurrence['scheduled_for'],
+                'action': definition['action'], 'reason': kind, 'decided_at': decided_at,
+                'proof': json.loads(_canonical_json(proof))}
+        except (KeyError, TypeError, ValueError, ProtocolViolation) as error:
+            raise StoreError('invalid original policy skip evidence') from error
+
+    def automation_policy_skip(self, execution_uuid: str) -> Mapping[str, Any] | None:
+        events = list(self.journal_events(aggregate_id=execution_uuid, event_type='automations.policy_skipped', limit=2))
+        if not events:
+            return None
+        if len(events) != 1:
+            raise StoreError('calendar policy skip has conflicting decisions')
+        try:
+            body = events[0]['payload']
+            expected = self._automation_policy_skip_body(execution_uuid, site_key=body['site_key'],
+                device_key=body['device_key'], decided_at=body['decided_at'], proof=body['proof'], initial=False)
+            if _canonical_json(body) != _canonical_json(expected):
+                raise StoreError('calendar policy skip differs from its original snapshot')
+        except (KeyError, TypeError, ValueError, ProtocolViolation) as error:
+            raise StoreError('calendar policy skip evidence is corrupt') from error
+        return expected
+
+    def record_automation_policy_skip(self, execution_uuid: str, *, site_key: str, device_key: str,
+                                      decided_at: str, proof: Mapping[str, Any]) -> Mapping[str, Any]:
+        if not self._transaction_depth:
+            raise StoreError('policy skip requires owner transaction')
+        existing = self.automation_policy_skip(execution_uuid)
+        expected = self._automation_policy_skip_body(execution_uuid, site_key=site_key, device_key=device_key,
+            decided_at=existing['decided_at'] if existing else decided_at, proof=proof, initial=existing is None)
+        if existing is not None:
+            if expected != existing:
+                raise StoreError('calendar policy skip cannot be reinterpreted')
+            return existing
+        self.append_journal('automations.policy_skipped', expected, aggregate_id=execution_uuid)
+        return expected
+
     def _automation_omission_body(self, execution_uuid: str, winner_execution_uuid: str,
                                   reason: str, decided_at: str, *, timed: bool = False) -> Mapping[str, Any]:
         from ...domain.automation_planning import (CalendarStateCandidate, arbitrate_calendar_states,
@@ -1211,6 +1328,8 @@ class SQLiteEventStore:
         winner = self.automation_occurrence(winner_execution_uuid)
         if occurrence is None or winner is None or occurrence["status_key"] != "recorded" or winner["status_key"] != "recorded":
             raise StoreError("calendar omission lacks original reservations")
+        if self.automation_policy_skip(execution_uuid) is not None:
+            raise StoreError('policy-skipped occurrence cannot become a winning omission')
         candidate_type = CalendarActionCandidate if timed else CalendarStateCandidate
         candidate = candidate_type.from_definition(occurrence["definition"], occurrence["scheduled_for"])
         selected = candidate_type.from_definition(winner["definition"], winner["scheduled_for"])
@@ -1359,7 +1478,8 @@ class SQLiteEventStore:
                         or occurrence['scheduled_for'] != scheduled_for
                         or self.command_record(command_id(identifier)) is not None
                         or self.automation_omission(identifier) is not None
-                        or self.timed_automation_omission(identifier) is not None):
+                        or self.timed_automation_omission(identifier) is not None
+                        or self.automation_policy_skip(identifier) is not None):
                     raise StoreError('calendar conflict lacks unadmitted original reservations')
                 candidate = CalendarActionCandidate.from_definition(occurrence['definition'], scheduled_for)
                 if (candidate.actuator_key != actuator_key

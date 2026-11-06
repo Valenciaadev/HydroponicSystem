@@ -6,6 +6,41 @@ Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual acti
 Última consulta real al reanudar:99%5h/19% semanal. Cuota permite continuar;
 no pausa manual activa. Desktopa25630a/CI42074721341 SUCCESS comprobado por SHA.
 
+## Supresión terminal LOCAL VERIFICADA — 2026-11-05
+
+1239d49/CI42159809372 publicado, en seguimiento. Nueva unidad SIN COMMIT:
+policy_skipped local en mismo journal/planner/escritor. Misfire reutiliza status
+skipped actual; prioridad conserva cambio/hold originales; cambio causal comprueba
+ancestro solicitado con límite1000. Callback confirma skip antes de rechazar,
+cursor/reserva/hecho atómicos sin comando/ganador/ACK ni replay tras retorno.
+Getter coteja originales, no head/hold/reloj actuales. No SQL/API/Sync nuevos;
+aún sin publicación central de estas razones ni runner global compuesto.
+
+16 nuevas pruebas incluyen alcance/pruebas inválidas, retorno dentro de espera,
+misfire válido y exacto, reinicio/catálogo retirado, terminalwrite rollback y
+recuperación de misfire antiguo con recorded_at original.73 focales PASS21.673s;
+negativo proof no-objeto posterior cubierto en full. Full821 Edge enumeradas:
+Windows765 PASS/56 skips108.751s, Linux811 PASS/10 skips40.845s. Logs
+calendar-policy-admission-final-20261105.log y calendar-policy-edge-{windows,linux}-20261105.log.
+93680/66937/79884 recogidas exit0; no suites locales activas. Difusión interna
+anterior con transacción anidada corregida sin permitir anidar; fixture usa gracia
+mínima1s y heartbeat fresco. Fuente no cambió después de full. Diff revisado.
+
+Preparar commit de esta unidad y docs; guardar SHA antes de push. Comprobar CI
+42159809372 propia sin cancelar por lentitud de APT. Siguiente útil: bootstrap de
+autoridad y runner local sobre planner/coordinador existentes, y representación
+central explícita antes de activar composición. Sin otro scheduler/API/DB.
+Web/Mobile limpios; sin DB persistente/hardware/servidor. #27/A17 OPEN/A19 después.
+
+## Convivencia publicada; supresión local en desarrollo — 2026-11-05
+
+Publicado bdb3106 + CI/checkpoint1239d490b6ab83943bb8222455145349c7441a5d a
+origin/feature/db-v2; ls-remote coincide. CI propia42159809372 IN_PROGRESS para1239d49.
+805 Edge por plataforma y15 guards sustentan convivencia; nuevo paso CI separa
+preparación de prueba sin retirar verificaciones. Guardar runID/resultado propio.
+Cambios de política siguen locales fuera del push; no contratos/Web/Mobile/DB
+persistente/hardware nuevos. No atribuirles la CI de1239d49.
+
 ## CI diagnosticada; publicación de convivencia — 2026-11-05
 
 CI42157115277/262f0f8 CANCELLED por nosotros para recuperar log. No era fallo de

@@ -383,6 +383,8 @@ class CommandCoordinator:
         if record is not None:
             duplicate(record)
             return await self._query_calendar(record)
+        if self._store.automation_policy_skip(execution_uuid) is not None:
+            raise CommandAuthorityBlocked('calendar occurrence was already skipped by its original policy')
         if self._store.mqtt_message_record(identifier) is not None:
             raise CommandHandoffBlocked("remote UUID cannot become a calendar admission")
         head = self._authority_head(command)
@@ -402,13 +404,14 @@ class CommandCoordinator:
                 if current is not None:
                     duplicate(current)
                     return False
+                if self._store.automation_policy_skip(execution_uuid) is not None:
+                    return False
                 if self._store.mqtt_message_record(identifier) is not None:
                     raise CommandHandoffBlocked("remote UUID cannot become a calendar admission")
                 state = self._store.automation_plan_state(definition["rule_uuid"])
                 head = self._authority_head(command)
-                if (state is None or state["definition"] != definition or head is None
-                        or head["mode"] != "automatic" or head["change_uuid"] != authority_change_uuid):
-                    raise CommandAuthorityBlocked("calendar definition or original authority changed while waiting")
+                if state is None or state["definition"] != definition:
+                    raise CommandAuthorityBlocked("calendar definition changed while waiting")
                 group = list(self._store.journal_events(
                     aggregate_id=f"automation-state:{self._site_key}:{self._device_key}:{command.actuator_key}:{scheduled_for}",
                     event_type="automations.state_admitted", limit=2))
@@ -419,6 +422,18 @@ class CommandCoordinator:
                         actuator_key=command.actuator_key, scheduled_for=scheduled_for) is not None:
                     raise CommandAuthorityBlocked('calendar group already resolved as duration conflict')
                 now = self._session.clock.now_utc().astimezone(timezone.utc)
+                planner = AutomationPlanner(store=self._store)
+                def skip(proof=None):
+                    planner.resolve_policy_skip_in_transaction(definition['rule_uuid'], site_key=self._site_key,
+                        device_key=self._device_key, scheduled_for=scheduled_for, now=now, proof=proof)
+                    return False
+                if head is None:
+                    raise CommandAuthorityBlocked('calendar original automatic authority is absent')
+                if head['mode'] != 'automatic' or head['change_uuid'] != authority_change_uuid:
+                    proof = ({'kind': 'local_priority', 'change_uuid': head['change_uuid']} if head['mode'] == 'local'
+                        else {'kind': 'authority_changed', 'requested_change_uuid': authority_change_uuid,
+                              'observed_change_uuid': head['change_uuid']})
+                    return skip(proof)
                 # Global/manual holds must not be hidden by a longer calendar hold.
                 hold = (self._store.active_external_hold('*', now=_timestamp(now))
                         or self._store.active_external_hold(command.actuator_key, now=_timestamp(now)))
@@ -427,13 +442,15 @@ class CommandCoordinator:
                     if (hold['actuator_key'] != command.actuator_key or previous is None
                             or previous['origin'] != 'automation'
                             or previous['actuator_key'] != command.actuator_key):
-                        raise CommandAuthorityBlocked("manual priority suppresses calendar")
+                        return skip({'kind': 'external_hold', 'hold': hold})
                     self._validate_calendar_record(previous)
+                own = planner.preview(definition['rule_uuid'], now=now)
+                if own is not None and own[2].status == 'skipped' and own[2].scheduled_for == parse_calendar_utc(scheduled_for):
+                    return skip()
                 self._require_resolved_contradictions(command)
                 self._session.require_active()
                 self._session.validate_command(command)
                 from ..domain.automation_planning import CalendarActionCandidate, arbitrate_calendar_actions
-                planner = AutomationPlanner(store=self._store)
                 candidates = []
                 for other in self._store.automations():
                     if other["action"]["action_key"] not in {"set_state", "run_for"} or other["action"]["actuator_key"] != command.actuator_key:
@@ -513,6 +530,8 @@ class CommandCoordinator:
             self._store.append_journal("command.dispatched", {"status": "received"}, aggregate_id=identifier)
         latest = self._store.command_record(identifier)
         if latest is None:
+            if not sent and self._store.automation_policy_skip(execution_uuid) is not None:
+                raise CommandAuthorityBlocked('calendar skipped by its original policy before physical admission')
             raise StoreError("calendar writer returned without durable admission")
         self._validate_calendar_record(latest)
         return CommandDispatch(identifier, latest["status"], sent)

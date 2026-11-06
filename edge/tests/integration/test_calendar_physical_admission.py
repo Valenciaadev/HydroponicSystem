@@ -52,6 +52,13 @@ class CalendarPhysicalAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.store.automation_occurrence(self.execution_uuid))
         self.assertEqual(self.commands(), [])
 
+    def assert_policy_skipped(self, reason):
+        self.assertIsNone(self.record())
+        self.assertEqual(self.commands(), [])
+        self.assertIsNone(self.store.automation_cursor(self.definition['rule_uuid']).next_due_at)
+        self.assertEqual(self.store.automation_policy_skip(self.execution_uuid)['reason'], reason)
+        self.assertIsNone(self.store.local_command_registration(self.uuid))
+
     async def queue(self):
         blocker = await self.start_writer_blocker()
         queued = asyncio.create_task(self.submit())
@@ -111,7 +118,7 @@ class CalendarPhysicalAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.intervene()
         results = await self.release(tasks)
         self.assertIsInstance(results[-1], CommandAuthorityBlocked)
-        self.assert_not_admitted()
+        CalendarPhysicalAdmissionTests.assert_policy_skipped(self, 'local_priority')
 
     async def test_edit_while_waiting_leaves_no_admission_and_does_not_reset_cursor(self):
         tasks = await self.queue()
@@ -131,7 +138,7 @@ class CalendarPhysicalAdmissionTests(unittest.IsolatedAsyncioTestCase):
                 updated_at=now.isoformat(timespec="milliseconds").replace("+00:00", "Z"))
         with self.assertRaises(CommandAuthorityBlocked):
             await self.submit()
-        self.assert_not_admitted()
+        CalendarPhysicalAdmissionTests.assert_policy_skipped(self, 'external_hold')
 
     async def test_each_persistence_boundary_rolls_back_cursor_reservation_and_attempt(self):
         for method in ("record_automation_occurrence", "save_automation_cursor", "register_command", "enqueue_outbox", "append_journal"):

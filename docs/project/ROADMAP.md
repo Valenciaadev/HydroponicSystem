@@ -2,6 +2,11 @@
 
 Actualizado:2026-11-05
 
+Supresión terminal local preparada en journal/planner/escritor para misfire,
+prioridad y cambio causal, sin comando/replay. Historia central de estas razones,
+bootstrap/runner y composición todavía pendientes. Pruebas/SHA/CI en CURRENT_STATE;
+A17/#27 OPEN, A19–A21 después de Desktop.
+
 Ingreso interno run_for reversible y omisiones con ganador preparados en el mismo
 coordinador/store/Sync, sin otro esquema/API/worker. Pruebas/SHA/CI en CURRENT_STATE.
 Todavía pendiente runner headless compuesto, dosing/calibración/HIL y A15 cámara;

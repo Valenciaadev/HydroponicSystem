@@ -1,5 +1,27 @@
 # Ingreso interno de calendario en el escritor existente
 
+## Supresiones terminales locales — 2026-11-05
+
+El planner puede resolver misfire, prioridad local, hold externo o cambio causal
+mientras esperaba el escritor, en el journal existente automations.policy_skipped.
+No otro estado físico, comando, ganador ni ACK. El callback confirma cursor/
+reserva/decisión y devuelve false; el rechazo se lanza DESPUÉS del commit para
+no deshacer la omisión. Reintento/reinicio consulta esa decisión y no revive la
+activación. Cambios de definición siguen rechazándose sin adoptar otra versión.
+
+La prueba cerrada conserva gracia de definición original, referencia local de
+autoridad, periodo de hold o cadena hasta generación solicitada (máximo1000
+vínculos). Al leer, se cotejan ocurrencia/snapshot/acción y pruebas originales,
+no el head/hold/reloj actuales. Una generación ajena no se adopta. Los misfires
+anteriores conservan recorded_at original; se reutiliza su status skipped actual.
+
+resolve_policy_skip es wrapper para transacción propia; el escritor llama
+resolve_policy_skip_in_transaction y conserva prohibición de anidar transacciones.
+Estas formas son PRIVADAS, sin cambio HTTP/Sync/Core/SQLite ni publicación de
+nuevas razones. No pasar este journal por omisión1/2 inventando un ganador.
+Queda pendiente representación central y composición del feed/runner. Pruebas/
+SHA/CI actuales en CURRENT_STATE; no hardware ni piloto acreditado.
+
 ## Convivencia con umbrales — 2026-11-05
 
 La admisión de calendario instala el hold externo existente, por defecto300s
