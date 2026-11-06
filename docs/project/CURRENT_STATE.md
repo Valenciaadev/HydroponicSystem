@@ -3,8 +3,49 @@
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última consulta real al reanudar:99%5h/19% semanal. Cuota permite continuar;
-no pausa manual activa. Desktopa25630a/CI42074721341 SUCCESS comprobado por SHA.
+Última lectura real:47%5h/11% semanal. Sin pausa manual; parar al10% en cualquiera.
+
+## Runner interno VERIFICADO LOCAL — 2026-11-05
+
+Último publicado Desktop17c06365ef1b27c6dc96097a5aa399439275cc9e incluye d018c2f;
+CI42162225455 IN_PROGRESS: aprovisionando paquetes GStreamer, no fallo acreditado. Anterior1239d49/42159809372 SUCCESS.
+Web94bb9d6/42074266658 SUCCESS, Mobile intacto. Nueva unidad SIN COMMIT:
+AutomationRunner.tick/bootstrap sobre mismo planner/coordinador/store, sin otro
+loop/worker/API/transporte. Constructor de autoridad compartido conserva forma
+anterior del control local; scope validado antes de tocar estado. No composición.
+
+19 nuevas pruebas cubren fuente cached/OFF/empates/conflictos, primer recibo,
+prioridad actual/histórica/renovada y retorno exacto, UTC incierto/scope ajeno,
+bootstrap sin login, respuesta perdida, duraciones inválidas, idle sin escrituras,
+refresco entre lotes y corrupción durable propagada.57 focales PASS14.664s.
+Full FINAL840 enumeradas: Windows784 PASS/56 skips108.390s; Linux830 PASS/10 skips
+34.720s. Logs automation-runner-focused-final-20261105.log y
+.artifacts/automation-runner-edge-{windows,linux}-final-20261105.log. Sesiones11836/74431/54470
+recogidas: exit0 en las tres; sin suites en vuelo.839 anterior no era fuente final: revisión estrechó catch de
+StoreError y añadió prueba; finales840 cubren el cambio. Sin cambios posteriores.
+
+Benchmark10000 idle:2.050s antes sin ceder; bajo suites paralelas después4.265s
+con gap cooperativo máximo0.912s, journal_delta0 y0 envíos. No comparar throughput
+por carga distinta ni acreditar Jetson/10000 actuaciones simultáneas. Archivo
+.artifacts/automation-runner-benchmark-final-20261105.json. Lotes32 fuera de tx;
+snapshot completo validado y escritor revalida versiones/cursores/capacidades.
+
+Diff y staging de los siete archivos revisados; diff --cached --check PASS.
+Unidad preparada para commit local con docs. Antes de push comprobar cuota>10 y
+CI42162225455 propia, guardar SHA local/remoto/runID. Si umbral llega antes,
+conservar commit local y contexto. Siguiente: diseñar publicación central de
+policy con acciones/pruebas originales, proveedor antes de consumidor; después
+componer feed/tick en worker existente. No usar omisión1/2 fingiendo ganador.
+A17/#27 siguen OPEN; dosing/calibración/HIL/cámara real y A19–A21 después de
+Desktop siguen pendientes. No hardware/Jetson/servidor/DB persistente afectados.
+
+## Supresión publicada — 2026-11-05
+
+D018c2f + checkpoint17c06365ef1b27c6dc96097a5aa399439275cc9e PUBLICADOS a
+origin/feature/db-v2; ls-remote coincide. CI propia pendiente de identificar;
+registrar runID/resultado y no atribuir verde anterior. Runner queda SIN COMMIT,
+sin activar/componer runtime ni publicar nuevo contrato. No pruebas locales en
+vuelo (83214 finalizó con2 fixtures inválidos; recoger exit y corregir).
 
 ## Publicación de supresión terminal — 2026-11-05
 
@@ -18,17 +59,28 @@ de las guardas). Corregir fixtures, probar y revisar esa unidad antes de publica
 Log automation-runner-focused-20261105.log. Política/d018 verificada no cambió;
 Web/Mobile sin cambios. Guardar SHA remoto/runID de este push inmediatamente.
 
-## Runner interno WIP — 2026-11-05
+## Runner interno, verificación final de fuente — 2026-11-05
 
-D018c2fc7a8a437e816257ea0702d80b0af885c8 LOCAL/821 Edge por plataforma PASS;
-no push todavía. CI1239d49/42159809372 SUCCESS. Nuevo código SIN COMMIT:
-AutomationRunner.tick usa mismo planner/coordinador/store/clock sin crear loop,
-worker o transporte. Bootstrap automático interno comparte constructor actual
-con recuperación local, con scope/actuador validados y sin comando ficticio.
-Solo set_state/run_for reversibles; conflictos antes de bootstrap, prioridad/
-misfire terminales, sin escritura periódica de cursores idle. NO COMPOSICIÓN ni
-contrato/Sync nuevo: probar antes de declarar válido o publicar. Fuente del helper
-local cambió después de821, por lo que requiere regresión local de recuperación.
+D018c2f/17c0636 PUBLICADOS; CI42162225455 en seguimiento. Runner/bootstrap SIN
+COMMIT, NO compuesto/activado. Snapshot completo validado antes de candidatos;
+lotes32 ceden solo fuera de transacción, con revalidación de catálogo/cursores.
+Bootstrap comparte cuerpo anterior con recuperación local y verifica scope.
+Prioridad vigente o histórica cubre intervalo original, incluidas renovaciones;
+frontera de retorno exacta admite nueva generación y UTC ambiguo falla cerrado.
+
+56 focales PASS14.652s y full839 Win783/56 skips109.645s + Linux829/10 skips33.879s
+pasaron. Revisión posterior encontró catch StoreError demasiado amplio: se
+estrechó para PROPAGAR corrupción durable y se añadió caso de regresión.57 focales
+finales en log automation-runner-focused-final-20261105.log. No atribuir839 a
+fuente final; nuevos full automation-runner-edge-{windows,linux}-final-20261105.log
+recién lanzados/tar preparado. Guardar IDs/resultados antes de commit/push.
+
+Benchmark10000 idle: anterior2.050s sin cooperación; final bajo suites paralelas
+4.265s total, gap cooperativo máximo0.912s, journal_delta0 y0 envíos. Archivo
+.artifacts/automation-runner-benchmark-final-20261105.json. No comparar throughput
+por carga distinta ni acreditar Jetson/10000 actuaciones simultáneas. No API,
+contrato, worker, DB o transporte nuevos; historia central/composición y HIL
+siguen pendientes. A17/#27 OPEN/A19 después de Desktop.
 
 ## Supresión terminal LOCAL VERIFICADA — 2026-11-05
 

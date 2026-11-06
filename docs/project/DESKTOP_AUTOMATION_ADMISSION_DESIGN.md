@@ -217,3 +217,37 @@ cadena causal, sin adoptar un UUID ajeno. Skip no admite actuación física.
 No ampliar Sync/Web/Core ni publicar estos hechos hasta diseñar y probar su
 representación explícita. El journal local es preparación de runner, no piloto
 completo ni historial central ya integrado. Composición espera esas pruebas.
+
+## Runner interno preparado — 2026-11-05
+
+AutomationRunner ofrece tick sobre el mismo planner/coordinador/store/clock;
+no crea bucle, worker, transporte o API. Consume copia completa local, sin red.
+Inicializa autoridad automática solo para un ganador reversible mediante el
+mismo constructor usado por recuperación local, verificando sitio/dispositivo.
+No necesita login humano para el funcionamiento automático; metadata no concede
+admisión física. Conflictos sin ganador no crean siquiera autoridad innecesaria.
+
+OFF/empates/conflictos usan selector y escritor originales. Prioridad vigente
+consume la ocurrencia; tras reinicio se comprueba también el intervalo histórico
+local, incluidas renovaciones: [inicio, retorno). Un calendario exactamente al
+retorno usa la nueva generación. UTC ambiguo o cadena incompleta no se convierten
+en permiso de actuación. Se conservan límites negociados/TTL y recuperación QUERY;
+un envío incierto no vuelve a COMMAND desde otro tick.
+
+El snapshot completo se valida antes de exponer candidato. El recorrido cede
+entre lotes32, siempre fuera de transacción; el escritor revisa catálogo y cursor
+actuales. No hay escritura de cursores/journal por calendarios futuros idle.
+Fallos durables StoreError se propagan, no se ocultan como bloqueo temporal.
+Acciones no soportadas no toman calibración del feed; duración fuera de capacidad
+no actúa y puede vencer según su gracia original. No ACK ficticio.
+
+57 focales y840 Edge enumeradas por plataforma PASS con skips previstos.19 nuevos
+casos; incluye refresco entre lotes con OFF, scope ajeno, bootstrap, pérdida de
+respuesta, renovaciones, primer recibo tardío y UTC incierto. Pruebas/SHA/CI en
+CURRENT_STATE. Medición idle10000 local: journal_delta0; gap cooperativo0.912s
+bajo pruebas paralelas, sin acreditar rendimiento Jetson/10000 envíos simultáneos.
+
+PENDIENTE: representación central explícita de nuevas supresiones, composición de
+pull/feed y tick dentro del worker existente, dosing/calibración y HIL. No activar
+composición ni publicar journal privado por omisión1/2 con un ganador inventado.
+No piloto ni cierre de A17/#27 por preparar esta clase.

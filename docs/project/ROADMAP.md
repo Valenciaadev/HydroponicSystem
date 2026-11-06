@@ -2,6 +2,11 @@
 
 Actualizado:2026-11-05
 
+Runner interno/bootstrap preparados y verificados840 Edge por plataforma, sin
+composición del runtime. Reutilizan owner/store/planner, sin nuevo worker/API.
+Historia central de policy y unión al pull/worker existente van después de este
+checkpoint, antes de activar. A17/#27 OPEN y A19–A21 después de Desktop.
+
 Supresión terminal local preparada en journal/planner/escritor para misfire,
 prioridad y cambio causal, sin comando/replay. Historia central de estas razones,
 bootstrap/runner y composición todavía pendientes. Pruebas/SHA/CI en CURRENT_STATE;

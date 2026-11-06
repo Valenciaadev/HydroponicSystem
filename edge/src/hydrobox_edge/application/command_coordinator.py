@@ -678,12 +678,7 @@ class CommandCoordinator:
                 now_text = _timestamp(now)
                 head = self._authority_head(command)
                 if head is None:
-                    head = {"schema": AUTHORITY_SCHEMA, "site_key": self._site_key,
-                            "device_key": self._device_key, "actuator_key": command.actuator_key,
-                            "change_uuid": str(uuid4()), "previous_change_uuid": None,
-                            "mode": "automatic", "reason": "initialized", "command_uuid": None,
-                            "occurred_at": now_text, "hold_ms": 0}
-                    self._store.record_authority_change(head)
+                    head = self._initial_automatic_authority(command.actuator_key, now_text)
                 change = {**head, "change_uuid": str(uuid4()),
                           "previous_change_uuid": head["change_uuid"], "mode": "local",
                           "reason": "local_command", "command_uuid": command.command_uuid,
@@ -912,6 +907,33 @@ class CommandCoordinator:
                 }, aggregate_id=actuator)
                 returned.append(actuator)
         return tuple(returned)
+
+    def _initial_automatic_authority(self, actuator_key: str, now_text: str):
+        head = {"schema": AUTHORITY_SCHEMA, "site_key": self._site_key,
+                "device_key": self._device_key, "actuator_key": actuator_key,
+                "change_uuid": str(uuid4()), "previous_change_uuid": None,
+                "mode": "automatic", "reason": "initialized", "command_uuid": None,
+                "occurred_at": now_text, "hold_ms": 0}
+        self._store.record_authority_change(head)
+        return head
+
+    def require_calendar_scope(self, *, site_key: str, device_key: str):
+        _require_key(site_key, 'site_key')
+        _require_key(device_key, 'device_key')
+        if site_key != self._site_key or device_key != self._device_key:
+            raise CommandHandoffBlocked('calendar scope differs from its owner')
+
+    def prepare_calendar_authority(self, actuator_key: str, *, site_key: str, device_key: str):
+        """Internal owner bootstrap; metadata alone grants no physical admission."""
+        self.require_calendar_scope(site_key=site_key, device_key=device_key)
+        if actuator_key not in REVERSIBLE_ACTUATORS:
+            raise CommandHandoffBlocked('calendar authority cannot be prepared outside its owner scope')
+        with self._store.transaction():
+            head = self._store.authority_head(site_key, device_key, actuator_key)
+            if head is None:
+                head = self._initial_automatic_authority(actuator_key,
+                    _timestamp(self._session.clock.now_utc().astimezone(timezone.utc)))
+            return head
 
     def rule_generation(self, actuator_key: str) -> str | None:
         if self._site_key is None or self._device_key is None or actuator_key not in REVERSIBLE_ACTUATORS:

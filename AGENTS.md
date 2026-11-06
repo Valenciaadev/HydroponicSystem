@@ -188,6 +188,17 @@ publicadas por Sync1/2: diseñar representación central compatible antes de
 extender mapper/contratos. Runner global aún no compuesto; no interpretar journal
 como permiso de WRITE. Ver DESKTOP_CALENDAR_PHYSICAL_ADMISSION.md y CURRENT_STATE.
 
+## Runner de calendarios preparado, NO compuesto
+
+AutomationRunner.tick usa copia local/planner/coordinador existentes, sin loop/
+worker/transporte nuevos. Bootstrap comparte constructor de autoridad con control
+local y verifica scope, sin comando ficticio. Prioridad actual/histórica y sus
+renovaciones consumen fechas cubiertas; retorno exacto permite nueva generación,
+UTC incierto falla cerrado. Lotes32 ceden fuera de transacción y no escriben idle.
+StoreError se propaga; incierto no repite COMMAND. No conectar arranque antes de
+resolver publicación central de policy y composición. No dosing/calibración/HIL
+por esta clase. Detalle/pruebas/SHA/CI en diseño de admisión y CURRENT_STATE.
+
 ## Protección vigente
 
 - Los antiguos puertos temporales de `main.py` fueron retirados con el flujo
