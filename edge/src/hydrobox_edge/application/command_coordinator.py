@@ -419,8 +419,16 @@ class CommandCoordinator:
                         actuator_key=command.actuator_key, scheduled_for=scheduled_for) is not None:
                     raise CommandAuthorityBlocked('calendar group already resolved as duration conflict')
                 now = self._session.clock.now_utc().astimezone(timezone.utc)
-                if self._store.active_external_hold(command.actuator_key, now=_timestamp(now)) is not None:
-                    raise CommandAuthorityBlocked("manual priority suppresses calendar")
+                # Global/manual holds must not be hidden by a longer calendar hold.
+                hold = (self._store.active_external_hold('*', now=_timestamp(now))
+                        or self._store.active_external_hold(command.actuator_key, now=_timestamp(now)))
+                if hold is not None:
+                    previous = self._store.command_record(hold['command_uuid'])
+                    if (hold['actuator_key'] != command.actuator_key or previous is None
+                            or previous['origin'] != 'automation'
+                            or previous['actuator_key'] != command.actuator_key):
+                        raise CommandAuthorityBlocked("manual priority suppresses calendar")
+                    self._validate_calendar_record(previous)
                 self._require_resolved_contradictions(command)
                 self._session.require_active()
                 self._session.validate_command(command)
@@ -486,6 +494,9 @@ class CommandCoordinator:
                         decided_at=decided.isoformat(timespec="microseconds").replace("+00:00", "Z"))
                     enqueue_omission(self._store, decision.candidate.execution_uuid,
                                               site_key=self._site_key, device_key=self._device_key)
+                self._store.record_external_hold(command.actuator_key, identifier,
+                    hold_until=_timestamp(decided + timedelta(seconds=self._external_hold_seconds)),
+                    updated_at=_timestamp(decided))
                 self._store.append_journal("automations.state_admitted", {
                     "site_key": self._site_key, "device_key": self._device_key,
                     "actuator_key": command.actuator_key, "scheduled_for": scheduled_for,

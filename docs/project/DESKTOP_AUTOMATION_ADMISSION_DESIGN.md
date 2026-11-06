@@ -193,3 +193,9 @@ original sin reenvío atrasado. Las omisiones1/2 actuales no admiten razón gen�
 sin ganador/testigo: diseñar proyección explícita antes de ampliar contratos,
 nunca fabricar un ganador para registrar esa supresión. Selector/cursores ya
 existen; no otro motor, cola, scheduler o fuente de verdad. A19 después de Desktop.
+
+Implementación local del hold2026-11-05: mismo callback instala periodo configurado
+atómicamente; siguiente calendario valida su admisión original, global primero.
+46 focales y805 Edge por plataforma PASS con skips esperados; SHA/CI exactas en
+CURRENT_STATE. La segunda brecha (decisión terminal de supresión/misfire) y
+composición aún pendientes. No suponer que cerrar esta convivencia activa runner.

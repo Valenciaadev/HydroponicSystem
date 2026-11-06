@@ -6,7 +6,32 @@ Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual acti
 Última consulta real al reanudar:99%5h/19% semanal. Cuota permite continuar;
 no pausa manual activa. Desktopa25630a/CI42074721341 SUCCESS comprobado por SHA.
 
+## Convivencia calendario/umbrales VERIFICADA LOCAL — 2026-11-05
+
+262f0f8/21a5c83 publicados; CI42157115277 IN_PROGRESS. Unidad nueva SIN COMMIT:
+calendario instala hold externo existente atómicamente con grupo/reservas/intento,
+misma política configurada de300s para umbrales; duplicados no renuevan. Un horario
+posterior solo atraviesa hold de admisión automation original validada; autoridad/
+incertidumbre siguen intactas. Se revisa primero hold global para no ocultarlo
+tras otro calendario más largo. Sin otra tabla/contrato/API/worker/hardware.
+
+6 nuevas pruebas reales de convivencia/supresión/retorno con evidencia fresca,
+reinicio/duplicado, siguiente horario, global más corto, incertidumbre y rollback.
+46 focales PASS11.879s; primera ejecución71 también PASS, luego se corrigió import
+de clase fixture por import de módulo para evitar redescubrir25 tests redundantes.
+Full Edge805: Windows749 PASS/56 skips145.641s; Linux795 PASS/10 skips43.898s.
+Logs calendar-rule-hold-focused-final-20261105.log y calendar-hold-edge-{windows,linux}-20261105.log.
+Sesiones30157/64890 por recoger exit; logs finalesPASS. No código modificado tras
+esas suites. Diff y documentación revisados; preparar commit local propio.
+Antes de push: recogerCI42157115277 propia, contexto/cuota y SHA. Después cerrar
+supresión terminal/misfire y componer feed/runner existente, sin otro scheduler.
+#27/A17 OPEN/A19 después. Web/Mobile intactos; sin DB persistente/hardware.
+
 ## Reanudación y publicación de ingreso temporizado — 2026-11-05
+
+Publicado21a5c83 + checkpoint262f0f882cb5d1f57c4a521ce26dd9a197637355 a
+origin/feature/db-v2; ls-remote coincide con262f0f8. CI propia recién solicitada,
+CI Ecosystem42157115277 IN_PROGRESS para262f0f8; comprobar su propio resultado. Guardar resultado aquí, sin push documental aislado.
 
 Usuario instruyó continuar. Recuperados Git, logs y CI: Desktop feature/db-v2
 HEAD21a5c8344d2567150962da7abcf6046e07fe6582 LOCAL; origin conocido a25630a.

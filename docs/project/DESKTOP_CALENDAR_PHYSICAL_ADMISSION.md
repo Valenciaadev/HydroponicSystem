@@ -1,5 +1,21 @@
 # Ingreso interno de calendario en el escritor existente
 
+## Convivencia con umbrales — 2026-11-05
+
+La admisión de calendario instala el hold externo existente, por defecto300s
+configurables, en la MISMA transacción de ocurrencias/intento/omisiones/grupo.
+SmartRuleRunner ya consulta ese hold antes de contribuir una orden; al vencer
+reevalúa evidencia actual. La guarda de incertidumbre sigue independiente.
+No es la prioridad manual local ni cambia su ancla monotónica de cinco minutos.
+
+Un calendario posterior puede atravesar solo el hold de una admisión automation
+original íntegra, de su mismo actuador y sitio/dispositivo; no un UUID desconocido,
+una intención sin admisión, otro origen o un hold global. Se comprueba primero
+el global para no ocultar una intervención corta detrás de un calendario largo.
+Reinicio/duplicado/QUERY conservan fecha original y no renuevan el periodo.
+Fallos después de instalar hold o grupo revierten toda la admisión antes de I/O.
+Sin tabla, migración, contrato ni worker nuevos. Evidencia/SHA/CI en CURRENT_STATE.
+
 ## Extensión temporizada interna — 2026-11-05
 
 El mismo submit_calendar/coordinador/escritor admite set_state y run_for de los
