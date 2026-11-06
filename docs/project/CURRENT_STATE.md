@@ -6,9 +6,30 @@ Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual acti
 Última consulta real al reanudar:99%5h/19% semanal. Cuota permite continuar;
 no pausa manual activa. Desktopa25630a/CI42074721341 SUCCESS comprobado por SHA.
 
+## CI diagnosticada; publicación de convivencia — 2026-11-05
+
+CI42157115277/262f0f8 CANCELLED por nosotros para recuperar log. No era fallo de
+GStreamer: APT58.2MB tardó21min22s a45.4kB/s.11 pruebas nativas PASS1.058s;18
+guards de paquete PASS0.030s. Cancelación interrumpió spine después; NO SUCCESS.
+Log .artifacts/timed-admission-ci-42157115277.log. Navegador no autenticado no
+sirvió para logs privados; sin login/credenciales copiados. No repetir262 por
+inercia: siguiente CI verifica conjunto805+convivencia con evidencia propia.
+
+Bdb3106796fe18093c39213429b4ecc47a770535 LOCAL y completo,805 Edge por plataforma
+PASS. Ajuste mínimo CI: separar preparación APT (30min) de prueba GStreamer
+(3min), manteniendo paquetes, script y todas las pruebas; job60min intacto.
+No cambiar mirrors/dependencias ni atribuir slowness a código. Guards15 PASS;
+commit de workflow/contexto junto a bdb y push ordinario; guardar SHA/CI reales.
+
+NO INCLUIR en ese push los cambios de supresión local SIN COMMIT: event_store,
+automation_planner/command_coordinator/ports y tests de policy.49 focales PASS
+15.412s, pero faltan casos de espera/reinicio/full suites. Los .md describen esa
+unidad como local; no contrato/API/SQL/Sync nuevo ni runner activado.
+No transacciones anidadas: helper *_in_transaction dentro del escritor.
+
 ## Convivencia calendario/umbrales VERIFICADA LOCAL — 2026-11-05
 
-262f0f8/21a5c83 publicados; CI42157115277 IN_PROGRESS. Unidad nueva SIN COMMIT:
+262f0f8/21a5c83 publicados; CI42157115277 IN_PROGRESS. Unidad LOCALbdb3106796fe18093c39213429b4ecc47a770535:
 calendario instala hold externo existente atómicamente con grupo/reservas/intento,
 misma política configurada de300s para umbrales; duplicados no renuevan. Un horario
 posterior solo atraviesa hold de admisión automation original validada; autoridad/
@@ -21,7 +42,7 @@ reinicio/duplicado, siguiente horario, global más corto, incertidumbre y rollba
 de clase fixture por import de módulo para evitar redescubrir25 tests redundantes.
 Full Edge805: Windows749 PASS/56 skips145.641s; Linux795 PASS/10 skips43.898s.
 Logs calendar-rule-hold-focused-final-20261105.log y calendar-hold-edge-{windows,linux}-20261105.log.
-Sesiones30157/64890 por recoger exit; logs finalesPASS. No código modificado tras
+Sesiones30157/64890 recogidas exit0; no suites locales en vuelo. No código modificado tras
 esas suites. Diff y documentación revisados; preparar commit local propio.
 Antes de push: recogerCI42157115277 propia, contexto/cuota y SHA. Después cerrar
 supresión terminal/misfire y componer feed/runner existente, sin otro scheduler.

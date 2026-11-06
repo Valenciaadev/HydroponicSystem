@@ -199,3 +199,21 @@ atómicamente; siguiente calendario valida su admisión original, global primero
 46 focales y805 Edge por plataforma PASS con skips esperados; SHA/CI exactas en
 CURRENT_STATE. La segunda brecha (decisión terminal de supresión/misfire) y
 composición aún pendientes. No suponer que cerrar esta convivencia activa runner.
+
+## Siguiente unidad: supresión terminal local, sin contrato compartido nuevo
+
+Primero preparar decisiones internas en journal/cursores actuales para misfire,
+prioridad manual vigente y cambio de autorización mientras esperaba el escritor.
+Conservar ocurrencia/definición/revisión/fecha y prueba original (referencia de
+autoridad o copia de hold), sin crear comando/ganador/ACK. La lectura posterior
+valida originales, no el head/hold/reloj actuales. Resolver y avanzar cursor en
+una transacción; el código que rechaza después del commit no debe deshacer esa
+decisión ni volver a ejecutar la tarea al expirar prioridad o reiniciar.
+
+Misfire se comprueba contra gracia de definición original. Prioridad local valida
+el head vigente al decidir y conserva su cambio inmutable después. Hold externo
+conserva periodo original y scope global/actuador; cambio de autoridad comprueba
+cadena causal, sin adoptar un UUID ajeno. Skip no admite actuación física.
+No ampliar Sync/Web/Core ni publicar estos hechos hasta diseñar y probar su
+representación explícita. El journal local es preparación de runner, no piloto
+completo ni historial central ya integrado. Composición espera esas pruebas.
