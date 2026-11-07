@@ -1,15 +1,158 @@
 # HydroBox — Estado actual
 
+## Reanudación normal de #27 — 2026-11-06
+
+Usuario restauró tokens y revocó expresamente la excepción C02: DEC-099 normal.
+Cuota comprobada100%5h/100% semanal al retomar. No pausa manual. C02 queda local
+SIN COMMIT en Web/infra/c02 para revisión con el GPT del servidor; NO incluir en
+commits de contratos ni desplegarlo. Mobile limpio. Contexto previo preservado.
+
+CI Desktop17c06365ef1b27c6dc96097a5aa399439275cc9e/42162225455 SUCCESS,
+comprobada por SHA y ls-remote. Runner a6f5bed9206e3c2e9b2b14f14aaea59bb646d6b8
+local verificado840 enumeradas por plataforma, sin cambios de fuente desde esa
+verificación; no repetir suites solo por reanudación. Revisado diff/contexto y
+remoto sin divergencia. Publicar runner+este checkpoint a origin/feature/db-v2,
+guardar SHA remoto y CI propia inmediatamente. No composición/activación física.
+
+Después: diseño de policy_skipped con acciones/proof originales en MISMA Sync,
+proveedor Web compatible antes del consumidor y sin suponer Core13. No fingir
+ganador/orden/ACK para vencimiento, prioridad o cambio causal. Solo después
+componer feed/tick al worker existente. Retención Edge30d de confirmados permanece
+requisito pendiente de #27, nunca borrar pendientes ni pruebas activas. A19–A21
+van después de Desktop; #27 sigue OPEN. No DB persistente/hardware/servidor.
+
+
+## C02 entregado localmente — 2026-11-06
+
+Usuario exceptuó expresamente el umbral de cuota SOLO para entregar C02. Unidad
+terminada; vuelve a regir DEC-099 para continuar Desktop/#27. No pausa manual.
+No reanudar desarrollo ordinario si cualquiera de las cuotas queda<=10%.
+
+Nuevos archivos LOCALES SIN COMMIT en Web/infra/c02: Dockerfile multietapa,
+Compose de3 servicios + herramientas manuales, Nginx, socket Unix DB privado,
+plantillas sin secretos reales, pins sha256, build/verify/rehearse, plan RPO/RTO,
+guía laboratorio y RESULTS/results. No se modificaron código de negocio/locks.
+Web base94bb9d6; Desktop a6f5bed pendiente de publicación como antes; Mobile intacto.
+
+Imágenes locales construidas: PHP8.3.36/Laravel12.69.2, Nginx1.30.6, MariaDB11.4.13,
+Node22.23.4/npm10.9.9, Composer2.11.1, age1.1.1. Engine local29.6.2/Compose5.3.1;
+NO son las versiones reportadas de VM100. En results hay IDs locales/digests de
+bases/locks/resultados. Compilación de3 imágenes PASS. Core12:37 métricas fresh,
+42 SQL integridad y upgrade11→12 PASS. Laravel11 comprobaciones reales prefijo/
+idempotencia/membresía/hash/tokens PASS. Ensayo Compose18 checks PASS82s incluyó
+rendering/readiness con DML, puertos cerrados DB/FPM, guardas, reinicio FPM, dump
+age y restore en OTRA red/volumen con checksum de TODAS las tablas/sentinel.
+Migración sin confirmación exit2 antes de red, PASS. Fixtures propias limpiadas.
+
+Pendientes: Debian13/Engine29.9.2/Compose5.6.1 y permisos nativos; regresión total/
+concurrencia/upgrades anteriores a11 en MariaDB11.4; auditoría imágenes/promoción;
+provisión real/TLS/proxy/SMTP; copias externas/timers y RPO1h/RTO8h completos.
+No declarar compatibilidad productiva total. No MQTT/calendarios/órdenes físicas,
+relay/TURN/EdgeSQLite/VM/Proxmox/Jetson/DB existente afectados. Se inició Docker
+Desktop LOCAL para pruebas (había estado apagado); no apagarlo por contener el
+servicio DEV preexistente. No hubo push Git/registry/CI ni despliegue.
+
+Entrega principal: Web/infra/c02/README.md, RESULTS.md, DEBIAN_REHEARSAL.md y
+BACKUP_RESTORE.md; paquete entregables/C02_2026-11-06/HydroBox_C02_candidato.zip.
+ZIP creado y verificado:161 archivos/186357 bytes, testzip y TODOS los hashes
+del manifiesto PASS; checksum externo junto al ZIP. Sin procesos de prueba
+en vuelo ni fixtures C02 restantes. Excepción de cuota C02 concluida. Es candidato de revisión: antes de cualquier despliegue VM100 el usuario
+revisará con GPT archivos Y comandos. Próximo ordinario Desktop permanece
+historial policy/composición tras verificar CI/push del runner; #27 OPEN.
+
+## C02 solicitado; inicio detenido por cuota — 2026-11-06
+
+Usuario solicita primer candidato de infraestructura Docker, NO despliegue.
+Prioridad temporal explícita: preparar C02 para revisar con el GPT que lleva el
+servidor; después conservar continuación de Desktop/#27. Ruta objetivo VM:
+/srv/hydrobox/{deploy,data,secrets,backup-staging}. Debian/Docker29.9.2/Compose5.6.1
+son inventario reportado, no inspección remota. RPO1h/RTO8h; piloto5 usuarios,
+15–30 previstos; una cámara ampliable a4. Retención Edge30d confirmados/nunca
+pendientes definida por usuario, NO implementada por este encargo.
+
+Cuota real al comenzar:99%5h/9% semanal. DEC-099 exige parada; no se inició
+implementación, suites, contenedores, commits ni pushes. Solo lectura y este
+checkpoint. Sin pausa manual. No afirmar entregables C02 creados ni pruebas PASS.
+
+Preflight local: Desktop HEAD a6f5bed, único cambio previo CURRENT_STATE.md;
+Web HEAD94bb9d6 limpio. Docker cliente29.6.2/Compose5.3.1 en laptop, motor Linux
+no disponible (pipe dockerDesktopLinuxEngine ausente). No se arrancó Docker ni
+se contactó Debian/Proxmox/Jetson/DB. Al reanudar comprobar cuota>10 en ambas;
+si sigue sin daemon, completar archivos y verificaciones estáticas autorizadas,
+registrar pruebas de contenedores pendientes sin inventar resultados. Arranque
+del motor local deberá resolverse sin cambiar configuración productiva.
+
+Entregables solicitados: Dockerfile multietapa Laravel12/PHP8.3 actualizado,
+assets Node22 con locks, Compose Nginx/PHP-FPM/MariaDB y solo procesos necesarios,
+Nginx, plantillas sin secretos, redes/puertos/volúmenes/permisos, matriz de
+versiones y resultados, respaldo consistente/restore aislado y guía ensayo Debian.
+Evaluar MariaDB11.4 con Core12 + migraciones Laravel; no declarar compatible sin
+pruebas. Una DB hydrobox, Core sin prefijo/Web web_, excepción idempotencia Core.
+Privados DB/FPM; health/restart/logging10MBx3. No worker MQTT, calendarios/órdenes
+físicas, publicación pública, relay/TURN ni SQLite Edge en Debian. No producción,
+credenciales reales, migraciones reales ni cambios host/Proxmox. Preservar cambios.
+Usuario indica revisión conjunta de archivos/comandos ANTES de desplegar VM100.
+
+Auditoría anterior en chat fue SOLO lectura: faltan Dockerfile/Compose productivos;
+compose.yaml actual es DEV MariaDB10.6.23, bootstrap otorga privilegios amplios.
+Lock Web Laravel12.69.2, Sanctum4.3.3, php-mqtt2.3.2; PHP^8.2/app y>=8.3/tests;
+CI8.3 sin patch. Node22 con Vite7.3.7/Tailwind4.3.3; CI npm11.17.0. Elegir imágenes
+actualizadas verificadas/pin por digest sin inventar compatibilidad. Core12 DDL/
+seeds actuales; migrations002–012 solo upgrades, no duplicar en instalación fresca.
+Conexión hydrobox_web comparte configuración Core + prefijo; no asumir credenciales
+separadas implementadas. Sin jobs propios/scheduler funcional encontrado: no
+activar por inercia. Mantener cámara/MQTT/legacy deshabilitados. No copiar .env
+real de laptop ni ejecutar seeders demo. Existe guía entregables/2026-10-22/
+Preparacion_servidor_y_Jetson_HydroBox.txt y diseño/runbook Web históricos.
+
+
 Desktop/Fase31 es prioridad tras revisión de presentación concluida por usuario.
 DEC-099: trabajo continuo y push ordinario autorizado con contexto por publicación.
 Parar a10% restante en cualquier cuota o ante «para»; no hay pausa manual activa.
-Última lectura real:47%5h/11% semanal. Sin pausa manual; parar al10% en cualquiera.
+Última lectura real:45%5h/10% semanal. PARADA POR CUOTA DEC-099; no pausa manual.
+
+## Checkpoint seguro por cuota — 2026-11-06 04:45:51 UTC
+
+Última cuota real:45%5h/10% semanal. Umbral alcanzado: no iniciar desarrollo,
+suites ni push. No hay pausa manual. Esperar continuación del usuario y consultar
+cuota real al reanudar; seguir solamente si ambas superan10%.
+
+COMMIT LOCAL NO PUBLICADO: a6f5bed9206e3c2e9b2b14f14aaea59bb646d6b8,
+feat(edge): prepare cached calendar runner on the existing physical owner.
+Siete archivos revisados, diff --cached --check PASS; 19 pruebas nuevas,57 focales
+PASS14.664s. Fuente final840 enumeradas por plataforma: Windows784 ejecutadas/
+56 skips108.390s PASS; Linux830 ejecutadas/10 skips34.720s PASS. Sesiones
+11836/74431/54470 recogidas exit0, sin pruebas/procesos locales en vuelo. No
+repetir suites únicamente por reanudación. Runner preparado, NO compuesto ni
+activado. No hardware, DB persistente, Jetson ni servidor afectados.
+
+Remoto Desktop permanece17c06365ef1b27c6dc96097a5aa399439275cc9e; CI42162225455
+IN_PROGRESS comprobada al guardar. Último detalle: instalación de paquetes
+GStreamer; no fallo acreditado. No cancelar por lentitud ni atribuir verde de
+otro SHA. Web94bb9d602b19a8281d04986b0e0300630c398d80 limpio, Mobile intacto.
+Git Desktop estaba limpio tras commit; este checkpoint queda como modificación
+local intencional de CURRENT_STATE.md. No push realizado en este tramo final.
+
+Siguiente: leer este estado/Git/cuota/CI propia. Con cuota suficiente y CI previa
+verde, guardar contexto pertinente y publicar el runner a origin/feature/db-v2
+con autorización ordinaria vigente; persistir SHA remoto/runID inmediatamente y
+comprobar su propia CI. No enviar un push exclusivamente para documentar otro.
+Después diseñar el historial central de policy_skipped antes de componer runner
+al worker existente. Auditoría preliminar (sin diseño/contrato implementado):
+Sync2 actual solo valida omisión payload1/2; proyección temporizada interpreta
+cada razón con ganador o testigo. Los nuevos motivos misfire/local_priority/
+external_hold/authority_changed no deben fingir ninguno. Feed real admite
+set_state/run_for/nutrient_dose; no inventar duración/estado ni calibración. Core
+no archiva todas las definiciones históricas: separar hechos declarados Edge de
+pruebas centrales verificables. No decidir nueva versión/migration sin diseño;
+proveedor probado/publicado/pin antes de productor. A17/#27 OPEN; A19–A21 después
+de Desktop. Cámara real/WHIP/composición/HIL/dosing/aceptación pendientes.
 
 ## Runner interno VERIFICADO LOCAL — 2026-11-05
 
 Último publicado Desktop17c06365ef1b27c6dc96097a5aa399439275cc9e incluye d018c2f;
 CI42162225455 IN_PROGRESS: aprovisionando paquetes GStreamer, no fallo acreditado. Anterior1239d49/42159809372 SUCCESS.
-Web94bb9d6/42074266658 SUCCESS, Mobile intacto. Nueva unidad SIN COMMIT:
+Web94bb9d6/42074266658 SUCCESS, Mobile intacto. Nueva unidad en commit local a6f5bed:
 AutomationRunner.tick/bootstrap sobre mismo planner/coordinador/store, sin otro
 loop/worker/API/transporte. Constructor de autoridad compartido conserva forma
 anterior del control local; scope validado antes de tocar estado. No composición.
