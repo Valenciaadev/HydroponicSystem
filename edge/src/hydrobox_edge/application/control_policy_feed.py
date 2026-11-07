@@ -1,5 +1,5 @@
 """Download both control catalogs in the existing feed task, independently."""
-from ..domain.errors import RateLimitedError, TransientAdapterError
+from ..domain.errors import RateLimitedError, RemoteProtocolViolation, TransientAdapterError
 
 
 class ControlPolicyFeedCoordinator:
@@ -14,7 +14,8 @@ class ControlPolicyFeedCoordinator:
                 # Calendar receipt time belongs AFTER the complete download.
                 await coordinator.pull_once(**options)
             except TransientAdapterError as error:
-                if (failure is None or isinstance(error, RateLimitedError)
+                if (failure is None or isinstance(error, RemoteProtocolViolation) and not isinstance(failure, RateLimitedError)
+                        or isinstance(error, RateLimitedError)
                         and (not isinstance(failure, RateLimitedError)
                              or (error.retry_after_seconds or 0) > (failure.retry_after_seconds or 0))):
                     failure = error

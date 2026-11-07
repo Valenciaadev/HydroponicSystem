@@ -10,7 +10,7 @@ import random
 
 from ..domain.errors import (
     AuthenticationError, ConflictAdapterError, PermanentAdapterError,
-    ProtocolViolation, RateLimitedError, TransientAdapterError,
+    ProtocolViolation, RateLimitedError, RemoteProtocolViolation, TransientAdapterError,
 )
 from ..domain.command_registration import LOCAL_ORIGINS, intent_hash, validate_receipt
 from ..domain import control_authority as authority
@@ -242,7 +242,7 @@ class SyncCoordinator:
             random_unit=self._random_unit,
         )
         next_attempt = _timestamp(now + timedelta(seconds=delay))
-        error_code = str(error) or type(error).__name__
+        error_code = 'sync.remote_response_invalid' if isinstance(error, RemoteProtocolViolation) else str(error) or type(error).__name__
         with self._store.transaction():
             self._store.defer_outbox(
                 item_ids, next_attempt_at=next_attempt, error_code=error_code

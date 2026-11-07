@@ -67,6 +67,17 @@ serial conserva default fatal; store/cleanup/Protocol/Conflict/bugs NO se absorb
 límite. Ver DESKTOP_REMOTE_FAILURE_ISOLATION.md; clasificar protocolo remoto vs
 local aún pendiente antes de aceptación. No nuevas tareas ni contratos/SQL.
 
+## Respuestas remotas y datos locales — 2026-11-07
+
+RemoteProtocolViolation conserva validación cerrada con backoff automático SOLO
+para HTTP/feeds recibidos. Pure request/scope/cache local/StoreError/bugs conservan
+fallo crítico. Helper validate_remote_value nunca envuelve store ni solicitudes.
+Health muestra fallo hasta respuesta válida, no lo limpia durante idle sin recibo.
+887 Edge/plataforma PASS; wire/Core12/SQLite14/locks/tareas intactos. Ver
+DESKTOP_REMOTE_PROTOCOL_BOUNDARY.md y CURRENT_STATE para publicación/CI propia.
+Retención30d aún no implementada: sent sin receipt no es confirmado, terminal_at
+es fecha original Core; mantener pendiente y prueba causal/recuperación activa.
+
 ## Stack y límites actuales
 
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.

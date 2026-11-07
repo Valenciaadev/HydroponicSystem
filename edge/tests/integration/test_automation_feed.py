@@ -266,6 +266,21 @@ class AutomationFeedTests(StoreFixture, unittest.IsolatedAsyncioTestCase):
             await AutomationFeedCoordinator(store=self.store, central_api=api, clock=clock).pull_once()
         self.assertEqual(self.snapshot(), before)
 
+    async def test_invalid_remote_page_sequence_keeps_cache_and_next_valid_pull_recovers(self):
+        from hydrobox_edge.domain.errors import RemoteProtocolViolation
+        self.install([rule()])
+        before = self.snapshot()
+        broken = ScriptedApi(AutomationPage([rule(2)], 'next', 'b'*64), AutomationPage([rule(3)], None, 'c'*64))
+        with self.assertRaises(RemoteProtocolViolation):
+            await self.pull(broken)
+        self.store.close()
+        self.store.open()
+        self.assertEqual(self.snapshot(), before)
+        good = ScriptedApi(AutomationPage([rule(2)], None, 'b'*64))
+        result = await self.pull(good)
+        self.assertTrue(result.changed)
+        self.assertEqual(list(self.store.automations()), [rule(2)])
+
     async def test_valid_not_modified_preserves_copy_and_journal(self):
         self.install([rule()])
         before = self.snapshot()

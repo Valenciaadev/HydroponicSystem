@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from ..domain.automations import REVISION_KEY, validate_definition, validate_revision
-from ..domain.errors import ProtocolViolation, StoreError
+from ..domain.errors import RemoteProtocolViolation, validate_remote_value, StoreError
 from ..ports.central_api import CentralApi
 from ..ports.clock import Clock
 from ..ports.event_store import EventStore
@@ -47,27 +47,27 @@ class AutomationFeedCoordinator:
                 page = await self._central_api.fetch_automations(
                     cursor, known_revision if page_number == 0 else None
                 )
-                validate_revision(page.revision)
+                validate_remote_value(validate_revision, page.revision)
                 items = list(page.items)
                 if type(page.not_modified) is not bool:
-                    raise ProtocolViolation("invalid Automation not-modified flag")
+                    raise RemoteProtocolViolation("invalid Automation not-modified flag")
                 if page.not_modified:
                     if (page_number != 0 or known_revision is None or page.revision != known_revision
                             or items or page.next_cursor is not None):
-                        raise ProtocolViolation("invalid Automation not-modified response")
+                        raise RemoteProtocolViolation("invalid Automation not-modified response")
                     if self._store.metadata(REVISION_KEY) != known_revision:
                         raise StoreError("Automation snapshot changed during download")
                     return AutomationPullResult(0, known_revision, False)
                 if snapshot_revision is None:
                     snapshot_revision = page.revision
                 elif snapshot_revision != page.revision:
-                    raise ProtocolViolation("Automation snapshot revision changed during pagination")
+                    raise RemoteProtocolViolation("Automation snapshot revision changed during pagination")
                 if len(items) > 100 or (not items and page.next_cursor is not None):
-                    raise ProtocolViolation("invalid Automation page size or empty continuation")
+                    raise RemoteProtocolViolation("invalid Automation page size or empty continuation")
                 for item in items:
-                    definition = validate_definition(item)
+                    definition = validate_remote_value(validate_definition, item)
                     if definition["rule_uuid"] <= last_uuid:
-                        raise ProtocolViolation("Automation snapshot order or identity is invalid")
+                        raise RemoteProtocolViolation("Automation snapshot order or identity is invalid")
                     last_uuid = definition["rule_uuid"]
                     definitions.append(definition)
                 if page.next_cursor is None:
@@ -85,7 +85,7 @@ class AutomationFeedCoordinator:
                     return AutomationPullResult(len(definitions), snapshot_revision, changed)
                 if (type(page.next_cursor) is not str or not 1 <= len(page.next_cursor) <= 512
                         or page.next_cursor in cursors):
-                    raise ProtocolViolation("Automation snapshot cursor is invalid or repeated")
+                    raise RemoteProtocolViolation("Automation snapshot cursor is invalid or repeated")
                 cursors.add(page.next_cursor)
                 cursor = page.next_cursor
-            raise ProtocolViolation("Automation snapshot exceeds the page limit")
+            raise RemoteProtocolViolation("Automation snapshot exceeds the page limit")

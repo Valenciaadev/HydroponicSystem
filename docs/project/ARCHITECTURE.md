@@ -2,6 +2,14 @@
 
 Actualizado:2026-11-07
 
+Respuestas HTTP/feeds inválidas se distinguen de solicitud/cache local/corrupción:
+RemoteProtocolViolation conserva rechazo cerrado y backoff automático, última
+copia/pending/UUID idénticos y health degraded_remote hasta respuesta válida.
+887 Edge/plataforma PASS, sin wire/esquema/worker nuevos. No capturar excepción
+ProtocolViolation base en bloque. Base b9b6868 publicada/CI SUCCESS; fuente nueva
+local hasta checkpoint/CI propia. Ver DESKTOP_REMOTE_PROTOCOL_BOUNDARY.md y
+CURRENT_STATE. Retención30d todavía sin GC: no purgar prueba causal activa.
+
 Fallos remotos permanentes contenidos localmente: API/bus cierran su adapter y
 esperan intervención sin terminar serial/store/runner, sin reconexión automática
 ni fallback. Sync/feeds conservan pendientes y health marca DEGRADED_REMOTE con

@@ -8,7 +8,7 @@ import logging
 from typing import Protocol
 
 from .bootstrap import EdgeResources
-from .domain.errors import AuthenticationError, EdgeError, PermanentAdapterError, RateLimitedError, TransientAdapterError
+from .domain.errors import AuthenticationError, EdgeError, PermanentAdapterError, RateLimitedError, RemoteProtocolViolation, TransientAdapterError
 from .domain.automation_planning import CalendarClockUnavailable
 from .health import ComponentState, HealthMonitor
 from .ports.clock import Clock
@@ -133,6 +133,9 @@ class SyncWorker:
         while not stop.is_set():
             try:
                 result = await self._coordinator.flush_once()
+            except RemoteProtocolViolation:
+                _remote_response_state(self._health, 'sync', invalid=True)
+                self._observe_retry(self._coordinator.last_retry_attempts)
             except TransientAdapterError:
                 self._observe_retry(self._coordinator.last_retry_attempts)
             except PermanentAdapterError as error:
@@ -140,6 +143,8 @@ class SyncWorker:
                 return
             else:
                 self._observe_result(result)
+                if result.attempted:
+                    _remote_response_state(self._health, 'sync', invalid=False)
             await _sleep_or_stop(self._clock, stop, self._interval_ms)
 
     def _observe_retry(self, attempts: int) -> None:
@@ -191,6 +196,10 @@ class CatchUpWorker:
             try:
                 await self._coordinator.pull_once(now=self._clock.now_utc())
                 self._backoff.reset()
+                _remote_response_state(self._health, self._health_component, invalid=False)
+            except RemoteProtocolViolation:
+                _remote_response_state(self._health, self._health_component, invalid=True)
+                delay_ms = self._backoff.next_delay_ms()
             except RateLimitedError as error:
                 delay_ms = (
                     self._backoff.next_delay_ms()
@@ -279,6 +288,19 @@ class SmartRuleWorker:
             except TransientAdapterError:
                 pass
             await _sleep_or_stop(self._clock, stop, self._interval_ms)
+
+
+def _remote_response_state(health: HealthMonitor | None, component: str, *, invalid: bool) -> None:
+    previous = None if health is None else health.snapshot().components.get(component)
+    was_invalid = previous is not None and previous.detail_code == 'REMOTE_RESPONSE_INVALID'
+    if invalid:
+        if health is not None:
+            health.update(component, ComponentState.DEGRADED, 'REMOTE_RESPONSE_INVALID')
+        if not was_invalid:
+            _REMOTE_LOG.warning({'event': 'remote.response_invalid', 'component': component})
+    elif was_invalid:
+        health.update(component, ComponentState.ONLINE, 'ONLINE')
+        _REMOTE_LOG.info({'event': 'remote.response_recovered', 'component': component})
 
 
 async def _hold_remote_failure(stop: asyncio.Event, health: HealthMonitor | None, component: str, error: PermanentAdapterError) -> None:

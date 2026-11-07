@@ -653,6 +653,13 @@ ejecución Linux/DB ni cierre de fase.
 
 ### Fase 31 — Pulido técnico — ACTUAL / AUDITORÍA PENDIENTE
 
+Checkpoint2026-11-07: respuestas remotas inválidas aisladas con retry idempotente,
+cache/pending conservados y diagnóstico recuperable.887 Edge/plataforma PASS;
+solicitud local/StoreError/bugs siguen críticos. Siguiente retención30d segura:
+auditar dependencias/confirmación original, sin borrar pendientes ni pruebas
+causales activas. Cámara/HIL/dosing/aceptación/A19–A21 siguen pendientes; #27 OPEN.
+
+
 Checkpoint2026-11-07: fallo permanente API/MQTT no termina núcleo local;
 Sync/feeds preservan pendientes y health degraded_remote conserva readiness
 local.877 Edge/plataforma PASS sin ampliar timeout/tareas/esquema. Siguiente

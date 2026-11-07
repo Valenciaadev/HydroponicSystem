@@ -255,3 +255,26 @@ class CalendarPolicySyncTests(unittest.IsolatedAsyncioTestCase):
             await sync.flush_once()
         self.assertEqual(len(self.api.ingest_calls), calls)
         self.assertEqual(len(self.frames()), 1)
+
+    async def test_invalid_remote_response_retries_original_metadata_without_confirming_or_acting(self):
+        from hydrobox_edge.domain.errors import RemoteProtocolViolation
+        self.advance(300001)
+        self.resolve()
+        item = self.item()
+        captured = []
+        async def invalid(batch):
+            captured.append(deepcopy(batch))
+            raise RemoteProtocolViolation('SECRET synthetic server response detail')
+        with patch.object(self.api, 'ingest_events', side_effect=invalid), self.assertRaises(RemoteProtocolViolation):
+            await self.sync().flush_once()
+        pending = self.store.outbox_record(item['id'])
+        self.assertEqual(pending['status'], 'pending')
+        self.assertIsNone(pending['receipt'])
+        self.assertEqual(pending['last_error_code'], 'sync.remote_response_invalid')
+        self.store.close()
+        self.store.open()
+        self.advance(120000)
+        await self.sync().flush_once()
+        self.assertEqual(self.api.ingest_calls[-1], captured[0])
+        self.assertEqual(self.store.outbox_record(item['id'])['receipt_status'], 'accepted')
+        self.assertEqual(self.frames(), [])

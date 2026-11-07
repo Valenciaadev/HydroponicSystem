@@ -6,7 +6,7 @@ import asyncio
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from ..domain.errors import ProtocolViolation
+from ..domain.errors import RemoteProtocolViolation, validate_remote_value
 from ..domain.smart_rules import SmartRuleDefinition
 from ..ports.central_api import CentralApi
 from ..ports.event_store import EventStore
@@ -47,34 +47,34 @@ class SmartRuleFeedCoordinator:
                 )
                 if page.not_modified:
                     if page_number != 0 or cursor is not None or known_revision is None:
-                        raise ProtocolViolation("invalid Smart Rule not-modified response")
+                        raise RemoteProtocolViolation("invalid Smart Rule not-modified response")
                     return SmartRulePullResult(0, known_revision, False)
                 if snapshot_revision is None:
                     snapshot_revision = page.revision
                 elif page.revision != snapshot_revision:
-                    raise ProtocolViolation("Smart Rule snapshot revision changed during pagination")
+                    raise RemoteProtocolViolation("Smart Rule snapshot revision changed during pagination")
 
                 items = list(page.items)
                 if len(items) > 100:
-                    raise ProtocolViolation("Smart Rule page exceeds the accepted limit")
+                    raise RemoteProtocolViolation("Smart Rule page exceeds the accepted limit")
                 if not items and page.next_cursor is not None:
-                    raise ProtocolViolation("empty Smart Rule page cannot continue")
+                    raise RemoteProtocolViolation("empty Smart Rule page cannot continue")
                 if items and page.next_cursor == cursor:
-                    raise ProtocolViolation("Smart Rule page cursor did not advance")
+                    raise RemoteProtocolViolation("Smart Rule page cursor did not advance")
                 for item in items:
-                    rule = SmartRuleDefinition.from_mapping(item)
+                    rule = validate_remote_value(SmartRuleDefinition.from_mapping, item)
                     if not rule.is_enabled:
-                        raise ProtocolViolation("Smart Rule feed contains a disabled rule")
+                        raise RemoteProtocolViolation("Smart Rule feed contains a disabled rule")
                     if rule.rule_uuid in seen:
-                        raise ProtocolViolation("Smart Rule snapshot contains duplicate UUIDs")
+                        raise RemoteProtocolViolation("Smart Rule snapshot contains duplicate UUIDs")
                     seen.add(rule.rule_uuid)
                     definitions.append(rule.to_payload())
                 if len(definitions) > _MAX_RULES:
-                    raise ProtocolViolation("Smart Rule snapshot exceeds the accepted limit")
+                    raise RemoteProtocolViolation("Smart Rule snapshot exceeds the accepted limit")
 
                 if page.next_cursor is None:
                     if snapshot_revision is None:
-                        raise ProtocolViolation("Smart Rule snapshot revision is absent")
+                        raise RemoteProtocolViolation("Smart Rule snapshot revision is absent")
                     timestamp = clock.isoformat(timespec="milliseconds").replace(
                         "+00:00", "Z"
                     )
@@ -95,4 +95,4 @@ class SmartRuleFeedCoordinator:
                     )
                 cursor = page.next_cursor
 
-            raise ProtocolViolation("Smart Rule snapshot exceeds the page limit")
+            raise RemoteProtocolViolation("Smart Rule snapshot exceeds the page limit")

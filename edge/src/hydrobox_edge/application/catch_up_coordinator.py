@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 import json
 from typing import Any
 
-from ..domain.errors import ProtocolViolation
+from ..domain.errors import RemoteProtocolViolation
 from ..domain.control_authority import COMMAND_SCHEMA, fenced_command_topic
 from ..domain.mqtt_v1 import command_topic, dosing_topic
 from ..ports.central_api import CentralApi
@@ -56,22 +56,22 @@ class CatchUpCoordinator:
             items, next_cursor = await self._central_api.fetch_commands(cursor)
             page = list(items)
             if len(page) > 100:
-                raise ProtocolViolation("catch-up page exceeds the accepted limit")
+                raise RemoteProtocolViolation("catch-up page exceeds the accepted limit")
             if page and (not isinstance(next_cursor, str) or not next_cursor):
-                raise ProtocolViolation("nonempty catch-up page requires a next cursor")
+                raise RemoteProtocolViolation("nonempty catch-up page requires a next cursor")
             if page and next_cursor == cursor:
-                raise ProtocolViolation("nonempty catch-up page must advance its cursor")
+                raise RemoteProtocolViolation("nonempty catch-up page must advance its cursor")
             if not page and next_cursor != cursor:
-                raise ProtocolViolation("empty catch-up page cannot advance its cursor")
+                raise RemoteProtocolViolation("empty catch-up page cannot advance its cursor")
 
             inserted = 0
             duplicates = 0
             for item in page:
                 if not isinstance(item, Mapping):
-                    raise ProtocolViolation("catch-up intent must be an object")
+                    raise RemoteProtocolViolation("catch-up intent must be an object")
                 envelope = dict(item)
                 if envelope.get("site_key") != self._site_key or envelope.get("device_key") != self._device_key:
-                    raise ProtocolViolation("catch-up intent identity does not match this Edge")
+                    raise RemoteProtocolViolation("catch-up intent identity does not match this Edge")
                 topic = self._topic(envelope)
                 result = await self._ingress.handle(
                     topic, _wire(envelope), now=clock, transport="https"
@@ -97,14 +97,14 @@ class CatchUpCoordinator:
         site_key = envelope.get("site_key")
         device_key = envelope.get("device_key")
         if not isinstance(site_key, str) or not isinstance(device_key, str):
-            raise ProtocolViolation("catch-up intent identity is invalid")
+            raise RemoteProtocolViolation("catch-up intent identity is invalid")
         if schema == "hydrobox.command-request.v1":
             return command_topic(site_key, device_key)
         if schema == COMMAND_SCHEMA:
             return fenced_command_topic(site_key, device_key)
         if schema == "hydrobox.dosing-request.v1":
             return dosing_topic(site_key, device_key)
-        raise ProtocolViolation("catch-up intent schema is unsupported")
+        raise RemoteProtocolViolation("catch-up intent schema is unsupported")
 
 
 def _wire(envelope: Mapping[str, Any]) -> bytes:
@@ -116,4 +116,4 @@ def _wire(envelope: Mapping[str, Any]) -> bytes:
             allow_nan=False,
         ).encode("utf-8")
     except (TypeError, ValueError) as error:
-        raise ProtocolViolation("catch-up intent is not JSON encodable") from error
+        raise RemoteProtocolViolation("catch-up intent is not JSON encodable") from error

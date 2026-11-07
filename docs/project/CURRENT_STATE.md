@@ -1,5 +1,71 @@
 # HydroBox — Estado actual
 
+## Frontera remota verificada; lista para commit/push — 2026-11-07
+
+Base Desktop b9b6868c6aa31f94888a13e69b1871bbc9a77934 publicado, CI42346705308
+SUCCESS por SHA. Nueva unidad LOCAL sin commit: RemoteProtocolViolation cerrada/
+reintentable solo para respuestas HTTPS/feeds; solicitud/cache local/corrupción/
+conflicto/bugs mantienen rechazo crítico. Health y metadata preservan causa fija,
+pendientes/UUID/bytes; recuperación automática, sin botón Actualizar ni COMMAND.
+
+887 Edge por plataforma: Windows831 PASS/56 skips130.835s; Linux877 PASS/10 skips
+50.697s. Diez nuevas;70 focales PASS5.808s y19 PASS6.367s. Se corrigió diagnóstico
+oculto por otro endpoint desconectado en startup; Retry-After conserva prioridad.
+Compile/diff PASS; contratos/pin/locks/Core12/SQLite14 intactos. Logs workspace
+.artifacts/remote-protocol-*20261107.log. No tests en vuelo. Diseño exacto en
+DESKTOP_REMOTE_PROTOCOL_BOUNDARY.md. Publicar tras review/staging/checkpoint y
+comprobar CI propia; no reutilizar CI b9b6868 para esta fuente aún local.
+
+Siguiente retención30d: auditoría de store real comenzó sin borrar datos. Outbox
+sent legacy sin receipt NO es confirmado; terminal_at es received_at ORIGINAL de
+recibo Core (incluido duplicado), no hora local de recepción. Telemetry samples
+referencian batches; autoridad head→changes→prev/command/outbox tiene FK/causalidad
+activa. No purgar pendientes ni prueba/dedupe/recuperación por fecha sola. Diseñar
+selección acotada y ensayos temporales antes de GC; no nueva arquitectura por
+inercia. HIL/cámara/dosificación/aceptación y A19–A21 conservan pendientes/orden.
+C02 Web/infra separado intacto; Mobile limpio. #27 OPEN. DEC-099 normal.
+
+
+## Protocolo remoto clasificado; regresión en vuelo — 2026-11-07
+
+CI b9b6868c6aa31f94888a13e69b1871bbc9a77934/42346705308 SUCCESS por SHA.
+Unidad LOCAL sin commit: RemoteProtocolViolation es rechazo cerrado reintentable
+solo de HTTP/feeds; solicitud/scope/revisión cacheada/StoreError/conflicto/bug
+siguen críticos. Helper estrecho para valores remotos, sin wrapper global de
+excepciones. Metadata preserva UUID/bytes y last_error_code fijo sin datos sensibles.
+Health degraded_remote se limpia automáticamente con respuesta válida; idle sin
+recibo no lo limpia. Revisión/pin/wire/Core12/SQLite14 intactos.
+
+70 focales PASS5.808s y19 runtime/políticas PASS6.367s. Se corrigió prioridad de
+diagnóstico cuando startup devolvía desconectado en un endpoint e inválido en
+el otro: inválido sobre genérico, conservando Retry-After. No relajar validadores.
+Suites completas en vuelo: Windows85606, Linux44271, logs workspace
+.artifacts/remote-protocol-{windows,linux}-final-20261107.log. Esperar exit/salida
+antes de afirmar PASS. Última cuota24%5h/88% semanal; DEC-099 normal.
+
+Después pruebas/diff/checkpoint/commit/publicación ordinaria y CI propia. Puede
+continuar auditoría de retención30d aceptada, sin purgar nada ni inventar GC de
+autoridad: preservar pendientes y prueba causal/recuperación/idempotencia activa.
+Cámara/HIL/dosificación/aceptación siguen pendientes; A19–A21 después de Desktop.
+
+## Frontera de protocolo remoto en preparación — 2026-11-07
+
+CI de Desktop b9b6868 identificada42346705308 IN_PROGRESS por SHA, no confundir
+con verde bca92c5. Diseño local DESKTOP_REMOTE_PROTOCOL_BOUNDARY.md: categoría
+remota/reintentable SOLO en respuestas HTTPS/feeds, solicitudes/datos locales
+siguen cerrados/críticos. Sin wire/esquemas/worker nuevos. Mantener cache/pending
+y UUID de metadata; diagnóstico fijo, sin repetir actuación. #27 OPEN.
+
+## Composición y aislamiento publicados; CI pendiente — 2026-11-07
+
+Desktop4397c691c72736ff46de12c3a534eb36da55a000 +
+b9b6868c6aa31f94888a13e69b1871bbc9a77934 PUBLICADOS origin/feature/db-v2.
+Push exit0 y ls-remote exacto b9b6868. Primera consulta CI sin runID aún; siguiente
+READ gh run list por ese SHA, no repush ni atribuir verde bca92c5 a este bloque.
+Contexto post-push local durable para siguiente unidad funcional. Cuota33%5h/90%
+semanal. Próximo clasificar protocolo remoto/local con validaciones cerradas;
+no despliegue, hardware, DB persistente ni C02 afectados. #27 sigue OPEN.
+
 ## Composición + aislamiento verificados, listos para publicar — 2026-11-07
 
 Desktop base publicada bca92c545cb5f66c2105660a2eb20c4ac6511b4e, CI42344923599

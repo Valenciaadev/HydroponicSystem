@@ -23,6 +23,8 @@ from ...domain.errors import (
     ConflictAdapterError,
     PermanentAdapterError,
     ProtocolViolation,
+    RemoteProtocolViolation,
+    validate_remote_value,
     RateLimitedError,
     TransientAdapterError,
 )
@@ -115,7 +117,7 @@ class HttpsCentralApi:
         receipts = _receipts(data)
         expected = [str(event["event_uuid"]) for event in batch["events"]]
         if [str(receipt["event_uuid"]) for receipt in receipts] != expected:
-            raise ProtocolViolation("sync receipt identities or order do not match the submitted batch")
+            raise RemoteProtocolViolation("sync receipt identities or order do not match the submitted batch")
         return receipts
 
     async def register_local_command(self, registration: Mapping[str, Any], *, site_key: str) -> Mapping[str, Any]:
@@ -128,9 +130,9 @@ class HttpsCentralApi:
             headers={"Content-Type": "application/json", "Idempotency-Key": registration["command_uuid"]},
         )
         data, _ = _success_envelope(response.body, paged=False)
-        contract.validate_receipt(data, registration=registration)
+        validate_remote_value(contract.validate_receipt, data, registration=registration)
         if response.status != (201 if data["status"] == "registered" else 200):
-            raise ProtocolViolation("local registration HTTP status mismatch")
+            raise RemoteProtocolViolation("local registration HTTP status mismatch")
         return dict(data)
 
     async def register_control_authority(self, change: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -142,9 +144,9 @@ class HttpsCentralApi:
             headers={"Content-Type": "application/json", "Idempotency-Key": change["change_uuid"]},
         )
         data, _ = _success_envelope(response.body, paged=False)
-        authority.validate_receipt(data, change=change)
+        validate_remote_value(authority.validate_receipt, data, change=change)
         if response.status != (201 if data["status"] == "registered" else 200):
-            raise ProtocolViolation("control authority HTTP status mismatch")
+            raise RemoteProtocolViolation("control authority HTTP status mismatch")
         return dict(data)
 
     async def fetch_commands(
@@ -160,7 +162,7 @@ class HttpsCentralApi:
         )
         data, meta = _success_envelope(body, paged=True)
         if not isinstance(data, list) or any(not isinstance(item, Mapping) for item in data):
-            raise ProtocolViolation("catch-up response data must be an array of objects")
+            raise RemoteProtocolViolation("catch-up response data must be an array of objects")
         next_cursor = meta["next_cursor"]
         return [dict(item) for item in data], next_cursor
 
@@ -188,19 +190,19 @@ class HttpsCentralApi:
             raise TransientAdapterError("https.smart_rule_snapshot_changed") from error
         if response.status == 304:
             if revision is None:
-                raise ProtocolViolation("Smart Rule 304 requires a known revision")
+                raise RemoteProtocolViolation("Smart Rule 304 requires a known revision")
             return SmartRulePage((), None, revision, not_modified=True)
         if response.body is None:
-            raise ProtocolViolation("Smart Rule response body is absent")
+            raise RemoteProtocolViolation("Smart Rule response body is absent")
         data, meta = _snapshot_envelope(response.body)
         etag = _header(response.headers, "etag")
         if etag != f'"{meta["revision"]}"':
-            raise ProtocolViolation("Smart Rule ETag does not match snapshot revision")
+            raise RemoteProtocolViolation("Smart Rule ETag does not match snapshot revision")
         rules: list[Mapping[str, Any]] = []
         for item in data:
-            rule = SmartRuleDefinition.from_mapping(item)
+            rule = validate_remote_value(SmartRuleDefinition.from_mapping, item)
             if not rule.is_enabled:
-                raise ProtocolViolation("Smart Rule feed cannot contain disabled definitions")
+                raise RemoteProtocolViolation("Smart Rule feed cannot contain disabled definitions")
             rules.append(rule.to_payload())
         return SmartRulePage(rules, meta["next_cursor"], meta["revision"])
 
@@ -229,20 +231,20 @@ class HttpsCentralApi:
         if response.status == 304:
             if (cursor is not None or revision is None
                     or _header(response.headers, 'etag') != f'"{revision}"'):
-                raise ProtocolViolation("Automation 304 requires a known revision")
+                raise RemoteProtocolViolation("Automation 304 requires a known revision")
             return AutomationPage((), None, revision, not_modified=True)
         if response.body is None:
-            raise ProtocolViolation("Automation response body is absent")
+            raise RemoteProtocolViolation("Automation response body is absent")
         data, meta = _snapshot_envelope(response.body, "Automation")
         etag = _header(response.headers, "etag")
         if etag != f'"{meta["revision"]}"':
-            raise ProtocolViolation("Automation ETag does not match snapshot revision")
+            raise RemoteProtocolViolation("Automation ETag does not match snapshot revision")
         if len(data) > 100:
-            raise ProtocolViolation("Automation page exceeds accepted limit")
-        rules = [validate_definition(item) for item in data]
+            raise RemoteProtocolViolation("Automation page exceeds accepted limit")
+        rules = [validate_remote_value(validate_definition, item) for item in data]
         identifiers = [rule['rule_uuid'] for rule in rules]
         if identifiers != sorted(set(identifiers)):
-            raise ProtocolViolation("Automation page order or identity is invalid")
+            raise RemoteProtocolViolation("Automation page order or identity is invalid")
         return AutomationPage(rules, meta["next_cursor"], meta["revision"])
 
     def _site_path(self, suffix: str) -> str:
@@ -260,7 +262,7 @@ class HttpsCentralApi:
             method, path, body=body, headers=headers
         )
         if response.body is None:
-            raise ProtocolViolation("central API response body is absent")
+            raise RemoteProtocolViolation("central API response body is absent")
         return response.body
 
     async def _request_response(
@@ -307,7 +309,7 @@ class HttpsCentralApi:
                     raise PermanentAdapterError("https.unexpected_status")
                 content_type = str(response.headers.get("Content-Type", "")).lower()
                 if "application/json" not in content_type:
-                    raise ProtocolViolation("central API response is not JSON")
+                    raise RemoteProtocolViolation("central API response is not JSON")
                 raw = response.read(_MAX_RESPONSE_BYTES + 1)
         except HTTPError as error:
             if error.code == 304 and allow_not_modified:
@@ -319,13 +321,13 @@ class HttpsCentralApi:
         except (TimeoutError, socket.timeout, HTTPException, URLError, OSError) as error:
             raise TransientAdapterError("https.transport_failure") from error
         if len(raw) > _MAX_RESPONSE_BYTES:
-            raise ProtocolViolation("central API response exceeds the accepted limit")
+            raise RemoteProtocolViolation("central API response exceeds the accepted limit")
         try:
             value = json.loads(raw.decode("utf-8"), parse_constant=_reject_json_constant)
         except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
-            raise ProtocolViolation("central API response contains invalid JSON") from error
+            raise RemoteProtocolViolation("central API response contains invalid JSON") from error
         if not isinstance(value, Mapping):
-            raise ProtocolViolation("central API response must be an object")
+            raise RemoteProtocolViolation("central API response must be an object")
         return _JsonResponse(status, dict(value), response_headers)
 
     @staticmethod
@@ -375,20 +377,20 @@ def _success_envelope(
     body: Mapping[str, Any], *, paged: bool
 ) -> tuple[Any, Mapping[str, Any]]:
     if frozenset(body) != {"data", "meta"} or not isinstance(body["meta"], Mapping):
-        raise ProtocolViolation("central API success envelope is invalid")
+        raise RemoteProtocolViolation("central API success envelope is invalid")
     meta = body["meta"]
     required = {"api_version", "request_id"}
     if paged:
         required |= {"has_more", "next_cursor"}
     if frozenset(meta) != required or meta.get("api_version") != "1" or not _is_uuid(meta.get("request_id")):
-        raise ProtocolViolation("central API response metadata is invalid")
+        raise RemoteProtocolViolation("central API response metadata is invalid")
     if paged:
         has_more = meta.get("has_more")
         next_cursor = meta.get("next_cursor")
         if type(has_more) is not bool or (next_cursor is not None and (not isinstance(next_cursor, str) or not next_cursor)):
-            raise ProtocolViolation("catch-up pagination metadata is invalid")
+            raise RemoteProtocolViolation("catch-up pagination metadata is invalid")
         if has_more and next_cursor is None:
-            raise ProtocolViolation("catch-up continuation requires a cursor")
+            raise RemoteProtocolViolation("catch-up continuation requires a cursor")
     return body["data"], meta
 
 
@@ -396,11 +398,11 @@ def _snapshot_envelope(
     body: Mapping[str, Any], label: str = "Smart Rule",
 ) -> tuple[list[Mapping[str, Any]], Mapping[str, Any]]:
     if frozenset(body) != {"data", "meta"} or not isinstance(body["meta"], Mapping):
-        raise ProtocolViolation(f"{label} success envelope is invalid")
+        raise RemoteProtocolViolation(f"{label} success envelope is invalid")
     data = body["data"]
     meta = body["meta"]
     if not isinstance(data, list) or any(not isinstance(item, Mapping) for item in data):
-        raise ProtocolViolation(f"{label} response data must be an array of objects")
+        raise RemoteProtocolViolation(f"{label} response data must be an array of objects")
     if frozenset(meta) != {
         "api_version",
         "request_id",
@@ -408,40 +410,40 @@ def _snapshot_envelope(
         "next_cursor",
         "revision",
     }:
-        raise ProtocolViolation(f"{label} response metadata is invalid")
+        raise RemoteProtocolViolation(f"{label} response metadata is invalid")
     if meta.get("api_version") != "1" or not _is_uuid(meta.get("request_id")):
-        raise ProtocolViolation(f"{label} response metadata is invalid")
+        raise RemoteProtocolViolation(f"{label} response metadata is invalid")
     has_more = meta.get("has_more")
     next_cursor = meta.get("next_cursor")
     if type(has_more) is not bool or (
         next_cursor is not None
         and (not isinstance(next_cursor, str) or not next_cursor)
     ):
-        raise ProtocolViolation(f"{label} pagination metadata is invalid")
+        raise RemoteProtocolViolation(f"{label} pagination metadata is invalid")
     if has_more != (next_cursor is not None):
-        raise ProtocolViolation(f"{label} continuation metadata is inconsistent")
+        raise RemoteProtocolViolation(f"{label} continuation metadata is inconsistent")
     if not _is_sha256(meta.get("revision")):
-        raise ProtocolViolation(f"{label} snapshot revision is invalid")
+        raise RemoteProtocolViolation(f"{label} snapshot revision is invalid")
     return [dict(item) for item in data], meta
 
 
 def _receipts(value: Any) -> list[Mapping[str, Any]]:
     if not isinstance(value, list) or not value:
-        raise ProtocolViolation("sync response must contain receipts")
+        raise RemoteProtocolViolation("sync response must contain receipts")
     receipts: list[Mapping[str, Any]] = []
     for receipt in value:
         if not isinstance(receipt, Mapping) or frozenset(receipt) != {"event_uuid", "status", "received_at", "error"}:
-            raise ProtocolViolation("sync receipt shape is invalid")
+            raise RemoteProtocolViolation("sync receipt shape is invalid")
         if not _is_uuid(receipt.get("event_uuid")) or receipt.get("status") not in {"accepted", "duplicate", "rejected"}:
-            raise ProtocolViolation("sync receipt identity or status is invalid")
+            raise RemoteProtocolViolation("sync receipt identity or status is invalid")
         if not _is_utc_timestamp(receipt.get("received_at")):
-            raise ProtocolViolation("sync receipt timestamp is invalid")
+            raise RemoteProtocolViolation("sync receipt timestamp is invalid")
         error = receipt.get("error")
         if receipt["status"] == "rejected":
             if not isinstance(error, Mapping) or not isinstance(error.get("code"), str):
-                raise ProtocolViolation("rejected sync receipt requires a coded problem")
+                raise RemoteProtocolViolation("rejected sync receipt requires a coded problem")
         elif error is not None:
-            raise ProtocolViolation("accepted sync receipt cannot contain an error")
+            raise RemoteProtocolViolation("accepted sync receipt cannot contain an error")
         receipts.append(dict(receipt))
     return receipts
 

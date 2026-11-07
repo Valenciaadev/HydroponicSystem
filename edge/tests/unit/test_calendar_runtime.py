@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, Mock
 from hydrobox_edge.adapters.simulation import FakeClock
 from hydrobox_edge.application.control_policy_feed import ControlPolicyFeedCoordinator
 from hydrobox_edge.domain.automation_planning import CalendarClockUnavailable
-from hydrobox_edge.domain.errors import RateLimitedError, StoreError, TransientAdapterError
+from hydrobox_edge.domain.errors import RateLimitedError, RemoteProtocolViolation, StoreError, TransientAdapterError
 from hydrobox_edge.runtime import CommandRecoveryWorker
 
 
@@ -128,3 +128,11 @@ class ControlPolicyFeedTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(asyncio.CancelledError):
             await ControlPolicyFeedCoordinator(smart_rules=smart, automations=calendars).pull_once()
         calendars.pull_once.assert_not_awaited()
+
+    async def test_invalid_response_is_not_hidden_by_another_disconnected_endpoint(self):
+        for errors in ((TransientAdapterError('offline'), RemoteProtocolViolation('invalid')),
+                       (RemoteProtocolViolation('invalid'), TransientAdapterError('offline'))):
+            smart = SimpleNamespace(pull_once=AsyncMock(side_effect=errors[0]))
+            calendars = SimpleNamespace(pull_once=AsyncMock(side_effect=errors[1]))
+            with self.assertRaises(RemoteProtocolViolation):
+                await ControlPolicyFeedCoordinator(smart_rules=smart, automations=calendars).pull_once()

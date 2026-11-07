@@ -55,3 +55,15 @@ class RateLimitedError(TransientAdapterError):
 
 class ProtocolViolation(AdapterError):
     """An external frame or payload violates its accepted contract."""
+
+
+class RemoteProtocolViolation(ProtocolViolation, TransientAdapterError):
+    """Reject an invalid remote response and retry without changing local facts."""
+
+
+def validate_remote_value(validator, *args, **kwargs):
+    """Use ONLY after receiving a remote value, never for local state/requests."""
+    try:
+        return validator(*args, **kwargs)
+    except ProtocolViolation as error:
+        raise RemoteProtocolViolation('https.remote_response_invalid') from error
