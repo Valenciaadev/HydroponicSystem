@@ -1,10 +1,12 @@
 """Publish the original logical calendar resolution, never a new control action."""
 from collections.abc import Mapping
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 from ..domain import automation_omission as omission
 from ..domain import automation_omission_v2 as timed_omission
+from ..domain import automation_policy_omission as policy_omission
 from ..domain import control_authority as authority
 from ..domain.command_registration import intent_hash, validate_receipt
 from ..domain.errors import ProtocolViolation, StoreError
@@ -77,3 +79,43 @@ def original_timed_omission(store: EventStore, execution_uuid: str, *, site_key:
 def enqueue_original_timed_omission(store: EventStore, execution_uuid: str, *, site_key: str, device_key: str) -> int:
     payload = original_timed_omission(store, execution_uuid, site_key=site_key, device_key=device_key)
     return store.enqueue_outbox(timed_omission.OUTBOX_TOPIC, payload, timed_omission.omission_key(execution_uuid))
+
+
+def original_policy_omission(store: EventStore, execution_uuid: str, *, site_key: str,
+                             device_key: str, require_receipts: bool = False) -> Mapping[str, Any]:
+    """Read the immutable decision, never today's definition, head or clock."""
+    try:
+        original = store.automation_policy_skip(execution_uuid)
+        if original is None or (original['site_key'], original['device_key']) != (site_key, device_key):
+            raise StoreError('policy omission original scope absent or mismatched')
+        body = {key: original[key] for key in policy_omission.FIELDS}
+        body['action'] = dict(body['action'])
+        if body['action']['action_key'] == 'nutrient_dose':
+            # The feed already enforces three-decimal logical quantities. Change
+            # only their wire representation; never round or calculate a duration.
+            quantity = Decimal(str(body['action']['amount_ml']))
+            wire = format(quantity, '.3f')
+            if quantity != Decimal(wire):
+                raise StoreError('policy omission original amount would be rounded')
+            body['action']['amount_ml'] = wire
+        policy_omission.validate_policy_omission(body)
+        if require_receipts:
+            proof = body['proof']
+            identifiers = ([proof['change_uuid']] if body['reason'] == 'local_priority'
+                else [proof['requested_change_uuid'], proof['observed_change_uuid']]
+                if body['reason'] == 'authority_changed' else [])
+            for identifier in identifiers:
+                change = store.authority_change(identifier)
+                published = store.authority_publication(identifier)
+                if (change is None or published is None or published['receipt'] is None
+                        or published['payload'] != change):
+                    raise StoreError('policy omission original authority not acknowledged')
+                authority.validate_receipt(published['receipt'], change=change)
+        return body
+    except (KeyError, TypeError, ValueError, ProtocolViolation) as error:
+        raise StoreError('policy omission original evidence is invalid') from error
+
+
+def enqueue_original_policy_omission(store: EventStore, execution_uuid: str, *, site_key: str, device_key: str) -> int:
+    payload = original_policy_omission(store, execution_uuid, site_key=site_key, device_key=device_key)
+    return store.enqueue_outbox(policy_omission.OUTBOX_TOPIC, payload, policy_omission.omission_key(execution_uuid))

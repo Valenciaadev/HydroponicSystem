@@ -18,7 +18,7 @@ from ..ports.central_api import CentralApi
 from ..ports.clock import Clock
 from ..ports.event_store import EventStore
 from .command_rejections import enqueue_original_rejection
-from .automation_omissions import enqueue_original_omission, enqueue_original_timed_omission
+from .automation_omissions import enqueue_original_omission, enqueue_original_timed_omission, enqueue_original_policy_omission
 from .automation_conflicts import enqueue_original_conflict
 from .sync_v1_mapper import SyncV1EventMapper
 
@@ -66,6 +66,10 @@ class SyncCoordinator:
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("sync batch limit must be between 1 and 100")
         now = self._clock.now_utc()
+        for execution_uuid in list(self._store.unpublished_automation_policy_skips(limit)):
+            with self._store.transaction():
+                enqueue_original_policy_omission(self._store, execution_uuid,
+                    site_key=self._mapper.site_key, device_key=self._mapper.device_key)
         for execution_uuid in list(self._store.unpublished_automation_omissions(limit)):
             with self._store.transaction():
                 enqueue_original_omission(

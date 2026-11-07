@@ -41,12 +41,12 @@ class AutomationPlanner:
         if existing is not None:
             if (existing['site_key'], existing['device_key']) != (site_key, device_key):
                 raise StoreError('policy skip original scope mismatch')
-            return existing
+            return self._enqueue_policy_skip(existing)
         original = self._store.automation_occurrence(identifier)
         if original is not None and original['status_key'] == 'skipped':
-            return self._store.record_automation_policy_skip(identifier, site_key=site_key, device_key=device_key,
+            return self._enqueue_policy_skip(self._store.record_automation_policy_skip(identifier, site_key=site_key, device_key=device_key,
                 decided_at=original['recorded_at'], proof={'kind': 'misfire',
-                    'grace_seconds': original['definition']['schedule']['misfire_grace_seconds']})
+                    'grace_seconds': original['definition']['schedule']['misfire_grace_seconds']}))
         preview = self.preview(rule_uuid, now=now)
         if preview is None or preview[2].scheduled_for != due or preview[2].status not in ('due', 'skipped'):
             raise StoreError('policy skip is not the next original occurrence')
@@ -59,8 +59,14 @@ class AutomationPlanner:
         plan = self.plan_in_transaction(rule_uuid, now=now)
         if plan.occurrence is None or plan.occurrence['execution_uuid'] != identifier:
             raise StoreError('policy skip original reservation changed')
-        return self._store.record_automation_policy_skip(identifier, site_key=site_key, device_key=device_key,
-            decided_at=now.astimezone(timezone.utc).isoformat(timespec='microseconds').replace('+00:00', 'Z'), proof=proof)
+        return self._enqueue_policy_skip(self._store.record_automation_policy_skip(identifier, site_key=site_key, device_key=device_key,
+            decided_at=now.astimezone(timezone.utc).isoformat(timespec='microseconds').replace('+00:00', 'Z'), proof=proof))
+
+    def _enqueue_policy_skip(self, body):
+        from .automation_omissions import enqueue_original_policy_omission
+        enqueue_original_policy_omission(self._store, body['execution_uuid'],
+            site_key=body['site_key'], device_key=body['device_key'])
+        return body
 
     def resolve_duration_conflict(self, *, site_key: str, device_key: str,
                                   actuator_key: str, scheduled_for: str, now: datetime):

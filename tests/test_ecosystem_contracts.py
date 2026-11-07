@@ -64,6 +64,22 @@ class EcosystemContractTests(unittest.TestCase):
         self.assertFalse(rule_filter["required"])
         self.assertIn("CameraSession", manifest["components"]["schemas"])
 
+    def test_default_web_ci_pin_matches_policy_omission_contract(self):
+        desktop = Path(__file__).resolve().parents[1]
+        web = desktop.parent / "Web"
+        if not (web / "docs/api/openapi.json").is_file():
+            self.skipTest("Pinned policy contract requires sibling Web checkout.")
+        workflow = (desktop / ".github/workflows/ecosystem-integration.yml").read_text(encoding="utf-8")
+        match = re.search(r"inputs\.web_ref\s*\|\|\s*'([0-9a-f]{40})'", workflow)
+        self.assertIsNotNone(match)
+        for name in ("contract.schema.json", "golden_omissions.json"):
+            result = subprocess.run(
+                ["git", "-C", str(web), "show", match.group(1) + ":docs/sync/automation-policy/v1/" + name],
+                capture_output=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, "Pinned Web predates policy omission history.")
+            self.assertEqual(result.stdout, (desktop / "protocol/automation-policy/v1" / name).read_bytes())
+
     def test_ci_covers_edge_and_boots_web_as_testing(self):
         workflow = (
             Path(__file__).resolve().parents[1]
@@ -237,6 +253,8 @@ class EcosystemContractTests(unittest.TestCase):
             "mobile": root / "Mobile",
         }
         documents = {
+            "Calendar policy omission schema": {"type": "object"},
+            "Calendar policy omission fixtures": {"valid": []},
             "Automation feed definitions": {"schema": "hydrobox.automation-feed.v1", "definitions": []},
             "Sync v1 golden batches": {"valid": [{"name": "sync"}]},
             "MQTT v1 golden messages": {"contract_version": 1, "valid": []},
@@ -277,7 +295,7 @@ class EcosystemContractTests(unittest.TestCase):
             roots = self._workspace(Path(directory))
             evidence = verify_contracts(*roots)
 
-            self.assertEqual(19, len(evidence))
+            self.assertEqual(21, len(evidence))
         self.assertIn("operations=1", evidence[-1])
 
     def test_rejects_format_only_drift(self):

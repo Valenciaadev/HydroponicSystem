@@ -1,0 +1,2539 @@
+{
+  "valid": [
+    {
+      "name": "misfire-action-0",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      },
+      "canonical_json": "{\"action\":{\"action_key\":\"set_state\",\"actuator_key\":\"fan\",\"target_state\":1},\"decided_at\":\"2026-11-06T12:10:00.000000Z\",\"definition_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"execution_uuid\":\"a8be043e-98a8-5f7c-bb48-438b3e480e50\",\"proof\":{\"grace_seconds\":300,\"kind\":\"misfire\"},\"reason\":\"misfire\",\"rule_uuid\":\"00000000-0000-4000-8000-000000000201\",\"rule_version\":1,\"scheduled_for\":\"2026-11-06T12:00:00.000000Z\",\"snapshot_revision\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "sha256": "08a01f1173403f1bd822a7bac2a44f593ba18fed5685ba0e899b8fd67c223d7b"
+    },
+    {
+      "name": "misfire-action-1",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000202",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "water_pump",
+          "target_state": 0
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "82f47316-3bc6-51a9-a3ea-e18d3262e946"
+      },
+      "canonical_json": "{\"action\":{\"action_key\":\"set_state\",\"actuator_key\":\"water_pump\",\"target_state\":0},\"decided_at\":\"2026-11-06T12:10:00.000000Z\",\"definition_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"execution_uuid\":\"82f47316-3bc6-51a9-a3ea-e18d3262e946\",\"proof\":{\"grace_seconds\":300,\"kind\":\"misfire\"},\"reason\":\"misfire\",\"rule_uuid\":\"00000000-0000-4000-8000-000000000202\",\"rule_version\":1,\"scheduled_for\":\"2026-11-06T12:00:00.000000Z\",\"snapshot_revision\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "sha256": "0911289e51474f021a80ed7b347a740937d6228f1577643263ba70de2bb5bf27"
+    },
+    {
+      "name": "misfire-action-2",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000203",
+        "action": {
+          "action_key": "run_for",
+          "actuator_key": "water_pump",
+          "duration_seconds": 30
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "f2977fa2-d01e-5073-9292-05ec7338d9a8"
+      },
+      "canonical_json": "{\"action\":{\"action_key\":\"run_for\",\"actuator_key\":\"water_pump\",\"duration_seconds\":30},\"decided_at\":\"2026-11-06T12:10:00.000000Z\",\"definition_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"execution_uuid\":\"f2977fa2-d01e-5073-9292-05ec7338d9a8\",\"proof\":{\"grace_seconds\":300,\"kind\":\"misfire\"},\"reason\":\"misfire\",\"rule_uuid\":\"00000000-0000-4000-8000-000000000203\",\"rule_version\":1,\"scheduled_for\":\"2026-11-06T12:00:00.000000Z\",\"snapshot_revision\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "sha256": "33ebe827dfb83076c1865f85c63b1e614080f6ce87486563bf69e4a763652663"
+    },
+    {
+      "name": "misfire-action-3",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000204",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": "1.250"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+      },
+      "canonical_json": "{\"action\":{\"action_key\":\"nutrient_dose\",\"actuator_key\":\"flora_grow_pump\",\"amount_ml\":\"1.250\",\"nutrient_key\":\"flora_grow\"},\"decided_at\":\"2026-11-06T12:10:00.000000Z\",\"definition_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"execution_uuid\":\"17040ac9-38b8-587b-8ac8-4b48d9088183\",\"proof\":{\"grace_seconds\":300,\"kind\":\"misfire\"},\"reason\":\"misfire\",\"rule_uuid\":\"00000000-0000-4000-8000-000000000204\",\"rule_version\":1,\"scheduled_for\":\"2026-11-06T12:00:00.000000Z\",\"snapshot_revision\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "sha256": "a11632694a17d3d8a7f490653d0b2a444035de655763ce26227bab445a682fd3"
+    },
+    {
+      "name": "misfire-action-4",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000205",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_micro_pump",
+          "nutrient_key": "flora_micro",
+          "amount_ml": "0.001"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "9876e8c3-b31b-5da8-a4ae-c972050acb04"
+      },
+      "canonical_json": "{\"action\":{\"action_key\":\"nutrient_dose\",\"actuator_key\":\"flora_micro_pump\",\"amount_ml\":\"0.001\",\"nutrient_key\":\"flora_micro\"},\"decided_at\":\"2026-11-06T12:10:00.000000Z\",\"definition_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"execution_uuid\":\"9876e8c3-b31b-5da8-a4ae-c972050acb04\",\"proof\":{\"grace_seconds\":300,\"kind\":\"misfire\"},\"reason\":\"misfire\",\"rule_uuid\":\"00000000-0000-4000-8000-000000000205\",\"rule_version\":1,\"scheduled_for\":\"2026-11-06T12:00:00.000000Z\",\"snapshot_revision\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "sha256": "3ca42378d030e829862cef84201093dcaa9fc9a7d0438ef0eb6ac85bee184279"
+    },
+    {
+      "name": "misfire-action-5",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000206",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_bloom_pump",
+          "nutrient_key": "flora_bloom",
+          "amount_ml": "9999999.999"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "af4a56e4-a106-5895-a01e-19a4bf5a3aa2"
+      },
+      "canonical_json": "{\"action\":{\"action_key\":\"nutrient_dose\",\"actuator_key\":\"flora_bloom_pump\",\"amount_ml\":\"9999999.999\",\"nutrient_key\":\"flora_bloom\"},\"decided_at\":\"2026-11-06T12:10:00.000000Z\",\"definition_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"execution_uuid\":\"af4a56e4-a106-5895-a01e-19a4bf5a3aa2\",\"proof\":{\"grace_seconds\":300,\"kind\":\"misfire\"},\"reason\":\"misfire\",\"rule_uuid\":\"00000000-0000-4000-8000-000000000206\",\"rule_version\":1,\"scheduled_for\":\"2026-11-06T12:00:00.000000Z\",\"snapshot_revision\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "sha256": "8d60aeef886fc7066a81e0a1ed49422b5255dbdf901bde605296b8c749c030a8"
+    },
+    {
+      "name": "local-priority-on",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000207",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "led_lamp",
+          "target_state": 1
+        },
+        "reason": "local_priority",
+        "proof": {
+          "kind": "local_priority",
+          "change_uuid": "00000000-0000-4000-8000-000000000102"
+        },
+        "execution_uuid": "d6d68821-ddca-5f2a-96d8-3750abe8d4a6"
+      },
+      "canonical_json": "{\"action\":{\"action_key\":\"set_state\",\"actuator_key\":\"led_lamp\",\"target_state\":1},\"decided_at\":\"2026-11-06T12:10:00.000000Z\",\"definition_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"execution_uuid\":\"d6d68821-ddca-5f2a-96d8-3750abe8d4a6\",\"proof\":{\"change_uuid\":\"00000000-0000-4000-8000-000000000102\",\"kind\":\"local_priority\"},\"reason\":\"local_priority\",\"rule_uuid\":\"00000000-0000-4000-8000-000000000207\",\"rule_version\":1,\"scheduled_for\":\"2026-11-06T12:00:00.000000Z\",\"snapshot_revision\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "sha256": "9d109cd5fec935048d6355297390ddd3c0407d461e1b1169682cbb5c9bfcb6ea"
+    },
+    {
+      "name": "authority-changed-timed",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000208",
+        "action": {
+          "action_key": "run_for",
+          "actuator_key": "fan",
+          "duration_seconds": 2
+        },
+        "reason": "authority_changed",
+        "proof": {
+          "kind": "authority_changed",
+          "requested_change_uuid": "00000000-0000-4000-8000-000000000101",
+          "observed_change_uuid": "00000000-0000-4000-8000-000000000103"
+        },
+        "execution_uuid": "9eb86ee1-c8fb-5834-b98d-8518dc0db624"
+      },
+      "canonical_json": "{\"action\":{\"action_key\":\"run_for\",\"actuator_key\":\"fan\",\"duration_seconds\":2},\"decided_at\":\"2026-11-06T12:10:00.000000Z\",\"definition_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"execution_uuid\":\"9eb86ee1-c8fb-5834-b98d-8518dc0db624\",\"proof\":{\"kind\":\"authority_changed\",\"observed_change_uuid\":\"00000000-0000-4000-8000-000000000103\",\"requested_change_uuid\":\"00000000-0000-4000-8000-000000000101\"},\"reason\":\"authority_changed\",\"rule_uuid\":\"00000000-0000-4000-8000-000000000208\",\"rule_version\":1,\"scheduled_for\":\"2026-11-06T12:00:00.000000Z\",\"snapshot_revision\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "sha256": "9be890075708af2a732187386b0c954ebe77945688e11c8fd20e2ddecf970659"
+    },
+    {
+      "name": "external-hold-off",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000209",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "water_pump",
+          "target_state": 0
+        },
+        "reason": "external_hold",
+        "proof": {
+          "kind": "external_hold",
+          "hold": {
+            "actuator_key": "water_pump",
+            "command_uuid": "00000000-0000-4000-8000-000000000104",
+            "updated_at": "2026-11-06T12:09:00.000Z",
+            "hold_until": "2026-11-06T12:14:00.000Z"
+          }
+        },
+        "execution_uuid": "c62a26a5-d7bb-56a0-97a0-0dba73933de2"
+      },
+      "canonical_json": "{\"action\":{\"action_key\":\"set_state\",\"actuator_key\":\"water_pump\",\"target_state\":0},\"decided_at\":\"2026-11-06T12:10:00.000000Z\",\"definition_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"execution_uuid\":\"c62a26a5-d7bb-56a0-97a0-0dba73933de2\",\"proof\":{\"hold\":{\"actuator_key\":\"water_pump\",\"command_uuid\":\"00000000-0000-4000-8000-000000000104\",\"hold_until\":\"2026-11-06T12:14:00.000Z\",\"updated_at\":\"2026-11-06T12:09:00.000Z\"},\"kind\":\"external_hold\"},\"reason\":\"external_hold\",\"rule_uuid\":\"00000000-0000-4000-8000-000000000209\",\"rule_version\":1,\"scheduled_for\":\"2026-11-06T12:00:00.000000Z\",\"snapshot_revision\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "sha256": "b59fb3a3d0444250dc49646cad61bd96c372214f17c59916b48f7a9fbbaa22e9"
+    },
+    {
+      "name": "global-hold-dose",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000210",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": "1.250"
+        },
+        "reason": "external_hold",
+        "proof": {
+          "kind": "external_hold",
+          "hold": {
+            "actuator_key": "*",
+            "command_uuid": "00000000-0000-4000-8000-000000000105",
+            "updated_at": "2026-11-06T12:09:00.000000Z",
+            "hold_until": "2026-11-06T12:14:00.000000Z"
+          }
+        },
+        "execution_uuid": "8ae7c13e-68d3-5abe-a477-3d20ccb865da"
+      },
+      "canonical_json": "{\"action\":{\"action_key\":\"nutrient_dose\",\"actuator_key\":\"flora_grow_pump\",\"amount_ml\":\"1.250\",\"nutrient_key\":\"flora_grow\"},\"decided_at\":\"2026-11-06T12:10:00.000000Z\",\"definition_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"execution_uuid\":\"8ae7c13e-68d3-5abe-a477-3d20ccb865da\",\"proof\":{\"hold\":{\"actuator_key\":\"*\",\"command_uuid\":\"00000000-0000-4000-8000-000000000105\",\"hold_until\":\"2026-11-06T12:14:00.000000Z\",\"updated_at\":\"2026-11-06T12:09:00.000000Z\"},\"kind\":\"external_hold\"},\"reason\":\"external_hold\",\"rule_uuid\":\"00000000-0000-4000-8000-000000000210\",\"rule_version\":1,\"scheduled_for\":\"2026-11-06T12:00:00.000000Z\",\"snapshot_revision\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "sha256": "7e3059f0f109fcb8b89bcc15df56d30f4f45be262a5f70263c30f444f220c8d9"
+    },
+    {
+      "name": "local-priority-off",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000211",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "water_pump",
+          "target_state": 0
+        },
+        "reason": "local_priority",
+        "proof": {
+          "kind": "local_priority",
+          "change_uuid": "00000000-0000-4000-8000-000000000102"
+        },
+        "execution_uuid": "bb1aae36-cffe-588d-bc08-81ca2d6c6ab3"
+      },
+      "canonical_json": "{\"action\":{\"action_key\":\"set_state\",\"actuator_key\":\"water_pump\",\"target_state\":0},\"decided_at\":\"2026-11-06T12:10:00.000000Z\",\"definition_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"execution_uuid\":\"bb1aae36-cffe-588d-bc08-81ca2d6c6ab3\",\"proof\":{\"change_uuid\":\"00000000-0000-4000-8000-000000000102\",\"kind\":\"local_priority\"},\"reason\":\"local_priority\",\"rule_uuid\":\"00000000-0000-4000-8000-000000000211\",\"rule_version\":1,\"scheduled_for\":\"2026-11-06T12:00:00.000000Z\",\"snapshot_revision\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "sha256": "5ca834146c4aefa3df5623f994689cfc44c391832aa2b9eda04c8bcb1e5cfb57"
+    },
+    {
+      "name": "authority-changed-off",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000212",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "water_pump",
+          "target_state": 0
+        },
+        "reason": "authority_changed",
+        "proof": {
+          "kind": "authority_changed",
+          "requested_change_uuid": "00000000-0000-4000-8000-000000000101",
+          "observed_change_uuid": "00000000-0000-4000-8000-000000000103"
+        },
+        "execution_uuid": "9da16d80-10d8-589a-826d-e014e6e3b841"
+      },
+      "canonical_json": "{\"action\":{\"action_key\":\"set_state\",\"actuator_key\":\"water_pump\",\"target_state\":0},\"decided_at\":\"2026-11-06T12:10:00.000000Z\",\"definition_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"execution_uuid\":\"9da16d80-10d8-589a-826d-e014e6e3b841\",\"proof\":{\"kind\":\"authority_changed\",\"observed_change_uuid\":\"00000000-0000-4000-8000-000000000103\",\"requested_change_uuid\":\"00000000-0000-4000-8000-000000000101\"},\"reason\":\"authority_changed\",\"rule_uuid\":\"00000000-0000-4000-8000-000000000212\",\"rule_version\":1,\"scheduled_for\":\"2026-11-06T12:00:00.000000Z\",\"snapshot_revision\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "sha256": "958030bbb2480f4c02aefa5ce7b1519b044d3d9027e7f57aa8e30dd167c050ed"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing-rule_version",
+      "omission": {
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "null-rule_version",
+      "omission": {
+        "rule_version": null,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "missing-definition_hash",
+      "omission": {
+        "rule_version": 1,
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "null-definition_hash",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": null,
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "missing-snapshot_revision",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "null-snapshot_revision",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": null,
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "missing-scheduled_for",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "null-scheduled_for",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": null,
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "missing-decided_at",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "null-decided_at",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": null,
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "missing-rule_uuid",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "null-rule_uuid",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": null,
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "missing-action",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "null-action",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": null,
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "missing-reason",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "null-reason",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": null,
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "missing-proof",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "null-proof",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": null,
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "missing-execution_uuid",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        }
+      }
+    },
+    {
+      "name": "null-execution_uuid",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": null
+      }
+    },
+    {
+      "name": "newline-execution_uuid",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50\n"
+      }
+    },
+    {
+      "name": "newline-rule_uuid",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201\n",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "newline-definition_hash",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "newline-snapshot_revision",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "newline-scheduled_for",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z\n",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "newline-decided_at",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z\n",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "rule-version-True",
+      "omission": {
+        "rule_version": true,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "rule-version-1.0",
+      "omission": {
+        "rule_version": 1.0,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "rule-version-'1'",
+      "omission": {
+        "rule_version": "1",
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "rule-version-0",
+      "omission": {
+        "rule_version": 0,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "rule-version--1",
+      "omission": {
+        "rule_version": -1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "rule-version-4294967296",
+      "omission": {
+        "rule_version": 4294967296,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "reason-''",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "reason-'unknown'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "unknown",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "reason-True",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": true,
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "reason-[]",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": [],
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "unknown-field",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50",
+        "command_uuid": "00000000-0000-4000-8000-000000000101"
+      }
+    },
+    {
+      "name": "wrong-occurrence",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "00000000-0000-4000-8000-000000000999"
+      }
+    },
+    {
+      "name": "upper-rule",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "scheduled_for-2026-02-30T12:00:00.000000Z",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-02-30T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "scheduled_for-0000-11-06T12:00:00.000000Z",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "0000-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "scheduled_for-2026-11-06T12:00:00Z",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "scheduled_for-2026-11-06T12:00:00.000Z",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "scheduled_for-2026-11-06T12:00:00.000000+00:00",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000+00:00",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "decided_at-2026-02-30T12:00:00.000000Z",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-02-30T12:00:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "decided_at-0000-11-06T12:00:00.000000Z",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "0000-11-06T12:00:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "decided_at-2026-11-06T12:00:00Z",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:00:00Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "decided_at-2026-11-06T12:00:00.000Z",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:00:00.000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "decided_at-2026-11-06T12:00:00.000000+00:00",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:00:00.000000+00:00",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "decision-before-due",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T11:59:59.999999Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "grace-0",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 0
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "grace-1",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 3601
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "grace-2",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": true
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "grace-3",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": "300"
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "grace-4",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300.0
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "exact-misfire-boundary",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:05:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "proof-kind-mismatch",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "local_priority",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "extra-proof",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300,
+          "command_uuid": "00000000-0000-4000-8000-000000000100"
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "actuator-'fan/escape'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan/escape",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "actuator-'unknown'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "unknown",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "actuator-[]",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": [],
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "actuator-None",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": null,
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "action-'set_state_alias'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state_alias",
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "action-True",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": true,
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "action-[]",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": [],
+          "actuator_key": "fan",
+          "target_state": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "state-True",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": true
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "state-'1'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": "1"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "state-1.0",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1.0
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "state-2",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 2
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "state--1",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": -1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "state-None",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": null
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "duration-0",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000203",
+        "action": {
+          "action_key": "run_for",
+          "actuator_key": "water_pump",
+          "duration_seconds": 0
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "f2977fa2-d01e-5073-9292-05ec7338d9a8"
+      }
+    },
+    {
+      "name": "duration-4294967296",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000203",
+        "action": {
+          "action_key": "run_for",
+          "actuator_key": "water_pump",
+          "duration_seconds": 4294967296
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "f2977fa2-d01e-5073-9292-05ec7338d9a8"
+      }
+    },
+    {
+      "name": "duration-True",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000203",
+        "action": {
+          "action_key": "run_for",
+          "actuator_key": "water_pump",
+          "duration_seconds": true
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "f2977fa2-d01e-5073-9292-05ec7338d9a8"
+      }
+    },
+    {
+      "name": "duration-1.5",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000203",
+        "action": {
+          "action_key": "run_for",
+          "actuator_key": "water_pump",
+          "duration_seconds": 1.5
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "f2977fa2-d01e-5073-9292-05ec7338d9a8"
+      }
+    },
+    {
+      "name": "duration-'30'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000203",
+        "action": {
+          "action_key": "run_for",
+          "actuator_key": "water_pump",
+          "duration_seconds": "30"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "f2977fa2-d01e-5073-9292-05ec7338d9a8"
+      }
+    },
+    {
+      "name": "physical-fields",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000201",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "fan",
+          "target_state": 1,
+          "duration_ms": 3000
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+      }
+    },
+    {
+      "name": "dose-'0.000'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000204",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": "0.000"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+      }
+    },
+    {
+      "name": "dose-'1.25'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000204",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": "1.25"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+      }
+    },
+    {
+      "name": "dose-'01.250'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000204",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": "01.250"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+      }
+    },
+    {
+      "name": "dose-'10000000.000'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000204",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": "10000000.000"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+      }
+    },
+    {
+      "name": "dose-'-1.250'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000204",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": "-1.250"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+      }
+    },
+    {
+      "name": "dose-'1e3'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000204",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": "1e3"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+      }
+    },
+    {
+      "name": "dose-1.25",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000204",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": 1.25
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+      }
+    },
+    {
+      "name": "dose-1",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000204",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": 1
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+      }
+    },
+    {
+      "name": "dose-True",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000204",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": true
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+      }
+    },
+    {
+      "name": "dose-'1.250\\n'",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000204",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": "1.250\n"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+      }
+    },
+    {
+      "name": "wrong-nutrient-actuator",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000204",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_micro",
+          "amount_ml": "1.250"
+        },
+        "reason": "misfire",
+        "proof": {
+          "kind": "misfire",
+          "grace_seconds": 300
+        },
+        "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+      }
+    },
+    {
+      "name": "local-priority-dosing",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000207",
+        "action": {
+          "action_key": "nutrient_dose",
+          "actuator_key": "flora_grow_pump",
+          "nutrient_key": "flora_grow",
+          "amount_ml": "1.250"
+        },
+        "reason": "local_priority",
+        "proof": {
+          "kind": "local_priority",
+          "change_uuid": "00000000-0000-4000-8000-000000000102"
+        },
+        "execution_uuid": "d6d68821-ddca-5f2a-96d8-3750abe8d4a6"
+      }
+    },
+    {
+      "name": "unknown-priority-shape",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000207",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "led_lamp",
+          "target_state": 1
+        },
+        "reason": "local_priority",
+        "proof": {
+          "kind": "local_priority",
+          "change_uuid": "00000000-0000-4000-8000-000000000102",
+          "hold_ms": 300000
+        },
+        "execution_uuid": "d6d68821-ddca-5f2a-96d8-3750abe8d4a6"
+      }
+    },
+    {
+      "name": "nil-priority",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000207",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "led_lamp",
+          "target_state": 1
+        },
+        "reason": "local_priority",
+        "proof": {
+          "kind": "local_priority",
+          "change_uuid": "00000000-0000-0000-0000-000000000000"
+        },
+        "execution_uuid": "d6d68821-ddca-5f2a-96d8-3750abe8d4a6"
+      }
+    },
+    {
+      "name": "same-generation",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000208",
+        "action": {
+          "action_key": "run_for",
+          "actuator_key": "fan",
+          "duration_seconds": 2
+        },
+        "reason": "authority_changed",
+        "proof": {
+          "kind": "authority_changed",
+          "requested_change_uuid": "00000000-0000-4000-8000-000000000101",
+          "observed_change_uuid": "00000000-0000-4000-8000-000000000101"
+        },
+        "execution_uuid": "9eb86ee1-c8fb-5834-b98d-8518dc0db624"
+      }
+    },
+    {
+      "name": "missing-generation",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000208",
+        "action": {
+          "action_key": "run_for",
+          "actuator_key": "fan",
+          "duration_seconds": 2
+        },
+        "reason": "authority_changed",
+        "proof": {
+          "kind": "authority_changed",
+          "observed_change_uuid": "00000000-0000-4000-8000-000000000103"
+        },
+        "execution_uuid": "9eb86ee1-c8fb-5834-b98d-8518dc0db624"
+      }
+    },
+    {
+      "name": "other-held-actuator",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000209",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "water_pump",
+          "target_state": 0
+        },
+        "reason": "external_hold",
+        "proof": {
+          "kind": "external_hold",
+          "hold": {
+            "actuator_key": "fan",
+            "command_uuid": "00000000-0000-4000-8000-000000000104",
+            "updated_at": "2026-11-06T12:09:00.000Z",
+            "hold_until": "2026-11-06T12:14:00.000Z"
+          }
+        },
+        "execution_uuid": "c62a26a5-d7bb-56a0-97a0-0dba73933de2"
+      }
+    },
+    {
+      "name": "expired-hold-boundary",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000209",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "water_pump",
+          "target_state": 0
+        },
+        "reason": "external_hold",
+        "proof": {
+          "kind": "external_hold",
+          "hold": {
+            "actuator_key": "water_pump",
+            "command_uuid": "00000000-0000-4000-8000-000000000104",
+            "updated_at": "2026-11-06T12:09:00.000Z",
+            "hold_until": "2026-11-06T12:10:00.000000Z"
+          }
+        },
+        "execution_uuid": "c62a26a5-d7bb-56a0-97a0-0dba73933de2"
+      }
+    },
+    {
+      "name": "hold-not-started",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000209",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "water_pump",
+          "target_state": 0
+        },
+        "reason": "external_hold",
+        "proof": {
+          "kind": "external_hold",
+          "hold": {
+            "actuator_key": "water_pump",
+            "command_uuid": "00000000-0000-4000-8000-000000000104",
+            "updated_at": "2026-11-06T12:11:00.000Z",
+            "hold_until": "2026-11-06T12:14:00.000Z"
+          }
+        },
+        "execution_uuid": "c62a26a5-d7bb-56a0-97a0-0dba73933de2"
+      }
+    },
+    {
+      "name": "hold-new-field",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000209",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "water_pump",
+          "target_state": 0
+        },
+        "reason": "external_hold",
+        "proof": {
+          "kind": "external_hold",
+          "hold": {
+            "actuator_key": "water_pump",
+            "command_uuid": "00000000-0000-4000-8000-000000000104",
+            "updated_at": "2026-11-06T12:09:00.000Z",
+            "hold_until": "2026-11-06T12:14:00.000Z",
+            "duration_seconds": 300
+          }
+        },
+        "execution_uuid": "c62a26a5-d7bb-56a0-97a0-0dba73933de2"
+      }
+    },
+    {
+      "name": "hold-invalid-date",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000209",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "water_pump",
+          "target_state": 0
+        },
+        "reason": "external_hold",
+        "proof": {
+          "kind": "external_hold",
+          "hold": {
+            "actuator_key": "water_pump",
+            "command_uuid": "00000000-0000-4000-8000-000000000104",
+            "updated_at": "2026-02-30T12:00:00.000Z",
+            "hold_until": "2026-11-06T12:14:00.000Z"
+          }
+        },
+        "execution_uuid": "c62a26a5-d7bb-56a0-97a0-0dba73933de2"
+      }
+    },
+    {
+      "name": "hold-invalid-uuid",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000209",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "water_pump",
+          "target_state": 0
+        },
+        "reason": "external_hold",
+        "proof": {
+          "kind": "external_hold",
+          "hold": {
+            "actuator_key": "water_pump",
+            "command_uuid": "x",
+            "updated_at": "2026-11-06T12:09:00.000Z",
+            "hold_until": "2026-11-06T12:14:00.000Z"
+          }
+        },
+        "execution_uuid": "c62a26a5-d7bb-56a0-97a0-0dba73933de2"
+      }
+    },
+    {
+      "name": "hold-wrong-precision",
+      "omission": {
+        "rule_version": 1,
+        "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scheduled_for": "2026-11-06T12:00:00.000000Z",
+        "decided_at": "2026-11-06T12:10:00.000000Z",
+        "rule_uuid": "00000000-0000-4000-8000-000000000209",
+        "action": {
+          "action_key": "set_state",
+          "actuator_key": "water_pump",
+          "target_state": 0
+        },
+        "reason": "external_hold",
+        "proof": {
+          "kind": "external_hold",
+          "hold": {
+            "actuator_key": "water_pump",
+            "command_uuid": "00000000-0000-4000-8000-000000000104",
+            "updated_at": "2026-11-06T12:09:00.000Z",
+            "hold_until": "2026-11-06T12:14:00.0Z"
+          }
+        },
+        "execution_uuid": "c62a26a5-d7bb-56a0-97a0-0dba73933de2"
+      }
+    }
+  ]
+}

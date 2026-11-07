@@ -47,7 +47,7 @@ class CalendarPolicySkipTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.store.automation_occurrence(self.execution))
         self.assertIsNone(self.store.automation_policy_skip(self.execution))
 
-    async def test_misfire_records_original_once_without_command_or_sync_event(self):
+    async def test_misfire_records_original_once_with_metadata_outbox_without_command(self):
         self.advance(300001)
         before = list(self.store.pending_outbox(100))
         result = self.resolve()
@@ -57,7 +57,10 @@ class CalendarPolicySkipTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result['proof'], {'kind': 'misfire', 'grace_seconds': 300})
         self.assertIsNone(self.store.automation_cursor(self.definition['rule_uuid']).next_due_at)
         self.assertEqual(self.frames(), [])
-        self.assertEqual(list(self.store.pending_outbox(100)), before)
+        pending = list(self.store.pending_outbox(100))
+        self.assertEqual(pending[:-1], before)
+        self.assertEqual(pending[-1]['topic'], 'automation_policy_omission')
+        self.assertEqual(pending[-1]['payload']['reason'], 'misfire')
         self.assertEqual(self.store.operational_metrics()['commands_by_status'], {})
 
     async def test_exact_misfire_boundary_or_unknown_policy_cannot_consume_due_task(self):

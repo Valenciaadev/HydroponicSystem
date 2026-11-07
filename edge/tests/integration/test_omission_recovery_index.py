@@ -71,3 +71,27 @@ class OmissionRecoveryIndexTests(unittest.TestCase):
         with self.store.transaction():
             self.store.enqueue_outbox('automation_omission', {}, 'automation-omission:synthetic-occurrence')
         self.assertEqual(list(self.store.unpublished_automation_omissions(1)), [])
+
+    def test_policy_recovery_reuses_index_and_keeps_existing_terminal_identity(self):
+        self.store.open()
+        for invalid in (0, -1, True, 1.0, 1001):
+            with self.subTest(limit=invalid), self.assertRaises(ValueError):
+                list(self.store.unpublished_automation_policy_skips(invalid))
+        with self.store.transaction():
+            self.store.append_journal('automations.policy_skipped', {}, aggregate_id='synthetic-policy')
+        traced = []
+        self.store._connection.set_trace_callback(traced.append)
+        try:
+            self.assertEqual(list(self.store.unpublished_automation_policy_skips(1)), ['synthetic-policy'])
+        finally:
+            self.store._connection.set_trace_callback(None)
+        query = next(sql for sql in traced if sql.startswith('SELECT j.aggregate_id'))
+        plan = self.store._execute('EXPLAIN QUERY PLAN ' + query).fetchall()
+        self.assertTrue(any('idx_journal_type_id' in row['detail'] for row in plan))
+        with self.store.transaction():
+            identifier = self.store.enqueue_outbox('automation_policy_omission', {}, 'automation-omission:synthetic-policy')
+        self.store._execute("UPDATE outbox SET status='sent',receipt_status='rejected' WHERE id=?", (identifier,))
+        self.store.close()
+        self.store.open()
+        self.assertEqual(list(self.store.unpublished_automation_policy_skips(1)), [])
+        self.assertEqual(self.store.schema_version, 14)

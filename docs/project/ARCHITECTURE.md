@@ -1,6 +1,15 @@
 # HydroBox — Arquitectura
 
-Actualizado:2026-11-05
+Actualizado:2026-11-06
+
+Historial de descartes por política preparado en MISMA Sync2/Core12/SQLite14.
+Web8e1dc41 publicado/CI SUCCESS; productor Desktop local verificado856 Edge por
+plataforma. Journal/cursor/ocurrencia/outbox atómicos, referencias originales con
+recibos antes del LIMIT y recuperación indexada sin replay físico. No otro worker,
+API/DB/migration ni recaptura de head/fecha/definición. Runner a6f5bed/ec22f3c
+publicado/CI SUCCESS aún sin composición; siguiente feed/tick en worker existente.
+C02 separado local sin despliegue. Ver DESKTOP_CALENDAR_POLICY_SYNC_DESIGN.md y
+CURRENT_STATE para commit/CI vigente. A17/#27 abiertas; A19–A21 después de Desktop.
 
 Core12b1554ed y proveedor Web656c029 de omisiones temporizadas publicados/CI
 SUCCESS. Productor de conflictos sin ganador en journal/outbox/Sync existentes

@@ -19,6 +19,7 @@ from ...domain.automations import (
 from ...domain.local_recovery import RecoveryCredential, RecoveryGuard, parse_utc
 from ...domain.command_registration import LOCAL_ORIGINS, OUTBOX_TOPIC, contract_for, intent_hash, registration_key, validate_receipt
 from ...domain import control_authority as authority
+from ...domain import automation_policy_omission as policy_omission
 from ...security import (
     InsecurePermissionsError,
     prepare_private_database,
@@ -1305,6 +1306,17 @@ class SQLiteEventStore:
             raise StoreError('calendar policy skip evidence is corrupt') from error
         return expected
 
+    def unpublished_automation_policy_skips(self, limit: int) -> Iterator[str]:
+        if type(limit) is not int or not 1 <= limit <= 1000:
+            raise ValueError('policy omission recovery limit must be between 1 and 1000')
+        rows = self._execute(
+            "SELECT j.aggregate_id FROM journal j WHERE j.event_type='automations.policy_skipped' "
+            "AND NOT EXISTS (SELECT 1 FROM outbox o WHERE o.idempotency_key='automation-omission:' || j.aggregate_id) "
+            "ORDER BY j.id LIMIT ?", (limit,),
+        ).fetchall()
+        for row in rows:
+            yield row['aggregate_id']
+
     def record_automation_policy_skip(self, execution_uuid: str, *, site_key: str, device_key: str,
                                       decided_at: str, proof: Mapping[str, Any]) -> Mapping[str, Any]:
         if not self._transaction_depth:
@@ -2025,8 +2037,17 @@ class SQLiteEventStore:
             "AND NOT EXISTS (SELECT 1 FROM command_inbox c WHERE c.command_uuid = o.command_uuid "
             "AND c.origin = 'local_recovery' AND NOT EXISTS (SELECT 1 FROM control_authority_changes a "
             "JOIN outbox r ON r.id = a.outbox_id WHERE a.command_uuid = c.command_uuid AND r.status = 'sent' "
-            "AND r.receipt_status IN ('accepted', 'duplicate') AND r.receipt_json IS NOT NULL)) ORDER BY o.id LIMIT ?",
-            (OUTBOX_TOPIC, authority.OUTBOX_TOPIC, registration_key(""), OUTBOX_TOPIC, limit),
+            "AND r.receipt_status IN ('accepted', 'duplicate') AND r.receipt_json IS NOT NULL)) "
+            # Original authority dependencies must be filtered BEFORE LIMIT. A
+            # backlog of waiting/rejected facts cannot hide ready health/telemetry.
+            # Missing/corrupt evidence is still selected for explicit validation.
+            "AND NOT EXISTS (SELECT 1 FROM control_authority_changes a JOIN outbox r ON r.id=a.outbox_id "
+            "WHERE o.topic=? AND a.change_uuid IN (json_extract(o.payload_json, '$.proof.change_uuid'), "
+            "json_extract(o.payload_json, '$.proof.requested_change_uuid'), "
+            "json_extract(o.payload_json, '$.proof.observed_change_uuid')) "
+            "AND (r.status!='sent' OR r.receipt_status NOT IN ('accepted','duplicate') OR r.receipt_json IS NULL)) "
+            "ORDER BY o.id LIMIT ?",
+            (OUTBOX_TOPIC, authority.OUTBOX_TOPIC, registration_key(""), OUTBOX_TOPIC, policy_omission.OUTBOX_TOPIC, limit),
         ).fetchall()
         for row in rows:
             yield self.outbox_record(int(row["id"]))

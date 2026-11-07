@@ -285,6 +285,9 @@
               "const": 1
             }
           }
+        },
+        {
+          "$ref": "#/$defs/policyOmission"
         }
       ]
     },
@@ -366,6 +369,506 @@
           "const": 1
         }
       }
+    },
+    "policyAction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action_key",
+            "actuator_key",
+            "target_state"
+          ],
+          "properties": {
+            "action_key": {
+              "const": "set_state"
+            },
+            "actuator_key": {
+              "type": "string",
+              "enum": [
+                "fan",
+                "water_pump",
+                "led_lamp",
+                "flora_grow_pump",
+                "flora_bloom_pump",
+                "flora_micro_pump"
+              ]
+            },
+            "target_state": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action_key",
+            "actuator_key",
+            "duration_seconds"
+          ],
+          "properties": {
+            "action_key": {
+              "const": "run_for"
+            },
+            "actuator_key": {
+              "type": "string",
+              "enum": [
+                "fan",
+                "water_pump",
+                "led_lamp",
+                "flora_grow_pump",
+                "flora_bloom_pump",
+                "flora_micro_pump"
+              ]
+            },
+            "duration_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action_key",
+            "actuator_key",
+            "amount_ml",
+            "nutrient_key"
+          ],
+          "properties": {
+            "action_key": {
+              "const": "nutrient_dose"
+            },
+            "actuator_key": {
+              "const": "flora_grow_pump"
+            },
+            "nutrient_key": {
+              "const": "flora_grow"
+            },
+            "amount_ml": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,6})\\.[0-9]{3}$(?![\\s\\S])",
+              "not": {
+                "const": "0.000"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action_key",
+            "actuator_key",
+            "amount_ml",
+            "nutrient_key"
+          ],
+          "properties": {
+            "action_key": {
+              "const": "nutrient_dose"
+            },
+            "actuator_key": {
+              "const": "flora_bloom_pump"
+            },
+            "nutrient_key": {
+              "const": "flora_bloom"
+            },
+            "amount_ml": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,6})\\.[0-9]{3}$(?![\\s\\S])",
+              "not": {
+                "const": "0.000"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action_key",
+            "actuator_key",
+            "amount_ml",
+            "nutrient_key"
+          ],
+          "properties": {
+            "action_key": {
+              "const": "nutrient_dose"
+            },
+            "actuator_key": {
+              "const": "flora_micro_pump"
+            },
+            "nutrient_key": {
+              "const": "flora_micro"
+            },
+            "amount_ml": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,6})\\.[0-9]{3}$(?![\\s\\S])",
+              "not": {
+                "const": "0.000"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "policyOmission": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action",
+            "decided_at",
+            "definition_hash",
+            "execution_uuid",
+            "proof",
+            "reason",
+            "rule_uuid",
+            "rule_version",
+            "scheduled_for",
+            "snapshot_revision"
+          ],
+          "properties": {
+            "execution_uuid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+            },
+            "rule_uuid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+            },
+            "definition_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "snapshot_revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "scheduled_for": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$(?![\\s\\S])"
+            },
+            "decided_at": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$(?![\\s\\S])"
+            },
+            "rule_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "action": {
+              "$ref": "#/$defs/policyAction"
+            },
+            "reason": {
+              "const": "misfire"
+            },
+            "proof": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "grace_seconds",
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "misfire"
+                },
+                "grace_seconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3600
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action",
+            "decided_at",
+            "definition_hash",
+            "execution_uuid",
+            "proof",
+            "reason",
+            "rule_uuid",
+            "rule_version",
+            "scheduled_for",
+            "snapshot_revision"
+          ],
+          "properties": {
+            "execution_uuid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+            },
+            "rule_uuid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+            },
+            "definition_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "snapshot_revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "scheduled_for": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$(?![\\s\\S])"
+            },
+            "decided_at": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$(?![\\s\\S])"
+            },
+            "rule_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "action": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/policyAction"
+                },
+                {
+                  "properties": {
+                    "actuator_key": {
+                      "enum": [
+                        "fan",
+                        "water_pump",
+                        "led_lamp"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "reason": {
+              "const": "local_priority"
+            },
+            "proof": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "change_uuid",
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "local_priority"
+                },
+                "change_uuid": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action",
+            "decided_at",
+            "definition_hash",
+            "execution_uuid",
+            "proof",
+            "reason",
+            "rule_uuid",
+            "rule_version",
+            "scheduled_for",
+            "snapshot_revision"
+          ],
+          "properties": {
+            "execution_uuid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+            },
+            "rule_uuid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+            },
+            "definition_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "snapshot_revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "scheduled_for": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$(?![\\s\\S])"
+            },
+            "decided_at": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$(?![\\s\\S])"
+            },
+            "rule_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "action": {
+              "$ref": "#/$defs/policyAction"
+            },
+            "reason": {
+              "const": "external_hold"
+            },
+            "proof": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hold",
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "external_hold"
+                },
+                "hold": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "actuator_key",
+                    "command_uuid",
+                    "hold_until",
+                    "updated_at"
+                  ],
+                  "properties": {
+                    "actuator_key": {
+                      "type": "string",
+                      "enum": [
+                        "fan",
+                        "water_pump",
+                        "led_lamp",
+                        "flora_grow_pump",
+                        "flora_bloom_pump",
+                        "flora_micro_pump",
+                        "*"
+                      ]
+                    },
+                    "command_uuid": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.(?:[0-9]{3}|[0-9]{6})Z$(?![\\s\\S])"
+                    },
+                    "hold_until": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.(?:[0-9]{3}|[0-9]{6})Z$(?![\\s\\S])"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action",
+            "decided_at",
+            "definition_hash",
+            "execution_uuid",
+            "proof",
+            "reason",
+            "rule_uuid",
+            "rule_version",
+            "scheduled_for",
+            "snapshot_revision"
+          ],
+          "properties": {
+            "execution_uuid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+            },
+            "rule_uuid": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+            },
+            "definition_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "snapshot_revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+            },
+            "scheduled_for": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$(?![\\s\\S])"
+            },
+            "decided_at": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$(?![\\s\\S])"
+            },
+            "rule_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "action": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/policyAction"
+                },
+                {
+                  "properties": {
+                    "actuator_key": {
+                      "enum": [
+                        "fan",
+                        "water_pump",
+                        "led_lamp"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "reason": {
+              "const": "authority_changed"
+            },
+            "proof": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "observed_change_uuid",
+                "requested_change_uuid"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "authority_changed"
+                },
+                "requested_change_uuid": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+                },
+                "observed_change_uuid": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

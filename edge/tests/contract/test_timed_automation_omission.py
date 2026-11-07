@@ -70,7 +70,7 @@ class TimedAutomationOmissionContractTests(unittest.TestCase):
 
     def test_schema_has_closed_disjoint_branches_and_newline_safe_patterns(self):
         schema = json.loads((ROOT / 'contract.schema.json').read_bytes())['$defs']
-        winner, conflict, mixed_timed, mixed_state = schema['omission']['oneOf']
+        winner, conflict, mixed_timed, mixed_state = schema['omission']['oneOf'][:4]
         self.assertEqual(len(winner['required']), 13)
         self.assertEqual(len(conflict['required']), 11)
         self.assertEqual(len(schema['witness']['required']), 6)

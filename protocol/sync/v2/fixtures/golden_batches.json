@@ -543,6 +543,526 @@
         "batch_uuid": "78f709d1-01b9-57f2-964e-2894244f9c59"
       },
       "hash": "d136556eda82b76370ea9a8c8e80325ac6732f9087996a8eee812f0cf9c788a3"
+    },
+    {
+      "name": "policy-misfire-action-0",
+      "batch": {
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "bab7d8e6-e33d-509a-9369-be681d60970a",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 2,
+            "source_key": "edge_main",
+            "source_sequence": 101,
+            "occurred_at": "2026-11-06T12:10:00.000000Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "a8be043e-98a8-5f7c-bb48-438b3e480e50",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "rule_version": 1,
+              "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "scheduled_for": "2026-11-06T12:00:00.000000Z",
+              "decided_at": "2026-11-06T12:10:00.000000Z",
+              "rule_uuid": "00000000-0000-4000-8000-000000000201",
+              "action": {
+                "action_key": "set_state",
+                "actuator_key": "fan",
+                "target_state": 1
+              },
+              "reason": "misfire",
+              "proof": {
+                "kind": "misfire",
+                "grace_seconds": 300
+              },
+              "execution_uuid": "a8be043e-98a8-5f7c-bb48-438b3e480e50"
+            }
+          }
+        ],
+        "batch_uuid": "4eefb154-19d2-5fb9-a30c-26151bb60ef7"
+      },
+      "hash": "b37a4366a7b4633cb7adcf1b5011a987ab212b0742274a6be46e792528e2b336"
+    },
+    {
+      "name": "policy-misfire-action-1",
+      "batch": {
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "ba0b6abb-1d6e-5299-b905-26e4e51d39a8",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 2,
+            "source_key": "edge_main",
+            "source_sequence": 102,
+            "occurred_at": "2026-11-06T12:10:00.000000Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "82f47316-3bc6-51a9-a3ea-e18d3262e946",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "rule_version": 1,
+              "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "scheduled_for": "2026-11-06T12:00:00.000000Z",
+              "decided_at": "2026-11-06T12:10:00.000000Z",
+              "rule_uuid": "00000000-0000-4000-8000-000000000202",
+              "action": {
+                "action_key": "set_state",
+                "actuator_key": "water_pump",
+                "target_state": 0
+              },
+              "reason": "misfire",
+              "proof": {
+                "kind": "misfire",
+                "grace_seconds": 300
+              },
+              "execution_uuid": "82f47316-3bc6-51a9-a3ea-e18d3262e946"
+            }
+          }
+        ],
+        "batch_uuid": "baca4318-fdaf-54eb-92ee-013a66215e94"
+      },
+      "hash": "0f088b7d976ab495211134689cfee4506f0069774fc4d64354ed8c4ba53e0d61"
+    },
+    {
+      "name": "policy-misfire-action-2",
+      "batch": {
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "ce030cc8-aa15-514c-aeef-340d9f439e34",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 2,
+            "source_key": "edge_main",
+            "source_sequence": 103,
+            "occurred_at": "2026-11-06T12:10:00.000000Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "f2977fa2-d01e-5073-9292-05ec7338d9a8",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "rule_version": 1,
+              "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "scheduled_for": "2026-11-06T12:00:00.000000Z",
+              "decided_at": "2026-11-06T12:10:00.000000Z",
+              "rule_uuid": "00000000-0000-4000-8000-000000000203",
+              "action": {
+                "action_key": "run_for",
+                "actuator_key": "water_pump",
+                "duration_seconds": 30
+              },
+              "reason": "misfire",
+              "proof": {
+                "kind": "misfire",
+                "grace_seconds": 300
+              },
+              "execution_uuid": "f2977fa2-d01e-5073-9292-05ec7338d9a8"
+            }
+          }
+        ],
+        "batch_uuid": "0d26e988-2f27-5b43-8fd3-6af14eaffbaa"
+      },
+      "hash": "99e3d8d21f6754f814d0b29f8b6f1d0c7ab483a363828b5af0eb6b5f62d9d310"
+    },
+    {
+      "name": "policy-misfire-action-3",
+      "batch": {
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "88f78d57-d5db-5ea8-8ee6-30b52fc0d8a0",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 2,
+            "source_key": "edge_main",
+            "source_sequence": 104,
+            "occurred_at": "2026-11-06T12:10:00.000000Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "17040ac9-38b8-587b-8ac8-4b48d9088183",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "rule_version": 1,
+              "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "scheduled_for": "2026-11-06T12:00:00.000000Z",
+              "decided_at": "2026-11-06T12:10:00.000000Z",
+              "rule_uuid": "00000000-0000-4000-8000-000000000204",
+              "action": {
+                "action_key": "nutrient_dose",
+                "actuator_key": "flora_grow_pump",
+                "nutrient_key": "flora_grow",
+                "amount_ml": "1.250"
+              },
+              "reason": "misfire",
+              "proof": {
+                "kind": "misfire",
+                "grace_seconds": 300
+              },
+              "execution_uuid": "17040ac9-38b8-587b-8ac8-4b48d9088183"
+            }
+          }
+        ],
+        "batch_uuid": "d6cc129e-31dc-597b-82fd-6315a2f76c9b"
+      },
+      "hash": "066714b29f8ce026c7a721bf6bbe1ecac8ffc416d67c9d788086732a4ff162c2"
+    },
+    {
+      "name": "policy-misfire-action-4",
+      "batch": {
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "2a35eaec-6289-5c96-9a0a-38a9271e6bfb",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 2,
+            "source_key": "edge_main",
+            "source_sequence": 105,
+            "occurred_at": "2026-11-06T12:10:00.000000Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "9876e8c3-b31b-5da8-a4ae-c972050acb04",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "rule_version": 1,
+              "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "scheduled_for": "2026-11-06T12:00:00.000000Z",
+              "decided_at": "2026-11-06T12:10:00.000000Z",
+              "rule_uuid": "00000000-0000-4000-8000-000000000205",
+              "action": {
+                "action_key": "nutrient_dose",
+                "actuator_key": "flora_micro_pump",
+                "nutrient_key": "flora_micro",
+                "amount_ml": "0.001"
+              },
+              "reason": "misfire",
+              "proof": {
+                "kind": "misfire",
+                "grace_seconds": 300
+              },
+              "execution_uuid": "9876e8c3-b31b-5da8-a4ae-c972050acb04"
+            }
+          }
+        ],
+        "batch_uuid": "bea67ae6-762b-5a01-826c-f83f6084c4ba"
+      },
+      "hash": "9a1b8725ddbbc44898113db7bd3003281ce9427d33a937d9af00280470854c8d"
+    },
+    {
+      "name": "policy-misfire-action-5",
+      "batch": {
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "0b7fa7d1-7dee-5fdd-84aa-bf2dc80cbd33",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 2,
+            "source_key": "edge_main",
+            "source_sequence": 106,
+            "occurred_at": "2026-11-06T12:10:00.000000Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "af4a56e4-a106-5895-a01e-19a4bf5a3aa2",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "rule_version": 1,
+              "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "scheduled_for": "2026-11-06T12:00:00.000000Z",
+              "decided_at": "2026-11-06T12:10:00.000000Z",
+              "rule_uuid": "00000000-0000-4000-8000-000000000206",
+              "action": {
+                "action_key": "nutrient_dose",
+                "actuator_key": "flora_bloom_pump",
+                "nutrient_key": "flora_bloom",
+                "amount_ml": "9999999.999"
+              },
+              "reason": "misfire",
+              "proof": {
+                "kind": "misfire",
+                "grace_seconds": 300
+              },
+              "execution_uuid": "af4a56e4-a106-5895-a01e-19a4bf5a3aa2"
+            }
+          }
+        ],
+        "batch_uuid": "7e6915a5-b94c-5c8a-aee8-51bf2f76838c"
+      },
+      "hash": "0ffc598da2d6fb9ae3269ed02adc49a998f4acd4bb8c163d88a76757ba663dd7"
+    },
+    {
+      "name": "policy-local-priority-on",
+      "batch": {
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "2c3e71d6-431e-533c-aa67-18f6ab581b0d",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 2,
+            "source_key": "edge_main",
+            "source_sequence": 107,
+            "occurred_at": "2026-11-06T12:10:00.000000Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "d6d68821-ddca-5f2a-96d8-3750abe8d4a6",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "rule_version": 1,
+              "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "scheduled_for": "2026-11-06T12:00:00.000000Z",
+              "decided_at": "2026-11-06T12:10:00.000000Z",
+              "rule_uuid": "00000000-0000-4000-8000-000000000207",
+              "action": {
+                "action_key": "set_state",
+                "actuator_key": "led_lamp",
+                "target_state": 1
+              },
+              "reason": "local_priority",
+              "proof": {
+                "kind": "local_priority",
+                "change_uuid": "00000000-0000-4000-8000-000000000102"
+              },
+              "execution_uuid": "d6d68821-ddca-5f2a-96d8-3750abe8d4a6"
+            }
+          }
+        ],
+        "batch_uuid": "ba8991d7-2a70-56af-ad6d-b4ac97eba561"
+      },
+      "hash": "9655812d1f706d9730773fe87af731c00ff6b511f476058b31e0931510823456"
+    },
+    {
+      "name": "policy-authority-changed-timed",
+      "batch": {
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "d43bb1ff-010b-5b0f-b458-feae101a3b64",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 2,
+            "source_key": "edge_main",
+            "source_sequence": 108,
+            "occurred_at": "2026-11-06T12:10:00.000000Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "9eb86ee1-c8fb-5834-b98d-8518dc0db624",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "rule_version": 1,
+              "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "scheduled_for": "2026-11-06T12:00:00.000000Z",
+              "decided_at": "2026-11-06T12:10:00.000000Z",
+              "rule_uuid": "00000000-0000-4000-8000-000000000208",
+              "action": {
+                "action_key": "run_for",
+                "actuator_key": "fan",
+                "duration_seconds": 2
+              },
+              "reason": "authority_changed",
+              "proof": {
+                "kind": "authority_changed",
+                "requested_change_uuid": "00000000-0000-4000-8000-000000000101",
+                "observed_change_uuid": "00000000-0000-4000-8000-000000000103"
+              },
+              "execution_uuid": "9eb86ee1-c8fb-5834-b98d-8518dc0db624"
+            }
+          }
+        ],
+        "batch_uuid": "ff427209-17a5-5b3c-9100-3100ef71ccd7"
+      },
+      "hash": "ada454b3b763ae9b542a6bf8b512871a58d0b7ba9d84f9d99706e92ca68053e8"
+    },
+    {
+      "name": "policy-external-hold-off",
+      "batch": {
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "60c07887-40a0-54b1-8811-90d893694c1b",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 2,
+            "source_key": "edge_main",
+            "source_sequence": 109,
+            "occurred_at": "2026-11-06T12:10:00.000000Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "c62a26a5-d7bb-56a0-97a0-0dba73933de2",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "rule_version": 1,
+              "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "scheduled_for": "2026-11-06T12:00:00.000000Z",
+              "decided_at": "2026-11-06T12:10:00.000000Z",
+              "rule_uuid": "00000000-0000-4000-8000-000000000209",
+              "action": {
+                "action_key": "set_state",
+                "actuator_key": "water_pump",
+                "target_state": 0
+              },
+              "reason": "external_hold",
+              "proof": {
+                "kind": "external_hold",
+                "hold": {
+                  "actuator_key": "water_pump",
+                  "command_uuid": "00000000-0000-4000-8000-000000000104",
+                  "updated_at": "2026-11-06T12:09:00.000Z",
+                  "hold_until": "2026-11-06T12:14:00.000Z"
+                }
+              },
+              "execution_uuid": "c62a26a5-d7bb-56a0-97a0-0dba73933de2"
+            }
+          }
+        ],
+        "batch_uuid": "8a388219-4f09-58a4-b1bc-32082500bc36"
+      },
+      "hash": "b6eb0ec6bab59dcb7935f8a24e1b79754605b4ae1b50d82bb32212a276145877"
+    },
+    {
+      "name": "policy-global-hold-dose",
+      "batch": {
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "59b46992-7329-5811-a343-8999db516ecb",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 2,
+            "source_key": "edge_main",
+            "source_sequence": 110,
+            "occurred_at": "2026-11-06T12:10:00.000000Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "8ae7c13e-68d3-5abe-a477-3d20ccb865da",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "rule_version": 1,
+              "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "scheduled_for": "2026-11-06T12:00:00.000000Z",
+              "decided_at": "2026-11-06T12:10:00.000000Z",
+              "rule_uuid": "00000000-0000-4000-8000-000000000210",
+              "action": {
+                "action_key": "nutrient_dose",
+                "actuator_key": "flora_grow_pump",
+                "nutrient_key": "flora_grow",
+                "amount_ml": "1.250"
+              },
+              "reason": "external_hold",
+              "proof": {
+                "kind": "external_hold",
+                "hold": {
+                  "actuator_key": "*",
+                  "command_uuid": "00000000-0000-4000-8000-000000000105",
+                  "updated_at": "2026-11-06T12:09:00.000000Z",
+                  "hold_until": "2026-11-06T12:14:00.000000Z"
+                }
+              },
+              "execution_uuid": "8ae7c13e-68d3-5abe-a477-3d20ccb865da"
+            }
+          }
+        ],
+        "batch_uuid": "0e5a333b-5c48-5bad-9ce1-f4976c37ab3f"
+      },
+      "hash": "6763af791b759fbb35301d49d7054b726c35bf8ba6ae687124e596e374fdd41c"
+    },
+    {
+      "name": "policy-local-priority-off",
+      "batch": {
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "179e4b54-e59c-59a1-9cdf-fb4b35207fa6",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 2,
+            "source_key": "edge_main",
+            "source_sequence": 111,
+            "occurred_at": "2026-11-06T12:10:00.000000Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "bb1aae36-cffe-588d-bc08-81ca2d6c6ab3",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "rule_version": 1,
+              "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "scheduled_for": "2026-11-06T12:00:00.000000Z",
+              "decided_at": "2026-11-06T12:10:00.000000Z",
+              "rule_uuid": "00000000-0000-4000-8000-000000000211",
+              "action": {
+                "action_key": "set_state",
+                "actuator_key": "water_pump",
+                "target_state": 0
+              },
+              "reason": "local_priority",
+              "proof": {
+                "kind": "local_priority",
+                "change_uuid": "00000000-0000-4000-8000-000000000102"
+              },
+              "execution_uuid": "bb1aae36-cffe-588d-bc08-81ca2d6c6ab3"
+            }
+          }
+        ],
+        "batch_uuid": "2be94123-3d86-5bfc-ae16-7358fea812ca"
+      },
+      "hash": "6bc7f6bd63ecf94b4b7bda53daad446807c46104c517cf6b519c637f0112e661"
+    },
+    {
+      "name": "policy-authority-changed-off",
+      "batch": {
+        "payload_version": 2,
+        "device_key": "edge_main",
+        "events": [
+          {
+            "event_uuid": "29de544e-63e1-59f2-bf2b-0b381559753d",
+            "event_type": "automation.occurrence_omitted",
+            "payload_version": 2,
+            "source_key": "edge_main",
+            "source_sequence": 112,
+            "occurred_at": "2026-11-06T12:10:00.000000Z",
+            "aggregate_type": "automation_execution",
+            "aggregate_key": "9da16d80-10d8-589a-826d-e014e6e3b841",
+            "correlation_uuid": null,
+            "causation_uuid": null,
+            "payload": {
+              "rule_version": 1,
+              "definition_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "snapshot_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "scheduled_for": "2026-11-06T12:00:00.000000Z",
+              "decided_at": "2026-11-06T12:10:00.000000Z",
+              "rule_uuid": "00000000-0000-4000-8000-000000000212",
+              "action": {
+                "action_key": "set_state",
+                "actuator_key": "water_pump",
+                "target_state": 0
+              },
+              "reason": "authority_changed",
+              "proof": {
+                "kind": "authority_changed",
+                "requested_change_uuid": "00000000-0000-4000-8000-000000000101",
+                "observed_change_uuid": "00000000-0000-4000-8000-000000000103"
+              },
+              "execution_uuid": "9da16d80-10d8-589a-826d-e014e6e3b841"
+            }
+          }
+        ],
+        "batch_uuid": "200e2306-4a38-564c-91d6-1c4803554719"
+      },
+      "hash": "2c64219be6c2f6d8bd081309ab2c6360dd9aacc8b00251052e13ae9e84cd13d5"
     }
   ]
 }

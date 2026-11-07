@@ -1,5 +1,85 @@
 # HydroBox — Estado actual
 
+## Productor de descartes listo para revisión/push — 2026-11-06
+
+Proveedor Web8e1dc41252a969bfa11b96915d79e1c2c59e67a4 publicado con CI42344026226
+SUCCESS; runner Desktop ec22f3c CI42342343223 SUCCESS. Nuevo consumidor/productor
+LOCAL sin commit: mismos journal/planner/escritor/outbox/Sync, Core12/SQLite14
+intactos. Decisión/envío pendiente atómicos; recuperación indexada acotada; espera
+causal antes de LIMIT; no replay/ACK/actuación por publicar historia. Detalles en
+DESKTOP_CALENDAR_POLICY_SYNC_DESIGN.md. Sin otro servicio/DB/worker/transporte.
+
+Evidencia final:856 Edge enumeradas: Windows800 PASS/56 skips112.010s yLinux846
+PASS/10 skips23.281s. Dieciséis root pin/drift PASS2.318s,21 comprobaciones comunes
+PASS (20 mirrors + Mobile28 operaciones). PHP844/6863 yMariaDB17/244 por plataforma
+PASS. Logs .artifacts/policy-*20261106.log. Corregidos fixtures de índice/UUID e
+inventario Linux; no relajar guardas ni límites. Pruebas iniciales Windows sin
+permisos detenidas por PID verificado, repetición autorizada PASS. Sin test en vuelo.
+
+Última cuota59%5h/94% semanal, DEC-099 normal. C02 Web/infra/c02 permanece local
+separado sin commit. Próximo tras review/commit/push: verificar CI propia y componer
+feed/tick en worker existente con pruebas simuladas, sin nuevo scheduler. #27/A17
+OPEN; retención30d confirmados/nunca pendientes, cámara/HIL/acciones restantes y
+aceptación siguen pendientes. A19–A21 después de Desktop. No despliegue/DB real.
+
+
+## Proveedor de descartes verificado — 2026-11-06
+
+Web8e1dc41252a969bfa11b96915d79e1c2c59e67a4 CI42344026226 SUCCESS (backend y
+frontend), comprobada por SHA. Ecosystem Desktop se fija localmente a ese SHA;
+21 comprobaciones (20 mirrors + manifiesto) incluyendo schema/fixtures policy. Siguiente productor en journal/
+outbox/Sync existentes, luego pruebas antes de push consumidor. C02 intacto aparte.
+
+## Proveedor publicado; CI por identificar — 2026-11-06
+
+Web8e1dc41252a969bfa11b96915d79e1c2c59e67a4 PUBLICADO origin/feature-valencia,
+push exit0 y ls-remote exacto. CI propia42344026226 IN_PROGRESS identificada por SHA (primera consulta devolvió[]).
+Siguiente READ gh run view42344026226, no repush.
+C02 infra separado intacto. Este estado post-push se conserva local para el
+siguiente checkpoint funcional Desktop; no bucle documental de publicaciones.
+
+## Proveedor de descartes listo para push — 2026-11-06
+
+Web8e1dc41252a969bfa11b96915d79e1c2c59e67a4 commit local revisado:16 archivos,
+contratos/receptor/tests/AGENTS/README solamente. C02 infra preexistente sigue
+sin seguimiento/excluido. Pruebas844Laravel/17MariaDBWin+17Linux PASS abajo.
+Push ordinario autorizado a origin/feature-valencia; después registrar SHA remoto
+Y CI propia. No afirmar CI hasta terminar. Consumidor Desktop permanece local;
+no fijar proveedor antiguo para estos mirrors ni publicar productor antes de CI.
+
+## Historial de descartes por política en verificación — 2026-11-06
+
+Runner Desktop ec22f3ccafd1fa8bc8f607307f13b081b494425f publicado: CI propia
+42342343223 SUCCESS, comprobada por SHA. Ya no pendiente; detalle histórico abajo.
+Cuota normal DEC-099 restaurada, última lectura76%5h/96% semanal; no excepción C02.
+
+Unidad LOCAL sin commit: diseño DESKTOP_CALENDAR_POLICY_SYNC_DESIGN.md; DTO/schema/
+fixtures PHP+Python; receptor Web en misma Sync2/Core12, sin otra API/tabla/migration.
+12 positivos/100 negativos;25 batches conservan13 anteriores. Python16 PASS0.056s;
+Laravel844/6863 PASS32.82s; MariaDBWindows17/244 PASS9.65s con carreras/rollback.
+Pint/syntax/diff PASS. LinuxMariaDB17/244 PASS72.09s con mismos límites;
+warning cache Pest readonly sin afectar exit0. Fixtures limpiadas por ownership.
+Log workspace .artifacts/policy-mariadb-linux-20261106.log.
+Full Laravel en .artifacts/policy-laravel-full-20261106.log. Dos índices erróneos
+en nuevas pruebas corregidos antes del PASS final, sin cambiar las protecciones.
+
+Web código/contratos/tests/AGENTS listos para review; Web/infra C02 preexistente
+se conserva local y EXCLUIDO. Desktop mirrors+DTO sin pin/publicación aún: publicar
+proveedor Web y CI, luego pin consumidor y productor journal/outbox/Sync original.
+Runner aún sin composición; sin cámara/hardware/DB persistente/VM tocados.
+#27 OPEN; retención30d confirmados/nunca pendientes aún por implementar.
+
+## Runner publicado; CI propia pendiente — 2026-11-06
+
+Desktop a6f5bed + checkpoint ec22f3ccafd1fa8bc8f607307f13b081b494425f publicados
+a origin/feature/db-v2; ls-remote coincide exactamente. Git push exit0. CI propia42342343223 IN_PROGRESS comprobada por ec22f3c.
+No atribuir resultado hasta terminar. No usar verde17c0636 como si verificara el runner. Contexto
+post-push queda local y acompañará la siguiente unidad funcional, sin bucle de
+push documental. Diseño concreto en DESKTOP_CALENDAR_POLICY_SYNC_DESIGN.md, variantes cerradas
+payload2/Core12 sin nueva migration. Preparación de contrato/receptor por delante
+del productor. C02 separado y #27 OPEN.
+
+
 ## Reanudación normal de #27 — 2026-11-06
 
 Usuario restauró tokens y revocó expresamente la excepción C02: DEC-099 normal.

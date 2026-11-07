@@ -653,6 +653,15 @@ ejecución Linux/DB ni cierre de fase.
 
 ### Fase 31 — Pulido técnico — ACTUAL / AUDITORÍA PENDIENTE
 
+Checkpoint2026-11-06: historial policy del runner preparado en Sync existente.
+Proveedor Web8e1dc41 publicado/CI SUCCESS; productor local856 Edge por plataforma
+PASS, sin schema/worker/DB nuevos. Espera causal antes de LIMIT, recuperación
+indexada y metadata sin replay/ACK físico. Siguiente composición de feed/tick
+al worker existente, después de CI del consumidor. Retención30d confirmados,
+cámara/HIL/acciones restantes y aceptación pendientes; A19–A21 tras Desktop.
+Ver DESKTOP_CALENDAR_POLICY_SYNC_DESIGN.md y CURRENT_STATE para estado exacto.
+
+
 Política de cuentas B aceptada DEC-089: Web abf4922 publicado protege bajas
 lógicas/último admin concurrente y aprobación con membresía atómica explícita.
 Web df73bfc publicado/CI39722815597 verde ambos: perfil/password propios,

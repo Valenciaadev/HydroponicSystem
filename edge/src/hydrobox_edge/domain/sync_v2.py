@@ -5,6 +5,7 @@ from uuid import NAMESPACE_URL, uuid5
 from . import sync_v1 as v1
 from .automation_omission import EVENT_TYPE, validate_omission
 from .automation_omission_v2 import validate_omission as validate_timed_omission
+from .automation_policy_omission import REASONS as POLICY_REASONS, validate_policy_omission
 
 
 def batch_uuid_for(device_key: str, event_uuids: Sequence[str]) -> str:
@@ -29,7 +30,11 @@ def validate_event(event: Mapping, *, device_key: str) -> None:
     if type(sequence) is not int or not 1 <= sequence <= v1.MAX_SEQUENCE:
         v1._invalid("source_sequence outside supported range")
     body = event["payload"]
-    (validate_timed_omission if event['payload_version'] == 2 else validate_omission)(body)
+    if event['payload_version'] == 2:
+        reason = body.get('reason') if isinstance(body, Mapping) else None
+        (validate_policy_omission if type(reason) is str and reason in POLICY_REASONS else validate_timed_omission)(body)
+    else:
+        validate_omission(body)
     if (event["aggregate_type"] != "automation_execution" or event["aggregate_key"] != body["execution_uuid"]
             or event["occurred_at"] != body["decided_at"] or event["correlation_uuid"] != body.get("winner_command_uuid")
             or event["causation_uuid"] is not None):

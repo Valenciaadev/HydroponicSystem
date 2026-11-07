@@ -11,11 +11,12 @@ from ..domain.sync_v1 import batch_uuid_for, event_uuid_for, validate_batch
 from ..domain import sync_v2
 from ..domain import automation_omission as omission
 from ..domain import automation_omission_v2 as timed_omission
+from ..domain import automation_policy_omission as policy_omission
 from ..domain.command_registration import LOCAL_ORIGINS, validate_receipt
 from ..domain import control_authority as authority
 from ..ports.event_store import EventStore
 from .command_rejections import original_rejection, rejection_key
-from .automation_omissions import original_omission, original_timed_omission
+from .automation_omissions import original_omission, original_timed_omission, original_policy_omission
 from .automation_conflicts import original_conflict_omission
 
 
@@ -128,6 +129,7 @@ class SyncV1EventMapper:
             if topic == "telemetry_batch":
                 return self._telemetry(item, payload, telemetry_items)
             mapping = {
+                policy_omission.OUTBOX_TOPIC: self._automation_policy_omission,
                 timed_omission.OUTBOX_TOPIC: self._automation_duration_conflict,
                 omission.OUTBOX_TOPIC: self._automation_omission,
                 "command_received": self._command_received,
@@ -146,6 +148,15 @@ class SyncV1EventMapper:
             raise ProtocolViolation(
                 f"Edge outbox payload for {topic} is incomplete"
             ) from error
+
+    def _automation_policy_omission(self, item: Mapping[str, Any], payload: Mapping[str, Any]) -> Mapping[str, Any]:
+        original = original_policy_omission(self._store, payload['execution_uuid'],
+            site_key=self._site_key, device_key=self._device_key, require_receipts=True)
+        if payload != original or item['idempotency_key'] != policy_omission.omission_key(original['execution_uuid']):
+            raise StoreError('policy omission outbox differs from its original decision')
+        return {**self._event(item, event_type=policy_omission.EVENT_TYPE, aggregate_type='automation_execution',
+            aggregate_key=original['execution_uuid'], correlation_uuid=None,
+            payload=original, occurred_at=original['decided_at']), 'payload_version': policy_omission.PAYLOAD_VERSION}
 
     def _automation_omission(self, item: Mapping[str, Any], payload: Mapping[str, Any]) -> Mapping[str, Any]:
         original = original_omission(self._store, payload["execution_uuid"], site_key=self._site_key,

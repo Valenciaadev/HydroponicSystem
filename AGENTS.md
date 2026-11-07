@@ -39,6 +39,16 @@ AUDIT → DESIGN → IMPLEMENT → TEST → VERIFY → COMMIT → CHECKPOINT →
 
 No hacer commit ni push sin el alcance/autorización correspondiente. No ejecutar migraciones destructivas ni borrar cambios locales. Revisar diff y staging explícito; nunca asumir que `git add .` es seguro.
 
+## Historial de descartes por política — 2026-11-06
+
+Web8e1dc41 receptor Sync2/Core12 publicado y CI SUCCESS. Productor local en mismos
+planner/journal/outbox/Sync verificado856 Edge por plataforma; variante cerrada
+por razón, acción/proof/tiempo originales y autoridad causal antes del LIMIT.
+SQLite14/Core12 intactos; no comando/ACK físico ni otra API/cola/worker. Runner
+preparado publicado ec22f3c/CI SUCCESS aún sin composición global. Ver diseño
+DESKTOP_CALENDAR_POLICY_SYNC_DESIGN.md y CURRENT_STATE para SHA/CI propia y siguiente.
+Retención30d confirmados/nunca pendientes permanece requisito no implementado.
+
 ## Stack y límites actuales
 
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.
