@@ -73,7 +73,7 @@ class HealthMonitor:
         serial = self._components.get("serial")
         remote_components = [
             self._components[name]
-            for name in ("message_bus", "central_api")
+            for name in ("message_bus", "central_api", "sync", "command_feed", "policy_feed", "central_feed")
             if name in self._components
         ]
         if not remote_components and "remote" in self._components:

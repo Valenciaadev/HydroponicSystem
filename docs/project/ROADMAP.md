@@ -653,6 +653,13 @@ ejecución Linux/DB ni cierre de fase.
 
 ### Fase 31 — Pulido técnico — ACTUAL / AUDITORÍA PENDIENTE
 
+Checkpoint2026-11-07: fallo permanente API/MQTT no termina núcleo local;
+Sync/feeds preservan pendientes y health degraded_remote conserva readiness
+local.877 Edge/plataforma PASS sin ampliar timeout/tareas/esquema. Siguiente
+clasificación de ProtocolViolation remoto/local; retención30d confirmados sin
+purgar pendientes/cámara/HIL/dosing/aceptación siguen pendientes. #27 OPEN.
+
+
 Checkpoint2026-11-07: feed/tick compuestos LOCALMENTE en ciclos existentes,869 Edge
 por plataforma PASS. Misma cantidad de tareas, copia recibida al final, calendar
 admitido con API caída y restart sin COMMAND repetido. No HIL/serial real ni

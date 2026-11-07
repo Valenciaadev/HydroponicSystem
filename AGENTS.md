@@ -58,6 +58,15 @@ de tareas. Flujo offline/restart simulado sin COMMAND duplicado ni ACK inventado
 Serial real/HIL y aislamiento de fallo remoto permanente antes de aceptación
 siguen pendientes. Ver DESKTOP_CALENDAR_RUNTIME_COMPOSITION.md y CURRENT_STATE.
 
+## Aislamiento remoto preparado — 2026-11-07
+
+Solo PermanentAdapterError API/MQTT/Synch/feeds queda contenido con diagnóstico
+y pendientes conservados; núcleo local sigue ready/degraded_remote. Supervisor
+serial conserva default fatal; store/cleanup/Protocol/Conflict/bugs NO se absorben.
+877 Edge/plataforma PASS. Close usa primitivo de cancelación existente y mismo
+límite. Ver DESKTOP_REMOTE_FAILURE_ISOLATION.md; clasificar protocolo remoto vs
+local aún pendiente antes de aceptación. No nuevas tareas ni contratos/SQL.
+
 ## Stack y límites actuales
 
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.

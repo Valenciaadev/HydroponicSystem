@@ -34,9 +34,13 @@ class AdapterSupervisor:
         stable_window_ms: int = 5_000,
         operation_timeout_seconds: float = 3.0,
         close_timeout_seconds: float = 3.0,
+        isolate_permanent_failure: bool = False,
     ):
         if any(not math.isfinite(value) or value <= 0 for value in (operation_timeout_seconds, close_timeout_seconds)):
             raise ValueError("adapter timeouts must be finite and positive")
+        if type(isolate_permanent_failure) is not bool:
+            raise ValueError('permanent failure isolation must be explicit')
+        self._isolate_permanent_failure = isolate_permanent_failure
         self._component = component
         self._adapter = adapter
         self._clock = clock
@@ -58,6 +62,7 @@ class AdapterSupervisor:
         while not stop.is_set():
             self._health.update(self._component, ComponentState.STARTING, "CONNECTING")
             connected_at: int | None = None
+            permanent_failure = False
             try:
                 if not await _operation_or_stop(self._adapter.connect(), stop, self._operation_timeout_seconds):
                     break
@@ -69,7 +74,9 @@ class AdapterSupervisor:
                 await _operation_or_stop(self._adapter.wait_until_disconnected(), stop)
             except PermanentAdapterError:
                 self._health.update(self._component, ComponentState.FAILED, "PERMANENT_ERROR")
-                return
+                if not self._isolate_permanent_failure:
+                    return
+                permanent_failure = True
             except TransientAdapterError:
                 self._health.update(self._component, ComponentState.OFFLINE, "TRANSIENT_ERROR")
             except asyncio.TimeoutError:
@@ -81,13 +88,20 @@ class AdapterSupervisor:
                 raise
             finally:
                 try:
-                    await asyncio.wait_for(self._adapter.close(), timeout=self._close_timeout_seconds)
+                    # Own cleanup with the same cancellation-safe primitive as
+                    # connect/wait; wait_for can lose a simultaneous cancel on 3.10.
+                    await _operation_or_stop(self._adapter.close(), asyncio.Event(), self._close_timeout_seconds)
                 except Exception:
                     # Never reconnect when cleanup failed: there may still be
                     # an owner of the transport. Surface the failure safely.
                     self._health.update(self._component, ComponentState.FAILED, "CLEANUP_FAILED")
                     raise
 
+            if permanent_failure:
+                # Cleanup completed first. Hold only this remote component;
+                # no reconnect storm, credential fallback or local-owner exit.
+                await stop.wait()
+                break
             if stop.is_set():
                 break
             if connected_at is not None:

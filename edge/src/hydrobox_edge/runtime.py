@@ -8,7 +8,7 @@ import logging
 from typing import Protocol
 
 from .bootstrap import EdgeResources
-from .domain.errors import EdgeError, RateLimitedError, TransientAdapterError
+from .domain.errors import AuthenticationError, EdgeError, PermanentAdapterError, RateLimitedError, TransientAdapterError
 from .domain.automation_planning import CalendarClockUnavailable
 from .health import ComponentState, HealthMonitor
 from .ports.clock import Clock
@@ -16,6 +16,7 @@ from .ports.clock import Clock
 
 _SYNC_LOG = logging.getLogger("hydrobox_edge.sync")
 _CALENDAR_LOG = logging.getLogger('hydrobox_edge.automations')
+_REMOTE_LOG = logging.getLogger('hydrobox_edge.remote')
 
 
 class RuntimeFailure(EdgeError):
@@ -134,6 +135,9 @@ class SyncWorker:
                 result = await self._coordinator.flush_once()
             except TransientAdapterError:
                 self._observe_retry(self._coordinator.last_retry_attempts)
+            except PermanentAdapterError as error:
+                await _hold_remote_failure(stop, self._health, 'sync', error)
+                return
             else:
                 self._observe_result(result)
             await _sleep_or_stop(self._clock, stop, self._interval_ms)
@@ -169,7 +173,8 @@ class SyncWorker:
 
 class CatchUpWorker:
     def __init__(
-        self, *, coordinator, clock: Clock, backoff, interval_ms: int = 1_000
+        self, *, coordinator, clock: Clock, backoff, interval_ms: int = 1_000,
+        health: HealthMonitor | None = None, health_component: str = 'central_feed',
     ):
         if type(interval_ms) is not int or interval_ms < 100:
             raise ValueError("catch-up interval must be at least 100 ms")
@@ -177,6 +182,8 @@ class CatchUpWorker:
         self._clock = clock
         self._backoff = backoff
         self._interval_ms = interval_ms
+        self._health = health
+        self._health_component = health_component
 
     async def run(self, stop: asyncio.Event) -> None:
         while not stop.is_set():
@@ -195,6 +202,9 @@ class CatchUpWorker:
                 )
             except TransientAdapterError:
                 delay_ms = self._backoff.next_delay_ms()
+            except PermanentAdapterError as error:
+                await _hold_remote_failure(stop, self._health, self._health_component, error)
+                return
             await _sleep_or_stop(self._clock, stop, delay_ms)
 
 
@@ -269,6 +279,14 @@ class SmartRuleWorker:
             except TransientAdapterError:
                 pass
             await _sleep_or_stop(self._clock, stop, self._interval_ms)
+
+
+async def _hold_remote_failure(stop: asyncio.Event, health: HealthMonitor | None, component: str, error: PermanentAdapterError) -> None:
+    detail = 'REMOTE_AUTH_REQUIRED' if isinstance(error, AuthenticationError) else 'REMOTE_INTERVENTION_REQUIRED'
+    if health is not None:
+        health.update(component, ComponentState.FAILED, detail)
+    _REMOTE_LOG.error({'event': 'remote.intervention_required', 'component': component, 'detail_code': detail})
+    await stop.wait()
 
 
 async def _sleep_or_stop(clock: Clock, stop: asyncio.Event, milliseconds: int) -> None:

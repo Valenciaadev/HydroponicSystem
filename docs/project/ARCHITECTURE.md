@@ -2,6 +2,14 @@
 
 Actualizado:2026-11-07
 
+Fallos remotos permanentes contenidos localmente: API/bus cierran su adapter y
+esperan intervención sin terminar serial/store/runner, sin reconexión automática
+ni fallback. Sync/feeds conservan pendientes y health marca DEGRADED_REMOTE con
+readiness local. Store/cleanup/bugs/conflicto/protocolo siguen críticos.877 Edge
+por plataforma PASS, sin nuevas tareas/tablas/esquema. Composición4397c69 local;
+Siguiente clasificación de respuesta remota inválida vs corrupción local. Ver
+DESKTOP_REMOTE_FAILURE_ISOLATION.md y CURRENT_STATE para SHA/CI propios.
+
 Composición local de calendarios verificada869 Edge por plataforma: misma tarea
 smart-rule-feed para ambos catálogos, recepción UTC al terminar última página y
 CommandRecoveryWorker existente llama al runner hasta1Hz monotónico, sin scans

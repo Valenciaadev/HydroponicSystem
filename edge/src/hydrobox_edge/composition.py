@@ -144,6 +144,7 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             adapter=MqttMessageBusSession(
                 bus=message_bus, ingress=mqtt_ingress, store=resources.store
             ),
+            isolate_permanent_failure=True,
             clock=clock,
             health=resources.health,
             backoff=_backoff(resources),
@@ -170,6 +171,7 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
         components["central-api"] = AdapterSupervisor(
             component="central_api",
             adapter=api,
+            isolate_permanent_failure=True,
             clock=clock,
             health=resources.health,
             backoff=_backoff(resources),
@@ -190,6 +192,7 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             health=resources.health,
         )
         components["catch-up"] = CatchUpWorker(
+            health=resources.health, health_component='command_feed',
             coordinator=CatchUpCoordinator(
                 store=resources.store,
                 central_api=api,
@@ -201,6 +204,7 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             backoff=_sync_backoff(resources),
         )
         components["smart-rule-feed"] = CatchUpWorker(
+            health=resources.health, health_component='policy_feed',
             coordinator=ControlPolicyFeedCoordinator(
                 smart_rules=SmartRuleFeedCoordinator(store=resources.store, central_api=api),
                 automations=AutomationFeedCoordinator(store=resources.store, central_api=api, clock=clock),

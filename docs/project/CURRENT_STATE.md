@@ -1,5 +1,56 @@
 # HydroBox — Estado actual
 
+## Composición + aislamiento verificados, listos para publicar — 2026-11-07
+
+Desktop base publicada bca92c545cb5f66c2105660a2eb20c4ac6511b4e, CI42344923599
+SUCCESS por SHA. Nuevo4397c691c72736ff46de12c3a534eb36da55a000 local compone
+feed/tick sin nuevas tareas. Unidad posterior local de contención permanente
+lista para commit: configura aislamiento solo API/MQTT, Sync/feeds esperan
+intervención sin perder pendientes; núcleo local sigue live/ready con estado
+DEGRADED_REMOTE. StoreError/Protocol/Conflict/bugs y fallo cleanup siguen visibles.
+
+877 Edge enumeradas: Windows821 PASS/56 skips116.324s; Linux867 PASS/10 skips
+45.692s. Ocho nuevas,15 focales PASS0.943s y2 flujos PASS7.290s. Mismos timeouts;
+cancel/close simultáneos repro+fix con helper existente. Compile/diff PASS.
+Logs .artifacts/remote-*20261107.log. Sin tests en vuelo. Cuota34%5h/90% semanal.
+
+Tras revisión/staging/commit: publicar ambos commits propios juntos, contexto
+incluido, a origin/feature/db-v2 y registrar SHA remoto/CI inmediatamente. No
+atribuir la CI de bca92c5 a estos cambios. Después clasificar respuestas remotas
+inválidas en frontera HTTPS/feed sin absorber corrupción local. Retención30d
+confirmados/nunca pendientes, cámara/HIL/dosificación/aceptación siguen pendientes.
+#27 OPEN; A19–A21 después de Desktop. Web solo C02 infra local separado, Mobile limpio.
+
+
+## CI del productor confirmada — 2026-11-07
+
+Desktop bca92c545cb5f66c2105660a2eb20c4ac6511b4e CI42344923599 SUCCESS,
+comprobada por SHA. Composición4397c69 local y aislamiento remoto local se
+publicarán juntos tras la regresión en vuelo y su revisión/checkpoint. Sin
+push adelantado ni resultado de CI atribuido a esos cambios aún locales.
+
+## Aislamiento remoto implementado; regresión en vuelo — 2026-11-07
+
+Composición4397c691c72736ff46de12c3a534eb36da55a000 COMMIT LOCAL probado869
+por plataforma, aún sin push mientras CI bca92c5 siga pendiente. Unidad posterior
+LOCAL sin commit en lifecycle/runtime/health/composition: SOLO PermanentAdapterError
+remoto queda contenido, observable, sin reconectar ni confirmar pendientes. Store/
+serial/bugs/conflicto/protocolo mantienen falla explícita; no capturarlos en bloque.
+
+15 focales PASS0.943s;2 runtime/flujo PASS7.290s (incluye subcasos setup y auth),
+calendario cacheado admite una vez y núcleo sigue ready local/degraded_remote.
+Se encontró cancelación simultánea al close completado que dejaba supervisor en
+espera; cierre ahora usa _operation_or_stop existente y mismo timeout,15 PASS.
+Primera prueba quiet detenida solo por PID comprobado; diagnóstico20s reprodujo
+el caso, log .artifacts/remote-isolation-diagnostic-20261107.log. No ocultar incidentes.
+
+Suites finales en vuelo Windows session53733 yLinux68599; logs workspace
+.artifacts/remote-isolation-{windows,linux}-final-20261107.log. Esperar salida/exit
+antes de afirmar PASS. Diseño DESKTOP_REMOTE_FAILURE_ISOLATION.md. Sin secretos/
+hardware/DB real/VM/Web/Mobile/C02 afectados. Tras pruebas/diff/checkpoint y CI
+anterior: publicar commits locales juntos para evitar CI duplicada innecesaria.
+Cuota última38%5h/90% semanal; DEC-099 normal. #27 OPEN.
+
 ## Composición verificada; commit local siguiente — 2026-11-07
 
 869 Edge enumeradas: Windows813 PASS/56 skips120.242s; Linux859 PASS/10 skips
