@@ -237,6 +237,35 @@ class AutomationFeedTests(StoreFixture, unittest.IsolatedAsyncioTestCase):
         cursor = initialize_cursor(definition, received_at=datetime.fromisoformat(stamp.replace("Z", "+00:00")))
         self.assertIsNone(cursor.next_due_at)
 
+    async def test_injected_runtime_clock_is_read_only_after_the_last_calendar_page(self):
+        from hydrobox_edge.adapters.simulation import FakeClock
+        clock = FakeClock(NOW)
+        first, second = rule(1), rule(2)
+        for definition in (first, second):
+            definition['schedule'] = dict(schedule_type='once', once_at='2026-11-03T12:00:01.000000Z', misfire_grace_seconds=300)
+        class SlowApi(ScriptedApi):
+            async def fetch_automations(self, cursor, revision):
+                clock.advance_ms(1000)
+                return await super().fetch_automations(cursor, revision)
+        api = SlowApi(AutomationPage([first], 'next', 'a'*64), AutomationPage([second], None, 'a'*64))
+        await AutomationFeedCoordinator(store=self.store, central_api=api, clock=clock).pull_once()
+        with closing(sqlite3.connect(self.path)) as db:
+            stamps = [row[0] for row in db.execute('SELECT installed_at FROM automation_definitions_local')]
+        self.assertEqual(stamps, ['2026-11-03T12:00:02.000000Z']*2)
+        from hydrobox_edge.domain.automation_planning import initialize_cursor
+        cursor = initialize_cursor(first, received_at=clock.now_utc())
+        self.assertIsNone(cursor.next_due_at)
+
+    async def test_invalid_injected_receipt_clock_cannot_replace_the_cached_catalog(self):
+        from types import SimpleNamespace
+        self.install([rule()])
+        before = self.snapshot()
+        clock = SimpleNamespace(now_utc=lambda: datetime(2026, 11, 3, 12, 1))
+        api = ScriptedApi(AutomationPage([rule(2)], None, 'b'*64))
+        with self.assertRaises(ValueError):
+            await AutomationFeedCoordinator(store=self.store, central_api=api, clock=clock).pull_once()
+        self.assertEqual(self.snapshot(), before)
+
     async def test_valid_not_modified_preserves_copy_and_journal(self):
         self.install([rule()])
         before = self.snapshot()

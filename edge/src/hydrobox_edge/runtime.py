@@ -9,11 +9,13 @@ from typing import Protocol
 
 from .bootstrap import EdgeResources
 from .domain.errors import EdgeError, RateLimitedError, TransientAdapterError
+from .domain.automation_planning import CalendarClockUnavailable
 from .health import ComponentState, HealthMonitor
 from .ports.clock import Clock
 
 
 _SYNC_LOG = logging.getLogger("hydrobox_edge.sync")
+_CALENDAR_LOG = logging.getLogger('hydrobox_edge.automations')
 
 
 class RuntimeFailure(EdgeError):
@@ -197,13 +199,20 @@ class CatchUpWorker:
 
 
 class CommandRecoveryWorker:
-    def __init__(self, *, coordinator, link, clock: Clock, interval_ms: int = 250):
+    def __init__(self, *, coordinator, link, clock: Clock, interval_ms: int = 250,
+                 calendar_runner=None, calendar_interval_ms: int = 1000):
         if type(interval_ms) is not int or interval_ms < 10:
             raise ValueError("command recovery interval must be at least 10 ms")
+        if type(calendar_interval_ms) is not int or calendar_interval_ms < 100:
+            raise ValueError('calendar interval must be at least 100 ms')
         self._coordinator = coordinator
         self._link = link
         self._clock = clock
         self._interval_ms = interval_ms
+        self._calendar_runner = calendar_runner
+        self._calendar_interval_ms = calendar_interval_ms
+        self._next_calendar_ms = None
+        self._calendar_clock_blocked = False
 
     async def run(self, stop: asyncio.Event) -> None:
         while not stop.is_set():
@@ -213,6 +222,21 @@ class CommandRecoveryWorker:
                     await self._coordinator.recover_pending()
                 except TransientAdapterError:
                     pass
+                else:
+                    if (self._calendar_runner is not None and not stop.is_set()
+                            and (self._next_calendar_ms is None or self._clock.monotonic_ms() >= self._next_calendar_ms)):
+                        try:
+                            await self._calendar_runner.tick()
+                        except CalendarClockUnavailable:
+                            if not self._calendar_clock_blocked:
+                                _CALENDAR_LOG.warning({'event': 'automations.clock_unavailable'})
+                            self._calendar_clock_blocked = True
+                        else:
+                            if self._calendar_clock_blocked:
+                                _CALENDAR_LOG.info({'event': 'automations.clock_recovered'})
+                            self._calendar_clock_blocked = False
+                        finally:
+                            self._next_calendar_ms = self._clock.monotonic_ms() + self._calendar_interval_ms
             await _sleep_or_stop(self._clock, stop, self._interval_ms)
 
 

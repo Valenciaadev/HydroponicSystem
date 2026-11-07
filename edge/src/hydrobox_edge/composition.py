@@ -15,6 +15,9 @@ from .adapters.simulation import (
     SystemClock,
 )
 from .application.catch_up_coordinator import CatchUpCoordinator
+from .application.automation_feed import AutomationFeedCoordinator
+from .application.automation_runner import AutomationRunner
+from .application.control_policy_feed import ControlPolicyFeedCoordinator
 from .application.command_coordinator import CommandCoordinator
 from .application.desktop_command_ingress import DesktopCommandIngress
 from .application.local_snapshot_source import EdgeLocalSnapshotSource
@@ -103,7 +106,9 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
         )
         command_ingress = DesktopCommandIngress(coordinator)
         components["command-recovery"] = CommandRecoveryWorker(
-            coordinator=coordinator, link=link, clock=clock
+            coordinator=coordinator, link=link, clock=clock,
+            calendar_runner=AutomationRunner(store=resources.store, coordinator=coordinator,
+                clock=clock, site_key=config.site_id, device_key=config.device_id),
         )
         components["smart-rules"] = SmartRuleWorker(
             runner=SmartRuleRunner(
@@ -196,9 +201,9 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             backoff=_sync_backoff(resources),
         )
         components["smart-rule-feed"] = CatchUpWorker(
-            coordinator=SmartRuleFeedCoordinator(
-                store=resources.store,
-                central_api=api,
+            coordinator=ControlPolicyFeedCoordinator(
+                smart_rules=SmartRuleFeedCoordinator(store=resources.store, central_api=api),
+                automations=AutomationFeedCoordinator(store=resources.store, central_api=api, clock=clock),
             ),
             clock=clock,
             backoff=_sync_backoff(resources),

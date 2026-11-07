@@ -653,6 +653,13 @@ ejecución Linux/DB ni cierre de fase.
 
 ### Fase 31 — Pulido técnico — ACTUAL / AUDITORÍA PENDIENTE
 
+Checkpoint2026-11-07: feed/tick compuestos LOCALMENTE en ciclos existentes,869 Edge
+por plataforma PASS. Misma cantidad de tareas, copia recibida al final, calendar
+admitido con API caída y restart sin COMMAND repetido. No HIL/serial real ni
+ACK ficticio. Siguiente aislamiento de fallo remoto permanente y continuidad
+antes de aceptar A17; #27 sigue OPEN. Ver DESKTOP_CALENDAR_RUNTIME_COMPOSITION.md.
+
+
 Checkpoint2026-11-06: historial policy del runner preparado en Sync existente.
 Proveedor Web8e1dc41 publicado/CI SUCCESS; productor local856 Edge por plataforma
 PASS, sin schema/worker/DB nuevos. Espera causal antes de LIMIT, recuperación

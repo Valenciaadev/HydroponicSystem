@@ -1,6 +1,14 @@
 # HydroBox — Arquitectura
 
-Actualizado:2026-11-06
+Actualizado:2026-11-07
+
+Composición local de calendarios verificada869 Edge por plataforma: misma tarea
+smart-rule-feed para ambos catálogos, recepción UTC al terminar última página y
+CommandRecoveryWorker existente llama al runner hasta1Hz monotónico, sin scans
+solapados/tarea nueva. Runtime simulado continúa calendario con API caída y no
+repite COMMAND al reiniciar. Sin ACK ficticio ni serial real. Auditoría siguiente:
+aislar fallos remotos permanentes del núcleo local conservando StoreError visible.
+Estado/SHA/CI en CURRENT_STATE; ver DESKTOP_CALENDAR_RUNTIME_COMPOSITION.md.
 
 Historial de descartes por política preparado en MISMA Sync2/Core12/SQLite14.
 Web8e1dc41 publicado/CI SUCCESS; productor Desktop local verificado856 Edge por

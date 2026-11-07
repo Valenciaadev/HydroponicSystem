@@ -1,5 +1,61 @@
 # HydroBox — Estado actual
 
+## Composición verificada; commit local siguiente — 2026-11-07
+
+869 Edge enumeradas: Windows813 PASS/56 skips120.242s; Linux859 PASS/10 skips
+47.997s. Trece casos nuevos y flujo real de lifecycle con API/serial simuladas:
+descarga completa→caída API→COMMAND único→restart con cache/API disabled sin
+COMMAND repetido. Simulador no produce ACK: permanece received explícitamente.
+Las ocho tareas runtime siguen siendo las mismas. No proceso/scheduler/DB nuevos.
+
+Fuentes+tests+diseño de composición listos para revisión/commit. CI bca92c5
+42344923599 IN_PROGRESS (~12min comprobados), sin bloqueo confirmado. No publicar
+encima hasta verificarla; usar este intervalo para auditar aislamiento de fallo
+remoto permanente, sin cambiar fuente de esta unidad antes de commit. Diseño
+DESKTOP_CALENDAR_RUNTIME_COMPOSITION.md. C02 separado; Web/Mobile intactos.
+Última cuota45%5h/91% semanal. No ejecución de tests local en vuelo. #27 OPEN.
+
+
+## Composición implementada; regresión en vuelo — 2026-11-07
+
+Cambios LOCALES no confirmados: AutomationFeedCoordinator toma Clock al terminar
+última página; ControlPolicyFeedCoordinator reúne ambos catálogos en MISMA tarea
+smart-rule-feed, errores transitorios independientes/Retry-After mayor. Command
+RecoveryWorker llama runner como máximo1Hz monotónico tras recovery y solo con
+link listo. UTC incierta observable, no oculta StoreError. No tarea/proceso nuevos.
+
+Pruebas focales37 PASS3.681s y11 runtime/flujo PASS4.545s. Flujo descarga→API caída
+→COMMAND único→restart sin COMMAND repetido, todo fake/SQLite temporal. Peer de
+arranque no genera ACK: estado recibido explícito; se corrigió expectativa del
+test que había esperado completed, sin inventar evidencia.
+
+Suites completas en vuelo: Windows session54691, Linux18627; logs workspace
+.artifacts/calendar-composition-{windows,linux}-final-20261107.log. No declarar
+PASS hasta ver salida/exit. Native tar incluye services/local_read_client.py.
+Cuota48%5h/92% semanal; DEC-099 normal. No Web/Mobile/infra/DB real tocados.
+
+Tras pruebas/diff/checkpoint: publicar composición y CI propia, después aislar
+fallos remotos permanentes del núcleo local sin esconder corrupción del store.
+Diseño en DESKTOP_CALENDAR_RUNTIME_COMPOSITION.md; #27/A17 OPEN.
+
+## Composición en preparación — 2026-11-07
+
+CI Desktop bca92c545cb5f66c2105660a2eb20c4ac6511b4e identificada42344923599
+IN_PROGRESS, no usar CI ec22f3c como su resultado. Diseño local nuevo en
+DESKTOP_CALENDAR_RUNTIME_COMPOSITION.md: dos ciclos/tareas existentes, recepción
+final de feed y tick monotónico acotado. Hallazgo pendiente de auditoría: fallos
+permanentes remotos aún pueden terminar runtime completo; distinguirlos de
+corrupción local antes de aceptar continuidad final. No activar hardware.
+
+## Productor de descartes publicado; CI pendiente — 2026-11-06
+
+Desktop bca92c545cb5f66c2105660a2eb20c4ac6511b4e PUBLICADO origin/feature/db-v2.
+Push exit0, ls-remote exacto. Primera consulta Actions sin runID aún; siguiente
+READ gh run list por ese SHA, no repush ni atribuir CI anterior. Contexto post-push
+local durable para próxima unidad funcional. Web8e1dc41 CI42344026226 SUCCESS.
+Siguiente auditoría/composición feed/tick en worker existente, con pruebas antes
+de publicar. Core12/SQLite14 intactos, C02 separado. Cuota57%5h/93% semanal.
+
 ## Productor de descartes listo para revisión/push — 2026-11-06
 
 Proveedor Web8e1dc41252a969bfa11b96915d79e1c2c59e67a4 publicado con CI42344026226

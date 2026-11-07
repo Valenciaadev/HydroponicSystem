@@ -49,6 +49,15 @@ preparado publicado ec22f3c/CI SUCCESS aún sin composición global. Ver diseño
 DESKTOP_CALENDAR_POLICY_SYNC_DESIGN.md y CURRENT_STATE para SHA/CI propia y siguiente.
 Retención30d confirmados/nunca pendientes permanece requisito no implementado.
 
+## Calendarios compuestos localmente — 2026-11-07
+
+Feed/tick en tareas EXISTENTES: smart-rule-feed descarga ambos catálogos, UTC de
+recepción tras última página; CommandRecoveryWorker llama runner hasta1Hz con
+link listo/recovery anterior terminado. 869 Edge/plataforma PASS, misma cantidad
+de tareas. Flujo offline/restart simulado sin COMMAND duplicado ni ACK inventado.
+Serial real/HIL y aislamiento de fallo remoto permanente antes de aceptación
+siguen pendientes. Ver DESKTOP_CALENDAR_RUNTIME_COMPOSITION.md y CURRENT_STATE.
+
 ## Stack y límites actuales
 
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.

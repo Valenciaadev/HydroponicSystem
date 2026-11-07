@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from ..domain.automations import REVISION_KEY, validate_definition, validate_revision
 from ..domain.errors import ProtocolViolation, StoreError
 from ..ports.central_api import CentralApi
+from ..ports.clock import Clock
 from ..ports.event_store import EventStore
 
 
@@ -24,9 +25,10 @@ class AutomationPullResult:
 
 
 class AutomationFeedCoordinator:
-    def __init__(self, *, store: EventStore, central_api: CentralApi):
+    def __init__(self, *, store: EventStore, central_api: CentralApi, clock: Clock | None = None):
         self._store = store
         self._central_api = central_api
+        self._clock = clock
         self._pull_lock = asyncio.Lock()
 
     async def pull_once(self, *, now: datetime | None = None) -> AutomationPullResult:
@@ -71,7 +73,9 @@ class AutomationFeedCoordinator:
                 if page.next_cursor is None:
                     # Receipt is after the complete download, not before waiting
                     # on HTTP or the pull lock. Preserve the microsecond boundary.
-                    clock = now if now is not None else _receipt_time()
+                    clock = now if now is not None else self._clock.now_utc() if self._clock is not None else _receipt_time()
+                    if not isinstance(clock, datetime) or clock.tzinfo is None or clock.utcoffset() is None:
+                        raise ValueError('Automation receipt clock must be timezone-aware')
                     changed = self._store.replace_automations(
                         definitions,
                         updated_at=clock.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z"),
