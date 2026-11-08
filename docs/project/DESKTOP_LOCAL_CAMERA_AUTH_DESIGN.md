@@ -1,6 +1,6 @@
 # Cámara local: autorización y transporte entre los procesos existentes
 
-2026-11-08, #27. Modelo interno local, sin implementar listeners/contratos todavía. Usuario
+2026-11-08, #27. Modelo y adapters internos locales, sin composición/activación. Usuario
 aceptó explícitamente comprobación500ms/margen máximo1s (DEC-102).
 Decoder9f5d530 publicado/CI42528863295 SUCCESS amd64/arm64; cadencia810eb38
 publicada, CI propia en CURRENT_STATE. No hardware/Jetson/despliegue autorizado.
@@ -89,8 +89,9 @@ sin despliegue, usuarios/secretos reales ni hardware.
 1. Referencia interna a lectura original y presupuesto restante, sin nuevo wire/
    listener/TTL elegido. Tests de caducidad/rotación/logout/objeto canal/owner,
    incluido límite exacto8h, reloj regresivo y ausencia de permiso de actuadores.
-2. Tras resolver política: autoridad efímera ticket/lease y contrato compatible,
-   luego adapters Unix/roles con límites. No conectar permisos de otro canal.
+2. Política resuelta: autoridad efímera ticket/lease, contrato compatible y
+   adapters Unix/roles preparados. Ver DESKTOP_LOCAL_CAMERA_AUTH_IPC.md; todavía
+   no compuestos por runtime/CLI. No conectar permisos de otro canal.
 3. Media server en proceso cámara y cliente/receiver en el mismo worker Desktop;
    plugin del controlador existente, sin captura ni decoder en Qt.
 4. Prueba E2E sintética Unix real/Linux, restart/corte/revocación/inactividad,

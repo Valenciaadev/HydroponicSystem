@@ -1,5 +1,12 @@
 # HydroBox — Arquitectura
 
+Autorización cámara entre procesos: codec auth1 cerrado4KiB y adapter Unix
+opcional en Core existente, sin media/login/control. UID de servicio separado
+de humanos, SO_PEERCRED antes de crear tarea y una conexión de servicio gestiona
+hasta4 leases fuera del cupo humano. IPC3 opt-in emite ticket desde MISMA sesión/
+canal;1/2/versionado por conexión intactos. No composición/config/CLI ni clientes
+nuevos activados. DESKTOP_LOCAL_CAMERA_AUTH_IPC.md/CURRENT_STATE detallan pruebas.
+
 Permiso local de cámara preparado internamente (DEC-102): Core mantiene solo
 referencia opaca a su sesión/canal original y cuatro capacidades efímeras hash;
 ticket5s de un uso, lease<=1s y restante absoluto8h. Cámara no hereda el bearer

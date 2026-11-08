@@ -17,6 +17,7 @@ import struct
 import sys
 
 from ..application.local_recovery import LocalRecoveryAccess
+from ..application.local_camera_authority import CAMERA_SCOPE
 from ..domain.local_read_protocol import (
     MAX_REQUEST_BYTES, CONTROL_SCOPE, InvalidLocalRequest, decode_request, encode_response, snapshot_document,
 )
@@ -174,10 +175,11 @@ class UnixLocalEndpoint:
 class UnixLocalReadServer(UnixLocalEndpoint):
     def __init__(self, *, path: Path, allowed_uids: frozenset[int],
                  access: LocalRecoveryAccess, source: LocalSnapshotSource, io_timeout: float = 5.0,
-                 coordinator=None):
+                 coordinator=None, camera_authority=None):
         super().__init__(path=path, allowed_uids=allowed_uids, io_timeout=io_timeout)
         self._access, self._source = access, source
         self._coordinator = coordinator
+        self._camera_authority = camera_authority
         if coordinator is not None:
             coordinator.bind_local_recovery(access)
 
@@ -268,7 +270,8 @@ class UnixLocalReadServer(UnixLocalEndpoint):
                     wire = await self._line(reader, authenticated)
                     if wire is None:
                         break
-                    request = decode_request(wire, allow_control=True)
+                    request = decode_request(wire, allow_control=True,
+                                             allow_camera=self._camera_authority is not None)
                     if version is not None and request['v'] != version:
                         raise InvalidLocalRequest()
                     version = request['v']
@@ -277,7 +280,9 @@ class UnixLocalReadServer(UnixLocalEndpoint):
                     if operation == "login":
                         grant = await self._login(reader, request.pop("password"), channel)
                         data = {"token": grant.token, "principal_uuid": grant.principal.principal_uuid,
-                                "scopes": grant.principal.scopes + ((CONTROL_SCOPE,) if version == 2 and self._coordinator is not None else ())}
+                                "scopes": grant.principal.scopes
+                                    + ((CONTROL_SCOPE,) if version in (2, 3) and self._coordinator is not None else ())
+                                    + ((CAMERA_SCOPE,) if version == 3 and self._camera_authority is not None else ())}
                         grant = None
                         authenticated = True
                     else:
@@ -286,7 +291,13 @@ class UnixLocalReadServer(UnixLocalEndpoint):
                             self._access.close_channel(channel)
                             await self._send(writer, {"v": version, "id": correlation, "ok": True, "data": {}})
                             break
-                        if operation in ('set_state', 'command_status'):
+                        if operation == 'camera_ticket':
+                            permit = self._camera_authority.issue(request['token'], channel=channel,
+                                                                 viewer_uid=_peer_uid(writer))
+                            data = {'ticket': permit.token, 'scope': CAMERA_SCOPE,
+                                    'site_key': permit.site_key, 'device_key': permit.device_key,
+                                    'valid_for_ms': permit.valid_for_ms}
+                        elif operation in ('set_state', 'command_status'):
                             if self._coordinator is None:
                                 raise CommandHandoffBlocked('local control unavailable')
                             if operation == 'set_state':
@@ -303,7 +314,7 @@ class UnixLocalReadServer(UnixLocalEndpoint):
                             data = {'command': document}
                         else:
                             data = snapshot_document(self._source.snapshot())
-                            if version == 2:
+                            if version in (2, 3):
                                 data['control'] = None if self._coordinator is None else {
                                     'authority': self._coordinator.local_authority_document(),
                                     'command': (self._coordinator.local_command_document(last_command, token=request['token'], channel=channel)
@@ -337,6 +348,8 @@ class UnixLocalReadServer(UnixLocalEndpoint):
                 pass
         finally:
             self._access.close_channel(channel)
+            if self._camera_authority is not None:
+                self._camera_authority.close_owner_channel(channel)
             writer.close()
             try:
                 await asyncio.wait_for(writer.wait_closed(), self._io_timeout)

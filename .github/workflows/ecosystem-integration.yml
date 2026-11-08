@@ -140,6 +140,15 @@ jobs:
         run: |
           bash Desktop/scripts/verify-camera-gstreamer.sh
 
+      - name: Verify local camera roles using distinct kernel UIDs
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          python_bin="$(command -v python)"
+          cd Desktop/edge
+          sudo env PYTHONPATH="$PWD/src" "$python_bin" -m unittest \
+            tests.integration.test_unix_local_camera_auth -v
+
       - name: Verify ecosystem integration spine
         shell: pwsh
         env:

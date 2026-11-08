@@ -1,4 +1,4 @@
-"""Bounded local IPC: unchanged read V1 and explicit control V2."""
+"""Bounded local IPC: read V1, control V2, and opt-in camera tickets V3."""
 
 from __future__ import annotations
 
@@ -37,20 +37,23 @@ def _bad_constant(_):
     raise InvalidLocalRequest()
 
 
-def decode_request(wire: bytes, *, allow_control: bool = False) -> dict:
+def decode_request(wire: bytes, *, allow_control: bool = False, allow_camera: bool = False) -> dict:
     if type(wire) is not bytes or not 1 <= len(wire) <= MAX_REQUEST_BYTES or not wire.endswith(b"\n"):
         raise InvalidLocalRequest()
     try:
         request = json.loads(wire.decode("utf-8"), object_pairs_hook=_unique_pairs,
                              parse_constant=_bad_constant)
-        if type(request) is not dict or type(request.get("v")) is not int or request['v'] not in ((1, 2) if allow_control else (1,)):
+        versions = (1,) + ((2,) if allow_control else ()) + ((3,) if allow_camera else ())
+        if type(request) is not dict or type(request.get("v")) is not int or request['v'] not in versions:
             raise InvalidLocalRequest()
         correlation = request.get("id")
         operation = request.get("op")
         fields = _FIELDS
-        if request['v'] == 2:
+        if request['v'] == 2 or (request['v'] == 3 and allow_control):
             fields = {**_FIELDS, 'set_state': {'token', 'command_uuid', 'actuator_key', 'state'},
                       'command_status': {'token', 'command_uuid'}}
+        if request['v'] == 3:
+            fields = {**fields, 'camera_ticket': {'token'}}
         if (type(correlation) is not str or not _ID.fullmatch(correlation)
                 or type(operation) is not str or operation not in fields
                 or set(request) != {"v", "id", "op"} | fields[operation]):

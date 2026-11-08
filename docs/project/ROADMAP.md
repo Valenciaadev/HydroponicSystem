@@ -1,5 +1,10 @@
 # HydroBox — Roadmap maestro
 
+Canal de permisos de cámara preparado: auth1/IPC3 explícitos y adapters Unix,
+con prueba Linux de UIDs kernel distintos. Sin composición en LocalReadWorker,
+CLI/config ni cliente/media/UI. La aceptación de margen1s NO acredita imagen
+E2E todavía. Evidencia/CI propias: CURRENT_STATE y DESKTOP_LOCAL_CAMERA_AUTH_IPC.md.
+
 DEC-102 aceptada: verificación de permiso de cámara cada500ms y suspensión
 local máxima1s, sin apagar cultivo/captura ni viewers Web/Mobile. Autoridad
 interna ticket/lease preparada, vinculada a sesión original; wire/Unix/media/

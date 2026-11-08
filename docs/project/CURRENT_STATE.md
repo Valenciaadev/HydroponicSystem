@@ -1,6 +1,28 @@
 # HydroBox — Estado actual
 
-## Autorización local de cámara en implementación — 2026-11-08
+## Contrato y adapters de autorización de cámara: verificación local — 2026-11-08
+
+Basea122b13 publicada, CI propia42532505540 aún en curso. Cambios locales nuevos:
+codec camera-auth1 cerrado4KiB y extensión IPC3 explícita para camera_ticket;
+UnixLocalReadServer solo acepta3 si recibió autoridad; IPC1/2 conservan shape/
+scopes y versión fija por conexión. Auth server reutiliza UnixLocalEndpoint,
+permite únicamente UID de servicio distinto de viewers y ocupa una conexión
+separada de las cuatro humanas; sin login/actuadores/media/admin por ese socket.
+Adapters internos, NO compuestos por runtime/CLI/config ni aplicados a Jetson.
+Linux focal57 PASS3.553s con11 casos de UIDs reales distintos en contenedor
+root descartable; Windows57 enum46 PASS/11 skips2.235s. Primer intento de prueba
+lenta falló porque el emisor fixture retenía byte hasta newline; corregido solo
+fixture para enviar parciales, timeout de producto250ms intacto y caso pasó.
+Añadido paso CI sudo exclusivo para fixtures Unix, sin usuarios persistentes ni
+hardware, pues suite normal de runner no root omitiría separación de UIDs.
+Suite final1041 enumeradas por plataforma: Windows955 PASS/86 skips143.279s,
+Linux1031 PASS/10 skips56.607s;11 nuevas Unix de UIDs distintos efectivamente
+PASS en Linux. Fuente final congelada tar3.48MB/manifiesto7 hashes iguales. Logs
+camera-auth-unix-{windows-final,linux-final}-20261108.log. Sin suites en vuelo;
+pendiente commit/push/CI propios. Diseño DESKTOP_LOCAL_CAMERA_AUTH_IPC.md.
+Todavía sin cliente auth/media/UI ni composición runtime/CLI/config.
+
+## Autorización local de cámara publicada; contrato en preparación — 2026-11-08
 
 DEC-102 aceptada por usuario: consulta500ms, suspensión local en máximo1s;
 sin detener cultivo/captura ni espectadores Web/Mobile. Modelo interno sin
@@ -14,10 +36,13 @@ Clientes/UI Desktop46 enumeradas45 PASS/1 skip3.280s. Sin fallos, bases temporal
 Linux sin red/devices con lock y hashes. Tar camera-authority-final-20261108.tar
 3.44MB y manifiesto de3 archivos funcionales; source coincide con suite final.
 Logs camera-authority-{focused,windows-final,linux-final,desktop-compat}-20261108.log.
-Sin suites en vuelo. Modelo verificado localmente; commit/push/CI propia pendientes.
+Sin suites en vuelo. Commita122b1319294ee164095d305ca71ee19e08ba5e4 PUBLICADO,
+push exit0 y ls-remote exacto. CI propia42532505540 IN_PROGRESS a SHA exactoa122b13; no atribuir
+verde anterior810eb38. URL https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42532505540 Cuota previa:34% restante5h/65% semanal.
 Diseño DESKTOP_LOCAL_CAMERA_AUTH_DESIGN.md.
-Siguiente: verificar modelo, publicar con contexto y CI propia; después contrato
-compatible/adapters Unix y media/composición, aún pendientes. Nano no disponible.
+Siguiente en implementación local: codec auth JSON cerrado4KiB, separado de media,
+y extensión IPC3 opt-in solo camera_ticket; IPC1/2 exactos intactos. Después
+adapters Unix/roles, media y composición aún pendientes. Nano no disponible.
 CI cadencia42530493233 SUCCESS a SHA810eb38; watcher48370 cerrado exit0.
 993 Edge/2402 Desktop enumeradas, Web87+414 y Mobile BUILD SUCCESSFUL, artefacto
 subido. Log camera-cadence-ci-final-20261108.log, JSON con SHA exacto guardado.

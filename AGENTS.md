@@ -1,5 +1,11 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Contratos/adapters camera-auth1 e IPC3 preparados opt-in: solo autoridad explícita
+habilita3; IPC1/2 intactos. Auth Unix reutiliza endpoint, un UID servicio distinto
+de viewers y capacidad separada4 humanos+1 servicio. No compuesto/configurado;
+cliente3/auth/media/UI todavía pendientes. Pruebas/CI propias en CURRENT_STATE y
+DESKTOP_LOCAL_CAMERA_AUTH_IPC.md. No confundir permiso socket con vídeo E2E1s.
+
 Autorización de cámara local: DEC-102 aceptada (500ms/1s). Modelo preparado en
 LocalCameraAuthority: cuatro slots efímeros hash, ticket5s de un uso y lease<=1s
 ligados a sesión/canal originales, UID y scope; no control de actuadores. Todavía
