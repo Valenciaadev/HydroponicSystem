@@ -1,5 +1,48 @@
 # HydroBox — Estado actual
 
+## Inventario de confirmación verificado — 2026-11-08
+
+LOCAL sin commit: evaluación READ-ONLY bounded PK32/max100, lookup UK de hasta7
+recibos/lote y copia original, scope/tiempo30d; vencido requiere revisión pins,
+NO autorización de purga. Ningún nuevo esquema/API/worker, SQL Core o GC activo.
+906 enumeradas/plataforma: Windows850 PASS/56 skips122.732s y Linux896 PASS/10
+skips50.289s.15 nuevas/31 focales PASS3.113s. Fixtures setup/callback corregidas,
+protecciones intactas. Logs retention-inventory-*-final-20261108.log. Tests cerrados.
+
+Base d86ef8a publicado y CI42460074558 aún IN_PROGRESS por última consulta.
+Revisar diff/staging/commit/push ordinario autorizado y CI propia. Después pins y
+conjuntos atómicos de borrado con revalidación, manteniendo prueba activa, último
+valor y marcadores. Reloj aware NO acredita NTP: no componer GC automático hasta
+resolver su fuente fiable. Diseño exacto DESKTOP_TELEMETRY_RETENTION_DESIGN.md.
+Web infra/C02 intacto, Mobile limpio. #27/A17 OPEN. DEC-099 normal.
+
+## Inventario de retención local, READ-ONLY en verificación — 2026-11-08
+
+Desktopd86ef8a publicado; CI propia42460074558 IN_PROGRESS por SHA. No atribuir
+SUCCESS7173670 a índice15. LOCAL siguiente: PK pages32/max100 y UK lookup original,
+audit_telemetry_retention aware/scope/30d/recibos completos y copias coherentes.
+Resultado vencido REQUIERE revisión pins, nunca autorización de purge. Sin GC,
+nuevo esquema/worker/contrato/Core.15 nuevas/31 focales PASS3.113s.
+
+Regresión Windows sesión97295 y Linux40421 en vuelo; logs workspace
+.artifacts/retention-inventory-{windows,linux}-final-20261108.log. Leer resultados
+antes de repetir. Diseño DESKTOP_TELEMETRY_RETENTION_DESIGN.md lista criterios,
+fallos fixture corregidos, límites y protección aún requerida antes de borrar.
+Ningún SQL real/Jetson/hardware. Solo documentos/source/tests de unidad actual;
+Web C02 infra intacto, Mobile limpio. #27 OPEN; DEC-099 normal.
+
+## Índice15 publicado; siguiente evaluación de retención — 2026-11-08
+
+Desktopd86ef8a20e3eeb6f200905c55d48a0a833d9d9fb PUBLICADO origin/feature/db-v2,
+push exit0 y ls-remote exacto. Primera consulta aún sin runID propio; consultar
+gh run list por SHA, no repush/atribuir CI7173670.891 enumeradas Windows835/56
+skips y Linux881/10 skips PASS, fuente actual sin cambios después de suite.
+
+Post-push contexto local para próxima unidad funcional, sin push documental.
+Siguiente evaluación read-only acotada de lotes/recibos30d; conservar marcadores,
+últimas lecturas y evidencia activa. No GC implementado ni migración real/Jetson.
+Web C02 infra intacto, Mobile limpio. A17/#27 OPEN; DEC-099 normal.
+
 ## Índice SQLite15 verificado; listo para publicación — 2026-11-08
 
 Base7173670/CI42348941792 SUCCESS por SHA. Migration15 solo índice para lectura

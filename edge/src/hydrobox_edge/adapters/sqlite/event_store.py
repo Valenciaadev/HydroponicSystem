@@ -985,6 +985,39 @@ class SQLiteEventStore:
             "readings": [json.loads(sample["payload_json"]) for sample in samples],
         }
 
+    def telemetry_retention_page(
+        self, *, limit: int, after: tuple[str, int] | None = None
+    ) -> Sequence[Mapping[str, Any]]:
+        """Read a bounded primary-key page, including retained/open batches.
+
+        This is an inventory cursor, not an authorization to delete records.
+        Keyset pagination must advance across ineligible rows too, or an old
+        pending batch would permanently hide later confirmed ones.
+        """
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("retention page limit must be between 1 and 100")
+        if after is not None and (
+            not isinstance(after, tuple) or len(after) != 2
+            or not isinstance(after[0], str) or not after[0]
+            or type(after[1]) is not int or not 0 <= after[1] <= 0xFFFFFFFF
+        ):
+            raise ValueError("invalid telemetry retention cursor")
+        where = "" if after is None else "WHERE (boot_id, batch_seq) > (?, ?) "
+        parameters = (limit,) if after is None else (*after, limit)
+        identities = self._execute(
+            "SELECT boot_id, batch_seq FROM telemetry_batches " + where
+            + "ORDER BY boot_id, batch_seq LIMIT ?", parameters,
+        ).fetchall()
+        return [self.telemetry_batch_record(row["boot_id"], int(row["batch_seq"]))
+                for row in identities]
+
+    def outbox_record_by_key(self, idempotency_key: str) -> Mapping[str, Any] | None:
+        """Point lookup through the existing unique idempotency index."""
+        if not isinstance(idempotency_key, str) or not idempotency_key:
+            raise ValueError("outbox idempotency key is required")
+        row = self._execute("SELECT id FROM outbox WHERE idempotency_key = ?", (idempotency_key,)).fetchone()
+        return None if row is None else self.outbox_record(int(row["id"]))
+
     def replace_automations(
         self,
         definitions: Sequence[Mapping[str, Any]],
