@@ -95,3 +95,9 @@ Suite final de esta unidad:1041 enumeradas/plataforma. Windows955 PASS/86 skips
 143.279s y Linux1031 PASS/10 skips56.607s. Los11 casos de UIDs kernel distintos
 sí se ejecutaron en Linux. Fixture tar3.48MB y manifiesto de7 hashes incluyendo
 workflow; fuente idéntica a suite final. No pruebas en hardware ni producción.
+
+Corrección harness CI: el primer paso sudo creó bytecode root y bloqueó
+compileall posterior no root (42533413000/89dc511 FAILURE). Ejecutar ese paso con
+-B y PYTHONDONTWRITEBYTECODE=1 también heredado por hijos. Reproducción aislada:
+12 pruebas root PASS1.542s, checkout conserva propietario UID1000 en todos sus
+archivos y compileall como UID1000 PASS. No chown/borrado correctivo de host.

@@ -1,5 +1,30 @@
 # HydroBox — Estado actual
 
+## Corrección del harness CI de roles Unix — 2026-11-08
+
+CI42533413000 de89dc511 FAILURE: los12 casos del paso root pasaron, pero root
+creó __pycache__ en checkout y compileall del runner no root falló por permisos.
+No atribuir verde a ese commit. Corrección mínima workflow: -B y
+PYTHONDONTWRITEBYTECODE=1 heredado por subprocesses del paso root. Reproducción
+con fixture fuente89dc511 en contenedor sin red: checkout asignado a UID1000,
+12 pruebas root PASS1.542s; ningún archivo nuevo de root en checkout y compileall
+posterior como UID1000 PASS. Log camera-auth-unix-bytecode-check-20261108.log.
+No relajar pruebas, chown de host ni otro intento del mismo SHA defectuoso.
+Commit/push de corrección CI pendientes. Cliente local_auth_client.py y tests
+nuevos siguen PARCIALES/no incluidos:15 unitarias, fallos fixture de ruta Windows/
+assert sobre patch corregidos; falta nueva ejecución y tests socket/seguridad.
+Sin composición/activación ni cambio de source de adapter89dc511 por esta corrección.
+
+## Cliente de permisos de cámara en preparación local — 2026-11-08
+
+Sin activación/composición. Próxima unidad usa socket auth ya preparado y verifica
+filesystem+SO_PEERCRED antes de enviar ticket, deadline conservador desde inicio
+de RPC250ms y TTL<=1s; una conexión/canal y hasta4 leases, sin password ni replay
+automático. Validación debe negar tras expiración/desconexión/reloj regresivo;
+renovar no rejuvenece respuestas tardías. Mantener viewer independiente y no
+bloquear lectura de CameraRuntime. Modeloa122b13/CI42532505540 y adapter89dc511/
+CI42533413000 siguen en comprobación propia. Media/UI/E2E1s aún pendientes.
+
 ## Contrato y adapters de autorización de cámara: verificación local — 2026-11-08
 
 Basea122b13 publicada, CI propia42532505540 aún en curso. Cambios locales nuevos:
@@ -19,7 +44,10 @@ Suite final1041 enumeradas por plataforma: Windows955 PASS/86 skips143.279s,
 Linux1031 PASS/10 skips56.607s;11 nuevas Unix de UIDs distintos efectivamente
 PASS en Linux. Fuente final congelada tar3.48MB/manifiesto7 hashes iguales. Logs
 camera-auth-unix-{windows-final,linux-final}-20261108.log. Sin suites en vuelo;
-pendiente commit/push/CI propios. Diseño DESKTOP_LOCAL_CAMERA_AUTH_IPC.md.
+Commit89dc5111e379cd25b55258dcc54a30d25decf5b9 PUBLICADO, push exit0 y
+ls-remote exacto; CI propia42533413000 FAILURE a SHA89dc511; causa y corrección arriba.
+URL https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42533413000 Cuota previa26%5h/64% semanal.
+Diseño DESKTOP_LOCAL_CAMERA_AUTH_IPC.md.
 Todavía sin cliente auth/media/UI ni composición runtime/CLI/config.
 
 ## Autorización local de cámara publicada; contrato en preparación — 2026-11-08

@@ -146,7 +146,7 @@ jobs:
         run: |
           python_bin="$(command -v python)"
           cd Desktop/edge
-          sudo env PYTHONPATH="$PWD/src" "$python_bin" -m unittest \
+          sudo env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/src" "$python_bin" -B -m unittest \
             tests.integration.test_unix_local_camera_auth -v
 
       - name: Verify ecosystem integration spine
