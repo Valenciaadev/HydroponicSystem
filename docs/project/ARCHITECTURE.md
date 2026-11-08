@@ -1,5 +1,11 @@
 # HydroBox — Arquitectura
 
+Proceso cámara prepara UnixLocalCameraAuthClient async: un stream auth, cuatro
+leases ligados a conexión, validación antes de enviar ticket, deadline desde
+inicio de RPC250ms, cierre drenado y fallo cerrado/selectivo. Sin otra tarea,
+password, media o dependencias. No compuesto; futuros adapters deben consultar
+permiso por cuadro y borrar imagen al vencer. Diseño DESKTOP_LOCAL_CAMERA_AUTH_CLIENT.md.
+
 Autorización cámara entre procesos: codec auth1 cerrado4KiB y adapter Unix
 opcional en Core existente, sin media/login/control. UID de servicio separado
 de humanos, SO_PEERCRED antes de crear tarea y una conexión de servicio gestiona

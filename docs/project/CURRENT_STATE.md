@@ -1,5 +1,22 @@
 # HydroBox — Estado actual
 
+## Cliente de permisos de cámara: verificación final local — 2026-11-08
+
+Sin activación/composición. UnixLocalCameraAuthClient usa socket auth y verifica
+filesystem+SO_PEERCRED antes de enviar ticket, deadline conservador desde inicio
+de RPC250ms y TTL<=1s; una conexión/canal y hasta4 leases, sin password ni replay
+automático. Validación debe negar tras expiración/desconexión/reloj regresivo;
+renovar no rejuvenece respuestas tardías.19 casos unitarios PASS0.902s,
+cliente REAL con UID distinto y servidor incorrecto probado en Linux. Suite
+final1061 enumeradas/plataforma: Windows974 PASS/87 skips143.181s;
+Linux1051 PASS/10 skips61.621s.12 Unix de UIDs distintos ejecutadas en Linux.
+Logs camera-auth-client-{windows-final,linux-final}-20261108.log. Sin suites en
+vuelo; commit/push/CI propia de cliente pendientes.
+Tar3.50MB/manifiesto3 hashes. Sin otra tarea persistente/dep ni retry/password.
+Diseño DESKTOP_LOCAL_CAMERA_AUTH_CLIENT.md; no bloquear lectura de CameraRuntime. Modeloa122b13/CI42532505540 SUCCESS (watcher52511 cerrado exit0, logs
+camera-authority-ci-final-20261108); adapter89dc511/CI42533413000 FAILURE por
+bytecode root, corrección416b3f2/CI42533931576 IN_PROGRESS. Media/UI/E2E1s aún pendientes.
+
 ## Corrección del harness CI de roles Unix — 2026-11-08
 
 CI42533413000 de89dc511 FAILURE: los12 casos del paso root pasaron, pero root
@@ -10,24 +27,17 @@ con fixture fuente89dc511 en contenedor sin red: checkout asignado a UID1000,
 12 pruebas root PASS1.542s; ningún archivo nuevo de root en checkout y compileall
 posterior como UID1000 PASS. Log camera-auth-unix-bytecode-check-20261108.log.
 No relajar pruebas, chown de host ni otro intento del mismo SHA defectuoso.
-Commit/push de corrección CI pendientes. Cliente local_auth_client.py y tests
-nuevos siguen PARCIALES/no incluidos:15 unitarias, fallos fixture de ruta Windows/
-assert sobre patch corregidos; falta nueva ejecución y tests socket/seguridad.
+Commit416b3f2c6951308393d1f2a51dc3a68ecec1b69a PUBLICADO, push exit0 y
+ls-remote exacto. CI propia42533931576 IN_PROGRESS, SHA416b3f2. URL
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42533931576
+Cuota previa22%5h/64% semana. Cliente local_auth_client.py y tests
+nuevos eran PARCIALES/no incluidos en416b3f2; unidad posterior verificada abajo.
+CI corregida: paso de UIDs distintos SUCCESS, integración restante en curso.
 Sin composición/activación ni cambio de source de adapter89dc511 por esta corrección.
-
-## Cliente de permisos de cámara en preparación local — 2026-11-08
-
-Sin activación/composición. Próxima unidad usa socket auth ya preparado y verifica
-filesystem+SO_PEERCRED antes de enviar ticket, deadline conservador desde inicio
-de RPC250ms y TTL<=1s; una conexión/canal y hasta4 leases, sin password ni replay
-automático. Validación debe negar tras expiración/desconexión/reloj regresivo;
-renovar no rejuvenece respuestas tardías. Mantener viewer independiente y no
-bloquear lectura de CameraRuntime. Modeloa122b13/CI42532505540 y adapter89dc511/
-CI42533413000 siguen en comprobación propia. Media/UI/E2E1s aún pendientes.
 
 ## Contrato y adapters de autorización de cámara: verificación local — 2026-11-08
 
-Basea122b13 publicada, CI propia42532505540 aún en curso. Cambios locales nuevos:
+Basea122b13 publicada, CI propia42532505540 SUCCESS. Cambios locales nuevos:
 codec camera-auth1 cerrado4KiB y extensión IPC3 explícita para camera_ticket;
 UnixLocalReadServer solo acepta3 si recibió autoridad; IPC1/2 conservan shape/
 scopes y versión fija por conexión. Auth server reutiliza UnixLocalEndpoint,
@@ -65,7 +75,7 @@ Linux sin red/devices con lock y hashes. Tar camera-authority-final-20261108.tar
 3.44MB y manifiesto de3 archivos funcionales; source coincide con suite final.
 Logs camera-authority-{focused,windows-final,linux-final,desktop-compat}-20261108.log.
 Sin suites en vuelo. Commita122b1319294ee164095d305ca71ee19e08ba5e4 PUBLICADO,
-push exit0 y ls-remote exacto. CI propia42532505540 IN_PROGRESS a SHA exactoa122b13; no atribuir
+push exit0 y ls-remote exacto. CI propia42532505540 SUCCESS a SHA exactoa122b13; no atribuir
 verde anterior810eb38. URL https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42532505540 Cuota previa:34% restante5h/65% semanal.
 Diseño DESKTOP_LOCAL_CAMERA_AUTH_DESIGN.md.
 Siguiente en implementación local: codec auth JSON cerrado4KiB, separado de media,

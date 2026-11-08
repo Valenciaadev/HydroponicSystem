@@ -1,5 +1,11 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Cliente async cámara→Core preparado: verifica filesystem/inode/peer antes de
+ticket, RPC total250ms y lease desde INICIO+TTL<=1s, una consulta/sin cola/retry.
+Close invalida y drena propia consulta. Falta media/renovador500ms/cliente3/UI/
+composición. No atribuir cota de IMAGEN1s a este cliente solo. Evidencia/CI propia
+en CURRENT_STATE y DESKTOP_LOCAL_CAMERA_AUTH_CLIENT.md.
+
 Contratos/adapters camera-auth1 e IPC3 preparados opt-in: solo autoridad explícita
 habilita3; IPC1/2 intactos. Auth Unix reutiliza endpoint, un UID servicio distinto
 de viewers y capacidad separada4 humanos+1 servicio. No compuesto/configurado;

@@ -36,6 +36,27 @@ while True:
  sys.stdout.buffer.write(response);sys.stdout.buffer.flush()
 '''
 
+ASYNC_AUTH_CLIENT = '''import os,sys,asyncio,json
+from pathlib import Path
+os.setgroups([]);os.setgid(0);os.setuid(int(sys.argv[2]))
+from hydrobox_edge.camera.local_auth_client import UnixLocalCameraAuthClient,LocalCameraAuthError
+async def main():
+ client=UnixLocalCameraAuthClient(path=Path(sys.argv[1]),server_uid=int(sys.argv[3]),
+     site_key='university-lab',device_key='edge_main')
+ ticket=sys.stdin.readline().strip()
+ try:
+  lease=await client.consume(ticket,viewer_uid=0)
+  result={'consumed':client.authorized(lease)}
+  updated=await client.renew(lease)
+  result.update(renewed=client.authorized(updated),old=client.authorized(lease))
+  await client.release(updated)
+  result['released']=not client.authorized(updated)
+ except LocalCameraAuthError as error:result={'error':error.code}
+ finally:await client.close()
+ print(json.dumps(result),flush=True)
+asyncio.run(main())
+'''
+
 
 class CameraAuthEndpointSettingsTests(unittest.TestCase):
     def test_service_and_viewer_roles_are_explicit_nonempty_and_disjoint(self):
@@ -139,6 +160,20 @@ class UnixLocalCameraAuthTests(CameraAuthorityFixture, unittest.IsolatedAsyncioT
         self.assertEqual(self.authority._slots, {})
         self.assertTrue((await self.human_request(peer, 'snapshot', token=token))['ok'])
         self.assertEqual(self.hasher.calls, 2)  # fixture initial login + actual human login
+
+    async def test_async_client_checks_server_identity_before_ticket_and_uses_real_auth_socket(self):
+        _, _, ticket = await self.ticket()
+        for server_uid in (CAMERA_UID, 0):
+            process = await asyncio.create_subprocess_exec(sys.executable, '-c', ASYNC_AUTH_CLIENT,
+                str(self.service._path), str(CAMERA_UID), str(server_uid), stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+            self.processes.append(process)
+            output, error = await asyncio.wait_for(process.communicate((ticket+'\n').encode()), 3)
+            self.assertEqual(process.returncode, 0, error.decode()[-500:])
+            result = json.loads(output)
+            self.assertEqual(result, {'error': 'untrusted'} if server_uid else
+                {'consumed': True, 'renewed': True, 'old': False, 'released': True})
+            await until(lambda: not self.service._clients)
 
     async def test_kernel_human_peer_cannot_enter_private_service_role(self):
         reader, writer = await asyncio.open_unix_connection(self.service._path)

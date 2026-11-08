@@ -1,5 +1,10 @@
 # HydroBox — Roadmap maestro
 
+Cliente auth async preparado internamente; deadline conservador desde inicio,
+validación de servidor y cierre sin permiso tardío. Sin activación: media,
+renovación500ms, cliente Desktop3, vista y E2E siguen pendientes. Evidencia/CI
+propias en CURRENT_STATE y DESKTOP_LOCAL_CAMERA_AUTH_CLIENT.md.
+
 Canal de permisos de cámara preparado: auth1/IPC3 explícitos y adapters Unix,
 con prueba Linux de UIDs kernel distintos. Sin composición en LocalReadWorker,
 CLI/config ni cliente/media/UI. La aceptación de margen1s NO acredita imagen
