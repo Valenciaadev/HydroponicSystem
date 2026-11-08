@@ -163,10 +163,22 @@ class UnixLocalCameraAuthTests(CameraAuthorityFixture, unittest.IsolatedAsyncioT
 
     async def test_async_client_checks_server_identity_before_ticket_and_uses_real_auth_socket(self):
         _, _, ticket = await self.ticket()
+        # The runner's checkout may be below a private home. Copy only the REAL
+        # stdlib-only client/codec into this disposable, group-traversable fixture;
+        # never chmod a checkout/home or replace the client with a test stub.
+        fixture_source = self.root / 'client-source'
+        original = Path(__file__).resolve().parents[2] / 'src' / 'hydrobox_edge'
+        for relative in ('camera/local_auth_client.py', 'domain/local_camera_protocol.py'):
+            destination = fixture_source / 'hydrobox_edge' / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes((original / relative).read_bytes())
+            (destination.parent / '__init__.py').touch()
+        (fixture_source / 'hydrobox_edge' / '__init__.py').touch()
         for server_uid in (CAMERA_UID, 0):
             process = await asyncio.create_subprocess_exec(sys.executable, '-c', ASYNC_AUTH_CLIENT,
                 str(self.service._path), str(CAMERA_UID), str(server_uid), stdin=asyncio.subprocess.PIPE,
-                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+                env={**os.environ, 'PYTHONPATH': str(fixture_source)})
             self.processes.append(process)
             output, error = await asyncio.wait_for(process.communicate((ticket+'\n').encode()), 3)
             self.assertEqual(process.returncode, 0, error.decode()[-500:])

@@ -1,5 +1,24 @@
 # HydroBox — Estado actual
 
+## Corrección fixture cliente CI + framing local parcial — 2026-11-08
+
+CI4558236/42534556367 FAILURE:13 tests de rol, solo cliente real falló al importar
+hydrobox_edge tras bajar UID en home privado del runner. No fallo de autorización
+ni de producto; no relanzar mismo SHA ni aflojar permisos. Fixture corregida para
+copiar DOS archivos fuente REALES stdlib-only (cliente+codec) a su propio temp
+traversable por grupo0; subprocess PYTHONPATH apunta solo allí. Nada de chmod del
+checkout/home/host. Reproducción sin red: checkout fuentechmod700 (solo dentro
+del contenedor),13 pruebas root PASS2.387s con cliente real/copias exactas.
+Log camera-auth-client-private-checkout-20261108.log. Publicación separada pendiente. Bytecode416b3f2/CI42533931576 aún en curso.
+
+Framing local PARCIAL/no incluido: camera/local_media_protocol.py puro y8 tests,
+plan DESKTOP_LOCAL_CAMERA_MEDIA_DESIGN.md. Prefix4/header<=512/payload<=2MiB,
+deadline absoluto monotónico del MISMO host/boot/namespace, scope y TTL<=1s;
+revalidar tras lectura, nunca arrival+TTL. Focal Windows39 PASS0.923s antes de
+limpieza menor de test UUID. Falta Linux/revisión/commit. NO media server/receiver,
+UI, renovación500ms o cota IMAGEN E2E. Cliente4558236 publicado, CI roja indicada.
+Última cuota13% restante5h/62% semana; consultar por minuto y guardar al<=10%.
+
 ## Cliente de permisos de cámara: verificación final local — 2026-11-08
 
 Sin activación/composición. UnixLocalCameraAuthClient usa socket auth y verifica
@@ -11,7 +30,10 @@ cliente REAL con UID distinto y servidor incorrecto probado en Linux. Suite
 final1061 enumeradas/plataforma: Windows974 PASS/87 skips143.181s;
 Linux1051 PASS/10 skips61.621s.12 Unix de UIDs distintos ejecutadas en Linux.
 Logs camera-auth-client-{windows-final,linux-final}-20261108.log. Sin suites en
-vuelo; commit/push/CI propia de cliente pendientes.
+vuelo. Commit4558236fbe39efb9d26e5858ed49e533db613abe PUBLICADO, push exit0
+y ls-remote exacto. CI propia42534556367 FAILURE por fixture import tras bajar UID; ver corrección arriba.
+URL https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42534556367
+Cuota previa16% restante5h/63% semana.
 Tar3.50MB/manifiesto3 hashes. Sin otra tarea persistente/dep ni retry/password.
 Diseño DESKTOP_LOCAL_CAMERA_AUTH_CLIENT.md; no bloquear lectura de CameraRuntime. Modeloa122b13/CI42532505540 SUCCESS (watcher52511 cerrado exit0, logs
 camera-authority-ci-final-20261108); adapter89dc511/CI42533413000 FAILURE por

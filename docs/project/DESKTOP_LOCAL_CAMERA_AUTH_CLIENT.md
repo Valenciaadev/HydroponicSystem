@@ -50,3 +50,10 @@ Suite final1061 enumeradas/plataforma: Windows974 PASS/87 skips143.181s,
 Linux1051 PASS/10 skips61.621s.12 casos Unix de UIDs reales distintos ejecutados.
 Fuente congelada en fixture3.50MB con manifiesto de3 hashes; sin source cambios
 tras suites. Logs exactos y publicación/CI propias en CURRENT_STATE.md.
+
+CI4558236/42534556367 FAILURE solo en fixture: UID reducido no podía importar
+source del checkout bajo home privado. Corregido sin chmod del runner: se copian
+exactamente cliente+codec reales a temp de la fixture y su PYTHONPATH apunta
+allí. Checkout de prueba inaccesible al UID hijo (700 dentro de contenedor):
+13 casos Unix PASS2.387s, incluido cliente real y servidor incorrecto. Producto
+sin cambios; no sustituir por stub ni relajar SO_PEERCRED/propietarios.
