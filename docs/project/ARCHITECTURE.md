@@ -2,6 +2,12 @@
 
 Actualizado:2026-11-08
 
+CameraRuntime preparado para consumo continuo en run: consulta remota limitada
+por monotónico/poll_seconds, idle/retry interrumpibles, parada y permisos
+revalidados tras open/read. Captura poseída se conserva ante cleanup fallido.
+Sin composición/activación ni otro proceso/tarea persistente. Pruebas/CI propias
+en CURRENT_STATE y DESKTOP_CAMERA_RUNTIME_CADENCE.md; no es cámara E2E funcionando.
+
 Preview local: decoder worker-only preparado, PyAV16.1.0 del extra existente a
 RGBFrame/LatestFrame, no Qt/captura/red/IPC nuevos ni composición en UI. Cadena
 Annex-B invalidada por secuencia o tiempo de captura (incluye drop pre-secuencia),

@@ -2,6 +2,11 @@
 
 Actualizado:2026-11-08
 
+Cadencia/cierre CameraRuntime corregidos localmente: consumo continuo sin ligar
+lecturas al poll HTTP, grants/stop revalidados y cleanup fallido mantiene owner.
+993 Edge por plataforma PASS y GStreamer1.20 sintético11 PASS. Aún sin activar
+captura/preview/WHIP reales; estado/CI propia CURRENT_STATE, #27 continúa abierta.
+
 Decoder local de cámara preparado LOCALMENTE sin Nano: reutiliza PyAV opcional y
 mailbox RGB existente; recuperación tras pérdidas/SPS/PPS/IDR y contraste real
 GStreamer1.20→PyAV con vídeo sintético.95 regresiones por plataforma PASS, sin

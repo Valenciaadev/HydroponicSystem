@@ -88,6 +88,12 @@ Ver DESKTOP_NATIVE_SERIAL_TRANSPORT.md y CURRENT_STATE para SHA/CI propia.
 
 ## Stack y límites actuales
 
+CameraRuntime.run ya no duerme intervalo HTTP entre cuadros; poll monotónico
+limitado, misma consulta/publicación acotadas y captura única. Stop/demanda tras
+open/read y ownership de recurso hasta close confirmado.993 Edge enumeradas por
+plataforma PASS y11 Gst1.20 sintéticos PASS; sin activar CLI/hardware/auth/media.
+Consultar DESKTOP_CAMERA_RUNTIME_CADENCE.md/CURRENT_STATE para CI y siguiente.
+
 Decoder local de cámara preparado sin composición: services/camera_local_decoder
 usa PyAV16.1.0 opcional existente y mailbox RGB compartido, sin captura/otro
 listener/autenticación. Fixture sintética GStreamer1.20/35AU, hash PIPELINE,

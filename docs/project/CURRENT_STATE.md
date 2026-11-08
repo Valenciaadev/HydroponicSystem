@@ -1,9 +1,33 @@
 # HydroBox — Estado actual
 
+## Cadencia y cierre de cámara: unidad local — 2026-11-08
+
+Base9f5d530 publicada/CI42528863295 SUCCESS amd64/arm64. Nueva unidad LOCAL:
+CameraRuntime.run consume read sin sleep por cuadro y limita inicio HTTP con
+monotónico/poll_seconds, una consulta en vuelo. Step manual conserva polling
+explícito. Idle/retry interrumpibles, local demand idle<=100ms, sin otra captura
+ni worker/endpoint. Stop/close y demanda revalidados tras open/read, sin entrega
+tardía; recurso poseído retenido si close/partial open fallan hasta cleanup real.
+993 enumeradas/plataforma: Windows918 PASS/75 skips129.319s y Linux983 PASS/10
+skips52.186s.17 nuevas incluidas.11 GStreamer1.20 reales/sintéticos PASS1.930s,
+runtime15 lecturas/14 ofertas y consulta fake limitada. Fuente idéntica a fixture
+final, sin source cambios tras suites. Sin pruebas en vuelo; commit/push/CI pendientes.
+No nuevo Clock/contrato/config/esquema/deps/CLI de activación ni hardware.
+
+Diseño DESKTOP_CAMERA_RUNTIME_CADENCE.md. Nano sigue no disponible, HIL y auth/
+transporte local/WHIP/UI todavía pendientes; #27 OPEN, A19–A21 después de Desktop.
+Web C02/Mobile intactos. Guardado antes de pruebas largas; sin commit de esta unidad.
+
 ## Decoder local de cámara: software independiente de Nano — 2026-11-08
 
 Base557a557 publicada/CI42521841419 SUCCESS. Nano sigue no disponible; sin
-nuevo inventario/permiso físico. Unidad LOCAL sin commit: services/camera_local_decoder
+nuevo inventario/permiso físico. Commit9f5d5301970d1e1e0278ccc81766c813a304b1a6 PUBLICADO, push exit0
+y ls-remote exacto. CI propia Linux Desktop package42528863295 SUCCESS,
+SHA exacto9f5d530, ambos trabajos amd64/arm64. No atribuir CI anterior.
+URL https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42528863295
+Watcher20538 cerrado exit0; logs camera-local-decoder-ci-{watch,final}-20261108.log.
+Ambos paquetes y sus20 casos nativos nuevos pasan, artefactos subidos. Baseline
+decoder sin source cambios después de su publicación; no repetir CI de9f5d530. Unidad services/camera_local_decoder
 reutiliza PyAV16.1.0 y RGBFrame/LatestFrame existentes; no captura/Qt/red/IPC/auth
 ni UI activados, sin dependencias nuevas. Annex-B2MiB/NAL64/720p/max_pixels,
 un hilo codec, espera SPS/PPS+IDR tras pérdida/error; detecta gaps de captura

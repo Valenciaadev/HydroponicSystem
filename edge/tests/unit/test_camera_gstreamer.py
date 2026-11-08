@@ -241,6 +241,49 @@ class NativeGStreamerCaptureTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(sink.get_property('drop'))
                 self.assertFalse(sink.get_property('wait-on-eos'))
                 self.assertEqual(paths, [('device', '/dev/this-device-does-not-exist')])
+
+                # The runtime must consume this actual encoder continuously,
+                # independently of its slower remote control-plane interval.
+                from hydrobox_edge.adapters.simulation import SystemClock
+                from hydrobox_edge.camera.domain import CameraDemand
+                from hydrobox_edge.camera.runtime import CameraRuntime
+                from hydrobox_edge.camera.simulation import FakeMediaPublisher
+                class Control:
+                    calls = 0
+                    async def current_demand(self):
+                        self.calls += 1
+                        return CameraDemand(0)
+                class Preview:
+                    active_sessions = 1  # Synthetic authorized port only.
+                    offers = 0
+                    latest = None
+                    def offer(self, value):
+                        self.offers += 1
+                        self.latest = value
+                    def clear(self):
+                        self.latest = None
+                stop = asyncio.Event()
+                original_read = device.read
+                reads = 0
+                async def read_until_stop():
+                    nonlocal reads
+                    result = await original_read()
+                    reads += 1
+                    if reads == 15:
+                        stop.set()
+                    return result
+                control, preview = Control(), Preview()
+                publisher = FakeMediaPublisher()
+                runtime = CameraRuntime(control_plane=control, capture=device,
+                    publisher=publisher, clock=SystemClock(), local_preview=preview,
+                    poll_seconds=.2)
+                with patch.object(device, 'read', side_effect=read_until_stop):
+                    await asyncio.wait_for(runtime.run(stop), 5)
+                self.assertEqual(preview.offers, 14)
+                self.assertIsNone(preview.latest)
+                self.assertGreaterEqual(control.calls, 2)
+                self.assertLess(control.calls, preview.offers)
+                self.assertEqual(publisher.open_calls, 0)
             finally:
                 await device.close()
             self.assertEqual(real_pipelines[0].get_state(gst.SECOND)[1], gst.State.NULL)

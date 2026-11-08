@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
+import time
 
 from .domain import (
     CameraDemand,
@@ -61,6 +62,7 @@ class CameraRuntime:
         poll_seconds: float = 1.0,
         retry_seconds: float = 1.0,
         local_preview: LocalPreview | None = None,
+        monotonic=None,
     ) -> None:
         if poll_seconds <= 0 or retry_seconds <= 0:
             raise ValueError("camera delays must be positive")
@@ -73,6 +75,7 @@ class CameraRuntime:
         self._buffer = LatestFrameBuffer()
         self._grant: CameraDemand | None = None
         self._opened = False
+        self._capture_owned = False
         self._state = CameraLifecycleState.UNAVAILABLE
         self._active_sessions = 0
         self._frames_published = 0
@@ -87,6 +90,11 @@ class CameraRuntime:
         self._publisher_open = False
         self._closing = False
         self._owner_lock = asyncio.Lock()
+        self._monotonic = monotonic or time.monotonic
+        self._next_poll = None
+        self._run_stop = None
+        self._closed = asyncio.Event()
+        self._has_run = False
 
     @property
     def snapshot(self) -> CameraRuntimeSnapshot:
@@ -104,23 +112,51 @@ class CameraRuntime:
         )
 
     async def run(self, stop: asyncio.Event) -> None:
+        if self._has_run or self._closing:
+            raise RuntimeError('camera runtime cannot be started twice')
+        self._has_run = True
+        self._run_stop = stop
         try:
-            while not stop.is_set() and not self._closing:
+            while not self._stopping():
                 try:
-                    await self.step()
-                    await self._clock.sleep(self._poll_seconds)
+                    now = self._monotonic()
+                    poll_remote = self._next_poll is None or now >= self._next_poll
+                    if poll_remote:
+                        self._next_poll = now + self._poll_seconds
+                    await self.step(poll_remote=poll_remote)
+                    if not self._opened and not self._stopping():
+                        delay = (min(self._poll_seconds, .1) if self._preview is not None
+                                 else self._poll_seconds)
+                        await self._wait_or_stop(stop, delay)
                 except asyncio.CancelledError:
                     raise
                 except TransientCameraError:
                     self._state = CameraLifecycleState.DEGRADED
                     self._last_error_code = "MEDIA_TRANSIENT_ERROR"
                     await self._close_pipeline()
-                    await self._clock.sleep(self._retry_seconds)
+                    if not self._stopping():
+                        await self._wait_or_stop(stop, self._retry_seconds)
         finally:
             self._closing = True
             self._state = CameraLifecycleState.STOPPING
             await self._close_pipeline()
             self._state = CameraLifecycleState.DISABLED
+
+    def _stopping(self):
+        return self._closing or (self._run_stop is not None and self._run_stop.is_set())
+
+    async def _wait_or_stop(self, stop, delay):
+        tasks = [asyncio.create_task(self._clock.sleep(delay)),
+                 asyncio.create_task(stop.wait()), asyncio.create_task(self._closed.wait())]
+        try:
+            done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+            for task in done:
+                task.result()
+        finally:
+            for task in tasks:
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
 
     def _local_count(self) -> int:
         count = 0 if self._preview is None else self._preview.active_sessions
@@ -129,11 +165,13 @@ class CameraRuntime:
         return count
 
     def _remote_active(self, demand: CameraDemand | None) -> bool:
-        return not self._closing and demand is not None and demand.is_active_at(self._clock.now_utc())
+        return not self._stopping() and demand is not None and demand.is_active_at(self._clock.now_utc())
 
-    async def _poll_demand(self) -> None:
+    async def _poll_demand(self, *, allow_start=True) -> None:
         # One in-flight request, never an HTTP wait on the capture path.
         if self._demand_task is None:
+            if not allow_start:
+                return
             self._demand_task = asyncio.create_task(self._control_plane.current_demand(),
                                                     name="camera-remote-demand")
         await asyncio.sleep(0)
@@ -207,22 +245,34 @@ class CameraRuntime:
                 pass
 
     async def _close_capture(self) -> None:
-        try:
-            if self._opened:
-                await self._capture.close()
-        finally:
-            self._opened = False
+        self._opened = False
+        if self._capture_owned:
+            # Failed native cleanup retains ownership for another explicit
+            # close; "not ready" is not evidence that the device was released.
+            await self._capture.close()
+            self._capture_owned = False
 
-    async def step(self) -> CameraRuntimeSnapshot:
+    async def _go_idle(self):
+        await self._close_capture()
+        self._buffer.clear()
+        if self._preview is not None:
+            self._preview.clear()
+        self._active_sessions = self._local_sessions = 0
+        self._schedule_publisher()
+        await asyncio.sleep(0)
+        self._state = CameraLifecycleState.UNAVAILABLE
+        return self.snapshot
+
+    async def step(self, *, poll_remote=True) -> CameraRuntimeSnapshot:
         async with self._owner_lock:
-            return await self._step()
+            return await self._step(poll_remote=poll_remote)
 
-    async def _step(self) -> CameraRuntimeSnapshot:
+    async def _step(self, *, poll_remote=True) -> CameraRuntimeSnapshot:
         if self._closing:
             raise RuntimeError("camera runtime is closed")
         self._local_sessions = self._local_count()
-        await self._poll_demand()
-        if self._closing:
+        await self._poll_demand(allow_start=poll_remote)
+        if self._stopping():
             return self.snapshot
         remote = self._grant if self._remote_active(self._grant) else None
         self._active_sessions = remote.active_sessions if remote is not None else 0
@@ -231,22 +281,28 @@ class CameraRuntime:
         if self._local_sessions == 0 and self._preview is not None:
             self._preview.clear()
         if self._local_sessions == 0 and remote is None:
-            await self._close_capture()
-            self._schedule_publisher()
-            await asyncio.sleep(0)
-            self._state = CameraLifecycleState.UNAVAILABLE
-            return self.snapshot
+            return await self._go_idle()
         if not self._opened:
             self._state = CameraLifecycleState.STARTING
+            if self._capture_owned:
+                await self._close_capture()
+            self._capture_owned = True
             try:
                 await self._capture.open()
                 self._opened = True
             except BaseException:
                 # Even a partially opened capture belongs to this owner.
-                await self._capture.close()
+                await self._close_capture()
                 raise
+        if self._stopping():
+            return self.snapshot
+        # Native open may outlive a grant or local logout. Do not start another
+        # native read after demand is known to be absent.
+        self._local_sessions = self._local_count()
+        if not self._local_sessions and not self._remote_active(self._grant):
+            return await self._go_idle()
         frame = await self._capture.read()
-        if self._closing:
+        if self._stopping():
             return self.snapshot
         # A session may have been revoked while capture.read() was suspended.
         self._local_sessions = self._local_count()
@@ -261,11 +317,7 @@ class CameraRuntime:
         elif self._preview is not None:
             self._preview.clear()
         if not self._local_sessions and not self._remote_active(self._grant):
-            await self._close_capture()
-            self._buffer.clear()
-            self._schedule_publisher()
-            self._state = CameraLifecycleState.UNAVAILABLE
-            return self.snapshot
+            return await self._go_idle()
         if self._remote_active(self._grant):
             self._buffer.offer(frame)
         self._schedule_publisher()
@@ -278,6 +330,7 @@ class CameraRuntime:
 
     async def close(self) -> None:
         self._closing = True
+        self._closed.set()
         self._state = CameraLifecycleState.STOPPING
         await self._close_pipeline()
         self._state = CameraLifecycleState.DISABLED
