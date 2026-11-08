@@ -14,7 +14,7 @@ hardware mientras solo se usen los adapters `fake`/`disabled`.
 - Configuración únicamente mediante variables `HYDROBOX_EDGE_*` explícitas.
 - Producción rechaza adapters fake, serial deshabilitado y ausencia total de
   transporte central.
-- SQLite local con WAL, schema v15, journal, inbox MQTT/commands, batches, outbox
+- SQLite local con WAL, schema v16, journal, inbox MQTT/commands, batches, outbox
   idempotente, retry, receipts terminales y copia/runtime durable de Smart Rules.
 - Calendarios: lector y reemplazo transaccional del snapshot completo preparados;
   definiciones, revisión y journal se instalan juntos. Fallo parcial conserva la

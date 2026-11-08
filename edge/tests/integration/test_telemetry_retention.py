@@ -13,7 +13,7 @@ from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.application.sync_coordinator import SyncCoordinator
 from hydrobox_edge.application.sync_v1_mapper import SyncV1EventMapper
 from hydrobox_edge.application.telemetry_coordinator import TelemetryCoordinator
-from hydrobox_edge.application.telemetry_retention import audit_telemetry_retention
+from hydrobox_edge.application.telemetry_retention import audit_telemetry_retention, plan_telemetry_retention
 from hydrobox_edge.domain.errors import StoreError
 from tests.integration.test_telemetry_coordinator import sample, BOOT_ID
 
@@ -81,11 +81,13 @@ class TelemetryRetentionTests(unittest.IsolatedAsyncioTestCase):
         self.store._connection.set_authorizer(authorizer)
         try:
             page = self.audit()
+            planned = plan_telemetry_retention(self.store, **SCOPE, now=NOW)
         finally:
             # Python 3.10 does not support disabling this callback with None.
             self.store._connection.set_authorizer(lambda *unused: sqlite3.SQLITE_OK)
         self.assertEqual(page.assessments[0].reason, EXPIRED)
         self.assertEqual(page.assessments[0].sample_count, 6)
+        self.assertEqual(planned.assessments[0].reason, 'protected_latest_reading')
         self.assertEqual(page.next_after, (BOOT_ID, 1))
         self.assertEqual(denied, [])
         self.assertEqual('\n'.join(self.store._connection.iterdump()), before)
@@ -236,3 +238,42 @@ class TelemetryRetentionTests(unittest.IsolatedAsyncioTestCase):
         for now in (None, 'now', datetime(2026, 11, 8)):
             with self.subTest(now=now), self.assertRaises(ValueError):
                 self.audit(now=now)
+
+    async def test_plan_preserves_last_reading_of_every_sensor_including_stale_or_missing(self):
+        await self.batch()
+        self.assertEqual(plan_telemetry_retention(self.store, **SCOPE, now=NOW).assessments[0].reason,
+                         'protected_latest_reading')
+        await self.batch(2, size=2, confirm=False)
+        self.assertEqual(plan_telemetry_retention(self.store, **SCOPE, now=NOW).assessments[0].reason,
+                         'protected_latest_reading')
+
+    async def test_plan_can_advance_past_unconfirmed_new_data_without_discarding_it(self):
+        await self.batch()
+        await self.batch(2, confirm=False)
+        plan = plan_telemetry_retention(self.store, **SCOPE, now=NOW)
+        self.assertEqual([item.reason for item in plan.assessments],
+                         ['ready_for_transactional_review', 'not_confirmed'])
+        self.assertEqual(len(list(self.store.pending_outbox(20))), 7)
+
+    async def test_surviving_rule_command_pins_original_sample_even_after_it_is_terminal(self):
+        await self.batch()
+        await self.batch(2, confirm=False)
+        # Reference-only legacy fixture; no executable intent or serial admission.
+        self.store.register_command('fixture-reference', {'actor': {'evidence_key': f'telemetry:{BOOT_ID}:1:0'}},
+                                    origin='smart_rule')
+        self.store._execute("UPDATE command_inbox SET status='completed' WHERE command_uuid='fixture-reference'")
+        self.assertEqual(plan_telemetry_retention(self.store, **SCOPE, now=NOW).assessments[0].reason,
+                         'protected_rule_evidence')
+        self.store.close()
+        self.store.open()
+        self.assertEqual(plan_telemetry_retention(self.store, **SCOPE, now=NOW).assessments[0].reason,
+                         'protected_rule_evidence')
+
+    async def test_corrupt_hash_and_individual_clock_jump_are_retained(self):
+        await self.batch()
+        original = self.store._execute('SELECT payload_hash FROM telemetry_samples WHERE sample_index=0').fetchone()[0]
+        self.store._execute("UPDATE telemetry_samples SET payload_hash='broken' WHERE sample_index=0")
+        self.assertEqual(self.reason(), 'inconsistent_payload')
+        self.store._execute('UPDATE telemetry_samples SET payload_hash=?,observed_at=? WHERE sample_index=0',
+                            (original, '2027-01-01T00:00:00Z'))
+        self.assertEqual(self.reason(), 'invalid_time')

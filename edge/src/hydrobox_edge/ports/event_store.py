@@ -89,6 +89,8 @@ class EventStore(Protocol):
 
     def outbox_record_by_key(self, idempotency_key: str) -> Mapping[str, Any] | None: ...
 
+    def telemetry_evidence_pins(self, evidence_keys: Sequence[str]) -> Sequence[str]: ...
+
     def replace_automations(
         self,
         definitions: Sequence[Mapping[str, Any]],

@@ -110,7 +110,7 @@ class TelemetryLatestIndexTests(unittest.TestCase):
         self.store.close()
         before = self.path.read_bytes()
         with patch('hydrobox_edge.adapters.sqlite.event_store.SCHEMA_VERSION', 14):
-            with self.assertRaisesRegex(StoreError, 'unsupported Edge store schema version 15'):
+            with self.assertRaisesRegex(StoreError, f'unsupported Edge store schema version {SCHEMA_VERSION}'):
                 self.store.open()
         self.assertEqual(self.path.read_bytes(), before)
         self.assertIsNone(self.store._connection)

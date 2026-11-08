@@ -2,6 +2,12 @@
 
 Actualizado:2026-11-08
 
+SQLite16 prepara índice parcial de referencia original Smart Rule para proteger
+telemetría antes de GC, con fallback de actor legacy. Plan read-only mantiene
+últimas lecturas/runtime/intents/comandos sobrevivientes; hash/fechas individuales
+revalidados. Sin nuevo proceso ni GC compuesto. Core12 intacto; rollback de índice
+y lector15 rechazado. Evidencia/CI propias en CURRENT_STATE y diseño de retención.
+
 SQLite15 añade solamente idx_telemetry_sensor_latest para últimas lecturas en
 snapshots/reglas; mantiene consulta, filas y hashes. Sin GC ni nuevo servicio.
 Upgrade transaccional14→15, fallo revierte índice/versión; lector14 rechaza15.

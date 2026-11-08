@@ -1,5 +1,60 @@
 # HydroBox — Estado actual
 
+## Pins/SQLite16 verificados para commit local — 2026-11-08
+
+Diez nuevas/29 focales PASS1.892s;916 enumeradas/plataforma Windows860 PASS/56
+skips128.562s y Linux906 PASS/10 skips52.028s. Sin tests en vuelo. Migration16
+solo índice de referencia original (legacy fallback); lector15 rechazado,
+rollback/JSON corrupto preservan versiones/filas y falla cerrado. Plan read-only
+mantiene latest/runtime/intent/todo comando de regla sobreviviente, hash/fechas
+individuales. No GC ni SQL Core/contratos/worker nuevos. Fuente sin cambio tras suites.
+
+Índice15d86ef8a/CI42460074558 SUCCESS verificado por SHA. Inventario874d100/
+CI42460710793 IN_PROGRESS por última consulta. Se creará commit LOCAL de este
+bloque y continuará con limpieza de volumen transaccional en siguiente commit;
+publicar ambos probados juntos, con checkpoint y comprobar CI de HEAD resultante.
+No publicar unidad incompleta ni atribuir CI proveedor al código nuevo.
+
+Siguiente: revalidar plan dentro de owner transaction; borrar solo conjunto
+telemetry samples/journal whitelist/outbox confirmados, mantener batch cerrado,
+latest y prueba activa, FK/rollback/replay sin COMMAND. Composición GC fiable aún
+pendiente; no DB persistente/hardware/Jetson. Web C02 y Mobile intactos. #27 OPEN.
+
+## Pins/SQLite16 locales en regresión — 2026-11-08
+
+Base874d100 publicado/CI42460710793 IN_PROGRESS; índice15d86ef8a/42460074558
+IN_PROGRESS por última consulta. No atribuir verde anterior. LOCAL migration16
+solo expresión de actor original Smart Rule (fallback legacy), plan read-only
+protege seis últimas/runtime/intent/todo comando de regla sobreviviente. Hash y
+fecha individual verificados. Ningún GC, columna/API/worker/contrato/Core nuevo.
+
+29 focales PASS1.892s,10 nuevas.916 enumeradas previstas por plataforma en vuelo:
+Windows33935 y Linux34920; logs retention-pins-{windows,linux}-final-20261108.log.
+Leer resultados antes de repetir. Doc DESKTOP_TELEMETRY_RETENTION_DESIGN.md describe
+índice/medición/compat/rollback, protección conservadora y siguiente limpieza
+atómica de payload/journal telemetry/outbox conservando batch cerrado y pins.
+
+NO índice de pendientes implementado: benchmark auxiliar solo fixture, no ampliar
+por inercia. Reloj aware no acredita NTP; no componer GC automático sin fuente
+fiable. Cuota80%5h/83% semanal. Web C02 infra intacto/Mobile limpio; sin DB real,
+Jetson/hardware/deploy. A17/#27 OPEN; DEC-099 normal. Contexto pre-push de unidad
+actual y resultado de publicaciones anteriores se incluye en próximo funcional.
+
+## Inventario publicado; pins y GC aún pendientes — 2026-11-08
+
+Desktop874d1002cc1b6bd21450efa681e7125e8faff229 PUBLICADO origin/feature/db-v2;
+push exit0 y ls-remote exacto. Primera consulta sin runID nuevo; consultar por SHA
+antes de retry/atribuir verde. Índice d86ef8a/42460074558 sigue IN_PROGRESS.
+906 pruebas enumeradas/plataforma, Windows850/56 skips y Linux896/10 skips PASS.
+Código sin cambios posteriores a suites; sin tests en vuelo. Contexto post-push
+local para siguiente unidad, no push documental. Web infra/C02 y Mobile intactos.
+
+Siguiente: preservar últimas lecturas y evidencia activa, verificar hash/tiempos
+individuales y conjuntos de limpieza transaccionales. Inventario READ-ONLY no
+permite borrar. Reloj aware por sí solo no acredita sincronización; componer GC
+automático requiere fuente fiable. No GC/DB real/Jetson/hardware/secretos tocados.
+A17/#27 OPEN y A19–A21 después de Desktop. DEC-099 normal vigente.
+
 ## Inventario de confirmación verificado — 2026-11-08
 
 LOCAL sin commit: evaluación READ-ONLY bounded PK32/max100, lookup UK de hasta7

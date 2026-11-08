@@ -30,7 +30,7 @@ if TYPE_CHECKING:
     from ...domain.automation_planning import AutomationCursor
 
 
-SCHEMA_VERSION = 15
+SCHEMA_VERSION = 16
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -311,6 +311,15 @@ CREATE INDEX idx_telemetry_sensor_latest
     ON telemetry_samples(sensor_key, observed_at DESC, boot_id DESC, batch_seq DESC, sample_index DESC);
 """
 
+_RULE_EVIDENCE_SQL = (
+    "COALESCE(json_extract(payload_json, '$.local_registration.actor.evidence_key'), "
+    "json_extract(payload_json, '$.actor.evidence_key'))"
+)
+_MIGRATION_16 = (
+    "CREATE INDEX idx_command_rule_evidence ON command_inbox(" + _RULE_EVIDENCE_SQL
+    + ") WHERE origin = 'smart_rule';"
+)
+
 _MIGRATIONS = {
     1: _MIGRATION_1,
     2: _MIGRATION_2,
@@ -327,6 +336,7 @@ _MIGRATIONS = {
     13: _MIGRATION_13,
     14: _MIGRATION_14,
     15: _MIGRATION_15,
+    16: _MIGRATION_16,
 }
 
 
@@ -1008,8 +1018,16 @@ class SQLiteEventStore:
             "SELECT boot_id, batch_seq FROM telemetry_batches " + where
             + "ORDER BY boot_id, batch_seq LIMIT ?", parameters,
         ).fetchall()
-        return [self.telemetry_batch_record(row["boot_id"], int(row["batch_seq"]))
-                for row in identities]
+        records = []
+        for identity in identities:
+            record = dict(self.telemetry_batch_record(identity['boot_id'], int(identity['batch_seq'])))
+            record['sample_facts'] = [dict(row) for row in self._execute(
+                'SELECT sample_index, payload_hash, observed_at FROM telemetry_samples '
+                'WHERE boot_id=? AND batch_seq=? ORDER BY sample_index',
+                (identity['boot_id'], int(identity['batch_seq'])),
+            ).fetchall()]
+            records.append(record)
+        return records
 
     def outbox_record_by_key(self, idempotency_key: str) -> Mapping[str, Any] | None:
         """Point lookup through the existing unique idempotency index."""
@@ -1017,6 +1035,30 @@ class SQLiteEventStore:
             raise ValueError("outbox idempotency key is required")
         row = self._execute("SELECT id FROM outbox WHERE idempotency_key = ?", (idempotency_key,)).fetchone()
         return None if row is None else self.outbox_record(int(row["id"]))
+
+    def telemetry_evidence_pins(self, evidence_keys: Sequence[str]) -> Sequence[str]:
+        """Conservatively retain every surviving rule command's original evidence.
+
+        Command history is not purged here, even when terminal. Runtime/intent
+        references are protected independently of whether that command survives.
+        """
+        if (not 1 <= len(evidence_keys) <= 600
+                or any(not isinstance(key, str) or not key.startswith('telemetry:') for key in evidence_keys)):
+            raise ValueError("telemetry evidence keys must be a bounded nonempty sequence")
+        keys = tuple(dict.fromkeys(evidence_keys))
+        placeholders = ','.join('?' for _ in keys)
+        pinned = {row[0] for row in self._execute(
+            "SELECT last_evidence_key FROM smart_rule_runtime WHERE last_evidence_key IN (" + placeholders + ") "
+            "UNION SELECT evidence_key FROM smart_rule_intents WHERE evidence_key IN (" + placeholders + ")",
+            (*keys, *keys),
+        )}
+        for key in keys:
+            if self._execute(
+                "SELECT 1 FROM command_inbox WHERE origin = 'smart_rule' AND "
+                + _RULE_EVIDENCE_SQL + " = ? LIMIT 1", (key,),
+            ).fetchone() is not None:
+                pinned.add(key)
+        return tuple(key for key in keys if key in pinned)
 
     def replace_automations(
         self,

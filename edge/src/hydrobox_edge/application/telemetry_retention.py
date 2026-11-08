@@ -7,12 +7,14 @@ active evidence and duplicate/recovery markers still require preservation.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from typing import Any
+import hashlib
 
 from ..domain.local_recovery import parse_utc
-from ..domain.sync_v1 import event_uuid_for
+from ..domain.sync_v1 import canonical_json, event_uuid_for
+from ..domain.telemetry import SENSOR_UNITS
 from ..ports.event_store import EventStore
 
 
@@ -69,6 +71,20 @@ def _classify(store, row, *, site_key, device_key, cutoff):
         return 'invalid_time'
     if closed >= cutoff:
         return 'within_retention'
+    if len(row['sample_facts']) != len(readings):
+        return 'inconsistent_payload'
+    for reading, fact in zip(readings, row['sample_facts']):
+        semantic = {key: value for key, value in reading.items() if key != 'edge_session'}
+        if (fact['sample_index'] != reading.get('index')
+                or SENSOR_UNITS.get(reading.get('sensor_key')) != reading.get('unit')
+                or hashlib.sha256(canonical_json(semantic).encode('ascii')).hexdigest() != fact['payload_hash']):
+            return 'inconsistent_payload'
+        try:
+            observed = parse_utc(fact['observed_at'])
+        except ValueError:
+            return 'invalid_time'
+        if not first <= observed <= last:
+            return 'invalid_time'
     prefix = f"{row['boot_id']}:{row['batch_seq']}"
     key = f'telemetry-batch:{prefix}'
     summary = store.outbox_record_by_key(key)
@@ -100,6 +116,36 @@ def _classify(store, row, *, site_key, device_key, cutoff):
         if item['receipt'] != summary['receipt']:
             return 'inconsistent_confirmation'
     return 'expired_confirmed_requires_pin_review'
+
+
+def plan_telemetry_retention(
+    store: EventStore, *, site_key: str, device_key: str, now: datetime,
+    limit: int = 32, after: tuple[str, int] | None = None,
+) -> TelemetryRetentionPage:
+    """Protect latest readings and all surviving rule references; still read-only.
+
+    A later writer MUST recalculate this plan inside its own transaction.
+    Neither a returned page nor a prior audit is a reusable deletion permit.
+    """
+    page = audit_telemetry_retention(store, site_key=site_key, device_key=device_key,
+                                    now=now, limit=limit, after=after)
+    latest = {record['evidence_key'] for key in SENSOR_UNITS
+              if (record := store.latest_telemetry(key)) is not None}
+    assessments = []
+    for item in page.assessments:
+        if item.reason != 'expired_confirmed_requires_pin_review':
+            assessments.append(item)
+            continue
+        record = store.telemetry_batch_record(item.boot_id, item.batch_seq)
+        keys = tuple(f"telemetry:{item.boot_id}:{item.batch_seq}:{reading['index']}"
+                     for reading in record['readings'])
+        reason = 'ready_for_transactional_review'
+        if latest.intersection(keys):
+            reason = 'protected_latest_reading'
+        elif store.telemetry_evidence_pins(keys):
+            reason = 'protected_rule_evidence'
+        assessments.append(replace(item, reason=reason))
+    return TelemetryRetentionPage(tuple(assessments), page.next_after)
 
 
 def _confirmation_reason(item: Mapping[str, Any], expected: str, closed: datetime, cutoff: datetime):

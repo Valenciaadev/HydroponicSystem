@@ -72,3 +72,48 @@ Sin cambio de fuente tras suites. CI propia pendiente de publicación.
 
 No afirmar que la retención30d está implementada por tener este inventario.
 No prometer un tamaño fijo: prueba activa y marcadores pueden superar30d.
+
+## Protección de evidencia preparada — 2026-11-08
+
+SQLite16 añade SOLO índice parcial idx_command_rule_evidence sobre expresión
+COALESCE del actor original registrado y fallback legacy actor, origin smart_rule.
+No columnas nuevas ni modificación de JSON/hash. JSON1 ya se usa en recuperación
+existente (json_type); no dependencia de otra DB/API/biblioteca. Si un JSON de regla
+histórico está dañado, CREATE INDEX falla, revierte y no elude evidencia corrupta.
+La construcción en una DB con volumen real todavía necesita medición/rollout;
+lector15 rechaza16, no se promete downgrade transparente.
+
+Fixture sintética100000 comandos/6 lecturas: SCAN460.895ms frente aSEARCH0.086ms,
+mismos resultados/integridad. Solo medida local, no latencia Jetson. Artefactos
+workspace retention-evidence-index-audit-20261108.py/json. Índice candidato en
+fixture primero; migration16 y plan preparados después. Otra auditoría del índice
+de pendientes (284.032ms/20 frente a0.641ms) NO se implementa en esta unidad;
+no es requisito para proteger estas referencias ni motivo para otro servicio.
+
+telemetry_evidence_pins consulta runtime/intent y referencias de comandos por
+puntos indexados con LIMIT1; claves1..600, sin escaneo global de JSON. Conserva
+las referencias de TODOS los comandos de regla que aún existen, también los
+terminales: su eventual retención de metadata se resolverá separadamente antes
+de liberar esa prueba. Mientras existan esas filas, puede retener telemetría>30d.
+
+plan_telemetry_retention sigue READ-ONLY. Mantiene las seis últimas lecturas,
+incluidas ausentes/fallidas/viejas (sin rejuvenecerlas), y pins. Hash semántico
+original excluye edge_session exactamente como register_telemetry_sample;
+observed_at individual debe estar entre first/last originales. Cambios de hash,
+reloj/copia no se convierten en candidato. 'ready_for_transactional_review'
+todavía exige recalcular dentro de la transacción que borre; no es token reusable.
+No nuevos endpoints, comandos, workers, permisos ni runtime GC por este plan.
+
+29 focales PASS1.892s: diez nuevas (6 fresh/upgrade15/rollback/JSON corrupto/índice/
+lector viejo,4 plan/pins/hash/fecha). Dump de todas las tablas idéntico al upgrade,
+restart sin pérdida. Plan dentro del authorizer read-only anterior. Regresión916
+enumeradas/plataforma: Windows860 PASS/56 skips128.562s y Linux906 PASS/10 skips
+52.028s. Logs retention-pins-*-final-20261108.log; sin tests en vuelo.
+
+Siguiente unidad concreta: limpieza de volumen de telemetría cerrada/confirmada
+vieja sin pins, en transacción del owner y con revalidación. Conservar marcador
+de batch; eliminar conjuntamente payload/journal TELEMETRY/outbox original de
+ese lote, sin tocar comandos/autoridad/calendarios/prueba activa. Probar rollback,
+replay late tras restart y ausencia de COMMAND; no purgar automáticamente hasta
+componer reloj confiable y ciclo existente acotado. No declarar toda la retención
+Edge completa por retirar únicamente telemetría sin referencias.
