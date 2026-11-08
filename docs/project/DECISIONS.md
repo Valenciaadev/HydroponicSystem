@@ -2023,3 +2023,24 @@ El historial previo duration_conflict permanece inmutable al cambiar catálogo.
 No habilita hardware, mezcla de prioridades manuales ni otro ejecutor.
 
 Revisable: Yes
+
+## DEC-102 — Verificación local de permiso de cámara
+
+Status: Accepted (2026-11-08; respuesta explícita del usuario)
+
+Decision: La cámara local comprueba contra Core local la autorización de la misma
+sesión de recuperación cada500ms; si el servicio no responde o revoca esa sesión,
+la vista local se pausa como máximo1s después. Puede volver automáticamente al
+restablecerse autorización de ESA sesión, sin Internet ni otra contraseña. Si la
+sesión terminó/reinició Core, no restaurar permisos ni repetir contraseña vieja.
+Cerrar vista/sesión limpia inmediatamente su propia imagen. Cultivo y viewers
+Web/Mobile mantienen sus procesos/grants, no se apagan por esa pausa local.
+
+Consequences: Lease máximo1s limitado también por restante absoluto8h; actividad
+de lectura renueva idle30min según perfil aceptado, nunca el absoluto. No vídeo
+ni credencial maestra en Core/cámara compartidos; vínculo original de sesión/
+canal/UID y scope local explícitos. No otra cuenta/DB/backend. Implementación y
+pruebas por fases en DESKTOP_LOCAL_CAMERA_AUTH_DESIGN.md, sin activar hardware,
+provisionar credenciales reales, desplegar ni ampliar contratos IPC1/2 existentes.
+
+Revisable: Yes

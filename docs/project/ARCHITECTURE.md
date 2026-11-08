@@ -1,5 +1,12 @@
 # HydroBox — Arquitectura
 
+Permiso local de cámara preparado internamente (DEC-102): Core mantiene solo
+referencia opaca a su sesión/canal original y cuatro capacidades efímeras hash;
+ticket5s de un uso, lease<=1s y restante absoluto8h. Cámara no hereda el bearer
+humano ni permiso de actuadores. Pendientes wire compatible/adapters Unix/media/
+composición; sin nuevo listener activo, tablas o proceso. Diseño y evidencia en
+DESKTOP_LOCAL_CAMERA_AUTH_DESIGN.md/CURRENT_STATE; no afirmar preview offline listo.
+
 Actualizado:2026-11-08
 
 CameraRuntime preparado para consumo continuo en run: consulta remota limitada

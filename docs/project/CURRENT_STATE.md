@@ -1,8 +1,34 @@
 # HydroBox — Estado actual
 
+## Autorización local de cámara en implementación — 2026-11-08
+
+DEC-102 aceptada por usuario: consulta500ms, suspensión local en máximo1s;
+sin detener cultivo/captura ni espectadores Web/Mobile. Modelo interno sin
+listeners/activación: referencia opaca al owner/sesión/canal ORIGINAL y su
+restante absoluto8h; tickets de un uso5s y leases<=1s, cuatro slots hash en
+memoria. UID viewer/sitio/dispositivo/canal de servicio ligados explícitamente.
+Sin otra contraseña, DB, permisos físicos ni cambio de IPC1/2/Core12/SQLite16.
+24 casos nuevos +20 recuperación existentes PASS3.640s. Suite completa1017
+por plataforma: Windows942 PASS/75 skips137.697s; Linux1007 PASS/10 skips54.639s.
+Clientes/UI Desktop46 enumeradas45 PASS/1 skip3.280s. Sin fallos, bases temporales,
+Linux sin red/devices con lock y hashes. Tar camera-authority-final-20261108.tar
+3.44MB y manifiesto de3 archivos funcionales; source coincide con suite final.
+Logs camera-authority-{focused,windows-final,linux-final,desktop-compat}-20261108.log.
+Sin suites en vuelo. Modelo verificado localmente; commit/push/CI propia pendientes.
+Diseño DESKTOP_LOCAL_CAMERA_AUTH_DESIGN.md.
+Siguiente: verificar modelo, publicar con contexto y CI propia; después contrato
+compatible/adapters Unix y media/composición, aún pendientes. Nano no disponible.
+CI cadencia42530493233 SUCCESS a SHA810eb38; watcher48370 cerrado exit0.
+993 Edge/2402 Desktop enumeradas, Web87+414 y Mobile BUILD SUCCESSFUL, artefacto
+subido. Log camera-cadence-ci-final-20261108.log, JSON con SHA exacto guardado.
+
 ## Cadencia y cierre de cámara: unidad local — 2026-11-08
 
-Base9f5d530 publicada/CI42528863295 SUCCESS amd64/arm64. Nueva unidad LOCAL:
+Commit810eb38bc7971f696b3f49e81c1fddbea2d6750d PUBLICADO, push exit0 y
+ls-remote exacto. CI propia42530493233 SUCCESS, SHA exacto810eb38.
+URL https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42530493233
+Log workspace camera-cadence-ci-watch-20261108.log; no atribuir CI de9f5d530. Base9f5d530/CI42528863295 SUCCESS amd64/arm64.
+Nueva unidad:
 CameraRuntime.run consume read sin sleep por cuadro y limita inicio HTTP con
 monotónico/poll_seconds, una consulta en vuelo. Step manual conserva polling
 explícito. Idle/retry interrumpibles, local demand idle<=100ms, sin otra captura
@@ -11,12 +37,12 @@ tardía; recurso poseído retenido si close/partial open fallan hasta cleanup re
 993 enumeradas/plataforma: Windows918 PASS/75 skips129.319s y Linux983 PASS/10
 skips52.186s.17 nuevas incluidas.11 GStreamer1.20 reales/sintéticos PASS1.930s,
 runtime15 lecturas/14 ofertas y consulta fake limitada. Fuente idéntica a fixture
-final, sin source cambios tras suites. Sin pruebas en vuelo; commit/push/CI pendientes.
+final, sin source cambios tras suites. Publicado y CI propia SUCCESS.
 No nuevo Clock/contrato/config/esquema/deps/CLI de activación ni hardware.
 
 Diseño DESKTOP_CAMERA_RUNTIME_CADENCE.md. Nano sigue no disponible, HIL y auth/
 transporte local/WHIP/UI todavía pendientes; #27 OPEN, A19–A21 después de Desktop.
-Web C02/Mobile intactos. Guardado antes de pruebas largas; sin commit de esta unidad.
+Web C02/Mobile intactos. Commit810eb38 publicado; no confundir con siguiente modelo local.
 
 ## Decoder local de cámara: software independiente de Nano — 2026-11-08
 

@@ -1,5 +1,11 @@
 # HydroBox — Roadmap maestro
 
+DEC-102 aceptada: verificación de permiso de cámara cada500ms y suspensión
+local máxima1s, sin apagar cultivo/captura ni viewers Web/Mobile. Autoridad
+interna ticket/lease preparada, vinculada a sesión original; wire/Unix/media/
+UI y E2E siguen pendientes. No cambia Core12/SQLite16 ni activa hardware.
+Pruebas y estado real en CURRENT_STATE y DESKTOP_LOCAL_CAMERA_AUTH_DESIGN.md.
+
 Actualizado:2026-11-08
 
 Cadencia/cierre CameraRuntime corregidos localmente: consumo continuo sin ligar

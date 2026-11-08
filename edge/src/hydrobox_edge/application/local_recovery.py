@@ -43,6 +43,20 @@ class _Session:
     last_ms: int
 
 
+@dataclass(frozen=True)
+class _CameraReadReference:
+    owner: object = field(repr=False)
+    session_key: str = field(repr=False)
+    channel: object = field(repr=False)
+
+
+@dataclass(frozen=True)
+class _CameraReadBudget:
+    principal: RecoveryPrincipal
+    remaining_ms: int
+    expires_at_ms: int
+
+
 class LocalRecoveryAccess:
     def __init__(self, *, store: RecoveryStore, clock: Clock, hasher: RecoveryHasher):
         self._store, self._clock = store, clock
@@ -277,6 +291,9 @@ class LocalRecoveryAccess:
             raise RecoveryDenied()
         self._prune_sessions()
         key = self._token_key(token)
+        return self._authorize_session_key(key, channel=channel)
+
+    def _authorize_session_key(self, key, *, channel):
         session = self._sessions.get(key)
         if session is None or session.channel is not channel:
             raise RecoveryDenied()
@@ -286,6 +303,30 @@ class LocalRecoveryAccess:
             raise RecoveryDenied()
         session.last_ms = self._clock.monotonic_ms()
         return session.principal
+
+    def camera_reference_for_owner(self, token: str, *, channel: object) -> object:
+        """Opaque owner-only read reference; never a wire DTO or control token."""
+        self.authorize_read(token, channel=channel)
+        return _CameraReadReference(self, self._token_key(token), channel)
+
+    def authorize_camera_reference_for_owner(self, reference: object):
+        """Revalidate the ORIGINAL session/channel and cap a future media lease.
+
+        Only Core owns the reference; no human bearer/password crosses into the
+        camera process. Reading is activity, not renewal of the absolute limit.
+        """
+        if (self._closed or type(reference) is not _CameraReadReference
+                or reference.owner is not self):
+            raise RecoveryDenied()
+        self._prune_sessions()
+        principal = self._authorize_session_key(reference.session_key, channel=reference.channel)
+        session = self._sessions[reference.session_key]
+        remaining = ABSOLUTE_MS - (self._clock.monotonic_ms() - session.created_ms)
+        # A slow credential-state query can itself cross the absolute boundary.
+        if remaining <= 0:
+            del self._sessions[reference.session_key]
+            raise RecoveryDenied()
+        return _CameraReadBudget(principal, remaining, session.created_ms + ABSOLUTE_MS)
 
     def authorize_command_for_owner(self, token: str, *, channel: object) -> dict[str, str]:
         """Internal admission proof; does not widen the read-only IPC grant.

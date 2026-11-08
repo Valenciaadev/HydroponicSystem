@@ -1,5 +1,11 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Autorización de cámara local: DEC-102 aceptada (500ms/1s). Modelo preparado en
+LocalCameraAuthority: cuatro slots efímeros hash, ticket5s de un uso y lease<=1s
+ligados a sesión/canal originales, UID y scope; no control de actuadores. Todavía
+sin wire/listener/CLI/UI compuestos ni hardware. Ver diseño/CURRENT_STATE antes
+de integrar: IPC1/2 permanecen cerrados, cámara no recibe bearer humano/SQLite.
+
 ## Autonomía vigente — autorización2026-11-04
 
 El usuario autorizó trabajo continuo y push ordinario sin confirmar cada
