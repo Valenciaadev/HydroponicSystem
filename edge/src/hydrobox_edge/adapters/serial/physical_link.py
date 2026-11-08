@@ -102,6 +102,17 @@ class PhysicalLink:
             raise TypeError("physical admission must be synchronous and callable")
         return await self._send(wire, before_write=before_write)
 
+    async def run_store_maintenance(self, operation):
+        """Skip busy/unready physical periods; never queue housekeeping writes.
+
+        The internal callback is synchronous on the existing store owner thread.
+        The lock excludes COMMAND/QUERY/heartbeat offers during its transaction.
+        """
+        if not self.ready or self._pending_sends or self._write_lock.locked():
+            return None
+        async with self._write_lock:
+            return operation()
+
     async def _send(self, wire: bytes, *, before_write: Callable[[], bool] | None = None) -> bool:
         frame = decode_frame(wire)
         if frame.message_type not in {"COMMAND", "QUERY"}:

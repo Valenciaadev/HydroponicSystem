@@ -3,12 +3,14 @@
 Actualizado:2026-11-08
 
 Corte actual: calendarios compuestos y aislamiento remoto publicados, CI propia
-SUCCESS; retención de volumen de telemetría preparada/CI SUCCESS sin GC automático
-hasta UTC/composición. Transporte serial Linux preparado con PTY bajo port actual,
+SUCCESS; retención de volumen preparada/CI SUCCESS y nueva composición LOCAL
+en Sync/escritor con gate horario systemd. Pruebas/CI de esa composición en
+CURRENT_STATE; no desplegada en Jetson. Transporte serial preparado con PTY,
 sin activación/Jetson/HIL. Pruebas950 Edge por plataforma y37 packaging PASS.
 Contexto/SHA/CI en CURRENT_STATE. A17/#27 OPEN; no cerrar por simulación. A19–A21
 se mantienen después de Desktop. Próximo: perfiles/validación física y reloj de
-Jetson, sin descartar pendientes/cámara/dosing/aceptación offline.
+Jetson, sin descartar pendientes/cámara/dosing/aceptación offline. Nano indicado
+sin variante/sketch; operador no dispone de él todavía. HIL espera a tenerlo.
 
 Cortes históricos anteriores:
 

@@ -1,6 +1,6 @@
 # HydroBox — Preparación para hardware real
 
-Actualizado: **2026-09-08**
+Actualizado: **2026-11-08**
 
 Estado: **PENDIENTE / HARDWARE GATED**. Este documento explica qué puede
 configurarse hoy y evita confundir la simulación validada con una instalación
@@ -8,18 +8,35 @@ física lista.
 
 ## Respuesta corta
 
-HydroBox **todavía no está listo para conectarse al hardware real**. Desktop ya
-no abre serial, GPIO ni PoolKit y no contiene pinout. Development opera con un
-gateway Edge simulado; Production permanece fail-closed porque todavía no
-existe transporte Desktop/API↔Edge validado end-to-end, adapter serial Edge ni
-firmware de placa. Los adapters MQTT Web/Edge locales aún esperan el harness
-efímero TLS/ACL y no habilitan hardware.
+HydroBox **todavía no tiene validación de hardware real ni firmware de placa**.
+El flujo B Desktop/Web/Mobile usa la API compartida; Edge HTTPS/MQTT y el enlace
+lógico/autoridad se han probado en entornos aislados. El adaptador serial Linux
+está preparado y verificado con PTY, pero la composición todavía lo rechaza.
+El núcleo de firmware C++17 sigue host-simulated, sin board adapter/pins/drivers.
+Esto corrige el resumen de septiembre que aún decía que no existían esos adapters.
+No equivale a instalación Jetson/HIL ni autoriza conexión o flash.
+
+Estado/SHA/CI propia en [CURRENT_STATE](CURRENT_STATE.md), límites del
+[transporte nativo](DESKTOP_NATIVE_SERIAL_TRANSPORT.md) y
+[plan HIL local](DESKTOP_NATIVE_HIL_PREPARATION.md). Falta confirmar placa,
+firmware cargado, wiring, puerto/perfil y reloj antes de esa integración.
+
+Inventario2026-11-08: Arduino Nano sin variante/sketch conocidos; operador NO
+dispone de la placa ahora y by-id ausente no demuestra un fallo del driver.
+Jetson reporta NTP=yes/NTPSynchronized=yes; se preparó gate continuo de solo
+lectura para retención, sin instalar/cambiar NTP. No inferir reloj fiable tras
+reinicio offline ni abrir puerto/flashear antes de completar el inventario.
 
 No se debe reactivar `models/hardware_thread.py`, agregar
 `HYDROBOX_HARDWARE_ENABLED`, restaurar `HYDROBOX_POOLKIT_PORT`/
 `HYDROBOX_ENVIRONMENT_PORT` ni copiar pins históricos a Desktop.
 
-## Archivos de entorno que sí se usan hoy
+## Inventario histórico de entorno, sujeto a revalidación para B
+
+El inventario detallado siguiente procede de la baseline inicial. No es una
+receta nueva de despliegue B/Jetson: contrastar nombres/perfiles actuales con
+código y guía operativa antes de configurar servicios. No restaurar acceso SQL
+directo en el cliente ni copiar secretos por esta lista.
 
 ### `Desktop/.env`
 
@@ -61,8 +78,9 @@ No se versiona ninguno de los dos archivos reales.
 ### Configuración Edge
 
 `Desktop/edge/.env.example` es un inventario de nombres para el runtime Edge,
-pero el runtime **no carga automáticamente ese archivo**. Hoy solo admite
-adapters `fake`/`disabled`; seleccionar un adapter real falla de forma segura.
+pero el runtime **no carga automáticamente ese archivo**. La composición admite
+serial `fake`/`disabled`; HTTPS/MQTT están preparados, mientras `pyserial` aún
+falla cerrado hasta integrar el perfil y validar hardware.
 La instalación Jetson futura deberá inyectar `HYDROBOX_EDGE_*` mediante un
 archivo de servicio o secret store local no versionado, una vez diseñados los
 adapters reales y su autenticación.

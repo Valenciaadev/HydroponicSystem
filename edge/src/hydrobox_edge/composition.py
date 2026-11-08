@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from .adapters.serial.physical_link import PhysicalLink
 from .adapters.serial.protocol_v1 import ProtocolV1Codec
+from .adapters.systemd_retention_time import SystemdRetentionTimeGate
 from .adapters.simulation import (
     FakeCentralApi,
     FakeMessageBus,
@@ -28,6 +29,7 @@ from .application.smart_rule_runner import SmartRuleRunner
 from .application.smart_rule_feed import SmartRuleFeedCoordinator
 from .application.sync_coordinator import SyncCoordinator
 from .application.sync_v1_mapper import SyncV1EventMapper
+from .application.telemetry_maintenance import TelemetryRetentionMaintenance
 from .backoff import ExponentialBackoff
 from .bootstrap import EdgeResources
 from .domain.errors import ConfigurationError
@@ -177,6 +179,10 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
             backoff=_backoff(resources),
         )
         components["sync"] = SyncWorker(
+            retention=(TelemetryRetentionMaintenance(store=resources.store,
+                site_key=config.site_id, device_key=config.device_id, clock=clock,
+                time_gate=SystemdRetentionTimeGate(clock), run_serialized=link.run_store_maintenance)
+                if link is not None else None),
             coordinator=SyncCoordinator(
                 store=resources.store,
                 central_api=api,

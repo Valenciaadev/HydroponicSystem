@@ -88,6 +88,14 @@ Ver DESKTOP_NATIVE_SERIAL_TRANSPORT.md y CURRENT_STATE para SHA/CI propia.
 
 ## Stack y límites actuales
 
+Retención de telemetría compuesta LOCALMENTE en SyncWorker existente con gate de
+lectura systemd, UTC/monotónico y lote pequeño bajo writer físico desocupado.
+Sin otra tarea/DB/esquema, sin desplegar en Jetson. Reloj incierto retiene, no
+detiene cultivo/cámara. Inventario recibido Nano sin variante/sketch y placa NO
+disponible al operador; HIL espera, no pedir comandos USB repetidos ni elegir
+perfil/flashear. Pruebas/publicación/CI reales en CURRENT_STATE y
+DESKTOP_RETENTION_RUNTIME.md; #27 abierta.
+
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.
 - MariaDB 10.6; DB v2 canónica `hydrobox`; fuente de verdad SQL en `database/`.
 - Domains 1–7 están implementados sobre DB v2; el Core canónico está en schema

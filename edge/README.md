@@ -13,6 +13,14 @@ puerto/DTR/RTS físicos ni se habilitó hardware. Detalles de límites y HIL en
 
 ## Baseline actual
 
+Limpieza de telemetría confirmada>30d integrada al ciclo Sync existente, sin
+worker nuevo. Consulta systemd de solo lectura y contraste UTC/monotónico;
+reloj incierto o writer ocupado conservan todo. Lotes de hasta4 cada10s, sin
+purga de pendientes/latest/evidencia ni VACUUM. Solo en composición con Sync y
+enlace físico; transportes deshabilitados/permanentemente caídos pueden posponer
+la limpieza. No desplegado/validado en Jetson. Evidencia y límites en
+[retención runtime](../docs/project/DESKTOP_RETENTION_RUNTIME.md).
+
 - CPython objetivo: 3.10; paquete PEP 621 independiente del Desktop.
 - `paho-mqtt==2.1.0` es la primera dependencia directa, fijada con hash en los
   locks DEV y Linux aarch64; la validación Jetson sigue pendiente.

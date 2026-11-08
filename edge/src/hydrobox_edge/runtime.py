@@ -120,6 +120,7 @@ class SyncWorker:
         clock: Clock,
         health: HealthMonitor | None = None,
         interval_ms: int = 250,
+        retention=None,
     ):
         if type(interval_ms) is not int or interval_ms < 10:
             raise ValueError("sync interval must be at least 10 ms")
@@ -128,6 +129,7 @@ class SyncWorker:
         self._health = health
         self._interval_ms = interval_ms
         self._retry_band = 0
+        self._retention = retention
 
     async def run(self, stop: asyncio.Event) -> None:
         while not stop.is_set():
@@ -145,6 +147,8 @@ class SyncWorker:
                 self._observe_result(result)
                 if result.attempted:
                     _remote_response_state(self._health, 'sync', invalid=False)
+            if self._retention is not None and not stop.is_set():
+                await self._retention.tick(stop)
             await _sleep_or_stop(self._clock, stop, self._interval_ms)
 
     def _observe_retry(self, attempts: int) -> None:

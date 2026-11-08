@@ -8,10 +8,16 @@ por generación, lifecycle drenado. No compuesto ni hardware abierto; CLI sigue
 fake/disabled. Dependencia3.5 coincide con Desktop. Ver diseño serial y contexto
 para evidencia PTY/CI propia; no confundir con HIL/Jetson validado.
 
-Retención de volumen preparada: revalidación+poda de telemetría confirmada vieja
+Retención de volumen compuesta localmente en SyncWorker existente: gate systemd
+de solo lectura, contraste UTC/monotónico y retiro sin await bajo writer físico
+desocupado, cuatro lotes/10s sin otra tarea raíz. No API/serial disponible o reloj
+incierto puede posponer limpieza sin borrar pendientes. Sin despliegue/HIL.
+Ver DESKTOP_RETENTION_RUNTIME.md y CURRENT_STATE para pruebas/CI reales.
+
+Primitiva de volumen: revalidación+poda de telemetría confirmada vieja
 en transacción única, marcadores/latest/evidencia intactos y no GC de comandos.
-Consulta desde PK de muestras vivas evita barrer marcadores retirados. No está
-compuesta al runtime/escritor ni acredita UTC fiable/HIL; no otra tarea/DB/servicio.
+Consulta desde PK de muestras vivas evita barrer marcadores retirados. No
+acredita UTC fiable/HIL por sí misma; no otra tarea/DB/servicio.
 Ver DESKTOP_TELEMETRY_RETENTION_DESIGN.md y CURRENT_STATE para pruebas/CI propias.
 
 SQLite16 prepara índice parcial de referencia original Smart Rule para proteger

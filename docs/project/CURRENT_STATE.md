@@ -1,26 +1,69 @@
 # HydroBox — Estado actual
 
-## Adaptador serial preparado y verificado para publicación — 2026-11-08
+## Retención en runtime local y respuesta del operador — 2026-11-08
 
-Base/remoto0275e15 y CI42462452512 SUCCESS por SHA. LOCAL PySerialTransport Linux
-bajo port existente; un os.write O_NONBLOCK sin cola/await tras guarda. Lector
-único por generación, open/close drenados, parcial/EAGAIN inciertos sin resend,
-cleanup fallido conserva handle. DTR/RTS obligatorios sin perfil real elegido.
-CLI/composición NO activan pyserial: guarda fake/disabled intacta, sin hardware.
+Base HEAD/remoto4c1f76b. Nueva unidad LOCAL verificada, pendiente commit/push: gate horario systemd de
+solo lectura + limpieza en SyncWorker existente, bajo writer físico desocupado,
+máximo4 lotes/10s y lease1s; UTC/monotónico contrastados, pins/latest/pendientes
+intactos. Sin otra tarea/servicio/esquema, no GC metadata ni activación hardware.
+976 enumeradas/plataforma: Windows901 PASS/75 skips131.673s; Linux966 PASS/10
+skips57.291s.26 nuevas incluidas;37 packaging PASS0.037s. Fuente/locks/tests
+idénticos a fixture Linux congelada. Benchmark página4 máx15.800ms/media6.717ms
+Windows, solo sintético. No source cambios después de suites. Sin tests en vuelo.
 
-950 enumeradas/plataforma: Windows875 PASS/75 skips132.615s, Linux940 PASS/10 skips
-51.872s.22 focales PTY PASS0.344s y37 packaging PASS0.048s. Intento durable antes
-del syscall, false/expiración sin bytes y parcial sin ACK inventado. Fixtures
-scope/TTL corregidas sin relajar protecciones. Tres archivos source/tests nuevos,
-pySerial3.5 existente Desktop fijado en locks Edge con hashwheel; otros deps intactos.
-No fuente modificada tras suites, sin tests en vuelo. Diseño/fuentes/evidencia
-DESKTOP_NATIVE_SERIAL_TRANSPORT.md. Logs native-serial-*-final-20261108.log.
+Operador: NTP=yes, NTPSynchronized=yes, TimeUSec=Sun2026-11-08 14:29:42CST.
+Nano variante/sketch desconocidos; by-id ausente y NO tiene la placa ahora.
+Identificación/HIL esperan a tenerla. No más preguntas USB sobre placa ausente.
+Reloj observado no reemplaza comprobación fresca antes de cada retiro.
 
-Review/staging/commit/push ordinario autorizado y comprobar CI de SHA propio.
-Después concretar HIL/puerto/baud/líneas con operador, sin activación automática.
-Timedatectl Jetson sigue pendiente para GC; no avanzar composición dependiente.
-Metadatos causales se conservan; no health GC hipotético. Web C02 y Mobile intactos.
-#27/A17 OPEN; HIL/cámara/dosing/aceptación/A19–A21 pendientes/orden. DEC-099 normal.
+CI base42464894416 sigue FAILURE attempt2 por descargas504, no tercer rerun.
+Próxima publicación funcional verificará su propia CI incluyendo base Native.
+Web infra/C02 preexistente y Mobile intactos. Sin DB real/Jetson/VM/hardware.
+Diseño y evidencia en DESKTOP_RETENTION_RUNTIME.md. #27/A17 OPEN; A19–A21 después.
+
+## Checkpoint seguro: Native publicado, CI504 e inventario pendiente — 2026-11-08
+
+HEAD y remoto Desktop4c1f76b3905f5ee38ab4ee7608033ba1e155585e, source publicado.
+Reconsulta de continuidad confirmó SHA remoto exacto y CI completed/failure,
+attempt2; no se solicitó un tercer intento ni se modificaron verificaciones.
+CI propia42464894416 terminada FAILURE en2 intentos, NO declarar SUCCESS:
+- attempt1: Edge950 PASS/12 skips41.465s, Desktop2382 PASS283.436s y etapas previas
+  completadas; Mobile falló descargando Kotlin compiler embeddable2.0.21.jar,
+  destino GitHub devolvió504 Gateway Time-out.
+- attempt2: ÚNICO rerun --failed solicitado sobre mismo SHA, falló en setup-python
+  descargando3.10.22: tres504 del action antes de ejecutar proyecto. No culpa de
+  warningNode20 ni evidencia de fallo de Native. No versiones/checks cambiados.
+Watchers cerrados:16099 exit1 (attempt1), retry watch retornó exit1 inmediato.
+Logs workspace native-serial-ci-{failed,retry-failed,retry-watch}-20261108.log.
+No tests/procesos propios en vuelo. Revaluar disponibilidad externa antes de otro
+rerun; no relanzar ciegamente ni sustituir fuentes/hashes para ocultar el fallo.
+
+Local950 enumeradas: Windows875 PASS/75 skips132.615s y Linux940 PASS/10 skips
+51.872s;22 PTY focales PASS0.344s y37 packaging PASS0.048s. Fuente/locks/tests SHA256
+idénticos a fixture verificada; sin modificaciones tras suites/publicación.
+Native Linux preparado no compuesto: CLI aún fake/disabled, sin hardware/perfil
+DTR/RTS real elegido. pySerial3.5 coincide Desktop, otros deps/Core/SQLite intactos.
+Retención/pins0275e15/CI42462452512 y previo874d100/42460710793 SUCCESS por SHA.
+GC de volumen preparado/no compuesto hasta UTC fiable y writer/ciclo integrados.
+
+Requiere aportes solicitados al operador (dos preguntas asíncronas pendientes):
+1) Jetson: timedatectl show -p NTPSynchronized -p NTP -p TimeUSec, para concretar
+   fuente UTC de GC; aware por sí solo no es prueba de fiabilidad.
+2) Modelo/revisión Arduino, sketch/firmware actualmente cargado y salida de
+   ls -l /dev/serial/by-id/, para elegir perfil/board adapter sin inferir hardware.
+ARDUINO_IO_AUDIT/PROJECT_CONTEXT confirman esos datos NO aceptados todavía.
+Firmware está BOARD ADAPTER GATED: core C++17host, sin placa/pins/drivers/entrypoint.
+No abrir serial/flash ni reactivar legacy por un «continúa» genérico. Preparar
+perfil/comando concreto después del inventario y revisar gate físico separado.
+Plan LOCAL DESKTOP_NATIVE_HIL_PREPARATION.md; fuente/diseño Native en documento
+versionado. HIL/cámara/dosing/retención restante/aceptación global siguen pendientes;
+A19–A21 después de Desktop. A17/#27 OPEN, sin afirmar candidata piloto terminada.
+
+Solo docs locales pendientes: CURRENT_STATE +HARDWARE_READINESS y nuevo plan HIL;
+acompañarán siguiente unidad funcional, sin push documental para anotar un push.
+Web conserva infra/C02 sin seguimiento preexistente; Mobile limpio. Sin DB real,
+VM/Proxmox/Jetson/hardware/secretos ni despliegue tocados. DEC-099 normal vigente;
+parada por información física/UTC necesaria y descarga CI externa, NO por cuota.
 
 ## Siguiente unidad independiente: transporte serial preparado — 2026-11-08
 
@@ -276,7 +319,7 @@ aceptada, sin purgar ni ampliar arquitectura por inercia. #27 OPEN; C02 separado
 ## Frontera remota verificada; lista para commit/push — 2026-11-07
 
 Base Desktop b9b6868c6aa31f94888a13e69b1871bbc9a77934 publicado, CI42346705308
-SUCCESS por SHA. Nueva unidad LOCAL sin commit: RemoteProtocolViolation cerrada/
+SUCCESS por SHA. Nueva unidad LOCAL verificada, pendiente commit/push: RemoteProtocolViolation cerrada/
 reintentable solo para respuestas HTTPS/feeds; solicitud/cache local/corrupción/
 conflicto/bugs mantienen rechazo crítico. Health y metadata preservan causa fija,
 pendientes/UUID/bytes; recuperación automática, sin botón Actualizar ni COMMAND.

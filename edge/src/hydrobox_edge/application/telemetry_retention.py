@@ -185,7 +185,7 @@ def retire_telemetry_retention_page(
     """Recalculate policy/pins and retire a bounded page in the owner transaction.
 
     Caller MUST supply trusted UTC. No prior plan, external IDs or cached deletion
-    permit is accepted. This function is not yet composed into the runtime.
+    permit is accepted. Runtime housekeeping calls it under the existing writer.
     """
     if type(limit) is not int or not 1 <= limit <= 16:
         raise ValueError('telemetry retirement limit must be between 1 and 16')
