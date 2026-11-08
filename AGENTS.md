@@ -88,6 +88,13 @@ Ver DESKTOP_NATIVE_SERIAL_TRANSPORT.md y CURRENT_STATE para SHA/CI propia.
 
 ## Stack y límites actuales
 
+Decoder local de cámara preparado sin composición: services/camera_local_decoder
+usa PyAV16.1.0 opcional existente y mailbox RGB compartido, sin captura/otro
+listener/autenticación. Fixture sintética GStreamer1.20/35AU, hash PIPELINE,
+95 regresiones Windows/Linux PASS. No habilitar cámara por esta preparación ni
+confundir poll1s/2s de CameraRuntime con30fps. Auth/transporte/composición/HIL
+pendientes; evidencia/CI propia en CURRENT_STATE y DESKTOP_LOCAL_CAMERA_DECODER.
+
 Retención de telemetría compuesta LOCALMENTE en SyncWorker existente con gate de
 lectura systemd, UTC/monotónico y lote pequeño bajo writer físico desocupado.
 Sin otra tarea/DB/esquema, sin desplegar en Jetson. Reloj incierto retiene, no

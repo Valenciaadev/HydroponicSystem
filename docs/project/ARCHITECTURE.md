@@ -2,6 +2,12 @@
 
 Actualizado:2026-11-08
 
+Preview local: decoder worker-only preparado, PyAV16.1.0 del extra existente a
+RGBFrame/LatestFrame, no Qt/captura/red/IPC nuevos ni composición en UI. Cadena
+Annex-B invalidada por secuencia o tiempo de captura (incluye drop pre-secuencia),
+requiere SPS/PPS+IDR para recuperar. Stop cierra mailbox, nativo drena en worker.
+Ver DESKTOP_LOCAL_CAMERA_DECODER.md/CURRENT_STATE para pruebas/CI y pendientes.
+
 Transporte serial Linux preparado bajo port existente: pySerial configura FD,
 os.write único/no bloqueante sin suspensión tras admisión; lector add_reader
 por generación, lifecycle drenado. No compuesto ni hardware abierto; CLI sigue

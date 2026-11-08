@@ -12,6 +12,9 @@ on:
       - "packaging/linux/**"
       - "requirements/**"
       - "services/**"
+      - "tests/test_camera_local_decoder.py"
+      - "tests/fixtures/camera_local_h264.json"
+      - "scripts/generate_camera_decoder_fixture.py"
       - "edge/src/hydrobox_edge/domain/schedule_calculator.py"
       - "scripts/render-desktop-ux.py"
       - "scripts/render-visual-review.py"
@@ -135,6 +138,9 @@ on:
       - "packaging/linux/**"
       - "requirements/**"
       - "services/**"
+      - "tests/test_camera_local_decoder.py"
+      - "tests/fixtures/camera_local_h264.json"
+      - "scripts/generate_camera_decoder_fixture.py"
       - "edge/src/hydrobox_edge/domain/schedule_calculator.py"
       - "scripts/render-desktop-ux.py"
       - "scripts/render-visual-review.py"
@@ -478,7 +484,7 @@ jobs:
             --requirement requirements/camera-receiver.txt
           QT_QPA_PLATFORM=offscreen \
           PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor" \
-            python -m unittest -v tests.test_camera_media tests.test_camera_controller
+            python -m unittest -v tests.test_camera_media tests.test_camera_controller tests.test_camera_local_decoder
           sudo dpkg --remove hydrobox-desktop
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -650,7 +656,7 @@ jobs:
             --requirement requirements/camera-receiver.txt
           QT_QPA_PLATFORM=offscreen \
           PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor" \
-            /usr/bin/python3 -m unittest -v tests.test_camera_media tests.test_camera_controller
+            /usr/bin/python3 -m unittest -v tests.test_camera_media tests.test_camera_controller tests.test_camera_local_decoder
           sudo dpkg --remove hydrobox-desktop
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -52,6 +52,13 @@ class LatestFrame:
         with self._lock:
             return self._state
 
+    def invalidate(self):
+        """Discard a broken decoder chain without reopening a stopped mailbox."""
+        with self._lock:
+            if not self._closed:
+                self._frame = None
+                self._state = 'connecting'
+
     def finish(self, state="closed"):
         with self._lock:
             self._closed = True

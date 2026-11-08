@@ -2,6 +2,12 @@
 
 Actualizado:2026-11-08
 
+Decoder local de cámara preparado LOCALMENTE sin Nano: reutiliza PyAV opcional y
+mailbox RGB existente; recuperación tras pérdidas/SPS/PPS/IDR y contraste real
+GStreamer1.20→PyAV con vídeo sintético.95 regresiones por plataforma PASS, sin
+auth/transporte local/UI ni captura activados. Estado/CI propia CURRENT_STATE y
+DESKTOP_LOCAL_CAMERA_DECODER.md. Cámara E2E/#27 siguen pendientes.
+
 Corte actual: calendarios compuestos y aislamiento remoto publicados, CI propia
 SUCCESS; retención de volumen preparada/CI SUCCESS y nueva composición LOCAL
 en Sync/escritor con gate horario systemd. Pruebas/CI de esa composición en

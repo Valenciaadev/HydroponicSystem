@@ -70,3 +70,16 @@ offline/restore. A19–A21 van después de Desktop. #27/A17 siguen OPEN.
 
 Este plan acompaña próximo bloque funcional; no otro push documental para anotar
 un push. Estado remoto/CI real se conserva en CURRENT_STATE.md.
+
+
+## Revisión de memoria, sin suponer variante de Nano
+
+Auditoría read-only posterior: runtime.hpp usa std::map/std::vector/std::string,
+configuración dedupe_capacity64 por defecto y protocolo permite frames de512B.
+No existe perfil/toolchain Nano/Arduino en CMake ni medida de SRAM/flash de la
+placa. Son datos del núcleo HOST, no prueba de que ese binario quepa/compile en
+un Nano específico. No convertir sizeof de amd64 en consumo AVR ni recomendar
+cambio de placa antes de identificarla. La adaptación necesita presupuesto de
+memoria/stack/heap y capacidades negociadas, además de drivers/pinout; conservar
+validación/idempotencia/watchdog, sin inventar ACK ni desactivar límites para
+hacer que compile. No se compiló/flasheó ninguna placa en esta revisión.

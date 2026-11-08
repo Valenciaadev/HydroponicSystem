@@ -1,8 +1,45 @@
 # HydroBox — Estado actual
 
-## Retención en runtime local y respuesta del operador — 2026-11-08
+## Decoder local de cámara: software independiente de Nano — 2026-11-08
 
-Base HEAD/remoto4c1f76b. Nueva unidad LOCAL verificada, pendiente commit/push: gate horario systemd de
+Base557a557 publicada/CI42521841419 SUCCESS. Nano sigue no disponible; sin
+nuevo inventario/permiso físico. Unidad LOCAL sin commit: services/camera_local_decoder
+reutiliza PyAV16.1.0 y RGBFrame/LatestFrame existentes; no captura/Qt/red/IPC/auth
+ni UI activados, sin dependencias nuevas. Annex-B2MiB/NAL64/720p/max_pixels,
+un hilo codec, espera SPS/PPS+IDR tras pérdida/error; detecta gaps de captura
+antes de numeración por timestamps>50ms (candidato30fps), no solo secuencias.
+Stop no bloqueante cierra mailbox, nativo drena en worker sin frame tardío.
+Frescura2s también monotónica incluyendo creación del codec.
+
+95/95 finales Windows2.069s/Linux2.387s, sin skips.20 nuevas incluidas; encoder/
+decoder PyAV16.1.0/libavcodec62.11.100 y bitstream GStreamer1.20.3 reales,
+solo videotestsrc-black/JPEG/H264. Fixture19KB pinnea hash PIPELINE; generador
+solo sintético con output exclusivo, sin dispositivo. Prueba import ajustada:
+services/__init__ YA importa QtCore; el nuevo módulo no añade Qt ni carga av
+por import. No refactor lateral del paquete. No se corrigió producto para
+ocultar error de fixture.
+
+CI Linux package existente ampliada para ejecutar nuevo módulo en ambas
+arquitecturas y dispararse por fixture/generador.6 archivos funcionales SHA256
+idénticos a fixture final verificada; sin source cambios tras suites. Sin tests
+en vuelo, pendiente revisión final/commit/push/CI propia. CameraRuntime poll1s/2s NO produce preview30fps; consumo continuo y
+auth/transporte/WHIP/composición siguen pendientes, no declarar cámara offline
+funcional ni elegir perfil físico por este helper. A19–A21 después de Desktop.
+Ver DESKTOP_LOCAL_CAMERA_DECODER.md. Web infra/C02 y Mobile intactos.
+
+## Retención publicada y CI propia aprobada — 2026-11-08
+
+Commit557a55794cdffe289bee56888e6fdb94cb14275c PUBLICADO; push exit0
+y ls-remote exacto, verificado de nuevo tras CI. CI propia42521841419 SUCCESS,
+completed, SHA exacto557a557. URL:
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42521841419
+Watcher78319 cerrado exit0. Logs workspace retention-runtime-ci-{watch,final}-20261108.log.
+CI: Edge976 enumeradas PASS/12 skips42.448s; Desktop2382 enumeradas PASS/9 skips
+273.419s; firmware C++/contratos, Web87+414 pruebas y Mobile BUILD SUCCESSFUL
+(8m58s), artefactos subidos. No cambios de versiones/checks para eludir los504.
+La CI conjunta de este SHA acredita también el código Native base; el run antiguo
+4c1f76b queda históricamente FAILURE, no se relanzó por tercera vez.
+Unidad: gate horario systemd de
 solo lectura + limpieza en SyncWorker existente, bajo writer físico desocupado,
 máximo4 lotes/10s y lease1s; UTC/monotónico contrastados, pins/latest/pendientes
 intactos. Sin otra tarea/servicio/esquema, no GC metadata ni activación hardware.
@@ -17,9 +54,21 @@ Identificación/HIL esperan a tenerla. No más preguntas USB sobre placa ausente
 Reloj observado no reemplaza comprobación fresca antes de cada retiro.
 
 CI base42464894416 sigue FAILURE attempt2 por descargas504, no tercer rerun.
-Próxima publicación funcional verificará su propia CI incluyendo base Native.
+Nueva publicación557a557 ya verificada; no repetir push ni suites sin otro cambio.
 Web infra/C02 preexistente y Mobile intactos. Sin DB real/Jetson/VM/hardware.
 Diseño y evidencia en DESKTOP_RETENTION_RUNTIME.md. #27/A17 OPEN; A19–A21 después.
+
+Siguiente frontera física requiere Nano disponible, chip/variante, firmware y wiring
+aceptados antes de perfil/board adapter/apertura/flash. Operador no dispone de la
+placa ahora: no pedir USB repetidamente ni inventar la variante. Auditoría de
+memoria solo de fuente (STL/dedupe64/frame512), NO medida AVR ni recomendación de
+compra. Plan HIL anota esa revisión local; cámara/auth/transporte/decoder/WHIP,
+dosing/calibración y aceptación conjunta siguen pendientes. No declarar piloto.
+
+Solo docs locales post-push: CURRENT_STATE y nota de memoria en plan HIL, para
+acompañar siguiente unidad funcional, sin push documental circular. Sin procesos
+propios/test/CI pendientes, sin despliegue/hardware/DB real. DEC-099 normal vigente;
+no parada por cuota. Integración física espera información/equipo del operador.
 
 ## Checkpoint seguro: Native publicado, CI504 e inventario pendiente — 2026-11-08
 
