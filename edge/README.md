@@ -6,6 +6,11 @@ Runtime Edge moderno y aislado para Jetson y desarrollo local. Esta carpeta no
 reutiliza el Edge legacy, no contiene secretos y no abre serial, MQTT, API ni
 hardware mientras solo se usen los adapters `fake`/`disabled`.
 
+Adaptador Linux pySerial3.5 preparado bajo el port serial existente, verificado
+solo con PTY efímeros. La composición aún rechaza `pyserial`; no se eligieron
+puerto/DTR/RTS físicos ni se habilitó hardware. Detalles de límites y HIL en
+[transporte nativo](../docs/project/DESKTOP_NATIVE_SERIAL_TRANSPORT.md).
+
 ## Baseline actual
 
 - CPython objetivo: 3.10; paquete PEP 621 independiente del Desktop.

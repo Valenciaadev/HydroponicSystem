@@ -78,6 +78,14 @@ DESKTOP_REMOTE_PROTOCOL_BOUNDARY.md y CURRENT_STATE para publicación/CI propia.
 Retención30d aún no implementada: sent sin receipt no es confirmado, terminal_at
 es fecha original Core; mantener pendiente y prueba causal/recuperación activa.
 
+## Transporte serial preparado — 2026-11-08
+
+PySerialTransport Linux preparado/validado PTY,950 Edge enumeradas por plataforma
+con skips esperados. No activado/composición: pyserial sigue rechazado en CLI.
+No escoger puerto/perfil DTR/RTS ni conectar hardware sin gate explícito. Un
+os.write no bloqueante tras guarda sin cola adicional; partial/EAGAIN inciertos.
+Ver DESKTOP_NATIVE_SERIAL_TRANSPORT.md y CURRENT_STATE para SHA/CI propia.
+
 ## Stack y límites actuales
 
 - Python 3.10 + PyQt5; usar `./.venv/Scripts/python.exe` en Windows o el venv 3.10 del proyecto, no Python global.

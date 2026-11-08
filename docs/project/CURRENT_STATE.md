@@ -1,5 +1,66 @@
 # HydroBox — Estado actual
 
+## Adaptador serial preparado y verificado para publicación — 2026-11-08
+
+Base/remoto0275e15 y CI42462452512 SUCCESS por SHA. LOCAL PySerialTransport Linux
+bajo port existente; un os.write O_NONBLOCK sin cola/await tras guarda. Lector
+único por generación, open/close drenados, parcial/EAGAIN inciertos sin resend,
+cleanup fallido conserva handle. DTR/RTS obligatorios sin perfil real elegido.
+CLI/composición NO activan pyserial: guarda fake/disabled intacta, sin hardware.
+
+950 enumeradas/plataforma: Windows875 PASS/75 skips132.615s, Linux940 PASS/10 skips
+51.872s.22 focales PTY PASS0.344s y37 packaging PASS0.048s. Intento durable antes
+del syscall, false/expiración sin bytes y parcial sin ACK inventado. Fixtures
+scope/TTL corregidas sin relajar protecciones. Tres archivos source/tests nuevos,
+pySerial3.5 existente Desktop fijado en locks Edge con hashwheel; otros deps intactos.
+No fuente modificada tras suites, sin tests en vuelo. Diseño/fuentes/evidencia
+DESKTOP_NATIVE_SERIAL_TRANSPORT.md. Logs native-serial-*-final-20261108.log.
+
+Review/staging/commit/push ordinario autorizado y comprobar CI de SHA propio.
+Después concretar HIL/puerto/baud/líneas con operador, sin activación automática.
+Timedatectl Jetson sigue pendiente para GC; no avanzar composición dependiente.
+Metadatos causales se conservan; no health GC hipotético. Web C02 y Mobile intactos.
+#27/A17 OPEN; HIL/cámara/dosing/aceptación/A19–A21 pendientes/orden. DEC-099 normal.
+
+## Siguiente unidad independiente: transporte serial preparado — 2026-11-08
+
+HEAD/remoto0275e15, CI42462452512 IN_PROGRESS verificada por SHA. Fuente GC/pins
+928 enumeradas/plataforma PASS publicada; sin tests en vuelo. Reloj Jetson
+pendiente de timedatectl; NO comenzar composición GC dependiente de esa respuesta.
+
+Auditoría metadata: conservar comandos/autoridad/omisiones originales requeridos
+por dedupe/recovery; no crear health GC (mapper/fixtures, sin productor periódico
+compuesto). Siguiente A17 independiente: adaptador Linux bajo SerialTransport
+existente, pruebas PTY efímeros. DISEÑO LOCAL DESKTOP_NATIVE_SERIAL_TRANSPORT.md;
+aún SIN código ni apertura hardware. CLI sigue rechazando pyserial en composición.
+
+PySerial3.5 ya Desktop/venv; wheel pública aislada90kB/hash verificado en
+.artifacts/serial-deps. Preparar mismo lock Edge; no instalar en Jetson/host.
+Native writes: un os.write O_NONBLOCK sin cola/await tras guarda, parcial/EAGAIN
+ambiguo sin reenvío. No usar loop Serial.write3.5 que puede repetir EAGAIN. DTR/RTS
+explícitos al construir; no seleccionar perfil físico ni activar default. Diseño
+contiene fuente oficial, lifecycle/cancelación y tests antes de implementar.
+Cuota66%5h/80% semanal; DEC-099 normal. Web C02 y Mobile intactos. #27 OPEN.
+
+## Pins y retiro de telemetría publicados — 2026-11-08
+
+Desktop0292d32 +0275e1575b311c8c7ecd1a85a1d0bc69418780f3 PUBLICADOS juntos a
+origin/feature/db-v2, push exit0 y ls-remote HEAD exacto. Primera consulta sin
+runID de0275e15 todavía: READ gh run list por SHA, no repush ni atribuir CI874d100.
+CI874d100/42460710793 y d86ef8a/42460074558 SUCCESS por sus SHA verificados.
+928 Edge enumeradas/plataforma Windows872/56 skips y Linux918/10 skips PASS;
+fuente sin cambios tras suite, sin tests en vuelo. Contexto post-push LOCAL para
+próxima unidad funcional (sin push documental).
+
+Limpieza preparada/no compuesta al runtime: telemetría confirmada>30d sin pins,
+conjunto outbox/journal/sample atómico, batchmarker/latest/prueba activa intactos.
+UTC fiable es precondición externa, no basta aware; pregunta timedatectl Jetson
+pendiente. No admitir trabajo dependiente de esa respuesta hasta que llegue;
+continuar auditorías/pruebas internas independientes y CI. Retención de otra
+metadata, HIL/cámara/dosing/aceptación offline global siguen pendientes. Web infra
+C02 sin seguimiento intacto, Mobile limpio. No deployment ni DB persistente/
+Jetson/hardware/secretos. Cuota72%5h/81% semanal; DEC-099 normal. #27/A17 OPEN.
+
 ## Limpieza transaccional de telemetría verificada, sin composición — 2026-11-08
 
 Base local0292d32 (pins/SQLite16,916 enumeradas PASS); remoto874d100 y CI propia

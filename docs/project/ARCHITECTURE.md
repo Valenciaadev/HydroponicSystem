@@ -2,6 +2,12 @@
 
 Actualizado:2026-11-08
 
+Transporte serial Linux preparado bajo port existente: pySerial configura FD,
+os.write único/no bloqueante sin suspensión tras admisión; lector add_reader
+por generación, lifecycle drenado. No compuesto ni hardware abierto; CLI sigue
+fake/disabled. Dependencia3.5 coincide con Desktop. Ver diseño serial y contexto
+para evidencia PTY/CI propia; no confundir con HIL/Jetson validado.
+
 Retención de volumen preparada: revalidación+poda de telemetría confirmada vieja
 en transacción única, marcadores/latest/evidencia intactos y no GC de comandos.
 Consulta desde PK de muestras vivas evita barrer marcadores retirados. No está
