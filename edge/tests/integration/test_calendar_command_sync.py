@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from hydrobox_edge.adapters.sqlite.event_store import SCHEMA_VERSION
 from hydrobox_edge.adapters.simulation import FakeCentralApi, FakeClock
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.adapters.sqlite.event_store import _MIGRATIONS
@@ -312,7 +313,7 @@ class CalendarStoreMigrationTests(unittest.TestCase):
     def test_upgrade_preserves_all_rows_including_authority_foreign_keys(self):
         before = self.seed_v12()
         self.store.open()
-        self.assertEqual(self.store.schema_version, 14)
+        self.assertEqual(self.store.schema_version, SCHEMA_VERSION)
         self.assertEqual(self.snapshot(), before)
         db = self.store._connection
         self.assertEqual(db.execute("PRAGMA foreign_keys").fetchone()[0], 1)
@@ -335,7 +336,7 @@ class CalendarStoreMigrationTests(unittest.TestCase):
             sql = db.execute("SELECT sql FROM sqlite_master WHERE name='command_inbox'").fetchone()[0]
             self.assertNotIn("'automation'", sql)
         self.store.open()
-        self.assertEqual(self.store.schema_version, 14)
+        self.assertEqual(self.store.schema_version, SCHEMA_VERSION)
         self.assertEqual(self.snapshot(), before)
 
     def test_existing_dangling_foreign_key_aborts_upgrade_without_committing_version(self):
@@ -352,7 +353,7 @@ class CalendarStoreMigrationTests(unittest.TestCase):
 
     def test_fresh_store_enforces_origin_check_and_rejects_future_schema(self):
         self.store.open()
-        self.assertEqual(self.store.schema_version, 14)
+        self.assertEqual(self.store.schema_version, SCHEMA_VERSION)
         with self.assertRaises(StoreError):
             self.store._execute("INSERT INTO command_inbox(command_uuid,payload_hash,payload_json,status,received_at,origin) "
                                 "VALUES('invalid','hash','{}','received','now','other')")

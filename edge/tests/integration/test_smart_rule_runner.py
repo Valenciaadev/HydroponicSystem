@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from hydrobox_edge.adapters.sqlite.event_store import SCHEMA_VERSION
 from hydrobox_edge.adapters.serial.protocol_v1 import ProtocolV1Codec, decode_frame, encode_frame
 from hydrobox_edge.adapters.simulation import FakeClock, FakeSerialTransport
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
@@ -543,7 +544,7 @@ class SmartRuleRunnerTests(unittest.IsolatedAsyncioTestCase):
         original = self.store.command_record(self.local_command().command_uuid)["payload"]
         self.store.close()
         self.store.open()
-        self.assertEqual(self.store.schema_version, 14)
+        self.assertEqual(self.store.schema_version, SCHEMA_VERSION)
         self.clock.advance_ms(800)
         await self.coordinator.recover_pending()
         self.assertEqual(len(self.serial.sent), 2)

@@ -30,7 +30,7 @@ if TYPE_CHECKING:
     from ...domain.automation_planning import AutomationCursor
 
 
-SCHEMA_VERSION = 14
+SCHEMA_VERSION = 15
 
 _MIGRATION_1 = """
 CREATE TABLE IF NOT EXISTS edge_schema_versions (
@@ -306,6 +306,11 @@ _MIGRATION_14 = """
 CREATE INDEX idx_journal_type_id ON journal(event_type, id);
 """
 
+_MIGRATION_15 = """
+CREATE INDEX idx_telemetry_sensor_latest
+    ON telemetry_samples(sensor_key, observed_at DESC, boot_id DESC, batch_seq DESC, sample_index DESC);
+"""
+
 _MIGRATIONS = {
     1: _MIGRATION_1,
     2: _MIGRATION_2,
@@ -321,6 +326,7 @@ _MIGRATIONS = {
     12: _MIGRATION_12,
     13: _MIGRATION_13,
     14: _MIGRATION_14,
+    15: _MIGRATION_15,
 }
 
 

@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from hydrobox_edge.adapters.sqlite.event_store import SCHEMA_VERSION
 from hydrobox_edge.adapters.simulation import FakeCentralApi, FakeClock
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.adapters.sqlite.event_store import _MIGRATIONS
@@ -285,7 +286,7 @@ class LocalCommandUpgradeTests(unittest.TestCase):
             store = SQLiteEventStore(path)
             try:
                 store.open()
-                self.assertEqual(store.schema_version, 14)
+                self.assertEqual(store.schema_version, SCHEMA_VERSION)
                 self.assertEqual(store.command_record(uuid)["payload"], payload)
                 self.assertEqual(store.command_record(uuid)["payload_hash"], "kept-hash")
                 self.assertEqual(store.outbox_record(1)["idempotency_key"], "result-existing-id")
@@ -315,7 +316,7 @@ class LocalCommandUpgradeTests(unittest.TestCase):
             connection.close()
             try:
                 store.open()
-                self.assertEqual(store.schema_version, 14)
+                self.assertEqual(store.schema_version, SCHEMA_VERSION)
                 self.assertTrue(store.integrity_check())
             finally:
                 store.close()

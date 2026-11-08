@@ -93,7 +93,7 @@ es fecha original Core; mantener pendiente y prueba causal/recuperación activa.
   dosing state machine solo como referencia transicional; `main.py`, Views y
   Services ya no lo importan ni ejecutan.
 - Views presentan; repositories persisten; services aplican dominio; Edge/Firmware ejecutan lo físico.
-- Edge SQLite v14 es independiente de Core v11: historial/recibos de autoridad
+- Edge SQLite v15 es independiente de Core v12: historial/recibos de autoridad
   en inbox/outbox/Sync existentes. La procedencia local_recovery histórica sola
   NO permite envío o recuperación física. Admisión local autenticada interna
   preparada en el mismo coordinador: solo set_state reversible; registro/autoridad/

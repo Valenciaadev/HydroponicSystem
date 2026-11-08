@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
+from hydrobox_edge.adapters.sqlite.event_store import SCHEMA_VERSION
 from hydrobox_edge.adapters.simulation import FakeCentralApi
 from hydrobox_edge.application.automation_omissions import original_policy_omission
 from hydrobox_edge.application.sync_coordinator import SyncCoordinator
@@ -69,7 +70,7 @@ class CalendarPolicySyncTests(unittest.IsolatedAsyncioTestCase):
         await self.sync().flush_once()
         self.assertEqual(len(self.api.ingest_calls), 1)
         self.assertEqual(self.frames(), [])
-        self.assertEqual(self.store.schema_version, 14)
+        self.assertEqual(self.store.schema_version, SCHEMA_VERSION)
 
     async def test_original_local_priority_waits_for_receipts_after_return_and_catalog_removal(self):
         await self.manual_submit()

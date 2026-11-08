@@ -8,6 +8,7 @@ from threading import Barrier
 import unittest
 from unittest.mock import patch
 
+from hydrobox_edge.adapters.sqlite.event_store import SCHEMA_VERSION
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.adapters.sqlite.event_store import _MIGRATIONS
 from hydrobox_edge.application.automation_planner import AutomationPlanner
@@ -272,7 +273,7 @@ class AutomationPlannerTests(StoreFixture, unittest.TestCase):
                 self.assertEqual(db.execute("SELECT MAX(version) FROM edge_schema_versions").fetchone()[0], 11)
                 self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='automation_cursors_local'").fetchone())
             upgraded.open()
-            self.assertEqual(upgraded.schema_version, 14)
+            self.assertEqual(upgraded.schema_version, SCHEMA_VERSION)
             self.assertIsNone(upgraded.automation_cursor(KEY))
             with closing(sqlite3.connect(path)) as db:
                 for table, rows in before.items():

@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from hydrobox_edge.adapters.sqlite.event_store import SCHEMA_VERSION
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.adapters.sqlite.event_store import _MIGRATIONS
 from hydrobox_edge.domain.errors import StoreError
@@ -36,7 +37,7 @@ class OmissionRecoveryIndexTests(unittest.TestCase):
     def test_upgrade_preserves_every_domain_row_and_uses_index_in_recovery_plan(self):
         before = self.snapshot()
         self.store.open()
-        self.assertEqual(self.store.schema_version, 14)
+        self.assertEqual(self.store.schema_version, SCHEMA_VERSION)
         self.assertEqual(self.snapshot(), before)
         traced = []
         self.store._connection.set_trace_callback(traced.append)
@@ -61,7 +62,7 @@ class OmissionRecoveryIndexTests(unittest.TestCase):
             self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='idx_journal_type_id'").fetchone())
         self.assertEqual(self.snapshot(), before)
         self.store.open()
-        self.assertEqual(self.store.schema_version, 14)
+        self.assertEqual(self.store.schema_version, SCHEMA_VERSION)
 
     def test_recovery_limits_are_strict_and_existing_outbox_identity_is_not_selected_again(self):
         self.store.open()
@@ -94,4 +95,4 @@ class OmissionRecoveryIndexTests(unittest.TestCase):
         self.store.close()
         self.store.open()
         self.assertEqual(list(self.store.unpublished_automation_policy_skips(1)), [])
-        self.assertEqual(self.store.schema_version, 14)
+        self.assertEqual(self.store.schema_version, SCHEMA_VERSION)

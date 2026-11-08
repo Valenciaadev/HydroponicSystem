@@ -1,6 +1,12 @@
 # HydroBox — Arquitectura
 
-Actualizado:2026-11-07
+Actualizado:2026-11-08
+
+SQLite15 añade solamente idx_telemetry_sensor_latest para últimas lecturas en
+snapshots/reglas; mantiene consulta, filas y hashes. Sin GC ni nuevo servicio.
+Upgrade transaccional14→15, fallo revierte índice/versión; lector14 rechaza15.
+Core12 independiente intacto. Ver DESKTOP_TELEMETRY_LATEST_INDEX.md y CURRENT_STATE
+para pruebas y publicación propias. Retención30d pendiente, nunca purgar pendientes.
 
 Respuestas HTTP/feeds inválidas se distinguen de solicitud/cache local/corrupción:
 RemoteProtocolViolation conserva rechazo cerrado y backoff automático, última

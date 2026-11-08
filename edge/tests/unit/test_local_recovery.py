@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
+from hydrobox_edge.adapters.sqlite.event_store import SCHEMA_VERSION
 from hydrobox_edge.adapters.local_password import ScryptRecoveryHasher
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.adapters.sqlite.event_store import _MIGRATIONS
@@ -99,7 +100,7 @@ class RecoveryStoreTests(unittest.TestCase):
             connection.execute("INSERT INTO reported_states(actuator_key, state, basis, observed_at) "
                                "VALUES ('fan', 1, 'output_applied', ?)", (NOW,))
         self.store.open()
-        self.assertEqual(self.store.schema_version, 14)
+        self.assertEqual(self.store.schema_version, SCHEMA_VERSION)
         self.assertEqual(self.store.metadata("probe"), "preserved")
         self.assertEqual(self.store.reported_state("fan")["state"], 1)
         self.assertIsNone(self.store.recovery_state())
@@ -118,7 +119,7 @@ class RecoveryStoreTests(unittest.TestCase):
             self.assertEqual(connection.execute("SELECT MAX(version) FROM edge_schema_versions").fetchone()[0], 6)
             self.assertIsNone(connection.execute("SELECT name FROM sqlite_master WHERE name='local_recovery'").fetchone())
         self.store.open()
-        self.assertEqual(self.store.schema_version, 14)
+        self.assertEqual(self.store.schema_version, SCHEMA_VERSION)
 
     def test_credential_and_guard_require_transaction_and_generation(self):
         self.store.open()

@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from hydrobox_edge.__main__ import main
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
+from hydrobox_edge.adapters.sqlite.event_store import SCHEMA_VERSION
 
 
 class EdgeCliTests(unittest.TestCase):
@@ -35,7 +36,7 @@ class EdgeCliTests(unittest.TestCase):
             output = StringIO()
             with patch.dict("os.environ", values, clear=True), redirect_stdout(output):
                 self.assertEqual(main(["--self-test"]), 0)
-            self.assertEqual(json.loads(output.getvalue())["store_schema"], 14)
+            self.assertEqual(json.loads(output.getvalue())["store_schema"], SCHEMA_VERSION)
             self.assertTrue((Path(directory) / "edge.sqlite3").exists())
 
     def test_invalid_config_fails_without_echoing_the_value(self) -> None:

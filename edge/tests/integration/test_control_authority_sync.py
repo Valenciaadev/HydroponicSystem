@@ -12,6 +12,7 @@ from threading import Barrier
 import unittest
 from unittest.mock import patch
 
+from hydrobox_edge.adapters.sqlite.event_store import SCHEMA_VERSION
 from hydrobox_edge.adapters.simulation import FakeCentralApi, FakeClock
 from hydrobox_edge.adapters.sqlite import SQLiteEventStore
 from hydrobox_edge.adapters.sqlite.event_store import _MIGRATIONS
@@ -346,7 +347,7 @@ class AuthorityMigrationTests(unittest.TestCase):
             store = SQLiteEventStore(path)
             store.open()
             try:
-                self.assertEqual(store.schema_version, 14)
+                self.assertEqual(store.schema_version, SCHEMA_VERSION)
                 with closing(sqlite3.connect(path)) as db, db:
                     self.assertEqual(db.execute("SELECT * FROM command_inbox").fetchall(), before)
                     self.assertEqual(db.execute("SELECT COUNT(*) FROM control_authority_changes").fetchone()[0], 0)

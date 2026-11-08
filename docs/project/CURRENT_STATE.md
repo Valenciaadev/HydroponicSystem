@@ -1,5 +1,95 @@
 # HydroBox — Estado actual
 
+## Índice SQLite15 verificado; listo para publicación — 2026-11-08
+
+Base7173670/CI42348941792 SUCCESS por SHA. Migration15 solo índice para lectura
+más reciente, sin GC ni cambio de SELECT/filas/JSON/hash/contratos/Core12. Cuatro
+nuevas: fresh/upgrade14/reinicio/plan real, rollback y lector14 rechazado. Versión
+ACTUAL parametrizada en suites; versiones históricas de rollback intactas.
+
+891 enumeradas/plataforma: Windows835 PASS/56 skips136.578s; Linux881 PASS/10 skips
+55.435s;26 SQLite focales PASS1.278s y6 CLI PASS0.323s. Primeras pasadas fallaron
+solo por aserción CLI14, corregida y suites repetidas completas. No tests en vuelo.
+Logs .artifacts/latest-index-*-final-20261108.log; diff check PASS. Revisión fuente:
+8 líneas de store, pruebas/versiones actuales y documentos pertinentes; sin locks,
+contratos/SQL Core/cámara/serial modificados. Diseño/riesgo construcción de índice
+DESKTOP_TELEMETRY_LATEST_INDEX.md; auditoría previa se incorpora a esta unidad.
+
+Commit/push ordinario autorizado de esta unidad a origin/feature/db-v2 y verificar
+CI por SHA propio. Después evaluación read-only/acotada de lotes confirmados30d,
+conservando pendientes/últimas lecturas/pruebas activas/marcadores. Retención aún
+NO implementada, sin deployment ni DB persistente/Jetson/hardware. Web infra/C02
+sin seguimiento intacto, Mobile limpio. A17/#27 OPEN; A19–A21 después de Desktop.
+
+## Recuperación e índice SQLite15 en verificación — 2026-11-08
+
+Cuota real al reanudar100%5h/86% semanal. CI7173670/42348941792 SUCCESS por SHA.
+Git base y remoto7173670; sin staging/operaciones inciertas. Auditoría local de
+retención anterior conservada; Web infra/C02 sin seguimiento intacto, Mobile limpio.
+
+LOCAL: migration15 solo índice compuesto idx_telemetry_sensor_latest, SELECT
+original intacto. Cuatro pruebas nuevas fresh/upgrade14/rollback/lector14, mismos
+payload/hash/filas y EXPLAIN real SEARCH sin sort.26 focales PASS1.278s. Regresión
+completa Windows sesión95828 y Linux44139 en vuelo (consultar antes de repetir).
+Logs .artifacts/latest-index-{windows,linux}-20261108.log. No GC ni DB real,
+contrato/Core/hardware afectados. Detalles DESKTOP_TELEMETRY_LATEST_INDEX.md.
+
+Siguiente: resultados, review explícito, checkpoint/commit/push autorizado y CI
+propia; después selección read-only/dry-run retención30d sin perder pendientes/
+pruebas activas. #27 OPEN; A19–A21 después de Desktop. DEC-099 normal.
+
+## Parada segura por cuota real — 2026-11-07
+
+DEC-099 normal restablecida: herramienta get_usage_limits confirmó 9% restante
+5h y 86% semanal (used91/14); umbral <=10% alcanzado. No iniciar más desarrollo
+hasta nueva ventana/instrucción con cuota disponible. Excepción C02 terminada.
+
+Git Desktop HEAD7173670bcece1f022ee8cc7cd721011ffafdb5b4; CI42348941792
+verificada por SHA sigue IN_PROGRESS, conclusion vacía. Próxima recuperación:
+consultar ese run antes de retry o atribuir SUCCESS. No hay pruebas en vuelo.
+Última regresión funcional:887 enumeradas/plataforma; Windows831 PASS/56 skips,
+Linux877 PASS/10 skips. No código cambiado tras esa verificación/publicación.
+
+Confirmado que DESKTOP_RETENTION_AUDIT.md y checkpoint anterior sí se guardaron;
+solo esos dos archivos Desktop están locales sin commit. No crear push documental
+por esta parada. Próxima unidad: índice medido para latest_telemetry (SQLite15
+solo propuesto, NO implementado), después plan/dry-run acotado de retención30d,
+conservar pendientes y pruebas activas. Detalles/riesgos/fixtures en auditoría.
+Web conserva infra/ C02 sin seguimiento, Mobile limpio; no tocados. No GC,
+migración persistente, credenciales, hardware, Jetson ni VM ejecutados. #27 OPEN.
+
+## Retención auditada; siguiente índice/plan seguro — 2026-11-07
+
+Documento LOCAL nuevo DESKTOP_RETENTION_AUDIT.md, sin fuente GC/migration nueva.
+Dos fixtures temporales verificadas: borrar lote cerrado completo reacepta sample;
+conservar marcador lo clasifica late. FK protege publicación de autoridad viva;
+sent legacy no tiene confirmación y journal huérfano vuelve a recuperación.
+Benchmark query real latest_telemetry en30000 muestras/24 reads: SCAN+sort344.382ms
+vs índice candidato SEARCH0.492ms, mismas filas/valores/integridad. Índice SOLO
+en fixture; SQLite14 real intacto. Artefactos .artifacts/retention-*20261107.*.
+
+Siguiente recomendado: índice mínimo latest_telemetry (posible SQLite15 solo
+índice, con fresh/upgrade/rollback/lector antiguo), después dry-run de lotes
+confirmados y GC atómico conservando pins/tombstones existentes. No agregar
+nueva arquitectura/tabla/servicio ni borrar por fecha aislada. Auditoría explica
+terminal_at Core original y UK de seis muestras, evitando scans JSON globales.
+
+Última CI Desktop7173670/42348941792 IN_PROGRESS por SHA; READ gh run view antes
+de cualquier retry/atribución. Todo código funcional actual publicado/probado887
+por plataforma. Solo contexto/auditoría locales modificados; Web C02 infra sin
+seguimiento preexistente, Mobile limpio. Última cuota14%5h/87% semanal; DEC-099
+normal, parar si llega10% en cualquier ventana. No tests en vuelo ni DB real/
+hardware/VM/Jetson afectados. #27 OPEN; pendientes restantes en matriz.
+
+## Frontera remota publicada; CI pendiente — 2026-11-07
+
+Desktop7173670bcece1f022ee8cc7cd721011ffafdb5b4 PUBLICADO origin/feature/db-v2.
+Push exit0 y ls-remote exacto; primera consulta CI sin runID conocido aún.
+Siguiente READ gh run list por ese SHA, no repush ni atribuir verde b9b6868.
+Contexto post-push local durable para próxima unidad, sin bucle documental.
+Cuota21%5h/88% semanal. Siguiente retención: auditoría de confirmación/dependencias
+aceptada, sin purgar ni ampliar arquitectura por inercia. #27 OPEN; C02 separado.
+
 ## Frontera remota verificada; lista para commit/push — 2026-11-07
 
 Base Desktop b9b6868c6aa31f94888a13e69b1871bbc9a77934 publicado, CI42346705308
