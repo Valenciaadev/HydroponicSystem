@@ -1,7 +1,7 @@
-"""Bounded, read-only inventory for the accepted 30-day telemetry policy.
+"""Bounded inventory/planning and owner retirement for 30-day telemetry.
 
-An expired confirmation is necessary, but is NOT an authorization to purge:
-active evidence and duplicate/recovery markers still require preservation.
+Read-only plans are not reusable permits. The owner recalculates confirmation
+and protected evidence inside its transaction before retiring payloads.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from typing import Any
 import hashlib
+import re
 
 from ..domain.local_recovery import parse_utc
 from ..domain.sync_v1 import canonical_json, event_uuid_for
@@ -32,9 +33,17 @@ class TelemetryRetentionPage:
     next_after: tuple[str, int] | None
 
 
+@dataclass(frozen=True)
+class TelemetryRetirementResult:
+    page: TelemetryRetentionPage
+    samples_removed: int
+    outbox_removed: int
+    journal_removed: int
+
+
 def audit_telemetry_retention(
     store: EventStore, *, site_key: str, device_key: str, now: datetime,
-    limit: int = 32, after: tuple[str, int] | None = None,
+    limit: int = 32, after: tuple[str, int] | None = None, payload_only: bool = False,
 ) -> TelemetryRetentionPage:
     """Classify at most one page without changing store or cursor metadata.
 
@@ -46,7 +55,7 @@ def audit_telemetry_retention(
     # Also validates the scope before any query, even for an empty inventory.
     event_uuid_for(site_key, device_key, 'retention-scope-validation')
     cutoff = now.astimezone(timezone.utc) - timedelta(days=30)
-    rows = store.telemetry_retention_page(limit=limit, after=after)
+    rows = store.telemetry_retention_page(limit=limit, after=after, payload_only=payload_only)
     assessments = tuple(TelemetryRetentionAssessment(
         row['boot_id'], row['batch_seq'],
         _classify(store, row, site_key=site_key, device_key=device_key, cutoff=cutoff),
@@ -59,6 +68,9 @@ def audit_telemetry_retention(
 def _classify(store, row, *, site_key, device_key, cutoff):
     if row['status'] not in {'complete', 'partial'}:
         return 'open'
+    # The serial v1 boot identity is closed hex, so journal aggregates cannot alias.
+    if re.fullmatch(r'[0-9a-f]{16}', row['boot_id']) is None:
+        return 'inconsistent_payload'
     readings = row['readings']
     if not readings:
         return 'no_payload'
@@ -120,7 +132,7 @@ def _classify(store, row, *, site_key, device_key, cutoff):
 
 def plan_telemetry_retention(
     store: EventStore, *, site_key: str, device_key: str, now: datetime,
-    limit: int = 32, after: tuple[str, int] | None = None,
+    limit: int = 32, after: tuple[str, int] | None = None, payload_only: bool = False,
 ) -> TelemetryRetentionPage:
     """Protect latest readings and all surviving rule references; still read-only.
 
@@ -128,7 +140,7 @@ def plan_telemetry_retention(
     Neither a returned page nor a prior audit is a reusable deletion permit.
     """
     page = audit_telemetry_retention(store, site_key=site_key, device_key=device_key,
-                                    now=now, limit=limit, after=after)
+                                    now=now, limit=limit, after=after, payload_only=payload_only)
     latest = {record['evidence_key'] for key in SENSOR_UNITS
               if (record := store.latest_telemetry(key)) is not None}
     assessments = []
@@ -164,3 +176,37 @@ def _confirmation_reason(item: Mapping[str, Any], expected: str, closed: datetim
     if received < closed:
         return 'invalid_time'
     return 'within_retention' if received >= cutoff else None
+
+
+def retire_telemetry_retention_page(
+    store: EventStore, *, site_key: str, device_key: str, now: datetime,
+    limit: int = 16, after: tuple[str, int] | None = None,
+) -> TelemetryRetirementResult:
+    """Recalculate policy/pins and retire a bounded page in the owner transaction.
+
+    Caller MUST supply trusted UTC. No prior plan, external IDs or cached deletion
+    permit is accepted. This function is not yet composed into the runtime.
+    """
+    if type(limit) is not int or not 1 <= limit <= 16:
+        raise ValueError('telemetry retirement limit must be between 1 and 16')
+    samples = outbox = journal = 0
+    assessments = []
+    with store.transaction():
+        page = plan_telemetry_retention(store, site_key=site_key, device_key=device_key,
+                                        now=now, limit=limit, after=after, payload_only=True)
+        for item in page.assessments:
+            if item.reason != 'ready_for_transactional_review':
+                assessments.append(item)
+                continue
+            record = store.telemetry_batch_record(item.boot_id, item.batch_seq)
+            keys = [f'telemetry-batch:{item.boot_id}:{item.batch_seq}'] + [
+                f"telemetry:{item.boot_id}:{item.batch_seq}:{reading['index']}" for reading in record['readings']]
+            identifiers = [store.outbox_record_by_key(key)['id'] for key in keys]
+            removed = store.retire_telemetry_batch_payload(item.boot_id, item.batch_seq,
+                                                         expected_outbox_ids=identifiers)
+            samples += removed['samples']
+            outbox += removed['outbox']
+            journal += removed['journal']
+            assessments.append(replace(item, reason=removed['reason']))
+    return TelemetryRetirementResult(TelemetryRetentionPage(tuple(assessments), page.next_after),
+                                    samples, outbox, journal)

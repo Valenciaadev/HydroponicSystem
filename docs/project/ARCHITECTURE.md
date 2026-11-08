@@ -2,6 +2,12 @@
 
 Actualizado:2026-11-08
 
+Retención de volumen preparada: revalidación+poda de telemetría confirmada vieja
+en transacción única, marcadores/latest/evidencia intactos y no GC de comandos.
+Consulta desde PK de muestras vivas evita barrer marcadores retirados. No está
+compuesta al runtime/escritor ni acredita UTC fiable/HIL; no otra tarea/DB/servicio.
+Ver DESKTOP_TELEMETRY_RETENTION_DESIGN.md y CURRENT_STATE para pruebas/CI propias.
+
 SQLite16 prepara índice parcial de referencia original Smart Rule para proteger
 telemetría antes de GC, con fallback de actor legacy. Plan read-only mantiene
 últimas lecturas/runtime/intents/comandos sobrevivientes; hash/fechas individuales

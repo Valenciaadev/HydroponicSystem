@@ -24,7 +24,7 @@ SCOPE = {'site_key': 'university-lab', 'device_key': 'edge_main'}
 EXPIRED = 'expired_confirmed_requires_pin_review'
 
 
-class TelemetryRetentionTests(unittest.IsolatedAsyncioTestCase):
+class TelemetryRetentionFixture:
     async def asyncSetUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
@@ -69,6 +69,8 @@ class TelemetryRetentionTests(unittest.IsolatedAsyncioTestCase):
         self.store._execute('UPDATE outbox SET receipt_status=?,receipt_json=?,terminal_at=? WHERE id=?',
             (receipt['status'], json.dumps(receipt), receipt['received_at'], item_id))
 
+
+class TelemetryRetentionTests(TelemetryRetentionFixture, unittest.IsolatedAsyncioTestCase):
     async def test_confirmed_complete_inventory_is_read_only_and_survives_restart(self):
         await self.batch()
         before = '\n'.join(self.store._connection.iterdump())

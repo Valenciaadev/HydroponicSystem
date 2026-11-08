@@ -117,3 +117,58 @@ ese lote, sin tocar comandos/autoridad/calendarios/prueba activa. Probar rollbac
 replay late tras restart y ausencia de COMMAND; no purgar automáticamente hasta
 componer reloj confiable y ciclo existente acotado. No declarar toda la retención
 Edge completa por retirar únicamente telemetría sin referencias.
+
+## Limpieza de volumen preparada y verificada — 2026-11-08
+
+retire_telemetry_retention_page recibe scope/UTC explícitos; no acepta un plan
+viejo ni IDs externos como permiso. Recalcula recibos, copias, hashes, fechas y
+pins dentro de BEGIN IMMEDIATE del store. Página1..16, todos los cambios y el
+resultado de la página se confirman juntos. Todavía NO está enrutada al writer/
+ciclo de runtime: esa composición y la fuente UTC fiable siguen pendientes.
+
+Solo para lotes elegibles: elimina outbox ORIGINAL confirmada (resumen+muestras),
+journal de ese agregado con whitelist telemetry.sample/batch_complete/batch_partial
+y muestras, en la misma transacción. Conserva marcador de lote cerrado con todos
+sus campos originales. No toca comandos, reglas, autoridad, calibración, cámara,
+credenciales, cursor de calendario ni journal de otro tipo, incluso con igual
+agregado. Referencia FK de autoridad a esos envíos conserva el grupo; ninguna
+consulta de GC genera COMMAND ni ACK. Los IDs AUTOINCREMENT no se reutilizan.
+Identidad boot canónica serial hex16 impide alias en agregados de journal.
+
+La primitiva de almacenamiento exige transacción activa y mismo conjunto de IDs,
+topics/confirmaciones; no sustituye la política temporal/pins del coordinador.
+Fallo o BaseException/cancelación revierte TODA la página, incluidas otras filas
+retiradas antes del fallo. Un plan externo nunca evita la revisión dentro del
+escritor. Tras reinicio, replay de cualquier índice de un lote retirado sigue
+late, sin nueva outbox ni rejuvenecer lectura; Sync solo selecciona pendientes
+reales. Esto se verificó con TelemetryCoordinator y mapper existentes.
+
+Para limpiar se recorren identidades vivas desde la PK de telemetry_samples,
+GROUP BY boot/batch con LIMIT/keyset. No se vuelve a recorrer el historial de
+marcadores sin payload: prueba con10000 marcadores y límite de5000 instrucciones
+SQL comprobó página1 sin barrido global. Inventario completo sigue pudiendo
+incluir marcadores; payload_only es opción interna, cerrada a booleano.
+
+928 enumeradas/plataforma: Windows872 PASS/56 skips124.870s; Linux918 PASS/10 skips
+54.139s.12 nuevas de retiro;41 focales PASS3.056s. Logs retention-gc-*-final-
+20261108.log. Mixin de fixture compartida evita duplicar pruebas heredadas.
+
+Benchmark exclusivamente sintético de240 lotes confirmados+10000 marcadores:
+16 páginas,1434 muestras/1673 outbox/1673 journal retiradas,10240 marcadores
+intactos, seis últimos valores idénticos, integridad OK y freelist0→600 páginas
+reutilizables. Windows máximo41.013ms/media18.527ms; Linux22.319ms/17.024ms por
+página de hasta16. setup no se incluye, sin hardware ni runtime compuesto. No
+acredita latencia Jetson ni serial bajo carga; usar lote menor en composición y
+medir allí antes de aceptación física. Artefactos retention-gc-benchmark-*
+20261108.json y script homónimo en workspace .artifacts.
+
+Borrar libera páginas para nuevas escrituras; NO garantiza que el archivo SQLite
+reduzca inmediatamente su tamaño. No VACUUM bloqueante, otro servicio, DB ni
+proceso de housekeeping. Marcadores y evidencia conservada pueden superar30d;
+retención de metadata/comandos y aceptación offline global siguen pendientes.
+No declarar toda #27/retención terminada por esta limpieza de telemetría.
+
+Usuario recibió pregunta asíncrona read-only: timedatectl show -p NTPSynchronized
+-p NTP -p TimeUSec en Jetson. Respuesta pendiente al escribir; no asumir reloj
+fiable porque datetime sea aware, ni activar GC automático en hardware sin ese
+contrato/composición/validación. Fuente de reloj/calidad todavía por concretar.

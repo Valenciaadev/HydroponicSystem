@@ -996,7 +996,7 @@ class SQLiteEventStore:
         }
 
     def telemetry_retention_page(
-        self, *, limit: int, after: tuple[str, int] | None = None
+        self, *, limit: int, after: tuple[str, int] | None = None, payload_only: bool = False
     ) -> Sequence[Mapping[str, Any]]:
         """Read a bounded primary-key page, including retained/open batches.
 
@@ -1006,6 +1006,8 @@ class SQLiteEventStore:
         """
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("retention page limit must be between 1 and 100")
+        if type(payload_only) is not bool:
+            raise ValueError("payload_only must be boolean")
         if after is not None and (
             not isinstance(after, tuple) or len(after) != 2
             or not isinstance(after[0], str) or not after[0]
@@ -1014,8 +1016,12 @@ class SQLiteEventStore:
             raise ValueError("invalid telemetry retention cursor")
         where = "" if after is None else "WHERE (boot_id, batch_seq) > (?, ?) "
         parameters = (limit,) if after is None else (*after, limit)
+        # Stream live sample identities through their existing PK. Do not scan
+        # every retained closed marker again on each automatic cleanup pass.
+        table = 'telemetry_samples' if payload_only else 'telemetry_batches'
+        group = 'GROUP BY boot_id, batch_seq ' if payload_only else ''
         identities = self._execute(
-            "SELECT boot_id, batch_seq FROM telemetry_batches " + where
+            "SELECT boot_id, batch_seq FROM " + table + ' ' + where + group
             + "ORDER BY boot_id, batch_seq LIMIT ?", parameters,
         ).fetchall()
         records = []
@@ -1059,6 +1065,58 @@ class SQLiteEventStore:
             ).fetchone() is not None:
                 pinned.add(key)
         return tuple(key for key in keys if key in pinned)
+
+    def retire_telemetry_batch_payload(
+        self, boot_id: str, batch_seq: int, *, expected_outbox_ids: Sequence[int]
+    ) -> Mapping[str, Any]:
+        """Apply the owner's freshly validated retention decision atomically.
+
+        This internal storage primitive does not replace the retention policy.
+        A closed batch marker survives to reject late duplicate telemetry.
+        """
+        if not self._transaction_depth:
+            raise StoreError("telemetry retirement requires owner transaction")
+        if (not 1 <= len(expected_outbox_ids) <= 7
+                or any(type(item) is not int or item < 1 for item in expected_outbox_ids)
+                or len(set(expected_outbox_ids)) != len(expected_outbox_ids)):
+            raise ValueError("invalid telemetry retirement outbox identities")
+        record = self.telemetry_batch_record(boot_id, batch_seq)
+        if record is None or record['status'] not in {'complete', 'partial'} or not record['readings']:
+            raise StoreError("telemetry retirement requires original closed payload")
+        keys = [f'telemetry-batch:{boot_id}:{batch_seq}'] + [
+            f"telemetry:{boot_id}:{batch_seq}:{reading['index']}" for reading in record['readings']]
+        actual_ids = []
+        for index, key in enumerate(keys):
+            item = self.outbox_record_by_key(key)
+            if (item is None or item['topic'] != ('telemetry_batch' if index == 0 else 'telemetry')
+                    or item['status'] != 'sent' or item['receipt_status'] not in {'accepted', 'duplicate'}
+                    or item['receipt'] is None):
+                raise StoreError("telemetry retirement cannot remove unconfirmed data")
+            actual_ids.append(item['id'])
+        if set(actual_ids) != set(expected_outbox_ids):
+            raise StoreError("telemetry retirement identities changed")
+        placeholders = ','.join('?' for _ in actual_ids)
+        if self._execute('SELECT 1 FROM control_authority_changes WHERE outbox_id IN ('
+                         + placeholders + ') LIMIT 1', tuple(actual_ids)).fetchone() is not None:
+            return {'reason': 'protected_authority_reference', 'samples': 0, 'outbox': 0, 'journal': 0}
+        removed_outbox = self._execute(
+            'DELETE FROM outbox WHERE id IN (' + placeholders
+            + ") AND status='sent' AND receipt_status IN ('accepted','duplicate') AND receipt_json IS NOT NULL",
+            tuple(actual_ids),
+        ).rowcount
+        if removed_outbox != len(actual_ids):
+            raise StoreError("telemetry retirement confirmation changed")
+        removed_journal = self._execute(
+            "DELETE FROM journal WHERE aggregate_id=? AND event_type IN "
+            "('telemetry.sample','telemetry.batch_complete','telemetry.batch_partial')",
+            (f'{boot_id}:{batch_seq}',),
+        ).rowcount
+        removed_samples = self._execute('DELETE FROM telemetry_samples WHERE boot_id=? AND batch_seq=?',
+                                        (boot_id, batch_seq)).rowcount
+        if removed_samples != len(record['readings']):
+            raise StoreError("telemetry retirement sample set changed")
+        return {'reason': 'retired_payload', 'samples': removed_samples,
+                'outbox': removed_outbox, 'journal': removed_journal}
 
     def replace_automations(
         self,

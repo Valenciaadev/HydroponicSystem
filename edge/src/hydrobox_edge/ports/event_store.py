@@ -84,12 +84,16 @@ class EventStore(Protocol):
     ) -> Mapping[str, Any] | None: ...
 
     def telemetry_retention_page(
-        self, *, limit: int, after: tuple[str, int] | None = None
+        self, *, limit: int, after: tuple[str, int] | None = None, payload_only: bool = False
     ) -> Sequence[Mapping[str, Any]]: ...
 
     def outbox_record_by_key(self, idempotency_key: str) -> Mapping[str, Any] | None: ...
 
     def telemetry_evidence_pins(self, evidence_keys: Sequence[str]) -> Sequence[str]: ...
+
+    def retire_telemetry_batch_payload(
+        self, boot_id: str, batch_seq: int, *, expected_outbox_ids: Sequence[int]
+    ) -> Mapping[str, Any]: ...
 
     def replace_automations(
         self,

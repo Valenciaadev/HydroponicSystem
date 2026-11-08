@@ -1,5 +1,29 @@
 # HydroBox — Estado actual
 
+## Limpieza transaccional de telemetría verificada, sin composición — 2026-11-08
+
+Base local0292d32 (pins/SQLite16,916 enumeradas PASS); remoto874d100 y CI propia
+42460710793 SUCCESS. Índice15d86ef8a/42460074558 SUCCESS. Nueva unidad LOCAL
+retire_telemetry_retention_page recalcula política/pins dentro de transacción,
+borra conjunto original sample/outbox/journal TELEMETRY, mantiene batch cerrado,
+latest/evidencia/FK. No acepta plan externo. Atomicidad de página, rollback ante
+fallo/cancelación, replay late tras restart sin new outbox/frescura y IDs monotónicos.
+
+928 enumeradas/plataforma: Windows872 PASS/56 skips124.870s; Linux918 PASS/10 skips
+54.139s.12 nuevas/41 focales PASS3.056s. Sin tests en vuelo. Benchmark temporal
+240 lotes+10000 marcadores,1434 muestras y1673 outbox/journal retiradas, últimas
+lecturas/10240 marcadores/integridad intactos, freelist0→600 reutilizables.
+Windows max41.013ms/media18.527ms por página16, Linux22.319ms/17.024ms. No garantiza
+latencia Jetson; ningún VACUUM/servicio/DB nueva. Detalle y riesgos en diseño.
+
+Revisar/staging/commit y push ordinario autorizado junto a0292d32, guardar SHA/run
+real y comprobar CI de HEAD. Después composición en ciclo/writer existente con
+UTC fiable y lote menor; pregunta timedatectl Jetson pendiente (NTPSynchronized,
+NTP,TimeUSec), no asumir respuesta. Metadata/comandos y aceptación global siguen
+pendientes; esta unidad solo prepara limpieza de volumen de telemetría no activa.
+Web C02 infra intacto, Mobile limpio; sin DB persistente/hardware/Jetson/VM/secretos.
+#27/A17 OPEN; A19–A21 después de Desktop; DEC-099 normal.
+
 ## Pins/SQLite16 verificados para commit local — 2026-11-08
 
 Diez nuevas/29 focales PASS1.892s;916 enumeradas/plataforma Windows860 PASS/56
