@@ -48,6 +48,66 @@ class LocalDecoderTests(unittest.TestCase):
         self.assertTrue(self.decoder.waiting_for_keyframe)
         self.factory.assert_not_called()
 
+    def test_expired_local_permission_never_loads_codec_or_claims_live(self):
+        self.time.monotonic = 1
+        self.decoder.feed(0, NOW, IDR, valid_until=1)
+        self.factory.assert_not_called()
+        self.assertNotEqual(self.decoder.frames.state, 'live')
+
+    def test_codec_factory_cannot_consume_permission_then_start_native_decode(self):
+        def factory():
+            self.time.monotonic = 1
+            return self.backend
+        self.factory.side_effect = factory
+        self.decoder.feed(0, NOW, IDR, valid_until=1)
+        self.backend.decode.assert_not_called()
+        self.assertIsNone(self.decoder.frames.take()[0])
+
+    def test_decode_crossing_permission_deadline_cannot_deliver_rgb(self):
+        def decode(_):
+            self.time.monotonic = 1
+            return RGB
+        self.backend.decode.side_effect = decode
+        self.decoder.feed(0, NOW, IDR, valid_until=1)
+        self.assertIsNone(self.decoder.frames.take()[0])
+
+    def test_local_permission_longer_than_one_second_is_invalid(self):
+        with self.assertRaises(CameraAPIError):
+            self.decoder.feed(0, NOW, IDR, valid_until=1.001)
+        self.factory.assert_not_called()
+
+    def test_displayed_rgb_expires_while_next_native_decode_is_still_blocked(self):
+        entered, release, errors = Event(), Event(), []
+        def decode(_):
+            if self.backend.decode.call_count == 2:
+                entered.set()
+                if not release.wait(3):
+                    raise RuntimeError('fixture did not release decoder')
+            return RGB
+        self.backend.decode.side_effect = decode
+        def run():
+            try:
+                self.decoder.feed(0, NOW, IDR, valid_until=1)
+                self.decoder.feed(1, NOW, P_FRAME, valid_until=1)
+            except BaseException as error:
+                errors.append(error)
+            finally:
+                self.decoder.close()
+        worker = Thread(target=run)
+        worker.start()
+        try:
+            self.assertTrue(entered.wait(2))
+            self.assertEqual(self.decoder.frames.take(), (RGB, 'live'))
+            self.time.monotonic = 1
+            self.assertEqual(self.decoder.frames.take(), (None, 'expired'))
+            self.assertTrue(worker.is_alive())  # expiry needs no progress from native code
+        finally:
+            release.set()
+            worker.join(3)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(errors, [])
+        self.assertIsNone(self.decoder.frames.take()[0])
+
     def test_complete_idr_then_delta_overwrite_the_existing_latest_frame(self):
         self.assertIsNone(self.feed())
         next_frame = RGBFrame(2, 2, 6, b'y' * 12)

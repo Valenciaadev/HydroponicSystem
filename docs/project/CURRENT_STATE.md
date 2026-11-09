@@ -1,5 +1,85 @@
 # HydroBox — Estado actual
 
+## Consumidor local verificado, checkpoint de publicación — 2026-11-08
+
+Productor1401b5a/CI42550524024 SUCCESS, SHA exacto. Consumidor siguiente terminado
+localmente, todavía SIN UI/config/composición: cliente3 explícito comparte canal
+humano, receptor Unix valida peer antes de ticket y boot/scope/deadline absolutos,
+un worker/PyAV, RGB caduca incluso si decoder/socket no avanzan. Stop limpia y
+retira owner sin cerrar login ni actuar sobre cultivo/captura/otros viewers.
+Test Qt confirma limpieza de etiquetas normal/ampliada sin otro frame.
+
+Verificación real:151 focales Windows PASS3.111s, luego51 de receptor/package
+PASS0.497s tras arreglo import puro;152 focales Linux PASS2.855s;3 E2E nativos
+Core/root→cámara UID10001→Desktop/PyAV PASS2.747s (H264 sintético1280x720,
+expiración sin frames, peer erróneo no consume ticket, stop conserva login).
+Edge1095 enumeradas/plataforma: Windows987 PASS/108 skips147.077s;
+Linux1082 PASS/13 skips60.324s (3 opcionales nativos corren aparte). Fuente Edge
+sin cambios después del snapshot final inicial; no repetir suite por doc/hash.
+.deb AMD64 --test-package construido y extraído en contenedor sin red/dispositivos;
+codec idéntico al canónico y import del receiver desde paquete sin Edge PASS.
+NO instalado/publicado como artefacto de usuario, ARM64 real pendiente CI propia.
+39 guards package PASS0.204s en python3.10-slim SIN dependencias como CI inicial.
+
+Fallo inicial Linux registrado: snapshot omitía launcher sin extensión y wrapper
+importaba camera.__init__/HTTP requiriendo PYTHONPATH Edge. Snapshot corregido;
+wrapper usa SOLO archivo puro fijo canónico, no adapter HTTP. Test de import
+inicial fue demasiado amplio (calendario existente sí usa Edge puro), ahora
+excluye camera; corre aislado por run_path sin depender de services.__init__ ni
+vendor en etapa CI anterior al build. No se cambió límite/permiso de producción.
+Logs camera-local-receiver-{windows-final,linux-final3,import-windows-final,
+package-minimal-final,edge-windows-final,edge-linux-final}-20261108.log en .artifacts.
+Manifiesto final4:838 hashes/16.36MB. Linux nativo/package usó final3; solo último
+test de import cambió después y se verificó independientemente en imagen mínima.
+Comparar fuentes funcionales final4 antes del commit. Diseño
+DESKTOP_LOCAL_CAMERA_RECEIVER.md. CI package ahora comprueba decoder/roles nativos
+en AMD64/ARM64 con fixture sudo temporal sin bytecode root ni cámara física.
+
+Siguiente: publicar consumidor/verificar propias CI y continuar vista/controlador
+local con ticket fresco automático sobre MISMA sesión, limpieza Qt y cierre en
+segundo plano; después configuración/composición opt-in en procesos existentes.
+No credenciales/config real, deploy, Jetson, USB, Nano o DB productiva tocados.
+#27/A17 OPEN. A19–A21 esperan Desktop; pruebas martes2026-11-10 esperan inventario.
+
+## Consumidor Desktop local implementado, verificación inicial — 2026-11-08
+
+LatestFrame/LocalH264Decoder reciben vencimiento de CADA RGB, independiente de
+progreso nativo, sin cambiar WHEP sin deadline. Entrada validada y gate antes/
+después de codec; take/state expiran copia mostrada sin nuevos frames; renovar
+permiso sin RGB no extiende imagen vieja. Cliente humano3 EXPLÍCITO hereda lectura/
+control2, mismo token/conexión, ticket scope propio, sin downgrade/login adicional;
+busy conserva sesión. Default cliente2/config/UI sin activar.
+
+LocalCameraReceiver: un worker, boot/endpoint/inode/peer verificados antes del
+ticket, prefix/header/body acotados, deadline tras I/O y native, stop limpia RGB
+y despierta socket, cleanup nativo en owner; sin captura/control/password.
+Codec canónico instalado en paquete como calendario, sin Edge import en paquete.
+93 focales Windows PASS1.620s antes de un caso adicional cleanup. Tres casos
+NATIVOS Linux Core→cámara UID10001→Desktop/PyAV PASS2.952s: H264 sintético real
+produce1280x720, caduca RGB sin más frames, peer incorrecto no consume ticket y
+stop no cierra sesión humana. Imagen contenedor existente, sin red/dispositivos,
+no Jetson ni DB real. Último snapshot de ensayo16.35MB, fuentes nuevas posteriores
+solo hooks CI/guards package; faltan suites finales/hash/fix si sale fallo.
+
+Actualización root fixture para reusar setup sin repetir casos. CI Linux package
+incluye nuevas pruebas y tres Native/roles usando sudo SOLO fixture temporal,
+-B/PYTHONDONTWRITEBYTECODE para no crear cachés root en checkout; prueba fuente
+copiada a temp, no chmod del runner. CLI/runtime productivos no componen estos
+adapters; UI/auto-reconexión y aceptación E2E visual/HIL siguen pendientes.
+
+## Consumidor Desktop local en preparación — 2026-11-08
+
+Productor1401b5a publicado/CI42550524024 SUCCESS. Próxima unidad reutiliza
+LatestFrame y LocalH264Decoder: deadline de CADA RGB independiente del decode
+nativo y de posteriores headers/renovaciones, expiración visible por take/state.
+No sumar TTL al recibir, ni extender imagen vieja por renovar permiso sin frame.
+Receiver worker único sin captura usa mismo codec canónico copiado en paquete
+como el calendario, endpoint/UID/boot/scope verificados antes de ticket, prefijo
+antes de leer payload y deadline después de I/O/native. Cliente humano IPC3
+EXPLÍCITO compartirá sesión/control2 existente; clientes1/2 siguen intactos.
+No otra contraseña, servicio/DB ni activación; UI/composición/E2E final aún faltan.
+Se retomará preparación Jetson2026-11-10 cuando usuario envíe sensores/wiring.
+
 ## Productor MEDIA en implementación local — 2026-11-08
 
 UnixLocalMediaServer reutiliza endpoint Unix en proceso cámara, no captura ni DB.
@@ -20,7 +100,10 @@ Diseño DESKTOP_LOCAL_CAMERA_MEDIA_PRODUCER.md. Suite final1092 enumeradas/plata
 Linux1082 PASS/10 skips58.712s.23 casos nuevos de esta unidad,8 framing previos.
 Todos los escenarios socket/UID Linux sí corrieron; sin source cambios tras
 snapshot final. Logs camera-local-media-producer-{windows,linux}-final-20261108.log.
-Sin suites locales en vuelo. Commit/push/CI propios pendientes.
+Sin suites locales en vuelo. Commit1401b5a5dc5c18b149827f2c09094ade21bc0e62
+PUBLICADO, push exit0 y ls-remote exacto. CI propia42550524024 SUCCESS a SHA1401b5a (consulta remota exacta); no
+atribuir verde de bfe0261. URL
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42550524024 Cuota previa86% restante5h/59% semana.
 No confundir pruebas fake de autoridad con E2E Core/cámara/UIDs real.
 
 ## Reanudación y framing listo para publicación — 2026-11-08

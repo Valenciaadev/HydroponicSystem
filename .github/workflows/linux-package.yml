@@ -16,6 +16,18 @@ on:
       - "tests/fixtures/camera_local_h264.json"
       - "scripts/generate_camera_decoder_fixture.py"
       - "edge/src/hydrobox_edge/domain/schedule_calculator.py"
+      - "edge/src/hydrobox_edge/camera/local_media_protocol.py"
+      - "edge/src/hydrobox_edge/camera/unix_local_media.py"
+      - "edge/src/hydrobox_edge/camera/local_auth_client.py"
+      - "edge/src/hydrobox_edge/adapters/unix_local_camera_auth.py"
+      - "edge/src/hydrobox_edge/adapters/unix_local_read.py"
+      - "edge/tests/integration/test_local_media_receiver.py"
+      - "edge/tests/integration/test_local_media_roles.py"
+      - "edge/tests/fixtures/local_media_process.py"
+      - "tests/test_camera_frame_expiry.py"
+      - "tests/test_camera_controller.py"
+      - "tests/test_camera_local_receiver.py"
+      - "tests/test_local_camera_client.py"
       - "scripts/render-desktop-ux.py"
       - "scripts/render-visual-review.py"
       - "tests/test_environment.py"
@@ -142,6 +154,18 @@ on:
       - "tests/fixtures/camera_local_h264.json"
       - "scripts/generate_camera_decoder_fixture.py"
       - "edge/src/hydrobox_edge/domain/schedule_calculator.py"
+      - "edge/src/hydrobox_edge/camera/local_media_protocol.py"
+      - "edge/src/hydrobox_edge/camera/unix_local_media.py"
+      - "edge/src/hydrobox_edge/camera/local_auth_client.py"
+      - "edge/src/hydrobox_edge/adapters/unix_local_camera_auth.py"
+      - "edge/src/hydrobox_edge/adapters/unix_local_read.py"
+      - "edge/tests/integration/test_local_media_receiver.py"
+      - "edge/tests/integration/test_local_media_roles.py"
+      - "edge/tests/fixtures/local_media_process.py"
+      - "tests/test_camera_frame_expiry.py"
+      - "tests/test_camera_controller.py"
+      - "tests/test_camera_local_receiver.py"
+      - "tests/test_local_camera_client.py"
       - "scripts/render-desktop-ux.py"
       - "scripts/render-visual-review.py"
       - "tests/test_environment.py"
@@ -484,7 +508,13 @@ jobs:
             --requirement requirements/camera-receiver.txt
           QT_QPA_PLATFORM=offscreen \
           PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor" \
-            python -m unittest -v tests.test_camera_media tests.test_camera_controller tests.test_camera_local_decoder
+            python -m unittest -v tests.test_camera_media tests.test_camera_controller tests.test_camera_local_decoder tests.test_camera_frame_expiry tests.test_camera_local_receiver tests.test_local_camera_client
+          desktop_root="$PWD"
+          cd edge
+          sudo env PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen HYDROBOX_ENV_FILE=/tmp/hydrobox-no-user-env \
+            PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor:$desktop_root/edge/src:$desktop_root" \
+            "$(command -v python)" -B -m unittest tests.integration.test_local_media_receiver -v
+          cd "$desktop_root"
           sudo dpkg --remove hydrobox-desktop
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -656,7 +686,13 @@ jobs:
             --requirement requirements/camera-receiver.txt
           QT_QPA_PLATFORM=offscreen \
           PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor" \
-            /usr/bin/python3 -m unittest -v tests.test_camera_media tests.test_camera_controller tests.test_camera_local_decoder
+            /usr/bin/python3 -m unittest -v tests.test_camera_media tests.test_camera_controller tests.test_camera_local_decoder tests.test_camera_frame_expiry tests.test_camera_local_receiver tests.test_local_camera_client
+          desktop_root="$PWD"
+          cd edge
+          sudo env PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen HYDROBOX_ENV_FILE=/tmp/hydrobox-no-user-env \
+            PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor:$desktop_root/edge/src:$desktop_root" \
+            /usr/bin/python3 -B -m unittest tests.integration.test_local_media_receiver -v
+          cd "$desktop_root"
           sudo dpkg --remove hydrobox-desktop
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

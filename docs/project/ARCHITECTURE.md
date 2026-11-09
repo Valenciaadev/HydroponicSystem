@@ -1,5 +1,14 @@
 # HydroBox — Arquitectura
 
+Desktop prepara LocalCameraControlClient explícito IPC3, manteniendo canal/token
+originales y ticket efímero separado. LocalCameraReceiver valida endpoint/UID antes
+de enviar ticket, framing puro/boot/scope/bytes y deadline original tras I/O y
+native; un worker y un RGB máximo. LatestFrame conserva deadline incluso tras
+take para retirar la copia Qt sin depender de nuevos frames o del decoder.
+WHEP sin deadline no cambia. Codec canónico copiado en .deb, sin importar Edge.
+Opt-in aún sin UI/config/CLI, ninguna captura ni servicio nuevos. Pruebas reales
+Unix/PyAV con H264 sintético, no hardware. DESKTOP_LOCAL_CAMERA_RECEIVER.md.
+
 Productor Unix MEDIA preparado en proceso cámara existente, port LocalPreview
 sin I/O, cuatro streams acotados independientes, renovación500ms fuera de captura
 y deadline original por cuadro. Reutiliza endpoint seguro, auth-client y captura

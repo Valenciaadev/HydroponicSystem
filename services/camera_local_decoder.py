@@ -1,6 +1,7 @@
 """Worker-only local H.264 preview; no capture, transport, auth or Qt ownership."""
 
 from datetime import datetime, timezone
+import math
 from threading import Event, get_ident
 import time
 
@@ -86,7 +87,7 @@ class LocalH264Decoder:
         self._waiting = True
         self._worker = None
         self._stop = Event()
-        self.frames = LatestFrame()
+        self.frames = LatestFrame(monotonic=monotonic)
 
     @property
     def waiting_for_keyframe(self):
@@ -109,13 +110,17 @@ class LocalH264Decoder:
         self._waiting = True
         self.frames.invalidate()
 
-    def feed(self, sequence, captured_at, payload):
+    def feed(self, sequence, captured_at, payload, *, valid_until=None):
         self._require_worker()
         if self._stop.is_set():
             return None
         if (type(sequence) is not int or sequence < 0 or not isinstance(captured_at, datetime)
                 or captured_at.tzinfo is None or captured_at.utcoffset() is None
                 or not isinstance(payload, bytes) or not 0 < len(payload) <= MAX_AU_BYTES):
+            self._reset()
+            raise CameraAPIError('invalid_response')
+        if valid_until is not None and (type(valid_until) not in (float, int)
+                or not math.isfinite(valid_until) or valid_until <= 0):
             self._reset()
             raise CameraAPIError('invalid_response')
         if self._last_sequence is not None and sequence <= self._last_sequence:
@@ -125,6 +130,12 @@ class LocalH264Decoder:
             self._reset()
             return None
         started = self._monotonic()
+        if valid_until is not None and valid_until <= started:
+            self._reset()
+            return None
+        if valid_until is not None and valid_until - started > 1:
+            self._reset()
+            raise CameraAPIError('invalid_response')
         capture_gap = (None if self._last_capture is None
                        else (captured_at - self._last_capture).total_seconds())
         if ((self._last_sequence is not None and sequence != self._last_sequence + 1)
@@ -139,13 +150,14 @@ class LocalH264Decoder:
                     return None
                 self._backend = self._factory()
                 self._waiting = False
-            if self._stop.is_set():
+            if self._stop.is_set() or (valid_until is not None and self._monotonic() >= valid_until):
                 self._reset()
                 return None
             frame = self._backend.decode(payload)
             elapsed = self._monotonic() - started
             fresh = 0 <= (self._now() - captured_at).total_seconds() <= MAX_AGE_SECONDS
-            if self._stop.is_set() or not fresh or not 0 <= elapsed <= MAX_AGE_SECONDS - age:
+            if (self._stop.is_set() or not fresh or not 0 <= elapsed <= MAX_AGE_SECONDS - age
+                    or (valid_until is not None and self._monotonic() >= valid_until)):
                 self._reset()
                 return None
             if frame is not None and (not isinstance(frame, RGBFrame)
@@ -154,7 +166,7 @@ class LocalH264Decoder:
                     or not isinstance(frame.pixels, bytes) or len(frame.pixels) != frame.stride * frame.height):
                 raise CameraAPIError('invalid_response')
             if frame is not None:
-                self.frames.put(frame)
+                self.frames.put(frame, valid_until=valid_until)
         except CameraAPIError as error:
             self._reset()
             if error.code != 'invalid_response':

@@ -1,4 +1,6 @@
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -8,9 +10,28 @@ PACKAGING = ROOT / "packaging" / "linux"
 
 
 class LinuxPackagingTests(unittest.TestCase):
+    def test_development_camera_codec_import_needs_no_edge_pythonpath_or_http_adapter(self):
+        result = subprocess.run([sys.executable, '-I', '-B', '-c',
+            'import sys; from runpy import run_path; '
+            'codec = run_path('+repr(str(ROOT/'services/camera_local_protocol.py'))+'); '
+            'assert codec["header_length"](b"\\x00\\x00\\x00\\x01") == 1; '
+            'assert not any("hydrobox_edge.camera" in name for name in sys.modules)'],
+            capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_canonical_calendar_changes_trigger_both_package_jobs(self):
         workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")
         self.assertEqual(workflow.count('      - "edge/src/hydrobox_edge/domain/schedule_calculator.py"'), 2)
+
+    def test_local_camera_parser_is_packaged_without_edge_and_tests_run_on_both_architectures(self):
+        builder = (ROOT/'packaging/linux/build-deb.sh').read_text(encoding='utf-8')
+        self.assertIn('"$SOURCE_ROOT/edge/src/hydrobox_edge/camera/local_media_protocol.py"', builder)
+        self.assertIn('"$APP_DIR/services/camera_local_protocol.py"', builder)
+        workflow = (ROOT/'.github/workflows/linux-package.yml').read_text(encoding='utf-8')
+        self.assertEqual(workflow.count('      - "edge/src/hydrobox_edge/camera/local_media_protocol.py"'), 2)
+        for module in ('tests.test_camera_frame_expiry', 'tests.test_camera_local_receiver', 'tests.test_local_camera_client',
+                       'tests.integration.test_local_media_receiver'):
+            self.assertEqual(workflow.count(module), 2)
 
     def test_api_user_forms_run_in_both_jobs_and_trigger_ci(self):
         workflow = (ROOT / ".github/workflows/linux-package.yml").read_text(encoding="utf-8")

@@ -1,5 +1,12 @@
 # HydroBox — Roadmap maestro
 
+Cliente Desktop3 y receptor local preparados/verificados sin activación. Misma
+sesión humana, peer/boot/deadline y RGB que caduca sin otro frame, .deb temporal
+comprobado. Tres E2E nativos Linux y regresiones PASS. Siguen vista/reconexión
+misma sesión, configuración/composición Core/cámara y aceptación visual/Jetson.
+No cerrar #27/A17 ni declarar DEC-102 E2E completa. A19–A21 después de Desktop;
+se prioriza Jetson al recibir inventario de sensores/conexiones del usuario.
+
 Productor local de vídeo preparado/1092 Edge enumeradas por plataforma PASS.
 Core→cámara con UIDs/procesos distintos transporta H264 sintético y conserva
 sesiones independientes; replay/logout/outage/lector lento y continuidad de

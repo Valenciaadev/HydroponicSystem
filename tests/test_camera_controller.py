@@ -150,6 +150,28 @@ class CameraControllerTests(unittest.TestCase):
         self.api.logout.assert_called_with("synthetic-access")
         dialog.deleteLater()
 
+    def test_per_rgb_expiry_clears_both_qt_images_without_another_native_frame(self):
+        dialog = self.login()
+        local_time = [0.]
+        self.controller.receiver.frames = LatestFrame(monotonic=lambda: local_time[0])
+        fullscreen = QLabel(self.summary)
+        fullscreen.resize(200, 150)
+        self.controller.attach_preview(fullscreen)
+        frames = self.controller.receiver.frames
+        frames.put(RGBFrame(2, 2, 6, b'x'*12), valid_until=1.)
+        self.controller.poll()
+        self.assertFalse(self.summary.camera_label.pixmap().isNull())
+        self.assertFalse(fullscreen.pixmap().isNull())
+        local_time[0] = 1.
+        self.controller.poll()
+        self.assertIsNone(self.controller._pixmap)
+        for label in (self.summary.camera_label, fullscreen):
+            self.assertTrue(label.pixmap() is None or label.pixmap().isNull())
+        frames.put(RGBFrame(2, 2, 6, b'y'*12), valid_until=1.)
+        self.assertEqual(frames.take(), (None, 'closed'))
+        self.wait(lambda: not self.controller.busy)
+        dialog.deleteLater()
+
     def test_auth_failure_is_safe_and_the_form_can_retry(self):
         self.api.issue.side_effect = CameraAPIError("unauthorized")
         dialog = self.login()

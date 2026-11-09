@@ -19,9 +19,7 @@ from tests.integration.test_unix_local_read import EmptySource
 from tests.unit.test_local_recovery import PASSWORD
 
 
-@unittest.skipUnless(sys.platform == 'linux' and hasattr(os, 'geteuid') and os.geteuid() == 0,
-                     'two process/UID fixture requires disposable Linux root')
-class LocalMediaRoleTests(CameraAuthorityFixture, unittest.IsolatedAsyncioTestCase):
+class LocalMediaRoleFixture(CameraAuthorityFixture):
     async def asyncSetUp(self):
         await super().asyncSetUp()
         self.access.close_channel(self.channel)
@@ -120,6 +118,9 @@ class LocalMediaRoleTests(CameraAuthorityFixture, unittest.IsolatedAsyncioTestCa
         validate_payload(header, payload, now_ms=time.monotonic_ns()//1_000_000)
         return header, payload
 
+@unittest.skipUnless(sys.platform == 'linux' and hasattr(os, 'geteuid') and os.geteuid() == 0,
+                     'two process/UID fixture requires disposable Linux root')
+class LocalMediaRoleTests(LocalMediaRoleFixture, unittest.IsolatedAsyncioTestCase):
     async def test_real_original_recovery_ticket_reaches_distinct_camera_uid_and_transports_h264(self):
         _, _, ticket = await self.ticket()
         peer = await self.watch(ticket)

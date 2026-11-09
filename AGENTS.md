@@ -1,5 +1,13 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Consumidor MEDIA Desktop preparado opt-in: cliente IPC3 comparte login/conexión
+original, ticket separado; receptor Unix con peer/boot/scope y deadline absoluto,
+un worker/PyAV y mailbox RGB que vence aun sin progreso nativo. Stop no cierra la
+sesión humana/captura/remoto. 152 focales Linux,151 Windows+51 tras fix,3 E2E nativos
+Linux PASS;1095 Edge/plataforma PASS con skips previstos. Paquete temporal probado,
+no instalado. Default IPC2/UI/runtime siguen sin activar; reconexión y composición
+pendientes. Ver DESKTOP_LOCAL_CAMERA_RECEIVER.md/CURRENT_STATE y CI propia.
+
 Productor MEDIA preparado opt-in en cámara: UnixLocalMediaServer implementa
 LocalPreview,4 streams/1 AU pendiente cada uno y auth separado500ms/1s; no espera
 I/O en offer. Core→cámara UID distinto transporta H264 sintético por socket real,

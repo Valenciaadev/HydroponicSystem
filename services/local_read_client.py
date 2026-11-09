@@ -4,7 +4,7 @@ Synchronous methods belong in the existing background-call owner, never in a
 GUI callback. A client owns one connection/session; reconnect requires a new
 explicit login. Passwords are not retained and tokens never leave this object.
 """
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 import json
 import math
@@ -25,6 +25,7 @@ MAX_REQUEST = 4096
 MAX_RESPONSE = 32768
 SCOPES = ("sensors.read", "actuators.state.read")
 CONTROL_SCOPE = 'actuators.local.control'
+CAMERA_SCOPE = 'camera.local.read'
 CONTROL_ACTUATORS = frozenset({'fan', 'led_lamp', 'water_pump'})
 SENSOR_UNITS = {"air_humidity": "percent", "air_temperature": "degC", "orp": "mV",
                 "ph": "pH", "water_level": "cm", "water_temperature": "degC"}
@@ -58,6 +59,13 @@ class LocalReadError(Exception):
 class LocalPrincipal:
     principal_uuid: str
     scopes: tuple[str, ...] = SCOPES
+
+
+@dataclass(frozen=True)
+class LocalCameraTicket:
+    token: str = field(repr=False)
+    site_key: str
+    device_key: str
 
 
 @dataclass(frozen=True)
@@ -324,7 +332,7 @@ class LocalReadClient:
             error = response["error"]
             _fields(error, {"code", "retry_after_ms"} if type(error) is dict and error.get("code") == "throttled" else {"code"})
             if error["code"] not in (("invalid_request", "denied", "busy", "throttled", "unavailable", "timeout")
-                                      + (('blocked',) if self.VERSION == 2 else ())):
+                                      + (('blocked',) if self.VERSION in (2, 3) else ())):
                 raise LocalReadError("invalid_response")
             retry = error.get("retry_after_ms")
             if error["code"] == "throttled" and (type(retry) is not int or not 0 <= retry <= 30000):
@@ -408,6 +416,50 @@ class LocalControlClient(LocalReadClient):
             return result
         except LocalReadError as error:
             if error.code not in ('blocked', 'busy'):
+                self.close()
+            raise
+        except Exception:
+            self.close()
+            raise
+        finally:
+            self._operation.release()
+
+
+class LocalCameraControlClient(LocalControlClient):
+    """Explicit v3 only; original login/channel plus separate media tickets.
+
+    Clients1/2 are unchanged. No downgrade, retained password or second login.
+    Selecting this class alone does not open a camera or activate a UI feature.
+    """
+    VERSION = 3
+
+    def _valid_scopes(self, scopes):
+        return scopes in ([*SCOPES, CAMERA_SCOPE], [*SCOPES, CONTROL_SCOPE, CAMERA_SCOPE])
+
+    def camera_ticket(self):
+        if not self._operation.acquire(blocking=False):
+            raise LocalReadError('busy')
+        try:
+            with self._state:
+                if self._closed:
+                    raise LocalReadError('cancelled')
+                connection, token = self._connection, self._token
+                if CAMERA_SCOPE not in self._scopes or connection is None or token is None:
+                    raise LocalReadError('denied')
+            data = self._request(connection, 'camera_ticket', token=token)
+            _fields(data, {'ticket', 'scope', 'site_key', 'device_key', 'valid_for_ms'})
+            if (type(data['ticket']) is not str or re.fullmatch(r'lcam-ticket-1\.[0-9a-f]{64}', data['ticket']) is None
+                    or data['scope'] != CAMERA_SCOPE or type(data['valid_for_ms']) is not int
+                    or not 1 <= data['valid_for_ms'] <= 5000
+                    or any(type(data[k]) is not str or not re.fullmatch(r'[a-z][a-z0-9_-]{2,63}', data[k])
+                           for k in ('site_key', 'device_key'))):
+                _invalid()
+            with self._state:
+                if self._closed:
+                    raise LocalReadError('cancelled')
+            return LocalCameraTicket(data['ticket'], data['site_key'], data['device_key'])
+        except LocalReadError as error:
+            if error.code != 'busy':
                 self.close()
             raise
         except Exception:

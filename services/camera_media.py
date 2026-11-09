@@ -7,6 +7,7 @@ import asyncio
 from dataclasses import dataclass, field
 from http.client import HTTPSConnection
 import logging
+import math
 import ssl
 from threading import Event, Lock, Thread
 import time
@@ -26,43 +27,69 @@ class RGBFrame:
 
 class LatestFrame:
     """Overwrite, never queue. Closing also blocks late writes/status events."""
-    def __init__(self):
+    def __init__(self, *, monotonic=None):
         self._lock = Lock()
         self._frame = None
         self._state = "connecting"
         self._closed = False
+        self._monotonic = monotonic or time.monotonic
+        self._valid_until = self._last_mono = None
 
-    def put(self, frame):
+    def _expire_if_due(self):
+        # Retain this deadline after take(): Qt may still display its copied RGB.
+        if self._valid_until is None or self._closed:
+            return
+        now = self._monotonic()
+        if (type(now) not in (float, int) or not math.isfinite(now)
+                or now < 0 or (self._last_mono is not None and now < self._last_mono)
+                or now >= self._valid_until):
+            self._frame = None
+            self._state = 'expired'
+        if type(now) in (float, int) and math.isfinite(now):
+            self._last_mono = now
+
+    def put(self, frame, *, valid_until=None):
         if (frame.width < 1 or frame.height < 1 or frame.width > 1920 or frame.height > 1080
                 or frame.stride < frame.width * 3 or frame.stride > 1920 * 3 + 256
                 or len(frame.pixels) != frame.stride * frame.height):
             raise CameraAPIError("invalid_response")
+        if valid_until is not None and (type(valid_until) not in (float, int)
+                or not math.isfinite(valid_until) or valid_until <= 0):
+            raise CameraAPIError('invalid_response')
         with self._lock:
             if not self._closed:
                 self._frame = frame
                 self._state = "live"
+                self._valid_until = valid_until
+                self._last_mono = None
+                self._expire_if_due()
 
     def take(self):
         with self._lock:
+            self._expire_if_due()
             frame, self._frame = self._frame, None
             return frame, self._state
 
     @property
     def state(self):
         with self._lock:
+            self._expire_if_due()
             return self._state
 
     def invalidate(self):
         """Discard a broken decoder chain without reopening a stopped mailbox."""
         with self._lock:
             if not self._closed:
+                self._expire_if_due()
                 self._frame = None
-                self._state = 'connecting'
+                if self._state != 'expired':
+                    self._state = 'connecting'
 
     def finish(self, state="closed"):
         with self._lock:
             self._closed = True
             self._frame = None
+            self._valid_until = self._last_mono = None
             self._state = state
 
 
