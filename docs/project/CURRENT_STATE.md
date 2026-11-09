@@ -1,5 +1,53 @@
 # HydroBox — Estado actual
 
+## CI-Timeout en investigación, diagnósticos sin cambiar límites — 2026-11-08
+
+9f80459 Ecosystem42555173848 FAILURE: etapa Desktop/Edge/Firmware/Core temporal
+excedió1200s. Edge1096 PASS, roles previos PASS, Root discovery llegó hasta API
+ActuatorView revocado y dejó de emitir antes de otra cabecera. Paquete del MISMO
+SHA42555173838 SUCCESS ambos AMD64/ARM64, incluido Qt/PyAV. No atribuir causa al
+código nuevo, Qt, runner ni DB todavía. Log exacto guardado
+camera-local-ui-ecosystem-ci-failure-20261108.log. Core d8a7b98/42556504940 sigue
+IN_PROGRESS, sin conclusión.56f1fb4/42553482493 SUCCESS histórico confirmado.
+
+Reproducción desde git archive del SHA9f80459 en contenedor aislado sin red/DB
+sigue avanzando por Root discovery (sesión26497, timeout propio300s), no reproduce
+ese bloqueo puntual. Emite trazas60s y hubo errores esperados por falta de MariaDB;
+NO equivalencia ni suite PASS. Local log camera-preview-full-discovery-repro-
+20261108.log. No elevar1200s ni omitir/reordenar/reintentar tests para llamarlo verde.
+
+Checkpoint diagnóstico: MISMO unittest discover -v -s tests -p test_*.py del
+verificador MariaDB temporal usa faulthandler fatal y dump de stacks SIN locals
+cada120s, cancelado al salir. No cambia timeout exterior ni filtro/orden/DB/run.
+AST PowerShell y Python embebido PASS; argv y1200 exterior comprobados. Falta CI
+con stacks para distinguir bloqueo real de proceso/costo de suite. No se generó
+credencial real ni accedió DB existente. Publicación ordinaria autorizada.
+
+Trabajo cámara posterior conserva cambios LOCALES sin publicar: CameraConfig
+local_preview+CameraAssembly sin I/O en constructor, ports explícitos;12 nuevos
+casos de composición+1 E2E Core compuesto→cámara UID10001→Qt/PyAV preparados.
+23 focales Linux PASS2.414s (incluyeCore),23 Windows PASS0.410s (incluye previos).
+Cerrar Desktop mantiene captura y publicador remoto SIMULADO incrementando sin
+más opens/closes y Core serial+otro lector siguen. Fixture contador inicial
+publisher.close ya era1 por inicialización: comparar antes/después, no cero;
+no producto alterado por corregir esa expectativa. Faltan hooks CI/suites finales/
+docs/publicación de ESA unidad. No mezclar estos archivos con commit diagnóstico.
+Sin deploy/hardware/Jetson. #27 abierta y A19–A21 detrás Desktop.
+
+## Core publicado y composición cámara en preparación — 2026-11-08
+
+d8a7b98cd00ee7158cbc794ea82451a063d0139e PUBLICADO, push exit0/ls-remote exacto.
+CI propia Ecosystem42556504940 IN_PROGRESS a ese SHA.
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42556504940
+Última cuota60% usada5h/48% semana,40%/52% restante. No pausa manual vigente.
+Siguiente diseño: CameraConfig local_preview opt-in (MEDIA socket/viewer UIDs+
+auth socket/Core UID), validación pura sin descubrimiento; CameraAssembly en
+proceso cámara existente recibe ports explícitos, enlaza LocalMediaServer/auth
+con CameraRuntime y drena ambos al salir/cancelar. Constructor sin I/O, CLI
+check/self-test sin nueva opción física. Fallo listener local aislado del remoto
+solo después de limpieza confirmada. Pruebas fake y posterior fixture dos UIDs
+con Core compuesto+captura sintética+Qt. No runtime/servicio real/Jetson activado.
+
 ## Composición Core verificada inicialmente — 2026-11-08
 
 LocalCameraAuthConfig opcional en EdgeConfig, par socket/UID explícito requiere

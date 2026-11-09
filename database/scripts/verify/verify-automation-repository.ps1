@@ -133,7 +133,20 @@ try {
     $env:HYDROBOX_DB_USER = "root"
     $env:HYDROBOX_DB_PASSWORD = $TestPassword
 
-    & $Python -m unittest discover -v -s tests -p "test_*.py"
+    # Preserve discovery and its existing outer timeout. If native Qt blocks,
+    # emit Python thread stacks without locals; do not hide/skip tests or retry.
+    $TestRunner = @'
+import faulthandler
+import unittest
+
+faulthandler.enable()
+faulthandler.dump_traceback_later(120, repeat=True)
+try:
+    unittest.main(module=None, argv=['unittest', 'discover', '-v', '-s', 'tests', '-p', 'test_*.py'])
+finally:
+    faulthandler.cancel_dump_traceback_later()
+'@
+    & $Python -X faulthandler -c $TestRunner
 
     if ($LASTEXITCODE -ne 0) {
         throw "Fallaron los tests de Automation."
