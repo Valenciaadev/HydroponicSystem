@@ -54,7 +54,7 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
                 await asyncio.sleep(.005)
         await asyncio.wait_for(wait(), timeout)
 
-    async def start_camera(self, *, offline=False):
+    async def start_camera(self, *, offline=False, gst=False):
         root = Path(self.directory.name)
         media_dir = root/'camera'
         media_dir.mkdir(mode=0o750)
@@ -72,7 +72,9 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
             str(edge/'tests'/'fixtures'/'local_camera_runtime_process.py'), str(CAMERA_UID),
             str(self.config.local_camera_auth.socket_path), str(media_path), str(fixture),
             *(['offline'] if offline else []),
-            env={**os.environ, 'PYTHONPATH': str(source)}, stdin=asyncio.subprocess.PIPE,
+            *(['gst'] if gst else []),
+            env={**os.environ, 'PYTHONPATH': os.pathsep.join(filter(None,
+                (str(source), os.environ.get('PYTHONPATH', ''))))}, stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
         self.processes.append(process)
         ready = await asyncio.wait_for(process.stdout.readline(), 3)
@@ -192,6 +194,37 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
         await self.until(lambda: root.closed)
         self.assertTrue(self.assembly.physical_link.ready)
         self.assertIsNone(self.camera_process.returncode)
+
+    @unittest.skipUnless(os.environ.get('HYDROBOX_GST_TEST_NATIVE') == '1',
+                         'explicit synthetic native GStreamer fixture required')
+    async def test_live_gstreamer_encoder_reaches_offline_main_and_stops_only_its_viewer(self):
+        await self.start_camera(offline=True, gst=True)
+        root = await self.open_local_entry()
+        dialog = root.local_dialog
+        before = await self.camera_status()
+        self.assertEqual(before['native_pipelines'], 1)
+        self.assertEqual(before['capture_opens'], 1)
+        self.assertEqual((before['publisher_opens'], before['published']), (0, 0))
+        self.assertEqual((dialog._camera_pixmap.width(), dialog._camera_pixmap.height()), (1280, 720))
+        first_key = dialog._camera_pixmap.cacheKey()
+        await self.until(lambda: dialog._camera_pixmap is not None and
+                         dialog._camera_pixmap.cacheKey() != first_key)
+        self.api_factory.assert_not_called()
+        root.request_exit()
+        self.assertIsNone(dialog._camera_pixmap)
+        await self.until(lambda: root.closed)
+        async def viewer_retired():
+            while True:
+                status = await self.camera_status()
+                if status['local'] == 0:
+                    return status
+                await asyncio.sleep(.01)
+        after = await asyncio.wait_for(viewer_retired(), 2)
+        self.assertEqual(after['native_pipelines'], 1)
+        self.assertEqual(after['capture_opens'], 1)
+        self.assertTrue(self.assembly.physical_link.ready)
+        self.assertIsNone(self.camera_process.returncode)
+        self.assertEqual(list(self.resources.store.pending_commands(10)), [])
 
     async def test_core_restart_keeps_credential_but_never_revives_old_session_or_replays_password(self):
         await self.start_camera()

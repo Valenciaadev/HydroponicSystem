@@ -1,5 +1,24 @@
 # HydroBox — Estado actual
 
+## Fuente GStreamer sintética viva — checkpoint2026-11-09
+
+Fixture existente admite modo gst explícito: solo sustituye V4L2 por
+videotestsrc/jpegenc; conserva pipeline/adapter productivos y un proceso con UID
+distinto. Main sin config API recibe1280×720 y cuadros nuevos por auth/MEDIA Unix
+reales→PyAV→Qt. No doble captura/publicación remota offline; cerrar viewer limpia
+imagen y deja Core listo. Solo tests/CI, sin cambiar producto/config real.
+
+19 casos finales PASS11.865s en Ubuntu22.04/Python3.10/Gst1.20/PyAV16.1.0,
+contenedor read-only/sin red/devices; snapshot camera-gst-preview-final-20261109
+(852 hashes), log camera-gst-preview-linux-final-20261109.log en .artifacts.
+39 guards package PASS0.206s. CI package habilita8 casos E2E/arquitectura con
+GStreamer opt-in; instala dependencias SOLO runner, no paquete. Verificar CI del
+nuevo SHA tras push; no atribuir verde de dd85937 que sigue en curso.
+
+Siguiente útil: consolidar resultados CI y procedimiento Jetson condicionado a
+Python/glibc/id pendientes del usuario. No elegir roles/firmware/pines/serial ni
+perfil físico sin inventario. No añadir otra arquitectura ni saltar a A19–A21.
+
 ## Aceptación offline y reinicio Core — 2026-11-09
 
 Dos casos nuevos Linux nativo PASS: Main entra a recuperación SIN configuración
@@ -14,7 +33,11 @@ sin reabrir captura ni emitir órdenes físicas. No cambios de producto/contrato
 UIDs distintos y sockets reales. Log camera-offline-restart-linux-focused-
 20261109.log y snapshot/manifest camera-offline-restart-focused-20261109 en
 .artifacts. No se repitió suite completa ya verde por cambios solo en tests.
-Checkpoint para push ordinario autorizado; registrar SHA/CI propia al publicarlo.
+Publicado dd85937c060f9bb239ac61caa967cccdbebaa1ff; ls-remote exacto.
+CI propias en curso: Ecosystem42578696917 y Linux package42578697009.
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42578696917
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42578697009
+No atribuir verde previo; consultar resultados finales y guardar evidencia.
 
 Siguiente: aceptación con fuente GStreamer sintética viva reutilizando ports y
 pipeline existentes, sin cámara/Nano. Python/glibc/id Jetson consultados async,

@@ -6,11 +6,12 @@ import json
 import os
 from pathlib import Path
 import sys
+from unittest.mock import patch
 
 
 def main():
     uid, auth_path, media_path, fixture_path, *options = sys.argv[1:]
-    if options not in ([], ['offline']):
+    if len(options) != len(set(options)) or any(option not in ('offline', 'gst') for option in options):
         raise ValueError('invalid fixture mode')
     os.setgroups([])
     os.setgid(0)
@@ -49,6 +50,54 @@ def main():
 
     payload = base64.b64decode(json.loads(Path(fixture_path).read_text())['frames'][0]['payload'])
 
+    # Only the source is replaced: the production JPEG -> x264 -> parser ->
+    # bounded appsink adapter remains real. A nonexistent path is never opened.
+    native_patch = None
+    native_pipelines = []
+    if 'gst' in options:
+        from hydrobox_edge.camera import gstreamer_capture as native
+        gst = native._load_gst()
+        if gst.version()[:2] != (1, 20):
+            raise RuntimeError('synthetic fixture requires GStreamer 1.20')
+        parse = gst.parse_launch
+        class Pipeline:
+            def __init__(self, real):
+                self.real = real
+            def __getattr__(self, key):
+                return getattr(self.real, key)
+            def get_by_name(self, name):
+                if name == 'capture_src':
+                    class Source:
+                        def set_property(self, key, value):
+                            if (key, value) != ('device', '/dev/hydrobox-synthetic-must-not-exist'):
+                                raise RuntimeError('unexpected source property')
+                    return Source()
+                return self.real.get_by_name(name)
+        def synthetic_graph(text):
+            source = 'v4l2src name=capture_src do-timestamp=true ! '
+            if text != native.PIPELINE or text.count(source) != 1:
+                raise RuntimeError('unexpected production graph')
+            text = text.replace(source,
+                'videotestsrc name=capture_src is-live=true do-timestamp=true ! jpegenc ! ', 1)
+            if 'v4l2src' in text:
+                raise RuntimeError('physical source forbidden in fixture')
+            real = parse(text)
+            native_pipelines.append(real)
+            return Pipeline(real)
+        class LiveCapture:
+            opened = closed = 0
+            def __init__(self):
+                self.real = native.GStreamerCapture('/dev/hydrobox-synthetic-must-not-exist', clock=SystemClock())
+            async def open(self):
+                await self.real.open()
+                self.opened += 1
+            async def read(self):
+                return await self.real.read()
+            async def close(self):
+                await self.real.close()
+                self.closed += 1
+        native_patch = patch.object(gst, 'parse_launch', side_effect=synthetic_graph)
+
     async def run():
         config = CameraConfig.from_environment({'HYDROBOX_CAMERA_ENABLED': 'true',
             'HYDROBOX_CAMERA_ENVIRONMENT': 'test', 'HYDROBOX_CAMERA_ADAPTER': 'fake',
@@ -58,8 +107,8 @@ def main():
             'HYDROBOX_CAMERA_LOCAL_AUTH_SERVER_UID': '0'})
         demand = CameraDemand(1, 'https://relay.example.invalid/whip', 'synthetic-remote-grant-1234',
                               datetime.now(timezone.utc)+timedelta(minutes=5))
-        capture, publisher = Capture(), Publisher()
-        control = OfflineControlPlane() if options else FakeControlPlane([demand])
+        capture, publisher = LiveCapture() if 'gst' in options else Capture(), Publisher()
+        control = OfflineControlPlane() if 'offline' in options else FakeControlPlane([demand])
         assembly = CameraAssembly(config, control_plane=control,
                                   capture=capture, publisher=publisher, clock=SystemClock())
         stop = asyncio.Event()
@@ -84,13 +133,18 @@ def main():
                     'published': publisher.published, 'capture_opens': capture.opened,
                     'publisher_opens': publisher.opened,
                     'remote_polls': getattr(control, 'calls', 0),
+                    'native_pipelines': len(native_pipelines),
                     'capture_closes': capture.closed, 'publisher_closes': publisher.closed}), flush=True)
         finally:
             transport.close()
             stop.set()
             await running
 
-    asyncio.run(run())
+    if native_patch is None:
+        asyncio.run(run())
+    else:
+        with native_patch:
+            asyncio.run(run())
 
 
 if __name__ == '__main__':

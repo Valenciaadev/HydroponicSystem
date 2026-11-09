@@ -325,6 +325,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes desktop-file-utils dpkg-dev libgl1 libglib2.0-0 libfontconfig1 libfreetype6 libxkbcommon-x11-0 libxcb-xinerama0 shellcheck
+          # Verification only: this does not add capture/GI to the Desktop package.
+          sudo apt-get install --yes --no-install-recommends python3-gi python3-gst-1.0 \
+            gir1.2-gstreamer-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+            gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly
           python -m pip install --disable-pip-version-check python-dotenv==1.2.2
 
       - name: Verify scripts and focused tests
@@ -530,8 +534,8 @@ jobs:
             python -m unittest -v tests.test_camera_media tests.test_camera_controller tests.test_camera_local_decoder tests.test_camera_frame_expiry tests.test_camera_local_receiver tests.test_local_camera_client
           desktop_root="$PWD"
           cd edge
-          sudo env PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen HYDROBOX_ENV_FILE=/tmp/hydrobox-no-user-env \
-            PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor:$desktop_root/edge/src:$desktop_root" \
+          sudo env PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen HYDROBOX_ENV_FILE=/tmp/hydrobox-no-user-env HYDROBOX_GST_TEST_NATIVE=1 \
+            PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor:$desktop_root/edge/src:$desktop_root:/usr/lib/python3/dist-packages" \
             "$(command -v python)" -B -m unittest tests.integration.test_local_media_receiver tests.integration.test_camera_runtime_preview -v
           cd "$desktop_root"
           sudo dpkg --remove hydrobox-desktop
@@ -569,6 +573,10 @@ jobs:
             python3-pyqt5 \
             python3-reportlab \
             python3-serial
+          # Verification only: synthetic source, never /dev/video*.
+          sudo apt-get install --yes --no-install-recommends python3-gi python3-gst-1.0 \
+            gir1.2-gstreamer-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+            gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly
 
       - name: Build native arm64 Jetson-profile package
         run: |
@@ -709,8 +717,8 @@ jobs:
             /usr/bin/python3 -m unittest -v tests.test_camera_media tests.test_camera_controller tests.test_camera_local_decoder tests.test_camera_frame_expiry tests.test_camera_local_receiver tests.test_local_camera_client
           desktop_root="$PWD"
           cd edge
-          sudo env PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen HYDROBOX_ENV_FILE=/tmp/hydrobox-no-user-env \
-            PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor:$desktop_root/edge/src:$desktop_root" \
+          sudo env PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen HYDROBOX_ENV_FILE=/tmp/hydrobox-no-user-env HYDROBOX_GST_TEST_NATIVE=1 \
+            PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor:$desktop_root/edge/src:$desktop_root:/usr/lib/python3/dist-packages" \
             /usr/bin/python3 -B -m unittest tests.integration.test_local_media_receiver tests.integration.test_camera_runtime_preview -v
           cd "$desktop_root"
           sudo dpkg --remove hydrobox-desktop

@@ -76,6 +76,25 @@ Son pruebas de aceptación con H264 sintético, procesos/UIDs y sockets Linux
 reales; no verifican una cámara física, red remota ni calidad/rendimiento Jetson.
 No cambian código de producto ni los contratos. Evidencia exacta en CURRENT_STATE.
 
+## Fuente sintética viva GStreamer (2026-11-09)
+
+Se verificó además el recorrido completo con `videotestsrc`: conserva el pipeline
+MJPEG720p30 → jpegdec → x264 → h264parse → appsink del adaptador existente y
+sustituye únicamente la fuente V4L2 en el proceso desechable. Un path inexistente
+se intercepta antes de usarlo. El proceso mantiene su UID independiente y envía
+por Unix MEDIA al receptor PyAV/Qt de Main sin configuración API.
+
+La prueba comprueba imagen1280×720 que se actualiza, una sola apertura/pipeline,
+ningún publicador remoto abierto estando offline y limpieza al salir sin parar
+Core. Se ejecutaron19 pruebas finales en Linux/Ubuntu22.04, Python3.10,
+GStreamer1.20 y PyAV16.1.0: PASS11.865s; también39 guards de empaquetado PASS0.206s.
+Snapshot, manifiesto y log camera-gst-preview-*-20261109 en .artifacts.
+
+El workflow de paquete habilita esta prueba en AMD64 y ARM64 con dependencias de
+verificación instaladas en el runner; el .deb no incorpora captura/GStreamer/GI.
+El resto de plataformas omite solo el caso opt-in. La CI del nuevo commit debe
+confirmarse por su propio SHA. No se midió rendimiento ni cámara real en Jetson.
+
 ## Límites restantes
 
 Validar inventario, permisos/usuarios Linux, unidades de servicio, namespace y

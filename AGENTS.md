@@ -1,5 +1,11 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Fixture Gst vivo integrado sin hardware:19 finales PASS11.865s y39 guards PASS.
+Main sin API muestra1280×720 por mismo auth/MEDIA/PyAV/Qt, una captura y cleanup
+local sin parar Core. Package CI opt-in en ambas arquitecturas; dependencias
+solo runner, .deb sin captura. No código producto ni despliegue/aceptación Jetson.
+CURRENT_STATE registra SHA/CI propias; antes de activar falta inventario y roles.
+
 Aceptación adicional sin API/reinicio Core: dos nuevos casos nativos, siete
 finales PASS13.507s. Credencial/telemetría persisten en mismo SQLite; sesión/grants
 no reviven, RGB/password se limpian y requieren login explícito. Valor cero vivo
