@@ -1,5 +1,12 @@
 # HydroBox — Arquitectura
 
+Productor Unix MEDIA preparado en proceso cámara existente, port LocalPreview
+sin I/O, cuatro streams acotados independientes, renovación500ms fuera de captura
+y deadline original por cuadro. Reutiliza endpoint seguro, auth-client y captura
+existentes; sin otra DB/captura/proceso ni composición CLI. Pruebas Linux de dos
+UIDs/procesos reales con H264 sintético, sin red/dispositivos; no preview UI/HIL.
+Ver DESKTOP_LOCAL_CAMERA_MEDIA_PRODUCER.md/CURRENT_STATE.
+
 Framing MEDIA local puro preparado: header512 + prefix4 + AU<=2MiB, scope/boot
 exactos y deadline absoluto monotónico (mismo host/namespace), sin secrets ni
 arrival+TTL. No sockets, decoder/UI o captura compuestos; no acredita E2E1s.

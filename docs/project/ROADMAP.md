@@ -1,5 +1,11 @@
 # HydroBox — Roadmap maestro
 
+Productor local de vídeo preparado/1092 Edge enumeradas por plataforma PASS.
+Core→cámara con UIDs/procesos distintos transporta H264 sintético y conserva
+sesiones independientes; replay/logout/outage/lector lento y continuidad de
+runtime remoto simulado cubiertos. Receiver/Desktop3/UI/composición/HIL aún
+pendientes. No cerrar A15/#27 por este transporte; CI propia en CURRENT_STATE.
+
 Framing puro de cámara preparado/39 focales por plataforma PASS. Gate de scope/
 boot/deadline local y límites de bytes, todavía sin media-server/receiver/UI ni
 composición. No cerrar A15/A17/#27 por ello. Ver CURRENT_STATE y diseño MEDIA.

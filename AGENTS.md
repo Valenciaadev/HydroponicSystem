@@ -1,5 +1,12 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Productor MEDIA preparado opt-in en cámara: UnixLocalMediaServer implementa
+LocalPreview,4 streams/1 AU pendiente cada uno y auth separado500ms/1s; no espera
+I/O en offer. Core→cámara UID distinto transporta H264 sintético por socket real,
+logout/replay/outage/restart y lector atascado probados.1092 Edge por plataforma
+PASS con skips previstos. NO compuesto CLI/runtime, sin receiver/UI/HIL todavía.
+Ver DESKTOP_LOCAL_CAMERA_MEDIA_PRODUCER.md/CURRENT_STATE y su CI propia.
+
 Framing local puro preparado, aún sin transporte: prefix4/header512/payload2MiB,
 scope/boot y deadline monotónico ABSOLUTO<=1s del mismo host/time namespace.
 Revalida tras payload;39 focales Windows/Linux PASS. No autoriza captura ni acredita

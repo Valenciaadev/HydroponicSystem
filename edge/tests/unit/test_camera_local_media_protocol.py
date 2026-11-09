@@ -4,6 +4,7 @@ import unittest
 
 from hydrobox_edge.camera.local_media_protocol import (
     MAX_HEADER, MAX_PAYLOAD, InvalidLocalFrame, decode_header, encode_header, header_length, validate_payload,
+    decode_watch, encode_watch,
 )
 
 
@@ -87,3 +88,24 @@ class LocalMediaProtocolTests(unittest.TestCase):
         for sequence in (0, 2**63-1):
             expected = self.header(sequence=sequence, deadline_ms=10001)
             self.assertEqual(decode_header(encode_header(expected, **CONTEXT)[4:], **CONTEXT), expected)
+
+    def test_watch_handshake_contains_only_the_separate_one_use_ticket(self):
+        ticket = 'lcam-ticket-1.'+'a'*64
+        self.assertEqual(decode_watch(encode_watch(ticket)), ticket)
+        for token in ('a'*64, 'lcam-lease-1.'+'a'*64, None, True, {'token': ticket}):
+            with self.assertRaises(InvalidLocalFrame):
+                encode_watch(token)
+
+    def test_watch_cannot_select_viewer_uid_site_password_or_control(self):
+        request = {'v': 1, 'op': 'watch', 'ticket': 'lcam-ticket-1.'+'a'*64}
+        for changes in ({'viewer_uid': 0}, {'password': 'secret'}, {'site_key': 'other-site'},
+                        {'op': 'set_state'}, {'v': True}, {'v': 3}):
+            with self.assertRaises(InvalidLocalFrame):
+                decode_watch((json.dumps({**request, **changes})+'\n').encode())
+
+    def test_watch_rejects_duplicates_truncation_nonfinite_and_oversize(self):
+        raw = encode_watch('lcam-ticket-1.'+'a'*64)
+        for bad in (b'', b'[]\n', raw[:-1], b'\xff\n', b' '*513,
+                    raw.replace(b'"v":1', b'"v":1,"v":1'), raw.replace(b'"v":1', b'"v":NaN')):
+            with self.assertRaises(InvalidLocalFrame):
+                decode_watch(bad)

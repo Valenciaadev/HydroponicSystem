@@ -1,5 +1,28 @@
 # HydroBox — Estado actual
 
+## Productor MEDIA en implementación local — 2026-11-08
+
+UnixLocalMediaServer reutiliza endpoint Unix en proceso cámara, no captura ni DB.
+Watch solo ticket, UID real del kernel,4 viewers y un AU pendiente por cada uno;
+offer/active_sessions son operaciones locales sin esperar auth/socket. Renovación
+500ms fuera de captura, RPC compartido serializado y espera TOTAL250ms; drenar
+cada viewer<=250ms, deadline original en header y antes/después de envío.
+EOF/revocación/expiración/cierre limpian solo propio stream, sin controlar remoto.
+Client auth pertenece al adapter y cierre drena sus streams. No composición en
+CLI/runtime/config ni hardware. Focal Linux31 PASS4.407s, incluye DOS procesos/UIDs reales Core→cámara y
+transporte exacto de H264 sintético GStreamer1.20; replay/logout selectivo y
+outage/reinicio auth sin otro login. Dos casos con runtime/publicador simulados
+prueban continuidad remota al salir viewer y API lenta. Lector real atascado2MiB
+no bloquea otro viewer; cierre cancelado drena. Sin pruebas físicas. Windows
+focal anterior23 enum13 PASS/10 skips0.389s, antes de las últimas ampliaciones.
+Tar final3.58MB/283 hashes antes de suites completas; no fuente funcional cambia.
+Diseño DESKTOP_LOCAL_CAMERA_MEDIA_PRODUCER.md. Suite final1092 enumeradas/plataforma: Windows987 PASS/105 skips127.990s;
+Linux1082 PASS/10 skips58.712s.23 casos nuevos de esta unidad,8 framing previos.
+Todos los escenarios socket/UID Linux sí corrieron; sin source cambios tras
+snapshot final. Logs camera-local-media-producer-{windows,linux}-final-20261108.log.
+Sin suites locales en vuelo. Commit/push/CI propios pendientes.
+No confundir pruebas fake de autoridad con E2E Core/cámara/UIDs real.
+
 ## Reanudación y framing listo para publicación — 2026-11-08
 
 Usuario autorizó continuar donde quedó; al recibir inventario de sensores/wiring
@@ -16,8 +39,10 @@ previos89dc511/4558236. Gitbase96ff28e; Web infra/ C02 preexistente y Mobile sin
 Framing puro local-media mantiene los2 hashes del manifiesto final y las39
 pruebas focales previas por plataforma, sin source cambios. No repetir suites
 por compactación. Revisado formato/límites/boot/scope/deadline local; no listener,
-vídeo activo ni credenciales. Siete archivos de esta unidad listos para
-commit/push; después comprobar CI propia y seguir MEDIA server/receiver,
+vídeo activo ni credenciales. Framing publicado como bfe026128a35e8da97ca2e976fce8a6843edd49d, push exit0
+y ls-remote exacto; CI propia42548754433 SUCCESS a SHAbfe0261 (consulta remota exacta).
+URL https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42548754433
+Seguir MEDIA server/receiver,
 renovación500ms/gates por cuadro y UI/limpieza independiente del decode.
 #27 sigue OPEN y A19–A21 después de Desktop; sin hardware ni C02 real afectados.
 

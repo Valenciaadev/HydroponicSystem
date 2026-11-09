@@ -100,3 +100,29 @@ def validate_payload(header, payload, *, now_ms):
             or len(payload) != header['bytes']):
         raise InvalidLocalFrame()
     _deadline(header, now_ms)
+
+
+def decode_watch(wire):
+    """The kernel peer, not this document, supplies the viewer's identity."""
+    try:
+        if type(wire) is not bytes or not 1 <= len(wire) <= MAX_HEADER or not wire.endswith(b'\n'):
+            raise InvalidLocalFrame()
+        request = json.loads(wire.decode('ascii'), object_pairs_hook=_pairs, parse_constant=_constant)
+        if (type(request) is not dict or set(request) != {'v', 'op', 'ticket'}
+                or type(request['v']) is not int or request['v'] != 1 or request['op'] != 'watch'
+                or type(request['ticket']) is not str
+                or re.fullmatch(r'lcam-ticket-1\.[0-9a-f]{64}', request['ticket']) is None):
+            raise InvalidLocalFrame()
+        return request['ticket']
+    except (ValueError, TypeError, UnicodeError, RecursionError):
+        raise InvalidLocalFrame() from None
+
+
+def encode_watch(ticket):
+    try:
+        wire = (json.dumps({'v': 1, 'op': 'watch', 'ticket': ticket}, ensure_ascii=True,
+                           allow_nan=False, separators=(',', ':')) + '\n').encode('ascii')
+        decode_watch(wire)
+        return wire
+    except (ValueError, TypeError, UnicodeError, RecursionError):
+        raise InvalidLocalFrame() from None
