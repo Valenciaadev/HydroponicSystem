@@ -1,5 +1,12 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Fixture Gst carga GI en worker real, no antes de asyncio. READY3s conserva
+semántica listener; barrera prueba telemetría cero sin bloquearse mientras espera
+carga; primer cuadro frío10s separado de expiración<=1s intacta.19 locales PASS
+14.637s, solo tests. Padre0f20947 preflight instalado ARM/AMD PASS pero package
+ARM falló READY; no ocultar ni entregar kit de ese run fallido. CI propia y kit
+final deben verificarse por SHA en CURRENT_STATE; Jetson no instalado.
+
 Jetson reportó Python3.10.12/glibc2.35 y fkppl UID/GID1000; no repetir consultas.
 Candidato prepara receptor opcional aislado usando PYTHONPATH del launcher YA
 existente; activar venv no cambia /usr/bin/python3. Verificador instalado decodifica

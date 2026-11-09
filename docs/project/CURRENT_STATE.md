@@ -1,5 +1,51 @@
 # HydroBox — Estado actual
 
+## Fixture de carga GStreamer corregido — checkpoint2026-11-09
+
+CI propia0f20947: package42589002004 FAILURE global: AMD64 SUCCESS; ARM64
+verificador INSTALADO PASS bajo Python3.10.12/glibc2.35/Qt5.15.3,13 pins yRGB720p,
+pero test E2E Gst agotó3s esperando READY. Log jetson-receiver-package-ci-failure-
+20261109. No llamar verde al run. Ecosystem42589001866 aún en curso/monitor91873.
+
+Auditoría del fixture: cargaba GI/Gst síncronamente ANTES de asyncio/CameraAssembly,
+a diferencia del adapter productivo que carga en worker. No se midió qué import
+consumió cada milisegundo del fallo ARM; no atribuir causa a la librería/Jetson.
+Corrección SOLO tests: SyntheticBackend hereda backend real y sustituye source
+bajo parse temporal dentro del MISMO worker; READY señala listener/runtime, no
+plugins. Barrera threading.Event en fixture deja Core/UI recibir telemetría cero
+mientras carga retenida; release permite1280x720 real. Cierre libera barrera.
+No cambio producto, captura, contrato ni permisos. Timeout READY3s intacto,
+primera imagen Gst tiene presupuesto frío10s (get_state nativo permite5s);
+lease<=1s/renovación500ms/expiración deRGB y límite global CI intactos.
+
+19 finales Linux/Gst1.20/PyAV/Qt PASS14.637s. Snapshot camera-loader-worker-final-
+20261109 (855 hashes), log camera-loader-worker-linux-final-20261109.log en
+.artifacts. No repetir Root completo local: no cambió producto. Nuevo commit/
+CI propia requeridos antes del kit final. Helpers de kit0f20947 todavía NO ejecutados,
+NO zip/kit entregado de run fallido. Retarget a SHA/CI que pase package antes de
+construir kit y conservar informe general exacto, sin ocultar fallos anteriores.
+Pregunta dpkg-query/espacio Jetson pendiente; no pedir otra vez Python/glibc/id.
+Nada instalado/configurado en Jetson/VM100. Nano sigue sin inventario y A19–A21
+permanecen detrás Desktop. #27 abierta.
+
+## Publicado candidato de receptor — 2026-11-09
+
+0f20947d459782bcaf064e50ce348f16b66d901b PUBLICADO; push exit0/ls-remote exacto.
+Incluye verificador instalado, lock ARM64, guía y contexto. CI propias EN CURSO:
+-Ecosystem42589001866
+ https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42589001866
+-Linux package42589002004
+ https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42589002004
+Monitor local91873, log jetson-receiver-ci-watch-20261109 y JSON por perfil en
+.artifacts. No atribuir verde del padre. Pruebas/alcance en corte siguiente.
+Se prepara kit local para traslado con .deb de ESTE run una vez package SUCCESS,
+13 wheels y lock verificados, guía y checksums; no incluir credenciales/SQLite/
+Edge/firmware. Helper build_receiver_kit.py aún NO ejecutado (falta .deb final).
+Inspeccionar contenido y resultado propio de CI antes de crear/entregar el zip.
+Sigue pendiente respuesta dpkg-query hydrobox-desktop/python3-venv y espacio HOME
+para procedimiento concreto de instalación/upgrade. Nano aún sin inventario.
+No se instaló Jetson ni modificó usuario/grupos/Core/cámara/servicios/hardware.
+
 ## Receptor instalado y preparación Jetson — checkpoint2026-11-09
 
 Nuevos datos recibidos: Python3.10.12/glibc2.35 y fkppl UID/GID1000. No volver a

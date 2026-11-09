@@ -95,6 +95,21 @@ verificación instaladas en el runner; el .deb no incorpora captura/GStreamer/GI
 El resto de plataformas omite solo el caso opt-in. La CI del nuevo commit debe
 confirmarse por su propio SHA. No se midió rendimiento ni cámara real en Jetson.
 
+## Arranque frío del fixture (2026-11-09)
+
+El paquete0f20947 pasó el chequeo del receptor instalado en ambas arquitecturas,
+pero la prueba ARM64 de GStreamer agotó3s antes de READY. El fixture inicializaba
+GI síncronamente antes del bucle, mientras el adaptador productivo lo hace en su
+worker. La corrección mueve únicamente esa inicialización del fixture al backend
+real sustituido; no cambia código de producto ni el límite READY3s.
+
+Una barrera determinista mantiene bloqueada la carga nativa mientras Core/Qt
+reciben una lectura nueva de cero. Al liberarla llega1280x720. El primer cuadro
+tiene presupuesto de arranque frío10s (el adapter permite5s en get_state); la
+caducidad de permisos/imagen<=1s y el timeout global CI permanecen intactos.
+Diecinueve casos finales locales PASS14.637s. Ver CURRENT_STATE para CI propia;
+no se afirma que ese verde local sea aceptación ARM64 ni prueba física.
+
 ## Límites restantes
 
 Validar inventario, permisos/usuarios Linux, unidades de servicio, namespace y

@@ -6,13 +6,16 @@ import json
 import os
 from pathlib import Path
 import sys
+from threading import Event
 from unittest.mock import patch
 
 
 def main():
     uid, auth_path, media_path, fixture_path, *options = sys.argv[1:]
-    if len(options) != len(set(options)) or any(option not in ('offline', 'gst') for option in options):
+    if len(options) != len(set(options)) or any(option not in ('offline', 'gst', 'hold-gst') for option in options):
         raise ValueError('invalid fixture mode')
+    if 'hold-gst' in options and 'gst' not in options:
+        raise ValueError('loader barrier requires synthetic native capture')
     os.setgroups([])
     os.setgid(0)
     os.setuid(int(uid))
@@ -52,14 +55,12 @@ def main():
 
     # Only the source is replaced: the production JPEG -> x264 -> parser ->
     # bounded appsink adapter remains real. A nonexistent path is never opened.
-    native_patch = None
     native_pipelines = []
+    native_loading, native_release = Event(), Event()
+    if 'hold-gst' not in options:
+        native_release.set()
     if 'gst' in options:
         from hydrobox_edge.camera import gstreamer_capture as native
-        gst = native._load_gst()
-        if gst.version()[:2] != (1, 20):
-            raise RuntimeError('synthetic fixture requires GStreamer 1.20')
-        parse = gst.parse_launch
         class Pipeline:
             def __init__(self, real):
                 self.real = real
@@ -73,21 +74,35 @@ def main():
                                 raise RuntimeError('unexpected source property')
                     return Source()
                 return self.real.get_by_name(name)
-        def synthetic_graph(text):
-            source = 'v4l2src name=capture_src do-timestamp=true ! '
-            if text != native.PIPELINE or text.count(source) != 1:
-                raise RuntimeError('unexpected production graph')
-            text = text.replace(source,
-                'videotestsrc name=capture_src is-live=true do-timestamp=true ! jpegenc ! ', 1)
-            if 'v4l2src' in text:
-                raise RuntimeError('physical source forbidden in fixture')
-            real = parse(text)
-            native_pipelines.append(real)
-            return Pipeline(real)
+        class SyntheticBackend(native._GstCapture):
+            def open(self):
+                # Production loads GI in its serialized capture worker. READY
+                # describes the listener, never a synchronous plugin import.
+                native_loading.set()
+                if not native_release.wait(10):
+                    raise RuntimeError('synthetic loader barrier not released')
+                gst = native._load_gst()
+                if gst.version()[:2] != (1, 20):
+                    raise RuntimeError('synthetic fixture requires GStreamer 1.20')
+                parse = gst.parse_launch
+                def synthetic_graph(text):
+                    source = 'v4l2src name=capture_src do-timestamp=true ! '
+                    if text != native.PIPELINE or text.count(source) != 1:
+                        raise RuntimeError('unexpected production graph')
+                    text = text.replace(source,
+                        'videotestsrc name=capture_src is-live=true do-timestamp=true ! jpegenc ! ', 1)
+                    if 'v4l2src' in text:
+                        raise RuntimeError('physical source forbidden in fixture')
+                    real = parse(text)
+                    native_pipelines.append(real)
+                    return Pipeline(real)
+                with patch.object(gst, 'parse_launch', side_effect=synthetic_graph):
+                    super().open()
         class LiveCapture:
             opened = closed = 0
             def __init__(self):
-                self.real = native.GStreamerCapture('/dev/hydrobox-synthetic-must-not-exist', clock=SystemClock())
+                self.real = native.GStreamerCapture('/dev/hydrobox-synthetic-must-not-exist',
+                    clock=SystemClock(), backend_factory=SyntheticBackend)
             async def open(self):
                 await self.real.open()
                 self.opened += 1
@@ -96,7 +111,6 @@ def main():
             async def close(self):
                 await self.real.close()
                 self.closed += 1
-        native_patch = patch.object(gst, 'parse_launch', side_effect=synthetic_graph)
 
     async def run():
         config = CameraConfig.from_environment({'HYDROBOX_CAMERA_ENABLED': 'true',
@@ -127,24 +141,25 @@ def main():
                 line = await reader.readline()
                 if not line:
                     break
-                if json.loads(line) != {'op': 'status'}:
+                command = json.loads(line)
+                if command == {'op': 'release-gst'} and 'hold-gst' in options:
+                    native_release.set()
+                elif command != {'op': 'status'}:
                     raise ValueError('invalid fixture command')
                 print(json.dumps({'local': assembly.local_media.active_sessions,
                     'published': publisher.published, 'capture_opens': capture.opened,
                     'publisher_opens': publisher.opened,
                     'remote_polls': getattr(control, 'calls', 0),
                     'native_pipelines': len(native_pipelines),
+                    'native_loading': native_loading.is_set(),
                     'capture_closes': capture.closed, 'publisher_closes': publisher.closed}), flush=True)
         finally:
             transport.close()
+            native_release.set()
             stop.set()
             await running
 
-    if native_patch is None:
-        asyncio.run(run())
-    else:
-        with native_patch:
-            asyncio.run(run())
+    asyncio.run(run())
 
 
 if __name__ == '__main__':

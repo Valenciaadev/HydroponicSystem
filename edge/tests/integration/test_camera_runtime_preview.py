@@ -54,7 +54,7 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
                 await asyncio.sleep(.005)
         await asyncio.wait_for(wait(), timeout)
 
-    async def start_camera(self, *, offline=False, gst=False):
+    async def start_camera(self, *, offline=False, gst=False, hold_gst=False):
         root = Path(self.directory.name)
         media_dir = root/'camera'
         media_dir.mkdir(mode=0o750)
@@ -73,6 +73,7 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
             str(self.config.local_camera_auth.socket_path), str(media_path), str(fixture),
             *(['offline'] if offline else []),
             *(['gst'] if gst else []),
+            *(['hold-gst'] if hold_gst else []),
             env={**os.environ, 'PYTHONPATH': os.pathsep.join(filter(None,
                 (str(source), os.environ.get('PYTHONPATH', ''))))}, stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
@@ -88,7 +89,7 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
         await self.camera_process.stdin.drain()
         return json.loads(await asyncio.wait_for(self.camera_process.stdout.readline(), 2))
 
-    async def open_local_entry(self):
+    async def open_local_entry(self, *, wait_for_camera=True):
         from config.local_read import LocalReadConfig
         from views.api_application import APIAuthenticationWindow
         self.api_factory = Mock(side_effect=AssertionError('offline access must not construct an API session'))
@@ -101,7 +102,8 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
         root.open_local_recovery()
         root.local_dialog.password.setText(PASSWORD)
         root.local_dialog.submit.click()
-        await self.until(lambda: root.local_dialog._camera_pixmap is not None)
+        if wait_for_camera:
+            await self.until(lambda: root.local_dialog._camera_pixmap is not None)
         return root
 
     async def emit_water_level(self, value, batch):
@@ -198,9 +200,29 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
     @unittest.skipUnless(os.environ.get('HYDROBOX_GST_TEST_NATIVE') == '1',
                          'explicit synthetic native GStreamer fixture required')
     async def test_live_gstreamer_encoder_reaches_offline_main_and_stops_only_its_viewer(self):
-        await self.start_camera(offline=True, gst=True)
-        root = await self.open_local_entry()
+        await self.start_camera(offline=True, gst=True, hold_gst=True)
+        root = await self.open_local_entry(wait_for_camera=False)
         dialog = root.local_dialog
+        await self.until(lambda: root.local_controller.snapshot is not None)
+        await self.emit_water_level(0, 1)
+        await self.until(lambda: any(item.sensor_key == 'water_level' and item.is_live and item.value == 0
+                                    for item in root.local_controller.snapshot.sensors))
+        async def loader_started():
+            while True:
+                status = await self.camera_status()
+                if status['native_loading']:
+                    return status
+                await asyncio.sleep(.01)
+        blocked = await asyncio.wait_for(loader_started(), 2)
+        self.assertTrue(blocked['native_loading'])
+        self.assertEqual(blocked['native_pipelines'], 0)
+        self.assertIsNone(dialog._camera_pixmap)
+        self.camera_process.stdin.write(b'{"op":"release-gst"}\n')
+        await self.camera_process.stdin.drain()
+        await asyncio.wait_for(self.camera_process.stdout.readline(), 2)
+        # Separate cold GI/pipeline startup from the unchanged <=1s permission
+        # expiry tests. Production get_state alone allows five seconds.
+        await self.until(lambda: dialog._camera_pixmap is not None, timeout=10)
         before = await self.camera_status()
         self.assertEqual(before['native_pipelines'], 1)
         self.assertEqual(before['capture_opens'], 1)
