@@ -5,8 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
+import re
 
-from hydrobox_edge.config import Environment
+from hydrobox_edge.config import Environment, LocalReadConfig
+from hydrobox_edge.domain.errors import ConfigurationError
 
 from .domain import CameraConfigurationError
 
@@ -14,6 +16,37 @@ from .domain import CameraConfigurationError
 PREFIX = "HYDROBOX_CAMERA_"
 _TRUE = frozenset({"1", "true", "yes", "on"})
 _FALSE = frozenset({"0", "false", "no", "off"})
+
+
+@dataclass(frozen=True)
+class LocalPreviewConfig:
+    socket_path: Path
+    viewer_uids: frozenset[int]
+    auth_socket_path: Path
+    auth_server_uid: int
+
+    def __post_init__(self):
+        try:
+            LocalReadConfig(self.socket_path, self.viewer_uids)
+            LocalReadConfig(self.auth_socket_path, frozenset({self.auth_server_uid}))
+            first, second = self.socket_path.parent, self.auth_socket_path.parent
+            if first.is_relative_to(second) or second.is_relative_to(first):
+                raise ConfigurationError('separate local camera service directories required')
+        except (ConfigurationError, ValueError, UnicodeError):
+            raise CameraConfigurationError('invalid local preview settings') from None
+
+    @classmethod
+    def from_environment(cls, values):
+        fields = [values.get(PREFIX+name, '').strip() for name in
+                  ('LOCAL_PREVIEW_SOCKET', 'LOCAL_VIEWER_UIDS', 'LOCAL_AUTH_SOCKET', 'LOCAL_AUTH_SERVER_UID')]
+        if not any(fields):
+            return None
+        media, viewers, auth, uid = fields
+        parts = viewers.split(',')
+        if (not all(fields) or not 1 <= len(parts) <= 4 or len(set(parts)) != len(parts)
+                or any(re.fullmatch(r'0|[1-9][0-9]{0,9}', value) is None for value in [*parts, uid])):
+            raise CameraConfigurationError('local preview requires explicit MEDIA/auth endpoints and UIDs')
+        return cls(Path(media), frozenset(map(int, parts)), Path(auth), int(uid))
 
 
 @dataclass(frozen=True)
@@ -28,6 +61,7 @@ class CameraConfig:
     api_base_url: str | None
     api_ca_file: Path | None
     api_credential_file: Path | None
+    local_preview: LocalPreviewConfig | None = None
 
     @classmethod
     def from_environment(cls, source: Mapping[str, str]) -> "CameraConfig":
@@ -49,6 +83,10 @@ class CameraConfig:
         api_base_url = source.get(f"{PREFIX}API_BASE_URL", "").strip() or None
         api_ca_file = _path(source, "API_CA_FILE")
         api_credential_file = _path(source, "API_CREDENTIAL_FILE")
+        local_preview = LocalPreviewConfig.from_environment(source)
+        if local_preview is not None:
+            if not enabled or any(re.fullmatch(r'[a-z][a-z0-9_-]{2,63}', key) is None for key in (site_id, device_id)):
+                raise CameraConfigurationError('local preview requires an enabled camera and canonical site/device')
 
         if enabled and (not site_id or not device_id):
             raise CameraConfigurationError("enabled camera requires site and device identity")
@@ -79,6 +117,7 @@ class CameraConfig:
             api_base_url=api_base_url,
             api_ca_file=api_ca_file,
             api_credential_file=api_credential_file,
+            local_preview=local_preview,
         )
 
 

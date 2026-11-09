@@ -17,6 +17,14 @@ on:
       - "scripts/generate_camera_decoder_fixture.py"
       - "edge/src/hydrobox_edge/domain/schedule_calculator.py"
       - "edge/src/hydrobox_edge/camera/local_media_protocol.py"
+      - "edge/src/hydrobox_edge/camera/config.py"
+      - "edge/src/hydrobox_edge/camera/composition.py"
+      - "edge/src/hydrobox_edge/config.py"
+      - "edge/src/hydrobox_edge/composition.py"
+      - "edge/src/hydrobox_edge/local_read_runtime.py"
+      - "edge/tests/integration/test_camera_runtime_preview.py"
+      - "edge/tests/integration/test_local_camera_runtime.py"
+      - "edge/tests/fixtures/local_camera_runtime_process.py"
       - "edge/src/hydrobox_edge/camera/unix_local_media.py"
       - "edge/src/hydrobox_edge/camera/local_auth_client.py"
       - "edge/src/hydrobox_edge/adapters/unix_local_camera_auth.py"
@@ -156,6 +164,14 @@ on:
       - "scripts/generate_camera_decoder_fixture.py"
       - "edge/src/hydrobox_edge/domain/schedule_calculator.py"
       - "edge/src/hydrobox_edge/camera/local_media_protocol.py"
+      - "edge/src/hydrobox_edge/camera/config.py"
+      - "edge/src/hydrobox_edge/camera/composition.py"
+      - "edge/src/hydrobox_edge/config.py"
+      - "edge/src/hydrobox_edge/composition.py"
+      - "edge/src/hydrobox_edge/local_read_runtime.py"
+      - "edge/tests/integration/test_camera_runtime_preview.py"
+      - "edge/tests/integration/test_local_camera_runtime.py"
+      - "edge/tests/fixtures/local_camera_runtime_process.py"
       - "edge/src/hydrobox_edge/camera/unix_local_media.py"
       - "edge/src/hydrobox_edge/camera/local_auth_client.py"
       - "edge/src/hydrobox_edge/adapters/unix_local_camera_auth.py"
@@ -516,7 +532,7 @@ jobs:
           cd edge
           sudo env PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen HYDROBOX_ENV_FILE=/tmp/hydrobox-no-user-env \
             PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor:$desktop_root/edge/src:$desktop_root" \
-            "$(command -v python)" -B -m unittest tests.integration.test_local_media_receiver -v
+            "$(command -v python)" -B -m unittest tests.integration.test_local_media_receiver tests.integration.test_camera_runtime_preview -v
           cd "$desktop_root"
           sudo dpkg --remove hydrobox-desktop
 
@@ -695,7 +711,7 @@ jobs:
           cd edge
           sudo env PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen HYDROBOX_ENV_FILE=/tmp/hydrobox-no-user-env \
             PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor:$desktop_root/edge/src:$desktop_root" \
-            /usr/bin/python3 -B -m unittest tests.integration.test_local_media_receiver -v
+            /usr/bin/python3 -B -m unittest tests.integration.test_local_media_receiver tests.integration.test_camera_runtime_preview -v
           cd "$desktop_root"
           sudo dpkg --remove hydrobox-desktop
 

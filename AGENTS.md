@@ -1,5 +1,14 @@
 # HydroBox Desktop — Continuidad para agentes
 
+CameraAssembly preparada opt-in en proceso cámara existente: ports explícitos,
+constructor sin I/O; CameraConfig pide MEDIA/viewer UIDs/auth/Core UID completos.
+Arranque/fallo local aislado/stop/cancel repetido drenan runtime+MEDIA/auth.1124
+Edge enumeradas/plataforma PASS y5 nativos Linux Qt/PyAV PASS, incluido Core
+compuesto→cámaraUID distinto→Desktop. Cerrar UI no cambia fuente/publicador remoto
+SIMULADO y deja serial/otro lector. CLI físico sigue gated. Matriz A13–A18 puesta
+al día sin cerrar aceptación; A19–A21 después Desktop. Diseño PROCESS_COMPOSITION
+/CURRENT_STATE para CI propia y timeout previo documentado sin causa afirmada.
+
 Core compone permiso local de cámara SOLO opt-in: nuevo par auth socket/UID
 requiere readers explícitos/roles y directorios separados. LocalReadWorker crea
 autoridad sobre MISMO access/store/scope; callback admin la inicia al provisionar.

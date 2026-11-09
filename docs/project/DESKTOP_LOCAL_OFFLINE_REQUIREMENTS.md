@@ -2,8 +2,23 @@
 
 Aceptado por el usuario: **2026-10-21**. DEC-088. Requisito obligatorio de cierre
 de Desktop [#27 / HD-022](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
-no backlog de una issue posterior. Estado: **PENDIENTE DE IMPLEMENTACIÓN E
-INTEGRACIÓN/ACEPTACIÓN**, salvo la base Edge identificada abajo.
+no backlog de una issue posterior. Estado: **SOFTWARE PREPARADO POR UNIDADES; INTEGRACIÓN FÍSICA Y ACEPTACIÓN
+JETSON PENDIENTES**. No es una declaración de offline físico completo.
+
+## Corte actual — 2026-11-08
+
+Los checkpoints siguientes son históricos. Login/lecturas/provisión sudo y
+control manual acotado están preparados. Calendarios headless, aislamiento de
+fallos remotos y retención30d confirmados/nunca pendientes están compuestos en
+Edge. Cámara añade permiso de la misma sesión, cliente3, transporte Unix, decoder
+nativo y preview automático, más composición opt-in en Core/cámara existentes.
+Cinco E2E sintéticos con Linux/Qt/PyAV y UIDs separados verifican el flujo; no
+acreditan cámara ni control físicos. JetPack/L4T36.4.7, GStreamer1.20.3, plugins
+requeridos y caps MJPEG1280×720@30 de MX Brio705 ya fueron recibidos: no volver a
+pedir ese inventario. Faltan perfil/roles/arranque y aceptación Jetson, firmware/
+variante Nano, sensores/conexiones/calibración y medios remotos reales.
+CI/SHA y resultados en CURRENT_STATE y DESKTOP_LOCAL_CAMERA_PROCESS_COMPOSITION.md.
+A13–A18 siguen abiertos para aceptación; A19–A21 conservan prioridad posterior.
 
 Auditoría/diseño2026-10-23: [propuesta mínima](DESKTOP_LOCAL_OFFLINE_DESIGN.md)
 contrasta el código vigente y ordena seis unidades finitas dentro de #27.

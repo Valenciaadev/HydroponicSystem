@@ -1,0 +1,85 @@
+"""Lifecycle wiring in the existing camera process; ports remain explicit.
+
+No capture/remote implementation is chosen here and CLI never invokes this yet.
+Local endpoint failure can degrade preview without stopping remote publication.
+"""
+import asyncio
+import logging
+from pathlib import Path
+
+from ..adapters.unix_local_read import LocalIPCError
+from .config import CameraConfig
+from .local_auth_client import UnixLocalCameraAuthClient
+from .runtime import CameraRuntime
+from .unix_local_media import UnixLocalMediaServer
+
+
+_LOG = logging.getLogger('hydrobox_edge.camera.local')
+
+
+def local_boot_id():
+    return Path('/proc/sys/kernel/random/boot_id').read_text(encoding='ascii').strip()
+
+
+class CameraAssembly:
+    def __init__(self, config, *, control_plane, capture, publisher, clock, boot_loader=local_boot_id):
+        if not isinstance(config, CameraConfig):
+            raise ValueError('explicit camera settings required')
+        self.config = config
+        self._control, self._capture, self._publisher, self._clock = control_plane, capture, publisher, clock
+        self._boot_loader = boot_loader
+        self.runtime = self.local_media = self._auth = None
+        self.local_error_code = None
+        self._used = False
+
+    async def run(self, stop):
+        if self._used:
+            raise RuntimeError('camera assembly cannot be started twice')
+        self._used = True
+        try:
+            if not self.config.enabled or stop.is_set():
+                return
+            if self.config.local_preview is not None:
+                try:
+                    settings = self.config.local_preview
+                    self._auth = UnixLocalCameraAuthClient(path=settings.auth_socket_path,
+                        server_uid=settings.auth_server_uid, site_key=self.config.site_id, device_key=self.config.device_id)
+                    self.local_media = UnixLocalMediaServer(path=settings.socket_path, allowed_uids=settings.viewer_uids,
+                        auth_client=self._auth, boot_id=self._boot_loader(),
+                        site_key=self.config.site_id, device_key=self.config.device_id)
+                    await self.local_media.start()
+                except (LocalIPCError, OSError, ValueError):
+                    await self._close_local()
+                    self.local_media = self._auth = None
+                    self.local_error_code = 'LOCAL_PREVIEW_UNAVAILABLE'
+                    _LOG.warning({'event': 'camera.local.unavailable', 'detail_code': self.local_error_code})
+            if stop.is_set():
+                return
+            self.runtime = CameraRuntime(control_plane=self._control, capture=self._capture,
+                publisher=self._publisher, clock=self._clock, poll_seconds=self.config.poll_seconds,
+                local_preview=self.local_media)
+            await self.runtime.run(stop)
+        finally:
+            cleanup = asyncio.create_task(self._close(), name='camera-composition-cleanup')
+            cancelled = False
+            while not cleanup.done():
+                try:
+                    await asyncio.shield(cleanup)
+                except asyncio.CancelledError:
+                    cancelled = True
+            cleanup.result()
+            if cancelled:
+                raise asyncio.CancelledError()
+
+    async def _close_local(self):
+        if self.local_media is not None:
+            await self.local_media.close()  # owns its auth client
+        elif self._auth is not None:
+            await self._auth.close()
+
+    async def _close(self):
+        try:
+            if self.runtime is not None:
+                await self.runtime.close()  # drains native work even after repeated cancellation
+        finally:
+            await self._close_local()

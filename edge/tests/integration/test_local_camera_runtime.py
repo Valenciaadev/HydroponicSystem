@@ -199,9 +199,7 @@ class LocalCameraCompositionTests(unittest.IsolatedAsyncioTestCase):
                 resources.close()
 
 
-@unittest.skipUnless(sys.platform == 'linux' and hasattr(os, 'geteuid') and os.geteuid() == 0,
-                     'disposable Linux Core and camera service UIDs required')
-class LocalCameraRuntimeLinuxTests(unittest.IsolatedAsyncioTestCase):
+class LocalCameraRuntimeFixture:
     async def asyncSetUp(self):
         self.directory = tempfile.TemporaryDirectory(prefix='hb-camera-core-')
         self.addCleanup(self.directory.cleanup)
@@ -258,6 +256,9 @@ class LocalCameraRuntimeLinuxTests(unittest.IsolatedAsyncioTestCase):
         await service.stdin.drain()
         return json.loads(await asyncio.wait_for(service.stdout.readline(), 2))
 
+@unittest.skipUnless(sys.platform == 'linux' and hasattr(os, 'geteuid') and os.geteuid() == 0,
+                     'disposable Linux Core and camera service UIDs required')
+class LocalCameraRuntimeLinuxTests(LocalCameraRuntimeFixture, unittest.IsolatedAsyncioTestCase):
     async def test_composed_core_uses_original_session_and_keeps_other_reader_and_serial_after_logout(self):
         await self.start()
         first, second = await self.client(), await self.client()

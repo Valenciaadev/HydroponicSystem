@@ -1,5 +1,13 @@
 # HydroBox — Arquitectura
 
+Cámara compone opcionalmente MEDIA/auth con CameraRuntime existente mediante
+CameraAssembly y ports explícitos, no elige captura/WHIP ni otro proceso. Constructor
+sin I/O; config4campos no descubre devices. Error listener esperado se limpia antes
+de continuar remoto; stop/cancel drenan todos los owners. NativeFixture Core
+compuesto+UID cámara distinto+Qt/PyAV prueba salida de visor independiente de
+publicación remota SIMULADA. Producción CLI/captura/relay/HIL todavía no activados.
+Ver DESKTOP_LOCAL_CAMERA_PROCESS_COMPOSITION.md/CURRENT_STATE.
+
 Core opcional conecta LocalCameraAuthority/auth1 dentro de LocalReadWorker,
 misma autoridad humana/access/reloj/SQLite/site-device. EdgeConfig exige par
 socket/UID cámara separado de readers/admin/private; default None. No otra tarea

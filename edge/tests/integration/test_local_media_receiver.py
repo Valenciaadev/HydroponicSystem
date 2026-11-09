@@ -16,6 +16,11 @@ AVAILABLE = (sys.platform == 'linux' and hasattr(os, 'geteuid') and os.geteuid()
 
 @unittest.skipUnless(AVAILABLE, 'optional native decoder and disposable Linux root fixture required')
 class LocalMediaReceiverTests(LocalMediaRoleFixture, unittest.IsolatedAsyncioTestCase):
+    @classmethod
+    def setUpClass(cls):
+        from PyQt5.QtWidgets import QApplication
+        cls.app = QApplication.instance() or QApplication([])
+
     async def asyncSetUp(self):
         await super().asyncSetUp()
         from services.local_read_client import LocalCameraControlClient

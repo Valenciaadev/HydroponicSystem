@@ -31,7 +31,7 @@ class LinuxPackagingTests(unittest.TestCase):
         self.assertEqual(workflow.count('      - "edge/src/hydrobox_edge/camera/local_media_protocol.py"'), 2)
         self.assertEqual(workflow.count('      - "tests/test_local_camera_ui.py"'), 2)
         for module in ('tests.test_camera_frame_expiry', 'tests.test_camera_local_receiver', 'tests.test_local_camera_client', 'tests.test_local_camera_ui',
-                       'tests.integration.test_local_media_receiver'):
+                       'tests.integration.test_local_media_receiver', 'tests.integration.test_camera_runtime_preview'):
             self.assertEqual(workflow.count(module), 2)
 
     def test_api_user_forms_run_in_both_jobs_and_trigger_ci(self):

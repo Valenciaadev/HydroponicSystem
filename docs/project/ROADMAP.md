@@ -1,5 +1,12 @@
 # HydroBox — Roadmap maestro
 
+Composición software local Core+cámara+Desktop preparada con ports existentes,
+1124 Edge/plataforma PASS y5 E2E nativos sintéticos. CI propia de esta unidad debe
+verificarse tras publicación; Core d8a7b98 CI42556504940 SUCCESS incluye2452Root.
+Siguen provisión/permisos/perfil físico/servicios y aceptación Jetson/HIL/medios
+remotos reales. CLI cámara no ejecuta físicos. No cerrar A13–A18/#27 ni adelantar
+A19–A21; matriz de aceptación actualizada distingue software y aceptación.
+
 Autoridad local de cámara compuesta opt-in en Core existente: misma sesión/store,
 15 casos nuevos con3 roles Linux reales, suite final1111 enumeradas por plataforma PASS
 con skips previstos. Defaults sin cámara intactos. Faltan composición MEDIA/auth en

@@ -1,5 +1,60 @@
 # HydroBox — Estado actual
 
+## Composición cámara verificada, checkpoint de publicación — 2026-11-08
+
+CameraAssembly recibe puertos existentes explícitos y compone Unix MEDIA/auth
+con CameraRuntime, sin capturar ni elegir hardware/WHIP en constructor. Config
+local_preview4campos requiere MEDIA/viewerUIDs/auth/CoreUID y cámara habilitada/
+scope canónico/directorios separados. CLI sigue check/self-test, no --run físico.
+Defaults vacíos no I/O. Error esperado startup local se limpia antes de dejar
+remoto continuar; cleanup error/bugs no se ocultan. Stop previo/durante start no
+abre captura tardía; cancel repetido retiene owners hasta drenar runtime+MEDIA.
+Template sin secretos/settings reales. No más proceso/DB/captura/login/cola.
+
+12 casos nuevos config/composición y1 E2E compuesto. Native Linux final5 PASS
+8.896s: Core real conSQLite temporal/serial simulada, proceso cámara UID10001,
+H264 sintético/PyAV/Qt. Cerrar Desktop deja capture opens/closes y publisher
+opens/closes sin variar, contador de publicación remota SIMULADA sigue creciendo,
+otro humano lee y serial continúa; sin pendientes físicos. Clase de fixture
+conserva único QApplication al probar dos módulos juntos. No se atribuye esta
+mejora de fixture al timeout de CI anterior. Native log camera-process-composition-
+linux-native-final2-20261108.log.39 guards package PASS0.194s y Linux misma fuente;
+hooks prueban5 casos en AMD64/ARM64 y disparan al cambiar composición/fixtures.
+Suite1124/plataforma: Windows1011PASS/113skips149.792s;Linux1109PASS/15skips66.113s.
+Archivos camera-process-composition-{windows,linux}-final-20261108.log. No source
+funcional cambia tras snapshot final excepto lifetime QApplication de fixtures,
+verificado de nuevo en5Native. Manifiesto final2:852hashes16.51MB; comparar antes
+commit. Diseño DESKTOP_LOCAL_CAMERA_PROCESS_COMPOSITION.md. Matriz/alcance offline
+actualizados: A15/17/18 ya tienen software preparado, sin marcar aceptación HIL.
+
+Intermedio Native: publisher.close tenía1 llamada inicial por runtime antes de
+abrir grant, así que comparación a cero era inválida; comparar counters completos
+antes/después (opens/closes) y publicaciones crecientes. Ningún producto cambiado
+para relajar requisito. FullRoot actual local Windows conMariaDB TEMPORAL pasó
+2452 enumeradas (2444PASS/8skips)413.037s, script diagnóstico dentro del mismo
+verificador; contenedor exclusivo eliminado/envrestaurado. Log
+camera-preview-full-db-windows-diagnostic-20261108.log. No suite local en vuelo.
+
+CI antecedentes exactos:
+-56f1fb4 paquete42553482390 y Ecosystem42553482493 SUCCESS.
+-9f80459 paquete42555173838 SUCCESS ambos perfiles; Ecosystem42555173848 FAILURE
+ timeout1200s, no causa confirmada ni afirmar corregido; log guardado.
+-d8a7b98 Ecosystem42556504940 SUCCESS;27 roles/1111Edge/2452Root y9 pasos,
+ Mobile BUILD SUCCESSFUL8m41s; fullRoot275.350s. JSON/log ci-final guardados.
+-7908f19f073389c4f1bb7c62c44b69d0b86e57a9 diagnóstico PUBLICADO (push0/lsremote),
+ Ecosystem42558039130 IN_PROGRESS último control, mismo timeout/discovery.
+Repro exacto9f sinDB/red terminó cap300s/137 mientras avanzaba por temas, con
+fallos esperados deDB: NO equivalente a CI ni PASS ni reproduce mismo bloqueo.
+No logs live deGitHub hasta completion (un GET dio404). Sesiones26497/96246 y
+45005/61617/57054/57697 ya finalizadas. No relanzar SHAs por capricho.
+
+Issue27 leída deGitHub:OPEN, A13–A18 requierenaceptación física y A19–A21 deben
+esperar Desktop. Sin deploy/realDB/Jetson/GPIO/Nano/captura física ni Web/infra
+C02/Mobile alterados. Próximo tras publicar/CI: comprobar diagnóstico y candidato,
+auditar gates concretos restantes antes de piloto y preparar Jetson al recibir
+modelos/variante/sketch/pinmap/calibración; no inferir Nano328P ni flashear.
+Cuota último control25% restante5h/49% semana; parar a<=10% con checkpoint.
+
 ## CI-Timeout en investigación, diagnósticos sin cambiar límites — 2026-11-08
 
 9f80459 Ecosystem42555173848 FAILURE: etapa Desktop/Edge/Firmware/Core temporal
