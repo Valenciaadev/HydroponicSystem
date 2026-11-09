@@ -1,5 +1,13 @@
 # HydroBox — Arquitectura
 
+Recuperación compone preview solo opt-in en Desktop: cliente3 y tickets por slot
+humano original, LocalCameraPlayback QObject único con receiver y cleanup fuera
+de Qt, dialog tabla+vídeo sin otra captura. Poll50ms, margen RGB100ms y gate tras
+trabajo Qt. Pending de Main incluye cleanup; lecturas/control no esperan ese
+cleanup. IPC2 conserva default sin par socket/UID cámara separado. Core/cámara
+runtime aún NO compuestos;4 E2E nativos sintéticos incluyen vista y reconexión.
+DESKTOP_LOCAL_CAMERA_PREVIEW.md/CURRENT_STATE detallan evidencia/límites.
+
 Desktop prepara LocalCameraControlClient explícito IPC3, manteniendo canal/token
 originales y ticket efímero separado. LocalCameraReceiver valida endpoint/UID antes
 de enviar ticket, framing puro/boot/scope/bytes y deadline original tras I/O y

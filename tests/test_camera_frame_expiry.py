@@ -23,6 +23,16 @@ class CameraFrameExpiryTests(unittest.TestCase):
         self.assertEqual(self.frames.state, 'expired')
         self.assertEqual(self.frames.take(), (None, 'expired'))
 
+    def test_optional_display_margin_retires_early_and_cannot_extend_the_original_deadline(self):
+        frames = LatestFrame(monotonic=lambda: self.now, expiry_margin=.1)
+        frames.put(RGB, valid_until=11.)
+        self.assertEqual(frames.take(), (RGB, 'live'))
+        self.now = 10.901
+        self.assertEqual(frames.take(), (None, 'expired'))
+        for margin in (True, -.1, .101, float('inf'), float('nan'), '0'):
+            with self.subTest(margin=margin), self.assertRaises(CameraAPIError):
+                LatestFrame(expiry_margin=margin)
+
     def test_late_native_put_cannot_rejuvenate_an_expired_frame(self):
         self.now = 11.
         self.frames.put(RGB, valid_until=11.)

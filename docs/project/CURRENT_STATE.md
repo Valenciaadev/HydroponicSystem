@@ -1,5 +1,62 @@
 # HydroBox — Estado actual
 
+## Vista local verificada, checkpoint de publicación — 2026-11-08
+
+LocalReadConfig tiene par cámara opt-in, rutas/UIDs separados de Core; sin par
+sigue2, con par selecciona3 sin fallback. Mismo cliente/human token/slot para
+ticket; busy reintenta sin cerrar login y respuestas fuera de generación no
+admiten playback. LocalCameraPlayback pertenece al controller y solo arranca
+visible/activo/scope;50ms Qt, RGB100ms temprano para reservar dos polls, gate tras
+escalado/copia evita imagen tardía. No cola nueva por cuadro ni otra captura/DB.
+Join nativo en BackgroundCall y pending de Main, sensores/control no esperan
+cleanup de cámara. Sin nueva contraseña/botón Actualizar. Nueva plantilla SOLO
+comentada, sin settings reales/CLI/Core/cámara/Jetson activados.
+
+210 focales Windows25.082s (209 PASS/1 skip Linux) y Linux210 PASS17.851s. Tras
+gate final de pintura22 casos vista/margen PASS Windows1.724s y Linux1.846s.
+Cuatro E2E nativos finales Linux PASS5.035s: Core/root→cámara UID10001→Unix→
+PyAV→Qt, outage borra imagen<1s, reinicio de SOLO auth recupera misma sesión
+sin otro login, cierre deja proceso cámara/otra sesión y sin commands/outbox.
+Prueba Main con codec/worker retenido no retira objetos hasta drenado y deja
+sensores responder. Foto offscreen125% inspeccionada, tabla/vídeo no solapan en
+1040x740 lógicos. Fuente Segoe UI cargada SOLO script de render: entorno offscreen
+no pintó fuentes al principio, sin cambio de app. Artifacts recovery-local-camera-
+preview-20261108.png/log. Logs camera-local-ui-{windows-final2,linux-final3,
+paint-deadline,linux-paint-final}-20261108.log.39 package guards PASS0.174s después
+de añadir trigger test UI (ambos push/PR) y ejecución normal en AMD64/ARM64.
+
+Fallo intermedio reparado: helper Python leyó UTF8 con locale cp1252 al editar
+config/test packaging y alteró acentos, detectado por prueba de mensaje launcher.
+Revertida SOLO esa recodificación; todas las lecturas de edición con UTF8 explícito.
+Una preparación de tar se detuvo por blank EOF y el comando Docker posterior
+falló por snapshot inexistente; no source productivo/DB tocado. Snapshot final3
+comprobado creó fixture correcto y final4 incluye gate pintura. Cambios después
+son hooks CI y guard package,39 guard PASS; congelar nuevo manifest/hash antes
+commit sin repetir suites idénticas. Edge producción sin cambio:1095 suite previa
+es evidencia histórica, módulo opcional nuevo sí corrió4 casos; no llamarlo
+suite1096 completa. Sin suites locales en vuelo.
+
+Productor1401b5a/42550524024 SUCCESS; consumidor56f1fb4 Linux package42553482390
+SUCCESS AMD64/ARM64 con3 E2E nativos en cada; Ecosystem42553482493 todavía
+IN_PROGRESS en consulta previa (no inventar conclusión). Guardados JSON exactos
+camera-local-receiver-{package,ecosystem}-ci-final-20261108.json.
+Siguiente después de publicar/verificar vista: configuración/composición opt-in
+en Core/cámara existentes y prueba de arranque/cierre conjunto, sin activar
+hardware/servicios reales. Usuario avisará sensores/wiring para martes2026-11-10.
+No más comandos Nano hasta que lo tenga; #27/A17 OPEN, A19–A21 después Desktop.
+
+## Publicación consumidor y siguiente unidad — 2026-11-08
+
+56f1fb4f95794fd7da8e7a4820ae62b7a312edcf PUBLICADO, push exit0/ls-remote exacto.
+CI propia Linux package42553482390 SUCCESS ambos AMD64/ARM64;
+Ecosystem42553482493 IN_PROGRESS a ese SHA en última consulta.
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42553482493
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42553482390
+No atribuir verde del productor al consumidor. Siguiente unidad local: seleccionar
+IPC3 solo con par explícito de socket/UID cámara, vista automática sobre sesión
+original y limpieza de worker fuera de Qt, sin cambiar config real/activar hardware.
+Cuota última consulta:61% restante5h/55% semana. No pausa manual vigente.
+
 ## Consumidor local verificado, checkpoint de publicación — 2026-11-08
 
 Productor1401b5a/CI42550524024 SUCCESS, SHA exacto. Consumidor siguiente terminado

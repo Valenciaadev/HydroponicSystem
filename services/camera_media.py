@@ -27,13 +27,17 @@ class RGBFrame:
 
 class LatestFrame:
     """Overwrite, never queue. Closing also blocks late writes/status events."""
-    def __init__(self, *, monotonic=None):
+    def __init__(self, *, monotonic=None, expiry_margin=0):
+        if (type(expiry_margin) not in (float, int) or not math.isfinite(expiry_margin)
+                or not 0 <= expiry_margin <= .1):
+            raise CameraAPIError('invalid_response')
         self._lock = Lock()
         self._frame = None
         self._state = "connecting"
         self._closed = False
         self._monotonic = monotonic or time.monotonic
         self._valid_until = self._last_mono = None
+        self._expiry_margin = expiry_margin
 
     def _expire_if_due(self):
         # Retain this deadline after take(): Qt may still display its copied RGB.
@@ -42,7 +46,7 @@ class LatestFrame:
         now = self._monotonic()
         if (type(now) not in (float, int) or not math.isfinite(now)
                 or now < 0 or (self._last_mono is not None and now < self._last_mono)
-                or now >= self._valid_until):
+                or now >= self._valid_until - self._expiry_margin):
             self._frame = None
             self._state = 'expired'
         if type(now) in (float, int) and math.isfinite(now):

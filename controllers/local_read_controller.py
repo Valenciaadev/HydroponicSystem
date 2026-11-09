@@ -6,12 +6,14 @@ from uuid import uuid4
 from PyQt5.QtCore import QCoreApplication, QObject, QTimer, pyqtSignal
 
 from config.local_read import LocalReadConfig
-from services.local_read_client import CONTROL_SCOPE, CONTROL_ACTUATORS, LocalPrincipal, LocalControlClient, LocalReadError, LocalReadSnapshot
+from services.local_read_client import CAMERA_SCOPE, CONTROL_SCOPE, CONTROL_ACTUATORS, LocalPrincipal, LocalControlClient, LocalCameraControlClient, LocalReadError, LocalReadSnapshot, LocalCameraTicket
+from controllers.local_camera_playback import LocalCameraPlayback, create_local_receiver
 from views.background import BackgroundCall
 
 
 def create_local_client(config):
-    return LocalControlClient(config.socket_path, config.server_uid)
+    client = LocalCameraControlClient if config.camera_enabled else LocalControlClient
+    return client(config.socket_path, config.server_uid)
 
 
 class _LoginAttempt:
@@ -57,8 +59,10 @@ class _LoginAttempt:
 
 class LocalReadController(QObject):
     changed = pyqtSignal()
+    camera_ticket_finished = pyqtSignal(object)
 
-    def __init__(self, config, *, client_factory=create_local_client, parent=None):
+    def __init__(self, config, *, client_factory=create_local_client,
+                 receiver_factory=create_local_receiver, parent=None):
         if not isinstance(config, LocalReadConfig):
             raise ValueError("Explicit local read settings required.")
         super().__init__(parent if parent is not None else QCoreApplication.instance())
@@ -73,10 +77,42 @@ class LocalReadController(QObject):
         self._poll = QTimer(self)
         self._poll.setInterval(1000)
         self._poll.timeout.connect(self.refresh)
+        self.camera = LocalCameraPlayback(self, receiver_factory=receiver_factory) if config.camera_enabled else None
 
     @property
     def busy(self):
+        return self.operation_busy or (self.camera is not None and self.camera.busy)
+
+    @property
+    def operation_busy(self):
         return self._reader.running
+
+    @property
+    def camera_available(self):
+        return (self.config.camera_enabled and self.phase == 'active'
+                and self.principal is not None and CAMERA_SCOPE in self.principal.scopes)
+
+    def request_camera_ticket(self):
+        if not self.camera_available or self.operation_busy:
+            return False
+        client, generation = self._client, self._generation
+
+        def ready(ticket):
+            if generation != self._generation or not self.camera_available:
+                return
+            if not isinstance(ticket, LocalCameraTicket):
+                self._failed(LocalReadError('invalid_response'))
+                return
+            self.camera_ticket_finished.emit(ticket)
+
+        def failed(error):
+            if generation != self._generation or not self.camera_available:
+                return
+            if not isinstance(error, LocalReadError) or error.code != 'busy':
+                self._failed(error)
+            self.camera_ticket_finished.emit(None)
+
+        return self._reader.start(client.camera_ticket, ready, failed)
 
     @property
     def control_available(self):
@@ -122,7 +158,7 @@ class LocalReadController(QObject):
         return True
 
     def refresh(self):
-        if self.phase != "active" or self.busy:
+        if self.phase != "active" or self.operation_busy:
             return False
         client, generation = self._client, self._generation
 
@@ -156,7 +192,7 @@ class LocalReadController(QObject):
         return self._reader.start(read, ready, failed)
 
     def set_state(self, actuator_key, state):
-        if (not self.control_available or self.busy or type(actuator_key) is not str
+        if (not self.control_available or self.operation_busy or type(actuator_key) is not str
                 or actuator_key not in CONTROL_ACTUATORS or type(state) is not int or state not in (0, 1)):
             return False
         client, generation = self._client, self._generation
@@ -211,6 +247,8 @@ class LocalReadController(QObject):
         self._generation += 1
         self.phase = "closed"
         self._poll.stop()
+        if self.camera is not None:
+            self.camera.close()
         if self._attempt is not None:
             self._attempt.cancel()
             self._attempt = None

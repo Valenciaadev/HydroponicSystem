@@ -59,9 +59,9 @@ en ARM64; ese resultado remoto no debe suponerse antes de verificarlo.
 
 ## Trabajo restante
 
-Integrar vista y reconexión con ticket fresco automático en la misma sesión;
-coordinar cierre/worker y copias Qt; seleccionar IPC3 solo con configuración
-explícita; componer autoridad/transporte en los procesos Core/cámara existentes.
+La siguiente unidad prepara vista/reconexión y selección IPC3 explícita, con
+limpieza Qt y cierre coordinado; ver DESKTOP_LOCAL_CAMERA_PREVIEW.md. Permanece
+componer autoridad/transporte en los procesos Core/cámara existentes.
 Después se validará DEC-102 de extremo a extremo visual y sobre Jetson. Estas
 pruebas no acreditan latencia física, rendimiento30fps ni continuidad Web/Mobile
 real; no abren cámara, red, hardware o base productiva.

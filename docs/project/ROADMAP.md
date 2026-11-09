@@ -1,5 +1,12 @@
 # HydroBox — Roadmap maestro
 
+Preview local Desktop preparado opt-in con reconexión automática en MISMA sesión,
+sin otro login/Actualización. Scope/config/expiry/late ticket/cleanup/Main cubiertos;
+4 E2E Linux sintéticos con Qt/PyAV y UIDs reales PASS. Aún faltan configuración/
+composición en Core/cámara existentes, arranque/cierre conjunto, HIL y validación
+física/operativa. No cerrar A15/A17/#27 por el fixture; A19–A21 esperan Desktop.
+Ver DESKTOP_LOCAL_CAMERA_PREVIEW.md y CURRENT_STATE para publicación/CI propia.
+
 Cliente Desktop3 y receptor local preparados/verificados sin activación. Misma
 sesión humana, peer/boot/deadline y RGB que caduca sin otro frame, .deb temporal
 comprobado. Tres E2E nativos Linux y regresiones PASS. Siguen vista/reconexión

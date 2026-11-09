@@ -77,7 +77,8 @@ class LocalH264Decoder:
     An authenticated transport must supply complete AUs and dispose this owner on
     revocation/reconnect. request_stop is nonblocking; close is a worker barrier.
     """
-    def __init__(self, *, backend_factory=_PyAVDecoder, now_utc=None, monotonic=time.monotonic):
+    def __init__(self, *, backend_factory=_PyAVDecoder, now_utc=None, monotonic=time.monotonic,
+                 expiry_margin=0):
         self._factory = backend_factory
         self._now = now_utc or (lambda: datetime.now(timezone.utc))
         self._monotonic = monotonic
@@ -87,7 +88,7 @@ class LocalH264Decoder:
         self._waiting = True
         self._worker = None
         self._stop = Event()
-        self.frames = LatestFrame(monotonic=monotonic)
+        self.frames = LatestFrame(monotonic=monotonic, expiry_margin=expiry_margin)
 
     @property
     def waiting_for_keyframe(self):

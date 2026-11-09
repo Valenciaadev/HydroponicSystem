@@ -82,3 +82,60 @@ class LocalMediaReceiverTests(LocalMediaRoleFixture, unittest.IsolatedAsyncioTes
         self.assertEqual(self.receiver.frames.take(), (None, 'closed'))
         await asyncio.to_thread(self.receiver.wait_stopped)
         self.assertIsNotNone(await asyncio.to_thread(self.desktop.snapshot))
+
+    async def test_qt_preview_clears_on_auth_outage_and_recovers_same_session_automatically(self):
+        from PyQt5.QtCore import QCoreApplication, QEvent
+        from PyQt5.QtWidgets import QApplication
+        from config.local_read import LocalReadConfig
+        from controllers.local_read_controller import LocalReadController
+        from views.local_read_dialog import LocalReadDialog
+
+        app = QApplication.instance() or QApplication([])
+        controller = LocalReadController(LocalReadConfig(str(self.human._path), 0,
+                                                       str(self.media_path), CAMERA_UID))
+        dialog = LocalReadDialog(controller)
+
+        async def until(predicate, timeout=4):
+            async def wait():
+                while not predicate():
+                    app.processEvents()
+                    await asyncio.sleep(.005)
+            await asyncio.wait_for(wait(), timeout)
+
+        try:
+            dialog.show()
+            dialog.password.setText(PASSWORD)
+            dialog.submit.click()
+            await until(lambda: controller.snapshot is not None and controller.camera.receiver is not None)
+            await self.ready(1)
+            await self.command('emit', index=0, sequence=0)
+            await until(lambda: dialog._camera_pixmap is not None)
+            first = controller.camera.receiver
+            logins = self.hasher.calls
+            await self.service.close()
+            await until(lambda: dialog._camera_pixmap is None, timeout=1)
+            self.assertEqual(controller.phase, 'active')
+            self.service = self.auth_server()
+            await self.service.start()
+            self.addAsyncCleanup(self.service.close)
+            await until(lambda: controller.camera.receiver is not None and controller.camera.receiver is not first)
+            await self.ready(1)
+            await self.command('emit', index=0, sequence=1)
+            await until(lambda: dialog._camera_pixmap is not None)
+            self.assertEqual(self.hasher.calls, logins)
+            self.assertIsNone(self.process.returncode)
+            self.assertIsNotNone(await asyncio.to_thread(self.desktop.snapshot))
+            dialog.reject()
+            self.assertIsNone(dialog._camera_pixmap)
+            await until(lambda: not controller.busy)
+            await self.ready(0)
+            self.assertIsNone(self.process.returncode)
+            self.assertEqual(list(self.store.pending_commands(10)), [])
+            self.assertEqual(list(self.store.pending_outbox(10)), [])
+        finally:
+            dialog.reject()
+            await until(lambda: not controller.busy)
+            dialog.deleteLater()
+            controller.deleteLater()
+            QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+            app.processEvents()

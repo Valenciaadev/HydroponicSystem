@@ -29,7 +29,8 @@ class LinuxPackagingTests(unittest.TestCase):
         self.assertIn('"$APP_DIR/services/camera_local_protocol.py"', builder)
         workflow = (ROOT/'.github/workflows/linux-package.yml').read_text(encoding='utf-8')
         self.assertEqual(workflow.count('      - "edge/src/hydrobox_edge/camera/local_media_protocol.py"'), 2)
-        for module in ('tests.test_camera_frame_expiry', 'tests.test_camera_local_receiver', 'tests.test_local_camera_client',
+        self.assertEqual(workflow.count('      - "tests/test_local_camera_ui.py"'), 2)
+        for module in ('tests.test_camera_frame_expiry', 'tests.test_camera_local_receiver', 'tests.test_local_camera_client', 'tests.test_local_camera_ui',
                        'tests.integration.test_local_media_receiver'):
             self.assertEqual(workflow.count(module), 2)
 

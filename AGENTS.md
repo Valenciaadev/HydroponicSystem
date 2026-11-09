@@ -1,5 +1,13 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Vista local opcional preparada: LocalReadConfig selecciona IPC3 SOLO con socket/
+UID cámara explícitos y separados. LocalCameraPlayback usa ticket de MISMA sesión,
+reconecta sin Actualizar/login extra,50ms Qt/100ms reserva RGB y gate tras escalado.
+Main espera limpieza nativa sin bloquear sensores.210 focales/plataforma y22
+finales PASS;4 E2E Linux real Core→UID cámara→Qt/PyAV PASS con vídeo sintético,
+outage/restart automático sin otro login. Sin composición productiva/Jetson.
+DESKTOP_LOCAL_CAMERA_PREVIEW.md/CURRENT_STATE; validar CI propia tras publicación.
+
 Consumidor MEDIA Desktop preparado opt-in: cliente IPC3 comparte login/conexión
 original, ticket separado; receptor Unix con peer/boot/scope y deadline absoluto,
 un worker/PyAV y mailbox RGB que vence aun sin progreso nativo. Stop no cierra la

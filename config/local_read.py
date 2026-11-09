@@ -8,25 +8,45 @@ import re
 class LocalReadConfig:
     socket_path: str
     server_uid: int
+    camera_socket_path: str | None = None
+    camera_server_uid: int | None = None
 
     def __post_init__(self):
-        if (type(self.socket_path) is not str or not self.socket_path.startswith("/")
-                or "\0" in self.socket_path or "\\" in self.socket_path
-                or ".." in PurePosixPath(self.socket_path).parts
-                or type(self.server_uid) is not int or not 0 <= self.server_uid <= 0x7FFFFFFF):
-            raise ValueError("Configuración de recuperación local inválida.")
-        try:
-            if len(self.socket_path.encode("utf-8")) >= 108:
-                raise ValueError
-        except (ValueError, UnicodeError):
-            raise ValueError("Configuración de recuperación local inválida.") from None
+        _endpoint(self.socket_path, self.server_uid)
+        if self.camera_socket_path is not None or self.camera_server_uid is not None:
+            _endpoint(self.camera_socket_path, self.camera_server_uid)
+            if self.camera_socket_path == self.socket_path or self.camera_server_uid == self.server_uid:
+                raise ValueError('La cámara requiere su propio endpoint y UID de servicio.')
+
+    @property
+    def camera_enabled(self):
+        return self.camera_socket_path is not None
 
     @classmethod
     def from_environment(cls, environ):
         path = environ.get("HYDROBOX_LOCAL_READ_SOCKET", "")
         uid = environ.get("HYDROBOX_LOCAL_READ_SERVER_UID", "")
-        if path == uid == "":
+        camera_path = environ.get('HYDROBOX_LOCAL_CAMERA_SOCKET', '')
+        camera_uid = environ.get('HYDROBOX_LOCAL_CAMERA_SERVER_UID', '')
+        if path == uid == camera_path == camera_uid == "":
             return None
         if type(uid) is not str or not re.fullmatch(r"0|[1-9][0-9]{0,9}", uid):
             raise ValueError("Completa la ruta y el UID esperado del servicio local.")
-        return cls(path, int(uid))
+        if camera_path == camera_uid == '':
+            return cls(path, int(uid))
+        if type(camera_uid) is not str or not re.fullmatch(r'0|[1-9][0-9]{0,9}', camera_uid):
+            raise ValueError('Completa la ruta y el UID esperado del servicio de cámara local.')
+        return cls(path, int(uid), camera_path, int(camera_uid))
+
+
+def _endpoint(path, uid):
+    if (type(path) is not str or not path.startswith("/")
+            or "\0" in path or "\\" in path
+            or ".." in PurePosixPath(path).parts
+            or type(uid) is not int or not 0 <= uid <= 0x7FFFFFFF):
+        raise ValueError("Configuración de recuperación local inválida.")
+    try:
+        if len(path.encode("utf-8")) >= 108:
+            raise ValueError
+    except (ValueError, UnicodeError):
+        raise ValueError("Configuración de recuperación local inválida.") from None

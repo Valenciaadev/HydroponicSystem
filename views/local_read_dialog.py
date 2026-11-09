@@ -1,7 +1,8 @@
 """Local recovery readings and bounded manual control; no SaaS administration."""
 from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtGui import QImage, QPixmap
 from PyQt5.QtWidgets import (QAbstractItemView, QDialog, QFormLayout, QHBoxLayout,
-    QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QHeaderView, QWidget, QComboBox)
+    QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QHeaderView, QWidget, QComboBox, QSizePolicy)
 
 from views.display import available_screen_size
 from views.title_bar import TitleBar
@@ -27,6 +28,7 @@ class LocalReadDialog(QDialog):
         self.setWindowTitle("HydroBox — Recuperación local")
         self.controller, self._bound, self._retired = controller, True, False
         self._active_layout = None
+        self._camera_pixmap = None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 12, 20, 20)
         layout.addWidget(TitleBar(self))
@@ -65,7 +67,25 @@ class LocalReadDialog(QDialog):
         self.readings.verticalHeader().hide()
         self.readings.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.readings.setAccessibleName("Lecturas locales y estados reportados")
-        layout.addWidget(self.readings)
+        content = QHBoxLayout()
+        content.addWidget(self.readings, 3)
+        self.camera_area = self.camera_label = None
+        if controller.camera is not None:
+            self.camera_area = QWidget()
+            camera_layout = QVBoxLayout(self.camera_area)
+            camera_layout.setContentsMargins(0, 0, 0, 0)
+            camera_layout.addWidget(QLabel('Cámara local del cultivo'))
+            self.camera_label = QLabel()
+            self.camera_label.setTextFormat(Qt.PlainText)
+            self.camera_label.setAlignment(Qt.AlignCenter)
+            self.camera_label.setWordWrap(True)
+            self.camera_label.setMinimumSize(160, 90)
+            self.camera_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Expanding)
+            self.camera_label.setAccessibleName('Vídeo de recuperación local')
+            camera_layout.addWidget(self.camera_label, 1)
+            content.addWidget(self.camera_area, 2)
+            controller.camera.updated.connect(self._render_camera)
+        layout.addLayout(content, 1)
         self.control_area = QWidget()
         control_layout = QVBoxLayout(self.control_area)
         control_layout.setContentsMargins(0, 0, 0, 0)
@@ -119,11 +139,14 @@ class LocalReadDialog(QDialog):
             self.resize(min(1040, size.width() - 40),
                         min(740 if active else 360, size.height() - 40))
         self.login_area.setVisible(not active)
-        self.password.setEnabled(not self.controller.busy)
+        self.password.setEnabled(not self.controller.operation_busy)
         self.submit.setEnabled(not self.controller.busy and self.controller.phase != "closed")
         self.feedback.setText(self.controller.message)
         self.title.setText('Recuperación local' if self.controller.control_available else 'Recuperación local — solo lectura')
         self._render_control()
+        if self.controller.camera is not None:
+            self.camera_area.setVisible(active)
+            self.controller.camera.set_visible(active and self.isVisible())
         snapshot = self.controller.snapshot
         self.readings.setVisible(active)
         self.timestamp.setVisible(active)
@@ -154,7 +177,7 @@ class LocalReadDialog(QDialog):
         available = self.controller.control_available
         self.control_area.setVisible(available)
         for widget in (self.turn_on, self.turn_off, self.actuator_selector):
-            widget.setEnabled(available and not self.controller.busy)
+            widget.setEnabled(available and not self.controller.operation_busy)
         selected = self.actuator_selector.currentData()
         snapshot = self.controller.snapshot
         lines = []
@@ -180,6 +203,36 @@ class LocalReadDialog(QDialog):
     def reject(self):
         self._retire()
         super().reject()
+
+    def _render_camera(self):
+        camera = self.controller.camera
+        if self.camera_label is None or camera is None:
+            return
+        receiver = camera.receiver
+        frame, state = receiver.frames.take() if receiver is not None else (None, 'connecting')
+        if self._retired or not self.controller.camera_available or state != 'live':
+            self._camera_pixmap = None
+            self.camera_label.clear()
+            self.camera_label.setText('Cámara local\n\nSin imagen autorizada. La conexión se recupera automáticamente.'
+                if self.controller.camera_available and not self._retired else 'Cámara local\n\nSin sesión local de vídeo activa.')
+            return
+        if frame is not None:
+            image = QImage(frame.pixels, frame.width, frame.height, frame.stride, QImage.Format_RGB888).copy()
+            self._camera_pixmap = QPixmap.fromImage(image)
+        if self._camera_pixmap is not None:
+            scaled = self._camera_pixmap.scaled(self.camera_label.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            if (self._retired or not self.controller.camera_available or camera.receiver is not receiver
+                    or receiver.frames.state != 'live'):
+                self._camera_pixmap = None
+                self.camera_label.clear()
+                self.camera_label.setText('Cámara local\n\nVídeo en pausa. Intentando recuperar la conexión…')
+            else:
+                self.camera_label.setPixmap(scaled)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if self.controller.camera is not None:
+            self.controller.camera.set_visible(self.controller.phase == 'active' and not self._retired)
 
     def _retire(self):
         if self._retired:
