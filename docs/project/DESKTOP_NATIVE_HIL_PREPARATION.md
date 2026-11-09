@@ -1,14 +1,18 @@
 # Preparación de validación física — #27
 
-2026-11-08. PLAN LOCAL, no ejecución ni autorización física. La retención de
+2026-11-09. PLAN LOCAL, no ejecución ni autorización física. La retención de
 telemetría y el adaptador serial están publicados/probados en simulación/PTY;
 no equivale a tener firmware de placa ni despliegue real listo.
 
 ## Bloqueos comprobados
 
-- Native4c1f76b,950 Edge enumeradas/platform con skips esperados; CI propia
-  42464894416 FAILURE tras dos intentos: descargas Kotlin/Python con HTTP504.
-  No declarar CI aprobada ni HIL validado. Detalle en CURRENT_STATE.md.
+- Estado software vigente en CURRENT_STATE: d48a9df tuvo ambas CI SUCCESS;
+  dd85937 añadió aceptación sin API/reinicio Core y su paquete Linux pasó ambas
+  arquitecturas. 3bda6af añadió fuente GStreamer sintética viva; su paquete
+  Linux también pasó AMD64/ARM64. Ecosystem42579491140 intento1 falló al descargar
+  Gradle con HTTP504; intento2 falló al descargar Python con HTTP504 antes de los
+  tests. Conservar ese bloqueo externo; no declarar toda la CI aprobada. El fallo histórico4c1f76b/42464894416 no es el
+  resultado de esos SHAs nuevos ni debe borrarse del historial.
 - Desktop/firmware/README.md sigue declarando BOARD ADAPTER GATED: core C++17
   host-simulated, sin Arduino APIs/pins/drivers/entrypoint. No asumir que la placa
   actual habla protocolo1 ni que el sketch legacy sea compatible.
@@ -16,8 +20,9 @@ no equivale a tener firmware de placa ni despliegue real listo.
   No copiar pines a Desktop ni reactivar hardware_thread/PoolKit.
 - Se desconoce modelo/revisión/firmware instalado en la placa objetivo y puerto
   estable. Sin esos datos no seleccionar perfil, abrir serial ni flashear.
-- Timedatectl recibido; gate continuo/GC integrados solo localmente, sin HIL ni
-  despliegue. Aware UTC o la consulta recibida no son un permiso permanente.
+- Timedatectl recibido; gate continuo/GC integrados en Sync existente y
+  publicados, sin HIL ni despliegue. Aware UTC o la consulta recibida no son un
+  permiso permanente.
 
 ## Información recibida y próxima identificación
 
@@ -42,6 +47,75 @@ Si el directorio no existe, reportarlo: no adivinar ttyUSB/ttyACM ni enchufar un
 placa al azar como sustituto de la identificación. No se requieren contraseñas,
 tokens, archivos .env ni acceso remoto a la Jetson para responder.
 
+## Preparación concreta del martes 10 de noviembre
+
+La aplicación Desktop es un cliente: instalar su .deb no instala Edge, firmware
+ni un sketch Arduino. El código disponible permite probar la interfaz y los
+recorridos simulados; no permite afirmar que los sensores conectados aparecerán
+por USB antes de completar el adaptador de placa y componer el enlace físico.
+
+El código auditado mantiene dos límites explícitos: `hydrobox-edge --run` compone
+adaptadores simulados y `hydrobox-edge-camera` solo ofrece `--check-config` y
+`--self-test`. No usar esas opciones para prometer captura/serial productivos.
+`--self-test` de Core crea/abre estado SQLite: no es una consulta de solo lectura
+contra una instalación existente. No ejecutarlo sobre el state-dir real durante
+el inventario.
+
+Recibidos2026-11-09: Python3.10.12, glibc2.35 y fkppl UID/GID1000, con grupos
+dialout/video/render/i2c/gpio entre otros. No repetir estas consultas; se conservan
+solo como referencia. Preparación concreta y verificación del receptor instalado:
+[guía de receptor Jetson](DESKTOP_JETSON_RECEIVER_PREPARATION.md). No se instaló
+nada ni se eligieron UIDs de Core/cámara por recibir los datos:
+
+```sh
+python3 --version
+getconf GNU_LIBC_VERSION
+id
+```
+
+Datos ya recibidos: Orin Nano8GB, Ubuntu22.04 ARM64/L4T36.4.7, GStreamer1.20.3,
+MX Brio705 y MJPEG1280×720@30; NTP sincronizado en la consulta del8 de noviembre.
+Edge declara Python>=3.10,<3.13. El receiver opcional tiene pins propios en
+requirements/camera-receiver.txt; validarlos contra el intérprete real antes de
+instalar, sin sustituir Python/GStreamer del sistema ni actualizar JetPack por
+inferencia. No inventar UID de Core/cámara ni añadir el usuario a grupos ahora.
+
+| Momento | Resultado que se puede comprobar | Condición previa |
+| --- | --- | --- |
+| Antes de tener el Nano | Revisar versiones, elegir artefacto por SHA/arquitectura y preparar entorno aislado | Salidas anteriores, CI propia aprobada y revisión de comandos de instalación |
+| Identificación del banco | Variante/chip/sketch, puerto by-id y esquema de alimentación/señales | Placa disponible; fotos/inventario del operador |
+| Prueba eléctrica y calibración | Lecturas brutas y referencias de cada sensor en banco acordado | Modelos, voltajes, cableado y procedimiento; no equivale todavía a integración HydroBox |
+| Integración serial | Handshake, seis claves/unidades, errores y freshness en Core/Desktop | Firmware de placa compatible, capacidad de memoria y perfil serial verificados |
+| Pérdida y reinicio | Recuperación local, persistencia de pendientes y sesión nueva tras reiniciar Core | Instalación/roles/provisión explícitos y aceptación anterior |
+| Control y operación continua | Salidas autorizadas con protecciones, autonomía sin interfaz/servidor | Validación de relés/límites y autorización física concreta |
+
+Si faltan los datos de placa el martes, documentar las calibraciones de banco y
+sus referencias por separado. No alterar esquemas, usar valores simulados como
+mediciones reales ni cargar un sketch adivinado para presentar una integración
+completa. La prueba física se concreta con el operador al recibir el inventario.
+
+## Ficha del banco pendiente del equipo
+
+Las claves/unidades siguientes proceden de `edge/src/hydrobox_edge/domain/telemetry.py`.
+Son el contrato de datos, no una asignación de pines ni una identificación de los
+sensores físicos. Completar con el inventario cuando esté disponible:
+
+| Variable / clave | Unidad del protocolo | Modelo de sensor y módulo | Interfaz, tensión y conexión confirmadas |
+| --- | --- | --- | --- |
+| pH / ph | pH | Pendiente | Pendiente |
+| ORP / orp | mV | Pendiente | Pendiente |
+| Temperatura del agua / water_temperature | degC | Pendiente | Pendiente |
+| Nivel del agua / water_level | cm | Pendiente | Pendiente |
+| Temperatura ambiente / air_temperature | degC | Pendiente | Pendiente |
+| Humedad ambiente / air_humidity | percent | Pendiente | Pendiente |
+
+Para cada calibración conservar fecha/hora, operador, modelo/identificador,
+referencia utilizada con su valor/unidad, lectura bruta antes de conversión,
+lectura resultante, repeticiones y condiciones observadas. Los coeficientes y el
+criterio de aceptación quedan pendientes del sensor/método concreto; no guardar
+un coeficiente supuesto para completar la ficha. Identificar también sketch y
+conexiones utilizados, para no atribuir esas mediciones a otro firmware.
+
 ## Orden posterior, condicionado al inventario
 
 1. Contrastar placa y firmware con protocolo/capacidades/budget de memoria reales.
@@ -59,7 +133,8 @@ tokens, archivos .env ni acceso remoto a la Jetson para responder.
    Después probar salidas/calibraciones con límites acordados por actuador.
 6. Integrar writer/servicio headless y recepción API reales solo con evidencia;
    cerrar Desktop/sesión no detiene servicio Edge, cultivo ni captura independiente.
-7. Reloj: concretar fuente fiable antes de componer GC. Incertidumbre retiene datos,
+7. Reloj: validar en la instalación la comprobación continua ya compuesta en
+   Sync. Incertidumbre retiene datos,
    no bloquea lecturas/control/cámara; conservar pendientes y evidencia siempre.
 
 ## Evidencia que aún NO existe

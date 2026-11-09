@@ -96,6 +96,9 @@ install -m 0644 "$SOURCE_ROOT/assets/img/logo.png" \
 install -m 0644 "$SCRIPT_DIR/desktop.env.example" "$DOC_DIR/desktop.env.example"
 install -m 0644 "$SOURCE_ROOT/README.md" "$DOC_DIR/README.md"
 install -m 0644 "$SOURCE_ROOT/requirements/camera-receiver.txt" "$DOC_DIR/camera-receiver.txt"
+install -m 0644 "$SOURCE_ROOT/requirements/camera-receiver-linux-aarch64-py310.lock" "$DOC_DIR/camera-receiver-linux-aarch64-py310.lock"
+install -m 0644 "$SCRIPT_DIR/verify-camera-runtime.py" "$DOC_DIR/verify-camera-runtime.py"
+install -m 0644 "$SOURCE_ROOT/tests/fixtures/camera_local_h264.json" "$DOC_DIR/camera-synthetic-h264.json"
 printf '%s\n' "$VERSION" > "$APP_ROOT/VERSION"
 
 if [[ "$TEST_PACKAGE" -eq 0 ]]; then

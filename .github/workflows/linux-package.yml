@@ -529,6 +529,9 @@ jobs:
           python -m pip install --only-binary=:all: \
             --target "$RUNNER_TEMP/hydrobox-camera-runtime" \
             --requirement requirements/camera-receiver.txt
+          # Use the interpreter hardcoded by the installed launcher, not setup-python.
+          PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor" \
+            /usr/bin/python3 -B /usr/share/doc/hydrobox-desktop/verify-camera-runtime.py
           QT_QPA_PLATFORM=offscreen \
           PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor" \
             python -m unittest -v tests.test_camera_media tests.test_camera_controller tests.test_camera_local_decoder tests.test_camera_frame_expiry tests.test_camera_local_receiver tests.test_local_camera_client
@@ -711,7 +714,9 @@ jobs:
               tests.test_renderer_lifecycle
           python -m pip install --only-binary=:all: \
             --target "$RUNNER_TEMP/hydrobox-camera-runtime" \
-            --requirement requirements/camera-receiver.txt
+            --require-hashes --requirement requirements/camera-receiver-linux-aarch64-py310.lock
+          PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor" \
+            /usr/bin/python3 -B /usr/share/doc/hydrobox-desktop/verify-camera-runtime.py
           QT_QPA_PLATFORM=offscreen \
           PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor" \
             /usr/bin/python3 -m unittest -v tests.test_camera_media tests.test_camera_controller tests.test_camera_local_decoder tests.test_camera_frame_expiry tests.test_camera_local_receiver tests.test_local_camera_client

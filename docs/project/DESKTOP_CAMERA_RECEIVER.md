@@ -117,7 +117,11 @@ El `.deb` no instala silenciosamente media ni modifica Python del host. Incluye
 el manifest en `/usr/share/doc/hydrobox-desktop/camera-receiver.txt`. La activación
 en el equipo instalado necesita preparar el extra para el intérprete del launcher
 de manera operativa explícita. Una guía definitiva para la Jetson requiere
-conocer OS/Python/glibc reales; no se ofrece como compatible sin esa evidencia.
+conocer OS/Python/glibc reales. Recibidos2026-11-09: Orin/Ubuntu22.04 ARM64,
+Python3.10.12/glibc2.35. Cumple perfil declarado; instalación real pendiente.
+La [guía de receptor Jetson](DESKTOP_JETSON_RECEIVER_PREPARATION.md) prepara un
+venv aislado y selección explícita por PYTHONPATH conservando el launcher. No
+confundir resolución de wheels/CI nativa con aceptación en esa Jetson.
 La CI prepara el extra solo en un directorio temporal de sus runners.
 
 La prueba Linux mínima descubrió dependencias Qt ausentes en el descriptor del

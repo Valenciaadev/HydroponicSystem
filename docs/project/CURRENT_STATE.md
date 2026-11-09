@@ -1,5 +1,131 @@
 # HydroBox — Estado actual
 
+## Receptor instalado y preparación Jetson — checkpoint2026-11-09
+
+Nuevos datos recibidos: Python3.10.12/glibc2.35 y fkppl UID/GID1000. No volver a
+pedirlos. Roles de Core/cámara aún no definidos; no usar UID1000 para servicios.
+Candidato añade SOLO verificador manual empaquetado, fixture H264 ya existente y
+lock ARM64 de13 wheels/hashes; no modifica launcher, runtime de aplicación, Core,
+IPC/SQL ni instala opcionales silenciosamente. Launcher existente conserva
+PYTHONPATH pero ejecuta /usr/bin/python3: un venv activado solo NO basta.
+
+Guía DESKTOP_JETSON_RECEIVER_PREPARATION concreta venv de usuario aislado,
+descarga binaria hash-locked, instalación offline desde wheelhouse, prueba con
+interpréte real, override por usuario del mismo .desktop y rollback sin borrados.
+Comandos preparados para revisión; NADA ejecutado en Jetson. Verificador instalado
+lee pins/versiones, importa receiver y decoder instalados, decodifica1280x720 y
+comprueba cleanup/sin Edge; no abre capture/red/IPC/serial/SQLite/UI. ctypes puede
+consultar /sbin/ldconfig -p al cargar ifaddr; no es daemon ni rebuild de caché.
+
+Verificación final local PASS:
+-13 wheels aarch64/CPython3.10,47,121,800bytes: tags glibc/ABI y grafo METADATA
+ completos cotejados con pins; relectura binary-only SIN red con --require-hashes
+ PASS. Lock versionado; wheels/manifest en .artifacts/jetson-receiver-*.
+-Paquete temporal extraído en Ubuntu22.04 Python3.10.12/glibc2.35 AMD64, módulo
+ INSTALADO:13 pins+RGB1280x720 PASS; sin extra y pin cryptography alterado rechazan
+ exit2. Hook niega sockets/SQLite/devices/subprocess excepto ldconfig -p;3 casos
+ finales PASS. Log jetson-receiver-installed-final2-20261109.log, snapshot final2
+ (855 hashes). Sintaxis de4 bloques sh de guía y build-deb PASS.
+-39 guards package PASS0.187s. No repetir Root/Edge completos por este chequeo
+ manual: CI propia los ejecutará si corresponde. CI package usa /usr/bin/python3
+ en ambas arquitecturas y lock con hashes SOLO ARM64; resultados pendientes tras
+ publicación del nuevo SHA. No atribuir verde de3bda6af al candidato nuevo.
+
+Pregunta async NUEVA pendiente: dpkg-query hydrobox-desktop/python3-venv y df -h
+HOME en Jetson, para elegir instalación/upgrade y rollback concretos. No bloquea
+CI. Inventario Nano/chip/sketch/sensores/conexiones aún pendiente; A19–A21 después
+Desktop, #27 abierta. No retocar servicios de VM100, Web/infra ni Mobile. Preservar
+fallos CI general padre3bda6af (Gradle/Python HTTP504, dos intentos), sin rerun
+histórico automático. Al publicar guardar SHA remoto y CI propia inmediatamente.
+
+## Reanudación con entorno Jetson — 2026-11-09
+
+Usuario recibió/entregó Python3.10.12, glibc2.35, fkppl UID/GID1000 y grupos
+adm/dialout/cdrom/sudo/audio/dip/video/plugdev/render/i2c/lpadmin/gdm/sambashare/
+docker/weston-launch/gpio. Ya no pedir esas salidas ni cambiar grupos. Cumple
+perfil declarado Python3.10/glibc>=2.34, no demuestra instalación/cámara física.
+Core/cámara necesitan UIDs distintos no asignados; fkppl es visor, no servicio.
+
+Cuota inicial74% restante5h/43% semana; continuar autorizado. Preservar dos docs
+locales del checkpoint previo. CI histórica3bda6af no repetir automáticamente.
+Nueva unidad: preparar venv opcional aislado/override de escritorio usando
+PYTHONPATH que el launcher YA conserva (activar venv solo no cambia /usr/bin/python3).
+Añadir comprobación sintética del decoder INSTALADO y pins bajo intérprete real,
+sin I/O físico, y verificarla en paquete AMD64/ARM64. Diseño en
+DESKTOP_JETSON_RECEIVER_PREPARATION.md; no instalar/configurar roles en Jetson.
+Nano/sensores/pinmap/firmware siguen pendientes; A19–A21 no se adelantan.
+
+## Checkpoint seguro final — 2026-11-09
+
+Cuota final: 74% restante5h/43% restante semana. No umbral de pausa alcanzado.
+
+Desktop HEAD/origin 3bda6af0812c20c7660f9bac729be8b965f8f795; commits de esta
+unidad dd85937 y3bda6af publicados, cada uno con contexto previo al push.
+Pruebas nuevas de aceptación: arranque Main sin API, reinicio Core sobre mismo
+SQLite sin revivir sesión/imagen/password, Gst1.20 sintético vivo1280×720 hasta
+Qt. Sin código de producto ni contrato modificado.
+
+CI final package42579491128 SUCCESS AMD64/ARM64,8 E2E14.649s/11.067s.
+CI general42579491140 sigue FAILURE, NO verde global:
+-intento1:1127Edge58.548s y2452Root210.472s PASS;8 pasos de integración pasan,
+ Mobile falla al descargar Gradle8.13 (HTTP504 de GitHub releases).
+-intento2 ÚNICO rerun: falla setup-python al descargar3.10.22 (HTTP504), antes
+ de correr las pruebas. No seguir reruns/cambiar límites o versiones por ello.
+JSON y failure logs por intento en .artifacts/camera-gst-preview-ecosystem-*;
+evidencia estructurada intento1 descargada en subdirectorio attempt1.
+Repos fijados por CI: Desktop3bda6af, Web8e1dc41252a969bfa11b96915d79e1c2c59e67a4,
+Mobile196229be074f44ecd33f9e4022531ff7f96438a6 (pinned workflow, NO es el HEAD
+local Mobile3fc51e2 y NO se ha cambiado/pulleado ese repo).
+Padre dd85937 package SUCCESS; Ecosystem42578696917 FAILURE descarga Gradle
+(timeout10s), sin rerun. D48 anterior verde no sustituye estas CI propias.
+
+Artefacto ARM64 guardado/inspeccionado, no instalado; ver manifest y SHA256 abajo.
+Todos los tests/containers propios terminaron; solo DB dev preexistente sigue
+activa y no se tocó. Monitores23549 y último gh watch cerrados exit1 por fallos
+registrados; NO jobs/verificadores locales vivos. No tareas remotas en vuelo.
+Solo CURRENT_STATE y DESKTOP_NATIVE_HIL_PREPARATION quedan modificados localmente
+para continuidad, sin nuevo push documental. Web/infra untracked preexistente
+intacto, Mobile limpio. Guía martes actualizada y ficha de seis sensores pendiente
+con claves/unidades reales, sin pines/modelos/calibraciones inventados.
+
+Siguiente depende de información: Python/glibc/id Jetson (pregunta async ya enviada,
+SIN respuesta al corte) para preparar comandos concretos de dependencias/roles;
+inventario Nano/chip/sketch/sensores/conexiones cuando llegue para board adapter,
+serial/HIL/calibración martes10. No volver a pedir placa ausente ni versiones
+JetPack/Gst/caps ya recibidas. Hardware no listo por descargar .deb; CLI Core
+simulado, cámara check/self-test, servicios/provisión/perfil reales aún gated.
+A19–A21 después Desktop; #27 abierta. CI externa pendiente de reevaluar en otra
+ocasión, no declarar aceptación física ni introducir otra arquitectura para esperar.
+No pausa manual ni de cuota: trabajo dependiente de datos solicitados y CI externa
+con dos intentos documentados. Al reanudar leer cuota y este corte primero;
+no repetir suites ya pasadas ni reintentar automáticamente la CI histórica.
+
+## CI propia y candidato — 2026-11-09
+
+3bda6af0812c20c7660f9bac729be8b965f8f795 remoto exacto. Package42579491128
+SUCCESS AMD64/ARM64 con8 E2E por perfil14.649s/11.067s, incluye Gst vivo.
+Ecosystem42579491140 intento1 FAILURE SOLO descarga Gradle8.13 HTTP504 externo;
+antes pasaron1127Edge58.548s y2452Root210.472s. Log failure en .artifacts.
+ÚNICO rerun del job fallido solicitado, mismo SHA/run, intento2 por verificar.
+No subir límites/cambiar dependencias ni ocultar intento1. Padre dd85937
+Ecosystem42578696917 también falló descarga Gradle, package SUCCESS; sin rerun.
+
+Candidato ARM64 descargado/inspeccionado SIN instalar: artifact13657131537,
+.artifacts/candidate-3bda6af-arm64/hydrobox-desktop_0.1.0+ci_arm64.deb,
+29,523,624bytes, SHA256
+53afaddb629dd0d86c542fcbedc72108bce326b1942c8acccf0e59d06761a278.
+Metadata arm64 y tres hashes codec/decoder/playback coinciden con fuente;
+sin Edge/firmware/.env. Manifest/inspection/artifacts JSON candidate-3bda6af-arm64.
+No ejecutar ARM ni instalar opcionales/Jetson por esta descarga. Dependencias
+necesitan Python/glibc/id pendientes de respuesta async; Nano/sensores aún no.
+
+Guía DESKTOP_NATIVE_HIL_PREPARATION local actualizada para martes2026-11-10:
+cliente .deb no contiene Core/firmware; CLI Core aún simulado, cámara check/self-
+test solamente; self-test Core crea estado, no tratarlo como read-only real.
+Inventario/roles/perfiles/HIL siguen gates y A19–A21 después Desktop. Solo dos
+docs locales tras push, sin cambios de producto pendientes. Monitor23549 terminó
+exit1 por los fallos registrados; no está vivo. Guardar nuevo monitor intento2.
+
 ## Fuente GStreamer sintética viva — checkpoint2026-11-09
 
 Fixture existente admite modo gst explícito: solo sustituye V4L2 por
@@ -13,7 +139,19 @@ contenedor read-only/sin red/devices; snapshot camera-gst-preview-final-20261109
 (852 hashes), log camera-gst-preview-linux-final-20261109.log en .artifacts.
 39 guards package PASS0.206s. CI package habilita8 casos E2E/arquitectura con
 GStreamer opt-in; instala dependencias SOLO runner, no paquete. Verificar CI del
-nuevo SHA tras push; no atribuir verde de dd85937 que sigue en curso.
+nuevo SHA:3bda6af0812c20c7660f9bac729be8b965f8f795 PUBLICADO, push exit0 y
+ls-remote exacto. CI propia EN CURSO: Ecosystem42579491140 y Linux package42579491128.
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42579491140
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42579491128
+Padre dd85937: Linux package42578697009 SUCCESS,7 E2E/arquitectura
+(AMD64 10.490s/ARM64 9.704s). Ecosystem42578696917 FAILURE: descarga externa
+https://services.gradle.org/distributions/gradle-8.13-bin.zip agotó timeout10s.
+Antes pasaron1126Edge45.431s y2452Root276.259s. No cambiar límites ni llamar
+verde a todo el run. Log failure y JSON package-final en .artifacts. No rerun del
+padre sustituido mientras el SHA nuevo ya ejecuta integración completa.
+No atribuir al nuevo SHA el verde del padre; guardar resultados finales.
+Monitor local23549 sigue los runs y guardará JSON camera-native-*-ci-20261109;
+exit1 final puede reflejar el fallo conocido del padre: inspeccionar cada SHA.
 
 Siguiente útil: consolidar resultados CI y procedimiento Jetson condicionado a
 Python/glibc/id pendientes del usuario. No elegir roles/firmware/pines/serial ni

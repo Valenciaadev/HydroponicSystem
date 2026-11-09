@@ -171,7 +171,9 @@ Como mínimo se deberá confirmar/configurar:
 
 - inventario ya recibido: Orin Nano8GB, L4T36.4.7/Ubuntu22.04 ARM64,
   GStreamer1.20.3 y MX Brio705 con plugins/caps MJPEG720p30 conocidos; completar
-  Python/glibc/roles/espacio y estado real de instalación, sin repetir lo recibido;
+  Python3.10.12/glibc2.35 y fkppl UID/GID1000 ya recibidos; completar roles de
+  servicios, espacio y estado de instalación. Ver guía de receptor Jetson; no
+  repetir versiones/grupos ya recibidos;
 - usuario de servicio y permisos mínimos;
 - runtime/dependencias Edge y servicio `systemd`;
 - red, DNS, hora, firewall, logs y rotación;

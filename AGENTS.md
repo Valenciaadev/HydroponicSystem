@@ -1,5 +1,12 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Jetson reportó Python3.10.12/glibc2.35 y fkppl UID/GID1000; no repetir consultas.
+Candidato prepara receptor opcional aislado usando PYTHONPATH del launcher YA
+existente; activar venv no cambia /usr/bin/python3. Verificador instalado decodifica
+fixture1280x720 sin Edge/captura/red/DB; lock ARM64 con13 hashes sin cambiar pins.
+Guía DESKTOP_JETSON_RECEIVER_PREPARATION y CURRENT_STATE registran pruebas/CI.
+No se instaló Jetson ni se asignaron roles de servicios; Nano/HIL siguen gated.
+
 Fixture Gst vivo integrado sin hardware:19 finales PASS11.865s y39 guards PASS.
 Main sin API muestra1280×720 por mismo auth/MEDIA/PyAV/Qt, una captura y cleanup
 local sin parar Core. Package CI opt-in en ambas arquitecturas; dependencias
