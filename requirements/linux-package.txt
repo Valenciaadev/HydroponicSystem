@@ -5,7 +5,7 @@
 
 -r base.txt
 
-PyQt5==5.15.6
+PyQt5==5.15.11
 bcrypt==3.2.0
 python-dateutil==2.8.1
 matplotlib==3.5.1
