@@ -2,7 +2,7 @@
 # No camera/device capture dependencies. Qt/Core requirements remain unchanged.
 aiortc==1.15.0
 av==16.1.0
-aioice==0.10.2
+aioice==0.13.0
 cryptography==50.0.2
 google-crc32c==1.9.0
 pyee==13.0.1
