@@ -1,5 +1,9 @@
 # HydroBox — Roadmap maestro
 
+Framing puro de cámara preparado/39 focales por plataforma PASS. Gate de scope/
+boot/deadline local y límites de bytes, todavía sin media-server/receiver/UI ni
+composición. No cerrar A15/A17/#27 por ello. Ver CURRENT_STATE y diseño MEDIA.
+
 Cliente auth async preparado internamente; deadline conservador desde inicio,
 validación de servidor y cierre sin permiso tardío. Sin activación: media,
 renovación500ms, cliente Desktop3, vista y E2E siguen pendientes. Evidencia/CI

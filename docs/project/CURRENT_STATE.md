@@ -1,5 +1,82 @@
 # HydroBox — Estado actual
 
+## Reanudación y framing listo para publicación — 2026-11-08
+
+Usuario autorizó continuar donde quedó; al recibir inventario de sensores/wiring
+se prioriza preparar Jetson para pruebas martes2026-11-10. No autorización nueva
+de flash/actuación/despliegue inferida, Nano aún no disponible. Cuota real al
+reanudar:99% restante5h/61% semanal; pausa anterior histórica levantada.
+
+CI416b3f2/42533931576 SUCCESS y96ff28e/42534954614 SUCCESS, SHA exactos verificados.
+Última CI incluye13 casos roles kernel/root PASS,1061 Edge y2402 Desktop
+enumeradas, Web87+414 PASS y Mobile BUILD SUCCESSFUL; evidencia
+camera-auth-client-ci-final-20261108.log. No rerun ni ocultamiento de fallos
+previos89dc511/4558236. Gitbase96ff28e; Web infra/ C02 preexistente y Mobile sin tocar.
+
+Framing puro local-media mantiene los2 hashes del manifiesto final y las39
+pruebas focales previas por plataforma, sin source cambios. No repetir suites
+por compactación. Revisado formato/límites/boot/scope/deadline local; no listener,
+vídeo activo ni credenciales. Siete archivos de esta unidad listos para
+commit/push; después comprobar CI propia y seguir MEDIA server/receiver,
+renovación500ms/gates por cuadro y UI/limpieza independiente del decode.
+#27 sigue OPEN y A19–A21 después de Desktop; sin hardware ni C02 real afectados.
+
+## PAUSA por cuota — 2026-11-08 17:25 America/Mexico_City
+
+Última lectura real:90% usado5h =>10% restante;38% usado semana =>62% restante.
+No iniciar desarrollo, suites, commit/push nuevos hasta reanudación con cuota.
+No pausa manual «para». Guardado seguro; no despliegue/hardware/migraciones.
+
+Git Desktop HEAD y origin/feature/db-v2 exactos:
+96ff28ed0f8f0743a586c17fb60d2e7237baab36 (push exit0/ls-remote comprobado).
+CIs propias finales consultadas:
+-810eb38/42530493233 SUCCESS (cadencia y cierre cámara).
+-a122b13/42532505540 SUCCESS (modelo permiso original); logs locales guardados.
+-89dc511/42533413000 FAILURE por bytecode root, NO relanzar mismo SHA.
+-416b3f2/42533931576 IN_PROGRESS; paso roles Unix SUCCESS, integración pendiente.
+-4558236/42534556367 FAILURE por import del cliente bajo UID reducido en home
+ privado del runner; prueba/producción local pasó, fixture corregida en96ff28e.
+-96ff28e/42534954614 IN_PROGRESS; preparando GStreamer, roles aún pending.
+No atribuir a estos últimos el verde del modelo. Ver URLs/logs abajo.
+Watcher local76884 de416b3f2 aún en vuelo (gh read-only, no suite local); log
+camera-auth-unix-bytecode-ci-watch-20261108.log. Sin watcher de96ff28e; consultar
+su run ID al reanudar. Suites locales y contenedores propios finalizados, sin
+hardware/cámara/DB real abiertos por este bloque. No cancelé CIs remotas.
+
+Cambios LOCALES conservados, sin commit/push:7 archivos de framing puro, sacados
+del staging para evitar inclusión accidental. AGENTS/ARCHITECTURE/CURRENT_STATE/
+ROADMAP, DESKTOP_LOCAL_CAMERA_MEDIA_DESIGN.md, camera/local_media_protocol.py y
+test_camera_local_media_protocol.py.39 focales finales PASS Windows1.267s y
+Linux0.481s (8 nuevas +31 auth/cliente); logs y manifiesto2 hashes
+camera-local-media-protocol-final-20261108.json en .artifacts del workspace.
+El framing no tiene listener/consumidor/composición todavía. No llamar a ello
+preview offline ni suspensión de IMAGEN E2E1s. Fuentes limpias de whitespace.
+
+Al retomar: leer estado/política/cuota/Git; consultar ambas CIs pendientes y
+resolver solo fallos reales, sin rerun ciego. Revisar diff/hash del framing,
+completar revisión/commit/push con contexto si sigue correcto. Después implementar
+MEDIA server/receiver en procesos existentes, renovación500ms fuera de captura,
+gate y vencimiento original por cuadro y borrado independiente del decode;
+cliente Desktop3/composición/E2E/HIL aún faltan. Nano NO disponible, no pedir de
+nuevo USB ni elegir puerto/perfil/flash. #27/A17 OPEN; A19–A21 después de Desktop.
+Web solo infra/ C02 preexistente sin tocar; Mobile limpio. Autorización de push
+ordinario persiste; sin force/merge/deploy/hardware ni credenciales reales.
+
+## Framing local de cámara puro verificado — 2026-11-08
+
+Sin listener/transporte/decoder/UI compuestos. local_media_protocol.py aplica
+prefix4/header512/payload2MiB, JSON cerrado, scope/boot exactos y deadline ABSOLUTO
+monotónico local con resto<=1s; revalidación tras payload. No arrival+TTL ni
+credenciales en cuadros.39 focales PASS por plataforma (8 nuevas), sin suites
+globales nuevas porque módulo puro todavía no importado por runtime. Pruebas
+previas1061 completas del cliente no se atribuyen al framing. Modelo compartido
+solo MISMO host/boot/namespace Linux; requiere validar esa topología al componer.
+Diseño DESKTOP_LOCAL_CAMERA_MEDIA_DESIGN.md y logs
+camera-local-media-protocol-{windows,linux}-20261108.log. No afirmar E2E1s.
+Siguiente: comprobar CI de correcciones96ff28e y preparar media-server/receiver
+con gate antes/después de cada cuadro, renew500ms y limpieza de imagen independiente
+de decode nativo. Nano no disponible; sin HIL/credenciales/DB/Jetson reales.
+
 ## Corrección fixture cliente CI + framing local parcial — 2026-11-08
 
 CI4558236/42534556367 FAILURE:13 tests de rol, solo cliente real falló al importar
@@ -9,13 +86,17 @@ copiar DOS archivos fuente REALES stdlib-only (cliente+codec) a su propio temp
 traversable por grupo0; subprocess PYTHONPATH apunta solo allí. Nada de chmod del
 checkout/home/host. Reproducción sin red: checkout fuentechmod700 (solo dentro
 del contenedor),13 pruebas root PASS2.387s con cliente real/copias exactas.
-Log camera-auth-client-private-checkout-20261108.log. Publicación separada pendiente. Bytecode416b3f2/CI42533931576 aún en curso.
+Log camera-auth-client-private-checkout-20261108.log. Commit96ff28ed0f8f0743a586c17fb60d2e7237baab36
+PUBLICADO, push exit0 y ls-remote exacto; CI propia42534954614 IN_PROGRESS, SHA96ff28e.
+URL https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42534954614
+Cuota previa12% restante5h/62% semana; no atribuir verde de otro SHA. Bytecode416b3f2/CI42533931576 aún en curso.
 
-Framing local PARCIAL/no incluido: camera/local_media_protocol.py puro y8 tests,
+Framing local puro preparado; sin integración: camera/local_media_protocol.py puro y8 tests,
 plan DESKTOP_LOCAL_CAMERA_MEDIA_DESIGN.md. Prefix4/header<=512/payload<=2MiB,
 deadline absoluto monotónico del MISMO host/boot/namespace, scope y TTL<=1s;
-revalidar tras lectura, nunca arrival+TTL. Focal Windows39 PASS0.923s antes de
-limpieza menor de test UUID. Falta Linux/revisión/commit. NO media server/receiver,
+revalidar tras lectura, nunca arrival+TTL. Focal final39 por plataforma PASS: Windows1.267s/Linux0.481s,8 nuevos y31
+regresiones contratos/cliente. Linux sin red/devices. Fuente final revisada;
+commit/push/CI propios pendientes. NO media server/receiver,
 UI, renovación500ms o cota IMAGEN E2E. Cliente4558236 publicado, CI roja indicada.
 Última cuota13% restante5h/62% semana; consultar por minuto y guardar al<=10%.
 

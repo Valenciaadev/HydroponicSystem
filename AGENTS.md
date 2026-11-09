@@ -1,5 +1,10 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Framing local puro preparado, aún sin transporte: prefix4/header512/payload2MiB,
+scope/boot y deadline monotónico ABSOLUTO<=1s del mismo host/time namespace.
+Revalida tras payload;39 focales Windows/Linux PASS. No autoriza captura ni acredita
+borrado E2E. Ver DESKTOP_LOCAL_CAMERA_MEDIA_DESIGN.md/CURRENT_STATE antes de componer.
+
 Cliente async cámara→Core preparado: verifica filesystem/inode/peer antes de
 ticket, RPC total250ms y lease desde INICIO+TTL<=1s, una consulta/sin cola/retry.
 Close invalida y drena propia consulta. Falta media/renovador500ms/cliente3/UI/

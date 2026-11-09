@@ -1,5 +1,10 @@
 # HydroBox — Arquitectura
 
+Framing MEDIA local puro preparado: header512 + prefix4 + AU<=2MiB, scope/boot
+exactos y deadline absoluto monotónico (mismo host/namespace), sin secrets ni
+arrival+TTL. No sockets, decoder/UI o captura compuestos; no acredita E2E1s.
+Diseño DESKTOP_LOCAL_CAMERA_MEDIA_DESIGN.md/CURRENT_STATE detalla límites y pruebas.
+
 Proceso cámara prepara UnixLocalCameraAuthClient async: un stream auth, cuatro
 leases ligados a conexión, validación antes de enviar ticket, deadline desde
 inicio de RPC250ms, cierre drenado y fallo cerrado/selectivo. Sin otra tarea,
