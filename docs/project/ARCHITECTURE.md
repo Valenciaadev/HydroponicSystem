@@ -1,5 +1,12 @@
 # HydroBox — Arquitectura
 
+Core opcional conecta LocalCameraAuthority/auth1 dentro de LocalReadWorker,
+misma autoridad humana/access/reloj/SQLite/site-device. EdgeConfig exige par
+socket/UID cámara separado de readers/admin/private; default None. No otra tarea
+supervisada, proceso o contrato. Callback admin habilita lectura3 y auth después
+de provisionar. Fallo listener no detiene núcleo; cleanup drena canales/access.
+MEDIA en proceso cámara aún espera composición. Ver diseño CORE_COMPOSITION.
+
 Recuperación compone preview solo opt-in en Desktop: cliente3 y tickets por slot
 humano original, LocalCameraPlayback QObject único con receiver y cleanup fuera
 de Qt, dialog tabla+vídeo sin otra captura. Poll50ms, margen RGB100ms y gate tras

@@ -79,6 +79,25 @@ class LocalAdminConfig:
 
 
 @dataclass(frozen=True)
+class LocalCameraAuthConfig:
+    socket_path: Path
+    camera_uid: int
+
+    def __post_init__(self):
+        LocalReadConfig(self.socket_path, frozenset({self.camera_uid}))
+
+    @classmethod
+    def from_environment(cls, values):
+        path = values.get(f'{PREFIX}LOCAL_CAMERA_AUTH_SOCKET', '').strip()
+        uid = values.get(f'{PREFIX}LOCAL_CAMERA_SERVICE_UID', '').strip()
+        if not path and not uid:
+            return None
+        if not path or re.fullmatch(r'0|[1-9][0-9]{0,9}', uid) is None:
+            raise ConfigurationError('local camera authorization requires its own socket and service UID')
+        return cls(Path(path), int(uid))
+
+
+@dataclass(frozen=True)
 class EdgeConfig:
     site_id: str
     device_id: str
@@ -106,6 +125,7 @@ class EdgeConfig:
     retry: RetryConfig
     local_read: LocalReadConfig | None = None
     local_admin: LocalAdminConfig | None = None
+    local_camera_auth: LocalCameraAuthConfig | None = None
 
     @classmethod
     def from_environment(cls, source: Mapping[str, str] | None = None) -> "EdgeConfig":
@@ -127,17 +147,23 @@ class EdgeConfig:
             raise ConfigurationError(f"{PREFIX}DATABASE_PATH must be an absolute path")
         local_read = LocalReadConfig.from_environment(values)
         local_admin = LocalAdminConfig.from_environment(values)
-        for endpoint in (local_read, local_admin):
+        local_camera_auth = LocalCameraAuthConfig.from_environment(values)
+        if local_camera_auth is not None:
+            if local_read is None or local_camera_auth.camera_uid in local_read.allowed_uids:
+                raise ConfigurationError('camera service must be separate from explicit local readers')
+        for endpoint in (local_read, local_admin, local_camera_auth):
             if endpoint is None:
                 continue
             # Lexical normalization only: --check-config never probes filesystem.
             private_paths = (Path(os.path.abspath(state_dir)), Path(os.path.abspath(database_path.parent)))
             if any(endpoint.socket_path.is_relative_to(path) for path in private_paths):
                 raise ConfigurationError("local socket must be outside private state/database directories")
-        if local_read is not None and local_admin is not None:
-            parents = local_read.socket_path.parent, local_admin.socket_path.parent
-            if parents[0].is_relative_to(parents[1]) or parents[1].is_relative_to(parents[0]):
-                raise ConfigurationError("local admin and reader directories must be separate")
+        endpoints = [e for e in (local_read, local_admin, local_camera_auth) if e is not None]
+        for index, endpoint in enumerate(endpoints):
+            for other in endpoints[index+1:]:
+                parents = endpoint.socket_path.parent, other.socket_path.parent
+                if parents[0].is_relative_to(parents[1]) or parents[1].is_relative_to(parents[0]):
+                    raise ConfigurationError("local admin, reader and camera-auth directories must be separate")
 
         serial_adapter = _choice(values, "SERIAL_ADAPTER", _SERIAL_ADAPTERS, "fake")
         message_bus_adapter = _choice(values, "MESSAGE_BUS_ADAPTER", _MESSAGE_BUS_ADAPTERS, "fake")
@@ -228,6 +254,7 @@ class EdgeConfig:
             retry=retry,
             local_read=local_read,
             local_admin=local_admin,
+            local_camera_auth=local_camera_auth,
         )
 
 

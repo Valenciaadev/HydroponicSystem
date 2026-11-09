@@ -1,5 +1,55 @@
 # HydroBox — Estado actual
 
+## Composición Core verificada inicialmente — 2026-11-08
+
+LocalCameraAuthConfig opcional en EdgeConfig, par socket/UID explícito requiere
+reader+allowlist con UID de servicio distinto, directorios separados de
+reader/admin/privateDB. Solo sintaxis, no I/O/config real. LocalReadWorker crea
+LocalCameraAuthority sobre MISMO access/reloj/store/scope al iniciar lectura
+provisionada, pasando autoridad a IPC3 y auth1 a UID cámara. Admin callback
+activa ambos después de provisionar. Sin otra tarea/proceso/DB/contrato/credencial.
+Fallos auth no detienen reads/cultivo; health estático; startup read fallido deja
+camera READ_UNAVAILABLE. Close intenta drenar admin/auth/read/access aunque uno
+falle, autoridad cierra antes de access; cancel/start y stop no abren endpoint
+tardío. Template vacía. Diseño DESKTOP_LOCAL_CAMERA_CORE_COMPOSITION.md.
+
+15 casos nuevos:5 config puros+7 composición+3 Linux root/UID10001. Focal previo
+40Linux PASS1.767s antes de2 casos finales cancel/stop;15Windows12PASS/3skip0.681s.
+Suite final1111 Linux PASS49.949s con1097PASS/14skips, incluye3CoreUID reales;
+Windows1111 enumeradas PASS123.536s (999PASS/112skips), sin suites locales en
+vuelo. Log camera-core-composition-windows-final-20261108.log; Linux análogo.
+Snapshot camera-core-composition-final-20261108.tar:845 hashes16.45MB, fuentes
+funcionales congeladas; no cambiaron tras lanzar suites. Auth roles CI agrega
+módulo test_local_camera_runtime para no omitir3 escenarios por runner sin root.
+
+Intermedios: prueba inicial esperaba solo2 componentes y omitió los2 workers
+existentes smart-rules/command-recovery; se corrigió a los4 previos, sin añadir
+worker. Otra prueba esperaba EOF espontáneo del helper, pero éste espera stdin
+entre RPC: ahora verifica clientes vacíos/endpoints retirados, cierra stdin y
+confirma proceso retirado. Ninguna protección productiva relajada. Todo temporal,
+serial simulada, sin cámara/USB/red/DB real/Jetson. Fuente Web infra/ y Mobile
+preexistentes sin tocar. #27/A17 OPEN y A19–A21 después Desktop.
+
+Checkpoint previo9f80459 Linux package42555173838 SUCCESS ambos perfiles con4
+nativos Qt/PyAV; su Ecosystem42555173848 seguía IN_PROGRESS en última consulta.
+56f1fb4/42553482493 Ecosystem SUCCESS, paquete42553482390 SUCCESS también. No
+confundirlos con CI aún no publicada de Core actual. Siguiente después de su
+commit/push/CI: composición del proceso cámara existente, localMEDIA/auth opt-in,
+arranque/cierre conjunto y continuidad remoto simulada. Gates físicos intactos.
+
+## Publicación de preview y composición siguiente — 2026-11-08
+
+9f80459c82fc95404c0a092d355a87a8f718ccdb PUBLICADO, push exit0/ls-remote exacto.
+CI propias Linux package42555173838 y Ecosystem42555173848 IN_PROGRESS a SHA9f80459.
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42555173838
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42555173848
+Ecosystem anterior56f1fb4/42553482493 seguía en Verify ecosystem integration spine,
+sin conclusión; paquete56f1fb4/42553482390 SUCCESS ambos perfiles. No rerun/cancel.
+Siguiente en trabajo local: añadir config opt-in del canal auth en Core y componer
+LocalCameraAuthority/server en LocalReadWorker existente, misma sesión/SQLite.
+Default sin cámara intacto; sin nuevo proceso/contrato/credencial ni activación.
+Probar lifecycle/fallo aislado y solo después componer el proceso cámara existente.
+
 ## Vista local verificada, checkpoint de publicación — 2026-11-08
 
 LocalReadConfig tiene par cámara opt-in, rutas/UIDs separados de Core; sin par

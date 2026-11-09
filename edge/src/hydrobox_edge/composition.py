@@ -223,6 +223,7 @@ def compose_simulated_runtime(resources: EdgeResources) -> RuntimeAssembly:
     if config.local_read is not None or config.local_admin is not None:
         local_read = LocalReadWorker(config=config.local_read, store=resources.store,
             admin_config=config.local_admin, coordinator=coordinator,
+            camera_config=config.local_camera_auth, site_key=config.site_id, device_key=config.device_id,
             clock=clock, health=resources.health,
             source=EdgeLocalSnapshotSource(store=resources.store,
                 session=link.session if link is not None else None, physical=link,

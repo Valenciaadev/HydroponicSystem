@@ -1,5 +1,13 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Core compone permiso local de cámara SOLO opt-in: nuevo par auth socket/UID
+requiere readers explícitos/roles y directorios separados. LocalReadWorker crea
+autoridad sobre MISMO access/store/scope; callback admin la inicia al provisionar.
+Fallo auth aislado, cleanup drena todos antes de store, cancel/start-stop cubiertos.
+15 casos nuevos (3 LinuxUID real) y suite1111 enumerada; ver resultados finales/CI
+en CURRENT_STATE. Sin settings reales/Jetson/SQLite nuevo. Proceso cámara/MEDIA
+composición aún pendiente. DESKTOP_LOCAL_CAMERA_CORE_COMPOSITION.md.
+
 Vista local opcional preparada: LocalReadConfig selecciona IPC3 SOLO con socket/
 UID cámara explícitos y separados. LocalCameraPlayback usa ticket de MISMA sesión,
 reconecta sin Actualizar/login extra,50ms Qt/100ms reserva RGB y gate tras escalado.

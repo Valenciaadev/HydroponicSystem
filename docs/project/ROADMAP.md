@@ -1,5 +1,11 @@
 # HydroBox — Roadmap maestro
 
+Autoridad local de cámara compuesta opt-in en Core existente: misma sesión/store,
+15 casos nuevos con3 roles Linux reales, suite final1111 enumeradas por plataforma PASS
+con skips previstos. Defaults sin cámara intactos. Faltan composición MEDIA/auth en
+proceso cámara y aceptación conjunto/Jetson/HIL, no cerrar #27/A17. CI exacta y
+resultado final en CURRENT_STATE/DESKTOP_LOCAL_CAMERA_CORE_COMPOSITION.md.
+
 Preview local Desktop preparado opt-in con reconexión automática en MISMA sesión,
 sin otro login/Actualización. Scope/config/expiry/late ticket/cleanup/Main cubiertos;
 4 E2E Linux sintéticos con Qt/PyAV y UIDs reales PASS. Aún faltan configuración/
