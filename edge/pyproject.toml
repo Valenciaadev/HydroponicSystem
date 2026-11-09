@@ -7,7 +7,7 @@ name = "hydrobox-edge"
 version = "0.1.0"
 description = "HydroBox Edge runtime"
 requires-python = ">=3.10,<3.13"
-dependencies = ["paho-mqtt==2.1.0", "pytz==2026.5"]
+dependencies = ["paho-mqtt==2.1.0", "pytz==2026.6"]
 
 [project.scripts]
 hydrobox-edge = "hydrobox_edge.__main__:main"
