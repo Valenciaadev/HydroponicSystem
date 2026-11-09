@@ -1,10 +1,36 @@
 # HydroBox — Readiness de ecosistema y despliegue
 
-Actualizado: **2026-10-19**.
+Actualizado: **2026-11-08**.
 
 Este documento distingue la integración comprobable en desarrollo, la
 preparación del producto para un piloto y la operación real. No autoriza
 deployment, uso de secretos, cambios de hardware ni flasheo de firmware.
+
+## Corte actual y prioridad
+
+Desktop/B/offline continúa en #27. A13–A18 son requisitos de cierre aceptados
+por el usuario; la aceptación física correspondiente no se traslada a una issue
+posterior. A19–A21 y la equivalencia Web/Mobile siguen después de completar ese
+bloque Desktop, y también son obligatorios antes del cierre.
+
+Hay software preparado para lectura/control local, calendarios headless,
+retención y cámara de la misma sesión con Core/cámara/Desktop compuestos opt-in.
+Las pruebas nativas de vídeo son sintéticas: no equivalen a una Jetson instalada
+ni a un Nano con firmware válido. El .deb Desktop contiene el cliente, no Edge ni
+firmware. Descargar el .deb por sí solo no prepara las pruebas físicas.
+
+Antes del martes2026-11-10 se revisará la información que enviará el usuario:
+variante/chip y sketch del Nano, sensores/módulos, conexiones/pinmap, alimentación,
+polaridad de relés y datos de calibración. No asumir ATmega328P, puerto, bootloader,
+coeficientes, niveles ni energizar cargas. Serial nativa ya fue probada en PTY,
+pero su composición/CLI física y el board adapter permanecen gated.
+
+La fuente de cámara y el núcleo son procesos independientes de la interfaz.
+Cerrar sesión/ventana de Desktop no envía OFF en B ni detiene otros viewers.
+El pipeline físico y publicación real todavía necesitan validación/topología;
+las pruebas con publicador remoto simulado no acreditan Web/Mobile real.
+SHA, CI y evidencia vigente en CURRENT_STATE. No seleccionar como release un
+artefacto por nombre solamente: debe corresponder al SHA y perfil verificados.
 
 ## 1. Hitos de funcionamiento conjunto
 
@@ -37,9 +63,9 @@ calibración contra hardware real, incluyendo pruebas HIL seguras. Desktop #28
 estable. Ese es el primer punto en que puede afirmarse que las tres aplicaciones
 y el sitio físico funcionan conjuntamente en el entorno real.
 
-Smart Rules (`HD-019`) no es requisito para el control básico del piloto salvo
-que sus criterios de aceptación se incluyan expresamente en el alcance del
-piloto. ML/IA no bloquea ninguno de estos hitos y permanece después de datos y
+El alcance posterior aceptado para #27 incluye A17: reglas y calendarios
+habilitados/versionados deben continuar en Edge sin servidor ni interfaz.
+Este requisito prevalece sobre el alcance básico original de Smart Rules. ML/IA no bloquea ninguno de estos hitos y permanece después de datos y
 operación real confiables.
 
 ## 2. Ventana de intervención del servidor
@@ -57,8 +83,18 @@ doméstico. Inventario reportado, no inspección remota:
 - anfitrión Dell Vostro 470 con Intel Core i7 de tercera generación y 16 GB RAM;
 - Proxmox VE; VM Debian 13 trixie x86-64/KVM, 4 vCPU, 6 GB RAM y disco de 120 GB;
 - aproximadamente 105 GiB libres en la VM, conectividad IP saliente y DNS probados;
-- dirección privada por DHCP; falta reservar una dirección estable;
+- VM192.168.0.17 con reserva DHCP reportada; el anfitrión192.168.0.50 requiere
+  asegurar su exclusión del rango dinámico según el informe recibido;
 - Jetson permanecerá en la red de la universidad, no en la LAN doméstica.
+
+Ampliación reportada para C02: Docker Engine29.9.2/Compose5.6.1, logs json-file
+10MB×3, backups diarios Proxmox y restauración aislada comprobada; sin servicios
+productivos ni publicación IPv4 entrante. Ruta elegida /srv/hydrobox con deploy,
+data, secrets y backup-staging. Candidato de infraestructura Web preparado y
+probado aisladamente en Web/infra; no desplegado ni autorizado en VM100 por ello.
+RPO1h/RTO8h son objetivos de aplicación aún por demostrar; Proxmox no sustituye
+backup/restauración consistentes de MariaDB. El usuario coordina servidor con GPT;
+no modificar ese entorno ni instalar SQLite Edge en Debian.
 
 Acceso confirmado por el usuario: Web y Mobile deben funcionar desde fuera de
 casa solo iniciando sesión, SIN instalar/activar VPN. Publicar aplicación/API
@@ -116,9 +152,10 @@ ninguna de las dos opciones se presume de antemano.
 
 ## 3. Ventana de intervención de Jetson
 
-La implementación Edge actual está validada mediante simulación. La Jetson se
-necesita durante `HD-013` y de nuevo en `HD-023`; la cámara añade trabajo en
-`HD-018`.
+Edge tiene pruebas unitarias/integración/contratos, peer C++ host, PTY y vídeo
+sintético nativo. La Jetson real se necesita para A13–A18 de #27, adaptación y
+calibración de HD-013 y después operación autorizada HD-023. No hay aceptación
+física por ejecutar fixtures de HD-018 en CI.
 
 Antes de actuar sobre la Jetson se entregará un runbook con inventario,
 preflight, comandos, resultado esperado, diagnóstico y rollback.
@@ -132,14 +169,17 @@ instalarlo; resolver wheels ARM64 no acredita compatibilidad JetPack.
 
 Como mínimo se deberá confirmar/configurar:
 
-- modelo, arquitectura, JetPack/Ubuntu y recursos disponibles;
+- inventario ya recibido: Orin Nano8GB, L4T36.4.7/Ubuntu22.04 ARM64,
+  GStreamer1.20.3 y MX Brio705 con plugins/caps MJPEG720p30 conocidos; completar
+  Python/glibc/roles/espacio y estado real de instalación, sin repetir lo recibido;
 - usuario de servicio y permisos mínimos;
 - runtime/dependencias Edge y servicio `systemd`;
 - red, DNS, hora, firewall, logs y rotación;
 - identidad/certificados para API y MQTT, inyectados fuera del repositorio;
 - conexión Arduino estable por `/dev/serial/by-id/...`, reglas `udev` y grupo
   serial;
-- camera adapter y permisos cuando se ejecute `HD-018`;
+- adapter de cámara, roles/UIDs, endpoints y mismo boot/namespace monotónico
+  antes de activar captura física o declarar A15 aceptado;
 - almacenamiento offline, reconexión, health y arranque automático;
 - HIL y calibración sin energizar actuadores fuera de un procedimiento seguro.
 

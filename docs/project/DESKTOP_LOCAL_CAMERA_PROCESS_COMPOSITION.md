@@ -59,6 +59,23 @@ No se accedió a cámara, Nano, GPIO, Jetson, red o DB real. La captura sintéti
 usa el fixture H264 existente; el proceso de cámara no puede leer el directorio
 SQLite privado del Core. No hay evidencia nueva de rendimiento físico30fps.
 
+## Aceptación adicional de arranque y reinicio (2026-11-09)
+
+Siete recorridos nativos finales PASS en 13.507 s, incluyendo dos nuevos casos:
+
+- Main sin configuración API abre recuperación local con el servidor remoto
+  indisponible. Muestra vídeo y una medición nueva de valor cero, sin construir
+  identidad API. SQLite conserva telemetría pendiente; salir no detiene Core.
+- Reiniciar Core sobre el mismo SQLite conserva la credencial, pero invalida
+  sesiones y permisos efímeros. Desktop limpia la imagen y la contraseña; solo
+  un nuevo ingreso explícito recupera acceso. Una lectura antigua no aparece
+  como viva. La captura y el publicador remoto simulado continúan sin reaperturas
+  ni órdenes físicas.
+
+Son pruebas de aceptación con H264 sintético, procesos/UIDs y sockets Linux
+reales; no verifican una cámara física, red remota ni calidad/rendimiento Jetson.
+No cambian código de producto ni los contratos. Evidencia exacta en CURRENT_STATE.
+
 ## Límites restantes
 
 Validar inventario, permisos/usuarios Linux, unidades de servicio, namespace y

@@ -1,5 +1,12 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Aceptación adicional sin API/reinicio Core: dos nuevos casos nativos, siete
+finales PASS13.507s. Credencial/telemetría persisten en mismo SQLite; sesión/grants
+no reviven, RGB/password se limpian y requieren login explícito. Valor cero vivo
+válido; salir no detiene captura/publicador remoto SIMULADO ni Core. Solo tests,
+no código producto/contrato. CI propia y siguiente fuente Gst sintética viva en
+CURRENT_STATE. Nano/Jetson/HIL siguen gated; A19–A21 después Desktop.
+
 CameraAssembly preparada opt-in en proceso cámara existente: ports explícitos,
 constructor sin I/O; CameraConfig pide MEDIA/viewer UIDs/auth/Core UID completos.
 Arranque/fallo local aislado/stop/cancel repetido drenan runtime+MEDIA/auth.1124

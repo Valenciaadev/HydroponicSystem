@@ -9,14 +9,16 @@ import sys
 
 
 def main():
-    uid, auth_path, media_path, fixture_path = sys.argv[1:]
+    uid, auth_path, media_path, fixture_path, *options = sys.argv[1:]
+    if options not in ([], ['offline']):
+        raise ValueError('invalid fixture mode')
     os.setgroups([])
     os.setgid(0)
     os.setuid(int(uid))
     from hydrobox_edge.adapters.simulation import SystemClock
     from hydrobox_edge.camera.composition import CameraAssembly
     from hydrobox_edge.camera.config import CameraConfig
-    from hydrobox_edge.camera.domain import CameraDemand, EncodedFrame
+    from hydrobox_edge.camera.domain import CameraDemand, EncodedFrame, TransientCameraError
     from hydrobox_edge.camera.simulation import FakeControlPlane
 
     class Capture:
@@ -39,6 +41,12 @@ def main():
         async def close(self):
             self.closed += 1
 
+    class OfflineControlPlane:
+        calls = 0
+        async def current_demand(self):
+            self.calls += 1
+            raise TransientCameraError('synthetic remote API unavailable')
+
     payload = base64.b64decode(json.loads(Path(fixture_path).read_text())['frames'][0]['payload'])
 
     async def run():
@@ -51,7 +59,8 @@ def main():
         demand = CameraDemand(1, 'https://relay.example.invalid/whip', 'synthetic-remote-grant-1234',
                               datetime.now(timezone.utc)+timedelta(minutes=5))
         capture, publisher = Capture(), Publisher()
-        assembly = CameraAssembly(config, control_plane=FakeControlPlane([demand]),
+        control = OfflineControlPlane() if options else FakeControlPlane([demand])
+        assembly = CameraAssembly(config, control_plane=control,
                                   capture=capture, publisher=publisher, clock=SystemClock())
         stop = asyncio.Event()
         running = asyncio.create_task(assembly.run(stop))
@@ -74,6 +83,7 @@ def main():
                 print(json.dumps({'local': assembly.local_media.active_sessions,
                     'published': publisher.published, 'capture_opens': capture.opened,
                     'publisher_opens': publisher.opened,
+                    'remote_polls': getattr(control, 'calls', 0),
                     'capture_closes': capture.closed, 'publisher_closes': publisher.closed}), flush=True)
         finally:
             transport.close()

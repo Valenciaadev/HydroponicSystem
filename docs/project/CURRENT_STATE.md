@@ -1,5 +1,120 @@
 # HydroBox — Estado actual
 
+## Aceptación offline y reinicio Core — 2026-11-09
+
+Dos casos nuevos Linux nativo PASS: Main entra a recuperación SIN configuración
+API ni construir sesión remota; recibe vídeo y telemetría nueva con valor cero,
+guarda pendientes offline y cerrar UI deja Core/cámara activos. Reinicio Core
+sobre el MISMO SQLite conserva credencial/telemetría pero elimina sesión y grants;
+limpia RGB/password, no reenvía contraseña, exige login explícito y no presenta
+lecturas anteriores como vivas. El publicador remoto SIMULADO sigue creciendo
+sin reabrir captura ni emitir órdenes físicas. No cambios de producto/contrato.
+
+7 casos finales PASS13.507s en contenedor Linux aislado, Qt/PyAV, procesos con
+UIDs distintos y sockets reales. Log camera-offline-restart-linux-focused-
+20261109.log y snapshot/manifest camera-offline-restart-focused-20261109 en
+.artifacts. No se repitió suite completa ya verde por cambios solo en tests.
+Checkpoint para push ordinario autorizado; registrar SHA/CI propia al publicarlo.
+
+Siguiente: aceptación con fuente GStreamer sintética viva reutilizando ports y
+pipeline existentes, sin cámara/Nano. Python/glibc/id Jetson consultados async,
+aún sin respuesta; no bloquean prueba sintética. A19–A21 siguen después Desktop;
+#27 abierta, ninguna aceptación física ni activación productiva por estos casos.
+
+## Reanudación — 2026-11-09
+
+Usuario pidió continuar sin inventario Nano/sensores todavía. Cuota leída1% usado
+5h/53% semana (99%/47% restante): pausa anterior por cuota levantada por esta
+instrucción y presupuesto nuevo. HEAD/origin d48a9df y CI propias SUCCESS, no
+repetir suites por reanudación. Preservar docs locales CURRENT_STATE/readiness.
+
+Siguiente unidad útil sin hardware: aceptación sintética de arranque Desktop
+local SIN config/API/server y reinicio del Core conservandoSQLite. Acreditar que
+credencial local persiste pero sesión/grants/RGB antiguos no reviven ni se repite
+password; otro login explícito debe recuperar cámara/lecturas. Mantener proceso
+cámara independiente y registrar evidencia, no introducir otra arquitectura.
+Pregunta async pendiente solo Python/glibc/id deJetson para preparar dependencias/
+roles; no necesitaNano ni abredevices. No volver a pedir plugins/caps recibidos.
+A19–A21 detrás Desktop. No deployment/realDB/secretos/serial/GPIO/captura física.
+
+## PAUSA por cuota — checkpoint seguro
+
+Cuota real final: 10% restante5h (90% usado), 47% restante semanal (53% usado).
+Pausa obligatoria por umbral de cuota; no iniciar más trabajo hasta reanudación con presupuesto.
+Candidato d48a9df publicado y ambas CI propias SUCCESS. Todo owner/test/watch
+local drenado. Al retomar: leer este corte primero, preservar dos docs locales,
+verificar datos nuevos del usuario y preparar procedimiento concreto del martes.
+
+## Checkpoint final de cámara y CI — 2026-11-08
+
+HEAD y origin/feature/db-v2: d48a9df3a56cdda21b85064166e0ca23e411c0dd, publicado
+(push exit0/ls-remote exacto). CI PROPIAS FINALES verificadas contra ese SHA:
+-Ecosystem42559652034 SUCCESS:1124Edge43.076s,2452Root200.056s, Mobile BUILD
+ SUCCESSFUL6m47s;9 pasos de integración. JSON/log camera-process-composition-
+ ecosystem-ci-final-20261108 guardados en .artifacts.
+-Linux package42559652035 SUCCESS AMD64/ARM64:5 E2E nativos por perfil,
+ 4.005s/3.803s respectivamente. JSON/log package-ci-final análogos.
+ URLs https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42559652034
+ y https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42559652035
+Watch73118 finalizado exit0, sin verificaciones locales/CI pendientes de ESTA
+unidad. Padres d8a7b98/42556504940 y7908f19/42558039130 SUCCESS. Fallo histórico
+9f80459/42555173848 timeout sigue registrado sin causa demostrada; no ocultarlo
+ni llamarlo corregido por estos verdes. Diagnóstico120s permanece sin ampliar
+límite/filtrar/reintentar. Anotación Node20 de actions heredadas no cambia éxito;
+no actualizar dependencias incidentalmente.
+
+Candidato ARM64 descargado SOLO workspace: artifact13649370715,
+.artifacts/candidate-d48a9df-arm64/hydrobox-desktop_0.1.0+ci_arm64.deb,
+29,523,624bytes; SHA256
+48ea458b9cbfb6ccdfbd912bd49f21a3bd2e56fc511df450dd7a00e3d2b7c29e.
+Inspección sin instalar/ejecutar ARM: arquitecturaarm64, sin Edge/firmware/.env
+reales; codec canónico/decoder/playback hashes idénticos a fuente d48a9df.
+Manifest .artifacts/candidate-d48a9df-arm64-manifest.json y inspection.json.
+Es cliente; Edge y firmware NO están incluidos. Extra PyAV/aiortc opcional no
+instalado silenciosamente; guía Jetson necesita Python/glibc/roles concretos.
+No promover este nombre0.1.0+ci a release físico por sí solo.
+
+Próximo trabajo requiere inventario/entorno real antes de elegir perfiles:
+Nano variante/chip/sketch, sensores/módulos/pinmap/alimentación/relés/calibración;
+no asumir328P ni puerto. Usuario enviará esa información para priorizar Jetson
+martes2026-11-10. Software de cámara/retención/calendarios está preparado, pero
+board adapter/CLI serial físico, perfil/servicio captura, roles/provisión y HIL
+siguen gated. No actuar sobre Jetson/VM100 ni pedir de nuevo plugins/caps ya
+recibidos. A19–A21 siguen después Desktop, #27/A13–A18 sin aceptación física.
+
+Después de push solo docs CURRENT_STATE/DEPLOYMENT_READINESS locales actualizados
+para continuidad; NO cambios funcionales sin commit. Web conserva infra/ C02
+untracked preexistente, Mobile limpio. Sin DBproductiva/secretos/hardware ni
+despliegue. Todos los tests deMariaDB fueron temporales, último contenedor de
+suite Root eliminado. No jobs locales vivos. Guardar lectura de cuota actual
+antes de concluir y respetar pausa<=10% de cualquiera de ventanas.
+
+## Candidato cámara publicado y auditoría de gates — 2026-11-08
+
+d48a9df3a56cdda21b85064166e0ca23e411c0dd PUBLICADO, push exit0/ls-remote exacto.
+CI propia Linux package42559652035 SUCCESS ambos AMD64/ARM64, incluidos5
+nativos por perfil. Ecosystem42559652034 IN_PROGRESS último control. No atribuir
+verde de padres. Watch local gh en sesión del exec (guardar resultado al terminar).
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42559652034
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42559652035
+7908f19 diagnóstico42558039130 SUCCESS,1111Edge/2452Root282.790s y Mobile BUILD
+SUCCESSFUL8m53s/9pasos. Hubo dumps120s durante prueba/gráficas, suite siguió y pasó;
+no prueba de causa de la anterior congelación, no declarar arreglada ni ocultar
+9f80459/42555173848 FAILURE. d8a7b98/42556504940 SUCCESS también. Logs/JSON exactos
+ci-final-20261108 guardados. Sin nuevos reruns ni límites elevados.
+
+Auditoría issue27/readiness: matriz A13–A18 actualizada sin checkmarks físicos.
+DEPLOYMENT_READINESS estaba fechado octubre19 y decía SmartRules opcional/VMsinIP
+reservada/diferíaHIL; corregido LOCALMENTE a requisitos aceptados y datos recibidos.
+No activa servicios ni cierra#27. .deb cliente NO instala Edge/firmware. SerialCLI
+real sigue gated y Nano/board entrypoint sin perfil; no elegir328P/pines/coeficientes.
+Se retomará Jetson para martes2026-11-10 al llegar inventario, antes de A19–A21.
+Software cámara preparado y probado, pero CLI físico, servicio/roles Jetson,
+serial/board/sensores/calibración, medios remotos/topología y HIL siguen gates.
+ServidorC02 coordinado conGPT; no tocar Web/infra preexistente ni VM100. La
+actualización readiness/contexto queda local para siguiente checkpoint normal;
+no crear push solo para disparar otra CI. Última cuota25% restante5h/49% semana.
+
 ## Composición cámara verificada, checkpoint de publicación — 2026-11-08
 
 CameraAssembly recibe puertos existentes explícitos y compone Unix MEDIA/auth

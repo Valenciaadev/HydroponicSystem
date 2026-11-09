@@ -7,6 +7,9 @@ from pathlib import Path
 import shutil
 import sys
 import unittest
+from unittest.mock import Mock, patch
+
+from hydrobox_edge.bootstrap import bootstrap_resources
 
 from tests.integration.test_local_camera_runtime import LocalCameraRuntimeFixture
 from tests.integration.test_unix_local_camera_auth import CAMERA_UID
@@ -24,13 +27,34 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
         from PyQt5.QtWidgets import QApplication
         cls.app = QApplication.instance() or QApplication([])
 
-    async def test_closing_desktop_retires_only_local_viewer_and_preserves_composed_crop_and_remote_camera(self):
-        from PyQt5.QtCore import QCoreApplication, QEvent
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.roots = []
         from PyQt5.QtWidgets import QApplication
-        from config.local_read import LocalReadConfig
-        from controllers.local_read_controller import LocalReadController
-        from views.local_read_dialog import LocalReadDialog
+        quitter = patch.object(QApplication, 'quit')
+        quitter.start()
+        self.addCleanup(quitter.stop)
 
+    async def asyncTearDown(self):
+        from PyQt5.QtCore import QCoreApplication, QEvent
+        try:
+            for root in self.roots:
+                root.request_exit()
+                await self.until(lambda: root.closed)
+                root.deleteLater()
+            QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+            self.app.processEvents()
+        finally:
+            await super().asyncTearDown()
+
+    async def until(self, predicate, timeout=4):
+        async def wait():
+            while not predicate():
+                self.app.processEvents()
+                await asyncio.sleep(.005)
+        await asyncio.wait_for(wait(), timeout)
+
+    async def start_camera(self, *, offline=False):
         root = Path(self.directory.name)
         media_dir = root/'camera'
         media_dir.mkdir(mode=0o750)
@@ -47,6 +71,7 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
         process = await asyncio.create_subprocess_exec(sys.executable, '-B',
             str(edge/'tests'/'fixtures'/'local_camera_runtime_process.py'), str(CAMERA_UID),
             str(self.config.local_camera_auth.socket_path), str(media_path), str(fixture),
+            *(['offline'] if offline else []),
             env={**os.environ, 'PYTHONPATH': str(source)}, stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
         self.processes.append(process)
@@ -54,6 +79,45 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
         if ready != b'READY\n':
             diagnostic = (await process.stderr.read()).decode('utf-8', 'replace')
             self.fail('synthetic composed camera failed: '+diagnostic)
+        self.camera_process, self.media_path = process, media_path
+
+    async def camera_status(self):
+        self.camera_process.stdin.write(b'{"op":"status"}\n')
+        await self.camera_process.stdin.drain()
+        return json.loads(await asyncio.wait_for(self.camera_process.stdout.readline(), 2))
+
+    async def open_local_entry(self):
+        from config.local_read import LocalReadConfig
+        from views.api_application import APIAuthenticationWindow
+        self.api_factory = Mock(side_effect=AssertionError('offline access must not construct an API session'))
+        root = APIAuthenticationWindow(None, local_config=LocalReadConfig(
+            str(self.config.local_read.socket_path), 0, str(self.media_path), CAMERA_UID),
+            session_factory=self.api_factory)
+        self.roots.append(root)
+        root.show()
+        await self.until(lambda: root.phase == 'local_available')
+        root.open_local_recovery()
+        root.local_dialog.password.setText(PASSWORD)
+        root.local_dialog.submit.click()
+        await self.until(lambda: root.local_dialog._camera_pixmap is not None)
+        return root
+
+    async def emit_water_level(self, value, batch):
+        link = self.assembly.physical_link
+        await link.transport._emit('TELEMETRY', {'boot_id': link.session.boot_id,
+            'edge_session': link.session.edge_session, 'batch_seq': str(batch), 'batch_size': '6',
+            'index': '0', 'sensor_key': 'water_level', 'unit': 'cm', 'status': 'ok',
+            'value': str(value), 'uptime_ms': str(100+batch)})
+
+    async def test_closing_desktop_retires_only_local_viewer_and_preserves_composed_crop_and_remote_camera(self):
+        from PyQt5.QtCore import QCoreApplication, QEvent
+        from PyQt5.QtWidgets import QApplication
+        from config.local_read import LocalReadConfig
+        from controllers.local_read_controller import LocalReadController
+        from views.local_read_dialog import LocalReadDialog
+
+        await self.start_camera()
+        process, media_path = self.camera_process, self.media_path
         app = QApplication.instance() or QApplication([])
         controller = LocalReadController(LocalReadConfig(str(self.config.local_read.socket_path), 0,
                                                         str(media_path), CAMERA_UID))
@@ -67,9 +131,7 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
             await asyncio.wait_for(wait(), timeout)
 
         async def status():
-            process.stdin.write(b'{"op":"status"}\n')
-            await process.stdin.drain()
-            return json.loads(await asyncio.wait_for(process.stdout.readline(), 2))
+            return await self.camera_status()
 
         try:
             dialog.show()
@@ -107,3 +169,67 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
             controller.deleteLater()
             QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
             app.processEvents()
+
+    async def test_fresh_offline_main_reads_new_zero_measurement_and_video_without_any_api_identity(self):
+        await self.start_camera(offline=True)
+        root = await self.open_local_entry()
+        controller = root.local_controller
+        await self.emit_water_level(0, 1)
+        await self.until(lambda: controller.snapshot is not None and any(
+            item.sensor_key == 'water_level' and item.is_live and item.value == 0
+            for item in controller.snapshot.sensors))
+        self.api_factory.assert_not_called()
+        self.assertIsNone(root.session)
+        status = await self.camera_status()
+        self.assertEqual(status['local'], 1)
+        self.assertGreater(status['remote_polls'], 0)
+        self.assertEqual((status['publisher_opens'], status['published']), (0, 0))
+        self.assertIsNotNone(root.local_dialog._camera_pixmap)
+        self.assertEqual(list(self.resources.store.pending_commands(10)), [])
+        self.assertTrue(list(self.resources.store.pending_outbox(10)))  # offline telemetry retained
+        root.request_exit()
+        self.assertIsNone(root.local_dialog._camera_pixmap)
+        await self.until(lambda: root.closed)
+        self.assertTrue(self.assembly.physical_link.ready)
+        self.assertIsNone(self.camera_process.returncode)
+
+    async def test_core_restart_keeps_credential_but_never_revives_old_session_or_replays_password(self):
+        await self.start_camera()
+        root = await self.open_local_entry()
+        controller, dialog = root.local_controller, root.local_dialog
+        await self.emit_water_level(0, 1)
+        await self.until(lambda: controller.snapshot is not None and any(
+            item.sensor_key == 'water_level' and item.is_live for item in controller.snapshot.sensors))
+        stored_credential = self.resources.store.recovery_state()[0]
+        logins = self.hasher.calls
+        before = await self.camera_status()
+        self.stop.set()
+        await self.running
+        await self.until(lambda: controller.phase == 'error' and not controller.busy)
+        self.assertIsNone(dialog._camera_pixmap)
+        self.assertEqual(dialog.password.text(), '')
+        self.resources = bootstrap_resources(self.config)
+        self.assertEqual(self.resources.store.recovery_state()[0], stored_credential)
+        self.assertIsNotNone(self.resources.store.latest_telemetry('water_level'))
+        self.stop = asyncio.Event()
+        await self.start()
+        self.assertEqual(len(self.assembly.local_read._access._sessions), 0)
+        self.assertEqual(len(self.assembly.local_read._camera_authority._slots), 0)
+        self.assertEqual(controller.phase, 'error')
+        self.assertEqual(self.hasher.calls, logins)
+        self.assertIsNone(dialog._camera_pixmap)
+        # The credential persists; only an explicit new login may create a new session.
+        dialog.password.setText(PASSWORD)
+        dialog.submit.click()
+        await self.until(lambda: controller.snapshot is not None and dialog._camera_pixmap is not None)
+        self.assertEqual(self.hasher.calls, logins+1)
+        self.assertFalse(any(item.is_live for item in controller.snapshot.sensors))
+        await self.emit_water_level(7.5, 2)
+        await self.until(lambda: any(item.sensor_key == 'water_level' and item.is_live and item.value == 7.5
+                                     for item in controller.snapshot.sensors))
+        after = await self.camera_status()
+        self.assertGreater(after['published'], before['published'])
+        self.assertEqual(after['capture_opens'], before['capture_opens'])
+        self.assertEqual(after['capture_closes'], before['capture_closes'])
+        self.api_factory.assert_not_called()
+        self.assertEqual(list(self.resources.store.pending_commands(10)), [])
