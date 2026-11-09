@@ -1,6 +1,9 @@
 # Receptor Desktop en Jetson — candidato de preparación
 
-2026-11-09. Preparación local; no instalación ni activación de hardware.
+2026-11-09. Cliente c47fcca y receptor opcional ya instalados por el operador;
+configuración API/local, GUI y captura física aún pendientes. Los comandos de
+instalación de abajo se conservan como referencia, no para repetirlos en ese
+entorno ya creado. Estado exacto de paquetes/candidatos y CI en CURRENT_STATE.
 
 ## Entorno recibido
 
@@ -9,8 +12,10 @@ GStreamer1.20.3. Usuario gráfico fkppl UID/GID1000, ya miembro de dialout, vide
 render, i2c y gpio, entre otros. Estos grupos no autorizan abrir dispositivos ni
 reemplazan los roles independientes de Core/cámara. No asignarles UID1000.
 
-La versión menor de Python y glibc satisfacen el perfil declarado del receptor
-opcional; la instalación y carga de sus wheels en ESTA Jetson aún no se han probado.
+La versión menor de Python y glibc satisfacen el perfil declarado del receptor.
+El operador instaló los13 wheels offline con hashes y ejecutó el verificador
+INSTALADO: status=ok, aarch64/Python3.10.12/glibc2.35/Qt5.15.3 yRGB1280x720
+sintético. Esto acredita la carga/decodificación en SU Jetson, no cámara física.
 El código y CI ARM64 usan Python3.10/Ubuntu22.04. No cambiar JetPack, Python del
 sistema, firmware ni drivers para preparar el receptor.
 

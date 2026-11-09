@@ -470,7 +470,67 @@ class APIBootstrapSelectionTests(unittest.TestCase):
                     main.create_authentication_window()
                 core.assert_not_called()
 
-    def test_no_shared_settings_preserves_explicit_unconfigured_legacy_path(self):
+    def test_no_shared_settings_preserves_only_explicit_development_legacy_path(self):
         import main
-        with patch.dict(main.os.environ, {}, clear=True), patch.object(main, 'AuthenticationWindow') as core:
+        with patch.dict(main.os.environ, {}, clear=True), patch.object(main, 'DEVELOPMENT_MODE', True), \
+                patch.object(main, 'AuthenticationWindow') as core:
             self.assertIs(main.create_authentication_window(), core.return_value)
+
+    def test_no_shared_settings_selects_unconfigured_shared_root_in_production(self):
+        import main
+        with patch.dict(main.os.environ, {}, clear=True), patch.object(main, 'DEVELOPMENT_MODE', False), \
+                patch.object(main, 'AuthenticationWindow') as core, \
+                patch('views.api_application.APIAuthenticationWindow') as api:
+            self.assertIs(main.create_authentication_window(), api.return_value)
+        api.assert_called_once_with(None, relay_origin=None, local_config=None)
+        core.assert_not_called()
+
+
+class UnconfiguredApplicationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def wait(self, predicate):
+        deadline = monotonic() + 5
+        while not predicate() and monotonic() < deadline:
+            QTest.qWait(5)
+        self.assertTrue(predicate())
+
+    def test_production_without_settings_never_initializes_access_and_exits_without_core(self):
+        import main
+        factory = Mock(side_effect=AssertionError('API initialization forbidden without settings'))
+        home = Mock(side_effect=AssertionError('Home forbidden without access'))
+        with patch.object(QApplication, 'quit'), \
+                patch.dict(main.os.environ, {}, clear=True), patch.object(main, 'DEVELOPMENT_MODE', False), \
+                patch.object(main, 'AuthenticationWindow', side_effect=AssertionError('legacy root forbidden')), \
+                patch.object(main, 'ApplicationControlRuntime', side_effect=AssertionError('Core forbidden')), \
+                patch.object(main, 'request_safe_off') as safe_off, \
+                patch('views.api_application.APIClient', side_effect=AssertionError('API client forbidden')):
+            root = main.create_authentication_window()
+            try:
+                root._session_factory, root._home_factory = factory, home
+                root.show()
+                self.wait(lambda: root.phase == 'unconfigured')
+                self.assertIn('configurar', root.status.text())
+                self.assertIsNone(root.session)
+                self.assertIsNone(root.login_dialog)
+                self.assertIsNone(root.local_controller)
+                self.assertIsNone(root.get_authenticated_session_token())
+                self.assertTrue(root.local_button.isHidden())
+                self.assertTrue(root.retry.isHidden())
+                root._initialize()
+                self.assertEqual(root.phase, 'unconfigured')
+                factory.assert_not_called()
+                home.assert_not_called()
+                self.assertFalse(root._initializer.running)
+                self.assertFalse(root._cleaner.running)
+                main._shutdown_safely(root, reason='synthetic unconfigured exit')
+                self.wait(lambda: root.closed)
+                safe_off.assert_not_called()
+            finally:
+                root.request_exit()
+                self.wait(lambda: root.closed)
+                root.deleteLater()
+                QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+                self.app.processEvents()

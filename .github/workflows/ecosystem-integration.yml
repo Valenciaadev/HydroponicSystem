@@ -5,6 +5,9 @@ on:
     branches: [feature/db-v2]
     paths:
       - ".github/workflows/ecosystem-integration.yml"
+      - "main.py"
+      - "views/api_application.py"
+      - "tests/test_api_application.py"
       - "scripts/verify-ecosystem-integration.ps1"
       - "scripts/verify-contract-simulation.ps1"
       - "scripts/lib/process-output.ps1"

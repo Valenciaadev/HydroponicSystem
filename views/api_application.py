@@ -40,7 +40,7 @@ class APIAuthenticationWindow(QDialog):
 
     def __init__(self, config, *, relay_origin=None, session_factory=create_api_session,
                  home_factory=HomeView, local_config=None, local_client_factory=create_local_client):
-        if not isinstance(config, APIConfig) and not (config is None and isinstance(local_config, LocalReadConfig)):
+        if config is not None and not isinstance(config, APIConfig):
             raise ValueError('An explicit shared API configuration is required.')
         if local_config is not None and not isinstance(local_config, LocalReadConfig):
             raise ValueError('Explicit local recovery configuration required.')
@@ -50,7 +50,9 @@ class APIAuthenticationWindow(QDialog):
             CameraAPIConfig(config.base_url, config.site_key, relay_origin)
         super().__init__()
         configure_modal_window(self)
-        self.setWindowTitle('HydroBox — Acceso API' if config is not None else 'HydroBox — Acceso local')
+        self.setWindowTitle('HydroBox — Acceso API' if config is not None else
+                            'HydroBox — Acceso local' if local_config is not None else
+                            'HydroBox — Configuración pendiente')
         self.config, self.relay_origin = config, relay_origin
         self._session_factory, self._home_factory = session_factory, home_factory
         self.local_config, self._local_client_factory = local_config, local_client_factory
@@ -107,6 +109,12 @@ class APIAuthenticationWindow(QDialog):
                 or self.local_controller is not None):
             return
         if self.config is None:
+            if self.local_config is None:
+                self.phase = 'unconfigured'
+                self.status.setText('Falta configurar el acceso a HydroBox.\n'
+                                    'Configura la conexión al servidor o el acceso local de esta Jetson '
+                                    'para iniciar sesión.')
+                return
             self.phase = 'local_available'
             self.status.setText('Acceso local configurado. Elige recuperación local para leer esta Jetson.')
             return

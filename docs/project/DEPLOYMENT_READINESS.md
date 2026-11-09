@@ -1,6 +1,6 @@
 # HydroBox — Readiness de ecosistema y despliegue
 
-Actualizado: **2026-11-08**.
+Actualizado: **2026-11-09**.
 
 Este documento distingue la integración comprobable en desarrollo, la
 preparación del producto para un piloto y la operación real. No autoriza
@@ -90,11 +90,19 @@ doméstico. Inventario reportado, no inspección remota:
 Ampliación reportada para C02: Docker Engine29.9.2/Compose5.6.1, logs json-file
 10MB×3, backups diarios Proxmox y restauración aislada comprobada; sin servicios
 productivos ni publicación IPv4 entrante. Ruta elegida /srv/hydrobox con deploy,
-data, secrets y backup-staging. Candidato de infraestructura Web preparado y
-probado aisladamente en Web/infra; no desplegado ni autorizado en VM100 por ello.
-RPO1h/RTO8h son objetivos de aplicación aún por demostrar; Proxmox no sustituye
-backup/restauración consistentes de MariaDB. El usuario coordina servidor con GPT;
-no modificar ese entorno ni instalar SQLite Edge en Debian.
+data, secrets y backup-staging. Informe del operador2026-11-09: Laravel12,
+MariaDB11.4/Core12 y Nginx ya desplegados; tres contenedores healthy y
+http://127.0.0.1:18080/_c02/ready respondió status=ready/core=12 dentro de VM.
+Este informe sustituye el estado anterior de candidato sin desplegar; no es una
+inspección remota realizada aquí ni identifica el SHA Web instalado.
+Aplicación enlazada solo al loopback de VM: todavía SIN URL API HTTPS validada
+ni solicitudes/autenticación comprobadas desde Jetson. No usar ese loopback como
+URL de la Jetson ni inventar hostname/sitio o exponer puertos desde esta tarea.
+Respaldos MariaDB locales cifrados cada30min, monitor10min y correo verificados
+según informe; automatización de externos pausada. RPO1h/RTO8h siguen objetivos
+que requieren evidencia de recuperación de aplicación, sin deducirlos solo del
+cron o health. El usuario coordina servidor con GPT; no modificar ese entorno
+ni instalar SQLite Edge en Debian.
 
 Acceso confirmado por el usuario: Web y Mobile deben funcionar desde fuera de
 casa solo iniciando sesión, SIN instalar/activar VPN. Publicar aplicación/API

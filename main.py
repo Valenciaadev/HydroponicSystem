@@ -508,8 +508,8 @@ def create_authentication_window():
     """Explicit API/local settings; errors never select an implicit fallback."""
     config = APIConfig.from_environment(os.environ)
     local_config = LocalReadConfig.from_environment(os.environ)
-    if config is None and local_config is None:
-        return AuthenticationWindow()  # Transitional, unconfigured legacy path.
+    if config is None and local_config is None and DEVELOPMENT_MODE:
+        return AuthenticationWindow()  # Explicit development compatibility only.
     from views.api_application import APIAuthenticationWindow
     relay = os.environ.get('HYDROBOX_CAMERA_RELAY_ORIGIN', '').strip() or None
     return APIAuthenticationWindow(config, relay_origin=relay, local_config=local_config)

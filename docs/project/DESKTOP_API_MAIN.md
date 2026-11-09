@@ -18,10 +18,12 @@ existen ambos ajustes compartidos:
 
 No se modificó ninguna configuración real. Una configuración parcial/inválida
 falla antes de crear el root; un error de TLS/login/API no selecciona Core.
-Sin ambos ajustes sigue la entrada legacy previa, como compatibilidad temporal
-de una instalación aún no migrada. Esa ruta NO satisface B ni DEC-088 y conserva
-su comportamiento anterior de cierre. No presentar este corte como eliminación
-total del arranque Core. La ruta API no permite el bypass Admin de development.
+Sin ajustes API ni locales, production muestra ahora Configuración pendiente en
+el mismo root compartido: ningún login, sesión, cliente API o Core es creado.
+La compatibilidad legacy sin settings queda limitada a development explícito;
+no satisface B ni DEC-088 y conserva su cierre anterior. No es eliminación total
+del código Core/legacy. La ruta API no permite el bypass Admin de development.
+Ver DESKTOP_UNCONFIGURED_STARTUP.md y CURRENT_STATE para pruebas/CI de este cambio.
 
 La cámara usa opcionalmente `HYDROBOX_CAMERA_RELAY_ORIGIN` HTTPS. En B toma
 base/sitio/transporte de la sesión humana compartida, no las variables antiguas

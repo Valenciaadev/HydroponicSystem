@@ -1,5 +1,14 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Producción sin API/local selecciona ventana compartida Configuración pendiente,
+sin construir Core/API/Home ni sesión/órdenes; compatibility legacy solo con
+development explícito sin settings.121 focales Windows finales exit0 y Linux,
+render Ubuntu100/125 sin recortes. Invalid settings siguen fail-closed y rutas
+API/local válidas intactas. DESKTOP_UNCONFIGURED_STARTUP/CURRENT_STATE para CI.
+Jetson c47fcca+13 wheels PASS real, aún sin perfil/API/GUI nueva/cámara física.
+Servidor reporta Laravel/MariaDB11.4/Core12/Nginx healthy SOLO loopback VM;
+falta URL HTTPS/rutas/auth accesibles desde Jetson. No tocar VM ni inferir sitio.
+
 Fixture Gst carga GI en worker real, no antes de asyncio. READY3s conserva
 semántica listener; barrera prueba telemetría cero sin bloquearse mientras espera
 carga; primer cuadro frío10s separado de expiración<=1s intacta.19 locales PASS

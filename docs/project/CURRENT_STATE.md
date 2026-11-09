@@ -1,5 +1,323 @@
 # HydroBox — Estado actual
 
+## Producción sin configuración — checkpoint de publicación2026-11-09
+
+Cambio mínimo main/APIAuthenticationWindow: producción sin API/local usa estado
+unconfigured de root compartido, texto claro y Salir; no login/API/Core/Home ni
+OFF. Development explícito sin settings conserva legacy. ConfigAPI/local válidos
+y validación inválida no cambian. No editor de configuración, cuentas/sitios/URL/
+sockets ficticios, DB, contrato o captura. Ecosystem trigger ahora incluye Main,
+root API y sus tests para verificar realmente este arranque, no solo package.
+
+Pruebas finales:121 focales Windows PASS20.219s EXIT0,121 Linux PASS25.056s EXIT0.
+Incluye factories prohibidas, token/login/local ausentes, salida sinOFF, selector
+production/development y regresiones API/local/packaging. Prueba unconfigured en
+fixture propia sin Home/API ajenos, mocks mantenidos hasta DeferredDelete.
+Corridas Windows iniciales121 OK pero exit -1073741819 conservadas en logs
+focused/diagnostic; baseline119 EXIT0 y aislados1/26 EXIT0. No ocultar fallo ni
+atribuir causa nativa de producto no demostrada. No despliegue aún de este ajuste.
+Snapshot unconfigured-startup-final-20261109.tar (856 hashes); log Linux final,
+Windows-final y renders con fuentes Ubuntu en .artifacts. HydroBox100/Grafito125
+visualmente completos, textos/botón legibles/sin recortes; render/exit PASS.
+Windows offscreen sin fuentes no se usó para cambiar tema ni aceptar diseño.
+
+Estado usuario Jetson: paquete c47fcca instalado y receiver13 pins/RGB1280x720
+PASS en su Jetson, config_exists=false/api=absent/local=absent/override=false.
+Monitor disponible; inicialmente SSH. No Python ausente: comandoSSH ejecutóbien.
+No repetir versiones/instalaciónvenv. GUI nueva requiere paquete nuevo; metadata
+CI usa0.1.0+ci igual al instalado: identificar porSHA/checksum y proponer apt
+--reinstall explícito, conservar kit/.deb c47fcca para rollback. No mutar zip viejo.
+
+Servidor informe9nov: servicios Laravel12/MariaDB11.4/Core12/Nginx healthy SOLO
+loopback VM; falta URL HTTPS/rutas/auth accesibles desde Jetson. No pedir URL otra
+vez hasta que el operador la prepare ni tocar VM/puertos. Readiness actualizado,
+backup30min/monitor10min/correo son reportados; no se auditaron ni acreditanRTO.
+A19–A21 después Desktop, #27/Nano/HIL/servicios locales/perfil cámara pendientes.
+
+Unidad revisada para commit/push ordinario autorizado feature/db-v2 (NO main).
+Guardar SHA remoto/CI propia al publicar. No nuevas credenciales/DB ni acceso a
+hardware. Web/infra untracked preexistente/Mobile preservados. No asumir CI verde
+por c47fcca anterior. No repetir Root completo local tras focales si CI cubre el
+nuevo SHA y no aparecen más fallos; esperar CI y preparar artefacto de actualización.
+
+## Servidor reportado operativo localmente — 2026-11-09
+
+Usuario transmitió informe de GPT/operador: Proxmox9/DellVostro470, VM100
+Debian13.7 192.168.0.17, Docker/Compose, Laravel12+MariaDB11.4/Core12+Nginx,
+tres contenedores healthy; /_c02/ready en127.0.0.1:18080 devuelve ready/core12.
+Aplicación enlazada SOLO loopback de VM, SIN URL API HTTPS accesible/validada
+Jetson; pendientes enlace seguro/HTTPS/rutas/autenticación/pruebas reales.
+NO configurar ese127.0.0.1 como API en Jetson. No pedir URL de nuevo hasta que
+informe enlace preparado; sitio real/credenciales/provisión siguen pendientes.
+Respaldos locales MariaDB cifrados30min, monitoreo10min, correo verificado
+reportados; externos pausados. No se auditó VM ni verificóRPO/RTO aquí. Se
+actualizó readiness para no decir que VM sigue sin desplegar; no tocar servicios
+ni Web/infra preexistente. SHA Web instalado en VM no fue informado.
+
+Unidad local en curso: startup productivo sin settings→root compartido sin
+configuración (no legacy), sinAPI/sitios/sockets falsos; development anterior
+explícito preservado.121 casos finales Windows PASS20.219s con exit0. Prueba
+unconfigured ahora usa fixture GUI propia sin fixture Home/sesión API ajena y
+mantiene mocks hasta drenar DeferredDelete. Corridas previas121 OK pero exitAV
+Windows (-1073741819) y diagnóstico sin framePython se conservan; baseline119
+exit0 y caso1/API26 exit0 contrastados. No atribuir esos AV a una causa de runtime
+no demostrada. Linux inicial121 PASS17.804s; verificación final/render aún31712.
+Capturas Windows offscreen sin fuentes/texto, no usarlas para aceptar diseño;
+render Linux con fuentes Ubuntu pendiente. No modificar temas para ese artefacto.
+Pregunta API respondida por informe arriba. Reanudar desde unidad sin perder
+scope ni instalar código parcial en Jetson. Cliente c47fcca+SDK ya comprobados
+allí, no repetir creación de venv. No commits de esta unidad aún.
+
+## Resumen real sin acceso configurado — 2026-11-09
+
+Operador ejecutó summary por SSH: config_exists=false,api=absent,local=absent,
+user_launcher_exists=false,graphical_terminal=false. /usr/bin/python3 FUNCIONA;
+el error al escribir en terminal gráfica no acredita intérprete faltante, usar
+comandos en una línea al comprobar allí. No repetir summary completo por SSH:
+false de graphical_terminal es esperado y no prueba fallo deQt/cámara.
+
+Corregir defecto acotado de producción: default sin API/local aún elige legacy.
+Diseño DESKTOP_UNCONFIGURED_STARTUP.md: misma APIAuthenticationWindow admite
+estado sin configurar (ningún login/worker/API/Core), production lo selecciona;
+development explícito sin settings conserva compatibilidad. API/local válidos e
+inválidos no cambian. Sin URLs/sockets ficticios ni credenciales/migraciones.
+Pregunta async pendiente: si ya hay una API accesible desde Jetson y su URL sin
+secretos, o servidor continúa sin servicios. No asumir despliegue reciente.
+No bloquea implementar/probar ventana de configuración pendiente.
+
+Jetson cliente+13 wheels/decoder sintético ya PASS real; no recrear venv/reinstalar
+c47fcca mientras se desarrolla. Main remoto fue actualizado por usuario a c47fcca;
+aquí seguir feature/db-v2 y preservar contexto local. Kit inalterado, no publicar
+nueva versión del mismo zip ni sobrescribir artefacto de rollback. CI/paquete de
+nuevo SHA debe verificarse antes de proponer reinstalación (metadata CI usa mismo
+0.1.0+ci, distinguir porSHA/checksum). A19–A21 después Desktop, Nano/HIL pendientes.
+Cuota inicial88% restante5h/36% semana; continuar dentro de autorización normal.
+
+## Receiver opcional confirmado en Jetson REAL — 2026-11-09
+
+Operador creó venv privado de fkppl ~/.local/share/hydrobox/camera-runtime-py310,
+instaló13 wheels del kit SIN red/compilación usando lock --require-hashes, y corrió
+verificador INSTALADO con /usr/bin/python3. JSON recibido status ok,
+installed-recvonly-synthetic,aarch64,Python3.10.12,glibc2.35,Qt5.15.3,13 pins,
+synthetic_frame1280x720. Ya está probado en SU Jetson; no repetir instalación,
+venv creador/pip/consulta de versiones. No equivale a vídeo físico ni permisos.
+Cliente0.1.0+ci arm64 ya instalado y simulación/checksums previamente confirmados.
+
+Usuario preguntó si conectar cámara: todavía no hace falta para SDK/UI. Pregunta
+async sobre monitor respondida: SOLO SSH ahora, puede conectar monitor. Indicado
+conectar monitor/iniciar escritorio fkppl para la ventana, sin cámara/Nano aún.
+No forzar DISPLAY=:0, sudo GUI ni Xauthority por inferencia.
+
+Auditoría main/launcher: sin APIConfig y sin LocalReadConfig se selecciona aún
+AuthenticationWindow legacy (ruta transicional). Template instalado no configura
+API/local; no abrir automáticamente con configuración desconocida ni inventar
+API inválida/sockets/credenciales solo para mostrar UI. Siguiente consulta SOLO
+resumen de presencia/validez de configuración instalada y presencia de override
+menú, sin valores/secretos ni DB/red. Helper local .artifacts/jetson-ui-config-
+summary.py importa solo config/parse dotenv y reporta JSON bool/estados, no Main.
+Debe correrse en terminal del escritorio fkppl al conectar monitor; evitar pedir
+contenido .env/contraseñas. Helper validado con3 casos locales: ausente, API válida
+y API incompleta; JSON solo presencia/validez, sin URL ni canario de secreto.
+Log .artifacts/jetson-ui-config-summary-check-20261109.log. Propuesto copiar helper
+por scp a ~/Projects (igual que kit anterior) y ejecutar con PYTHONPATH vendor/app
+INSTALADOS. Lectura solamente; no crea .env ni cambia sesión/menu. Aún no recibido resultado ni creado override del menú.
+Después seleccionar perfil API/local REAL y preparar override solo si no existe;
+preservar configuración actual. Core/cámara roles/provisión/servicios/CLI físicos
+siguen gates, Nano/sensores/firmware pendientes, A19–A21 después Desktop/#27 OPEN.
+
+Nada ejecutado remotamente por agente, ninguna captura/GUI/DB aquí. Solo
+CURRENT_STATE local modificado; kit y CI c47fcca inalterados SUCCESS; sin nuevo
+commit/push ni suites repetidas. Cuota93% restante5h/37% semana, sin pausa de cuota.
+
+## Cliente instalado en Jetson por operador — 2026-11-09
+
+Operador ejecutó apt-get install del .deb c47fcca ya verificado. Salida:
+Unpacking/Setting up hydrobox-desktop0.1.0+ci,0 upgraded/1 new/0 removed.
+Consulta posterior confirma hydrobox-desktop0.1.0+ci arm64 install ok installed.
+YA instalado; no volver a pedir instalación, simulación o dpkg-query inicial.
+Aviso N de _apt sin acceso al archivo local en home: apt hizo adquisición como
+root; no fue fallo de instalación según dpkg. No cambiar permisos del home ni
+hacer autoremove para eliminar ese aviso. Postinst solo índices de escritorio.
+
+Siguiente paso de operador preparado, AÚN SIN resultado: venv de fkppl nuevo y
+privado ~/.local/share/hydrobox/camera-runtime-py310, system-site-packages para
+PyQt del sistema; pip --isolated --no-index desde13 wheels del kit ya extraído,
+con hashes/only-binary y --ignore-installed DENTRO del venv (guard sys.prefix).
+Comparar lock extraído/instalado antes. No descarga nueva ni sudo pip. Script local
+.artifacts/jetson-install-receiver-extra-c47fcca.sh, a entregar como bloque SSH;
+no ejecutado aquí ni en Jetson por el agente. No sobrescribir directorio existente.
+Después ejecutar verificador instalado con /usr/bin/python3 y PYTHONPATH del extra.
+Esperar JSON status ok/13 pins/RGB1280x720/aarch64/3.10.12/glibc2.35. Solo prueba
+sintética; no GUI/red/IPC/captura/serial/DB. Si falla, conservar salida/venv y revisar,
+no repetir bloque creador ni borrar carpetas automáticamente.
+
+Aún pendientes entorno opcional real/override del menú/configuración API/local,
+roles/provisión Core/cámara, Nano/inventario/firmware/HIL. No afirmar vídeo físico
+por instalar cliente. A19–A21 después Desktop, #27 OPEN. Kit/CI c47fcca intactos,
+no cambios producto/commits/push ni suites repetidas. CURRENT_STATE queda local.
+Cuota94% restante5h/37% semana, sin pausa por cuota; siguiente depende de salida
+real del operador. VM100/Web/infra/Mobile no tocados.
+
+## Preinstalación Jetson comprobada por operador — 2026-11-09
+
+Usuario copió ZIP y script a /home/fkppl/Projects y ejecutó preinstall. Reportó
+SHA del ZIP y18 archivos internos OK. Extracción completa en
+/home/fkppl/Projects/hydrobox-jetson-check-c47fcca; NO volver a ejecutar script
+original que exige carpeta nueva. apt-get -s resolvió paquete ARM64 local:
+0 upgraded,1 newly installed(hydrobox-desktop0.1.0+ci),0 to remove,0 not upgraded.
+No dependencias adicionales necesarias según esa salida. Texto autoremove es
+informativo de paquetes existentes; no ejecutar limpieza como parte de esta tarea.
+
+Siguiente paso propuesto al operador: instalar SOLO cliente con apt-get install
+del .deb ya verificado, manteniendo confirmación interactiva apt, y después
+consultar dpkg-query status/version/arch. No se ejecutó aquí instalación en Jetson
+ni se recibió aún resultado real; no marcar paquete instalado por simulación.
+Postinst revisado: refresca catálogos desktop/iconos, sin iniciar app/servicios.
+Después de instalación confirmada preparar venv de usuario con wheels del kit
+SIN nueva descarga, y comprobar receptor sintético; no abrir GUI/API/hardware
+por instalar. Sin migraciones/secretos/Core/firmware ni cambios VM100.
+
+No cambios de producto/Git/push ni suites repetidas. CURRENT_STATE local actualizado;
+kit c47fcca inalterado, CI propias SUCCESS anteriores conservadas. Main publicado
+por usuario ya confirmado en mismo SHA; trabajo aquí sigue feature/db-v2. Nano y
+sensores aún sin inventario; A19–A21 después Desktop y #27 abierta.
+Cuota consultada96% restante5h/37% semana; no pausa por cuota. Esperar salida del
+operador de instalación para el siguiente paso, sin volver a pedir preinstall.
+
+## Datos de instalación recibidos — 2026-11-09
+
+Usuario ejecutó en Jetson ~/Projects/HydroponicSystem: fetch, checkout feature/db-v2,
+y después cambió a main e hizo merge fast-forward d4bcc0b→c47fcca y PUSH a main.
+Confirmación read-only git ls-remote desde esta estación: origin/main y
+origin/feature/db-v2 ambos c47fcca00a33419729512aed6d94d2e8673d5cd9. No conflictos
+reportados ni commit de merge distinto. Es acción del usuario; no revertir,
+replicar merge ni modificar main aquí. Esta estación sigue en feature/db-v2;
+autorización ordinaria de trabajo/push sigue solo esa rama, no main.
+
+Respuesta correcta dpkg-query (tras intento con nombre de repo) confirma:
+-hydrobox-desktop NO instalado; tener checkout no equivale a paquete instalado.
+-python3-venv3.10.6-1~22.04.1 arm64 instalado, no pedir instalarlo de nuevo.
+-HOME en /dev/nvme0n1p1 de233G,25G usados,196G disponibles12%; espacio suficiente
+ para paquete/extra. Python3.10.12/glibc2.35/UID1000/grupos recibidos se conservan.
+Ya no pedir dpkg-query/df ni versiones anteriores. Nano/sensores aún pendientes.
+
+Preparación concreta de instalación NUEVA: kit ya entregado e INALTERADO,
+checksum e4d49d80b4da3dc9aba990d73e6daaaa0520b1d67fa3c44d623cf43a19017b49
+recalculado y coincide. Instrucciones locales .artifacts/JETSON_PREINSTALL_c47fcca.txt
+y script jetson-preinstall-c47fcca.sh: copiar zip a ~/Projects, guardas UID/arch y
+carpeta nueva, SHA del zip, extracción separada del checkout,18 SHA internos y
+apt-get -s install del .deb. SOLO preparación/lectura de propuesta apt; no sudo,
+instalación, GUI, DB, secretos, Core/cámara/hardware. Falta salida apt simulada
+para revisar dependencias concretas antes de intervenir en Jetson. No crear
+instalador automático ni volver a empaquetar kit ya entregado con el mismo nombre.
+
+Kit/CI de c47fcca siguen vigentes SUCCESS; no repetir suites/CI porque no cambió
+producto. No commits/push nuevos en este paso documental. CURRENT_STATE queda
+local para continuidad; Web/infra preexistente y Mobile intactos. A19–A21 después
+Desktop, #27 OPEN. Cuota inicial99% restante5h/38% semana; no pausa de cuota.
+
+## Checkpoint final: receptor Jetson preparado — 2026-11-09
+
+Cuota final 44% restante5h/38% semana; no umbral de pausa alcanzado.
+
+HEAD/origin c47fcca00a33419729512aed6d94d2e8673d5cd9; commits nuevos0f20947
+(receptor/guía/lock/verificador) y c47fcca (fixture worker/barrier) PUBLICADOS con
+contexto previo a cada push. CI PROPIAS FINALES de c47fcca ambas SUCCESS:
+-Ecosystem42590744715:1127Edge34.142s,2452Root179.280s, Mobile BUILD SUCCESSFUL
+ 6m22s,9 pasos passed en evidencia estructurada. Web8e1dc41252a969bfa11b96915d79e1c2c59e67a4
+ y Mobile196229be074f44ecd33f9e4022531ff7f96438a6 fijados por workflow (no cambiar
+ HEAD local Mobile3fc51e2). JSON/log jetson-receiver-final-ecosystem-ci-20261109,
+ evidencia en subdirectorio final-ecosystem-evidence.
+-Package42590744663: AMD64/ARM64 SUCCESS, verificador INSTALADO /usr/bin/python3
+ 3.10.12/glibc2.35,13 pins+RGB1280x720.8 E2E por perfil12.713s/12.671s; Qt AMD
+ 5.15.2/ARM5.15.3. JSON/log jetson-receiver-final-package-ci-20261109 guardados.
+URLs https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42590744715
+ y https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42590744663
+Padre0f20947 general42589001866 SUCCESS pero package42589002004 FAILURE ARM READY
+(antes de worker fixture), conservado. Históricos3bda6af CI general descarga504
+siguen documentados, no fueron reescritos/ocultados. No se elevaron deadlines de
+permiso/seguridad ni timeout global CI.
+
+KIT FINAL LOCAL CREADO y verificado, no instalado ni publicado como release:
+.artifacts/hydrobox-jetson-receiver-c47fcca-py310-arm64.zip
+76,667,570bytes, SHA256
+e4d49d80b4da3dc9aba990d73e6daaaa0520b1d67fa3c44d623cf43a19017b49.
+Contiene paquete ARM64 de ESTE run,13 wheels exactos47,121,800bytes, lock hashes,
+guía, README/METADATA ySHA256SUMS. ZIP CRC y18 hashes de archivos PASS; extracción
+Linux temporal+sha256sum -c SHA256SUMS PASS (kit-linux-verify-20261109.log).
+Manifest .artifacts/jetson-receiver-kit-manifest-20261109.json.
+Paquete29,527,262bytes artifact13661263643, checksum y6 hashes fuente/paquete en
+candidate-c47fcca-arm64-manifest.json e inspection.json. Sin credenciales/.env/
+SQLite/Edge/firmware; no SDK auto-instalado en .deb. No instalar una compilación
+por nombre0.1.0+ci solamente; usar SHA/run/checksum del manifest.
+
+Usuario ya confirmó Jetson Python3.10.12/glibc2.35, fkppl UID/GID1000 y grupos;
+no volver a pedirlos. Cumple perfil declarado y CI nativa coincide, pero no hubo
+carga/GUI/hardware real en SU Jetson. Guía DESKTOP_JETSON_RECEIVER_PREPARATION.md
+prepara venv aislado+PYTHONPATH al launcher existente, override por usuario y
+rollback sin borrados. Activar venv no cambia /usr/bin/python3 del launcher.
+Prueba manual instalada es sintética/read-only, no provisiona login ni abre
+cámara/red/IPC/serial/DB. Nada instalado/configurado en Jetson o VM100.
+
+SIGUIENTE necesita respuesta pendiente async: dpkg-query de hydrobox-desktop y
+python3-venv, y df -h HOME para concretar instalación/upgrade/rollback sin asumir
+estado. El kit queda disponible; contrastar los datos y comandos de la guía
+antes de intervenir, con la autorización de instalación correspondiente. Inventario
+Nano/chip/sketch/sensores/conexiones/calibración aún pendiente del operador.
+No elegir firmware/pines/serial ni activar cargas. Core/cámara requieren roles
+separados; no asignar UID1000 de fkppl a servicios. CLI físico/HIL/relay/servicios
+siguen gates; .deb no instala Core ni firmware. A19–A21 después Desktop; #27 OPEN.
+
+Solo CURRENT_STATE modificado LOCALMENTE tras push para guardar este resultado;
+no push documental adicional. Todos los tests/containers propios drenados,
+monitores91873 y27213 terminados (último exit0), no jobs locales/CI pendientes
+de esta unidad. DB dev preexistente no tocada. Web/infra untracked preexistente
+intacto, Mobile limpio. No pausa manual/de cuota; siguiente tramo depende de
+los datos de instalación y hardware. Leer cuota/este corte antes de reanudar,
+preservar contexto y no repetir suites ya pasadas ni CI históricas automáticamente.
+
+## Paquete final aprobado y descargado — 2026-11-09
+
+c47fcca00a33419729512aed6d94d2e8673d5cd9 remoto exacto; package42590744663
+SUCCESS AMD64/ARM64. Verificador INSTALADO PASS ambas, /usr/bin/python3.10.12 y
+glibc2.35;13 pins/RGB1280x720. ARM Qt5.15.3, AMD Qt5.15.2.8 E2E finales por perfil
+ARM12.671s/AMD12.713s, incluye loader retenido mientras Core lee cero y cierre
+independiente. Log jetson-receiver-final-package-ci-20261109.log y JSON guardados.
+Ecosystem42590744715 aún en curso: no atribuirle verde de0f20947.
+Padre0f20947 Ecosystem42589001866 SUCCESS:1127Edge44.939s,2452Root279.344s,
+Mobile BUILD SUCCESSFUL9m6s. Package padre FAILURE ARM READY sigue documentado.
+
+Candidato cliente ARM64 descargado/inspeccionado sin instalar:
+.artifacts/candidate-c47fcca-arm64/hydrobox-desktop_0.1.0+ci_arm64.deb,
+artifact13661263643,29,527,262bytes, SHA256
+834f5df76a173acd346ee45865aacddd25e18aaff56398de98ff3db8ff302dcf.
+Seis hashes fuente/paquete cotejados: codec/decoder/playback, verificador, lock y
+fixture; metadata arm64, sin Edge/firmware/.env ni runtime PyAV/aiortc auto-instalado.
+Manifest/inspection/artifacts JSON candidate-c47fcca-arm64 guardados en .artifacts.
+
+Kit c47fcca todavía NO creado: helper build_receiver_kit.py retarget c47fcca y
+runs42590744663/42590744715, exige package SUCCESS y general COMPLETED antes de
+crear zip exclusivo con13 wheels, paquete, guía, metadata ySHA256SUMS. No sobrescribe
+kit anterior. Resta esperar general, construir/comprobar zip y guardar resultado.
+Monitor final27213 vivo; padre91873 drenado exit1 por fallo package conocido.
+Pregunta dpkg-query/espacio Jetson sigue pendiente; nada instalado allí ni en
+servidor; Nano/inventario aún pendientes y A19–A21 detrás Desktop.
+
+## Publicado ajuste de fixture — 2026-11-09
+
+c47fcca00a33419729512aed6d94d2e8673d5cd9 PUBLICADO, push exit0/ls-remote exacto.
+CI propias EN CURSO: Ecosystem42590744715 y Linux package42590744663.
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42590744715
+https://github.com/Valenciaadev/HydroponicSystem/actions/runs/42590744663
+Monitor27213, log jetson-receiver-final-ci-watch-20261109 y JSON final-{perfil}.
+No usar resultados del padre. Ver unidad siguiente
+para19 casos/alcance/cambio solo tests. 0f20947 general42589001866 SUCCESS final; log parent-ecosystem-ci-final guardado.
+Monitor91873 terminado exit1 por package42589002004 FAILURE registrado, no está
+vivo. c47fcca package ARM64 SUCCESS, AMD64 sigue en curso; general por terminar.
+No atribuir al SHA nuevo la integración verde del padre. Kit nuevo debe usar SHA c47fcca
+solo cuando su package SUCCESS e inspección propia, no el artefacto del padre.
+No cambios Jetson ni servidor. dpkg-query/espacio aún pendientes del usuario.
+
 ## Fixture de carga GStreamer corregido — checkpoint2026-11-09
 
 CI propia0f20947: package42589002004 FAILURE global: AMD64 SUCCESS; ARM64
