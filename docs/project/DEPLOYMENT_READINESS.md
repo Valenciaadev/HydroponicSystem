@@ -1,5 +1,21 @@
 # HydroBox — Readiness de ecosistema y despliegue
 
+## Verificación real de acceso privado — 2026-11-09
+
+Intervención autorizada por el propietario: Debian y Jetson unidas a Tailscale,
+HTTPS privado habilitado y política acotada guardada por el propietario. Desde
+Jetson: certificado válido sin-k, ready200/Core12, me401, loginvacío422 y login200;
+transporte del Desktop instalado también reconoce401/422. DB/FPM privados.
+Desktop de Jetson configurado para la misma API con backup0600, conservando SDK.
+Cuenta administradora y membresía creadas; el propietario debe establecer su
+contraseña y completar primer acceso. No se acredita login válido por los probes.
+
+Runbook: SERVER_PRIVATE_API_ACCESS.md. Lo anterior sustituye los pendientes
+históricos de enlace privado de este documento, NO los de publicación pública,
+SMTP de aplicación, respaldos externos, Edge/MQTT, medios o aceptación física.
+No declarar HD-023/piloto/#27 terminados por HTTPS privado. No nuevas migraciones,
+firmware o servicios físicos en esta intervención.
+
 Actualizado: **2026-11-09**.
 
 Este documento distingue la integración comprobable en desarrollo, la

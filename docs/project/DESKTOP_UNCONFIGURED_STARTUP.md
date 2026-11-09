@@ -55,3 +55,13 @@ aceptación visual ni provocó cambios de temas.
 El informe del servidor confirma servicios locales, pero aún ninguna API HTTPS
 validada desde Jetson. No utilizar como API de Jetson el ready loopback de VM.
 Este cambio solo habilita una ventana honesta de configuración pendiente.
+
+## Comprobación en la Jetson del operador
+
+El 9 de noviembre el usuario aportó fotografía de la aplicación instalada: el
+helper verificó los hashes de Main y la raíz compartida, el log confirmó modo
+production y la ventana mostró el aviso completo con Salir. Se confirma apertura
+gráfica nativa del cliente d8afdc3, conservando el runtime opcional existente.
+La foto no acredita cierre limpio, login, API accesible ni cámara/sensores físicos.
+La ausencia de configuración sigue siendo el estado esperado hasta preparar el
+acceso real. No repetir instalación ni usar development para omitir el aviso.

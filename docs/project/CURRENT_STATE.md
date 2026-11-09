@@ -1,5 +1,469 @@
 # HydroBox — Estado actual
 
+## Checkpoint de conectividad privada y cliente — 2026-11-09
+
+Conectividad privada y configuración Desktop completadas/verificadas. Transporte
+HTTPSJSONTransport INSTALADO en Jetson devuelve APIError unauthorized401 e
+invalid_response422 según contrato, sin enviar credenciales. No solo prueba curl.
+Summary instaladoapi=valid/local=absent/launcher=true, config0600+backup600,
+SDK intacto. Cuentaadmin+membresía existen; lectura segura posterior indica
+single_active_admin=true,password_established=false,reset_records_remaining=1.
+Se espera acción privada del propietario mediante pregunta async (enlace60min
+root0400,vence18:49CDMX9nov); no leerlo ni reemitirlo por chat ni pedir password.
+GUI/login legítimo se validarán al establecerla y abrir el menú HydroBox de Jetson.
+
+Runbook operativo sin secretos SERVER_PRIVATE_API_ACCESS.md añadido. Incluye
+paths/alcance/probes/rollbacks y límites reales: externoWeb/Mobile, SMTP aplicación,
+backup offhost, Edge/cámara/HIL permanecen pending. El propietario ya autorizó
+siteid y DNSJetson; no repetir esas preguntas. No más código de producto cambiado
+respecto d8afdc3. Cambios Git de este checkpoint SOLO documentación propia, no
+incluir Web/infra preexistente untracked ni copiar artefactos con datos reales.
+Revisar diff/sintaxis y ausencia de secretos en líneas nuevas, luego commit/push
+documental normal autorizado, guardar SHA remoto. No repetir suites por Markdown.
+
+## Desktop Jetson configurado para API privada — 2026-11-09
+
+Aplicado configurador en Jetson como fkppl/UID1000 tras consentimiento específico
+para site. SHA scriptd47f4050 comprobado; conserva bytes previos en backup0600
+~/.config/hydrobox/desktop.env.before-private-api-20261109. Solo añade URLHTTPS
+/api/v1 y HYDROBOX_API_SITE_KEY existente (no se muestra ni guarda en repo).
+Config nueva0600. Runtime opcional permanece intacto; no pip/venv/package nuevo.
+Creado override de usuario ~/.local/share/applications/hydrobox-desktop.desktop
+mismoID/NombreHydroBox: production+PYTHONPATH runtime existente+/usr/bin/launcher.
+No se inicióGUI por SSH ni se forzóDISPLAY; debe cerrar aviso antiguo y abrir
+HydroBox desde menú del escritorio. No usar viejo jetson-ui-check sin-config.
+
+Resumen INSTALADO posterior:config_exists=true/api=valid/local=absent/
+user_launcher_exists=true/graphical_terminal=false esperadoSSH. No es evidencia
+de login válido todavía. HTTP por TLS/DNS desde Jetson ya200ready/core12,
+401me/422loginvacío/200login. Ahora se comprueba además transporte HTTPSJSON
+real del paquete instalado; no leer password/token del dueño para esa prueba.
+
+Passwordsetup protegido generado23:49:03UTC9nov,vence00:49:03UTC10nov (=18:49CDMX
+9nov). Dueño tiene pregunta con comando para leerlo él mismo. Esperar su respuesta
+y verificar solo estado(account_version>1 y token consumido), nunca password/link.
+No regenerar archivo ni resetearadmin a ciegas si se interrumpe. Servicios VM3healthy,
+tailscaled enabled, Servebg privado sinFunnel, DB/FPM no publicados. No reboot/HIL.
+
+## Setup de contraseña protegido y sitio autorizado — 2026-11-09
+
+Usuario aprobó explícitamente leer SOLO site del servidor y guardarlo para
+Desktop Jetson. Leído mediante bootstrap Laravel sin exportarlo al chat; valor
+solo en memoria temporal de orquestación para configurar HYDROBOX_API_SITE_KEY.
+No leer deviceid/DBpassword/tokens ni repetir permisos ya autorizados.
+
+Fixture password-setup final26checks PASS,26/26 lista en
+.artifacts/server-private-api-20261109/password-setup-fixture-results.json,
+terminó23:43:26UTC. Cubre HTTPS/expiry60, solo hashDB, consumo único con broker,
+account_version incrementada y rechazo de volver a inicializar tras passwordset;
+incluye bootstrap rollback/backup/restore en DB efímera. No datos reales allí.
+
+EJECUTADO helper real en VM (SHAs de2fuentes comprobados). Enlace generado SOLO
+en archivo root0400 /root/hydrobox-prep-20261109/admin-password-setup-url.txt.
+No valor/link/token exportado al agente/chat/Git. Meta segura en mismo directorio
+admin-password-setup-meta.json. Creado2026-11-09T23:49:03Z, vence00:49:03UTC10nov
+(18:49:03CiudadMéxico9nov). Pregunta async entregó al propietario comandos SSH+
+sudo cat para leer él mismo, abrir formulario y establecer password sin compartir.
+NO leer ese archivo mediante herramientas. No ejecutar helper de nuevo porque
+existen archivos y debe inspeccionarse estado/caducidad. No repetir alta admin.
+
+Configurador Jetson genérico probado en HOME Linux efímero/UID1000/sinred:
+dotenv parsea2campos, conserva datoajeno/backupbyteigual, launcherlegible,
+repetición no duplica. Sin reinstalar SDK. Se copia script a
+/home/fkppl/Projects/configure-jetson-api-20261109.py, hashd47f4050..., y se aplica
+URLprivada/api/v1 + site autorizado. Ver resultado siguiente de ejecución y
+summary antes de declarar aplicado. Menúusa override mismoIDhydrobox-desktop
+con PYTHONPATH del runtime opcional ya instalado, production, no GUI forzada.
+Script viejo jetson-ui-check-d8afdc3.sh es SOLO prueba sinconfig y ya no sirve
+como launcher normal tras configurarAPI. Para usuario: cerrar aviso anterior y
+abrir HydroBox desde menú una vez termine passwordsetup; no forzarDISPLAY.
+
+## HTTPS real desde Jetson confirmado — 2026-11-09
+
+Usuario guardó política fusionada. VM recibe1regla de filtro y rules_availabletrue.
+Laptop GETHTTPS /_c02/ready200/core12/TLSverify0. Jetson con DNS normal y SIN-k:
+ready200/core12, TLSverify0,time_appconnect5.131983s; /api/v1/me401, POSTauth/token
+vacío422, /login200, todos TLSverify0. Bloqueo TCP central RESUELTO por política
+aplicada por propietario, no por abrir puertos públicos. No afirmar login válido
+ni operación física por estos probes. URL privada https://hydrobox.tailcf7397.ts.net.
+
+Preparado initial-password-setup.php genérico, sin email/contraseña reales.
+Usa broker Laravel existente para ÚNICO admin activo con account_version1,
+retornaURL/expiry solo para almacenamiento protegido dentro de VM. NO ejecutar
+con stdout al chat ni abrir el enlace como agente. Dueño lo leerá en su terminal.
+Fixture aislado rehearse-password-setup en ejecución; registrar resultado antes
+de ejecutar helper real. Cuenta+membresía ya existen; no repetirbootstrap.
+Pregunta async para leer únicamente site existente y escribirlo en configuración
+Desktop Jetson sigue pendiente: revisión previa bloqueó extracción deidentificadores.
+No deviceKey/password/token trasladados. Sesiones SSH47391/92749 siguen vivas.
+No nuevas acciones CUA: navegadorguard anterior no permitió verificarURL.
+
+Siguiente: concluir fixture/setup seguro y pedir al dueño que establezca su
+contraseña en formularioHTTPS. Configurar Desktop cuando autorice siteid, sin
+modificar venv/cámara/Edge/Arduino. Público Web/Mobile sin VPN aún pendiente.
+
+## Política central recibida y fusión preparada — 2026-11-09
+
+Usuario entregó JSON real: hosts admin-laptop100.113.226.19/proxmox-host100.87.157.74;
+único grant laptop->PVE TCP22/8006 y2 tests que preservan prohibición PVE80/443
+laptop y PVE->laptop22/445. Esto confirma por qué VM no recibía permiso443.
+
+Preparados en .artifacts/server-private-api-20261109/:
+TAILSCALE_POLICY_BEFORE_20261109.json (respaldo del JSON aportado),
+TAILSCALE_HYDROBOX_HTTPS.json (propuesta COMPLETA para pegar en panel).
+Añade aliases hydrobox-vm100.88.166.23/jetson-hydrobox100.73.5.85 y SOLO1grant:
+laptop+Jetson -> VM TCP443. Mantiene intactos2hosts/1grant/2tests originales.
+Añade2 tests: ambos aceptan VM443 y deniegan VM22/80/3306/9000; Jetson también
+rechaza PVE22/8006. SintaxisJSON/roundtrip y preservación exacta verificados.
+NO afirmar validación de Tailscale ni política aplicada; dueño debe Guardar en
+panel y comprobar tests del servicio. Evitar reemplazar con solo un fragmento.
+No navegaciones/inputs UI en esta unidad: control Brave acabó antes por guard
+que no pudo verificar URL, no insistir como workaround. No cuenta API de
+Tailscale ni token real solicitado/creado. No borrar política anterior.
+
+Siguiente: entregar JSON completo, propietario lo pega/guarda en Access controls
+y avisa. Después READ de filtro VM (antes vacío), HTTPS desde Jetson con DNS
+normal sin-k, ready200/core12, me401, auth inválido422, y /login200. URL privada
+https://hydrobox.tailcf7397.ts.net; no publicarla como Internet sin VPN.
+Administrador existe, setup de contraseña aún pendiente; no repetir bootstrap.
+#27 OPEN; ningún cambio adicional de servidor/Jetson o producción en esta unidad.
+
+## Corte seguro: política central bloquea HTTPS privado — 2026-11-09
+
+Unión VM y Jetson AUTORIZADA y CONFIRMADA Running/online en misma tailnet.
+VM:100.88.166.23, https://hydrobox.tailcf7397.ts.net (Serve configurado privado).
+Jetson:100.73.5.85; laptop100.113.226.19. DNSJetson true aprobado explícitamente
+y aplicado; nombre de VM resuelve correctamente. VM DNSfalse, RunSSHfalse,
+ShieldsUpfalse; no routes/exit-node/Funnel. PingTS directoLAN4ms PASS.
+
+BLOQUEO REAL comprobado: tailscale debug netmap devuelve PacketFilter=[] y
+PacketFilterRules=null (campos confirmados existentes). Ningún TCP443 llega al
+INPUT aceptador tailscale0 (contador0); tanto Jetson como laptop timeout TCP5s.
+No es evidencia de certificado inválido: NO hubo TLS handshake. No usar -k ni
+abrir router ni cambiar permisos globales como rodeo. Falta editor de política
+central del propietario. Pregunta async solicita SOLO grants/acls de
+https://login.tailscale.com/admin/acls para fusión exacta, no credenciales.
+Propuesta NO APLICADA en .artifacts/server-private-api-20261109/
+grant-https-private.fragment.json y PERMISO_HTTPS_PENDIENTE.md:
+permitir solo laptop+Jetson -> VM TCP443, preservando demás secciones.
+
+Backend REAL sigue saludable:3 contenedores healthy, /_c02/ready ready/core12,
+/api/v1/me sin auth401 y POST auth/token vacío422, probados por loopback. No
+atribuir esos resultados a conexión HTTPS desde Jetson (todavía bloqueada).
+Nginx listener18080 SOLO127.0.0.1, DB3306/FPM9000 no publicados. Overrides y
+APP_URL real aplicados (imagen Nginx/PHP conservadas, DB jamás recreada).
+APP_KEY/otras líneas secretas preservadas bytea byte, copia app.env ANTES en
+/root/hydrobox-prep-20261109/app.env.before-private-api root0400.
+
+Cuenta administradora + membresía real creadas en transacción usando email que
+el dueño proporcionó; no copiar correo a docs/Git. Password aleatorio descartado:
+NO hay contraseña inicial conocida/guardada. Falta setup con broker Laravel
+existente y un enlace que SOLO el dueño vea en su terminal segura cuando HTTPS
+funcione; no generar/mandar token/password por chat. No repetir alta ni resetear
+por reanudar. Fixture22 PASS cubrió rollback y duplicado, no fue DBproductiva.
+
+Backup se ejecutó de nuevo después de alta y servicios backup/backup-check
+success/exit0. Último checksum se consultó antes de cerrar. Copias externas siguen
+pausadas; no certificarRPO/RTO. Guard de espera DB180s instalado y validado, no
+probado aún con reinicio real. No parar/reiniciar VM/Proxmox para esa prueba ahora.
+
+NO quedó trabajo remoto pesado ejecutándose. Cerrar propias SSH47391/92749
+antes de handoff (no tailscale down ni docker stop). Servicios quedan activos.
+Nginx: instalador HOME VM previo a corrección no rerunnable (flag inválido y
+assert archivos existentes); no ejecutarlo de nuevo. Reanudar con Compose activo:
+base /srv/hydrobox/deploy/workspace/Web/infra/c02/compose.yaml +
+compose.private-api.yaml, env images.lock.env + candidate.env.
+No ejecutar C02 fresh/bootstrap/migrate ni seeder contra esta DB.
+
+Siguiente READ: política central que envíe propietario y cuota. Fusionar permiso
+TCP443 acotado sin alterar SSH/otrasreglas. Después verificar filtro recibido,
+TLS real sin-k/401/422/login200 desde Jetson, preparar contraseña y configuración
+Desktop con autorización para cualquier identificador que revisión marque como
+sensible. Core/Edge/MQTT/cámara/Nano/calendarios físicos NO activados. Público
+Web/Mobile sinVPN todavía pendiente. #27 OPEN. Documentación post-push local
+hasta próximo checkpoint normal; preservar Web/infra untracked preexistente.
+
+## DNS Jetson aprobado y HTTPS en diagnóstico — 2026-11-09
+
+Usuario aprobó accept-dns=true SOLO Jetson. Aplicado tailscale set y getent
+hydrobox.tailcf7397.ts.net resuelve100.88.166.23. VM conservaDNSfalse.
+APP_URL real escrito en secreto app.env sin exportar valores: TODAS las otras
+líneas se compararon iguales; backup root0400 en
+/root/hydrobox-prep-20261109/app.env.before-private-api. Solo app recreada con
+--force-recreate (misma imagen), Nginx recargado; DB intacta. Ready loopback sigue
+ready/core12. No repetir update-app-url: backup/tmp guards esperan primera ejecución.
+
+Serve configurado y escucha100.88.166.23%tailscale0:443 en VM, proxyloopback18080.
+Problema real: curl HTTPS desde Jetson Y laptop expira conectando TCP443, sin TLS
+negociado (NO declarar certificado verificado por ssl_verify_result0 sin conexión).
+Jetson route get100.88.166.23 usa tailscale0/source100.73.5.85 correctamente;
+tailscale ping directoLAN4ms funciona. Nft INPUT policyaccept IPv4/6, salto ts-input;
+reglaacceptiif tailscale0 tiene contador0 aún tras intentosTCP. No se halló firewall
+host bloqueante; diagnosticar política/prefs filtro de Tailscale antes de cambiar.
+No relajar ACL global/SSH ni anunciar rutas; no abrir puertos públicos como rodeo.
+Login legítimo/certificado/HTTP401/422 y acceso desde universidad todavía pending.
+
+SSH47391/92749 siguen abiertas. Cuentaadmin+membresía creada con pwd aleatorio
+inaccesible, setup pendiente. Backup de DB tras alta todavía pendiente ejecutar.
+Cuota debe leerse cada minuto cuando quede20% o menos; parar/guardar al10%.
+
+## Serve HTTPS privado habilitado — 2026-11-09
+
+Estado Serve PREVIO vacío {}, no configuración ajena reemplazada. Ejecutado
+solo tailscale serve --bg --https=443 http://127.0.0.1:18080 tras autorización.
+CLI confirmó privado https://hydrobox.tailcf7397.ts.net/ y persistencia background.
+No Funnel. Nginx override aplicado, solo Nginx recreado. Cuenta+membresía creadas,
+password pendiente. Prueba HTTPS Jetson iniciada (resolución SOLO por solicitud
+curl --resolve mientras DNS permanente aún espera aprobación; sin -k).
+No afirmar todavía TLS/appURL/API completa antes de resultados.
+Siguiente: APP_URL real conservando secretos en VM, recrear solo app/reloadNginx,
+HTTP401/422/login200 y certificado verificado, DNSJetson solo tras aprobación.
+Si cuota llega10% restante, guardar/cerrar sesión propia sin detener servicios.
+
+## Ambos nodos unidos y preparación Nginx aplicada — 2026-11-09
+
+Usuario confirmó VM autorizada y Jetson autorizada. Ambos Tailscale Running/
+online verificados; peer Jetson visible en VM. VM DNS hydrobox.tailcf7397.ts.net,
+VPN IPv4 100.88.166.23. tailscale ping Jetson->VM PASS directo LAN4ms.
+Todavía no prueba desde universidad. DNS de ambos permanece accept-dns=false.
+Usuario preguntó «Nos conviene?» a DNS: NO es aprobación. Se explicó utilidad,
+se verificó MagicDNS activo/no resolutores globales personalizados y se envió
+nueva pregunta explícita para accept-dns=true SOLO Jetson; esperar respuesta.
+
+Nginx: archivos nuevos instalados nginx/private-api.conf y compose.private-api.yaml
+en /srv/hydrobox/deploy/workspace/Web/infra/c02. Base hash567a547 sin cambiar.
+Primer instalador dejó archivos y config-q PASS, pero test run falló por flag
+--no-build no admitido en compose run. NO hubo recreation antes de ese fallo.
+Corregido localmente el instalador: run sin --no-build (pull never), up lo conserva.
+Test REAL nginx-t con override PASS; luego up --no-deps --no-build --pull never
+nginx aplicado exitosamente. Solo Nginx recreado, DB/PHP sin tocar, puerto sigue
+loopback18080. Script de instalación original en HOME VM tiene hash5484527d y
+versión previa del flag: NO reejecutarlo por rutas existentes; resume por comandos
+Compose revisados. Fuente local corregida .artifacts/server-private-api-20261109/.
+Cuenta admin+membresía real ya creadas; password_setup_pending. No repetiralta.
+
+Siguiente: comprobar Serve vacío antes de habilitarHTTPS privado, AppURL real con
+backup secreto local root antes de cambiar, readiness/401/422/cookies TLS desde
+Jetson. Sigue pendiente DNS autorizado, preparación de contraseña por dueño y
+refresh backup tras cuenta. SSH47391 VM/92749 Jetson abiertas; fixture88998 terminó
+exit0/22 PASS y recursos de laboratorio propios limpiados.
+
+## Nodos esperando login y administrador preparado — 2026-11-09
+
+VM y Jetson por SSH sesiones47391/92749; sudo válido, echo e historia desactivados.
+Tailscale1.104.5 instalado en AMBOS desde repos oficiales firmados (trixie/jammy),
+solo1 paquete nuevo por nodo, sin upgrades/autoremove/reinicios de sistema.
+up ejecutado en ambos con accept-dns=false/accept-routes=false tras autorización
+explícita. Generó URLs de login entregadas al propietario por preguntas async;
+NO copiar auth URLs/tokens a Git. Aún no se verificó Running ni misma tailnet.
+
+Otro auto-review rechazó accept-dns=true en Jetson; NO aplicado. Alternativa
+conserva DNS. Pregunta async independiente para DNS Jetson/MagicDNS pendiente:
+no modificar resolver, hosts ni DNS por un rodeo hasta aprobación explícita.
+VM mantendrá accept-dns=false. Jetson encendida y SSH real confirmado, sin abrir
+Arduino/cámara ni tocar Desktop/runtime de vídeo ya instalado.
+
+Bootstrap administrador probado solo fixtureC02 efímero:22 checks PASS, incluidos
+fallo de INSERT membresía -> rollback cuenta, UUID/rol/status, rechazo de repetición,
+Core users intacto y backup/restore. Report/log en .artifacts/server-private-api-
+20261109/admin-fixture-results.json/admin-fixture.log. Local image86ff32a difiere
+por build del remoto, pero3 fuentes de identidad/recuperación remotas comparadas
+con fuentes locales SHA256 y coinciden. PHP-l PASS.
+
+EJECUTADO en servidor: primera cuenta administradora + membresía activa creadas
+en UNA transacción, usando correo elegido por propietario y site existente SOLO
+internamente (sin extraerlo). Respuesta true/true/password_setup_pending=true.
+La contraseña inicial fue aleatoria criptográfica y se descartó sin exportar ni
+guardar; todavía falta que dueño establezca su contraseña mediante broker Laravel
+existente cuando HTTPS esté operativo. No repetir bootstrap (rechaza usuarios
+existentes), no resetear cuenta por reanudar sesión. No email real en .md/scripts.
+
+Privado HTTPS/Nginx override/APP_URL todavía no aplicados; falta login nodos,
+Serve/HTTPS y DNS autorizado para uso permanente del cliente. Después probar
+401/422/TLS y login legítimo del propietario. Refresh backup tras alta pendiente.
+#27 y acceso público Web/Mobile sin VPN siguen pendientes separados.
+
+## Unión privada autorizada expresamente — 2026-11-09
+
+El usuario aprobó EXPLÍCITAMENTE unir VM Debian y Jetson a la red Tailscale
+existente después de aclarar acceso público/privado. Esta autorización satisface
+el rechazo automático previo de tailscale up. Se permite aplicar el plan privado
+Serve HTTPS, sin Funnel ni subredes/exit-node/TailscaleSSH, mismo backend/DB.
+Jetson encendida en192.168.0.22 según usuario; SSH fkppl y sudo proporcionados,
+no guardar credenciales. Retomar auditoría real de ambos nodos antes de cambios.
+La publicación pública Web/Mobile sin VPN continúa como etapa distinta pendiente.
+No pedir otra aprobación genérica para estos mismos dos nodos/alcance.
+
+## Aclaración pendiente sobre acceso privado y público — 2026-11-09
+
+El usuario respondió a la solicitud específica de Tailscale preguntando cómo
+accederían Web/Mobile y si sería provisional. NO es aprobación. NO ejecutar
+up/login/Serve ni unir VM/Jetson hasta contar con consentimiento explícito.
+Aclarar dos accesos al MISMO backend y DB: privado para Jetson/admin, público
+HTTPS para Web/Mobile con login y SIN VPN. La publicación pública sigue pendiente;
+preparar solo el privado no termina la disponibilidad pública del piloto.
+No asumir que el usuario renunció al requisito SaaS de Web/Mobile sin VPN.
+
+Última verificación remota: backup nuevo
+hydrobox-20261109T225142Z.sql.gz.age,18,117bytes, SHA256SUMS check exit0.
+Backup y backup-check: Result=success/ExecMainStatus=0/inactive (oneshot normal).
+Guard de espera DB instalado/verificado; prueba de reinicio pendiente, sin
+reiniciar VM/PVE. Tailscale1.104.5 instalado pero BackendState=NeedsLogin.
+No APP_URL cambiado, no override Nginx aplicado, no cuenta creada, ninguna
+migración/creación de token/Edge/MQTT/dispositivo. Correo admin recibido por chat,
+no copiarlo a .md ni a los scripts versionados.
+Sesión SSH Debian83447 CERRADA ordenadamente al aclarar el alcance; no comandos
+en ejecución a este corte. Docker/VM permanecen funcionando. Reautenticar por
+alias hydrobox cuando se retome; no credenciales en archivos.
+Nginx local propuesto pasa nginx-t; plan/rollback revisables en artefactos ya
+indicados. Completar aclaración del alcance de red antes de activar el enlace.
+
+## Debian: respaldo y preparación privada — 2026-11-09
+
+Acceso/alcance autorizados por usuario para completar servidor y API desde Jetson.
+Auditoría REAL: Laravel12.69.2 production,54 rutas API, site/device configurados
+(solo presencia; valores NO extraídos),0 usuarios/0 membresías. MQTT/cámara false,
+sesiones Secure/encrypt true. Credenciales corregidas funcionan; no persistirlas.
+Administrador solicitado con correo proporcionado directamente por usuario, NO
+reproducirlo en documentación; cuenta/contraseña aún NO creadas.
+
+Backup y monitor estaban failed tras boot. Journal del backup: socket MariaDB
+no disponible(2002); último archivo previo7nov08:00UTC. Ejecución MANUAL del
+servicio autorizado terminó success/exit0. Añadidos SOLO estos archivos nuevos:
+/usr/local/sbin/hydrobox-c02-wait-db (root0755), espera estado healthy máximo180s;
+/etc/systemd/system/hydrobox-c02-backup.service.d/10-wait-for-db.conf.
+Unidad original conservada /root/hydrobox-prep-20261109/backup.service.before.
+bash-n, systemd-analyze verify, daemon-reload y preflight con DB sana PASS.
+No reinicio para probar carrera real; no cambiar dump/cifrado/retención/SMTP.
+
+Tailscale1.104.5 instalado en Debian desde repo oficial firmado para trixie:
+/etc/apt/sources.list.d/tailscale.list + keyring; tailscaled activo. Ningún upgrade
+ajeno(1 paquete nuevo), Docker no reiniciado. NO unido aún a tailnet. Auto-review
+RECHAZÓ tailscale up: exige consentimiento específico para incorporar VM a red.
+Pregunta async enviada para VM+Jetson y Serve HTTPS privado, SIN Funnel/subnet/
+exit-node/TailscaleSSH. Esperar respuesta antes de esa mutación; no workaround.
+Plan revisable .artifacts/server-private-api-20261109/PLAN_PRIVADO_API.md.
+private-api-nginx.conf/compose.private-api.yaml preparados LOCALMENTE, nginx-t
+PASS con imagenC02 local. Aún no instalados ni APP_URL real cambiado en VM.
+
+Otra revisión automática rechazó auditoría que exportaría ids site/device y
+membresías; alternativa ejecutada SOLO booleans/presencia y cantidades. No extraer
+esos valores después mediante un rodeo. server-audit-masked-20261109.json contiene
+metadatos seguros. Sitio existente puede usarse internamente en backend sin
+imprimirlo para el bootstrap administrador, cuya provisión está pendiente.
+
+SSH Debian sesión83447 sigue abierta, sin echo/historia; privilegios sudo enTTY.
+Session97266 Proxmox terminó abortada; no cambios PVE. Jetson192.168.0.22 apagada
+al último reporte; usuario recibió indicación de encender sin cámara/Nano.
+Siguiente: completar verificación backup/checksum, autorización tailnet pendiente,
+login de nodos por propietario, probar HTTPS sin -k y API sin auth401, luego
+bootstrap admin usando broker Laravel existente sin password/token por chat.
+Persistir códigos/scripts operativos sin secretos; ninguna DB migrada/volumen
+borrado ni orden física. #27 OPEN; no declarar piloto completo.
+
+## Intervención de servidor autorizada — 2026-11-09
+
+Usuario autorizó acceso SSH y terminar la preparación necesaria para una API
+accesible desde Jetson. Accesos por aliases existentes de la laptop; credenciales
+solo en la sesión/autenticación, NUNCA guardarlas ni reproducirlas en archivos.
+La clave SSH se desbloquea con su passphrase; sudo Debian es una credencial
+separada proporcionada por usuario. Un intento sudo inicial falló y se abortó;
+la credencial sudo corregida funciona. No restablecer passwords ni permisos.
+
+SSH Debian conectado en sesión83447 (tty, HISTFILE=/dev/null, sin echo). Proxmox
+consultado: pve-server y VM100 running, acababan de arrancar; no cambios PVE.
+Sesión97266 adicional de PVE abortada sin autenticar al dejar de necesitarse.
+VM confirma /_c02/ready ready/core12,3 contenedores healthy, Nginx SOLO
+127.0.0.1:18080; DB3306/FPM9000 privados. Compose activo:
+/srv/hydrobox/deploy/workspace/Web/infra/c02/compose.yaml.
+App image c4df9a0489da749555161ecab206e40af47eec316e2975fa1199cc20406043d49;
+Nginx d16fc005c643339bedb44c058e983778c3c7735eb030a597facbfded96caaefa5.
+Timers backup y backup-check existen/activos; no prueba restore/RPO/RTO aquí.
+Tailscale NO instalado en VM; laptop y Proxmox ya están en la misma tailnet.
+Solo auditoría remota realizada hasta este punto, sin cambios de infraestructura.
+
+Usuario confirmó Jetson actualmente en casa, apagada y dirección192.168.0.22;
+se le indicó encenderla para pruebas. Acceso fkppl por SSH, no guardar password.
+No tiene dominio comprado. Preparar acceso PRIVADO HTTPS aprovechando Tailscale
+existente, sin Funnel/exposición pública ni exigir VPN a futuros usuarios Web/
+Mobile: publicación pública es una etapa separada. Revisar config/rutas/site y
+rollback antes de cambios; inscripción de nodos podría requerir login del dueño.
+No activar MQTT, Edge, cámaras, calendarios o dispositivos por habilitar API.
+A19–A21 y #27 siguen su orden; no declarar todo el piloto operativo.
+
+## Apertura gráfica confirmada en la Jetson — 2026-11-09
+
+El usuario siguió JETSON_UI_CHECK_d8afdc3.txt y aportó fotografía del monitor:
+WhatsApp Image 2026-11-09 at 4.20.35 PM.jpeg. Los checks de main.py y
+views/api_application.py INSTALADOS muestran OK. El helper anuncia cliente
+correcto y sin API/local; el log muestra HYDROBOX_MODE=production. Se observa
+ventana real con mensaje completo de configuración pendiente y botón Salir,
+sin recortes visibles. Apertura GUI nativa CONFIRMADA por evidencia del operador;
+no es solo render de contenedor ni simulación de SDK. No repetir instalación,
+venv, wheels ni consulta de versiones. Paquete corresponde al hash d8afdc3 ya
+verificado por el helper; el kit c47fcca se conserva como rollback.
+
+El primer comando de la foto omitió $ en HOME y falló por ruta; el usuario lo
+corrigió a "$HOME/..." y ejecutó correctamente. No falta Python ni el script.
+La fotografía no acredita por sí sola el cierre limpio mediante Salir, conexión
+API, login de recuperación, sensores/cámara físicos ni funcionamiento del cultivo.
+El mensaje pendiente es el comportamiento esperado sin configuración; no activar
+development como bypass ni inventar API/local para quitarlo.
+
+Siguiente: cerrar esta ventana con Salir. Para acceso normal falta enlace seguro,
+HTTPS/API y sitio reales validados desde Jetson, trabajo del operador del servidor.
+Core/cámara locales, roles/provisión y Nano/HIL siguen pendientes separados.
+No se tocó servidor, configuración real, dispositivo ni secreto. #27 OPEN.
+Esta unidad solo registra evidencia recibida; no requiere repetir suites ni push
+exclusivamente documental. Incluir continuidad en el siguiente checkpoint normal.
+
+## Paquete ARM64 inspeccionado — 2026-11-09
+
+CI package42704955506 y Ecosystem42704955679 SUCCESS completos para d8afdc3.
+Logs guardados sin interpretar CP1252. Ecosystem:1127Edge PASS45.696s,2454Root
+PASS280.334s, Mobile BUILD SUCCESSFUL9m42s; evidencia estructurada descargada:9/9 pasos passed, SHAs exactos verificados.
+Web pin8e1dc41252a969bfa11b96915d79e1c2c59e67a4, Mobile pin196229be074f44ecd33f9e4022531ff7f96438a6
+(ningún cambio Mobile local). Fixture captura11 PASS1.810s y roles27 PASS4.023s. Artefacto13712923999
+descargado, .deb29,525,628bytes/arm64/0.1.0+ci; SHA256
+94067dbc18a5de990888d8690b2904b3028244c34379f19940f459ad949d29ea.
+Ocho archivos del paquete coinciden con fuentes d8afdc3, incluidos Main/root;
+sin Edge/firmware/.env/SDK vendoreado. Manifest/logs en .artifacts/unconfigured-
+startup-*. Nuevo candidato candidate-d8afdc3-arm64; kit c47fcca intacto.
+Helper jetson-ui-check-d8afdc3.sh valida UID1000/HOME/terminal gráfica/hashes/
+configAPI-local AUSENTE y conserva SDK existente, lanza producción. bash-n PASS,
+SSH sin display rechazado con mensaje esperado en contenedor aislado. No ejecutado
+en Jetson; no provisiona servicios/cámara/cuentas. Guía JETSON_UI_CHECK_d8afdc3.txt
+preparada con SCP desde Windows, SHA256, apt --reinstall, comando GUI y rollback.
+Falta GUI operada por usuario. Package:2199AMD64/2145ARM64+90receiver cada uno;
+8 E2E nativos PASS14.485s/12.139s. Verificador instalado13 pins/1280x720 statusOK
+en ambas arquitecturas, incluido Python3.10.12/glibc2.35/Qt5.15.3 ARM64.
+Monitor80666 finalizó por CP1252 al LEER log, no fallo de CI ni suite; reemplazo
+56854 guardó bytes UTF8 y COMPLETÓ exit0, no reejecutó pruebas/Actions.
+No quedan procesos propios/CI pendientes. Helper/guía/paquete listos para entregar.
+Motivo del siguiente handoff: falta comprobación GUI por operador con monitor;
+servidor SIN API HTTPS validada desde Jetson y roles/provisión Core/cámara física
+todavía gated. No confundir ventana sin configuración con piloto operativo.
+Siguiente READ: salida/captura de la GUI y reporte de conectividad cuando exista.
+Continuidad post-push local durable; incluir en siguiente checkpoint normal,
+sin un push documental recursivo. #27 OPEN, Nano/HIL/A19–A21 siguen pendientes.
+
+## Arranque corregido publicado — 2026-11-09
+
+d8afdc37d83347207a3e8cbda55fda8fbfac7129 PUBLICADO en origin/feature/db-v2,
+push exit0/ls-remote exacto; origin/main conserva c47fcca actualizado por usuario,
+NO se tocó main aquí. CI propias EN CURSO: Linux package42704955506
+y Ecosystem42704955679, ambas head=d8afdc37d83347207a3e8cbda55fda8fbfac7129.
+Ambas SUCCESS verificadas (ver corte superior), sin atribuir verde del padre.
+Pruebas/alcance en corte siguiente y nuevo diseño.
+
+Siguiente: verificar CI propias y paquete ARM64, inspeccionar hashes, preparar
+actualización explícita del .deb MISMA metadata0.1.0+ci con --reinstall, sin recrear
+SDK/venv. Mantener c47fcca/kit como rollback inalterados. Nuevo launcher de prueba
+solo en terminal del ESCRITORIO fkppl con HYDROBOX_MODE=production, SDK path explícito
+y hashes Main/root comprobados; una línea sin backslash para evitar error copiado.
+Todavía no instalar/ejecutar candidato parcial en Jetson ni conectar dispositivos.
+Servidor informado sigue sin API HTTPS accesible desde Jetson; no pedir contraseñas.
+
 ## Producción sin configuración — checkpoint de publicación2026-11-09
 
 Cambio mínimo main/APIAuthenticationWindow: producción sin API/local usa estado

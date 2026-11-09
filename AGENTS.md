@@ -1,13 +1,25 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Intervención9nov autorizada: VM/Jetson unidas, DNSJetson true/VMfalse. Política
+central HTTPS acotada aplicada por dueño; TLS real desde Jetson PASS200Core12,
+401me/422login vacío/200login sin-k. Admin+membresía creados; passwordsetup en
+archivo root0400 SOLO dueño (vence18:49CDMX9nov), no leer ni mostrar enlace.
+DesktopAPI configurado0600/site autorizado, backupperuser y launcher con SDK
+existente; summaryapi=valid/local=absent. Login de dueño/GUI aún pending, no
+cámara/Edge/Nano físico. No repetirbootstrap/secretos/update-app-url/instalador
+Nginx inicial. CURRENT_STATE tiene fuentes/rollbacks/pendientes y estadoactual.
+
 Producción sin API/local selecciona ventana compartida Configuración pendiente,
 sin construir Core/API/Home ni sesión/órdenes; compatibility legacy solo con
 development explícito sin settings.121 focales Windows finales exit0 y Linux,
 render Ubuntu100/125 sin recortes. Invalid settings siguen fail-closed y rutas
 API/local válidas intactas. DESKTOP_UNCONFIGURED_STARTUP/CURRENT_STATE para CI.
-Jetson c47fcca+13 wheels PASS real, aún sin perfil/API/GUI nueva/cámara física.
-Servidor reporta Laravel/MariaDB11.4/Core12/Nginx healthy SOLO loopback VM;
-falta URL HTTPS/rutas/auth accesibles desde Jetson. No tocar VM ni inferir sitio.
+Jetson SDK13 wheels PASS real; foto9nov confirmó GUI d8afdc3 sinconfig. Ahora
+API válida y launcher de usuario ya configurados; no reinstalar SDK/paquete.
+Cámara física/recuperación local y cierre GUI del usuario siguen pendientes.
+Servidor privado Laravel/MariaDB11.4/Core12/Nginx verificado HTTPS desde Jetson;
+intervención VM/Jetson autorizada en este alcance. No activar hardware ni asumir
+publicación pública Web/Mobile por este acceso privado.
 
 Fixture Gst carga GI en worker real, no antes de asyncio. READY3s conserva
 semántica listener; barrera prueba telemetría cero sin bloquearse mientras espera
