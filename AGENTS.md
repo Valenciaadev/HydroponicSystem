@@ -1,5 +1,13 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Edge local YA instalado/activo en Jetson por autorización actual: UID993/GID993,
+grupo lector994, transports disabled, SQLite privado. Esperando contraseña local
+del dueño vía CLI sudo; no crear/leer/password por chat. API Desktop intacta.
+PID1 real exigió corregir SGID y admin RuntimeDirectory: lector0750 grupo primario,
+admin /run/hydrobox-edge-admin/private/admin.sock con subdir0700. Mantener
+RestrictSUIDSGID=yes. Fix de unit/drop-in/test local aún requiere publicación/CI;
+CURRENT_STATE conserva evidencias, sesiones, backups y pregunta async pendiente.
+
 Cámara local: candidato --run-local-preview/adapter local, dispositivo by-id y
 roles explícitos, mismo Runtime/Gst/MEDIA, sin API/publicador remoto. Core de
 preparación admite auth opcional con UID separado; drop-in del MISMO unit.

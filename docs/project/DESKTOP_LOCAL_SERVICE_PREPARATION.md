@@ -1,6 +1,8 @@
 # Jetson: candidato de servicio Edge para recuperación local
 
-Fecha: 2026-11-09. Preparación local de #27; **no instalado ni activado en Jetson**.
+Fecha: 2026-11-09. Perfil Core instalado y activo en Jetson, con transportes
+deshabilitados; contraseña local del propietario pendiente. Cámara no activada.
+El resto del documento conserva la receta y límites del candidato revisado.
 
 ## Resultado y límite del perfil
 
@@ -36,7 +38,7 @@ En `edge/deploy/local-recovery/`:
 - `edge-recovery.env.example`: inventario sin secretos; el UID lector es un
   placeholder que falla hasta sustituirlo por el usuario gráfico inventariado.
 - `camera-auth.conf`: drop-in opcional del mismo Core que administra el directorio
-  auth separado, con modo2750. Requiere además las dos variables comentadas y el
+  auth separado, con modo0750. Requiere además las dos variables comentadas y el
   UID de cámara revisado. No instalarlo como una unidad independiente.
 - `camera-local.env.example`: configuración del nuevo arranque local de cámara;
   todavía requiere perfil/dispositivo/roles y revisión física. Ver
@@ -54,10 +56,10 @@ tokens API. No ejecutar los ejemplos como si ya fueran configuración real.
 | `/opt/hydrobox-edge/venv` | root, sin escritura del servicio | CPython 3.10 y dependencias del lock existente, aislado del SDK de cámara |
 | `/etc/hydrobox/edge.env` | root:root, 0600 | Variables cargadas por systemd; sin contraseña de recuperación |
 | `/var/lib/hydrobox-edge` | servicio, 0700 | Único SQLite de Edge, lock y archivos auxiliares 0600 |
-| `/run/hydrobox-edge-admin` | servicio:hydrobox-local, 0700 | Socket administrativo 0600, cliente root mediante sudo |
-| `/run/hydrobox-edge-read` | servicio:hydrobox-local, 2750 | Socket lector 0660; allowlist UID y autenticación siguen obligatorios |
+| `/run/hydrobox-edge-admin/private` | servicio:hydrobox-local, 0700 | Socket administrativo 0600, cliente root mediante sudo |
+| `/run/hydrobox-edge-read` | servicio:hydrobox-local, 0750 | Socket lector 0660; allowlist UID y autenticación siguen obligatorios |
 
-El setgid del directorio lector conserva el grupo compartido del socket. El
+El grupo primario del servicio conserva el grupo lector del socket; no se usa SGID, incompatible con RestrictSUIDSGID. El
 usuario gráfico necesitaría pertenecer al grupo lector tras revisión explícita;
 ese grupo nunca concede acceso al directorio SQLite ni al administrativo.
 El UID del servicio NO puede ser fkppl/1000. No usar `DynamicUser`: Desktop
@@ -68,9 +70,10 @@ vacías y protege el filesystem salvo state/runtime. No concede dialout, video,
 GPIO o Docker. No abre puertos TCP/UDP. No modifica el runtime de cámara existente.
 
 `StateDirectory` administra el directorio privado persistente. `RuntimeDirectory`
-administra ambos directorios efímeros y su retirada al parar el servicio; los dos
-`ExecStartPre` ajustan únicamente sus modos como usuario del servicio antes del
-arranque. El proceso sigue rechazando padres inseguros y sockets preexistentes:
+administra ambos directorios efímeros y su retirada al parar el servicio; los comandos
+`ExecStartPre` crean el subdirectorio administrativo privado y ajustan el lector
+como usuario del servicio. systemd restaura el modo del directorio administrado
+entre comandos; por eso el endpoint administrativo usa un subdirectorio0700. El proceso sigue rechazando padres inseguros y sockets preexistentes:
 no añadir un `rm *.sock` ni relajar el IPC. La limpieza/recreación real por PID1
 después de un cierre brusco sigue pendiente de prueba en Jetson. Nunca mezclar
 estos directorios administrados con el runtime de otro servicio.
@@ -112,7 +115,7 @@ persistencia de la generación y rechazo de la sesión antigua tras reinicio.
 
 La comprobación systemd usa Ubuntu 22.04/systemd 249 dentro de contenedor:
 sysusers se aplica SOLO bajo `--root` temporal. Se crean directorios de fixture y
-se ejecutan los dos chmod reales bajo el UID de servicio para verificar sus modos.
+se ejecutan install/chmod reales bajo el UID de servicio para verificar sus modos.
 `systemd-analyze verify`
 en esa versión no admite `--root`; se valida una copia del unit sustituyendo
 únicamente la ruta del intérprete por un stub temporal, que no se ejecuta.

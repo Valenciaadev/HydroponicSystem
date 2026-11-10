@@ -1,5 +1,211 @@
 # HydroBox — Estado actual
 
+## Corte verificado antes de publicar fix de unit — 2026-11-09
+
+Jetson78237 CERRADA exit0; enabled y active confirmados. Hash unit desplegado
+cc89273ace3fb2387bba4cdd0f4a4dfacd2947c46abcf9e522a3aa357f028099 coincide EXACTO
+con fichero local normalizadoLF que se publicará. Release Python9059798 intacto.
+Fix solo plantillas systemd/env de ejemplo/test y docs; test nativo1 PASS0.101s
+y PID1 real/status IPC PASS. No atribuirle CI previa9059798; verificar CI nueva
+después del push autorizado. Cuota87% usado5h/14% semanal; resta13%/86%.
+Instalación ya autorizada/realizada, no pedirla otra vez. Esperar contraseña
+privada del dueño; no ejecutar init/rotate ni añadir configuración local Desktop
+antes de su confirmación. No detener el servicio por esta espera.
+
+## Edge instalado y activo; esperando contraseña privada del dueño — 2026-11-09
+
+Instalación autorizada REAL finalizada: código9059798 root-owned en /opt/hydrobox-edge/
+releases/9059798f89d45fb3fdd33784a8bbe0484e758482, current y venv CPython3.10 separado,
+tres pins offline verificados. hydrobox-edge UID/GID993, hydrobox-local GID994,
+fkppl lector añadido. Config root0600 con identidades EXISTENTES y transports
+serial/MQTT/API disabled. Sin captura/serial/credenciales API/DB MariaDB tocadas.
+SQLite creado por servicio UID993/GID994 modo600, state700. Servicio active/running,
+NRestarts0; PrivateDevices=yes, RestrictAddressFamilies=AF_UNIX,
+RestrictSUIDSGID=yes conservados. Backend/API y Desktop/SDK siguen intactos.
+
+Dos defectos del unit candidato descubiertos en PID1 real y corregidos sin
+relajar seguridad: chmod2750 bloqueado por RestrictSUIDSGID; además systemd
+restaura modo RuntimeDirectory0750 entre comandos, invalidando admin0700 directo.
+Unit ahora crea /run/hydrobox-edge-admin/private con install -d -m0700; socket
+administrativo allí modo600. Lector0750 usa Group primario994 (sin SGID).
+Config cambió SOLO esa ruta admin, backup root600
+/root/hydrobox-edge-prep-20261109/edge.env.before-private-dir. Unit previo guardado
+en unit.before-runtime-mode-fix.service. No cambiar release9059798 original:
+solo unit desplegado difiere hasta publicar corrección. Drop-in opcional cámara
+también corregido0750 en repo, NO instalado/activado en Jetson.
+
+Test nativo systemd249 final del unit/roles/paths PASS1 caso0.101s. Arranque real
+tras fix PASS y CLI status por socket REAL devuelve provisioned=false/generation
+null. No sesión/contraseña inventadas. Un primer status antes del diagnóstico
+devolvió untrusted; no reintentar init ciegamente. Nunca se creó credencial.
+
+Pregunta async ENVIADA: dueño abre su propia SSH fkppl@192.168.0.22 y ejecuta
+sudo env PYTHONPATH=/opt/hydrobox-edge/current/src /opt/hydrobox-edge/venv/bin/python
+-B -m hydrobox_edge.recovery_main init --socket
+/run/hydrobox-edge-admin/private/admin.sock --server-uid993. Pide password>=15
+caracteres dos veces sin eco, distinta Web; NO pedir/leer contraseña/salida.
+Esperar solo «Contraseña local establecida», luego status por IPC. NO volver a
+solicitar aprobación de instalación ya concedida. Desktop local settings siguen
+ausentes hasta confirmación de provisión; API login sigue funcionando.
+
+SSH VM33147 cerrada; Jetson78237 cerrando tras verificar enabled/active y hash
+del unit. Dejar servicio activo, no detenerlo por handoff. Cuota última86% usado
+5h/13% semanal:14%/87% restante, respetar10%. Fix local de templates/test/docs aún
+por commit/push/CI propia: no atribuirle CI9059798 ni perder diff. Siguiente bloque
+incluye publicar el fix y configurar Desktop después de provisión, con backup;
+grupo nuevo requiere sesión Linux nueva antes de probar acceso gráfico. No forzar
+DISPLAY ni reiniciar sistema; coordinar con dueño. Cámara y Nano siguen pendientes.
+
+## Arranque real: incompatibilidad SGID detectada — 2026-11-09
+
+Primer enable/start falló en ExecStartPre chmod2750 por RestrictSUIDSGID=yes.
+Tres reintentos agotados, unit FAILED, sin iniciar Python/abrir SQLite. Runtime
+dirs retirados por systemd; StateDirectory creado UID993/GID994 modo700. No
+secretos/cultivo/cámara afectados. NO desactivar hardening: corrección local
+unit/drop-in a chmod0750. Setgid no es necesario: Group=hydrobox-local994 ya
+asegura GID del socket; permisos de lectura/control UID permanecen. Test expected
+actualizado, validar nativamente y aplicar corrección exacta al unit instalado.
+Release9059798 fuente debe conservarse: cambio solo unit desplegado, guardar su
+backup/hash y documentar diferencia hasta publicar fix. Cuota83% usado5h/13%
+semanal (17%/87% restantes), reserva10% sigue obligatoria.
+
+## Instalación Edge: release/configuración preparados — 2026-11-09
+
+SSH Jetson78237 sigue abierta. Pip offline final PASS paho2.1.0/pyserial3.5/
+pytz2026.5 en venv Core separado. Sysusers creó hydrobox-edge UID/GID993 y
+hydrobox-local GID994; fkppl añadido SOLO al grupo lector994. Usuario de servicio
+sin shell y sin acceso video/dialout/GPIO/Docker. Imports bajo UID de servicio
+PASS. /etc/hydrobox/edge.env creado root0600 con solo campos revisados, site/device
+existentes reservados, lectorUID1000 y transports disabled; no otros secretos.
+Validación REAL de perfil bajo UID993/GID994 PASS antes de abrir SQLite. IDs
+borrados de memoria de orquestación una vez escritos; no publicarlos en docs.
+
+Siguiente comando en vuelo instala unit exacto, verify, daemon-reload/enable/start
+y consulta status administrativo. Confirmar salida antes de repetir; no otro
+owner/self-test contra estado en uso. Contraseña local aún no creada por agente:
+esperará acción privada del propietario tras servicio válido. No tocar Desktop
+local settings hasta provisión confirmada. Cámara/Arduino no instalados/abiertos.
+
+## Instalación Edge: staging y venv en curso — 2026-11-09
+
+Autorización actual aplicada. SSH VM33147 leyó SOLO config(hydrobox.core_site_key)
+y config(hydrobox.core_device_key) mediante bootstrap config Laravel sin consultas
+DB; valores se reservan en memoria para configurar Edge, no escribirlos en docs.
+No tokens/secretos ni configuración backend cambiados. Docker pidió sudo del
+operador ya autorizado; sesión VM33147 CERRADA exit0 después de esa lectura.
+
+Jetson SSH78237 abierta, history deshabilitado y sudo validado. Guardas reales
+de roles/unit/rutas/staging ausentes PASS. Copia root600 de ZIP en
+/root/hydrobox-edge-prep-20261109/candidate.zip SHA exacto PASS, extracción root
+y130 archivos verificados PASS. Preparando release root-owned9059798, current
+y venv separado de SDK; pip offline con lock3hashes en curso. No ejecutar otra
+instalación ni borrar parcial: consultar salida antes de seguir. Aún sin usuarios,
+grupo, unit, configuración Edge, SQLite o activación; fase siguiente tras pip.
+
+## Primera instalación Edge autorizada — 2026-11-09
+
+Tras pedir explicación de cuenta técnica y confirmar que cámara va después,
+el usuario respondió «Bien entonces puedes continuar». Autoriza el plan concreto
+de primera instalación Core local: hydrobox-edge/hydrobox-local, fkppl lector,
+SQLite privado, reutilizar solo site/device existentes sin leer claves/tokens,
+tres transports disabled, sin Arduino/cámara. No volver a pedir esta aprobación.
+Contraseña local la establecerá dueño en terminal propia después de instalar.
+Cuota inicio77% usado5h/12% semanal:23%/88% restante; cumplir reserva10% restante.
+Revisar guardas y guardar cada etapa real. No tocar API login/SDK/Proxmox/DBservidor.
+
+## Verificación final y primera instalación pendiente de autorización — 2026-11-09
+
+9059798 tiene AMBAS CI propias SUCCESS: package42735657549 y
+Ecosystem42735657361. Evidencia JSON9/9 passed, pins exactos Desktop9059798,
+Web8e1dc41 y Mobile196229be. Logs guardados .artifacts/edge-local-service/
+package-9059798.log y ecosystem-9059798.log; JSON ci-9059798. CI enumeró1144 Edge
+PASS30.657s (incluye guarda final MEDIA),30 native-roles PASS4.579s (incluye CLI
+cámara idle real),2454 Root PASS155.813s y Mobile BUILD SUCCESSFUL5m30s.
+Paquete AMD64:2199 Root/90 SDK/8 E2E; ARM64:2145 Root/90 SDK/8 E2E. Cada
+arquitectura decodificó1280×720 y ejecutó nuevo perfil local con Gst sintético,
+fuente sustituida antes V4L2. No hardware real por estos verdes. No reinstalar
+Desktop: app actual d8afdc3/API sigue operativa y SDK intacto.
+
+Todos los procesos/sesiones/tests del agente terminados. SSH43120/4530 y
+SCP37903 cerrados; no se instaló ningún servicio Edge ni usuario/grupo/SQLite.
+Solo se transfirió/extrajo/verificó kit9059798 en carpeta de usuario Projects y
+se comprobaron imports ARM64 en temporal ya limpiado. SHA/tamaño exactos en corte
+anterior; no sobrescribir/reconstruir en silencio el ZIP ya verificado allí.
+Git9059798 publicado; solo este CURRENT_STATE post-push queda local y sin commit,
+para incorporar al siguiente bloque normal (no push documental recursivo).
+
+Pregunta async ENVIADA, pendiente de respuesta: primera instalación/arranque
+persistente del único Core Edge preparatorio en Jetson; crear hydrobox-edge y
+hydrobox-local, añadir fkppl al grupo lector, usar solo sitio/dispositivo existentes
+del backend (sin claves/tokens), SQLite privado y transports disabled; sin abrir
+Arduino o cámara. Después el dueño establecería contraseña local en terminal
+propia, nunca por chat. API login Desktop permanece. Opciones «Sí, instala y
+arranca ese perfil local» / «Conserva el candidato sin instalar». No actuar sobre
+esos recursos hasta respuesta explícita; continuar después con plan concreto
+.artifacts/edge-local-service/JETSON_INSTALL_REVIEW_9059798.md.
+
+Motivo de permiso específico explicado al dueño: CODEX_AUTONOMOUS_POLICY exige
+autorización para despliegue/DB persistente; no es otra autorización de push ni
+una nueva petición de la contraseña Web/SSH. La autorización anterior acotaba
+lectura de sitio para Desktop, no identificador de dispositivo para Edge. No hubo
+rechazo automático nuevo en esta unidad: no atribuirle esta pregunta. Preparación
+completa/archivos/CI/plan listos antes de pedir esa primera activación.
+
+Última cuota72% usado5h/11% semanal (28%/89% restante), no se alcanzó umbral10%.
+Este handoff espera aprobación necesaria; no parar por cuota ni declarar #27
+terminada. Si aprueba, revisar plan/roles/IDs y guardas reales antes de instalar;
+no instalar cámara ni abrir serial por esa aprobación solo de Core preparatorio.
+
+## Kit ARM64 comprobado sin instalación — 2026-11-09
+
+9059798: package42735657549 COMPLETED SUCCESS AMD64 y ARM64. Ecosystem42735657361
+sigue in_progress en integration spine; no adjudicar verde hasta finalizar.
+b00e051 Ecosystem42732979712 tiene evidencia estructurada guardada:9/9 passed,
+pins Web8e1dc41/Mobile196229be, Desktop b00e051 exacto. Artefacto real se llama
+hydrobox-ecosystem-integration-evidence (no hydrobox-ecosystem-evidence).
+
+Kit source-only9059798 construido desde Git (no working-tree),121 fuentes/131
+entradas,787484bytes, SHA256ca9f94d5874e9330c4ba8cc7c02ac3629500390ce4c76493ad80fe7d233d54f8.
+Ubicación local .artifacts/edge-local-service/hydrobox-edge-local-recovery-9059798.zip.
+METADATA CIpending refleja construcción anterior a conclusión; estado real se
+consulta por runs anteriores. No reconstruir silenciosamente el mismo ZIP ya
+copiado por cambiar solo esa etiqueta; fuentes exactas están selladas por SHA.
+
+Copiado por SCP a Jetson ~/Projects/hydrobox-edge-local-recovery-9059798.zip,
+sin sobrescribir existente. Extraído como usuario, umask077, únicamente a nueva
+carpeta ~/Projects/hydrobox-edge-review-9059798 tras checksum. Preflight REAL:
+integrityok/130files/source9059798/aarch64/Python profiletrue, installedfalse,
+hardware_openedfalse. Imports reales de Edge/paho/serial/pytz y timezoneMX en
+Python3.10 ARM64 PASS usando wheels en TemporaryDirectory, sin SDK ni venv real,
+sin socket/DB/dispositivo; --check-config PASS y never-created sigue ausente.
+Temporal limpiado; SSH4530 CERRADA exit0 y SCP37903 terminó exit0. No servicio,
+cuenta/grupo, configuración Desktop o captura modificados.
+
+Inventario adicional SOLO metadata de by-id/index0: una cámara estable apunta
+a /dev/video0 root:video660. No se abrió el nodo ni se exportó serial USB. No pedir
+al usuario conectar de nuevo la cámara que ya está presente. Captura real aún
+pendiente de perfil/roles/activación revisada, independiente del preflight.
+
+Plan concreto de primera instalación disponible en .artifacts/edge-local-service/
+JETSON_INSTALL_REVIEW_9059798.md: único Core sin transports, roles/paths/copia root,
+provisión por dueño y rollback sin borrar estado. Falta resolver permiso de uso
+de identificador de dispositivo backend para Edge (anterior permiso específico
+era solo sitio para Desktop), primera instalación persistente/roles y contraseña
+local del propietario. No activar cámara/Arduino por esta preparación. Continuar
+CI propia, verificación de logs y revisión de ese cambio concreto antes de pedir
+la acción privada del dueño. #27 OPEN, A19–A21 después de Desktop.
+
+## Segundo checkpoint publicado y CI anterior verde — 2026-11-09
+
+9059798f89d45fb3fdd33784a8bbe0484e758482 PUBLICADO origin/feature/db-v2,
+push exit0/ls-remote exacto.22 archivos propios, scan secretos/diff PASS y
+contexto incluido. Cuota previa66% usado5h/10% semanal (34%/90% restante).
+Ecosystem42732979712 de b00e051 COMPLETED SUCCESS confirmado, sin pasos fallidos.
+Segundo SHA requiere sus propios Ecosystem/package; localizar con fullSHA, no
+abreviado que devuelve[]. No hay cambios remotos de Jetson/servidor ni captura.
+Desktop instalado sigue d8afdc3. Continuar kit source-only y preflight/revisión
+antes de activar servicios; registrar CI nueva y SHA del kit antes de entregarlo.
+
 ## Arranque local de cámara preparado — 2026-11-09
 
 Segunda unidad LOCAL sobre b00e051: --run-local-preview en CLI cámara existente,
