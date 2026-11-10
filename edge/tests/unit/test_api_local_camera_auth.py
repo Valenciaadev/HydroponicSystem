@@ -226,6 +226,29 @@ class HttpsTests(unittest.IsolatedAsyncioTestCase):
                 await self.client.verify(GRANT, NONCE)
         self.assertEqual(len(self.calls), 4)
 
+    async def test_laravel_nginx_identical_nosniff_headers_preserve_valid_permission(self):
+        # Laravel SecurityHeaders and Nginx both emit this singleton in C02.
+        # It does not frame the body or carry permission data.
+        headers = b'X-Content-Type-Options: nosniff\r\nx-content-type-options: nosniff\r\n'
+        for chunked in (False, True):
+            self.wire = response(chunked=chunked).replace(b'Content-Type:', headers+b'Content-Type:', 1)
+            with self.subTest(chunked=chunked):
+                self.assertEqual(await self.client.verify(GRANT, NONCE), 1000)
+
+    async def test_duplicate_framing_or_conflicting_headers_remain_rejected(self):
+        bad_headers = (
+            b'Content-Type: application/json\r\n',
+            b'Content-Length: 1\r\n',
+            b'Transfer-Encoding: chunked\r\nTransfer-Encoding: chunked\r\n',
+            b'X-Content-Type-Options: nosniff\r\nX-Content-Type-Options: other\r\n',
+            b'X-Content-Type-Options: other\r\nX-Content-Type-Options: other\r\n',
+            b'X-Unrecognized: same\r\nX-Unrecognized: same\r\n',
+        )
+        for headers in bad_headers:
+            self.wire = response().replace(b'Content-Type:', headers+b'Content-Type:', 1)
+            with self.subTest(headers=headers), self.assertRaises(LocalCameraAuthError):
+                await self.client.verify(GRANT, NONCE)
+
     async def test_rejects_changed_scope_boolean_ttl_duplicate_or_oversized_document(self):
         bad = [response({'v': 1, 'scope': 'camera.local.read', 'site_key': SITE,
             'device_key': DEVICE, 'valid_for_ms': True}), response({'unexpected': 'private'}),

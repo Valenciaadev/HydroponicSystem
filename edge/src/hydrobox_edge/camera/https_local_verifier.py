@@ -101,9 +101,17 @@ class HttpsLocalCameraVerifier:
                 if line == b'\r\n':
                     break
                 name, value = line[:-2].split(b':', 1)
-                if not re.fullmatch(rb'[A-Za-z0-9-]+', name) or name.lower() in headers:
+                if not re.fullmatch(rb'[A-Za-z0-9-]+', name):
                     raise ValueError
-                headers[name.lower()] = value.strip().lower()
+                name, value = name.lower(), value.strip().lower()
+                if name in headers:
+                    # Laravel and the reverse proxy can both emit nosniff.
+                    # Accept only this identical informational singleton; body
+                    # framing/type duplicates and all conflicting values fail.
+                    if name == b'x-content-type-options' and headers[name] == value == b'nosniff':
+                        continue
+                    raise ValueError
+                headers[name] = value
             if headers.get(b'content-type', b'').split(b';')[0] != b'application/json':
                 raise ValueError
             encoding, length = headers.get(b'transfer-encoding'), headers.get(b'content-length')

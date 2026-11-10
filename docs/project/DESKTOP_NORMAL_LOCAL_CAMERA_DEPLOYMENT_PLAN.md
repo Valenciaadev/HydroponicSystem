@@ -7,6 +7,14 @@ NO repetirlos ni ejecutar de nuevo los helpers por leer este documento.
 
 ## Resultado real del despliegue
 
+Actualización del diagnóstico: el dueño probó login normal y obtuvo «Sin imagen
+autorizada». El proveedor responde201/200, pero el parser4ff rechazaba nosniff
+duplicado por Laravel+Nginx. Corrección mínima local verificada con28pruebas Linux,
+incluidas TLS/Unix reales: solo permite ese valor idéntico, mantiene rechazo de
+framing ambiguo y todos los controles de permiso. CI propia y actualización de
+SOLO fuente de cámara pendientes; Desktop/Core/SDK/servidor no necesitan cambio.
+La aceptación humana de vídeo normal sigue sin completarse.
+
 - CI Package42873569186 SUCCESS amd64/arm64; Ecosystem42873569252 SUCCESS;
   proveedor Web648023b CI42808961717 SUCCESS.
 - VM: cinco PHP648 aplicados, solo app recreada y Nginx recargado; app/nginx/db

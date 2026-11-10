@@ -1,4 +1,15 @@
-ACTUAL 10nov: despliegue autorizado de cámara nativa normal COMPLETADO técnicamente.
+ACTUAL 10nov: dueño probó loginNORMAL y reportó «Sin imagen autorizada».
+Diagnóstico: MEDIA2 hello válido y HTTP POST201/200 del proveedor; respuesta real
+duplica X-Content-Type-Options: nosniff por Laravel+Nginx. Parser4ff rechazaba
+cualquier cabecera duplicada. Fix local acepta SOLO nosniff idéntico repetido;
+framing/content-type/conflictos/otros duplicados siguen fallando, TLS/TTL intactos.
+Repro nuevo falló antes;28Linux incluidos5TLSreales PASS y28Windows/12skips PASS.
+Próximo publicar/verificar CI propia y release SOLOcámara corregida con rollback,
+sin reinstalar Desktop ni tocar Core/SDK/password/DB. Permiso de corrección dentro
+del despliegue y pruebas vigente; no pedir de nuevo ni atribuir vídeo todavía.
+SSHJetson83524 yVM28327 abiertas para diagnóstico; CURRENT_STATE exacto.
+
+HISTÓRICO 10nov: despliegue autorizado de cámara nativa normal COMPLETADO técnicamente.
 Backend Web648 healthy/Core12, Desktop y fuente SOLO cámara4ff instalados.
 Jetson cámaraPID12797 enabled/active; CorePID5736/start4264704825/current905
 sin cambios. SDK1420 archivos y launcher preservados, nueve hashes Desktop PASS.

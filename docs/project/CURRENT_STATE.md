@@ -1,4 +1,44 @@
-## Cámara nativa normal instalada: verificación técnica aprobada, GUI pendiente — 2026-11-10
+## Login normal falla: incompatibilidad nosniff reproducida y corregida localmente — 2026-11-10
+
+Dueño confirma login normal, pero imagen ausente y mensaje de conexión/recovery.
+La aceptación normal NO pasó. SSH Jetson83524 y VM28327 abiertas, solo diagnóstico.
+Core5736 y cámara12797 active/NRestarts0. MEDIA2 hello real responde desafío
+válido con29998ms restantes, sin leer credenciales ni capturar una sesión humana.
+Nginx registra POST2011086bytes y POST200218bytes repetidos: emite/verifica permiso.
+Consulta HTTPS sintética sin permiso devuelve403 y dos cabeceras idénticas
+X-Content-Type-Options: nosniff. Código SecurityHeaders Laravel y Nginx C02
+confirman ambos emisores. No se imprimieron tokens, cuerpos ni configs secretas.
+
+Parser4ff rechazaba toda cabecera duplicada antes de interpretar el permiso.
+Repro nuevo falló antes del cambio (dos variantes, Content-Length/chunked).
+Fix mínimo acepta SOLO X-Content-Type-Options repetida con valor nosniff idéntico.
+Content-Length, Transfer-Encoding, Content-Type, valores conflictivos y duplicados
+desconocidos siguen rechazados. Tamaño máximo, TLS/hostname, origen, nonce, scope,
+presupuesto250ms y vencimiento1s intactos. No nueva API, permiso ni dependencia.
+
+Pruebas:28Linux PASS5.600s sin skips, incluyendo5TLSreales y7UnixMEDIA;28Windows
+PASS0.984s/12skips de plataforma. Primera imagen Linux gst-preview omitió5TLS por
+no tener generador de certificados; se repitieron en imagen camera-verify que
+sí tiene OpenSSL, resultado anterior completo. Dos lanzamientos sin escalación
+no empezaron y fueron cancelados; no contarlos como resultados de pruebas.
+
+Siguiente: commit/push ordinario a feature/db-v2, CI propia, preparar release
+root-owned SOLOcámara con diferencia de un archivo respecto4ff, rollback por
+source.conf y reinicio solo cámara. No reinstalar Desktop/SDK ni recrear servidor;
+no tocar Core/current/SQLite/password/DeviceAllow. Permiso específico de despliegue
+y pruebas ya vigente, corrección dentro del mismo alcance. Tras aplicar pedir
+confirmación de vídeo con la sesión normal; no asumir reconexión si app cerrada.
+Cuota última26%5h/4%semanal usada. Web/infra ajeno preservado, #27 abierta.
+
+## Histórico: Cámara nativa normal instalada: verificación técnica aprobada, GUI pendiente — 2026-11-10
+
+Checkpoint documental `04e6f0aef40de1d950ddf65ab32aae689f6a0c6a` publicado a
+origin/feature/db-v2; ls-remote confirmó el SHA exacto. Consulta de runs del SHA:
+ninguno en esa lectura; no atribuirle la CI del código4ff ni generar otra por
+esta anotación. Git Desktop limpio tras push; Web solo infra/ ajeno sin tocar,
+Mobile limpio. Esta nota posterior queda para el siguiente checkpoint normal.
+SSH38240 cerró exit0, sin tareas remotas pendientes. Se espera la respuesta GUI
+del dueño para comprobar vídeo nativo normal antes de nuevas pruebas físicas.
 
 El despliegue específico autorizado terminó en Debian y Jetson. El helper R2
 registró complete/passed. Backup final de Jetson:

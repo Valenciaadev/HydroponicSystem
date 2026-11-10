@@ -51,6 +51,7 @@ class LocalCameraTLSTests(unittest.IsolatedAsyncioTestCase):
         self.requests, self.tasks, self.clients = [], set(), []
         self.gate = None
         self.slow = False
+        self.nosniff = False
         self.server = await asyncio.start_server(self.handle, '127.0.0.1', 0, ssl=context)
         self.port = self.server.sockets[0].getsockname()[1]
         self.addAsyncCleanup(self.close)
@@ -72,7 +73,11 @@ class LocalCameraTLSTests(unittest.IsolatedAsyncioTestCase):
                     await writer.drain()
                     await asyncio.sleep(.03)
             else:
-                writer.write(response())
+                wire = response()
+                if self.nosniff:
+                    wire = wire.replace(b'Content-Type:',
+                        b'X-Content-Type-Options: nosniff\r\nX-Content-Type-Options: nosniff\r\nContent-Type:', 1)
+                writer.write(wire)
                 await writer.drain()
         except (OSError, asyncio.IncompleteReadError):
             pass
@@ -103,6 +108,13 @@ class LocalCameraTLSTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(header.startswith(f'POST /api/v1/sites/{SITE}/camera-local/verify HTTP/1.1\r\n'.encode()))
         self.assertNotIn(b'Authorization:', header)
         self.assertEqual(body, {'device_key': DEVICE, 'challenge': NONCE, 'grant': GRANT})
+
+    async def test_laravel_proxy_nosniff_duplicates_over_verified_tls(self):
+        self.nosniff = True
+        client = await self.client()
+        self.assertEqual(await client.verify(GRANT, NONCE), 1000)
+        self.assertEqual(len(self.requests), 1)
+        self.assertNotIn(b'Authorization:', self.requests[0][0])
 
     async def test_untrusted_ca_or_wrong_hostname_never_sends_proof(self):
         for options in ({'trusted': False}, {'host': '127.0.0.1'}):
