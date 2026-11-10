@@ -38,7 +38,11 @@ SSH99296 cerrada: GNOMEgroup994 corregido, Edgearranqueenabled/active/cero resta
 by-id/GI/Gst/plugins presentes. Nada cámara instalado/capturado. Plan concreto
 DESKTOP_LOCAL_CAMERA_SERVICE_PLAN.md: requiere aprobación deployment/hardware
 ANTES activar. Reutiliza runtime905 actual; sin .deb/SDK/recrearpassword. Próximo
-push/CI/bundle y aprobación específica; CURRENT_STATE lleva estado exacto.
+CI8971 FALLÓ por warning ajeno snapd en nueva aserción. Fix SOLOtest acota
+warnings aunitsHydroBox y malformaunaunidadtemporal para probar detección;24
+finales Linux PASS14.152s. Próximo commit/push/CI propia+bundle corregido antes
+aprobar.111 hashes reales Jetsonruntime PASS, no hace falta sourceupdate;
+SSH39623 cerrada, cámara NO instalada/abierta. CURRENT_STATE estado exacto.
 
 Servicio local en preparación9nov: CLI --run-local-recovery reutiliza mismo
 Core/store/IPC con tres transports disabled y admisión antes SQLite (Linux,

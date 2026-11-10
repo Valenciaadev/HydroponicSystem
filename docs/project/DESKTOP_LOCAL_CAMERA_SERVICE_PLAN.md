@@ -101,3 +101,11 @@ Logs/CI/SHA exactos y estado de aprobación se guardan en CURRENT_STATE.
 Este perfil solo resuelve preview local. Web/Mobile requieren medios remotos y
 su topología/contrato todavía pendientes; no tendrán vídeo por activar este unit.
 No termina A13–A18/#27 ni sustituye firmware/calibración/HIL pendientes.
+
+La CI inicial8971c52 detectó que la aserción de advertencias estaba incluyendo
+snapd.service del runner. Se acotó a las unidades de HydroBox y se comprobó con
+una directiva realmente inválida en una copia temporal.24 focales finales Linux
+PASS14.152s. El template permanece igual; CI del commit corregido debe ser verde.
+111 hashes de código en la Jetson coinciden con el runtime referenciado en el
+bundle, comprobado sin instalar servicios ni acceder a vídeo. No actualizar el
+runtime por este candidato de configuración.

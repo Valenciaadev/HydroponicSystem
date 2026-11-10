@@ -9,6 +9,13 @@ import tempfile
 import unittest
 
 
+def _candidate_warnings(stderr, units):
+    """systemd also checks host dependencies; retain diagnostics for OUR units."""
+    names = ('hydrobox-camera.service', 'hydrobox-edge.service')
+    prefixes = tuple(prefix for name in names for prefix in (str(units/name)+':', name+':'))
+    return '\n'.join(line for line in stderr.splitlines() if line.startswith(prefixes))
+
+
 @unittest.skipUnless(sys.platform == 'linux' and getattr(os, 'geteuid', lambda: -1)() == 0
                      and shutil.which('systemd-analyze') and shutil.which('systemd-sysusers'),
                      'isolated root and systemd tools required')
@@ -38,7 +45,19 @@ class LocalServiceUnitTests(unittest.TestCase):
                                      capture_output=True, text=True, timeout=15)
             self.assertEqual(checked.returncode, 0, checked.stderr)
             # Unknown unit directives can be warnings with exit=0; fail those too.
-            self.assertNotIn('Unknown', checked.stderr)
+            self.assertNotIn('Unknown', _candidate_warnings(checked.stderr, units))
+            # A real malformed candidate must still be caught even when unrelated
+            # host warnings are present (e.g. snapd RestartMode on systemd249).
+            with (units/'hydrobox-camera.service').open('a') as invalid:
+                invalid.write('\n[Service]\nHydroBoxInvalidSetting=1\n')
+            malformed = subprocess.run(['systemd-analyze', '--man=no', 'verify',
+                                        str(units/'hydrobox-camera.service')],
+                                       capture_output=True, text=True, timeout=15)
+            combined = malformed.stderr + "/lib/systemd/system/snapd.service:23: Unknown key name 'RestartMode'\n"
+            own = _candidate_warnings(combined, units)
+            self.assertIn('HydroBoxInvalidSetting', own)
+            self.assertIn('Unknown', own)
+            self.assertNotIn('snapd.service', own)
             users = {line.split(':')[0]: int(line.split(':')[2])
                      for line in (root/'etc'/'passwd').read_text().splitlines()}
             group = int(next(line.split(':')[2] for line in (root/'etc'/'group').read_text().splitlines()

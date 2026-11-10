@@ -1,6 +1,24 @@
 # HydroBox — Estado actual
 
 
+## CI del candidato: advertencia ajena aislada en prueba — 2026-11-10
+
+8971c52 CI42767420964 FALLÓ paso roles31casos: aserción nueva NotInUnknown
+capturó /lib/systemd/system/snapd.service:23 RestartMode desconocido del runner,
+NO hydrobox-camera.service. No reporte ecosistema generado; no atribuir verde.
+Watcher91990 exit1. Log .artifacts/camera-service-8971c52-ci-failed.log.
+Fix SOLO test: filtrar diagnósticos por unidades candidatas(path o nombre),
+y contrastar con unidad temporal realmente malformada HydroBoxInvalidSetting
+más warning snapd para comprobar que sigue detectando nuestros errores.
+24 focales Linux finales PASS14.152s, log camera-service-linux-final-20261110.log;
+9947exit0. Templates/producto no cambiaron. Próximo commit/push+CI propia.
+
+Bundle8971 enviado a Projects(SCP86562exit0), NO INSTALADO. SHA/manifiesto PASS
+SSH39623;111 fuentes ACTUALMENTE instaladas coinciden conmanifest(src9059798).
+No hace falta actualizar Edge source. SSH39623 CERRADA exit0. Bundle anterior
+NO entregar como verde: crear candidato por SHA corregido+CI propia antes de
+proponer activación. No unidad/UID/config/captura modificados en host.
+
 ## Candidato de servicio cámara preparado; no activado — 2026-11-10
 
 Retomada cámara local después de aceptación del login. SSH99296 READ-ONLY,
@@ -29,7 +47,13 @@ reales bajo roottemporal; UIDcámara nuevo no puede leer state/adminCore, socket
 ni sandbox nuevo ejecutado: aceptación real debe comprobarlo tras autorización.
 Sin motivo para repetir todaRoot/SDK; CI propia aún pendiente de publicación.
 
-Próximo: contexto/commit/push Desktop autorizado, CI propia y bundle por SHA;
+PUBLICADO8971c529cbfa5a4f26a4d24ac7575b5061131e4e; push/remoto verificados. CI42767420964 Ecosystem en progreso, watcher91990 activo. No workflowPackage esperado
+(unit/testsEdge, sin cambiosDesktop/runtime/paquete). Bundle ignorado listo:
+.artifacts/camera-local-service-8971c52.zip13404bytes SHA256
+e26797fcb0e635742b1c44685467722e2cb8bff1e58b1fb413efac4ad8d7ff5b;
+manifiesto10archivos y111 hashesruntime; verificaciónZIP/path/hashes PASS.
+METADATA conserva CI pending-at-creation; no fingir posterior estado dentroZIP.
+Próximo: comprobar src actual con bundle sin instalar/capturar y verificar CI;
 DESPUÉS pedir aprobación específica del plan concreto para activar cámara real
 (e instalar usuario/unit/auth y reiniciar Core una vez). HARD GATE AGENTS deployment/
 hardware: no inferir consentimiento del «continúa» general ni capturar sin permiso.
