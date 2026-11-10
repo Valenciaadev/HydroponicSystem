@@ -1,5 +1,6 @@
 """Validate the actual unit/templates in a disposable systemd root, never PID1."""
 import os
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -12,6 +13,80 @@ import unittest
                      and shutil.which('systemd-analyze') and shutil.which('systemd-sysusers'),
                      'isolated root and systemd tools required')
 class LocalServiceUnitTests(unittest.TestCase):
+    def test_camera_unit_and_allocated_role_keep_core_state_private(self):
+        candidate = Path(__file__).resolve().parents[2]/'deploy'/'local-recovery'
+        with tempfile.TemporaryDirectory(prefix='hb-camera-unit-') as directory:
+            root = Path(directory)
+            root.chmod(0o755)
+            units = root/'etc'/'systemd'/'system'
+            units.mkdir(parents=True)
+            (root/'etc'/'passwd').write_text('root:x:0:0:root:/root:/bin/sh\n')
+            (root/'etc'/'group').write_text('root:x:0:\nvideo:x:44:\n')
+            executable = root/'opt'/'hydrobox-edge'/'venv'/'bin'/'python'
+            executable.parent.mkdir(parents=True)
+            executable.write_text('#!/bin/sh\nexit 99\n')
+            executable.chmod(0o755)
+            (units/'hydrobox-edge.service').write_text(
+                (candidate/'hydrobox-edge.service').read_text().replace(
+                    '/opt/hydrobox-edge/venv/bin/python', str(executable)))
+            shutil.copyfile(candidate/'hydrobox-camera.service', units/'hydrobox-camera.service')
+            for name in ('hydrobox-edge.sysusers.conf', 'hydrobox-camera.sysusers.conf'):
+                subprocess.run(['systemd-sysusers', '--root='+str(root), str(candidate/name)],
+                               check=True, capture_output=True, timeout=15)
+            checked = subprocess.run(['systemd-analyze', '--man=no', 'verify',
+                                      str(units/'hydrobox-camera.service')],
+                                     capture_output=True, text=True, timeout=15)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            # Unknown unit directives can be warnings with exit=0; fail those too.
+            self.assertNotIn('Unknown', checked.stderr)
+            users = {line.split(':')[0]: int(line.split(':')[2])
+                     for line in (root/'etc'/'passwd').read_text().splitlines()}
+            group = int(next(line.split(':')[2] for line in (root/'etc'/'group').read_text().splitlines()
+                             if line.startswith('hydrobox-local:')))
+            edge_uid, camera_uid = users['hydrobox-edge'], users['hydrobox-camera']
+            self.assertNotEqual(edge_uid, camera_uid)
+            self.assertNotIn(0, (edge_uid, camera_uid))
+            media, state, admin = root/'preview', root/'state', root/'admin'
+            media.mkdir(mode=0o750)
+            os.chown(media, camera_uid, group)
+            for private in (state, admin):
+                private.mkdir(mode=0o700)
+                os.chown(private, edge_uid, group)
+            # Exercise kernel permissions and the actual endpoint under the new UID.
+            # This does NOT execute a unit, access GI/V4L2 or model PID1 sandboxing.
+            code = '''
+import asyncio, json, os, pathlib, stat, sys
+from hydrobox_edge.adapters.unix_local_read import UnixLocalEndpoint
+async def run():
+    media, state, admin = map(pathlib.Path, sys.argv[1:])
+    for private in (state, admin):
+        try:
+            list(private.iterdir())
+        except PermissionError:
+            pass
+        else:
+            raise AssertionError('camera can inspect private Core state')
+    path = media/'preview.sock'
+    server = UnixLocalEndpoint(path=path, allowed_uids=frozenset({os.geteuid()}))
+    await server.start()
+    try:
+        details = path.stat()
+        assert details.st_uid == os.geteuid()
+        assert details.st_gid == media.stat().st_gid
+        assert stat.S_IMODE(details.st_mode) == 0o660
+    finally:
+        await server.close()
+    assert not path.exists()
+    print(json.dumps({'role': 'camera', 'core_state': 'denied', 'ipc': 'created-and-cleaned'}))
+asyncio.run(run())
+'''
+            result = subprocess.run([sys.executable, '-B', '-c', code, str(media), str(state), str(admin)],
+                                    user=camera_uid, group=group, extra_groups=[],
+                                    capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)['core_state'], 'denied')
+            self.assertFalse((media/'preview.sock').exists())
+
     def test_unit_and_runtime_permissions_in_disposable_root(self):
         candidate = Path(__file__).resolve().parents[2]/'deploy'/'local-recovery'
         with tempfile.TemporaryDirectory(prefix='hb-units-') as directory:

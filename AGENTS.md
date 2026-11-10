@@ -7,20 +7,38 @@ Dueño reportó fallo GUI al acceder (Enter/clic), ventana detrás y arrastre.
 Fix local: TitleBar sin autoDefault, Acceder default, dueño oculto antes forma,
 login compacto y botón «Recuperación local». 2318 no-DB Windows PASS; Linux
 snapshot incompleto se corrige en harness,206 finales/módulos afectados PASS.
-No atribuir Linux2318 verde. Render6 revisado. Próximo push/CI/ARM64 y actualizar
-SOLO Desktop en Jetson, conservando API/local/SDK/Edge/password/rollback d8.
-No dar GUI real por aceptada antes de respuesta nueva; CURRENT_STATE exacto.
+No atribuir Linux2318 verde. Render6 revisado. Fix2dcf4c3 publicado; Package
+42760885560 SUCCESS ambas arquitecturas, ARM2150/90SDK/8E2E. YA instalado SOLO
+Desktop en Jetson;6hashes PASS, API/local/launcher/SDK y Edge intactos. Rollbackd8
+conservado. ACTUAL10nov: dueño CONFIRMÓ ingreso local tras reinicio completo;
+abre tabla sensores/actuadores. UX final requerida es MISMA interfaz habitual con
+Inicio/Sensores/Actuadores/Automatizaciones/Reglas compatibles; tabla provisional.
+Posponer integración visual hasta cierre bloque offline de ESTA#27; no después
+issue ni adelantar A19–A21. Mantener contratos/permisos locales, sin edición
+central offline implícita. REQUIREMENTS/MATRIX/PROGRESS/CURRENT_STATE actualizados.
+No repetir password/reset/reinicio por fallo anterior; no hardware aceptado.
+Los datos de grupos siguientes son HISTÓRICOS (previos al reinicio confirmado).
+Dueño había aceptado visual pero login daba untrusted.
+SSH8211 verificó socket993/994750/660 y cliente instalado sin login PASS; GNOME
+7411/user-manager4159 siguen SIN994, SSH nueva sí. Varias sesiones mantienen
+permisos viejos pese logout. Pedida REINICIAR Jetson por dueño guardando trabajo;
+NO reinicio por agente ni password/reset/chmod/SDK/reinstalación. Tras respuesta,
+verificar grupos gráficos/Edge/peer y aceptación GUI. CURRENT_STATE exacto. Ecosystem42760885318 SUCCESS9pasos; evidencia por SHA descargada. No repetir instalación ni password; CURRENT_STATE exacto.
+Ingreso/tabla GUI aceptados por dueño10nov; interfaz habitual offline y capacidades físicas pendientes. #27 body actualizado/verificado OPEN; CURRENT_STATE exacto.
 No repetir init/rotate ni pedir contraseña. API Desktop/SDK/launcher intactos.
 PID1 real exigió corregir SGID y admin RuntimeDirectory: lector0750 grupo primario,
 admin /run/hydrobox-edge-admin/private/admin.sock con subdir0700. Mantener
 RestrictSUIDSGID=yes. Fix9ff2e9d publicado/CI42741848894 SUCCESS;
-CURRENT_STATE conserva evidencias, sesiones, backups y pregunta async pendiente.
+CURRENT_STATE conserva evidencias, backups y pregunta GUI async pendiente; SSH5951 cerrada.
 
-Cámara local: candidato --run-local-preview/adapter local, dispositivo by-id y
-roles explícitos, mismo Runtime/Gst/MEDIA, sin API/publicador remoto. Core de
-preparación admite auth opcional con UID separado; drop-in del MISMO unit.
-No servicios ni captura real activados.1143 regresión por plataforma y33 guards
-finales PASS; estado exacto/CI/kit en CURRENT_STATE y CAMERA_LOCAL_RUN_PROFILE.
+Cámara10nov: nuevo candidato unit hydrobox-camera.service+sysusers+DeviceAllow
+explícito(no hardwarepermitido por defecto); no runtime Python cambiado.24 focales
+Linux PASS16.965s con sysusers/systemdanalyze249/DAC nuevoUID y preview sintético.
+SSH99296 cerrada: GNOMEgroup994 corregido, Edgearranqueenabled/active/cero restarts,
+by-id/GI/Gst/plugins presentes. Nada cámara instalado/capturado. Plan concreto
+DESKTOP_LOCAL_CAMERA_SERVICE_PLAN.md: requiere aprobación deployment/hardware
+ANTES activar. Reutiliza runtime905 actual; sin .deb/SDK/recrearpassword. Próximo
+push/CI/bundle y aprobación específica; CURRENT_STATE lleva estado exacto.
 
 Servicio local en preparación9nov: CLI --run-local-recovery reutiliza mismo
 Core/store/IPC con tres transports disabled y admisión antes SQLite (Linux,

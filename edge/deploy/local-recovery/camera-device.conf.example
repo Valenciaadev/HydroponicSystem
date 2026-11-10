@@ -1,0 +1,4 @@
+# NOT an installable default. Replace with the single verified video-index0 path.
+# Review the resolved character device again before every activation/replug.
+[Service]
+DeviceAllow=/dev/v4l/by-id/<verified-camera-video-index0> rw

@@ -1,0 +1,103 @@
+# Jetson: servicio candidato de cámara local — #27
+
+2026-11-10. Preparación revisable; NO instala ni activa cámara, usuarios o unidades.
+
+## Estado comprobado y propósito
+
+El propietario ya pudo entrar a recuperación y abrir la tabla después de reiniciar.
+La interfaz habitual offline se integrará al final del bloque, dentro de #27.
+La cámara local reutiliza esa sesión y contraseña; no crea otra cuenta humana.
+
+Consulta SSH de esta unidad: Edge enabled/active, cero reinicios desde el arranque;
+GNOME y su gestor ya incluyen el grupo lector. Existe la MX Brio705 por by-id,
+video-index0 es un dispositivo de caracteres root:video660. GStreamer1.20.3,
+python3-gi3.42.1 y GIR1.20.3 están presentes; v4l2src, appsink, jpegdec,
+videoconvert, x264enc y h264parse disponibles. El Python3 del sistema importa
+CameraConfig/local_camera_assembly del release instalado sin abrir captura.
+No existe todavía usuario/unidad hydrobox-camera ni drop-in auth de Core.
+
+python3-gst-1.0 no está instalado. Esto no impide los imports comprobados; no
+se instalará incidentalmente. La prueba física determinará si las operaciones
+GI del pipeline requieren algo adicional. No se ha abierto V4L2 en esta unidad.
+
+## Candidato y separación de permisos
+
+- `edge/deploy/local-recovery/hydrobox-camera.service`: mismo módulo
+  `hydrobox_edge.camera_main --run-local-preview`, Python del sistema para GI,
+  código root-owned de `/opt/hydrobox-edge/current/src`. No usa ni modifica el
+  venv del Core o el SDK recvonly de Desktop; tampoco requiere un nuevo .deb.
+- `hydrobox-camera.sysusers.conf`: nuevo usuario Linux nologin, UID asignado por
+  el host y distinto de Core/fkppl. No es otro administrador de HydroBox.
+- Grupo primario de proceso `hydrobox-local`, ya existente, para sockets750/660;
+  `video` solo como grupo suplementario del servicio. No cambia grupos de fkppl.
+  La identidad del kernel sigue comprobándose en cada canal: pertenecer al grupo
+  no permite suplantar al lector ni al Core. SQLite/admin se mantienen privados.
+- AF_UNIX únicamente, capacidades vacías, NoNewPrivileges, ProtectSystem=strict,
+  ProtectHome, RestrictSUIDSGID. Core state/admin/read ocultos adicionalmente al
+  proceso cámara. No conexiones API, MQTT, WebRTC remoto, TURN ni puertos TCP.
+- MEDIA `/run/hydrobox-camera-preview/preview.sock`, propietario cámara y grupo
+  lector, padre750/socket660, gestionado por systemd y cerrado por el runtime.
+  Auth `/run/hydrobox-edge-camera-auth/auth.sock`, propietario Core; se reutiliza
+  `camera-auth.conf` existente en el MISMO hydrobox-edge.service.
+- `DevicePolicy=closed`: la unidad sola no concede acceso a ninguna cámara.
+  `camera-device.conf.example` NO es instalable sin sustituir su marcador por el
+  único by-id video-index0 comprobado. Revisar su destino antes de iniciar y
+  tras reconexión/reasignación de nodo; no permitir `/dev/video*` ni todo USB/GPIO.
+- Wants/After hacia Edge, sin Requires/BindsTo/PartOf: parar o reiniciar Core no
+  propaga un apagado al proceso de cámara. La autorización local caduca y la
+  imagen se limpia; cerrar Desktop retira solo al espectador. Sin espectadores,
+  el perfil local queda idle. El pipeline se abre bajo demanda autenticada.
+
+## Intervención propuesta, después de aprobación específica
+
+1. Cerrar solo HydroBox por el propietario. Revalidar by-id, resolución de nodo,
+   release9059798 y hashes del bundle; comprobar ausencia de procesos usando ese
+   dispositivo mediante metadatos. No abrirlo para inventariarlo.
+2. Conservar copias root0600 de edge.env y unidades/drop-ins que se modifiquen,
+   y copia privada de desktop.env. No copiar SQLite en caliente ni leer su
+   credencial. No cambiar fuente Edge, esquema, contraseña, SDK o API normal.
+3. Crear únicamente hydrobox-camera nologin; consultar su UID asignado y comprobar
+   separación de roles. Instalar el unit y su DeviceAllow para el by-id concreto.
+   No añadir el usuario a sudo/dialout/docker ni dar acceso al Core state.
+4. Construir camera.env root0600 solo con los identificadores de sitio/dispositivo
+   existentes en Edge, sin exportarlos al chat ni copiar el resto de edge.env.
+   Completar el template local con viewer UID1000, Core UID993 y UID nuevo de cámara.
+   No leer claves API/MQTT ni generar otra contraseña/token persistente.
+5. Añadir a edge.env SOLO LOCAL_CAMERA_AUTH_SOCKET/LOCAL_CAMERA_SERVICE_UID y el
+   drop-in auth. `daemon-reload`, validar units/config sin captura, y reiniciar
+   UNA VEZ el mismo Core preparatorio. Sus sesiones locales anteriores vencerán;
+   conservará la contraseña y datos privados. Serial/MQTT/API siguen disabled.
+6. Añadir a desktop.env SOLO HYDROBOX_LOCAL_CAMERA_SOCKET y
+   HYDROBOX_LOCAL_CAMERA_SERVER_UID, preservando API/local/launcher/SDK.
+7. Iniciar el servicio de cámara local y comprobar UID, sandbox, sockets, ausencia
+   de transportes remotos y estado idle. No confundir active con vídeo aceptado.
+   El propietario entra de nuevo con su contraseña local, provocando la demanda
+   que abre exclusivamente la cámara USB permitida, MJPEG1280×720@30.
+8. Obtener confirmación de imagen en recuperación, comprobar cierre del visor
+   sin apagar Edge, reconexión de sesión y estados tras reinicio de servicios.
+   La prueba física se limita a vídeo; no enviar órdenes, abrir Nano o activar GPIO.
+   Medir CPU/memoria/errores sin guardar imágenes; sin afirmar30fps físicos antes
+   de medir. Decidir enable de cámara después de esa aceptación de arranque.
+
+## Reversión
+
+Parar/deshabilitar SOLO hydrobox-camera. Restaurar pares locales de configuración
+y drop-ins del backup de esta intervención, recargar systemd y reiniciar el MISMO
+Core una vez si se retiró auth. No restaurar una unidad905 obsoleta: conservar
+los permisos corregidos9ff2e9d. Verificar recuperación sin cámara y API normal.
+Conservar usuario sin privilegios, logs y backups para diagnóstico; no borrar
+SQLite, contraseña o directorios de otros servicios. No reinstalar Desktop/SDK.
+
+## Evidencia y límites
+
+24 pruebas focales Linux PASS16.965s: sysusers bajo root temporal, parseo real
+systemd249, roles nuevos distintos, kernel impide leer state/admin de Core,
+endpoint MEDIA real660 creado/retirado bajo UID cámara, regresión de perfiles y
+vídeo GStreamer sintético hacia Main. Fuente V4L2 sustituida antes de abrirla.
+No probaron PID1 ni el sandbox efectivo de la nueva unidad. Eso se verificará
+en la intervención real autorizada; las comprobaciones de DAC no lo sustituyen.
+Logs/CI/SHA exactos y estado de aprobación se guardan en CURRENT_STATE.
+
+Este perfil solo resuelve preview local. Web/Mobile requieren medios remotos y
+su topología/contrato todavía pendientes; no tendrán vídeo por activar este unit.
+No termina A13–A18/#27 ni sustituye firmware/calibración/HIL pendientes.

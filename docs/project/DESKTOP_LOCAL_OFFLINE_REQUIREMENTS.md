@@ -5,6 +5,35 @@ de Desktop [#27 / HD-022](https://github.com/Valenciaadev/HydroponicSystem/issue
 no backlog de una issue posterior. Estado: **SOFTWARE PREPARADO POR UNIDADES; INTEGRACIÓN FÍSICA Y ACEPTACIÓN
 JETSON PENDIENTES**. No es una declaración de offline físico completo.
 
+
+## Interfaz offline integrada — aclaración del propietario (2026-11-10)
+
+El propietario confirmó que, después de reiniciar Ubuntu, su contraseña local
+abre la tabla de sensores y actuadores. Esto acepta el ingreso gráfico y la
+presentación provisional de lecturas; NO acredita sensores/control/cámara físicos
+ni aceptación completa del offline.
+
+La tabla actual es transitoria. Antes de completar el bloque offline de #27 se
+debe reutilizar la interfaz habitual de Desktop (navegación, temas y componentes),
+con Inicio, Sensores, Actuadores, Automatizaciones y Reglas inteligentes según
+compatibilidad local. Cámara sigue dentro del alcance offline ya acordado.
+La sesión se identifica claramente como local y solo ofrece acciones autorizadas
+por los contratos existentes. Consultar reglas/calendarios instalados y su estado
+no concede edición central sin conexión: conservar límites vigentes, dependencias
+de API y restricciones de control/dosificación. Mostrar por qué una acción no
+está disponible y distinguir datos actuales, antiguos y sin lectura.
+
+No crear otra app, backend, cuenta central o ejecutor. La interfaz consumirá los
+servicios/adaptadores locales existentes de Edge; cerrar sesión o ventana no
+interrumpirá cultivo/cámara. La tabla puede conservarse como diagnóstico, pero
+no será la única interfaz offline final. Validar los recorridos local/API, arranque
+sin servidor, reconexión y permisos por vista con el propietario.
+
+Orden aceptado: dejar esta integración visual para el cierre del bloque offline,
+continuar primero sus capacidades pendientes y después A19–A21. Es requisito de
+esta misma #27, no refinamiento opcional posterior a la issue.
+
+
 ## Corte actual — 2026-11-08
 
 Los checkpoints siguientes son históricos. Login/lecturas/provisión sudo y

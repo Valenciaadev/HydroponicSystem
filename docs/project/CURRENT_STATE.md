@@ -1,42 +1,150 @@
 # HydroBox — Estado actual
 
-## Corrección de ingreso local en curso — 2026-11-09
 
-Dueño reportó que Enter/clic devuelve de recuperación al login API «Inicio de
-sesión cancelado», ventana auxiliar detrás, no poder mover ambas formas y exceso
-de texto. Pidió botón «Recuperación local». Esto NO acepta GUI local, aunque
-credencial/status/peer anteriores sí están verificados. No resetear contraseña
-ni repetir instalación Edge/grupos/Ubuntu logout por este reporte sin evidencia.
+## Candidato de servicio cámara preparado; no activado — 2026-11-10
 
-Repro sintética REAL Qt/tema/API+local: TitleBar close era default/autoDefault,
-Enter genera Close/Hide/retired y vuelve API. Mouse en ese contraste permanecía
-activo; no fingir que se reprodujo también ese caso. Tras fix ambos QTest pasan,
-una sesión/login local y lectura automática. Defaults de ventana false; Acceder
-es default explícito, se elimina retornoPressed→click duplicado. Dueño oculto
-antes de crear forma evita segundo modal visible; mensajes de acceso nuevos
-limpian cancelado previo. TitleBar etiqueta transparente/native startSystemMove
-y fallback manual/release; no autoDefault en acciones de ventana. Local login
-480×260 y solo texto necesario, botón renombrado, sin ACK técnico en feedback.
-DESKTOP_RECOVERY_LOGIN_INTERACTION documenta alcance, pruebas y límites.
+Retomada cámara local después de aceptación del login. SSH99296 READ-ONLY,
+cerrada exit0: Edge enabled/active/running NRestarts0 MainPID833 tras reinicio;
+GNOME y user-manager AHORA sí grupo994. MXBrio705 video-index0 estable→video0,
+char root:video660. GI3.42.1/GIR1.20.3/Gst1.20.3, seis plugins necesarios
+presentes; python3-gst no instalado. /usr/bin/python3 importa CameraConfig y
+local_camera_assembly del código instalado sin abrir captura. No usuario/unidad
+camera/drop-ins reales creados. Metadatos solo, sin V4L2/Nano/GPIO ni secretos.
 
-Cinco regresiones nuevas sin duplicar TestCase importado; focales96 Windows
-PASS42.932s/Linux PASS60.723s. Presentación final:24 Windows PASS4.093s y206
-Linux PASS23.161s. Regresión amplia oficial no-DB Windows2318 PASS458.686s
-(skipped1). Linux2318 terminó con2 fallos/6 errores/skipped11: TODOS faltaban
-requirements/* o scripts/render-desktop-ux.py en snapshot de laboratorio; no
-fallos de producto. Se añadieron SOLO esas carpetas al harness ignorado y se
-repitieron módulos afectados junto a ingreso final:206 PASS citados. No afirmar
-2318 verdes Linux. Logs root/final bajo .artifacts/recovery-login-*-20261109.log.
-Render6 finales sintéticos UbuntuQt HydroBox100/Grafito125 revisados: sin
-recorte de login/lecturas ni dueño auxiliar, Return abre una sola sesión.
+Candidato NUEVO hydrobox-camera.service, sysusers opcional y ejemplo de DeviceAllow;
+mismo camera_main/local_runtime ya publicado. Runtime edge/src NO cambió desde
+9059798(instalado), gitdiff exit0. No requiere reinstalar .deb/SDK ni Core source.
+Usuario cámara UIDnuevo distinto, grupoIPC existente+video solo proceso; unit
+AF_UNIX/ProtectHome/NoNewPrivileges/capsvacías y Corestate/admin/read ocultos.
+DevicePolicyclosed sin DeviceAllow de fábrica; solo by-id índice0 revisado tras
+aprobación. Wants/AfterEdge sin dependencia de parada ni segundo Core/SQLite.
+Plan completo DESKTOP_LOCAL_CAMERA_SERVICE_PLAN.md define instalación, un restart
+Core para auth(sesión local vencerá/password intacta), dos varsDesktop, prueba de
+imagen y reversión. No habilitar puertos/relay remoto/MQTT/actuadores.
 
-Producto listo para commit/push autorizado; CI/paquete ARM64 propios pendientes.
-Jetson sigue d8afdc3; API/Edge/SDK/config intactos. SSH5951 abierta para verificar
-servicio/lock antes de actualizar SOLO Desktop. Conservar rollback d8 y no matar
-sesión Ubuntu/procesos; si app abierta pedir cerrar únicamente HydroBox.
-Aceptación real Enter/clic/arrastre sigue pendiente después de instalar .deb
-verificado por SHA. #27 abierta, no habilitar serial/cámara/MQTT/API de Edge.
-Última cuota27% usado5h/18% semanal; consultar antes push. No pedir contraseña.
+24 focales Linux PASS16.965s, log .artifacts/camera-service-linux-focused-20261110.log
+Docker sin red/dispositivos con snapshotnativo/Gst1.20. Sysusers y systemdanalyze249
+reales bajo roottemporal; UIDcámara nuevo no puede leer state/adminCore, socket
+660 real creado/retirado. PerfilCLI y vídeo sintético Main conservados. No PID1
+ni sandbox nuevo ejecutado: aceptación real debe comprobarlo tras autorización.
+Sin motivo para repetir todaRoot/SDK; CI propia aún pendiente de publicación.
+
+Próximo: contexto/commit/push Desktop autorizado, CI propia y bundle por SHA;
+DESPUÉS pedir aprobación específica del plan concreto para activar cámara real
+(e instalar usuario/unit/auth y reiniciar Core una vez). HARD GATE AGENTS deployment/
+hardware: no inferir consentimiento del «continúa» general ni capturar sin permiso.
+Cerrar solo HydroBox antes de ese restart, nunca logoutUbuntu/resetpassword.
+Interfaz habitual offline queda al finalbloque antes cerrar#27; A19–A21 después.
+Preservar Web/infra preexistente. Última cuota47%usado5h/21%semanal; consultar
+antes push. Ninguna SSH/test propios activos; focal38813 exit0.
+
+## Ingreso local confirmado; interfaz habitual offline pendiente — 2026-11-10
+
+Respuesta del dueño tras reinicio COMPLETO: contraseña abre ventana con tabla
+sensores/actuadores. Aceptación REAL humana del ingreso y tabla; no inferir
+prueba de password por agente ni control/cámara físicos. No volver a pedir
+reinicio, contraseña, init/rotate o reinstalar2dcf4c3 por aquel fallo de grupos.
+Aclaró que esperaba MISMA interfaz habitual con Inicio/Sensores/Actuadores/
+Automatizaciones/Reglas inteligentes compatibles, no solo tabla separada.
+Se reconoce interpretación incompleta de UX. La tabla es provisional; debe
+integrarse el shell/componentes habituales con fuentes locales y permisos
+existentes antes de terminar el bloque offline/#27. No nueva app/backend/ejecutor,
+ni edición central offline implícita. Cámara sigue alcance acordado.
+Aceptó posponer esa integración visual hasta cierre del bloque offline, sin
+adelantarla a capacidades pendientes y sin desplazarla después de #27/A19–A21.
+Criterio añadido a REQUIREMENTS/ACCEPTANCE_MATRIX/ISSUE27_PROGRESS y body REAL
+GitHub#27 actualizado/verificado OPEN. Contenido anterior preservado por contraste
+antes de editar, UTF8sin reemplazos. Snapshot .artifacts/issue27-after-recovery-ui.json.
+No se añadió comentario, cerró issue ni alteraron checks A13–A21 como completados. Código/CI/instalación
+2dcf4c3 intactos, solo documentación. SSH8211 cerrada y ningún proceso propio.
+Siguiente unidad técnica: cámara local/arranque según candidato y permisos;
+activación física pendiente de revisión concreta. Nano/inventario sigue pendiente.
+Última cuota45%usado5h/21%semanal. Preservar Web/infra preexistente; sin push
+recursivo solo por CI/contexto. Documentación se incorpora al checkpoint normal.
+
+## GUI visual aceptada; ingreso bloqueado por grupos del escritorio — 2026-11-09
+
+Dueño confirmó que2dcf4c3 corrigió TODO lo visual/Enter/modal/arrastre/texto,
+pero login local muestra «No se pudo verificar el servicio local». No marcar
+recuperación aceptada ni volver a cambiar contraseña. No rebuild/reinstall por
+este reporte: diagnóstico operativo SSH8211, sin mutaciones remotas.
+
+Edge real active/running NRestarts0, MainPID6456; padre lector993:994 modo750 y
+socket993:994 modo660 correctos. Nueva SSH fkppl incluye994; cliente INSTALADO
+UnixReadConnection verificó peer993/socket y cerró sin enviar login/password/RPC.
+Esto prueba canal en esa sesión, NO contraseña ni GUI. GNOME-shell7411 y gestor
+systemd --user4159 NO tienen994; una gnome-session nueva7285 sí y otra7384 no.
+Linger=no, sesiones35/29/20 presentes. Ningún proceso main.py vivo al contraste.
+La sesión gráfica conserva permisos previos: evidencia de fallo de acceso al
+socket, cuyo OSError se presenta bounded «untrusted». No relajar750/660/peer UID,
+añadir chmod777/ACL pública ni cambiar launcher a sudo para ocultarlo.
+
+Pregunta async enviada: guardar trabajo y REINICIAR completamente Jetson desde
+Ubuntu para renovar gestor/procesos; luego abrir menú→Recuperación local y probar
+password privada. Cierre/reapertura de sesión anterior no renovó user-manager con
+otras sesiones abiertas. No reinicio/logout/kill ejecutado por agente. Tras
+respuesta, verificar SSH nueva, grupo994 GNOME, Edge enabled/active, socket/peer;
+aceptación real sensores/estados pendiente. No pedir password ni init/rotate.
+SSH8211 se cierra después de comprobar enable/estado; no procesos propios activos.
+Cuota al inicio41%usado5h/21%semana. Solo continuidad .md modificada; código y CI
+2dcf4c3 intactos. No push documental recursivo ni hardware/cámara/servidor tocados.
+
+## Corrección de ingreso local instalada; aceptación GUI pendiente — 2026-11-09
+
+Solicitud: Enter/clic devolvía al login API «Inicio de sesión cancelado»; dueño
+auxiliar detrás, ventanas sin arrastre y texto excesivo. Botón solicitado
+«Recuperación local». NO dar login GUI por aceptado con el status del servicio.
+
+Fix publicado2dcf4c32264faf1c70da8c5534f1019b121f27e7, remoto feature/db-v2
+verificado. Enter reproducido con Qt real: close de TitleBar era default/autoDefault,
+enviaba Close/Hide/retired. Mouse no reprodujo cierre en contraste; probado
+tras arreglo igualmente. Acciones de ventana sin autoDefault; Acceder default,
+sin doble returnPressed→click. Dueño oculto ANTES de construir forma; prompt
+API nuevo elimina cancelado anterior. Etiqueta TitleBar transparente, native
+startSystemMove/fallback/release. Local480×260, textos mínimos y botón renombrado.
+No cambios de auth/TTL/IPC/password/SQLite/Edge/firmware/hardware.
+
+Pruebas: cinco regresiones nuevas QTest. Focal96 Windows42.932s/Linux60.723s PASS;
+final24 Windows4.093s y206 Linux23.161s PASS. Broad oficial no-DB Windows2318
+PASS458.686s(skipped1). Broad Linux2318 tuvo2 fallos/6 errores exclusivamente
+por requirements/scripts ausentes del snapshot ignorado; corregido harness,
+206 finales incluyen TODOS afectados PASS. No afirmar ese broad verde. CI
+posterior sí verificó checkout completo. Render6 UbuntuQt HydroBox100/Grafito125
+revisados: login/lecturas sin recorte y una sola forma visible.
+
+CI PROPIA COMPLETED SUCCESS:
+- Package42760885560 ambos jobs; ARM129646029385:2150 root/90SDK/8E2E PASS;
+  incluye las cinco regresiones. Log .artifacts/recovery-login-ci-arm64-20261109.log.
+- Ecosystem42760885318:9 pasos passed, informe estructurado descargado
+  .artifacts/recovery-login-ci-2dcf4c3/hydrobox-ecosystem-evidence.json. DesktopSHA
+  exacto, Web8e1dc41252a969bfa11b96915d79e1c2c59e67a4 y Mobile196229be074f44ecd33f9e4022531ff7f96438a6.
+  No hay jobs/procesos de pruebas propios pendientes. Watch19327/49562 exit0.
+
+Jetson YA actualizada SOLO Desktop desde artifact13738300634 del run propio.
+.deb29534724 bytes, SHA2568c92a267e7fcedc2faace76a0045a83c492d2e1b979bd2b3f9ea84806d2c341e,
+~/Projects/hydrobox-desktop_2dcf4c3_arm64.deb. Check contenido6 fuentes Git/ast y
+apt simulate PASS; apt real0upgraded/0new/1reinstalled/0removed. Lock launcher
+libre/adquirido durante update, sin matar procesos/sesiónUbuntu. Seis fuentes
+INSTALADAS SHA PASS; configAPI/local y launcher bytes idénticos, SDK inode/stat
+idéntico. Verificador instalado ARM64 SDK13/synthetic1280×720 PASS Qt5.15.3,
+Python3.10.12/glibc2.35. Edge active/running NRestarts0 e inicio idéntico antes y
+después, sin restart. Rollback d8afdc3 conservado y checksum94067dbc...d29ea PASS.
+SCP54126/56988 exit0; SSH5951 CERRADA exit0 tras status final. No transports ni
+cámara activados. Credencial local YA aprovisionada: NO init/rotate/read/password.
+
+Helper ignorado .artifacts/jetson-recovery-update-2dcf4c3.sh SHA256
+bb7c00c32fb80f564183de7d1ec011f4d62f01c6833e536946feb2527b56d6c9;
+manifiesto781e6b32e9acaed1a5c617ba0290a0fc0eeb32aa2eb93d693b17c890d9edc730.
+Copiados/verificados en Projects; NO repetir instalación por silencio del dueño.
+
+SIGUIENTE: pregunta async enviada para abrir menú→Recuperación local, probar
+Enter/botón con contraseña privada, arrastre de ambas formas y ausencia de
+ventana detrás. «Sin lectura» normal (Arduino disabled). Respuesta GUI PENDIENTE;
+no pedir contraseña/captura de secretos ni repetir logoutUbuntu sin evidencia.
+Después aceptación, retomar cámara local según permisos/plan; Nano/wiring aún
+pendientes. #27 ABIERTA; A19–A21 despuésDesktop. Última cuota37%usado5h/20%semana;
+consultar al reanudar. Estos .md postpush se incluyen en próximo checkpoint
+normal; NO push documental recursivo ni cambios de Web/infra preexistente.
 
 ## Desktop local configurado; pendiente prueba gráfica del propietario — 2026-11-09
 

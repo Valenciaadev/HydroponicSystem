@@ -1,0 +1,51 @@
+# Candidate only. Install/enable after role, device and rollback review.
+# Hardware remains denied until a separately reviewed DeviceAllow drop-in exists.
+[Unit]
+Description=HydroBox local camera preview
+Wants=hydrobox-edge.service
+After=hydrobox-edge.service
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=hydrobox-camera
+Group=hydrobox-local
+SupplementaryGroups=video
+WorkingDirectory=/opt/hydrobox-edge/current
+EnvironmentFile=/etc/hydrobox/camera.env
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/opt/hydrobox-edge/current/src
+# System Python supplies the existing distribution GI/GStreamer bindings.
+# This process does not use Desktop's recvonly SDK or Core's private venv.
+ExecStart=/usr/bin/python3 -B -m hydrobox_edge.camera_main --run-local-preview
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillSignal=SIGTERM
+UMask=0077
+RuntimeDirectory=hydrobox-camera-preview
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=no
+ReadWritePaths=/run/hydrobox-camera-preview
+InaccessiblePaths=-/var/lib/hydrobox-edge -/run/hydrobox-edge-admin -/run/hydrobox-edge-read
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# The explicit V4L2 device must be visible, with access bounded by DevicePolicy.
+PrivateDevices=no
+DevicePolicy=closed
+RestrictAddressFamilies=AF_UNIX
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hydrobox-camera
+
+[Install]
+WantedBy=multi-user.target

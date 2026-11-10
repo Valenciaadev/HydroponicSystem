@@ -58,3 +58,15 @@ requirements/scripts ausentes del snapshot de laboratorio. Copia aislada corregi
 sin tocar producto;206 finales incluyendo todos los módulos afectados PASS.
 Seis renders finales revisados en dos perfiles. La suite Linux completa de ese
 contraste no se declara verde; CI propia debe resolver el paquete distribuible.
+
+Actualización real Jetson:2dcf4c3 instalado desde artifact ARM64 propio del run
+42760885560 (ambos jobs SUCCESS). Seis fuentes instaladas coinciden con Git;
+apt solo reinstaló Desktop. Config API/local, launcher, SDK y proceso Edge sin
+cambios. SDK sintético instalado1280×720 PASS. Aceptación GUI solicitada al dueño;
+Enter/clic/arrastre en GNOME aún pendientes de su respuesta. Ecosystem42760885318
+seguía en progreso en este corte; consultar CURRENT_STATE para resultado posterior.
+
+Cierre de CI: Ecosystem42760885318 COMPLETED SUCCESS para2dcf4c3, nueve pasos
+passed. Evidencia estructurada guardada en .artifacts/recovery-login-ci-2dcf4c3.
+Ambas CI verdes e instalación Desktop verificada; solo falta aceptación gráfica
+del dueño. SSH cerrada y Edge active/running NRestarts0 al terminar.
