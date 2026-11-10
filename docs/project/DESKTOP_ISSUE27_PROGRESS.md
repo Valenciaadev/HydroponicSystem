@@ -1,15 +1,20 @@
 # Desktop #27 — punto actual y pendientes
 
-## Login normal con vídeo nativo: consumidor preparado — 2026-11-10
+## Login normal con vídeo nativo: instalado, esperando aceptación — 2026-11-10
 
 Código opt-in local: misma APIHumanSession, MEDIA2 sobre captura/socket/receptor
 existentes, HTTPS independiente de recovery, leases<=1s y recuperación explícita.
 2339Desktop y1176Edge PASS por Windows/Linux (skips de plataforma documentados),
 3E2E Main/Unix/PyAV/Qt y4TLS nativos,2harness Laravel real/Python PASS. Revisión
 visual125% y paquete temporal PASS. CI/publicación exactas en CURRENT_STATE.
-ProveedorWeb648023b ya CI SUCCESS. Aún NO desplegado en VM/Jetson; no confundir
-estas pruebas sintéticas con aceptación del dueño del login normal. Plan concreto
-DESKTOP_NORMAL_LOCAL_CAMERA_DEPLOYMENT_PLAN exige preflight, CI y permiso deploy.
+Proveedor Web648023b y consumidor4ff1446 tienen CI propia SUCCESS y fueron
+desplegados con permiso explícito en VM/Jetson. Backend healthy/Core12; Desktop
+reinstalado y cámara actualizada por release separada. Cámara12797 enabled/active,
+Core5736 sin restart; nueve hashes y SDK sintético1280x720 PASS. La instalación
+final usó dpkg local tras un fallo APT anterior al desempaquetado; ambos intentos
+y rollback quedan guardados. Aceptación humana login NORMAL/vídeo pendiente,
+pregunta enviada. No confundir instalación/verificación sintética con esa prueba.
+Plan/resultados en DESKTOP_NORMAL_LOCAL_CAMERA_DEPLOYMENT_PLAN y CURRENT_STATE.
 Core/SDK/password/SQLite/DeviceAllow intactos. Web/Mobile vídeo remoto y Nano/HIL
 siguen pendientes; #27 abierta, A19–A21 después de Desktop.
 

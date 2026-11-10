@@ -1,4 +1,191 @@
-## 4ff1446: TODA CI verde, bundle/plan listos; despliegue NO autorizado — 2026-11-10
+## Cámara nativa normal instalada: verificación técnica aprobada, GUI pendiente — 2026-11-10
+
+El despliegue específico autorizado terminó en Debian y Jetson. El helper R2
+registró complete/passed. Backup final de Jetson:
+`/root/hydrobox-native-camera-20261110-4ff1446-r2`, con result.json, install.log,
+unit-check.log, sdk-check.log, configuraciones anteriores600 y DEB f499 de rollback.
+
+- Desktop4ff: nueve hashes instalados correctos.
+- Cámara4ff en release separada: PID12797, inicio monotónico48107079870,
+  NRestarts0, enabled/active; AF_UNIX, AF_INET y AF_INET6.
+- Core conserva PID5736, inicio4264704825, current905, AF_UNIX y NRestarts0;
+  enabled/active, sin reinicio.
+- Los1420 archivos del SDK y el launcher conservan sus hashes. Verificador
+  instalado: cuadro sintético1280x720 aprobado, Python3.10.12, Qt5.15.3 y13pins.
+- Sockets MEDIA992:994 y auth993:994 mantienen modo660.
+- Desde el usuario de cámara: TLS válido y prueba sintética inválida rechazada
+  con403 en59ms. Este ensayo no autoriza una sesión humana ni acredita vídeo.
+- Backend648 ya healthy/Core12; DBPID1222 sin reinicio. Al operar app conservar
+  el tercer Compose `compose.native-camera.yaml`.
+
+No hubo migraciones, descargas de dependencias, reset de contraseña ni cambios
+de SDK o DeviceAllow. Serial, MQTT y calendarios físicos siguen deshabilitados.
+Evidencia local: `.artifacts/normal-camera-jetson-installed-result.json`.
+
+El primer intento APT --no-download falló antes de desempaquetar; el backup
+sin-r2 conserva sus logs y resultado. Dpkg audit limpio y preimágenes intactas
+se comprobaron antes de R2. R2 verificó ambos logs, todas las preimágenes y Depends
+iguales, y usó dpkg --install local. No borrar backups ni repetir helpers.
+Paquete Jetson v2:59075569bytes, SHA256
+`1bbd35b13a634a176fcd5f910168e305cdc044f36cf2a4a6c5ba26f1078ad04d`.
+Helper R2: SHA256
+`7bf3648d36ff834fa2680745971838d1ea8450234f450a059a85f4dc7e9bfb40`.
+
+Pregunta async enviada: abrir HydroBox desde el menú, login NORMAL, confirmar
+vídeo vivo y dejar la ventana abierta. No atribuir aceptación hasta respuesta.
+Después probar vistas/cierre/reentrada, reconexión y caída API con una sesión
+preparada. Recovery ya aceptada históricamente; login normal todavía pendiente.
+#27 sigue abierta; Nano/HIL y medios Web/Mobile siguen pendientes, A19–A21 después
+Desktop. SSH38240 cerrada exit0 al terminar; ningún comando remoto en vuelo.
+
+Próximo checkpoint: publicar únicamente esta documentación revisada a
+origin/feature/db-v2 (autorización ordinaria vigente), verificar SHA remoto y
+registrar resultado. La CI del código4ff ya está verde; no repetir suites por
+cambios exclusivos de documentación. Web/infra ajeno intacto. Cuota17%5h/3%semanal
+usada antes del checkpoint. No hay pausa manual vigente.
+
+## Jetson primer intento detenido antes de desempaquetar — 2026-11-10
+
+Helper ejecutadoUNAvez; backup/root/hydrobox-native-camera-20261110-4ff1446 existe.
+Resultadofailed/install-desktop: APT --no-download devolvió Internal Error,
+Pathname to install is not absolute. Mismo error antes de rollback. Amboslogs
+sinPreparing/Unpacking/Settingup; Desktopmainf499 intacto ydpkg audit clean.
+Release4ff NOexiste. Core5736 intacto; no restart cámara ni SDKmodificado.
+No repetirprimerhelper. R2 conserva backup1, exige ese fallo/ausenciadesempaquetado,
+revalida todaspreimágenes y usa dpkg --install sobreunDEB local hashfijo yDepends
+idénticas al anterior, sin resolver/descargar dependencias. BackupR2 exclusivo:
+/root/hydrobox-native-camera-20261110-4ff1446-r2. Mismaautorización vigente.
+SSH38240 abierta. Próximo transferirhelperR2/revalidarhash/aplicarUNAvez.
+
+## Jetson: paquete v2 verificado, listo para aplicar una vez — 2026-11-10
+
+Transferencia SCP93175 terminó exit0. Paquete Jetson v2 independiente del ZIP
+histórico:59075569bytes, SHA256
+`1bbd35b13a634a176fcd5f910168e305cdc044f36cf2a4a6c5ba26f1078ad04d`.
+Incluye DEB4ff, rollbackf499, fuente113archivos ydropin; no SDK/credenciales.
+Helper `.artifacts/apply-normal-camera-jetson-4ff1446.py`, SHA256
+`0e738eab646bb42a9aefc586ca632d03e7f56d1f0c77e152bbeb80637a93c0ed`.
+Selftest preservaciónbytes/duplicados/traversal PASS. SesiónSSH38240 abierta;
+stage `/home/fkppl/Projects/normal-camera-4ff1446-v2` verificado remotamente.
+Siguiente `sudo python3 -B .../apply-normal-camera-jetson-4ff1446.py --apply-approved`
+UNAvez. Backup/root/hydrobox-native-camera-20261110-4ff1446 protege de reintentos;
+si existe consultarresult/logs ANTESderepetir. Autorización despliegue YA vigente.
+Backend ya completo, CorePID5736/current905 y SDK deben permanecer intactos.
+
+## Reanudado con cuota disponible; preparar actualización Jetson autorizada — 2026-11-10
+
+CuotaREALrestaurada1%5h/0%semanal usado. GitHEADa4f/docs3locales previos conservados,
+Web/infra ajeno intacto. No repetirVMya completada ni pedirpermiso. SSHJetson38240
+ABIERTA/sudo validado para preflight actual: Core5736/start4264704825/cámara8148
+activos, source905/7f, Desktopcerrado, configSHA64correcto ymainf499 igual. Backup
+Jetson /root/hydrobox-native-camera-20261110-4ff1446 NOexiste. Helperlocal
+.artifacts/apply-normal-camera-jetson-4ff1446.py preparado conbackup/rollback,
+oldDEBf499 disponibleen .artifacts/candidate-f499603-arm64 (SHA3d5ecf3...64),
+new4ffCIverde ya validado. AÚN sintransferencias/instalaciónJetson.
+Próximo selftest/helper/bundle v2 conmetadata64 correcta, transferir/verificar,
+aplicarUNAvez yguardarresult/acceptance. SDK/Core/password se conservan.
+
+## Histórico: PARADA SEGURA POR CUOTA: VM terminada, Jetson aún pendiente — 2026-11-10
+
+Última consultaREAL90%usado5h (10%restante),57%usado semanal. Parar según política
+del dueño: NO nuevos desarrollos/suites/commits/pushes/instalaciones desdeumbral.
+Solo estecheckpoint. No pausa manual; reanudar con nueva instrucción y cuota.
+
+Resultado REAL: BackendPHP648 desplegado/healthy/Core12ready y403pruevainválida,
+DBPID1222intacto; appnewimage86eeaae688fe76da720ee97c10f32416795c7b3f8e26e114fd674f67a173e113.
+Backup/result.json/root/hydrobox-native-camera-20261110-4ff1446 PASSED; NOrepetir
+helper ni volver a crearbackup. Mantener compose.native-camera.yaml aloperarapp.
+SSH3361/89247/SCP30616 ytodoswatchersCIs cerrados. No procesos propios abiertos.
+
+Jetson SIN actualizar: Desktopf499603/Camera7fdfdfa/Core9059798, .deb4ff yfuente
+todavía NOtransferidos allí, no restarts ni archivos parcialmenteinstalados.
+La siguienteunidad es preparar/aplicar helperJetson conbackup/failclosed/rollback:
+verificarCorePID5736/start4264704825, cámara8148, Desktopcerrado, SDKpreservado;
+revalidar hashes actuales cortos, instalar release4ff SOLOcámara (sin currentCore),
+APIURL+AF_INET/6 dropin/SOLOrestartcamera yDEB--reinstall/deviceKeyDesktop.
+Después pedir aceptación humana loginNORMAL/video/reconexión/recovery. El dueño
+YA AUTORIZÓ TODOeseplan explícitamente: «Sí, aplica el plan verificado». NOpedir
+otra autorización despliegue/SSH/password; no exportar ni guardarsecretos.
+
+PREIMAGE Desktopconfig real, confirmada consha256sumenlínea64sinwrap víaSSH89247:
+67c6faec36276e9eb48c15b38b1eeb240642313f3b3f2a6b3087d377e2fd8137.
+Los4hashespreflight transcritosconchar duplicado enTTY se corrigieron enMDlocal;
+`.artifacts/normal-camera-ci-4ff1446/preflight-corrections.json` es autoridad para
+el siguientehelper. TODOS64chars comprobados. ZIPde revisiónv1 permanece
+INMUTABLE: sus binarios/source/provider/hash/CI son correctos, pero metadataPlan/
+cfgSHA65 anteriores deben usarcorrecciones; NO reutilizar esasguardas erróneas.
+No modificar v1inplace ni desactivarverificaciones. Puede producirse v2metadata
+al reanudar antestransferencia. ScriptVMlocalcorregido ya funciona yquedaenartifacts.
+
+GitDesktopHEAD/origin a4f1d6850f60ebadd31d02bcf06d5248efca09b3; código4ff1446
+con TODACIverde Package42873569186/Ecosystem42873569252. MDlocales3modificados
+AGENTS/CURRENT_STATE/DEPLOYMENT_PLAN guardan deployment/erratas; NOcommit/push
+porumbral. Incorporarlos al próximocheckpoint normal antespush. WebHEAD648/solo
+infraC02untrackedajeno intacto; Mobile sin cambios. #27 sigue abierta, A19–A21
+despuésDesktop yNano/inventario/calibraciones físicas aún dueñopendientes.
+
+## Histórico: Backend VM YA ACTUALIZADO y comprobado; Jetson pendiente — 2026-11-10
+
+Helper completópassed, readyCore12 y prueba inválida403. DBPID1222 idéntico antes/
+después; app/nginx/dbhealthy. SOLO app recreada yNginxrecargado; noDB/credenciales/
+migraciones ni CoreJetson tocados. Imagen nueva verificada por2trozos32chars:
+sha256:86eeaae688fe76da720ee97c10f32416795c7b3f8e26e114fd674f67a173e113.
+Backup/result/logs root /root/hydrobox-native-camera-20261110-4ff1446; NOrepetir
+helper. FuentePHP5archivos648 ytercercompose.native-camera.yaml activos, mantener
+tercerCompose paraapp futuros. Antiguoapptaglocal/IDc4df... conservado pararollback.
+SSH3361 cerradaexit0 trascomprobación. Jetson siguef499/7f/905sinactualizar;
+no .debsource4ff transferidos ni cámara reiniciada. Permiso de aplicarJetson
+SIGUEvigente, no volver a pedirlo al continuar. Últimacuota88%5h/56%semanal:
+consultarfrecuente, no iniciar instalación física si>=90. Guardar faseVMcompleta.
+
+## Histórico: VM helper EN EJECUCIÓN en stage build; backup creado — 2026-11-10
+
+SCP30616exit0 helper corregido/AST yTODOSdigests64PASS. SSHVM3361 ABIERTA con
+helperapply ejecutándose, últimoJSON stagebuild. Backup root
+/root/hydrobox-native-camera-20261110-4ff1446 YA creado; NO reejecutar. result.json,
+build.log yactivate/rollbacklogs allí.5PHP+compose.native-camera.yaml enFUENTE
+server preparados; imagen vieja aún sirve hasta stage recreate-app. El helper
+terminaapp+reload/ready403+DBPID o restaura fuente/app automáticamente alfallar.
+Antes de reiniciartrascorte, inspeccionarresult.json/containers, no repetirscript.
+Jetson AÚN SINCAMBIOS, fuente4ff/DEB no transferidos allí.
+
+Dos transcripciones adicionales deTTY también tenían65chars; releídos por
+primeros/últimos32 verificables. Valores EXACTOScorrectos:
+oldImage sha256:c4df9a0489da749555161ecab206e40af47eec316e2975fa1199c20406043d49
+privateoverride57aed9818a88fcd7de47f384dccbc9ae19b09149e70ffe76b911003a6abd0105.
+Valoreshistóricosconchar4/9duplicado eran erroresdevisualización/transcripción,
+no cambios reales. Helperguardas NO debilitadas; primer intentoabortóantesbackup,
+SCP21587canceladoANTEStransferal fallarchecklocal; imágenes/API aúnpreservadas.
+Plan/BUNDLEmetadataantigua puedecontenerhashpreflighttranscrito; usarestos64chars
+yhelper corregido, manteniendo hashes binariosDEB/source/proveedor/CIverificados.
+CuotaREAL86%5h/56%semanal; no comenzarJetson si llega90, cerrar faseVM segura.
+Permiso específico DEPLIEGUE SIGUE vigente y no debe pedirse otra vez.
+
+## Histórico: Helper VM abortó ANTES de cambios por hash transcrito; corregido — 2026-11-10
+
+SCP60197 exit0 copió5PHPZIP yhelper a/home/hydrobox. EjecuciónSSH17005 exit1
+enassertAppServiceProvider ANTES backup/sourcewrite/build: un carácter6 duplicado
+al transcribir salidaTTY. Se compruebaGit8e1dc41 SHA correcto
+e0124b526a31b00d164aebf4f1393ad4dbd62db4836f34c014d1d66b829e6bdf (64chars),
+noe66bdf (65chars histórico erróneo abajo). Guardaintegridad NO retirada. Helper
+localcorregido se retransfiere. Backend/Jetson siguen sin actualizar todavía,
+backup/root/hydrobox-native-camera-20261110-4ff1446 aún no creado por ese intento.
+CuotaREAL81%5h/55%semanal: consultar entrelotes; permiso deploy vigente.
+
+## Histórico: DESPLIEGUE AUTORIZADO explícitamente; iniciar backend primero — 2026-11-10
+
+Dueño respondió «Sí, aplica el plan verificado» a pregunta específica4a7a63fb:
+autoriza5PHP/rebuild-recreateSOLOapp+reloadNginx, DesktopARM--reinstall yrelease/
+HTTPS/restartSOLOcamera enJetson, conservando Core/SQLite/SDK/password/Arduino/MQTT.
+NO repetir permiso. Plan/BUNDLE verificadosya listos. Código4ff1446 CI ambasverdes;
+docs a4f1d6850f60ebadd31d02bcf06d5248efca09b3 publicado/remotoexacto (solo3MD desde4ff).
+Cuotaantesdocpush76%/54%usado. Consultarfrecuente y guardar fase segura si>=90.
+Últimoestado ambosSSH cerrados, ningún cambio real AÚN. Siguiente prepararhelper
+failclosed/sourceZIP y transferir porSSH, backendprimero; registrarbackup path e
+IDs/sesiones/resultadosantescontinuarJetson. No reejecutar un helper si su backup
+yaexiste sin revisar result.json/logs. No guardarcredenciales. Usuario ya dioaccesos.
+
+## Histórico: 4ff1446: TODA CI verde, bundle/plan listos; despliegue NO autorizado — 2026-11-10
 
 Ecosystem42873569252 SUCCESS21m19s, propioSHA4ff1446, sinrerun. Package42873569186
 SUCCESS ambos. Artefacto .../normal-camera-ci-4ff1446/ecosystem/
@@ -30,14 +217,14 @@ instalación ni cambio config. SSHfunciona interactivo con acceso del dueño;
 NO volver a pedirlo ni guardar/exportarcredenciales. CoreJetson aúnPID5736/
 start4264704825/fuente9059798, cámara8148/start17484246762/fuente7fdfdfa, ambos
 active/NRestarts0/AF_UNIX. Desktop cerrado en muestra; SDKpresente, config600/
-SHA67c6faec36276e9eb48c15b38b1eeb240642313f3b3f2a6b3087d377e2fdd8137, sinrelay,
+SHA67c6faec36276e9eb48c15b38b1eeb240642313f3b3f2a6b3087d377e2fd8137, sinrelay,
 nativeDeviceKeyausente. Sitiohydrobox-site-01/devicejetson-hydrobox-01/socket
 /run/hydrobox-camera-preview/preview.sock/UIDcamera992/Core993/visor1000.
 APIprivadahttps://hydrobox.tailcf7397.ts.net/api/v1 TLSdesdeJetson PASS401me
 sinbearer, sin-bypass ni nuevascerts. No cámaraserialreal probada por estalectura.
 
 VMappC02fuenteWeb8e1dc41 confirmada porSHA route/config; AppServiceProviderSHA
-e0124b526a31b00d164aebf4f1393ad4dbd62db4836f34c014d1d66b829e66bdf.
+e0124b526a31b00d164aebf4f1393ad4dbd62db4836f34c014d1d66b829e6bdf.
 Composeactiveenvpaths images.lock.env,candidate.env, base+private override.
 Secretfileapp.env NO leído. Despliegue nuevo puede conservarlos y usar tercer
 override solo appIMAGE nuevo/LOCAL_ENABLEDtrue, sin editarsecretos/baseC02.
@@ -76,13 +263,13 @@ C02projectdir .../Web/infra/c02; compose.yaml +compose.private-api.yaml activos.
 Dockerapp hydrobox-c02-app-1 imagehydrobox-c02-app:local, nginxlocal, mariadb11.4,
 todoshealthy. APIHTTPS privada Tailscale hydrobox.tailcf7397.ts.net, VM100.88.166.23,
 Serve->127.0.0.1:18080. NoFunnel. ImageappID
-sha256:c4df9a0489da749555161ecab206e40af47eec316e2975fa1199c204406043d49.
+sha256:c4df9a0489da749555161ecab206e40af47eec316e2975fa1199c20406043d49.
 Mountsapp: db_socket RO, /srv/hydrobox/secrets/app.env RO (NO leído), storageRW.
 Fuente/dentroimagen aún SIN LocalCameraGrantService. Routes/config SHA coinciden
 EXACTAMENTE con Web8e1dc41, anterior a648; providerrequiere5archivosPHP (incluido
 AppServiceProvider) y rebuildC02, sinmigración ni cambiodeclave. Compose/Dockerfile
 SHA coinciden exacto con borrador LOCALWeb/infra preservado. PrivateoverrideSHA
-57aed9818a88fcd7de47f384dccbc9ae19b099149e70ffe76b911003a6abd0105.
+57aed9818a88fcd7de47f384dccbc9ae19b09149e70ffe76b911003a6abd0105.
 ConsultaCompose segura SOLO --env-file/dev/null --no-interpolate --no-env-resolution
 y JSONfiltrado nombreskeys/network/image, sin envresuelto/secrets. App sigue redes
 app/data; nginxfront/app. No permiso paradeploy por esta lectura. Falta inventario

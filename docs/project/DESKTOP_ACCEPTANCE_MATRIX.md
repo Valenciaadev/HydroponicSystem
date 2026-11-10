@@ -1,13 +1,19 @@
 # Desktop #27 — matriz de aceptación y trazabilidad
 
-## Cámara nativa con login normal: software preparado — 2026-11-10
+## Cámara nativa con login normal: instalada, aceptación pendiente — 2026-11-10
 
 Normal APIHumanSession +MEDIA2/HTTPS/socket/decoder/Home implementados opt-in.
 Regresiones2339Desktop/1176Edge por plataforma PASS,3E2E Main/Unix/PyAV/Qt,
 4TLS reales temporales y2Laravel/Python PASS. Ver CURRENT_STATE para logs,
-skips, SHA y CI. Estos ensayos no son aceptación física del login normal;
-VM/Jetson siguen usando versiones anteriores aceptadas para recovery. Faltan
-CI propia/plan/preflight/autorización de despliegue y aceptación del propietario.
+skips, SHA y CI. Package42873569186 (ambas arquitecturas) y Ecosystem42873569252
+SUCCESS. Tras autorización específica, proveedor Web648 y consumidor Desktop/
+cámara4ff instalados en VM/Jetson. Nueve hashes instalados y prueba sintética
+del SDK1280x720 PASS; cámara12797 active/enabled, Core5736 sin restart, SDK y
+launcher conservados. Backup final Jetson termina en -r2; incidente APT previo
+sin desempaquetar conservado, instalación final por dpkg local sin dependencias
+nuevas. Falta aceptación humana del login NORMAL y vídeo en esa misma sesión;
+la aceptación recovery anterior no la sustituye. No dar por probados todavía
+cambio de vistas, cierre/reentrada, caída API y reinicio cámara en login normal.
 No cerrar A15/A17/#27 ni asumir distribución remota Web/Mobile por este avance.
 
 ## Aceptación física de cámara local — 2026-11-10

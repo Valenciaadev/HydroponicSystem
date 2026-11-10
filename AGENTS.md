@@ -1,4 +1,33 @@
-ACTUAL10nov:4ff1446 TODACIverde Package42873569186 ambos/Ecosystem42873569252,
+ACTUAL 10nov: despliegue autorizado de cámara nativa normal COMPLETADO técnicamente.
+Backend Web648 healthy/Core12, Desktop y fuente SOLO cámara4ff instalados.
+Jetson cámaraPID12797 enabled/active; CorePID5736/start4264704825/current905
+sin cambios. SDK1420 archivos y launcher preservados, nueve hashes Desktop PASS.
+Backup Jetson final /root/hydrobox-native-camera-20261110-4ff1446-r2 resultpassed.
+Primer intento APT falló ANTES de desempaquetar; backup sin-r2 conserva incidente.
+R2 usó dpkg local con Depends iguales; no descargas/migraciones/secretos nuevos.
+NO repetir helpers: consultar CURRENT_STATE/resultados antes de cualquier acción.
+Aceptación humana loginNORMAL/vídeo PENDIENTE, pregunta async enviada; no asumirla.
+Core/recovery/DeviceAllow/SDK/password conservados. Web/Mobile remoto y Nano/HIL
+pendientes; #27 abierta, A19–A21 siguen después Desktop. SSH38240 cerrada exit0.
+Cuota restaurada; parada previa levantada por «Puedes continuar» del dueño.
+
+HISTÓRICO STOPCUOTA10nov:90%5h/57%semanalusado; contexto guardado, sin commit/push nuevos.
+Backend648 YA instalado yverificadohealthy/Core12/403inválido, DBPID1222igual;
+backup/root/hydrobox-native-camera-20261110-4ff1446 resultpassed, NO repetirhelper.
+TODOSSSH/watchers cerrados. Jetson AÚN f499/7f/905 intacta ysintransferir4ff.
+Próximohelper/aplicarJetson+aceptaciónnormal; permisoDEPLOY/SSH YAaceptado, no pedir
+de nuevo. CURRENT_STATEcontiene hashes64corregidosyjsonerratasv1bundle/preflight.
+HEADa4f docs/4ffcódigoCIambasSUCCESS.3MDlocalespendientes porumbral; reanudar
+concuota disponible y nueva instrucción. No secretos guardados/SDK/Core cambiados.
+
+HISTÓRICO ACTUAL10nov: DEPLOY AUTORIZADO «Sí, aplica el plan verificado». VMSSH3361ABIERTA,
+helper /home/hydrobox/apply-normal-camera-vm-4ff1446.py corriendo stageBUILD,
+backup/root/hydrobox-native-camera-20261110-4ff1446 YAexiste, NOrepetirhelper.
+CURRENT_STATEhashes corregidos/result/logs. Jetson intacta, faltaactualizarla.
+Cuota86%5h/56%semanal: terminar faseVM segura, comprobar yparar si>=90. No pedir
+otra aprobación despliegue ni exportarcontraseñas/keys. CI4ff todaSUCCESS.
+
+HISTÓRICO ACTUAL10nov:4ff1446 TODACIverde Package42873569186 ambos/Ecosystem42873569252,
 evidenciadescargada9checksPASS. Bundle4ff local29679558bytes/hash5517e647... y
 planconcretoincluyendo preflight/rollback/reinstall listos; NO instalado. SSHs
 CERRADAS, Core/SDK/password intactos. CURRENT_STATE exacto. Próximopublicardocs

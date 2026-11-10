@@ -1,9 +1,47 @@
 # Plan de actualización: cámara local en el login normal
 
-Candidato2026-11-10, NO ejecutado. Implementación autorizada solo localmente;
-este documento no autoriza despliegue. Revisar CI y comandos concretos del
-inventario actual antes de modificar VM o Jetson. No instalar la plantilla
-network.conf.example por existir en Git.
+Estado2026-11-10: despliegue autorizado explícitamente por el dueño y ejecutado.
+La verificación técnica terminó; falta aceptación humana del login normal con
+vídeo. Los inventarios y comandos propuestos más abajo son el plan histórico;
+NO repetirlos ni ejecutar de nuevo los helpers por leer este documento.
+
+## Resultado real del despliegue
+
+- CI Package42873569186 SUCCESS amd64/arm64; Ecosystem42873569252 SUCCESS;
+  proveedor Web648023b CI42808961717 SUCCESS.
+- VM: cinco PHP648 aplicados, solo app recreada y Nginx recargado; app/nginx/db
+  healthy, ready/Core12 y prueba inválida403. DBPID1222 sin cambio. Imagen app
+  `sha256:86eeaae688fe76da720ee97c10f32416795c7b3f8e26e114fd674f67a173e113`.
+  Conservar el tercer Compose `compose.native-camera.yaml` al operar app.
+- Jetson: Desktop4ff y fuente de cámara4ff instalados; cámaraPID12797, start
+  monotónico48107079870, NRestarts0 y enabled/active. Nueve hashes Desktop PASS.
+  SDK1420 archivos y launcher sin cambio; verificador instalado recibe fixture
+  1280x720 con Python3.10.12/Qt5.15.3/PyAV existente. Esto es prueba sintética.
+- Core mantiene PID5736/start4264704825/current905/AF_UNIX, sin restart. Ninguna
+  migración, reset de contraseña, descarga de dependencias, cambio de SDK,
+  DeviceAllow, Arduino, MQTT ni actuación física por esta instalación.
+- API URL y device opt-in añadidos a configuraciones existentes preservando
+  bytes restantes, propietarios y modos. Solo cámara añade AF_INET/AF_INET6.
+
+Backup VM: `/root/hydrobox-native-camera-20261110-4ff1446` (result passed).
+Backup Jetson final: `/root/hydrobox-native-camera-20261110-4ff1446-r2`
+(result passed, logs y DEB previo). El backup Jetson sin-r2 conserva el primer
+intento fallido: APT --no-download devolvió error de pathname ANTES de
+desempaquetar; main anterior y dpkg audit seguían intactos. Se revalidaron todas
+las preimágenes y dependencias iguales antes de usar `dpkg --install` local en
+R2. No se repitió el helper con su backup existente ni se ocultó el fallo.
+
+Paquete Jetson v2 corregido: `.artifacts/hydrobox-normal-camera-jetson-4ff1446-v2.zip`,
+59075569bytes, SHA256
+`1bbd35b13a634a176fcd5f910168e305cdc044f36cf2a4a6c5ba26f1078ad04d`.
+Incluye DEB nuevo, rollback anterior, fuente113archivos, drop-in y metadatos;
+sin SDK ni credenciales. No sustituye el ZIP de revisión histórico inmutable.
+Helper R2 local `.artifacts/apply-normal-camera-jetson-4ff1446-r2.py`, SHA256
+`7bf3648d36ff834fa2680745971838d1ea8450234f450a059a85f4dc7e9bfb40`.
+
+Pendiente: dueño abre Desktop con login normal, confirma vídeo vivo y después
+recorridos de vistas/cierre/reentrada, API no disponible y reinicio de cámara.
+La aceptación física recovery previa se conserva; no acredita este nuevo login.
 
 ## Resultado y alcance
 
@@ -115,7 +153,7 @@ VM: Compose activo en `/srv/hydrobox/deploy/workspace/Web/infra/c02`, archivos
 `images.lock.env` y `candidate.env`, en ese orden. Los contenedores son
 `hydrobox-c02-app-1`, `hydrobox-c02-nginx-1` y `hydrobox-c02-db-1`, healthy.
 La imagen app actual es `hydrobox-c02-app:local`, ID
-`sha256:c4df9a0489da749555161ecab206e40af47eec316e2975fa1199c204406043d49`.
+`sha256:c4df9a0489da749555161ecab206e40af47eec316e2975fa1199c20406043d49`.
 Routes y config coinciden por SHA con Web8e1dc41; el nuevo proveedor está ausente
 tanto en fuente como en imagen. El Compose/Dockerfile coinciden con C02 local.
 
@@ -124,7 +162,7 @@ fuente9059798f89d45fb3fdd33784a8bbe0484e758482; cámaraPID8148/start17484246762,
 fuente7fdfdfa843b62275e707627be9fc341eb381ff5b. Ambos NRestarts0, AF_UNIX, active.
 UIDCore993, cámara992, visor1000. SDK existente presente; Desktop cerrado al leer.
 Config Desktop600, SHA256
-`67c6faec36276e9eb48c15b38b1eeb240642313f3b3f2a6b3087d377e2fdd8137`.
+`67c6faec36276e9eb48c15b38b1eeb240642313f3b3f2a6b3087d377e2fd8137`.
 No hay relay seleccionado. Sitio `hydrobox-site-01`, dispositivo
 `jetson-hydrobox-01`, socket `/run/hydrobox-camera-preview/preview.sock`.
 API `https://hydrobox.tailcf7397.ts.net/api/v1`: TLS verificado desde Jetson,
@@ -238,5 +276,6 @@ aditivos revisables; los .fragment NO reemplazan las configuraciones existentes.
 No incluye SDK ni credenciales. Su plan raíz tiene el inventario real; la copia
 histórica archivada dentro de camera-source.zip es anterior a ese inventario.
 
-Ninguno de los comandos de instalación anteriores fue ejecutado. Se requiere
-autorización específica de despliegue y de ampliar HTTPS en el proceso cámara.
+El texto de propuesta anterior precedía a la autorización específica de despliegue.
+El resultado ejecutado está al inicio de este documento; no usar este cierre
+histórico como indicación de repetir la instalación.
