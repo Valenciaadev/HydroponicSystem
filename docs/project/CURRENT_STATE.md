@@ -1,4 +1,117 @@
-## Candidato final verificado, publicación ordinaria preparada — 2026-11-10
+## 4ff1446: TODA CI verde, bundle/plan listos; despliegue NO autorizado — 2026-11-10
+
+Ecosystem42873569252 SUCCESS21m19s, propioSHA4ff1446, sinrerun. Package42873569186
+SUCCESS ambos. Artefacto .../normal-camera-ci-4ff1446/ecosystem/
+hydrobox-ecosystem-evidence.json downloadedconfirmaoutcomepassed,9checks passed,
+Desktop4ff1446/Web648023b/Mobile196229be. Nuevo contratoLaravel/Python y roles/
+Gst tambiénstepsSUCCESS. Demora legítima del harness, NOtimeout en esteintento.
+Watch21755 y78374 cerradosexit0; SSHVM61715/Jetson52813 cerradasexit0. No procesos
+propios ni cambiosinstalados pendientes. IncidenteQt histórico no se declararesuelto.
+
+Bundle revisión LOCAL .artifacts/hydrobox-normal-camera-4ff1446.zip,
+29679558bytes/SHA2565517e64767237eb4d0eb33afdb8caa76b33ce77e82c24578019b09bca38051b7,
+13miembros. `.artifacts/normal-camera-release-4ff1446` staging, SHA256SUMS/rootplan/
+METADATA conci success/nuevehashesARM/.deb/sourceZIP/proveedor5PHP/templates
+aditivos. Zip/testzip y todoshashes internosPASS. NOSDK/credenciales reales.
+Plan docs DESKTOP_NORMAL_LOCAL_CAMERA_DEPLOYMENT_PLAN ya contiene comandos C02
+exactos ypreflightJetson, rollback y `apt-get --reinstall` obligatorio porversion
+0.1.0+ci igual a instalada. No usarrestoredeDB: ningunamigración requerida.
+
+Siguiente: commit/push docs de plan/inventario con contexto (unidadnueva, no push
+solo de estadoanterior), comprobarremoto. Después PEDIR aprobación específica
+de aplicar plan (PHPapp rebuild/recreate+reloadNginx, DesktopDEB ycameraonlyrelease/
+HTTPS/restart, sinCore/SQL/SDK/password/Arduino/MQTT). No ejecutar por permiso
+local original ni por provisión de SSH. Dueño solo dio accesoSSHpara estepreflight.
+
+## Histórico: Inventario VM/Jetson completado sin cambios; SSH cerradas — 2026-11-10
+
+SesionesVM61715 yJetson52813 cerradasexit0. SOLOlectura/inventario, sinreinicios,
+instalación ni cambio config. SSHfunciona interactivo con acceso del dueño;
+NO volver a pedirlo ni guardar/exportarcredenciales. CoreJetson aúnPID5736/
+start4264704825/fuente9059798, cámara8148/start17484246762/fuente7fdfdfa, ambos
+active/NRestarts0/AF_UNIX. Desktop cerrado en muestra; SDKpresente, config600/
+SHA67c6faec36276e9eb48c15b38b1eeb240642313f3b3f2a6b3087d377e2fdd8137, sinrelay,
+nativeDeviceKeyausente. Sitiohydrobox-site-01/devicejetson-hydrobox-01/socket
+/run/hydrobox-camera-preview/preview.sock/UIDcamera992/Core993/visor1000.
+APIprivadahttps://hydrobox.tailcf7397.ts.net/api/v1 TLSdesdeJetson PASS401me
+sinbearer, sin-bypass ni nuevascerts. No cámaraserialreal probada por estalectura.
+
+VMappC02fuenteWeb8e1dc41 confirmada porSHA route/config; AppServiceProviderSHA
+e0124b526a31b00d164aebf4f1393ad4dbd62db4836f34c014d1d66b829e66bdf.
+Composeactiveenvpaths images.lock.env,candidate.env, base+private override.
+Secretfileapp.env NO leído. Despliegue nuevo puede conservarlos y usar tercer
+override solo appIMAGE nuevo/LOCAL_ENABLEDtrue, sin editarsecretos/baseC02.
+Plan DESKTOP_NORMAL_LOCAL_CAMERA_DEPLOYMENT_PLAN actualizado coninventario,
+cincoPHPexactos, comandosapp rebuild/recreate--no-deps yreloadNginx, releasecámara
+aparte/desktopsdkintacto/rollback. AÚN requiere aprobación antes ejecuciónreal.
+
+PaqueteARM64 descargado4ff/CIverde42873569186,29560852bytesSHA
+0aa9fb947a8b56d631c7ea9dde208b69ff3180600734e1f5d30f3bbc5de619d6.
+.artifacts/normal-camera-ci-4ff1446/package-manifest.json compara9fuentes exactas
+en contenedor temporal (sin ejecutarARM ni instalar), PASS. Proveedor5PHPZIP
+.artifacts/normal-camera-provider-648023b.zip SHA
+7d0a89b6697b8d77bb101e569dcda35aaa6686f1bd0523f4e032bc7d0d9b96f9.
+SourceZIP4ff SHA5288c07... ya registradoabajo. Ecosystem42873569252 SIGUE enspine
+desde18:19:21UTC; no verde aún (logs/watch21755). Packagewatch78374cerradoexit0.
+CuotaREAL70%5h/53%semanal. Continuar CI y bundle/planfinalantespermiso; no deploy.
+
+## Histórico: Paquetes CI verdes, inventario VM de solo lectura en curso — 2026-11-10
+
+4ff1446 Package42873569186 SUCCESS ambosjobs (amd647m38s, arm646m27s), evidencia
+.artifacts/normal-camera-package-ci-final.json exactheadSHA. SDK/nativos nuevos
+incluidos en pasosverdes. Ecosystem42873569252 aún IN_PROGRESS en spine; roles,
+Gst y nuevoLaravelreal/Python YA SUCCESS. No cierre deCIecosistema todavía.
+Fuente exacta exportada .artifacts/normal-camera-source-4ff1446.zip245165bytes,
+SHA2565288c07eecf7b3e7ac7ee9d98dda6665bf637e9498a0f1be42111ee4571c09a0.
+
+Dueño confirmó accesoSSH habitual y proporcionó otra vez acceso. NO persistirlo.
+SSH Windows conTTY permitió autenticar clave cifrada normalmente (sin copiarla),
+consulta7605terminóexit0. SesiónVM61715 ABIERTA, sudo timestamp validado por dueño,
+SOLO INVENTARIO; no cambios de app/config/red/deploy. BatchModefallaba porque
+necesitaba autenticación interactiva, no porque el servidor estuviese inaccesible.
+AliasWindowsSSH: ~/.ssh/id_ed25519_hydrobox (ruta, jamás contenido leído/exportado).
+
+VM real: /srv/hydrobox/deploy/workspace/{Desktop,Web} sin.git encomponentes;
+C02projectdir .../Web/infra/c02; compose.yaml +compose.private-api.yaml activos.
+Dockerapp hydrobox-c02-app-1 imagehydrobox-c02-app:local, nginxlocal, mariadb11.4,
+todoshealthy. APIHTTPS privada Tailscale hydrobox.tailcf7397.ts.net, VM100.88.166.23,
+Serve->127.0.0.1:18080. NoFunnel. ImageappID
+sha256:c4df9a0489da749555161ecab206e40af47eec316e2975fa1199c204406043d49.
+Mountsapp: db_socket RO, /srv/hydrobox/secrets/app.env RO (NO leído), storageRW.
+Fuente/dentroimagen aún SIN LocalCameraGrantService. Routes/config SHA coinciden
+EXACTAMENTE con Web8e1dc41, anterior a648; providerrequiere5archivosPHP (incluido
+AppServiceProvider) y rebuildC02, sinmigración ni cambiodeclave. Compose/Dockerfile
+SHA coinciden exacto con borrador LOCALWeb/infra preservado. PrivateoverrideSHA
+57aed9818a88fcd7de47f384dccbc9ae19b099149e70ffe76b911003a6abd0105.
+ConsultaCompose segura SOLO --env-file/dev/null --no-interpolate --no-env-resolution
+y JSONfiltrado nombreskeys/network/image, sin envresuelto/secrets. App sigue redes
+app/data; nginxfront/app. No permiso paradeploy por esta lectura. Falta inventario
+Jetson/paquete descargado/planfinal exacto/aprobación antes instalación.
+Cuotaúltima62%usado5h/52%semanal. WatchCI78374(package, probablemente terminado)
+y21755(ecosystem) guardar/cerrar al final; no repetirpush ni cuota/reset.
+
+## Histórico: CI propia localizada de 4ff1446 — 2026-11-10
+
+SHA exacto4ff14466ce0e5334eec009e68015a2a4a580eb4d:
+- Linux Desktop package42873569186 IN_PROGRESS.
+- Ecosystem integration42873569252 IN_PROGRESS.
+No éxito atribuido aún. Revisar estado/jobs antes de otro push/rerun/download.
+Sigue preguntaSSHpublickey pendiente; no deploy niSSH autenticado. DocsAGENTS/
+CURRENT_STATE tienen solo checkpointpostpush local. Continuar seguimientoCI.
+
+## Histórico: Publicado consumidor 4ff1446; CI propia pendiente — 2026-11-10
+
+Commit4ff14466ce0e5334eec009e68015a2a4a580eb4d publicado ordinariamente a
+Desktop origin/feature/db-v2; ls-remote confirma SHA exacto. CuotaREAL53%/51%
+usado ANTESpush. Primera consulta gh runlist --commit4ff1446 devolvió[]: ninguna
+CI atribuible aún, no usarverde f499 ni648Web. Consultar runs por esteSHA antes
+bundle/preflight o cierre. Workingtree antes de esta nota limpio; nota duradera
+local se incluirá en próximocheckpoint normal, no otro push solo por sí misma.
+40archivos3152+/43- de estaunidad encommit, tests finales/diseño/plan/docs incluidos.
+NO despliegue ni permisos/secretos/SDK/Core reales cambiados. Pregunta SSH al
+dueño pendiente; meanwhile vigilar CI y resolver fallos con evidencia.
+
+## Histórico: Candidato final verificado, publicación ordinaria preparada — 2026-11-10
 
 Edge1176 final PASS Windows148.736s/133skips (71149exit0) y Linux88.139s/9skips
 (89321exit0), logs normal-camera-edge-release-{windows,linux}.log. Regresión

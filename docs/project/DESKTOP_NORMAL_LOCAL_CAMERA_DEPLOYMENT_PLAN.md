@@ -103,5 +103,140 @@ con el dueño, sin resetear password/SDK/Core. Desactivar local_enabled en PHP y
 volver a imagen anterior si corresponde. No revertir base de datos: no hubo
 migración. No borrar backups ni releases anteriores hasta aceptación.
 
-El paquete y comandos finales aún deben incorporar SHA/hashes/rutas del inventario
-real y aprobación de despliegue. Ningún comando de este plan fue ejecutado.
+## Inventario real contrastado, 10nov; SOLO lectura
+
+SSH interactivo autorizado funcionó en VM y Jetson; sesiones cerradas sin cambios.
+El BatchMode inicial no podía desbloquear la identidad SSH. No se copió una clave
+ni se guardó una contraseña. La consulta de Compose utilizó `/dev/null` como env,
+`--no-interpolate --no-env-resolution`; no se resolvieron secretos.
+
+VM: Compose activo en `/srv/hydrobox/deploy/workspace/Web/infra/c02`, archivos
+`compose.yaml` y `compose.private-api.yaml`, parámetros existentes de
+`images.lock.env` y `candidate.env`, en ese orden. Los contenedores son
+`hydrobox-c02-app-1`, `hydrobox-c02-nginx-1` y `hydrobox-c02-db-1`, healthy.
+La imagen app actual es `hydrobox-c02-app:local`, ID
+`sha256:c4df9a0489da749555161ecab206e40af47eec316e2975fa1199c204406043d49`.
+Routes y config coinciden por SHA con Web8e1dc41; el nuevo proveedor está ausente
+tanto en fuente como en imagen. El Compose/Dockerfile coinciden con C02 local.
+
+Jetson: Desktop0.1.0+ci arm64, fuente main anterior; CorePID5736/start4264704825,
+fuente9059798f89d45fb3fdd33784a8bbe0484e758482; cámaraPID8148/start17484246762,
+fuente7fdfdfa843b62275e707627be9fc341eb381ff5b. Ambos NRestarts0, AF_UNIX, active.
+UIDCore993, cámara992, visor1000. SDK existente presente; Desktop cerrado al leer.
+Config Desktop600, SHA256
+`67c6faec36276e9eb48c15b38b1eeb240642313f3b3f2a6b3087d377e2fdd8137`.
+No hay relay seleccionado. Sitio `hydrobox-site-01`, dispositivo
+`jetson-hydrobox-01`, socket `/run/hydrobox-camera-preview/preview.sock`.
+API `https://hydrobox.tailcf7397.ts.net/api/v1`: TLS verificado desde Jetson,
+GET/me sin bearer devuelve401. No hubo solicitud autenticada ni captura nueva.
+
+## Archivos y comandos concretos propuestos; NO ejecutados
+
+Origen proveedor: Web648023bffbfb7490a94569958ac6a6914f721b44, CI42808961717 verde.
+Se sustituyen SOLO estos cinco PHP tras comprobar sus preimágenes contra8e1dc41:
+
+- `app/Http/Controllers/Api/V1/LocalCameraGrantController.php` (nuevo).
+- `app/Services/Camera/LocalCameraGrantService.php` (nuevo).
+- `app/Providers/AppServiceProvider.php`.
+- `config/hydrobox.php`.
+- `routes/api.php`.
+
+El ZIP fuente proveedor está generado directamente con git archive, no con archivos
+de trabajo. SHA256
+`7d0a89b6697b8d77bb101e569dcda35aaa6686f1bd0523f4e032bc7d0d9b96f9`.
+Guardar copia root-only de las tres preimágenes y registrar la ausencia de los
+dos archivos nuevos. No sustituir el workspace entero ni tocar `infra/c02` ajeno.
+APP_KEY, `app.env`, contraseñas, SQL y volúmenes se conservan sin abrirlos.
+
+Crear **solo tras autorización** `compose.native-camera.yaml` en C02 con:
+
+```yaml
+services:
+  app:
+    image: hydrobox-c02-app:native-camera-648023b
+    environment:
+      HYDROBOX_CAMERA_LOCAL_ENABLED: "true"
+```
+
+Esto evita editar el archivo de secretos. Respaldar la imagen anterior por ID,
+conservar tags previos y ejecutar desde C02:
+
+```sh
+cd /srv/hydrobox/deploy/workspace/Web/infra/c02
+sudo docker compose --env-file images.lock.env --env-file candidate.env \
+  -f compose.yaml -f compose.private-api.yaml -f compose.native-camera.yaml build app
+sudo docker compose --env-file images.lock.env --env-file candidate.env \
+  -f compose.yaml -f compose.private-api.yaml -f compose.native-camera.yaml \
+  up -d --no-deps --no-build --force-recreate --wait app
+sudo docker compose --env-file images.lock.env --env-file candidate.env \
+  -f compose.yaml -f compose.private-api.yaml -f compose.native-camera.yaml \
+  exec -T nginx nginx -s reload
+```
+
+`--no-deps` mantiene DB y Nginx. Recargar Nginx resuelve de nuevo la dirección
+interna de FPM tras recrearlo; no publica puertos nuevos. No ejecutar perfiles
+tools ni migraciones. Verificar ready/Core12 y rechazo de una prueba sintética
+inválida antes de continuar. Desde entonces la operación de app debe conservar
+el tercer Compose; registrarlo para evitar que un mantenimiento revierta el flag.
+
+Consumidor: Desktop4ff14466ce0e5334eec009e68015a2a4a580eb4d. CI de paquete
+42873569186 SUCCESS amd64/arm64; CI ecosistema42873569252 debe terminar SUCCESS
+antes de aplicar. `.deb` ARM64:29560852bytes, SHA256
+`0aa9fb947a8b56d631c7ea9dde208b69ff3180600734e1f5d30f3bbc5de619d6`.
+Nueve hashes de su código coinciden con el commit, extraído sin ejecutarlo.
+
+Fuente de cámara ZIP:245165bytes, SHA256
+`5288c07eecf7b3e7ac7ee9d98dda6665bf637e9498a0f1be42111ee4571c09a0`.
+Instalar su `edge/src/hydrobox_edge` en una release nueva root-owned
+`/opt/hydrobox-edge/releases/4ff14466ce0e5334eec009e68015a2a4a580eb4d/src`;
+abortar si ya existe. No cambiar el enlace `current` de Core. Respaldar y cambiar
+SOLO el source.conf de cámara a esa release (WorkingDirectory y PYTHONPATH).
+
+Conservar todas las líneas actuales de camera.env y añadir solamente:
+
+```dotenv
+HYDROBOX_CAMERA_LOCAL_API_BASE_URL=https://hydrobox.tailcf7397.ts.net/api/v1
+```
+
+Usar CA del sistema ya verificada; no instalar una CA ni un SDK nuevos. Añadir
+SOLO el drop-in api-network.conf revisado, validar unidad, daemon-reload y
+reiniciar SOLO hydrobox-camera.service. Rechazar cualquier drift de CorePID,
+start-monotonic, rutas o hashes frente al preflight antes de escribir.
+
+Comprobar otra vez que Desktop está cerrado. Instalar su .deb verificado:
+
+```sh
+sudo apt-get install --reinstall /home/fkppl/Projects/<bundle-verificado>/hydrobox-desktop_0.1.0+ci_arm64.deb
+```
+
+Añadir únicamente a la configuración Desktop existente, preservando modo600 y
+propietario, sin exportar ni reescribir otras credenciales:
+
+```dotenv
+HYDROBOX_API_LOCAL_CAMERA_DEVICE_KEY=jetson-hydrobox-01
+```
+
+`--reinstall` es necesario porque el paquete instalado también tiene versión
+0.1.0+ci; verificar hashes de código después, no solo la cadena de versión.
+Launcher, SDK, recuperación y Core se conservan. Repetir hashes/PIDs y realizar
+la aceptación humana descrita. Si falla, rollback por backups/versiones indicados,
+sin reset de contraseña ni migración SQL. El inventario deberá revalidarse si
+la actualización ocurre después: esta fotografía no autoriza ignorar cambios.
+
+## Resultado final y paquete de revisión
+
+CI propia4ff1446: Package42873569186 SUCCESS amd64/arm64; Ecosystem42873569252
+SUCCESS (21m19s), incluyendo las nueve comprobaciones del harness general y el
+nuevo contrato Laravel/Python. No fue necesario repetir esa CI para obtener verde.
+Artefacto de evidencia confirma Desktop4ff1446, Web648023b y Mobile196229be.
+
+Paquete local de revisión: `.artifacts/hydrobox-normal-camera-4ff1446.zip`,
+29679558bytes, SHA256
+`5517e64767237eb4d0eb33afdb8caa76b33ce77e82c24578019b09bca38051b7`.
+Contiene .deb, fuente de cámara, cinco PHP, manifiesto, checksums, plan y archivos
+aditivos revisables; los .fragment NO reemplazan las configuraciones existentes.
+No incluye SDK ni credenciales. Su plan raíz tiene el inventario real; la copia
+histórica archivada dentro de camera-source.zip es anterior a ese inventario.
+
+Ninguno de los comandos de instalación anteriores fue ejecutado. Se requiere
+autorización específica de despliegue y de ampliar HTTPS en el proceso cámara.

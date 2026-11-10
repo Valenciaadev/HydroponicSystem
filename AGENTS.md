@@ -1,4 +1,28 @@
-ACTUAL10nov: Consumer normal-local LOCAL verificado;2339Desktop y1176Edge por
+ACTUAL10nov:4ff1446 TODACIverde Package42873569186 ambos/Ecosystem42873569252,
+evidenciadescargada9checksPASS. Bundle4ff local29679558bytes/hash5517e647... y
+planconcretoincluyendo preflight/rollback/reinstall listos; NO instalado. SSHs
+CERRADAS, Core/SDK/password intactos. CURRENT_STATE exacto. Próximopublicardocs
+plan/inventario y pedir aprobación DEPLOY específica; no asumirla por claveSSH.
+
+HISTÓRICO ACTUAL10nov: inventarioSOLOLECTURA VM/Jetson terminado, SSH61715/52813 CERRADAS0.
+Core5736/905 y cámara8148/7f intactos. Package4ff CI42873569186 SUCCESS ambos,
+ARMdeb9hashes comparadosPASS. Ecosystem42873569252 sigueen spine, aúnnoverdefinal.
+Planconcreto actualizadoen DEPLOYMENT_PLAN, bundlefuentes/PHP/DEB sininstalar.
+CURRENT_STATE hashes/rutas; NOcredencialesguardadas, NOdeploy/red/Coresdkcambiados.
+Próximo recogerCI y plan/bundleantes solicitaraprobaciónDEPLOY; SSHacceso resuelto.
+
+HISTÓRICO ACTUAL10nov:4ff1446 Package42873569186 SUCCESS ambos, Ecosystem42873569252 enspine;
+roles/Gst/Laravelreal PASS. INVENTARIO SOLOLECTURA VMSSH61715 ABIERTA autenticada,
+sin deploy/cambiossecretos/red. C02activo fuenteWeb8e1dc coincidehashes, proveedor
+ausente; CURRENT_STATE rutas/hashes/CI. No repetirautorizarSSH ni exportarkeys.
+Falta Jetsoninventario/bundle/planconcreto+permisoDEPLOY. Core/SDK/password intactos.
+
+HISTÓRICO ACTUAL10nov: Consumer4ff1446 publicado origin/feature/db-v2 y remotoSHA verificado;
+CIpropia primera consulta[] todavía pendiente. Ver CURRENT_STATE/logs antesde
+atribuir verde/descargarbundle. No deploy/red/SDK/Core/password. PreguntaSSH
+publickey pendiente al dueño para preflight; no claves copiadas niSSH abiertas.
+
+HISTÓRICO ACTUAL10nov: Consumer normal-local LOCAL verificado;2339Desktop y1176Edge por
 plataforma PASS,3E2Enativos/4TLS/2Laravelreal-Python y57focales finales PASS.
 Código/docs/templates/workflows listos sincommit aún; CURRENT_STATE logs exactos.
 Próximo commit/push ordinario/CI propia, luego bundle/preflight/permiso deploy.
