@@ -1,6 +1,39 @@
 # Desktop #27 — matriz de aceptación y trazabilidad
 
-Actualizado: 2026-11-09. Issue OPEN, fases 31–34 no cerradas. Ordena evidencia
+## Aceptación física de cámara local — 2026-11-10
+
+El propietario confirmó tres recorridos en la Jetson: vídeo que se actualiza,
+cierre completo de Desktop y nueva entrada con vídeo, y recuperación automática
+del vídeo en la MISMA sesión tras reiniciar únicamente hydrobox-camera.service.
+En este último caso no cerró la ventana ni introdujo otra contraseña. Un primer
+reinicio con la app cerrada solo probó arranque; no se contó como reconexión.
+
+Fuente de cámara7fdfdfa843b62275e707627be9fc341eb381ff5b, NV12 explícito720p30
+en el mismo adaptador GStreamer, sandbox y dispositivo autorizado. PID final8148,
+NRestarts0; enabled y active. Core conserva fuente9059798/PID5736/NRestarts0 y
+startmonotonic4264704825: no se reinició para esta corrección. Desktop2dcf4c3,
+SDK, API, contraseña y SQLite conservados. No Nano/MQTT/actuadores/relay activados.
+
+Al cerrar el visor se comprobó /dev/video0 libre en seis muestras durante26s,
+con ambos servicios activos. Durante vídeo, dos muestras separadas10s dieron
+44,380,160–44,482,560bytes de memoria del servicio y deltaCPU5.833s (~58% de
+un núcleo). Muestra breve, no benchmark/SLA ni medición de30fps sostenidos.
+No se guardaron imágenes. Habilitado inicio automático tras aceptación; aún
+no se ha probado un reinicio completo del SO con este servicio habilitado.
+
+CI propia7fdfdfa: Package42793586642 SUCCESS ambas arquitecturas; Ecosystem
+42793586544 SUCCESS9pasos en intento2. El intento1 agotó1200s en escalado Qt:
+causa NO establecida ni corregida por el rerun. Evidencias separadas conservadas.
+Diagnóstico local discovery sin DB:2318tests PASS393.557s/11skips, sesión73543exit0.
+
+A15 tiene aceptación física parcial; faltan cortes/reinicio offline reales y
+aceptación integrada del alcance. A13/A14/A17/A18 siguen pendientes de integración
+física/HIL. A16 tiene provisión e ingreso gráfico aceptados, no toda la matriz.
+La interfaz habitual offline se integra al final de ese bloque; A19–A21 después.
+Web/Mobile todavía no reciben vídeo de este perfil local. #27 permanece abierta.
+
+
+Actualizado: 2026-11-10. Issue OPEN, fases 31–34 no cerradas. Ordena evidencia
 existente y sesiones pendientes; no agrega funcionalidades ni acepta deuda
 crítica. Referencias: [guía operativa](DESKTOP_OPERATING_GUIDE.md),
 [deuda](RELEASE_DEBT_INVENTORY.md), [readiness](DEPLOYMENT_READINESS.md).
@@ -182,8 +215,8 @@ modificar DB real ni accionar hardware para rellenar una casilla.
 | A12 Rendimiento representativo | Lecturas/escrituras/PDF no congelan interacción; volumen realista termina/libera datos sin SLA inventado. | [gráficas](../../tests/test_history_graph_cooperative.py), [retención](../../tests/test_history_active_retention.py), [auditoría](DESKTOP_ISSUE27_FUNCTION_AUDIT.md) | Liveness/retención sintéticas, no RSS/latencia de producto. Falta acordar volumen/host y medir. DEC-085 retirada: spool/paging no son requisitos automáticos. |
 | A13 Sensores locales offline | Con Internet cortado y, por separado, servidor inaccesible, mostrar mediciones locales nuevas y freshness; sensor detenido no parece dato vivo. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), Edge SQLite/telemetría existentes | Canal autenticado y UI automática verificados, incluido Qt→socket real Linux con DB temporal. PENDIENTE serial real/prueba Jetson; simulación no acredita lecturas físicas en pantalla. |
 | A14 Actuadores locales offline | Estado reportado separado del solicitado; control autorizado entra una vez al mismo coordinador Edge, safety/límites/calibración intactos. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), DEC-033/076/088 | Canal v2, arbitraje autenticado/cinco minutos y UI de tres set_state verificados en simulación; IPC v1 permanece read-only. PENDIENTE serial real/HIL autorizado y aceptación conjunta. Sin ACK fingido ni bypass por ser maestro. |
-| A15 Cámara local offline | Previsualización tras perder API/relay y al arrancar sin servidor; fallo cámara no derriba control; no doble captura ni grabación exigida. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), runtime cámara existente | Autorización de sesión original/cliente3, Unix MEDIA, decoder/PyAV y preview Qt automático preparados; Core y proceso cámara compuestos opt-in con una sola captura. Ocho E2E Linux sintéticos prueban expiración/reconexión, arranque sin API, reinicio Core/SQLite y salida Desktop sin parar otro lector, cultivo o publicador remoto simulado; uno usa GStreamer1.20 vivo a1280×720. PENDIENTES activar perfiles/roles en Jetson, captura física y aceptación offline real; CLI aún no abre hardware. No acredita relay Web/Mobile ni30fps. Ver DESKTOP_LOCAL_CAMERA_PROCESS_COMPOSITION.md y CURRENT_STATE para SHA/CI exactos. |
-| A16 Recuperación local | Ingresar tras reiniciar offline sin sesión API válida con cuenta propia de Jetson; negar contraseña incorrecta/operaciones centrales y registrar sin secretos. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), DEC-088 | Perfil/hash/sesiones/intentos, canal/CLI sudo y UI explícita implementados y probados en software. PENDIENTE provisión real y aceptación de reinicio offline Jetson. No usuario global/default, credencial en Git ni token vencido aceptado. |
+| A15 Cámara local offline | Previsualización tras perder API/relay y al arrancar sin servidor; fallo cámara no derriba control; no doble captura ni grabación exigida. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), runtime cámara existente | Vídeo físico NV12 aceptado por el dueño en Jetson: imagen viva, cierre/reentrada y reconexión automática de la misma sesión tras reiniciar solo cámara. Servicio enabled/active; Core y credencial conservados. Software/sintéticos ya verificados. ACEPTACIÓN PARCIAL: faltan cortes/reinicio offline e integración final; no acredita Web/Mobile ni30fps sostenidos. Ver DESKTOP_CAMERA_CAPTURE_FORMAT.md y CURRENT_STATE. |
+| A16 Recuperación local | Ingresar tras reiniciar offline sin sesión API válida con cuenta propia de Jetson; negar contraseña incorrecta/operaciones centrales y registrar sin secretos. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), DEC-088 | Perfil/hash/sesiones/intentos y CLI sudo preparados; provisión real y acceso gráfico en Jetson confirmados por el dueño tras reiniciar Ubuntu. Falta completar matriz negativa/reinicio sin servidor y UI habitual offline; no marcar A16 completa por aceptar el login. Credencial privada conservada, sin default ni token vencido. |
 | A17 Autonomía local | Reglas y horarios habilitados/versionados continúan sin Internet/API/broker y con Desktop cerrado; reinicio recupera política segura sin duplicar ocurrencias. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), DEC-035 | Feed/tick de calendarios y umbrales compuestos en tareas existentes con política/versionado/cursor/dedupe/arbitraje y QUERY tras incertidumbre, sin ACK físico fingido ni COMMAND repetido. Core12/SQLite16/Sync2 conservan historia/autoridad original. Fallos remotos clasificados dejan núcleo local disponible. Retención30d compuesta con gate horario. PySerial probado en PTY pero perfil/CLI físicos aún gated. PENDIENTES dosificación/calibración, firmware de placa, integración serial real/HIL y aceptación de autonomía, sin asumir retirados todos los ejecutores de otros clientes. Ver DESKTOP_CALENDAR_RUNTIME_COMPOSITION.md y CURRENT_STATE. |
 | A18 Persistencia/reconexión | Conservar mediciones/resultados durante corte/reinicio y sincronizar una vez; no repetir órdenes terminales/dosis ni ejecutar remotas caducadas; fallo de store visible. | [alcance](DESKTOP_LOCAL_OFFLINE_REQUIREMENTS.md), [operación Sync](SYNC_OFFLINE_OPERATIONS.md) | SQLite/outbox/Sync/autoridad causal/rechazos y recuperación QUERY verificados en simulación. Retención30d ya compuesta en SyncWorker existente, reloj systemd/UTC/monotónico fiable, lotes pequeños y writer físico libre; nunca purga pendientes ni prueba causal/recuperación activa. PENDIENTES validar reloj/retención en Jetson, corte físico/reconexión/aceptación y restore representativo. No retención infinita ni garantía ante fallo de disco/proceso. Ver DESKTOP_RETENTION_RUNTIME.md y CURRENT_STATE. |
 

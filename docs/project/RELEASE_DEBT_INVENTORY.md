@@ -191,3 +191,16 @@ Ver `DESKTOP_CAMERA_RECEIVER.md`. Captura/relay reales siguen en OPS-01.
 4. Completar manuales/checklist/trazabilidad de HD-022, WB-009 y MB-009.
 5. Ejecutar hardware/deployment únicamente al llegar a sus gates; #27 no se
    cierra ni el piloto se declara listo por el inventario o un receptor vacío.
+
+## Bloqueo gráfico observado en CI de NV12 — 2026-11-10
+
+Ecosystem42793586544 intento1 del SHA7fdfdfa agotó1200s en Root
+APIActuatorViewTests.test_transient_catalog_failure_keeps_modal_open_for_automatic_recovery.
+Stack detenida en display.sharp_pixmap/scaledToHeight. Esta ruta UI no cambió en
+el commit NV12. Módulo completo+guardas de aislamiento:59PASS8.930s enLinux;
+ambos paquetes AMD/ARM del mismo SHA pasaron, incluida rutaNV12 sintética.
+Causa NO establecida y bloqueo NO corregido por esos pases. Reintento diagnóstico
+sin cambios en pruebas/límites, resultado en CURRENT_STATE. Si pasa, conservar
+esta incidencia abierta para diagnóstico de estabilidad; no repetir reruns a
+ciegas si reaparece ni atribuirlo a recursos/GC sin evidencia. No prueba por sí
+solo un bloqueo en la interfaz real de Jetson. No cierra #27/aceptación global.

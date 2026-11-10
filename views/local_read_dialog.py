@@ -1,7 +1,7 @@
 """Local recovery readings and bounded manual control; no SaaS administration."""
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QImage, QPixmap
-from PyQt5.QtWidgets import (QAbstractItemView, QDialog, QFormLayout, QHBoxLayout,
+from PyQt5.QtWidgets import (QAbstractItemView, QAbstractScrollArea, QDialog, QFormLayout, QHBoxLayout,
     QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QHeaderView, QWidget, QComboBox, QSizePolicy)
 
 from views.display import available_screen_size, center_on_available_screen
@@ -59,13 +59,15 @@ class LocalReadDialog(QDialog):
         self.feedback.setWordWrap(True)
         layout.addWidget(self.feedback)
         self.readings = QTableWidget(12, 3)
-        self.readings.setHorizontalHeaderLabels(("Sensor / actuador", "Valor / estado reportado", "Evidencia al recibir"))
+        self.readings.setHorizontalHeaderLabels(("Sensor / actuador", "Valor / estado\nreportado", "Evidencia\nal recibir"))
         self.readings.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.readings.setSizeAdjustPolicy(QAbstractScrollArea.AdjustToContents)
+        self.readings.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.readings.verticalHeader().hide()
         self.readings.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.readings.setAccessibleName("Lecturas locales y estados reportados")
         content = QHBoxLayout()
-        content.addWidget(self.readings, 3)
+        content.addWidget(self.readings, 3, Qt.AlignTop)
         self.camera_area = self.camera_label = None
         if controller.camera is not None:
             self.camera_area = QWidget()
@@ -74,7 +76,7 @@ class LocalReadDialog(QDialog):
             camera_layout.addWidget(QLabel('Cámara local del cultivo'))
             self.camera_label = QLabel()
             self.camera_label.setTextFormat(Qt.PlainText)
-            self.camera_label.setAlignment(Qt.AlignCenter)
+            self.camera_label.setAlignment(Qt.AlignHCenter | Qt.AlignTop)
             self.camera_label.setWordWrap(True)
             self.camera_label.setMinimumSize(160, 90)
             self.camera_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Expanding)
@@ -162,11 +164,15 @@ class LocalReadDialog(QDialog):
             value = ("Desconocido" if actuator.reported_state is None else
                      "Encendido" if actuator.reported_state == 1 else "Apagado")
             rows.append((ACTUATORS[actuator.actuator_key], value, actuator.evidence))
+        self.readings.setRowCount(len(rows))
         for row, (name, value, evidence) in enumerate(rows):
             age = (f" · {evidence.age_ms // 1000}.{evidence.age_ms % 1000:03d} s"
                    if evidence.age_ms is not None else "")
             for column, text in enumerate((name, value, FRESHNESS[evidence.freshness] + age)):
                 self.readings.setItem(row, column, QTableWidgetItem(text))
+        # End the table at its last record; a short window may still scroll.
+        self.readings.setMaximumHeight(self.readings.horizontalHeader().sizeHint().height()
+            + self.readings.verticalHeader().length() + self.readings.frameWidth() * 2)
         self.timestamp.setText("Última respuesta local: " + snapshot.generated_at.isoformat()
             + "\nLa evidencia corresponde a esa respuesta; la antigüedad no se reinicia al leer.")
 

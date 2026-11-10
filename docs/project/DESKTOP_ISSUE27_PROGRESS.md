@@ -1,5 +1,38 @@
 # Desktop #27 — punto actual y pendientes
 
+## Aceptación física de cámara local — 2026-11-10
+
+El propietario confirmó tres recorridos en la Jetson: vídeo que se actualiza,
+cierre completo de Desktop y nueva entrada con vídeo, y recuperación automática
+del vídeo en la MISMA sesión tras reiniciar únicamente hydrobox-camera.service.
+En este último caso no cerró la ventana ni introdujo otra contraseña. Un primer
+reinicio con la app cerrada solo probó arranque; no se contó como reconexión.
+
+Fuente de cámara7fdfdfa843b62275e707627be9fc341eb381ff5b, NV12 explícito720p30
+en el mismo adaptador GStreamer, sandbox y dispositivo autorizado. PID final8148,
+NRestarts0; enabled y active. Core conserva fuente9059798/PID5736/NRestarts0 y
+startmonotonic4264704825: no se reinició para esta corrección. Desktop2dcf4c3,
+SDK, API, contraseña y SQLite conservados. No Nano/MQTT/actuadores/relay activados.
+
+Al cerrar el visor se comprobó /dev/video0 libre en seis muestras durante26s,
+con ambos servicios activos. Durante vídeo, dos muestras separadas10s dieron
+44,380,160–44,482,560bytes de memoria del servicio y deltaCPU5.833s (~58% de
+un núcleo). Muestra breve, no benchmark/SLA ni medición de30fps sostenidos.
+No se guardaron imágenes. Habilitado inicio automático tras aceptación; aún
+no se ha probado un reinicio completo del SO con este servicio habilitado.
+
+CI propia7fdfdfa: Package42793586642 SUCCESS ambas arquitecturas; Ecosystem
+42793586544 SUCCESS9pasos en intento2. El intento1 agotó1200s en escalado Qt:
+causa NO establecida ni corregida por el rerun. Evidencias separadas conservadas.
+Diagnóstico local discovery sin DB:2318tests PASS393.557s/11skips, sesión73543exit0.
+
+A15 tiene aceptación física parcial; faltan cortes/reinicio offline reales y
+aceptación integrada del alcance. A13/A14/A17/A18 siguen pendientes de integración
+física/HIL. A16 tiene provisión e ingreso gráfico aceptados, no toda la matriz.
+La interfaz habitual offline se integra al final de ese bloque; A19–A21 después.
+Web/Mobile todavía no reciben vídeo de este perfil local. #27 permanece abierta.
+
+
 Actualizado2026-11-03. Issue [HD-022: Cerrar pulido, documentación y testing integral](https://github.com/Valenciaadev/HydroponicSystem/issues/27),
 OPEN, XXL, fases 31–34. Este resumen responde a la consulta del usuario;
 CURRENT_STATE y Git conservan el estado exacto de commits/CI.

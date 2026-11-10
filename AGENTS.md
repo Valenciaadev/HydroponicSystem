@@ -1,3 +1,17 @@
+ACTUAL cámara local aceptada10nov: dueño confirmó vídeo vivo, cierre/reentrada
+y reconexión automática MISMA sesión tras restart SOLOcámara. Enabled/active
+PID8148/NRestarts0; CorePID5736/fuente905 sin restart. No password/SDK/.deb
+nuevos ni Nano/MQTT/actuadores/relay. A15 PARCIAL, no offline/piloto completo.
+CURRENT_STATE y matriz actualizados; conservar incidenteQt CI abierto.
+
+ACTUAL NV12 Jetson10nov: SHA7fdfdfa publicado, Package42793586642 SUCCESS ambas,
+Ecosystem42793586544 attempt2 SUCCESS9pasos (attempt1 Qt timeout conservado,
+causa NO demostrada ni corregida). Camera release7fdfdfa SOLO mediante source.conf;
+Corecurrent905/PID5736/NRestarts0 intactos, SDK/.deb2dc/password/config conservados.
+HelperYAejecutado una vez: /root/hydrobox-camera-nv12-20261110 existe, NOrepetir.
+Cámara activePID7837/NRestarts0, NV12 explícito, MEDIA992:994750/660; disabled
+hasta aceptación. PreguntaGUI async enviada, vídeo humano PENDIENTE. SSH19978
+abierta. CURRENT_STATE exacto. No pedir permiso físico otra vez niresetpassword.
 # HydroBox Desktop — Continuidad para agentes
 
 Edge local YA instalado/activo en Jetson por autorización actual: UID993/GID993,

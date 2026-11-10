@@ -1,5 +1,169 @@
+## Corrección visual de recuperación y cámara nativa normal — 2026-11-10
+
+Dueño solicita que Desktop/Jetson use reproducción local también en login API
+normal; Web/Mobile autorizan medios remotos mediante API. Requisito registrado
+en DESKTOP_NORMAL_LOCAL_CAMERA_AUDIT.md: Home exige hoy APICameraPlayback y
+LocalCameraAuthority conoce SOLO recuperación. No suplantar sesión ni pedir
+password local extra; falta diseño de acreditación API→permiso local antes de
+wiring. No se activó este flujo ni se cambió contrato por corregir layout.
+
+Fix visual local_read_dialog: tabla AdjustToContents/altura máxima de filas,
+alineada arriba, rowCount exacto; encabezados largos en dos líneas y vídeo
+alineado arriba bajo título. Auth/captura/lease/cierre intactos.33regresiones
+Windows PASS4.072s y Linux PASS3.660s, sin DB/hardware; cuatro renders nativos
+Linux con DPR1.25 exacto (HydroBox/Grafito,1040x740/940x630) revisados, tabla415px
+sin filas vacías y título junto al vídeo. Snapshot sintético, no imagen física.
+Logs .artifacts/recovery-layout-{focused-windows,linux-125-final}.log y renders
+recovery-layout-linux-125-final. Primera rondaDPR1.302/tema inválido no se usa
+como evidencia125%; render final corregido. Próximo commit/push autorizado,
+PackageCI propia y actualización SOLO.deb Desktop tras cierre de app por dueño.
+Preservar Core/cámara/SDK/config/password; no reiniciar servicios por layout.
+
+## Checkpoint seguro tras aceptación de cámara — 2026-11-10
+
+SSH19978 cerrada exit0; no tests/CI/transferencias propias abiertos. Core y cámara
+quedan enabled/active en Jetson. Issue27 body completo verificado OPEN tras
+normalizar CRLF, con aceptación física parcial y pendientes intactos. Diffcheck
+PASS. Git Desktop conserva SOLO ocho Markdown modificados de continuidad y
+aceptación, sin commit/push documental recursivo. Web/infra preexistente intacto;
+Mobile limpio. Última cuota REAL52%usado5h/36%semanal: no es parada por cuota.
+
+Siguiente bloque físico depende del inventario Nano pendiente del propietario:
+variante/chip/firmware, puerto estable, sensores/conexiones y calibración. No
+abrir/flashear ni activar control con suposiciones. No pedir de nuevo datos ya
+recibidos JetPack/Gst/Python/glibc/UID ni credenciales locales. Interfaz habitual
+offline al final del bloque; A19–A21 después Desktop. Captura Web/Mobile y pruebas
+de corte/reinicio offline siguen pendientes; no presentar piloto completo.
+
+## Aceptación física de cámara local — 2026-11-10
+
+El propietario confirmó tres recorridos en la Jetson: vídeo que se actualiza,
+cierre completo de Desktop y nueva entrada con vídeo, y recuperación automática
+del vídeo en la MISMA sesión tras reiniciar únicamente hydrobox-camera.service.
+En este último caso no cerró la ventana ni introdujo otra contraseña. Un primer
+reinicio con la app cerrada solo probó arranque; no se contó como reconexión.
+
+Fuente de cámara7fdfdfa843b62275e707627be9fc341eb381ff5b, NV12 explícito720p30
+en el mismo adaptador GStreamer, sandbox y dispositivo autorizado. PID final8148,
+NRestarts0; enabled y active. Core conserva fuente9059798/PID5736/NRestarts0 y
+startmonotonic4264704825: no se reinició para esta corrección. Desktop2dcf4c3,
+SDK, API, contraseña y SQLite conservados. No Nano/MQTT/actuadores/relay activados.
+
+Al cerrar el visor se comprobó /dev/video0 libre en seis muestras durante26s,
+con ambos servicios activos. Durante vídeo, dos muestras separadas10s dieron
+44,380,160–44,482,560bytes de memoria del servicio y deltaCPU5.833s (~58% de
+un núcleo). Muestra breve, no benchmark/SLA ni medición de30fps sostenidos.
+No se guardaron imágenes. Habilitado inicio automático tras aceptación; aún
+no se ha probado un reinicio completo del SO con este servicio habilitado.
+
+CI propia7fdfdfa: Package42793586642 SUCCESS ambas arquitecturas; Ecosystem
+42793586544 SUCCESS9pasos en intento2. El intento1 agotó1200s en escalado Qt:
+causa NO establecida ni corregida por el rerun. Evidencias separadas conservadas.
+Diagnóstico local discovery sin DB:2318tests PASS393.557s/11skips, sesión73543exit0.
+
+A15 tiene aceptación física parcial; faltan cortes/reinicio offline reales y
+aceptación integrada del alcance. A13/A14/A17/A18 siguen pendientes de integración
+física/HIL. A16 tiene provisión e ingreso gráfico aceptados, no toda la matriz.
+La interfaz habitual offline se integra al final de ese bloque; A19–A21 después.
+Web/Mobile todavía no reciben vídeo de este perfil local. #27 permanece abierta.
+
+
+## Vídeo real aceptado por dueño; ciclo del visor en comprobación — 2026-11-10
+
+Dueño respondió «Veo vídeo que se actualiza» con NV12 instalado. Esto acredita
+preview local real en recuperación, no Web/Mobile ni control físico del cultivo.
+Se pidió cerrar SOLO app15s y volver a entrar; respuesta pendiente. MuestreoSSH
+10:35:23–49UTC: CorePID5736 y cámaraPID7837 ambosactive/NRestarts0, /dev/video0
+libre en las seis muestras, confirma liberación de captura sin parar servicios.
+No declarar reconexión visual hasta respuesta. Luego prueba reinicio SOLOcámara
+y recuperación automática si sesión sigue activa, y enable según plan aceptado.
+No reiniciar Core/Ubuntu ni cambiarpassword/SDK. SSH19978 sigue abierta.
+
+Reproducción discovery NO-DB Linux73543 EXIT0:2318tests393.557s,11skips previstos,
+log camera-nv12-discovery-probe.log. Pasó el caso Qt antes bloqueado; no causa
+ni arreglo acreditado. No más tests/reruns necesarios por este mismo código.
+
+## Jetson: NV12 instalado; vídeo humano pendiente — 2026-11-10
+
+Aplicación autorizada REAL completada. SCP96732exit0/hashZIP97870dcb...49235b y
+helper3293d32b...00c09b verificados. Helper root600 /root/hydrobox-camera-nv12-deploy.py
+ejecutado UNAvez,111sources verificados, check-config UID992 PASS, backup privado
+/root/hydrobox-camera-nv12-20261110 creado. NO repetir helper (stage existe).
+Release root-owned nuevo7fdfdfa; drop-in source.conf selecciona SOLO cámara.
+camera.env solo añade formato nv12. SDK/launcher/Desktopenv/Edgeenv/unitCore
+comparados intactos. No .deb nuevo, provisión/reset ni lectura de contraseñas.
+Warnings systemd ajenos snapd/nvs/nvargus conservados; no atribuirlos a cámara.
+
+Cámara active/running PID7837/NRestarts0/startmonotonic17055538631; MEDIA
+992:994750/660. Core conservaPID5736/NRestarts0/startmonotonic4264704825 y
+symlinkcurrent9059798; auth993:994750/660. DeviceAllow sigue SOLO by-idMXBrio.
+Idle sin espectadores/fuser sin dueño;16,080,896bytes yCPU646,173,000ns acumulada
+no acreditan captura/30fps sostenidos. UnitFileState disabled hasta aceptación.
+No Nano/actuadores/MQTT ni relayWebMobile, VM/Proxmox intactos.
+
+Preguntaasync enviada al dueño: abrir app desde menú→Recuperación local y
+confirmar vídeo actualizado/congelado/error; no Ubuntu reboot ni password aquí.
+Esperar aceptación real. Si falla, diagnóstico del mismo UID/sandbox sin guardar
+imágenes, sin debilitar lease1s ni reconfigurarCore. Si pasa, medir recursos y
+cerrar visor para verificar servicio/Core conservados y liberación del device;
+arranque automático según plan. Interfaz offline habitual sigue al finalbloque.
+
+CI definitiva SHA7fdfdfa: Package42793586642 SUCCESS ambosarches; Ecosystem
+42793586544 attempt2 SUCCESS9pasos,2459root PASS202.490s y1149Edge PASS37.516s.
+Attempt1 timeout Qt original NO corregido/causa desconocida; evidenciafailed
+separada de attempt2passed. Reproducción discovery aislada73543 aún en curso,
+log .artifacts/camera-nv12-discovery-probe.log. SSH19978 abierta para observación.
+Cuota44%usado5h/35%semanal. No push solo para documentar el push anterior.
+
+## NV12 CI verificada; actualización exclusiva de cámara — 2026-11-10
+
+SHA7fdfdfa843b62275e707627be9fc341eb381ff5b ya remoto. Package42793586642
+SUCCESS ambas arquitecturas; Ecosystem42793586544 attempt2 SUCCESS9pasos,
+evidencia separada camera-nv12-7fdfdfa-ci-attempt2/outcome passed y log completo.
+Attempt1 timeout Qt se conserva en carpeta/log originales: NO causa establecida
+ni corrección acreditada por rerun. No repetir reruns. Reproducción adicional
+orden discovery no-DB en contenedor73543 en curso; no bloquea evidencia propia
+ya verde y no omite tests de CI. Cuota39%usado5h/34%semana10:27UTC.
+
+Builder53974 exit0 verificó ambas CI/SHA y111sources; ZIPcamera-nv12-7fdfdfa.zip
+228726bytes SHA97870dcbdeac8f2a4f7a3c0f539573f17a76feb8e5edc9b5f837c0a9d849235b.
+Meta distingue attempt2 y fallo histórico. HelperSHA3293d32b...00c09b ya en Projects.
+SSH19978 abierta/sudo renovado. Próximo SCPzip, verificarhash/helper, aplicarUNAvez
+stage /root/hydrobox-camera-nv12-20261110 con backup y dropin SOLOcámara.
+Corecurrent905/PID5736 y Desktop2dc/SDK/password se conservan; NO restartCore.
+Autorización existente vigente. No Nano/actuadores/MQTT/relay ni cambiosVM.
 # HydroBox — Estado actual
 
+
+## CI NV12: bloqueo Qt no reproducido; reintento diagnóstico — 2026-11-10
+
+Ecosystem42793586544 attempt1 FALLÓ timeout1200s en spine: Root
+APIActuatorViewTests.test_transient_catalog_failure_keeps_modal_open_for_automatic_recovery
+línea728→display.sharp_pixmap línea20 scaledToHeight, hiloC++ bloqueado. Test/modelos
+UI NO cambiados por NV12. No inferir fallo de cámara ni causa exacta(ni afirmar
+resuelto). PackageMISMO7fdfdfa AMBOSarchesSUCCESS, incluyeARM9medios/NV12case.
+Evidenciafailed .artifacts/camera-nv12-7fdfdfa-ci/hydrobox-ecosystem-evidence.json
+(outcomefailed); log camera-nv12-7fdfdfa-ecosystem-failed.log conserva stacks.
+No ocultar/reemplazar con posteriorverde ni incrementar timeouts/omitircasos. Stress100repeticiones delcaso con temaHydroBoxreal enLinuxaislado PASS6.738s, camera-nv12-qpixmap-stress.log, session71781exit0; causa sigueNOestablecida. Incidencia añadida RELEASE_DEBT_INVENTORY, no declarar corregida.
+
+Reproducción móduloAPImonitoring +visualisolation en Linuxaislado:59 PASS8.930s,
+log .artifacts/camera-nv12-monitoring-probe.log, session14160exit0. Root/private
+DBsin tocar, no patch deproducto/tests. RerunFAILED MISMOworkflow/SHA solicitado
+como diagnóstico attempt2 REAL confirmadoin_progress porAPI, watcher8742activo; esperarresultadoantesbundle. Builder incluiráci_attempts y referencia al fallo original, no lo ocultará. Si repite, investigar
+reproducciónfullsuite/estadoQt, no cadena de reruns ciegos. Watch15668 attempt1exit1,
+95279Packageexit0. SSH19978 sigueabierta; cámara detenida, Core905sin cambios.
+Última cuota23%usado5h/32%semanal; consultar regularmente. Installer/ZIPgated sin
+ejecutar. No push documentalrecursivo para esta evidencia; próximo checkpoint.
+
+## NV12: PackageCI verde; esperando Ecosystem antes de instalar — 2026-11-10
+
+Package42793586642 COMPLETEDSUCCESS ambosjobsAMD/ARM. Watch95279exit0;
+logARM .artifacts/camera-nv12-arm64-ci.log disponible al finalizarworkflow.
+Ecosystem42793586544 sigueenprogreso, watcher15668 activo. No instalar antes
+resultado propio/bundle gated. SSH19978 abierta; cámara parada, Core905activo.
+Helperdeploy-camera-nv12.py copiado SCP83890exit0 aProjects y hash3293d32b...00c09b
+PASS enJetson; NO ejecutado. ZIPruntime aún no creado(bothCIgated). Meta/protected
+backups reciénsecrearán al ejecutar, no stage/root/hydrobox-camera-nv12 previo.
 
 ## Reanudación NV12: software probado, publicación pendiente — 2026-11-10
 
@@ -25,7 +189,7 @@ current sigue9059798. Cámara inactive/dead; diagnostics.conf AUSENTE. statcamer
 sin sudo dioPermissionDenied(parentprivado), esperado; no relajarpermisos.
 No cambiohost aún. Preflightnuevo read-only, código/credencial anterior intactos.
 
-Próximo commit/push ordinario y CIpropias; copiar srcdesdeGit a releaseimmutable
+PUBLICADO7fdfdfa843b62275e707627be9fc341eb381ff5b push/remoto verificados; CIpropias en progreso: Ecosystem42793586544 y Package42793586642. Watchers15668(Ecosystem)/95279(Package) activos, sin otros tests. SSH19978 abierta. ARM64job129752911237 SUCCESS, log aún no disponible hasta terminar TODOworkflow(gh devolvió noavailable, no fallo de tests); AMD64/Ecosystem siguen pendientes. Installer ignorado .artifacts/deploy-camera-nv12.py syntaxPASS SHA3293d32b96b80477a5f7543accf06da7a2012fda6cc101c22e42893c7100c09b, copiaSCPaProjects en curso, NO ejecutado. Exige ZIPpropioCIverde y Core905, crea backuprootnuevo, source.conf SOLOcámara, parseconfigUID992 y start; no restartCore. Si stage/root/hydrobox-camera-nv12-20261110 existe, no reintentar ciegamente. Builder CI-gated .artifacts/build-nv12-release.py preparado; no crea ZIP hasta ambos successes porSHA. No .deb necesario para despliegue. Próximo verificar CI; copiar srcdesdeGit a releaseimmutable
 nuevo para SOLOcámara vía drop-inWorkingDirectory/PYTHONPATH. NO cambiar
 /opt/hydrobox-edge/current, porqueCoreactivo conserva905 sinrestart/importmixto.
 Cámaraenvbackup600 y soloCAPTURE_FORMAT=nv12; todosroles/endpoints/DeviceAllow
