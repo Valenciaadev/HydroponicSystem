@@ -1,5 +1,21 @@
 # HydroBox — Decision log
 
+## DEC-103 — Cámara local bajo identidad API normal
+
+Status: Accepted (2026-11-10; comportamiento funcional confirmado por el dueño).
+
+Desktop/Jetson usará reproducción local con su login API normal, sin contraseña
+de recuperación adicional. Si el servidor deja de verificar el permiso, pausar
+solo ese visor y ofrecer recuperación local explícita. No cambiar identidad en
+silencio ni afectar cultivo/captura necesaria por otros espectadores. Recovery
+conserva su operación sin API. No promete revocación central sin conexión.
+
+La implementación técnica de DESKTOP_NORMAL_LOCAL_CAMERA_DESIGN.md fue aprobada
+después explícitamente para trabajo local, pruebas y pushes ordinarios. No
+incluye despliegue, secretos ni ampliación real de red/permisos en Jetson/servidor.
+
+Revisable: Yes
+
 Actualizado: 2026-10-10
 
 `Accepted` significa decisión vigente, no necesariamente implementación terminada. `Proposed` requiere cierre explícito de diseño.

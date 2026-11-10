@@ -8,6 +8,8 @@ on:
       - "main.py"
       - "views/api_application.py"
       - "tests/test_api_application.py"
+      - "tests/test_api_local_camera_web.py"
+      - "tests/support/api_local_camera_web_bridge.php"
       - "scripts/verify-ecosystem-integration.ps1"
       - "scripts/verify-contract-simulation.ps1"
       - "scripts/lib/process-output.ps1"
@@ -80,7 +82,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Luisgabrielmancillas/HydroBoxWeb
-          ref: ${{ inputs.web_ref || '8e1dc41252a969bfa11b96915d79e1c2c59e67a4' }}
+          ref: ${{ inputs.web_ref || '648023bffbfb7490a94569958ac6a6914f721b44' }}
           token: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
           path: Web
           persist-credentials: false
@@ -153,7 +155,17 @@ jobs:
           sudo env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/src" "$python_bin" -B -m unittest \
             tests.integration.test_unix_local_camera_auth tests.integration.test_local_media_roles \
             tests.integration.test_local_camera_runtime tests.integration.test_local_service_process \
-            tests.integration.test_local_service_units -v
+            tests.integration.test_local_service_units \
+            tests.integration.test_api_local_media tests.integration.test_api_local_camera_tls -v
+
+      - name: Verify native camera grants with real isolated Laravel
+        timeout-minutes: 3
+        shell: bash
+        env:
+          HYDROBOX_NATIVE_CAMERA_WEB_INTEGRATION: "1"
+        run: |
+          cd Desktop
+          PYTHONPATH="$PWD/edge/src" python -B -m unittest tests.test_api_local_camera_web -v
 
       - name: Verify ecosystem integration spine
         shell: pwsh

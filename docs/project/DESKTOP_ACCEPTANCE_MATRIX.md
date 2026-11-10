@@ -1,5 +1,15 @@
 # Desktop #27 — matriz de aceptación y trazabilidad
 
+## Cámara nativa con login normal: software preparado — 2026-11-10
+
+Normal APIHumanSession +MEDIA2/HTTPS/socket/decoder/Home implementados opt-in.
+Regresiones2339Desktop/1176Edge por plataforma PASS,3E2E Main/Unix/PyAV/Qt,
+4TLS reales temporales y2Laravel/Python PASS. Ver CURRENT_STATE para logs,
+skips, SHA y CI. Estos ensayos no son aceptación física del login normal;
+VM/Jetson siguen usando versiones anteriores aceptadas para recovery. Faltan
+CI propia/plan/preflight/autorización de despliegue y aceptación del propietario.
+No cerrar A15/A17/#27 ni asumir distribución remota Web/Mobile por este avance.
+
 ## Aceptación física de cámara local — 2026-11-10
 
 El propietario confirmó tres recorridos en la Jetson: vídeo que se actualiza,

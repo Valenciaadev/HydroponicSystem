@@ -14,6 +14,7 @@ from controllers.api_smart_rule_controller import APISmartRuleController
 from services.api_alerts import APIAlerts
 from services.api_automation_source import APIAutomationSource
 from services.api_camera_playback import APICameraPlayback
+from services.api_local_camera import APILocalCameraPlayback
 from services.api_client import APIPrincipal
 from services.api_monitoring_source import APIMonitoringSource
 from services.api_smart_rule_source import APISmartRuleSource
@@ -31,7 +32,7 @@ class HomeAPIPorts:
     smart_rule_writer: APISmartRuleController
     alerts: APIAlerts
     alert_writer: APIAlertController
-    camera: APICameraPlayback | None = None
+    camera: APICameraPlayback | APILocalCameraPlayback | None = None
 
     @classmethod
     def create(cls, session, *, camera=None):
@@ -72,7 +73,7 @@ class HomeAPIPorts:
             # not implement the same create signature/domain. Reject swaps.
             if type(port) is not kind or port.session is not session:
                 raise ValueError('All Home API ports must share one human session.')
-        if self.camera is not None and (not isinstance(self.camera, APICameraPlayback)
+        if self.camera is not None and (not isinstance(self.camera, (APICameraPlayback, APILocalCameraPlayback))
                                         or self.camera.session is not session):
             raise ValueError('Home camera must share the human API session.')
         principal = session.principal

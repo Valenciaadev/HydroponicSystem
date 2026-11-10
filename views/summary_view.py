@@ -35,6 +35,8 @@ from config.logging_config import get_logger, log_event
 from views.title_bar import TitleBar
 from views.ui_components import configure_modal_window
 from views.camera_controller import CameraController
+from views.api_local_camera import APILocalCameraController
+from services.api_local_camera import APILocalCameraPlayback
 from views.background import BackgroundCall
 
 LOGGER = get_logger(__name__)
@@ -227,9 +229,22 @@ class SummaryView(QWidget):
         self.camera_label.setMinimumSize(0, 180)
         self.camera_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
         camera_layout.addWidget(self.camera_label)
-        self.camera_controller = (CameraController(self, playback=camera_playback) if camera_playback is not None
+        self.camera_controller = (APILocalCameraController(self, playback=camera_playback)
+                                  if isinstance(camera_playback, APILocalCameraPlayback)
+                                  else CameraController(self, playback=camera_playback) if camera_playback is not None
                                   else CameraController(self, configuration=None) if api_source is not None
                                   else CameraController(self))
+        self.camera_recovery_button = None
+        recover = getattr(parent_app, 'request_local_recovery', None)
+        if isinstance(self.camera_controller, APILocalCameraController) and callable(recover):
+            self.camera_recovery_button = QPushButton('Recuperación local')
+            self.camera_recovery_button.setProperty('variant', 'outline')
+            self.camera_recovery_button.setStyleSheet('padding: 6px 14px;')
+            self.camera_recovery_button.clicked.connect(recover)
+            self.camera_recovery_button.hide()
+            self.camera_controller.changed.connect(lambda: self.camera_recovery_button.setVisible(
+                self.camera_controller.recovery_available))
+            camera_layout.addWidget(self.camera_recovery_button, 0, Qt.AlignRight)
 
         self.graph_canvas_bottom = create_line_graph(rows=[]) if api_source is not None else create_line_graph()
         recent_panel = self._build_graph_panel(
@@ -393,10 +408,19 @@ class SummaryView(QWidget):
         identity.setWordWrap(True)
         layout.addWidget(identity)
         connect = QPushButton("Conectar cámara")
+        recovery = None
+        if self.camera_recovery_button is not None:
+            recovery = QPushButton('Recuperación local')
+            recovery.setProperty('variant', 'outline')
+            recovery.setStyleSheet('padding: 6px 14px;')
+            recovery.clicked.connect(self.parent_app.request_local_recovery)
+            layout.addWidget(recovery, 0, Qt.AlignRight)
         def refresh_controls():
             identity.setText(self.camera_controller.identity_text)
             connect.setText("Desconectar cámara" if self.camera_controller.receiver else "Conectar cámara")
             connect.setEnabled(not self.camera_controller.busy)
+            if recovery is not None:
+                recovery.setVisible(self.camera_controller.recovery_available)
         def toggle_connection():
             if self.camera_controller.receiver:
                 self.camera_controller.stop()
@@ -430,6 +454,8 @@ class SummaryView(QWidget):
         self._range_accept = True
         if self._defer_ranges and self._range_status == "idle":
             self.refresh_ranges_async()
+        if isinstance(self.camera_controller, APILocalCameraController):
+            self.camera_controller.connect_camera()
 
     def closeEvent(self, event):
         self._stop_range_reads_safely()

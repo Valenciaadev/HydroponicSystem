@@ -9,10 +9,12 @@ from PyQt5.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QVBoxLay
 from config.api import APIConfig
 from config.local_read import LocalReadConfig
 from config.camera_api import CameraAPIConfig
+from config.api_local_camera import APILocalCameraConfig
 from controllers.api_login_controller import APILoginController
 from controllers.local_read_controller import LocalReadController, create_local_client
 from controllers.history_pdf_controller import HistoryPDFController
 from services.api_camera_playback import APICameraPlayback
+from services.api_local_camera import APILocalCameraPlayback
 from services.api_client import APIClient
 from services.api_session import APIHumanSession
 from views.api_home import HomeAPIPorts
@@ -39,11 +41,19 @@ class APIAuthenticationWindow(QDialog):
     shutdown_ready = pyqtSignal()
 
     def __init__(self, config, *, relay_origin=None, session_factory=create_api_session,
-                 home_factory=HomeView, local_config=None, local_client_factory=create_local_client):
+                 home_factory=HomeView, local_config=None, local_client_factory=create_local_client,
+                 local_camera_config=None):
         if config is not None and not isinstance(config, APIConfig):
             raise ValueError('An explicit shared API configuration is required.')
         if local_config is not None and not isinstance(local_config, LocalReadConfig):
             raise ValueError('Explicit local recovery configuration required.')
+        if local_camera_config is not None:
+            if (not isinstance(local_camera_config, APILocalCameraConfig) or config is None
+                    or relay_origin is not None or local_config is None
+                    or (local_camera_config.base_url, local_camera_config.site_key) != (config.base_url, config.site_key)
+                    or (local_camera_config.socket_path, local_camera_config.server_uid) !=
+                       (local_config.camera_socket_path, local_config.camera_server_uid)):
+                raise ValueError('Native API playback requires the same explicit local camera and human API settings.')
         if relay_origin is not None:
             if config is None:
                 raise ValueError('Camera relay requires shared API settings.')
@@ -54,6 +64,7 @@ class APIAuthenticationWindow(QDialog):
                             'HydroBox — Acceso local' if local_config is not None else
                             'HydroBox — Configuración pendiente')
         self.config, self.relay_origin = config, relay_origin
+        self.local_camera_config, self._next_local = local_camera_config, False
         self._session_factory, self._home_factory = session_factory, home_factory
         self.local_config, self._local_client_factory = local_config, local_client_factory
         self.local_controller = self.local_dialog = None
@@ -200,7 +211,8 @@ class APIAuthenticationWindow(QDialog):
     def _open_home(self):
         self._opening_home = True
         try:
-            camera = (APICameraPlayback(self.session, self.relay_origin)
+            camera = (APILocalCameraPlayback(self.session, self.local_camera_config)
+                      if self.local_camera_config is not None else APICameraPlayback(self.session, self.relay_origin)
                       if self.relay_origin is not None else None)
             self.ports = HomeAPIPorts.create(self.session, camera=camera)
             principal = self.ports.validate()
@@ -238,6 +250,15 @@ class APIAuthenticationWindow(QDialog):
             self._finish_exit()  # Explicit acknowledgement, not a logout retry.
             return
         self._begin_retirement(exit_requested=True)
+
+    def request_local_recovery(self):
+        if (self.phase != 'active' or self._exit_requested or self.local_camera_config is None
+                or self.local_config is None):
+            return False
+        # A deliberate user action. Drain the old identity/work before opening recovery.
+        self._next_local = True
+        self.request_logout()
+        return True
 
     def _begin_retirement(self, *, exit_requested):
         if self.closed:
@@ -350,7 +371,11 @@ class APIAuthenticationWindow(QDialog):
                 self.exit_button.setText('Cerrar')
                 self.show()  # Do not hide an unconfirmed outcome before it can be read.
         else:
-            if self.session is not None:
+            if self._next_local:
+                self._next_local = False
+                self.phase = 'local_available'
+                self.open_local_recovery()
+            elif self.session is not None:
                 self._show_login()
             else:
                 self._initialize()

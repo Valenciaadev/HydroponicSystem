@@ -19,6 +19,14 @@ on:
       - "edge/src/hydrobox_edge/camera/local_media_protocol.py"
       - "edge/src/hydrobox_edge/camera/config.py"
       - "edge/src/hydrobox_edge/camera/composition.py"
+      - "edge/src/hydrobox_edge/camera/api_local_authority.py"
+      - "edge/src/hydrobox_edge/camera/https_local_verifier.py"
+      - "edge/tests/unit/test_api_local_camera_auth.py"
+      - "edge/tests/integration/test_api_local_media.py"
+      - "edge/tests/integration/test_api_local_camera_tls.py"
+      - "tests/test_api_local_camera.py"
+      - "tests/test_api_local_camera_ui.py"
+      - "tests/test_api_local_camera_native.py"
       - "edge/src/hydrobox_edge/camera/local_runtime.py"
       - "edge/src/hydrobox_edge/camera_main.py"
       - "edge/src/hydrobox_edge/config.py"
@@ -169,6 +177,14 @@ on:
       - "edge/src/hydrobox_edge/camera/local_media_protocol.py"
       - "edge/src/hydrobox_edge/camera/config.py"
       - "edge/src/hydrobox_edge/camera/composition.py"
+      - "edge/src/hydrobox_edge/camera/api_local_authority.py"
+      - "edge/src/hydrobox_edge/camera/https_local_verifier.py"
+      - "edge/tests/unit/test_api_local_camera_auth.py"
+      - "edge/tests/integration/test_api_local_media.py"
+      - "edge/tests/integration/test_api_local_camera_tls.py"
+      - "tests/test_api_local_camera.py"
+      - "tests/test_api_local_camera_ui.py"
+      - "tests/test_api_local_camera_native.py"
       - "edge/src/hydrobox_edge/camera/local_runtime.py"
       - "edge/src/hydrobox_edge/camera_main.py"
       - "edge/src/hydrobox_edge/config.py"
@@ -377,6 +393,8 @@ jobs:
               tests.test_home_view_smoke \
               tests.test_api_home_view \
               tests.test_api_application \
+              tests.test_api_local_camera \
+              tests.test_api_local_camera_ui \
               tests.test_local_control_client \
               tests.test_local_control_ui \
               tests.test_local_read_client \
@@ -548,6 +566,9 @@ jobs:
             PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor:$desktop_root/edge/src:$desktop_root:/usr/lib/python3/dist-packages" \
             "$(command -v python)" -B -m unittest tests.integration.test_local_media_receiver tests.integration.test_camera_runtime_preview -v
           cd "$desktop_root"
+          sudo env PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen HYDROBOX_ENV_FILE=/tmp/hydrobox-no-user-env \
+            PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor:$desktop_root/edge/src:$desktop_root:/usr/lib/python3/dist-packages" \
+            /usr/bin/python3 -B -m unittest tests.test_api_local_camera_native -v
           sudo dpkg --remove hydrobox-desktop
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -696,6 +717,8 @@ jobs:
               tests.test_home_view_smoke \
               tests.test_api_home_view \
               tests.test_api_application \
+              tests.test_api_local_camera \
+              tests.test_api_local_camera_ui \
               tests.test_local_control_client \
               tests.test_local_control_ui \
               tests.test_local_read_client \
@@ -734,6 +757,9 @@ jobs:
             PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor:$desktop_root/edge/src:$desktop_root:/usr/lib/python3/dist-packages" \
             /usr/bin/python3 -B -m unittest tests.integration.test_local_media_receiver tests.integration.test_camera_runtime_preview -v
           cd "$desktop_root"
+          sudo env PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen HYDROBOX_ENV_FILE=/tmp/hydrobox-no-user-env \
+            PYTHONPATH="$RUNNER_TEMP/hydrobox-camera-runtime:/usr/lib/hydrobox-desktop/vendor:$desktop_root/edge/src:$desktop_root:/usr/lib/python3/dist-packages" \
+            /usr/bin/python3 -B -m unittest tests.test_api_local_camera_native -v
           sudo dpkg --remove hydrobox-desktop
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -14,7 +14,9 @@ from services.camera_api import CameraAPIError
 from services.camera_local_decoder import LocalH264Decoder
 from services.camera_local_protocol import (
     InvalidLocalFrame, decode_header, encode_watch, header_length, validate_payload,
+    encode_api_hello, decode_api_challenge, encode_api_watch,
 )
+from services.api_local_camera import APILocalAdmission
 from services.local_read_client import LocalCameraTicket, LocalReadError, UnixReadConnection
 
 
@@ -85,9 +87,15 @@ class UnixLocalMediaConnection(UnixReadConnection):
 class LocalCameraReceiver:
     def __init__(self, ticket, path, server_uid, *, decoder_factory=LocalH264Decoder,
                  connector=UnixLocalMediaConnection, boot_loader=local_boot_id):
-        if type(ticket) is not LocalCameraTicket:
+        if type(ticket) not in (LocalCameraTicket, APILocalAdmission):
             raise CameraAPIError('invalid_response')
-        encode_watch(ticket.token)
+        if type(ticket) is LocalCameraTicket:
+            encode_watch(ticket.token)
+        else:
+            if not callable(ticket.issue):
+                raise CameraAPIError('invalid_response')
+            if connector is UnixLocalMediaConnection:
+                connector = UnixAPILocalMediaConnection
         self._ticket, self._path, self._uid = ticket, path, server_uid
         self._connector, self._boot_loader = connector, boot_loader
         self._decoder = decoder_factory()  # no codec import/capture at construction
@@ -158,3 +166,41 @@ class LocalCameraReceiver:
                 self.failure_type, self.failure_phase = type(error).__name__, 'cleanup'
             finally:
                 self.frames.finish('closed' if self._stop.is_set() and self.failure_phase != 'cleanup' else 'unavailable')
+
+
+class UnixAPILocalMediaConnection(UnixLocalMediaConnection):
+    """Same frame reader/decoder; admission is bound to this verified peer/boot."""
+    def __init__(self, path, server_uid, admission, *, boot_id, monotonic=time.monotonic):
+        if type(admission) is not APILocalAdmission or not callable(admission.issue):
+            raise CameraAPIError('invalid_response')
+        if type(boot_id) is not str or str(UUID(boot_id)) != boot_id:
+            raise CameraAPIError('invalid_response')
+        self._ticket_scope = (admission.site_key, admission.device_key)
+        self._boot, self._monotonic = boot_id, monotonic
+        self._provider, self._ready = admission.issue, False
+        UnixReadConnection.__init__(self, path, server_uid, .25)
+
+    def read_frame(self):
+        if not self._ready:
+            try:
+                challenge = decode_api_challenge(self.exchange(encode_api_hello(), .25), boot_id=self._boot,
+                    site_key=self._ticket_scope[0], device_key=self._ticket_scope[1],
+                    now_ms=int(self._monotonic()*1000))
+                provider, self._provider = self._provider, None
+                proof = provider(challenge['challenge'])
+                connection = self._socket
+                remaining = challenge['deadline_ms']/1000-self._monotonic()
+                if connection is None or remaining <= 0:
+                    raise CameraAPIError('cancelled')
+                connection.settimeout(min(.25, remaining))
+                connection.sendall(encode_api_watch(challenge['challenge'], proof))
+                proof = provider = None
+                self._ready = True
+            except Exception:
+                self.close()
+                raise CameraAPIError('unavailable') from None
+        return super().read_frame()
+
+    def close(self):
+        self._provider = None
+        super().close()

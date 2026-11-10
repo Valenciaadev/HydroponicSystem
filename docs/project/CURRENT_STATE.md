@@ -1,3 +1,286 @@
+## Candidato final verificado, publicación ordinaria preparada — 2026-11-10
+
+Edge1176 final PASS Windows148.736s/133skips (71149exit0) y Linux88.139s/9skips
+(89321exit0), logs normal-camera-edge-release-{windows,linux}.log. Regresión
+causal nueva de cancelación TLS falló antes/PASS dentro de ambas suites después:
+writer siempre retirado en finally aun cuando cancelen wait_closed. Sin otros
+cambios de runtime desde esas suites. Desktop2339ambos/57focales/3E2E/4TLS/
+2Laravel-Python/paquete y render PASS según entradas siguientes. AST24 ydiffPASS.
+CuotaREAL52%usado5h/51%semanal antes preparación de commit/push. Guardado este
+contexto para publicación, con siguientes: comprobarSHAremoto/CI propia, bundle
+noSDKnuevo/preflightSSH resuelto por dueño/permiso deploy. Sin servidor/Jetson
+modificados y sinSSH abiertos. Código/docs y cambios solo de esta unidad; staging
+explícito. Web/infra ajeno preservado. No dar CI nueva verde antes de observarla.
+
+## Histórico: Cierre TLS adicional y contrato Laravel/Python verificados — 2026-11-10
+
+Revisión final reprodujo una fuga de tracking al cancelar justo durante
+wait_closed TLS: normal-camera-close-cancel-before.log falla1test. Se corrige
+discard en finally, sin cambiar permisos/presupuestos. Regresión Edge ahora1176:
+Linux PASS88.139s/9skips,89321; Windows71149 aún en curso en
+.artifacts/normal-camera-edge-release-windows.log. No atribuir1175 como estado
+final tras esa corrección. Desktop2339/57focales anteriores siguen válidos:
+solo cambió verificador Edge/test, no UI/paquete.
+2Laravelreal/Python finales PASS1.830s, añadidos al workflowecosistema opt-in.
+Render finalpadding revisado125%; .debtest/importsPASS. Cuota última47%/50%usado,
+consultar antespush. Pregunta async sobre SSHpublickey enviada al dueño para
+preflight posterior; no bloquea publicación local/CI ni autoriza despliegue.
+
+## Histórico: Consumidor normal-local verificado; listo para commit/push — 2026-11-10
+
+Permiso local/push ordinario vigente; SIN despliegue/SSH autenticado ni red real
+modificada. ProveedorWeb648023b/CI42808961717 SUCCESS. Consumer sincommit todavía.
+Receptor/Home nativos, MEDIA2 compatiblewatch1/header1, HTTPS sinbearer y lease
+<=1s desdeinicio, recovery independiente y elección explícita, mismos propietarios.
+
+Resultados finales ejecutados (no sumar omisiones como cobertura):
+- Desktop2339 Windows PASS482.756s/4skips,57352exit0;
+  .artifacts/normal-camera-desktop-full-final.log (lista oficial noDB).
+- Desktop2339 Linux PASS506.113s/11skips,78675exit0;
+  .artifacts/normal-camera-desktop-full-linux.log.
+- Edge1175 Windows PASS193.713s/133skips,43862exit0;
+  .artifacts/normal-camera-edge-full-windows-final.log.
+- Edge1175 Linux PASS107.634s/9skips,51872exit0;
+  .artifacts/normal-camera-edge-full-linux-final.log, GStreamer sintético opt-in.
+-3E2E Main/MEDIA2/H264/PyAV/Qt PASS8.369s;17focales UI/adaptador PASS2.947s;
+  57focales finales incluyendo packaging tras SOLOpadding PASS2.980s.
+-4TLS reales temporales dentro de17focales PASS0.698s (93506exit0).
+-2Laravel REAL/Python PASS1.830s, normal-camera-laravel-contract-final.log:
+  prueba cifrada/envelope real, nonce y revocación familia frente segunda sesión.
+  PHP8.3, SQLITE memoria/clave sintética/caches temporales; noCore/DB real/TLSprod.
+-Paquete --test-package amd64 construido/extraído/importado sin Edge PASS,
+  66767exit0/normal-camera-package-check.log. No instalación ni paquete release.
+-2rendersHome sintéticos125% revisados;57finales incluyen UI y codec exacto.
+
+Incidentes conservados: ejecucionesWindows dentro sandbox46651/5708 sinprogreso
+se cancelaron SOLOPIDs propios10368/22316/20176/10932/20960; mismas suites fuera
+sandbox PASS (causa de cada bloqueo no demostrada). PrimerLinuxEdge1175 tuvo
+1fallo fixture systemd: /tmp del contenedor NOEXEC, comprobado statvfs=true y
+stuberrno13. Repetición con SOLO /tmp:rw,exec PASS; NO cambiarunits/test para
+ocultarlo. Umask022/077 no resolvió el fallo. PrimerharnessPHP sinPATH/cachéWindows
+falló SOLOfixture; resolvedPHP83 y prefijoscacheabsolutos en temp antesbootstrap.
+No atribuir a esto causa del incidenteQt histórico7fdfdfa de CI.
+
+Workflows incluyen nuevos módulos y proveedor fijado648; docs/protocol/templates
+preparados. Nuevo camera-api-network.conf.example es SOLO candidato, no instalado.
+Plan DESKTOP_NORMAL_LOCAL_CAMERA_DEPLOYMENT_PLAN exige inventario/comandos backend
+exactos y autorización antesdeploy. ConsultaSSH BatchMode a VM falló publickey
+(no autenticado, ningún comando remoto ejecutado); NO leer/copiar claves o secretos
+para resolverlo. NoSSH abiertas. Será necesario resolver acceso autorizado antes
+de un inventario real/despliegue. Web/infra ajeno sigueuntracked sinmodificar.
+Siguiente: diff/staging explícito/commit/checkpoint+push con cuotas; CI propia,
+bundle/manifiesto y revisar preflight/deploy con dueño. #27 sigueabierta.
+
+## Histórico: Reanudado: consumidor normal-local implementado, regresiones en curso — 2026-11-10
+
+Cuota restaurada y permiso vigente, última lectura29%usado5h/47%semanal.
+Web648023b CI42808961717 SUCCESS backend/frontend verificada, proveedor fijado
+en ecosystem-integration. No se volvió a pedir autorización ni tocar VM/Jetson.
+MEDIA2/HTTPS/lease/Receptor/Home implementados opt-in sobre proceso/SDK existentes.
+17focalesDesktop Windows PASS2.947s;3E2E Linux Main/socket/H264/PyAV/Qt PASS8.369s.
+Focal Edge37PASS con4TLSskip inicialmente porque faltaba opensslCLI en imagen;
+se usó cryptography YA presente para certificados temporales:17finales PASS0.698s
+incluidos4TLS reales. Ningún skipTLS se atribuye como prueba ejecutada.
+
+Regresiones EN CURSO, no resultados finales todavía:
+- Desktop Windows46651, .artifacts/normal-camera-desktop-full.log (lista oficial noDB).
+- Desktop Linux78675, .artifacts/normal-camera-desktop-full-linux.log.
+- Edge Windows5708, .artifacts/normal-camera-edge-full-windows.log.
+- Edge Linux39087, .artifacts/normal-camera-edge-full-linux.log (Gst sintético opt-in).
+Contenedores temporales sinredexterna/devices/volúmenespersistentes; noSSH abierto.
+TLS93506 y native44912 terminaronexit0. Primer fixtureNative falló por UIDCore
+igual a cámara; corregido SOLOfixture, sin relajar validación. Primera pruebaQt
+anterior crash Windows -1073741819 después de fallos; focalcorregida17PASSexit0,
+regresióncompleta aún debe terminar antes de afirmar cierre del incidente.
+
+Guía DESKTOP_NORMAL_LOCAL_CAMERA_IMPLEMENTATION detalla cambios/límites.
+Siguiente: recoger suites, corregir cualquierfallo, revisar/render/paquete,
+documentar/pruebas/commit/push ordinario, CI propia y plan deploy revisable.
+No desplegar ni ampliar AF_INET real con aprobación de implementación local.
+Core/credencial/SQLite/SDK instalados intactos. Web/infra ajeno preservado.
+
+## Histórico: PARADA POR CUOTA: proveedor Web publicado, consumidor pendiente — 2026-11-10
+
+Cuota REAL última consulta90%usado5h (10%restante),42%usado semanal. Aplicada
+política del dueño: no desarrollo/tests/commits/push nuevos tras umbral. Contexto
+guardado. No pausa manual solicitada; reanudar cuando usuario indique continuar
+con cuota disponible. Autorización del diseño SIGUE vigente, no volver a pedirla.
+
+Web648023bffbfb7490a94569958ac6a6914f721b44 ya remotoverificado. CI PROPIA
+42808961717 últimoestado in_progress; NO verde todavía ni atributo de CI anterior.
+No watcher/SSH/procesos locales abiertos. RemotaCI continúa naturalmente; consultar
+ese run/SHA al reanudar sin repetirpush/rerun ciego.881Laravel PASS6925asserts
+33.91s (SQLitememoria),66focales PASS346asserts3.64s; Pint/diffPASS.
+Logs .artifacts/normal-local-camera-provider-{full,http}.log;72414exit0.
+
+Proveedor: service/controller/rutas/config y37pruebas nuevas+contrato versionado
+Web/docs/api/LOCAL_CAMERA_GRANTS.md, flaglocalfalse. SinDB/migration/secreto nuevo,
+sesiónWHEP ni cámara real abierta. Service verifica sesión/familia/scope/membresía,
+site/device/nonce/cifrado/expiración; rateverify600/min/IP. APIstateless NO consume
+nonce por sí sola: obligación del futuro consumidor de ligarlo al canal/UID/boot.
+
+Siguiente EXACTO: comprobarCI Web propia y resolverfallos sihubiera; luego fijar
+SHA proveedor y desarrollar MEDIA2 compatiblewatch1/header1, verificadorHTTPS
+aislado en cámara/receptorlocal compartido y composiciónHome con MISMA sesiónAPI.
+No bearerhumano ni masterpassword en cámara, no V4L2 desdeGUI, no CoreINET/restart.
+PausarvisorAPI<=1s si noverifica y ofrecerrecovery explícita, segúnDEC-103 aceptada.
+E2E sintéticos y pruebasnegative/late/logout/replay antes de plan de despliegue.
+Permiso actual SOLO implementación/pruebas locales/push ordinario: despliegue,
+redreal y secretos NOautorizados por esta aprobación. Jetson/VM intactas en estaunidad.
+
+Git Desktop SOLOdocs locales: AGENTS/CURRENT_STATE/DECISIONS modificados y diseño
+DESKTOP_NORMAL_LOCAL_CAMERA_DESIGN.md sintrack; no commitporumbralcupo. Websolo
+infra/C02 ajeno untracked, preservado; Mobile sin tocar. No consumidor parcial.
+La aceptación anterior de layout/cámara recovery permanece válida; login normal
+todavía NOmuestra cámara por este proveedor solo. #27 sigue abierta.
+
+## Proveedor Web publicado; CI propia pendiente — 2026-11-10
+
+Web648023bffbfb7490a94569958ac6a6914f721b44 push/remoto verificados en
+origin/feature-valencia. 881Laravel PASS,66focales PASS, Pint/diffPASS. Primer
+gh runlist aún mostraba solo8e1dc41 histórico: NO atribuir eseverde a648023b.
+ConsultarCI nueva antesconsumidor. Featureflagdefaultfalse, NOdeploy/migrations,
+secrets/SSH/Jetson. Websolo infra ajeno quedauntracked. Desktop design/ADR y
+continuidad locales pendientes decommit; no código consumidor parcialmentehecho.
+Última cuota89%usado5h/42%semanal ANTESpush; consultar de nuevo y parar>=90.
+
+## Proveedor Web normal-local verificado; publicación próxima — 2026-11-10
+
+SuiteLaravel881 PASS6925asserts33.91s, session72414exit0; log
+.artifacts/normal-local-camera-provider-full.log. Focal66 PASS346asserts3.64s y
+Pint/diffPASS. Rutas/config/controller/service/37nuevas listos, opt-infalse.
+No migraciones ni hardware/credenciales/servicios tocados. Contrato stateless
+con obligaciones explícitas de consumidor futuro. Publicar primero Web ordinario,
+verificarCI propia, luegoMEDIA2/receptor/Home. Web/infra C02 ajeno excluido.
+Cuota88%usado5h/42%semanal; no comenzarotraunidadsi>=90.
+
+## Diseño normal-local aprobado; proveedor Web local en verificación — 2026-11-10
+
+RESPUESTA explícita «Sí, implementar y probar ese diseño»: autoriza diseño local,
+pruebas aisladas y pushes ordinarios; NO deploy/red real/secretos. No repetirgate.
+Web añade LocalCameraGrantService/Controller y dosrutas opt-in(defaultfalse),
+CryptAPP_KEY existente, prueba opaca site/device/nonce/familia y verificación de
+scope/estado/expiry porlease<=1s. Sin DB/migration nueva ni demandaWHEP. Contrato
+Web/docs/api/LOCAL_CAMERA_GRANTS.md documenta obligación anti-replay del futuro
+consumidor MEDIA2; APIstateless NO acredita por sí sola esa protección completa.
+66 focales PASS346assertions3.64s (incluye37nuevas +cámara remota/auth), PintPASS.
+Primer arranque PHPsandbox no podía leer autoloader; ejecución aislada fuera
+sandbox funciona. Primer fixture de rol inválido violabaCHECK; se corrigió para
+probar transición entrelos2roles reales sin desactivar protecciones.
+SuiteLaravelcompleta en curso, log .artifacts/normal-local-camera-provider-full.log.
+No SSH ni servicios reales tocados. MEDIA2/receptor/Home aún NO implementados.
+Cuota87%usado5h/42%semanal; consultarantespush y detener>=90 trascheckpoint.
+
+## Cámara local/login normal: diseño preparado y aprobación pendiente — 2026-11-10
+
+Usuario pidió continuar explícitamente esta capacidad. Auditoría contrastada con
+Web8e1dc41/Desktopf499603: WHEP usa firma HMAC/relay y sesiones existentes; local
+solo reconoce recovery; cámara tiene AF_UNIX. No reutilizar bearer humano o key
+de firma central en cámara ni abrir V4L2 desde Home. No cambios de producto aún.
+
+Dueño YA aceptó «Sí: pausar y ofrecer recuperación local» si API no verifica:
+DEC-103 registra SOLO esa decisión funcional. Documento concreto revisable
+DESKTOP_NORMAL_LOCAL_CAMERA_DESIGN.md: grant cifrado LaravelCrypt/APP_KEY existente,
+familia/scope/site/device+nonce de canal, verificación HTTPS periódica sin bearer
+humano en cámara, handshakeMEDIA2 compatible/watch1 y header1 intactos, Core sin
+red/restart, una captura. No DB/migration/secretos nuevos ni deploy por diseño.
+
+AGENTS.md HARDGATE cambios arquitectónicos importantes aplica a esta frontera
+de autorización y HTTPS nuevo del proceso cámara. Preguntaasync enviada para
+aprobar implementación/pruebas locales y pushes ordinarios; despliegue/red real
+siguen separados. ESPERAR respuesta explícita antes código/rutas/contratos nuevos.
+Mientras pendiente solo lectura/diseño. Web/infra localajeno preservado; Web sin
+cambios. No SSH/jobs/tests/CI activos. Cuota78%usado5h/40%semana última consulta.
+Si aprueba, proveedorWeb primero y pruebas aisladas; publicar/verificar antes
+consumidor. No repetir preguntas sobre inventarioJetPack ni password local.
+
+## Layout de recuperación aceptado por el propietario — 2026-11-10
+
+Respuesta explícita: «Sí, ambas correcciones se ven bien y hay vídeo».
+Aceptados en la Jetson instalada f499603: tabla termina en Bomba de agua sin
+recuadro vacío, título junto al vídeo y reproducción viva. Se cierra únicamente
+esta corrección visual; no repetir instalación, reset, pruebas o consulta GUI.
+Cámara nativa en login API normal sigue pendiente según auditoría y requisito
+registrado en #27. No cerrar issue/A15 global ni atribuir aceptación a ese flujo.
+Sin cambios adicionales en Jetson/servicios por esta confirmación. Contexto local
+actualizado; no push documental recursivo. SSH y trabajos propios cerrados.
+
+## Checkpoint de layout instalado — 2026-11-10
+
+SSH72165 cerrada exit0; watcher99925/transfer85297/render62766 terminados y no
+operaciones propias abiertas. Core y cámara permanecen active/enabled sinrestart.
+Dueño confirmó después la corrección visual y vídeo; ver aceptación superior.
+Git remoto f499603 verificado; soloAGENTS/CURRENT_STATE locales de continuidad,
+Web/infra preexistente intacto, Mobile limpio. DiffcheckPASS. Última cuotaREAL
+69%usado5h/39%semanal; no parada por cuota ni pausa manual. Siguiente: registrar
+respuesta visual; si falla diagnosticar layout sin reset ni reinstalación ciega.
+Después retomar #27 respetando inventarioNano pendiente, diseño de autorización
+cámara local/loginAPI y UIhabitualoffline al finalbloque. A19–A21 después.
+
+## Layout instalado SOLO Desktop; aceptación GUI pendiente — 2026-11-10
+
+Helper check y posterior install completados en SSH72165. CI42803185834 SUCCESS
+ambas, artefacto/hash3d5ecf3b...7f69a47 y6fuentes Git/AST verificados; apt SOLO
+reinstaló hydrobox-desktop0.1.0+ci arm64,0upgrades/0removals/0depsnuevas. Mensaje
+_apt no pudo leer home privado esperado; instalación y verificaciones completas
+PASS, no chmod de home/secretos ni autoremove. Fuente instalada f499603;
+local_read_dialog SHA58851b734efb67fec42870a0ec3bc93dc66d5571c58575678ddbaa8ca4e06226.
+SDK13pins verificador sintético1280x720 PASS REALinstalado. Config/launcher/SDK
+fingerprints intactos; CorePID5736/cámara8148 ystartmonotonic ambos SINcambio,
+active/enabled/NRestarts0. Password/SQLite/permisos/captura no cambiados.
+
+Dueño app cerrada autorizado, launcherlock adquirido duranteinstall. Se avisó
+ya puede abrir y preguntaasync GUI pendiente: tabla termina últimoactuador,
+título junto alvídeo y vídeo vivo. No afirmar aceptaciónvisual antes respuesta.
+Rollback2dcDEB sigueProjects, configAPI/local600. SSH72165 abierta de observación.
+Issue27 requisito normal-local confirmado cuerpo completo y OPEN; implementación
+API→local aún pendiente según auditoría. Único .md localmodificado esCURRENT_STATE
+tras push; no push documentalrecursivo ni tests adicionales necesarios.
+
+## Layout: CI propia verde; comprobación previa a instalación — 2026-11-10
+
+Run42803185834 SUCCESS AMBOSjobs del SHA f499603; watcher99925exit0. LogARM
+recovery-layout-arm64-ci.log:2150root PASS248.633s,90SDK PASS1.233s y9E2E nativos
+PASS14.830s; verificador instalado13pins1280x720 OK. ArtefactoARM descargado,
+SHA3d5ecf3b10251a157c6bd68de589a2575ad44f0fd2735f9cb2babf02c7f69a47.
+SCP85297exit0 a Projects/hydrobox-desktop_f499603_arm64.deb. SSH72165 abierta,
+helper CHECK en curso:6hashes/AST PASS y aptsimulate. Aún NOinstall. Dueño app
+cerrada confirmado; rollback2dc conservado. Siguiente checkresultado y install
+una vez con launcherlock; preservar fingerprints de ambosservicios/SDK/config.
+
+## Layout: ARM64 CI verde; aguardando último paso AMD64 — 2026-11-10
+
+Run42803185834: jobARM129785640350 SUCCESS; AMD sigue en receptor opcional.
+Dueño YA confirmó cerrar soloHydroBox y dejarlo cerrado para instalar. SSH72165
+verificó launcherlock libre/config1000:1000600; sudo renovado, no update aún.
+SCP21877exit0, helperSHA daf177cd...feb5862 enJetson PASS/bash-nPASS.
+DescargaARM en curso a .artifacts/candidate-f499603-arm64. Solo instalar tras
+verde global y comprobación de fuente del paquete. Diff runtime instalado2dc
+→f499 confirma ÚNICAMENTE views/local_read_dialog.py (10+/4-), sin dependencias
+ni launchers/servicios alterados. Cuota64%usado5h/38%semanal.
+
+## Layout: CI en curso y Jetson preservada — 2026-11-10
+
+PackageCI42803185834 de f499603 en progreso ambosjobs; watcher99925activo.
+SSH72165 abierta, preflight Desktop2dc instalado y rollbackDEB29M aún enProjects.
+CorePID5736/cámara8148 ambosactive/NRestarts0 y mismosstartmonotonic. Sin update.
+Helper ignorado jetson-recovery-layout-f499603.sh SHA
+daf177cd1c51dce7fbd219d94dbca5b7edfef0b9234b680a8f8b84a98feb5862
+y manifest6files preparados; SCP en curso. Helper check verificaGit/DEB/AST y apt
+simulate; install exige launcherlock libre y conserva fingerprints de config,
+launcher/SDK y AMBOSservicios. No reinicios ni cambios de credencial por layout.
+Issue27 ampliada con cámara nativa en login normal como requisito PENDIENTE;
+no implementar bypass de recuperación ni afirmar que ya está conectado.
+
+## Layout publicado; paquete nuevo pendiente — 2026-11-10
+
+Push ordinario autorizado realizado y remoto verificado:
+f49960301d67b33ace90f129307165a0243dfe3f origin/feature/db-v2. Primera consulta
+gh por SHA aún sin run listado; esperar PackageCI propia antes de instalar.
+No cambiohost en esta unidad todavía. Se incorporó evidencia física anterior
+con la corrección visual; no push recursivo por este registro. Sesiones62766 y
+51157 finalizaronexit0. Cuota57%usado5h/37%semana antes de publicar.
+
 ## Corrección visual de recuperación y cámara nativa normal — 2026-11-10
 
 Dueño solicita que Desktop/Jetson use reproducción local también en login API

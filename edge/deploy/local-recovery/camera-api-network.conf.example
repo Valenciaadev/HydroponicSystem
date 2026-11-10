@@ -1,0 +1,8 @@
+# Candidate ONLY, not installed by any script. Requires separate deployment approval.
+# The camera verifier needs DNS and HTTPS to its explicitly configured API origin.
+# This changes the camera process family allowlist, not Core, routes, inbound
+# listeners, Tailscale grants or destination firewall rules. It is NOT an egress
+# destination firewall; the HTTP adapter fixes origin/path and verifies TLS.
+[Service]
+RestrictAddressFamilies=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

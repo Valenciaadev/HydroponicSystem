@@ -64,10 +64,23 @@ class CameraConfig:
     local_preview: LocalPreviewConfig | None = None
     capture_device: str | None = None
     capture_format: str = 'mjpeg'
+    local_api_base_url: str | None = None
+    local_api_ca_file: Path | None = None
 
     def __post_init__(self):
         if type(self.capture_format) is not str or self.capture_format not in {'mjpeg', 'nv12'}:
             raise CameraConfigurationError('camera capture format is unsupported')
+        if self.local_api_base_url is not None:
+            from .https_local_verifier import local_api_origin
+            try:
+                local_api_origin(self.local_api_base_url, self.site_id, self.device_id)
+                if (not self.enabled or self.local_preview is None or self.adapter not in {'local', 'whip'}
+                        or self.local_api_ca_file is not None and not self.local_api_ca_file.is_absolute()):
+                    raise ValueError
+            except (ValueError, TypeError, AttributeError):
+                raise CameraConfigurationError('invalid local API authorization settings') from None
+        elif self.local_api_ca_file is not None:
+            raise CameraConfigurationError('local API CA requires an explicit API origin')
 
     @classmethod
     def from_environment(cls, source: Mapping[str, str]) -> "CameraConfig":
@@ -137,6 +150,8 @@ class CameraConfig:
             local_preview=local_preview,
             capture_device=capture_device,
             capture_format=source.get(f'{PREFIX}CAPTURE_FORMAT', 'mjpeg').strip().lower(),
+            local_api_base_url=source.get(f'{PREFIX}LOCAL_API_BASE_URL', '').strip() or None,
+            local_api_ca_file=_path(source, 'LOCAL_API_CA_FILE'),
         )
 
 

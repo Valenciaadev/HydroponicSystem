@@ -10,9 +10,11 @@ from pathlib import Path
 from ..adapters.unix_local_read import LocalIPCError
 from .config import CameraConfig
 from .domain import CameraConfigurationError
-from .local_auth_client import UnixLocalCameraAuthClient
+from .local_auth_client import UnixLocalCameraAuthClient, LocalCameraAuthError
 from .runtime import CameraRuntime
 from .unix_local_media import UnixLocalMediaServer
+from .api_local_authority import APILocalAuthority
+from .https_local_verifier import HttpsLocalCameraVerifier
 
 
 _LOG = logging.getLogger('hydrobox_edge.camera.local')
@@ -30,6 +32,7 @@ class CameraAssembly:
         self._control, self._capture, self._publisher, self._clock = control_plane, capture, publisher, clock
         self._boot_loader = boot_loader
         self.runtime = self.local_media = self._auth = None
+        self._api_auth = None
         self.local_error_code = None
         self._used = False
 
@@ -45,9 +48,21 @@ class CameraAssembly:
                     settings = self.config.local_preview
                     self._auth = UnixLocalCameraAuthClient(path=settings.auth_socket_path,
                         server_uid=settings.auth_server_uid, site_key=self.config.site_id, device_key=self.config.device_id)
+                    options = {}
+                    if self.config.local_api_base_url is not None:
+                        verifier = HttpsLocalCameraVerifier(self.config.local_api_base_url,
+                            self.config.site_id, self.config.device_id, ca_file=self.config.local_api_ca_file)
+                        self._api_auth = APILocalAuthority(verifier)
+                        try:
+                            await verifier.start()
+                            options['api_authority'] = self._api_auth
+                        except (LocalCameraAuthError, OSError, ValueError):
+                            await self._api_auth.close()
+                            self._api_auth = None
+                            _LOG.warning({'event': 'camera.local_api.unavailable', 'detail_code': 'API_AUTH_UNAVAILABLE'})
                     self.local_media = UnixLocalMediaServer(path=settings.socket_path, allowed_uids=settings.viewer_uids,
                         auth_client=self._auth, boot_id=self._boot_loader(),
-                        site_key=self.config.site_id, device_key=self.config.device_id)
+                        site_key=self.config.site_id, device_key=self.config.device_id, **options)
                     await self.local_media.start()
                 except (LocalIPCError, OSError, ValueError):
                     await self._close_local()
@@ -79,6 +94,8 @@ class CameraAssembly:
             await self.local_media.close()  # owns its auth client
         elif self._auth is not None:
             await self._auth.close()
+            if self._api_auth is not None:
+                await self._api_auth.close()
 
     async def _close(self):
         try:

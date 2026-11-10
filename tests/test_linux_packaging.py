@@ -10,6 +10,14 @@ PACKAGING = ROOT / "packaging" / "linux"
 
 
 class LinuxPackagingTests(unittest.TestCase):
+    def test_normal_native_camera_uses_canonical_protocol_and_runs_on_both_architectures(self):
+        self.assertEqual((ROOT/'services/camera_local_protocol.py').read_bytes(),
+                         (ROOT/'edge/src/hydrobox_edge/camera/local_media_protocol.py').read_bytes())
+        workflow = (ROOT/'.github/workflows/linux-package.yml').read_text(encoding='utf-8')
+        for module in ('tests.test_api_local_camera ', 'tests.test_api_local_camera_ui ',
+                       'tests.test_api_local_camera_native '):
+            self.assertEqual(workflow.count(module), 2)
+
     def test_development_camera_codec_import_needs_no_edge_pythonpath_or_http_adapter(self):
         result = subprocess.run([sys.executable, '-I', '-B', '-c',
             'import sys; from runpy import run_path; '

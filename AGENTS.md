@@ -1,3 +1,41 @@
+ACTUAL10nov: Consumer normal-local LOCAL verificado;2339Desktop y1176Edge por
+plataforma PASS,3E2Enativos/4TLS/2Laravelreal-Python y57focales finales PASS.
+Código/docs/templates/workflows listos sincommit aún; CURRENT_STATE logs exactos.
+Próximo commit/push ordinario/CI propia, luego bundle/preflight/permiso deploy.
+SSH BatchMode VM falló publickey: sincomando remoto ni claves copiadas. NoSSH
+abiertas. NOdeploy/red/credenciales/hardware con permiso local. Historial abajo.
+
+HISTÓRICO ACTUAL10nov: reanudado con cuota disponible. Web648023b CI42808961717 SUCCESS.
+Consumidor normal-local MEDIA2/HTTPS/native/Home YA local;17Desktopfocales y
+3E2ELinux Main/H264/PyAV/Qt PASS. Regresiones completas en curso, consultar
+CURRENT_STATE para sesiones/logs antes de repetir. No deploy/red/SSH/secretos;
+no pedir aprobación local otra vez ni cambiar Core/password/SDK. Historial abajo.
+
+HISTÓRICO STOPCUOTA10nov:90%usado5h/42%semanal, contexto guardado. Web648023b publicado,
+CI42808961717 in_progress (no verde atribuible aún).881Laravel/66focales PASS.
+Autorización diseño local SIGUE vigente. Próximo verificarCI y despuésMEDIA2/
+HTTPS/receptor/Home; aún sin consumidor ni deploy. No repetir permiso ni tocar
+masterpassword/Core/redreal. DocsDesktop locales sincommit; Web/infra ajeno intacto.
+
+ACTUAL normal-local10nov: DISEÑOAPROBADO explícitamente para implementación local,
+pruebas y pushes ordinarios; NOdeploy/red/secretos. No repetir autorización.
+ProveedorWeb opt-in preparado,66focales PASS, suitecompleta pendiente. Contrato
+Web/docs/api/LOCAL_CAMERA_GRANTS.md; MEDIA2/receptor/Home pendientes. CURRENT_STATE.
+
+ACTUAL normal-local10nov: dueño solicita continuar y acepta pausar visor normal
+si API no verifica, ofreciendo recovery explícita (DEC-103 funcional accepted).
+DESKTOP_NORMAL_LOCAL_CAMERA_DESIGN concreto preparado; autorización async de su
+nueva fronteraauth/HTTPS PENDIENTE. Esperar antes implementación; nada desplegado.
+CURRENT_STATE exacto. Mantener Core sinred/restart y password existente intacto.
+
+ACTUAL layout10nov: f499603 publicado/CI42803185834 SUCCESS ambosarches y DEB
+YA instalado en Jetson. Tabla ajustada a filas, vídeo alineado arriba y headers
+legibles.6hashes/SDKreal PASS, config/API/local/launcher/password conservados.
+CorePID5736/cámara8148 SINrestart; dueño YA CONFIRMÓ ambas correcciones y vídeo.
+Cámara NATIVA también con loginAPI NORMAL es requisito registrado en #27 y
+DESKTOP_NORMAL_LOCAL_CAMERA_AUDIT, TODAVÍA no implementado. No suplantar sesión
+de recuperación ni pedir su password como atajo. CURRENT_STATE exacto.
+
 ACTUAL cámara local aceptada10nov: dueño confirmó vídeo vivo, cierre/reentrada
 y reconexión automática MISMA sesión tras restart SOLOcámara. Enabled/active
 PID8148/NRestarts0; CorePID5736/fuente905 sin restart. No password/SDK/.deb

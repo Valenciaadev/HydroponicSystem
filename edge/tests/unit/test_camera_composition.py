@@ -9,6 +9,7 @@ from hydrobox_edge.adapters.simulation.clock import FakeClock
 from hydrobox_edge.camera.composition import CameraAssembly
 from hydrobox_edge.camera.config import CameraConfig, LocalPreviewConfig
 from hydrobox_edge.camera.domain import CameraConfigurationError
+from hydrobox_edge.camera.local_auth_client import LocalCameraAuthError
 from hydrobox_edge.camera.simulation import FakeControlPlane, FakeCaptureDevice, FakeMediaPublisher
 from hydrobox_edge.camera_main import main
 from tests.unit.test_camera_runtime import NOW
@@ -27,6 +28,17 @@ def settings(local=True):
 
 
 class CameraPreviewConfigTests(unittest.TestCase):
+    def test_native_api_is_explicit_https_and_requires_local_preview_without_enabling_remote_media(self):
+        config = replace(settings(), adapter='local', local_api_base_url='https://api.example.invalid/api/v1')
+        self.assertIsNone(config.api_base_url)
+        self.assertIsNone(config.api_credential_file)
+        for changes in ({'local_preview': None}, {'enabled': False}, {'adapter': 'fake'},
+                        {'local_api_base_url': 'http://api.example.invalid/api/v1'},
+                        {'local_api_ca_file': Path('relative-ca')},
+                        {'local_api_base_url': None, 'local_api_ca_file': Path(Path.cwd().anchor)/'ca.pem'}):
+            with self.subTest(changes=changes), self.assertRaises(CameraConfigurationError):
+                replace(config, **changes)
+
     def test_explicit_endpoints_and_allowlist_are_pure_and_disabled_by_default(self):
         root = Path(Path.cwd().anchor)
         values = {'HYDROBOX_CAMERA_ENABLED': 'true', 'HYDROBOX_CAMERA_ADAPTER': 'fake',
@@ -69,6 +81,29 @@ class CameraPreviewConfigTests(unittest.TestCase):
 
 
 class CameraCompositionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_optional_api_verifier_is_owned_by_existing_media_and_tls_failure_keeps_recovery(self):
+        for failure in (False, True):
+            with self.subTest(tls_failure=failure):
+                media = Mock(start=AsyncMock(), close=AsyncMock())
+                runtime = Mock(run=AsyncMock(), close=AsyncMock())
+                verifier = Mock(start=AsyncMock(side_effect=LocalCameraAuthError('unavailable') if failure else None),
+                                close=AsyncMock())
+                config = replace(settings(), adapter='local', local_api_base_url='https://api.example.invalid/api/v1')
+                with patch('hydrobox_edge.camera.composition.UnixLocalMediaServer', return_value=media) as factory, \
+                        patch('hydrobox_edge.camera.composition.UnixLocalCameraAuthClient', return_value=AsyncMock()), \
+                        patch('hydrobox_edge.camera.composition.HttpsLocalCameraVerifier', return_value=verifier), \
+                        patch('hydrobox_edge.camera.composition.CameraRuntime', return_value=runtime) as runtime_factory:
+                    assembly = self.assembly(config, boot_loader=lambda: BOOT)
+                    await assembly.run(asyncio.Event())
+                    verifier.start.assert_awaited_once()
+                    media.start.assert_awaited_once()
+                    if failure:
+                        self.assertNotIn('api_authority', factory.call_args.kwargs)
+                        verifier.close.assert_awaited_once()
+                    else:
+                        self.assertIs(factory.call_args.kwargs['api_authority'], assembly._api_auth)
+                    self.assertIs(runtime_factory.call_args.kwargs['capture'], self.capture)
+
     def assembly(self, config=None, **kwargs):
         self.capture, self.publisher = FakeCaptureDevice(), FakeMediaPublisher()
         return CameraAssembly(config or settings(), control_plane=FakeControlPlane(), capture=self.capture,
