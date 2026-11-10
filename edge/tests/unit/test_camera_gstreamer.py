@@ -2,6 +2,7 @@
 import asyncio
 from datetime import datetime, timezone, timedelta
 import os
+import re
 import threading
 from types import SimpleNamespace
 import unittest
@@ -248,6 +249,11 @@ class NativeGStreamerCaptureTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual((first.sequence, second.sequence), (0, 1))
                 self.assertTrue(first.payload.startswith((b'\x00\x00\x00\x01', b'\x00\x00\x01')))
                 self.assertEqual(first.content_type, 'video/h264')
+                for value in (first, second):
+                    kinds = [match[0] & 31 for match in re.findall(b'\x00\x00\x01(.)', value.payload, re.DOTALL)]
+                    self.assertIn(5, kinds)
+                    self.assertTrue({7, 8}.issubset(kinds[:kinds.index(5)]))
+                    self.assertNotIn(1, kinds)  # No dependency on a dropped previous AU.
                 self.assertLessEqual(first.captured_at, clock.now_utc())
                 self.assertGreater(first.captured_at, clock.now_utc() - timedelta(seconds=2))
                 sink = real_pipelines[0].get_by_name('capture_sink')

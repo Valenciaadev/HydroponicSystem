@@ -286,7 +286,7 @@ class LocalDecoderTests(unittest.TestCase):
 
 @unittest.skipUnless(importlib.util.find_spec('av'), 'Optional PyAV media runtime not installed')
 class NativeLocalDecoderTests(unittest.TestCase):
-    def test_actual_gstreamer_120_fixture_decodes_and_recovers_after_timestamp_gap(self):
+    def test_actual_gstreamer_120_fixture_has_independent_frames_after_source_or_viewer_loss(self):
         root = Path(__file__).parents[1]
         fixture = json.loads((root / 'tests/fixtures/camera_local_h264.json').read_text(encoding='ascii'))
         self.assertEqual(fixture['schema'], 'hydrobox.test.h264/1')
@@ -295,31 +295,31 @@ class NativeLocalDecoderTests(unittest.TestCase):
         pipeline = next(ast.literal_eval(item.value) for item in tree.body if isinstance(item, ast.Assign)
                         and any(isinstance(target, ast.Name) and target.id == 'PIPELINE' for target in item.targets))
         self.assertEqual(fixture['pipeline_sha256'], hashlib.sha256(pipeline.encode('ascii')).hexdigest())
-        current = [NOW]
-        decoder = LocalH264Decoder(now_utc=lambda: current[0])
-        seen = recovering = resumed = 0
-        try:
-            for item in fixture['frames']:
-                if item['sequence'] == 2:
-                    continue  # Model appsink dropping BEFORE sequence assignment.
-                captured = NOW + timedelta(microseconds=item['offset_ns'] / 1000)
-                current[0] = captured
-                # Sequence remains contiguous after the simulated source loss.
-                sequence = item['sequence'] if item['sequence'] < 2 else item['sequence'] - 1
-                decoder.feed(sequence, captured, base64.b64decode(item['payload'], validate=True))
-                frame, state = decoder.frames.take()
-                if frame is None:
-                    recovering += 1
-                    self.assertEqual(state, 'connecting')
-                else:
-                    seen += 1
-                    resumed += recovering > 0
-                    self.assertEqual((frame.width, frame.height), (1280, 720))
-            self.assertGreater(seen, 2)
-            self.assertGreater(recovering, 1)
-            self.assertGreater(resumed, 0)
-        finally:
-            decoder.close()
+        for source_loss in (False, True):
+            current = [NOW]
+            decoder = LocalH264Decoder(now_utc=lambda: current[0])
+            accepted = 0
+            try:
+                for item in fixture['frames']:
+                    if item['sequence'] % 5 in (2, 3):
+                        continue  # Bounded appsink or viewer overwrites two AUs.
+                    captured = NOW + timedelta(microseconds=item['offset_ns'] / 1000)
+                    current[0] = captured
+                    sequence = accepted if source_loss else item['sequence']
+                    payload = base64.b64decode(item['payload'], validate=True)
+                    kinds = _nal_types(payload)
+                    with self.subTest(source_loss=source_loss, sequence=sequence):
+                        self.assertIn(5, kinds)
+                        self.assertTrue({7, 8}.issubset(kinds[:kinds.index(5)]))
+                        decoder.feed(sequence, captured, payload)
+                        frame, state = decoder.frames.take()
+                        self.assertEqual(state, 'live')
+                        self.assertIsNotNone(frame)
+                        self.assertEqual((frame.width, frame.height), (1280, 720))
+                    accepted += 1
+                self.assertGreater(accepted, 10)
+            finally:
+                decoder.close()
 
     def encode(self, width=1280, height=720, count=5):
         import av

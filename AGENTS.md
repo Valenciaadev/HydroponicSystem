@@ -1,3 +1,24 @@
+ACTUAL10nov: diagnóstico GUI recogido: en56s/1511AUs hubo70gaps y839esperasIDR,
+34transiciones live→wait,0permisos vencidos al llegar. Problema de cadenaH264
+con colas1/drop ykeyint30 confirmado; no atribuir USB sin prueba eléctrica.
+Fix LOCAL keyint1/SPS-PPS-IDR porAU, sin relajar decoder/TTL/colas/contratos.
+Repro anterior38subcasosFAIL;33decoder Windows/Linux+13GstMJPEG/NV12+3MainE2E PASS.
+DESKTOP_CAMERA_INDEPENDENT_FRAMES documenta diseño/pruebas/rollback. Próximo
+push ordinario/CI propia y release SOLOcámara, preservandoDesktop/Core/SDK.
+SSH80550 abierta, app diagnóstica del dueño abierta; fuente instalada aún8cefa42.
+CURRENT_STATE para baseline/CI/instalación; no pedir autorización repetida.
+
+HISTÓRICO10nov: dueño confirma vídeo normal al REABRIR, pero parpadea~1s también
+recovery; no atribuir cable ni aceptar estabilidad. SSH49385 cerradaexit0, Core5736/
+cámara13471 activos sinrestart; kernel1h sin eventosUSB/video. Hipótesisdecoder:
+gap>50ms/seqgap invalida hastaIDR (keyint30), cola1/dropAU. Sin fix de producto.
+Diagnóstico temporal yaen~/Projects/jetson-camera-cadence-diagnostic.py; pregunta
+async pide cerrarapp yejecutarlo en terminalGRÁFICA/loginNORMAL/cámara30seg.
+Solo contadores, sin imágenes/credenciales ni captura adicional; reporte600en
+~/.local/state/hydrobox/camera-cadence-diagnostic.json. CURRENT_STATE hash/pasos.
+Esperar reporte del dueño, no inventar datos ni relajar TTL/resetH264 por intuición.
+
+HISTÓRICO:
 ACTUAL 10nov: corrección nosniff8cefa42 DESPLEGADA SOLO cámara, resultpassed.
 Package42884590039 SUCCESS ARM/AMD; Ecosystem42884589798 SUCCESS/evidencia9PASS.
 113fuentes comparadas, cambia solohttps_local_verifier.py. CámaraPID13471/start

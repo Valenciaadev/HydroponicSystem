@@ -1,4 +1,80 @@
+## Parpadeo medido: fix local de AUs independientes verificado — 2026-11-10
+
+Dueño respondió «Diagnóstico abierto». SSH80550 ABIERTA; se recogieron contadores
+sin imágenes/AUs/credenciales. Muestras122.074s y178.116s del observador:
+1580→3091AUs,71→141seqgaps,75→145capturegaps>50ms,677→1516esperaIDR,
+903→1575live,33→67live-to-wait,0expired-on-arrival ambas; decode7263.783→12408.443ms.
+Tramo56.042s:1511AUs/70gaps/839esperas/34transiciones/3.405ms decode medio.
+Esto demuestra el efecto de pérdida de referencias con keyint30/cola1. No
+demuestra cable perfecto ni identifica cada origen de descarte. Servicio/cable
+sin resets USB registrados en lectura anterior. Desktop normal al REABRIR con
+vídeo aceptado parcialmente; estabilidad todavía NO aceptada.
+
+Fix solo producto en gstreamer_capture.PIPELINE: key-int-max1, con SPS/PPS cada
+IDR. Mismo H264/caps/720p30/bitrate1500/cola1/decoder/TTL/permisos/SDK; no auth
+fallback ni pérdida ignorada. Fixture GStreamer1.20 regenerado solo videotestsrc,
+35AUs/150720bytes; hash pipeline vinculado. Diseño/evidencia/rollback en
+DESKTOP_CAMERA_INDEPENDENT_FRAMES.md.
+
+Pruebas: nuevo ensayo falló38subcasos con perfil anterior. Trasfix:33decoder/
+expiry Linux (36enumeradas inicialmente/3E2Eskips porpath faltante),33Windows
+PASS1.214s;13Gst nativas MJPEG/NV12 PASS3.476s;3Main/Unix/PyAV/Qt E2E PASS14.240s
+con PYTHONPATH corregido para Edge. Logs `.artifacts/camera-cadence-{red,
+decoder-native,gst-native,main-native,windows}.log`. No atribuir los3skips a éxito;
+los3E2E se ejecutaron aparte y pasaron. Git diff check PASS.
+
+Próximo revisar/commit/push ordinario, CI exacta, release SOLOcámara nuevoSHA con
+diff113fuentes/solo gstreamer_capture, backup exclusivo yrollback source8cefa42.
+Desktop4ff/Core905/SDK/config/SQLite/servidor preservados. Tomar baseline actual
+del observador antes de restart ydelta≥30s después; pediraceptación visual.
+Fuente física aún8cefa42/PID13471/Core5736, sin cambios aplicados por este fix.
+No tocar archivoInstalled ni aumentardeadline para ocultarparpadeo. Cuota54%/8%
+última; consultar antespush y periódicamente. Web/infra ajeno intacto. #27abierta.
+
+## Histórico: Vídeo normal confirmado al reabrir, pero parpadea también en recuperación — 2026-11-10
+
+Dueño abrió de nuevo Desktop (NO fue reconexión con ventana abierta) y confirmó
+vídeo que se actualiza con login NORMAL. Reporta alternancia de imagen y
+«Esperando imagen autorizada» aproximadamente cada segundo; también ocurría en
+recovery y no lo había reportado. Aceptación de arranque normal PARCIAL; estabilidad,
+reconexión y resto del piloto pendientes. No atribuir cable o servidor sin evidencia.
+
+Diagnóstico solo lectura: SSHJetson49385 cerrada exit0 al terminar, sin tareas
+en vuelo; Core5736 y
+cámara13471 siguen active/NRestarts0, fuente8cefa42. Kernel última hora:0entradas
+USB/video, sin resets/desconexiones/errores registrados. Esto NO garantiza cable
+perfecto. Decoder compartido invalida referencias ante salto de secuencia o
+captura>50ms y espera SPS/PPS/IDR; fuente usa key-int-max30 (un IDR/segundo) y
+appsink drop=true/cola1. MEDIA también conserva un solo AU por visor y espera
+renovación de permiso antes de enviar el siguiente. Son hipótesis verificables,
+NO se ha elegido arreglo ni ampliado umbrales/permisos/colas.
+
+Diagnóstico temporal preparado y transferido vía SCP61230exit0:
+`/home/fkppl/Projects/jetson-camera-cadence-diagnostic.py`, SHA256
+`1d1f8db4ef5658b68ca860a1e0aead57075832aaddc67b782256cb6535b5e868`.
+AST local yhashremoto PASS. No modifica archivos instalados: arranca la misma
+aplicación/identidad con observador de LocalH264Decoder.feed, agrega solo contadores
+(seqgaps, capturegaps, expiraciones, esperaIDR, tiemposdecode) en un hilo aparte.
+Reporte600 `~/.local/state/hydrobox/camera-cadence-diagnostic.json`, sin píxeles,
+AUs, nonce, grant, token ni password. No abre otra captura ni cambia servicios.
+
+Pregunta async al dueño: cerrarHydroBox, ejecutar en terminal GRÁFICA (noSSH)
+`python3 -B ~/Projects/jetson-camera-cadence-diagnostic.py`, loginNORMAL/Inicio,
+mostrarcámara30seg yresponder«Diagnóstico abierto», dejándolo abierto. ESPERAR
+esa respuesta/reporte antes de decidir fix; no leer memoria de sesión ni tokens.
+Después recoger contadores víaSSH y contrastar con ejemplo sintético; conservar
+caducidad<=1s y reset seguro de H264 roto. Ningún cambio de producto/commit/push
+nuevo por este diagnóstico aún. Web/infra ajeno intacto. Cuota44%5h/7%semanal usada.
+
 ## Corrección nosniff8cefa42 instalada; prueba humana normal pendiente — 2026-11-10
+
+Checkpoint documental `41e9a37304c569981523226d82250eb9811f72e7` publicado a
+origin/feature/db-v2 y SHA remoto exacto comprobado; consulta CI de ese SHA vacía
+(solo documentación, filtros de paths). La CI del código8cefa42 ya está verde.
+Desktop limpio tras publicar, Mobile limpio, Web conserva solo infra/ ajeno.
+Esta nota posterior queda para el próximo checkpoint normal; no otro push solo
+para anotarlo. Todos los SSH/watchers propios cerrados, sin trabajos en vuelo.
+Se requiere respuesta del dueño a la prueba GUI antes de acreditar vídeo normal.
 
 CI propia completa: Package42884590039 SUCCESS amd64/arm64 y Ecosystem42884589798
 SUCCESS. Evidencia descargada `.artifacts/camera-nosniff-8cefa42-evidence/`
