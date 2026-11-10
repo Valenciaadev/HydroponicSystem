@@ -23,6 +23,17 @@ MAX_FRAME_BYTES = 2 * 1024 * 1024
 MAX_FRAME_AGE_NS = 2_000_000_000
 
 
+def capture_pipeline(capture_format):
+    """Two fixed 720p30 graphs, selected explicitly; never probe/fallback on failure."""
+    if type(capture_format) is not str or capture_format not in {'mjpeg', 'nv12'}:
+        raise CameraConfigurationError('camera capture format is unsupported')
+    if capture_format == 'nv12':
+        return PIPELINE.replace(
+            'image/jpeg,width=1280,height=720,framerate=30/1 ! jpegdec ! ',
+            'video/x-raw,format=NV12,width=1280,height=720,framerate=30/1 ! ', 1)
+    return PIPELINE
+
+
 def _load_gst():
     try:
         import gi
@@ -36,9 +47,10 @@ def _load_gst():
 
 class _GstCapture:
     """Blocking GI operations, called only by the adapter's serialized worker."""
-    def __init__(self, device_path: str, clock: CameraClock):
+    def __init__(self, device_path: str, clock: CameraClock, *, capture_format='mjpeg'):
         self.device_path = device_path
         self.clock = clock
+        self.graph = capture_pipeline(capture_format)
         self.gst = None
         self.pipeline = None
         self.sink = None
@@ -46,7 +58,7 @@ class _GstCapture:
     def open(self):
         self.gst = _load_gst()
         try:
-            self.pipeline = self.gst.parse_launch(PIPELINE)
+            self.pipeline = self.gst.parse_launch(self.graph)
         except Exception:
             raise PermanentCameraError('camera.gstreamer_pipeline_unavailable') from None
         source = self.pipeline.get_by_name('capture_src')
@@ -110,12 +122,14 @@ class _GstCapture:
 
 class GStreamerCapture:
     """One owner, bounded appsink, drained cancellation, no UI/SQLite/media transport."""
-    def __init__(self, device_path: str, *, clock: CameraClock, backend_factory=_GstCapture):
+    def __init__(self, device_path: str, *, clock: CameraClock, capture_format='mjpeg', backend_factory=_GstCapture):
         if (not isinstance(device_path, str) or not device_path or '\x00' in device_path
                 or len(device_path) > 4096 or not PurePosixPath(device_path).is_absolute()
                 or '..' in PurePosixPath(device_path).parts):
             raise CameraConfigurationError('camera explicit absolute device path required')
         self._device_path = device_path
+        capture_pipeline(capture_format)  # Validate before any dependency/device is opened.
+        self._capture_format = capture_format
         self._clock = clock
         self._factory = backend_factory
         self._backend = None
@@ -145,7 +159,7 @@ class GStreamerCapture:
         return result
 
     def _open_blocking(self):
-        self._backend = self._factory(self._device_path, self._clock)
+        self._backend = self._factory(self._device_path, self._clock, capture_format=self._capture_format)
         self._backend.open()
 
     async def _close_locked(self):

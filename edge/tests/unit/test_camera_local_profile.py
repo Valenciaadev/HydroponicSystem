@@ -78,7 +78,7 @@ class CameraLocalProfileTests(unittest.TestCase):
                 patch('hydrobox_edge.camera.local_runtime.GStreamerCapture') as capture, \
                 patch('hydrobox_edge.camera.local_runtime.CameraAssembly') as assembly:
             self.assertIs(local_camera_assembly(config), assembly.return_value)
-            capture.assert_called_once_with(config.capture_device, clock=clock.return_value)
+            capture.assert_called_once_with(config.capture_device, clock=clock.return_value, capture_format='mjpeg')
             capture.return_value.open.assert_not_called()
             self.assertIs(assembly.call_args.kwargs['capture'], capture.return_value)
             self.assertIsInstance(assembly.call_args.kwargs['publisher'], DisabledRemotePublisher)

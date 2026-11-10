@@ -63,6 +63,11 @@ class CameraConfig:
     api_credential_file: Path | None
     local_preview: LocalPreviewConfig | None = None
     capture_device: str | None = None
+    capture_format: str = 'mjpeg'
+
+    def __post_init__(self):
+        if type(self.capture_format) is not str or self.capture_format not in {'mjpeg', 'nv12'}:
+            raise CameraConfigurationError('camera capture format is unsupported')
 
     @classmethod
     def from_environment(cls, source: Mapping[str, str]) -> "CameraConfig":
@@ -131,6 +136,7 @@ class CameraConfig:
             api_credential_file=api_credential_file,
             local_preview=local_preview,
             capture_device=capture_device,
+            capture_format=source.get(f'{PREFIX}CAPTURE_FORMAT', 'mjpeg').strip().lower(),
         )
 
 

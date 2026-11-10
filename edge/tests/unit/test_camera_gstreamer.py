@@ -49,7 +49,8 @@ class GStreamerCaptureTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.backend = Backend()
         self.created = []
-        def factory(device, clock):
+        def factory(device, clock, *, capture_format):
+            self.assertEqual(capture_format, 'mjpeg')
             self.created.append((device, clock))
             return self.backend
         self.capture = capture.GStreamerCapture('/dev/v4l/by-id/synthetic', clock=CLOCK, backend_factory=factory)
@@ -191,6 +192,12 @@ class GStreamerCaptureTests(unittest.IsolatedAsyncioTestCase):
                 capture.GStreamerCapture(path, clock=CLOCK)
             self.assertNotIn('secret', str(raised.exception))
 
+    async def test_invalid_format_is_rejected_before_backend_selection(self):
+        for value in ('auto', 'nv12 ! private', None, []):
+            with self.subTest(value=value), self.assertRaises(CameraConfigurationError):
+                capture.GStreamerCapture('/dev/v4l/by-id/synthetic', clock=CLOCK, capture_format=value)
+        self.assertEqual(self.created, [])
+
     async def test_missing_gstreamer_is_optional_until_open_and_has_a_fixed_error(self):
         with patch.object(capture, '_load_gst', side_effect=PermanentCameraError('camera.gstreamer_unavailable')):
             device = capture.GStreamerCapture('/dev/v4l/by-id/synthetic', clock=CLOCK)
@@ -202,6 +209,12 @@ class GStreamerCaptureTests(unittest.IsolatedAsyncioTestCase):
 @unittest.skipUnless(os.environ.get('HYDROBOX_GST_TEST_NATIVE') == '1', 'explicit synthetic native GStreamer fixture required')
 class NativeGStreamerCaptureTests(unittest.IsolatedAsyncioTestCase):
     async def test_real_120_encoder_caps_clock_and_bounded_sink_without_any_camera(self):
+        await self.check_encoder('mjpeg')
+
+    async def test_real_nv12_encoder_preserves_caps_clock_and_bounded_sink(self):
+        await self.check_encoder('nv12')
+
+    async def check_encoder(self, capture_format):
         gst = capture._load_gst()
         self.assertEqual(gst.version()[:2], (1, 20))
         original_parse = gst.parse_launch
@@ -217,16 +230,17 @@ class NativeGStreamerCaptureTests(unittest.IsolatedAsyncioTestCase):
                     return SimpleNamespace(set_property=lambda key, value: paths.append((key, value)))
                 return self.real.get_by_name(name)
         def synthetic_graph(text):
-            self.assertEqual(text, capture.PIPELINE)
+            self.assertEqual(text, capture.capture_pipeline(capture_format))
             source = 'v4l2src name=capture_src do-timestamp=true ! '
             self.assertIn(source, text)
-            text = text.replace(source, 'videotestsrc name=capture_src is-live=true do-timestamp=true ! jpegenc ! ', 1)
+            substitute = 'videotestsrc name=capture_src is-live=true do-timestamp=true ! '
+            text = text.replace(source, substitute + ('jpegenc ! ' if capture_format == 'mjpeg' else ''), 1)
             self.assertNotIn('v4l2src', text)
             real = original_parse(text)
             real_pipelines.append(real)
             return Pipeline(real)
         clock = SimpleNamespace(now_utc=lambda: datetime.now(timezone.utc))
-        device = capture.GStreamerCapture('/dev/this-device-does-not-exist', clock=clock)
+        device = capture.GStreamerCapture('/dev/this-device-does-not-exist', clock=clock, capture_format=capture_format)
         with patch.object(gst, 'parse_launch', side_effect=synthetic_graph):
             try:
                 await device.open()

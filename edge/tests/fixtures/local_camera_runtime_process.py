@@ -12,8 +12,11 @@ from unittest.mock import patch
 
 def main():
     uid, auth_path, media_path, fixture_path, *options = sys.argv[1:]
-    if len(options) != len(set(options)) or any(option not in ('offline', 'gst', 'hold-gst', 'local-profile') for option in options):
+    if len(options) != len(set(options)) or any(option not in ('offline', 'gst', 'hold-gst', 'local-profile', 'nv12') for option in options):
         raise ValueError('invalid fixture mode')
+    if 'nv12' in options and 'gst' not in options:
+        raise ValueError('NV12 fixture requires synthetic native capture')
+    capture_format = 'nv12' if 'nv12' in options else 'mjpeg'
     if 'hold-gst' in options and 'gst' not in options:
         raise ValueError('loader barrier requires synthetic native capture')
     if 'local-profile' in options and not {'offline', 'gst'}.issubset(options):
@@ -89,10 +92,10 @@ def main():
                 parse = gst.parse_launch
                 def synthetic_graph(text):
                     source = 'v4l2src name=capture_src do-timestamp=true ! '
-                    if text != native.PIPELINE or text.count(source) != 1:
+                    if text != native.capture_pipeline(capture_format) or text.count(source) != 1:
                         raise RuntimeError('unexpected production graph')
-                    text = text.replace(source,
-                        'videotestsrc name=capture_src is-live=true do-timestamp=true ! jpegenc ! ', 1)
+                    substitute = 'videotestsrc name=capture_src is-live=true do-timestamp=true ! '
+                    text = text.replace(source, substitute + ('jpegenc ! ' if capture_format == 'mjpeg' else ''), 1)
                     if 'v4l2src' in text:
                         raise RuntimeError('physical source forbidden in fixture')
                     real = parse(text)
@@ -104,11 +107,11 @@ def main():
                             if 'local-profile' in options else '/dev/hydrobox-synthetic-must-not-exist')
         class LiveCapture:
             opened = closed = 0
-            def __init__(self, device_path=synthetic_device, *, clock=None):
+            def __init__(self, device_path=synthetic_device, *, clock=None, capture_format=capture_format):
                 if device_path != synthetic_device:
                     raise ValueError('unexpected fixture capture selection')
                 self.real = native.GStreamerCapture(device_path,
-                    clock=clock or SystemClock(), backend_factory=SyntheticBackend)
+                    clock=clock or SystemClock(), capture_format=capture_format, backend_factory=SyntheticBackend)
             async def open(self):
                 await self.real.open()
                 self.opened += 1
@@ -134,7 +137,7 @@ def main():
         if 'local-profile' in options:
             from dataclasses import replace
             from hydrobox_edge.camera import local_runtime
-            config = replace(config, adapter='local', capture_device=synthetic_device)
+            config = replace(config, adapter='local', capture_device=synthetic_device, capture_format=capture_format)
             with patch.object(local_runtime, 'GStreamerCapture', LiveCapture):
                 assembly = local_runtime.local_camera_assembly(config)
             capture, publisher, control = assembly._capture, assembly._publisher, assembly._control
@@ -159,7 +162,7 @@ def main():
                     native_release.set()
                 elif command != {'op': 'status'}:
                     raise ValueError('invalid fixture command')
-                print(json.dumps({'local': assembly.local_media.active_sessions,
+                print(json.dumps({'local': assembly.local_media.active_sessions, 'capture_format': capture_format,
                     'published': getattr(publisher, 'published', 0), 'capture_opens': capture.opened,
                     'publisher_opens': getattr(publisher, 'opened', 0),
                     'remote_polls': getattr(control, 'calls', 0),

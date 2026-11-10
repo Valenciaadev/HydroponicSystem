@@ -12,6 +12,18 @@ class CameraConfigTests(unittest.TestCase):
         config = CameraConfig.from_environment({})
         self.assertFalse(config.enabled)
         self.assertEqual(config.adapter, "disabled")
+        self.assertEqual(config.capture_format, 'mjpeg')
+
+    def test_capture_format_is_explicit_bounded_and_never_a_pipeline_string(self):
+        from dataclasses import replace
+        config = CameraConfig.from_environment({'HYDROBOX_CAMERA_CAPTURE_FORMAT': ' NV12 '})
+        self.assertEqual(config.capture_format, 'nv12')
+        for value in ('', 'auto', 'yuyv', 'nv12 ! filesink location=private'):
+            with self.subTest(value=value), self.assertRaises(CameraConfigurationError) as raised:
+                CameraConfig.from_environment({'HYDROBOX_CAMERA_CAPTURE_FORMAT': value})
+            self.assertNotIn('private', str(raised.exception))
+        with self.assertRaises(CameraConfigurationError):
+            replace(config, capture_format='arbitrary')
 
     def test_enabled_fake_is_allowed_only_outside_production(self) -> None:
         config = CameraConfig.from_environment({

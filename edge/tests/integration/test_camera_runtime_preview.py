@@ -54,7 +54,7 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
                 await asyncio.sleep(.005)
         await asyncio.wait_for(wait(), timeout)
 
-    async def start_camera(self, *, offline=False, gst=False, hold_gst=False, local_profile=False):
+    async def start_camera(self, *, offline=False, gst=False, hold_gst=False, local_profile=False, nv12=False):
         root = Path(self.directory.name)
         media_dir = root/'camera'
         media_dir.mkdir(mode=0o750)
@@ -75,6 +75,7 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
             *(['gst'] if gst else []),
             *(['hold-gst'] if hold_gst else []),
             *(['local-profile'] if local_profile else []),
+            *(['nv12'] if nv12 else []),
             env={**os.environ, 'PYTHONPATH': os.pathsep.join(filter(None,
                 (str(source), os.environ.get('PYTHONPATH', ''))))}, stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
@@ -201,7 +202,14 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
     @unittest.skipUnless(os.environ.get('HYDROBOX_GST_TEST_NATIVE') == '1',
                          'explicit synthetic native GStreamer fixture required')
     async def test_live_gstreamer_encoder_reaches_offline_main_and_stops_only_its_viewer(self):
-        await self.start_camera(offline=True, gst=True, hold_gst=True, local_profile=True)
+        await self.check_live_gstreamer_preview(nv12=False)
+
+    @unittest.skipUnless(os.environ.get('HYDROBOX_GST_TEST_NATIVE') == '1', 'explicit synthetic native GStreamer fixture required')
+    async def test_nv12_local_profile_reaches_offline_main_and_stops_only_its_viewer(self):
+        await self.check_live_gstreamer_preview(nv12=True)
+
+    async def check_live_gstreamer_preview(self, *, nv12):
+        await self.start_camera(offline=True, gst=True, hold_gst=True, local_profile=True, nv12=nv12)
         root = await self.open_local_entry(wait_for_camera=False)
         dialog = root.local_dialog
         await self.until(lambda: root.local_controller.snapshot is not None)
@@ -225,6 +233,7 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
         # expiry tests. Production get_state alone allows five seconds.
         await self.until(lambda: dialog._camera_pixmap is not None, timeout=10)
         before = await self.camera_status()
+        self.assertEqual(before['capture_format'], 'nv12' if nv12 else 'mjpeg')
         self.assertEqual(before['native_pipelines'], 1)
         self.assertEqual(before['capture_opens'], 1)
         self.assertEqual((before['publisher_opens'], before['published']), (0, 0))

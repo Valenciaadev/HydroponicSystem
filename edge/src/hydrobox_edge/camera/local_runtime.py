@@ -36,7 +36,7 @@ def local_camera_assembly(config):
         raise CameraConfigurationError('local camera service profile is not admissible')
     clock = SystemClock()
     return CameraAssembly(config, control_plane=DisabledRemoteDemand(),
-        capture=GStreamerCapture(config.capture_device, clock=clock),
+        capture=GStreamerCapture(config.capture_device, clock=clock, capture_format=config.capture_format),
         publisher=DisabledRemotePublisher(), clock=clock)
 
 

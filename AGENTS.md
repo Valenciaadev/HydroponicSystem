@@ -31,21 +31,43 @@ admin /run/hydrobox-edge-admin/private/admin.sock con subdir0700. Mantener
 RestrictSUIDSGID=yes. Fix9ff2e9d publicado/CI42741848894 SUCCESS;
 CURRENT_STATE conserva evidencias, backups y pregunta GUI async pendiente; SSH5951 cerrada.
 
-Cámara10nov: nuevo candidato unit hydrobox-camera.service+sysusers+DeviceAllow
-explícito(no hardwarepermitido por defecto); no runtime Python cambiado.24 focales
-Linux PASS16.965s con sysusers/systemdanalyze249/DAC nuevoUID y preview sintético.
-SSH99296 cerrada: GNOMEgroup994 corregido, Edgearranqueenabled/active/cero restarts,
-by-id/GI/Gst/plugins presentes. Nada cámara instalado/capturado. Plan concreto
-DESKTOP_LOCAL_CAMERA_SERVICE_PLAN.md: requiere aprobación deployment/hardware
-ANTES activar. Reutiliza runtime905 actual; sin .deb/SDK/recrearpassword. Próximo
-CI8971 FALLÓ por warning ajeno snapd en nueva aserción. Fix SOLOtest acota
-warnings aunitsHydroBox y malformaunaunidadtemporal para probar detección;24
-finales Linux PASS14.152s. Próximo commit/push/CI propia+bundle corregido antes
-aprobar.5fcCI alcanzó DAC y falló import por checkout runnerprivado; fixture
-ahora copia src temporal755/cwd/PYTHONPATH propios, SIN chmodhost/checkout.
-Dosunits PASS con umask077. Próximo nuevo commit/push/CI; no desplegar anteriores
-como verdes.111 hashes reales Jetsonruntime PASS, no hace falta sourceupdate;
-SSH39623 cerrada, cámara NO instalada/abierta. CURRENT_STATE estado exacto.
+ReanudaciónNV12: cuota restaurada y permiso anteriorvigente. Selector
+CAPTURE_FORMAT=mjpeg|nv12(defaultmjpeg), grafosestáticos, sincambiarcontratos.
+37focalesLinux PASS17.774s;1149Edge Windows126.592s/Linux77.836s PASS.
+Próximo publish/CI y release rootowned SOLOcámara mediante drop-inPYTHONPATH,
+Corecurrent905 sigueactivo sinrestart. SSH19978 abierta, cámara parada y sin
+override diagnóstico. No password/SDK/.deb/grupos ni permisosnuevos. Consultar
+CURRENT_STATE paraSHA/CIydeploy; contexto operativoanterior abajoeshistórico.
+
+ACTUAL cámara10nov: instalación/prueba autorizadas y aplicadas. UID992, authCore,
+configDesktop listos; fuente905/.deb2dc/SDK intactos y password preservada.
+GUI mostró sinimagen: MJPEG MMAPsize1092266<negociado1638400(Gst1.20). V4L2nativo
+3cuadros720p30 PASS mismoUID/sandbox, USB5000M. NV12real720p30 anunciado: MISMO
+backend/Gstpipeline con SOLOentradaNV12 produce H26423870bytes PASS(1cuadro).
+No previewhumano ni30fps sostenido. Integrarfix probado/repositorio/CI después,
+NO parchear srcinstalado ni debilitar permisos/GPU/SDK. Diagnósticoruntimeoverride
+se RETIRA; cámara PARADA/DISABLED por defectoMJPEGfallido, EdgeACTIVE/credencial
+intacta. SSH57002 se cierra. Autorización física SIGUE vigente; no pedir otra vez.
+CURRENT_STATE detalla todo. STOP CUOTA confirmado90%usado5h(10%resta), semanal28%; contexto guardado, SSH57002 cerradaexit0/override retirado/cámara inactive-disabled/Edgeactive. No códigoNV12 parcial. Consultar cuotas al reanudar.
+
+Cámara10nov: candidato FINALc547b1d publicado/CI42768827632 SUCCESS9pasos;
+unit+sysusers+DeviceAllow puntual sin runtime Python cambiado. Fallos previos
+8971(snapd ajeno)/5fc(checkoutprivado) corregidos SOLOfixtures;24focalesLinux
+PASS14.152s y2unitscheckoutprivado PASS0.448s; pipelinefinalverde.111 hashes
+RuntimeJetson iguales a905 instalado; no actualizarCore source/.deb/SDK/password.
+Bundle .artifacts/camera-local-service-c547b1d.zip con CIverde/manifiesto listo.
+PREGUNTA ASYNC de permiso deployment/hardware ENVIADA: instalar cámaraUIDnuevo,
+unit+by-idMXBrio705, auth mismoCore/restartUNAvez, dosvarsDesktop/startlocal.
+RESPUESTA10nov: SÍ instalar/probar cámara local. Autorización específica vigente,
+NO volver a solicitarla. SSH57002 abierta; preparehelper en curso, consultar
+CURRENT_STATE antes de repetir; stagebackup exclusivo impide reaplicación ciega.
+Plan revisable
+DESKTOP_LOCAL_CAMERA_SERVICE_PLAN.md. ACTUAL cámaraINSTALADA autorizada: UID992 nologin, unit+by-id puntual,
+authCore+configDesktop, Edge restartUNAvez/generationpreservada. Cámaraactiveidle
+PID5749, MEDIA/auth750/660, NO enable todavía ni vídeo humano confirmado.
+Pregunta GUIenviada, SSH57002 abierta para observar. No reejecutar helper(stage
+backup existe), resetearpassword ni reinstalarSDK/source. CURRENT_STATEexacto.
+Nada de Nano/actuadores/relayWebMobile activado. SSHs previas cerradas. GNOMEgroup994 y Edgearranque real comprobados. CURRENT_STATE exacto.
 
 Servicio local en preparación9nov: CLI --run-local-recovery reutiliza mismo
 Core/store/IPC con tres transports disabled y admisión antes SQLite (Linux,

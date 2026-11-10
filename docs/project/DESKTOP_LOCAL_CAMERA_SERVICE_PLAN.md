@@ -116,3 +116,9 @@ copia temporal legible de src y su propio cwd/PYTHONPATH; no cambia permisos del
 host o checkout. Dos pruebas de unidades pasaron con checkout privado simulado
 (umask077). La privacidad de state/admin permanece700. Templates sin cambios;
 resultado propio de CI del ajuste final aún requerido.
+
+Candidato final c547b1dc1d74053bfa23e751a94834d06a454bda publicado. CI propia
+42768827632 COMPLETED SUCCESS, rolesLinux y nueve pasos de integración passed.
+Bundle local camera-local-service-c547b1d.zip verificado contra Git/manifiesto y
+CI propia. Permiso específico para instalar/arrancar cámara solicitado; todavía
+no aplicado en Jetson. CURRENT_STATE conserva checksum y estado de respuesta.

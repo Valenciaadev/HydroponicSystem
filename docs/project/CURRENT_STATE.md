@@ -1,6 +1,190 @@
 # HydroBox — Estado actual
 
 
+## Reanudación NV12: software probado, publicación pendiente — 2026-11-10
+
+Usuario pidió continuar; cuota REAL restaurada0%usado5h/28%semanal al inicio,
+revoca parada previa. Permiso físico/deployment cámara sigue vigente. No solicitar
+otra autorización, password ni init/rotate. Se conserva interfazoffline finalpendiente.
+
+Implementado selector explícito HYDROBOX_CAMERA_CAPTURE_FORMAT=mjpeg|nv12,
+defaultmjpeg intacto. Dos grafosestáticos720p30; NV12 saltaJPEGdecode y conserva
+I420/x264/H264parse/appsink/clock/límites. Sin autodescubrimiento/fallback ni
+interpolación de paths/grafos. Config inválida se rechaza antesI/O. LocalRuntime
+propaga selección. Templates localNV12 y genéricomjpeg, nuevo doc
+DESKTOP_CAMERA_CAPTURE_FORMAT.md. No contratoMEDIA/auth/SQLite/SDK alterado.
+
+Pruebas37focales Linux PASS17.774s con Gst1.20real sintético en ambosformatos,
+previewNV12 Main1280x720 cambia y cleanup conservaCore. RegresiónEdge1149
+WindowsPASS126.592s(skip122), LinuxPASS77.836s(skip9). SyntaxAST/diffcheckPASS.
+Logs .artifacts/camera-nv12-{linux-focused,linux-edge,windows-edge}-20261110.log.
+Sesiones40674/15771 finalizadas(segúnlogs, recogerexit). No RootDB real tocada.
+
+SSH19978 ABIERTA: CoreactivePID5736/NRestarts0/startmonotonic4264704825; symlink
+current sigue9059798. Cámara inactive/dead; diagnostics.conf AUSENTE. statcameraenv
+sin sudo dioPermissionDenied(parentprivado), esperado; no relajarpermisos.
+No cambiohost aún. Preflightnuevo read-only, código/credencial anterior intactos.
+
+Próximo commit/push ordinario y CIpropias; copiar srcdesdeGit a releaseimmutable
+nuevo para SOLOcámara vía drop-inWorkingDirectory/PYTHONPATH. NO cambiar
+/opt/hydrobox-edge/current, porqueCoreactivo conserva905 sinrestart/importmixto.
+Cámaraenvbackup600 y soloCAPTURE_FORMAT=nv12; todosroles/endpoints/DeviceAllow
+sinampliar. PurecheckconfigbajoUID992, startcámara, preguntarGUI y medir sinimágenes.
+No .deb/SDK/grupos/password ni restartCore adicionales. Mantenerrollbacksource/env.
+Planarchivo explica prueba física original1H264cuadro y límites deaceptación.
+
+## PARADA POR CUOTA — 2026-11-10
+
+Tool real primaryused90%(10%restante5h), secondary28%(72%restante semanal).
+STOP solicitado por política del dueño: no desarrollo/tests/commits/push/SSH nuevos.
+Contexto guardado. CámaraNOcompletada; NV12 físico1H264cuadroPASS pendiente de
+integrar/probar/CI y desplegar sin cambiarcredencial. Autorización anterior vigente.
+Cleanup REAL SSH57002 exit0: override /run/.../diagnostics.conf retirado, daemonreload,
+ExecStartoriginal camera_main confirmado, cámara inactive/dead y disabled,
+Edgeactive/running NRestarts0, fuser sinowner. reset-failed devolvió «unit not
+loaded» tras reload de unidadinactiva; show posterior confirma configuración
+original/cero proceso, no override activo. No repetirrootprepare(stageyaexiste).
+Ninguna SSH/test/CI propios abiertos. Git solo .md continuidad pendiente;
+no códigoNV12 parcialmente implementado ni push adicional. Ver bloque siguiente
+para evidenciamemoria/formatos/probes/backup/siguientepaso. Web/infra intacto.
+
+## Cámara física: NV12 funciona; integrar corrección pendiente — 2026-11-10
+
+Dueño reportó «Sin imagen autorizada. La conexión se recupera automáticamente».
+Autorización de instalar/probar cámara SIGUE VIGENTE: no volver a pedir. Cámara
+servicio992 inició pero MJPEGpipeline fallaba capture_start_timeout; no es prueba
+completa de preview. Diagnóstico en MISMA unidad/UID/cgroupDeviceAllow/sandbox,
+Core SIN otro restart ni password/login por agente. Solo métricas, nada imágenes
+guardadas/mostradas. Probe inicial SHA41bc4e3cb700e435ffaa002471de9caca1430d6ae1fcb16c4aa77122eeece534
+copiadoSCP76165exit0 a Projects y root /opt/hydrobox-camera-diagnostics/capture-probe.py.
+Ese último archivo cambió por diagnóstico y AHORA contiene pruebaNV12. No está
+en src111 ni se usa al arrancar servicio normal. No tocar source en /opt actual.
+
+CAUSA OBSERVADA: Gst1.20v4l2allocator MMAP ve buffer1092266 menor que sizeimage
+negociado1638400 para MJPEG720p30. BareJPEG sin decoder falla igual, no atribuir a
+GPU/NVIDIAwarnings o permisos. Factories todas disponibles, parseok, busNotNegotiated.
+USB5000M uvcvideo. IOuserptr falla «No downstream pool to import from», IOrw no
+soportado por driver. En mismo unit, V4L2ctl capturó3cuadrosMJPG1280×720@30 a
+/dev/null SUCCESS: dispositivo/USB/permisos sirven. No otra captura simultánea.
+
+NV12 es formato REAL anunciado1280×720@30(hasta60). Probe usa MISMO GStreamerCapture
+/_GstCapture y pipeline SOLO sustituye entrada:
+image/jpeg,width=1280,height=720,framerate=30/1 ! jpegdec ! videoconvert !
+→ video/x-raw,format=NV12,width=1280,height=720,framerate=30/1 ! videoconvert !
+Mantiene I420/x264/H264parse/appsink/clock/decode contrato. Dentro unidad/UID992 y
+permisos intactos: capture-open=ok, readH26423870bytes, image_saved=false, Resultsuccess.
+Prueba1cuadro, NO30fps sostenido/previewGUI aceptado. No relajar sandbox/permitirGPU,
+actualizarGst/kernel o reinstalarSDK para resolverlo sin evidencia.
+
+SAFE CHECKPOINT: diagnóstico usó override TEMPORAL /run/systemd/system/
+hydrobox-camera.service.d/diagnostics.conf Typeoneshot/ExecStartprobe Restartno.
+SE RETIRA al cerrarSSH57002, daemonreload/resetfailed, unidad vuelve ExecStart
+productivo camera_main --run-local-preview. Cámara se deja PARADA/DISABLED
+hasta integrar/probar NV12; NO iniciar con MJPEG que aún falla. Edge quedaACTIVE,
+auth/sensores/loginAPI/local y credencial intactos, un único restartCore durante
+instalación. NingunaordenArduino/actuadores/MQTT/relay ni secretos nuevos.
+Backups rootprivados /root/hydrobox-camera-prep-20261110 y configuración lista.
+
+SIGUIENTE: adaptar captura de forma explícita y validada a NV12 existente (o
+selector acotado conservando MJPEG donde corresponda), revisar fixtures que
+sustituyen v4l2src y dependencias/contrato de test; pruebasLinux sintéticas/roles/
+CPU/H264 + CI propia. No monkeypatch del src instalado ni .deb/SDK nuevos.
+Después actualizar SOLO releaseEdge rootowned de forma controlada, preservar
+SQLite/password/units/config, reiniciar SOLOcámara y pedir pruebaGUI con misma
+sesión/credencial. Permiso físico ya otorgado; no pedirlo otra vez por la corrección.
+Enable tras aceptación segúnplan. UIhabitualoffline al finalbloque, #27ABIERTA.
+Cuota al último corte89%usado5h/28%semanal: consultar antes de iniciar nueva unidad;
+si>=90 detener tras guardar y reportar, no empezar suites/commits/push nuevos.
+
+## Cámara instalada y activa idle; prueba GUI del dueño pendiente — 2026-11-10
+
+Autorización específica recibida y APLICADA. HelperSHA d47c80da...55c6b8 copiado
+SCP1640exit0, verificado y copiado root600 /root/hydrobox-camera-apply-c547b1d.py.
+Ejecutado prepareUNAvez: bundlec547 hashes/111sources/9ffunit/fuser/lockPASS;
+creó usuario hydrobox-camera UID/GID992 nologin. Backupsroot0700 en
+/root/hydrobox-camera-prep-20261110: edge.env.before, desktop.env.before,
+edge.service.before(600), candidate/, verification.json. No leer/exportar backups
+ni generation/password; solo comparacióninterna. No reejecutar helper: stageexiste.
+
+Config camera.env root600 con SOLO site/device aprobados/endpoint/by-id roles,
+Edgeenv añade SOLOauthsocket/serviceUID992; Desktopenv propietario1000:1000 600
+conservaAPI+READ y añade SOLO MEDIA/UID992. FuenteEdge905/.deb2dc/SDK/launcher
+intactos. Unitcámara root644+device.conf solo by-idMXBrio705video-index0→video0
+81:0rw. DropinCorecamera-auth agrega RuntimeDirectoryauth, sinreemplazarunit9ff.
+SystemdanalyzeverifyPASS; warnings AJENOS snapd/NVIDIA preservados, nofalsearfix.
+Daemonreloadhecho. Core REINICIADO UNAvez y activo; statusIPC posterior confirmó
+provisionedtrue/generationidéntica internamente, sin contraseña/hash leído.
+Authpadre993:994750/socket660 listo; statinicialantesreadydioausente, luegoPASS.
+
+Cámara START(no enable todavía): active/running PID5749 NRestarts0, UID992/GID994,
+grups44,994; AF_UNIX/DevicePolicyclosed/by-idrw/NoNewPrivileges/ProtectHome según
+unit real. /proc/5749/root/var/lib/hydrobox-edge aparece directorio000 oculto.
+MEDIApadre992:994750/socket660, tras arranqueinicialbreveausente luegoPASS.
+Idle sin espectadores: fuser/video0 sinowner; MemoryCurrent15646720(~15MiB),
+CPUUsage545456000ns acumulada SOLOidle, no rendimiento físico ni30fps probado.
+SSH57002 SIGUE ABIERTA para observar pruebas; no apagarEdge/cámara por cierreGUI.
+
+Preguntaasync enviada: abrir menúHydroBox, Recuperaciónlocal, passwordprivada,
+esperar vídeo y confirmar live/congelado/mensaje(sinsecretos). No reiniciarUbuntu.
+Aún NO imagenrealaceptada ni captura por agente; depende de demanda dueñologin.
+Mantener cámara start con restartonfailure; enable tras aceptar arranque segúnplan.
+No Arduino/actuadores/MQTT/relayWebMobile habilitados. Próximo respuestaGUI;
+si falla, logs acotados/estado de demanda/puertos/permisos, sin grabar imágenes
+ni pedirpassword. Credential NO init/rotate; backup privado para rollback.
+Última cuota78%usado5h/26%semana; consultarantes próxima subfase.
+
+## Activación cámara autorizada; preparación en curso — 2026-11-10
+
+Respuesta explícita recibida «Sí, instalar y probar la cámara local». Autoriza
+plan c547b1d: usuario/unidad cámara/by-id puntual, auth mismoEdge/restartUNAvez,
+dosvarsDesktop/startbajo demanda, pruebaGUI. NO volver a pedir este permiso.
+SSH57002 ABIERTA; Edgeactive/NRestarts0, Desktoplocklibre/cerrado, videonode81:0
+660rootvideo y fuser sinowner. Bundlefinal c547 transferido(SCP90012exit0).
+Helper ignorado .artifacts/apply-jetson-camera-c547b1d.py preparado/syntaxPASS,
+SHAd47c80da0588250691fa461a63b9487b9a28e1e1602b6f2b67877f27bd55c6b8.
+Copia a Projects en curso. Helper verificaZIP111runtime/9ffunit, credentialstatus
+(solo generación interna), accountabsent/fuser/lock, crea backupsrootprivados y
+config/unidades; NO reinicia/arranca. Raízstage /root/hydrobox-camera-prep-20261110
+se crea duranteejecución, no reintentarhelper siexiste sin revisar estado parcial.
+No password/hash leídos; no source/SDK/paquete actualizados. Siguiente confirmar
+resultadoprepare, verificarunits/config, restartEdgeuna vez/auth+status misma
+provisión y startcámara. Luego preguntaGUI con passwordprivada deldueño.
+Última cuota75%usado5h/26%semanal; consultarantes de otra subfase costosa.
+
+## Cámara: candidato verificado; aprobación física solicitada — 2026-11-10
+
+PUBLICADOc547b1dc1d74053bfa23e751a94834d06a454bda, remoto verificado. CI propia
+Ecosystem42768827632 COMPLETED SUCCESS, job129671597163. RolesLinux PASS;
+spine9pasos passed, DesktopSHA exacto/Web8e1dc41252a969bfa11b96915d79e1c2c59e67a4/
+Mobile196229be074f44ecd33f9e4022531ff7f96438a6. Evidencia estructurada real
+.artifacts/camera-service-c547b1d-ci/hydrobox-ecosystem-evidence.json. Watch32706
+exit0. Fallos8971 y5fc eranfixtures, registrados abajo; no atribuirles verde.
+
+Bundle FINAL construido desde Git solo tras comprobar CIcompleted-success:
+.artifacts/camera-local-service-c547b1d.zip13799bytes SHA256
+ffebf6f8650b258db3682d64db95ec79a3873e12ec7f6f10dc6a179530e4fc8b.
+10archivos de manifiesto+SHA256SUMS;111 hashesRuntime; ZIPpaths/hashes PASS.
+METADATA incluye CIpropiaSUCCESS. Fuente runtime idéntica a9059798 instalado.
+No requiere sourceEdgeupdate ni .deb/SDK/password. Bundlefinal NO copiado aún a
+Jetson; solo candidato8971 previo(FAILEDtest) en Projects, NO usarlo para instalar.
+Script builder ignorado .artifacts/build-camera-service-bundle.py exige SHA/CI
+verdes; resultJSON .artifacts/camera-local-service-c547b1d-result.json.
+
+PREGUNTA ASYNC ENVIADA: autorizar instalar usuario hydrobox-camera nologin+unit,
+DeviceAllow solo MXBrio705 by-id índice0, auth en MISMO Edge y restartCore UNAvez,
+dos variablesDesktop para MEDIA/UID y start cámara local bajo demanda. Conservar
+API/contraseña/SDK; serial/MQTT/órdenesdisabled. Sesiónlocal actual vencerá;
+dueño reingresa y confirma imagen. No habilitar publicaciónWeb/Mobile ni hardware
+Nano/GPIO. AGENTS575/578 exige deploymentreal/hardwarefísico: ESPERAR RESPUESTA,
+no inferir permiso del continúa previo. Plan DESKTOP_LOCAL_CAMERA_SERVICE_PLAN.md
+concreto probado/reversible; revisar archivos+hashes antes de intervención.
+No iniciar captura antes de consentimiento, no pedir password ni resetear.
+
+No SSH/CI/tests propios activos. Última cuota72%usado5h/25%semanal(consultar al
+reanudar). Solo continuidadMD postpush pendiente: incluir en próximo checkpoint
+normal, no push documental recursivo. #27abierta; UIhabitualoffline al finalbloque,
+A19–A21 despuésDesktop. Web/infra preexistente intacto.
+
 ## Fixture UID cámara independiente de checkout privado — 2026-11-10
 
 5fc3faf CI42768073822 FALLÓ en mismo test más adelante: warning snapd ya
@@ -13,7 +197,7 @@ para el UID reducido; no chmod del checkout ni host, Corestate/admin siguen700.
 Media padre750 explícito también con umask077. Reproducción de checkout privado
 con umask077 en harnessaislado:2 pruebas units PASS; ver log
 .artifacts/camera-service-private-checkout-20261110.log para tiempo exacto.
-Templates/runtime/Jetson inalterados. Nuevo commit/pushCI propios pendientes.
+Templates/runtime/Jetson inalterados. PUBLICADOc547b1dc1d74053bfa23e751a94834d06a454bda; push/remoto verificados. CI42768827632 Ecosystem en progreso, watcher32706 activo. Paso roles Linux129671597163 SUCCESS (31casos); spine empezó06:31:30UTC, aún en progreso al corte06:40UTC. Builder exige SHA/CIverde antes de crear bundle final. Última cuota60%usado5h/23%semana. No SSH abiertas.
 No usar bundles8971/5fc como candidatos verdes ni instalar/capturar hasta CI y
 aprobación específica. SSHs cerradas; no procesos físicos nuevos.
 
