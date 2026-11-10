@@ -65,8 +65,16 @@ class LocalServiceUnitTests(unittest.TestCase):
             edge_uid, camera_uid = users['hydrobox-edge'], users['hydrobox-camera']
             self.assertNotEqual(edge_uid, camera_uid)
             self.assertNotIn(0, (edge_uid, camera_uid))
+            # CI's checkout ancestors may be runner-private. Give the dropped UID
+            # a disposable readable copy instead of changing checkout/host modes.
+            source = root/'src'
+            source.mkdir()
+            source.chmod(0o755)
+            shutil.copytree(candidate.parents[1]/'src'/'hydrobox_edge', source/'hydrobox_edge',
+                            ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
             media, state, admin = root/'preview', root/'state', root/'admin'
             media.mkdir(mode=0o750)
+            media.chmod(0o750)
             os.chown(media, camera_uid, group)
             for private in (state, admin):
                 private.mkdir(mode=0o700)
@@ -101,6 +109,7 @@ asyncio.run(run())
 '''
             result = subprocess.run([sys.executable, '-B', '-c', code, str(media), str(state), str(admin)],
                                     user=camera_uid, group=group, extra_groups=[],
+                                    cwd=root, env={**os.environ, 'PYTHONPATH': str(source)},
                                     capture_output=True, text=True, timeout=15)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(result.stdout)['core_state'], 'denied')

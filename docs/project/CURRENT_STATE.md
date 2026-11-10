@@ -1,6 +1,22 @@
 # HydroBox — Estado actual
 
 
+## Fixture UID cámara independiente de checkout privado — 2026-11-10
+
+5fc3faf CI42768073822 FALLÓ en mismo test más adelante: warning snapd ya
+resuelto, pero subproceso UIDcámara no importaba hydrobox_edge desde ancestros
+privados del checkout del runner(ModuleNotFoundError). Otros30 casos de roles
+pasaron; spine no se ejecutó ni generó artefacto. No atribuir verde. Log
+.artifacts/camera-service-5fc3faf-ci-failed.log; watcher8577 cerrar/recoger.
+Fix SOLOfixture: copia src111 sin pycache a raíztemporal755, PYTHONPATH/cwd allí
+para el UID reducido; no chmod del checkout ni host, Corestate/admin siguen700.
+Media padre750 explícito también con umask077. Reproducción de checkout privado
+con umask077 en harnessaislado:2 pruebas units PASS; ver log
+.artifacts/camera-service-private-checkout-20261110.log para tiempo exacto.
+Templates/runtime/Jetson inalterados. Nuevo commit/pushCI propios pendientes.
+No usar bundles8971/5fc como candidatos verdes ni instalar/capturar hasta CI y
+aprobación específica. SSHs cerradas; no procesos físicos nuevos.
+
 ## CI del candidato: advertencia ajena aislada en prueba — 2026-11-10
 
 8971c52 CI42767420964 FALLÓ paso roles31casos: aserción nueva NotInUnknown
@@ -11,7 +27,7 @@ Fix SOLO test: filtrar diagnósticos por unidades candidatas(path o nombre),
 y contrastar con unidad temporal realmente malformada HydroBoxInvalidSetting
 más warning snapd para comprobar que sigue detectando nuestros errores.
 24 focales Linux finales PASS14.152s, log camera-service-linux-final-20261110.log;
-9947exit0. Templates/producto no cambiaron. Próximo commit/push+CI propia.
+9947exit0. Templates/producto no cambiaron. FixPUBLICADO5fc3fafb01028a44b8b6727598fae507d92f20db: push y SHA remoto verificados; CI42768073822 Ecosystem en progreso; watcher recién iniciado, id de sesión consultar salida. Constructor ignorado .artifacts/build-camera-service-bundle.py exige su propio SHA/CI completed-success antes de producir ZIP; no instala/captura. No usar8971fallido.
 
 Bundle8971 enviado a Projects(SCP86562exit0), NO INSTALADO. SHA/manifiesto PASS
 SSH39623;111 fuentes ACTUALMENTE instaladas coinciden conmanifest(src9059798).

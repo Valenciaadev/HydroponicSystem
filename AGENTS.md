@@ -41,7 +41,10 @@ ANTES activar. Reutiliza runtime905 actual; sin .deb/SDK/recrearpassword. Próxi
 CI8971 FALLÓ por warning ajeno snapd en nueva aserción. Fix SOLOtest acota
 warnings aunitsHydroBox y malformaunaunidadtemporal para probar detección;24
 finales Linux PASS14.152s. Próximo commit/push/CI propia+bundle corregido antes
-aprobar.111 hashes reales Jetsonruntime PASS, no hace falta sourceupdate;
+aprobar.5fcCI alcanzó DAC y falló import por checkout runnerprivado; fixture
+ahora copia src temporal755/cwd/PYTHONPATH propios, SIN chmodhost/checkout.
+Dosunits PASS con umask077. Próximo nuevo commit/push/CI; no desplegar anteriores
+como verdes.111 hashes reales Jetsonruntime PASS, no hace falta sourceupdate;
 SSH39623 cerrada, cámara NO instalada/abierta. CURRENT_STATE estado exacto.
 
 Servicio local en preparación9nov: CLI --run-local-recovery reutiliza mismo

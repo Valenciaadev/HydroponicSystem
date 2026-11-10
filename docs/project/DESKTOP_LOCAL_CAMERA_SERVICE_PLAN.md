@@ -109,3 +109,10 @@ PASS14.152s. El template permanece igual; CI del commit corregido debe ser verde
 111 hashes de código en la Jetson coinciden con el runtime referenciado en el
 bundle, comprobado sin instalar servicios ni acceder a vídeo. No actualizar el
 runtime por este candidato de configuración.
+
+El siguiente contraste CI alcanzó la comprobación DAC y mostró que el UID nuevo
+no podía importar desde el checkout privado del runner. El fixture ahora usa una
+copia temporal legible de src y su propio cwd/PYTHONPATH; no cambia permisos del
+host o checkout. Dos pruebas de unidades pasaron con checkout privado simulado
+(umask077). La privacidad de state/admin permanece700. Templates sin cambios;
+resultado propio de CI del ajuste final aún requerido.
