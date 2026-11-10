@@ -15,6 +15,10 @@ final usó dpkg local tras un fallo APT anterior al desempaquetado; ambos intent
 y rollback quedan guardados. Aceptación humana login NORMAL/vídeo pendiente,
 pregunta enviada. No confundir instalación/verificación sintética con esa prueba.
 Plan/resultados en DESKTOP_NORMAL_LOCAL_CAMERA_DEPLOYMENT_PLAN y CURRENT_STATE.
+La primera prueba humana normal reportó imagen ausente. Se reprodujo el rechazo
+de nosniff duplicado por Laravel+Nginx; fix8cefa42 con28Linux/TLS/Unix yCI propia
+verde Package42884590039/Ecosystem42884589798. Ya aplicado SOLOcámara/PID13471,
+Core5736 yDesktop4ff/SDK conservados. Segunda prueba GUI pendiente, no aceptación.
 Core/SDK/password/SQLite/DeviceAllow intactos. Web/Mobile vídeo remoto y Nano/HIL
 siguen pendientes; #27 abierta, A19–A21 después de Desktop.
 

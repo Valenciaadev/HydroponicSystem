@@ -7,13 +7,18 @@ NO repetirlos ni ejecutar de nuevo los helpers por leer este documento.
 
 ## Resultado real del despliegue
 
-Actualización del diagnóstico: el dueño probó login normal y obtuvo «Sin imagen
-autorizada». El proveedor responde201/200, pero el parser4ff rechazaba nosniff
-duplicado por Laravel+Nginx. Corrección mínima local verificada con28pruebas Linux,
-incluidas TLS/Unix reales: solo permite ese valor idéntico, mantiene rechazo de
-framing ambiguo y todos los controles de permiso. CI propia y actualización de
-SOLO fuente de cámara pendientes; Desktop/Core/SDK/servidor no necesitan cambio.
-La aceptación humana de vídeo normal sigue sin completarse.
+Actualización del diagnóstico y corrección: el dueño probó login normal y obtuvo
+«Sin imagen autorizada». El proveedor respondía201/200, pero el parser4ff rechazaba
+nosniff duplicado por Laravel+Nginx. Corrección8cefa42 verificada con28pruebas Linux,
+incluidas TLS/Unix reales: solo permite ese valor idéntico; conserva rechazo de
+framing ambiguo y todos los controles de permiso. CI propia Package42884590039 y
+Ecosystem42884589798 SUCCESS; evidencia descargada confirma9pasos ySHA exacto.
+Actualizada únicamente la fuente de cámara a8cefa42:113archivos comparados, solo
+uno diferente. PID13471/start50285344699/enabled/active/NRestarts0; Core5736 y
+hashes Desktop4ff/config/SDK conservados. Servidor no modificado por el arreglo.
+Backup `/root/hydrobox-camera-nosniff-20261110-8cefa42` resultpassed conserva
+source.conf4ff para rollback, service.log yresult.json; NO repetir helper.
+La aceptación humana de vídeo normal sigue pendiente; active no acredita imagen.
 
 - CI Package42873569186 SUCCESS amd64/arm64; Ecosystem42873569252 SUCCESS;
   proveedor Web648023b CI42808961717 SUCCESS.

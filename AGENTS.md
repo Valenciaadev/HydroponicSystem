@@ -1,4 +1,15 @@
-ACTUAL 10nov: dueño probó loginNORMAL y reportó «Sin imagen autorizada».
+ACTUAL 10nov: corrección nosniff8cefa42 DESPLEGADA SOLO cámara, resultpassed.
+Package42884590039 SUCCESS ARM/AMD; Ecosystem42884589798 SUCCESS/evidencia9PASS.
+113fuentes comparadas, cambia solohttps_local_verifier.py. CámaraPID13471/start
+50285344699/NRestarts0/enabled/active; Core5736/start4264704825/current905 intacto.
+Desktop4ff/config/SDK1420 conservados, sin cambio servidor ni credenciales.
+Backup /root/hydrobox-camera-nosniff-20261110-8cefa42 YAexiste; NOrepetirhelper.
+Dueño recibió pregunta async sobre vídeo normal/reconexión; aceptación pendiente.
+No atribuir vídeo por active: lectura posterior tenía0fd video, app abierta o
+cerrada no confirmada. SSH83524/28327 ywatchers cerrados exit0.
+CURRENT_STATE para resultados antes continuar; esperar prueba GUI del dueño.
+
+HISTÓRICO 10nov: dueño probó loginNORMAL y reportó «Sin imagen autorizada».
 Diagnóstico: MEDIA2 hello válido y HTTP POST201/200 del proveedor; respuesta real
 duplica X-Content-Type-Options: nosniff por Laravel+Nginx. Parser4ff rechazaba
 cualquier cabecera duplicada. Fix local acepta SOLO nosniff idéntico repetido;

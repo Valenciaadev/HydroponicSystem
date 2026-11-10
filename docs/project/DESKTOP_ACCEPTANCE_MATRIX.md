@@ -14,6 +14,11 @@ sin desempaquetar conservado, instalación final por dpkg local sin dependencias
 nuevas. Falta aceptación humana del login NORMAL y vídeo en esa misma sesión;
 la aceptación recovery anterior no la sustituye. No dar por probados todavía
 cambio de vistas, cierre/reentrada, caída API y reinicio cámara en login normal.
+Prueba humana normal reportó imagen ausente. Causa reproducida: cabecera nosniff
+duplicada por Laravel+Nginx, rechazada por parser4ff. Fix8cefa42,28Linux incluyendo
+TLS/Unix reales PASS yCI propia Package42884590039/Ecosystem42884589798 SUCCESS.
+Aplicado SOLOcámara8cefa42/PID13471, Core5736 yDesktop4ff/SDK conservados. Nueva
+aceptación humana normal sigue pendiente; no marcar vídeo ni reconexión aprobados.
 No cerrar A15/A17/#27 ni asumir distribución remota Web/Mobile por este avance.
 
 ## Aceptación física de cámara local — 2026-11-10

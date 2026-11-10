@@ -1,3 +1,60 @@
+## Corrección nosniff8cefa42 instalada; prueba humana normal pendiente — 2026-11-10
+
+CI propia completa: Package42884590039 SUCCESS amd64/arm64 y Ecosystem42884589798
+SUCCESS. Evidencia descargada `.artifacts/camera-nosniff-8cefa42-evidence/`
+hydrobox-ecosystem-evidence.json confirmaSHA8cefa42663bb15dffa58b4676f6490564b701f84,
+Web648 yMobile196 y nueve pasos passed. Watchers15521/37700 terminaron exit0.
+
+Helper `.artifacts/apply-camera-nosniff-8cefa42.py` aplicado UNAvez y terminó
+complete/passed. Backup `/root/hydrobox-camera-nosniff-20261110-8cefa42` YAexiste,
+contiene source.conf anterior600, service.log yresult.json. NO repetir helper.
+Nueva fuente SOLOcámara8cefa42;113archivos comprobados, único cambio de producto
+camera/https_local_verifier.py. CámaraPID13471/start50285344699/NRestarts0,
+AF_UNIX/AF_INET/AF_INET6, enabled/active. Core5736/start4264704825/current905
+sin restart. Hashes de camera.env, Desktopconfig, Desktopmain4ff y1420SDK iguales.
+No se reinstaló Desktop, no hubo cambios en servidor, contraseñas, DB ni permisos
+del dispositivo. Backup conserva rollback a fuente4ff; no borrar releases.
+
+Pregunta async enviada tras activar para confirmar vídeo vivo con loginNORMAL y
+si la app quedó abierta (reconexión) o se reabrió (solo arranque). ACEPTACIÓN AÚN
+PENDIENTE. Lectura posterior contó0fd de vídeo; no sabemos si app estaba abierta,
+no acredita fallo ni éxito del vídeo. No usar active como prueba de imagen.
+Evidencia local `.artifacts/camera-nosniff-installed-result.json`.
+SSH83524 cerradaexit0; VM28327 cerradaexit0, sin procesos propios en vuelo. Próximo
+guardar/publicarcheckpoint documental y recibir pruebaGUI antes de más acciones.
+Cuota última41%5h/6%semanal usada. Web/infra ajeno preservado; #27 sigue abierta.
+
+## Histórico: Nosniff8cefa42: CI completa verde; aplicar SOLO cámara — 2026-11-10
+
+LinuxPackage42884590039 SUCCESS ambas arquitecturas; Ecosystem42884589798 SUCCESS.
+Resultados finales exactos guardados en.artifacts/camera-nosniff-*-ci-final.json;
+metadata CI aprobada validada porSHA/status/conclusion, sin atribuir otraejecución.
+Fuente yhelper ya transferidos/verificados enJetson, stage preparado. SSH83524
+abierta, Core5736/cámara12797 todavíaen4ff; backupnosniff NOcreado aún.
+Siguiente copiar metadataCIpassed a stage yejecutar helperUNAvez; backup exclusivo
+/root/hydrobox-camera-nosniff-20261110-8cefa42, revisarresult si sesión seinterrumpe.
+No tocarDesktop/SDK/Core/current/SQLite/servidor. Tras reiniciar solo cámara,
+comprobarhashes/PID/preservación ypreguntar porvídeo conMISMOloginNORMAL.
+
+## Corrección nosniff publicada; CI en progreso, Jetson aún4ff — 2026-11-10
+
+Commit8cefa42663bb15dffa58b4676f6490564b701f84 publicado aorigin/feature/db-v2;
+SHA remoto exacto comprobado. CI propia: LinuxPackage42884590039 y Ecosystem
+42884589798 en progreso. Watcherslocales15521/37700 registran.logs en.artifacts;
+no atribuir verde hasta terminación. NO desplegar nuevo código antes de CI propia.
+FuenteZIP `.artifacts/camera-nosniff-8cefa42.zip`, SHA256
+`d5fceb8a100fbea4bcbbef79b511b64d9547dae2a3fafe9737d1a4b357c30ade`.
+113fuentes, diff contra4ff SOLOcamera/https_local_verifier.py comprobado porhash.
+Helper `.artifacts/apply-camera-nosniff-8cefa42.py` preparado con guardas CI/SHA,
+CorePID5736/cámara12797, source4ff/all113preimages, backup/rollback exclusivo
+/root/hydrobox-camera-nosniff-20261110-8cefa42. Transferido y verificado en Jetson por SCP4656exit0; stage preparado, NO aplicado.
+Instalará release separada8cefa42 y reiniciará SOLO cámara; Desktop/SDK/servidor,
+config/credencial/SQLite/Corecurrent905 intactos. Helper SHA798b79c92d852af1b3f639a6ea4fddd99f87f7207844f87507bf1741c171cd31.
+SSHJetson83524 abierta sincomando
+corriendo; SSHVM28327 CERRADAexit0, no cambios enVM por diagnóstico. Dueño espera
+corrección; loginNORMAL sigue sin imagen, aceptación NO aprobada. Próximo recoger
+CIpropia, metadataCIpassed, transferir/checksum/aplicarUNAvez, pedirpruebaGUI.
+
 ## Login normal falla: incompatibilidad nosniff reproducida y corregida localmente — 2026-11-10
 
 Dueño confirma login normal, pero imagen ausente y mensaje de conexión/recovery.
