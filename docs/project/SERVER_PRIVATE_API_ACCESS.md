@@ -1,7 +1,9 @@
 # HydroBox: acceso privado de API y Desktop
 
-Estado al 9 de noviembre de 2026: conectividad privada verificada; inicio de
-sesión del propietario y aceptación de interfaz todavía pendientes.
+Estado al 9 de noviembre de 2026: conectividad privada y establecimiento de
+contraseña verificados. El propietario confirmó inicio de sesión en Desktop
+de la Jetson y cambio de cultivo. La aceptación completa de interfaz y hardware
+continúa pendiente.
 
 ## Accesos y alcance
 
@@ -63,8 +65,11 @@ con el correo elegido por el propietario. Se generó una contraseña aleatoria
 que se descartó; nadie debe intentar recuperar ni reutilizar una contraseña de
 instalación. No crear de nuevo la cuenta al recuperar el contexto.
 
-El enlace para establecer la contraseña utiliza el broker Laravel existente.
-Solo lo lee el propietario desde su terminal SSH:
+El enlace inicial utilizó el broker Laravel existente. El propietario YA
+estableció su contraseña y el servidor confirmó versión de cuenta actualizada
+y cero registros de reset pendientes. No volver a usar, leer ni emitir ese enlace.
+El siguiente comando se conserva solo como referencia histórica del procedimiento
+que ejecutó el propietario desde su terminal SSH:
 
 ```sh
 sudo cat /root/hydrobox-prep-20261109/admin-password-setup-url.txt
@@ -96,8 +101,8 @@ El menú utiliza ~/.local/share/applications/hydrobox-desktop.desktop con el mis
 ID de aplicación y el PYTHONPATH del runtime opcional ya instalado. No se recreó
 venv ni se reinstalaron SDK, paquete o dependencias de cámara.
 
-El usuario debe cerrar el aviso antiguo de configuración pendiente y abrir
-HydroBox desde el menú de su escritorio, usando su correo y contraseña nueva.
+El usuario ya confirmó acceso desde Desktop de la Jetson y cambio de cultivo.
+El inicio normal utiliza HydroBox desde el menú y su cuenta API compartida.
 No lanzar GUI con sudo ni forzar DISPLAY desde SSH. El script anterior
 jetson-ui-check-d8afdc3.sh solo prueba ausencia de configuración y ya no sirve
 como launcher normal cuando API está configurada.
@@ -125,7 +130,8 @@ HTTPS añadido si se revierte la política; conservar los permisos previos.
 
 ## Pendientes
 
-Confirmar contraseña e inicio de sesión reales del propietario, aceptación de
-Desktop y prueba fuera de casa. Después continuar Edge/HIL con inventario real y
+La contraseña, el primer acceso Desktop y el cambio de cultivo ya están
+confirmados. Continuar aceptación del resto de la interfaz y prueba fuera de casa.
+Después continuar Edge/HIL con inventario real y
 las restricciones de #27. Publicación pública, SMTP de aplicación, copia externa
 y medios de cámara reales continúan separados y pendientes.

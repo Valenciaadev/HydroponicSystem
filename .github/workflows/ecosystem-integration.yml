@@ -151,7 +151,8 @@ jobs:
           cd Desktop/edge
           sudo env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/src" "$python_bin" -B -m unittest \
             tests.integration.test_unix_local_camera_auth tests.integration.test_local_media_roles \
-            tests.integration.test_local_camera_runtime -v
+            tests.integration.test_local_camera_runtime tests.integration.test_local_service_process \
+            tests.integration.test_local_service_units -v
 
       - name: Verify ecosystem integration spine
         shell: pwsh

@@ -1,12 +1,20 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Servicio local en preparación9nov: CLI --run-local-recovery reutiliza mismo
+Core/store/IPC con tres transports disabled y admisión antes SQLite (Linux,
+no root, UID lector separado, sin camera-auth/fake/DB alternativa). Plantillas
+único hydrobox-edge.service no instaladas, sin cámara/serial/credencial real.
+DESKTOP_LOCAL_SERVICE_PREPARATION y CURRENT_STATE guardan pruebas/CI y próximo.
+No confundir este perfil read-only de preparación con cultivo offline activo.
+
 Intervención9nov autorizada: VM/Jetson unidas, DNSJetson true/VMfalse. Política
 central HTTPS acotada aplicada por dueño; TLS real desde Jetson PASS200Core12,
-401me/422login vacío/200login sin-k. Admin+membresía creados; passwordsetup en
-archivo root0400 SOLO dueño (vence18:49CDMX9nov), no leer ni mostrar enlace.
+401me/422login vacío/200login sin-k. Admin+membresía creados y contraseña YA
+establecida por dueño, verificada por versión de cuenta y token de reset
+consumido. No reemitir/leer enlace inicial ni pedirpassword; ya no es utilizable.
 DesktopAPI configurado0600/site autorizado, backupperuser y launcher con SDK
-existente; summaryapi=valid/local=absent. Login de dueño/GUI aún pending, no
-cámara/Edge/Nano físico. No repetirbootstrap/secretos/update-app-url/instalador
+existente; summaryapi=valid/local=absent. Dueño CONFIRMÓ login Desktop y cambio
+de cultivo vía API; no implica cámara/Edge/Nano físico ni toda la aceptación. No repetirbootstrap/secretos/update-app-url/instalador
 Nginx inicial. CURRENT_STATE tiene fuentes/rollbacks/pendientes y estadoactual.
 
 Producción sin API/local selecciona ventana compartida Configuración pendiente,

@@ -293,3 +293,12 @@ explícito y proveedor compatible antes de habilitar el productor en un desplieg
 Reinicio/respuesta perdida conservan identidad/cuerpo/fecha; rechazo terminal
 no genera reenvío. No habilita run_for/runner ni hardware por guardar historia.
 Ver docs/project/DESKTOP_TIMED_OMISSION_SYNC_DESIGN.md desde raíz Desktop.
+
+## Preparación de servicio local (2026-11-09)
+
+El CLI admite `--run-local-recovery`: perfil de preparación Linux sin serial,
+MQTT, API, fakes ni cámara, con usuario de servicio distinto del lector. Usa el
+mismo runtime/SQLite y los canales existentes; no equivale a cultivo offline
+instalado. Plantillas y límites en
+[`DESKTOP_LOCAL_SERVICE_PREPARATION.md`](../docs/project/DESKTOP_LOCAL_SERVICE_PREPARATION.md).
+No instala ni activa servicios y no modifica los requisitos de producción.

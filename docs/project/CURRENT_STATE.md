@@ -1,5 +1,117 @@
 # HydroBox — Estado actual
 
+## Preparación de servicio local retomada — 2026-11-09
+
+Usuario autorizó continuar después de explicar login definitivo API, estado de
+cámara/offline y firmware Nano pendiente. Prioridad actual: preparar servicios
+locales sin abrir cámara/serial ni activar cultivo. Login/cambio de cultivo API
+del propietario ya confirmados; no repetir setup de contraseña ni instalación.
+
+Unidad LOCAL: CLI existente añade --run-local-recovery, admisión previa a SQLite
+solo Linux/no root/UID distinto del lector, tres transports disabled, sin fake,
+camera-auth o DB alternativa. Misma composición/SQLite/lock/IPC; no otro daemon,
+esquema ni cambio de exigencias production. Servicio candidato ES el futuro
+hydrobox-edge.service con perfil de preparación, no un Core paralelo. Plantillas
+en edge/deploy/local-recovery: unit/sysusers/env sin secretos ni instalación.
+RuntimeDirectory y chmod propios preparan admin0700/read2750; PID1 aún no probado.
+Guía DESKTOP_LOCAL_SERVICE_PREPARATION conserva carpetas/roles/límites/rollback.
+
+Cinco pruebas de admisión Windows PASS0.012s. Siete focales finales Linux con
+scrypt/SQLite/CLI/UIDs reales y systemd249 PASS7.108s: provisión root, seis sensores
+sin evidencia viva, scope read-only, owner duplicado rechazado, SIGTERM limpio,
+generación persistente/sesión vieja no revive. Unit verify sustituye solo ruta
+de intérprete en copia temporal; sysusers --root y chmod bajo UID real. No PID1,
+hardware ni Jetson. Workflow ecosystem incorpora ambas pruebas root explícitas.
+
+Regresión Windows final1134 enumeradas PASS166.996s,118 skips previstos,
+exit0 (log local-recovery-service-windows-final-20261109.log). Primer intento
+Windows sandbox quedó detenido antes de casos asyncio; cancelado, sin atribuirlo
+a bug producto. Contraste de24 casos fuera sandbox PASS2.339s, luego suite final.
+Primer Linux focal carecía de pytz al omitir /opt/desktopdeps del PYTHONPATH;
+corregido harness, sin cambiar pins. systemd249 no admite verify --root: fixture
+ajustado de forma explícita y pasó, no se ocultan ambos fallos de preparación.
+
+Regresión Linux final1134 enumeradas PASS71.610s,11 skips previstos, exit0,
+sesión53930 cerrada. Harness copia solo código explícito a /tmp Linux nativo,
+añade módulos Desktop al PYTHONPATH y extrae tres wheels universales del lock
+verificado (sin red), junto a SDK de la imagen. Log local-recovery-service-linux-
+final-20261109.log. Primer intento1128/29 errores carecía además de módulos
+Desktop/paho/serial; conserva log y fallo exit1, no era evidencia aceptable de
+suite completa. Windows26249 terminó exit0. Siete focales también PASS7.108s.
+No quedan tests/sesiones propias en ejecución. Tres wheels descargados de cache
+con --require-hashes del lock existente, sin cambiar pins. Quota lectura47% usado
+5h/7% semanal; consultar otra vez antes de push según política.
+
+Falta revisión final, commit/push autorizado/CI propia y bundle
+Edge antes de configurar roles/servicio real. Desktop instalado sigue d8afdc3;
+no git pull/reinstall de Desktop para esta preparación. Cámara necesita aún
+arranque local explícito/roles/perfil, medios remotos sin resolver; Nano sigue
+sin inventario/wiring/firmware de placa. A19–A21 después Desktop, #27 OPEN.
+
+## Primer acceso Desktop y cambio de cultivo confirmados — 2026-11-09
+
+El propietario confirmó que inició sesión desde HydroBox de la Jetson y pudo
+cambiar el cultivo. Evidencia reportada por usuario de GUI/login y operación
+API; no es simulación ni exige leer contraseña/tokens. Sustituye el pendiente
+anterior de primer acceso. No inferir de esto aceptación completa de todas las
+vistas, cámara, actuadores, offline o HIL. No repetir alta/reset/instrucciones de
+contraseña ni pedirle volver a iniciar solo para verificar lo ya confirmado.
+
+Respuesta a su duda de versión: Desktop instalado es build funcional d8afdc3.
+Remoto origin/feature/db-v2 consultado:2ee60c1a4d384177ffbd2aee6d67115f63947ac4,
+igual al HEAD local. Diff d8afdc3..HEAD contiene SOLO5 Markdown, ninguna fuente
+de producto; no hay una compilación funcional publicada más reciente en esta
+rama. No afirmar que Web desplegada tenga todos los commits Web más recientes
+por esta comprobación Desktop. No reinstalar mismo0.1.0+ci por docs.
+
+Conectividad privada, contraseña y primer uso Desktop completados. #27 OPEN;
+continúan Edge/recuperación local, hardware/cámara/HIL y publicación pública
+según sus gates/orden. A19–A21 después Desktop. Solo documentación local cambia
+en esta unidad, sin mutaciones remotas ni tests repetidos innecesariamente.
+
+## Contraseña inicial establecida y comprobada — 2026-11-09
+
+El propietario confirmó haber establecido su contraseña mediante el enlace
+privado. Comprobación REAL por SSH, seleccionando solo versión de cuenta y
+contadores, sin leer hash/password/enlace: single_active_admin=true,
+password_established=true, reset_records_remaining=0, api_access_token_count=0.
+El enlace inicial quedó consumido. No reemitirlo ni pedir repetir setup; helper
+inicial rechaza account_version>1. No contraseña conocida por agente.
+
+Pregunta async enviada para cerrar aviso antiguo, abrir HydroBox desde menú de
+Jetson y entrar con correo/password elegidos. Esperar confirmación de panel o
+mensaje de error; no pedir credenciales ni volver a mostrar enlace. No está aún
+acreditado un login API legítimo por token_count0: las verificaciones anteriores
+401/422/TLS acreditan transporte y rechazo sin credenciales, no esa aceptación.
+
+SSH nueva sesión23132 VM solo para estado y snapshot tras configuración de cuenta.
+No sesión Jetson abierta por agente. Backup manual tras cambio terminó
+Result=success/ExecMainStatus=0. SSH23132 CERRADA ordenadamente exit0, sin parar
+servicios. No quedan comandos o pruebas del agente en ejecución. Metadata antigua mostraba password
+pending; este corte la sustituye. Cuenta/membresía existentes, no bootstrap,
+seeders, migraciones ni reinstall. #27 sigue OPEN, API privada operativa y
+público Web/Mobile sinVPN/Edge/cámara/HIL siguen pendientes como documentado.
+
+## Checkpoint documental publicado — 2026-11-09
+
+2ee60c1a4d384177ffbd2aee6d67115f63947ac4 PUBLICADO origin/feature/db-v2,
+push exit0 y ls-remote exacto. Solo5 Markdown propios, sin fuentes de producto,
+credenciales, emails reales, authURLs o enlaces de reset (scan de líneas nuevas
+PASS). Runtime Desktop instalado sigue d8afdc3 con CI propia ya verificada.
+Workflows package/ecosystem filtran por rutas de código, no Markdown: consulta
+CI para este SHA devuelve[]; NO adjudicar CI verde a este commit documental.
+No incluir Web/infra untracked del candidato C02 ni artefactos de laboratorio.
+
+Estado operativo privado verificado y Desktop configurado; dueño aún debe
+establecer su contraseña y entrar desde menú de Jetson. SSH47391/92749 CERRADAS ordenadamente exit0 al handoff, sin parar Docker/
+Tailscale/VM. No quedan procesos de agente en ejecución ni tests pendientes. La pregunta
+async contiene instrucciones para que el dueño lea SOLO él el enlace root0400,
+no pedirlo ni imprimirlo aquí. Último READ seguro:password_established=false/reset_records_remaining=1/
+api_access_token_count=0. A las18:00CDMX el enlace seguía vigente hasta18:49.
+Reporte opaco .artifacts/server-private-api-20261109/private-api-verification-
+20261109.json; metadata sin secretos. Último estado y expiry en cortes siguientes;
+si responde que terminó, consultar booleans de cuenta/consumo, no password/hash.
+
 ## Checkpoint de conectividad privada y cliente — 2026-11-09
 
 Conectividad privada y configuración Desktop completadas/verificadas. Transporte

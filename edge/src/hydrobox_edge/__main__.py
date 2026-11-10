@@ -5,13 +5,14 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import signal
 import sys
 
 from .bootstrap import bootstrap_resources
 from .composition import compose_simulated_runtime
-from .config import EdgeConfig
-from .domain.errors import EdgeError
+from .config import EdgeConfig, Environment
+from .domain.errors import ConfigurationError, EdgeError
 from .observability import diagnostics_document, trace_document
 
 
@@ -34,6 +35,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--run", action="store_true",
         help="run only the currently implemented fake/disabled adapters",
     )
+    mode.add_argument(
+        "--run-local-recovery", action="store_true",
+        help="run the existing local recovery service with all transports disabled (preparation only)",
+    )
     parser.add_argument(
         "--limit",
         type=int,
@@ -52,7 +57,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.check_config:
             print(json.dumps({"status": "ok", "environment": config.environment.value}))
             return 0
-        if args.run:
+        if args.run or args.run_local_recovery:
+            if args.run_local_recovery:
+                validate_local_recovery_profile(config)
             try:
                 return asyncio.run(run_configured(config))
             except KeyboardInterrupt:
@@ -102,6 +109,24 @@ def main(argv: list[str] | None = None) -> int:
     except (EdgeError, ValueError) as error:
         print(f"startup rejected: {type(error).__name__}", file=sys.stderr)
         return 2
+
+
+def validate_local_recovery_profile(config: EdgeConfig) -> None:
+    """Admit a preparation service, never physical, fake or central transports.
+
+    This does not relax production configuration or provision a credential. It
+    uses the same store/owner/IPC as --run, under a distinct Linux service UID.
+    Validation finishes before bootstrap can create/open SQLite.
+    """
+    if (sys.platform != "linux" or os.geteuid() == 0
+            or config.environment not in {Environment.TEST, Environment.DEVELOPMENT}
+            or any(value != "disabled" for value in
+                   (config.serial_adapter, config.message_bus_adapter, config.central_api_adapter))
+            or config.local_read is None or config.local_admin is None
+            or os.geteuid() in config.local_read.allowed_uids
+            or config.local_camera_auth is not None
+            or config.database_path != config.state_dir / "edge.sqlite3"):
+        raise ConfigurationError("local recovery preparation profile is not admissible")
 
 
 async def run_configured(config: EdgeConfig, stop: asyncio.Event | None = None) -> int:
