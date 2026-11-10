@@ -127,6 +127,32 @@ class LocalDecoderTests(unittest.TestCase):
         self.assertEqual(self.factory.call_count, 2)
         self.assertEqual(self.decoder.frames.take(), (RGB, 'live'))
 
+    def test_independent_gap_replacement_preserves_only_old_rgb_deadline_during_decode(self):
+        self.decoder.feed(0, NOW, IDR, valid_until=.7)
+        def decode(_payload):
+            self.assertEqual(self.decoder.frames.state, 'live')
+            self.assertEqual(self.decoder.frames._valid_until, .7)
+            return RGB
+        self.backend.decode.side_effect = decode
+        self.time.monotonic = .1
+        self.time.utc = NOW+timedelta(milliseconds=100)
+        self.decoder.feed(3, NOW+timedelta(milliseconds=100), IDR, valid_until=.9)
+        self.assertEqual(self.decoder.frames.take(), (RGB, 'live'))
+        self.assertEqual(self.decoder.frames._valid_until, .9)
+
+    def test_preserved_rgb_expires_at_old_deadline_and_bad_idr_clears_it(self):
+        self.decoder.feed(0, NOW, IDR, valid_until=.7)
+        def decode(_payload):
+            self.time.monotonic = .71
+            self.assertEqual(self.decoder.frames.take(), (None, 'expired'))
+            raise CameraAPIError('invalid_response')
+        self.backend.decode.side_effect = decode
+        self.time.monotonic = .1
+        self.time.utc = NOW+timedelta(milliseconds=100)
+        self.decoder.feed(3, NOW+timedelta(milliseconds=100), IDR, valid_until=.9)
+        self.assertIsNone(self.decoder.frames.take()[0])
+        self.assertTrue(self.decoder.waiting_for_keyframe)
+
     def test_duplicates_and_older_packets_cannot_feed_or_rewind_context(self):
         self.feed(10)
         self.feed(10, P_FRAME)

@@ -1,5 +1,29 @@
 # Cuadros independientes en la cámara local
 
+## Resultado visual posterior y segunda corrección preparada
+
+El propietario NO aceptó el primer perfil: aunque duraba más la imagen, seguía
+viendo un parpadeo cada5–6segundos y calidad muy baja. Los contadores posteriores
+a feed no observaban el borrado temporal dentro de decode; cero live→wait al
+terminar feed no equivalía a continuidad en Qt. Conservar esa limitación de la
+medición y la evaluación negativa, sin declarar solucionada la cámara.
+
+La corrección local siguiente mantiene1280x720/30fps y AUs independientes, con
+bitrate objetivo8000kbit/s para evitar la pérdida de calidad del objetivo1500.
+En Desktop, al recibir SPS/PPS+IDR completo tras una discontinuidad, reinicia las
+referencias conservando únicamente el RGB anterior con SUdeadline intacto, hasta
+validar y publicar el nuevo. No extiende la vida de una imagen mediante metadata.
+El vencimiento, stop, error de decode, corrupción o un AU dependiente retiran la
+imagen con el comportamiento previo. Esto evita el intervalo vacío observable
+entre invalidate y put; la misma regla sirve al login normal y recuperación.
+
+Dos casos nuevos verifican la imagen ydeadline antiguos durante decode, su
+caducidad original antes de obtener otroRGB y borrado de IDRcorrupto. Resultado:
+35Windows y38Linux incluyendo3Main/Unix/PyAV/Qt PASS;13GstMJPEG/NV12 PASS. Fixture
+regenerado con el nuevo grafo. CI propia/despliegue y calidad VISUAL pendientes.
+El nuevo objetivo de bitrate requiere medir recursos y calidad en Jetson; las
+mediciones1500 anteriores no acreditan ese perfil.
+
 ## Problema observado el 10 de noviembre de 2026
 
 El propietario confirmó vídeo al reabrir Desktop con login normal, pero reportó
@@ -49,8 +73,7 @@ antigüedad de entrada con la misma sesión, además de la aceptación visual.
   cierre nativo y colas acotadas.
 - Main/Unix/H264/PyAV/Qt:3E2E Linux PASS, con revocación, reconexión y logout.
 
-CI propia y validación física aún pendientes al preparar este documento. Después
-de CI verde, instalar una release root-owned SOLO del proceso cámara, conservando
+El plan previo exigía, después de CI verde, una release root-owned SOLO del proceso cámara, conservando
 Desktop4ff, Core905, SDK, configuración y credenciales. Comparar las113fuentes
 contra8cefa42: solo debe cambiar gstreamer_capture.py. Guardar source.conf y estado
 previos en un backup exclusivo; rollback restaura esa fuente y reinicia solo
@@ -61,3 +84,38 @@ de sus contadores justo antes de reiniciar cámara y otra tras al menos30seg de
 vídeo recuperado; comparar diferencias, sin inferir vídeo humano por active.
 Pedir confirmación visual. #27 permanece abierta; medios remotos y Nano/HIL no
 quedan aceptados por este ajuste.
+
+## Resultado aplicado
+
+Fuente368923e651ea4bc0eade01844321aacbc2281df1, CI Package42892255938 SUCCESS
+amd64/arm64 y Ecosystem42892255858 SUCCESS; evidencia descargada confirma los9
+pasos y el SHA. Actualizada únicamente la fuente de cámara, tras comparar113
+archivos con8cefa42: gstreamer_capture.py es el único archivo distinto.
+CámaraPID14766/start52571482262/NRestarts0/active; CorePID5736/start4264704825 y
+current905 permanecen iguales. Hashes de configuración, Desktop4ff y1420archivos
+del SDK preservados. Backup exclusivo
+`/root/hydrobox-camera-independent-20261110-368923e` con source.conf anterior,
+pre-counters.json, result.json, service.log y post-measurement.json. No repetir
+el helper, ya completado con resultado passed.
+
+| Medición en la misma aplicación de diagnóstico | Anterior,30.025s | Nueva,30.028s |
+| --- | ---: | ---: |
+| AUs recibidas | 768 | 754 |
+| Saltos de secuencia | 33 | 38 |
+| AUs en espera de IDR tras procesarlas | 497 | 0 |
+| Transiciones live→wait tras procesar | 13 | 0 |
+| Permisos vencidos al llegar | 0 | 0 |
+| Decode superior a33ms | 0 | 0 |
+| CPU de cámara, porcentaje de un núcleo | 49.86% | 49.95% |
+| RSS de cámara, fotografía enKiB | 109660 | 61524 |
+
+En esta muestra desaparece la espera de referencias aunque siguen los descartes.
+La CPU observada es comparable. Las mediciones RSS pertenecen a procesos con
+distinta antigüedad: no demuestran una reducción causal de memoria. Los contadores
+de entrada/salida rodean decode; una AU puede cruzar el borde de la muestra.
+No equivalen a cuadros efectivamente pintados ni acreditan30fps sostenidos.
+
+Falta confirmación visual del propietario durante al menos un minuto en login
+normal, y después en recuperación. Tras el reinicio, el observador volvió a
+contabilizar AUs decodificadas. La continuidad visual y ausencia de parpadeo
+requieren la respuesta del dueño.

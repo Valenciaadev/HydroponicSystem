@@ -19,6 +19,12 @@ duplicada por Laravel+Nginx, rechazada por parser4ff. Fix8cefa42,28Linux incluye
 TLS/Unix reales PASS yCI propia Package42884590039/Ecosystem42884589798 SUCCESS.
 Aplicado SOLOcámara8cefa42/PID13471, Core5736 yDesktop4ff/SDK conservados. Nueva
 aceptación humana normal sigue pendiente; no marcar vídeo ni reconexión aprobados.
+Después el dueño confirmó vídeo al REABRIR normal, pero reportó parpadeo~1s
+también en recovery. Medición diagnosticó cadena H264 rota por descartes. Perfil
+independiente368923e, CI propia42892255938/42892255858 SUCCESS, aplicado SOLOcámara
+PID14766; Core5736/Desktop4ff/SDK intactos. Comparación30s:497→0esperasIDR y13→0
+live-to-wait; CPU≈50%UNnúcleo. Aceptación VISUAL de estabilidad normal/recovery
+pendiente. Ver DESKTOP_CAMERA_INDEPENDENT_FRAMES; no confundir counters con GUI.
 No cerrar A15/A17/#27 ni asumir distribución remota Web/Mobile por este avance.
 
 ## Aceptación física de cámara local — 2026-11-10

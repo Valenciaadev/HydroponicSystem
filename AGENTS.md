@@ -1,4 +1,26 @@
-ACTUAL10nov: diagnóstico GUI recogido: en56s/1511AUs hubo70gaps y839esperasIDR,
+ACTUAL10nov: dueño RECHAZA calidad/estabilidad368 (blankcada5–6s/calidadhorrible).
+Segundo fix LOCAL: bitrate8000/caps720p30 iguales ydecoderpreservaRGB SOLOal
+reemplazar SPS/PPS+IDR completo, condeadlineRGBoriginal sin extensión. Guards
+error/stop/expiración/Pframe intactos.35Win/38Linux incl3MainE2E y13Gst PASS.
+CURRENT_STATE/diseño registranfallosanteriores ymediciónincompleta deUI. AÚN no
+commit/push/CI nuevo niinstalación. Instalado368/14766/Desktop4ff/Core5736.
+SSHs cerrados. Próximo publicar/verificarCI yDEBARM+fuente cámara conrollback;
+pedir cerrar SOLODesktop antesreinstalar cuando estélisto. Permiso vigente.
+Cuota76%5h/12%sem, regla90 sigueactiva; no consumirreservaniusar excepciónvieja.
+
+HISTÓRICO10nov: perfil independiente368923e YA instalado SOLOcámara, resultpassed.
+CI Package42892255938 ambas/Ecosystem42892255858 SUCCESS,9pasosverificados.
+CámaraPID14766/start52571482262/NRestarts0/active; Core5736/current905 yDesktop4ff/
+config/SDK1420 intactos. Backup/root/hydrobox-camera-independent-20261110-368923e
+YAexiste: NOrepetirhelper; pre-counters/post-measurement/source.conf/result allí.
+Después30s:754AU/38gaps/0esperasIDR/0live-to-wait,CPU49.95%UNnúcleo. Antes:
+768AU/33gaps/497esperas/13live-to-wait,CPU49.86%. Decodificador/TTL/colas intactos.
+Aceptación VISUAL normal yrecovery todavía pendiente; pregunta async enviada al
+dueño para observar1min enMISMAventana. Observador temporal no cambia imágenes.
+SSH80550 ytodoswatchers cerrados exit0. CURRENT_STATE detalla evidencia antes
+de continuar; no atribuir30fps/piloto ni esperar aprobación de push ordinario.
+
+HISTÓRICO10nov: diagnóstico GUI recogido: en56s/1511AUs hubo70gaps y839esperasIDR,
 34transiciones live→wait,0permisos vencidos al llegar. Problema de cadenaH264
 con colas1/drop ykeyint30 confirmado; no atribuir USB sin prueba eléctrica.
 Fix LOCAL keyint1/SPS-PPS-IDR porAU, sin relajar decoder/TTL/colas/contratos.

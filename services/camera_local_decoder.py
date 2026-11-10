@@ -105,11 +105,12 @@ class LocalH264Decoder:
         elif self._worker != current:
             raise CameraAPIError('conflict')
 
-    def _reset(self):
+    def _reset(self, *, preserve_frame=False):
         # Dropping the context discards buffered native frames; never decode(None).
         self._backend = None
         self._waiting = True
-        self.frames.invalidate()
+        if not preserve_frame:
+            self.frames.invalidate()
 
     def feed(self, sequence, captured_at, payload, *, valid_until=None):
         self._require_worker()
@@ -139,13 +140,18 @@ class LocalH264Decoder:
             raise CameraAPIError('invalid_response')
         capture_gap = (None if self._last_capture is None
                        else (captured_at - self._last_capture).total_seconds())
-        if ((self._last_sequence is not None and sequence != self._last_sequence + 1)
-                or (capture_gap is not None and not 0 <= capture_gap <= MAX_FRAME_GAP_SECONDS)):
-            self._reset()
+        discontinuity = ((self._last_sequence is not None and sequence != self._last_sequence + 1)
+                         or (capture_gap is not None and not 0 <= capture_gap <= MAX_FRAME_GAP_SECONDS))
         self._last_sequence = sequence
         self._last_capture = captured_at
         try:
             kinds = _nal_types(payload)
+            if discontinuity:
+                independent = 5 in kinds and {7, 8}.issubset(kinds[:kinds.index(5)])
+                # A complete independent AU can replace the old image atomically.
+                # Its decode must not create a blank UI poll. Keep ONLY the old
+                # frame's existing deadline; any error/stop still clears it.
+                self._reset(preserve_frame=independent)
             if self._waiting:
                 if 5 not in kinds or not {7, 8}.issubset(kinds[:kinds.index(5)]):
                     return None

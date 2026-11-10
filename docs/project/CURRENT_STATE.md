@@ -1,3 +1,114 @@
+## Dueño rechaza calidad/estabilidad de368; segunda corrección local probada — 2026-11-10
+
+RespuestaGUI: imagen dura más pero aún parpadea cada5–6s y«resolución horrible».
+NOaceptar368 visualmente ni interpretar0live-to-wait despuésfeed como0blankQt:
+reset invalidaRGBdurantedecode, antesde que contador registreoutcome. Perfil
+independiente1500 sacrifica calidad a720p; resolucióncaps no cambió.
+
+Cambios LOCALES: objetivo8000kbit/s manteniendo720p30/H264/IDRporAU/cola1;
+LocalH264Decoder._reset(preserve_frame=...) SOLO paraSPS/PPS+IDR completo después
+discontinuidad. ConservaRGBanterior ySUdeadline original mientras decodifica el
+nuevo. No extiende lease por metadata; error/stop/corrupción/Pframe/discontinuidad
+dependiente siguen limpiando. Dospruebas nuevas verifican estado durante decode,
+deadlineoriginal, expiración antes nuevoRGB yerrorcorrupto. Mainrevocación1sPASS.
+
+35Windows PASS1.072s;38Linux (incluye3E2E Main/Unix/PyAV/Qt) PASS14.040s;
+13GstMJPEG/NV12 PASS3.931s. Logs.artifacts/camera-quality-{decoder-windows-final,
+native-final,gst-final}.log. Intentos previos detectaronfixturehash viejo yreloj
+UTC incoherente de nuevasfixtures; corregidos sin debilitar guards. No atribuir
+esos intentos a éxito. Fixture real sintético regenerado a8Mbit, hashgrafo vigente.
+
+Instalaciónactual aún368/cámara14766/Desktop4ff; ninguna actualización más aplicada.
+SSH80550 cerradoexit0. Docs delresultado368 yesta revisión aúnlocales sincommit.
+Próximo commit/pushordinario/CI propia; luego preparar DEBARMnuevo ysourceSOLOcámara
+conrollback4ff/368 yconfig/SDK/Corepreservados. Esta vez requiere cerrar Desktop
+para reinstalar (nuevo decoder), pedir solo ese estado cuando paquete listo.
+Permiso específico de despliegue/corrección vigente; no pedirpush/deploy otra vez.
+Calidad/continuidad todavía requieren aceptaciónhumana. Cuota76%5h/12%sem usada;
+si>=80 consultarfrecuente, al90 checkpoint yparar según regla deldueño. No excepción.
+Web/infra ajeno intacto. #27 abierta.
+
+## Histórico: Perfil independiente368923e instalado: esperaIDR0 en30s; GUI pendiente — 2026-11-10
+
+Helper terminóUNAvez complete/passed. Backup
+`/root/hydrobox-camera-independent-20261110-368923e` YAexiste; NOrepetir.
+Fuente368923e SOLOcámara, PID14766/start
+52571482262/NRestarts0/active, Core5736/start4264704825/current905 intacto.
+113hashes verificados yconfig/Desktopmain4ff/SDK1420 iguales. CI propia
+Package42892255938/Ecosystem42892255858 SUCCESS; evidencia9pasos passed.
+Watchers74117/26569 terminados exit0, SCP19039exit0.
+
+Ventana física posterior30.028s:754AUs/38seqgaps/39capturegaps>50ms,0esperasIDR,
+0live-to-wait,0expired-on-arrival/after-feed,0decode>33ms. Live-after-feed755:
+input/outcome se incrementan a ambos lados de decode, una AU puede cruzar borde
+entre snapshots; no tratarlo como número exacto de cuadros presentados.
+CPU49.95%deUNnúcleo/RSS61524KiB, decode5594.530ms acumulados. Antes30.025s:
+768AUs/33gaps/497esperas/13live-to-wait; CPU49.86%/RSS109660KiB. Comparación
+acredita eliminar espera de referencias en esta muestra; no 30fps sostenidos,
+calidad visual ni capacidad multicámara. RSS es fotografía de procesos con
+uptime diferente, NO atribuir reducción causal de memoria al arreglo.
+
+Evidencia local.artifacts/camera-independent-installed-result.json yreporteJetson
+~/Projects/camera-cadence-after-steady.json600. Pregunta async enviada al dueño
+para observar1min en MISMAventana/loginNORMAL yreportar continuidad/parpadeo.
+Aceptación visual todavía PENDIENTE, luego probarrecovery ysalir delobservador
+volviendo al menú normal. No leer/password ni tocarCore/SDK/API por este check.
+Medición guardada además en backup/post-measurement.json600. Core5736/cámara14766
+active/NRestarts0 comprobados de nuevo; no cambios adicionales de configuración.
+SSH80550 cerrada exit0; sinmedición ni comandos en vuelo.
+Guardar resultados/docs antespush; #27 sigueabierta yWeb/infra ajeno intacto.
+
+## Perfil independiente368923e YA aplicado; medición posterior EN CURSO — 2026-11-10
+
+HelperUNAvez complete/passed; backup/root/hydrobox-camera-independent-20261110-368923e
+YAexiste consource.conf8cefa42/pre-counters.json/result.json/service.log. NOrepetir.
+FuenteSOLOcámara368923e, PID14766/start52571482262/NRestarts0/active. Core5736/
+start4264704825/current905 preservado; Desktop4ff/config/SDK1420 iguales.
+113fuentes verificadas, cambia solo gstreamer_capture.py. CI ambasgreen/evidencia9PASS.
+
+SSH80550 ABIERTA con Python de observación en ejecución (sleep5+30s), sin cambios
+adicionales. No enviarotrocomando hasta terminar. Escribirá reporte600
+~/Projects/camera-cadence-after-steady.json yJSONstdout. Baseline30s anterior
+~/Projects/camera-cadence-before-steady.json:768AU/497esperas/13live-to-wait,
+49.86%UNnúcleo/RSS109660KiB. Noatribuir mejorahastaresultados ypruebaGUI.
+Después preguntar estabilidadhumana loginNORMAL/recovery sin cerrar ni resetear
+credenciales; mantener backup y no tocarSDK/Core/servidor. TodoswatchersCI cerrados.
+
+## Perfil368923e TODA CI verde; preparar aplicación UNAvez — 2026-11-10
+
+Package42892255938 SUCCESS ambasarquitecturas yEcosystem42892255858 SUCCESS.
+Evidencia descargadaen.artifacts/camera-independent-368923e-evidence confirma
+SHA368923e651ea4bc0eade01844321aacbc2281df1 y9pasos passed; resultadosfinalesJSON
+preservados. SSH80550 abierta, fuente física todavía8cefa42/PID13471/Core5736.
+Stage yhelper ya verificados, falta metadataCIpassed yhelper--apply-approved.
+Backup/root/hydrobox-camera-independent-20261110-368923e aún NOcreado. Helper
+crearábackup/pre-counters yactualizaráSOLOsource.conf/cámara. NO repetir trasbackup;
+consultarresult siinterrupción. Trascompletar, esperararranque/medir30s comparar
+baseline30s anterior ypediraceptación visual. No cambiarDesktop/Core/auth/SDK.
+
+## Perfil independiente368923e publicado; CI en progreso y baseline guardada — 2026-11-10
+
+SHA368923e651ea4bc0eade01844321aacbc2281df1 publicado origin/feature/db-v2,
+ls-remote exacto. CI propia Ecosystem42892255858/Package42892255938 en progreso;
+watchers74117/26569 conlogs.artifacts/camera-independent-*-watch.log. No verde aún.
+FuenteZIP.artifacts/camera-independent-368923e.zip SHA256
+`9d0d7847dfd37eae9a91a5d5afd14910c1df6e3d76067c22bcf2d54c5a8bec8f`.
+Manifiesto113fuentes; único cambio contra8cefa42:gstreamer_capture.py.
+Helper.artifacts/apply-camera-independent-368923e.py yfuente transferidos
+SCP19039exit0/stageJetson verificado, aún SINaplicar. HelperSHA256
+`922aa070d62fb22c5e7714ca4a73738a5745fe85c2c78138a57524b7e2cd2387`;
+backup exclusivo/root/hydrobox-camera-independent-20261110-368923e NOexiste.
+Guardas CI/SHA/Core5736/cámara13471/preimágenes113/config/SDK1420, rollbackfuente8;
+antes de cambios comprueba observadorGUI vivo y guarda pre-counters.json.
+
+Medición física30.025s conperfilANTERIOR:768AUs/33gaps/497esperasIDR/13live-to-wait,
+0expired-on-arrival, decoder2184.945ms acumulados; cámara49.86%deUNnúcleo yRSS109660KiB.
+Reportesafe local.artifacts/camera-cadence-before-steady.json yJetson
+~/Projects/camera-cadence-before-steady.json600. Solo contadores, no imágenes.
+App diagnóstica sigue abierta por dueño, SSH80550 abierta sin comando en vuelo.
+Próximo transferirstage/helper, esperarCIverde, metadataCIpassed/aplicarUNAvez,
+medir≥30s recuperado ypreguntarvisual. No tocarDesktop/Core/SDK/auth/servidor.
+
 ## Parpadeo medido: fix local de AUs independientes verificado — 2026-11-10
 
 Dueño respondió «Diagnóstico abierto». SSH80550 ABIERTA; se recogieron contadores

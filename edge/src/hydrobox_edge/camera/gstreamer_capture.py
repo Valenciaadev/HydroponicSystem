@@ -18,7 +18,7 @@ PIPELINE = (
     'v4l2src name=capture_src do-timestamp=true ! '
     'image/jpeg,width=1280,height=720,framerate=30/1 ! jpegdec ! videoconvert ! '
     'video/x-raw,format=I420 ! x264enc tune=zerolatency speed-preset=ultrafast '
-    'bitrate=1500 key-int-max=1 byte-stream=true ! h264parse config-interval=-1 ! '
+    'bitrate=8000 key-int-max=1 byte-stream=true ! h264parse config-interval=-1 ! '
     'video/x-h264,profile=constrained-baseline,stream-format=byte-stream,alignment=au ! '
     'appsink name=capture_sink emit-signals=false max-buffers=1 drop=true wait-on-eos=false sync=false'
 )

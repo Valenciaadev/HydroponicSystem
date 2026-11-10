@@ -19,6 +19,11 @@ La primera prueba humana normal reportó imagen ausente. Se reprodujo el rechazo
 de nosniff duplicado por Laravel+Nginx; fix8cefa42 con28Linux/TLS/Unix yCI propia
 verde Package42884590039/Ecosystem42884589798. Ya aplicado SOLOcámara/PID13471,
 Core5736 yDesktop4ff/SDK conservados. Segunda prueba GUI pendiente, no aceptación.
+El dueño confirmó después vídeo al reabrir normal, con parpadeo también en recovery.
+Diagnóstico y fix independiente368923e yaaplicado SOLOcámara/PID14766 trasCI verde
+Package42892255938/Ecosystem42892255858. En30s, esperasIDR497→0 ylive-to-wait13→0
+con descartes aún presentes; Core/Desktop/SDK conservados. Confirmación VISUAL
+de estabilidad normal/recovery todavía pendiente; no cerrar aceptación por contadores.
 Core/SDK/password/SQLite/DeviceAllow intactos. Web/Mobile vídeo remoto y Nano/HIL
 siguen pendientes; #27 abierta, A19–A21 después de Desktop.
 
