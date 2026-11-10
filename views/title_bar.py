@@ -18,8 +18,10 @@ class TitleBar(QWidget):
         super().__init__(parent)
         self.parent_window = parent
         self.drag_position = None
+        self._native_drag = False
 
         self.setFixedHeight(height)
+        self.setCursor(Qt.OpenHandCursor)
         # The host dialog owns the surface color. Keeping the title bar
         # transparent prevents a second, mismatched strip above themed dialogs.
         self.setStyleSheet("background-color: transparent; color: white;")
@@ -30,6 +32,7 @@ class TitleBar(QWidget):
         layout.setAlignment(Qt.AlignVCenter)
 
         title_label = QLabel("Sistema Hidropónico")
+        title_label.setAttribute(Qt.WA_TransparentForMouseEvents, True)
         title_label.setStyleSheet("font-size: 14px; background: transparent;")
         layout.addWidget(title_label)
 
@@ -58,6 +61,8 @@ class TitleBar(QWidget):
 
     def _create_window_button(self, icon_path, icon_size, callback):
         button = QPushButton("")
+        # Window actions must never become a dialog's implicit Enter action.
+        button.setAutoDefault(False)
         button.setObjectName("TitleBarWindowButton")
         button.setIcon(QIcon(icon_path))
         button.setIconSize(icon_size)
@@ -86,9 +91,21 @@ class TitleBar(QWidget):
             self.drag_position = (
                 event.globalPos() - self.parent_window.frameGeometry().topLeft()
             )
+            self.setCursor(Qt.ClosedHandCursor)
+            handle = self.parent_window.windowHandle()
+            start_move = getattr(handle, 'startSystemMove', None)
+            self._native_drag = bool(start_move()) if callable(start_move) else False
             event.accept()
 
     def mouseMoveEvent(self, event):
-        if event.buttons() == Qt.LeftButton and self.drag_position is not None:
-            self.parent_window.move(event.globalPos() - self.drag_position)
+        if event.buttons() & Qt.LeftButton and self.drag_position is not None:
+            if not self._native_drag:
+                self.parent_window.move(event.globalPos() - self.drag_position)
+            event.accept()
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self.drag_position = None
+            self._native_drag = False
+            self.setCursor(Qt.OpenHandCursor)
             event.accept()

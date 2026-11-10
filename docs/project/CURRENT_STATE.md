@@ -1,5 +1,113 @@
 # HydroBox — Estado actual
 
+## Corrección de ingreso local en curso — 2026-11-09
+
+Dueño reportó que Enter/clic devuelve de recuperación al login API «Inicio de
+sesión cancelado», ventana auxiliar detrás, no poder mover ambas formas y exceso
+de texto. Pidió botón «Recuperación local». Esto NO acepta GUI local, aunque
+credencial/status/peer anteriores sí están verificados. No resetear contraseña
+ni repetir instalación Edge/grupos/Ubuntu logout por este reporte sin evidencia.
+
+Repro sintética REAL Qt/tema/API+local: TitleBar close era default/autoDefault,
+Enter genera Close/Hide/retired y vuelve API. Mouse en ese contraste permanecía
+activo; no fingir que se reprodujo también ese caso. Tras fix ambos QTest pasan,
+una sesión/login local y lectura automática. Defaults de ventana false; Acceder
+es default explícito, se elimina retornoPressed→click duplicado. Dueño oculto
+antes de crear forma evita segundo modal visible; mensajes de acceso nuevos
+limpian cancelado previo. TitleBar etiqueta transparente/native startSystemMove
+y fallback manual/release; no autoDefault en acciones de ventana. Local login
+480×260 y solo texto necesario, botón renombrado, sin ACK técnico en feedback.
+DESKTOP_RECOVERY_LOGIN_INTERACTION documenta alcance, pruebas y límites.
+
+Cinco regresiones nuevas sin duplicar TestCase importado; focales96 Windows
+PASS42.932s/Linux PASS60.723s. Presentación final:24 Windows PASS4.093s y206
+Linux PASS23.161s. Regresión amplia oficial no-DB Windows2318 PASS458.686s
+(skipped1). Linux2318 terminó con2 fallos/6 errores/skipped11: TODOS faltaban
+requirements/* o scripts/render-desktop-ux.py en snapshot de laboratorio; no
+fallos de producto. Se añadieron SOLO esas carpetas al harness ignorado y se
+repitieron módulos afectados junto a ingreso final:206 PASS citados. No afirmar
+2318 verdes Linux. Logs root/final bajo .artifacts/recovery-login-*-20261109.log.
+Render6 finales sintéticos UbuntuQt HydroBox100/Grafito125 revisados: sin
+recorte de login/lecturas ni dueño auxiliar, Return abre una sola sesión.
+
+Producto listo para commit/push autorizado; CI/paquete ARM64 propios pendientes.
+Jetson sigue d8afdc3; API/Edge/SDK/config intactos. SSH5951 abierta para verificar
+servicio/lock antes de actualizar SOLO Desktop. Conservar rollback d8 y no matar
+sesión Ubuntu/procesos; si app abierta pedir cerrar únicamente HydroBox.
+Aceptación real Enter/clic/arrastre sigue pendiente después de instalar .deb
+verificado por SHA. #27 abierta, no habilitar serial/cámara/MQTT/API de Edge.
+Última cuota27% usado5h/18% semanal; consultar antes push. No pedir contraseña.
+
+## Desktop local configurado; pendiente prueba gráfica del propietario — 2026-11-09
+
+Contraseña local establecida por dueño y status REAL provisioned=true. No leer
+hash/password, repetir init/rotate ni volver a solicitar instalación. Helper
+b1103e49 ejecutado como fkppl tras checksum PASS: añadió SOLO dos variables
+HYDROBOX_LOCAL_READ_SOCKET=/run/hydrobox-edge-read/read.sock y
+HYDROBOX_LOCAL_READ_SERVER_UID=993. Conserva bytes API/resto de config y backup
+600 ~/.config/hydrobox/desktop.env.before-local-recovery-20261109. File600,
+parent700/owner1000. Cámara local NO configurada; launcher y SDK intactos.
+Resumen REAL instalado api=valid/local=valid/camera_local=false/mode0o600.
+Cliente INSTALADO probó peer993 sin password/RPC; no aceptación de login humano
+por ese probe. Edge continúa active/enabled, sin transports/hardware.
+
+Grupo994 presente en SSH nueva, ausente en GNOME actual. Pregunta async ENVIADA:
+guardar trabajo/cerrar HydroBox, cerrar sesión UBUNTU y volver a entrar sin
+reiniciar, abrir menú HydroBox, elegir «Recuperación local en esta Jetson», usar
+la contraseña local privada. Confirmar vista o mensaje, nunca password. «Sin
+lectura» esperado porque Arduino sigue disabled. NO ejecutar logout/reboot/UI
+por agente ni forzar DISPLAY. Esperar respuesta del dueño antes de dar GUI/login
+local por aceptados. No detener Edge al handoff ni cambiar API normal.
+
+SSH99386 CERRADA exit0; SCP67615 terminó exit0. Sin sesiones/comandos/tests/CI
+propios en ejecución. Fix9ff2e9d CI42741848894 COMPLETED SUCCESS; artefacto
+estructurado descargado en .artifacts/edge-local-service/ci-9ff2e9d. Solo helper
+operativo ignorado y docs cambian en esta unidad; no tests producto repetidos,
+paquetes/SDK/firmware/DBbackend/cámara activados. Próximo: GUI local, verificar
+que servicio siga activo tras cambio de sesión, después preparación/permiso de
+cámara real; Nano/wiring siguen esperando inventario. A19–A21 después Desktop.
+No push documental recursivo: incluir estas pruebas en siguiente bloque normal.
+
+## Recuperación local aprovisionada y cliente comprobado — 2026-11-09
+
+Verificación REAL Jetson SSH99386: CLI status por IPC devuelve provisioned=true
+tras confirmación del dueño. No se solicitó/leyó contraseña/hash/SQLite directo.
+Socket lector ya existe UID993/GID994 modo660, padre750. Cliente INSTALADO
+UnixReadConnection verificó peer993/socket/path desde usuario fkppl, cerró sin
+enviar password/login/RPC. Nueva SSH contiene grupo994; GNOME actual NO (probe
+Groups del propio usuario, graphical-group-ready=0). Será necesario cerrar sesión
+Ubuntu y entrar otra vez; no hacerlo por SSH ni reiniciar/forzar DISPLAY.
+
+Helper configure-jetson-local.py preparado y ensayado aislado para preservar
+API/bytes/backup, idempotencia y conflicto; PASS. Solo añade READ_SOCKET/UID993,
+no cámara, y exige config600/parent700/owner1000. Fuente local ignorada
+.artifacts/edge-local-service/configure-jetson-local.py, SHA256
+b1103e496c9d9994f1dcc9503959bf6caa4b25936b635424527392fc4a59bbef.
+SCP67615 terminado exit0 a ~/Projects/configure-jetson-local-20261109.py;
+ejecución como fkppl tras SHA en curso. No reconfigurar API ni launcher/SDK.
+CI9ff2e9d42741848894 SUCCESS, no se requiere código nuevo para este par local.
+
+## Propietario confirma contraseña local — 2026-11-09
+
+Respuesta recibida «Contraseña local establecida, puedes continuar». No pedir,
+leer ni cambiar esa contraseña; verificar solo status por IPC y después añadir
+socket/UID a Desktop con backup, preservando API/SDK/launcher. CI del fix9ff2e9d
+Ecosystem42741848894 COMPLETED SUCCESS confirmado al reanudar. Cuota restaurada:
+0% usado5h/14% semanal. SSH Jetson99386 abierta para status/configuración; sin
+hardware, reinicio, init/rotate o nuevos permisos. Grupo994 requiere comprobar
+sesión gráfica actual antes de pedir prueba; no forzar logout ni DISPLAY.
+
+## Fix desplegado publicado — 2026-11-09
+
+9ff2e9d8f894cd30bd105a65ed871d8d8b427404 PUBLICADO origin/feature/db-v2,
+push exit0/ls-remote exacto. Guarda previa88% usado5h/14% semanal (12%/86%
+restante), no se alcanzó reserva10%. Unit Jetson coincidehashlocalya registrado;
+Python permanece9059798, ningún cambio de hardware. CI Ecosystem42741848894 in_progress, pendiente
+de comprobar, no verde por herencia. Mantener servicios activos y sesiones SSH
+cerradas. Esperar respuesta async «Contraseña local establecida» para status y
+configurar Desktop local preservando API. No repetir instalación/roles/init.
+Solo continuidad post-push queda local; incluir en siguiente bloque normal.
+
 ## Corte verificado antes de publicar fix de unit — 2026-11-09
 
 Jetson78237 CERRADA exit0; enabled y active confirmados. Hash unit desplegado

@@ -1,11 +1,19 @@
 # HydroBox Desktop — Continuidad para agentes
 
 Edge local YA instalado/activo en Jetson por autorización actual: UID993/GID993,
-grupo lector994, transports disabled, SQLite privado. Esperando contraseña local
-del dueño vía CLI sudo; no crear/leer/password por chat. API Desktop intacta.
+grupo lector994, transports disabled, SQLite privado. Dueño YA estableció contraseña
+local; statusprovisionedtrue. API+local Desktop válidos, backup600, sin cámara.
+Dueño reportó fallo GUI al acceder (Enter/clic), ventana detrás y arrastre.
+Fix local: TitleBar sin autoDefault, Acceder default, dueño oculto antes forma,
+login compacto y botón «Recuperación local». 2318 no-DB Windows PASS; Linux
+snapshot incompleto se corrige en harness,206 finales/módulos afectados PASS.
+No atribuir Linux2318 verde. Render6 revisado. Próximo push/CI/ARM64 y actualizar
+SOLO Desktop en Jetson, conservando API/local/SDK/Edge/password/rollback d8.
+No dar GUI real por aceptada antes de respuesta nueva; CURRENT_STATE exacto.
+No repetir init/rotate ni pedir contraseña. API Desktop/SDK/launcher intactos.
 PID1 real exigió corregir SGID y admin RuntimeDirectory: lector0750 grupo primario,
 admin /run/hydrobox-edge-admin/private/admin.sock con subdir0700. Mantener
-RestrictSUIDSGID=yes. Fix de unit/drop-in/test local aún requiere publicación/CI;
+RestrictSUIDSGID=yes. Fix9ff2e9d publicado/CI42741848894 SUCCESS;
 CURRENT_STATE conserva evidencias, sesiones, backups y pregunta async pendiente.
 
 Cámara local: candidato --run-local-preview/adapter local, dispositivo by-id y

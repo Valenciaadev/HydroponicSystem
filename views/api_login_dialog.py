@@ -57,7 +57,7 @@ class APILoginDialog(QDialog):
         self.recover_button.setToolTip("Abre la recuperación segura de la misma cuenta en el navegador.")
         self.recover_button.clicked.connect(self._recover_password)
         layout.addWidget(self.recover_button, alignment=Qt.AlignRight)
-        self.local_button = QPushButton("Recuperación local en esta Jetson")
+        self.local_button = QPushButton("Recuperación local")
         self.local_button.setAutoDefault(False)
         self.local_button.setProperty("variant", "outline")
         self.local_button.setVisible(local_available)

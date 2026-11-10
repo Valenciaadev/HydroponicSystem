@@ -79,7 +79,7 @@ class APIAuthenticationWindow(QDialog):
         self.retry.clicked.connect(self._initialize)
         self.retry.hide()
         layout.addWidget(self.retry)
-        self.local_button = QPushButton('Recuperación local en esta Jetson')
+        self.local_button = QPushButton('Recuperación local')
         self.local_button.setProperty('variant', 'outline')
         self.local_button.setVisible(local_config is not None)
         self.local_button.clicked.connect(self.open_local_recovery)
@@ -114,9 +114,11 @@ class APIAuthenticationWindow(QDialog):
                 self.status.setText('Falta configurar el acceso a HydroBox.\n'
                                     'Configura la conexión al servidor o el acceso local de esta Jetson '
                                     'para iniciar sesión.')
+                self.show()
                 return
             self.phase = 'local_available'
             self.status.setText('Acceso local configurado. Elige recuperación local para leer esta Jetson.')
+            self.show()
             return
         self.phase = 'initializing'
         self.retry.hide()
@@ -138,12 +140,17 @@ class APIAuthenticationWindow(QDialog):
                 self.phase = 'initialization_failed'
                 self.status.setText('No fue posible preparar el acceso seguro. No se abrió una sesión local.')
                 self.retry.show()
+                self.show()
         self._initializer.start(operation, ready, failed)
 
     def _show_login(self):
         self.phase = 'login'
         self.status.setText('Inicia sesión con la misma cuenta que en Web y Mobile.')
-        self.show()
+        if not self.login_controller.busy and self.session.principal is None:
+            self.login_controller.message = 'Usa la misma cuenta que en Web y Mobile.'
+        # The lifecycle owner is not another user-facing login window. Hide it
+        # BEFORE constructing the child, never by hiding an active local viewer.
+        self.hide()
         dialog = self.login_dialog = APILoginDialog(self.login_controller, self,
                                                    local_available=self.local_config is not None)
         dialog.accepted.connect(self._login_accepted)
@@ -165,6 +172,7 @@ class APIAuthenticationWindow(QDialog):
             self._dispose_login()
         self.retry.hide()
         self.status.setText('Recuperación local de solo lectura; la sesión API no está iniciada.')
+        self.hide()
         self.local_controller = LocalReadController(self.local_config,
             client_factory=self._local_client_factory, parent=self)
         self.local_dialog = LocalReadDialog(self.local_controller, self)

@@ -1,7 +1,9 @@
 # Jetson: candidato de servicio Edge para recuperación local
 
 Fecha: 2026-11-09. Perfil Core instalado y activo en Jetson, con transportes
-deshabilitados; contraseña local del propietario pendiente. Cámara no activada.
+deshabilitados; contraseña local establecida y verificada por status IPC. Desktop
+API/local configurado con copia; prueba gráfica pendiente de nueva sesión Ubuntu
+para cargar el grupo lector. Cámara no activada.
 El resto del documento conserva la receta y límites del candidato revisado.
 
 ## Resultado y límite del perfil

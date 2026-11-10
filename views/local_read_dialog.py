@@ -4,7 +4,7 @@ from PyQt5.QtGui import QImage, QPixmap
 from PyQt5.QtWidgets import (QAbstractItemView, QDialog, QFormLayout, QHBoxLayout,
     QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QHeaderView, QWidget, QComboBox, QSizePolicy)
 
-from views.display import available_screen_size
+from views.display import available_screen_size, center_on_available_screen
 from views.title_bar import TitleBar
 from views.ui_components import configure_modal_window
 
@@ -32,13 +32,9 @@ class LocalReadDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 12, 20, 20)
         layout.addWidget(TitleBar(self))
-        self.title = QLabel("Recuperación local — solo lectura")
+        self.title = QLabel("Recuperación local")
         self.title.setTextFormat(Qt.PlainText)
         layout.addWidget(self.title)
-        note = QLabel("Este acceso no usa Internet ni concede permisos de administrador Web.\n"
-                      "Cerrar esta pantalla no apaga el cultivo ni la cámara de otros usuarios.")
-        note.setWordWrap(True)
-        layout.addWidget(note)
         self.login_form = QLineEdit()
         self.login_form.setEchoMode(QLineEdit.Password)
         self.login_form.setMaxLength(512)  # UTF-16 widget length; service validates Unicode code points
@@ -52,9 +48,10 @@ class LocalReadDialog(QDialog):
         form.addRow("Contraseña local", self.login_form)
         login_layout.addLayout(form)
         self.submit = QPushButton("Acceder localmente")
+        self.submit.setAutoDefault(False)
+        self.submit.setDefault(True)
         self.submit.setProperty("variant", "outline")
         self.submit.clicked.connect(self._submit)
-        self.password.returnPressed.connect(self.submit.click)
         login_layout.addWidget(self.submit, alignment=Qt.AlignRight)
         layout.addWidget(self.login_area)
         self.feedback = QLabel()
@@ -136,13 +133,15 @@ class LocalReadDialog(QDialog):
         if active != self._active_layout:
             self._active_layout = active
             size = available_screen_size(self.parentWidget())
-            self.resize(min(1040, size.width() - 40),
-                        min(740 if active else 360, size.height() - 40))
+            self.resize(min(1040 if active else 480, size.width() - 40),
+                        min(740 if active else 260, size.height() - 40))
+            center_on_available_screen(self)
         self.login_area.setVisible(not active)
         self.password.setEnabled(not self.controller.operation_busy)
         self.submit.setEnabled(not self.controller.busy and self.controller.phase != "closed")
         self.feedback.setText(self.controller.message)
-        self.title.setText('Recuperación local' if self.controller.control_available else 'Recuperación local — solo lectura')
+        self.feedback.setVisible(bool(self.controller.message))
+        self.title.setText('Recuperación local')
         self._render_control()
         if self.controller.camera is not None:
             self.camera_area.setVisible(active)
@@ -231,6 +230,8 @@ class LocalReadDialog(QDialog):
 
     def showEvent(self, event):
         super().showEvent(event)
+        if self.controller.phase not in ('active', 'closed'):
+            self.password.setFocus()
         if self.controller.camera is not None:
             self.controller.camera.set_visible(self.controller.phase == 'active' and not self._retired)
 

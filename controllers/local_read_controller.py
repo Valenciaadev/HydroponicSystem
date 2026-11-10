@@ -67,7 +67,7 @@ class LocalReadController(QObject):
             raise ValueError("Explicit local read settings required.")
         super().__init__(parent if parent is not None else QCoreApplication.instance())
         self.config, self._factory = config, client_factory
-        self.phase, self.message = "idle", "Usa la contraseña de recuperación de esta Jetson, no tu cuenta Web."
+        self.phase, self.message = "idle", ""
         self.principal = self.snapshot = None
         self.pending_command_uuid = self.last_command = None
         self._refresh_after_write = False
@@ -143,8 +143,8 @@ class LocalReadController(QObject):
             self._attempt = None
             self._client, self.principal = client, principal
             self.phase = 'active'
-            self.message = ('Acceso local con control manual. Actualización automática cada segundo.'
-                            if self.control_available else 'Acceso local de solo lectura. Actualización automática cada segundo.')
+            self.message = ('Acceso local con control manual.'
+                            if self.control_available else 'Acceso local de solo lectura.')
             self._poll.start()
             self.changed.emit()
 
@@ -171,7 +171,7 @@ class LocalReadController(QObject):
             self.snapshot = snapshot
             if snapshot.command is not None:
                 self.last_command = snapshot.command
-            self.message = "Lecturas locales actualizadas; el estado reportado no equivale a un ACK."
+            self.message = "Datos locales actualizados."
             self.changed.emit()
 
         def failed(error):
