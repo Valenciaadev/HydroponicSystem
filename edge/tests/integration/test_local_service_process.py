@@ -136,3 +136,49 @@ class LocalServiceProcessTests(unittest.TestCase):
             self.assertEqual(database.execute('SELECT COUNT(*) FROM journal WHERE event_type LIKE ?',
                                              ('command.%',)).fetchone()[0], 0)
         self.assertEqual((self.root/'state'/'edge.sqlite3').stat().st_mode & 0o777, 0o600)
+
+    def test_idle_camera_cli_stops_independently_without_loading_gstreamer(self):
+        camera_uid = 10004
+        auth_path, media_path = self.root/'auth'/'auth.sock', self.root/'media'/'preview.sock'
+        for path, uid in ((auth_path.parent, SERVICE_UID), (media_path.parent, camera_uid)):
+            path.mkdir()
+            os.chown(path, uid, SHARED_GID)
+            path.chmod(0o2750)
+        self.config.update(HYDROBOX_EDGE_LOCAL_CAMERA_AUTH_SOCKET=str(auth_path),
+                           HYDROBOX_EDGE_LOCAL_CAMERA_SERVICE_UID=str(camera_uid))
+        self.start_service()
+        admin = LocalAdminClient(self.admin_path, SERVICE_UID)
+        try:
+            self.assertIsNone(admin.status())
+            admin.provision(PASSWORD, expected_generation=None)
+        finally:
+            admin.close()
+        self.wait_for(auth_path.exists)
+        environment = {key: value for key, value in self.service_environment.items()
+                       if not key.startswith('HYDROBOX_')}
+        environment.update(HYDROBOX_CAMERA_ENABLED='true', HYDROBOX_CAMERA_ENVIRONMENT='test',
+            HYDROBOX_CAMERA_ADAPTER='local', HYDROBOX_CAMERA_SITE_ID='site_test',
+            HYDROBOX_CAMERA_DEVICE_ID='edge_test',
+            HYDROBOX_CAMERA_CAPTURE_DEVICE='/dev/v4l/by-id/hydrobox-test-must-not-exist',
+            HYDROBOX_CAMERA_LOCAL_PREVIEW_SOCKET=str(media_path),
+            HYDROBOX_CAMERA_LOCAL_VIEWER_UIDS=str(VIEWER_UID),
+            HYDROBOX_CAMERA_LOCAL_AUTH_SOCKET=str(auth_path),
+            HYDROBOX_CAMERA_LOCAL_AUTH_SERVER_UID=str(SERVICE_UID))
+        # Real CLI/event loop/signals. Deny GI so idle capture would fail the
+        # process if it tried to load GStreamer without an authenticated viewer.
+        command = "import sys; sys.modules['gi']=None; from hydrobox_edge.camera_main import main; sys.exit(main(['--run-local-preview']))"
+        camera = subprocess.Popen([sys.executable, '-B', '-c', command], env=environment,
+            cwd=self.public, user=camera_uid, group=SHARED_GID, extra_groups=[],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        self.viewers.append(camera)
+        self.wait_for(media_path.exists)
+        self.assertIsNone(camera.poll())
+        camera.send_signal(signal.SIGTERM)
+        stdout, stderr = camera.communicate(timeout=8)
+        self.assertEqual(camera.returncode, 0, stderr)
+        self.assertNotIn(PASSWORD, stdout+stderr)
+        self.assertFalse(media_path.exists())
+        self.assertTrue(auth_path.exists())
+        self.assertIsNone(self.service.poll())
+        self.stop_service()
+        self.assertFalse(auth_path.exists())

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Mapping
 import re
 
@@ -62,6 +62,7 @@ class CameraConfig:
     api_ca_file: Path | None
     api_credential_file: Path | None
     local_preview: LocalPreviewConfig | None = None
+    capture_device: str | None = None
 
     @classmethod
     def from_environment(cls, source: Mapping[str, str]) -> "CameraConfig":
@@ -72,7 +73,7 @@ class CameraConfig:
         except ValueError as error:
             raise CameraConfigurationError("camera environment is unsupported") from error
         adapter = source.get(f"{PREFIX}ADAPTER", "disabled").strip().lower()
-        if adapter not in {"disabled", "fake", "whip"}:
+        if adapter not in {"disabled", "fake", "whip", "local"}:
             raise CameraConfigurationError("camera adapter is unsupported")
         site_id = source.get(f"{PREFIX}SITE_ID", "").strip()
         device_id = source.get(f"{PREFIX}DEVICE_ID", "").strip()
@@ -84,6 +85,17 @@ class CameraConfig:
         api_ca_file = _path(source, "API_CA_FILE")
         api_credential_file = _path(source, "API_CREDENTIAL_FILE")
         local_preview = LocalPreviewConfig.from_environment(source)
+        capture_device = source.get(f'{PREFIX}CAPTURE_DEVICE', '').strip() or None
+        if adapter == 'local':
+            device = PurePosixPath(capture_device or '')
+            if (not capture_device or not device.is_absolute() or device.parent != PurePosixPath('/dev/v4l/by-id')
+                    or '..' in device.parts or '\0' in capture_device or '\\' in capture_device
+                    or any(ord(character) < 32 for character in capture_device)
+                    or len(capture_device) > 4096
+                    or local_preview is None or any((api_base_url, api_ca_file, api_credential_file))):
+                raise CameraConfigurationError('local camera requires explicit stable device and local-only endpoints')
+        elif capture_device is not None:
+            raise CameraConfigurationError('capture device is only configured for local preview')
         if local_preview is not None:
             if not enabled or any(re.fullmatch(r'[a-z][a-z0-9_-]{2,63}', key) is None for key in (site_id, device_id)):
                 raise CameraConfigurationError('local preview requires an enabled camera and canonical site/device')
@@ -118,6 +130,7 @@ class CameraConfig:
             api_ca_file=api_ca_file,
             api_credential_file=api_credential_file,
             local_preview=local_preview,
+            capture_device=capture_device,
         )
 
 

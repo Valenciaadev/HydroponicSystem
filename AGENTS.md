@@ -1,8 +1,14 @@
 # HydroBox Desktop — Continuidad para agentes
 
+Cámara local: candidato --run-local-preview/adapter local, dispositivo by-id y
+roles explícitos, mismo Runtime/Gst/MEDIA, sin API/publicador remoto. Core de
+preparación admite auth opcional con UID separado; drop-in del MISMO unit.
+No servicios ni captura real activados.1143 regresión por plataforma y33 guards
+finales PASS; estado exacto/CI/kit en CURRENT_STATE y CAMERA_LOCAL_RUN_PROFILE.
+
 Servicio local en preparación9nov: CLI --run-local-recovery reutiliza mismo
 Core/store/IPC con tres transports disabled y admisión antes SQLite (Linux,
-no root, UID lector separado, sin camera-auth/fake/DB alternativa). Plantillas
+no root, UID lector separado, sin fake/DB alternativa; auth cámara opcional). Plantillas
 único hydrobox-edge.service no instaladas, sin cámara/serial/credencial real.
 DESKTOP_LOCAL_SERVICE_PREPARATION y CURRENT_STATE guardan pruebas/CI y próximo.
 No confundir este perfil read-only de preparación con cultivo offline activo.

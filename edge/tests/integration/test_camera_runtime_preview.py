@@ -54,7 +54,7 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
                 await asyncio.sleep(.005)
         await asyncio.wait_for(wait(), timeout)
 
-    async def start_camera(self, *, offline=False, gst=False, hold_gst=False):
+    async def start_camera(self, *, offline=False, gst=False, hold_gst=False, local_profile=False):
         root = Path(self.directory.name)
         media_dir = root/'camera'
         media_dir.mkdir(mode=0o750)
@@ -74,6 +74,7 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
             *(['offline'] if offline else []),
             *(['gst'] if gst else []),
             *(['hold-gst'] if hold_gst else []),
+            *(['local-profile'] if local_profile else []),
             env={**os.environ, 'PYTHONPATH': os.pathsep.join(filter(None,
                 (str(source), os.environ.get('PYTHONPATH', ''))))}, stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
@@ -200,7 +201,7 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
     @unittest.skipUnless(os.environ.get('HYDROBOX_GST_TEST_NATIVE') == '1',
                          'explicit synthetic native GStreamer fixture required')
     async def test_live_gstreamer_encoder_reaches_offline_main_and_stops_only_its_viewer(self):
-        await self.start_camera(offline=True, gst=True, hold_gst=True)
+        await self.start_camera(offline=True, gst=True, hold_gst=True, local_profile=True)
         root = await self.open_local_entry(wait_for_camera=False)
         dialog = root.local_dialog
         await self.until(lambda: root.local_controller.snapshot is not None)

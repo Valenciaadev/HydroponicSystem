@@ -11,8 +11,9 @@ Es un perfil temporal del futuro `hydrobox-edge.service`, no un segundo Core.
 
 Antes de abrir SQLite exige Linux, usuario de servicio no root distinto de los
 lectores, ambos endpoints explícitos, base `edge.sqlite3` dentro del state-dir y
-serial/MQTT/API deshabilitados. Rechaza fakes, selección física y camera-auth en
-esta etapa. Se mantiene `development` explícito: las exigencias de producción
+serial/MQTT/API deshabilitados. Rechaza fakes y selección física. Camera-auth
+puede añadirse explícitamente con un UID de cámara distinto del Core y lectores;
+no abre captura ni concede control físico. Se mantiene `development` explícito: las exigencias de producción
 no se relajan y siguen requiriendo serial real. El `--run` anterior no cambia.
 
 No produce valores simulados, abre USB, despacha órdenes ni conecta al servidor.
@@ -34,6 +35,12 @@ En `edge/deploy/local-recovery/`:
   `hydrobox-local`. Linux asignaría UID/GID; no fijar números ni ejecutarlo aún.
 - `edge-recovery.env.example`: inventario sin secretos; el UID lector es un
   placeholder que falla hasta sustituirlo por el usuario gráfico inventariado.
+- `camera-auth.conf`: drop-in opcional del mismo Core que administra el directorio
+  auth separado, con modo2750. Requiere además las dos variables comentadas y el
+  UID de cámara revisado. No instalarlo como una unidad independiente.
+- `camera-local.env.example`: configuración del nuevo arranque local de cámara;
+  todavía requiere perfil/dispositivo/roles y revisión física. Ver
+  [perfil local de cámara](DESKTOP_CAMERA_LOCAL_RUN_PROFILE.md).
 
 La plantilla no incluye instalador, enable automático, contraseña por defecto ni
 tokens API. No ejecutar los ejemplos como si ya fueran configuración real.

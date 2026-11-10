@@ -49,7 +49,7 @@ class LocalServiceAdmissionTests(unittest.TestCase):
             {'message_bus_adapter': 'mqtt'}, {'central_api_adapter': 'https'},
             {'local_read': None}, {'local_admin': None},
             {'local_read': replace(self.config.local_read, allowed_uids=frozenset({10001}))},
-            {'local_camera_auth': LocalCameraAuthConfig(self.root/'auth'/'auth.sock', 10003)},
+            {'local_camera_auth': LocalCameraAuthConfig(self.root/'auth'/'auth.sock', 10001)},
             {'database_path': self.root/'another.sqlite3'},
         ]
         for change in changes:
@@ -61,6 +61,10 @@ class LocalServiceAdmissionTests(unittest.TestCase):
             validate_local_recovery_profile(self.config)
         with patch('sys.platform', 'win32'), self.assertRaises(ConfigurationError):
             validate_local_recovery_profile(self.config)
+
+    def test_existing_camera_auth_is_optional_only_for_a_distinct_service(self):
+        validate_local_recovery_profile(replace(self.config,
+            local_camera_auth=LocalCameraAuthConfig(self.root/'auth'/'auth.sock', 10003)))
 
     def test_cli_rejection_precedes_bootstrap_and_does_not_echo_values(self):
         self.values['HYDROBOX_EDGE_SERIAL_ADAPTER'] = 'fake'

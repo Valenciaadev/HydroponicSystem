@@ -32,6 +32,9 @@ class LocalServiceUnitTests(unittest.TestCase):
             (units/'hydrobox-edge.service').write_text(
                 (candidate/'hydrobox-edge.service').read_text().replace(
                     '/opt/hydrobox-edge/venv/bin/python', str(executable)))
+            dropins = units/'hydrobox-edge.service.d'
+            dropins.mkdir()
+            shutil.copyfile(candidate/'camera-auth.conf', dropins/'camera-auth.conf')
             for command in (
                 ['systemd-sysusers', '--root='+str(root), str(candidate/'hydrobox-edge.sysusers.conf')],
                 ['systemd-analyze', '--man=no', 'verify', str(units/'hydrobox-edge.service')],
@@ -45,16 +48,19 @@ class LocalServiceUnitTests(unittest.TestCase):
             # Model systemd-owned RuntimeDirectory creation, then execute the
             # exact ExecStartPre chmod commands under the real service UID.
             admin, reader = root/'hydrobox-edge-admin', root/'hydrobox-edge-read'
-            for path in (admin, reader):
+            auth = root/'hydrobox-edge-camera-auth'
+            for path in (admin, reader, auth):
                 path.mkdir(mode=0o750)
                 os.chown(path, uid, gid)
-            for command in (candidate/'hydrobox-edge.service').read_text().splitlines():
+            content = (candidate/'hydrobox-edge.service').read_text() + (candidate/'camera-auth.conf').read_text()
+            for command in content.splitlines():
                 if command.startswith('ExecStartPre='):
                     arguments = command.split('=', 1)[1].split()
                     arguments[-1] = str(root/Path(arguments[-1]).name)
                     subprocess.run(arguments, check=True, timeout=5, user=uid, group=gid, extra_groups=[])
             self.assertEqual(admin.stat().st_mode & 0o7777, 0o700)
             self.assertEqual(reader.stat().st_mode & 0o7777, 0o2750)
+            self.assertEqual(auth.stat().st_mode & 0o7777, 0o2750)
             self.assertNotEqual(admin.stat().st_uid, 0)
             self.assertEqual(admin.stat().st_uid, reader.stat().st_uid)
             self.assertEqual(admin.stat().st_gid, reader.stat().st_gid)

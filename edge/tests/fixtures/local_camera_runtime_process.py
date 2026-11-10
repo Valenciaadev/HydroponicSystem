@@ -12,10 +12,12 @@ from unittest.mock import patch
 
 def main():
     uid, auth_path, media_path, fixture_path, *options = sys.argv[1:]
-    if len(options) != len(set(options)) or any(option not in ('offline', 'gst', 'hold-gst') for option in options):
+    if len(options) != len(set(options)) or any(option not in ('offline', 'gst', 'hold-gst', 'local-profile') for option in options):
         raise ValueError('invalid fixture mode')
     if 'hold-gst' in options and 'gst' not in options:
         raise ValueError('loader barrier requires synthetic native capture')
+    if 'local-profile' in options and not {'offline', 'gst'}.issubset(options):
+        raise ValueError('local profile fixture requires offline synthetic GStreamer')
     os.setgroups([])
     os.setgid(0)
     os.setuid(int(uid))
@@ -70,7 +72,7 @@ def main():
                 if name == 'capture_src':
                     class Source:
                         def set_property(self, key, value):
-                            if (key, value) != ('device', '/dev/hydrobox-synthetic-must-not-exist'):
+                            if (key, value) != ('device', synthetic_device):
                                 raise RuntimeError('unexpected source property')
                     return Source()
                 return self.real.get_by_name(name)
@@ -98,11 +100,15 @@ def main():
                     return Pipeline(real)
                 with patch.object(gst, 'parse_launch', side_effect=synthetic_graph):
                     super().open()
+        synthetic_device = ('/dev/v4l/by-id/hydrobox-synthetic-must-not-exist'
+                            if 'local-profile' in options else '/dev/hydrobox-synthetic-must-not-exist')
         class LiveCapture:
             opened = closed = 0
-            def __init__(self):
-                self.real = native.GStreamerCapture('/dev/hydrobox-synthetic-must-not-exist',
-                    clock=SystemClock(), backend_factory=SyntheticBackend)
+            def __init__(self, device_path=synthetic_device, *, clock=None):
+                if device_path != synthetic_device:
+                    raise ValueError('unexpected fixture capture selection')
+                self.real = native.GStreamerCapture(device_path,
+                    clock=clock or SystemClock(), backend_factory=SyntheticBackend)
             async def open(self):
                 await self.real.open()
                 self.opened += 1
@@ -125,6 +131,13 @@ def main():
         control = OfflineControlPlane() if 'offline' in options else FakeControlPlane([demand])
         assembly = CameraAssembly(config, control_plane=control,
                                   capture=capture, publisher=publisher, clock=SystemClock())
+        if 'local-profile' in options:
+            from dataclasses import replace
+            from hydrobox_edge.camera import local_runtime
+            config = replace(config, adapter='local', capture_device=synthetic_device)
+            with patch.object(local_runtime, 'GStreamerCapture', LiveCapture):
+                assembly = local_runtime.local_camera_assembly(config)
+            capture, publisher, control = assembly._capture, assembly._publisher, assembly._control
         stop = asyncio.Event()
         running = asyncio.create_task(assembly.run(stop))
         reader = asyncio.StreamReader(limit=4096)
@@ -147,12 +160,12 @@ def main():
                 elif command != {'op': 'status'}:
                     raise ValueError('invalid fixture command')
                 print(json.dumps({'local': assembly.local_media.active_sessions,
-                    'published': publisher.published, 'capture_opens': capture.opened,
-                    'publisher_opens': publisher.opened,
+                    'published': getattr(publisher, 'published', 0), 'capture_opens': capture.opened,
+                    'publisher_opens': getattr(publisher, 'opened', 0),
                     'remote_polls': getattr(control, 'calls', 0),
                     'native_pipelines': len(native_pipelines),
                     'native_loading': native_loading.is_set(),
-                    'capture_closes': capture.closed, 'publisher_closes': publisher.closed}), flush=True)
+                    'capture_closes': capture.closed, 'publisher_closes': getattr(publisher, 'closed', 0)}), flush=True)
         finally:
             transport.close()
             native_release.set()

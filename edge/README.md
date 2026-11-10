@@ -297,8 +297,15 @@ Ver docs/project/DESKTOP_TIMED_OMISSION_SYNC_DESIGN.md desde raíz Desktop.
 ## Preparación de servicio local (2026-11-09)
 
 El CLI admite `--run-local-recovery`: perfil de preparación Linux sin serial,
-MQTT, API, fakes ni cámara, con usuario de servicio distinto del lector. Usa el
+MQTT, API, fakes ni captura, con usuario de servicio distinto del lector. Admite
+camera-auth opcional para un UID de cámara separado. Usa el
 mismo runtime/SQLite y los canales existentes; no equivale a cultivo offline
 instalado. Plantillas y límites en
 [`DESKTOP_LOCAL_SERVICE_PREPARATION.md`](../docs/project/DESKTOP_LOCAL_SERVICE_PREPARATION.md).
 No instala ni activa servicios y no modifica los requisitos de producción.
+
+El CLI de cámara añade `--run-local-preview` con adapter `local`, dispositivo
+by-id y roles/endpoints explícitos, sin API ni publicador remoto. Check/self-test
+siguen sin abrir recursos. Su ejecución sí es opt-in físico, no una comprobación
+de instalación: ver el perfil en `docs/project/DESKTOP_CAMERA_LOCAL_RUN_PROFILE.md`
+desde raíz Desktop. No activar en Jetson por el resultado de fixtures sintéticos.

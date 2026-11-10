@@ -1,5 +1,13 @@
 # HydroBox — Arquitectura
 
+2026-11-09: CLI cámara admite candidato local explícito, mismo CameraAssembly y
+GStreamerCapture con by-id/roles, demanda remota deshabilitada sin grants ni API.
+Fallo MEDIA es fatal en local; otros perfiles conservan degradación. Core de
+preparación usa mismo store/IPC y admite auth opcional, sin transports físicos.
+Software probado sintéticamente, no instalado ni habilitado en Jetson. Detalle y
+CI vigente en DESKTOP_CAMERA_LOCAL_RUN_PROFILE/CURRENT_STATE. Los cortes de abajo
+describen su evolución; no interpretar «CLI gated» histórico como código actual.
+
 Cámara compone opcionalmente MEDIA/auth con CameraRuntime existente mediante
 CameraAssembly y ports explícitos, no elige captura/WHIP ni otro proceso. Constructor
 sin I/O; config4campos no descubre devices. Error listener esperado se limpia antes

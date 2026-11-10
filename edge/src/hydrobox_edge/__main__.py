@@ -124,7 +124,8 @@ def validate_local_recovery_profile(config: EdgeConfig) -> None:
                    (config.serial_adapter, config.message_bus_adapter, config.central_api_adapter))
             or config.local_read is None or config.local_admin is None
             or os.geteuid() in config.local_read.allowed_uids
-            or config.local_camera_auth is not None
+            or (config.local_camera_auth is not None
+                and config.local_camera_auth.camera_uid == os.geteuid())
             or config.database_path != config.state_dir / "edge.sqlite3"):
         raise ConfigurationError("local recovery preparation profile is not admissible")
 

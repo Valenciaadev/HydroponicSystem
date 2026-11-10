@@ -1,6 +1,6 @@
 """Lifecycle wiring in the existing camera process; ports remain explicit.
 
-No capture/remote implementation is chosen here and CLI never invokes this yet.
+No capture/remote implementation is chosen here; the explicit local CLI supplies ports.
 Local endpoint failure can degrade preview without stopping remote publication.
 """
 import asyncio
@@ -9,6 +9,7 @@ from pathlib import Path
 
 from ..adapters.unix_local_read import LocalIPCError
 from .config import CameraConfig
+from .domain import CameraConfigurationError
 from .local_auth_client import UnixLocalCameraAuthClient
 from .runtime import CameraRuntime
 from .unix_local_media import UnixLocalMediaServer
@@ -53,6 +54,8 @@ class CameraAssembly:
                     self.local_media = self._auth = None
                     self.local_error_code = 'LOCAL_PREVIEW_UNAVAILABLE'
                     _LOG.warning({'event': 'camera.local.unavailable', 'detail_code': self.local_error_code})
+                    if self.config.adapter == 'local':
+                        raise CameraConfigurationError('camera.local_preview_unavailable') from None
             if stop.is_set():
                 return
             self.runtime = CameraRuntime(control_plane=self._control, capture=self._capture,

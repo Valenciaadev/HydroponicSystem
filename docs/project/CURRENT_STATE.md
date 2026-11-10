@@ -1,5 +1,70 @@
 # HydroBox — Estado actual
 
+## Arranque local de cámara preparado — 2026-11-09
+
+Segunda unidad LOCAL sobre b00e051: --run-local-preview en CLI cámara existente,
+adapter local y captura explícita /dev/v4l/by-id (sin autodetección/interpolación).
+Mismo CameraAssembly/Runtime/GStreamer/UnixMEDIA/auth, sin API/WHIP/publicador
+remoto. DisabledRemoteDemand devuelve cero sesiones, no grant ficticio; publisher
+rechaza open/publish. Defaults/check/self-test no abren recursos. Admisión Linux,
+no root, UID distinto de Core/viewers. Producción sigue exigiendo WHIP; perfil
+preparatorio explícito, no aceptación física. Fallo de listener local es fatal
+solo en este perfil; otros perfiles conservan degradación/publicación remota.
+
+Core --run-local-recovery ahora admite auth opcional existente con UID de cámara
+separado del propio Core/lectores, siempre tres transports disabled. Drop-in
+camera-auth.conf del MISMO unit administra runtime separado2750. Config ejemplo
+camera-local.env.example, sin identidad real, contraseña, servicios ni hardware.
+No se creó unidad cámara ni concedieron permisos video: falta revisar dispositivo
+y runtime real antes de ello. DESKTOP_CAMERA_LOCAL_RUN_PROFILE documenta alcance.
+
+Regresión1143 enumeradas Windows PASS156.131s/119 skips (sesión7972 exit0), Linux
+con GStreamer opt-in PASS86.321s/9 skips (23844 exit0). Se añadió después guarda de
+fallo MEDIA:33 focales finales por plataforma PASS (Windows1.213s/Linux12.550s,
+81163 exit0), incluyendo unit/drop-in/systemd249, CLI cámara idle real con GI
+prohibido/SIGTERM independiente, Core CLI no transports y UID distintos, fuente
+Gst sintética720p30 por la fábrica LOCAL hasta Main1280×720, permisos/cierre.
+No atribuir1143 a la última guarda extra: total enumerado de código final se
+comprobará por CI propia. Logs camera-local-run-*-20261109 en .artifacts.
+
+Fallo previo focal27: fixture nuevo enviaba provision sin status inicial; corregido
+el fixture, no el protocolo ni las protecciones.27 finales PASS21.812s antes de
+la guarda adicional,33 finales arriba después. Se mantienen pruebas de limpieza
+y deadline1s existentes. Ningún acceso USB/Jetson/dispositivo/red en estas suites.
+
+CI de b00e051 Ecosystem42732979712 sigue in_progress en integration spine; pasos
+nativos anteriores pasaron. No cancelar ni declarar éxito aún. Bundle de ese SHA
+preparado/verificado en Linux (imports sin SDK, integridad y tamper), aún NO
+transferido/instalado: .artifacts/edge-local-service/hydrobox-edge-local-recovery-
+b00e051.zip, metadata CIpending. Bundle nuevo requiere SHA/CI propios, no reutilizar
+ese kit esperando la nueva cámara. Última cuota60% usado5h/9% semanal; consultar
+antes de push. SSH43120 CERRADA exit0; inventario fue solo lectura sin secretos.
+
+Falta revisión/commit/push y ambas CI propias (ecosystem/package), kit del nuevo
+SHA y revisión de instalación/roles/identificadores antes de activar servicios.
+Desktop instalado permanece d8afdc3; login/cultivo API operativos. Nano/wiring/
+firmware/calibración y transmisión Web/Mobile continúan pendientes; A19–A21 después
+Desktop. No declarar offline físico completo ni cerrar #27 por esta preparación.
+
+## Checkpoint de servicio local publicado — 2026-11-09
+
+b00e0516f0cf31728f16ccb251f75f42b579d654 PUBLICADO origin/feature/db-v2.
+Push exit0 y ls-remote exacto;14 archivos propios, scan de secretos/diff PASS.
+Incluye contexto previo del primer login/cambio de cultivo confirmado y candidato
+Edge. Desktop instalado permanece d8afdc3; no se actualizó ni activó nada remoto.
+Quota previa51% usado5h/8% semanal. Consulta CI con SHA COMPLETO encontró
+Ecosystem42732979712 in_progress. gh --commit abreviado devolvía[]; usar fullSHA,
+no inferir falta de workflow por ese filtro. CI aún por comprobar, no verde.
+Continuar bundle offline del candidato y revisión de instalación, sin hardware,
+contraseña real ni relajar producción. Guardar run/resultado al aparecer, no push
+documental recursivo. Git local posterior solo continuidad hasta siguiente unidad.
+
+Inventario SSH real Jetson (sesión43120 abierta, history deshabilitado): no hay
+unidades hydrobox-edge*, cuenta hydrobox-edge, grupo hydrobox-local ni rutas
+/opt/hydrobox-edge, /etc/hydrobox/edge.env, /var/lib/hydrobox-edge o runtimes
+propuestos. Solo consultas getent/list-unit-files/stat; sin leer secrets, abrir
+devices, sudo o crear roles/servicios. Cerrar sesión al terminar preparación.
+
 ## Preparación de servicio local retomada — 2026-11-09
 
 Usuario autorizó continuar después de explicar login definitivo API, estado de
