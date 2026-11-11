@@ -1,4 +1,43 @@
-ESTADO VIGENTE — 2026-11-10: checkpoint previo al push de correcciones SOLO tests.
+EXCEPCIÓN ACOTADA — 2026-11-10: dueño solicita actualizar README de los tres
+repos y publicar lo ya probado, sin detener esta tarea por cuota. Solo docs,
+handoff IA y verificación/publicación existente; no reanuda desarrollo #27,
+hardware ni despliegues. Después vuelve la pausa/regla normal de cuota.
+README auditados contra manifiestos/config/código; nueva guía AI_INTEGRATION_HANDOFF
+distingue prototipo paralelo de contrato/runtime aún pendientes. No YOLO integrado.
+22e0995 Package42950908765 SUCCESS; Ecosystem42951010854 falló solo por pin
+Mobile histórico ausente en checkout manual3fc shallow. Repetición42954058245
+usa los pins canónicos Web648023b/Mobile196229b, pendiente resultado.
+No código local sin publicar; solo MD propios. Web/infra ajeno queda fuera.
+
+REPORTE POSTPAUSA adicional — 2026-11-10: al cerrar sesión del login normal,
+aparece fugazmente un modal intermedio; dueño distingue «recuperación» y «cerrar»
+sin alcanzar a leerlo completo. Desaparece y abre el login normal inicial.
+Anotado en CURRENT_STATE; causa no diagnosticada. Mantener pausa, no corregir aún.
+
+REPORTE POSTPAUSA — 2026-11-10: dueño observa corte cada minuto o menos:
+LED físico de cámara se apaga y vuelve a encenderse aproximadamente un segundo
+después; el corte también aparece en la aplicación. Causa NO determinada.
+Vídeo recuperado no implica estabilidad aceptada. Guardado únicamente; mantener
+pausa. Al reanudar correlacionar demanda/autorización/captura, servicio y USB.
+
+PAUSA POR CUOTA — 2026-11-10:90%5h/29%semanal consumido. Contexto guardado;
+no iniciar desarrollo, suites, pushes ni despliegues hasta margen restaurado.
+22e0995431b429c2f4043a46c85cad1d3a9b73e1 publicado/SHA exacto comprobado.
+CI Package42950908765/Ecosystem42951010854 IN_PROGRESS a última consulta;
+reanudar verificando resultados propios, sin repetir push. SSH18903 cerrado;
+cámara5361/Core798 activos al cierre, dueño confirmó vídeo. Boot persistente y
+HomeV4 instalados NO: solo borrador/preparación. Tres MD locales postpush.
+
+HISTÓRICO INMEDIATO — fix22e0995 publicado/SHA remoto comprobado.
+Package42950908765/Ecosystem42951010854 IN_PROGRESS para22e0995. No atribuir
+CI verde de otro SHA. Solo MD locales postpush, no reenviar solo por documentar.
+SSH cerrado; cámara instalada recuperada. Boot persistente pendiente de plan.
+Cuota última lectura89%5h/28%sem: no iniciar nuevas unidades; verificar CI mientras
+haya margen y guardar/parar al90%. Borrador de boot documentado en SERVICE_PLAN,
+no aplicado; exige validar systemd instalado y activación sin cámara antes de
+crear candidato instalable. No abrir Nano/sensores; siguen diferidos por dueño.
+
+HISTÓRICO INMEDIATO: checkpoint previo al push de correcciones SOLO tests.
 Diff revisado; 73 Linux con pytz2026.5 y 52 Windows PASS. No cambio productivo.
 SSH18903 cerrado exit0; no quedan trazas ni comandos remotos activos. Cámara
 instalada recuperada y confirmada; arranque persistente pendiente de plan revisado.

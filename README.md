@@ -1,339 +1,197 @@
-# HydroBox Desktop
+# HydroBox Desktop, Edge y Core
 
-Cliente local de HydroBox para monitoreo, administración y control del sistema hidropónico. Está construido con Python 3.10 y PyQt5 y actualmente es el repositorio coordinador de los contratos y la documentación canónica del proyecto.
+Sistema hidropónico con clientes Web, Android y escritorio. Este repositorio reúne
+la interfaz Python/PyQt5, el runtime autónomo de la Jetson, el esquema SQL Core,
+el protocolo con Arduino y la documentación compartida.
 
-## Estado real
+Estado de referencia: **10 de noviembre de 2026 · integración #27 abierta**.
+El código publicado y los servicios instalados pueden tener versiones distintas.
 
-- HydroBox DB v2 es un fresh restart y usa exclusivamente la base `hydrobox`.
-- Core schema version 7: 30 tablas, una vista y migrations reproducibles.
-- Domains 1–7 implementados: Telemetry, Crop cycles, Sensors/ranges, Users/authentication, Actuators/commands, Nutrients/dosing y Automation & Scheduling.
-- El scheduler legacy fue retirado. Automation conserva intención/calendario durable y delega comandos lógicos; no escribe serial directamente.
-- `sent` y `dispatched` significan aceptación local, no ACK físico.
-- Desktop entrega comandos mediante un gateway Edge inyectable. Development usa
-  simulación explícita y Production queda fail-closed hasta existir transporte
-  autenticado.
-- `models/hardware_thread.py`, PoolKit, GPIO y serial son **LEGACY / INACTIVOS**;
-  no forman parte del flujo Desktop actual.
-- La base visual global y el rediseño operativo de Automation están documentados
-  en [docs/project/DESKTOP_UX_REDESIGN.md](docs/project/DESKTOP_UX_REDESIGN.md).
+## Arquitectura
 
-La continuidad operativa está en [docs/project/CURRENT_STATE.md](docs/project/CURRENT_STATE.md). Antes de trabajar, lee también [AGENTS.md](AGENTS.md), [docs/project/DECISIONS.md](docs/project/DECISIONS.md), [docs/project/ROADMAP.md](docs/project/ROADMAP.md) y [docs/project/ARCHITECTURE.md](docs/project/ARCHITECTURE.md).
+```text
+Web / Android / Desktop con login normal
+                 │ HTTPS /api/v1
+                 ▼
+         Laravel Web/API ── MariaDB hydrobox
+                 │
+      HTTPS Sync + MQTT de órdenes cuando se habilite
+                 ▼
+       Edge Core en Jetson ── SQLite privada
+                 │ protocolo serial
+                 ▼
+       Arduino ── sensores y actuadores
 
-La revisión visual del 2026-10-10 fue aceptada y publicada; #26 está cerrado
-en los perfiles acordados. Avisos y Preferencias están fuera de navegación,
-abajo a la izquierda; «Ya la revisé» no resuelve una alerta. Apariencia guarda
-paleta/texto/contraste locales. Mi cuenta permite editar nombre/correo/teléfono
-propios en Core, preservando rol/estado/contraseña y sin cambiar identidad API.
+Cámara USB ── proceso de cámara en Jetson ── visor nativo Desktop
+                      └─ publicación remota Web/Mobile: pendiente
+```
 
-La auditoría y el diseño pendiente de cámara/streaming viven en
-[docs/project/CAMERA_STREAMING_DESIGN.md](docs/project/CAMERA_STREAMING_DESIGN.md).
-El receptor Desktop nativo y su sesión API separada están publicados y
-verificados en CI Linux amd64/ARM64: [estado y límites](docs/project/DESKTOP_CAMERA_RECEIVER.md).
-No hay evidencia de cámara/relay/servidor reales funcionando por este cambio.
+| Componente | Responsabilidad |
+| --- | --- |
+| Desktop | Interfaz, sesión humana API, presentación y solicitudes autorizadas. |
+| Edge Core | Telemetría, persistencia offline, sincronización, autoridad, reglas y calendarios. Continúa al cerrar la interfaz. |
+| Proceso de cámara | Captura y distribución autorizada; usuario, permisos y ciclo de vida propios. Desktop no abre el USB. |
+| Core SQL | Modelo central canónico; DDL y migraciones en `database/`. |
+| Firmware | Protocolo y lógica física; núcleo C++ probado en host. La adaptación al Nano espera identificar placa, conexiones y sensores. |
 
-Para uso cotidiano y diagnóstico seguro consulta la
-[guía de usuario, operación y recuperación](docs/project/DESKTOP_OPERATING_GUIDE.md).
-La [matriz de aceptación de #27](docs/project/DESKTOP_ACCEPTANCE_MATRIX.md)
-relaciona requisitos, pruebas y sesiones pendientes; no declara el piloto listo.
+Desktop instalado consume la API, igual que Mobile. Los repositorios de acceso
+directo a MariaDB se conservan para desarrollo, compatibilidad y pruebas; no son
+la vía de autenticación del cliente instalado. La UI no abre la SQLite privada
+ni inicia un backend dentro de su ventana.
 
-## Requisitos
+## Estado implementado e instalado
 
-- Python 3.10.
-- PowerShell 7 para los verificadores oficiales de DB y Desktop.
-- Docker con el comando `docker` disponible para MariaDB DEV y pruebas aisladas.
-- Windows 10/11 o Linux Desktop; el target Edge posterior es NVIDIA Jetson con Ubuntu/JetPack, todavía sujeto a validación integral de hardware.
+| Área | Estado |
+| --- | --- |
+| API humana | Login, cuentas/perfil según rol, monitoreo, historial, cultivos, alertas, control, automatizaciones y reglas tienen clientes/controladores. |
+| Core SQL | **Versión 12**, instalación y upgrades versionados, tablas sin prefijo. Laravel añade sus tablas `web_` y conserva excepciones explícitas. |
+| Offline Edge | SQLite **16**, journal/outbox, deduplicación y recibos. Retención implementada con protección de pendientes/evidencia; no equivale a aceptación física del piloto. |
+| Reglas y calendarios | Motores deterministas con pruebas de prioridad, conflictos y recuperación. No son ML. |
+| Jetson instalada | Login API y recuperación local; Core y cámara como servicios separados. Arduino, MQTT y transporte central de Edge siguen deshabilitados en el perfil local instalado. |
+| Cámara nativa | Vídeo real comprobado en recuperación y login normal. **Estabilidad pendiente:** cortes periódicos con apagado del LED y fallo de permisos después de arrancar. |
+| Home offline unificada | Candidata publicada: Inicio, Sensores, Actuadores, Automatizaciones y Reglas; lectura de políticas opt-in mediante IPC V4. **No instalada todavía**; la Jetson conserva la tabla provisional. |
+| Piloto/paridad | #27 sigue abierta. Hardware/HIL e integración operacional pendientes. Alinear Web/Mobile (A19–A21) va después de Desktop/offline. |
 
-Las dependencias se dividen en:
+`pending`, `sent`, `dispatched`, recibo HTTPS o PUBACK no prueban actuación física.
+Se distinguen intención, estado reportado y ausencia de evidencia; cero y dato
+ausente son diferentes. Cerrar sesión o Desktop no debe apagar el cultivo ni
+interrumpir la captura que necesiten otros espectadores.
 
-- `requirements/base.txt`: dependencias Python comunes.
-- `requirements/desktop.txt`: Windows/Linux Desktop sin GPIO ni cámara Jetson.
-- `requirements/linux-package.txt`: runtime `amd64` del paquete Linux, sin
-  serial legacy ni componentes Edge/Firmware.
-- `requirements/jetson.txt`: dependencias comunes instalables por pip; las librerías pesadas/plataforma deben provenir de Ubuntu/JetPack mediante un venv con `--system-site-packages`.
-- `requirements/camera-receiver.txt`: extra opcional recvonly, versiones fijadas;
-  Python 3.10 y Linux glibc >=2.34. No se instala por defecto ni acredita JetPack.
+Consultar [CURRENT_STATE](docs/project/CURRENT_STATE.md),
+[matriz de aceptación](docs/project/DESKTOP_ACCEPTANCE_MATRIX.md),
+[decisiones](docs/project/DECISIONS.md) y [arquitectura](docs/project/ARCHITECTURE.md).
+Los checkpoints históricos no sustituyen el estado vigente.
 
-No actualices PyQt5, OpenCV, NumPy ni otras dependencias de plataforma de forma incidental. Requieren una matriz de compatibilidad y regresión separada.
+## Stack
 
-La excepción horaria TZ-01 fija `pytz` (Python/datos IANA puros) en
-`requirements/base.txt`, también para Jetson. No depende de `python3-tz` de apt.
-Ver [datos horarios y límites operativos](docs/project/DESKTOP_TIMEZONE_DATA.md):
-actualizar la dependencia no recalcula calendarios UTC ya persistidos ni cambia
-la zona/datos horarios del sistema operativo.
+- Desktop: Python **3.10**, PyQt5 **5.15.6** en las dependencias DEV,
+  matplotlib **3.5.1**, NumPy **1.23.5** y ReportLab **3.6.8**.
+- Edge: Python `>=3.10,<3.13`; objetivo instalado Python 3.10.12/aarch64,
+  SQLite, Paho **2.1.0**, pySerial **3.5** y pytz **2026.5**.
+- Cámara: GStreamer del sistema/JetPack y receptor nativo opcional con locks/hashes
+  en [requirements/](requirements/) y [edge/requirements/](edge/requirements/).
+- MariaDB DEV/CI base: **10.6.23**. El servidor inicial usa 11.4/Core 12;
+  esto no cambió la imagen DEV de `compose.yaml`.
+- PowerShell **7**, Docker y Git para verificadores completos/cross-repo.
 
-## Instalación local
+Jetson comprobada: L4T R36.4.7, glibc 2.35, GStreamer 1.20.3; el paquete ARM64
+usa también Qt/GI del sistema. No sustituir bibliotecas de JetPack/CUDA, Qt,
+NumPy o el SDK de cámara incidentalmente al preparar IA.
 
-### Windows
+## Desarrollo local
+
+Leer [AGENTS.md](AGENTS.md) antes de modificar. Para un checkout nuevo en Windows:
 
 ```powershell
 py -3.10 -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install -r requirements\desktop.txt
 Copy-Item .env.example .env
-Copy-Item .env.docker.example .env.docker
+.\run-dev.ps1
 ```
 
-### Linux Desktop
+Linux Desktop:
 
 ```bash
 python3.10 -m venv .venv
 ./.venv/bin/python -m pip install -r requirements/desktop.txt
 cp .env.example .env
-cp .env.docker.example .env.docker
-chmod +x run-dev.sh run-production.sh
+bash ./run-dev.sh
 ```
 
-La distribución instalable no requiere activar un venv. HD-020 construye un
-`.deb` con launcher, icono, entrada de menú y configuración/logs XDG:
+Sin configuración API/local, `development` conserva la entrada de compatibilidad
+con gateway simulado y puede necesitar MariaDB DEV. Configurar API o recuperación
+exige su autenticación incluso en development. `production` no ofrece bypass;
+sin configuración válida muestra que falta preparar el acceso.
 
-```bash
-./packaging/linux/build-deb.sh --version 1.0.0 --profile desktop
-sudo dpkg -i dist/linux/hydrobox-desktop_1.0.0_amd64.deb
-hydrobox-desktop --print-paths
-```
-
-Consulta [docs/project/DESKTOP_LINUX_PACKAGING.md](docs/project/DESKTOP_LINUX_PACKAGING.md)
-para targets, upgrade, desinstalación y límites de validación Jetson.
-
-### Jetson (preparación, no validación física)
-
-```bash
-python3 -m venv --system-site-packages .venv
-./.venv/bin/python -m pip install -r requirements/jetson.txt
-cp .env.example .env
-cp .env.docker.example .env.docker
-chmod +x run-dev.sh run-production.sh
-```
-
-Antes de habilitar hardware en Jetson deben verificarse versión de JetPack/Ubuntu, `Jetson.GPIO`, permisos de `dialout`/GPIO, wiring, niveles eléctricos, pinout y firmware real. Flashear firmware o accionar bombas requiere el gate de hardware correspondiente.
-
-## Configuración y secretos
-
-`.env` configura el proceso Desktop. Variables principales:
-
-```text
-HYDROBOX_MODE=development|production
-HYDROBOX_TIMEZONE=America/Mexico_City
-HYDROBOX_DB_HOST=127.0.0.1
-HYDROBOX_DB_PORT=3306
-HYDROBOX_DB_USER=hydro
-HYDROBOX_DB_PASSWORD=<secret>
-HYDROBOX_ADMIN_ACCESS_CODE=<secret>
-HYDROBOX_LOG_LEVEL=INFO
-HYDROBOX_LOG_FORMAT=text|json
-HYDROBOX_LOG_DIR=<optional-local-path>
-```
-
-Desktop no configura ni abre la cámara física. La cámara objetivo pertenece al
-proceso aislado `hydrobox-edge-camera`; sus variables de captura/publicación,
-credenciales y parámetros media se provisionarán en Edge durante el deployment
-autorizado, nunca en el `.env` de Desktop.
-Desktop solo admite las tres opciones no secretas de cliente
-`HYDROBOX_CAMERA_API_BASE_URL`, `HYDROBOX_CAMERA_SITE_KEY` y
-`HYDROBOX_CAMERA_RELAY_ORIGIN`; la cuenta API se introduce explícitamente en UI
-y sus tokens no se persisten. Ver la guía del receptor antes de configurar.
-
-`.env.docker` configura exclusivamente MariaDB DEV:
-
-```text
-HYDROBOX_DOCKER_DB_PORT=3306
-HYDROBOX_DOCKER_DB_USER=hydro
-HYDROBOX_DOCKER_DB_PASSWORD=<secret>
-HYDROBOX_DOCKER_ROOT_PASSWORD=<secret>
-```
-
-Reglas:
-
-- No versionar `.env`, `.env.docker`, passwords, access codes, tokens ni claves.
-- Los ejemplos contienen placeholders, nunca credenciales operativas.
-- `compose.yaml` exige credenciales explícitas; no tiene passwords fallback.
-- El nombre Core `hydrobox` está fijado por código y no se configura mediante entorno.
-- Los logs redactan defensivamente valores de variables sensibles conocidas y rotan localmente; esto no sustituye evitar incluir secretos en mensajes.
-
-## MariaDB DEV
-
-Validar y levantar el servicio:
+Para MariaDB DEV, copiar `.env.docker.example` a `.env.docker`, establecer
+credenciales propias y revisar antes de levantar:
 
 ```powershell
 docker compose --env-file .env.docker config -q
 docker compose --env-file .env.docker up -d
-docker compose --env-file .env.docker ps
 ```
 
-En Linux los comandos son iguales. El volumen `hydrobox_mariadb_dev_data` es
-persistente. El bootstrap instala Core schema v7 únicamente cuando MariaDB
-inicializa un volumen nuevo.
+El bootstrap Core solo se ejecuta en volumen nuevo. Para bases existentes,
+consultar versión y aplicar únicamente los upgrades correspondientes según
+[database/README.md](database/README.md). No hacer fresh/reset ni `down -v` sobre
+la base compartida. Web local usa esa misma MariaDB; no la antigua SQLite.
 
-Si el volumen ya existía, **no** ejecutes el instalador fresh sobre él. Consulta
-primero `MAX(hydrobox.schema_versions.version_number)` y aplica en orden solo las
-migrations que falten. Para Core v2, aplica primero 003:
+## Sesión y cámara
+
+Ejemplo ilustrativo, sin valores ni credenciales del despliegue:
+
+```dotenv
+HYDROBOX_MODE=production
+HYDROBOX_API_BASE_URL=https://hydrobox.example.invalid/api/v1
+HYDROBOX_API_SITE_KEY=example-site
+HYDROBOX_TIMEZONE=America/Mexico_City
+```
+
+La cuenta se introduce en UI. La recuperación local usa contraseña propia,
+provisionada administrativamente en Edge; no modifica la cuenta Web. Su socket
+Unix verifica UID del servicio. Desktop nunca abre el archivo SQLite de Edge.
+
+Los pares `HYDROBOX_LOCAL_READ_SOCKET`/`HYDROBOX_LOCAL_READ_SERVER_UID` y
+`HYDROBOX_LOCAL_CAMERA_SOCKET`/`HYDROBOX_LOCAL_CAMERA_SERVER_UID` se configuran
+tras provisionar sus servicios. La cámara con login normal añade
+`HYDROBOX_API_LOCAL_CAMERA_DEVICE_KEY`, conserva la sesión API y no pide otra
+contraseña. Si no puede verificar el permiso central, pausa ese visor y ofrece
+recuperación local explícita; no cambia de identidad automáticamente.
+
+`HYDROBOX_LOCAL_POLICIES_ENABLED=1` selecciona Home local/IPC V4 y requiere un
+proveedor compatible actualizado **antes** que el consumidor; default `0`.
+No activarlo contra un proveedor antiguo. Ver
+[lectura de políticas](docs/project/DESKTOP_LOCAL_POLICY_READS.md).
+
+Para `.deb`, configuración XDG, SDK, actualización y rollback:
+[empaquetado Linux](docs/project/DESKTOP_LINUX_PACKAGING.md),
+[preparación Jetson](docs/project/DESKTOP_JETSON_RECEIVER_PREPARATION.md) y
+[guía operativa](docs/project/DESKTOP_OPERATING_GUIDE.md). Un `git pull` no
+actualiza automáticamente la aplicación o los servicios instalados.
+
+## Verificación
 
 ```powershell
-Get-Content .\database\core\migrations\003_automation_scheduling.sql -Raw |
-  docker exec -i hydrobox-mariadb-dev sh -lc `
-    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
+.\verify-desktop.ps1
 ```
 
-Para Core v3, aplica una sola vez 004:
+Linux: `pwsh ./verify-desktop.ps1`. Requiere `.venv`, Docker y PowerShell 7;
+comprueba dependencias, sintaxis, Core SQL y suite Desktop contra MariaDB
+**temporal**, con Qt offscreen. No usa la DB DEV persistente.
 
-```powershell
-Get-Content .\database\core\migrations\004_api_control_intents.sql -Raw |
-  docker exec -i hydrobox-mariadb-dev sh -lc `
-    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
-```
+[Edge](edge/README.md) tiene sus propios verificadores en `edge/scripts/`.
+Los harness de [scripts/](scripts/) cubren contratos, firmware host, MQTT efímero
+y Sync con Laravel. CI verifica paquetes AMD64/ARM64 y ecosistema con commits
+Web/Mobile fijados. Pruebas sintéticas no equivalen a aceptación del piloto.
 
-Para Core v4, aplica después una sola vez 005:
+## Integración de IA / YOLO
 
-```powershell
-Get-Content .\database\core\migrations\005_sync_ingest.sql -Raw |
-  docker exec -i hydrobox-mariadb-dev sh -lc `
-    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
-```
+Un colaborador puede iniciar dataset, entrenamiento y prototipo aislado en
+paralelo. **Todavía no hay modelo YOLO, inferencia productiva ni contrato de
+resultados de IA implementados en estas tres aplicaciones.**
 
-Para Core v5, aplica después una sola vez 006:
+Empezar por la [guía para el colaborador](docs/project/AI_INTEGRATION_HANDOFF.md).
+La captura pertenece al proceso de cámara y el control físico a Edge/firmware.
+IA no debe abrir una segunda cámara USB, bloquear captura ni controlar
+actuadores directamente. Las primeras salidas serán observaciones/recomendaciones;
+su persistencia y presentación necesitan contrato y pruebas. Las Smart Rules
+actuales siguen siendo deterministas y separadas del modelo.
 
-```powershell
-Get-Content .\database\core\migrations\006_alerts_notifications.sql -Raw |
-  docker exec -i hydrobox-mariadb-dev sh -lc `
-    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
-```
+## Mapa y repositorios compañeros
 
-Después confirma versión 6, columna `automation_rules.version`, tabla
-`dosing_requests`, tablas Sync v1 y las cuatro tablas de alertas. Si la versión
-confirmada es 6, aplica después una sola vez 007:
+| Ruta | Contenido |
+| --- | --- |
+| `main.py`, `views/`, `controllers/` | UI y coordinación de sesiones. |
+| `services/`, `config/` | Clientes API/locales, cámara y configuración. |
+| `models/repositories/` | Core y compatibilidad de desarrollo. |
+| `database/` | SQL canónico Core 12. |
+| `edge/src/hydrobox_edge/` | Dominio, aplicación, adapters y cámara de Edge. |
+| `firmware/`, `protocol/` | Núcleo C++ host y contratos; no flashear sin identificar placa. |
+| `packaging/`, `.github/workflows/` | Paquetes y CI. |
+| `tests/`, `edge/tests/`, `docs/project/` | Pruebas, arquitectura y continuidad. |
 
-```powershell
-Get-Content .\database\core\migrations\007_smart_rules.sql -Raw |
-  docker exec -i hydrobox-mariadb-dev sh -lc `
-    'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"'
-```
-
-Después confirma versión 7 y la tabla `smart_rules`. Las migrations no deben
-repetirse y nunca se aplican a `hydrophonic_sys`. Las instalaciones nuevas
-conservan el flujo normal de Compose/fresh install.
-
-Para detener sin destruir datos:
-
-```powershell
-docker compose --env-file .env.docker stop
-```
-
-No uses `down -v` como operación normal: elimina el volumen persistente y requiere autorización destructiva. Nunca uses `hydrophonic_sys` para pruebas destructivas.
-
-La fuente de verdad, instalación, migrations y verificaciones SQL están documentadas en [database/README.md](database/README.md).
-
-## Ejecutar el Desktop
-
-Development, siempre sin hardware físico:
-
-```powershell
-.\run-dev.ps1
-```
-
-```bash
-./run-dev.sh
-```
-
-Production fail-closed hasta configurar un transporte Edge productivo:
-
-```powershell
-.\run-production.ps1
-```
-
-```bash
-./run-production.sh
-```
-
-El Desktop usa un lock por usuario. Una segunda instancia termina antes de
-construir la ventana, recuperar Automation o iniciar timers. Ninguno de estos
-launchers abre serial, GPIO o PoolKit. No existe un flag que habilite hardware
-desde Desktop: Production rechaza comandos físicos hasta que exista un adapter
-Edge productivo y autenticado. Consulta
-[docs/project/HARDWARE_READINESS.md](docs/project/HARDWARE_READINESS.md) antes
-de preparar Jetson, Arduino o wiring.
-
-## Verificación oficial
-
-Desde la raíz del repositorio:
-
-```powershell
-& .\verify-desktop.ps1
-```
-
-En Linux/Jetson, con PowerShell 7 instalado:
-
-```bash
-pwsh ./verify-desktop.ps1
-```
-
-El verificador:
-
-1. usa el Python de `.venv`;
-2. ejecuta `pip check`;
-3. compila `config`, `controllers`, `models`, `services`, `views`, `main.py` y tests;
-4. ejecuta `git diff --check` para working tree y staging;
-5. crea MariaDB temporal y valida Core fresh install, tests SQL y upgrades v2→v3→v4→v5→v6→v7;
-6. crea otra MariaDB temporal y ejecuta toda la suite Python/DB con Qt offscreen;
-7. elimina los contenedores temporales y restaura variables de entorno.
-
-No usa la DB DEV persistente. Para conservar un contenedor únicamente cuando falla:
-
-```powershell
-& .\verify-desktop.ps1 -KeepContainerOnFailure
-```
-
-Los verificadores específicos siguen disponibles:
-
-```powershell
-& .\database\scripts\verify\verify-core.ps1
-& .\database\scripts\verify\verify-automation-repository.ps1
-```
-
-La regresión unificada de contratos y simulación Desktop/Core↔Edge↔Firmware se
-ejecuta sin hardware ni red productiva y exige imágenes Docker ya presentes:
-
-```powershell
-& .\scripts\verify-contract-simulation.ps1 `
-  -PythonPath "$PWD/.venv/Scripts/python.exe" `
-  -DockerPath "<absolute-docker.exe>"
-```
-
-La matriz, los timeouts y el cleanup están documentados en
-[docs/project/CONTRACT_SIMULATION_HARNESS.md](docs/project/CONTRACT_SIMULATION_HARNESS.md).
-
-## Estructura
-
-```text
-config/                  runtime, seguridad, DB y logging
-controllers/             coordinación UI existente
-models/repositories/     persistencia Core Domains 1–7
-models/database.py       adapters públicos de compatibilidad Desktop
-models/telemetry_compatibility.py
-services/                commands, dosing, Automation y lifecycle
-views/                   interfaz PyQt5
-database/                fuente de verdad Core schema v7
-tests/                   unitarios, UI offscreen e integración DB
-edge/                    runtime Edge moderno, aislado y simulado
-firmware/                core C++17 host-simulated, sin board adapter
-protocol/                contrato físico v1 y golden fixtures
-scripts/                 verificadores cross-component
-docs/project/            continuidad, decisiones, roadmap y arquitectura
-```
-
-## Límites actuales y siguiente núcleo
-
-- Desktop completó Consolidation/Hardening, Baseline Freeze e integración Edge
-  simulada; HD-011 añadió el harness unificado reproducible.
-- El firmware `Arduino_junto.ino` es **CURRENT CANDIDATE / BASELINE**, no firmware definitivo confirmado.
-- El firmware probe sanitizado es **LEGACY / READ-ONLY REFERENCE**.
-- La arquitectura objetivo mueve sensores, actuadores y ultrasónico a un Arduino único bajo un Edge Jetson de alto nivel.
-- ACK/reported state y el protocolo físico v1 están implementados en host/simulación.
-  Sync/offline y API tienen implementaciones y pruebas de software; eso no acredita
-  transporte productivo Desktop, MQTT/infraestructura ni operación física real.
-  El servidor doméstico está inventariado, no desplegado: ver
-  [preparación del despliegue](docs/project/DEPLOYMENT_READINESS.md).
-- Smart Rules ya es un motor determinista separado de Automation y sin ML; su
-  operación productiva sigue gated. Machine Learning/IA predictiva queda casi
-  al final, después de operación real, observabilidad, calidad e históricos
-  suficientes.
-
-No afirmes como implementado lo que la documentación canónica marque `PLANNED`, `PROPOSED`, `TEMPORARY` o `LEGACY`.
+[Web/API](https://github.com/Luisgabrielmancillas/HydroBoxWeb/tree/feature-valencia)
+y [Android](https://github.com/Alexis-Dev3loper/HydroBox/tree/feature-valencia).
+Trabajar en ramas propias desde un commit coordinado; `main` o una instalación
+real no necesariamente contiene toda la rama de desarrollo. No versionar
+credenciales, `.env`, datos personales, imágenes de usuarios o dumps reales.

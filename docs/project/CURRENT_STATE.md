@@ -1,3 +1,123 @@
+## Excepción de documentación / handoff IA — 2026-11-10
+
+Solicitud explícita: actualizar README de Desktop/Web/Mobile y publicar trabajo
+ya probado aunque la cuota esté en reserva. Excepción solo de esta tarea; no
+reanudar desarrollo offline/cámara ni hardware/despliegues durante ella. Al
+terminar vuelve el flujo normal. Los dos reportes postpausa siguen abiertos.
+
+Revisados manifiestos, locks, configuración, rutas y contratos reales. README
+ahora describe Core12/SQLite16, MariaDB local compartida, login API/Edge separado,
+cámara nativa frente a media remota pendiente, HomeV4 candidata no instalada y
+paridad A19–A21 pendiente. ML/YOLO puede iniciar investigación/prototipo paralelo;
+sin modelo, contrato de resultados, tabla, endpoint ni runtime integrados.
+Guía nueva docs/project/AI_INTEGRATION_HANDOFF.md: límites del propietario de
+captura/control/persistencia, decisiones de contrato y entrega sugerida, sin
+elegir dependencias de plataforma ni aprobar nueva arquitectura/despliegue.
+
+Auditoría Git: las tres ramas no tienen commits locales sin publicar. Los únicos
+cambios previos propios eran MD de continuidad/cámara, que acompañan este
+checkpoint documental. Web/infra/ permanece ajeno/untracked y excluido; no hay
+evidencia revisada aquí que permita publicarlo como validado.
+
+22e0995: Package42950908765 SUCCESS. Ecosystem42951010854 terminó FAILURE:
+2509 tests, único fallo test_default_mobile_ci_pin_matches_the_pinned_web_consumer_contract;
+checkout manual3fc no incluye el commit196 requerido en su historial shallow.
+No es fallo del producto ni de los fixtures corregidos. Log en raíz workspace
+.artifacts/readme-22e0995-ecosystem-failed.log. Repetición42954058245 con pins
+canónicos Web648023b/Mobile196229b IN_PROGRESS. No se relajaron assertions ni
+se cambió workflow/producto para eludirlo. Falta registrar resultado propio.
+
+Verificación documental final PASS: enlaces relativos/fences/codificación de los
+tres README y guía; versiones contra composer/package locks y Gradle; diff check
+de los tres repos. Solo archivos MD en diff tracked. No se requieren nuevas
+suites de producto por esta unidad documental; la CI previa se sigue verificando.
+Publicar primero Desktop con guía, luego Web/Mobile que la enlazan. No hay commits
+de código pendientes de push. No se ejecutaron migraciones ni SSH.
+
+## Reporte posterior a la pausa: modal fugaz al cerrar sesión normal — 2026-11-10
+
+El propietario solicita únicamente anotarlo. Secuencia observada en Desktop:
+entra mediante login normal, cierra sesión, aparece por un instante un modal
+intermedio, este se cierra y enseguida aparece el modal de login normal que se
+muestra al abrir la aplicación. Reconoce visualmente el modal que antes quedaba
+detrás de las ventanas de login; no alcanza a leerlo completo, pero distingue
+«recuperación» y «cerrar», aparentemente en dos botones. No dar esos textos ni
+la identidad del modal por verificados en código.
+
+Pendiente al reanudar: reproducir el cierre de sesión normal y revisar el orden
+de visibilidad/cierre de ventanas y callbacks de limpieza para evitar que se
+muestre una ventana intermedia antes del login inicial. La causa está sin
+diagnosticar; no asumir un fallo de autenticación ni relacionarlo todavía con
+los cortes de cámara. La corrección debe conservar la limpieza de sesión y
+reproducción del usuario sin detener el cultivo o la cámara de otros espectadores.
+
+Este turno solo guarda el reporte. No SSH, diagnóstico, pruebas, cambios de código,
+commit, push o despliegue; se mantiene la pausa por cuota. Conservar también la
+incidencia anterior de apagado/encendido periódico del LED físico de cámara.
+
+## Reporte posterior a la pausa: cortes periódicos de cámara — 2026-11-10
+
+El propietario pide dejarlo anotado para atenderlo al restaurarse la cuota:
+aproximadamente cada minuto o menos la cámara se apaga y alrededor de un segundo
+después vuelve a encenderse. Observa apagado/encendido del LED físico de la cámara
+y el corte se refleja en la aplicación. No precisó si ocurre en login normal,
+recuperación o ambos. No atribuirlo todavía al cable, USB, servidor o código.
+
+La recuperación de vídeo confirmada anteriormente sigue siendo válida, pero NO
+equivale a continuidad estable. Investigar esta incidencia antes de dar por
+resuelta la estabilidad de la cámara. Mantenerla separada del EPERM al arrancar:
+no hay evidencia de que compartan causa.
+
+Al reanudar, correlacionar en una misma ventana temporal la demanda y renovación
+de autorización, aperturas/cierres del pipeline, PID/reinicios del servicio y
+eventos USB/V4L2. Distinguir captura liberada por el sistema de desconexión física;
+no registrar tokens ni imágenes. Comprobar ambos modos y preservar sesiones,
+permisos y espectadores. Este turno solo guarda el reporte: no SSH, reinicios,
+diagnóstico, pruebas, commit ni push. La pausa por cuota continúa vigente.
+
+## Pausa por umbral de cuota — 2026-11-10
+
+Lectura real final90%5h/29%semanal consumido. Se detiene trabajo según política;
+no excepción vigente. Cámara recuperada, dueño confirmó vídeo actualizado (modo
+no precisado). Solo cámara reiniciada; Core/SDK/SQLite/config/credenciales intactos.
+SSH18903 cerrado exit0, sin comandos/trazador/watchers locales en ejecución.
+
+HEAD/origin feature/db-v2:22e0995431b429c2f4043a46c85cad1d3a9b73e1, comprobados.
+Última CI: Package42950908765 IN_PROGRESS, ambos jobs verificando runtime;
+Ecosystem42951010854 IN_PROGRESS, paso Verify ecosystem integration spine. No
+afirmar éxito ni cancelar CI por cuota; runs remotos pueden terminar después.
+Tres MD propios sin commit postpush: AGENTS, CURRENT_STATE, SERVICE_PLAN.
+Web/infra ajeno preservado; Mobile limpio. No servicios desplegados por este push.
+
+Reanudar: leer resultados de ambas CI del SHA exacto y corregir solo si fallan;
+después validar y concretar el plan de arranque por dispositivo específico antes
+de instalar reglas/unidades. El borrador está en DESKTOP_LOCAL_CAMERA_SERVICE_PLAN.
+No ampliar DeviceAllow ni reiniciar Ubuntu sin coordinación. Home local V4 sigue
+candidata sin instalar; Core sigue905, Desktop/cámara5a74. Nano/conexiones/sensores
+siguen diferidos hasta datos del dueño, A19–A21 después de Desktop/offline.
+
+## Push confirmado de correcciones de fixtures — 2026-11-10
+
+Última consulta89%5h/28%semanal consumido. No iniciar nuevas unidades. Ambos runs
+del SHA22e0995 IN_PROGRESS: Package42950908765 ya está en runtime empaquetado
+amd64 y runtime nativo arm64; Ecosystem42951010854 prepara GStreamer sintético.
+Sin watchers locales activos. Borrador del boot agregado al SERVICE_PLAN con
+fuente oficial systemd.device y aceptación/rollback pendientes. No archivos
+instalables ni reglas aplicadas. Antes de desplegar: validar manuales/versión
+instalada y dependencia/activación que no bloquee boot con cámara ausente.
+
+Ecosystem42951010854 solicitado manualmente para22e0995 porque el filtro push no
+incluye estos tres tests. Se fijaron Web648023bffbfb7490a94569958ac6a6914f721b44
+y Mobile3fc51e2e86c1f0c35c3b682e8701196cbe4734c1; pendiente resultado exacto.
+No se modificaron Web/infra ni Mobile.
+
+22e0995431b429c2f4043a46c85cad1d3a9b73e1 publicado en origin/feature/db-v2;
+SHA local/remoto exactos comprobados. Linux Desktop package42950908765 IN_PROGRESS.
+Ecosystem aún no tiene run de este SHA; revisar filtro/dispatch antes de atribuir
+validación cruzada. Los dos runs fallidos de6b1fa59 se conservan como históricos.
+Primera tentativa push sin red sandbox falló DNS; segunda autorizada exit0.
+No se ha desplegado candidata ni modificado la Jetson desde el restart confirmado.
+
 ## Checkpoint previo al push de correcciones de fixtures — 2026-11-10
 
 Revisión final del diff: únicamente tres archivos de tests y contexto MD. No

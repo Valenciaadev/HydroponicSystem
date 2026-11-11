@@ -155,6 +155,16 @@ aceptación integrada del alcance. A13/A14/A17/A18 siguen pendientes de integrac
 física/HIL. A16 tiene provisión e ingreso gráfico aceptados, no toda la matriz.
 La interfaz habitual offline se integra al final de ese bloque; A19–A21 después.
 Web/Mobile todavía no reciben vídeo de este perfil local. #27 permanece abierta.
+## Incidencia adicional pendiente: corte periódico observado — 2026-11-10
+
+Reporte del propietario después de pausar: cada minuto o menos el LED físico se
+apaga y vuelve a encenderse alrededor de un segundo después, con corte visible
+en la aplicación. Modo de acceso no especificado; causa aún sin diagnosticar.
+No confundir vídeo recuperado con estabilidad aceptada ni asumir relación con
+el EPERM de arranque. Al retomar, correlacionar demanda/autorización, ciclo de
+captura, reinicios del servicio y eventos USB/V4L2 antes de cambiar configuración.
+Este reporte no activa pruebas ni despliegue durante la pausa.
+
 ## Incidencia de arranque y recuperación — 2026-11-10
 
 Después de arrancar la Jetson, el propietario reportó ausencia de vídeo tanto en
@@ -176,3 +186,49 @@ la restricción actual; probar arranque y reconexión cuando el plan esté revis
 No reiniciar Ubuntu para demostrarlo sin coordinar el trabajo del propietario.
 SSH diagnóstico cerrado correctamente; el trazador ya terminó. No cambios
 persistentes de permisos, dispositivos o código aplicados durante esta incidencia.
+
+### Preparación del arreglo persistente (borrador, sin aplicar)
+
+Hipótesis a validar: el servicio arrancó antes de poder resolver el dispositivo
+autorizado y conservó una política de acceso que no incluía su número major/minor.
+EPERM y recuperación con restart sustentan esta hipótesis, pero todavía no prueban
+por sí solos la secuencia exacta del boot. No atribuir la incidencia al cable.
+
+La [documentación oficial de systemd.device](https://www.freedesktop.org/software/systemd/man/latest/systemd.device.html)
+explica que el tag udev `systemd` expone la unidad del dispositivo y que
+`SYSTEMD_WANTS` inicia dependencias al pasar el dispositivo a activo. Añadirlo a
+un dispositivo que ya está activo no equivale a garantizar un arranque inmediato.
+Esta consulta corresponde al manual actual; comprobar la versión instalada y sus
+manuales antes de generar archivos instalables para Ubuntu/Jetson.
+
+Candidata para revisión:
+
+1. Leer versión de systemd y propiedades udev allowlist del único video-index0 ya
+   autorizado. Generar la unidad escapada de su by-id con `systemd-escape --path
+   --suffix=device`; no adivinar ni fijar video0, que puede cambiar de número.
+2. Preparar regla udev específica de esa identidad e índice. Conservar la identidad
+   real en el host; los ejemplos del repositorio usarán marcadores. Añadir tag
+   systemd y SYSTEMD_WANTS para la unidad de cámara, sin cambiar MODE/GROUP de
+   dispositivos ni conceder otros nodos.
+3. Evaluar `BindsTo` y `After` respecto a esa unidad exacta: debe iniciar después de
+   existir el dispositivo y detenerse si desaparece. Reaparición debe crear un
+   proceso nuevo que vuelva a aplicar el DeviceAllow existente. No reiniciar Core.
+4. Revisar activación: evitar que una dependencia ausente retenga el arranque de
+   multi-user.target indefinidamente. Si se elige activación por dispositivo,
+   documentar retirada/restauración del enlace de enable de cámara y el caso de
+   nodo ya presente. No cambiarlo incidentalmente durante un diagnóstico.
+5. Conservar manifest/backup de regla, drop-ins y enable state previos; validar
+   sintaxis y ausencia de dependencias circulares antes de aplicar. No incluir
+   comandos RUN de udev que lancen procesos largos o reinicios de servicios.
+
+Aceptación todavía pendiente: arranque con cámara presente; arranque sin cámara
+sin bloquear Ubuntu; conexión posterior; reconexión cambiando número video;
+recuperación del visor normal y local con la misma sesión; ausencia de acceso a
+otras cámaras; Core y SQLite intactos. Requiere coordinación para el reinicio y
+para retirar/reconectar físicamente la cámara. Una validación sintáctica o un
+restart aislado no reemplazan estas pruebas. No ampliar permisos para lograrlo.
+
+Rollback propuesto: restaurar exactamente reglas/drop-ins/enable state anteriores,
+recargar sus definiciones y reiniciar únicamente cámara con el dispositivo
+presente, como en la recuperación ya comprobada. No tocar credenciales, SDK ni
+source de Core/Desktop. Este borrador aún no es un plan de despliegue validado.
