@@ -168,7 +168,7 @@ class Writer:
 
 
 class HttpsTests(unittest.IsolatedAsyncioTestCase):
-    async def test_cancellation_during_tls_close_retires_writer_tracking(self):
+    async def test_complete_valid_response_does_not_wait_for_tls_shutdown(self):
         entered, release = asyncio.Event(), asyncio.Event()
         async def held_close():
             entered.set()
@@ -177,14 +177,89 @@ class HttpsTests(unittest.IsolatedAsyncioTestCase):
         task = asyncio.create_task(self.client.verify(GRANT, NONCE))
         try:
             await asyncio.wait_for(entered.wait(), 1)
-            task.cancel()
-            with self.assertRaises(asyncio.CancelledError):
-                await task
+            # Response is already fully validated. Peer TLS close-notify must
+            # not consume the remaining permission-verification budget.
+            result = await asyncio.wait_for(asyncio.shield(task), .05)
+            self.assertEqual(result, 1000)
             self.assertTrue(self.writer.closed)
-            self.assertFalse(self.client._writers)
         finally:
             release.set()
             await asyncio.gather(task, return_exceptions=True)
+
+    async def test_cancellation_during_response_retires_writer_tracking(self):
+        entered, release = asyncio.Event(), asyncio.Event()
+        async def held_close():
+            entered.set()
+            await release.wait()
+        self.writer.wait_closed = held_close
+        self.wire = None
+        task = asyncio.create_task(self.client.verify(GRANT, NONCE))
+        try:
+            await asyncio.sleep(.01)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+            await asyncio.wait_for(entered.wait(), 1)
+            self.assertTrue(self.writer.closed)
+        finally:
+            release.set()
+            await asyncio.gather(task, return_exceptions=True)
+            await self.client.close()
+            self.assertFalse(self.client._writers)
+            self.assertFalse(self.client._retiring)
+
+    async def test_stalled_tls_retirement_aborts_transport_and_component_close_drains_it(self):
+        from types import SimpleNamespace
+        aborted = []
+        self.writer.transport = SimpleNamespace(abort=lambda: aborted.append(True))
+        async def held_close():
+            await asyncio.Event().wait()
+        self.writer.wait_closed = held_close
+        self.assertEqual(await self.client.verify(GRANT, NONCE), 1000)
+        await self.client.close()
+        self.assertEqual(aborted, [True])
+        self.assertFalse(self.client._writers)
+        self.assertFalse(self.client._retiring)
+
+    async def test_pending_tls_retirements_are_bounded_without_opening_a_fifth_connection(self):
+        release = asyncio.Event()
+        fourth_opened = asyncio.Event()
+        writers = []
+        readers = []
+        async def connector(*args, **kwargs):
+            reader = asyncio.StreamReader()
+            readers.append(reader)
+            writer = Writer()
+            async def held_close():
+                await release.wait()
+            writer.wait_closed = held_close
+            writers.append(writer)
+            if len(writers) == 4:
+                fourth_opened.set()
+            else:
+                reader.feed_data(response())
+                reader.feed_eof()
+            return reader, writer
+        self.client._connector = connector
+        try:
+            for _ in range(3):
+                self.assertEqual(await self.client.verify(GRANT, NONCE), 1000)
+            fourth = asyncio.create_task(self.client.verify(GRANT, NONCE))
+            await asyncio.wait_for(fourth_opened.wait(), 1)
+            # Three retiring transports PLUS one response in progress already
+            # exhaust the shared bound, even though neither set alone has four.
+            with self.assertRaises(LocalCameraAuthError):
+                await self.client.verify(GRANT, NONCE)
+            self.assertEqual(len(writers), 4)
+            readers[3].feed_data(response())
+            readers[3].feed_eof()
+            self.assertEqual(await fourth, 1000)
+            self.assertTrue(all(writer.closed for writer in writers))
+        finally:
+            release.set()
+            await self.client.close()
+        self.assertFalse(self.client._writers)
+        self.assertFalse(self.client._retiring)
 
     async def asyncSetUp(self):
         self.wire = response()

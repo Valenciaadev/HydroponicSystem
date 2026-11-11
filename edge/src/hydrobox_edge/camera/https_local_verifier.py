@@ -42,6 +42,7 @@ class HttpsLocalCameraVerifier:
         self._context = None
         self._closed = False
         self._tasks, self._writers = set(), set()
+        self._retiring = set()
 
     async def start(self):
         # Distribution trust-store loading stays off the event-loop/capture thread.
@@ -59,6 +60,8 @@ class HttpsLocalCameraVerifier:
     async def verify(self, grant, challenge):
         if self._closed or self._context is None:
             raise LocalCameraAuthError('unavailable')
+        if len(self._tasks)+len(self._retiring) >= 4:
+            raise LocalCameraAuthError('busy')
         if (type(challenge) is not str or not re.fullmatch(r'[0-9a-f]{64}', challenge)
                 or type(grant) is not str or len(grant) > 3072
                 or re.fullmatch(r'api-lcam-grant-1\.[A-Za-z0-9+/=]{32,}', grant) is None):
@@ -163,15 +166,28 @@ class HttpsLocalCameraVerifier:
         finally:
             if writer is not None:
                 writer.close()
-                try:
-                    try:
-                        await asyncio.wait_for(writer.wait_closed(), .1)
-                    except (OSError, asyncio.TimeoutError):
-                        pass
-                finally:
-                    # Cancellation can interrupt TLS shutdown after close().
-                    # Never retain a closed stream across repeated reconnects.
-                    self._writers.discard(writer)
+                # A validated response must not wait for peer TLS close-notify.
+                # Close immediately, then retain bounded ownership until retired.
+                task = asyncio.create_task(self._retire_writer(writer))
+                self._retiring.add(task)
+                task.add_done_callback(self._retirement_done)
+
+    def _retirement_done(self, task):
+        self._retiring.discard(task)
+        if not task.cancelled():
+            task.exception()  # Retain no unobserved task or transport diagnostics.
+
+    async def _retire_writer(self, writer):
+        try:
+            await asyncio.wait_for(writer.wait_closed(), .1)
+        except (OSError, asyncio.TimeoutError, asyncio.CancelledError) as error:
+            transport = getattr(writer, 'transport', None)
+            if transport is not None:
+                transport.abort()
+            if isinstance(error, asyncio.CancelledError):
+                raise
+        finally:
+            self._writers.discard(writer)
 
     async def close(self):
         self._closed = True
@@ -182,3 +198,4 @@ class HttpsLocalCameraVerifier:
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+        await asyncio.gather(*tuple(self._retiring), return_exceptions=True)

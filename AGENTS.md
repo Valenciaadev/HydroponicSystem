@@ -1,4 +1,12 @@
 UNIDAD CÁMARA - 2026-11-11: Desktopf97 instalado y modal logout aceptado por
+dueño. Fix TLS LOCAL: separar cierre de respuesta válida, sin cambiar250ms/1s;
+regresión originalTimeout,41Linux PASS9.287s/19Win1.295s finales conTLS/Unix reales.
+Diff revisado, listo commit/push/CI/instalación. DESKTOP_CAMERA_TLS_RETIREMENT detalle.
+Traza180s terminada/detached:343HTTPS/1sobre230ms/1cierrepareado87.6s, previo
+HTTPS233.97ms; dueño confirma LED. No causalidad completa ni estabilidad aceptada.
+18679f1 publicado/SHA remotoexacto; CI42983747471 enprogreso. Cámara9610/Core798.
+
+HISTÓRICO inmediato: Desktopf97 instalado y modal logout aceptado por
 dueño. Cámara overlay937/base5a instalada,113hashes PASS; CI42979086246 y
 42979086433 SUCCESS. Fase3 udev/BindsTo/After aprobada y aplicada, v4resultpassed,
 cámara9610/Core798 active; Core/source905/SDK/config/permisos intactos.

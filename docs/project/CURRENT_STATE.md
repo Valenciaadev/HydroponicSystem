@@ -1,5 +1,24 @@
 ## Reanudación #27: cámara y logout — 2026-11-11
 
+### Siguiente corrección local: cierre TLS separado
+
+Traza180s terminada/detached:343HTTPS,1sobre230ms, una pareja de cierres V4L2
+a87.597/87.610s, HTTPS previo233.97ms. Confirma un corte residual con PID9610
+sin restart; no demuestra aún toda su causalidad. El dueño confirmó LED apagado
+durante cortes. No cerrar aceptación por el anterior minuto sin cierres.
+
+Auditoría encontró wait_closed de TLS hasta100ms dentro del mismo presupuesto
+de verificación250ms después de validar completamente el permiso. Regresión
+aislada reproduce TimeoutError con respuesta válida/cierre retenido. Fix local
+separa retiro acotado, cierra inmediatamente, aborta shutdown>100ms y drena al
+cerrar componente; cuatro slots combinados request/retiro. No cambio RPC/TTL,
+validación TLS/origin/scope, sesión ni captura. Linux41 PASS9.290s, incluye TLS
+y Unix reales. Diff final Linux41 PASS9.287s y Windows19 PASS1.295s, incluyendo
+el límite mixto de tres retiros más una respuesta activa. Diff revisado; listo
+para commit/push ordinario y CI propios. Diseño/evidencia
+DESKTOP_CAMERA_TLS_RETIREMENT.md. Overlay EXACTO sobre fuente937 instalada
+pendiente de preparar y validar. NO instalado aún.
+
 ### Estado real instalado / aceptación
 
 - Desktopf97 instalado:973archivos/SDK sintético verificados, Core/config/SDK
@@ -15,7 +34,7 @@
   119conexionesHTTPS,1sobre230ms, cero cierres V4L2; trazador separado. Archivo
   privado
   /root/hydrobox-camera-readtrace-20261110/after-handoff-20261111.log.
-  Medición180s ampliada connect/close/ioctl(raw, sin buffers) en curso en
+  Medición180s ampliada connect/close/ioctl(raw, sin buffers) terminada en
   after-handoff-long-20261111.log, misma carpeta privada. No atribuir mejora
   completa ni culpar al cable sin evidencia.
 - Boot de Ubuntu y hotplug físicos todavía NO probados. No reiniciar ni
@@ -23,7 +42,12 @@
 
 ### Publicación y pruebas
 
-HEAD/origin937bc4e11fc75b4548a91b9a352df081cea7efd4. CI propia Package42979086246
+Plantillas/tests/continuidad publicados18679f12871f9330d1dc89e964e898e1baedbfd4,
+SHA remoto exacto confirmado en origin/feature/db-v2. CI Ecosystem42983747471
+IN_PROGRESS. No otro despliegue de código por ese commit de ops; el cambio de
+fuente instalado sigue siendo overlay937 sobre base5a74.
+
+CI propia937 Package42979086246
 y Ecosystem42979086433 SUCCESS. f97 CI42974329811/42974329821 SUCCESS.
 91Linux de renovación/API/recovery/fanout PASS22.201s, dos negativos reproducen
 la carrera original. La asignación del lease ahora ocurre en la misma tarea
@@ -36,7 +60,8 @@ opt-in0, Core proveedor no actualizado; esa UI no está activada en la Jetson.
 
 Templates/test de arranque locales:3Linux PASS2.049s. Render privado en la propia
 Jetson/systemd249 verify PASS. No confundir ese resultado con boot/hotplug real.
-Pendientes de commit/push: estos templates/tests y continuidad revisada.
+Templates/tests y continuidad ya publicados en18679f1; este resultado postpush
+queda local hasta el siguiente checkpoint normal, sin bucle de pushes de docs.
 Web/infra ajeno sigue untracked/preservado; Mobile no modificado.
 
 ### Artefactos / checkpoints privados: no repetir instalación
@@ -73,7 +98,7 @@ Antes: mismoPID5361 sin restart, cinco cierres V4L2 en90s y otras seis parejas
 en60s. Algunos cerca de timeoutHTTPS250ms, otros con TLS55–66ms. Kernel filtrado
 sin resetUSB en15min. Carrera de handoff reproducida y corregida, pero no explica
 necesariamente todos los cortes. No aumentar RPC/TTL para ocultar denegaciones.
-Nuevo trazador180s acotado en SSH68100; recoger metadatos y confirmar separación.
+Trazador180s terminó/detached; metadatos recogidos. SSH68100 aún abierto.
 No captura de frames, mensajes API, tickets ni credenciales. Sesión del dueño
 permanece abierta normal; recuperación visual todavía pendiente.
 
