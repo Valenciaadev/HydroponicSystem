@@ -75,6 +75,39 @@ def frame(sequence=1, payload=b'xyz'):
     return EncodedFrame(sequence, datetime(2026, 11, 8, tzinfo=timezone.utc), payload)
 
 
+async def check_renewal_handoff(test, peer, authority):
+    """Run capture at the real wait_for completion boundary, before its caller resumes."""
+    capture = FakeCaptureDevice([frame(n) for n in range(30)])
+    runtime = CameraRuntime(control_plane=FakeControlPlane(), capture=capture,
+        publisher=FakeMediaPublisher(), clock=FakeClock(frame().captured_at),
+        local_preview=test.server)
+    test.addAsyncCleanup(runtime.close)
+    observed = []
+    original = test.server._call_auth
+    async def observe(provider, operation, *args, **kwargs):
+        result = await original(provider, operation, *args, **kwargs)
+        if provider is authority and test.server._viewers:
+            # A capture task may run HERE after the auth child task completed.
+            # No auth failures, expiry, new connection, or physical device.
+            observed.append(test.server.active_sessions)
+            await runtime.step(poll_remote=False)
+        return result
+    test.server._call_auth = observe
+    await runtime.step(poll_remote=False)
+    test.assertEqual(capture.open_calls, 1)
+    await test.receive(peer)
+    for number in range(1, 7):
+        # Exact binary fractions avoid millisecond floor artifacts in the fake clock.
+        test.now = .75 * number
+        test.server.offer(frame(100+number))  # Wake the existing stream owner.
+        await until(lambda: len(observed) >= number)
+        test.assertEqual(observed[-1], 1, 'A successful lease renewal cannot create zero viewers.')
+        await test.receive(peer)
+    test.assertEqual(observed, [1] * 6)
+    test.assertEqual(capture.open_calls, 1)
+    test.assertEqual(capture.close_calls, 0)
+
+
 class LocalMediaSettingsTests(unittest.TestCase):
     def test_construction_never_binds_connects_or_captures_and_scope_is_explicit(self):
         auth = FakeAuthority(lambda: 0)
@@ -138,6 +171,11 @@ class UnixLocalMediaTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(header['sequence'], 1)
         self.assertNotIn('ticket', header)
         self.assertNotIn('lease', header)
+
+    async def test_renewal_handoff_does_not_briefly_remove_recovery_capture_demand(self):
+        peer = await self.connect()
+        await self.ready()
+        await check_renewal_handoff(self, peer, self.auth)
 
     async def test_burst_overwrites_one_pending_frame_without_waiting_or_queue_growth(self):
         peer = await self.connect()

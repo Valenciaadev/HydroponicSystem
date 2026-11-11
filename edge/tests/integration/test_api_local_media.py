@@ -11,7 +11,9 @@ from hydrobox_edge.camera.local_auth_client import LocalCameraAuthError
 from hydrobox_edge.camera.local_media_protocol import (encode_api_hello, decode_api_challenge,
     encode_api_watch, encode_watch, header_length, decode_header)
 from hydrobox_edge.camera.unix_local_media import UnixLocalMediaServer
-from tests.integration.test_unix_local_media import FakeAuthority, SCOPE, TICKET, frame, until
+from tests.integration.test_unix_local_media import (
+    FakeAuthority, SCOPE, TICKET, check_renewal_handoff, frame, until,
+)
 
 
 class Verifier:
@@ -98,6 +100,11 @@ class APILocalMediaTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(header['deadline_ms'], 1000)
         self.assertEqual(self.recovery.consumed, 1)
         self.assertEqual(self.verifier.calls, 1)
+
+    async def test_renewal_handoff_does_not_briefly_remove_normal_capture_demand(self):
+        peer, _, _ = await self.api_viewer()
+        await until(lambda: self.server.active_sessions == 1)
+        await check_renewal_handoff(self, peer, self.api)
 
     async def test_api_permission_loss_closes_only_api_viewer_and_recovery_renews(self):
         first, _, _ = await self.api_viewer()

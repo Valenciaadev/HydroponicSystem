@@ -117,6 +117,15 @@ class UnixLocalMediaServer(UnixLocalEndpoint):
         # A short final absolute-session budget expires, never busy-renews in a loop.
         return lease.deadline - .5 if lease.deadline - now > .5 else lease.deadline
 
+    async def _renew_viewer(self, viewer, authority):
+        async def renew_and_bind():
+            # Publish the replacement to this viewer in the SAME task that
+            # updates the authority's lease. wait_for completion otherwise
+            # lets capture observe an obsolete lease and zero demand for a tick.
+            # No old deadline is extended and revocation still fails closed.
+            viewer.lease = await authority.renew(viewer.lease)
+        await self._call_auth(authority, renew_and_bind)
+
     async def _deliver(self, writer, viewer, frame):
         if not self._authorized(viewer):
             raise LocalCameraAuthError('denied')
@@ -166,7 +175,7 @@ class UnixLocalMediaServer(UnixLocalEndpoint):
             renew_at = self._renew_at(lease)
             while not self._closing and self._authorized(viewer) and not incoming.done():
                 if self._now() >= renew_at:
-                    viewer.lease = await self._call_auth(authority, authority.renew, viewer.lease)
+                    await self._renew_viewer(viewer, authority)
                     renew_at = self._renew_at(viewer.lease)
                 frame, viewer.frame = viewer.frame, None
                 viewer.changed.clear()

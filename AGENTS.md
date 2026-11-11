@@ -1,4 +1,15 @@
-UNIDAD LOGOUT — 2026-11-11: fix local revisado y listo para push ordinario.
+UNIDAD CÁMARA — 2026-11-11: f97logout ya CI Package42974329811 y
+Ecosystem42974329821 SUCCESS. Dueño cerró Desktop para actualización; DEB ARM64
+descargado, no instalado. Handoff de lease local/API corregido en11líneas,
+91Linux PASS22.201s y negativo reproduce demanda0 en ambos modos. Pendiente
+commit/push/CI propias antes de desplegar. No cambiar TTL/RPC/Core/SDK/permisos.
+Suite nativa ampliada19:18correctos/timeoutV4; no declarar verde completa.
+HomeV4 no instalada, mantenerflag0. Experimentos de prewarm en test revertidos.
+Templates de arranque +testsystemd locales validados3PASS, unidad separada,
+no instalar reglas ni activar dispositivo incidentalmente. SSH68100 abierto,
+trazas terminadas, cámara5361/Core798 intactos. CURRENT_STATE guarda resultados.
+
+HISTÓRICO — UNIDAD LOGOUT — 2026-11-11: fix local revisado y listo para push ordinario.
 Owner oculto durante logout rápido; aviso solo si sigue pendiente350ms, sin
 recuperación/reintento. Dos tests Qt fallan en original;51Win(4skips)/51Linux
 con4nativos PASS. No Core/contrato/captura alterados. Commit/push/CI propios

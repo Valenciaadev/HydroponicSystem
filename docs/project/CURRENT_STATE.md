@@ -1,5 +1,51 @@
 ## Reanudación #27: cámara y logout — 2026-11-11
 
+CI f97e2ca: Package42974329811 y Ecosystem42974329821 SUCCESS. Dueño confirmó
+HydroBox cerrada para actualización; Ubuntu/cámara conectados. ARM64 descargado
+en .artifacts/logout-f97e2ca-arm64/ (29550356bytes). No instalado todavía.
+
+Handoff de renovación: reproducido en Unix real para API y recovery, autoridad
+publica lease nuevo antes de que el visor reanude tras wait_for; captura observa
+0 y cierra. Fix local11líneas en unix_local_media: renovar y asignar viewer.lease
+en la MISMA tarea hija antes de completar el wrapper. Sin ampliar deadlines,
+timeouts, scopes, sesiones o captura. 91Linux PASS22.201s; negativo en memoria
+restaurando solo el handoff antiguo reproduce exactamente dos fallos de demanda0.
+
+Composición ampliada: 19casos desde FS Linux temporal, 18correctos y un timeout
+de Home V4 sin imagen/snapshot inicial. Los13GStreamer y cinco composiciones
+legacy pasaron, pero la suite completa NO se declara PASS. El montaje Windows
+también tuvo fallo/cleanup bloqueado; contenedor propio79b411763c11 parado,
+sesión11656exit137. Scripts de diagnóstico no registran pixels/credenciales.
+Preimportar UI/separar precondición no resolvió el caso V4; cambios exploratorios
+en ese test se revirtieron. No subir límites para ocultarlo. HomeV4 está opt-in
+default0 y NO instalada en Jetson. Resolver su integración como pendiente
+separado; no activar flag al instalar fixes de los modos existentes.
+
+Diagnóstico V4 sintético: sesión active, cámara available/wanted, timer activo,
+un ticket y un receptor receive:APIError; snapshot no llega antes del límite.
+La prueba pendiente no demuestra fallo de cámara en la instalación antigua.
+Guardar .artifacts/camera-v4-diagnostic.log y camera-renewal-native-files.log.
+
+f97e2caa800549ddbd0e2a6d318f0c80ecda5159 publicado origin/feature/db-v2,
+SHA remoto exacto comprobado. CI Package42974329811/Ecosystem42974329821
+IN_PROGRESS para ese SHA. No instalar paquete nuevo antes de resultado/plan.
+
+Medición90s terminada y trazador separado sin reiniciar cámara. El primer intento
+multilínea no inició traza (archivo ausente); se repitió como comando único y se
+comprobó attach/detach. Archivo privado periodic-20261111.log muestra5ciclos de
+close de descriptores de vídeo, con separación aproximada7/9/22/8s en la muestra.
+Mismo PID5361/NRestarts0; consulta de kernel15min no mostró reset/desconexión USB
+en su filtro. Confirma que el proceso libera captura, aún falta distinguir causa
+de demanda/autorización frente a error GStreamer. Segunda traza60s de connect/close
+sin payload en connections-20261111.log para correlacionar latencias TLS. No
+read/write, credenciales o imágenes. Observar posible efecto del trazador.
+
+Ejemplos locales de udev/tag y BindsTo/After preparados, sin DeviceAllow nuevo:
+99-hydrobox-camera.rules.example y camera-device-ready.conf.example. Son
+candidatos sin instalar, con marcadores; regla específica ID_SERIAL/index0.
+3pruebas Linux de unidades/roles PASS2.049s, incluida lectura real del drop-in y
+negativo de directiva inválida. No acredita udev/PID1/hotplug/boot real todavía.
+
 Logout reproducido con eventos Qt: los dos tests nuevos fallaron antes del fix
 porque el owner aparecía en draining. Corrección local: no mostrar owner en
 cierre rápido; aviso de operaciones pendientes después de350ms únicamente si
