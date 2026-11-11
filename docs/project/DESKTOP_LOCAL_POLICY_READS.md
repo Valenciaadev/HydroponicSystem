@@ -104,8 +104,18 @@ inválidos o un resultado tardío tras close se retiran. No se hacen reintentos
 automáticos ni se guardan listas o contraseñas. V2/V3 siguen siendo los clientes
 elegidos por las factorías de GUI instaladas.
 
-Pendiente: conectar V4 mediante configuración explícita en el mismo owner de
-llamadas en segundo plano e integrar las cinco pantallas con la sesión local
-real, cámara y controles ya existentes.
+Conexión al controller preparada: `HYDROBOX_LOCAL_POLICIES_ENABLED=1` selecciona
+V4 explícitamente. El valor predeterminado 0 mantiene V2/V3. La opción exige un
+socket/UID completos y solo acepta 0/1; no descubre servicios ni degrada versión.
+`LocalReadController.request_policies` usa su único BackgroundCall, conserva la
+sesión/principal y no crea otro trabajador o timer. Lee una página por solicitud;
+no baja todas, no reintenta ni despacha acciones. Un cambio de revisión retira solo
+esa colección; una pérdida de permiso retira la sesión/datos. Close descarta
+resultados tardíos y vacía las páginas. Cámara y sensores mantienen su owner.
+44 pruebas Qt en Windows y Linux PASS para este cableado y sus regresiones.
+
+Pendiente: integrar las cinco pantallas con la sesión local real, cámara y
+controles ya existentes. No activar la opción en Jetson antes del plan de
+actualización coordinada del proveedor V4 y el consumidor.
 Sin edición central offline, dosificación nueva, ACK simulado o serial directo.
 La tabla provisional y Desktop instalados no se modifican por publicar este código.

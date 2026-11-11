@@ -10,9 +10,12 @@ class LocalReadConfig:
     server_uid: int
     camera_socket_path: str | None = None
     camera_server_uid: int | None = None
+    policies_enabled: bool = False
 
     def __post_init__(self):
         _endpoint(self.socket_path, self.server_uid)
+        if type(self.policies_enabled) is not bool:
+            raise ValueError('La lectura local de políticas requiere una opción explícita.')
         if self.camera_socket_path is not None or self.camera_server_uid is not None:
             _endpoint(self.camera_socket_path, self.camera_server_uid)
             if self.camera_socket_path == self.socket_path or self.camera_server_uid == self.server_uid:
@@ -28,15 +31,18 @@ class LocalReadConfig:
         uid = environ.get("HYDROBOX_LOCAL_READ_SERVER_UID", "")
         camera_path = environ.get('HYDROBOX_LOCAL_CAMERA_SOCKET', '')
         camera_uid = environ.get('HYDROBOX_LOCAL_CAMERA_SERVER_UID', '')
-        if path == uid == camera_path == camera_uid == "":
+        policies = environ.get('HYDROBOX_LOCAL_POLICIES_ENABLED', '0')
+        if policies not in ('0', '1'):
+            raise ValueError('HYDROBOX_LOCAL_POLICIES_ENABLED debe ser 0 o 1.')
+        if path == uid == camera_path == camera_uid == "" and policies == '0':
             return None
         if type(uid) is not str or not re.fullmatch(r"0|[1-9][0-9]{0,9}", uid):
             raise ValueError("Completa la ruta y el UID esperado del servicio local.")
         if camera_path == camera_uid == '':
-            return cls(path, int(uid))
+            return cls(path, int(uid), policies_enabled=policies == '1')
         if type(camera_uid) is not str or not re.fullmatch(r'0|[1-9][0-9]{0,9}', camera_uid):
             raise ValueError('Completa la ruta y el UID esperado del servicio de cámara local.')
-        return cls(path, int(uid), camera_path, int(camera_uid))
+        return cls(path, int(uid), camera_path, int(camera_uid), policies_enabled=policies == '1')
 
 
 def _endpoint(path, uid):

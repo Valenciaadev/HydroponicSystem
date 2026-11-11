@@ -1,4 +1,40 @@
+## Consultas locales integradas en el controller existente — 2026-11-10
+
+Unidad LOCAL posterior a 8bfa34b: LocalReadConfig incorpora policies_enabled=False
+por defecto y la opción no secreta HYDROBOX_LOCAL_POLICIES_ENABLED=0|1. Solo 1 con
+socket/UID completos selecciona LocalPolicyClient V4. Las configuraciones actuales
+sin la opción siguen eligiendo los clientes V2/V3; no hay fallback o autodescubrimiento.
+No se modificó ningún desktop.env real, Jetson o servidor.
+
+LocalReadController.request_policies usa el mismo BackgroundCall/slot y principal
+que sensores/control/tickets de cámara. Una solicitud produce una página inmutable,
+no un bucle de descargas o reintentos. `changed` retira solo la colección afectada,
+conserva sesión y lecturas; errores de permiso cierran el canal y retiran todos los
+datos. Close invalida la generación y descarta resultados tardíos. No llamadas
+de red/SQLite en Qt ni otra tarea, sesión o timer. Aún no hay Home offline nuevo.
+
+44 pruebas Windows PASS en 5.262 s y 44 Linux PASS en 4.746 s: opt-in estricto,
+selección de versiones anteriores, lectura fuera de Qt/slot único, scopes,
+revisión cambiada, cierre en vuelo, permiso denegado y regresiones de login,
+control, cámara y modal. Logs del workspace `.artifacts/local-policy-controller-
+windows.log` y `-linux.log`. Ambos ensayos usan clientes sintéticos y no hardware.
+Pruebas nuevas incorporadas a ambos perfiles de paquete. Pendiente diff final,
+commit/push y CI propia; esperar la CI de 8bfa34b antes de publicar otro SHA.
+
+Siguiente preparación: reutilizar HomeView para navegación/tema con una composición
+local explícita (sin pasar LocalPrincipal a HomeAPIPorts), cinco páginas que no
+construyan adapters Core/API legacy, y el mismo visor/control local existentes.
+Conservar la tabla como diagnóstico. No inventar datos históricos, nombres ausentes
+o acciones centrales offline. No integrar páginas normales por un fallback a DB.
+Hardware sigue diferido; A19–A21 después. No SSH propio o despliegue en esta unidad.
+
 ## Lectura de políticas instaladas preparada localmente — 2026-11-10
+
+Publicado como 8bfa34b8ce61d1d38c550fce6e2db6bcd92944e3; remoto exacto verificado.
+CI propia Package 42942038918 y Ecosystem 42942038658 en curso. No despliegue.
+Siguiente unidad local iniciada: opt-in de V4 en configuración y consultas de
+políticas a través del mismo LocalReadController/BackgroundCall. Todavía no UI
+habitual nueva ni modificación de los archivos de configuración reales.
 
 Base publicada 5580919648068c04bc2e0b2b04fe6fe594d9824e tiene CI propia Linux
 Desktop package 42940115156 SUCCESS (AMD64 y ARM64). No se disparó Ecosystem para

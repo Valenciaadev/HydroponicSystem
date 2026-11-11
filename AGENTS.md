@@ -4,11 +4,12 @@ hasta que el propietario entregue el inventario; no pedirlo de nuevo ni activarl
 La cámara normal 5a74 tiene aceptación visual de continuidad y calidad. La prueba
 de recuperación con ese perfil está pendiente; hay una pregunta async enviada.
 Regresión Qt publicada 5580919; CI 42940115156 SUCCESS en ambas arquitecturas.
-Unidad actual: lectura paginada V4 de políticas instaladas y cliente explícito,
-probados con SQLite/Unix temporales. GUI sigue seleccionando V2/V3; sin despliegue,
-SSH o migración. Próximo: conectar al mismo controller/background owner y preparar
-la interfaz habitual con adaptadores locales, sin identidad API falsa ni SQLite
-desde Desktop. CURRENT_STATE conserva pruebas/Git; #27 abierta, A19–A21 después.
+Lectura V4/cliente publicados 8bfa34b; CI Package 42942038918/Ecosystem 42942038658
+en curso. Unidad local siguiente: opt-in explícito y consultas en el mismo
+LocalReadController/BackgroundCall; 44 pruebas Windows y 44 Linux PASS. Default 0
+mantiene V2/V3; ningún deploy, SSH, secreto o migración. Próximo: Home habitual
+con composición local explícita, sin identidad API falsa ni SQLite desde Desktop.
+CURRENT_STATE conserva pruebas/Git; #27 abierta y A19–A21 posteriores.
 
 HISTÓRICO:
 PAUSA EXPLÍCITA10nov: dueño confirmó«Ya funciona» enmenú/loginNORMAL con5a74

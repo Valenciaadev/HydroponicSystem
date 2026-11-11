@@ -7,12 +7,14 @@ from PyQt5.QtCore import QCoreApplication, QObject, QTimer, pyqtSignal
 
 from config.local_read import LocalReadConfig
 from services.local_read_client import CAMERA_SCOPE, CONTROL_SCOPE, CONTROL_ACTUATORS, LocalPrincipal, LocalControlClient, LocalCameraControlClient, LocalReadError, LocalReadSnapshot, LocalCameraTicket
+from services.local_policy_client import COLLECTIONS, POLICY_SCOPE, LocalPolicyClient, LocalPolicyPage
 from controllers.local_camera_playback import LocalCameraPlayback, create_local_receiver
 from views.background import BackgroundCall
 
 
 def create_local_client(config):
-    client = LocalCameraControlClient if config.camera_enabled else LocalControlClient
+    client = (LocalPolicyClient if config.policies_enabled else
+              LocalCameraControlClient if config.camera_enabled else LocalControlClient)
     return client(config.socket_path, config.server_uid)
 
 
@@ -69,6 +71,7 @@ class LocalReadController(QObject):
         self.config, self._factory = config, client_factory
         self.phase, self.message = "idle", ""
         self.principal = self.snapshot = None
+        self.policy_pages, self.policy_messages = {}, {}
         self.pending_command_uuid = self.last_command = None
         self._refresh_after_write = False
         self._generation, self._client, self._attempt = 0, None, None
@@ -117,6 +120,48 @@ class LocalReadController(QObject):
     @property
     def control_available(self):
         return self.phase == 'active' and self.principal is not None and CONTROL_SCOPE in self.principal.scopes
+
+    @property
+    def policies_available(self):
+        return (self.config.policies_enabled and self.phase == 'active'
+                and self.principal is not None and POLICY_SCOPE in self.principal.scopes)
+
+    def request_policies(self, collection, *, after=None, revision=None):
+        """One explicit page in the existing slot; never download all or replay."""
+        if (not self.policies_available or self.operation_busy
+                or type(collection) is not str or collection not in COLLECTIONS):
+            return False
+        client, generation = self._client, self._generation
+
+        def ready(page):
+            if generation != self._generation or not self.policies_available:
+                return
+            if not isinstance(page, LocalPolicyPage) or page.collection != collection:
+                self._failed(LocalReadError('invalid_response'))
+                return
+            self.policy_pages[collection] = page
+            self.policy_messages[collection] = (
+                'Aún no se ha recibido esta colección en la Jetson.' if page.revision is None else
+                'Sin definiciones instaladas.' if not page.items else
+                'Definiciones instaladas; no confirman una ejecución física.')
+            self.changed.emit()
+
+        def failed(error):
+            if generation != self._generation or not self.policies_available:
+                return
+            if isinstance(error, LocalReadError) and error.code in ('changed', 'busy'):
+                self.policy_pages.pop(collection, None)
+                self.policy_messages[collection] = str(error)
+                self.changed.emit()
+            else:
+                self._failed(error)
+
+        started = self._reader.start(
+            lambda: client.policy_page(collection, after=after, revision=revision), ready, failed)
+        if started:
+            self.policy_messages[collection] = 'Consultando definiciones instaladas…'
+            self.changed.emit()
+        return started
 
     def submit(self, password):
         if self.busy or self.phase in ("active", "closed"):
@@ -231,6 +276,8 @@ class LocalReadController(QObject):
         if self._client is not None:
             self._client.close()
         self._client = self.principal = self.snapshot = None
+        self.policy_pages.clear()
+        self.policy_messages.clear()
         self.phase = "error"
         self.message = str(error) if isinstance(error, LocalReadError) else "No fue posible leer el servicio local."
         if isinstance(error, LocalReadError) and error.retry_after_ms is not None:
@@ -255,6 +302,8 @@ class LocalReadController(QObject):
         if self._client is not None:
             self._client.close()  # local socket shutdown only; no RPC/control on Qt
         self._client = self.principal = self.snapshot = None
+        self.policy_pages.clear()
+        self.policy_messages.clear()
         self.last_command = self.pending_command_uuid = None
         self._reader.cancel_pending()
         self.changed.emit()
