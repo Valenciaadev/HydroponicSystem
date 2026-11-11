@@ -12,6 +12,10 @@ class LocalSnapshotSource(Protocol):
     def snapshot(self) -> LocalSnapshot: ...
 
 
+class LocalPolicySource(Protocol):
+    def local_policy_page(self, collection: str, *, after=None, revision=None) -> Mapping: ...
+
+
 class PhysicalReadEvidence(Protocol):
     @property
     def ready(self) -> bool: ...

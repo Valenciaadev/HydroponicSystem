@@ -18,6 +18,7 @@ import sys
 
 from ..application.local_recovery import LocalRecoveryAccess
 from ..application.local_camera_authority import CAMERA_SCOPE
+from ..domain.local_policies import POLICY_SCOPE, PolicyRevisionChanged
 from ..domain.local_read_protocol import (
     MAX_REQUEST_BYTES, CONTROL_SCOPE, InvalidLocalRequest, decode_request, encode_response, snapshot_document,
 )
@@ -26,7 +27,7 @@ from ..domain.errors import CommandHandoffBlocked, TransientAdapterError
 from ..domain.local_recovery import (
     IDLE_MS, RecoveryBusy, RecoveryDenied, RecoveryThrottled,
 )
-from ..ports.local_snapshot import LocalSnapshotSource
+from ..ports.local_snapshot import LocalPolicySource, LocalSnapshotSource
 
 MAX_CONNECTIONS = 4
 
@@ -175,11 +176,12 @@ class UnixLocalEndpoint:
 class UnixLocalReadServer(UnixLocalEndpoint):
     def __init__(self, *, path: Path, allowed_uids: frozenset[int],
                  access: LocalRecoveryAccess, source: LocalSnapshotSource, io_timeout: float = 5.0,
-                 coordinator=None, camera_authority=None):
+                 coordinator=None, camera_authority=None, policies: LocalPolicySource | None = None):
         super().__init__(path=path, allowed_uids=allowed_uids, io_timeout=io_timeout)
         self._access, self._source = access, source
         self._coordinator = coordinator
         self._camera_authority = camera_authority
+        self._policies = policies
         if coordinator is not None:
             coordinator.bind_local_recovery(access)
 
@@ -271,7 +273,8 @@ class UnixLocalReadServer(UnixLocalEndpoint):
                     if wire is None:
                         break
                     request = decode_request(wire, allow_control=True,
-                                             allow_camera=self._camera_authority is not None)
+                                             allow_camera=self._camera_authority is not None,
+                                             allow_policies=self._policies is not None)
                     if version is not None and request['v'] != version:
                         raise InvalidLocalRequest()
                     version = request['v']
@@ -281,8 +284,9 @@ class UnixLocalReadServer(UnixLocalEndpoint):
                         grant = await self._login(reader, request.pop("password"), channel)
                         data = {"token": grant.token, "principal_uuid": grant.principal.principal_uuid,
                                 "scopes": grant.principal.scopes
-                                    + ((CONTROL_SCOPE,) if version in (2, 3) and self._coordinator is not None else ())
-                                    + ((CAMERA_SCOPE,) if version == 3 and self._camera_authority is not None else ())}
+                                    + ((CONTROL_SCOPE,) if version in (2, 3, 4) and self._coordinator is not None else ())
+                                    + ((CAMERA_SCOPE,) if version in (3, 4) and self._camera_authority is not None else ())
+                                    + ((POLICY_SCOPE,) if version == 4 else ())}
                         grant = None
                         authenticated = True
                     else:
@@ -291,7 +295,10 @@ class UnixLocalReadServer(UnixLocalEndpoint):
                             self._access.close_channel(channel)
                             await self._send(writer, {"v": version, "id": correlation, "ok": True, "data": {}})
                             break
-                        if operation == 'camera_ticket':
+                        if operation == 'policy_page':
+                            data = self._policies.local_policy_page(request['collection'],
+                                after=request['after'], revision=request['revision'])
+                        elif operation == 'camera_ticket':
                             permit = self._camera_authority.issue(request['token'], channel=channel,
                                                                  viewer_uid=_peer_uid(writer))
                             data = {'ticket': permit.token, 'scope': CAMERA_SCOPE,
@@ -314,13 +321,16 @@ class UnixLocalReadServer(UnixLocalEndpoint):
                             data = {'command': document}
                         else:
                             data = snapshot_document(self._source.snapshot())
-                            if version in (2, 3):
+                            if version in (2, 3, 4):
                                 data['control'] = None if self._coordinator is None else {
                                     'authority': self._coordinator.local_authority_document(),
                                     'command': (self._coordinator.local_command_document(last_command, token=request['token'], channel=channel)
                                                 if last_command is not None else None)}
                     await self._send(writer, {"v": version, "id": correlation, "ok": True, "data": data})
                     data = None
+                except PolicyRevisionChanged:
+                    await self._send(writer, {'v': version, 'id': correlation, 'ok': False,
+                                              'error': {'code': 'changed'}})
                 except CommandHandoffBlocked:
                     await self._send(writer, {'v': version or 1, 'id': correlation, 'ok': False, 'error': {'code': 'blocked'}})
                 except RecoveryThrottled as error:

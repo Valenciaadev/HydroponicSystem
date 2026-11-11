@@ -1,5 +1,14 @@
 # HydroBox — Contratos canónicos y compatibilidad
 
+## Lectura local de políticas instaladas — 2026-11-10
+
+Extensión compatible y explícita V4 del IPC de recuperación en el mismo Edge:
+`policy_page`, permiso `policies.installed.read`, ocho definiciones por página,
+cursor UUID y revisión instalada. V1–V3 no cambian. No escribe políticas ni
+ejecuta acciones. Ver [contrato y límites](DESKTOP_LOCAL_POLICY_READS.md).
+Productor y cliente Desktop V4 explícito en verificación local; no conexión de
+GUI ni despliegue real todavía. Los clientes seleccionados por GUI siguen V2/V3.
+
 Actualizado: **2026-09-16**
 
 Estado: **FASE 8A — CONSOLIDADO**

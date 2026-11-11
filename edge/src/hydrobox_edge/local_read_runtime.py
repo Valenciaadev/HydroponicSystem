@@ -140,7 +140,8 @@ class LocalReadWorker:
                     site_key=self._camera_scope[0], device_key=self._camera_scope[1])
             self._server = UnixLocalReadServer(path=self._config.socket_path,
                 allowed_uids=self._config.allowed_uids, access=self._access, source=self._source,
-                coordinator=self._coordinator, camera_authority=self._camera_authority)
+                coordinator=self._coordinator, camera_authority=self._camera_authority,
+                policies=self._store)
             await self._server.start()
             self._health.update("local_read", ComponentState.ONLINE, "LOCAL_READ_READY")
             if (self._camera_config is not None and not self._stopping

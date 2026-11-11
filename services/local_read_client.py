@@ -49,6 +49,7 @@ class LocalReadError(Exception):
             "unavailable": "No se pudo conectar con el servicio local.",
             "cancelled": "El acceso local fue cerrado.",
             'blocked': 'No se admitió la orden. Espera a que se resuelva la operación pendiente.',
+            'changed': 'Las políticas locales cambiaron. Vuelve a consultar la lista.',
         }
         self.code = code if code in messages else "unavailable"
         self.retry_after_ms = retry_after_ms if self.code == "throttled" else None
@@ -332,7 +333,8 @@ class LocalReadClient:
             error = response["error"]
             _fields(error, {"code", "retry_after_ms"} if type(error) is dict and error.get("code") == "throttled" else {"code"})
             if error["code"] not in (("invalid_request", "denied", "busy", "throttled", "unavailable", "timeout")
-                                      + (('blocked',) if self.VERSION in (2, 3) else ())):
+                                      + (('blocked',) if self.VERSION in (2, 3, 4) else ())
+                                      + (('changed',) if self.VERSION == 4 else ())):
                 raise LocalReadError("invalid_response")
             retry = error.get("retry_after_ms")
             if error["code"] == "throttled" and (type(retry) is not int or not 0 <= retry <= 30000):

@@ -1,4 +1,4 @@
-"""Bounded local IPC: read V1, control V2, and opt-in camera tickets V3."""
+"""Bounded local IPC: read V1, control V2, camera V3, installed policies V4."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import re
 from uuid import UUID
 
 from .local_snapshot import LocalSnapshot
+from .local_policies import validate_page_request
 
 MAX_REQUEST_BYTES = 4096
 MAX_RESPONSE_BYTES = 32768
@@ -37,23 +38,27 @@ def _bad_constant(_):
     raise InvalidLocalRequest()
 
 
-def decode_request(wire: bytes, *, allow_control: bool = False, allow_camera: bool = False) -> dict:
+def decode_request(wire: bytes, *, allow_control: bool = False, allow_camera: bool = False,
+                   allow_policies: bool = False) -> dict:
     if type(wire) is not bytes or not 1 <= len(wire) <= MAX_REQUEST_BYTES or not wire.endswith(b"\n"):
         raise InvalidLocalRequest()
     try:
         request = json.loads(wire.decode("utf-8"), object_pairs_hook=_unique_pairs,
                              parse_constant=_bad_constant)
-        versions = (1,) + ((2,) if allow_control else ()) + ((3,) if allow_camera else ())
+        versions = ((1,) + ((2,) if allow_control else ()) + ((3,) if allow_camera else ())
+                    + ((4,) if allow_policies else ()))
         if type(request) is not dict or type(request.get("v")) is not int or request['v'] not in versions:
             raise InvalidLocalRequest()
         correlation = request.get("id")
         operation = request.get("op")
         fields = _FIELDS
-        if request['v'] == 2 or (request['v'] == 3 and allow_control):
+        if request['v'] == 2 or (request['v'] in (3, 4) and allow_control):
             fields = {**_FIELDS, 'set_state': {'token', 'command_uuid', 'actuator_key', 'state'},
                       'command_status': {'token', 'command_uuid'}}
-        if request['v'] == 3:
+        if request['v'] == 3 or (request['v'] == 4 and allow_camera):
             fields = {**fields, 'camera_ticket': {'token'}}
+        if request['v'] == 4:
+            fields = {**fields, 'policy_page': {'token', 'collection', 'after', 'revision'}}
         if (type(correlation) is not str or not _ID.fullmatch(correlation)
                 or type(operation) is not str or operation not in fields
                 or set(request) != {"v", "id", "op"} | fields[operation]):
@@ -72,6 +77,8 @@ def decode_request(wire: bytes, *, allow_control: bool = False, allow_camera: bo
             or type(request['state']) is not int or request['state'] not in (0, 1)
         ):
             raise InvalidLocalRequest()
+        if operation == 'policy_page':
+            validate_page_request(request['collection'], request['after'], request['revision'])
     except (ValueError, UnicodeError, TypeError, RecursionError):
         raise InvalidLocalRequest() from None
     return request

@@ -46,6 +46,7 @@ on:
       - "tests/test_camera_controller.py"
       - "tests/test_camera_local_receiver.py"
       - "tests/test_local_camera_client.py"
+      - "tests/test_local_policy_client.py"
       - "tests/test_local_camera_ui.py"
       - "scripts/render-desktop-ux.py"
       - "scripts/render-visual-review.py"
@@ -204,6 +205,7 @@ on:
       - "tests/test_camera_controller.py"
       - "tests/test_camera_local_receiver.py"
       - "tests/test_local_camera_client.py"
+      - "tests/test_local_policy_client.py"
       - "tests/test_local_camera_ui.py"
       - "scripts/render-desktop-ux.py"
       - "scripts/render-visual-review.py"
@@ -398,6 +400,7 @@ jobs:
               tests.test_local_control_client \
               tests.test_local_control_ui \
               tests.test_local_read_client \
+              tests.test_local_policy_client \
               tests.test_local_read_ui \
               tests.test_recovery_login_interaction \
               tests.test_local_camera_ui \
@@ -722,6 +725,7 @@ jobs:
               tests.test_local_control_client \
               tests.test_local_control_ui \
               tests.test_local_read_client \
+              tests.test_local_policy_client \
               tests.test_local_read_ui \
               tests.test_recovery_login_interaction \
               tests.test_local_camera_ui \

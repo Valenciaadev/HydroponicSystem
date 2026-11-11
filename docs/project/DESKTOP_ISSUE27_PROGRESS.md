@@ -2,6 +2,12 @@
 
 ## Estado vigente: cámara normal aceptada; hardware diferido — 2026-11-10
 
+Avance de software posterior: productor IPC V4 y cliente Desktop explícito para
+consultar, en páginas acotadas, las políticas ya instaladas en Edge. Pruebas
+locales de SQLite/Unix y compatibilidad aprobadas; detalle y límites en
+[lectura local de políticas](DESKTOP_LOCAL_POLICY_READS.md). No conectado aún a
+la interfaz ni desplegado; no cambia el grado de aceptación física de #27.
+
 El propietario confirmó que la cámara instalada con Desktop/cámara 5a74 funciona
 con continuidad y calidad desde el menú normal. La pausa posterior ya fue
 levantada por su instrucción de continuar. Recuperación con este mismo perfil

@@ -17,6 +17,9 @@ from ...domain.automations import (
     REVISION_KEY, occurrence_id, parse_calendar_utc, validate_definition, validate_revision,
 )
 from ...domain.local_recovery import RecoveryCredential, RecoveryGuard, parse_utc
+from ...domain.local_policies import (
+    PAGE_SIZE, MAX_DEFINITION_BYTES, PolicyRevisionChanged, validate_page_request,
+)
 from ...domain.command_registration import LOCAL_ORIGINS, OUTBOX_TOPIC, contract_for, intent_hash, registration_key, validate_receipt
 from ...domain import control_authority as authority
 from ...domain import automation_policy_omission as policy_omission
@@ -1190,6 +1193,61 @@ class SQLiteEventStore:
                 "revision": revision, "rule_count": len(prepared), "installed_at": updated_at,
             })
         return True
+
+    def local_policy_page(self, collection: str, *, after=None, revision=None) -> Mapping[str, Any]:
+        """Bounded read in the owner's transaction; never expose runtime/journal.
+
+        Cursor is keyset-based within the feed's existing revision. No new SQL
+        schema, persistent cursor, journal event or policy execution is created.
+        """
+        from ...domain.smart_rules import SmartRuleDefinition
+
+        validate_page_request(collection, after, revision)
+        calendars = collection == 'automations'
+        # Identifiers below are internal constants, never supplied by IPC.
+        table = 'automation_definitions_local' if calendars else 'smart_rules_local'
+        payload = 'payload_json' if calendars else 'definition_json'
+        digest = 'payload_hash' if calendars else 'definition_hash'
+        stamp = 'installed_at' if calendars else 'updated_at'
+        rev_key = REVISION_KEY if calendars else 'sync.smart_rules.revision.v1'
+        clause = 'is_active = 1 AND ' if calendars else ''
+        with self.transaction():
+            installed_revision = self.metadata(rev_key)
+            if installed_revision is not None:
+                try:
+                    validate_revision(installed_revision)
+                except ProtocolViolation:
+                    raise StoreError('corrupt local policy revision') from None
+            if revision is not None and revision != installed_revision:
+                raise PolicyRevisionChanged()
+            rows = self._execute(
+                f'SELECT rule_uuid, version, {digest} AS digest, {stamp} AS received_at, '
+                f'{"is_active" if calendars else "is_enabled"} AS enabled, '
+                f'substr({payload}, 1, ?) AS payload, length({payload}) AS size '
+                f'FROM {table} WHERE {clause}rule_uuid > ? ORDER BY rule_uuid LIMIT ?',
+                (MAX_DEFINITION_BYTES+1, after or '', PAGE_SIZE+1),
+            ).fetchall()
+            if installed_revision is None and rows:
+                raise StoreError('local policies have no installed revision')
+            items = []
+            for row in rows[:PAGE_SIZE]:
+                try:
+                    if row['size'] > MAX_DEFINITION_BYTES:
+                        raise ValueError
+                    definition = json.loads(row['payload'])
+                    checked = (validate_definition(definition) if calendars
+                               else SmartRuleDefinition.from_mapping(definition).to_payload())
+                    if (checked != definition or _canonical_json(checked) != row['payload']
+                            or checked['rule_uuid'] != row['rule_uuid'] or checked['version'] != row['version']
+                            or int(checked['is_enabled']) != row['enabled']
+                            or hashlib.sha256(row['payload'].encode('ascii')).hexdigest() != row['digest']):
+                        raise ValueError
+                    parse_utc(row['received_at'])
+                except (ValueError, TypeError, KeyError, ProtocolViolation):
+                    raise StoreError('corrupt local policy definition') from None
+                items.append({'definition': checked, 'received_at': row['received_at']})
+            return {'collection': collection, 'revision': installed_revision, 'items': items,
+                    'next_after': items[-1]['definition']['rule_uuid'] if len(rows) > PAGE_SIZE else None}
 
     def automations(self) -> Iterator[Mapping[str, Any]]:
         """Read active validated definitions from the last complete snapshot."""

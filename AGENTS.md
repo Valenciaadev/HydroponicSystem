@@ -3,10 +3,12 @@ La pausa anterior queda levantada. Conexiones, sensores y Arduino se difieren
 hasta que el propietario entregue el inventario; no pedirlo de nuevo ni activarlos.
 La cámara normal 5a74 tiene aceptación visual de continuidad y calidad. La prueba
 de recuperación con ese perfil está pendiente; hay una pregunta async enviada.
-Unidad actual: regresión Qt durante decode y caducidad original, sin cambios de
-producto, despliegue ni SSH. Después preparar la interfaz habitual local con
-adaptadores explícitos: no identidad API falsa ni acceso SQLite desde Desktop.
-Consultar CURRENT_STATE para pruebas y Git; #27 abierta y A19–A21 posteriores.
+Regresión Qt publicada 5580919; CI 42940115156 SUCCESS en ambas arquitecturas.
+Unidad actual: lectura paginada V4 de políticas instaladas y cliente explícito,
+probados con SQLite/Unix temporales. GUI sigue seleccionando V2/V3; sin despliegue,
+SSH o migración. Próximo: conectar al mismo controller/background owner y preparar
+la interfaz habitual con adaptadores locales, sin identidad API falsa ni SQLite
+desde Desktop. CURRENT_STATE conserva pruebas/Git; #27 abierta, A19–A21 después.
 
 HISTÓRICO:
 PAUSA EXPLÍCITA10nov: dueño confirmó«Ya funciona» enmenú/loginNORMAL con5a74

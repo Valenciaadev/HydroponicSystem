@@ -1,4 +1,59 @@
+## Lectura de políticas instaladas preparada localmente — 2026-11-10
+
+Base publicada 5580919648068c04bc2e0b2b04fe6fe594d9824e tiene CI propia Linux
+Desktop package 42940115156 SUCCESS (AMD64 y ARM64). No se disparó Ecosystem para
+ese cambio de test/MD; no se atribuye verde de otro SHA. La cámara instalada sigue
+5a74, normal aceptado visualmente y recuperación actual pendiente de respuesta.
+
+Nueva unidad local completa de lectura: IPC V4 aditivo `policy_page` y scope
+`policies.installed.read`. Usa el mismo owner, socket, sesión y SQLite. Páginas
+de ocho definiciones validadas; keyset UUID/revisión evita mezclar snapshots.
+El cambio de revisión devuelve `changed` sin retirar el login; no se escribe
+ningún registro, cursor de ejecución, journal u outbox. Ausente y snapshot vacío
+se distinguen; no se confunden habilitación o recepción con estado físico.
+V1–V3 conservados; sin SQL nuevo ni cambios de Core 12/SQLite 16.
+
+Cliente Desktop V4 explícito LocalPolicyClient probado contra el servidor y
+SQLite reales temporales Linux. Comparte token/conexión/slot del cliente existente,
+devuelve DTOs inmutables, rechaza filas malformadas y descarta resultados tardíos.
+Reutiliza parsers puros de acciones/horarios, sin identidad API o HTTP. Sus datos
+de Smart Rules no contienen un nombre en el feed: no se inventa ese campo.
+Las factorías GUI siguen seleccionando V2/V3. No está integrado en pantallas ni
+instalado en Jetson. Contrato y límites en DESKTOP_LOCAL_POLICY_READS.md.
+
+Pruebas finales ejecutadas, sin red, dispositivos ni datos reales:
+- Linux: 105 casos de productor/Unix/login/control/cámara/runtime y feeds PASS
+  en 54.122 s, incluido cliente Desktop real sobre el mismo canal. Log local
+  `.artifacts/local-policy-catalog-linux.log`.
+- Windows: 43 casos de cliente/compatibilidad y límites de cámara PASS en
+  0.181 s, `.artifacts/local-policy-client-windows.log`.
+- Linux: 83 casos de clientes/límites/empaquetado PASS en 0.732 s,
+  `.artifacts/local-policy-client-linux.log`.
+- SQLite/contrato en Windows: seis casos PASS y cuatro Unix omitidos en el corte
+  previo de diez casos. La versión final tiene un E2E Linux adicional. Ese E2E se
+  omite expresamente si se ejecuta solo con dependencias Edge, sin vendor Desktop;
+  aquí sí corrió y pasó. No atribuir PASS a una plataforma que lo omita.
+Los dos primeros intentos del ensayo de corrupción fallaron por fixtures que
+violaban el CHECK de hash y reutilizaban revisión al restablecerse; corregidas las
+fixtures. No fueron fallos de la lectura de producto ni se ocultan como PASS.
+
+CI de paquete ahora incluye tests.test_local_policy_client en las dos arquitecturas
+y su filtro por ruta. Pendiente revisión final, commit/push ordinario y CI del
+nuevo SHA. No nuevos secretos, red, servicios, credenciales, migración o despliegue.
+Web/infra ajeno se conserva; Mobile intacto. No SSH abierto.
+
+Siguiente: configuración V4 explícita y lectura mediante el mismo LocalReadController
+y su BackgroundCall, después integración de las cinco vistas habituales. No
+activar V4 contra el Edge instalado antiguo sin un plan proveedor→consumidor.
+Conexiones, sensores y Arduino siguen diferidos por el propietario. A19–A21 después
+de Desktop/offline; #27 abierta. Mantener consulta de cuota y parada al 10% restante.
+
 ## Reanudación autorizada: validación de cámara y preparación offline sin Nano — 2026-11-10
+
+Checkpoint de tests/documentación publicado como
+5580919648068c04bc2e0b2b04fe6fe594d9824e; SHA remoto comprobado idéntico.
+CI propia Linux Desktop package 42940115156 en curso. Ecosystem no fue disparada
+por este cambio de tests/MD: no atribuirle un resultado nuevo. No despliegue.
 
 La nueva instrucción del dueño levanta la pausa: continuar #27 y dejar conexiones,
 sensores y Arduino pendientes hasta que entregue el inventario. Cuota real al
