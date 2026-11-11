@@ -1,4 +1,27 @@
-EXCEPCIÓN ACOTADA — 2026-11-10: dueño solicita actualizar README de los tres
+UNIDAD LOGOUT — 2026-11-11: fix local revisado y listo para push ordinario.
+Owner oculto durante logout rápido; aviso solo si sigue pendiente350ms, sin
+recuperación/reintento. Dos tests Qt fallan en original;51Win(4skips)/51Linux
+con4nativos PASS. No Core/contrato/captura alterados. Commit/push/CI propios
+pendientes; no instalar todavía. SSH68100 traza90s del nodo en cámara5361,
+sin read/write, resultado pendiente; dueño mantiene Inicio normal con vídeo.
+
+REANUDADO — 2026-11-11: dueño pide continuar #27 y resolver los reportes.
+Cuota inicial2%5h/30%semanal consumido: flujo normal, parar al90%. Prioridad
+cortes LED/captura, permisos al arrancar y modal fugaz de logout. SSH68100
+Jetson abierto solo diagnóstico, cámara5361/Core798 sin reinicios adicionales.
+Arduino/sensores/conexiones siguen diferidos. Pregunta async para dejar Inicio
+normal abierto con vídeo; respuesta pendiente. No iniciar otra instalación aún.
+
+HISTÓRICO — CIERRE README — 2026-11-11: tarea terminada, excepción de cuota finalizada.
+Publicados Desktopcd99a5c, Web3782797, Mobilea4d2b7d; SHA exactos en CURRENT_STATE.
+Guía AI_INTEGRATION_HANDOFF publicada, no YOLO/contrato IA implementados.
+22e0995 Package42950908765 y Ecosystem42954058245 SUCCESS; Web3782797
+baseline42955205245 SUCCESS. Docs-only Desktop/Mobile no generan CI por filtros.
+Sin commits de código pendientes de push, sin despliegue. Web/infra ajeno intacto.
+Checkpoint postpush local; no otro push solo para registrarlo. Vuelve flujo normal,
+sin reanudar #27 automáticamente. Reportes de cámara y modal siguen pendientes.
+
+HISTÓRICO — EXCEPCIÓN ACOTADA — 2026-11-10: dueño solicita actualizar README de los tres
 repos y publicar lo ya probado, sin detener esta tarea por cuota. Solo docs,
 handoff IA y verificación/publicación existente; no reanuda desarrollo #27,
 hardware ni despliegues. Después vuelve la pausa/regla normal de cuota.

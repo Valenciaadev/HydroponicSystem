@@ -106,6 +106,12 @@ class APIAuthenticationWindow(QDialog):
         self._poll.setInterval(100)
         self._poll.timeout.connect(self._advance)
         self._poll.start()
+        # Fast logout returns straight to login. Only longer cleanup needs a
+        # visible status, without exposing the owner's recovery-choice controls.
+        self._retirement_notice = QTimer(self)
+        self._retirement_notice.setSingleShot(True)
+        self._retirement_notice.setInterval(350)
+        self._retirement_notice.timeout.connect(self._show_retirement_notice)
         QTimer.singleShot(0, self._initialize)
 
     @property
@@ -119,6 +125,7 @@ class APIAuthenticationWindow(QDialog):
         if (self._exit_requested or self._initializer.running or self.session is not None
                 or self.local_controller is not None):
             return
+        self.local_button.setVisible(self.local_config is not None)
         if self.config is None:
             if self.local_config is None:
                 self.phase = 'unconfigured'
@@ -155,6 +162,7 @@ class APIAuthenticationWindow(QDialog):
         self._initializer.start(operation, ready, failed)
 
     def _show_login(self):
+        self._retirement_notice.stop()
         self.phase = 'login'
         self.status.setText('Inicia sesión con la misma cuenta que en Web y Mobile.')
         if not self.login_controller.busy and self.session.principal is None:
@@ -272,9 +280,9 @@ class APIAuthenticationWindow(QDialog):
         self.phase = 'draining'  # Cut UI admission BEFORE emitting/rejecting forms.
         self._session_token = None
         self.retry.hide()
-        self.status.setText('Terminando las operaciones iniciadas y cerrando solo esta sesión.\n'
-                            'Cerrar esta interfaz no solicita el apagado del cultivo ni de la fuente de cámara.')
-        self.show()
+        self.local_button.hide()
+        self.status.setText('Cerrando sesión…\nEsperando las operaciones pendientes.')
+        self._retirement_notice.start()
         self.history_pdf_controller.invalidate_current()
         if self._exit_requested:
             self.history_pdf_controller.request_exit()
@@ -295,6 +303,10 @@ class APIAuthenticationWindow(QDialog):
             self.local_controller.close()
         if self.local_dialog is not None:
             self.local_dialog.reject()
+
+    def _show_retirement_notice(self):
+        if not self.closed and self.phase in ('draining', 'cleanup'):
+            self.show()
 
     def _pending(self):
         return (self._opening_home or self._initializer.running or self._cleaner.running
@@ -343,6 +355,7 @@ class APIAuthenticationWindow(QDialog):
             self._advancing = False
 
     def _cleaned(self, confirmed):
+        self._retirement_notice.stop()
         self.cleanup_confirmed = bool(confirmed)
         self._dispose_local()
         if self.home is not None:
@@ -387,6 +400,7 @@ class APIAuthenticationWindow(QDialog):
         self.phase = 'closed'
         self._closed = True
         self._poll.stop()
+        self._retirement_notice.stop()
         self.hide()
         self.shutdown_ready.emit()
         QTimer.singleShot(0, QApplication.instance().quit)

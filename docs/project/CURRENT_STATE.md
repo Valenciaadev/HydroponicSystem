@@ -1,4 +1,79 @@
-## Excepción de documentación / handoff IA — 2026-11-10
+## Reanudación #27: cámara y logout — 2026-11-11
+
+Logout reproducido con eventos Qt: los dos tests nuevos fallaron antes del fix
+porque el owner aparecía en draining. Corrección local: no mostrar owner en
+cierre rápido; aviso de operaciones pendientes después de350ms únicamente si
+sigue draining/cleanup, sin botones de recuperación/reintento. Timer cancelado
+al completar/retornar a login/salir; cierre remoto no confirmado sigue visible.
+Windows51 enumeradas PASS14.167s con4skips nativos; Linux51 PASS32.180s, incluye
+los4casos nativos Main/Unix/PyAV/Qt. Logs raíz .artifacts/logout-modal-{before,
+focused,regressions-win,regressions-linux}.log. No cambio de contratos ni Core.
+Una ejecución Windows restringida quedó bloqueada; se detuvieron solo sus dos
+procesos propios (20872/26888), sesión41065exit-1, sin declarar esa corrida PASS.
+La ejecución final fuera de ese sandbox sí completó con los mismos límites.
+
+Dueño confirmó «Abierta con vídeo». Traza acotada en proceso5361 durante90s,
+solo openat/close del nodo /dev/video0, sin read/write, frames ni credenciales.
+Archivo privado /root/hydrobox-camera-readtrace-20261110/periodic-20261111.log;
+resultado pendiente. Core798 intacto y ningún reinicio aplicado en esta unidad.
+
+Dueño levanta pausa y pide atender los pequeños errores reportados. Cuota real
+inicial2%5h/30%semanal consumido; rige umbral habitual90%, no excepción de README.
+Git conserva solo AGENTS/CURRENT_STATE postpush propios; Web/infra ajeno intacto.
+SSH68100 a Jetson abierto para diagnóstico autorizado. Cámara5361 y Core798
+active/NRestarts0; no reiniciados. systemd249.11-0ubuntu3.23. Sin mensajes cámara
+en últimos30min. Esperar ventana activa para correlacionar cortes: pregunta async
+enviada para abrir login normal/Inicio con vídeo y mantenerlo abierto.
+
+Hallazgo de código logout: APIAuthenticationWindow._begin_retirement llama
+self.show() siempre; el owner oculto conserva botones de recuperación/salida
+y aparece antes del siguiente poll. Preparar reproducción Qt antes del fix, sin
+alterar limpieza/espera de trabajos ni cierre de sesión remota.
+Arduino/conexiones/sensores siguen diferidos; A19–A21 después del bloque Desktop.
+
+## Cierre de README / handoff IA — 2026-11-11
+
+Tarea solicitada terminada. README y contexto publicados:
+
+- Desktopcd99a5c3e3a2fa4025948e2db72cb2cd57c2d487 -> origin/feature/db-v2.
+- Web3782797aed4d39c3032e63dc0fc5f7163f6e3dab -> origin/feature-valencia.
+- Mobilea4d2b7dfb998b5676b180a2cb9aa13456eaa0b8d -> origin/feature-valencia.
+
+SHA remoto exacto confirmado en los tres pushes. Guía nueva
+docs/project/AI_INTEGRATION_HANDOFF.md publicada con Desktop; Web/Mobile la
+enlazan. Explica código real, límites de captura/control/persistencia y decisiones
+de IA pendientes, sin presentar recomendaciones como contrato implementado.
+README/documentación revisados: enlaces relativos, fences, codificación, versiones
+de locks/manifiestos y diff check PASS. No cambios de código/dependencias/DB.
+
+Verificaciones previas resueltas: Package42950908765 SUCCESS para22e0995;
+Ecosystem42954058245 SUCCESS para22e0995 con pins canónicos Web648023b y
+Mobile196229b. El intento42951010854 fallido queda registrado históricamente,
+no se sustituyeron tests ni se ocultó su fallo de checkout. Web baseline42955205245
+SUCCESS para3782797. No CI nueva de Desktop/Mobile para sus commits documentales
+por filtros de paths; no atribuirles una ejecución que no existió. La CI Mobile
+de código196229b permanece39988975138 SUCCESS.
+
+No quedan commits locales de código pendientes de publicación en las tres ramas.
+Web/infra/ continúa untracked y preservado, fuera de esta tarea y sin publicar.
+Este cierre queda local como checkpoint postpush; no reenviar solo para registrar
+el push anterior. Sin SSH, hardware, migraciones o despliegues por esta excepción.
+La excepción de cuota termina con esta tarea: vuelve el flujo normal. No reanudar
+automáticamente el desarrollo #27. Al retomar quedan la cámara que apaga su LED
+periódicamente, permisos de arranque y modal fugaz al cerrar sesión; HomeV4 no
+instalada. Arduino/conexiones/sensores esperan los datos del dueño; A19–A21 después.
+
+## Excepción de documentación / handoff IA — 2026-11-10 (histórico)
+
+Web3782797aed4d39c3032e63dc0fc5f7163f6e3dab publicado en origin/feature-valencia;
+SHA remoto exacto confirmado. Solo README/AGENTS; infra/ excluido. CI propietaria
+Web baseline42955205245 QUEUED para ese SHA, pendiente verificar resultado.
+
+Primer push de esta unidad: Desktopcd99a5c3e3a2fa4025948e2db72cb2cd57c2d487
+publicado en origin/feature/db-v2, SHA remoto exacto confirmado. Incluye README,
+guía IA y los reportes/checkpoints MD previos. Ningún archivo de código/lock.
+No runs nuevos observados para ese SHA (paths CI excluyen estos MD). No atribuir
+CI22e0995 al nuevo commit documental. Web/Mobile aún pendientes de publicar.
 
 Solicitud explícita: actualizar README de Desktop/Web/Mobile y publicar trabajo
 ya probado aunque la cuota esté en reserva. Excepción solo de esta tarea; no

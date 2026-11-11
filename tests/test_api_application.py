@@ -8,7 +8,7 @@ import tempfile
 from unittest.mock import Mock, patch
 
 from PyQt5 import sip
-from PyQt5.QtCore import QCoreApplication, QEvent, QThreadPool, QTimer
+from PyQt5.QtCore import QCoreApplication, QEvent, QObject, QThreadPool, QTimer
 from PyQt5.QtTest import QTest
 from PyQt5.QtWidgets import QApplication
 
@@ -19,6 +19,19 @@ from tests.test_camera_api import GRANT_DATA
 from views.api_application import APIAuthenticationWindow
 from views.background import BackgroundCall
 from views.history_pdf_job import PDFExportRequest
+
+
+class _RootShows(QObject):
+    """Observe real top-level show events, including a one-poll flash."""
+    def __init__(self, root):
+        super().__init__(root)
+        self.root, self.phases = root, []
+        root.installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if watched is self.root and event.type() == QEvent.Show:
+            self.phases.append(self.root.phase)
+        return False
 
 
 class APIApplicationTests(unittest.TestCase):
@@ -152,6 +165,50 @@ class APIApplicationTests(unittest.TestCase):
         self.wait(lambda: root.phase == 'login')
         self.assertFalse(any(c.args[0] == 'POST' and '/commands' in c.args[1]
                              for c in self.transport.request.call_args_list))
+
+    def test_fast_logout_never_shows_the_hidden_lifecycle_owner(self):
+        root = self.login()
+        shows = _RootShows(root)
+        root.request_logout()
+        self.wait(lambda: root.phase == 'login')
+        self.assertEqual(shows.phases, [])
+        self.assertFalse(root.isVisible())
+        self.assertTrue(root.login_dialog.isVisible())
+        self.assertIsNone(root.home)
+        self.assertIsNone(self.session.principal)
+        self.assertEqual(sum(c.args[1].endswith('/auth/logout')
+                             for c in self.transport.request.call_args_list), 1)
+
+    def test_slow_logout_shows_only_retirement_status_then_returns_to_login(self):
+        from config.local_read import LocalReadConfig
+        root = self.login(self.root(local_config=LocalReadConfig('/run/example/read.sock', 123)))
+        shows = _RootShows(root)
+        started, release = Event(), Event()
+        self.gates.append(release)
+        original = self.transport.request.side_effect
+        def reply(method, url, **kwargs):
+            if url.endswith('/auth/logout'):
+                started.set()
+                release.wait(5)
+            return original(method, url, **kwargs)
+        self.transport.request.side_effect = reply
+        root.request_logout()
+        self.wait(started.is_set)
+        self.assertFalse(root.isVisible())
+        self.wait(root.isVisible)
+        self.assertTrue(set(shows.phases) <= {'draining', 'cleanup'})
+        self.assertFalse(root.local_button.isVisible())
+        self.assertFalse(root.retry.isVisible())
+        self.assertIsNone(root.local_controller)
+        self.assertIn('Cerrando sesión', root.status.text())
+        release.set()
+        self.wait(lambda: root.phase == 'login')
+        self.assertFalse(root.isVisible())
+        self.assertTrue(root.login_dialog.isVisible())
+        QTest.qWait(400)
+        self.assertFalse(root.isVisible())
+        self.assertEqual(sum(c.args[1].endswith('/auth/logout')
+                             for c in self.transport.request.call_args_list), 1)
 
     def test_new_login_gets_new_pdf_token_and_no_old_home_authority(self):
         root = self.login()
