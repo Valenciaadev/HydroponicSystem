@@ -1,5 +1,24 @@
 # Desktop #27 — matriz de aceptación y trazabilidad
 
+## Estado vigente de cámara y recuperación — 2026-11-10
+
+Desktop y cámara 5a74bf38c7c083c23700af4897ed1dcd0085482b están instalados.
+El propietario aceptó continuidad y calidad desde el menú y login normal tras
+la segunda corrección. El primer perfil 368 fue rechazado visualmente pese a
+sus contadores favorables; esos contadores no sustituyen aceptación humana.
+
+La recuperación con el perfil 5a74 se ha solicitado y sigue pendiente. Las pruebas
+de reentrada y reinicio en la misma sesión aceptadas con 7f se conservan como
+evidencia histórica, sin atribuirlas a 5a74. Tampoco se dan por comprobados cortes
+de API, reinicio completo, varios viewers o medios remotos Web/Mobile.
+
+Conexiones, sensores y Nano quedan diferidos por el propietario. Se continúa con
+software de #27: regresión nativa durante decode y preparación de la interfaz
+habitual offline, sin flasheo, comandos físicos ni despliegue de nuevos servicios.
+La tabla sigue siendo provisional. A13–A18 y #27 abiertos; A19–A21 van después.
+
+Los apartados siguientes documentan cortes históricos, no el estado vigente.
+
 ## Cámara nativa con login normal: instalada, aceptación pendiente — 2026-11-10
 
 Normal APIHumanSession +MEDIA2/HTTPS/socket/decoder/Home implementados opt-in.

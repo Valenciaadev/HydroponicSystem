@@ -1,5 +1,25 @@
 # Desktop #27 — punto actual y pendientes
 
+## Estado vigente: cámara normal aceptada; hardware diferido — 2026-11-10
+
+El propietario confirmó que la cámara instalada con Desktop/cámara 5a74 funciona
+con continuidad y calidad desde el menú normal. La pausa posterior ya fue
+levantada por su instrucción de continuar. Recuperación con este mismo perfil
+sigue pendiente de confirmación humana; hay una pregunta enviada. No repetir la
+instalación por tratarse de una nueva sesión ni inferir aceptación de otros casos.
+
+Trabajo actual sin hardware: asegurar la regresión del QLabel durante decode y
+preparar la reutilización de Inicio, Sensores, Actuadores, Automatizaciones y
+Reglas en la sesión local. Las dos últimas necesitan lectura autorizada de las
+definiciones instaladas en Edge; el IPC actual aún no las entrega. No existe
+todavía una interfaz offline equivalente a Home ni edición central desconectada.
+
+Arduino, conexiones, sensores y calibración esperan la información del dueño.
+No se activan serial, MQTT o órdenes físicas. La paridad Web/Mobile A19–A21
+conserva su posición posterior al bloque Desktop/offline. #27 permanece abierta.
+
+Los apartados siguientes conservan checkpoints históricos.
+
 ## Login normal con vídeo nativo: instalado, esperando aceptación — 2026-11-10
 
 Código opt-in local: misma APIHumanSession, MEDIA2 sobre captura/socket/receptor

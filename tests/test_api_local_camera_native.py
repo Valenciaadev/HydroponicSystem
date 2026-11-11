@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+from threading import Event
 import time
 import unittest
 from unittest.mock import patch
@@ -129,6 +130,67 @@ class NativeNormalPreviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.root.local_controller)
         calls = self.helper.transport.request.call_args_list
         self.assertEqual(sum(c.args[1].endswith('/auth/token') for c in calls), 1)
+
+    async def test_independent_frame_gap_keeps_qt_image_until_its_original_deadline(self):
+        from services.camera_local_decoder import _PyAVDecoder
+        from hydrobox_edge.camera.domain import EncodedFrame
+
+        receiver = self.controller.receiver
+        mailbox = receiver.frames
+        label = self.root.home.summary_widget.camera_label
+        await self.until(lambda: mailbox._valid_until is not None
+                         and mailbox._valid_until-time.monotonic() > .65)
+        await self.stop_feed()
+        entered, release, decoded = Event(), Event(), Event()
+        original_decode = _PyAVDecoder.decode
+        target = self.sequence+3  # Real bounded-channel loss; never synthesize a P-frame reference.
+
+        def held_decode(backend, payload):
+            if receiver._decoder._last_sequence >= target and not entered.is_set():
+                entered.set()
+                if not release.wait(3):
+                    raise AssertionError('native decode test barrier was not released')
+            try:
+                return original_decode(backend, payload)
+            finally:
+                if entered.is_set():
+                    decoded.set()
+
+        try:
+            with patch.object(_PyAVDecoder, 'decode', held_decode):
+                self.sequence = target
+                self.server.offer(EncodedFrame(target, datetime.now(timezone.utc), self.h264))
+                await self.until(entered.is_set, 1)
+                entered_at = time.monotonic()
+                deadline = mailbox._valid_until
+                # Observe the actual Qt label DURING native decode, not just the
+                # counters recorded after it. This caught the visible blank in 368.
+                for _ in range(3):
+                    self.controller.poll()
+                    self.app.processEvents()
+                    self.assertIsNotNone(label.pixmap())
+                    self.assertFalse(label.pixmap().isNull())
+                    self.assertEqual(mailbox._valid_until, deadline)
+                    await asyncio.sleep(.005)
+                # Server permission can renew, but an old RGB cannot borrow the
+                # new lease while decode is held and no replacement exists.
+                await self.until(lambda: self.controller._pixmap is None, 1)
+                self.assertGreaterEqual(time.monotonic(), deadline-mailbox._expiry_margin)
+                self.assertIsNone(label.pixmap())
+                self.assertEqual(self.root.phase, 'active')
+                # The replacement may carry a slightly later lease than the
+                # previous RGB. Hold past its maximum one-second lease too.
+                await self.until(lambda: time.monotonic() >= entered_at+1.02, 1.2)
+                release.set()
+                await self.until(decoded.is_set)
+                self.controller.poll()
+                self.assertIsNone(label.pixmap())
+        finally:
+            release.set()
+            self.feeding = asyncio.create_task(self.feed())
+        await self.until(lambda: self.controller._pixmap is not None)
+        self.assertIsNone(self.root.local_controller)
+        self.helper.safe_off.assert_not_called()
 
     async def test_api_revocation_removes_rgb_within_one_second_and_renews_without_login(self):
         start = time.monotonic()

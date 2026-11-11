@@ -1,3 +1,41 @@
+ESTADO VIGENTE — 2026-11-10: reanudado por orden explícita del propietario.
+La pausa anterior queda levantada. Conexiones, sensores y Arduino se difieren
+hasta que el propietario entregue el inventario; no pedirlo de nuevo ni activarlos.
+La cámara normal 5a74 tiene aceptación visual de continuidad y calidad. La prueba
+de recuperación con ese perfil está pendiente; hay una pregunta async enviada.
+Unidad actual: regresión Qt durante decode y caducidad original, sin cambios de
+producto, despliegue ni SSH. Después preparar la interfaz habitual local con
+adaptadores explícitos: no identidad API falsa ni acceso SQLite desde Desktop.
+Consultar CURRENT_STATE para pruebas y Git; #27 abierta y A19–A21 posteriores.
+
+HISTÓRICO:
+PAUSA EXPLÍCITA10nov: dueño confirmó«Ya funciona» enmenú/loginNORMAL con5a74
+(continuidad/calidad) ypidióparar hasta restaurar cuota. NOtrabajar/publicar ahora.
+CURRENT_STATE registraaceptación parcial ypausa manual; retomar con cuota disponible
+ynueva instrucción. No reabrirSSH/reinstalar/resetear. TodosSSH/watchers cerrados.
+Aceptaciónnormal ya NOpendiente; recovery conesteperfil/cortes/API/multivisor y#27
+siguenpendientes. MDlocales conservar hasta próximocheckpointnormal autorizado.
+
+HISTÓRICO:
+STOPCUOTA91%usado5h/14%sem: contexto guardado, NOcommit/push/trabajo nuevo.
+5a74 Desktop+camera YAinstalados/resultpassed;10+113hashes/SDKPASS. Cámara15402,
+Core5736/current905 ySDK/config intactos. Backup/root/hydrobox-camera-quality-
+20261110-5a74bf3 existe: NOrepetirhelper. SSH40454/todoswatchers cerrados exit0.
+Dueño puedeabrir DESDEMENÚNORMAL: preguntaGUI decontinuidad/calidad1min enviada,
+respuesta PENDIENTE. Noatribuir vídeoaceptado.368 anterior visualRECHAZADO.
+HEAD/origin5a74,CI42896651353/42896651487SUCCESS/evidencia9PASS. MDlocalespendientes
+porumbral. CURRENT_STATE rutas/hashes/rollback/pendientes. Reanudar con cuota
+restaurada+instrucción, sin repetiráprobar deploy ni reutilizar excepciónantigua.
+
+HISTÓRICO:
+ACTUAL5a74: publicado/CI42896651353+42896651487 ENPROGRESO; GUI cerrada por dueño.
+Helperlocalapply-camera-quality-5a74bf3.py listo/ASTPASS, NOtransferido niaplicado.
+DEBARMnuevo pendiente, hashNone enmanifestbloqueahelper. Rollback4ff+camera368.
+Instalado todavía368/14766/Desktop4ff/Core5736, visualRECHAZADO porblank/calidad.
+NoSSHabiertas, watchers49482/81196 activos. CURRENT_STATE guardaetapa exacta.
+Cuota80%5h/13%sem: consultarcada~1min ypararal90 guardandocontexto, sinexcepción.
+
+HISTÓRICO:
 ACTUAL10nov: dueño RECHAZA calidad/estabilidad368 (blankcada5–6s/calidadhorrible).
 Segundo fix LOCAL: bitrate8000/caps720p30 iguales ydecoderpreservaRGB SOLOal
 reemplazar SPS/PPS+IDR completo, condeadlineRGBoriginal sin extensión. Guards

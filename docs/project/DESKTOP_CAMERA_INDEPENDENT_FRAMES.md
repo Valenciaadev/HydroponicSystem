@@ -1,5 +1,28 @@
 # Cuadros independientes en la cámara local
 
+## Estado vigente: segunda corrección instalada y aceptada en login normal
+
+Desktop y cámara5a74bf38c7c083c23700af4897ed1dcd0085482b instalados tras CI propia
+Package42896651353/Ecosystem42896651487 SUCCESS. Diez hashes Desktop,113fuentes
+cámara, SDK sintético y preservación Core/config/SDK aprobados; cámaraPID15402,
+Core5736 sin reinicio. Backup `/root/hydrobox-camera-quality-20261110-5a74bf3`
+conserva rollback4ff/368. El propietario confirmó «Ya funciona» después de abrir
+desde el menú normal y comprobar continuidad y calidad durante un minuto. Esa
+aceptación no incluye recuperación con el nuevo perfil, pérdida de API, reinicio
+completo, varios espectadores ni rendimiento sostenido. La pausa solicitada
+después de esa prueba fue levantada explícitamente el 10 de noviembre.
+
+Una regresión adicional observa ahora el QLabel de Home durante el decode
+nativo retenido, con Main, Unix MEDIA2, H264 y PyAV reales en un contenedor sin
+red ni cámara física. Tras perder AUs independientes debe conservar el RGB
+anterior solo hasta su caducidad original, borrarlo aunque se renueve el permiso,
+descartar el decode que termine vencido y recuperar vídeo con cuadros nuevos.
+El control negativo restaura en memoria el reset invalidante anterior y falla
+justamente al encontrar el QLabel sin pixmap. No es evidencia de otro despliegue.
+
+Las secciones siguientes conservan la secuencia histórica de diagnóstico y
+correcciones. Sus estados «pendiente» se refieren a esos cortes anteriores.
+
 ## Resultado visual posterior y segunda corrección preparada
 
 El propietario NO aceptó el primer perfil: aunque duraba más la imagen, seguía

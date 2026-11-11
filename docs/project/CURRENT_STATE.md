@@ -1,3 +1,165 @@
+## Reanudación autorizada: validación de cámara y preparación offline sin Nano — 2026-11-10
+
+La nueva instrucción del dueño levanta la pausa: continuar #27 y dejar conexiones,
+sensores y Arduino pendientes hasta que entregue el inventario. Cuota real al
+iniciar: 1% usado en 5 horas / 15% semanal. Base Desktop 5a74 y su CI verde;
+los tres MD locales de la parada se conservaron. Web/infra ajeno intacto, Mobile
+limpio y sin SSH propio. No reinstalar 5a74 ni pedir permiso o credenciales otra vez.
+El dueño ya confirmó vídeo normal continuo y de buena calidad desde el menú;
+matriz, progreso y documento de cámara actualizados con esa aceptación parcial.
+Pregunta async para comprobar recuperación con 5a74 enviada; pendiente de respuesta.
+
+Auditoría deUI offline: HomeAPIPorts exige identidadAPIhumana; no pasarPrincipal
+local como API. IPC1–3 actual entrega snapshot/control/cámara, no catálogos de
+calendarios/reglas. Edge ya guarda ambas definiciones. Integración habitual
+requiere adaptadores locales yconsultaREAD de políticasinstaladas; no edición
+central/despacho nuevo/SQLite desdeDesktop. Preparar después sus interfaces con
+contrato explícito; no inventar datos ni adelantar A19–A21.
+
+Unidad de software verificada: prueba nativa Main/Unix/H264/PyAV/Qt observa el
+QLabel DURANTE decode retenido tras pérdida de AUs. Asegura imagen hasta el
+deadline ORIGINAL del RGB, retiro al vencer aunque el servidor renueve, descarte
+del decode tardío y recuperación con cuadros nuevos, sin recovery ni OFF físico.
+Esto cubre el intervalo que los contadores post-feed no vieron en 368.
+Cuatro casos nativos finales PASS en 15.193 s. Contenedor sin red/dispositivos,
+montaje de fuentes read-only, misma imagen hydrobox-camera-gst-preview:local.
+Control negativo: restaurar en memoria el reset antiguo falla exactamente en
+assertIsNotNone(label.pixmap()), sin errores de setup/cleanup. El runner negativo
+confirma EXPECTED_QT_REGRESSION_REPRODUCED=True. Logs locales del workspace:
+`.artifacts/native-camera-qt-decode-gap-final.log` y
+`.artifacts/native-camera-qt-decode-gap-negative.log` (salidas sintéticas, no vídeo).
+No cambios de producto, contratos, SDK o servicios reales. Pendiente revisión,
+commit/push ordinario de tests/documentación y comprobación de CI del nuevo SHA.
+
+Después: concretar la lectura local acotada de políticas instaladas usando el
+mismo owner/store/IPC; no abrir la SQLite desde Desktop ni fingir sesión API.
+La UI habitual sigue pendiente. A19–A21 van después de Desktop/offline y los
+datos de Nano/sensores/conexiones quedan en espera sin impedir este trabajo.
+
+## PAUSA EXPLÍCITA DEL DUEÑO; cámara normal confirmada — 2026-11-10
+
+El propietario respondió «Ya funciona, paramos por ahora y continuamos cuando se
+restaure el límite de tokens» a la comprobación desde el menú normal: login normal,
+un minuto de cámara, continuidad y calidad. Registrar aceptación visual de ese
+recorrido con Desktop/cámara5a74. No extenderla a recovery con esta versión,
+reinicio completo, pérdida de API, varios espectadores,30fps sostenidos ni cierre
+integral de #27. La confirmación reemplaza el estado pendiente del último corte.
+
+PAUSA MANUAL vigente y umbral de cuota anterior91%usado5h. No continuar desarrollo,
+pruebas, instalaciones, commits ni pushes ahora. Retomar con cuota disponible y
+nueva instrucción del dueño; la restauración por sí sola no dispara trabajo.
+Solo se actualizó este checkpoint yAGENTS, sin cambios de runtime ni SSH.
+Instalación vigente5a74bf38c7c083c23700af4897ed1dcd0085482b; backup/CI/rollback y
+resultados técnicos completos en el corte siguiente. TodosSSH/watchers cerrados.
+Conservar cambios documentales locales sin publicar hasta el próximo checkpoint
+normal autorizado. Web/infra ajeno intacto.
+
+Al reanudar: comprobar estado real/cuota/Git, incorporar confirmación a matriz y
+progreso, publicar contexto ordinario cuando corresponda y seguir desde los
+pendientes de cámara/offline de #27. Recuperación con el nuevo perfil y pruebas
+operativas restantes siguen pendientes; A19–A21 permanecen después de Desktop.
+No repetir instalación, pedircontraseñas ni reiniciar servicios por esta respuesta.
+
+## PARADA SEGURA POR CUOTA:5a74 instalado, aceptación visual pendiente — 2026-11-10
+
+Última lecturaREAL91%usado5h (9%restante),14%semanal. Regla deldueño activa:
+NO nuevosdesarrollos/tests/commits/pushes/deploys; solo cierre yestecheckpoint.
+No usar excepción antigua. Reanudar con cuota disponible e instrucción explícita.
+
+Resultado5a74: helpercombinado ejecutadoUNAvez complete/passed. Desktop5a74
+(10hashes), fuenteSOLOcámara5a74 (113hashes, solo gstreamer_capture cambia frente368),
+PID15402/start54620995293/NRestarts0/active, AF_UNIX/INET/INET6. Core5736/start
+4264704825/current905 preservado; SDK1420/config/Desktopmain iguales. SDKsynthetic
+checker finalPASS. No nuevascredenciales/API/DB/DeviceAllow/Arduino/MQTT.
+Backup `/root/hydrobox-camera-quality-20261110-5a74bf3` YAexiste consource.conf368,
+result.json/service.log/desktop-install.log/sdk-check.log/rollback-package-path.txt.
+NO repetir helper; inspeccionarresult/logs antescualquierreintento. RollbackDesktop
+4ffDEB en~/Projects/normal-camera-4ff1446-v2/new-desktop.deb, sourcecamera368.
+Fuente yDesktop anteriores368/4ff quedaron preservados para reversión.
+
+CI propia5a74bf38c7c083c23700af4897ed1dcd0085482b: Package42896651353 SUCCESSambas,
+Ecosystem42896651487 SUCCESS/evidencia9pasos passed. Descargas locales
+.artifacts/camera-quality-5a74bf3-package y-evidence; manifests/JSONfinales ahí.
+DEBnuevo SHA256 `b332d28c5c1d6ce47781b6d341ab8a5f050ba6d7538203099413d3eca1d28d78`.
+SCP41945exit0; SSH40454cerradaexit0, watchers49482/81196terminaronexit0; ningún
+SSH/proceso propio en vuelo. Otroswatchersanteriores tambiéncerrados.
+
+Dueño YAconfirmó cierre deapp/diagnóstico antes instalar. Trasinstalar recibió
+preguntaasync: abrir DESDEMENÚNORMAL, loginNORMAL, observar1min continuidad y
+calidad, sincomandodiagnóstico. Aceptación todavía PENDIENTE; puedeabrirapp.
+No atribuir éxito visual por resultpassed. 368 anterior fue RECHAZADO por usuario:
+parpadeo5–6s/calidadhorrible aunque counters0, conservar esehecho.
+5a74 aumentaobjetivo8000 manteniendo720p30 yconservaRGBconSUdeadline al reemplazar
+IDRindependiente; error/expiración/stop/Pframes rotos siguencerrados. Pruebas35Win,
+38Linux incl3MainE2E y13Gst PASS; enJetson solo técnica hastarespuesta deldueño.
+
+GitDesktopHEAD/origin5a74 publicado, codeCIverde yya instalado. MDlocales
+AGENTS/CURRENT_STATE ydocumentación de despliegue guardanresultados aún SINnuevo
+commit/push porumbral; conservar ypublicar enpróximocheckpointnormal. Web/infra
+ajeno intacto; nootrosreposeditados por esta unidad. #27 sigueabierta.
+Siguiente trasrestablecer cuota: recibir/registrarpruebaGUI, medircorregido si
+necesario, probarrecovery ycontinuidad segúnmatriz; noparchear/cambiarcaptura sin
+causa. No repetirinstalación ni pedirmismopermiso/credencial/cierre yaresueltos.
+
+## Aplicación5a74 iniciada UNAvez enSSH40454 — 2026-11-10
+
+CIambasSUCCESS,DEBARMhashb332d28c5c1d6ce47781b6d341ab8a5f050ba6d7538203099413d3eca1d28d78
+verificadoy10hashesextraídosporhelperantesinstalar. SCP41945exit0, stageJetsonlisto.
+Helperapply-camera-quality-5a74bf3.py--apply-approved YAejecutado enSSH40454;
+consultarresult/logs/root/hydrobox-camera-quality-20261110-5a74bf3 antesreintentar.
+No repetir si existebackup. Terminarunidad segura/verificarresult/rollback/SDK/Core,
+guardarPIDsycerrarSSH. Cuota88última; regla90 exigeparar trascheckpointseguro.
+DueñoconfirmóGUIcerrada. DesplieguecorrigeDesktopdecoder ysource8000camera;
+no configssecretos/SDK/Core/API. Aceptación visual posterior pendiente.
+
+## CI5a74 completa verde; preparar aplicación combinada — 2026-11-10
+
+Package42896651353/Ecosystem42896651487 SUCCESS, evidenciaSHA5a74y9pasos passed.
+DEBARM descargadoen.artifacts/camera-quality-5a74bf3-package, hashahoraenmanifest.
+GUIcerradaconfirmada por dueño. Helper5a74localASTPASS yrollbackDesktop4ff/fuente368
+listo; aún NOtransferido niaplicado, backupquality NOexiste. SSHcerrados.
+Cuota86%5h/14%semúltima: no aplicar si>=90; guardarunitsegura. SiguienteSCP/stage
+validarhashes/CIpassed yhelperUNAvez, reportresult oinspeccionarrollback, noSDK/Core.
+
+## Estado antes de esperar CI5a74: GUI cerrada y helper preparado — 2026-11-10
+
+Dueño respondió«si» a cierre deHydroBox+diagnóstico. Mantenercerrados hastaaviso;
+no pedir ese estado otra vez salvo drift. Código5a74bf38c7c083c23700af4897ed1dcd0085482b
+publicado, CI Package42896651353/Ecosystem42896651487 todavíaenprogreso. Watchers
+49482/81196 conlogs.artifacts/camera-quality-*-watch.log. NOgreen final todavía.
+Helperlocal.artifacts/apply-camera-quality-5a74bf3.py ASTPASS, SHA256
+`75e400cd2219b32afe1ffff2ffd1b66195ff817d6716b8fe0206e28d81d651f5`.
+Guardas: ambasCI, SHAarchivo,113fuentes368preimage,10Desktop4ffpreimage/nuevoDEB,
+Dependsidénticas/dpkgclean/arm64/GUIcerrada/Core5736/cámara14766/config/SDK1420.
+Rollback DEB4ff +source368; SDKsyntheticchecker final. Backup exclusivo previsto
+/root/hydrobox-camera-quality-20261110-5a74bf3 AÚN NOexiste; nohelperremoto aún.
+Stage previsto~/Projects/camera-quality-5a74bf3. Manifiesto necesita hashDEBnuevo
+trasdescargaCI; hoyNone yhelperrechazaaplicar. FuenteZIP SHA
+`6e3e3fa5c364bec606a00e815c58abf3b217fd74166cc88b1a51cf346a31a7d2`.
+NingúnSSHabierto. Instalado sigue368/cámara14766/Desktop4ff, visualRECHAZADO.
+Próximo CI/descargarDEBARM/hashverificar10fuentes/metadatapassed/transferir y
+aplicarUNAvez, guardarresult; dueño abrirá desde menú normal paraaceptación.
+CuotaREAL80%5h/13%semusado: consultaraprox1min; al90 no iniciartrabajo/push/deploy,
+checkpoint yparar coninterfacescerradas todavía oavisar cuándoabrir segúnestado.
+
+## Segunda corrección5a74bf3 publicada; CI en curso, cerrarGUI pendiente — 2026-11-10
+
+SHA5a74bf38c7c083c23700af4897ed1dcd0085482b publicado yremotoexacto. CI propia
+Package42896651353/Ecosystem42896651487 enprogreso, watchers ylogs.artifacts
+camera-quality-*-watch.log. FuenteZIP camera-quality-5a74bf3.zip preparada;
+113Edgehashes: solo gstreamer_capture.py cambia contra368.10hashesDesktop:
+solo services/camera_local_decoder.py cambia contra4ff. Manifiestoartifacts
+camera-quality-5a74bf3-manifest.json aúnSINhashDEBnuevo, no usarhastaCI/descarga.
+RollbackDEB4ff SHA0aa9fb947a8b56d631c7ea9dde208b69ff3180600734e1f5d30f3bbc5de619d6
+ya enJetson ~/Projects/normal-camera-4ff1446-v2/new-desktop.deb; no reinstalarf499.
+
+Pregunta async enviada al dueño para cerrar SOLOHydroBox ydiagnóstico, mantener
+Ubuntu/servicios, antesDEBreinstall. Dueño YArespondió«si»: GUI ydiagnóstico CERRADOS, conservar asíhastaaviso. Permiso deploy
+vigente. Instaladoaún368/cámara14766/Desktop4ff/Core5736, usuario veparpadeo5–6s
+ymala calidad. NOse ha instalado segundoarreglo ni aceptadoelprimero. TodosSSH
+cerrados. Prepararhelpercombinado dpkg+sourcecámara/rollback, sin secreto/SDK/API.
+Consultarcuotaantescadapush/deploy ycada minuto si>=80; deteneral90concontexto.
+
 ## Dueño rechaza calidad/estabilidad de368; segunda corrección local probada — 2026-11-10
 
 RespuestaGUI: imagen dura más pero aún parpadea cada5–6s y«resolución horrible».
