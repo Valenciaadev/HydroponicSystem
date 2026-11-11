@@ -114,8 +114,27 @@ esa colección; una pérdida de permiso retira la sesión/datos. Close descarta
 resultados tardíos y vacía las páginas. Cámara y sensores mantienen su owner.
 44 pruebas Qt en Windows y Linux PASS para este cableado y sus regresiones.
 
-Pendiente: integrar las cinco pantallas con la sesión local real, cámara y
-controles ya existentes. No activar la opción en Jetson antes del plan de
-actualización coordinada del proveedor V4 y el consumidor.
+Las cinco pantallas ya están integradas como candidata local: el mismo HomeView
+recibe LocalHomePorts explícito, con navegación y tema habituales. Inicio muestra
+las últimas lecturas y el mismo visor, Sensores muestra evidencia al recibir,
+Actuadores reutiliza el control autorizado y Automatización/Reglas consultan
+páginas instaladas de solo lectura. No se construyen páginas API/Core legacy.
+Las gráficas históricas, la administración central y la dosificación no se
+inventan a partir del snapshot; conservan sus dependencias y límites anteriores.
+
+La tabla V2/V3 permanece como diagnóstico si la opción es 0. V4 añade la interfaz
+habitual sin otra app o login. Un vencimiento oculta Home y retira datos; una nueva
+entrada renueva su contexto, vuelve a Inicio y no hereda páginas o confirmaciones.
+Preferencias solo ofrece Apariencia, sin cuenta central local ficticia.
+
+146 pruebas Windows y 150 Linux PASS para Home/recuperación/API/empaquetado;
+estas últimas incluyen cuatro casos de cámara normal nativa. Seis E2E adicionales
+con Core/cámara de UIDs distintos, Unix, Qt, PyAV y GStreamer sintético PASS:
+incluyen V4, agua en cero, navegación a políticas, retorno de vídeo con el mismo
+login y cierre sin detener los owners. Ver CURRENT_STATE para logs y limitaciones.
+
+Pendiente despliegue coordinado y aceptación humana de esta UI en Jetson. No
+activar la opción contra un proveedor antiguo ni declarar #27 terminada por
+estas pruebas sintéticas.
 Sin edición central offline, dosificación nueva, ACK simulado o serial directo.
 La tabla provisional y Desktop instalados no se modifican por publicar este código.

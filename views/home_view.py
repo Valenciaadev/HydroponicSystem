@@ -45,8 +45,14 @@ def _logout_failed(error, operation):
 
 
 class HomeView(QWidget):
-    def __init__(self, parent_app, is_admin=False, *, api_ports=None):
+    def __init__(self, parent_app, is_admin=False, *, api_ports=None, local_ports=None):
         api_context = None
+        if local_ports is not None:
+            from views.local_home import LocalHomePorts
+            if api_ports is not None or not isinstance(local_ports, LocalHomePorts):
+                raise ValueError('Home requires one explicit API or local composition.')
+            local_ports.validate()
+            is_admin = False
         if api_ports is not None:
             from controllers.history_pdf_controller import HistoryPDFController
             if not isinstance(api_ports, HomeAPIPorts):
@@ -63,6 +69,8 @@ class HomeView(QWidget):
         super().__init__()
         self.parent_app = parent_app
         self._api_ports = api_ports
+        self._local_ports = local_ports
+        self._local_context = local_ports.controller.session_scope if local_ports is not None else None
         self._api_context = api_context
         self._modal_depth = 0
         self.is_admin = bool(is_admin)
@@ -71,7 +79,8 @@ class HomeView(QWidget):
         parent_screen = parent_app.screen() if parent_app is not None else None
         if isinstance(parent_screen, QScreen):
             self.setGeometry(parent_screen.availableGeometry())
-        self.showFullScreen()
+        if local_ports is None:
+            self.showFullScreen()
 
         main_layout = QHBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
@@ -195,6 +204,7 @@ class HomeView(QWidget):
             self.crop_button.setIcon(QIcon("assets/icons/crop.svg"))
             self.crop_button.setIconSize(QSize(24, 24))
 
+        if self.is_admin or local_ports is not None:
             self.btn_automation = QPushButton(" Automatización")
             self.btn_automation.setCheckable(True)
             self.btn_automation.setStyleSheet(button_style)
@@ -233,12 +243,14 @@ class HomeView(QWidget):
         sidebar.addWidget(self.btn_actuators)
         sidebar.addWidget(self.btn_sensors)
         sidebar.addWidget(self.btn_history)
+        self.btn_history.setVisible(local_ports is None)
         if self.is_admin:
             sidebar.addWidget(self.btn_users)
         sidebar.addItem(spacer)
         sidebar.addWidget(settings_label)
         if self.is_admin:
             sidebar.addWidget(self.crop_button)
+        if self.is_admin or local_ports is not None:
             sidebar.addWidget(self.btn_automation)
             sidebar.addWidget(self.btn_smart_rules)
         sidebar.addWidget(logout_button)
@@ -279,6 +291,7 @@ class HomeView(QWidget):
         for button in (self.btn_alerts, self.btn_settings):
             button.setStyleSheet("padding: 0 6px; font-size: 12px;")
             utilities.addWidget(button, 1)
+        self.btn_alerts.setVisible(local_ports is None)
         column_layout.addWidget(self.utility_bar)
         main_layout.addWidget(self.left_column)
 
@@ -288,6 +301,28 @@ class HomeView(QWidget):
         # the sidebar's surrounding horizontal space appear asymmetric.
         self.stacked_layout.setContentsMargins(0, 0, 0, 0)
 
+        self._build_pages(api_ports)
+
+        content_widget = QWidget()
+        controller = getattr(parent_app, "control_controller", None)
+        if isinstance(controller, ControlController):
+            self.control_status_panel = ControlStatusPanel(controller, self)
+            content_layout = QVBoxLayout(content_widget)
+            content_layout.setContentsMargins(0, 0, 0, 0)
+            content_layout.addWidget(self.control_status_panel)
+            content_layout.addLayout(self.stacked_layout, 1)
+        else:
+            content_widget.setLayout(self.stacked_layout)
+        main_layout.addWidget(content_widget, 1)
+
+        self.setLayout(main_layout)
+        self._apply_sidebar_size()
+
+    def _build_pages(self, api_ports):
+        if self._local_ports is not None:
+            from views.local_home import create_local_pages
+            create_local_pages(self, self._local_ports)
+            return
         reads = {'api_source': api_ports.monitoring} if api_ports is not None else {}
         self.summary_widget = SummaryView(
             self.parent_app, embed=True, defer_load=True,
@@ -340,26 +375,14 @@ class HomeView(QWidget):
             self.stacked_layout.addWidget(self.smart_rule_widget)
         self.stacked_layout.setCurrentIndex(0)
 
-        content_widget = QWidget()
-        controller = getattr(parent_app, "control_controller", None)
-        if isinstance(controller, ControlController):
-            self.control_status_panel = ControlStatusPanel(controller, self)
-            content_layout = QVBoxLayout(content_widget)
-            content_layout.setContentsMargins(0, 0, 0, 0)
-            content_layout.addWidget(self.control_status_panel)
-            content_layout.addLayout(self.stacked_layout, 1)
-        else:
-            content_widget.setLayout(self.stacked_layout)
-        main_layout.addWidget(content_widget, 1)
-
-        self.setLayout(main_layout)
-        self._apply_sidebar_size()
 
     def _apply_sidebar_size(self):
         extra = max(0, ui_preferences()["font_percent"] - 100) * 2
         navigation = [self.btn_home, self.btn_actuators, self.btn_sensors, self.btn_history]
         if self.is_admin:
             navigation += [self.btn_users, self.crop_button, self.btn_automation, self.btn_smart_rules]
+        elif self._local_ports is not None:
+            navigation += [self.btn_automation, self.btn_smart_rules]
         for button in navigation:
             button.ensurePolished()
         for button in (self.btn_alerts, self.btn_settings):
@@ -387,6 +410,17 @@ class HomeView(QWidget):
         return scroll
 
     def open_settings(self):
+        if self._local_ports is not None:
+            if not self._local_home_current():
+                return
+            dialog = SettingsDialog(self)
+            dialog.tabs.removeTab(1)  # Appearance only; recovery has no central account.
+            try:
+                dialog.exec_()
+            finally:
+                dialog.deleteLater()
+                self._apply_sidebar_size()
+            return
         if not self._api_home_current():
             return
         if self._api_ports is not None:
@@ -423,6 +457,8 @@ class HomeView(QWidget):
         dialog.deleteLater()
 
     def open_notifications(self):
+        if self._local_ports is not None:
+            return
         if not self._api_home_current():
             return
         dialog = getattr(self, "_notifications_dialog", None)
@@ -447,7 +483,10 @@ class HomeView(QWidget):
 
 
     def log_out(self, _checked=False, *, sign_in=False):
+        if self._local_ports is not None and not self._local_home_current():
+            return
         dialog = QDialog(self)
+        dialog._local_session_scope = self._local_context
         configure_modal_window(dialog)
         dialog.setMinimumWidth(450)
         dialog.setMaximumWidth(560)
@@ -520,6 +559,11 @@ class HomeView(QWidget):
 
     def confirm_logout(self, dialog):
         dialog.accept()
+        if self._local_ports is not None:
+            if (self._local_home_current()
+                    and getattr(dialog, '_local_session_scope', None) == self._local_context):
+                self._local_ports.close_session()
+            return
         if isinstance(getattr(self, '_api_ports', None), HomeAPIPorts):
             # The API root, not this page, orders admission/media/identity
             # retirement. Do not invoke the Core logout/OFF fallback.
@@ -552,6 +596,15 @@ class HomeView(QWidget):
                 _logout_failed(close_error, "close_home")
 
     def change_view(self, index):
+        if self._local_ports is not None:
+            if not self._local_home_current() or index not in (0, 1, 2, 6, 7):
+                return
+            self.stacked_layout.setCurrentIndex(index)
+            for button, target in ((self.btn_home, 0), (self.btn_actuators, 1),
+                                   (self.btn_sensors, 2), (self.btn_automation, 6), (self.btn_smart_rules, 7)):
+                button.setChecked(index == target)
+            self._local_ports.set_camera_visible(index == 0 and self.isVisible())
+            return
         if not self._api_home_current():
             return
         self.stacked_layout.setCurrentIndex(index)
@@ -593,6 +646,21 @@ class HomeView(QWidget):
                     and (self._api_ports.session.principal.role_key == 'administrator') == self.is_admin)
         except Exception:
             return False  # Lost identity/config cannot open another user's forms.
+
+    def _local_home_current(self):
+        return (not self._retiring and self._local_ports is not None
+                and self._local_context is not None
+                and self._local_ports.controller.session_scope == self._local_context)
+
+    def bind_local_session(self):
+        if self._local_ports is None:
+            raise ValueError('A local Home composition is required.')
+        self._local_ports.validate()
+        self._local_context = self._local_ports.controller.session_scope
+        self.change_view(0)
+        for page in (self.summary_widget, self.actuator_widget, self.sensor_widget,
+                     self.automation_widget, self.smart_rule_widget):
+            page.reset_local_view()
 
     def _api_pages(self):
         names = ('summary_widget', 'actuator_widget', 'sensor_widget', 'history_widget',
@@ -654,6 +722,13 @@ class HomeView(QWidget):
         self.deleteLater()
 
     def closeEvent(self, event):
+        if self._local_ports is not None:
+            if not self._retiring:
+                event.ignore()
+                self._local_ports.close_session()
+            else:
+                super().closeEvent(event)
+            return
         if isinstance(getattr(self, '_api_ports', None), HomeAPIPorts) and not self._retiring:
             event.ignore()
             self.parent_app.request_exit()

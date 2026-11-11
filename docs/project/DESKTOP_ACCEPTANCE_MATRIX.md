@@ -2,6 +2,13 @@
 
 ## Estado vigente de cámara y recuperación — 2026-11-10
 
+UI local candidata preparada después de 8bfa34b: misma navegación/tema de Home,
+cinco vistas sobre datos de Edge, misma cámara/control, sin identidad API simulada
+ni páginas Core legacy. Opt-in V4; aún no instalada ni aceptada físicamente.
+146 Windows/150 Linux de regresión y seis E2E Core/cámara nativos sintéticos PASS.
+No equivalen a integración de sensores, cableado, Nano o piloto. Detalle en
+DESKTOP_LOCAL_POLICY_READS.md; A16 sigue parcial hasta despliegue/aceptación.
+
 Desktop y cámara 5a74bf38c7c083c23700af4897ed1dcd0085482b están instalados.
 El propietario aceptó continuidad y calidad desde el menú y login normal tras
 la segunda corrección. El primer perfil 368 fue rechazado visualmente pese a

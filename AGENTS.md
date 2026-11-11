@@ -4,12 +4,14 @@ hasta que el propietario entregue el inventario; no pedirlo de nuevo ni activarl
 La cámara normal 5a74 tiene aceptación visual de continuidad y calidad. La prueba
 de recuperación con ese perfil está pendiente; hay una pregunta async enviada.
 Regresión Qt publicada 5580919; CI 42940115156 SUCCESS en ambas arquitecturas.
-Lectura V4/cliente publicados 8bfa34b; CI Package 42942038918/Ecosystem 42942038658
-en curso. Unidad local siguiente: opt-in explícito y consultas en el mismo
-LocalReadController/BackgroundCall; 44 pruebas Windows y 44 Linux PASS. Default 0
-mantiene V2/V3; ningún deploy, SSH, secreto o migración. Próximo: Home habitual
-con composición local explícita, sin identidad API falsa ni SQLite desde Desktop.
-CURRENT_STATE conserva pruebas/Git; #27 abierta y A19–A21 posteriores.
+Lectura V4/cliente 8bfa34b: CI Package 42942038918/Ecosystem 42942038658 SUCCESS.
+9da11e4 opt-in/controller LOCAL. Home local preparado sin publicar: misma shell,
+cinco vistas, identidad local explícita y mismo visor/control; no Core/API legacy.
+146 Windows,150 Linux y seis E2E sintéticos de UIDs/Gst/Unix/PyAV/Qt PASS.
+Default 0 mantiene tabla/V2/V3; no se ha desplegado ni aceptado la nueva UI.
+Próximo: revisar diff/checkpoint, publicar los dos commits y su CI, preparar plan
+de actualización Core V4/DEB/flag. Deployment requiere revisar ese plan; no tocar
+Jetson/SDK/cámara/Core reales sin cubrir el gate. #27 abierta; A19–A21 después.
 
 HISTÓRICO:
 PAUSA EXPLÍCITA10nov: dueño confirmó«Ya funciona» enmenú/loginNORMAL con5a74

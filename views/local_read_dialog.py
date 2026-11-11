@@ -28,6 +28,7 @@ class LocalReadDialog(QDialog):
         self.setWindowTitle("HydroBox — Recuperación local")
         self.controller, self._bound, self._retired = controller, True, False
         self._active_layout = None
+        self.local_home = None
         self._camera_pixmap = None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 12, 20, 20)
@@ -84,6 +85,7 @@ class LocalReadDialog(QDialog):
             camera_layout.addWidget(self.camera_label, 1)
             content.addWidget(self.camera_area, 2)
             controller.camera.updated.connect(self._render_camera)
+        self._content_slot = layout.count()
         layout.addLayout(content, 1)
         self.control_area = QWidget()
         control_layout = QVBoxLayout(self.control_area)
@@ -132,11 +134,25 @@ class LocalReadDialog(QDialog):
 
     def _render(self):
         active = self.controller.phase == "active"
+        if active and self.controller.policies_available:
+            if self.local_home is None:
+                from views.home_view import HomeView
+                from views.local_home import LocalHomePorts
+                ports = LocalHomePorts(self.controller, self.reject, self.camera_area, self.control_area)
+                self.local_home = HomeView(self, local_ports=ports)
+                self.layout().setStretch(self._content_slot, 0)
+                self.layout().insertWidget(self.layout().count()-1, self.local_home, 1)
+            if self.local_home._local_context != self.controller.session_scope:
+                self.local_home.bind_local_session()
+        if self.local_home is not None:
+            self.local_home.setVisible(active)
         if active != self._active_layout:
             self._active_layout = active
             size = available_screen_size(self.parentWidget())
-            self.resize(min(1040 if active else 480, size.width() - 40),
-                        min(740 if active else 260, size.height() - 40))
+            width = 1536 if self.local_home is not None else 1040
+            height = 900 if self.local_home is not None else 740
+            self.resize(min(width if active else 480, size.width() - 40),
+                        min(height if active else 260, size.height() - 40))
             center_on_available_screen(self)
         self.login_area.setVisible(not active)
         self.password.setEnabled(not self.controller.operation_busy)
@@ -147,10 +163,12 @@ class LocalReadDialog(QDialog):
         self._render_control()
         if self.controller.camera is not None:
             self.camera_area.setVisible(active)
-            self.controller.camera.set_visible(active and self.isVisible())
+            self.controller.camera.set_visible(self._camera_wanted())
         snapshot = self.controller.snapshot
-        self.readings.setVisible(active)
-        self.timestamp.setVisible(active)
+        self.readings.setVisible(active and self.local_home is None)
+        self.timestamp.setVisible(active and self.local_home is None)
+        if self.local_home is not None:
+            return  # Cards render from the same signal; keep the diagnostic table for V2/V3.
         if snapshot is None:
             self.readings.clearContents()
             self.timestamp.clear()
@@ -239,7 +257,11 @@ class LocalReadDialog(QDialog):
         if self.controller.phase not in ('active', 'closed'):
             self.password.setFocus()
         if self.controller.camera is not None:
-            self.controller.camera.set_visible(self.controller.phase == 'active' and not self._retired)
+            self.controller.camera.set_visible(self._camera_wanted())
+
+    def _camera_wanted(self):
+        return (self.controller.phase == 'active' and not self._retired and self.isVisible()
+                and (self.local_home is None or self.local_home.stacked_layout.currentIndex() == 0))
 
     def _retire(self):
         if self._retired:

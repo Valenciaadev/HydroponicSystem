@@ -91,12 +91,13 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
         await self.camera_process.stdin.drain()
         return json.loads(await asyncio.wait_for(self.camera_process.stdout.readline(), 2))
 
-    async def open_local_entry(self, *, wait_for_camera=True):
+    async def open_local_entry(self, *, wait_for_camera=True, policies=False):
         from config.local_read import LocalReadConfig
         from views.api_application import APIAuthenticationWindow
         self.api_factory = Mock(side_effect=AssertionError('offline access must not construct an API session'))
         root = APIAuthenticationWindow(None, local_config=LocalReadConfig(
-            str(self.config.local_read.socket_path), 0, str(self.media_path), CAMERA_UID),
+            str(self.config.local_read.socket_path), 0, str(self.media_path), CAMERA_UID,
+            policies_enabled=policies),
             session_factory=self.api_factory)
         self.roots.append(root)
         root.show()
@@ -175,6 +176,33 @@ class ComposedCameraPreviewTests(LocalCameraRuntimeFixture, unittest.IsolatedAsy
             controller.deleteLater()
             QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
             app.processEvents()
+
+    async def test_v4_home_navigates_policies_and_resumes_native_video_without_api_or_new_login(self):
+        from views.home_view import HomeView
+        await self.start_camera(offline=True)
+        root = await self.open_local_entry(policies=True)
+        home, controller = root.local_dialog.local_home, root.local_controller
+        self.assertIsInstance(home, HomeView)
+        self.assertIsNone(home._api_ports)
+        self.assertEqual((root.local_dialog._camera_pixmap.width(), root.local_dialog._camera_pixmap.height()), (1280, 720))
+        await self.emit_water_level(0, 1)
+        await self.until(lambda: home.summary_widget.cards['water_level'][0].text() == '0 cm')
+        logins = self.hasher.calls
+        for button, collection in ((home.btn_automation, 'automations'), (home.btn_smart_rules, 'smart_rules')):
+            button.click()
+            await self.until(lambda: collection in controller.policy_pages and not controller.operation_busy)
+            self.assertIsNone(controller.policy_pages[collection].revision)
+            self.assertEqual(controller.policy_pages[collection].items, ())
+        home.btn_home.click()
+        await self.until(lambda: root.local_dialog._camera_pixmap is not None)
+        self.assertEqual(self.hasher.calls, logins)
+        self.assertIsNone(root.session)
+        self.api_factory.assert_not_called()
+        self.assertEqual(list(self.resources.store.pending_commands(10)), [])
+        root.request_exit()
+        await self.until(lambda: root.closed)
+        self.assertFalse(self.running.done())
+        self.assertIsNone(self.camera_process.returncode)
 
     async def test_fresh_offline_main_reads_new_zero_measurement_and_video_without_any_api_identity(self):
         await self.start_camera(offline=True)

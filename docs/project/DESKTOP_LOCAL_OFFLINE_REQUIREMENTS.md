@@ -1,5 +1,19 @@
 # #27 — Operación local Jetson sin Internet ni servidor
 
+## Candidata visual local preparada — 2026-11-10
+
+La composición local del mismo HomeView ya presenta Inicio, Sensores, Actuadores,
+Automatización y Reglas inteligentes, con su navegación/tema y una sesión local
+real, distinta de la identidad API. Reutiliza visor/control existentes. Los
+catálogos instalados se consultan por IPC V4, sin edición central desconectada.
+V2/V3 y la tabla diagnóstica siguen por defecto; la candidata requiere opt-in V4
+y actualización coordinada. No se ha instalado esta UI en la Jetson ni aceptado
+su uso físico. Pruebas y alcance en DESKTOP_LOCAL_POLICY_READS.md y CURRENT_STATE.
+
+Sensores, conexiones, Nano y calibración están diferidos por el dueño hasta que
+entregue el inventario. No cerrar A13–A18/#27 ni adelantar A19–A21 por este avance.
+Los cortes siguientes de interfaz pendiente corresponden al historial.
+
 ## Aceptación física de cámara local — 2026-11-10
 
 El propietario confirmó tres recorridos en la Jetson: vídeo que se actualiza,

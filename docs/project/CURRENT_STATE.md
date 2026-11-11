@@ -1,3 +1,66 @@
+## Home local verificado como candidata, pendiente publicar/instalar — 2026-11-10
+
+Composición explícita LocalHomePorts dentro del MISMO HomeView. Se extrajo el
+bloque actual de construcción de páginas a _build_pages, sin alterar su contenido
+API/legacy. La rama local valida la sesión/epoch local y crea solamente cinco
+vistas de lecturas/estados/políticas; no pasa LocalPrincipal a HomeAPIPorts ni
+construye adapters Core/API antiguos. Misma navegación, temas, preferencias de
+apariencia y botones. Inicio sin scroll ni históricos inventados; fecha y edad
+se etiquetan como evidencia al recibir, no como una medición nueva al navegar.
+
+LocalReadDialog V4 reutiliza el widget de cámara, renderer, receiver y control ya
+existentes. Cambiar de vista retira/reanuda solo su viewer con la misma sesión.
+Expirar retira Home/datos; reingreso renueva epoch y vuelve a Inicio. Confirmación
+vieja no cierra otra sesión. Preferencias no ofrece administración de cuenta.
+Con flag predeterminado 0 sigue la tabla V2/V3. No despliegue, SSH, red, SQL nuevo,
+credenciales o cambios de SDK/captura/firmware por esta unidad.
+
+Pruebas finales:
+- 146 Windows PASS en 33.840 s: Home local, controller, modal/control/cámara,
+  preferencias, Home API/root, UX y empaquetado.
+- 150 Linux PASS en 70.898 s: mismos casos más cuatro Main/Unix/PyAV/H264 de
+  cámara NORMAL. Logs `.artifacts/local-home-regressions-{windows,linux}.log`.
+- Seis E2E Core/cámara con UIDs distintos, Unix, Qt/PyAV y GStreamer sintético
+  PASS en 37.865 s, incluyendo V4/agua en cero/páginas/vídeo tras navegación/sin
+  API/nueva contraseña/OFF. Log `.artifacts/local-home-native-composition-linux.log`.
+  Los avisos de iconos en ese ensayo vienen del cwd edge; el launcher instalado
+  hace cd al directorio app y la revisión visual desde esa raíz sí carga iconos.
+- Diez renders Linux: cinco vistas, paletas grafito100/oceano120, ventana lógica
+  1536×824. Inspeccionados Inicio (ambas), Actuadores, Sensores, Automatización y
+  Reglas, sin cortes visibles. `.artifacts/local-home-review-linux/evidence.json`
+  y PNGs del workspace. El vídeo sólido y datos son sintéticos, no grabaciones.
+  Windows offscreen no pintó glifos; esos renders no se aceptaron como QA visual.
+
+Base 8bfa34b publicada con ambas CI SUCCESS; 9da11e4 es commit LOCAL del controller.
+Pendiente commit de UI/contexto, publicación ordinaria de ambos y CI del nuevo SHA.
+No actualizar Jetson por atribuirle verde de 8bfa34b. Preparar después un plan
+revisable con artefactos propios: proveedor V4 del mismo Core primero, DEB ARM64
+y flag de Desktop después, sin actualizar cámara5a74/SDK ni abrir hardware.
+El despliegue nuevo cambia Core y requiere resolver su gate; el permiso anterior
+de cámara exigía conservar ese Core. Preservar SQLite/credencial/config/servicios.
+
+Hardware diferido por el dueño; A19–A21 posteriores. Recuperación con la calidad
+5a74 sigue pendiente de respuesta humana ya solicitada, no repetir pregunta.
+#27 continúa abierta; no aceptación física/piloto por pruebas sintéticas.
+
+## Home local en revisión; CI del productor verde — 2026-11-10
+
+8bfa34b8ce61d1d38c550fce6e2db6bcd92944e3: Package 42942038918 SUCCESS en ambas
+arquitecturas y Ecosystem 42942038658 SUCCESS. Watchers cerrados; sin SSH.
+9da11e4 es commit LOCAL del opt-in/controller (44 Windows y 44 Linux PASS), aún
+no publicado. Se publicará junto a la unidad visual cuando esta quede verificada.
+
+Trabajo SIN COMMIT en HomeView/local_read_dialog/local_home y session_scope del
+controller: composición LocalHomePorts validada, misma navegación/tema Home,
+cinco páginas locales y ningún constructor API/Core legacy. Tabla V2/V3 intacta;
+nueva UI solo con opt-in V4. Reutiliza el mismo widget de cámara/renderer y los
+controles existentes, sin dos receivers ni otra credencial. Caducidad oculta Home,
+reingreso renueva contexto y una confirmación vieja no cierra una sesión nueva.
+97 regresiones Windows de API/Home/recuperación PASS en 29.580 s; ocho casos
+nuevos de Home local PASS en 1.994 s. No aceptación visual o despliegue atribuida.
+Pendientes render/QA, Linux (incluido native normal), revisión y publicación/CI.
+No ejecutar instalación remota por inferir que el diseño ya está aceptado.
+
 ## Consultas locales integradas en el controller existente — 2026-11-10
 
 Unidad LOCAL posterior a 8bfa34b: LocalReadConfig incorpora policies_enabled=False

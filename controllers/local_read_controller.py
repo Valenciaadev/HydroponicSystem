@@ -126,6 +126,11 @@ class LocalReadController(QObject):
         return (self.config.policies_enabled and self.phase == 'active'
                 and self.principal is not None and POLICY_SCOPE in self.principal.scopes)
 
+    @property
+    def session_scope(self):
+        return ((self._generation, self.principal.principal_uuid)
+                if self.phase == 'active' and self.principal is not None else None)
+
     def request_policies(self, collection, *, after=None, revision=None):
         """One explicit page in the existing slot; never download all or replay."""
         if (not self.policies_available or self.operation_busy
