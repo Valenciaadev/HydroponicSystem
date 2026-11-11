@@ -187,7 +187,69 @@ No reiniciar Ubuntu para demostrarlo sin coordinar el trabajo del propietario.
 SSH diagnóstico cerrado correctamente; el trazador ya terminó. No cambios
 persistentes de permisos, dispositivos o código aplicados durante esta incidencia.
 
-### Preparación del arreglo persistente (borrador, sin aplicar)
+### Arreglo persistente del dispositivo (aplicado, aceptación de boot pendiente)
+
+Actualización2026-11-11: systemd249.11 comprobado por SSH, sin cambio de paquetes.
+Se contrastaron las mismas directivas con la documentación fuente de
+[systemd249 device](https://raw.githubusercontent.com/systemd/systemd/v249/man/systemd.device.xml)
+y [unit](https://raw.githubusercontent.com/systemd/systemd/v249/man/systemd.unit.xml).
+Ejemplos revisables en edge/deploy/local-recovery:
+
+- `99-hydrobox-camera.rules.example`: solo ID_SERIAL de la cámara ya autorizada
+  e índice0; añade seguimiento systemd y demanda de su servicio. No MODE/GROUP/RUN.
+- `camera-device-ready.conf.example`: BindsTo/After de la unidad escapada del
+  by-id actual. No DeviceAllow adicional, no ExecStart o source distintos.
+
+Tres pruebas Linux de unidades/roles PASS2.049s: systemd acepta el drop-in y el
+test negativo comprueba que realmente lo leyó. No ejecutan PID1/udev ni prueban
+hotplug. Render privado comprobado en la Jetson con systemd249: la unidad
+renderizada pasó systemd-analyze; dos archivos preparados en
+`/root/hydrobox-camera-device-ready-prep-20261111`. Se comprobó el único by-id
+ya autorizado, nodo/index0 e identidad udev. No se instalaron archivos en /etc,
+no se recargaron reglas y no se reinició ningún servicio por esa preparación.
+Preparación y activación son resultados distintos: el dueño aprobó después la
+fase3 y su aplicación v4 terminó complete/passed el11nov. Boot y hotplug físicos
+siguen pendientes de prueba coordinada; no se reinició Ubuntu.
+
+Secuencia revisada y aplicada tras aprobación explícita:
+
+1. Guardar bytes/propietarios/modos de unidad/drop-ins y estado enabled; capturar
+   PID/inicio de Core y cámara. No copiar credenciales a la documentación.
+2. Renderizar en carpeta privada root la regla con el ID_SERIAL leído del mismo
+   by-id ya permitido y el drop-in con la salida real de systemd-escape. Guardas:
+   único DeviceAllow actual, nodo de caracteres, index0, propietario/modos y
+   symlink resolviendo al mismo dispositivo. Sin valores reales en Git.
+3. Validar la unidad renderizada y su grafo. Si falta identidad/unidad/devlink,
+   detener preparación, sin añadir un permiso genérico para compensarlo.
+4. Con autorización de este cambio persistente, instalar ambos archivos exactos
+   root-owned. Retirar solo el enable de cámara en multi-user.target SIN --now:
+   así el boot sin cámara no espera indefinidamente su dependencia de dispositivo.
+5. Recargar definiciones/rules, generar evento change SOLO del nodo comprobado y
+   verificar su unidad active. Para el nodo ya presente, no confiar en que añadir
+   SYSTEMD_WANTS a una unidad activa vuelva a iniciarla: restart SOLO cámara una
+   vez después de comprobar seguimiento, conservando source/config/DeviceAllow.
+6. Confirmar captura, mismos permisos, Core sin restart y reconexión del visor.
+   Boot y desconexión/reconexión físicos quedan para una ventana coordinada con
+   el dueño; no acreditarlos por systemd-analyze ni por este restart.
+
+Rollback: restaurar rule/drop-in previos (retirar solo archivos nuevos propios
+si no existían), devolver exactamente enabled/disabled anterior, recargar reglas
+y definiciones, restart solo cámara con nodo presente. Conservar Core/SQLite,
+SDK, credenciales y el by-id ya autorizado. No aplicar este plan como parte
+incidental de un arreglo de UI o del handoff de renovación de permisos.
+
+Resultado privado `/root/hydrobox-camera-device-ready-20261111-v4/result.json`:
+ocho guardas PASS, dispositivo active, cámara9610/Core798; Core, fuente de Core,
+SDK, Desktop, configuración de aplicación y DeviceAllow intactos. Checkpoints
+anteriores base/v2/v3 conservan failure/rollback restored: la comparación inicial
+con plain split no interpretaba las comillas/escapes de las listas de systemctl.
+La identidad exacta se comprobó contra BindsTo/After guardados usando shlex.split;
+no se aceptó una dependencia distinta. La activación espera también a PID1,
+con plazo15s, porque settle de udev no acredita que PID1 haya procesado la cola.
+
+El dueño sigue reportando cortes y LED intermitente con ambos fixes instalados.
+La primera muestra60s tuvo cero cierres V4L2; medición ampliada en progreso.
+No presentar el resultado de instalación como aceptación de estabilidad.
 
 Hipótesis a validar: el servicio arrancó antes de poder resolver el dispositivo
 autorizado y conservó una política de acceso que no incluía su número major/minor.

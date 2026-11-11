@@ -1,81 +1,84 @@
 ## Reanudación #27: cámara y logout — 2026-11-11
 
-CI f97e2ca: Package42974329811 y Ecosystem42974329821 SUCCESS. Dueño confirmó
-HydroBox cerrada para actualización; Ubuntu/cámara conectados. ARM64 descargado
-en .artifacts/logout-f97e2ca-arm64/ (29550356bytes). No instalado todavía.
+### Estado real instalado / aceptación
 
-Handoff de renovación: reproducido en Unix real para API y recovery, autoridad
-publica lease nuevo antes de que el visor reanude tras wait_for; captura observa
-0 y cierra. Fix local11líneas en unix_local_media: renovar y asignar viewer.lease
-en la MISMA tarea hija antes de completar el wrapper. Sin ampliar deadlines,
-timeouts, scopes, sesiones o captura. 91Linux PASS22.201s; negativo en memoria
-restaurando solo el handoff antiguo reproduce exactamente dos fallos de demanda0.
+- Desktopf97 instalado:973archivos/SDK sintético verificados, Core/config/SDK
+  intactos. El dueño confirmó que ya no aparece el modal fugaz de logout.
+- Cámara overlay937 instalado sobre base5a74:113archivos verificados, solo
+  unix_local_media cambia. Core798/current905 no reiniciados/actualizados.
+- Fase3 aprobada explícitamente y aplicada: regla udev exacta + BindsTo/After
+  del by-id ya autorizado, sin ampliar DeviceAllow. Solo symlink enable de
+  cámara retirado; activación por dispositivo. Cámara9610 active/NRestarts0.
+- La estabilidad NO está aceptada: dueño confirmó vídeo que se corta y vuelve
+  después de instalar ambos cambios. Después confirmó también LED apagándose.
+  Dejó Inicio normal abierto. Medición60s connect/close del PID9610 terminada:
+  119conexionesHTTPS,1sobre230ms, cero cierres V4L2; trazador separado. Archivo
+  privado
+  /root/hydrobox-camera-readtrace-20261110/after-handoff-20261111.log.
+  Medición180s ampliada connect/close/ioctl(raw, sin buffers) en curso en
+  after-handoff-long-20261111.log, misma carpeta privada. No atribuir mejora
+  completa ni culpar al cable sin evidencia.
+- Boot de Ubuntu y hotplug físicos todavía NO probados. No reiniciar ni
+  desconectar sin coordinación; Arduino/sensores/conexiones siguen diferidos.
 
-Composición ampliada: 19casos desde FS Linux temporal, 18correctos y un timeout
-de Home V4 sin imagen/snapshot inicial. Los13GStreamer y cinco composiciones
-legacy pasaron, pero la suite completa NO se declara PASS. El montaje Windows
-también tuvo fallo/cleanup bloqueado; contenedor propio79b411763c11 parado,
-sesión11656exit137. Scripts de diagnóstico no registran pixels/credenciales.
-Preimportar UI/separar precondición no resolvió el caso V4; cambios exploratorios
-en ese test se revirtieron. No subir límites para ocultarlo. HomeV4 está opt-in
-default0 y NO instalada en Jetson. Resolver su integración como pendiente
-separado; no activar flag al instalar fixes de los modos existentes.
+### Publicación y pruebas
 
-Diagnóstico V4 sintético: sesión active, cámara available/wanted, timer activo,
-un ticket y un receptor receive:APIError; snapshot no llega antes del límite.
-La prueba pendiente no demuestra fallo de cámara en la instalación antigua.
-Guardar .artifacts/camera-v4-diagnostic.log y camera-renewal-native-files.log.
+HEAD/origin937bc4e11fc75b4548a91b9a352df081cea7efd4. CI propia Package42979086246
+y Ecosystem42979086433 SUCCESS. f97 CI42974329811/42974329821 SUCCESS.
+91Linux de renovación/API/recovery/fanout PASS22.201s, dos negativos reproducen
+la carrera original. La asignación del lease ahora ocurre en la misma tarea
+que lo publica la autoridad; TTL/RPC/scopes/canales intactos.
 
-f97e2caa800549ddbd0e2a6d318f0c80ecda5159 publicado origin/feature/db-v2,
-SHA remoto exacto comprobado. CI Package42974329811/Ecosystem42974329821
-IN_PROGRESS para ese SHA. No instalar paquete nuevo antes de resultado/plan.
+Suite nativa ampliada:18correctos de19; Home V4 agota tiempo de imagen/snapshot
+inicial. 13GStreamer y cinco composiciones legacy sí pasaron. La suite completa
+NO se declara verde. Experimentos prewarm/precondiciones revertidos. HomeV4
+opt-in0, Core proveedor no actualizado; esa UI no está activada en la Jetson.
 
-Medición90s terminada y trazador separado sin reiniciar cámara. El primer intento
-multilínea no inició traza (archivo ausente); se repitió como comando único y se
-comprobó attach/detach. Archivo privado periodic-20261111.log muestra5ciclos de
-close de descriptores de vídeo, con separación aproximada7/9/22/8s en la muestra.
-Mismo PID5361/NRestarts0; consulta de kernel15min no mostró reset/desconexión USB
-en su filtro. Confirma que el proceso libera captura, aún falta distinguir causa
-de demanda/autorización frente a error GStreamer. Segunda traza60s de connect/close
-sin payload en connections-20261111.log para correlacionar latencias TLS. No
-read/write, credenciales o imágenes. Observar posible efecto del trazador.
+Templates/test de arranque locales:3Linux PASS2.049s. Render privado en la propia
+Jetson/systemd249 verify PASS. No confundir ese resultado con boot/hotplug real.
+Pendientes de commit/push: estos templates/tests y continuidad revisada.
+Web/infra ajeno sigue untracked/preservado; Mobile no modificado.
 
-Ejemplos locales de udev/tag y BindsTo/After preparados, sin DeviceAllow nuevo:
-99-hydrobox-camera.rules.example y camera-device-ready.conf.example. Son
-candidatos sin instalar, con marcadores; regla específica ID_SERIAL/index0.
-3pruebas Linux de unidades/roles PASS2.049s, incluida lectura real del drop-in y
-negativo de directiva inválida. No acredita udev/PID1/hotplug/boot real todavía.
+### Artefactos / checkpoints privados: no repetir instalación
 
-Logout reproducido con eventos Qt: los dos tests nuevos fallaron antes del fix
-porque el owner aparecía en draining. Corrección local: no mostrar owner en
-cierre rápido; aviso de operaciones pendientes después de350ms únicamente si
-sigue draining/cleanup, sin botones de recuperación/reintento. Timer cancelado
-al completar/retornar a login/salir; cierre remoto no confirmado sigue visible.
-Windows51 enumeradas PASS14.167s con4skips nativos; Linux51 PASS32.180s, incluye
-los4casos nativos Main/Unix/PyAV/Qt. Logs raíz .artifacts/logout-modal-{before,
-focused,regressions-win,regressions-linux}.log. No cambio de contratos ni Core.
-Una ejecución Windows restringida quedó bloqueada; se detuvieron solo sus dos
-procesos propios (20872/26888), sesión41065exit-1, sin declarar esa corrida PASS.
-La ejecución final fuera de ese sandbox sí completó con los mismos límites.
+Desktop: /root/hydrobox-desktop-logout-20261111-f97e2ca/result.json complete/passed.
+Bundle desktop-logout-f97e2ca.zip59110460bytes SHA256
+08993fcc339313804043c11099aa50488bea5223ea277b4da112c2f01f9c3ecf.
 
-Dueño confirmó «Abierta con vídeo». Traza acotada en proceso5361 durante90s,
-solo openat/close del nodo /dev/video0, sin read/write, frames ni credenciales.
-Archivo privado /root/hydrobox-camera-readtrace-20261110/periodic-20261111.log;
-resultado pendiente. Core798 intacto y ningún reinicio aplicado en esta unidad.
+Fuente: /root/hydrobox-camera-handoff-20261111-937bc4e/result.json complete/passed,
+PID8827 tras esa fase. Bundle camera-handoff-937bc4e.zip226117bytes SHA256
+41dab5bdd29dc80a125aacebc50c108ebd5c49123bfb2171b09822278e71541f.
+Helper SHA25676fb5af1059d67560f6ccad41dfbe1949f2afd0e2ad0197db0183e68caa413a5.
+Fuente actual /opt/hydrobox-edge/releases/937bc4e11fc75b4548a91b9a352df081cea7efd4-camera-handoff.
 
-Dueño levanta pausa y pide atender los pequeños errores reportados. Cuota real
-inicial2%5h/30%semanal consumido; rige umbral habitual90%, no excepción de README.
-Git conserva solo AGENTS/CURRENT_STATE postpush propios; Web/infra ajeno intacto.
-SSH68100 a Jetson abierto para diagnóstico autorizado. Cámara5361 y Core798
-active/NRestarts0; no reiniciados. systemd249.11-0ubuntu3.23. Sin mensajes cámara
-en últimos30min. Esperar ventana activa para correlacionar cortes: pregunta async
-enviada para abrir login normal/Inicio con vídeo y mantenerlo abierto.
+Arranque: /root/hydrobox-camera-device-ready-20261111-v4/result.json complete/passed,
+todas ocho guardas PASS: unidad exacta, cámara active, enable retirado, Core,
+source, política y configuración/SDK/Desktop intactos. Helper protegido
+/root/apply-camera-device-ready-20261111-v4.py SHA256
+e325dad8182efd015a301b6a37aa33b2e1cc70e4f6dc620cf93fde3e451e86e3.
+Render/preimágenes /root/hydrobox-camera-device-ready-prep-20261111.
 
-Hallazgo de código logout: APIAuthenticationWindow._begin_retirement llama
-self.show() siempre; el owner oculto conserva botones de recuperación/salida
-y aparece antes del siguiente poll. Preparar reproducción Qt antes del fix, sin
-alterar limpieza/espera de trabajos ni cierre de sesión remota.
-Arduino/conexiones/sensores siguen diferidos; A19–A21 después del bloque Desktop.
+Intentos previos de arranque base/v2/v3 fallaron guardas y ejecutaron rollback
+restored, conservando sus resultados. V3 confirmó exactamente dos comparaciones
+falsas BindsTo/After; las seis guardas restantes PASS. systemctl devuelve listas
+con comillas/backslashes, plain split comparaba representación escapada. Se
+reprodujo con los resultados guardados: shlex.split recupera identidad exacta
+en ambas propiedades, sin relajar permisos. V4 corrigió ese parser; también
+espera activación PID1 con plazo15s después de settle de udev. No declarar que
+los intentos anteriores fueran exitosos ni repetirlos encima de sus backups.
+
+### Diagnóstico previo y siguiente paso
+
+Antes: mismoPID5361 sin restart, cinco cierres V4L2 en90s y otras seis parejas
+en60s. Algunos cerca de timeoutHTTPS250ms, otros con TLS55–66ms. Kernel filtrado
+sin resetUSB en15min. Carrera de handoff reproducida y corregida, pero no explica
+necesariamente todos los cortes. No aumentar RPC/TTL para ocultar denegaciones.
+Nuevo trazador180s acotado en SSH68100; recoger metadatos y confirmar separación.
+No captura de frames, mensajes API, tickets ni credenciales. Sesión del dueño
+permanece abierta normal; recuperación visual todavía pendiente.
+
+Cuota última69%5h/41%semanal consumido: flujo normal, guardar/parar al90%.
+A19–A21 después de Desktop/offline; no cerrar #27 por estos fixes.
 
 ## Cierre de README / handoff IA — 2026-11-11
 

@@ -1,0 +1,8 @@
+# CANDIDATE ONLY. Render the exact existing by-id path with:
+# systemd-escape --path --suffix=device /dev/v4l/by-id/<verified-video-index0>
+# Install as hydrobox-camera.service.d/device-ready.conf only after review.
+# Requires the matching udev tag/rule. Do not enable from multi-user.target:
+# the matching device activates the service, including after reconnection.
+[Unit]
+BindsTo=<verified-escaped-camera-device-unit>
+After=<verified-escaped-camera-device-unit>

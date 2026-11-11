@@ -1,13 +1,16 @@
-UNIDAD CÁMARA — 2026-11-11: f97logout ya CI Package42974329811 y
-Ecosystem42974329821 SUCCESS. Dueño cerró Desktop para actualización; DEB ARM64
-descargado, no instalado. Handoff de lease local/API corregido en11líneas,
-91Linux PASS22.201s y negativo reproduce demanda0 en ambos modos. Pendiente
-commit/push/CI propias antes de desplegar. No cambiar TTL/RPC/Core/SDK/permisos.
-Suite nativa ampliada19:18correctos/timeoutV4; no declarar verde completa.
-HomeV4 no instalada, mantenerflag0. Experimentos de prewarm en test revertidos.
-Templates de arranque +testsystemd locales validados3PASS, unidad separada,
-no instalar reglas ni activar dispositivo incidentalmente. SSH68100 abierto,
-trazas terminadas, cámara5361/Core798 intactos. CURRENT_STATE guarda resultados.
+UNIDAD CÁMARA - 2026-11-11: Desktopf97 instalado y modal logout aceptado por
+dueño. Cámara overlay937/base5a instalada,113hashes PASS; CI42979086246 y
+42979086433 SUCCESS. Fase3 udev/BindsTo/After aprobada y aplicada, v4resultpassed,
+cámara9610/Core798 active; Core/source905/SDK/config/permisos intactos.
+PERO dueño confirma que el vídeo aún se corta/vuelve: estabilidad NO aceptada.
+Traza60s terminada:119HTTPS/1sobre230ms/0cierres V4L2, dueño sigueviendoLEDcortes.
+Traza180s connect/close/ioctl(raw sin buffers)9610 en SSH68100, recoger/detach.
+Boot/hotplug físico NO comprobados. Tres intentos previos con rollbackrestored;
+guardas de listas systemctl corregidas usando shlex, resultado exacto en
+CURRENT_STATE. No repetir helpers con backup existente. HomeV4 opt-in0, no
+activada: suite ampliada18/19, timeoutV4 pendiente. Nano/sensores diferidos.
+Cuota69%5h/41%sem, parar90. Templates/tests/docs locales aún por publicar,
+3Linux+verify real249 PASS. Web/infra ajeno intacto. CURRENT_STATE tiene hashes.
 
 HISTÓRICO — UNIDAD LOGOUT — 2026-11-11: fix local revisado y listo para push ordinario.
 Owner oculto durante logout rápido; aviso solo si sigue pendiente350ms, sin

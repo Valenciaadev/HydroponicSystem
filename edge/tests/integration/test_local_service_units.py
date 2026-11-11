@@ -20,6 +20,46 @@ def _candidate_warnings(stderr, units):
                      and shutil.which('systemd-analyze') and shutil.which('systemd-sysusers'),
                      'isolated root and systemd tools required')
 class LocalServiceUnitTests(unittest.TestCase):
+    def test_camera_device_ready_dropin_orders_the_existing_by_id_without_new_permissions(self):
+        candidate = Path(__file__).resolve().parents[2]/'deploy'/'local-recovery'
+        with tempfile.TemporaryDirectory(prefix='hb-camera-device-unit-') as directory:
+            units = Path(directory)
+            device_path = '/dev/v4l/by-id/usb-HydroBox_TEST_ONLY-video-index0'
+            escaped = subprocess.run(['systemd-escape', '--path', '--suffix=device', device_path],
+                                     check=True, capture_output=True, text=True, timeout=10).stdout.strip()
+            # Actual systemd escaping, not a hand-written approximation.
+            self.assertIn('\\x2d', escaped)
+            source = (candidate/'hydrobox-camera.service').read_text()
+            (units/'hydrobox-camera.service').write_text(source)
+            (units/'hydrobox-edge.service').write_text('[Service]\nExecStart=/bin/true\n')
+            dropins = units/'hydrobox-camera.service.d'
+            dropins.mkdir()
+            binding = (candidate/'camera-device-ready.conf.example').read_text().replace(
+                '<verified-escaped-camera-device-unit>', escaped)
+            (dropins/'device-ready.conf').write_text(binding)
+            checked = subprocess.run(['systemd-analyze', '--man=no', 'verify',
+                                      str(units/'hydrobox-camera.service')],
+                                     capture_output=True, text=True, timeout=15)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            self.assertNotIn('Unknown', _candidate_warnings(checked.stderr, units))
+            self.assertNotIn('Invalid', _candidate_warnings(checked.stderr, units))
+            # Prove that verify actually loaded THIS drop-in, not only the base.
+            with (dropins/'device-ready.conf').open('a') as malformed:
+                malformed.write('\nHydroBoxInvalidDeviceSetting=1\n')
+            rejected = subprocess.run(['systemd-analyze', '--man=no', 'verify',
+                                       str(units/'hydrobox-camera.service')],
+                                      capture_output=True, text=True, timeout=15)
+            self.assertIn('HydroBoxInvalidDeviceSetting', rejected.stderr)
+            self.assertIn('Unknown', rejected.stderr)
+            # The binding cannot widen or replace the separate device permission.
+            self.assertNotIn('DeviceAllow=', binding)
+            self.assertNotIn('ExecStart=', binding)
+            rule = (candidate/'99-hydrobox-camera.rules.example').read_text()
+            self.assertNotIn('RUN+=', rule)
+            self.assertNotIn('MODE=', rule)
+            self.assertNotIn('GROUP=', rule)
+            self.assertIn('ENV{ID_SERIAL}=="<verified-camera-id-serial>"', rule)
+
     def test_camera_unit_and_allocated_role_keep_core_state_private(self):
         candidate = Path(__file__).resolve().parents[2]/'deploy'/'local-recovery'
         with tempfile.TemporaryDirectory(prefix='hb-camera-unit-') as directory:

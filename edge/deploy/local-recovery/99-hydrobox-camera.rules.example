@@ -1,0 +1,5 @@
+# CANDIDATE ONLY: not a wildcard grant and not an installable default.
+# Use ID_SERIAL from the ALREADY authorized camera and only its capture index0.
+# This adds systemd tracking/activation; it does not change node mode/group,
+# DeviceAllow, users, capture configuration or Core.
+ACTION=="add|change", SUBSYSTEM=="video4linux", ENV{ID_SERIAL}=="<verified-camera-id-serial>", ATTR{index}=="0", TAG+="systemd", ENV{SYSTEMD_WANTS}+="hydrobox-camera.service"
