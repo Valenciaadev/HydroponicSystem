@@ -1,4 +1,23 @@
-ESTADO VIGENTE — 2026-11-10: reanudado por orden explícita del propietario.
+ESTADO VIGENTE — 2026-11-10: checkpoint previo al push de correcciones SOLO tests.
+Diff revisado; 73 Linux con pytz2026.5 y 52 Windows PASS. No cambio productivo.
+SSH18903 cerrado exit0; no quedan trazas ni comandos remotos activos. Cámara
+instalada recuperada y confirmada; arranque persistente pendiente de plan revisado.
+Publicar fix en feature/db-v2 y verificar su CI propia, sin desplegar Home V4.
+
+HISTÓRICO INMEDIATO — cámara instalada recuperada; arranque aún pendiente.
+Dueño reportó ambos modos sin vídeo en5a74. Traza acotada confirmó openat del
+by-id autorizado -> EPERM. Restart SOLO cámara aplicó permisos: PID5361 abre
+/dev/video0 y dueño confirmó vídeo; Core798/source905 intacto. No ampliar permisos
+ni atribuir arreglo persistente de boot. udev no etiqueta systemd ese video;
+preparar seguimiento/order exacto y revisar antes de aplicarlo. SSH18903 ya cerrado;
+strace temporal sin instalación en /root/hydrobox-camera-
+readtrace-20261110. Observador gráfico ya no necesario. CURRENT_STATE detalles.
+6b1fa59 Home publicado, CI Package42946590279/Ecosystem42946590476 FAILURE:
+tres fixtures sin _local_ports y barrera de reingreso. Fixes SOLO tests locales,
+52Win/52Linux y73Linux con TZpin PASS; pendiente commit/push/CI nueva. Discovery
+en imagen sin DB/TZpin falló: no declarar verde. Nueva UI NO instalada.
+
+HISTÓRICO DE LA REANUDACIÓN:
 La pausa anterior queda levantada. Conexiones, sensores y Arduino se difieren
 hasta que el propietario entregue el inventario; no pedirlo de nuevo ni activarlos.
 La cámara normal 5a74 tiene aceptación visual de continuidad y calidad. La prueba

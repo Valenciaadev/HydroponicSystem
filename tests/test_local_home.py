@@ -187,6 +187,7 @@ class LocalHomeTests(unittest.TestCase):
         self.assertTrue(home.isHidden())
         self.assertTrue(self.dialog.login_area.isVisible())
         self.assertEqual(self.controller.policy_pages, {})
+        self.until(lambda: not self.controller.busy and self.dialog.submit.isEnabled())
         self.client = Client()
         self.dialog.password.setText(PASSWORD)
         self.dialog.submit.click()

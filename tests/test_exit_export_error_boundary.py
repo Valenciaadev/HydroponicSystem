@@ -64,7 +64,7 @@ class ExitErrorBoundaryTests(unittest.TestCase):
         check_private(self, logs.output, output.getvalue())
 
     def test_home_success_does_not_duplicate_camera_or_safe_off(self):
-        owner = SimpleNamespace(parent_app=Mock(), summary_widget=Mock(), hide=Mock(), close=Mock())
+        owner = SimpleNamespace(parent_app=Mock(), summary_widget=Mock(), hide=Mock(), close=Mock(), _local_ports=None)
         dialog = Mock()
         home.HomeView.confirm_logout(owner, dialog)
         dialog.accept.assert_called_once()
@@ -77,7 +77,7 @@ class ExitErrorBoundaryTests(unittest.TestCase):
         parent = Mock(current_user={"id": 7})
         parent.clear_authenticated_user.side_effect = RuntimeError(DIAGNOSTIC)
         parent.switch_to_user_selection.side_effect = ValueError(DIAGNOSTIC)
-        owner = SimpleNamespace(parent_app=parent, summary_widget=Mock(), hide=Mock(), close=Mock())
+        owner = SimpleNamespace(parent_app=parent, summary_widget=Mock(), hide=Mock(), close=Mock(), _local_ports=None)
         owner.summary_widget.release_camera.side_effect = RuntimeError(DIAGNOSTIC)
         with self.assertLogs(home.LOGGER, level="WARNING") as logs:
             home.HomeView.confirm_logout(owner, Mock())

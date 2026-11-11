@@ -1,3 +1,98 @@
+## Checkpoint previo al push de correcciones de fixtures — 2026-11-10
+
+Revisión final del diff: únicamente tres archivos de tests y contexto MD. No
+código productivo. Se preservan las aserciones; fixtures declaran el puerto local
+ausente y reingreso espera al botón habilitado tras limpieza asíncrona. Evidencia:
+73 Linux con pytz2026.5 PASS11.695s y 52 Windows PASS5.570s. Log real en la raíz
+del workspace: .artifacts/local-home-ci-fixtures-pinned-linux.log. No repetir el
+discovery en imagen sin MariaDB ni asumir CI verde para la candidata6b1fa59.
+SSH18903 cerrado exit0. Cámara5361 y Core798 se dejaron activos sin cambios
+posteriores al restart de cámara ya confirmado por el dueño. No hay trazador,
+contenedor de prueba ni observador temporal en ejecución. Cuota última lectura:
+86%5h/28%semanal consumido; consultar antes de push y parar al90%.
+Siguiente: commit/push ordinario del fix y guardar SHA/run IDs/resultados propios.
+La corrección persistente de arranque requiere plan específico, no se ha aplicado.
+
+## Incidencia del dueño en recuperación instalada: PRIORIDAD — 2026-11-10
+
+RECUPERACIÓN CONFIRMADA POR EL DUEÑO: respondió «Sí» a si volvió el vídeo y se
+actualiza tras el restart. No especificó modo ni confirmó por separado ambos.
+Restart SOLO cámara completado: PID5361 active/NRestarts0, DevicePolicy=closed;
+fuser confirma su FD en /dev/video0. Core conserva PID798/active, source905.
+No source/config/DeviceAllow/SDK/password/API/DB modificados. Cámara/Desktop
+instalados siguen5a74; la nueva Home NO está desplegada. El arreglo persistente
+del arranque sigue PENDIENTE: dev-video0.device está inactivo pese al nodo presente
+y udev solo tiene tags seat/uaccess (sin systemd). No basta añadir After a ese
+device sin preparar su seguimiento. Preparar regla específica del by-id autorizado
+y dependencia/order, sin ampliar dispositivos, y revisar plan antes de aplicarlo.
+No pedir repetir la prueba que acaba de confirmar ni atribuir dos modos probados.
+
+CI fixes locales SOLO tests: fixtures legacy declaran _local_ports=None; reingreso
+en test espera a submit habilitado tras limpiar cámara. 52 Windows PASS5.570s y
+52 Linux PASS7.831s; con pin pytz2026.5,73 Linux PASS11.695s incluyendo TZ.
+No cambio productivo por estos fixes. Intento de discovery Linux2509 terminó con
+43errores/15fallos/33skips en536.546s: imagen de cámara NO aporta MariaDB y usa
+pytzAPT2022.1. Los errores de Core/alertas requieren DB temporal; 13fallos TZ se
+explican por ese pin erróneo. No se declara discovery PASS ni se cambian productos
+para acomodar la imagen. CI con DB/pines correctos sigue siendo necesaria.
+Renders Linux regenerados con pytz2026.5 montado read-only, evidencia registra
+timezone_release; revisada fecha correcta06:00 en Automatización. Sin cambios de
+imagen base, librerías de Jetson o configuraciones personales.
+
+CAUSA INMEDIATA CONFIRMADA: traza del proceso de cámara803 registra siete intentos
+de openat sobre su by-id autorizado con O_RDWR -> EPERM, cero contenidos de vídeo.
+Se descargó strace5.16-0ubuntu3 ARM64 desde APT firmado y se extrajo en Projects,
+sin instalar paquetes del SO; copia root0700 y log privado en
+/root/hydrobox-camera-readtrace-20261110. Trace limitada a openat/connect durante
+8s; timeout124 normal, proceso803 no detenido. No leer datos de sockets, tokens o
+imágenes. Esto identifica el bloqueo de acceso, aún no prueba la causa del arranque.
+
+Se avisó al dueño que el observador gráfico ya no es necesario. Siguiente diagnóstico
+correctivo autorizado dentro de la cámara existente: reiniciar SOLO cámara con el
+MISMO source5a74/config/DeviceAllow/DevicePolicy=closed para reaplicar permisos y
+comprobar apertura del nodo. No Core798, SDK, flagV4, credenciales o despliegue de UI.
+Antes del restart, Core798/cámara803 activos. Guardar nuevos PID/resultado y pedir
+confirmación visual; no declarar un arreglo persistente del arranque por un restart.
+
+El dueño amplió el reporte: tampoco aparece en login normal. SSH18903 abierto y
+sudo validado para diagnóstico; NO reinicios o cambios de servicios. Core PID798
+active/NRestarts0/current905; cámara PID803 active/NRestarts0/source5a74. Ambos
+han arrancado tras un reinicio del equipo (no realizado por este agente). UID
+Core993/cámara992/lector1000, sockets660/grupo994 y GUI PID4807 con grupo994
+correctos. USB cámara a5000M, nodo81:0. Fuser no mostró captura abierta en la
+muestra. No strace/bpftool instalados; no se instalaron. Mensajes de EGL/NvRm
+en journal no prueban por sí solos la causa. SDK instalado sintético1280×720 PASS,
+13 dependencias correctas; perfiles/capture_format nv12/UIDs coinciden.
+
+Observador temporal copiado a ~/Projects/jetson-camera-unavailable-diagnostic.py,
+SHA256 fbb89ac0600d9a414cb0b35d9b61439de795740473e07f85f8e225ffbaf15553 verificado.
+No modifica código instalado/servicios/config; reporta solo fases/counters en
+~/.local/state/hydrobox/camera-unavailable-diagnostic.json (0600), no vídeo/tokens.
+Pregunta async enviada: cerrar app, ejecutar observador desde terminal gráfica,
+login normal y dejar Inicio20s; respuesta pendiente. No sustituir por helper de
+cadencia antiguo (no mide fallos anteriores al primer AU).
+
+CI6b1fa59: Package42946590279 FAILURE, Ecosystem42946590476 FAILURE. Logs en
+.artifacts/local-home-6b1fa59-{package,ecosystem}-failed.log. Tres fixtures legacy
+SimpleNamespace sin _local_ports y un test nuevo que pulsa submit antes de terminar
+la limpieza de cámara. Corregir fixtures/barrera, comprobar suites y publicar fix;
+no atribuir estos fallos a la cámara instalada5a74 ni desplegar candidata fallida.
+
+El dueño respondió a la prueba pendiente de recuperación 5a74: no aparece imagen,
+solo «Sin imagen autorizada. La conexión se recupera automáticamente». No aceptar
+esa ruta ni atribuir el fallo a la UI nueva: la Jetson todavía tiene Desktop/cámara
+5a74 y la tabla previa. Mantener el estado normal previamente aceptado como evidencia
+separada. Revisar servicios/permisos actuales y logs acotados, sin cable/Nano ni
+leer credenciales. Se pidió dejar la ventana de recuperación abierta.
+
+Trabajo guardado/publicado: 9da11e4 y 6b1fa59c18497b5d9e4e1455c716587d47907b34
+ya se enviaron a origin/feature/db-v2; SHA remoto exacto comprobado. Aún faltan
+identificar/verificar sus CI propias. NO instalar la candidata Home por este fallo.
+8bfa34b conserva Package42942038918/Ecosystem42942038658 SUCCESS. Único cambio
+local posterior a 6b1fa59 es este checkpoint; no hay helper de despliegue nuevo ni
+se ha abierto SSH hasta iniciar este diagnóstico. Web/infra ajeno, Mobile intacto.
+Los contenedores/testwatchers previos terminaron, sin despliegues.
+
 ## Home local verificado como candidata, pendiente publicar/instalar — 2026-11-10
 
 Composición explícita LocalHomePorts dentro del MISMO HomeView. Se extrajo el

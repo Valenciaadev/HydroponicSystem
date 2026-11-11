@@ -468,7 +468,7 @@ class ApplicationControlTests(unittest.TestCase):
         from types import SimpleNamespace
         window, fixture = self.make()
         self.authenticate(window)
-        home = SimpleNamespace(parent_app=window, _retiring=False)
+        home = SimpleNamespace(parent_app=window, _retiring=False, _local_ports=None)
         event = Mock()
         with patch.object(window.control_runtime, "_finish_quit"):
             HomeView.closeEvent(home, event)

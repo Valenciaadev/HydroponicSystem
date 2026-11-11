@@ -155,3 +155,24 @@ aceptación integrada del alcance. A13/A14/A17/A18 siguen pendientes de integrac
 física/HIL. A16 tiene provisión e ingreso gráfico aceptados, no toda la matriz.
 La interfaz habitual offline se integra al final de ese bloque; A19–A21 después.
 Web/Mobile todavía no reciben vídeo de este perfil local. #27 permanece abierta.
+## Incidencia de arranque y recuperación — 2026-11-10
+
+Después de arrancar la Jetson, el propietario reportó ausencia de vídeo tanto en
+recuperación como con login normal. No se había desplegado la candidata Home V4.
+La cámara seguía en5a74 y Core905. Permisos UID/socket, identificadores y SDK
+sintético eran correctos; una traza de8s limitada a openat/connect demostró siete
+intentos del servicio sobre su by-id autorizado rechazados con EPERM.
+
+Reiniciar SOLO cámara, conservando config/source/DevicePolicy/DeviceAllow, produjo
+PID5361 con FD sobre video0. Core798 no se reinició. El dueño confirmó que volvió
+vídeo que se actualiza; no precisó modo. No se declara aceptación de ambos modos
+por separado ni solución persistente del arranque.
+
+El nodo presente no está seguido por systemd: dev-video0.device inactive/dead,
+tags udev seat/uaccess sin systemd. Pendiente plan de seguimiento del dispositivo
+autorizado y orden de servicio para aplicar el permiso cuando el nodo exista.
+No ampliar DeviceAllow a todos los vídeos/GPU/USB ni instalar reglas aún. Conservar
+la restricción actual; probar arranque y reconexión cuando el plan esté revisado.
+No reiniciar Ubuntu para demostrarlo sin coordinar el trabajo del propietario.
+SSH diagnóstico cerrado correctamente; el trazador ya terminó. No cambios
+persistentes de permisos, dispositivos o código aplicados durante esta incidencia.
