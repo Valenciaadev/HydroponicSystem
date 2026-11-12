@@ -1,3 +1,37 @@
+## Seguimiento CI Nano — 12nov2026
+
+Revisión posterior encontró filtro de Actions limitado al verificador PS: cambios
+solo al sketch no dispararían CI. Se amplía UN patrón a firmware/** conservando
+ramas/permisos/jobs/pins.16pruebas existentes de contratos/ecosistema PASS2.255s
+en Windows. Código y cinco archivos del ZIP no cambian; sigue ligado a5513840.
+Diff selectivo/contexto listo para publicar corrección de cobertura CI; no
+instalación/hardware. CI43247332541 sigue pendiente; próximo run la sustituye
+para comprobar la revisión de workflow. Última cuota53%5h/52%sem; umbral90.
+
+## Publicación Nano — 12nov2026
+
+55138402b9f4a602d31fcfdcc7d3722f9cafcc3f PUBLICADO en origin/feature/db-v2;
+ls-remote confirmó SHA exacto. El primer intento sandbox no resolvió github.com;
+reintento con acceso de red autorizado terminó0, sin cambiar DNS del host.
+CI propia Ecosystem43247332541 IN_PROGRESS, aún no verde. No hay ejecución
+Package de este SHA en la consulta; no atribuirle CI de otro commit.
+ZIP verificado y fuente publicada detallados abajo.47%5h/51%sem última cuota.
+Este checkpoint postpush queda local para próxima publicación normal, sin
+otro push solo para registrar el anterior. No operación remota/hardware iniciada.
+
+## Checkpoint Nano — 12nov2026, previo a publicación
+
+Commit local55138402b9f4a602d31fcfdcc7d3722f9cafcc3f listo para push ordinario
+a origin/feature/db-v2. Diff/staging selectivo revisado;25archivos propios.
+Cuatro fuentes cotejadas exactamente con el perfil AVR reviewed compilado.
+ZIP de entrega SOLO fuentes/default bloqueado+README+manifest, verificado por
+allowlist, hashes y lectura del ZIP: .artifacts/deliverables/
+HydroBoxNano-candidate-20261112.zip,16587bytes, SHA256
+3b4504d2dd3434c8248c77e7c9f85b6f98145373ce962b249f7793088f1a23f0.
+Builder local .artifacts/package-nano-candidate.py; no binarios ficticios.
+Última cuota45%5h/51%sem, regla90 vigente. Push/CI aún no comprobados.
+Sin SSH/Jetson/servidor/flash; Jetson apagada se conserva. Web/infra ajeno intacto.
+
 ## Reanudación12nov2026 — candidato Arduino Nano a partir de fotografías
 
 El dueño levanta pausa y pide código compilable con pines desconocidos declarados

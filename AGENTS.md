@@ -1,3 +1,9 @@
+CHECKPOINT12nov: Nano5513840 publicado/SHA remoto exacto; Ecosystem43247332541
+IN_PROGRESS. ZIP fuente default verificado en .artifacts/deliverables/
+HydroBoxNano-candidate-20261112.zip (SHA3b4504d2…); sin HEX/config ficticia.
+14tests/4AVR PASS, drivers4sensores/modelos/wiring/HIL pendientes.
+Jetson APAGADA, NOintentar SSH. CámaraTLS0b no instalada. CURRENT_STATE detalle.
+
 REANUDADO12nov2026 - TAREA NANO: dueño solicita preparar código local para
 compilar a partir de11fotos, pines desconocidos al principio y nombres claros.
 JETSON APAGADA: NO SSH/intentos de acceso. Si hace falta, paro completo y pedir

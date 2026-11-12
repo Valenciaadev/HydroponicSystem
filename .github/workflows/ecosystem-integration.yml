@@ -17,7 +17,7 @@ on:
       - "scripts/verify-sync-v1-cross-repo.ps1"
       - "scripts/verify-mqtt-v1-transport.ps1"
       - "scripts/verify-camera-gstreamer.sh"
-      - "firmware/scripts/verify-docker.ps1"
+      - "firmware/**"
       - "database/scripts/install/install-core.ps1"
       - "database/scripts/verify/verify-automation-repository.ps1"
       - "database/core/**"
