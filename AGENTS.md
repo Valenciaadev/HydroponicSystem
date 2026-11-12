@@ -1,4 +1,44 @@
-UNIDAD CÁMARA - 2026-11-11: Desktopf97 instalado y modal logout aceptado por
+REANUDADO12nov2026 - TAREA NANO: dueño solicita preparar código local para
+compilar a partir de11fotos, pines desconocidos al principio y nombres claros.
+JETSON APAGADA: NO SSH/intentos de acceso. Si hace falta, paro completo y pedir
+encenderla. No hace falta para este candidato. No flash ni cargas por esta tarea.
+Nuevo firmware/arduino/HydroBoxNano: perfil ATmega328P provisional, todos pines-1,
+polaridades-1/maxon0/confirmaciónfalse/bootnamespace0. HBX1/storagefijo, noSTLheap;
+control/heartbeat/expiry/dedupe4/QUERY/safety +ph/orp ADC opt-in. Otros4sensores
+sin driver hasta modelo/interfaz, no inventarlos. README/guía explican límites.
+4compilacionesAVR1.8.6/CLI1.6.0 (2configs x2bootloaders) PASS;max16808flash/
+1509SRAM/noheap. Verificadorhostcompleto PASS14casosNano+boot+disabled+coreprevio;
+UBSan14 PASS, negativoalloffreplayreproducido/corregido. Commit/push/CI propios
+pendientes. Memoria/stack/HIL
+pendientes reales. 3MDprevios propios preservados. Cámara0b CIambasSUCCESS,
+NOdesplegado, no reanudar instalación con Jetson apagada. CURRENT_STATE detalle.
+
+HISTÓRICO - PAUSA EXPLÍCITA - 2026-11-11: dueño se va a dormir; continuar mañana solo tras
+nueva instrucción. Confirmó «Recuperación mantiene video y LED estables» en la
+prueba solicitada de3min. Aceptación recovery del perfil instalado completada;
+login normal sigue con cortes, no atribuir causalidad completa ni cierre #27.
+TLS0b064f4 publicado/probado, NO instalado; mañana consultar CI42985304255 y
+42985304145, verificar estado real y retomar overlay exacto/aceptación normal.
+No SSH/trazas/tests/watchers locales activos al checkpoint anterior. Solo MD
+actualizados por esta pausa; no push, instalaciones ni reinicios ahora.
+
+HISTÓRICO - UNIDAD CÁMARA - 2026-11-11: Desktopf97 instalado y modal logout aceptado por
+dueño. CHECKPOINT espera recuperación3min+CI: SSH68100 cerrado0, sin trazadores/
+tests activos; ghwatch30776 detenido localmente (-1), NOActions canceladas.
+Ops18679 CI42983747471 SUCCESS. TLS0b CI42985304255/42985304145 aúnIN_PROGRESS,
+NOinstalado; overlay/plan/CIgate listos. Cámara9610/Core798 activosNRestarts0.
+Cuota87%5h/44%sem, regla90 sigueactiva. Reanudar con resultadoUI y CI reales,
+sin repetir helpers instalados; CURRENT_STATE guarda hashes y siguiente paso.
+
+HISTÓRICO inmediato: Desktopf97 instalado y modal logout aceptado por
+dueño. TLS0b064f4 PUBLICADO/SHA remoto exacto; CI Package42985304255 y
+Ecosystem42985304145 IN_PROGRESS. Ops18679 CI42983747471 IN_PROGRESS.
+Overlay113/solohttps preparado, helper7d6c6adc…; builderCIgate, NOtransferido ni
+instalado. Fuente sigue937/cámara9610/Core798. Traza180s terminó/detached,
+STREAMOFF/ON separados7.927s. Pregunta recuperación3min pendiente para comparar
+con API; no afirmar estabilidad. Cuota84%5h/43%sem, parar90. CURRENT_STATE rutas.
+
+HISTÓRICO inmediato: Desktopf97 instalado y modal logout aceptado por
 dueño. Fix TLS LOCAL: separar cierre de respuesta válida, sin cambiar250ms/1s;
 regresión originalTimeout,41Linux PASS9.287s/19Win1.295s finales conTLS/Unix reales.
 Diff revisado, listo commit/push/CI/instalación. DESKTOP_CAMERA_TLS_RETIREMENT detalle.

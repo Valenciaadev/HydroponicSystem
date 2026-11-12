@@ -76,3 +76,29 @@ intacto. Fase3 aprobada y aplicada, checkpoint v4 complete/passed; mismo
 DeviceAllow y ocho guardas PASS. Los intentos previos ejecutaron rollback y
 quedan registrados. La aceptación de estabilidad sigue ABIERTA: el dueño aún
 reporta cortes/LED; no atribuir resolución por el estado active de los servicios.
+
+## Fase 2b: candidato de retiro TLS, pendiente
+
+Commit0b064f456bdd0e406b69d0870f1c4c41788fd319; comprobar Package42985304255
+y Ecosystem42985304145 SUCCESS para ese SHA antes de aplicar. El builder local
+`.artifacts/build-camera-tls-0b064f4.py` bloquea el ZIP aplicable mientras no exista
+el recibo CI exacto. No actualizar Desktop/Core al instalar esta corrección.
+
+Overlay de113archivos de937-camera-handoff, cambia exclusivamente
+`hydrobox_edge/camera/https_local_verifier.py`; mantiene el handoff ya instalado.
+Helper revisado SHA256
+`7d6c6adc657612a6eac1361e967095b6f6a8aacbb74e7e86679aed5f4957e664`.
+Exige preimágenes completas, root ownership, Core798/cámara9610 y source.conf
+exacto antes de mutar. Pin/hash del ZIP completo y staging root privado antes
+de ejecutar, como en fase2; no ejecutar Projects con privilegios.
+
+Backup futuro `/root/hydrobox-camera-tls-20261111-0b064f4`; abortar antes de
+repetir si existe. Solo source.conf a release nuevo y restart de cámara. Comprobar
+113hashes, Core sin restart, mismos permisos, SDK/config/Desktop y los archivos
+udev/device-ready idénticos, enable de cámara aún retirado. Error restaura
+source.conf y reinicia solo cámara, guardando resultado privado. No alterar
+las contraseñas, SQLite ni los límites de autorización250ms/1000ms.
+
+Después observar login normal y recuperación sin trazador durante varios
+minutos. El dueño debe confirmar LED/vídeo; un estado active no basta. Boot y
+hotplug permanecen pruebas independientes. Plan aún no aplicado al guardar esto.

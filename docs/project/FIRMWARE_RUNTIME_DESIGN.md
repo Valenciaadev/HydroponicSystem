@@ -4,6 +4,14 @@ Actualizado: **2026-09-06**
 
 Estado: **HD-008 HOST-SIMULATED IMPLEMENTADO / ADAPTACIÓN FÍSICA GATED**
 
+Actualización12nov2026: implementación local del perfil Nano autorizada por el
+dueño, conservando sin confirmar pines, polaridades y límites. Nuevo candidato
+`firmware/arduino/HydroBoxNano`, con almacenamiento fijo y mismo protocolo v1;
+el núcleo STL host se conserva. Compilación ATmega328P verificada por separado
+de identificación de chip, drivers físicos, flash y HIL. Ver
+`DESKTOP_NANO_CANDIDATE.md` para alcance/evidencia/pendientes. La solicitud no
+autoriza acceso a Jetson (apagada), wiring ni activación de cargas.
+
 Este documento define el límite implementable antes de conocer la placa, el
 pinout y el wiring reales. No autoriza conexiones, flash ni energización. El
 material recuperado en `../Firmware/` continúa como referencia de solo lectura;
@@ -29,6 +37,11 @@ operaciones, feedback y `max_on_ms` son datos inyectados por la composición de
 placa futura. Los tests pueden usar valores explícitamente simulados.
 
 ## 2. Fuera de alcance hasta el HARDWARE GATE
+
+Este listado registra el límite original del bloque host. La solicitud12nov
+habilitó el candidato local/compilación del perfil Nano, no su selección como
+placa definitiva ni las operaciones físicas. Ese avance se documenta arriba;
+los valores reales y las pruebas de banco siguientes permanecen pendientes.
 
 - selección de placa/MCU o FQBN;
 - asignación de pins, buses, UART, I2C, interrupciones o timers;

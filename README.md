@@ -4,7 +4,7 @@ Sistema hidropónico con clientes Web, Android y escritorio. Este repositorio re
 la interfaz Python/PyQt5, el runtime autónomo de la Jetson, el esquema SQL Core,
 el protocolo con Arduino y la documentación compartida.
 
-Estado de referencia: **10 de noviembre de 2026 · integración #27 abierta**.
+Estado de referencia: **12 de noviembre de 2026 · integración #27 abierta**.
 El código publicado y los servicios instalados pueden tener versiones distintas.
 
 ## Arquitectura
@@ -32,7 +32,7 @@ Cámara USB ── proceso de cámara en Jetson ── visor nativo Desktop
 | Edge Core | Telemetría, persistencia offline, sincronización, autoridad, reglas y calendarios. Continúa al cerrar la interfaz. |
 | Proceso de cámara | Captura y distribución autorizada; usuario, permisos y ciclo de vida propios. Desktop no abre el USB. |
 | Core SQL | Modelo central canónico; DDL y migraciones en `database/`. |
-| Firmware | Protocolo y lógica física; núcleo C++ probado en host. La adaptación al Nano espera identificar placa, conexiones y sensores. |
+| Firmware | Núcleo C++ host y [candidato Nano compilable](firmware/arduino/HydroBoxNano/README.md) sin heap. Pines pendientes y arranque bloqueado; chip, drivers restantes, conexiones y HIL todavía por confirmar. |
 
 Desktop instalado consume la API, igual que Mobile. Los repositorios de acceso
 directo a MariaDB se conservan para desarrollo, compatibilidad y pruebas; no son
@@ -48,7 +48,7 @@ ni inicia un backend dentro de su ventana.
 | Offline Edge | SQLite **16**, journal/outbox, deduplicación y recibos. Retención implementada con protección de pendientes/evidencia; no equivale a aceptación física del piloto. |
 | Reglas y calendarios | Motores deterministas con pruebas de prioridad, conflictos y recuperación. No son ML. |
 | Jetson instalada | Login API y recuperación local; Core y cámara como servicios separados. Arduino, MQTT y transporte central de Edge siguen deshabilitados en el perfil local instalado. |
-| Cámara nativa | Vídeo real comprobado en recuperación y login normal. **Estabilidad pendiente:** cortes periódicos con apagado del LED y fallo de permisos después de arrancar. |
+| Cámara nativa | Recuperación confirmada estable; login normal aún con cortes. Correcciones de handoff/activación aplicadas; retiro TLS publicado y no instalado. Boot/hotplug físico sigue pendiente de aceptación. |
 | Home offline unificada | Candidata publicada: Inicio, Sensores, Actuadores, Automatizaciones y Reglas; lectura de políticas opt-in mediante IPC V4. **No instalada todavía**; la Jetson conserva la tabla provisional. |
 | Piloto/paridad | #27 sigue abierta. Hardware/HIL e integración operacional pendientes. Alinear Web/Mobile (A19–A21) va después de Desktop/offline. |
 

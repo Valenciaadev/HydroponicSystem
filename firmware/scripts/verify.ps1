@@ -78,3 +78,28 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $python (Join-Path $firmwareRoot 'tests\validate_runtime_trace.py') (Join-Path $buildRoot 'runtime_trace.txt')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+$nanoPeer = Join-Path $buildRoot 'firmware_nano_peer.exe'
+$nanoBoot = Join-Path $buildRoot 'firmware_nano_boot_tests.exe'
+& $compilerCommand.Source -std=c++17 -Wall -Wextra -Wpedantic -Werror `
+    (Join-Path $firmwareRoot 'tests\nano_runtime_peer.cpp') -o $nanoPeer
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $compilerCommand.Source -std=c++17 -Wall -Wextra -Wpedantic -Werror `
+    (Join-Path $firmwareRoot 'tests\nano_boot_tests.cpp') -o $nanoBoot
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $nanoBoot
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$nanoDisabled = Join-Path $buildRoot 'firmware_nano_disabled_tests.exe'
+& $compilerCommand.Source -std=c++17 -Wall -Wextra -Wpedantic -Werror `
+    -I (Join-Path $firmwareRoot 'tests\arduino_fakes') -D__AVR_ATmega328P__ `
+    (Join-Path $firmwareRoot 'tests\nano_sketch_disabled_tests.cpp') -o $nanoDisabled
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $nanoDisabled
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$previousNanoPeer = $env:HYDROBOX_NANO_PEER
+try {
+    $env:HYDROBOX_NANO_PEER = $nanoPeer
+    & $python (Join-Path $firmwareRoot 'tests\test_nano_runtime.py') -v
+    $nanoExit = $LASTEXITCODE
+} finally { $env:HYDROBOX_NANO_PEER = $previousNanoPeer }
+if ($nanoExit -ne 0) { exit $nanoExit }

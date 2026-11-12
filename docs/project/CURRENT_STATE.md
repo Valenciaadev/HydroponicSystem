@@ -1,4 +1,123 @@
-## Reanudación #27: cámara y logout — 2026-11-11
+## Reanudación12nov2026 — candidato Arduino Nano a partir de fotografías
+
+El dueño levanta pausa y pide código compilable con pines desconocidos declarados
+al principio; envía11fotos del gabinete/sensores. Jetson APAGADA: no intentar SSH;
+si hiciera falta, PARO COMPLETO y pedirla. Este bloque se hizo solo localmente,
+sin Jetson/servidor/serial/flash/GPIO/EEPROM reales. La excepción de cuota antigua
+no aplica; último inicio8%5h/45%semanal, flujo habitual parar90.
+
+### Implementado y comprobado
+
+Nuevo `firmware/arduino/HydroBoxNano` con4fuentes másREADME. HardwareConfig.h
+comienza con12pines-1,6polaridades-1,6max-on0, confirmaciónfalse y bootnamespace0.
+No se asignó ningún pin por color/posición de relé. Chip/bootloader/procedencia
+de sondas aún sin confirmar; ATmega328P es perfil de compilación PROVISIONAL.
+El default no toca GPIO/ADC/EEPROM y no anuncia READY/ACK falsos (test del .ino).
+
+NanoRuntime usa mismo HBX1 con CRC, almacenamiento fijo, handshake de12keys,
+sesión/HB, comandos/dedupe/query, watchdog/max-on, timers wrap-safe y telemetría.
+PH/ORP analógicos deshabilitados hasta confirmar interfaz y calibrar; los otros
+cuatro sensores tienen pines reservados pero devuelven missing, requieren DRIVER
+tras identificar modelo/interfaz. No prometer que basta llenar esos pines.
+Capacidad4/ventana60s/backpressure; hasta3temporizados activos para reservar slot
+de apagado. Contador EEPROM8slots0..95/CRC/commit falla cerrado ante registro
+incierto/corrupto, sin retroceder ID ni borrado automático. WDT de MCU no activado.
+Protocolo/arquitectura central/Edge/Web/Mobile sin cambios.
+
+Arduino CLI1.6.0 oficial en Docker, coreAVR1.8.6/GCC7.3.0: cuatro builds offline
+(default/ficticio xatmega328/atmega328old) PASS. Default14470flash/1497SRAM,
+ficticio16808flash/1509SRAM,551/539libres. Gate1536SRAM/30720flash y sin símbolos
+deheap en los4ELF; fuentes compiladas coinciden con worktree. Log raíz
+.artifacts/nano-compile-reviewed.log. No drivers/stack
+físico validados, no incluir HEX ficticios en entrega. EXE oficial Windows
+bloqueado por Application Control; se usó Linux verificado, sin cambiar protección.
+
+Verificador real firmware/scripts/verify-docker.ps1 final PASS: protocolo core
+15+7golden, runtime/application, trace39 pororáculo; nuevo boot(counter14posiciones
+de corte/1000rotaciones/corrupción), .ino defaultsinGPIO y14casosNano. Negociación
+con PhysicalSession real de Edge +oráculo independiente. UBSan/bounds14PASS2.000s.
+PowerShellparsePASS. Logs nano-firmware-reviewed-verify.log/nano-runtime-reviewed-ubsan.log.
+Revisión detectó replayalloff consumiendo terminal de otro run pendiente; negativo
+en copia temporal reproduce AssertionError, fix/caso nuevo PASS. No desplegado.
+Nuevos tests conectados a verificadores existentes; script verify-nano.sh compila
+sin instalar ni subir. Guía DESKTOP_NANO_CANDIDATE.md detalla pruebas y límites.
+
+### Próximo punto concreto
+
+Revisar diff/staging selectivo, commit/push ordinario en feature/db-v2 y CI;
+preparar ZIP SOLO de fuentes/defaultbloqueado+README+manifest SHA para el dueño.
+No publicar binarios de pines ficticios. Antes de completar drivers/integración
+faltan chip/bootloader, modelos/interfaces, wiring y niveles/límites confirmados.
+No se necesita encender Jetson para entregar este candidato compilable.
+Los3MDprevios propios de cámara se conservan; Web/infra ajeno permanece intacto.
+
+Cámara: CI0b064f4 Package42985304255/Ecosystem42985304145 consultadas hoy SUCCESS,
+fixTLS NO instalado. Recuperación aceptada estable; normal con cortes residual.
+Siguiente despliegue sigue preparado pero diferido por instrucción Jetson apagada.
+Core798/cámara9610 son solo última lectura histórica, no estado remoto consultado.
+
+## Histórico — cámara y logout — 2026-11-11
+
+### Pausa explícita del propietario — 11 de noviembre
+
+El dueño confirmó «Recuperación mantiene video y LED estables» tras la prueba
+solicitada de unos3min, y pidió parar para dormir/seguir mañana. Registrar esa
+aceptación del modo recuperación con el perfil instalado937+device-ready; el
+login normal continúa con cortes. La comparación apunta a investigar el camino
+de autorización API, pero todavía no prueba la causa completa de cada corte.
+
+Trabajo detenido: no nuevas pruebas, push, SSH, instalaciones ni reinicios por
+esta pausa. El checkpoint anterior dejó SSH/trazadores/watchers locales cerrados.
+Las CI ya enviadas a GitHub pueden continuar allí; su resultado no se ha vuelto
+a consultar al registrar esta pausa. No declararlas verdes por transcurso del tiempo.
+
+Al reanudar con instrucción del dueño: consultar Package42985304255 y
+Ecosystem42985304145 para0b064f456bdd0e406b69d0870f1c4c41788fd319; después
+comprobar estado real y completar el overlay/plan TLS ya preparado si ambas
+pasan. NO repetir instalaciones anteriores con checkpoint existente. Cerrar
+aceptación del login normal con prueba visual; recovery estable ya confirmado.
+Core798/cámara9610 son el último estado remoto comprobado, no una nueva lectura.
+Arduino/sensores/conexiones siguen diferidos. Cuota normal/umbral90 sigue vigente;
+un reset de cuota no levanta esta pausa explícita por sí solo.
+
+Checkpoint de espera de aceptación/CI: SSH68100 cerrado exit0; trazadores y
+contenedores de prueba terminaron. Observador local gh30776 detenido (-1),
+SIN cancelar GitHub Actions: no interpretar su salida como fallo de CI.
+Última consulta real: ops18679 Ecosystem42983747471 SUCCESS; TLS0b064f4
+Package42985304255 y Ecosystem42985304145 aún IN_PROGRESS. Core798/cámara9610
+active/NRestarts0 antes de cerrar SSH. Fuentes/configuración instaladas intactas.
+Esperando resultado del dueño de recuperación3min; la pregunta async sigue
+pendiente. No asumir estable ni repetir la prueba normal ya rechazada.
+No se instaló el candidato TLS. Builder/plan/hashes listos; esperar ambas CI
+verdes, reabrir SSH autorizado, comprobar estado real y aplicar overlay exacto
+si sigue cubierto el plan, sin repetir helpers anteriores con backup existente.
+Cuota real87%5h/44%sem consumido, todavía bajo umbral habitual90. Esta espera
+es por información visual necesaria y CI externa; no una nueva excepción de cuota.
+
+Checkpoint postpush TLS:0b064f456bdd0e406b69d0870f1c4c41788fd319 publicado en
+origin/feature/db-v2 y SHA remoto exacto confirmado. CI Package42985304255 y
+Ecosystem42985304145 IN_PROGRESS; ops18679 CI42983747471 SUCCESS.
+No atribuir éxito hasta consultar cada SHA/run. Solo checkpoint MD local ahora.
+
+Overlay siguiente preparado/AST/diff revisados, NO transferido ni aplicado:
+.artifacts/build-camera-tls-0b064f4.py genera camera-tls-0b064f4/ con113archivos;
+solo https_local_verifier cambia respecto de937-camera-handoff instalado.
+Helper SHA2567d6c6adc657612a6eac1361e967095b6f6a8aacbb74e7e86679aed5f4957e664.
+Builder bloquea bundle aplicable hasta recibir CI propia verde en
+.artifacts/camera-tls-ci-0b064f4.json (sha/package_run/ecosystem_run/ambas
+conclusiones). No crear ese recibo basándose en otra ejecución.
+Guardas de Core798/cámara9610,113preimágenes, config/SDK/Desktop y archivos
+udev/device-ready nuevos; enable de cámara debe seguir retirado. Root staging
+/root/hydrobox-camera-tls-stage-0b064f4, backup futuro
+/root/hydrobox-camera-tls-20261111-0b064f4. Comprobar que NO existan antes de
+reintentar; instalador necesita --apply-approved y política vigente.
+
+Traza180s ioctl raw confirma STREAMOFF seguido de STREAMON7.927s después.
+No USB/buffer/frame leído por la instrumentación. Resultado no prueba la causa
+íntegra. Pregunta async al dueño: probar recuperación3min para comparar permiso
+local con HTTPS (medición normal terminada); respuesta pendiente. Mantener
+fuente937/cámara9610 hasta CI/plan del siguiente fix; no ampliar límites.
+Cuota última84%5h/43%semanal consumido, umbral habitual90 vigente.
 
 ### Siguiente corrección local: cierre TLS separado
 
