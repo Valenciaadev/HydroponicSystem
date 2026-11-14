@@ -1,3 +1,65 @@
+## Incorporación del colaborador IA — 14nov2026
+
+Tarea del dueño: preparar paquete portable de forma de trabajo/contexto/herramientas
+y separar su sesión IA del frente integración. No reanuda #27 ni usa producción.
+Nueva referencia canónica AI_WORKSTREAM_COORDINATION.md: integración conserva
+Desktop/offline/cámara/Nano/Core/#27 y A19–A21 después; IA mantiene su propia
+docs/ai/ y experiments/vision/ en rama propuesta feature/ia-vision de clones separados.
+AI-INT propone contratos/paths compartidos; no hay contrato IA ni despliegue autorizado.
+AGENTS/README de3repos y handoff IA enlazan el acuerdo. No código/locks/DB cambiados.
+
+Paquete en entregables/HydroBox_IA_Onboarding_2026-11-14 (raíz workspace): políticas
+adaptadas, prompt inicial, contexto fresco, mapa, herramientas y plantillas AI.
+Bootstrap PS7 clona3repos desde SHA explícitos y crea ramas locales; sin push,
+instalaciones, migraciones o hardware. NOse ejecutó clone real: comprobado con
+doble Git sin red en .artifacts/verify-ai-onboarding.py: WhatIf sin escritura,
+3clones simulados/ramas conSHA/plantillas, destino existente preservado, rama
+integración rechazada y fallo parcial retenido. Parse PS PASS. Primer ensayo
+detectó Get-Command devolviendo varios Git; se corrigió el selector y todos pasan.
+VALIDACION.json guarda evidencia y límites; builder .artifacts/build-ai-onboarding.py.
+MANIFEST/SHA256SUMS/ZIP se regeneran al final con los commits documentales exactos.
+No copiar .env, DB, pesos, datasets, SSH/Tailscale, .codex ni skills personales.
+
+READ remoto hoy: Desktopcd820e6/Web3782797/Mobilea4d2b7d coinciden con HEAD;
+no existía feature/ia-vision en la consulta. CI43249776504 de cd820e6 SUCCESS.
+No suponer que el nombre de rama está reservado o permiso de push heredado.
+El colaborador debe confirmar sus ramas una vez; modo continuo luego dentro
+del alcance autorizado. Compartir MD/commit/PR explícito: no sincronización viva.
+Web/infra ajeno se preserva/excluye. Jetson sigue sin acceso; no SSH ni servicios.
+Última cuota6%5h/54%sem, regla90 vigente. Siguiente: revisión selectiva, publicar
+solo estos MD en ramas de integración autorizadas y finalizar manifiesto/ZIP.
+
+## Entrega del candidato Nano — 12nov2026
+
+UNIDAD DE FUENTES COMPLETADA para los datos disponibles. Firmware5513840:
+Ecosystem43247332541 SUCCESS (13m55s), SHA exacto comprobado. Log guardado
+en .artifacts/nano-ci-5513840.log confirma los14testsNano PASS0.149s, además
+del verificador completo. Cuatro AVR y UBSan son pruebas LOCALES, no atribuir
+su ejecución al workflow. Código/ZIP fuente551 sin cambios desde compilación.
+
+Follow-up cd820e6 (solo filtro firmware/** y contexto) publicado y confirmado;
+su Ecosystem43249776504 aún IN_PROGRESS en última consulta. No atribuirle verde
+de551. Consultar resultado en siguiente continuación; no despliegue depende de
+este candidato todavía. Watcher local33802 terminó0 al éxito de551; no queda
+otro watcher, SSH ni operación física propia activa. Git solo2MD postpush propios.
+
+Entregar al dueño ZIP .artifacts/deliverables/HydroBoxNano-candidate-20261112.zip
+y HardwareConfig.h/README. Pines12sin asignar, polaridades/límites/namespace sin
+provisionar. Aún NO cargar. Pendientes chip/bootloader/mapa/relés y modelos de
+agua/aire/nivel; pregunta async de modelos enviada. PH/ORP pendientes calibración.
+Cuatro drivers de canales faltan hasta esos modelos. No pedir encender Jetson
+para recibir datos o compilar; sigue APAGADA/NO SSH. Cámara permanece pendiente
+en checkpoint anterior, sin desplegar TLS0b. No continuar hardware sin dueño.
+
+## Checkpoint postpush CI — 12nov2026
+
+cd820e6fa9bb0907c407acbcca479abe76ba2738 PUBLICADO/SHA remoto exacto.
+Ecosystem43249776504 IN_PROGRESS para ese SHA; anterior5513840/run43247332541
+también IN_PROGRESS. No declarar verde todavía. Único código nuevo desde551
+es filtro firmware/** del workflow; fuentes ZIP siguen idénticas, SHA intacto.
+Última cuota54%5h/52%sem. Checkpoint local, no push extra solo para documentar.
+Jetson sigue apagada/sin acceso; drivers/modelos/wiring/HIL pendientes.
+
 ## Seguimiento CI Nano — 12nov2026
 
 Revisión posterior encontró filtro de Actions limitado al verificador PS: cambios

@@ -171,6 +171,8 @@ paralelo. **Todavía no hay modelo YOLO, inferencia productiva ni contrato de
 resultados de IA implementados en estas tres aplicaciones.**
 
 Empezar por la [guía para el colaborador](docs/project/AI_INTEGRATION_HANDOFF.md).
+El [acuerdo entre frentes](docs/project/AI_WORKSTREAM_COORDINATION.md) separa
+integración #27 de IA y define ramas, continuidad propia y cambios compartidos.
 La captura pertenece al proceso de cámara y el control físico a Edge/firmware.
 IA no debe abrir una segunda cámara USB, bloquear captura ni controlar
 actuadores directamente. Las primeras salidas serán observaciones/recomendaciones;

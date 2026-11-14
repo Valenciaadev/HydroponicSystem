@@ -1,3 +1,24 @@
+## Coordinación IA — 14 de noviembre de 2026
+
+El dueño solicita paquete para colaborador independiente; NO reanuda #27 por
+esta entrega. Leer docs/project/AI_WORKSTREAM_COORDINATION.md antes de asignar
+tareas IA o modificar superficies compartidas. Integración/piloto conserva #27
+y sus CURRENT_STATE/ROADMAP/DECISIONS; IA mantiene docs/ai/*_AI.md y propuestas
+en INTEGRATION_REQUESTS.md en su rama propia. No tomar tareas del otro frente
+por instrucciones históricas «continúa». Las autorizaciones de ramas/SSH de
+esta sesión no se transfieren al colaborador. Paquete sin secretos en entregables.
+CI cd820e6/43249776504 consultada hoy SUCCESS; ninguna instalación remota hoy.
+
+ENTREGA NANO12nov: fuente5513840 CI43247332541 SUCCESS,14NanoPASS confirmados.
+ZIP3b4504d2… listo;4AVR+UBSan locales PASS. cd820e6 filtroCI publicado,
+run43249776504 aún IN_PROGRESS: consultar próximo turno, sin otro watcheractivo.
+Fuente/default bloqueado no cambió. Próximos drivers necesitan modelos/wiring.
+JetsonAPAGADA/NO SSH; no flash ni cámaraTLS desplegados. Solo2MDpostpush locales.
+
+CHECKPOINT CI12nov: cd820e6 publicado/SHA exacto, filtro firmware/** cubre
+cambios futuros.16contratos PASS. CI43249776504 IN_PROGRESS, anterior43247332541
+también pendiente. ZIP/firmware permanecen EXACTOS a5513840. Sin SSH/hardware.
+
 CHECKPOINT12nov: Nano5513840 publicado/SHA remoto exacto; Ecosystem43247332541
 IN_PROGRESS. ZIP fuente default verificado en .artifacts/deliverables/
 HydroBoxNano-candidate-20261112.zip (SHA3b4504d2…); sin HEX/config ficticia.

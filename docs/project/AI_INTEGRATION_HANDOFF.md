@@ -1,5 +1,12 @@
 # HydroBox: punto de partida para visión artificial / YOLO
 
+**Complemento 14 de noviembre de 2026:** el reparto de tareas, ramas propias,
+documentos AI separados y solicitudes de integración se define en
+[AI_WORKSTREAM_COORDINATION](AI_WORKSTREAM_COORDINATION.md). Esa referencia
+actualiza el corte operativo de abajo: recuperación de cámara aceptada estable,
+login normal con cortes pendientes; candidato Nano compilado sin cableado ni
+carga autorizados. No se inspeccionó la instalación real para esta actualización.
+
 Referencia: **10 de noviembre de 2026**. El propietario inicia colaboración en
 machine learning, redes convolucionales y YOLO. Este documento describe el
 código existente y propone cómo preparar esa colaboración. **No define un
