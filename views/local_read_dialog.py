@@ -6,7 +6,7 @@ from PyQt5.QtWidgets import (QAbstractItemView, QAbstractScrollArea, QDialog, QF
 
 from views.display import available_screen_size, center_on_available_screen
 from views.title_bar import TitleBar
-from views.ui_components import configure_modal_window
+from views.ui_components import MODAL_WINDOW_FLAGS, configure_modal_window
 
 
 SENSORS = {"air_humidity": "Humedad del aire", "air_temperature": "Temperatura del aire",
@@ -27,6 +27,8 @@ class LocalReadDialog(QDialog):
         configure_modal_window(self)
         self.setWindowTitle("HydroBox — Recuperación local")
         self.controller, self._bound, self._retired = controller, True, False
+        self._access_owner = parent
+        self._changing_window = False
         self._active_layout = None
         self.local_home = None
         self._camera_pixmap = None
@@ -148,17 +150,6 @@ class LocalReadDialog(QDialog):
             self.local_home.setVisible(active)
         home_active = active and self.local_home is not None
         self.back.setVisible(not home_active)
-        if active != self._active_layout:
-            self._active_layout = active
-            if home_active:
-                self.setWindowState(self.windowState() | Qt.WindowFullScreen)
-            else:
-                if self.isFullScreen():
-                    self.setWindowState(self.windowState() & ~Qt.WindowFullScreen)
-                size = available_screen_size(self.parentWidget())
-                self.resize(min(1040 if active else 480, size.width() - 40),
-                            min(740 if active else 260, size.height() - 40))
-                center_on_available_screen(self)
         self.login_area.setVisible(not active)
         self.password.setEnabled(not self.controller.operation_busy)
         self.submit.setEnabled(not self.controller.busy and self.controller.phase != "closed")
@@ -168,10 +159,17 @@ class LocalReadDialog(QDialog):
         self._render_control()
         if self.controller.camera is not None:
             self.camera_area.setVisible(active)
-            self.controller.camera.set_visible(self._camera_wanted())
         snapshot = self.controller.snapshot
         self.readings.setVisible(active and self.local_home is None)
         self.timestamp.setVisible(active and self.local_home is None)
+        if active != self._active_layout:
+            self._active_layout = active
+            if home_active or self.windowType() == Qt.Window:
+                self._switch_window(home_active)
+            else:
+                self._size_access_window(active)
+        if self.controller.camera is not None:
+            self.controller.camera.set_visible(self._camera_wanted())
         if self.local_home is not None:
             return  # Cards render from the same signal; keep the diagnostic table for V2/V3.
         if snapshot is None:
@@ -198,6 +196,34 @@ class LocalReadDialog(QDialog):
             + self.readings.verticalHeader().length() + self.readings.frameWidth() * 2)
         self.timestamp.setText("Última respuesta local: " + snapshot.generated_at.isoformat()
             + "\nLa evidencia corresponde a esa respuesta; la antigüedad no se reinicia al leer.")
+
+    def _size_access_window(self, active):
+        size = available_screen_size(self.parentWidget())
+        self.resize(min(1040 if active else 480, size.width() - 40),
+                    min(740 if active else 260, size.height() - 40))
+        center_on_available_screen(self)
+
+    def _switch_window(self, home_active):
+        # Mutter only allows normal windows to enter fullscreen. The login is
+        # modal, but the authenticated Home must be an independent window.
+        # Qt hides the widget during reparenting; that is not a session exit.
+        self._changing_window = True
+        try:
+            if home_active:
+                screen = self.screen()
+                self.setParent(None, Qt.Window | Qt.FramelessWindowHint)
+                self.setWindowModality(Qt.NonModal)
+                if screen is not None:
+                    self.setGeometry(screen.availableGeometry())
+                self.showFullScreen()
+            else:
+                self.setParent(self._access_owner, MODAL_WINDOW_FLAGS)
+                self.setWindowModality(Qt.WindowModal)
+                self.setWindowState(Qt.WindowNoState)
+                self._size_access_window(False)
+                self.show()
+        finally:
+            self._changing_window = False
 
     def _render_control(self):
         if not hasattr(self, 'turn_on'):
@@ -280,5 +306,6 @@ class LocalReadDialog(QDialog):
         self.retired.emit()
 
     def hideEvent(self, event):
-        self._retire()
+        if not self._changing_window:
+            self._retire()
         super().hideEvent(event)

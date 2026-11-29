@@ -3,7 +3,7 @@ from time import monotonic
 import unittest
 from unittest.mock import patch
 
-from PyQt5.QtCore import QCoreApplication, QEvent
+from PyQt5.QtCore import QCoreApplication, QEvent, Qt
 from PyQt5.QtTest import QTest
 from PyQt5.QtWidgets import QApplication, QDialog, QPushButton
 
@@ -182,6 +182,7 @@ class LocalHomeTests(unittest.TestCase):
     def test_expiry_hides_home_and_new_local_login_cannot_inherit_pages(self):
         home = self.login()
         self.assertTrue(self.dialog.isFullScreen())
+        self.assertEqual(self.dialog.windowType(), Qt.Window)
         self.assertTrue(self.dialog.back.isHidden())
         home.btn_automation.click()
         self.until(lambda: 'automations' in self.controller.policy_pages and not self.controller.operation_busy)
@@ -190,6 +191,8 @@ class LocalHomeTests(unittest.TestCase):
         self.assertTrue(home.isHidden())
         self.assertTrue(self.dialog.login_area.isVisible())
         self.assertFalse(self.dialog.isFullScreen())
+        self.assertEqual(self.dialog.windowType(), Qt.Dialog)
+        self.assertEqual(self.dialog.windowModality(), Qt.WindowModal)
         self.assertTrue(self.dialog.back.isVisible())
         self.assertEqual(self.controller.policy_pages, {})
         self.until(lambda: not self.controller.busy and self.dialog.submit.isEnabled())
@@ -219,10 +222,14 @@ class LocalHomeTests(unittest.TestCase):
             root.local_button.click()
             dialog = root.local_dialog
             self.assertFalse(dialog.isFullScreen())
+            self.assertIs(dialog.parentWidget(), root)
             self.assertTrue(dialog.back.isVisible())
             dialog.password.setText(PASSWORD)
             dialog.submit.click()
             self.until(lambda: dialog.local_home is not None and dialog.isFullScreen())
+            self.assertEqual(dialog.windowType(), Qt.Window)
+            self.assertEqual(dialog.windowModality(), Qt.NonModal)
+            self.assertIsNone(dialog.parentWidget())
             self.assertFalse(dialog.back.isVisible())
             return dialog
 

@@ -140,5 +140,8 @@ sintéticas no acreditan lecturas de sensores, control físico ni vídeo en Jets
 La sesión autenticada V4 abre el panel en pantalla completa y usa «Cerrar
 sesión» del menú. «Volver» permanece en el acceso local y en el diálogo de
 lecturas V2/V3. Cuando vence la sesión V4, el formulario local vuelve a su
-tamaño de acceso. La corrección se aplica en Desktop y no requiere una nueva
-versión de Edge. Su instalación y verificación visual quedan pendientes.
+tamaño de acceso. En GNOME con Mutter 42.9, el panel autenticado usa una ventana
+normal para que el compositor pueda aplicar la pantalla completa. El acceso
+local conserva su diálogo modal. La transición conserva la misma sesión y
+las mismas vistas. Se comprobó el tamaño real de la ventana durante el login,
+el vencimiento y el reingreso en Mutter/X11 con Qt 5.15.
