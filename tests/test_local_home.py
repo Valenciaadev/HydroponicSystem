@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from PyQt5.QtCore import QCoreApplication, QEvent
 from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QApplication, QDialog
+from PyQt5.QtWidgets import QApplication, QDialog, QPushButton
 
 from config.local_read import LocalReadConfig
 from controllers.local_read_controller import LocalReadController
@@ -14,6 +14,7 @@ from services.local_read_client import CONTROL_SCOPE, LocalCommand, LocalReadErr
 from tests.test_local_camera_ui import Client as CameraClient, Receiver, RGB
 from tests.test_local_policy_client import GOLDEN, smart
 from tests.test_local_read_client import PASSWORD, NOW, snapshot
+from views.api_application import APIAuthenticationWindow
 from views.home_view import HomeView
 from views.local_read_dialog import LocalReadDialog
 from views.settings_dialog import SettingsDialog
@@ -180,21 +181,64 @@ class LocalHomeTests(unittest.TestCase):
 
     def test_expiry_hides_home_and_new_local_login_cannot_inherit_pages(self):
         home = self.login()
+        self.assertTrue(self.dialog.isFullScreen())
+        self.assertTrue(self.dialog.back.isHidden())
         home.btn_automation.click()
         self.until(lambda: 'automations' in self.controller.policy_pages and not self.controller.operation_busy)
         previous_context = home._local_context
         self.controller._failed(LocalReadError('denied'))
         self.assertTrue(home.isHidden())
         self.assertTrue(self.dialog.login_area.isVisible())
+        self.assertFalse(self.dialog.isFullScreen())
+        self.assertTrue(self.dialog.back.isVisible())
         self.assertEqual(self.controller.policy_pages, {})
         self.until(lambda: not self.controller.busy and self.dialog.submit.isEnabled())
         self.client = Client()
         self.dialog.password.setText(PASSWORD)
         self.dialog.submit.click()
         self.until(lambda: self.controller.snapshot is not None and self.controller.phase == 'active')
+        self.assertTrue(self.dialog.isFullScreen())
+        self.assertTrue(self.dialog.back.isHidden())
         self.assertNotEqual(home._local_context, previous_context)
         self.assertEqual(home.stacked_layout.currentIndex(), 0)
         self.assertEqual(self.controller.policy_pages, {})
+
+    def test_fullscreen_logout_returns_to_access_and_reopens_a_new_local_session(self):
+        config = LocalReadConfig(CONFIG.socket_path, CONFIG.server_uid, policies_enabled=True)
+        root = APIAuthenticationWindow(None, local_config=config, local_client_factory=lambda _: Client())
+        def finish():
+            with patch.object(QApplication, 'quit'):
+                root.request_exit()
+                self.until(lambda: root.closed)
+            root.deleteLater()
+        self.addCleanup(finish)
+        root.show()
+        self.until(lambda: root.phase == 'local_available')
+
+        def enter():
+            root.local_button.click()
+            dialog = root.local_dialog
+            self.assertFalse(dialog.isFullScreen())
+            self.assertTrue(dialog.back.isVisible())
+            dialog.password.setText(PASSWORD)
+            dialog.submit.click()
+            self.until(lambda: dialog.local_home is not None and dialog.isFullScreen())
+            self.assertFalse(dialog.back.isVisible())
+            return dialog
+
+        first = enter()
+        logout = next(button for button in first.local_home.findChildren(QPushButton)
+                      if button.text().strip() == 'Cerrar sesión')
+        def confirm(dialog):
+            next(button for button in dialog.findChildren(QPushButton) if button.text().strip() == 'Aceptar').click()
+            return QDialog.Accepted
+        with patch.object(QDialog, 'exec_', confirm):
+            logout.click()
+        self.until(lambda: root.phase == 'local_available' and root.local_dialog is None)
+        self.assertTrue(root.isVisible())
+        self.assertFalse(root.isFullScreen())
+        second = enter()
+        self.assertIsNot(second, first)
 
     def test_stale_confirmation_cannot_close_a_different_local_session(self):
         home = self.login()

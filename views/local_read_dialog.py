@@ -146,14 +146,19 @@ class LocalReadDialog(QDialog):
                 self.local_home.bind_local_session()
         if self.local_home is not None:
             self.local_home.setVisible(active)
+        home_active = active and self.local_home is not None
+        self.back.setVisible(not home_active)
         if active != self._active_layout:
             self._active_layout = active
-            size = available_screen_size(self.parentWidget())
-            width = 1536 if self.local_home is not None else 1040
-            height = 900 if self.local_home is not None else 740
-            self.resize(min(width if active else 480, size.width() - 40),
-                        min(height if active else 260, size.height() - 40))
-            center_on_available_screen(self)
+            if home_active:
+                self.setWindowState(self.windowState() | Qt.WindowFullScreen)
+            else:
+                if self.isFullScreen():
+                    self.setWindowState(self.windowState() & ~Qt.WindowFullScreen)
+                size = available_screen_size(self.parentWidget())
+                self.resize(min(1040 if active else 480, size.width() - 40),
+                            min(740 if active else 260, size.height() - 40))
+                center_on_available_screen(self)
         self.login_area.setVisible(not active)
         self.password.setEnabled(not self.controller.operation_busy)
         self.submit.setEnabled(not self.controller.busy and self.controller.phase != "closed")

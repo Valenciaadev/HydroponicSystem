@@ -133,8 +133,12 @@ con Core/cámara de UIDs distintos, Unix, Qt, PyAV y GStreamer sintético PASS:
 incluyen V4, agua en cero, navegación a políticas, retorno de vídeo con el mismo
 login y cierre sin detener los owners. Ver CURRENT_STATE para logs y limitaciones.
 
-Pendiente despliegue coordinado y aceptación humana de esta UI en Jetson. No
-activar la opción contra un proveedor antiguo ni declarar #27 terminada por
-estas pruebas sintéticas.
-Sin edición central offline, dosificación nueva, ACK simulado o serial directo.
-La tabla provisional y Desktop instalados no se modifican por publicar este código.
+El recorrido de las cinco vistas sin API quedó comprobado en Jetson el 29 de
+noviembre de 2026. Activar V4 requiere un proveedor compatible. Las pruebas
+sintéticas no acreditan lecturas de sensores, control físico ni vídeo en Jetson.
+
+La sesión autenticada V4 abre el panel en pantalla completa y usa «Cerrar
+sesión» del menú. «Volver» permanece en el acceso local y en el diálogo de
+lecturas V2/V3. Cuando vence la sesión V4, el formulario local vuelve a su
+tamaño de acceso. La corrección se aplica en Desktop y no requiere una nueva
+versión de Edge. Su instalación y verificación visual quedan pendientes.

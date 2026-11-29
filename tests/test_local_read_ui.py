@@ -168,6 +168,8 @@ class LocalReadUITests(unittest.TestCase):
         self.assertEqual(dialog.readings.item(0, 1).text(), "Sin lectura")
         self.assertIn("Última respuesta", dialog.timestamp.text())
         self.assertFalse(dialog.login_area.isVisible())
+        self.assertFalse(dialog.isFullScreen())
+        self.assertTrue(dialog.back.isVisible())
         self.assertTrue(all(t != get_ident() for t in self.factory_threads + client.threads))
         self.assertEqual(client.calls.count("login"), 1)
 
