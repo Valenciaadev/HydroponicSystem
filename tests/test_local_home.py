@@ -188,7 +188,7 @@ class LocalHomeTests(unittest.TestCase):
         self.until(lambda: 'automations' in self.controller.policy_pages and not self.controller.operation_busy)
         previous_context = home._local_context
         self.controller._failed(LocalReadError('denied'))
-        self.assertTrue(home.isHidden())
+        self.assertFalse(home.isVisible())
         self.assertTrue(self.dialog.login_area.isVisible())
         self.assertFalse(self.dialog.isFullScreen())
         self.assertEqual(self.dialog.windowType(), Qt.Dialog)

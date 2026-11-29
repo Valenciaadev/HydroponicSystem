@@ -2,7 +2,7 @@
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QImage, QPixmap
 from PyQt5.QtWidgets import (QAbstractItemView, QAbstractScrollArea, QDialog, QFormLayout, QHBoxLayout,
-    QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QHeaderView, QWidget, QComboBox, QSizePolicy)
+    QLabel, QLineEdit, QPushButton, QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout, QHeaderView, QWidget, QComboBox, QSizePolicy)
 
 from views.display import available_screen_size, center_on_available_screen
 from views.title_bar import TitleBar
@@ -30,7 +30,7 @@ class LocalReadDialog(QDialog):
         self._access_owner = parent
         self._changing_window = False
         self._active_layout = None
-        self.local_home = None
+        self.local_home = self._home_area = None
         self._camera_pixmap = None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 12, 20, 20)
@@ -142,12 +142,16 @@ class LocalReadDialog(QDialog):
                 from views.local_home import LocalHomePorts
                 ports = LocalHomePorts(self.controller, self.reject, self.camera_area, self.control_area)
                 self.local_home = HomeView(self, local_ports=ports)
+                self._home_area = QScrollArea()
+                self._home_area.setFrameShape(QScrollArea.NoFrame)
+                self._home_area.setWidgetResizable(True)
+                self._home_area.setWidget(self.local_home)
                 self.layout().setStretch(self._content_slot, 0)
-                self.layout().insertWidget(self.layout().count()-1, self.local_home, 1)
+                self.layout().insertWidget(self.layout().count()-1, self._home_area, 1)
             if self.local_home._local_context != self.controller.session_scope:
                 self.local_home.bind_local_session()
-        if self.local_home is not None:
-            self.local_home.setVisible(active)
+        if self._home_area is not None:
+            self._home_area.setVisible(active)
         home_active = active and self.local_home is not None
         self.back.setVisible(not home_active)
         self.login_area.setVisible(not active)
@@ -206,15 +210,17 @@ class LocalReadDialog(QDialog):
     def _switch_window(self, home_active):
         # Mutter only allows normal windows to enter fullscreen. The login is
         # modal, but the authenticated Home must be an independent window.
-        # Qt hides the widget during reparenting; that is not a session exit.
+        # Replace the native surface so the compositor has no pending state
+        # from the previous window type. Hiding it does not end the session.
+        position = self.frameGeometry().topLeft()
         self._changing_window = True
         try:
+            self.hide()
+            self.destroy()
             if home_active:
-                screen = self.screen()
                 self.setParent(None, Qt.Window | Qt.FramelessWindowHint)
                 self.setWindowModality(Qt.NonModal)
-                if screen is not None:
-                    self.setGeometry(screen.availableGeometry())
+                self.move(position)
                 self.showFullScreen()
             else:
                 self.setParent(self._access_owner, MODAL_WINDOW_FLAGS)
