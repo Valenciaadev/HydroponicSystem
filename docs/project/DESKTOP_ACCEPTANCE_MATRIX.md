@@ -212,10 +212,10 @@ resultado/logs en CURRENT_STATE. No atribuir el run39285507387 del padre
 
 ## Paridad de clientes y candidata para piloto — A19–A21
 
-Orden explícito del usuario (2026-10-26): revisión actual de las tres apps;
-después reanudar y completar el trabajo Desktop/B/offline pausado; solo entonces
-abordar A19–A21 y el resto de aceptación. Ser requisito de cierre no les concede
-prioridad sobre ese bloque Desktop. La pausa y los gates existentes se mantienen.
+El 29 de noviembre el propietario priorizó calendarios, reglas, dosificación y
+pruebas cruzadas en la laptop. La aceptación en Jetson continúa con recuperación
+V4 y después con cámara. Las pruebas de Arduino y sensores requieren acceso al
+banco. Las condiciones de aceptación y despliegue siguen vigentes.
 
 - **A19 Automatizaciones y reglas inteligentes:** inventariar y completar las
   acciones de cada cliente según rol y contrato vigente: consultar, crear,
@@ -223,15 +223,20 @@ prioridad sobre ese bloque Desktop. La pausa y los gates existentes se mantienen
   identidad/sitio, validaciones, estados, horarios/zona y tratamiento de errores
   sobre la API común. Cambios visibles entre clientes sin depender de pulsar
   continuamente Actualizar. Diseños adaptados a cada dispositivo con terminología
-  y recorridos coherentes; no se exige identidad de píxeles. **PENDIENTE de
-  inventario por acción/cliente, implementación y aceptación cruzada.**
+  y recorridos coherentes. En la laptop, una definición de regla pausada
+  editada en Web apareció en Desktop y Mobile. El operador consultó las
+  políticas y el administrador gestionó las definiciones según su permiso.
+  Queda pendiente la aceptación de la candidata instalada. La activación de
+  reglas inteligentes está sujeta al contrato de autoridad.
 - **A20 Dosificación SCADA:** revisar el modal de bombas peristálticas y su
   pestaña de automatización en Web/Mobile/Desktop. Conectar o sustituir las
   opciones transicionales para usar el flujo común vigente, sin otro scheduler
   ni funciones antiguas que aparenten integración. Conservar permisos, unidades,
   límites, calibración y distinción solicitado/reportado. No ampliar acciones
   físicas admitidas por las reglas ni activar dosificación automática por este
-  criterio documental. **PENDIENTE de auditoría, homologación y pruebas.**
+  criterio documental. Cada cliente registró una solicitud de 1.25 ml en la
+  misma instancia aislada de Core y mostró el estado pendiente de calibración.
+  La confirmación de aplicación necesita calibración y banco.
 - **A21 Aceptación conjunta para piloto:** demostrar A19/A20 y A01–A18 en una
   candidata con referencias de las tres aplicaciones y entorno acordado.
   Registrar recorridos entre clientes, permisos/errores, propagación de cambios,

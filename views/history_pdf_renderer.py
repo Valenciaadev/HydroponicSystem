@@ -36,6 +36,8 @@ def render_pdf(payload):
         draw_history_graphs(owner, payload["filter"], payload["values"], payload["labels"])
         for axis in (owner.ax1, owner.ax1_orp, owner.ax2, owner.ax3):
             axis.margins(y=0.2)  # Space for annotations in compact report slots.
+            if payload["labels"]:
+                axis.tick_params(axis="x", labelrotation=30, labelsize=8)
             if len(payload["labels"]) > 6:
                 axis.tick_params(axis="x", labelrotation=45, labelsize=8)
                 # Keep every series/sample; thin only overlapping value captions.
@@ -80,7 +82,7 @@ def write_pdf_document(file_path, rows, filter_name, graph_images, logo_path, ye
     c.setFillColor(colors.black)
     c.drawString(160, height - 100, "HydroBox")
     c.setFont("Helvetica", 12)
-    c.drawString(160, height - 130, f"Filtro aplicado: {filter_name}")
+    c.drawString(160, height - 130, f"Periodo: {filter_name}")
 
     # Ajustar posición de las gráficas más abajo (inicio en height - 300)
     graph_height = (height - 350) / 2  # Altura para cada gráfica
@@ -111,7 +113,7 @@ def write_pdf_document(file_path, rows, filter_name, graph_images, logo_path, ye
     c.showPage()  # Terminar la primera página
 
     # --- SEGUNDA PÁGINA EN ADELANTE (DATOS EN TABLA) ---
-    headers = ["PH", "ORP", "Temp. Agua", "Nivel Agua", "Temp. Ambiente", "Humedad", "Fecha y Hora"]
+    headers = ["pH", "ORP (mV)", "Agua (°C)", "Nivel (cm)", "Aire (°C)", "Humedad (%)", "Fecha y hora"]
 
     # Configurar estilo de tabla mejorado
     table_style = TableStyle([
@@ -142,6 +144,9 @@ def write_pdf_document(file_path, rows, filter_name, graph_images, logo_path, ye
         # Fondo blanco para la página
         c.setFillColor(colors.white)
         c.rect(0, 0, width, height, fill=True, stroke=False)
+        c.setFillColor(colors.black)
+        c.setFont("Helvetica-Bold", 18)
+        c.drawString(56, height - 56, "Historial de mediciones")
 
         # Copy only the current page, not a header-prefixed list of all rows.
         page_data = [headers] + rows[current_row: current_row + max_rows_per_page]

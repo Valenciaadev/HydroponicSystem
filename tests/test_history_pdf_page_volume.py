@@ -6,8 +6,8 @@ from unittest.mock import Mock, patch
 from views import history_pdf_renderer as renderer
 
 
-HEADERS = ["PH", "ORP", "Temp. Agua", "Nivel Agua", "Temp. Ambiente",
-           "Humedad", "Fecha y Hora"]
+HEADERS = ["pH", "ORP (mV)", "Agua (°C)", "Nivel (cm)", "Aire (°C)",
+           "Humedad (%)", "Fecha y hora"]
 ROWS_PER_PAGE = 23  # Existing landscape-letter margins/row-height calculation.
 
 

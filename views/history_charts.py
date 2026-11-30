@@ -24,9 +24,9 @@ def draw_history_graphs(self, filter_name, values, labels):
             # Gráfica 1 (pH y ORP)
             self.ax1.bar(index[0], avg_ph, bar_width, color='#60D4B8', label='pH')
             self.ax1_orp.bar(index[1], avg_orp, bar_width, color='#4A90E2', label='ORP')
-            self.ax1.set_title('Promedios de PH y ORP', color='white')
+            self.ax1.set_title('Promedios de pH y ORP', color='white')
             self.ax1.set_xticks(index)
-            self.ax1.set_xticklabels(['Sensor PH', 'Sensor ORP'], color='white')
+            self.ax1.set_xticklabels(['pH', 'ORP'], color='white')
             self.ax1.set_ylabel('pH')
             self.ax1_orp.set_ylabel('ORP (mV)', color='#4A90E2')
             self._set_dual_axis_legend()
@@ -77,7 +77,7 @@ def draw_history_graphs(self, filter_name, values, labels):
             # Gráfica 1 (pH y ORP)
             self.ax1.plot(week_labels, ph_values, 'o-', color='#60D4B8', label='pH')
             self.ax1_orp.plot(week_labels, orp_values, 'o-', color='#4A90E2', label='ORP')
-            self.ax1.set_title('Variación semanal de PH y ORP', color='white')
+            self.ax1.set_title('Variación semanal de pH y ORP', color='white')
             self.ax1.set_ylabel('pH')
             self.ax1_orp.set_ylabel('ORP (mV)', color='#4A90E2')
             self._set_dual_axis_legend()
@@ -133,7 +133,7 @@ def draw_history_graphs(self, filter_name, values, labels):
             # Gráfica 1 (pH y ORP)
             self.ax1.plot(month_labels, ph_values, 'o-', color='#60D4B8', label='pH')
             self.ax1_orp.plot(month_labels, orp_values, 'o-', color='#4A90E2', label='ORP')
-            self.ax1.set_title(f'Variación mensual de PH y ORP ({filter_name.lower()})', color='white')
+            self.ax1.set_title(f'Variación mensual de pH y ORP ({filter_name.lower()})', color='white')
             self.ax1.set_ylabel('pH')
             self.ax1_orp.set_ylabel('ORP (mV)', color='#4A90E2')
             self._set_dual_axis_legend()
@@ -174,6 +174,7 @@ def draw_history_graphs(self, filter_name, values, labels):
                     self.ax3.text(i, humidity, f"{humidity:.2f}", ha='center', va='bottom', color='white')
                     self.ax3.text(i, water_level, f"{water_level:.2f}", ha='center', va='bottom', color='white')
 
+    self.ax2.set_ylabel('Temperatura (°C)')
     # Configuración común para todas las gráficas
     for ax in [self.ax1, self.ax2, self.ax3]:
         if filter_name != "Todo" and labels:

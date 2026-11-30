@@ -34,12 +34,23 @@ def execution_action(execution):
     return "Acción programada"
 
 
-def local_time(value, timezone_name=DEFAULT_TIMEZONE):
+def presentation_datetime(value):
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
     if not isinstance(value, datetime):
+        return None
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+
+
+def local_time(value, timezone_name=DEFAULT_TIMEZONE, *, date_only=False):
+    value = presentation_datetime(value)
+    if value is None:
         return "—"
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=timezone.utc)
-    return value.astimezone(pytz.timezone(timezone_name)).strftime("%d/%m/%Y %H:%M")
+    date_format = "%d/%m/%Y" if date_only else "%d/%m/%Y %H:%M"
+    return value.astimezone(pytz.timezone(timezone_name)).strftime(date_format)
 
 
 def notification_text(alert):

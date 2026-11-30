@@ -58,7 +58,7 @@ class TelemetryPeriodTimezoneTests(unittest.TestCase):
     def test_labels_follow_same_clipped_month_partition(self):
         now = datetime(2026, 5, 31, 12, tzinfo=timezone.utc)
         self.assertEqual(periods.date_range_labels(months=3, now=now),
-                         ["Feb - Mar", "Mar - Apr", "Apr - May"])
+                         ["feb - mar", "mar - abr", "abr - may"])
 
     def test_periods_are_contiguous_and_nonoverlapping_in_utc(self):
         now = pytz.timezone("America/New_York").localize(datetime(2026, 11, 12, 12))

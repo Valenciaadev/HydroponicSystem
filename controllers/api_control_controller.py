@@ -12,8 +12,20 @@ from PyQt5.QtCore import QCoreApplication, QObject, pyqtSignal
 
 from services.api_catalogs import ACTUATOR_KEYS, NUTRIENT_KEYS, _integer, _key
 from services.api_client import APIError, APIPrincipal
-from services.api_control import APIControl, APIControlResult, _ml
+from services.api_control import APIControl, APIControlResult, APIDosingRequest, _ml
 from views.background import BackgroundCall
+
+
+def _dose_feedback(dose: APIDosingRequest) -> str:
+    labels = {
+        'pending': 'Solicitud pendiente de calibración en Edge',
+        'command_created': 'Orden creada, pendiente de confirmación del equipo',
+        'completed': 'Dosis confirmada' if dose.application_uuid else 'Confirmación sin evidencia disponible',
+        'failed': 'La dosis falló',
+        'expired': 'La solicitud expiró',
+    }
+    amount = f'{dose.amount_ml:.3f}'.rstrip('0').rstrip('.')
+    return f'{amount} ml · {labels[dose.status_key]}.'
 
 
 @dataclass(frozen=True)
@@ -155,10 +167,13 @@ class APIControlController(QObject):
                     return
                 self.result = result
                 if result.write_status == 'confirmed':
-                    self.message = ('Solicitud registrada en la API; estado consultado. '
-                                    if result.reconciled else
-                                    'Solicitud registrada en la API; no se pudo consultar su estado. ')
-                    self.message += 'El registro no confirma por sí solo la ejecución física.'
+                    if result.reconciled and isinstance(result.current, APIDosingRequest):
+                        self.message = _dose_feedback(result.current)
+                    else:
+                        self.message = ('Solicitud registrada en la API; estado consultado. '
+                                        if result.reconciled else
+                                        'Solicitud registrada en la API; no se pudo consultar su estado. ')
+                        self.message += 'El registro no confirma por sí solo la ejecución física.'
                 elif result.write_status == 'not_sent':
                     self.message = 'No se envió la solicitud.'
                 elif result.write_status == 'rejected':

@@ -200,13 +200,14 @@ class APIMonitoringViewTests(unittest.TestCase):
         self.f.transport.request.assert_not_called()
 
     def test_home_values_have_per_sensor_capture_times_and_gauge_zero(self):
+        self.f.data['telemetry/summary']['latest'][0]['captured_at'] = '2026-09-01T18:00:00.123456Z'
         self.f.data['telemetry/summary']['latest'].append({
             'sensor_key': 'orp', 'event_uuid': contracts.KEY_UUID,
             'captured_at': '2026-09-01T00:00:00Z', 'value': 300})
         view = self.view('home')
-        self.assertIn('0.00 pH', view.card_labels['Nivel pH del agua'][0].text())
-        self.assertEqual(view.card_labels['Nivel ORP'][1].text(), '2026-09-01T00:00:00Z')
-        self.assertNotEqual(view.card_labels['Nivel ORP'][1].text(), view.card_labels['Nivel pH del agua'][1].text())
+        self.assertEqual(view.card_labels['Nivel pH del agua'][0].text(), '0.00')
+        self.assertEqual(view.card_labels['Nivel pH del agua'][1].text(), '01/09/2026')
+        self.assertEqual(view.card_labels['Nivel ORP'][1].text(), '31/08/2026')
         self.assertTrue(view.gauges['PH Agua'].valid)
         self.assertFalse(view.gauges['Temp. Agua'].valid)
 

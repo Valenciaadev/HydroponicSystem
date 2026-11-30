@@ -1,8 +1,10 @@
 """Palette regressions reported in the 2026-10-15 Desktop review."""
 import os
+from datetime import datetime
 import unittest
 from time import monotonic
 from unittest.mock import Mock, patch
+from matplotlib.colors import to_hex
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PyQt5.QtCore import QCoreApplication, QEvent, QSize, Qt
@@ -10,6 +12,7 @@ from PyQt5.QtTest import QTest
 from PyQt5.QtWidgets import QApplication, QDialog, QLineEdit, QPushButton, QVBoxLayout
 
 from tests.test_visual_review import build_home, wait_for_home_reads
+from models.database import create_bar_graph, create_line_graph
 from views.actuator_info_dialog import ActuatorInfoDialog
 from views.actuator_management_dialog import ActuatorManagementDialog
 from views.admin_login_view import AdminLoginView
@@ -61,6 +64,19 @@ class ThemeCompatibilityTests(unittest.TestCase):
         image = widget.grab().toImage()
         actual = image.pixelColor(x, image.height() // 2).name()
         self.assertEqual(actual.lower(), color.lower(), widget.objectName())
+
+    def test_summary_charts_keep_the_selected_palette_during_theme_changes(self):
+        row = dict(ph=6.14, orp=350, water_temperature=22, water_level=17,
+                   air_temperature=24, air_humidity=57, captured_at=datetime(2026, 10, 26, 8))
+        bar = self.show(create_bar_graph(averages=row))
+        line = self.show(create_line_graph(rows=[row]))
+        for key in PALETTES:
+            colors = self.theme(key)
+            for chart in (bar, line):
+                self.assertEqual(to_hex(chart.figure.get_facecolor()), colors['surface'].lower())
+                self.assertEqual(to_hex(chart.figure.axes[0].get_facecolor()), colors['surface'].lower())
+            legend = line.figure.axes[0].get_legend()
+            self.assertEqual(to_hex(legend.get_frame().get_facecolor()), colors['surface_alt'].lower())
 
     def test_dose_metadata_and_registration_fields_retheme_existing_and_new_dialogs(self):
         # No DB, device, command or dosing operation is used to inspect fields.

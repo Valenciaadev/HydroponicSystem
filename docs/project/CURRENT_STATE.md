@@ -1,3 +1,24 @@
+## Issue #27 · Recorrido conjunto en la laptop · 29 de noviembre de 2026
+
+- La CI de Web `3a825de` (`46326762800`) y Mobile `ed359f5` (`46326777625`)
+  pasó. En el siguiente corte se tradujeron los estados de SCADA y los
+  mensajes de autenticación y validación de Web. Pasaron 888 pruebas PHP y
+  23 de JavaScript. Mobile muestra una sola confirmación de dosificación y
+  presenta los errores en el formulario. Pasaron pruebas JVM, lint y APK.
+  Web `6164dfc` y Mobile `970b00a` quedaron publicados en `feature-valencia`
+  en ese orden. CI Web `46349625729` aprobada y CI Mobile `46349717935` en curso.
+- Desktop expone calendarios y reglas para el operador con `automation:read`.
+  Conserva los permisos de escritura y muestra el estado que devuelve Core al
+  consultar la dosis. Se pulieron fechas, pH, colores del tema, títulos y PDF.
+  Pasaron 294 pruebas focales y ocho pruebas de integración con Laravel.
+- En la misma API temporal, Web editó «Ventilación de lechuga» y el operador
+  consultó el cambio en Mobile y Desktop. Se verificó acceso de mensajería por
+  rol, exportación de diez muestras y solicitudes de 1.25 ml pendientes de
+  calibración en las tres interfaces. Se usaron cuentas y lecturas de prueba.
+- Evidencia en `entregables/Evidencia_Issue_27_Tesis`. Para seguir en campo,
+  recuperar el servidor y comprobar la cámara en login normal, vídeo remoto,
+  calibración y banco Arduino, y la aceptación integral de A21.
+
 ## Incorporación del colaborador IA — 14nov2026
 
 Tarea del dueño: preparar paquete portable de forma de trabajo/contexto/herramientas

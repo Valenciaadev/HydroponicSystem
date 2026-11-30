@@ -224,7 +224,7 @@ class LocalPolicyView(QWidget):
                     heading = _label('Regla · '+definition.rule_uuid[-12:], 'sectionTitle')
                     heading.setToolTip(definition.rule_uuid)
                     text.addWidget(heading)
-                    direction = 'supera' if definition.direction == 'above' else 'baja de'
+                    direction = '≥' if definition.direction == 'above' else '≤'
                     unit = UNITS.get(SENSOR_UNITS.get(definition.sensor_key), '')
                     text.addWidget(_label(SENSORS.get(definition.sensor_key, definition.sensor_key)
                         +f' {direction} {definition.threshold:g} {unit}; histéresis {definition.hysteresis:g} {unit}'))

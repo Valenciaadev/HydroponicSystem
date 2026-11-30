@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 
 from PyQt5.QtCore import QCoreApplication, QEvent, QTimer
 from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QApplication, QMessageBox, QPushButton, QTableWidget, QWidget
+from PyQt5.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton, QTableWidget, QWidget
 
 from controllers.api_automation_controller import APIAutomationController
 from services.api_automation_source import APIAutomationSource
@@ -163,7 +163,9 @@ class APIAutomationViewTests(unittest.TestCase):
             self.assertEqual(table.horizontalHeaderItem(1).text(), 'Regla (UUID)')
             self.assertEqual(table.item(0, 1).text(), KEY_UUID)
             self.assertIn('Apagar', table.item(0, 2).text())
-            self.assertNotIn('Current edited name', dialog.windowTitle())
+            self.assertEqual(dialog.windowTitle(), 'Historial')
+            heading, = (label.text() for label in dialog.findChildren(QLabel) if label.property('uiRole') == 'pageTitle')
+            self.assertEqual(heading, 'Historial')
             self.assertIn('200', dialog.notice.text())
             self.assertEqual(table.editTriggers(), QTableWidget.NoEditTriggers)
             self.assertIn('no significa ejecución confirmada', table.item(0, 3).toolTip())
@@ -332,6 +334,15 @@ class APIAutomationViewTests(unittest.TestCase):
             self.assertFalse(buttons[text].isEnabled())
         self.assertTrue(all(t != get_ident() for t in self.threads))
         self.parent.get_authenticated_user_id.assert_not_called()
+
+    def test_next_execution_displays_local_date_and_time(self):
+        self.f.rules[KEY_UUID].update({
+            'is_enabled': True,
+            'next_run_at': '2026-10-27T14:30:00.000000Z',
+        })
+        view = self.view()
+        self.assertEqual(view.next_stat.value_label.text(), '27/10/2026 08:30')
+        self.assertEqual(view._next_label(view.rules[0]), '27/10/2026 08:30')
 
     def test_reader_without_writer_and_operator_are_read_only(self):
         view = self.view(writer=False)

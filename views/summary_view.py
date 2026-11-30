@@ -29,6 +29,7 @@ from models.database import create_line_graph, create_bar_graph
 from models.database import get_crops, get_sensors_data
 from services.operational_status import OperationalStatusService
 from views.operational_status import OperationalStatusLabel
+from views.presentation_text import local_time
 from views.ui_components import EmptyStateCard
 from views.display import available_screen_size
 from config.logging_config import get_logger, log_event
@@ -40,6 +41,8 @@ from services.api_local_camera import APILocalCameraPlayback
 from views.background import BackgroundCall
 
 LOGGER = get_logger(__name__)
+SENSOR_UNITS = {"ph": "", "orp": "mV", "water_temperature": "°C",
+                "water_level": "cm", "air_temperature": "°C", "air_humidity": "%"}
 
 
 import math
@@ -643,28 +646,20 @@ class SummaryView(QWidget):
                 return
         self.sensor_data.update(data)
 
-        mapping = {
-            "Temperatura del agua": ("water_temperature", "°C"),
-            "Nivel pH del agua": ("ph", " pH"),
-            "Nivel ORP": ("orp", " mV"),
-            "Nivel del agua": ("water_level", " cm"),
-            "Temperatura del aire": ("air_temperature", "°C"),
-            "Humedad del aire": ("air_humidity", "%")
-        }
-
-        for title, (key, unit) in mapping.items():
+        for title, key in self.title_to_key.items():
             if title in self.card_labels:
+                unit = SENSOR_UNITS[key]
                 value_label, time_label, freshness_label = self.card_labels[title]
                 value = self.sensor_data.get(key)
                 timestamp = self.sensor_data.get("timestamp", "—")
                 if value is not None:
                     try:
-                        value_label.setText(f"{float(value):.2f} {unit}")
+                        value_label.setText(f"{float(value):.2f} {unit}".rstrip())
                     except Exception:
-                        value_label.setText(f"{value} {unit}")
+                        value_label.setText(f"{value} {unit}".rstrip())
                 else:
                     value_label.setText("N/A")
-                time_label.setText(timestamp)
+                time_label.setText(local_time(timestamp, date_only=True))
                 freshness_label.set_status(
                     self.status_service.telemetry(
                         {
@@ -1090,13 +1085,11 @@ class SummaryView(QWidget):
     def _render_api_readings(self):
         self.sensor_data = {key: self._api_latest[key].value if key in self._api_latest else None
                             for key in self.title_to_key.values()}
-        units = {"ph": "pH", "orp": "mV", "water_temperature": "°C",
-                 "water_level": "cm", "air_temperature": "°C", "air_humidity": "%"}
         for title, key in self.title_to_key.items():
             value_label, time_label, freshness_label = self.card_labels[title]
             item = self._api_latest.get(key)
-            value_label.setText("—" if item is None else f"{item.value:.2f} {units[key]}")
-            time_label.setText("Sin mediciones" if item is None else item.captured_at)
+            value_label.setText("—" if item is None else f"{item.value:.2f} {SENSOR_UNITS[key]}".rstrip())
+            time_label.setText("Sin mediciones" if item is None else local_time(item.captured_at, date_only=True))
             freshness_label.set_status(self.status_service.telemetry(
                 None if item is None else {"value": item.value, "captured_at": item.captured_at}))
             self._apply_card_state(title, None if item is None else item.value)

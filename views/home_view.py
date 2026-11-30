@@ -74,6 +74,10 @@ class HomeView(QWidget):
         self._api_context = api_context
         self._modal_depth = 0
         self.is_admin = bool(is_admin)
+        self._can_view_policies = (
+            local_ports is not None
+            or (self.is_admin if api_ports is None else 'automation:read' in principal.scopes)
+        )
         self._retiring = False
         self.setWindowTitle("Panel Principal")
         parent_screen = parent_app.screen() if parent_app is not None else None
@@ -204,14 +208,15 @@ class HomeView(QWidget):
             self.crop_button.setIcon(QIcon("assets/icons/crop.svg"))
             self.crop_button.setIconSize(QSize(24, 24))
 
-        if self.is_admin or local_ports is not None:
-            self.btn_automation = QPushButton(" Automatización")
+        if self._can_view_policies:
+            self.btn_automation = QPushButton(" Automatizaciones")
             self.btn_automation.setCheckable(True)
             self.btn_automation.setStyleSheet(button_style)
             self.btn_automation.clicked.connect(lambda: self.change_view(6))
             self.btn_automation.setIcon(QIcon("assets/icons/actuators-white.svg"))
             self.btn_automation.setIconSize(QSize(24, 24))
 
+        if self._can_view_policies:
             self.btn_smart_rules = QPushButton(" Reglas inteligentes")
             self.btn_smart_rules.setCheckable(True)
             self.btn_smart_rules.setStyleSheet(button_style)
@@ -250,7 +255,7 @@ class HomeView(QWidget):
         sidebar.addWidget(settings_label)
         if self.is_admin:
             sidebar.addWidget(self.crop_button)
-        if self.is_admin or local_ports is not None:
+        if self._can_view_policies:
             sidebar.addWidget(self.btn_automation)
             sidebar.addWidget(self.btn_smart_rules)
         sidebar.addWidget(logout_button)
@@ -355,12 +360,13 @@ class HomeView(QWidget):
                 self.crop_management_widget.api_crop_changed.connect(self.summary_widget.on_api_crop_changed)
             else:
                 self.crop_management_widget.crop_changed.connect(self.summary_widget.on_crop_changed)
+        if self._can_view_policies:
             self.automation_widget = AutomationView(self.parent_app, embed=True, defer_load=True,
-                **({'api_source': api_ports.automations, 'api_controller': api_ports.automation_writer}
-                   if api_ports is not None else {}))
+                api_source=api_ports.automations if api_ports is not None else None,
+                api_controller=api_ports.automation_writer if api_ports is not None and self.is_admin else None)
             self.smart_rule_widget = SmartRuleView(self.parent_app, embed=True, defer_load=True,
-                **({'api_source': api_ports.smart_rules, 'api_controller': api_ports.smart_rule_writer}
-                   if api_ports is not None else {}))
+                api_source=api_ports.smart_rules if api_ports is not None else None,
+                api_controller=api_ports.smart_rule_writer if api_ports is not None and self.is_admin else None)
 
         # Inicio is a bounded dashboard: its panels share the available height.
         # A scroll wrapper instead follows Matplotlib's preferred canvas size.
@@ -371,6 +377,7 @@ class HomeView(QWidget):
         if self.is_admin:
             self.stacked_layout.addWidget(self.user_management_widget)
             self.stacked_layout.addWidget(self.crop_management_widget)
+        if self._can_view_policies:
             self.stacked_layout.addWidget(self.automation_widget)
             self.stacked_layout.addWidget(self.smart_rule_widget)
         self.stacked_layout.setCurrentIndex(0)
@@ -380,8 +387,8 @@ class HomeView(QWidget):
         extra = max(0, ui_preferences()["font_percent"] - 100) * 2
         navigation = [self.btn_home, self.btn_actuators, self.btn_sensors, self.btn_history]
         if self.is_admin:
-            navigation += [self.btn_users, self.crop_button, self.btn_automation, self.btn_smart_rules]
-        elif self._local_ports is not None:
+            navigation += [self.btn_users, self.crop_button]
+        if self._can_view_policies:
             navigation += [self.btn_automation, self.btn_smart_rules]
         for button in navigation:
             button.ensurePolished()
@@ -607,11 +614,19 @@ class HomeView(QWidget):
             return
         if not self._api_home_current():
             return
-        self.stacked_layout.setCurrentIndex(index)
+        if index == 6 and self._can_view_policies:
+            self.stacked_layout.setCurrentWidget(self.automation_widget)
+        elif index == 7 and self._can_view_policies:
+            self.stacked_layout.setCurrentWidget(self.smart_rule_widget)
+        elif index in (0, 1, 2, 3) or (self.is_admin and index in (4, 5)):
+            self.stacked_layout.setCurrentIndex(index)
+        else:
+            return
 
         if self.is_admin:
             self.crop_button.setChecked(False)
             self.btn_users.setChecked(False)
+        if self._can_view_policies:
             self.btn_automation.setChecked(False)
             self.btn_smart_rules.setChecked(False)
         self.btn_home.setChecked(False)
@@ -632,9 +647,9 @@ class HomeView(QWidget):
             self.btn_users.setChecked(True)
         elif self.is_admin and index == 5:
             self.crop_button.setChecked(True)
-        elif self.is_admin and index == 6:
+        elif index == 6:
             self.btn_automation.setChecked(True)
-        elif self.is_admin and index == 7:
+        elif index == 7:
             self.btn_smart_rules.setChecked(True)
 
     def _api_home_current(self):

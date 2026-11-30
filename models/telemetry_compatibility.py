@@ -144,12 +144,13 @@ def date_range_labels(*, weeks=False, months=False, now=None):
     """Build labels aligned with the chronological aggregate periods."""
     if weeks:
         return [
-            f"{start:%b %d} - {end:%b %d}"
+            f"{start:%d/%m} - {end:%d/%m}"
             for start, end in recent_week_periods(4, now=now)
         ]
     if months:
+        names = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
         return [
-            f"{start:%b} - {end:%b}"
+            f"{names[start.month - 1]} - {names[end.month - 1]}"
             for start, end in recent_month_periods(months, now=now)
         ]
     return []

@@ -42,7 +42,7 @@ from controllers.api_automation_controller import APIAutomationController
 from services.api_client import APIError
 from views.api_automation import APIAutomationViewMixin, definition_fields
 from views.title_bar import TitleBar
-from views.presentation_text import local_time, execution_action, execution_result
+from views.presentation_text import local_time, presentation_datetime, execution_action, execution_result
 from views.rule_reads import RuleReadLifecycle, rule_list_mutation
 from views.rule_writes import (
     AutomationCreateSnapshot, AutomationEditSnapshot,
@@ -533,6 +533,7 @@ class AutomationView(APIAutomationViewMixin, RuleReadLifecycle, QWidget):
         create_button = QPushButton("Nueva automatización")
         self.create_button = create_button
         create_button.setProperty("variant", "primary")
+        create_button.setVisible(api_source is None or api_controller is not None)
         # clicked(bool) must not be forwarded by the mutation decorator.
         create_button.clicked.connect(lambda _checked=False: self.create_rule())
         header.addWidget(history_button)
@@ -675,9 +676,7 @@ class AutomationView(APIAutomationViewMixin, RuleReadLifecycle, QWidget):
         value = rule.get("next_run_at")
         if not value:
             return "Sin ejecución pendiente"
-        if isinstance(value, datetime):
-            return local_time(value)
-        return str(value)
+        return local_time(value)
 
     def _clear_rules(self):
         while self.rules_layout.count():
@@ -762,16 +761,10 @@ class AutomationView(APIAutomationViewMixin, RuleReadLifecycle, QWidget):
         self.total_stat.value_label.setText(str(len(self.rules)))
         enabled = [rule for rule in self.rules if rule["is_enabled"]]
         self.enabled_stat.value_label.setText(str(len(enabled)))
-        next_values = [
-            rule.get("next_run_at")
-            for rule in enabled
-            if rule.get("next_run_at")
-        ]
-        if next_values:
-            next_value = min(next_values)
-            if isinstance(next_value, datetime):
-                next_value = local_time(next_value)
-            self.next_stat.value_label.setText(str(next_value))
+        next_values = [presentation_datetime(rule.get("next_run_at")) for rule in enabled]
+        next_value = min((value for value in next_values if value is not None), default=None)
+        if next_value is not None:
+            self.next_stat.value_label.setText(local_time(next_value))
         else:
             self.next_stat.value_label.setText("No informada por API" if self._api_source is not None else "Sin programar")
 

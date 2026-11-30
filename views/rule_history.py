@@ -18,8 +18,8 @@ class RuleExecutionHistoryDialog(QDialog):
         self.read_status = "idle"
         self._started = False
         configure_modal_window(self)
-        self.setWindowTitle("Historial de automatización" if api_mode and rule else
-                            f"Historial · {rule['name']}" if rule else "Historial de automatizaciones")
+        heading = "Historial" if rule else "Historial de automatizaciones"
+        self.setWindowTitle(heading)
         self.resize(960, 520)
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -28,8 +28,7 @@ class RuleExecutionHistoryDialog(QDialog):
         body = QVBoxLayout()
         body.setContentsMargins(24, 8, 24, 22)
         body.setSpacing(14)
-        title = QLabel((f"Historial · Regla {rule['rule_uuid']}" if api_mode else
-                        f"Historial de {rule['name']}") if rule else "Historial de automatizaciones")
+        title = QLabel(heading)
         title.setWordWrap(True)
         title.setProperty("uiRole", "pageTitle")
         body.addWidget(title)

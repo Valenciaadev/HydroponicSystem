@@ -4,7 +4,9 @@ from datetime import datetime
 
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
-from PyQt5.QtWidgets import QLabel
+from PyQt5.QtCore import pyqtSlot
+from PyQt5.QtGui import QPalette
+from PyQt5.QtWidgets import QApplication, QLabel
 from config.logging_config import get_logger, log_event
 
 from models.repositories.crop_repository import CropRepository
@@ -302,6 +304,27 @@ def create_bar_graph(*, averages=None):
     return _create_chart(builder, "average_chart")
 
 
+class _SummaryChartCanvas(FigureCanvas):
+    def __init__(self, figure):
+        super().__init__(figure)
+        application = QApplication.instance()
+        if hasattr(application, "hydrobox_palette_key"):
+            self._apply_palette(application.palette(), redraw=False)
+        application.paletteChanged.connect(self._apply_palette)
+
+    @pyqtSlot(QPalette)
+    def _apply_palette(self, palette, *, redraw=True):
+        background = palette.color(QPalette.Base).name()
+        self.figure.set_facecolor(background)
+        for axes in self.figure.axes:
+            axes.set_facecolor(background)
+            legend = axes.get_legend()
+            if legend is not None:
+                legend.get_frame().set_facecolor(palette.color(QPalette.AlternateBase).name())
+        if redraw:
+            self.draw_idle()
+
+
 def _create_chart(builder, operation):
     """Keep the QWidget contract, but distinguish failed from empty charts."""
     widget = None
@@ -460,9 +483,7 @@ def _create_line_graph(rows=None):
 
     figure.tight_layout()
 
-    return FigureCanvas(
-        figure
-    )
+    return _SummaryChartCanvas(figure)
 
 
 
@@ -593,9 +614,7 @@ def _create_bar_graph(averages=None):
 
     figure.tight_layout()
 
-    return FigureCanvas(
-        figure
-    )
+    return _SummaryChartCanvas(figure)
 
 
 def _get_measurements(start_at=None, *, strict=False):

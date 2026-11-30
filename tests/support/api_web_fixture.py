@@ -1,4 +1,4 @@
-"""Disposable loopback HTTPS -> real Laravel -> Core v7, never a user's DB.
+"""Disposable loopback HTTPS -> real Laravel -> Core 12, never a user's DB.
 
 Explicit integration harness, not an application server or fallback transport.
 Auth is process-memory SQLite. Core uses a labelled, tmpfs MariaDB container
@@ -137,6 +137,7 @@ class WebFixture:
                    CACHE_STORE='array', SESSION_DRIVER='array', MAIL_MAILER='array', LOG_CHANNEL='null',
                    HYDROBOX_TEST_WEB_ROOT=str(web), HYDROBOX_TEST_DB_PORT=str(port),
                    HYDROBOX_TEST_MARKER=self.marker, HYDROBOX_TEST_ORIGIN=self.origin,
+                   HYDROBOX_TEST_SESSIONS=str(path / 'sessions'),
                    # Laravel normalizes these as relative unless the prefix is
                    # slash-based; drive-letter paths would target Web/C:/... .
                    APP_CONFIG_CACHE=os.path.relpath(path / 'unused-config.php', web),
@@ -146,6 +147,7 @@ class WebFixture:
                    APP_EVENTS_CACHE=os.path.relpath(path / 'unused-events.php', web),
                    VIEW_COMPILED_PATH=str(path / 'views'))
         (path / 'views').mkdir()
+        (path / 'sessions').mkdir()
         php = os.environ.get('HYDROBOX_TEST_PHP', 'php')
         self.process = subprocess.Popen([php, str(ROOT / 'tests/support/api_web_bridge.php')],
             cwd=web, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,

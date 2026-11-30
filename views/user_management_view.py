@@ -1118,7 +1118,7 @@ class EditDialog(UserInteractionDialog):
         self.maternal_last_name_input = self.create_labeled_input("Apellido Materno", self.user['apellido_materno'])
         form_layout.addRow("", self.maternal_last_name_input)
 
-        self.email_input = self.create_labeled_input("Email", self.user['email'])
+        self.email_input = self.create_labeled_input("Correo electrónico", self.user['email'])
         form_layout.addRow("", self.email_input)
 
         self.password_input = self.create_password_input("Nueva Contraseña", "")

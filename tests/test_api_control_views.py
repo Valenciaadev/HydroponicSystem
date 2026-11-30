@@ -166,7 +166,8 @@ class APIControlViewTests(unittest.TestCase):
         self.assertEqual(post[0].kwargs['payload']['nutrient_key'], 'flora_micro')
         self.assertEqual(post[0].kwargs['payload']['amount_ml'], 1.25)
         self.assertEqual(set(post[0].kwargs['payload']), {'nutrient_key', 'amount_ml', 'request_uuid', 'expires_at'})
-        self.assertIn('no confirma', dialog.dose_hint_label.text())
+        self.assertIn('pendiente de calibración', dialog.dose_hint_label.text())
+        self.assertIsNone(self.controller.result.current.application_uuid)
         QTest.qWait(5)
         hint = dialog.dose_hint_label
         self.assertGreaterEqual(hint.height(), hint.heightForWidth(hint.width()))
@@ -324,8 +325,8 @@ class APIControlViewTests(unittest.TestCase):
         first.dose_input.input_field.setText('1.25')
         first.supply_button.click()
         self.wait(lambda: not self.controller.busy)
-        self.assertIn('registrada', first.dose_hint_label.text())
-        self.assertNotIn('registrada', second.dose_hint_label.text())
+        self.assertIn('pendiente de calibración', first.dose_hint_label.text())
+        self.assertNotIn('pendiente de calibración', second.dose_hint_label.text())
         self.assertIsNone(second._api_intent)
 
     def test_navigation_during_admission_signal_does_not_reattach_old_form(self):

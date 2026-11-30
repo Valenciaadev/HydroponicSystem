@@ -335,7 +335,9 @@ class SmartRuleView(APISmartRuleViewMixin, RuleReadLifecycle, QWidget):
         title_row.addWidget(title)
         title_row.addStretch()
         heading.addLayout(title_row)
-        subtitle = QLabel("Enciende o apaga un equipo cuando una medición alcance el valor que elijas.")
+        read_only = api_source is not None and api_controller is None
+        subtitle = QLabel("Consulta las condiciones y acciones configuradas para el sitio." if read_only else
+                          "Enciende o apaga un equipo cuando una medición alcance el valor que elijas.")
         subtitle.setWordWrap(True)
         subtitle.setProperty("uiRole", "muted")
         heading.addWidget(subtitle)
@@ -350,6 +352,7 @@ class SmartRuleView(APISmartRuleViewMixin, RuleReadLifecycle, QWidget):
         create.clicked.connect(lambda _checked=False: self.create_rule())
         header.addWidget(refresh)
         header.addWidget(create)
+        create.setVisible(not read_only)
         page.addLayout(header)
 
         self.notice = QLabel()
@@ -457,6 +460,7 @@ class SmartRuleView(APISmartRuleViewMixin, RuleReadLifecycle, QWidget):
         layout.setSpacing(11)
         heading = QHBoxLayout()
         name = QLabel(rule["name"])
+        name.setTextFormat(Qt.PlainText)
         name.setProperty("uiRole", "sectionTitle")
         status = QLabel("Activa" if rule["is_enabled"] else "Pausada")
         status.setProperty("status", "enabled" if rule["is_enabled"] else "disabled")
@@ -484,6 +488,9 @@ class SmartRuleView(APISmartRuleViewMixin, RuleReadLifecycle, QWidget):
         policy.setProperty("uiRole", "muted")
         policy.setWordWrap(True)
         layout.addWidget(policy)
+
+        if self._api_source is not None and self._api_controller is None:
+            return card
 
         actions = QHBoxLayout()
         actions.addStretch()

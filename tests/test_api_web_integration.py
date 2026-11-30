@@ -4,10 +4,15 @@ HYDROBOX_API_WEB_INTEGRATION=1 requires Docker, Web vendor, PHP and optional
 test cryptography. Only an owned tmpfs Core and in-memory auth DB are used.
 """
 from contextlib import ExitStack
+from http.cookiejar import CookieJar
 import os
+import re
+import ssl
 from time import monotonic
 import unittest
 from unittest.mock import patch
+from urllib.parse import urlencode
+from urllib.request import HTTPCookieProcessor, HTTPSHandler, ProxyHandler, build_opener
 
 from PyQt5 import sip
 from PyQt5.QtCore import QCoreApplication, QEvent
@@ -16,6 +21,7 @@ from PyQt5.QtWidgets import QApplication
 
 from config.api import APIConfig
 from services.api_camera_playback import APICameraPlayback
+from services.api_smart_rules import APISmartRules
 from views.api_application import APIAuthenticationWindow, create_api_session
 from views.background import BackgroundCall
 from tests import test_camera_controller as cameras
@@ -141,6 +147,48 @@ class APIWebIntegrationTests(unittest.TestCase):
         self.assertFalse(self.root.ports.accounts.request_accounts())
         self.assertFalse(any(method != 'GET' and '/sites/' in path for method, path, _ in self.web.requests))
         self.assertTrue(all(status < 400 for _, _, status in self.web.requests), self.web.requests)
+
+    def test_web_session_and_desktop_read_the_same_smart_rule_over_https(self):
+        path = '/scada/reglas-inteligentes'
+        expected_name = 'Ventilación de prueba 28.1234'
+
+        def web_client():
+            return build_opener(ProxyHandler({}), HTTPCookieProcessor(CookieJar()),
+                                HTTPSHandler(context=ssl.create_default_context()))
+
+        def open_web(client, route, data=None):
+            with client.open(self.web.origin + route, data=data, timeout=8) as response:
+                return response.geturl(), response.read().decode('utf-8')
+
+        client = web_client()
+        destination, login_page = open_web(client, path)
+        self.assertTrue(destination.endswith('/login'))
+        token = re.search(r'name="_token" value="([^"]+)"', login_page)
+        self.assertIsNotNone(token)
+        destination, html = open_web(client, '/login', urlencode({
+            '_token': token[1], 'email': 'operator@example.test',
+            'password': 'synthetic-only-password',
+        }).encode('ascii'))
+        self.assertTrue(destination.endswith(path), destination)
+        self.assertIn(expected_name, html)
+        self.assertIn('≥ 28.1234 °C', html)
+        self.assertIn('Pausada', html)
+
+        home = self.login('operator')
+        home.change_view(7)
+        self.wait(lambda: not home.api_work_pending)
+        self.assertEqual(home.smart_rule_widget._read_status, 'ready')
+        self.assertTrue(home.smart_rule_widget.create_button.isHidden())
+        self.assertEqual([row['name'] for row in home.smart_rule_widget.rules], [expected_name])
+        session = self.root.session
+        rules = self.work(lambda: APISmartRules(session).rules(expected_generation=session.generation))
+        rule, = rules.items
+        self.assertEqual(rule.name, expected_name)
+        self.assertEqual(str(rule.threshold), '28.1234')
+        self.assertFalse(rule.is_enabled)
+        self.assertFalse(self.root.ports.control.can_submit('command:write'))
+        self.assertTrue(open_web(web_client(), path)[0].endswith('/login'))
+        self.assertEqual(self.web.exchange({'operation': 'snapshot'})['commands'], [])
 
     def test_logout_waits_real_registered_write_readback_and_never_adds_six_off(self):
         self.login()
