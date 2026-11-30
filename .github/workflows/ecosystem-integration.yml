@@ -82,7 +82,9 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Luisgabrielmancillas/HydroBoxWeb
-          ref: ${{ inputs.web_ref || '648023bffbfb7490a94569958ac6a6914f721b44' }}
+          ref: ${{ inputs.web_ref || '6164dfc34a221d9525c16b7379c684096d9fea45' }}
+          # Contract tests inspect the default Web ref even when an override is selected.
+          fetch-depth: 0
           token: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
           path: Web
           persist-credentials: false
@@ -90,7 +92,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Alexis-Dev3loper/HydroBox
-          ref: ${{ inputs.mobile_ref || '196229be074f44ecd33f9e4022531ff7f96438a6' }}
+          ref: ${{ inputs.mobile_ref || '970b00ac3e78ee7c1aadff5483834efa27a68cf4' }}
           path: Mobile
           persist-credentials: false
 

@@ -6,15 +6,26 @@
   23 de JavaScript. Mobile muestra una sola confirmación de dosificación y
   presenta los errores en el formulario. Pasaron pruebas JVM, lint y APK.
   Web `6164dfc` y Mobile `970b00a` quedaron publicados en `feature-valencia`
-  en ese orden. CI Web `46349625729` aprobada y CI Mobile `46349717935` en curso.
+  en ese orden. Pasaron CI Web `46349625729` y CI Mobile `46349717935`.
 - Desktop expone calendarios y reglas para el operador con `automation:read`.
   Conserva los permisos de escritura y muestra el estado que devuelve Core al
   consultar la dosis. Se pulieron fechas, pH, colores del tema, títulos y PDF.
   Pasaron 294 pruebas focales y ocho pruebas de integración con Laravel.
+  También pasó `scripts/verify_ecosystem_contracts.py` con los tres repositorios.
+  Desktop `0d1638269865ac9b916c3dbec47ebd4af286c782` publicado en `feature/db-v2`.
+  El paquete Linux `46350230648` detectó una aserción anterior al formato de
+  fechas en español. Ecosistema `46350309572` detectó además que el checkout
+  superficial omitía la referencia Web por defecto al usar otro SHA. Se ajustó
+  la expectativa de fecha y se fijaron los SHA de Web y Mobile de este corte
+  como referencia por defecto. El checkout de Web incluye el historial para
+  comprobar la referencia por defecto también en una ejecución manual.
 - En la misma API temporal, Web editó «Ventilación de lechuga» y el operador
   consultó el cambio en Mobile y Desktop. Se verificó acceso de mensajería por
   rol, exportación de diez muestras y solicitudes de 1.25 ml pendientes de
   calibración en las tres interfaces. Se usaron cuentas y lecturas de prueba.
+  El recorrido final dejó exactamente tres solicitudes pendientes, cero
+  órdenes de actuador y cero aplicaciones. Se cerraron el emulador y la API
+  temporal después de guardar el resultado.
 - Evidencia en `entregables/Evidencia_Issue_27_Tesis`. Para seguir en campo,
   recuperar el servidor y comprobar la cámara en login normal, vídeo remoto,
   calibración y banco Arduino, y la aceptación integral de A21.

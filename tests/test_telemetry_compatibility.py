@@ -88,14 +88,11 @@ class TelemetryCompatibilityTests(unittest.TestCase):
         self.assertEqual(months[-1][1], now)
         self.assertEqual(
             date_range_labels(weeks=True, now=now),
-            [
-                f"{start:%b %d} - {end:%b %d}"
-                for start, end in weeks
-            ],
+            ["07/08 - 14/08", "14/08 - 21/08", "21/08 - 28/08", "28/08 - 04/09"],
         )
         self.assertEqual(
             date_range_labels(months=3, now=now),
-            [f"{start:%b} - {end:%b}" for start, end in months],
+            ["jun - jul", "jul - ago", "ago - sep"],
         )
 
 
