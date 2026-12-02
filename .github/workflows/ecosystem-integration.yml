@@ -64,12 +64,12 @@ jobs:
       APP_ENV: testing
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: Desktop
           persist-credentials: false
 
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Valenciaadev/HydroBoxWeb
           ref: ${{ inputs.web_ref || '8b8dbc9dd47cf30bb339ada52c48880b696662f9' }}
@@ -78,7 +78,7 @@ jobs:
           path: Web
           persist-credentials: false
 
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Alexis-Dev3loper/HydroBox
           ref: ${{ inputs.mobile_ref || '9a01e4f3fe1514213b1c7b404307a012d03b111b' }}
