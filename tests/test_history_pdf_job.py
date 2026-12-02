@@ -118,6 +118,7 @@ class PDFExportJobTests(unittest.TestCase):
             self.assertFalse(job.admit())
             result = self.result(job)
         self.assertEqual((result.saved, result.code, result.cleanup_failed), (True, 'PDF_SAVED', False))
+        self.assertFalse(result.diagnostic_failed)
         self.assertIs(job.collect(), result)
         self.assertFalse(job.cancel())
         self.assertEqual(len(calls), 1)

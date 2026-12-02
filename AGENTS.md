@@ -574,7 +574,7 @@ de integrar: IPC1/2 permanecen cerrados, cámara no recibe bearer humano/SQLite.
 ## Autonomía vigente — autorización2026-11-04
 
 El usuario autorizó trabajo continuo y push ordinario sin confirmar cada
-checkpoint: Desktop origin/feature/db-v2; Web/Mobile origin/feature-valencia,
+checkpoint: Desktop origin/feature-valencia; Web/Mobile origin/feature-valencia,
 solo dentro de la tarea vigente y con pruebas/revisión/contexto por publicación.
 Consultar cuota real5h/semanal y parar si alguna queda en10% o menos. La orden
 «para» exige checkpoint seguro y pausa hasta nueva instrucción de continuar.

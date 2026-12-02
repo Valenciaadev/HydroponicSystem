@@ -23,7 +23,7 @@ Este documento conserva contexto relativamente estable. El estado operativo y el
 | Aplicación | Carpeta del workspace | Repositorio remoto | Responsabilidad actual |
 |---|---|---|---|
 | Desktop | `Desktop/` | `Valenciaadev/HydroponicSystem` | **IMPLEMENTADO / COORDINADOR ACTUAL** — cliente Python/PyQt5 y referencia más madura de DB v2 y contratos de dominio. |
-| Web/Backend | `Web/` | `Luisgabrielmancillas/HydroBoxWeb` | **IMPLEMENTADO PARCIAL / TRANSITIONAL** — Laravel conserva vistas/API/MQTT legacy y añade API v1 publicada para catálogos, ciclos y telemetría. |
+| Web/Backend | `Web/` | `Valenciaadev/HydroBoxWeb` | **IMPLEMENTADO PARCIAL / TRANSITIONAL** — Laravel conserva vistas/API/MQTT legacy y añade API v1 publicada para catálogos, ciclos y telemetría. |
 | Mobile | `Mobile/` | `Alexis-Dev3loper/HydroBox` | **IMPLEMENTADO, TRANSITIONAL** — Android Kotlin/Compose; auth, dominio y commands/dosing API publicados/verificados; MQTT directo retirado. |
 
 `Firmware/` y `Legacy-Reference/` no son repositorios principales. Se mantienen como evidencia física e histórica.

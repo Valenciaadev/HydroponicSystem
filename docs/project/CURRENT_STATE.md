@@ -1,3 +1,14 @@
+## Issue #27 · Integración de la versión de entrega · 1 de diciembre de 2026
+
+- Web publicó `8b8dbc9` en `main` y `feature-valencia`. La integración conserva
+  los dos historiales y el árbol validado de la rama de trabajo.
+- Mobile publicó `9a01e4f` en `main`, `master` y `feature-valencia`. La CI
+  cubre las tres ramas y `master` sigue como predeterminada en GitHub.
+- Desktop adopta `feature-valencia` como rama de trabajo e integra la versión
+  de `feature/db-v2` en `main`. La CI comprueba las dos ramas con las versiones
+  publicadas de Web y Mobile. Pasaron 146 pruebas locales de contratos,
+  registro y exportación PDF.
+
 ## Issue #27 · Recorrido conjunto en la laptop · 29 de noviembre de 2026
 
 - La CI de Web `3a825de` (`46326762800`) y Mobile `ed359f5` (`46326777625`)

@@ -2,7 +2,7 @@ name: Linux Desktop package
 
 on:
   push:
-    branches: [feature/db-v2]
+    branches: [feature-valencia, main]
     paths:
       - ".github/workflows/linux-package.yml"
       - "assets/**"

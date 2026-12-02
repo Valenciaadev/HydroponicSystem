@@ -10,7 +10,7 @@ en un checkout sin esos archivos, aplicar este resumen y los AGENTS.md.
 
 Continuar desarrollo seguro según CURRENT_STATE/ROADMAP, probando y revisando
 cada unidad. No solicitar autorización en cada push ordinario ya cubierto:
-Desktop origin/feature/db-v2; Web origin/feature-valencia; Mobile
+Desktop origin/feature-valencia; Web origin/feature-valencia; Mobile
 origin/feature-valencia únicamente cuando corresponda al trabajo aprobado.
 La autorización es persistente hasta que el usuario la cambie/revoque; «para»
 suspende ejecución/publicación hasta una instrucción explícita de continuar.

@@ -2,7 +2,7 @@ name: Ecosystem integration
 
 on:
   push:
-    branches: [feature/db-v2]
+    branches: [feature-valencia, main]
     paths:
       - ".github/workflows/ecosystem-integration.yml"
       - "main.py"
@@ -64,16 +64,6 @@ jobs:
       APP_ENV: testing
 
     steps:
-      - name: Require read-only access to private Web repository
-        shell: bash
-        env:
-          HYDROBOX_CROSS_REPO_READ_TOKEN: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
-        run: |
-          if [[ -z "$HYDROBOX_CROSS_REPO_READ_TOKEN" ]]; then
-            echo "Configure HYDROBOX_CROSS_REPO_READ_TOKEN with read-only access to HydroBoxWeb." >&2
-            exit 1
-          fi
-
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           path: Desktop
@@ -81,18 +71,17 @@ jobs:
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          repository: Luisgabrielmancillas/HydroBoxWeb
-          ref: ${{ inputs.web_ref || '6164dfc34a221d9525c16b7379c684096d9fea45' }}
+          repository: Valenciaadev/HydroBoxWeb
+          ref: ${{ inputs.web_ref || '8b8dbc9dd47cf30bb339ada52c48880b696662f9' }}
           # Contract tests inspect the default Web ref even when an override is selected.
           fetch-depth: 0
-          token: ${{ secrets.HYDROBOX_CROSS_REPO_READ_TOKEN }}
           path: Web
           persist-credentials: false
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Alexis-Dev3loper/HydroBox
-          ref: ${{ inputs.mobile_ref || '970b00ac3e78ee7c1aadff5483834efa27a68cf4' }}
+          ref: ${{ inputs.mobile_ref || '9a01e4f3fe1514213b1c7b404307a012d03b111b' }}
           path: Mobile
           persist-credentials: false
 

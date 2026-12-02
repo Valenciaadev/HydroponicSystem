@@ -45,6 +45,7 @@ OPERATIONAL_FIELDS = {
     "batch_uuid",
     "causation_id",
     "claimed",
+    "cleanup_exception_type",
     "command_uuid",
     "component",
     "correlation_id",
