@@ -549,7 +549,7 @@ jobs:
           done
           sudo dpkg --remove hydrobox-desktop
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: hydrobox-responsive-matrix-linux-amd64
@@ -580,7 +580,7 @@ jobs:
             /usr/bin/python3 -B -m unittest tests.test_api_local_camera_native -v
           sudo dpkg --remove hydrobox-desktop
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hydrobox-desktop-amd64-deb
           path: dist/linux/hydrobox-desktop_0.1.0+ci_amd64.deb
@@ -774,7 +774,7 @@ jobs:
             /usr/bin/python3 -B -m unittest tests.test_api_local_camera_native -v
           sudo dpkg --remove hydrobox-desktop
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hydrobox-desktop-arm64-deb
           path: dist/linux/hydrobox-desktop_0.1.0+ci_arm64.deb
